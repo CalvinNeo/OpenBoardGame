@@ -44,6 +44,18 @@ while not s['game_over'] and steps<600:
     if s['round']==4 and s['phase']=='action' and 'late' not in v and s['current_turn']=='a' and not s['pending']:
         v['late']=G.get_public_view(s,'a')
 v['over']=G.get_public_view(s,'a')
+public=G.init_game({'seed': 7}, players[:2])
+for pid,faction in [('a','terrans'),('b','xenos')]:
+    assert G.apply_action(public,pid,{'type':'choose_faction','faction':faction})[1] is None
+while public['phase'] != 'action':
+    pid=_actor(public)
+    assert G.apply_action(public,pid,G.bot_move(public,pid))[1] is None
+public['players']['a'].update(ore=10,credits=20,knowledge=5,qic=10,power=[2,4,10])
+public['players']['a']['federations']=[dict(token='ore',green=True,source='board'),dict(token='points',green=False,source='board')]
+v['public']=G.get_public_view(public,'a')
+public['used_power']=['terraform_1']
+public['players']['a'].update(power=[0,0,0],qic=0)
+v['public_disabled']=G.get_public_view(public,'a')
 print(json.dumps(v))
 `], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
 
@@ -54,6 +66,7 @@ async function bounds(page, label) {
       const r = el.getBoundingClientRect();
       const style = getComputedStyle(el);
       if (!r.width || !r.height) return false;
+      if (el.closest('.gaia-round-tile') && el.closest('.gaia-rounds').scrollWidth > el.closest('.gaia-rounds').clientWidth) return false;
       if (r.left < -1 || r.right > innerWidth + 1) return true;
       return el.clientWidth && el.scrollWidth > el.clientWidth + 1 && !['hidden', 'auto', 'scroll'].includes(style.overflowX);
     }).map(el => `${el.tagName}.${el.className}: ${el.textContent.slice(0, 50)} right=${Math.round(el.getBoundingClientRect().right)} client=${el.clientWidth} scroll=${el.scrollWidth}`);
@@ -183,8 +196,11 @@ async function render(page, key, tab) {
         if (key === 'action' && tab === 'galaxy') {
           assert.equal(await page.locator('.gaia-dashboard').count(), 1);
           assert.equal(await page.locator('.gaia-dashboard-power-block').count(), 1);
-          assert.equal(await page.locator('.gaia-dashboard>.gaia-income-panel').count(), 1);
-          assert.equal(await page.locator('.gaia-dashboard .gaia-status-goals').count(), 1);
+          assert.equal(await page.locator('.gaia-dashboard .gaia-income-panel').count(), 0);
+          assert.equal(await page.locator('.gaia-dashboard .gaia-status-goals').count(), 0);
+          assert.equal(await page.locator('.gaia-round-tile').count(), 8);
+          const objectiveRows = await page.locator('.gaia-round-tile').evaluateAll(elements => new Set(elements.map(element => Math.round(element.getBoundingClientRect().top))).size);
+          assert.equal(objectiveRows, 1);
           assert.equal(await page.locator('.gaia-goals').count(), 0);
           assert.equal(await page.locator('.gaia-map-action-hud').count(), 0);
           assert.equal(await page.locator('.gaia-map-actions').count(), 0);
@@ -192,7 +208,14 @@ async function render(page, key, tab) {
           assert.equal(await page.locator('.gaia-pass-button').count(), 0);
           assert.equal(await page.locator('.gaia-action-group').count(), 0);
           const dashboardHeight = await page.locator('.gaia-dashboard').evaluate(el => el.getBoundingClientRect().height);
-          assert(dashboardHeight < (width <= 390 ? 340 : 220), `${width}: dashboard is too tall (${dashboardHeight})`);
+          assert(dashboardHeight < (width <= 390 ? 230 : 170), `${width}: dashboard is too tall (${dashboardHeight})`);
+          await page.locator('[data-gaia-command="income"]').click();
+          assert.equal(await page.locator('.gaia-dialog .gaia-income-total').count(), 1);
+          assert((await page.locator('.gaia-dialog .gaia-income-source').count()) > 0);
+          assert.match(await page.locator('.gaia-dialog-body').textContent(), /下次收入阶段/);
+          await page.locator('.gaia-dialog').screenshot({path: `${output}/${width}-income.png`});
+          await page.keyboard.press('Escape');
+          assert.equal(await page.locator('[data-gaia-command="income"]').evaluate(element => document.activeElement === element), true);
           if (width === 1440) {
             const passCount = views.action.options.filter(o => o.action.type === 'pass').length;
             await page.locator('[data-gaia-tab="actions"]').click();
@@ -288,14 +311,15 @@ async function render(page, key, tab) {
           const players = views[key].players.length;
           assert.equal(await page.locator('.gaia-player-board').count(), players);
           assert.equal(await page.locator('.gaia-building-group-iii').count(), players);
-          assert.equal(await page.locator('.gaia-dashboard .gaia-income-total').count(), 1);
+          assert.equal(await page.locator('.gaia-dashboard .gaia-income-total').count(), 0);
           assert.equal(await page.locator('.gaia-player-card-self .gaia-income-panel').count(), 0);
           assert.equal(await page.locator('.gaia-dashboard .gaia-status-booster').count(), 1);
-          assert.equal(await page.locator('.gaia-dashboard .gaia-status-federations').count(), 1);
-          assert.equal(await page.locator('.gaia-dashboard .gaia-status-tech').count(), 1);
+          assert.equal(await page.locator('.gaia-dashboard .gaia-status-federations').count(), 0);
+          assert.equal(await page.locator('.gaia-dashboard .gaia-status-tech').count(), 0);
           assert.equal(await page.locator('.gaia-player-card-self .gaia-status-item').count(), 0);
           assert.equal(await page.locator('.gaia-building-ability').count(), players * 3);
         }
+        await page.locator(`.gaia-tabs [data-gaia-tab="${tab}"]`).click();
         await page.locator('#gaiaProjectPanel').screenshot({path: `${output}/${width}-${key}-${tab}.png`});
       }
       // Map interaction opens a focused main-action dialog; confirmation then moves to Actions.
@@ -343,6 +367,169 @@ async function render(page, key, tab) {
     assert.equal(await page.locator('.gaia-modal').count(), 1);
     assert.match(await page.locator('.gaia-dialog-body').textContent(), /主行动|Free Actions|Pass/);
     await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => gaiaTestActions.length), 0);
+    for (const width of [320, 390, 1024, 1440]) {
+      await page.setViewportSize({width, height:width > 600 ? 1000 : 844});
+      await render(page, 'public', 'galaxy');
+      const detailButtons = await page.locator('.gaia-dashboard-actions button').evaluateAll(elements => elements.map(element => ({command:element.dataset.gaiaCommand, top:element.getBoundingClientRect().top})));
+      assert.deepEqual(detailButtons.map(element => element.command), ['income', 'federations']);
+      assert.equal(detailButtons[0].top, detailButtons[1].top);
+      await page.locator('[data-gaia-command="federations"]').click();
+      assert.equal(await page.locator('.gaia-dialog .gaia-federation-item').count(), 2);
+      assert.match(await page.locator('.gaia-dialog-body').textContent(), /绿面/);
+      assert.match(await page.locator('.gaia-dialog-body').textContent(), /灰面/);
+      await page.locator('.gaia-dialog').screenshot({path:`${output}/${width}-federations.png`});
+      await page.locator('[data-gaia-close]').click();
+      assert.equal(await page.locator('[data-gaia-command="federations"]').evaluate(element => document.activeElement === element), true);
+      await page.locator('[data-gaia-tab="technology"]').click();
+      assert.equal(await page.locator('.gaia-tab-content').evaluate(element => element.firstElementChild.matches('.gaia-status-item.gaia-status-tech')), true);
+      await page.locator('[data-gaia-tab="galaxy"]').click();
+      assert.equal(await page.locator('.gaia-public-action').count(), 10);
+      assert.equal(await page.locator('.gaia-public-action:disabled').count(), 0);
+      await bounds(page, `${width} public board`);
+      await page.locator('#gaiaProjectPanel').screenshot({path:`${output}/${width}-public-board.png`});
+      await page.locator('[data-gaia-public-action="knowledge_3"]').click();
+      assert.equal(await page.locator('.gaia-public-board .gaia-confirm').count(), 1);
+      assert.equal(await page.evaluate(() => gaiaTestActions.length), 0);
+      await bounds(page, `${width} public confirmation`);
+      await page.locator('.gaia-public-board [data-gaia-command="confirm"]').click();
+      assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()), {type:'power_action', action:'knowledge_3'});
+      await render(page, 'public', 'galaxy');
+      await page.locator('[data-gaia-public-action="rescore"]').click();
+      assert.equal(await page.locator('.gaia-public-board [data-gaia-option]').count(), 2);
+      await page.locator('.gaia-public-board [data-gaia-option]').last().click();
+      await page.locator('.gaia-public-board [data-gaia-command="confirm"]').click();
+      assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()), {type:'power_action', action:'rescore', token_index:1});
+      await render(page, 'public', 'galaxy');
+      await page.locator('[data-gaia-public-action="terraform_2"]').click();
+      assert.equal(await page.locator('.gaia-public-action.selected').getAttribute('data-gaia-public-action'), 'terraform_2');
+      const target = views.public.options.find(option => option.action.source === 'terraform_2').action.hex;
+      await page.locator(`[data-gaia-hex="${target}"]`).evaluate(element => element.dispatchEvent(new MouseEvent('click', {bubbles:true})));
+      const sources = await page.locator('.gaia-map-action-dialog [data-gaia-option]').evaluateAll(elements => elements.map(element => Number(element.dataset.gaiaOption)));
+      assert(sources.length > 0 && sources.every(index => views.public.options[index].action.source === 'terraform_2'));
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('.gaia-public-action.selected').count(), 0);
+      await render(page, 'public_disabled', 'galaxy');
+      assert.equal(await page.locator('.gaia-public-action:disabled').count(), 10);
+      await page.locator('#gaiaProjectExplainBtn').click();
+      const disabled = page.locator('[data-gaia-public-action="terraform_1"]');
+      await disabled.scrollIntoViewIfNeeded();
+      const rect = await disabled.boundingBox();
+      await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      assert.match(await page.locator('.gaia-dialog-body').textContent(), /本轮已被使用/);
+      assert.equal(await page.locator('#gaiaProjectPanel.gaia-explaining').count(), 0);
+      await page.locator('[data-gaia-language="en"]').click();
+      assert.match(await page.locator('.gaia-dialog-body').textContent(), /Spend 3 power|Used this round/);
+      await page.keyboard.press('Escape');
+      await page.locator('#gaiaProjectHelpBtn').click();
+      for (const language of ['zh', 'en']) {
+        await page.locator(`[data-gaia-language="${language}"]`).click();
+        for (const section of ['start', 'round', 'build', 'public', 'advanced', 'technology', 'factions', 'boosters']) {
+          await page.locator(`[data-gaia-help-section="${section}"]`).click();
+          const text = await page.locator('.gaia-dialog article').textContent();
+          assert(text.length > 100);
+          assert.doesNotMatch(text, /undefined|；|;/);
+          if (language === 'en') assert.doesNotMatch(text, /[\u4e00-\u9fff]/);
+          const overflow = await page.locator('.gaia-dialog').evaluate(element => element.scrollWidth > element.clientWidth || [...element.querySelectorAll('button,p')].some(child => child.scrollWidth > child.clientWidth + 1));
+          assert.equal(overflow, false, `${width} ${language} ${section} dialog overflow`);
+          const header = await page.locator('.gaia-dialog header').evaluate(element => {
+            const buttons = [...element.querySelectorAll('button')].map(button => button.getBoundingClientRect());
+            return {height:element.getBoundingClientRect().height, buttonRows:new Set(buttons.map(button => button.top)).size};
+          });
+          assert(header.height <= 44, `${width}: dialog header too tall`);
+          assert.equal(header.buttonRows, 1);
+          assert.equal(await page.locator('.gaia-dialog-body [data-gaia-language],.gaia-dialog-body [data-gaia-help-section]').count(), 0);
+          if (section === 'factions') {
+            const factions = await page.locator('[data-gaia-faction]').evaluateAll(elements => elements.map(element => ({
+              id:element.dataset.gaiaFaction,
+              groups:[...element.querySelectorAll('[data-gaia-terraforming]')].map(group => [...group.querySelectorAll('[data-gaia-planet]')].map(planet => planet.dataset.gaiaPlanet)),
+            })));
+            assert.equal(factions.length, 14);
+            for (const faction of factions) {
+              const wheel = views.public.definitions.wheel;
+              const home = views.public.definitions.factions[faction.id].home;
+              const expected = [0,1,2,3].map(steps => wheel.filter(planet => {
+                const delta = Math.abs(wheel.indexOf(planet) - wheel.indexOf(home));
+                return Math.min(delta, wheel.length - delta) === steps;
+              }));
+              assert.deepEqual(faction.groups, expected);
+            }
+            await page.locator('[data-gaia-faction="xenos"] summary').click();
+            await page.locator('.gaia-dialog').screenshot({path:`${output}/${width}-factions-${language}.png`});
+          }
+        }
+      }
+      await page.locator('[data-gaia-help-section="public"]').click();
+      const navigationTop = await page.locator('.gaia-help-tabs').evaluate(element => element.getBoundingClientRect().top);
+      await page.locator('.gaia-dialog-body').evaluate(element => {element.scrollTop = element.scrollHeight;});
+      assert.equal(await page.locator('.gaia-help-tabs').evaluate(element => element.getBoundingClientRect().top), navigationTop);
+      assert.equal(await page.locator('[data-gaia-language="en"]').isVisible(), true);
+      await page.locator('.gaia-dialog-body').evaluate(element => {element.scrollTop = 0;});
+      await page.locator('.gaia-dialog').screenshot({path:`${output}/${width}-public-help-en.png`});
+      await page.locator('[data-gaia-language="zh"]').click();
+      await page.keyboard.press('Escape');
+    }
+    const touchContext = await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    const touchPage = await touchContext.newPage();
+    touchPage.on('pageerror', error => errors.push(error.message));
+    await touchPage.route('https://fonts.googleapis.com/**', route => route.abort());
+    await touchPage.goto(base);
+    await touchPage.waitForFunction(() => typeof socket !== 'undefined' && socket.connected && cachedGameList);
+    await touchPage.evaluate(() => socket.emit('room:create', {name:'Gaia touch QA',game_type:'gaia_project'}));
+    await touchPage.waitForFunction(() => currentGameType === 'gaia_project' && isGameAssetsLoaded('gaia_project'));
+    await touchPage.evaluate(() => {
+      window.gaiaTestActions = [];
+      sendAction = action => gaiaTestActions.push(action);
+      setRoomControlsCollapsed(true);
+    });
+    await render(touchPage, 'public', 'galaxy');
+    await touchPage.locator('[data-gaia-command="income"]').tap();
+    await touchPage.keyboard.press('Tab');
+    assert.equal(await touchPage.locator('[data-gaia-close]').evaluate(element => document.activeElement === element), true);
+    await touchPage.keyboard.press('Escape');
+    await touchPage.locator('[data-gaia-command="federations"]').tap();
+    assert.equal(await touchPage.locator('.gaia-dialog .gaia-federation-item').count(), 2);
+    await touchPage.locator('.gaia-modal').tap({position:{x:2,y:2}});
+    assert.equal(await touchPage.locator('.gaia-modal').count(), 0);
+    const creditsHint = touchPage.locator('.gaia-dashboard-resources [data-gaia-hint-key="credits"]');
+    await creditsHint.tap();
+    assert.equal(await touchPage.locator('.gaia-hint-banner').count(), 1);
+    await touchPage.waitForTimeout(1500);
+    await touchPage.locator('.gaia-dashboard-resources [data-gaia-hint-key="ore"]').tap();
+    await touchPage.waitForTimeout(1700);
+    assert.match(await touchPage.locator('.gaia-hint-banner').textContent(), /矿石/);
+    await touchPage.waitForTimeout(1500);
+    assert.equal(await touchPage.locator('.gaia-hint-banner').count(), 0);
+    const galaxy = touchPage.locator('#gaiaGalaxy');
+    await galaxy.scrollIntoViewIfNeeded();
+    const initialBox = await galaxy.getAttribute('viewBox');
+    const session = await touchContext.newCDPSession(touchPage);
+    const mapBounds = await galaxy.boundingBox();
+    const start = {x:Math.round(mapBounds.x + mapBounds.width / 2),y:Math.round(mapBounds.y + mapBounds.height / 2)};
+    const initialScroll = await touchPage.evaluate(() => scrollY);
+    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]});
+    await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:start.x + 50,y:start.y - 60}]});
+    await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:389,y:start.y - 80}]});
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    assert.notEqual(await galaxy.getAttribute('viewBox'), initialBox);
+    assert.equal(await touchPage.evaluate(() => scrollY), initialScroll);
+    assert.equal(await touchPage.locator('.gaia-panning,.gaia-map-action-dialog').count(), 0);
+    await touchPage.waitForTimeout(250);
+    await touchPage.locator('[data-gaia-command="fit"]').tap();
+    assert.equal(await galaxy.getAttribute('viewBox'), initialBox);
+    await touchPage.locator('.gaia-public-board').scrollIntoViewIfNeeded();
+    const beforePageSwipe = await touchPage.evaluate(() => scrollY);
+    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:700}]});
+    for (const position of [650,580,510,430]) {
+      await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:195,y:position}]});
+      await touchPage.waitForTimeout(30);
+    }
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await touchPage.waitForTimeout(300);
+    assert((await touchPage.evaluate(() => scrollY)) > beforePageSwipe);
+    assert.equal(await touchPage.evaluate(() => gaiaTestActions.length), 0);
+    await touchContext.close();
     assert.equal(await page.evaluate(() => gaiaTestActions.length), 0);
     assert.deepEqual(errors, []);
     console.log('gaia_project browser checks passed');

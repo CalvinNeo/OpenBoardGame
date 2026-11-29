@@ -1,0 +1,15 @@
+<template data-game-target="kingdominoHeaderActions" data-game-mode="contents">
+  <button id="kingdominoHelpBtn" type="button">Help</button>
+  <button id="kingdominoExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="kingdominoPanel" data-game-mode="contents">
+  <div id="kingdominoLobby" class="kingdomino-lobby"><p>A SMALL KINGDOM. A GRAND PLAN.</p><h3>Kingdomino</h3><p>2–4 players · Ready up and use Start in Room Control.</p></div>
+  <div id="kingdominoTable" class="hidden">
+    <div class="kingdomino-top"><span id="kingdominoRound"></span><span id="kingdominoState" aria-live="polite"></span></div>
+    <div id="kingdominoBoard"></div>
+    <div id="kingdominoResults" data-sg-explain="review"></div>
+    <section aria-label="Players"><div id="kingdominoPlayers" class="kingdomino-players"></div></section>
+    <details class="kingdomino-journal"><summary>Table journal</summary><div id="kingdominoHistory"></div></details>
+  </div>
+  <div id="kingdominoTooltip" class="kingdomino-tip hidden" role="tooltip"></div>
+</template>

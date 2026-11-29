@@ -1,0 +1,294 @@
+{
+  "cards": [
+    {
+      "id": 1,
+      "kind": "mermaid",
+      "color": "white"
+    },
+    {
+      "id": 2,
+      "kind": "mermaid",
+      "color": "white"
+    },
+    {
+      "id": 3,
+      "kind": "mermaid",
+      "color": "white"
+    },
+    {
+      "id": 4,
+      "kind": "mermaid",
+      "color": "white"
+    },
+    {
+      "id": 5,
+      "kind": "crab",
+      "color": "navy"
+    },
+    {
+      "id": 6,
+      "kind": "crab",
+      "color": "navy"
+    },
+    {
+      "id": 7,
+      "kind": "crab",
+      "color": "blue"
+    },
+    {
+      "id": 8,
+      "kind": "crab",
+      "color": "blue"
+    },
+    {
+      "id": 9,
+      "kind": "crab",
+      "color": "black"
+    },
+    {
+      "id": 10,
+      "kind": "crab",
+      "color": "yellow"
+    },
+    {
+      "id": 11,
+      "kind": "crab",
+      "color": "yellow"
+    },
+    {
+      "id": 12,
+      "kind": "crab",
+      "color": "green"
+    },
+    {
+      "id": 13,
+      "kind": "crab",
+      "color": "grey"
+    },
+    {
+      "id": 14,
+      "kind": "boat",
+      "color": "navy"
+    },
+    {
+      "id": 15,
+      "kind": "boat",
+      "color": "navy"
+    },
+    {
+      "id": 16,
+      "kind": "boat",
+      "color": "blue"
+    },
+    {
+      "id": 17,
+      "kind": "boat",
+      "color": "blue"
+    },
+    {
+      "id": 18,
+      "kind": "boat",
+      "color": "black"
+    },
+    {
+      "id": 19,
+      "kind": "boat",
+      "color": "black"
+    },
+    {
+      "id": 20,
+      "kind": "boat",
+      "color": "yellow"
+    },
+    {
+      "id": 21,
+      "kind": "boat",
+      "color": "yellow"
+    },
+    {
+      "id": 22,
+      "kind": "fish",
+      "color": "navy"
+    },
+    {
+      "id": 23,
+      "kind": "fish",
+      "color": "navy"
+    },
+    {
+      "id": 24,
+      "kind": "fish",
+      "color": "blue"
+    },
+    {
+      "id": 25,
+      "kind": "fish",
+      "color": "black"
+    },
+    {
+      "id": 26,
+      "kind": "fish",
+      "color": "black"
+    },
+    {
+      "id": 27,
+      "kind": "fish",
+      "color": "yellow"
+    },
+    {
+      "id": 28,
+      "kind": "fish",
+      "color": "green"
+    },
+    {
+      "id": 29,
+      "kind": "swimmer",
+      "color": "navy"
+    },
+    {
+      "id": 30,
+      "kind": "swimmer",
+      "color": "blue"
+    },
+    {
+      "id": 31,
+      "kind": "swimmer",
+      "color": "black"
+    },
+    {
+      "id": 32,
+      "kind": "swimmer",
+      "color": "yellow"
+    },
+    {
+      "id": 33,
+      "kind": "swimmer",
+      "color": "peach"
+    },
+    {
+      "id": 34,
+      "kind": "shark",
+      "color": "navy"
+    },
+    {
+      "id": 35,
+      "kind": "shark",
+      "color": "blue"
+    },
+    {
+      "id": 36,
+      "kind": "shark",
+      "color": "black"
+    },
+    {
+      "id": 37,
+      "kind": "shark",
+      "color": "green"
+    },
+    {
+      "id": 38,
+      "kind": "shark",
+      "color": "purple"
+    },
+    {
+      "id": 39,
+      "kind": "shell",
+      "color": "navy"
+    },
+    {
+      "id": 40,
+      "kind": "shell",
+      "color": "blue"
+    },
+    {
+      "id": 41,
+      "kind": "shell",
+      "color": "black"
+    },
+    {
+      "id": 42,
+      "kind": "shell",
+      "color": "yellow"
+    },
+    {
+      "id": 43,
+      "kind": "shell",
+      "color": "green"
+    },
+    {
+      "id": 44,
+      "kind": "shell",
+      "color": "grey"
+    },
+    {
+      "id": 45,
+      "kind": "octopus",
+      "color": "blue"
+    },
+    {
+      "id": 46,
+      "kind": "octopus",
+      "color": "yellow"
+    },
+    {
+      "id": 47,
+      "kind": "octopus",
+      "color": "green"
+    },
+    {
+      "id": 48,
+      "kind": "octopus",
+      "color": "purple"
+    },
+    {
+      "id": 49,
+      "kind": "octopus",
+      "color": "grey"
+    },
+    {
+      "id": 50,
+      "kind": "penguin",
+      "color": "purple"
+    },
+    {
+      "id": 51,
+      "kind": "penguin",
+      "color": "peach"
+    },
+    {
+      "id": 52,
+      "kind": "penguin",
+      "color": "pink"
+    },
+    {
+      "id": 53,
+      "kind": "sailor",
+      "color": "pink"
+    },
+    {
+      "id": 54,
+      "kind": "sailor",
+      "color": "orange"
+    },
+    {
+      "id": 55,
+      "kind": "lighthouse",
+      "color": "purple"
+    },
+    {
+      "id": 56,
+      "kind": "shoal",
+      "color": "grey"
+    },
+    {
+      "id": 57,
+      "kind": "colony",
+      "color": "green"
+    },
+    {
+      "id": 58,
+      "kind": "captain",
+      "color": "peach"
+    }
+  ]
+}

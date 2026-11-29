@@ -1,0 +1,14 @@
+<template data-game-target="gaiaProjectHeaderActions" data-game-mode="contents">
+  <button id="gaiaProjectHelpBtn" type="button" aria-label="Open Help">? Help</button>
+  <button id="gaiaProjectHintBtn" type="button" aria-label="Show available actions">Hint</button>
+  <button id="gaiaProjectExplainBtn" type="button" aria-pressed="false">Explain</button>
+  <template id="gaiaProjectDialogTemplate">
+    <div class="gaia-modal">
+      <section class="gaia-dialog" role="dialog" aria-modal="true" aria-labelledby="gaiaDialogTitle">
+        <header><h2 id="gaiaDialogTitle"></h2><div class="gaia-dialog-actions"><div class="gaia-rules-language" aria-label="Rules language"></div><button type="button" data-gaia-close>Close</button></div></header>
+        <nav class="gaia-help-tabs" aria-label="Help chapters" hidden></nav>
+        <div class="gaia-dialog-body"></div>
+      </section>
+    </div>
+  </template>
+</template>

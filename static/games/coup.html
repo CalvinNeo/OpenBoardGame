@@ -1,0 +1,15 @@
+<template data-game-target="coupHeaderActions" data-game-mode="contents">
+  <button id="coupHelpBtn" type="button">Help</button>
+  <button id="coupExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="coupPanel" data-game-mode="contents">
+  <div id="coupLobby" class="coup-lobby"><p>EVERY CLAIM HAS A PRICE.</p><h3>Coup</h3><p>2–6 players · Ready up and use Start in Room Control.</p></div>
+  <div id="coupTable" class="hidden">
+    <div class="coup-top"><span id="coupRound"></span><span id="coupState" aria-live="polite"></span></div>
+    <div id="coupBoard"></div>
+    <div id="coupResults" data-sg-explain="review"></div>
+    <section aria-label="Players"><div id="coupPlayers" class="coup-players"></div></section>
+    <details class="coup-journal"><summary>Table journal</summary><div id="coupHistory"></div></details>
+  </div>
+  <div id="coupTooltip" class="coup-tip hidden" role="tooltip"></div>
+</template>

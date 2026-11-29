@@ -144,6 +144,16 @@ def _can_pay(state: Dict, pid: str, cost: Dict) -> bool:
     return all((_power_available(state, pid) if k == 'power' else p.get(k, 0)) >= v for k, v in cost.items())
 
 
+def _can_gain(state: Dict, pid: str, gain: Dict) -> bool:
+    player = state['players'][pid]
+    for resource, amount in gain.items():
+        if resource == 'qic' and player['faction'] == 'gleens' and not _counts(state, pid)['academy_qic']:
+            resource = 'ore'
+        if amount and player.get(resource, 0) < {'ore': 15, 'knowledge': 15, 'credits': 30}.get(resource, 100000):
+            return True
+    return False
+
+
 def _gain(state: Dict, pid: str, gain: Dict) -> None:
     p = state['players'][pid]
     for key, amount in gain.items():
@@ -707,6 +717,8 @@ def _conversion(state: Dict, pid: str, conversion: str) -> Tuple[Dict, Dict]:
         return {'credits': 3 if key == 'ore' else 4}, {key: 1}
     if conversion == 'nevlas_knowledge' and p['faction'] == 'nevlas':
         return {'token_iii': 1}, {'knowledge': 1}
+    if conversion == 'nevlas_ore_credits' and p['faction'] == 'nevlas' and _pi(state, pid):
+        return {'power': 4}, {'ore': 1, 'credits': 1}
     if conversion == 'bal_taks_qic' and p['faction'] == 'bal_taks':
         return {'gaiaformers': 1}, {'qic': 1}
     raise RuleError('Conversion unavailable.')
@@ -1039,6 +1051,7 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
             require(which not in state['used_power'], 'Action already used this round.')
             spec = POWER_ACTIONS[which]
             require('terraform' not in spec, 'Select a planet to use a terraforming action.')
+            require(not spec.get('gain') or _can_gain(state, pid, spec['gain']), 'All resources from this action would exceed storage limits.')
             _pay(state, pid, spec['cost'])
             state['used_power'].append(which)
             _gain(state, pid, spec.get('gain', {}))
@@ -1157,6 +1170,8 @@ def action_options(state: Dict, pid: str) -> List[Dict]:
             conversions += ['credits_ore', 'credits_knowledge', 'credits_qic']
         if p['faction'] == 'nevlas':
             conversions += ['nevlas_knowledge']
+            if _pi(state, pid):
+                conversions += ['nevlas_ore_credits']
         if p['faction'] == 'bal_taks':
             conversions += ['bal_taks_qic']
         for conversion in conversions:
@@ -1206,6 +1221,8 @@ def action_options(state: Dict, pid: str) -> List[Dict]:
         for which, spec in POWER_ACTIONS.items():
             if which in state['used_power'] or 'terraform' in spec or not _can_pay(state, pid, spec['cost']):
                 continue
+            if spec.get('gain') and not _can_gain(state, pid, spec['gain']):
+                continue
             if which == 'rescore':
                 for index, token in enumerate(p['federations']):
                     add('power_action', '重算联邦 · ' + token['token'], 'power', spec['cost'], action=which, token_index=index)
@@ -1235,6 +1252,45 @@ def action_options(state: Dict, pid: str) -> List[Dict]:
             params = {'booster': booster} if booster else {}
             add('pass', '放弃本轮' + (' · ' + BOOSTERS[booster]['name'] if booster else ''), 'pass', **params)
     return options
+
+
+def public_action_status(state: Dict, pid: str, options: List[Dict]) -> List[Dict]:
+    """Describe all shared spaces, including unavailable actions and their reasons."""
+    player = state['players'].get(pid)
+    statuses = []
+    for action_id, spec in POWER_ACTIONS.items():
+        indices = [index for index, option in enumerate(options)
+                   if (option['action']['type'] == 'power_action' and option['action']['action'] == action_id)
+                   or (option['action']['type'] == 'build' and option['action'].get('source') == action_id)]
+        if action_id in state['used_power']:
+            reason = 'used'
+        elif state['game_over']:
+            reason = 'game_over'
+        elif not player:
+            reason = 'spectator'
+        elif state['phase'] != 'action':
+            reason = 'phase'
+        elif pid in state['passed']:
+            reason = 'passed'
+        elif state['pending']:
+            reason = 'pending'
+        elif _actor(state) != pid:
+            reason = 'turn'
+        elif state['main_done']:
+            reason = 'main_done'
+        elif not _can_pay(state, pid, spec['cost']):
+            reason = 'resources'
+        elif spec.get('gain') and not _can_gain(state, pid, spec['gain']):
+            reason = 'capacity'
+        elif action_id == 'rescore' and not player['federations']:
+            reason = 'federation'
+        elif not indices:
+            reason = 'planet' if 'terraform' in spec else 'technology'
+        else:
+            reason = None
+        statuses.append(dict(id=action_id, cost=spec['cost'].copy(), used=action_id in state['used_power'],
+                             available=reason is None, reason=reason, option_indices=indices if reason is None else []))
+    return statuses
 
 
 def _bot_federation(state: Dict, pid: str) -> Optional[Dict]:
@@ -1413,6 +1469,7 @@ class GaiaProjectGame:
         view['definitions'] = copy.deepcopy(dict(factions=FACTIONS, planets=PLANETS, buildings=BUILDINGS,
             tracks=TRACK_NAMES, boosters=BOOSTERS, techs=TECHS, advanced=ADVANCED, rounds=ROUND_TILES,
             finals=FINALS, federations=FEDERATIONS, power_actions=POWER_ACTIONS, wheel=WHEEL))
+        view['public_actions'] = public_action_status(state, viewer_id, view['options'])
         return view
 
     @staticmethod

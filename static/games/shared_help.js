@@ -115,7 +115,7 @@
       if (!dialog) return;
       const t = ui();
       dialog.querySelector(".obg-help-title").textContent = pick(config.title) || gameId;
-      dialog.querySelector(".obg-help-close").textContent = t.close;
+      dialog.querySelector(".obg-help-close").textContent = config.compact ? "Close" : t.close;
       dialog.querySelectorAll("[data-obg-help-lang]").forEach((button) => {
         const on = button.dataset.obgHelpLang === lang;
         button.classList.toggle("is-active", on);
@@ -155,20 +155,23 @@
       activeSection = id;
       const tabs = useTabs();
       const body = dialog.querySelector(".obg-help-body");
-      if (body) body.innerHTML = buildBody(list, tabs);
+      if (body) {
+        body.innerHTML = buildBody(list, tabs);
+        if (config.compact) body.scrollTop = 0;
+      }
       syncTabs();
     }
 
     function build() {
       dialog = document.createElement("dialog");
-      dialog.className = "obg-help-dialog";
+      dialog.className = "obg-help-dialog" + (config.compact ? " obg-help-compact" : "");
       dialog.dataset.obgHelpGame = gameId;
       dialog.innerHTML =
         '<div class="obg-help-head">'
         + '<strong class="obg-help-title"></strong>'
         + '<div class="obg-help-lang" role="group" aria-label="Language">'
-        + '<button type="button" data-obg-help-lang="zh">中文</button>'
-        + '<button type="button" data-obg-help-lang="en">EN</button>'
+        + '<button type="button" data-obg-help-lang="zh">' + (config.compact ? "中" : "中文") + '</button>'
+        + '<button type="button" data-obg-help-lang="en">' + (config.compact ? "英" : "EN") + '</button>'
         + "</div>"
         + '<button type="button" class="obg-help-close"></button>'
         + "</div>"

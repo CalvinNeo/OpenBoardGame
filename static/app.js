@@ -247,6 +247,22 @@ function renderGameState(data) {
     // room:state starts the load and replays the latest game:state once ready.
     return;
   }
+  if (gameType === "sea_salt_paper") {
+    if (typeof window.renderSeaSaltPaperGameState === "function") window.renderSeaSaltPaperGameState(data);
+    return;
+  }
+  if (gameType === "coup") {
+    if (typeof window.renderCoupGameState === "function") window.renderCoupGameState(data);
+    return;
+  }
+  if (gameType === "faraway") {
+    if (typeof window.renderFarawayGameState === "function") window.renderFarawayGameState(data);
+    return;
+  }
+  if (gameType === "kingdomino") {
+    if (typeof window.renderKingdominoGameState === "function") window.renderKingdominoGameState(data);
+    return;
+  }
   if (gameType === "codenames") {
     if (typeof renderCodenamesGameState === "function") renderCodenamesGameState(data);
     return;

@@ -1,9 +1,33 @@
 // Game assets are fetched only when entering that game. Keep URLs versioned when assets change.
 const GAME_ASSETS = {
+  "sea_salt_paper": {
+    "scripts": ["/static/games/sea_salt_paper.js?v=4"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/sea_salt_paper.css?v=4"],
+    "markup": "/static/games/sea_salt_paper.html?v=4",
+    "panel": "seaSaltPaperPanel", "panelTitle": "海盐折纸", "header": "showSeaSaltPaperHeaderActions"
+  },
+  "coup": {
+    "scripts": ["/static/games/coup.js?v=2"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/coup.css?v=1"],
+    "markup": "/static/games/coup.html?v=1",
+    "panel": "coupPanel", "panelTitle": "政变", "header": "showCoupHeaderActions"
+  },
+  "faraway": {
+    "scripts": ["/static/games/faraway.js?v=2"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/faraway.css?v=1"],
+    "markup": "/static/games/faraway.html?v=1",
+    "panel": "farawayPanel", "panelTitle": "遥远之地", "header": "showFarawayHeaderActions"
+  },
+  "kingdomino": {
+    "scripts": ["/static/games/kingdomino.js?v=2"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/kingdomino.css?v=1"],
+    "markup": "/static/games/kingdomino.html?v=1",
+    "panel": "kingdominoPanel", "panelTitle": "多米诺王国", "header": "showKingdominoHeaderActions"
+  },
   "codenames": {
-    "scripts": ["/static/games/codenames.js?v=1"],
-    "styles": ["/static/games/codenames.css?v=1"],
-    "markup": "/static/games/codenames.html?v=1",
+    "scripts": ["/static/games/codenames.js?v=4"],
+    "styles": ["/static/games/codenames.css?v=3"],
+    "markup": "/static/games/codenames.html?v=3",
     "panel": "codenamesPanel",
     "panelTitle": "Codenames",
     "header": "showCodenamesHeaderActions"
@@ -1232,11 +1256,13 @@ const GAME_ASSETS = {
     "markup": "/static/games/ark_nova.html?v=1"
   },
   "gaia_project": {
+    "markup": "/static/games/gaia_project.html?v=2",
     "scripts": [
-      "/static/games/gaia_project.js?v=gaia_v24"
+      "/static/games/gaia_project_help.js?v=2",
+      "/static/games/gaia_project.js?v=gaia_v26"
     ],
     "styles": [
-      "/static/gaia_project.css?v=gaia_v20"
+      "/static/gaia_project.css?v=gaia_v22"
     ],
     "panel": "gaiaProjectPanel",
     "panelTitle": "🌌 盖亚计划",

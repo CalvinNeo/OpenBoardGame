@@ -33,7 +33,37 @@ from game.cheaty_mages import (
     ACTION_SCHEMA as CHEATY_MAGES_ACTION_SCHEMA,
     CONFIG_SCHEMA as CHEATY_MAGES_CONFIG_SCHEMA,
 )
+from game.sea_salt_paper import SeaSaltPaperGame, ACTION_SCHEMA as SEA_SALT_PAPER_ACTION_SCHEMA, CONFIG_SCHEMA as SEA_SALT_PAPER_CONFIG_SCHEMA
+from game.coup import CoupGame, ACTION_SCHEMA as COUP_ACTION_SCHEMA, CONFIG_SCHEMA as COUP_CONFIG_SCHEMA
+from game.faraway import FarawayGame, ACTION_SCHEMA as FARAWAY_ACTION_SCHEMA, CONFIG_SCHEMA as FARAWAY_CONFIG_SCHEMA
+from game.kingdomino import KingdominoGame, ACTION_SCHEMA as KINGDOMINO_ACTION_SCHEMA, CONFIG_SCHEMA as KINGDOMINO_CONFIG_SCHEMA
 from game.acquire import AcquireGame
+from game.registry import GameDefinition, register_game
+
+register_game(GameDefinition(
+    game_id=SeaSaltPaperGame.game_id, name="Sea Salt & Paper", name_zh="海盐折纸",
+    min_players=SeaSaltPaperGame.min_players, max_players=SeaSaltPaperGame.max_players, turn_mode="turn",
+    action_schema=SEA_SALT_PAPER_ACTION_SCHEMA, config_schema=SEA_SALT_PAPER_CONFIG_SCHEMA,
+    module=SeaSaltPaperGame, serialize=SeaSaltPaperGame.serialize, deserialize=SeaSaltPaperGame.deserialize,
+))
+register_game(GameDefinition(
+    game_id=CoupGame.game_id, name="Coup", name_zh="政变",
+    min_players=CoupGame.min_players, max_players=CoupGame.max_players, turn_mode="turn",
+    action_schema=COUP_ACTION_SCHEMA, config_schema=COUP_CONFIG_SCHEMA,
+    module=CoupGame, serialize=CoupGame.serialize, deserialize=CoupGame.deserialize,
+))
+register_game(GameDefinition(
+    game_id=FarawayGame.game_id, name="Faraway", name_zh="遥远之地",
+    min_players=FarawayGame.min_players, max_players=FarawayGame.max_players, turn_mode="simultaneous",
+    action_schema=FARAWAY_ACTION_SCHEMA, config_schema=FARAWAY_CONFIG_SCHEMA,
+    module=FarawayGame, serialize=FarawayGame.serialize, deserialize=FarawayGame.deserialize,
+))
+register_game(GameDefinition(
+    game_id=KingdominoGame.game_id, name="Kingdomino", name_zh="多米诺王国",
+    min_players=KingdominoGame.min_players, max_players=KingdominoGame.max_players, turn_mode="turn",
+    action_schema=KINGDOMINO_ACTION_SCHEMA, config_schema=KINGDOMINO_CONFIG_SCHEMA,
+    module=KingdominoGame, serialize=KingdominoGame.serialize, deserialize=KingdominoGame.deserialize,
+))
 from game.challengers import ChallengersGame, ACTION_SCHEMA as CHALLENGERS_ACTION_SCHEMA, CONFIG_SCHEMA as CHALLENGERS_CONFIG_SCHEMA
 from game.dune_imperium import DuneImperiumGame, ACTION_SCHEMA as DUNE_IMPERIUM_ACTION_SCHEMA, CONFIG_SCHEMA as DUNE_IMPERIUM_CONFIG_SCHEMA
 from game.abraca_what import AbracaWhatGame
@@ -122,7 +152,6 @@ from game.eternal_decks_data import ACTION_SCHEMA as ETERNAL_DECKS_ACTION_SCHEMA
 from game.take_time_data import ACTION_SCHEMA as TAKE_TIME_ACTION_SCHEMA, CONFIG_SCHEMA as TAKE_TIME_CONFIG_SCHEMA
 from game.things_in_rings import ThingsInRingsGame
 from game.yahtzee import YahtzeeGame
-from game.registry import GameDefinition, register_game
 from game.town77 import Town77Game, ACTION_SCHEMA as TOWN77_ACTION_SCHEMA, CONFIG_SCHEMA as TOWN77_CONFIG_SCHEMA
 
 register_game(

@@ -691,6 +691,10 @@
                     <option value="factory_funner">Factory Funner · 工厂乐翻天 🤖</option>
                     <option value="for_northwood">For Northwood! · 为了北境森林</option>
                     <option value="town77">Town 77 · 七彩小镇</option>
+                    <option value="sea_salt_paper">Sea Salt &amp; Paper · 海盐折纸</option>
+                    <option value="coup">Coup · 政变</option>
+                    <option value="faraway">Faraway · 遥远之地</option>
+                    <option value="kingdomino">Kingdomino · 多米诺王国</option>
                     <option value="bag_of_chips">Bag of Chips · 来包洋芋片</option>
                     <option value="codenames">Codenames · 行动代号 🤖</option>
                     <option value="rummikub">Rummikub · 拉密 🤖</option>
@@ -1267,16 +1271,16 @@
             </div>
             <div class="panel-header-actions" id="forNorthwoodHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="town77HeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="seaSaltPaperHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="coupHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="farawayHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="kingdominoHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="bagOfChipsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="cockroachPokerHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="marrakechHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="machiKoroHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="thatsLifeHeaderActions" style="display: none;"></div>
-            <div class="panel-header-actions" id="gaiaProjectHeaderActions" style="display: none;">
-              <button id="gaiaProjectHelpBtn" type="button" aria-label="Open Help">? Help</button>
-              <button id="gaiaProjectHintBtn" type="button" aria-label="Show available actions">Hint</button>
-              <button id="gaiaProjectExplainBtn" type="button" aria-pressed="false">Explain</button>
-            </div>
+            <div class="panel-header-actions" id="gaiaProjectHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="blokusHeaderActions" style="display: none;">
               <button id="blokusHelpBtn" class="blokus-header-btn" type="button">Help</button>
               <button id="blokusExplainBtn" class="blokus-header-btn" type="button" aria-pressed="false">Explain</button>
@@ -1820,6 +1824,10 @@
             <div id="factoryFunnerPanel" class="hidden"></div>
             <div id="forNorthwoodPanel" class="hidden"></div>
             <div id="town77Panel" class="hidden"></div>
+            <div id="seaSaltPaperPanel" class="hidden"></div>
+            <div id="coupPanel" class="hidden"></div>
+            <div id="farawayPanel" class="hidden"></div>
+            <div id="kingdominoPanel" class="hidden"></div>
             <div id="cockroachPokerPanel" class="hidden"></div>
             <div id="marrakechPanel" class="hidden"></div>
             <div id="machiKoroPanel" class="hidden"></div>
@@ -1879,11 +1887,11 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=350" defer></script>
+  <script src="/static/game_assets.js?v=357" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
   <script src="/static/games/shared.js?v=app_v49" defer></script>
-  <script src="/static/games/shared_help.js?v=4" defer></script>
+  <script src="/static/games/shared_help.js?v=5" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
   <template id="startupsDialog"></template>
@@ -1922,7 +1930,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v79" defer></script>
-  <script src="/static/room.js?v=app_v124" defer></script>
+  <script src="/static/app.js?v=app_v80" defer></script>
+  <script src="/static/room.js?v=app_v125" defer></script>
 </body>
 </html>

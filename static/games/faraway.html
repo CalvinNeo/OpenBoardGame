@@ -1,0 +1,15 @@
+<template data-game-target="farawayHeaderActions" data-game-mode="contents">
+  <button id="farawayHelpBtn" type="button">Help</button>
+  <button id="farawayExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="farawayPanel" data-game-mode="contents">
+  <div id="farawayLobby" class="faraway-lobby"><p>TRAVEL FORWARD. REMEMBER BACKWARD.</p><h3>Faraway</h3><p>2–6 players · Ready up and use Start in Room Control.</p></div>
+  <div id="farawayTable" class="hidden">
+    <div class="faraway-top"><span id="farawayRound"></span><span id="farawayState" aria-live="polite"></span></div>
+    <div id="farawayBoard"></div>
+    <div id="farawayResults" data-sg-explain="review"></div>
+    <section aria-label="Players"><div id="farawayPlayers" class="faraway-players"></div></section>
+    <details class="faraway-journal"><summary>Table journal</summary><div id="farawayHistory"></div></details>
+  </div>
+  <div id="farawayTooltip" class="faraway-tip hidden" role="tooltip"></div>
+</template>

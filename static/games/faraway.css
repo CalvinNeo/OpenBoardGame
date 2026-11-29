@@ -1,0 +1,56 @@
+
+#farawayPanel { --sg-accent:#547d43; --sg-wash:#f0f4e7; color:#25343b; min-width:0; }
+#farawayHeaderActions { display:flex; flex-wrap:nowrap; gap:5px; }
+#farawayHeaderActions button { white-space:nowrap; }
+.faraway-lobby { padding:44px 12px; text-align:center; background:linear-gradient(135deg,var(--sg-wash),#fff); }
+.faraway-lobby h3 { font-size:clamp(24px,5vw,42px); color:var(--sg-accent); margin:8px 0; letter-spacing:.04em; }
+.faraway-lobby p { font-size:12px; }
+.faraway-top,.faraway-caption { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.faraway-top { padding:8px 0; color:var(--sg-accent); font-size:12px; font-weight:750; letter-spacing:.04em; }
+.faraway-caption { font-size:11px; color:#65737a; margin:10px 0 7px; }
+.faraway-caption h3 { font:inherit; font-weight:750; letter-spacing:.06em; margin:0; }
+.faraway-status { padding:9px 11px; border-left:3px solid var(--sg-accent); background:var(--sg-wash); font-size:13px; overflow-wrap:anywhere; }
+.faraway-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:7px; align-items:start; }
+.faraway-card { min-width:0; position:relative; display:flex; flex-direction:column; text-align:left; gap:7px; padding:10px; border:1px solid #ccd7da; border-top:4px solid var(--card-color,var(--sg-accent)); border-radius:9px; background:#fff; color:#26343a; overflow-wrap:anywhere; box-shadow:0 2px 6px #20394009; }
+button.faraway-card { width:100%; cursor:pointer; font:inherit; }
+.faraway-card[aria-pressed="true"] { outline:3px solid var(--sg-accent); outline-offset:-2px; background:var(--sg-wash); }
+.faraway-card:disabled { opacity:.7; cursor:default; }
+.faraway-card-top { display:flex; justify-content:space-between; gap:5px; font-size:11px; align-items:center; }
+.faraway-icon { font-size:29px; line-height:1.25; }
+.faraway-card-title { font-size:12px; font-weight:750; }
+.faraway-card small { font-size:11px; line-height:1.5; }
+.faraway-condition { border-top:1px solid #dce3e2; padding-top:5px; font-size:11px; }
+.faraway-reward { font-weight:750; color:var(--sg-accent); font-size:12px; }
+.faraway-inline { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 0; font-size:12px; }
+.faraway-inline button,.faraway-controls button { min-height:36px; padding:6px 10px; font-size:12px; white-space:normal; }
+.faraway-inline .primary,.faraway-controls .primary { background:var(--sg-accent); color:#fff; border-color:var(--sg-accent); }
+.faraway-players { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; margin-top:12px; }
+.faraway-player { min-width:0; border-top:2px solid var(--sg-accent); padding:8px 0; }
+.faraway-player h4 { margin:0 0 5px; display:flex; flex-wrap:wrap; gap:6px; font-size:13px; overflow-wrap:anywhere; }
+.faraway-player h4 strong { overflow-wrap:anywhere; min-width:0; }
+.faraway-player p { margin:5px 0; font-size:12px; overflow-wrap:anywhere; }
+.faraway-mini { display:flex; flex-wrap:wrap; gap:5px; font-size:12px; }
+.faraway-mini span { padding:4px 6px; background:var(--sg-wash); border-radius:5px; overflow-wrap:anywhere; }
+.faraway-review { border-top:2px solid var(--sg-accent); margin-top:12px; padding:10px 0; }
+.faraway-review h3 { font-size:16px; margin:0 0 8px; overflow-wrap:anywhere; }
+.faraway-review article { padding:7px 0; border-bottom:1px solid #dde4e4; font-size:12px; overflow-wrap:anywhere; }
+.faraway-review ul { padding-left:18px; margin:5px 0; }
+.faraway-journal { margin:12px 0; font-size:12px; }
+.faraway-journal>div { max-height:180px; overflow:auto; overflow-wrap:anywhere; }
+.faraway-tip { position:fixed; z-index:10020; max-width:min(300px,calc(100vw - 24px)); padding:9px 12px; background:#24343e; color:#fff; border-radius:7px; font-size:12px; pointer-events:none; box-shadow:0 5px 20px #0002; }
+#farawayPanel button:focus-visible { outline:3px solid var(--sg-accent); outline-offset:2px; }
+@media(max-width:600px) {
+ .faraway-cards { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+ .faraway-card { padding:7px; gap:5px; }
+ .faraway-players { grid-template-columns:1fr; }
+ .faraway-icon { font-size:25px; }
+ .faraway-card-title { font-size:11px; }
+ .faraway-top { font-size:11px; }
+}
+.faraway-journey { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:5px; }
+.faraway-journey .faraway-card { padding:7px; gap:5px; }
+.faraway-journey .faraway-card-top { font-size:13px; font-weight:800; }
+.faraway-player .faraway-cards { grid-template-columns:repeat(auto-fit,minmax(88px,1fr)); margin:7px 0; }
+.faraway-players { grid-template-columns:1fr; }
+@media(max-width:900px) { .faraway-journey { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(max-width:360px) { .faraway-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } .faraway-journey .faraway-card { padding:5px; } }

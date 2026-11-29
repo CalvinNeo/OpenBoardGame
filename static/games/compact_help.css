@@ -1,0 +1,63 @@
+.obg-help-dialog.obg-help-compact[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90dvh, 720px);
+}
+
+.obg-help-compact .obg-help-head {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 5px;
+  padding: 4px 8px;
+}
+
+.obg-help-compact .obg-help-title {
+  margin: 0;
+  font-size: 14px;
+}
+
+.obg-help-compact .obg-help-lang button,
+.obg-help-compact .obg-help-close {
+  min-height: 30px;
+  padding: 4px 9px;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.obg-help-compact .obg-help-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+  padding: 0;
+}
+
+.obg-help-compact .obg-help-tabs {
+  flex: 0 0 auto;
+  gap: 4px;
+  max-height: 76px;
+  margin: 0 8px;
+  padding: 5px 0;
+}
+
+.obg-help-compact .obg-help-tab {
+  min-height: 28px;
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.obg-help-compact .obg-help-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px 14px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .obg-help-dialog.obg-help-compact[open] {
+    max-height: 94dvh;
+  }
+}

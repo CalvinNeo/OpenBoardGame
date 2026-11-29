@@ -249,3 +249,26 @@ python -m unittest tests.test_frontend_script_names tests.test_frontend_style_as
 - **长文案双语化成本高**：ark_nova / terra_nova / kronologic 等，第 4 批只接入不强制全译。
 - **R3 文案需要游戏规则知识**：三句话必须准确，建议对照 `designs/` 下对应游戏的 taskxxx.md 撰写。
 - **工作区已有大量未提交改动**：动手前先理清 `git status`，避免与既有改动冲突。
+
+## 2026-11-30 四款短游戏的紧凑 Help
+
+### 范围与设计
+
+- 适用海盐折纸（`sea_salt_paper`）、政变（`coup`）、遥远之地（`faraway`）、多米诺王国（`kingdomino`）。四款配置显式设置 `compact: true`，其他游戏默认行为不变。
+- 中、英、Close 放在顶层标题栏右侧，不换行。实测头栏为 39px，按钮至少 30px 高；标题在空间不足时省略，不挤走控制按钮。
+- 独立按需样式 `static/games/compact_help.css` 只作用于 `.obg-help-compact`。对话框采用纵向 flex，头栏与页签不收缩，仅 `.obg-help-body` 滚动，正文手机字号仍为 15px。
+- 页签最小 28px 高，390／1024／1440px 为一行 39px，320px 海盐英文两行 71px，其余不超过 76px。多页签仍可在独立页签条内滚动，不扩大正文滚动范围。
+- 切换页签仅替换正文，保留页签条位置和激活状态，并将新正文滚到顶部。语言切换保留当前章节。Close 始终使用英文，Escape 保持原生关闭。
+- 不移动规则文本到主板，不改 Explain。海盐主板手机压缩的范围与验收见 `designs/task208.md`。
+
+### 文件与验收
+
+- 实现：`static/games/shared_help.js`、`static/games/compact_help.css`、`static/games/sea_salt_paper.js`、`static/games/coup.js`、`static/games/faraway.js`、`static/games/kingdomino.js`。
+- 集成：`static/game_assets.js` 注册四款共用的独立 CSS 并更新游戏脚本版本，`static/index.html` 更新 manifest 与共享 Help 版本；未修改公共 CSS。
+- 测试与文档：`tests/short_games_help.browser.cjs`、`tests/sea_salt_paper.browser.cjs`、本文件、`designs/task208.md`。
+- Chrome 320×568、390×844、1024×768、1440×900 验证四款全部中英章节：头栏控制靠右同行、紧凑高度、标题不挤占按钮、无页面横向滚动、正文独立滚动时头栏与页签坐标不变、切换章节从正文顶部阅读、Close／Escape。长正文压力测试只向测试 DOM 临时增加内容，未改游戏文案。
+- 四款四宽度截图目视复核通过，截图与尺寸记录在忽略目录 `tmp/short-games-help/`。无浏览器脚本异常。
+- `tests/short_games_help.browser.cjs`、`tests/sea_salt_paper.browser.cjs`、既有 `tests/shared_help.browser.cjs`（35／35）、`python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract`（13 项）、相关 JS 语法、四游戏 stub smoke 与 `git diff --check` 通过。非 compact 共享 Help 的原有手机大按钮和 Explain 行为保持回归通过。
+- 既有 `tests/game_assets.browser.cjs:50` 白名单失败仍存在，其只允许 `shared.js` 而首页原本还加载 `shared_help.js`、`shared_effects.js`。未修无关测试，故不宣称 DEV_GUIDE 全部验收或全仓测试通过；本次四款的实际按需加载已由专门浏览器回归验证。
+- 本次布局与交互检查遵循 `DEV_GUIDE.md`／`designs/task40.md`，但实体 iOS／Android、Safari、Windows 字体和辅助技术未实测。未重跑无关游戏的完整对局或游戏规则测试。
+- 本次未暂存 diff 的 `git diff --check` 通过。另行检查现有暂存区发现四款游戏的规则测试文件各有既有 EOF 空行警告，本次不改动这些规则测试或其暂存状态。

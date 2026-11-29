@@ -25,6 +25,10 @@ from game.for_sale import ForSaleGame
 from game.modern_art import ModernArtGame
 from game.cheaty_mages import CheatyMagesGame
 from game.acquire import AcquireGame
+from game.sea_salt_paper import SeaSaltPaperGame
+from game.coup import CoupGame
+from game.faraway import FarawayGame
+from game.kingdomino import KingdominoGame
 from game.abraca_what import AbracaWhatGame
 from game.age_of_war import AgeOfWarGame
 from game.ark_nova import ArkNovaGame
@@ -132,6 +136,10 @@ from game.werewolf import WerewolfGame
 from game import definitions as _definitions
 
 __all__ = [
+    "SeaSaltPaperGame",
+    "CoupGame",
+    "FarawayGame",
+    "KingdominoGame",
     "BagOfChipsGame",
     "CockroachPokerGame",
     "MarrakechGame",

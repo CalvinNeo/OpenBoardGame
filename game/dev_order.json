@@ -138,7 +138,11 @@
   "cockroach_poker": 137,
   "bohnanza": 138,
   "modern_art": 139,
-  "codenames": 140,
-  "bag_of_chips": 141,
-  "town77": 142
+  "bag_of_chips": 140,
+  "codenames": 141,
+  "town77": 142,
+  "coup": 143,
+  "kingdomino": 144,
+  "sea_salt_paper": 145,
+  "faraway": 146
 }

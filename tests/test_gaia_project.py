@@ -7,7 +7,7 @@ from game.gaia_project import (
     _gain, _metric, _neighbors, _pay, _power_value, _research, _start_round,
     action_options, build_cost, charge_power, distance, income_sources,
 )
-from game.gaia_project_data import ADVANCED, BOOSTERS, BUILDINGS, FACTIONS, FINALS, ROUND_TILES, TECHS, TRACKS
+from game.gaia_project_data import ADVANCED, BOOSTERS, BUILDINGS, FACTIONS, FINALS, POWER_ACTIONS, ROUND_TILES, TECHS, TRACKS
 
 
 def players(count=2):
@@ -57,6 +57,90 @@ class GaiaProjectTests(unittest.TestCase):
         self.assertEqual(first, Game.init_game({'seed':'test'}, players(4)))
         self.assertEqual(len(first['booster_market']), 7)
         self.assertEqual(sum(first['federation_supply'].values()), 17)
+
+    def test_all_ten_public_actions_remain_visible_with_server_reasons(self):
+        state = position()
+        player = state['players']['a']
+        player.update(power=[0, 0, 0], qic=0)
+        statuses = Game.get_public_view(state, 'a')['public_actions']
+        self.assertEqual([item['id'] for item in statuses], list(POWER_ACTIONS))
+        self.assertTrue(all(item['reason'] == 'resources' for item in statuses))
+        self.assertTrue(all(not item['available'] and not item['option_indices'] for item in statuses))
+        state['used_power'] = ['terraform_1']
+        status = next(item for item in Game.get_public_view(state, 'b')['public_actions'] if item['id'] == 'terraform_1')
+        self.assertEqual(status['reason'], 'used')
+        self.assertEqual(len(Game.get_public_view(state, 'spectator')['public_actions']), 10)
+
+    def test_public_action_options_point_to_exact_legal_choices(self):
+        state = position()
+        state['players']['a'].update(knowledge=0, ore=10, credits=20)
+        state['players']['a']['federations'] = [dict(token='points', green=False, source='board')]
+        view = Game.get_public_view(state, 'a')
+        self.assertTrue(all(status['available'] for status in view['public_actions']))
+        for status in view['public_actions']:
+            for index in status['option_indices']:
+                action = view['options'][index]['action']
+                self.assertEqual(action.get('source', action.get('action')), status['id'])
+                trial = copy.deepcopy(state)
+                self.act(trial, action)
+                self.assertIn(status['id'], trial['used_power'])
+                self.assertTrue(trial['main_done'])
+
+    def test_public_gain_cannot_be_taken_when_entire_reward_is_lost(self):
+        state = position()
+        self.reject(state, dict(type='power_action', action='knowledge_3'))
+        status = next(item for item in Game.get_public_view(state, 'a')['public_actions'] if item['id'] == 'knowledge_3')
+        self.assertEqual(status['reason'], 'capacity')
+        state['players']['a']['knowledge'] = 14
+        self.act(state, dict(type='power_action', action='knowledge_3'))
+        self.assertEqual(state['players']['a']['knowledge'], 15)
+        self.assertEqual(state['players']['a']['power'][2], 1)
+
+    def test_public_actions_reset_only_after_round_acknowledgement(self):
+        state = position()
+        state.update(phase='round_end', used_power=['ore_2'], passed=['a', 'b'])
+        self.act(state, dict(type='next_round'))
+        self.assertEqual(state['used_power'], ['ore_2'])
+        self.act(state, dict(type='next_round'), 'b')
+        self.assertEqual(state['used_power'], [])
+
+    def test_bescods_standard_start_has_one_knowledge(self):
+        state = Game.init_game({'seed': 96}, players())
+        self.act(state, dict(type='choose_faction', faction='bescods'))
+        self.assertEqual(state['players']['a']['knowledge'], 1)
+
+    def test_nevlas_mixed_conversion_spends_double_power_together(self):
+        state = position(('nevlas', 'xenos'))
+        action = dict(type='convert', conversion='nevlas_ore_credits')
+        self.reject(state, action)
+        state['board']['0:0']['buildings']['a'] = 'institute'
+        state['players']['a'].update(ore=0, credits=0, power=[0, 0, 2])
+        self.act(state, action)
+        self.assertEqual(state['players']['a']['power'], [2, 0, 0])
+        self.assertEqual(state['players']['a']['ore'], 1)
+        self.assertEqual(state['players']['a']['credits'], 1)
+        self.assertFalse(state['main_done'])
+
+    def test_qic_rescore_does_not_gain_flip_or_score_a_new_federation(self):
+        for green in (True, False):
+            state = position()
+            state['round_tiles'][0] = 'federation'
+            state['players']['a']['federations'] = [dict(token='ore', green=green, source='board')]
+            state['players']['a']['ore'] = 0
+            self.act(state, dict(type='power_action', action='rescore', token_index=0))
+            self.assertEqual(state['players']['a']['vp'], 17)
+            self.assertEqual(state['players']['a']['ore'], 2)
+            self.assertEqual(state['players']['a']['federations'], [dict(token='ore', green=green, source='board')])
+            self.assertEqual(state['players']['a']['qic'], 7)
+
+    def test_public_terraforming_pays_build_cost_and_cannot_be_reused(self):
+        state = position()
+        self.act(state, dict(type='build', hex='1:0', source='terraform_1'))
+        self.assertEqual(state['players']['a']['power'], [7, 4, 5])
+        self.assertEqual(state['players']['a']['ore'], 14)
+        self.assertEqual(state['players']['a']['credits'], 28)
+        state.update(main_done=False, pending=[])
+        self.reject(state, dict(type='build', hex='0:1', source='terraform_1'))
 
     def test_standard_maps_have_connected_unique_hexes(self):
         for count, total in [(2,133),(3,190),(4,190)]:

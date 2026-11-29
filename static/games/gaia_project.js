@@ -37,6 +37,10 @@
   let hintHideTimer = null;
   let hintGesture = null;
   let consumedHintTap = null;
+  const rules = window.gaiaProjectRules;
+  let rulesLanguage = 'zh';
+  let helpSection = 'start';
+  let publicAction = null;
   // Token art follows the physical components: yellow credit discs, white ore cubes, blue knowledge discs,
   // green Q.I.C. cubes, magenta power discs, brown VP squares, hexagonal Gaiaformers, the purple Brainstone
   // and shield-shaped federation tokens. Numbers sit inside the token like the printed icons.
@@ -76,25 +80,25 @@
   };
   const building = (kind, fill, size = '') => `<svg class="gaia-bd ${size}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="color:${fill}"><use href="#gbd-${kind}"/></svg>`;
   const hintDefinitions = {
-    credits: ['信用点 · 黄色圆片', '用于建造和升级建筑。最多储存 30；终局可计入剩余资源得分。'],
+    credits: ['信用点 · 黄色圆片', '用于建造和升级建筑，最多储存 30。终局时，剩余信用点会计入资源得分。'],
     ore: ['矿石 · 白色方块', '用于建造、升级和地形改造。最多储存 15。'],
     knowledge: ['知识 · 蓝色圆片', '通常支付 4 知识推进一级研究。最多储存 15。'],
     qic: ['QIC · 绿色量子智能方块', '可延长一次行动的航程、使盖亚星适居，或支付公共 QIC 行动。'],
     vp: ['胜利点 VP · 棕色方牌', '方牌中的数字是分数。通过建设、研究和计分目标得分，终局总分最高者获胜。'],
-    power: ['能量费用 · 紫红圆片', '支付能量行动或资源兑换的费用；从 III 碗消费，使用后回到 I 碗。'],
-    tokens: ['能量枚数 · 紫红圆片 +', '表示实体能量的数量；获得新能量时放入 I 碗。它与充能次数不同。'],
+    power: ['能量费用 · 紫红圆片', '用于支付能量行动或资源兑换的费用。从 III 碗消费后，能量会回到 I 碗。'],
+    tokens: ['能量枚数 · 紫红圆片 +', '表示实体能量的数量。获得新能量时将它放入 I 碗，这与移动已有能量的充能不同。'],
     charge: ['充能 · 带弧形箭头的紫红圆片', '表示移动能量的次数：先 I → II，I 碗空后再 II → III。'],
-    token_iii: ['III 碗能量 · 紫红圆片', '这里按实体能量枚数计算；内华拉人可将其移至盖亚区换取知识。'],
+    token_iii: ['III 碗能量 · 紫红圆片', '这里按实体能量枚数计算。内华拉人可将其移至盖亚区换取知识。'],
     gaiaformers: ['盖亚改造器 · 雪花六边形', '用于将紫色超维星转为盖亚星。状态栏数字表示当前可以派出的数量。'],
-    bowl_i: ['I 碗 · 待充能', '普通能量枚数。充能时先从这里移到 II 碗；不能直接消费。'],
-    bowl_ii: ['II 碗 · 充能中', '普通能量枚数。I 碗空后可充至 III 碗；也可燃烧两枚，将其中一枚升至 III。'],
-    bowl_iii: ['III 碗 · 可用能量', '普通能量枚数。可支付能量行动或资源兑换，使用后回到 I 碗；脑石另记。'],
-    gaia_bowl: ['盖亚区 · 暂存能量', '暂存于盖亚区的普通能量，当前不能消费；通常在下轮盖亚阶段返回能量碗。'],
-    brain: ['脑石 · 紫色宝石', '塔克隆人的特殊能量。显示所在能量碗；按一枚移动，在 III 碗消费时值 3 能量。'],
+    bowl_i: ['I 碗 · 待充能', '显示普通能量枚数。这里的能量不能直接消费，充能时会先移到 II 碗。'],
+    bowl_ii: ['II 碗 · 充能中', '显示普通能量枚数。I 碗空后才能将它们充至 III 碗，也可燃烧两枚，将其中一枚升至 III 碗。'],
+    bowl_iii: ['III 碗 · 可用能量', '显示可支付能量行动或兑换资源的普通能量枚数。消费后回到 I 碗，脑石另行记录。'],
+    gaia_bowl: ['盖亚区 · 暂存能量', '这里暂存的普通能量当前不能消费，通常会在下轮盖亚阶段返回能量碗。'],
+    brain: ['脑石 · 紫色宝石', '塔克隆人的特殊能量，显示其所在能量碗。充能时按一枚移动，在 III 碗消费时则值 3 能量。'],
     green_federation: ['绿色联邦标记 · 绿面盾牌', '尚未使用的资格：翻至灰面可获取高级科技或进入研究第 5 级，每次分别消耗一枚。'],
-    gray_federation: ['灰色联邦标记 · 灰面盾牌', '不能再用于获取高级科技或进入研究第 5 级；仍计入联邦数量，可重算标记奖励。'],
+    gray_federation: ['灰色联邦标记 · 灰面盾牌', '已不能用于获取高级科技或进入研究第 5 级，但仍计入联邦标记数量，也可用公共行动重算它的奖励。'],
     objective: ['终局目标', '终局按此指标排名得分。两人局中的“中立”数字是参与排名的虚拟第三位玩家。'],
-    seat: ['玩家标记', '数字对应玩家席位，颜色对应母星；标记所在格表示该玩家的研究等级。'],
+    seat: ['玩家标记', '数字对应玩家席位，颜色对应母星。标记所在格表示该玩家的研究等级。'],
     structure: ['建筑', '建筑剪影按玩家颜色显示：小屋矿场、尖顶交易站、圆顶研究所、宽楼行星学院、高塔学院、六边形空间站。'],
   };
   const resourceNames = Object.fromEntries(Object.entries(hintDefinitions).map(([key, value]) => [key, value[0].split(' · ')[0]]));
@@ -103,18 +107,19 @@
   const phaseNames = {faction: '选择种族', placement: '放置起始建筑', booster: '选择首轮推进器', income: '领取收入', gaia: '盖亚阶段', action: '行动阶段', round_end: '轮末回顾', game_over: '终局'};
   const mainLabels = {academy: '大学行动', bescods: '最低轨道研究', ambas: '交换行星学院', firaks: '降级研究所', ivits: '放置空间站', knowledge_3: '获得 3 知识', knowledge_2: '获得 2 知识', ore_2: '获得 2 矿石', credits_7: '获得 7 信用点', tokens_2: '获得 2 能量', tech: '获取科技', rescore: '重算联邦', diversity: '星球种类计分'};
   const explainText = {
-    map: '点击星球查看它的类型、建筑与当前可执行行动。高亮边框表示有合法行动。建筑按玩家颜色显示剪影，下方数字是玩家席位：小屋矿场、尖顶交易站、圆顶研究所、宽楼行星学院、高塔学院、六边形空间站；雪花六边形是盖亚改造器。拖动平移星图，使用 Zoom 按钮缩放。手机在地图内滑动只平移星图，在地图外滑动可滚动页面。',
+    map: '点击星球查看它的类型、建筑与当前可执行行动，高亮边框表示有合法行动。建筑剪影按玩家颜色显示，下方数字对应玩家席位。小屋代表矿场，尖顶代表交易站，圆顶代表研究所，宽楼代表行星学院，高塔代表大学，六边形代表空间站。雪花六边形是盖亚改造器。在地图内拖动可以平移星图，使用 Zoom 按钮可以缩放。手机在地图内滑动只平移星图，在地图外滑动则滚动页面。',
     research: '研究通常花费 4 点知识。研究轨道从 2 级推进到 3 级时，还会自动充能 3 次。推进到 5 级需要翻开一枚绿色联邦标记，而且每条轨道只能有一名玩家到达 5 级。经济和科学轨道到达 5 级时会给一次性奖励，之后不再提供 4 级的每轮收入。',
-    technology: '升级研究所、大学或行星学院可以获得科技，也可以用 4 QIC 的公共行动获得科技，伊塔星人的学院能力也能获得科技。高级科技要求对应轨道至少 4 级，并且你要有一枚绿色联邦标记和一张尚未被覆盖的基础科技。拿到高级科技和推进到 5 级时，各自都会翻开一枚绿色联邦标记。',
-    federation: '选择自己的建筑及连接它们的空白太空格。通常力量需达到 7（异星学院为 6），用尽量少的卫星连接；不能与已有联邦接触。每颗卫星弃一枚能量，蜂人改花 1 QIC 并扩张同一联邦。相邻建筑自动纳入。',
-    free: '自由行动可在自己的主行动前后进行。转换不会结束回合；燃烧需要 II 碗两枚能量，弃一枚、另一枚升至 III。选择数量可把一次能量消费的收益合并，适用于脑石或双倍能量。',
-    pass: '按当前推进器和高级科技获得放弃分，然后选择市场中的另一张推进器。新推进器在下一轮生效。最先放弃者成为下轮起始玩家；第六轮不再领取新推进器。',
-    power: '公共能量／QIC 行动每轮全桌只能使用一次。地形改造行动需通过星球的建矿选项同时完成；不可先拿改造步数以后再用。',
+    technology: '升级研究所或大学可以获得科技，行星学院本身不提供科技。也可以用 4 QIC 的公共行动获得科技，伊塔星人的学院能力也能获得科技。高级科技要求对应轨道至少 4 级，并且你要有一枚绿色联邦标记和一张尚未被覆盖的基础科技。拿到高级科技和推进到 5 级时，各自都会翻开一枚绿色联邦标记。',
+    federation: '选择自己的建筑及连接它们的空白太空格。通常力量需达到 7，建成异星人行星学院后则只需 6。连接时必须使用最少必要卫星，而且普通新联邦不能接触旧联邦。每颗卫星弃一枚能量，蜂人改花 1 QIC 并扩张同一联邦。直接相邻的自有建筑会自动纳入。',
+    free: '自己的主行动前后都可以执行自由行动，资源转换不会结束回合。燃烧需要 II 碗有两枚普通能量，弃掉一枚，再将另一枚升至 III 碗。选择数量可以合并同一种转换的支付，避免浪费脑石或双倍能量的价值。内华拉人建成行星学院后，还可以一次兑换 1 矿石和 1 信用点。',
+    pass: '先按当前推进器和高级科技获得放弃分，再选择市场中的另一张推进器。新推进器在下一轮生效，最先放弃者成为下轮起始玩家。第六轮不再领取新推进器。',
+    power: '七个能量行动和三个 QIC 行动是全桌共享的十个格子，每个格子每轮最多使用一次。地形改造行动必须在同一主行动中选定星球并建矿，不能先拿改造步数留待以后使用。使用标记会在所有玩家确认进入下一轮后重置。',
+    actions: '在此处理响应、收入、自由转换与特殊行动。建造在 Galaxy，研究在 Research，选择科技在 Technology。Galaxy 的公共行动板始终展示全部十种行动及禁用原因。',
     next: '主行动结束后可继续自由行动，再 End Turn。轮末必须所有玩家确认 Next Round 后才发下一轮收入。',
-    player: '资源和研究均为公开信息。收入预览反映当前建筑、推进器和未覆盖科技；最高信用点 30、矿石与知识 15。盖亚区与三碗分开记录。',
-    decision: '先处理当前选择，再继续主回合。邻居被动充能按照自己的邻近建筑力量，花费实际充能减 1 VP；不能主动选择少充，只能接受或拒绝。',
+    player: '资源和研究均为公开信息。Income 可以查看当前种族、建筑、研究、推进器和未覆盖科技提供的固定收入。信用点上限为 30，矿石与知识上限均为 15。盖亚区与三个能量碗分开记录。',
+    decision: '先处理当前选择，再继续主回合。邻居被动充能由接收方附近力量最大的建筑决定，第一点充能免费，之后每点花费 1 VP。在能量碗容量和 VP 允许的范围内，只能接受可获得的全部充能或拒绝，不能主动选择更少。',
     faction: '依座次选种族，同一母星颜色不能重复。常驻能力立即生效，学院能力须建成行星学院。选择后需要在母星上放置初始建筑。',
-    booster: '推进器提供本轮收入；有些还有一次特殊行动或放弃计分。开局逆序选择，之后在放弃时更换。',
+    booster: '推进器提供本轮收入，有些还提供每轮一次的特殊行动或放弃计分。开局时逆序选择，之后在放弃时更换。',
     income: '能量收入按每个收入图标作为一个整体领取。可以选择先充能或先新增能量，以免浪费充能。',
   };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -131,11 +136,11 @@
     const delta = Math.abs(wheel.indexOf(planet) - wheel.indexOf(home));
     return Math.min(delta, wheel.length - delta);
   };
-  const hintAttributes = (key, label = '') => `data-gaia-hint-key="${key}" data-gaia-hint="${esc(hintDefinitions[key][1])}" data-gaia-hint-name="${esc(key === 'seat' && label ? label : hintDefinitions[key][0])}" aria-label="${esc(label || hintDefinitions[key][0])}" data-gaia-explain="${esc(hintDefinitions[key].join('：'))}"`;
+  const hintAttributes = (key, label = '') => `data-gaia-hint-key="${key}" data-gaia-hint="${esc(hintDefinitions[key][1])}" data-gaia-hint-name="${esc(key === 'seat' && label ? label : hintDefinitions[key][0])}" aria-label="${esc(label || hintDefinitions[key][0])}" data-gaia-explain="${esc(hintDefinitions[key].join('：'))}" data-gaia-explain-en="${esc(rules.hints[key]?.join(': ') || label)}"`;
   const hint = (key, html, label = '', extraClass = '') => `<span class="gaia-hint-target ${extraClass}" ${hintAttributes(key, label)}>${html}</span>`;
   const resources = data => Object.entries(data || {}).filter(([k, n]) => tokenSymbols[k] && typeof n === 'number' && n).map(([k, n]) => hint(k, token(k, n), `${resourceNames[k]} ${n}`, 'gaia-tk-wrap')).join(' ');
-  const info = kind => `data-gaia-explain="${esc(explainText[kind] || kind)}"`;
-  const button = (label, command, extra = '', explanation = '') => `<button type="button" data-gaia-command="${command}" ${extra} ${explanation ? info(explanation) : ''}>${label}</button>`;
+  const info = (kind, english = '') => `data-gaia-explain="${esc(explainText[kind] || kind)}" data-gaia-explain-en="${esc(english || rules.categories[kind] || kind)}"`;
+  const button = (label, command, extra = '', explanation = '', english = '') => `<button type="button" data-gaia-command="${command}" ${extra} ${explanation ? info(explanation, english) : ''}>${label}</button>`;
   const activeOptions = () => view?.options || [];
   const gaiaImmediateActionTypes = new Set(['place_initial', 'end_turn', 'next_round', 'leech']);
   const gaiaNeedsConfirmation = option => option && !gaiaImmediateActionTypes.has(option.action.type);
@@ -167,7 +172,7 @@
       '航程是 1。你可以把新矿场建在距离自己建筑不超过 1 的位置。',
       '航程仍是 1。推进到这一级时会立即获得 1 QIC。',
       '航程提升到 2。你可以把新矿场建到距离自己建筑 2 格的位置。',
-      '航程仍是 2。推进到这一级时会立即获得 1 QIC。',
+      '航程仍是 2。推进到这一级时会立即获得 1 QIC，并充能 3 次。',
       '航程提升到 3。你可以把新矿场建到距离自己建筑 3 格的位置。',
       '航程提升到 4。推进到这一级时会立即获得失落星球的殖民机会。',
     ],
@@ -175,7 +180,7 @@
       '人工智能轨道还没有提供额外 QIC。',
       '推进到这一级时会立即获得 1 QIC。',
       '推进到这一级时会立即获得 1 QIC。',
-      '推进到这一级时会立即获得 2 QIC。',
+      '推进到这一级时会立即获得 2 QIC，并充能 3 次。',
       '推进到这一级时会立即获得 2 QIC。',
       '推进到这一级时会立即获得 4 QIC。',
     ],
@@ -183,7 +188,7 @@
       '盖亚计划还没有解锁。你需要先推进盖亚计划轨道。',
       '达到 1 级后，每次盖亚计划需要把 6 枚能量送入盖亚区。推进到这一级时会立即获得 1 个盖亚改造器。',
       '达到 2 级后，每次盖亚计划仍需要 6 枚能量。推进到这一级时会立即获得 3 枚能量。',
-      '达到 3 级后，每次盖亚计划只需要 4 枚能量。推进到这一级时会再获得 1 个盖亚改造器。',
+      '达到 3 级后，每次盖亚计划只需要 4 枚能量。推进到这一级时会再获得 1 个盖亚改造器，并充能 3 次。',
       '达到 4 级后，每次盖亚计划只需要 3 枚能量。推进到这一级时会再获得 1 个盖亚改造器。',
       '达到 5 级后，每次盖亚计划需要 3 枚能量。推进到这一级时会立即获得 4 VP，并按你已经殖民的盖亚星数量再获得同样多的 VP。',
     ],
@@ -191,7 +196,7 @@
       '经济轨道还没有提供额外收入。',
       '从下一次收入阶段开始，每轮获得 2 个信用点和 1 次充能。',
       '从下一次收入阶段开始，每轮获得 2 个信用点、1 个矿石和 2 次充能。',
-      '从下一次收入阶段开始，每轮获得 3 个信用点、1 个矿石和 3 次充能。',
+      '从下一次收入阶段开始，每轮获得 3 个信用点、1 个矿石和 3 次充能。推进到这一级时还会立即充能 3 次。',
       '从下一次收入阶段开始，每轮获得 4 个信用点、2 个矿石和 4 次充能。',
       '推进到这一级时立即获得 6 个信用点、3 个矿石和 6 次充能。达到 5 级后不再领取经济轨道的每轮收入。',
     ],
@@ -199,7 +204,7 @@
       '科学轨道还没有提供额外知识收入。',
       '从下一次收入阶段开始，每轮获得 1 点知识。',
       '从下一次收入阶段开始，每轮获得 2 点知识。',
-      '从下一次收入阶段开始，每轮获得 3 点知识。',
+      '从下一次收入阶段开始，每轮获得 3 点知识。推进到这一级时还会立即充能 3 次。',
       '从下一次收入阶段开始，每轮获得 4 点知识。',
       '推进到这一级时立即获得 9 点知识。达到 5 级后不再领取科学轨道的每轮收入。',
     ],
@@ -239,6 +244,29 @@
     const kind = advanced ? '高级科技' : '基础科技';
     return `${kind}「${defs()[advanced ? 'advanced' : 'techs'][id]?.name || id}」：${technologyExplanations[id] || '这张科技的具体效果目前没有可用说明。'}`;
   };
+  const resourceText = (data, english = false) => Object.entries(data || {}).filter(([, amount]) => amount).map(([key, amount]) => `${amount} ${english ? {credits:'credits', ore:'ore', knowledge:'knowledge', qic:'QIC', power:'power', tokens:'power tokens', vp:'VP', gaiaformers:'Gaiaformers', token_iii:'tokens from III'}[key] || key : resourceNames[key] || key}`).join(' + ');
+  function optionExplanation(option, english = false) {
+    const action = option.action;
+    const spec = defs().techs[action.tile] || defs().advanced[action.tile];
+    let text = english ? rules.categories[option.category] || '' : explainText[option.category] || '';
+    if (action.type === 'power_action') text = rules.actions[action.action][english ? 3 : 2];
+    if (action.type === 'build') text = english
+      ? `Build a mine on ${action.hex}. ${rules.actions[action.source]?.[3] || 'Pay the displayed total, including terraforming, habitability and extra range.'}`
+      : `在 ${action.hex} 建造矿场。${rules.actions[action.source]?.[2] || '显示的总费用包括建矿、改造、适居及额外航程费用。'}`;
+    if (action.type === 'upgrade') text = english ? `Upgrade the structure at ${action.hex} to ${action.building.replaceAll('_', ' ')}. ${rules.categories.technology}` : `将 ${action.hex} 升级为${defs().buildings[action.building].name}。${explainText.technology}`;
+    if (action.type === 'convert') text = english ? `Free action: exchange ${resourceText(option.cost, true)} for ${resourceText(option.gain, true)} per unit. Batch quantity is paid together. This does not use your main action.` : `自由行动：每份支付 ${resourceText(option.cost)}，获得 ${resourceText(option.gain)}。可选择数量合并支付，不消耗主行动。`;
+    if (action.type === 'research' || action.type === 'choose_track') text = english ? rules.research[action.track][me().research[action.track] + 1] : researchLevelExplain(action.track, me().research[action.track] + 1);
+    if (spec) text = english ? `${rules.technologies[action.tile]} ${rules.categories.technology}` : `${technologyExplain(action.tile, !!defs().advanced[action.tile])}${action.cover ? `覆盖「${defs().techs[action.cover].name}」，其持续效果停止。` : ''}${explainText.technology}`;
+    if (action.type === 'choose_faction') text = english ? rules.factions[action.faction].join(' ') : `${rules.factionDescriptions[action.faction][0]} 行星学院：${rules.factionDescriptions[action.faction][1]}`;
+    if (action.type === 'special') {
+      const effect = rules.technologies[action.action];
+      const specialSpec = defs().techs[action.action] || defs().advanced[action.action];
+      text = english ? effect || (action.action === 'academy' ? (me().faction === 'bal_taks' ? 'Gain 4 credits.' : 'Gain 1 QIC.') : rules.factions[me().faction]?.join(' ')) : specialSpec ? technologyExplain(action.action, !!defs().advanced[action.action]) : action.action === 'academy' ? (me().faction === 'bal_taks' ? '获得 4 信用点。' : '获得 1 QIC。') : rules.factionDescriptions[me().faction].join(' ');
+    }
+    if (action.type === 'end_turn') text = english ? 'End this turn after your main action and optional free actions. You may act again later this round. This is not passing.' : '完成主行动及所需自由行动后结束本回合。之后本轮仍可再次行动，这不是放弃本轮。';
+    if (action.type === 'next_round') text = english ? 'Confirm the round summary. Only after all players confirm will next-round income begin.' : '确认本轮回顾，所有人确认后才开始下一轮收入，不会额外弹出确认。';
+    return `${text || (english ? 'Resolve the selected game decision.' : '处理当前选项。')}${Object.values(option.cost || {}).some(Boolean) ? (english ? ` Total cost: ${resourceText(option.cost, true)}.` : ` 总费用：${resourceText(option.cost)}。`) : ''}`;
+  }
   const optionLabel = o => {
     const a = o.action;
     if (a.type === 'convert') return `${resources(o.cost)} → ${resources(o.gain)}`;
@@ -253,7 +281,7 @@
   function optionButton(o, index, full = false) {
     const description = o.action.booster ? specText(defs().boosters[o.action.booster]) : o.action.tile ? specText(defs().techs[o.action.tile] || defs().advanced[o.action.tile]) : '';
     const cost = o.action.type === 'convert' ? '' : resources(o.cost);
-    return `<button type="button" class="gaia-option${selectedOption === index ? ' selected' : ''}" data-gaia-option="${index}" ${info(o.category)}><strong>${optionLabel(o)}</strong>${cost ? `<small>${cost}</small>` : ''}${(full || description) && description ? `<small>${description}</small>` : ''}</button>`;
+    return `<button type="button" class="gaia-option${selectedOption === index ? ' selected' : ''}" data-gaia-option="${index}" ${info(optionExplanation(o), optionExplanation(o, true))}><strong>${optionLabel(o)}</strong>${cost ? `<small>${cost}</small>` : ''}${(full || description) && description ? `<small>${description}</small>` : ''}</button>`;
   }
   function boosterSpecialText(special) {
     if (special === 'range') return '特殊行动：航程 +3 建矿／盖亚';
@@ -392,37 +420,106 @@
     explainButton?.setAttribute('aria-pressed', String(on));
   }
   function closeModal() {
+    if (!modal) return;
     modal?.remove(); modal = null;
     if (previousFocus?.isConnected) previousFocus.focus();
   }
-  function openModal(title, html) {
+  function openModal(title, html, bilingual = false) {
     hideHint();
     closeModal();
     previousFocus = document.activeElement;
-    modal = document.createElement('div');
-    modal.className = 'gaia-modal';
-    modal.innerHTML = `<section class="gaia-dialog" role="dialog" aria-modal="true" aria-labelledby="gaiaDialogTitle"><header><h2 id="gaiaDialogTitle">${esc(title)}</h2><button type="button" data-gaia-close>Close</button></header><div class="gaia-dialog-body">${html}</div></section>`;
+    modal = document.getElementById('gaiaProjectDialogTemplate').content.firstElementChild.cloneNode(true);
+    modal.querySelector('#gaiaDialogTitle').textContent = title;
+    modal.querySelector('.gaia-rules-language').innerHTML = bilingual ? languageButtons() : '';
+    modal.querySelector('.gaia-dialog-body').innerHTML = html;
     document.body.appendChild(modal);
     modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-gaia-close]')) closeModal(); });
     modal.querySelector('button').focus();
   }
   function showHelp() {
     setExplain(false);
-    const factions = view ? Object.values(defs().factions).map(f => `<details><summary>${esc(f.name)}</summary><p>${esc(f.ability)}</p><p>行星学院：${esc(f.institute)}</p></details>`).join('') : '';
-    const legend = ['credits', 'ore', 'knowledge', 'qic', 'power', 'charge', 'tokens', 'vp', 'gaiaformers', 'brain', 'green_federation', 'gray_federation'].map(key => `<span class="gaia-legend-item">${token(key, ['credits', 'ore', 'knowledge', 'qic', 'power', 'charge', 'tokens', 'vp', 'gaiaformers'].includes(key) ? 1 : '')} ${esc(hintDefinitions[key][0])}</span>`).join('');
-    const structures = ['mine', 'trading_station', 'lab', 'institute', 'academy_knowledge', 'station'].map(kind => `<span class="gaia-legend-item">${building(kind, '#9ecbff')} ${esc(defs().buildings[kind].name)}</span>`).join('');
-    openModal('Gaia Project · Help', `
-      <p>2–4 人 · 基础版 · 六轮竞争。通过殖民、研究、科技、联邦和每轮目标获得最多 VP${token('vp')}；并列共同获胜。</p>
-      <h3>标记图例</h3><div class="gaia-legend-grid">${legend}</div><div class="gaia-legend-grid">${structures}</div>
-      <h3>开局与六轮</h3><p>选种族 → 蛇形放置两座矿场 → 逆序选推进器。异星人额外放第三矿，蜂人最后放一座学院。每轮依次领取收入、完成上轮盖亚计划、轮流行动，直到所有人放弃。轮末全员点击 <b>Next Round</b> 后才继续。</p>
-      <h3>每回合一个主行动</h3><p>点击地图上的星球建矿、升级或启动盖亚计划；切换 Research 科研，或使用公共／特殊行动。主行动后仍能转换资源，然后 <b>End Turn</b>（直接执行）。需要确认的选择会显示 <b>Confirm</b>；起始放置和 <b>Next Round</b> 也会直接执行；点击空白或 Esc 取消当前选择。</p>
-      <p>矿场：1 矿石${token('ore')} + 2 信用点${token('credits')}，另付改造与航程费用。普通星球按母星轮计算改造步数；每步初始 3 矿石，研究后降至 2／1。每花 1 QIC${token('qic')}，单次航程增加 2。绿星另付 1 QIC；自己改造器处免适居费且自动可达。</p>
-      <p>矿场→交易站：2 矿石 + 6 信用点，有对手建筑两格内则只需 3 信用点。交易站→研究所：3 矿石 + 5 信用点；交易站→学院：4 矿石 + 6 信用点；研究所→大学：6 矿石 + 6 信用点。研究所／大学获得一块科技。</p>
-      <h3>盖亚与能量</h3><p>超维星必须先派改造器${token('gaiaformers')}；从能量碗转移 6／4／3 枚能量${token('power')}到盖亚区，下轮收入之后完成改造。能量归还，改造器保留在星球上，直到建矿才收回。第六轮启动的计划不会完成。</p><p>${explainText.free}</p><p>邻居两格内建造／升级时，可按自己最高建筑力量充能${token('charge')}，花费充能数减 1 VP。必须全充或拒绝，仅在能量容量／VP 不足时减量。已经放弃也可接受充能。</p>
-      <h3>研究、科技、联邦</h3><p>${explainText.research}</p><p>${explainText.technology}</p><p>${explainText.federation}</p>
-      <h3>放弃与终局</h3><p>${explainText.pass}</p><p>六轮结束后，两个终局目标各按 18／12／6／0 VP 排名，并列均分所占名次；两人局加入印刷目标上的中立值。每条研究轨道从第三级起，每级 4 VP；剩余信用点、矿石、知识合计每 3 个换 1 VP。</p>
-      <h3>本实现</h3><p>使用基础版标准七／十扇区地图与自由选族、普通起始放置；默认固定座次、首个放弃者下轮先手。支持 14 种族、全部基础科技／高级科技池与六轮结算。机器人为普通玩家规则下的练习对手；不包含单人 Automa、扩展和种族竞价。</p>
-      <p><a href="https://www.feuerland-spiele.de/fileadmin/game/Gaia_Project/GAIA_PROJECT_EN_rules_Web.pdf" target="_blank" rel="noopener">Official rulebook</a></p><h3>种族能力</h3>${factions}`);
+    const english = rulesLanguage === 'en';
+    const section = rules.sections.find(entry => entry[0] === helpSection) || rules.sections[0];
+    const paragraphs = entries => entries.map(([title, body]) => `<h3>${esc(title)}</h3><p>${esc(body)}</p>`).join('');
+    let content = paragraphs(section[english ? 4 : 3]);
+    if (helpSection === 'start') {
+      content += `<h3>${english ? 'Resource legend' : '资源图例'}</h3><div class="gaia-help-legend">${['credits','ore','knowledge','qic','power','charge','tokens','vp','gaiaformers','brain','green_federation','gray_federation'].map(key => `<div><strong>${esc((english ? rules.hints : hintDefinitions)[key][0])} (${token(key)})</strong><p>${esc((english ? rules.hints : hintDefinitions)[key][1])}</p></div>`).join('')}</div>`;
+    }
+    if (helpSection === 'public') {
+      content += `<p>${esc(english ? rules.categories.power : explainText.power)}</p>${Object.entries(rules.actions).map(([id, text]) => `<h3>${esc(text[english ? 1 : 0])}</h3><p>${resources(defs().power_actions[id].cost)} → ${esc(text[english ? 3 : 2])}</p>`).join('')}<h3>${english ? 'Free conversions' : '自由转换'}</h3><p>${esc(english ? rules.categories.free : explainText.free)}</p><p>${esc(english ? '4 power → 1 QIC. 3 power → 1 ore. 4 power → 1 knowledge. 1 power → 1 credit. 1 QIC → 1 ore. 1 ore → 1 credit or 1 new token. 1 knowledge → 1 credit. These conversions are not limited shared actions.' : '4 能量换 1 QIC，3 能量换 1 矿石，4 能量换 1 知识，1 能量换 1 信用点。1 QIC 换 1 矿石，1 矿石换 1 信用点或 1 枚新能量，1 知识换 1 信用点。这些不是公共行动，不受公共格使用次数限制。')}</p>`;
+    }
+    if (helpSection === 'technology') {
+      content += `<h3>${english ? 'Standard and advanced technology' : '基础与高级科技'}</h3>${Object.entries({...defs().techs, ...defs().advanced}).map(([id, spec]) => `<details><summary>${esc(english ? id.replaceAll('_', ' ') : spec.name)}</summary><p>${esc(english ? rules.technologies[id] : technologyExplanations[id])}</p></details>`).join('')}`;
+    }
+    if (helpSection === 'factions') {
+      content += `<h3>${english ? 'Factions and home planets' : '种族与母星'}</h3><p>${english ? 'T0 is your home type. T1–T3 show the shortest distance on the seven-color wheel. Each step initially costs 3 ore (⛏️), reduced by terraforming research. Gaia (🟢), Transdim (🟣) and the Lost Planet (🌌) use special rules instead of this wheel.' : 'T0 是母星类型，T1–T3 是七色改造轮上的最短步数。每步初始花费 3 矿石（⛏️），地形改造研究可以降低费用。盖亚星（🟢）、超维星（🟣）和失落星球（🌌）适用特殊规则，不计入七色轮。'}</p>${Object.entries(defs().factions).map(([id, spec]) => `<details data-gaia-faction="${id}"><summary>${esc(english ? spec.name.split(' ').slice(1).join(' ') : spec.name)} · ${english ? 'Home' : '母星'}: ${helpPlanet(spec.home, english)}</summary>${factionPlanets(spec.home, english)}<p>${esc(english ? rules.factions[id][0] : rules.factionDescriptions[id][0])}</p><p>${esc(english ? 'Institute: ' + rules.factions[id][1] : '行星学院：' + rules.factionDescriptions[id][1])}</p></details>`).join('')}`;
+    }
+    if (helpSection === 'boosters') {
+      content += `<h3>${english ? 'Round boosters' : '回合推进器'}</h3>${Object.entries(defs().boosters).map(([id, spec]) => `<details><summary>${esc(english ? id.replaceAll('_', ' ') : spec.name)}</summary>${english ? `<p>Income: ${esc(resourceText(spec.income, true))}.</p>${spec.special ? `<p>${spec.special === 'range' ? 'Once per round, add 3 range while building a mine or starting a Gaia project.' : 'Once per round, build a mine with 1 free terraforming step.'}</p>` : ''}${spec.passing ? `<p>When passing, gain ${spec.passing[1]} VP per ${esc({mines:'mine', labs:'research lab', trading:'trading station', big:'institute or academy', gaia:'Gaia planet'}[spec.passing[0]])}.</p>` : ''}` : `<p>${specText(spec)}</p>`}</details>`).join('')}`;
+    }
+    content += `<p class="gaia-muted">${esc(english ? 'Base game for 2–4 players, using the standard 7/10-sector map and practice bots. No Automa, Lost Fleet, faction auction or map editor.' : '本实现为 2–4 人基础版，采用标准七／十扇区与练习机器人。不含单人 Automa、失落舰队、竞价选族或地图编辑。')} <a href="https://www.feuerland-spiele.de/fileadmin/game/Gaia_Project/GAIA_PROJECT_EN_rules_Web.pdf" target="_blank" rel="noopener">Official rulebook</a></p>`;
+    openModal('Gaia · Help', `<article lang="${english ? 'en' : 'zh-CN'}">${content}</article>`, true);
+    const navigation = modal.querySelector('.gaia-help-tabs');
+    navigation.hidden = false;
+    navigation.innerHTML = rules.sections.map(entry => `<button type="button" data-gaia-help-section="${entry[0]}" aria-pressed="${entry[0] === helpSection}">${esc(entry[english ? 2 : 1])}</button>`).join('');
+    modal.addEventListener('click', event => {
+      const language = event.target.closest('[data-gaia-language]');
+      const chapter = event.target.closest('[data-gaia-help-section]');
+      if (language) rulesLanguage = language.dataset.gaiaLanguage;
+      if (chapter) helpSection = chapter.dataset.gaiaHelpSection;
+      if (language || chapter) {
+        const selector = language ? `[data-gaia-language="${rulesLanguage}"]` : `[data-gaia-help-section="${helpSection}"]`;
+        showHelp();
+        modal.querySelector(selector).focus({preventScroll:true});
+      }
+    });
+  }
+  function languageButtons() {
+    return `<button type="button" data-gaia-language="zh" aria-pressed="${rulesLanguage === 'zh'}">中文</button><button type="button" data-gaia-language="en" aria-pressed="${rulesLanguage === 'en'}">English</button>`;
+  }
+  function helpPlanet(id, english) {
+    const names = {terra:'Terra', swamp:'Swamp', titanium:'Titanium', ice:'Ice', oxide:'Oxide', volcanic:'Volcanic', desert:'Desert'};
+    return `<span class="gaia-help-planet">${esc(english ? names[id] : defs().planets[id].name)} (${defs().planets[id].emoji})</span>`;
+  }
+  function factionPlanets(home, english) {
+    const wheel = defs().wheel;
+    return `<div class="gaia-faction-planets">${[0,1,2,3].map(steps => `<div data-gaia-terraforming="${steps}"><strong>T${steps}${steps === 0 ? english ? ' · Home' : ' · 母星' : ''}</strong>${wheel.filter(planet => {
+      const delta = Math.abs(wheel.indexOf(planet) - wheel.indexOf(home));
+      return Math.min(delta, wheel.length - delta) === steps;
+    }).map(planet => `<span data-gaia-planet="${planet}">${helpPlanet(planet, english)}</span>`).join('')}</div>`).join('')}</div>`;
+  }
+  function showExplanation(chinese, english) {
+    setExplain(false);
+    const content = () => `<p lang="${rulesLanguage === 'en' ? 'en' : 'zh-CN'}">${esc(rulesLanguage === 'en' ? english : chinese)}</p>`;
+    openModal('Explain', content(), true);
+    modal.addEventListener('click', event => {
+      const language = event.target.closest('[data-gaia-language]');
+      if (!language) return;
+      rulesLanguage = language.dataset.gaiaLanguage;
+      modal.querySelector('.gaia-rules-language').innerHTML = languageButtons();
+      modal.querySelector('.gaia-dialog-body').innerHTML = content();
+      modal.querySelector(`[data-gaia-language="${rulesLanguage}"]`).focus();
+    });
+  }
+  function publicStatuses() {
+    return view.public_actions || Object.entries(defs().power_actions).map(([id, spec]) => {
+      const indices = activeOptions().map((option, index) => ({option, index})).filter(({option}) => (option.action.type === 'power_action' && option.action.action === id) || (option.action.type === 'build' && option.action.source === id)).map(({index}) => index);
+      return {id, cost:spec.cost, available:indices.length > 0, used:view.used_power.includes(id), reason:view.used_power.includes(id) ? 'used' : 'resources', option_indices:indices};
+    });
+  }
+  function renderPublicActions() {
+    const selected = publicStatuses().find(status => status.id === publicAction && status.available);
+    const choices = selected && !defs().power_actions[selected.id].terraform && selected.option_indices.length > 1 ? `<div class="gaia-options">${selected.option_indices.map(index => optionButton(activeOptions()[index], index)).join('')}</div>` : '';
+    const confirmation = selectedOption !== null && activeOptions()[selectedOption]?.action.type === 'power_action' ? renderSelection() : '';
+    return `<section class="gaia-public-board" aria-label="Public power and QIC actions"><header><h3>Public actions</h3><small>7 Power · 3 QIC</small></header><div class="gaia-public-grid">${publicStatuses().map(status => {
+      const spec = defs().power_actions[status.id];
+      const text = rules.actions[status.id];
+      const reason = status.available ? ['可用', 'Available'] : rules.reasons[status.reason];
+      const gain = spec.gain ? resources(spec.gain) : spec.terraform ? `⛏ ${spec.terraform} + 建矿` : {tech:'🔬 科技', rescore:'🛰 联邦奖励', diversity:`${token('vp', 3, 'small')} + 星球种类`}[status.id];
+      const explanation = `${text[2]} 本轮每格全桌只能使用一次。${reason[0]}。`;
+      const english = `${text[3]} This shared space is usable once per round by one player. ${reason[1]}.`;
+      return `<button type="button" class="gaia-public-action${status.used ? ' used' : ''}${status.id === publicAction ? ' selected' : ''}" data-gaia-public-action="${status.id}" ${status.available ? '' : 'disabled'} ${info(explanation, english)}><small class="gaia-public-cost">${resources(status.cost)}</small><strong>${gain}</strong><span>${esc(text[0])}</span><small class="gaia-public-status">${esc(reason[0])}</small></button>`;
+    }).join('')}</div>${choices}${confirmation}</section>`;
   }
   function renderMap() {
     const board = Object.values(view.board);
@@ -433,7 +530,7 @@
     const height = Math.max(...positions.map(p => p.y)) - minY + 27;
     const [cx, cy] = mapCenter || [minX + width / 2, minY + height / 2];
     const w = width / mapZoom, h = height / mapZoom;
-    const legalHexes = new Set(activeOptions().map(o => o.action.hex).filter(Boolean));
+    const legalHexes = new Set(activeOptions().filter(option => !publicAction || option.action.source === publicAction).map(o => o.action.hex).filter(Boolean));
     const shape = Array.from({length: 6}, (_, i) => `${(23 * Math.cos(i * Math.PI / 3)).toFixed(1)},${(23 * Math.sin(i * Math.PI / 3)).toFixed(1)}`).join(' ');
     const hexes = positions.map(({h: hex, x, y}) => {
       const planet = defs().planets[hex.planet];
@@ -453,7 +550,7 @@
       return `<text x="${center.x}" y="${center.y + 4}" class="gaia-sector">${esc(sector.replace('outlined', ''))}</text>`;
     }).join('');
     const mapModeLink = federationMode ? button('Actions', 'tab', 'data-gaia-tab="actions"') : '';
-    return `<div class="gaia-map-tools">${button('−', 'zoom-out', 'aria-label="Zoom out"')}${button('Fit', 'fit')}${button('+', 'zoom-in', 'aria-label="Zoom in"')}${button(`Legend ${legendOpen ? '▾' : '▸'}`, 'toggle-legend', `aria-expanded="${legendOpen}" aria-controls="gaiaMapLegend"`)}${mapModeLink}<span>${federationMode ? '选择建筑与卫星连接格 · 完成后打开 Actions' : '点击星球查看主行动 · 拖动平移'}</span></div><div class="gaia-map-wrap"><svg id="gaiaGalaxy" viewBox="${cx - w / 2} ${cy - h / 2} ${w} ${h}" aria-label="Gaia Project galaxy" role="group">${hexes}${sectors}</svg></div><div class="gaia-terraform-note"><strong>改造强度</strong><span>T0–T3 表示按你的母星建矿前需要的改造步数；盖亚星使用盖亚计划。</span></div><div id="gaiaMapLegend"${legendOpen ? '' : ' hidden'}><div class="gaia-legend">${Object.entries(defs().planets).filter(([id]) => id !== 'lost').map(([, p]) => `<span><i style="background:${p.color}"></i>${esc(p.name)}</span>`).join('')}</div><div class="gaia-legend">${['mine', 'trading_station', 'lab', 'institute', 'academy_knowledge', 'station'].map(kind => hint('structure', `${building(kind, '#9ecbff', 'legend')}${esc(defs().buildings[kind].name)}`, defs().buildings[kind].name, 'gaia-legend-structure')).join('')}</div></div>`;
+    return `<div class="gaia-galaxy-layout"><section class="gaia-galaxy-board" aria-label="Galaxy"><div class="gaia-map-tools">${button('−', 'zoom-out', 'aria-label="Zoom out"')}${button('Fit', 'fit')}${button('Origin', 'origin')}${button('+', 'zoom-in', 'aria-label="Zoom in"')}${button(`Legend ${legendOpen ? '▾' : '▸'}`, 'toggle-legend', `aria-expanded="${legendOpen}" aria-controls="gaiaMapLegend"`)}${mapModeLink}<span>${federationMode ? '选择建筑与卫星连接格 · 完成后打开 Actions' : publicAction ? `选择星球 · ${rules.actions[publicAction][0]}` : '点击星球查看主行动 · 拖动平移'}</span></div><div class="gaia-map-wrap"><svg id="gaiaGalaxy" viewBox="${cx - w / 2} ${cy - h / 2} ${w} ${h}" aria-label="Gaia Project galaxy" role="group">${hexes}${sectors}</svg></div><div id="gaiaMapLegend"${legendOpen ? '' : ' hidden'}><p>T0–T3：按母星计算的改造步数。</p><div class="gaia-legend">${Object.entries(defs().planets).filter(([id]) => id !== 'lost').map(([, p]) => `<span><i style="background:${p.color}"></i>${esc(p.name)}</span>`).join('')}</div><div class="gaia-legend">${['mine', 'trading_station', 'lab', 'institute', 'academy_knowledge', 'station'].map(kind => hint('structure', `${building(kind, '#9ecbff', 'legend')}${esc(defs().buildings[kind].name)}`, defs().buildings[kind].name, 'gaia-legend-structure')).join('')}</div></div></section>${renderPublicActions()}</div>`;
   }
   function renderResearch() {
     const descriptions = {
@@ -471,16 +568,16 @@
     return `<div class="gaia-research">${Object.entries(defs().tracks).map(([id, name]) => `<section class="gaia-track"><h3>${esc(name)}</h3>${[5,4,3,2,1,0].map(level => {
       const option = activeOptions().findIndex(o => ['research','choose_track'].includes(o.action.type) && o.action.track === id && me()?.research[id] + 1 === level);
       const markers = view.players.filter(p => p.research[id] === level).map(p => `<b class="gaia-hint-target" style="background:${color(p.player_id)}" ${hintAttributes('seat', `${p.name}，第 ${seat(p.player_id)} 位玩家，${name} ${level} 级`)}>${seat(p.player_id)}</b>`).join('');
-      return `<button type="button" class="gaia-level ${level === 5 ? 'gaia-top-level' : ''}" ${option >= 0 ? `data-gaia-option="${option}"` : 'disabled'} ${info(researchLevelExplain(id, level))}><strong>${level}${level === 5 ? ' ' + hint('green_federation', token('green_federation', '', 'small'), '', 'gaia-tk-wrap') : ''}</strong><span>${describeLevel(id, level)}</span><div class="gaia-markers">${markers}</div></button>`;
+      return `<button type="button" class="gaia-level ${level === 5 ? 'gaia-top-level' : ''}" ${option >= 0 ? `data-gaia-option="${option}"` : 'disabled'} ${info(researchLevelExplain(id, level), `${id}, level ${level}: ${rules.research[id][level]}`)}><strong>${level}${level === 5 ? ' ' + hint('green_federation', token('green_federation', '', 'small'), '', 'gaia-tk-wrap') : ''}</strong><span>${describeLevel(id, level)}</span><div class="gaia-markers">${markers}</div></button>`;
     }).join('')}</section>`).join('')}</div><p class="gaia-muted">2 → 3：额外充能 3 ${token('charge', 3, 'small')}。第 5 级：翻绿色联邦标记 ${token('green_federation', '', 'small')}，每轨仅一人。</p>`;
   }
   function renderTechnology() {
-    return `<h3>基础科技</h3><div class="gaia-tech-grid">${view.tech_market.map((id, i) => {
+    return `${me() ? renderGaiaTech(me()) : ''}<h3>基础科技</h3><div class="gaia-tech-grid">${view.tech_market.map((id, i) => {
       const option = activeOptions().findIndex(o => o.action.type === 'choose_tech' && o.action.tile === id);
-      return `<button type="button" class="gaia-tech" ${option >= 0 ? `data-gaia-option="${option}"` : 'disabled'} ${info(technologyExplain(id))}><small>${i < 6 ? esc(Object.values(defs().tracks)[i]) : '任意研究'} · ${view.tech_stock[id]} left</small><strong>${esc(defs().techs[id].name)}</strong><span>${specText(defs().techs[id])}</span></button>`;
+      return `<button type="button" class="gaia-tech" ${option >= 0 ? `data-gaia-option="${option}"` : 'disabled'} ${info(technologyExplain(id), `Standard technology: ${rules.technologies[id]} ${i < 6 ? `Advance only ${Object.keys(defs().tracks)[i]}.` : 'Advance any research track.'}`)}><small>${i < 6 ? esc(Object.values(defs().tracks)[i]) : '任意研究'} · ${view.tech_stock[id]} left</small><strong>${esc(defs().techs[id].name)}</strong><span>${specText(defs().techs[id])}</span></button>`;
     }).join('')}</div><h3>高级科技</h3><div class="gaia-tech-grid">${Object.entries(view.advanced_market).map(([track, id]) => {
       const explanation = id ? technologyExplain(id, true) : `${defs().tracks[track]}轨道的高级科技已经被其他玩家拿走，目前不能选择。`;
-      return `<div class="gaia-tech advanced" ${info(explanation)}><small>${esc(defs().tracks[track])} 4+ · 绿色联邦</small><strong>${id ? esc(defs().advanced[id].name) : 'Taken'}</strong><span>${id ? specText(defs().advanced[id]) : '—'}</span></div>`;
+      return `<div class="gaia-tech advanced" ${info(explanation, id ? `Advanced technology: ${rules.technologies[id]} ${rules.categories.technology}` : 'This advanced technology has already been taken.')}><small>${esc(defs().tracks[track])} 4+ · 绿色联邦</small><strong>${id ? esc(defs().advanced[id].name) : 'Taken'}</strong><span>${id ? specText(defs().advanced[id]) : '—'}</span></div>`;
     }).join('')}</div><p class="gaia-muted">获取高级科技时，在右侧选择要覆盖的基础科技。</p>`;
   }
   const gaiaPlayerBuildingGroups = [
@@ -540,15 +637,16 @@
     const sources = p.income || [];
     const total = p.income_total || gaiaIncomeTotal(sources);
     return `<section class="gaia-income-panel" aria-label="本轮收入预览">
-      <div class="gaia-income-total"><strong>本轮可获得</strong><div class="gaia-resources gaia-income-total-value">${resources(total) || '<span class="gaia-muted">—</span>'}</div></div>
-      <details class="gaia-income-sources"><summary>收入来源 <span>${sources.length}</span></summary><div class="gaia-income-source-list">${sources.map(source => `<div class="gaia-income-source"><span>${esc(source.source)}</span><span class="gaia-resources">${resources(source.gain) || '<span class="gaia-muted">—</span>'}</span></div>`).join('')}</div></details>
+      <div class="gaia-income-total"><strong>收入合计</strong><div class="gaia-resources gaia-income-total-value">${resources(total) || '<span class="gaia-muted">—</span>'}</div></div>
+      <p>按当前建筑、研究、种族、推进器和未覆盖科技计算每轮固定收入。这是下次收入阶段的预览，不是立即领取。资源上限及充能顺序可能影响实际所得，第六轮结束后没有新的收入阶段。</p>
+      <h3>收入来源 · ${sources.length}</h3><div class="gaia-income-source-list">${sources.map(source => `<div class="gaia-income-source"><span>${esc(source.source)}</span><span class="gaia-resources">${resources(source.gain) || '<span class="gaia-muted">—</span>'}</span></div>`).join('')}</div>
     </section>`;
   }
   function renderGaiaFederations(p) {
     const federations = (p.federations || []).map(f => {
       const tokenKey = f.green ? 'green_federation' : 'gray_federation';
       const reward = resources(defs().federations[f.token]);
-      return `<span class="gaia-federation-item">${hint(tokenKey, token(tokenKey), '', 'gaia-tk-wrap')}${reward || '<span class="gaia-muted">—</span>'}</span>`;
+      return `<span class="gaia-federation-item">${hint(tokenKey, `${token(tokenKey)} ${f.green ? '绿面' : '灰面'}`, '', 'gaia-tk-wrap')}${reward || '<span class="gaia-muted">—</span>'}</span>`;
     }).join('');
     return `<div class="gaia-status-item gaia-status-federations"><strong>联邦</strong><div class="gaia-federation-list">${federations || '<span class="gaia-muted">—</span>'}</div></div>`;
   }
@@ -561,19 +659,19 @@
       ...(p.techs || []).map(t => ({id: t, advanced: false, definition: defs().techs[t], covered: (p.covered || []).includes(t)})),
       ...(p.advanced || []).map(t => ({id: t, advanced: true, definition: defs().advanced[t], covered: false})),
     ].filter(item => item.definition);
-    return `<div class="gaia-status-item gaia-status-tech"><strong>科技</strong><div class="gaia-owned-tech">${techs.length ? techs.map(({id, advanced, definition, covered}) => `<span class="${covered ? 'covered' : ''}" ${info(technologyExplain(id, advanced))}>${esc(definition.name)} · ${specText(definition)}</span>`).join('') : '<span class="gaia-muted">—</span>'}</div></div>`;
+    return `<div class="gaia-status-item gaia-status-tech"><strong>科技</strong><div class="gaia-owned-tech">${techs.length ? techs.map(({id, advanced, definition, covered}) => `<span class="${covered ? 'covered' : ''}" ${info(technologyExplain(id, advanced), `${advanced ? 'Advanced' : 'Standard'} technology: ${rules.technologies[id]}${covered ? ' Covered: its ongoing effect is inactive.' : ''}`)}>${esc(definition.name)} · ${specText(definition)}</span>`).join('') : '<span class="gaia-muted">—</span>'}</div></div>`;
   }
   function renderGaiaGoals() {
-    const goals = view.final_tiles.map(id => hint('objective', `🏁 ${esc(defs().finals[id].name)}${view.players.length === 2 ? ` · 中立 ${defs().finals[id].neutral}` : ''}`)).join('');
-    return `<div class="gaia-status-item gaia-status-goals"><strong>本局终局目标</strong><div>${goals || '<span class="gaia-muted">—</span>'}</div></div>`;
+    const goals = view.final_tiles.map(id => `<div class="gaia-round-tile gaia-final-tile">${hint('objective', `<small>🏁 FINAL</small><strong>${esc(defs().finals[id].name)}${view.players.length === 2 ? ` · 中立 ${defs().finals[id].neutral}` : ''}</strong>`)}</div>`).join('');
+    const rounds = view.round_tiles.map((id, index) => `<div class="gaia-round-tile ${view.round === index + 1 ? 'current' : view.round > index + 1 ? 'past' : ''}" ${info(`第 ${index + 1} 轮目标：${defs().rounds[id].name}。只有本轮进行的对应行动才获得这些胜利点。`, `Round ${index + 1}: ${id.replaceAll('_', ' ')}. Only matching actions taken during this round score its VP.`)}><small>ROUND ${index + 1}</small><strong>${esc(defs().rounds[id].name)}</strong></div>`).join('');
+    return `<div class="gaia-rounds" aria-label="Final and round objectives">${goals}${rounds}</div>`;
   }
   function renderGaiaDashboard(p) {
     return `<section class="gaia-dashboard" ${info('player')} aria-label="我的盖亚计划状态">
       <div class="gaia-dashboard-heading"><strong style="color:${color(view.you)}">${p.faction ? esc(defs().factions[p.faction].name) : esc(p.name)}</strong><span class="gaia-dashboard-vp">${hint('vp', token('vp', p.vp), `胜利点 ${p.vp}`, 'gaia-tk-wrap')} <small>VP</small></span></div>
       <div class="gaia-dashboard-resource-block"><strong>当前资源</strong><div class="gaia-resources gaia-dashboard-resources">${resources({credits:p.credits,ore:p.ore,knowledge:p.knowledge,qic:p.qic})}</div></div>
       <div class="gaia-dashboard-power-block"><strong>能量与改造器</strong>${renderPowerBowls(p)}</div>
-      <div class="gaia-dashboard-status">${renderGaiaBooster(p)}${renderGaiaFederations(p)}${renderGaiaTech(p)}${renderGaiaGoals()}</div>
-      ${renderGaiaIncome(p)}
+      <div class="gaia-dashboard-status">${renderGaiaBooster(p)}<div class="gaia-dashboard-actions">${button('Income','income','','查看当前每轮固定收入的合计及来源。这不会领取资源。','View recurring income totals and sources. This does not collect resources.')}${button(`Federations · ${(p.federations || []).length}`,'federations','','查看已拥有的联邦标记、绿面或灰面状态及其奖励。','View owned federation tokens, their green or gray status, and rewards.')}</div></div>
     </section>`;
   }
   function renderPlayers() {
@@ -644,7 +742,7 @@
     if (isActing && view.phase === 'action' && !pending && passOptions.length) {
       html += `<div class="gaia-pass-action">${button(view.round < 6 ? 'Pass & choose booster' : 'Pass', 'open-pass-booster', 'class="gaia-pass-button"', 'pass')}</div>`;
     }
-    const categories = ['decision','income','faction','booster','technology','next','special','power','free'];
+    const categories = ['decision','income','faction','booster','technology','next','special','free'];
     for (const category of categories) {
       const group = options.map((o,i) => [o,i]).filter(([o]) => {
         if (o.category !== category) return false;
@@ -658,6 +756,7 @@
         html += `<details class="gaia-action-group" ${category === 'free' && view.main_done ? 'open' : ''}><summary>${titles[category]} <span>${group.length}</span></summary><div class="gaia-options">${items}</div></details>`;
       } else html += `<div class="gaia-options ${category === 'faction' ? 'gaia-faction-options' : ''}">${items}</div>`;
     }
+    html += button('Public actions → Galaxy', 'tab', 'data-gaia-tab="galaxy"', 'power');
     if (view.can_federate) html += button('🛰️ Form Federation', 'federation', 'class="gaia-federation-button"', 'federation');
     if (view.phase === 'faction' && selectedOption !== null) {
       const selected = defs().factions[options[selectedOption]?.action.faction];
@@ -675,7 +774,7 @@
     return `<div class="gaia-map-dialog-context"><strong>${planet?.emoji || '✨'} ${esc(planet?.name || '太空')} · ${esc(id)}${terraformingText}</strong><p>${buildings || (hex.gaiaformer ? `🌱 ${esc(player(hex.gaiaformer)?.name || '')} 的改造器` : '尚未殖民')}</p></div>`;
   }
   function openMapActionDialog(id) {
-    const choices = activeOptions().map((o, index) => ({o, index})).filter(({o}) => o.category === 'map' && o.action.hex === id);
+    const choices = activeOptions().map((o, index) => ({o, index})).filter(({o}) => o.category === 'map' && o.action.hex === id && (!publicAction || o.action.source === publicAction));
     const body = `${mapPlanetSummary(id)}${choices.length ? `<p class="gaia-muted">选择这颗星球上的主行动：</p><div class="gaia-map-dialog-options">${choices.map(({o, index}) => optionButton(o, index, true)).join('')}</div>` : '<p class="gaia-muted">当前局面没有可执行的主行动。你可以查看星球信息，或在 Actions 页签处理辅助行动。</p>'}`;
     openModal('主行动', body);
     if (!modal) return;
@@ -734,7 +833,7 @@
     if (options.some(o => o.category === 'pass')) groups.push(`<li><b>Pass：</b>完成本轮后可以放弃，并选择下一轮推进器。</li>`);
     if (view.can_federate) groups.push('<li><b>联邦：</b>可以在 Actions 页签点击 Form Federation，然后回到 Galaxy 选择建筑和连接格。</li>');
     if (!groups.length) groups.push('<li>当前没有可执行的选项，请等待房间状态更新。</li>');
-    return `<p>你现在可以做这些事：</p><ul class="gaia-hint-actions">${groups.join('')}</ul>${view.main_done ? '<p class="gaia-muted">主行动已经完成；仍可进行 Free Actions，或选择 Pass。</p>' : ''}`;
+    return `<p>你现在可以做这些事：</p><ul class="gaia-hint-actions">${groups.join('')}</ul>${view.main_done ? '<p class="gaia-muted">主行动已经完成。仍可进行 Free Actions，之后选择 End Turn 结束本回合。</p>' : ''}`;
   }
   function render() {
     if (!view || !panel) return;
@@ -742,11 +841,10 @@
     if (hintMode === 'tooltip') hideHint();
     const p = me();
     const acting = view.current_turn === view.you;
-    const roundTiles = view.round_tiles.map((id,i) => `<div class="gaia-round-tile ${view.round === i+1 ? 'current' : view.round > i+1 ? 'past' : ''}"><small>ROUND ${i+1}</small><strong>${esc(defs().rounds[id].name)}</strong></div>`).join('');
     const tabs = [['galaxy','Galaxy'],['actions','Actions'],['research','Research'],['technology','Technology'],['players','Players']];
     const main = activeTab === 'galaxy' ? renderMap() : activeTab === 'actions' ? renderActionsTab() : activeTab === 'research' ? renderResearch() : activeTab === 'technology' ? renderTechnology() : renderPlayers();
     const tabControls = '';
-    panel.innerHTML = `${tokenSprite()}<div class="gaia-title"><div class="gaia-status ${acting ? 'your-turn' : ''}">${view.game_over ? 'Final scores' : acting ? 'Your turn' : 'Waiting'} <span>${esc(phaseNames[view.phase])}</span></div></div><div class="gaia-rounds">${roundTiles}</div>${p ? renderGaiaDashboard(p) : ''}${renderBoosterPrompt()}${renderBoosterPrompt('pass')}${renderResults()}<div class="gaia-layout"><section class="gaia-workspace"><nav class="gaia-tabs" aria-label="Game boards">${tabs.map(([id,label]) => button(label,'tab',`data-gaia-tab="${id}" class="${activeTab === id ? 'active' : ''}" aria-pressed="${activeTab === id}"`,id === 'galaxy' ? 'map' : id === 'players' ? 'player' : id)).join('')}</nav><div class="gaia-tab-content">${main}${tabControls}</div></section></div><details class="gaia-log"><summary>Game Log <span>${view.log.length}</span></summary><ol>${[...view.log].reverse().map(entry => `<li><small>R${entry.round} ${esc(player(entry.player_id)?.name || '')}</small> ${esc(entry.message)}</li>`).join('')}</ol></details>`;
+    panel.innerHTML = `${tokenSprite()}<div class="gaia-title"><div class="gaia-status ${acting ? 'your-turn' : ''}">${view.game_over ? 'Final scores' : acting ? 'Your turn' : 'Waiting'} <span>${esc(phaseNames[view.phase])}</span></div></div>${renderGaiaGoals()}${p ? renderGaiaDashboard(p) : ''}${renderBoosterPrompt()}${renderBoosterPrompt('pass')}${renderResults()}<div class="gaia-layout"><section class="gaia-workspace"><nav class="gaia-tabs" aria-label="Game boards">${tabs.map(([id,label]) => button(label,'tab',`data-gaia-tab="${id}" class="${activeTab === id ? 'active' : ''}" aria-pressed="${activeTab === id}"`,id === 'galaxy' ? 'map' : id === 'players' ? 'player' : id)).join('')}</nav><div class="gaia-tab-content">${main}${tabControls}</div></section></div><details class="gaia-log"><summary>Game Log <span>${view.log.length}</span></summary><ol>${[...view.log].reverse().map(entry => `<li><small>R${entry.round} ${esc(player(entry.player_id)?.name || '')}</small> ${esc(entry.message)}</li>`).join('')}</ol></details>`;
     panel.classList.toggle('gaia-explaining', explainMode);
     prepareHints();
     const boosterGrid = panel.querySelector('.gaia-booster-grid');
@@ -761,7 +859,7 @@
     }
   }
   function cancelSelection() {
-    selectedOption = null; selectedHex = null; federationMode = false; federationHexes.clear(); render();
+    publicAction = null; selectedOption = null; selectedHex = null; federationMode = false; federationHexes.clear(); render();
   }
   function payment(action) {
     const inputs = panel.querySelectorAll('[data-gaia-payment]');
@@ -773,6 +871,7 @@
   }
   function dispatch(action) {
     sendAction(action);
+    publicAction = null;
     selectedOption = null;
     // Keep the chosen planet for context until the server advances the state.
     federationMode = false; federationHexes.clear(); render();
@@ -853,6 +952,27 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) hideHint(); });
   panel?.addEventListener('click', event => {
     if (drag?.moved) return;
+    const publicButton = event.target.closest('[data-gaia-public-action]');
+    if (publicButton) {
+      const status = publicStatuses().find(item => item.id === publicButton.dataset.gaiaPublicAction);
+      if (!status?.available) return;
+      if (defs().power_actions[status.id].terraform) {
+        publicAction = publicAction === status.id ? null : status.id;
+        selectedOption = null;
+        selectedHex = null;
+        federationMode = false;
+        activeTab = 'galaxy';
+        render();
+        panel.querySelector('.gaia-map-tools')?.scrollIntoView({block:'nearest', behavior:'smooth'});
+      } else {
+        publicAction = status.id;
+        selectedOption = status.option_indices.length === 1 ? status.option_indices[0] : null;
+        activeTab = 'galaxy';
+        render();
+        panel.querySelector('.gaia-public-board .gaia-confirm,.gaia-public-board .gaia-options')?.scrollIntoView({block:'nearest', behavior:'smooth'});
+      }
+      return;
+    }
     const boosterCard = event.target.closest('[data-gaia-booster]');
     if (boosterCard) {
       if (Date.now() < suppressBoosterClickUntil) { event.preventDefault(); event.stopImmediatePropagation(); return; }
@@ -964,15 +1084,17 @@
         commandEl.textContent = `Legend ${legendOpen ? '▾' : '▸'}`;
       }
       else if (command === 'tab') { activeTab = commandEl.dataset.gaiaTab; render(); }
+      else if (command === 'income' && me()) openModal('Income', renderGaiaIncome(me()));
+      else if (command === 'federations' && me()) openModal('Federations', `${renderGaiaFederations(me())}<p>绿色联邦标记（${token('green_federation')}）可翻面支付高级科技或研究第 5 级的资格，每次各需一枚。灰色联邦标记（${token('gray_federation')}）仍计入联邦标记数量。下列奖励在获得标记时领取，只有使用联邦重算公共行动时才会再次领取。</p>`);
       else if (command === 'federation') { federationMode = true; selectedOption = null; selectedHex = null; activeTab = 'galaxy'; render(); }
       else if (command === 'form-federation') { dispatch(payment({type:'federation', hexes:[...federationHexes], token:panel.querySelector('input[name="gaiaFederationToken"]:checked')?.value})); }
       else if (command === 'zoom-in') { mapZoom = Math.min(3, mapZoom + .5); render(); }
       else if (command === 'zoom-out') { mapZoom = Math.max(1, mapZoom - .5); render(); }
-      else if (command === 'fit') { mapZoom = 1; mapCenter = null; render(); }
+      else if (command === 'fit' || command === 'origin') { mapZoom = command === 'origin' ? 2 : 1; mapCenter = null; render(); }
       return;
     }
     if (event.target.closest('[data-gaia-booster-layer],input,select,label,summary,details,a')) return;
-    if (selectedHex || selectedOption !== null || federationMode) cancelSelection();
+    if (selectedHex || selectedOption !== null || federationMode || publicAction) cancelSelection();
   });
   panel?.addEventListener('keydown', event => {
     if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('[data-gaia-hex]')) {
@@ -1019,7 +1141,7 @@
     if (!target) target = [...panel.querySelectorAll('button[data-gaia-explain]')].find(el => { const r=el.getBoundingClientRect(); return event.clientX>=r.left && event.clientX<=r.right && event.clientY>=r.top && event.clientY<=r.bottom; });
     event.preventDefault(); event.stopPropagation();
     suppressClickUntil = Date.now()+500;
-    if (target) { const explanation=target.dataset.gaiaExplain; setExplain(false); openModal('Explain', `<p>${esc(explanation)}</p>`); }
+    if (target) showExplanation(target.dataset.gaiaExplain, target.dataset.gaiaExplainEn);
   }, true);
   document.addEventListener('click', event => {
     if (panel?.classList.contains('hidden')) return;
@@ -1027,7 +1149,7 @@
     if (Date.now() < suppressClickUntil || explainMode) {
       event.preventDefault(); event.stopPropagation();
       const target=event.target.closest('[data-gaia-explain]');
-      if (explainMode && target) { const explanation=target.dataset.gaiaExplain; setExplain(false); openModal('Explain', `<p>${esc(explanation)}</p>`); }
+      if (explainMode && target) showExplanation(target.dataset.gaiaExplain, target.dataset.gaiaExplainEn);
     }
   }, true);
   document.addEventListener('keydown', event => {
@@ -1054,7 +1176,7 @@
       if (view && !panel.classList.contains('hidden')) cancelSelection();
     }
     if (event.key === 'Tab' && modal) {
-      const focusable=[...modal.querySelectorAll('button,a,summary,input,select')];
+      const focusable=[...modal.querySelectorAll('button,a,summary,input,select')].filter(element => !element.disabled && element.getClientRects().length);
       const first=focusable[0], last=focusable[focusable.length-1];
       if (event.shiftKey && document.activeElement===first) { event.preventDefault(); last.focus(); }
       if (!event.shiftKey && document.activeElement===last) { event.preventDefault(); first.focus(); }
@@ -1080,12 +1202,13 @@
   window.clearGaiaProjectState = () => {
     finishMapDrag(); hideHint(); hintGesture = null; consumedHintTap = null;
     legendOpen = false;
+    publicAction = null;
     view=null; selectedHex=null; selectedOption=null; boosterSelected=null; boosterDocked=false; boosterScrollTop=0; passDialogOpen=false; passDocked=false; passSelected=null; passScrollTop=0; boosterFocusPending=false; boosterSwipe=null; suppressBoosterClickUntil=0; viewKey=''; federationMode=false; federationHexes.clear(); activeTab='galaxy'; mapZoom=1; mapCenter=null; setExplain(false); closeModal(); if (panel) panel.innerHTML='';
   };
   window.renderGaiaProjectGameState = data => {
     const next = data.view;
     const key = `${data.room_id}|${data.state_version ?? ''}|${next.round}|${next.phase}|${next.current_turn}|${JSON.stringify(next.pending)}|${next.log.length}|${next.main_done}`;
-    if (key !== viewKey) { selectedOption=null; federationMode=false; federationHexes.clear(); }
+    if (key !== viewKey) { publicAction=null; selectedOption=null; federationMode=false; federationHexes.clear(); closeModal(); }
     const sameBoosterTurn = view && view.you === next.you && view.phase === 'booster' && next.phase === 'booster' && view.current_turn === next.current_turn && next.current_turn === next.you && viewKey.split('|')[0] === String(data.room_id);
     if (!sameBoosterTurn) { boosterSelected=null; boosterDocked=false; boosterScrollTop=0; }
     const samePassTurn = view && view.you === next.you && view.phase === 'action' && next.phase === 'action' && view.current_turn === next.current_turn && next.current_turn === next.you && viewKey.split('|')[0] === String(data.room_id);

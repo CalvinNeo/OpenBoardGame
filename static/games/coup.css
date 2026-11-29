@@ -1,0 +1,55 @@
+
+#coupPanel { --sg-accent:#9b415c; --sg-wash:#f8edf1; color:#25343b; min-width:0; }
+#coupHeaderActions { display:flex; flex-wrap:nowrap; gap:5px; }
+#coupHeaderActions button { white-space:nowrap; }
+.coup-lobby { padding:44px 12px; text-align:center; background:linear-gradient(135deg,var(--sg-wash),#fff); }
+.coup-lobby h3 { font-size:clamp(24px,5vw,42px); color:var(--sg-accent); margin:8px 0; letter-spacing:.04em; }
+.coup-lobby p { font-size:12px; }
+.coup-top,.coup-caption { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.coup-top { padding:8px 0; color:var(--sg-accent); font-size:12px; font-weight:750; letter-spacing:.04em; }
+.coup-caption { font-size:11px; color:#65737a; margin:10px 0 7px; }
+.coup-caption h3 { font:inherit; font-weight:750; letter-spacing:.06em; margin:0; }
+.coup-status { padding:9px 11px; border-left:3px solid var(--sg-accent); background:var(--sg-wash); font-size:13px; overflow-wrap:anywhere; }
+.coup-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:7px; align-items:start; }
+.coup-card { min-width:0; position:relative; display:flex; flex-direction:column; text-align:left; gap:7px; padding:10px; border:1px solid #ccd7da; border-top:4px solid var(--card-color,var(--sg-accent)); border-radius:9px; background:#fff; color:#26343a; overflow-wrap:anywhere; box-shadow:0 2px 6px #20394009; }
+button.coup-card { width:100%; cursor:pointer; font:inherit; }
+.coup-card[aria-pressed="true"] { outline:3px solid var(--sg-accent); outline-offset:-2px; background:var(--sg-wash); }
+.coup-card:disabled { opacity:.7; cursor:default; }
+.coup-card-top { display:flex; justify-content:space-between; gap:5px; font-size:11px; align-items:center; }
+.coup-icon { font-size:29px; line-height:1.25; }
+.coup-card-title { font-size:12px; font-weight:750; }
+.coup-card small { font-size:11px; line-height:1.5; }
+.coup-condition { border-top:1px solid #dce3e2; padding-top:5px; font-size:11px; }
+.coup-reward { font-weight:750; color:var(--sg-accent); font-size:12px; }
+.coup-inline { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 0; font-size:12px; }
+.coup-inline button,.coup-controls button { min-height:36px; padding:6px 10px; font-size:12px; white-space:normal; }
+.coup-inline .primary,.coup-controls .primary { background:var(--sg-accent); color:#fff; border-color:var(--sg-accent); }
+.coup-players { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; margin-top:12px; }
+.coup-player { min-width:0; border-top:2px solid var(--sg-accent); padding:8px 0; }
+.coup-player h4 { margin:0 0 5px; display:flex; flex-wrap:wrap; gap:6px; font-size:13px; overflow-wrap:anywhere; }
+.coup-player h4 strong { overflow-wrap:anywhere; min-width:0; }
+.coup-player p { margin:5px 0; font-size:12px; overflow-wrap:anywhere; }
+.coup-mini { display:flex; flex-wrap:wrap; gap:5px; font-size:12px; }
+.coup-mini span { padding:4px 6px; background:var(--sg-wash); border-radius:5px; overflow-wrap:anywhere; }
+.coup-review { border-top:2px solid var(--sg-accent); margin-top:12px; padding:10px 0; }
+.coup-review h3 { font-size:16px; margin:0 0 8px; overflow-wrap:anywhere; }
+.coup-review article { padding:7px 0; border-bottom:1px solid #dde4e4; font-size:12px; overflow-wrap:anywhere; }
+.coup-review ul { padding-left:18px; margin:5px 0; }
+.coup-journal { margin:12px 0; font-size:12px; }
+.coup-journal>div { max-height:180px; overflow:auto; overflow-wrap:anywhere; }
+.coup-tip { position:fixed; z-index:10020; max-width:min(300px,calc(100vw - 24px)); padding:9px 12px; background:#24343e; color:#fff; border-radius:7px; font-size:12px; pointer-events:none; box-shadow:0 5px 20px #0002; }
+#coupPanel button:focus-visible { outline:3px solid var(--sg-accent); outline-offset:2px; }
+@media(max-width:600px) {
+ .coup-cards { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+ .coup-card { padding:7px; gap:5px; }
+ .coup-players { grid-template-columns:1fr; }
+ .coup-icon { font-size:25px; }
+ .coup-card-title { font-size:11px; }
+ .coup-top { font-size:11px; }
+}
+.coup-claims { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:6px; }
+.coup-claims button { text-align:left; font-size:12px; min-height:43px; }
+.coup-players { grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); }
+.coup-roles { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+.coup-roles .coup-card { padding:7px; }
+@media(max-width:650px) { .coup-roles { grid-template-columns:repeat(3,minmax(0,1fr)); } .coup-players { grid-template-columns:1fr; } .coup-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }

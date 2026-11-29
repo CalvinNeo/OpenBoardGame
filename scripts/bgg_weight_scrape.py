@@ -14,6 +14,10 @@ from typing import Dict, Optional
 from urllib.request import Request, urlopen
 
 GAME_URLS = {
+    "sea_salt_paper": "https://boardgamegeek.com/boardgame/367220/sea-salt-and-paper",
+    "coup": "https://boardgamegeek.com/boardgame/131357/coup",
+    "faraway": "https://boardgamegeek.com/boardgame/385761/faraway",
+    "kingdomino": "https://boardgamegeek.com/boardgame/204583/kingdomino",
     "town77": "https://boardgamegeek.com/boardgame/402310/town-77",
     "codenames": "https://boardgamegeek.com/boardgame/178900/codenames",
     "bag_of_chips": "https://boardgamegeek.com/boardgame/344114/bag-of-chips",

@@ -1,14 +1,19 @@
 import copy
 import json
 import random
+import re
 import unittest
+import xml.etree.ElementTree as ElementTree
+from collections import Counter
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from fastapi import HTTPException
 
 import app
-from game.codenames import CodenamesGame as Game, _vocabulary
+from game.codenames import CodenamesGame as Game, _pictures, _vocabulary
+from scripts.gen_codenames_pictures import generate_pictures
 from tests.test_room_session import DummySio
 
 
@@ -21,9 +26,10 @@ def action(state, kind, **fields):
     return {"type": kind, "game_token": state["game_token"], "revision": state["revision"], **fields}
 
 
-def start_game(count=4, language="zh"):
+def start_game(count=4, language="zh", edition="words"):
     state = Game.init_game({}, players(count))
     state["language"] = language
+    state["edition"] = edition
     with patch("game.codenames.secrets.SystemRandom", return_value=random.Random(41)):
         events, error = Game.apply_action(state, state["host"], action(state, "begin"))
     if error:
@@ -260,6 +266,149 @@ class CodenamesTests(unittest.TestCase):
                         moved = True
                         break
                 self.assertTrue(moved)
+            self.assertTrue(state["game_over"])
+
+
+class CodenamesPicturesTests(unittest.TestCase):
+    def test_host_selects_edition_before_dealing_only(self):
+        state = Game.init_game({}, players())
+        self.assertEqual(state["edition"], "words")
+        self.assertTrue(Game.apply_action(state, "person-2", action(state, "edition", edition="pictures"))[1])
+        self.assertTrue(Game.apply_action(state, "person-0", action(state, "edition", edition="invalid"))[1])
+        self.assertIsNone(Game.apply_action(state, "person-0", action(state, "edition", edition="pictures"))[1])
+        self.assertEqual(state["board"], [])
+        self.assertEqual(Game.deserialize(Game.serialize(state)), state)
+        self.assertIsNone(Game.apply_action(state, "person-0", action(state, "begin"))[1])
+        self.assertTrue(Game.apply_action(state, "person-0", action(state, "edition", edition="words"))[1])
+
+    def test_picture_distribution_privacy_and_no_canonical_answers(self):
+        state = start_game(edition="pictures")
+        self.assertEqual(len(state["board"]), 20)
+        self.assertEqual(len({card["picture_id"] for card in state["board"]}), 20)
+        counts = {identity: sum(card["identity"] == identity for card in state["board"]) for identity in ("red", "blue", "neutral", "assassin")}
+        self.assertEqual(counts[state["starting_team"]], 8)
+        self.assertEqual(sorted(counts.values()), [1, 4, 7, 8])
+        for viewer in ("visitor", "person-2", "person-3"):
+            view = Game.get_public_view(state, viewer)
+            self.assertTrue(all(card["identity"] is None for card in view["board"]))
+            for index, card in enumerate(view["board"]):
+                self.assertEqual(set(card), {"word", "picture_id", "image_url", "revealed", "identity"})
+                self.assertEqual(card["word"], f"Image {index + 1:02d}")
+                self.assertRegex(card["image_url"], r"^/static/codenames/pictures/p\d{3}\.svg\?v=2$")
+            self.assertNotIn("tags", json.dumps(view))
+            self.assertNotIn("drawing", json.dumps(view))
+        self.assertTrue(all(card["identity"] for card in Game.get_public_view(state, "person-0")["board"]))
+
+    def test_picture_indices_and_visual_object_clues(self):
+        state = start_game(edition="pictures")
+        self.assertIsNone(Game.apply_action(state, actor(state, "spymaster"), action(state, "clue", word="Image", number=1))[1])
+        operative = actor(state, "operative")
+        for index in (20, 21, 24, 25, True, -1):
+            before = copy.deepcopy(state)
+            self.assertTrue(Game.apply_action(state, operative, action(state, "guess", index=index))[1])
+            self.assertEqual(state, before)
+        index = next(index for index, card in enumerate(state["board"]) if card["identity"] == "neutral")
+        self.assertIsNone(Game.apply_action(state, operative, action(state, "guess", index=index))[1])
+        entry = state["history"][-1]
+        self.assertEqual(entry["picture_id"], state["board"][index]["picture_id"])
+        self.assertEqual(Game.deserialize(Game.serialize(state)), state)
+
+    def test_picture_save_validation_and_legacy_word_saves(self):
+        state = start_game(edition="pictures")
+        self.assertEqual(Game.deserialize(Game.serialize(state)), state)
+        for value in ("../words", "p999", None):
+            bad = copy.deepcopy(state)
+            bad["board"][0]["picture_id"] = value
+            with self.assertRaises(ValueError):
+                Game.deserialize(bad)
+        for change in ("duplicate", "size", "word", "edition", "identity"):
+            bad = copy.deepcopy(state)
+            if change == "duplicate":
+                bad["board"][0]["picture_id"] = bad["board"][1]["picture_id"]
+            elif change == "size":
+                bad["board"].pop()
+            elif change == "word":
+                bad["board"][0]["word"] = "A canonical answer"
+            elif change == "edition":
+                bad["edition"] = "words"
+            else:
+                bad["board"][0]["identity"] = "invalid"
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                Game.deserialize(bad)
+        legacy = start_game()
+        legacy.pop("edition")
+        restored = Game.deserialize(legacy)
+        self.assertEqual(restored["edition"], "words")
+        self.assertEqual(len(restored["board"]), 25)
+
+    def test_monochrome_original_assets_and_reproducible_generator(self):
+        root = Path(__file__).resolve().parents[1]
+        catalog = _pictures()
+        self.assertGreaterEqual(len(catalog), 40)
+        self.assertEqual(len({entry["id"] for entry in catalog}), len(catalog))
+        with TemporaryDirectory() as directory:
+            generated = Path(directory)
+            generate_pictures(generated)
+            for entry in catalog:
+                filename = f'{entry["id"]}.svg'
+                self.assertEqual((generated / filename).read_bytes(), (root / "game/assets/codenames/pictures" / filename).read_bytes())
+        for entry in catalog:
+            self.assertRegex(entry["id"], r"^p\d{3}$")
+            self.assertNotIn("<use", entry["drawing"])
+            self.assertGreaterEqual(len(list(ElementTree.fromstring(f'<g>{entry["drawing"]}</g>'))), 3)
+            self.assertTrue(all(entry["tags"][language] for language in ("zh", "en")))
+            source = (root / "game/assets/codenames/pictures" / f'{entry["id"]}.svg').read_text()
+            tree = ElementTree.fromstring(source)
+            self.assertEqual(tree.attrib["viewBox"], "0 0 240 240")
+            self.assertNotIn("<text", source)
+            self.assertNotIn("<script", source)
+            self.assertTrue(all(value in ("white", "#111", "none") for value in re.findall(r'(?:fill|stroke)="([^"]+)"', source)))
+            self.assertTrue(all(value.startswith("#") for value in re.findall(r'href="([^"]+)"', source)))
+
+    def test_picture_catalog_has_distinct_subjects_and_balanced_themes(self):
+        catalog = _pictures()
+        self.assertEqual(len(catalog), 40)
+        self.assertEqual(len({entry["subject"] for entry in catalog}), 40)
+        self.assertEqual(len({entry["drawing"] for entry in catalog}), 40)
+        domains = Counter(entry["domain"] for entry in catalog)
+        self.assertEqual(len(domains), 10)
+        self.assertTrue(all(count == 4 for count in domains.values()))
+        elements = [element for entry in catalog for element in entry["elements"]]
+        self.assertEqual(len(elements), 80)
+        self.assertEqual(len(set(elements)), 80)
+        for language in ("zh", "en"):
+            frequencies = Counter(tag for entry in catalog for tag in entry["tags"][language])
+            self.assertTrue(all(len(entry["tags"][language]) == 4 for entry in catalog))
+            self.assertGreaterEqual(len(frequencies), 100)
+            self.assertLessEqual(max(frequencies.values()), 4)
+            for index, entry in enumerate(catalog):
+                for other in catalog[index + 1:]:
+                    self.assertLessEqual(len(set(entry["tags"][language]) & set(other["tags"][language])), 1)
+
+    def test_picture_bots_complete_without_secret_operative_access(self):
+        for language in ("zh", "en"):
+            state = start_game(language=language, edition="pictures")
+            master = actor(state, "spymaster")
+            move = Game.bot_move(state, master)
+            self.assertIsNone(Game.apply_action(state, master, move)[1])
+            operative = actor(state, "operative")
+            altered = copy.deepcopy(state)
+            identities = [card["identity"] for card in altered["board"]][::-1]
+            for card, identity in zip(altered["board"], identities):
+                card["identity"] = identity
+            with patch("game.codenames.secrets.choice", side_effect=lambda choices: choices[0]):
+                self.assertEqual(Game.bot_move(state, operative), Game.bot_move(altered, operative))
+            for step in range(500):
+                self.assertEqual(Game.deserialize(Game.serialize(state)), state)
+                if state["game_over"]:
+                    break
+                for player_id in state["players"]:
+                    move = Game.bot_move(state, player_id)
+                    if move:
+                        self.assertIsNone(Game.apply_action(state, player_id, move)[1])
+                        break
+                else:
+                    self.fail("No bot could advance the picture game.")
             self.assertTrue(state["game_over"])
 
 

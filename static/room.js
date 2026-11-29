@@ -1597,6 +1597,10 @@ function renderGameTypeFilters(games) {
 }
 
 const GAME_WEIGHT = {
+  sea_salt_paper: 1.50,
+  coup: 1.41,
+  faraway: 1.95,
+  kingdomino: 1.24,
   town77: 1.77,
   cockroach_poker: 1.10,
   rummikub: 1.71,
@@ -2894,7 +2898,9 @@ function updateReopenButton() {
     return;
   }
   const showButton =
-    currentRoomState && (currentRoomState.status === "in_game" || currentRoomState.status === "game_over");
+    currentRoomState && (currentRoomState.status === "in_game" || currentRoomState.status === "game_over")
+    && (!["sea_salt_paper", "coup", "faraway", "kingdomino"].includes(currentRoomState.game_type)
+      || currentRoomState.status === "game_over");
   reopenBtn.classList.toggle("hidden", !showButton);
   reopenBtn.setAttribute("aria-hidden", (!showButton).toString());
   const theCrew = currentRoomState?.game_type === "the_crew";

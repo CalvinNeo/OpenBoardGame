@@ -1,0 +1,18 @@
+<template data-game-target="seaSaltPaperHeaderActions" data-game-mode="contents">
+  <button id="seaSaltPaperHelpBtn" type="button">Help</button>
+  <button id="seaSaltPaperExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="seaSaltPaperPanel" data-game-mode="contents">
+  <div id="seaSaltPaperLobby" class="sea_salt_paper-lobby"><p>FOLD A LITTLE. RISK A LITTLE.</p><h3>Sea Salt & Paper</h3><p>2–4 players · Ready up and use Start in Room Control.</p></div>
+  <div id="seaSaltPaperTable" class="hidden">
+    <div class="sea_salt_paper-top"><span id="seaSaltPaperRound"></span><span id="seaSaltPaperState" aria-live="polite"></span></div>
+    <section id="seaSaltPaperPersonal" class="sea_salt_paper-personal" aria-label="Your cards and live score"></section>
+    <div id="seaSaltPaperBoard"></div>
+    <div id="seaSaltPaperResults" data-sg-explain="review"></div>
+    <div class="sea_salt_paper-extras">
+      <details class="sea_salt_paper-player-details"><summary>Players</summary><div id="seaSaltPaperPlayers" class="sea_salt_paper-players"></div></details>
+      <details class="sea_salt_paper-journal"><summary>Table journal</summary><div id="seaSaltPaperHistory"></div></details>
+    </div>
+  </div>
+  <div id="seaSaltPaperTooltip" class="sea_salt_paper-tip hidden" role="tooltip"></div>
+</template>

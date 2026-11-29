@@ -1,5 +1,51 @@
 .game-panel[data-game-theme="gaia_project"] { --gaia-bg:#0e1929; --gaia-card:#152438; --gaia-line:#2b4058; --gaia-muted:#a5b7ce; --gaia-accent:#81e2c1; min-width:0; padding:18px; color:#eaf1fa; background:var(--gaia-bg); border-color:var(--gaia-line); border-radius:16px; font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
 .gaia-panel { min-width:0; }
+.gaia-galaxy-layout { display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:16px; align-items:start; }
+.gaia-galaxy-board,.gaia-public-board { min-width:0; }
+.gaia-public-board { border-left:1px solid var(--gaia-line); padding-left:14px; }
+.gaia-public-board>header { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:9px; }
+.gaia-public-board>header h3 { margin:0; font-size:12px; }
+.gaia-public-board>header small { color:var(--gaia-muted); font-size:10px; }
+.gaia-public-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.gaia-panel .gaia-public-action { display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; padding:8px; min-height:110px; background:#162b3e; }
+.gaia-public-action>strong { display:flex; flex-wrap:wrap; align-items:center; gap:3px; font-size:12px; }
+.gaia-public-action>span { font-size:10px; }
+.gaia-public-cost { display:flex; flex-wrap:wrap; align-items:center; gap:3px; }
+.gaia-public-status { color:#a7c9be; font-size:9px; line-height:1.5; margin-top:auto; }
+.gaia-panel .gaia-public-action:disabled { opacity:.75; background:#162332; }
+.gaia-panel .gaia-public-action.used { border-style:dashed; background:#252639; }
+.gaia-public-action.used .gaia-public-status { color:#e3b7c3; }
+.gaia-panel .gaia-public-action.selected { outline:2px solid var(--gaia-accent); outline-offset:1px; }
+.gaia-public-action .gaia-tk { width:23px; height:23px; }
+.gaia-public-action .gaia-hint-target { pointer-events:none; }
+.gaia-rules-language,.gaia-help-tabs { display:flex; gap:4px; margin:0; }
+.gaia-rules-language button,.gaia-help-tabs button { cursor:pointer; font-size:11px; }
+.gaia-rules-language button[aria-pressed="true"],.gaia-help-tabs button[aria-pressed="true"] { color:#c3ffe6; border-color:#81e2c1; background:#25534d; }
+.gaia-help-tabs { flex:none; flex-wrap:wrap; padding:6px 10px; border-bottom:1px solid #3a4e67; }
+.gaia-help-tabs[hidden] { display:none; }
+.gaia-help-tabs button { flex:1 1 auto; padding:4px 6px; }
+.gaia-faction-planets { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:8px 0; }
+.gaia-faction-planets>div { display:flex; flex-direction:column; gap:4px; min-width:0; padding:7px; border-radius:6px; background:#1b344a; font-size:11px; }
+.gaia-faction-planets strong { color:#94e5c5; }
+.gaia-help-planet { display:inline-block; }
+.gaia-help-legend { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.gaia-help-legend>div { min-width:0; padding:8px; background:#192f45; border-radius:6px; }
+.gaia-help-legend strong { font-size:11px; }
+.gaia-help-legend p { margin:4px 0; font-size:11px; }
+.gaia-dialog-body p { overflow-wrap:anywhere; }
+@media(max-width:1100px) {
+  .gaia-galaxy-layout { grid-template-columns:minmax(0,1fr); }
+  .gaia-public-board { border-left:0; border-top:1px solid var(--gaia-line); padding:12px 0 0; }
+  .gaia-public-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+  .gaia-public-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .gaia-panel .gaia-public-action { min-height:112px; }
+  .gaia-help-legend { grid-template-columns:minmax(0,1fr); }
+  .gaia-faction-planets { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .gaia-help-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+  .gaia-help-tabs button { min-width:0; padding:4px 2px; font-size:10px; line-height:1.25; overflow-wrap:anywhere; }
+}
 .game-panel[data-game-theme="gaia_project"] > .panel-header button { color:#eaf1fa; background:var(--gaia-card); border-color:var(--gaia-line); }
 .gaia-panel *, .gaia-modal * { box-sizing:border-box; }
 .gaia-panel h2,.gaia-panel h3,.gaia-modal h2,.gaia-modal h3 { color:inherit; margin:0 0 12px; }
@@ -11,15 +57,17 @@
 .gaia-status { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; font-size:12px; color:var(--gaia-muted); }
 .gaia-status span { font-size:11px; }
 .gaia-status.your-turn { color:var(--gaia-accent); }
-.gaia-rounds { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }
-.gaia-round-tile { border:1px solid var(--gaia-line); padding:9px 10px; border-radius:8px; background:#142136; min-width:0; }
-.gaia-round-tile small { display:block; font-size:9px; color:var(--gaia-muted); letter-spacing:1px; }
-.gaia-round-tile strong { display:block; font-size:11px; margin-top:7px; font-weight:500; }
+.gaia-rounds { display:grid; grid-template-columns:repeat(8,minmax(90px,1fr)); gap:4px; overflow-x:auto; scrollbar-width:thin; padding-bottom:5px; margin-bottom:6px; }
+.gaia-round-tile { border:1px solid var(--gaia-line); padding:5px 6px; border-radius:5px; background:#142136; min-width:0; }
+.gaia-round-tile small { display:block; font-size:8px; color:var(--gaia-muted); letter-spacing:.5px; }
+.gaia-round-tile strong { display:block; font-size:10px; margin-top:2px; font-weight:500; overflow-wrap:anywhere; }
+.gaia-final-tile { background:#20283c; }
+.gaia-final-tile .gaia-hint-target { display:block; border:0; }
 .gaia-round-tile.current { border-color:var(--gaia-accent); background:#1b393e; }
 .gaia-round-tile.past { opacity:.5; }
 .gaia-goals { display:flex; flex-wrap:wrap; gap:8px 24px; font-size:11px; color:#d2daed; padding:12px 2px; }
-.gaia-dashboard { display:grid; grid-template-columns:minmax(118px,.72fr) minmax(190px,1.12fr) minmax(250px,1.55fr) minmax(220px,1.28fr); grid-template-areas:"identity resources power income" "status status status status"; align-items:stretch; gap:8px; border:1px solid var(--gaia-line); border-radius:10px; padding:10px; margin-bottom:14px; background:#122135; }
-.gaia-dashboard-heading { grid-area:identity; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; gap:4px; min-width:0; padding:7px 8px; border:1px solid #304962; border-radius:7px; background:#14263b; }
+.gaia-dashboard { display:grid; grid-template-columns:minmax(115px,.8fr) minmax(160px,1fr) minmax(250px,1.6fr); grid-template-areas:"identity resources power" "status status status"; align-items:center; gap:6px 12px; border:1px solid var(--gaia-line); border-radius:8px; padding:8px 10px; margin-bottom:10px; background:#122135; }
+.gaia-dashboard-heading { grid-area:identity; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; gap:4px; min-width:0; }
 .gaia-dashboard-heading>strong { min-width:0; max-width:100%; font-size:12px; line-height:1.25; overflow-wrap:anywhere; }
 .gaia-dashboard-heading>span { display:inline-flex; align-items:center; min-height:24px; gap:3px; }
 .gaia-dashboard-heading small { color:#9eb6ce; font-size:9px; }
@@ -32,9 +80,13 @@
 .gaia-power-bowls>.gaia-brain-chip { border-color:#7c5ac9; background:#241a3c; }
 .gaia-bowl-name { font-weight:700; letter-spacing:.5px; color:#f1d6ef; }
 .gaia-power-bowls b { margin-left:3px; }
-.gaia-dashboard-power-block { grid-area:power; min-width:0; padding:7px 8px; border:1px solid #304962; border-radius:7px; background:#14263b; }
+.gaia-dashboard-power-block { grid-area:power; min-width:0; }
 .gaia-dashboard-power-block>strong { display:block; margin-bottom:5px; color:#a9bed5; font-size:10px; }
-.gaia-dashboard-status { grid-area:status; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; min-width:0; }
+.gaia-dashboard-status { grid-area:status; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; min-width:0; border-top:1px solid #2b4058; padding-top:6px; }
+.gaia-dashboard-status .gaia-status-booster { flex:1 1 160px; border:0; padding:0; background:none; }
+.gaia-dashboard-status .gaia-status-booster>strong { display:inline; margin-right:6px; }
+.gaia-dashboard-actions { display:flex; flex:none; gap:5px; }
+.gaia-dashboard-actions button { padding:5px 9px; font-size:11px; }
 .gaia-status-item { min-width:0; padding:8px 9px; border:1px solid #304962; border-radius:7px; background:#14263b; font-size:10px; }
 .gaia-status-item>strong { display:block; margin-bottom:5px; color:#a9bed5; font-size:10px; }
 .gaia-status-item>span,.gaia-status-item>div { min-width:0; color:#d9e6f4; overflow-wrap:anywhere; }
@@ -43,9 +95,7 @@
 .gaia-federation-item { padding:2px 4px; border-radius:5px; background:#1b3047; }
 .gaia-federation-item .gaia-tk { width:21px; height:21px; }
 .gaia-status-tech .gaia-owned-tech { gap:5px; }
-.gaia-status-goals { grid-column:auto; }
-.gaia-status-goals>div { display:flex; flex-wrap:wrap; gap:5px 12px; }
-.gaia-status-goals .gaia-hint-target { color:#d2daed; font-size:10px; }
+.gaia-tab-content>.gaia-status-tech { margin-bottom:12px; }
 .gaia-player-public-status { display:flex; flex-direction:column; gap:8px; min-width:0; }
 .gaia-player-public-status .gaia-status-item { border-color:#2a425c; background:#14263b; }
 /* Token art: inline SVG sprites that mimic the physical pieces (yellow credit discs, white ore cubes, etc.). */
@@ -57,7 +107,7 @@
 .gaia-tk-num.light { fill:#fff; stroke:#1a0a1c; stroke-width:1.6px; }
 .gaia-tk-num.dark { fill:#1d1a12; stroke:#fff8; stroke-width:1.4px; }
 .gaia-panel .gaia-tk-wrap { display:inline-flex; align-items:center; gap:2px; border-bottom:none; vertical-align:middle; }
-.gaia-dashboard-resource-block { grid-area:resources; display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0; padding:7px 8px; border:1px solid #304962; border-radius:7px; background:#14263b; }
+.gaia-dashboard-resource-block { grid-area:resources; display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0; }
 .gaia-dashboard-resource-block>strong { color:#a9bed5; font-size:10px; }
 .gaia-dashboard-resources { min-width:0; padding-top:2px; }
 .gaia-dashboard-resources .gaia-tk { width:28px; height:28px; }
@@ -82,12 +132,13 @@
 .gaia-hint-popup { position:fixed; z-index:12010; box-sizing:border-box; width:max-content; max-width:min(340px,calc(100vw - 24px)); padding:12px 15px; color:#ebf4ff; background:#193349; border:1px solid #77b9b6; border-radius:10px; box-shadow:0 8px 30px #03101c66; font:13px/1.6 system-ui,-apple-system,sans-serif; overflow-wrap:anywhere; }
 .gaia-hint-popup strong { display:block; margin-bottom:4px; color:#a5efce; font-size:13px; }
 .gaia-hint-popup>span { display:block; }
+.gaia-hint-tooltip { pointer-events:none; }
 .gaia-hint-banner { left:50%; bottom:max(16px,env(safe-area-inset-bottom)); transform:translateX(-50%); width:360px; pointer-events:none; }
 .gaia-hint-banner-top { bottom:auto; top:max(16px,env(safe-area-inset-top)); }
 @media(hover:none) and (pointer:coarse) { .gaia-panel .gaia-hint-target { padding:3px 2px; } .gaia-panel .gaia-power-bowls>.gaia-hint-target { padding:5px 7px 5px 6px; } .gaia-markers b.gaia-hint-target { width:24px; height:24px; } }
 .gaia-layout { display:block; }
 .gaia-workspace,.gaia-controls { min-width:0; }
-.gaia-workspace { background:#101e31; border:1px solid var(--gaia-line); border-radius:12px; overflow:hidden; }
+.gaia-workspace { background:transparent; }
 .gaia-tabs { display:flex; flex-wrap:wrap; border-bottom:1px solid var(--gaia-line); padding:8px; gap:4px; }
 .gaia-panel button { background:#1c3047; color:#e7effa; border:1px solid #3b526d; border-radius:7px; padding:9px 11px; box-shadow:none; font-size:12px; font-family:inherit; line-height:1.45; min-width:0; max-width:100%; cursor:pointer; white-space:normal; overflow-wrap:anywhere; }
 .gaia-panel button:hover:not(:disabled) { background:#2b4660; border-color:#7ebeb9; }
@@ -207,15 +258,12 @@
 .gaia-building-count { color:#9eb6ce; font-size:9px; white-space:nowrap; }
 .gaia-building-ability { grid-column:1 / -1; min-width:0; color:#a6daca; font-size:9px; line-height:1.45; overflow-wrap:anywhere; }
 .gaia-building-row-third .gaia-building-ability { padding:2px 1px 1px; }
-.gaia-income-panel { grid-area:income; min-width:0; margin-top:0; padding:7px 8px; border:1px solid #35516a; border-radius:7px; background:#122338; }
-.gaia-dashboard>.gaia-income-panel { width:auto; }
+.gaia-income-panel { min-width:0; }
 .gaia-income-total { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 10px; }
 .gaia-income-total>strong { color:#d9e7f5; font-size:10px; }
 .gaia-income-total-value { min-width:0; justify-content:flex-end; gap:4px 6px; font-size:12px; }
-.gaia-income-sources { margin-top:7px; border-top:1px solid #2d4761; }
-.gaia-income-sources summary { padding:5px 0 1px; color:#aac0d6; font-size:9px; }
 .gaia-income-source-list { display:flex; flex-direction:column; gap:4px; margin-top:4px; }
-.gaia-income-source { display:grid; grid-template-columns:minmax(62px,auto) minmax(0,1fr); align-items:center; gap:6px; min-width:0; font-size:9px; }
+.gaia-income-source { display:grid; grid-template-columns:minmax(62px,1fr) minmax(0,2fr); align-items:center; gap:6px; min-width:0; padding:6px 0; border-bottom:1px solid #2d4761; font-size:12px; }
 .gaia-income-source>span:first-child { min-width:0; color:#91abc4; overflow-wrap:anywhere; }
 .gaia-income-source>span:last-child { min-width:0; justify-content:flex-end; }
 .gaia-income-source .gaia-resources { gap:4px 6px; }
@@ -284,23 +332,24 @@
 .gaia-explaining .gaia-hex { outline:none; }
 .gaia-explaining .gaia-hex>polygon { stroke:#7dcfee; stroke-width:2; stroke-dasharray:3 2; }
 .gaia-modal { position:fixed; inset:0; background:#030913cc; z-index:12000; display:grid; place-items:center; padding:18px; }
-.gaia-dialog { color:#e5edf9; background:#14253a; border:1px solid #506783; width:min(720px,100%); max-height:85vh; border-radius:14px; box-shadow:0 20px 100px #0008; overflow:hidden; font-family:system-ui,sans-serif; }
-.gaia-dialog header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:16px 20px; border-bottom:1px solid #3a4e67; }
-.gaia-dialog h2 { font-size:17px; margin:0; }
-.gaia-dialog button { background:#294159; color:#f1f7fd; border:1px solid #577086; border-radius:6px; padding:7px 12px; }
-.gaia-dialog-body { max-height:70vh; padding:10px 22px 22px; overflow:auto; font-size:13px; line-height:1.8; }
+.gaia-dialog { display:flex; flex-direction:column; color:#e5edf9; background:#14253a; border:1px solid #506783; width:min(720px,100%); max-height:min(85vh,calc(100dvh - 24px)); border-radius:10px; box-shadow:0 20px 100px #0008; overflow:hidden; font-family:system-ui,sans-serif; }
+.gaia-dialog header { display:flex; flex:none; justify-content:space-between; align-items:center; gap:6px; padding:5px 10px; border-bottom:1px solid #3a4e67; }
+.gaia-dialog h2 { min-width:0; font-size:12px; margin:0; line-height:1.25; }
+.gaia-dialog button { background:#294159; color:#f1f7fd; border:1px solid #577086; border-radius:5px; padding:4px 7px; cursor:pointer; }
+.gaia-dialog-actions { display:flex; flex:none; align-items:stretch; justify-content:flex-end; gap:4px; margin-left:auto; }
+.gaia-dialog-actions button { min-height:26px; font-size:11px; line-height:16px; white-space:nowrap; }
+.gaia-dialog-body { min-height:0; padding:8px 12px 16px; overflow:auto; font-size:13px; line-height:1.8; overscroll-behavior:contain; }
 .gaia-dialog-body h3 { font-size:14px; margin:18px 0 7px; color:#8be1c0; }
 .gaia-dialog-body .gaia-tk { width:20px; height:20px; margin:0 1px; }
 .gaia-dialog-body .gaia-bd { width:18px; height:18px; }
 .gaia-dialog-body a { color:#9adcff; }
 .gaia-dialog-body summary { cursor:pointer; padding:6px 0; }
 @media(max-width:1050px) { .game-panel[data-game-theme="gaia_project"] { padding:12px; } .gaia-research { grid-template-columns:repeat(3,minmax(0,1fr)); } .gaia-player-grid { grid-template-columns:1fr; } }
-@media(max-width:760px) { .gaia-layout { grid-template-columns:minmax(0,1fr); } .gaia-controls { max-height:none; } .gaia-controls>.gaia-options { grid-template-columns:repeat(2,minmax(0,1fr)); } .gaia-options.gaia-faction-options { max-height:340px; overflow:auto; } .gaia-title h2 { font-size:21px; } .gaia-title h2 span { display:block; margin:5px 0 0; font-size:9px; } .gaia-rounds { grid-template-columns:repeat(3,minmax(0,1fr)); } .gaia-round-tile { padding:7px 8px; } .gaia-round-tile strong { font-size:10px; margin-top:3px; } .gaia-dashboard { gap:8px; } .gaia-dashboard-heading { min-width:120px; } .gaia-dashboard-status { grid-template-columns:repeat(2,minmax(0,1fr)); } .gaia-status-tech { grid-column:auto; } .gaia-tech-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .gaia-tab-content { padding:8px; } #gaiaGalaxy { min-height:250px; max-height:55vh; } .game-panel[data-game-theme="gaia_project"] { padding:10px; } .gaia-goals { font-size:10px; gap:6px; } .gaia-map-tools span { font-size:9px; } .gaia-tabs button { padding:7px 5px; font-size:11px; } .gaia-confirm { scroll-margin-top:10px; } .gaia-resources { gap:6px 8px; font-size:13px; } .gaia-dashboard-resources .gaia-tk { width:27px; height:27px; } .gaia-tk { width:24px; height:24px; } .gaia-building-groups { gap:5px; } .gaia-building-group h4 { padding-left:6px; padding-right:6px; } .gaia-income-panel { padding:8px; } .gaia-inline-controls { margin-left:-8px; margin-right:-8px; margin-bottom:-8px; } .gaia-booster-layer-floating { padding:10px; } .gaia-booster-dialog { max-height:calc(100vh - 20px); border-radius:12px; } .gaia-booster-header { padding:11px 12px 9px; gap:8px; } .gaia-booster-header h2 { font-size:16px; } .gaia-booster-header-actions { gap:3px; } .gaia-booster-header-actions button { padding:5px 6px; font-size:9px; } .gaia-booster-intro { padding:9px 12px 2px; font-size:10px; } .gaia-booster-grid { grid-template-columns:1fr; gap:6px; max-height:calc(100vh - 235px); padding:8px 12px 10px; } .gaia-booster-card { min-height:0; padding:9px 10px; gap:5px; } .gaia-booster-card-heading strong { font-size:12px; } .gaia-booster-card-effect { font-size:9px; } .gaia-booster-selected { margin:0 12px 12px; padding:9px 10px; } .gaia-booster-layer-docked { inset:auto 8px max(8px,env(safe-area-inset-bottom)) auto; width:min(320px,calc(100vw - 16px)); } }
+@media(max-width:760px) { .gaia-layout { grid-template-columns:minmax(0,1fr); } .gaia-controls { max-height:none; } .gaia-controls>.gaia-options { grid-template-columns:repeat(2,minmax(0,1fr)); } .gaia-options.gaia-faction-options { max-height:340px; overflow:auto; } .gaia-title h2 { font-size:21px; } .gaia-title h2 span { display:block; margin:5px 0 0; font-size:9px; } .gaia-dashboard { gap:8px; } .gaia-status-tech { grid-column:auto; } .gaia-tech-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .gaia-tab-content { padding:8px; } #gaiaGalaxy { min-height:250px; max-height:55vh; } .game-panel[data-game-theme="gaia_project"] { padding:10px; } .gaia-goals { font-size:10px; gap:6px; } .gaia-map-tools span { font-size:9px; } .gaia-tabs button { padding:7px 5px; font-size:11px; } .gaia-confirm { scroll-margin-top:10px; } .gaia-resources { gap:6px 8px; font-size:13px; } .gaia-dashboard-resources .gaia-tk { width:27px; height:27px; } .gaia-tk { width:24px; height:24px; } .gaia-building-groups { gap:5px; } .gaia-building-group h4 { padding-left:6px; padding-right:6px; } .gaia-income-panel { padding:8px; } .gaia-inline-controls { margin-left:-8px; margin-right:-8px; margin-bottom:-8px; } .gaia-booster-layer-floating { padding:10px; } .gaia-booster-dialog { max-height:calc(100vh - 20px); border-radius:12px; } .gaia-booster-header { padding:11px 12px 9px; gap:8px; } .gaia-booster-header h2 { font-size:16px; } .gaia-booster-header-actions { gap:3px; } .gaia-booster-header-actions button { padding:5px 6px; font-size:9px; } .gaia-booster-intro { padding:9px 12px 2px; font-size:10px; } .gaia-booster-grid { grid-template-columns:1fr; gap:6px; max-height:calc(100vh - 235px); padding:8px 12px 10px; } .gaia-booster-card { min-height:0; padding:9px 10px; gap:5px; } .gaia-booster-card-heading strong { font-size:12px; } .gaia-booster-card-effect { font-size:9px; } .gaia-booster-selected { margin:0 12px 12px; padding:9px 10px; } .gaia-booster-layer-docked { inset:auto 8px max(8px,env(safe-area-inset-bottom)) auto; width:min(320px,calc(100vw - 16px)); } }
 @media(max-width:340px) { .gaia-booster-header-actions button:not(.gaia-booster-dock-button) { display:none; } .gaia-booster-header h2 { font-size:14px; } .gaia-booster-intro { line-height:1.4; } .gaia-booster-grid { max-height:calc(100vh - 210px); } }
 
 @media(max-width:760px) {
-  .gaia-dashboard { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-areas:"identity resources" "power power" "income income" "status status"; gap:6px; padding:7px; }
-  .gaia-dashboard-heading,.gaia-dashboard-resource-block,.gaia-dashboard-power-block,.gaia-income-panel { padding:6px; }
+  .gaia-dashboard { grid-template-columns:minmax(0,.85fr) minmax(0,1fr); grid-template-areas:"identity resources" "power power" "status status"; gap:6px; padding:7px; }
   .gaia-dashboard-heading { min-width:0; }
   .gaia-dashboard-heading>strong { font-size:11px; }
   .gaia-dashboard-resource-block { justify-content:space-between; }
@@ -310,12 +359,8 @@
   .gaia-dashboard-power-block .gaia-bowl-chip { padding:2px 4px; }
   .gaia-dashboard-power-block .gaia-tk.bowl { width:19px; height:19px; }
   .gaia-dashboard-status { gap:6px; }
-  .gaia-dashboard-status .gaia-status-item { padding:6px; font-size:9px; }
+  .gaia-dashboard-status .gaia-status-item { font-size:9px; }
   .gaia-dashboard-status .gaia-status-item>strong { margin-bottom:3px; font-size:9px; }
-  .gaia-dashboard-status .gaia-status-tech .gaia-owned-tech { gap:3px; }
-  .gaia-status-goals { grid-column:auto; }
-  .gaia-status-goals>div { gap:4px 8px; }
-  .gaia-status-goals .gaia-hint-target { font-size:9px; }
   .gaia-income-total { gap:4px 6px; }
   .gaia-income-total-value { justify-content:flex-start; }
   .gaia-pass-action { justify-content:stretch; margin:8px 0; }
@@ -323,10 +368,8 @@
 }
 @media(max-width:340px) {
   .gaia-dashboard { gap:5px; padding:6px; }
-  .gaia-dashboard-heading,.gaia-dashboard-resource-block,.gaia-dashboard-power-block,.gaia-income-panel { padding:5px; }
   .gaia-dashboard-heading>strong { font-size:10px; }
   .gaia-dashboard-resources .gaia-tk { width:22px; height:22px; }
   .gaia-dashboard-power-block .gaia-bowl-chip { gap:2px; padding:2px 3px; }
   .gaia-dashboard-power-block .gaia-tk.bowl { width:18px; height:18px; }
-  .gaia-dashboard-status .gaia-status-item { padding:5px; }
 }

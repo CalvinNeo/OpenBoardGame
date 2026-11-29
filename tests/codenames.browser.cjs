@@ -42,6 +42,23 @@ snapshot('english_key', actor(state, 'spymaster'))
 views['long_names'] = copy.deepcopy(views['result'])
 for member in views['long_names']['players']: member['name'] = 'VeryLongUnbrokenPlayerNameForResponsiveLayout' + member['player_id']
 views['long_names']['history'] *= 30
+state = Game.init_game({}, players(8))
+state['edition'] = 'pictures'
+snapshot('pictures_setup', state['host'])
+state = start_game(8, edition='pictures')
+snapshot('pictures_clue', actor(state, 'spymaster'))
+Game.apply_action(state, actor(state, 'spymaster'), action(state, 'clue', word='海洋', number=2))
+snapshot('pictures_guess', actor(state, 'operative'))
+snapshot('pictures_master', actor(state, 'spymaster'))
+snapshot('pictures_spectator', 'visitor')
+index = next(index for index, card in enumerate(state['board']) if card['identity'] == 'neutral')
+Game.apply_action(state, actor(state, 'operative'), action(state, 'guess', index=index))
+snapshot('pictures_turn_end', actor(state, 'operative'))
+for player_id in state['players']: Game.apply_action(state, player_id, action(state, 'next_round'))
+Game.apply_action(state, actor(state, 'spymaster'), action(state, 'clue', word='梦境', number=0))
+index = next(index for index, card in enumerate(state['board']) if card['identity'] == 'assassin')
+Game.apply_action(state, actor(state, 'operative'), action(state, 'guess', index=index))
+snapshot('pictures_result', actor(state, 'operative'))
 print(json.dumps(views))
 `], {encoding: 'utf8'}));
 
@@ -66,16 +83,16 @@ async function fixture(page, key) {
 async function layout(page, label) {
   const result = await page.evaluate(() => {
     const issues = [];
-    const selectors = '#codenamesPanel *, .game-panel > .panel-header, .game-panel > .panel-header *';
+    const selectors = '#codenamesPanel *, .game-panel[data-game-theme="codenames"] > .panel-header, .game-panel[data-game-theme="codenames"] > .panel-header *';
     for (const node of document.querySelectorAll(selectors)) {
-      if (!node.getClientRects().length || node.closest('[hidden]')) continue;
+      if (!node.getClientRects().length || node.closest('[hidden], .room-controls-layer')) continue;
       const bounds = node.getBoundingClientRect();
       const style = getComputedStyle(node);
       if (!bounds.width || !bounds.height || style.position === 'fixed') continue;
       if (bounds.left < -1 || bounds.right > innerWidth + 1) issues.push(`viewport: ${node.id || node.className}`);
-      if (node.clientWidth && node.scrollWidth > node.clientWidth + 1 && !['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowX) && !node.matches('input,select')) issues.push(`text: ${node.id || node.className}`);
+      if (node.clientWidth && node.scrollWidth > node.clientWidth + 1 && !['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowX) && !node.matches('input,select')) issues.push(`text: ${node.id || node.className} in ${node.parentElement.id || node.parentElement.className} (${node.clientWidth}/${node.scrollWidth})`);
     }
-    for (const selector of ['.cn-board', '.cn-masthead', '.cn-scores', '.cn-score', '.cn-clue-form', '.cn-role-choices', '.cn-setup-controls', '.cn-teams', '.cn-section-heading', '.cn-selection', '.cn-turn-controls', '.game-panel > .panel-header']) {
+    for (const selector of ['.cn-board', '.cn-masthead', '.cn-scores', '.cn-score', '.cn-clue-form', '.cn-role-choices', '.cn-setup-controls', '.cn-teams', '.cn-section-heading', '.cn-selection', '.cn-turn-controls', '.cn-picture-heading', '.cn-picture-navigation', '.game-panel[data-game-theme="codenames"] > .panel-header']) {
       for (const parent of document.querySelectorAll(selector)) {
         const children = [...parent.children].filter(node => node.getClientRects().length && !node.closest('[hidden]'));
         for (let first = 0; first < children.length; first += 1) {
@@ -114,7 +131,8 @@ async function checkFixtures(browser) {
     for (const key of Object.keys(views)) {
       await fixture(page, key);
       await layout(page, `${width}px ${key}`);
-      if (['setup', 'clue', 'guess', 'master', 'result', 'english'].includes(key)) await page.screenshot({path: `${output}/${width}-${key}.png`, fullPage: true});
+      if (key.startsWith('pictures')) await page.waitForFunction(() => [...document.querySelectorAll('.cn-card-picture')].every(image => image.complete && image.naturalWidth));
+      if (['setup', 'clue', 'guess', 'master', 'result', 'english'].includes(key) || key.startsWith('pictures')) await page.screenshot({path: `${output}/${width}-${key}.png`, fullPage: true});
     }
     await page.locator('#codenamesHelpBtn').click();
     for (const language of ['zh', 'en']) {
@@ -188,7 +206,7 @@ async function checkFixtures(browser) {
   await context.close();
 }
 
-async function checkLive(browser) {
+async function checkLive(browser, edition = 'words') {
   const contexts = [];
   const pages = [];
   try {
@@ -212,6 +230,10 @@ async function checkLive(browser) {
     await pages[0].waitForFunction(() => currentRoomState.auto_save);
     await pages[0].evaluate(() => socket.emit('room:start', {}));
     await pages[0].waitForFunction(() => lastGameStatePayload?.view?.phase === 'setup');
+    if (edition === 'pictures') {
+      await pages[0].locator('#codenamesEdition').selectOption('pictures');
+      await pages[0].waitForFunction(() => lastGameStatePayload.view.edition === 'pictures');
+    }
     await pages[0].locator('#codenamesBegin').click();
     for (const page of pages) await page.waitForFunction(() => lastGameStatePayload?.view?.phase === 'clue');
     const metadata = await Promise.all(pages.map(page => page.evaluate(() => ({you: playerId, view: lastGameStatePayload.view}))));
@@ -224,9 +246,17 @@ async function checkLive(browser) {
     await master.locator('#codenamesClueWord').fill('联想');
     await master.locator('#codenamesSendClue').click();
     await operative.waitForFunction(() => lastGameStatePayload.view.phase === 'guess');
+    if (edition === 'pictures') {
+      await operative.locator('.cn-card').first().click();
+      await operative.reload();
+      await operative.waitForFunction(() => lastGameStatePayload?.view?.phase === 'guess');
+      assert.equal(await operative.locator('#codenamesPictureDialog').evaluate(dialog => dialog.open), false);
+      assert.equal(await operative.locator('.cn-card[data-identity="hidden"]').count(), 20);
+    }
     const assassin = await master.evaluate(() => lastGameStatePayload.view.board.findIndex(card => card.identity === 'assassin'));
     await operative.locator(`[data-cn-index="${assassin}"]`).click();
-    await operative.locator('#codenamesConfirmGuess').click();
+    if (edition === 'pictures') await operative.locator('#codenamesPictureGuess').click();
+    else await operative.locator('#codenamesConfirmGuess').click();
     for (const page of pages) await page.waitForFunction(() => lastGameStatePayload.view.phase === 'result');
     const code = await master.evaluate(() => roomId);
     const saveResponse = await master.request.get(`${base}/api/room/save?source_room_id=${code}`);
@@ -245,6 +275,107 @@ async function checkLive(browser) {
   } finally {
     for (const context of contexts) await context.close();
   }
+}
+
+async function checkPictures(browser) {
+  const context = await browser.newContext({viewport: {width: 1440, height: 1000}});
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(base);
+  await page.waitForFunction(() => typeof socket !== 'undefined' && socket.connected && cachedGameList);
+  await page.evaluate(async () => {
+    await ensureGameAssets('codenames');
+    const original = socket.emit.bind(socket);
+    socket.emit = (event, payload, ...rest) => {
+      if (event === 'game:action') { window.codenamesTestActions.push(payload.action); return socket; }
+      return original(event, payload, ...rest);
+    };
+  });
+  const artwork = [];
+  for (let number = 1; number <= 40; number += 1) {
+    const response = await page.request.get(`${base}/static/codenames/pictures/p${String(number).padStart(3, '0')}.svg?v=2`);
+    assert.equal(response.status(), 200);
+    assert.match(response.headers()['content-type'], /image\/svg\+xml/);
+    artwork.push(await response.text());
+  }
+  const sheet = await context.newPage();
+  await sheet.setContent(`<style>body{margin:0;background:#ebe8df;display:grid;grid-template-columns:repeat(8,1fr);gap:10px;padding:10px}svg{display:block;width:100%}</style>${artwork.join('')}`);
+  await sheet.setViewportSize({width: 1500, height: 950});
+  assert.equal(await sheet.locator('svg > g').evaluateAll(groups => groups.every(group => {
+    const bounds = group.getBBox();
+    return bounds.x >= 12 && bounds.y >= 12 && bounds.x + bounds.width <= 228 && bounds.y + bounds.height <= 228;
+  })), true, 'all 40 drawings stay within their square cards');
+  await sheet.screenshot({path: 'tmp/codenames-ui/pictures-contact-sheet.png', fullPage: true});
+  await sheet.close();
+  for (const width of [320, 390, 1024, 1440]) {
+    await page.setViewportSize({width, height: width < 600 ? 844 : 1000});
+    await fixture(page, 'pictures_guess');
+    assert.equal(await page.locator('.cn-card[data-identity="hidden"]').count(), 20);
+    await page.locator('.cn-card').first().click();
+    await page.waitForFunction(() => document.getElementById('codenamesPictureLarge').naturalWidth > 0);
+    await layout(page, `${width}px picture inspector`);
+    assert.equal(await page.locator('#codenamesPictureGuess').isVisible(), true);
+    const dialogBounds = await page.locator('#codenamesPictureDialog').boundingBox();
+    assert.ok(dialogBounds.y >= 0 && dialogBounds.y + dialogBounds.height <= (width < 600 ? 844 : 1000));
+    await page.screenshot({path: `${output}/${width}-pictures-inspector.png`, fullPage: true});
+    await page.mouse.click(dialogBounds.x + 2, dialogBounds.y + 2);
+    assert.equal(await page.locator('#codenamesPictureDialog').evaluate(dialog => dialog.open), true);
+    await page.locator('#codenamesPictureNext').click();
+    assert.equal(await page.locator('#codenamesPictureTitle').textContent(), views.pictures_guess.board[1].word);
+    await page.locator('#codenamesPicturePrevious').click();
+    assert.equal(await page.evaluate(() => codenamesTestActions.length), 0);
+    await page.locator('#codenamesPictureClose').click();
+    assert.equal(await page.locator('.cn-selected').count(), 1);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.cn-selected').count(), 0);
+    await page.locator('.cn-card').first().click();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#codenamesPictureDialog').evaluate(dialog => dialog.open), false);
+    assert.equal(await page.locator('.cn-selected').count(), 0);
+    await page.locator('.cn-card').first().click();
+    await page.mouse.click(1, 1);
+    assert.equal(await page.locator('.cn-selected').count(), 0);
+    await page.locator('.cn-card').first().click();
+    await page.locator('#codenamesPictureNext').click();
+    await page.locator('#codenamesPictureGuess').click();
+    assert.deepEqual(await page.evaluate(() => codenamesTestActions.map(action => [action.type, action.index])), [['guess', 1]]);
+    for (const key of ['pictures_master', 'pictures_spectator', 'pictures_turn_end', 'pictures_result']) {
+      await fixture(page, key);
+      await page.locator('.cn-card').first().click();
+      assert.equal(await page.locator('#codenamesPictureGuess').isVisible(), false);
+      assert.equal(await page.locator('.cn-selected').count(), 0);
+      if (key === 'pictures_spectator') assert.equal(await page.locator('#codenamesPictureIdentity').textContent(), 'Unidentified');
+      await page.keyboard.press('Escape');
+    }
+  }
+  await fixture(page, 'pictures_guess');
+  await page.locator('#codenamesExplainBtn').click();
+  await page.locator('.cn-card').first().click();
+  assert.equal(await page.locator('#codenamesPictureDialog').evaluate(dialog => dialog.open), false);
+  assert.equal(await page.evaluate(() => codenamesTestActions.length), 0);
+  await page.keyboard.press('Escape');
+  await page.route('**/static/codenames/pictures/*.svg*', route => route.abort());
+  await fixture(page, 'pictures_guess');
+  await page.waitForFunction(() => document.querySelectorAll('.cn-image-failed').length === 20);
+  await page.locator('.cn-card').first().click();
+  await page.locator('#codenamesPictureFailure').waitFor({state: 'visible'});
+  await page.unroute('**/static/codenames/pictures/*.svg*');
+  await page.locator('#codenamesPictureRetry').click();
+  await page.waitForFunction(() => document.getElementById('codenamesPictureLarge').naturalWidth > 0 && document.getElementById('codenamesPictureFailure').hidden);
+  await page.locator('#codenamesPictureClose').click();
+  await page.locator('.cn-image-failed').first().click();
+  await page.waitForFunction(() => document.querySelectorAll('.cn-image-failed').length === 19);
+  assert.equal(await page.evaluate(() => codenamesTestActions.length), 0);
+  await page.evaluate(() => renderCodenamesGameState({...lastGameStatePayload, view: {...lastGameStatePayload.view, revision: lastGameStatePayload.view.revision + 1}}));
+  assert.equal(await page.locator('#codenamesPictureDialog').evaluate(dialog => dialog.open), false);
+  assert.equal(await page.locator('#codenamesPictureLarge').getAttribute('src'), null);
+  await page.locator('.cn-card').first().click();
+  await page.evaluate(() => socket.disconnect());
+  assert.equal(await page.locator('#codenamesPictureDialog').evaluate(dialog => dialog.open), false);
+  assert.equal(await page.locator('.cn-selected').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
 }
 
 async function checkTouch(browser) {
@@ -286,6 +417,24 @@ async function checkTouch(browser) {
     assert.equal(await page.evaluate(() => codenamesTestActions.length), 0);
     await page.screenshot({path: `${output}/${width}-touch.png`, fullPage: true});
     await page.keyboard.press('Escape');
+    await fixture(page, 'pictures_guess');
+    await page.locator('.cn-card').first().scrollIntoViewIfNeeded();
+    const pictureBounds = await page.locator('.cn-card').first().boundingBox();
+    const picturePoint = {x: pictureBounds.x + pictureBounds.width / 2, y: pictureBounds.y + pictureBounds.height / 2};
+    await client.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [picturePoint]});
+    await client.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: picturePoint.x, y: picturePoint.y - 65}]});
+    await client.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+    assert.equal(await page.locator('.cn-selected').count(), 0);
+    assert.equal(await page.locator('#codenamesPictureDialog').evaluate(dialog => dialog.open), false);
+    await page.locator('.cn-card').first().tap();
+    assert.equal(await page.locator('#codenamesPictureDialog').evaluate(dialog => dialog.open), true);
+    await page.locator('#codenamesPictureNext').tap();
+    assert.equal(await page.evaluate(() => codenamesTestActions.length), 0);
+    await layout(page, `touch ${width} picture inspector`);
+    await page.screenshot({path: `${output}/${width}-pictures-touch.png`, fullPage: true});
+    await page.touchscreen.tap(1, 1);
+    assert.equal(await page.locator('#codenamesPictureDialog').evaluate(dialog => dialog.open), false);
+    assert.equal(await page.locator('.cn-selected').count(), 0);
     await context.close();
   }
 }
@@ -294,9 +443,11 @@ async function checkTouch(browser) {
   const browser = await chromium.launch({channel: 'chrome', headless: true});
   try {
     await checkFixtures(browser);
+    await checkPictures(browser);
     await checkLive(browser);
+    await checkLive(browser, 'pictures');
     await checkTouch(browser);
-    console.log('Codenames: 320/390/1024/1440px fixtures, mobile touch/scroll/tooltips, Help/Explain, selection, private views, live 4-player game, reconnect, save protection, and replay passed.');
+    console.log('Codenames Words/Pictures: 320/390/1024/1440px, 40 SVG URLs, inspector/navigation/cancel/retry, mobile touch/scroll/tooltips, Help/Explain, private views, live 4-player games, reconnect, save protection, and replay passed.');
   } finally {
     await browser.close();
   }

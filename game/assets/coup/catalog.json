@@ -1,0 +1,29 @@
+{
+  "roles": [
+    {
+      "id": "duke",
+      "name": "Duke",
+      "icon": "👑"
+    },
+    {
+      "id": "assassin",
+      "name": "Assassin",
+      "icon": "🗡️"
+    },
+    {
+      "id": "captain",
+      "name": "Captain",
+      "icon": "⚓"
+    },
+    {
+      "id": "ambassador",
+      "name": "Ambassador",
+      "icon": "🕊️"
+    },
+    {
+      "id": "contessa",
+      "name": "Contessa",
+      "icon": "🌹"
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+
+#seaSaltPaperPanel { --sg-accent:#218c9a; --sg-wash:#e7f5f4; color:#25343b; min-width:0; }
+#seaSaltPaperHeaderActions { display:flex; flex-wrap:nowrap; gap:5px; }
+#seaSaltPaperHeaderActions button { white-space:nowrap; }
+.sea_salt_paper-lobby { padding:44px 12px; text-align:center; background:linear-gradient(135deg,var(--sg-wash),#fff); }
+.sea_salt_paper-lobby h3 { font-size:clamp(24px,5vw,42px); color:var(--sg-accent); margin:8px 0; letter-spacing:.04em; }
+.sea_salt_paper-lobby p { font-size:12px; }
+.sea_salt_paper-top,.sea_salt_paper-caption { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.sea_salt_paper-top { padding:8px 0; color:var(--sg-accent); font-size:12px; font-weight:750; letter-spacing:.04em; }
+.sea_salt_paper-caption { font-size:11px; color:#65737a; margin:10px 0 7px; }
+.sea_salt_paper-caption h3 { font:inherit; font-weight:750; letter-spacing:.06em; margin:0; }
+.sea_salt_paper-status { padding:9px 11px; border-left:3px solid var(--sg-accent); background:var(--sg-wash); font-size:13px; overflow-wrap:anywhere; }
+.sea_salt_paper-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:7px; align-items:start; }
+.sea_salt_paper-card { min-width:0; position:relative; display:flex; flex-direction:column; text-align:left; gap:7px; padding:10px; border:1px solid #ccd7da; border-top:4px solid var(--card-color,var(--sg-accent)); border-radius:9px; background:#fff; color:#26343a; overflow-wrap:anywhere; box-shadow:0 2px 6px #20394009; }
+button.sea_salt_paper-card { width:100%; cursor:pointer; font:inherit; }
+.sea_salt_paper-card[aria-pressed="true"] { outline:3px solid var(--sg-accent); outline-offset:-2px; background:var(--sg-wash); }
+.sea_salt_paper-card:disabled { opacity:.7; cursor:default; }
+.sea_salt_paper-card-top { display:flex; justify-content:space-between; gap:5px; font-size:11px; align-items:center; }
+.sea_salt_paper-icon { font-size:29px; line-height:1.25; }
+.sea_salt_paper-card-title { font-size:12px; font-weight:750; }
+.sea_salt_paper-card small { font-size:11px; line-height:1.5; }
+.sea_salt_paper-condition { border-top:1px solid #dce3e2; padding-top:5px; font-size:11px; }
+.sea_salt_paper-reward { font-weight:750; color:var(--sg-accent); font-size:12px; }
+.sea_salt_paper-inline { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 0; font-size:12px; }
+.sea_salt_paper-inline button,.sea_salt_paper-controls button { min-height:36px; padding:6px 10px; font-size:12px; white-space:normal; }
+.sea_salt_paper-inline .primary,.sea_salt_paper-controls .primary { background:var(--sg-accent); color:#fff; border-color:var(--sg-accent); }
+.sea_salt_paper-players { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; margin-top:12px; }
+.sea_salt_paper-player { min-width:0; border-top:2px solid var(--sg-accent); padding:8px 0; }
+.sea_salt_paper-player h4 { margin:0 0 5px; display:flex; flex-wrap:wrap; gap:6px; font-size:13px; overflow-wrap:anywhere; }
+.sea_salt_paper-player h4 strong { overflow-wrap:anywhere; min-width:0; }
+.sea_salt_paper-player p { margin:5px 0; font-size:12px; overflow-wrap:anywhere; }
+.sea_salt_paper-mini { display:flex; flex-wrap:wrap; gap:5px; font-size:12px; }
+.sea_salt_paper-mini span { padding:4px 6px; background:var(--sg-wash); border-radius:5px; overflow-wrap:anywhere; }
+.sea_salt_paper-review { border-top:2px solid var(--sg-accent); margin-top:12px; padding:10px 0; }
+.sea_salt_paper-review h3 { font-size:16px; margin:0 0 8px; overflow-wrap:anywhere; }
+.sea_salt_paper-review article { padding:7px 0; border-bottom:1px solid #dde4e4; font-size:12px; overflow-wrap:anywhere; }
+.sea_salt_paper-review ul { padding-left:18px; margin:5px 0; }
+.sea_salt_paper-journal { margin:12px 0; font-size:12px; }
+.sea_salt_paper-journal>div { max-height:180px; overflow:auto; overflow-wrap:anywhere; }
+.sea_salt_paper-tip { position:fixed; z-index:10020; max-width:min(300px,calc(100vw - 24px)); padding:9px 12px; background:#24343e; color:#fff; border-radius:7px; font-size:12px; pointer-events:none; box-shadow:0 5px 20px #0002; }
+#seaSaltPaperPanel button:focus-visible { outline:3px solid var(--sg-accent); outline-offset:2px; }
+.sea_salt_paper-personal { min-width:0; margin-bottom:12px; }
+.sea_salt_paper-scores { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.sea_salt_paper-metric { display:flex; flex-direction:column; gap:3px; padding:9px 11px; background:var(--sg-wash); border-radius:7px; min-width:0; }
+.sea_salt_paper-metric span { font-size:11px; color:#4b666a; }
+.sea_salt_paper-metric strong { font-size:26px; line-height:1.15; color:var(--sg-accent); }
+.sea_salt_paper-metric small { font-size:11px; color:#4b666a; }
+.sea_salt_paper-score-parts { display:flex; flex-wrap:wrap; gap:5px 13px; margin:7px 0; font-size:11px; color:#52656a; }
+.sea_salt_paper-score-parts strong { color:#253e44; }
+.sea_salt_paper-score-details { font-size:11px; margin:6px 0 10px; }
+.sea_salt_paper-score-details summary { cursor:pointer; color:#356d77; }
+.sea_salt_paper-score-details p { margin:6px 0; }
+.sea_salt_paper-score-details p strong { margin-left:6px; }
+.sea_salt_paper-color-counts { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+.sea_salt_paper-color-counts span { border-left:5px solid var(--card-color); padding:3px 6px; background:#f2f5f5; border-radius:3px; }
+.sea_salt_paper-received { font-size:11px; color:#26726b; overflow-wrap:anywhere; margin-bottom:6px; }
+.sea_salt_paper-received:empty { display:none; }
+.sea_salt_paper-card-face { display:flex; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap; }
+.sea_salt_paper-new { padding:2px 4px; background:#d7eee3; color:#225b45; font-size:9px; font-weight:800; border-radius:3px; }
+.sea_salt_paper-card.is-recent { box-shadow:0 0 0 2px #39866d; }
+.sea_salt_paper-empty { font-size:12px; color:#69777a; margin:3px 0 6px; grid-column:1/-1; }
+.sea_salt_paper-played { display:grid; grid-template-columns:repeat(auto-fill,minmax(185px,1fr)); gap:9px; }
+.sea_salt_paper-duo { min-width:0; }
+.sea_salt_paper-duo-label { display:block; font-size:10px; color:#68777c; margin-bottom:4px; }
+.sea_salt_paper-duo-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.sea_salt_paper-duo-cards .sea_salt_paper-card { box-shadow:none; }
+.sea_salt_paper-extras { display:flex; flex-wrap:wrap; align-items:start; gap:6px 20px; margin-top:10px; border-top:1px solid #dce3e2; padding-top:8px; }
+.sea_salt_paper-extras>details { flex:1; min-width:120px; margin:0; font-size:12px; }
+.sea_salt_paper-extras>details[open] { flex-basis:100%; }
+.sea_salt_paper-extras summary { cursor:pointer; }
+@media(min-width:900px) {
+ #seaSaltPaperTable:not(.hidden) { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr); column-gap:20px; align-items:start; }
+ #seaSaltPaperTable>.sea_salt_paper-top,#seaSaltPaperResults,#seaSaltPaperTable>.sea_salt_paper-extras { grid-column:1/-1; }
+ #seaSaltPaperPersonal { grid-column:1; }
+ #seaSaltPaperBoard { grid-column:2; min-width:0; }
+}
+@media(max-width:600px) {
+ .sea_salt_paper-cards { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+ .sea_salt_paper-card { padding:7px; gap:5px; }
+ .sea_salt_paper-players { grid-template-columns:1fr; }
+ .sea_salt_paper-icon { font-size:25px; }
+ .sea_salt_paper-card-title { font-size:11px; }
+ .sea_salt_paper-top { font-size:11px; }
+ .sea_salt_paper-scores { gap:5px; }
+ .sea_salt_paper-metric { padding:8px; }
+ .sea_salt_paper-metric strong { font-size:23px; }
+ .sea_salt_paper-played { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+ .sea_salt_paper-duo-cards .sea_salt_paper-card { padding:6px; }
+ .sea_salt_paper-duo-cards .sea_salt_paper-icon { font-size:22px; }
+}
+.sea_salt_paper-spread { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+.sea_salt_paper-pile { min-width:0; }
+.sea_salt_paper-deck { min-height:130px; width:100%; border-radius:10px; background:repeating-linear-gradient(135deg,#238e9e,#238e9e 8px,#2e9eaa 8px,#2e9eaa 10px); color:white; display:flex; flex-direction:column; gap:12px; align-items:center; justify-content:center; }
+.sea_salt_paper-deck strong { font-size:30px; }
+.sea_salt_paper-pile .sea_salt_paper-card { min-height:130px; }
+.sea_salt_paper-pile>small { font-size:11px; display:block; margin:5px 0; }
+.sea_salt_paper-cards { grid-template-columns:repeat(auto-fill,minmax(94px,1fr)); }
+@media(max-width:600px) { .sea_salt_paper-cards { grid-template-columns:repeat(3,minmax(0,1fr)); } .sea_salt_paper-spread { gap:5px; } .sea_salt_paper-deck { min-height:120px; } .sea_salt_paper-pile .sea_salt_paper-card { min-height:120px; } }
+@media(max-width:600px) {
+ .sea_salt_paper-top { padding:3px 0 5px; gap:3px 8px; font-size:10px; letter-spacing:.02em; }
+ .sea_salt_paper-caption { margin:4px 0 4px; font-size:10px; gap:4px; }
+ .sea_salt_paper-personal { margin-bottom:3px; }
+ .sea_salt_paper-scores { gap:5px; }
+ .sea_salt_paper-metric { display:flex; flex-direction:row; justify-content:space-between; align-items:center; gap:5px; padding:4px 6px; }
+ .sea_salt_paper-metric>span { font-size:10px; line-height:1.2; }
+ .sea_salt_paper-metric>div { display:flex; align-items:baseline; gap:2px; flex-shrink:0; }
+ .sea_salt_paper-metric strong { font-size:20px; }
+ .sea_salt_paper-metric small { font-size:10px; }
+ .sea_salt_paper-score-details { margin:4px 0 6px; }
+ .sea_salt_paper-score-details summary { min-height:22px; display:list-item; line-height:22px; }
+ .sea_salt_paper-cards { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+ .sea_salt_paper-card { display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto; align-content:center; align-items:center; min-height:52px; padding:5px; gap:1px 5px; border-top-width:3px; border-radius:6px; }
+ .sea_salt_paper-card-top { grid-column:2; grid-row:2; justify-content:flex-end; font-size:10px; line-height:1.2; }
+ .sea_salt_paper-card-top>span+span { display:none; }
+ .sea_salt_paper-card-face { grid-column:1; grid-row:2; display:flex; flex-direction:row; justify-content:start; align-items:center; gap:2px; }
+ .sea_salt_paper-icon { font-size:21px; line-height:1.15; }
+ .sea_salt_paper-card-title { grid-column:1/-1; grid-row:1; font-size:11px; line-height:1.2; }
+ .sea_salt_paper-new { padding:1px 2px; font-size:8px; }
+ .sea_salt_paper-received { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); }
+ .sea_salt_paper-inline { padding:5px 0; gap:5px; }
+ .sea_salt_paper-inline button { min-height:34px; padding:5px 8px; font-size:11px; }
+ .sea_salt_paper-played { gap:5px; }
+ .sea_salt_paper-duo-label { font-size:10px; margin-bottom:2px; }
+ .sea_salt_paper-duo-cards { gap:3px; }
+ .sea_salt_paper-duo-cards .sea_salt_paper-card { padding:4px; gap:1px; min-height:52px; }
+ .sea_salt_paper-duo-cards .sea_salt_paper-card-face { flex-direction:row; justify-content:start; }
+ .sea_salt_paper-duo-cards .sea_salt_paper-card-title { font-size:10px; }
+ .sea_salt_paper-duo-cards .sea_salt_paper-icon { font-size:18px; }
+ .sea_salt_paper-duo-cards .sea_salt_paper-card-top { font-size:10px; }
+ .sea_salt_paper-status { padding:5px 7px; font-size:11px; }
+ .sea_salt_paper-deck { min-height:68px; padding:5px; gap:2px; font-size:12px; }
+ .sea_salt_paper-deck strong { display:none; }
+ .sea_salt_paper-deck small { font-size:10px; }
+ .sea_salt_paper-pile .sea_salt_paper-card { min-height:68px; }
+ .sea_salt_paper-pile .sea_salt_paper-icon { grid-column:1; grid-row:2; }
+ .sea_salt_paper-pile>small { font-size:10px; margin:3px 0 0; }
+ .sea_salt_paper-extras { margin-top:6px; padding-top:5px; gap:5px 15px; }
+ .sea_salt_paper-extras>details { font-size:11px; }
+ .sea_salt_paper-extras summary { min-height:26px; line-height:26px; }
+}

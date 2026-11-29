@@ -13,10 +13,11 @@ CONFIG_SCHEMA = {"type": "object", "properties": {}, "additionalProperties": Fal
 ACTION_SCHEMA = {
     "type": "object",
     "properties": {
-        "type": {"enum": ["choose_role", "language", "begin", "clue", "guess", "end_turn", "next_round", "confirm_result"]},
+        "type": {"enum": ["choose_role", "language", "edition", "begin", "clue", "guess", "end_turn", "next_round", "confirm_result"]},
         "game_token": {"type": "string"}, "revision": {"type": "integer", "minimum": 0},
         "team": {"enum": ["red", "blue"]}, "role": {"enum": ["spymaster", "operative"]},
         "language": {"enum": ["zh", "en"]}, "word": {"type": "string", "maxLength": 32},
+        "edition": {"enum": ["words", "pictures"]},
         "number": {"anyOf": [{"type": "integer", "minimum": 0, "maximum": 9}, {"const": "unlimited"}]},
         "index": {"type": "integer", "minimum": 0, "maximum": 24},
     },
@@ -29,6 +30,19 @@ TEAMS = ("red", "blue")
 @lru_cache(maxsize=1)
 def _vocabulary() -> List[Dict]:
     return json.loads((Path(__file__).parent / "assets" / "codenames" / "words.json").read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def _pictures() -> List[Dict]:
+    return json.loads((Path(__file__).parent / "assets" / "codenames" / "pictures.json").read_text(encoding="utf-8"))
+
+
+def _is_pictures(state: Dict) -> bool:
+    return state.get("edition", "words") == "pictures"
+
+
+def _agent_total(state: Dict, team: str) -> int:
+    return (8 if _is_pictures(state) else 9) - int(team != state["starting_team"])
 
 
 def _opponent(team: str) -> str:
@@ -53,6 +67,8 @@ def _clue_error(state: Dict, value: str) -> Optional[str]:
     normalized = unicodedata.normalize("NFKC", value).strip()
     if not normalized or len(normalized) > 32 or not all(character.isalpha() for character in normalized):
         return "Give one word using letters or Chinese characters, without spaces or punctuation."
+    if _is_pictures(state):
+        return None
     folded = normalized.casefold()
     for card in state["board"]:
         word = card["word"].casefold()
@@ -83,7 +99,7 @@ class CodenamesGame:
             "players": {member["player_id"]: {"name": member.get("name", "Player"),
                         "team": TEAMS[index % 2], "role": "spymaster" if index < 2 else "operative",
                         "is_bot": bool(member.get("is_bot", False))} for index, member in enumerate(ordered)},
-            "host": ordered[0]["player_id"], "phase": "setup", "language": "zh", "board": [],
+            "host": ordered[0]["player_id"], "phase": "setup", "language": "zh", "edition": "words", "board": [],
             "starting_team": None, "active_team": None, "turn": 0, "clue": None,
             "guesses": 0, "guess_limit": None, "confirmations": [], "history": [],
             "winning_team": None, "winner": [], "end_reason": None, "game_over": False,
@@ -96,7 +112,7 @@ class CodenamesGame:
             return []
         phase = state["phase"]
         if phase == "setup":
-            return ["choose_role"] + (["language", "begin"] if player_id == state["host"] else [])
+            return ["choose_role"] + (["language", "edition", "begin"] if player_id == state["host"] else [])
         if phase in ("turn_end", "result"):
             return [] if player_id in state["confirmations"] else ["next_round" if phase == "turn_end" else "confirm_result"]
         if member["team"] != state["active_team"]:
@@ -120,7 +136,7 @@ class CodenamesGame:
         kind = action["type"]
         if kind not in CodenamesGame.get_legal_actions(state, player_id):
             return [], "That action is not available to you."
-        fields = {"choose_role": {"team", "role"}, "language": {"language"}, "clue": {"word", "number"}, "guess": {"index"}}.get(kind, set())
+        fields = {"choose_role": {"team", "role"}, "language": {"language"}, "edition": {"edition"}, "clue": {"word", "number"}, "guess": {"index"}}.get(kind, set())
         if set(action) != {"type", "game_token", "revision"} | fields:
             return [], "Unexpected or missing action fields."
         if kind == "choose_role":
@@ -130,16 +146,21 @@ class CodenamesGame:
             state["players"][player_id].update(team=action["team"], role=action["role"])
         elif kind == "language":
             state["language"] = action["language"]
+        elif kind == "edition":
+            state["edition"] = action["edition"]
         elif kind == "begin":
             if not _valid_teams(state):
                 return [], "Each team needs one spymaster and at least one operative."
             randomizer = secrets.SystemRandom()
             first = randomizer.choice(TEAMS)
-            identities = [first] * 9 + [_opponent(first)] * 8 + ["neutral"] * 7 + ["assassin"]
+            pictures = _is_pictures(state)
+            starting_count, neutral_count = (8, 4) if pictures else (9, 7)
+            identities = [first] * starting_count + [_opponent(first)] * (starting_count - 1) + ["neutral"] * neutral_count + ["assassin"]
             randomizer.shuffle(identities)
-            words = randomizer.sample(_vocabulary(), 25)
-            state.update(board=[{"word": word[state["language"]], "identity": identity, "revealed": False}
-                                for word, identity in zip(words, identities)], starting_team=first,
+            entries = randomizer.sample(_pictures() if pictures else _vocabulary(), len(identities))
+            state.update(board=[{"word": f"Image {index + 1:02d}" if pictures else entry[state["language"]],
+                                 **({"picture_id": entry["id"]} if pictures else {}), "identity": identity, "revealed": False}
+                                for index, (entry, identity) in enumerate(zip(entries, identities))], starting_team=first,
                          active_team=first, phase="clue", turn=1)
         elif kind == "clue":
             error = _clue_error(state, action["word"])
@@ -150,12 +171,15 @@ class CodenamesGame:
                          guesses=0, guess_limit=None if number in (0, "unlimited") else number + 1, phase="guess")
             _record(state, "clue", **state["clue"])
         elif kind == "guess":
+            if action["index"] >= len(state["board"]):
+                return [], "That card does not exist on this board."
             card = state["board"][action["index"]]
             if card["revealed"]:
                 return [], "That card has already been revealed."
             card["revealed"] = True
             state["guesses"] += 1
-            _record(state, "guess", word=card["word"], identity=card["identity"], player_id=player_id)
+            _record(state, "guess", word=card["word"], **({"picture_id": card["picture_id"]} if _is_pictures(state) else {}),
+                    identity=card["identity"], player_id=player_id)
             if card["identity"] == "assassin":
                 _finish(state, _opponent(state["active_team"]), "assassin")
             elif any(_remaining(state, team) == 0 for team in TEAMS):
@@ -182,9 +206,11 @@ class CodenamesGame:
         member = state["players"].get(viewer_id)
         can_see = state["phase"] in ("result", "game_over") or (member is not None and member["role"] == "spymaster")
         view.update(you=viewer_id, players=[{"player_id": player_id, **copy.deepcopy(player)} for player_id, player in state["players"].items()],
-                    board=[{"word": card["word"], "revealed": card["revealed"],
+                    board=[{"word": card["word"], **({"picture_id": card["picture_id"],
+                            "image_url": f'/static/codenames/pictures/{card["picture_id"]}.svg?v=2'} if _is_pictures(state) else {}), "revealed": card["revealed"],
                             "identity": card["identity"] if card["revealed"] or can_see else None} for card in state["board"]],
                     remaining={team: _remaining(state, team) for team in TEAMS},
+                    edition=state.get("edition", "words"), agent_totals={team: _agent_total(state, team) for team in TEAMS},
                     teams_valid=_valid_teams(state), legal_actions=CodenamesGame.get_legal_actions(state, viewer_id))
         return view
 
@@ -200,13 +226,16 @@ class CodenamesGame:
                 return {**base, "type": kind}
         if view["phase"] == "setup":
             return {**base, "type": "begin"} if "begin" in legal and view["teams_valid"] else None
-        words = {entry[view["language"]]: entry["tags"][view["language"]] for entry in _vocabulary()}
+        pictures = _is_pictures(view)
+        words = {entry["id"] if pictures else entry[view["language"]]: entry["tags"][view["language"]]
+                 for entry in (_pictures() if pictures else _vocabulary())}
+        card_tags = lambda card: words[card["picture_id"] if pictures else card["word"]]
         if "clue" in legal:
             choices = []
-            for tag in {tag for card in view["board"] if not card["revealed"] for tag in words[card["word"]]}:
-                if _clue_error({"board": view["board"]}, tag):
+            for tag in {tag for card in view["board"] if not card["revealed"] for tag in card_tags(card)}:
+                if _clue_error(view, tag):
                     continue
-                matching = [card for card in view["board"] if not card["revealed"] and tag in words[card["word"]]]
+                matching = [card for card in view["board"] if not card["revealed"] and tag in card_tags(card)]
                 own = sum(card["identity"] == view["active_team"] for card in matching)
                 risk = sum(20 if card["identity"] == "assassin" else 5 for card in matching if card["identity"] != view["active_team"])
                 if own:
@@ -218,7 +247,7 @@ class CodenamesGame:
             return {**base, "type": "clue", "word": fallback, "number": 1}
         if "guess" in legal:
             candidates = [index for index, card in enumerate(view["board"]) if not card["revealed"]
-                          and view["clue"]["word"] in words[card["word"]]]
+                          and view["clue"]["word"] in card_tags(card)]
             if not candidates and "end_turn" in legal:
                 return {**base, "type": "end_turn"}
             if not candidates:
@@ -236,6 +265,10 @@ class CodenamesGame:
         try:
             if not isinstance(state, dict) or state["version"] != 1 or state["game_id"] != "codenames":
                 raise ValueError("Invalid Codenames save.")
+            state.setdefault("edition", "words")
+            if state["edition"] not in ("words", "pictures"):
+                raise ValueError("Invalid saved edition.")
+            pictures = _is_pictures(state)
             players = state["players"]
             if not isinstance(players, dict) or not 4 <= len(players) <= 8 or state["host"] not in players:
                 raise ValueError("Invalid saved players.")
@@ -257,7 +290,7 @@ class CodenamesGame:
             for entry in state["history"]:
                 if not isinstance(entry, dict) or entry["type"] not in ("clue", "guess", "end_turn") or entry["team"] not in TEAMS or type(entry["turn"]) is not int or not 1 <= entry["turn"] <= state["turn"]:
                     raise ValueError("Invalid saved history.")
-                fields = {"clue": {"word", "number"}, "guess": {"word", "identity", "player_id"}, "end_turn": set()}[entry["type"]]
+                fields = {"clue": {"word", "number"}, "guess": {"word", "identity", "player_id"} | ({"picture_id"} if pictures else set()), "end_turn": set()}[entry["type"]]
                 if set(entry) != {"turn", "team", "type"} | fields:
                     raise ValueError("Invalid saved history fields.")
                 if entry["type"] == "clue" and (not isinstance(entry["word"], str) or not entry["word"].isalpha() or len(entry["word"]) > 32 or not (entry["number"] == "unlimited" or type(entry["number"]) is int and 0 <= entry["number"] <= 9)):
@@ -271,13 +304,18 @@ class CodenamesGame:
                 if not _valid_teams(state) or state["starting_team"] not in TEAMS or state["active_team"] not in TEAMS or state["turn"] < 1:
                     raise ValueError("Invalid saved teams.")
                 board = state["board"]
-                pool = {entry[state["language"]] for entry in _vocabulary()}
-                if not isinstance(board, list) or len(board) != 25 or len({card["word"] for card in board}) != 25:
+                size = 20 if pictures else 25
+                pool = {entry["id"] if pictures else entry[state["language"]] for entry in (_pictures() if pictures else _vocabulary())}
+                if not isinstance(board, list) or len(board) != size or len({card["word"] for card in board}) != size:
                     raise ValueError("Invalid saved board.")
-                if any(card["word"] not in pool or card["identity"] not in (*TEAMS, "neutral", "assassin") or type(card["revealed"]) is not bool for card in board):
+                if any((card["picture_id"] if pictures else card["word"]) not in pool or card["identity"] not in (*TEAMS, "neutral", "assassin") or type(card["revealed"]) is not bool for card in board):
                     raise ValueError("Invalid saved card.")
+                if pictures and (len({card["picture_id"] for card in board}) != size or any(card["word"] != f"Image {index + 1:02d}" for index, card in enumerate(board))):
+                    raise ValueError("Invalid saved pictures.")
+                if any(entry["type"] == "guess" and pictures and not any(card["picture_id"] == entry["picture_id"] and card["word"] == entry["word"] and card["identity"] == entry["identity"] and card["revealed"] for card in board) for entry in state["history"]):
+                    raise ValueError("Invalid saved picture history.")
                 counts = {identity: sum(card["identity"] == identity for card in board) for identity in (*TEAMS, "neutral", "assassin")}
-                if counts != {state["starting_team"]: 9, _opponent(state["starting_team"]): 8, "neutral": 7, "assassin": 1}:
+                if counts != {team: _agent_total(state, team) for team in TEAMS} | {"neutral": 4 if pictures else 7, "assassin": 1}:
                     raise ValueError("Invalid saved key.")
                 clue = state["clue"]
                 if state["phase"] == "clue":

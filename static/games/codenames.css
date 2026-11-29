@@ -58,6 +58,22 @@
 .cn-panel .cn-card.cn-revealed { box-shadow: none; border-style: dashed; }
 .cn-revealed .cn-card-word { text-decoration: line-through; opacity: .7; }
 .cn-panel .cn-card.cn-selected { outline: 3px solid #bf8d32; outline-offset: 1px; }
+.cn-panel .cn-picture-card { padding: 6px; gap: 5px; min-height: 0; grid-template-rows: minmax(0,1fr) auto; cursor: zoom-in; }
+.cn-card-picture { width: 100%; height: clamp(62px,13vw,180px); object-fit: contain; display: block; background: white; border-radius: 3px; }
+.cn-pictures .cn-board { gap: 10px; }
+.cn-picture-card.cn-revealed .cn-card-picture { opacity: .62; }
+.cn-image-error { font-size: 10px; text-align: center; color: #ad3525; padding: 16px 3px; }
+.cn-panel .cn-image-failed .cn-card-picture { display: none; }
+.cn-panel .cn-image-failed .cn-image-error[hidden] { display: block !important; }
+.cn-picture-dialog { width: min(540px,calc(100vw - 20px)); max-height: calc(100dvh - 24px); margin: auto; padding: 16px; border: 1px solid #a9b6a3; border-radius: 12px; background: #f5f1e7; color: #263b39; overflow-y: auto; }
+.cn-picture-dialog::backdrop { background: #122a23c9; }
+.cn-picture-heading, .cn-picture-navigation { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.cn-picture-heading h3 { margin: 0; font: 500 24px Georgia,serif; }
+.cn-picture-heading { margin-bottom: 12px; }
+.cn-picture-large { display: block; width: min(100%,440px,52dvh); aspect-ratio: 1; object-fit: contain; margin: 0 auto; background: white; border-radius: 6px; }
+.cn-picture-failure { padding: 36px 8px; text-align: center; background: white; border-radius: 6px; }
+.cn-picture-navigation { margin: 12px 0; }
+#codenamesPictureGuess { width: 100%; }
 .cn-selection { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; padding: 12px 0 0; }
 .cn-selection strong { margin-right: auto; overflow-wrap: anywhere; min-width: 0; }
 .cn-turn-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 0 4px; }
@@ -79,6 +95,10 @@
 .cn-tooltip { position: fixed; z-index: 6500; max-width: min(280px,calc(100vw - 24px)); background: #294d43; color: #fffdf3; padding: 9px 12px; border-radius: 7px; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; pointer-events: none; }
 body.cn-needs-action #roomControlsPanel.collapsed { border-color: #bb4b36; box-shadow: 0 0 0 1px #bb4b36; }
 @media (max-width: 600px) {
+  .cn-pictures .cn-board { gap: 6px; }
+  .cn-panel .cn-picture-card { padding: 4px; min-height: 0; }
+  .cn-pictures .cn-card-label { font-size: 8px; min-height: 24px; display: grid; align-items: center; }
+  .cn-picture-dialog { padding: 12px; }
   .cn-masthead { padding: 13px 0 16px; gap: 8px; }
   .cn-eyebrow { font-size: 8px; letter-spacing: .09em; }
   .cn-scores { margin-bottom: 16px; gap: 12px; }
