@@ -53,6 +53,7 @@ while public['phase'] != 'action':
 public['players']['a'].update(ore=10,credits=20,knowledge=5,qic=10,power=[2,4,10])
 public['players']['a']['federations']=[dict(token='ore',green=True,source='board'),dict(token='points',green=False,source='board')]
 v['public']=G.get_public_view(public,'a')
+v['public_spectator']=G.get_public_view(public,'spectator')
 public['used_power']=['terraform_1']
 public['players']['a'].update(power=[0,0,0],qic=0)
 v['public_disabled']=G.get_public_view(public,'a')
@@ -194,6 +195,7 @@ async function render(page, key, tab) {
         await render(page, key, tab);
         await bounds(page, `${width} ${key} ${tab}`);
         if (key === 'action' && tab === 'galaxy') {
+          assert.equal(await page.locator('.gaia-public-board').count(), 0);
           assert.equal(await page.locator('.gaia-dashboard').count(), 1);
           assert.equal(await page.locator('.gaia-dashboard-power-block').count(), 1);
           assert.equal(await page.locator('.gaia-dashboard .gaia-income-panel').count(), 0);
@@ -251,6 +253,7 @@ async function render(page, key, tab) {
           }
         }
         if (key === 'action' && tab === 'actions') {
+          assert.equal(await page.locator('.gaia-actions-page .gaia-public-action').count(), 10);
           const researchOptionCount = views.action.options.filter(o => ['research', 'choose_track'].includes(o.action.type)).length;
           assert.equal(await page.locator('.gaia-actions-page .gaia-action-group summary').filter({hasText: 'Research'}).count(), 0);
           assert.equal(await page.locator('.gaia-actions-tab-link').count(), 0);
@@ -384,33 +387,49 @@ async function render(page, key, tab) {
       await page.locator('[data-gaia-tab="technology"]').click();
       assert.equal(await page.locator('.gaia-tab-content').evaluate(element => element.firstElementChild.matches('.gaia-status-item.gaia-status-tech')), true);
       await page.locator('[data-gaia-tab="galaxy"]').click();
+      assert.equal(await page.locator('.gaia-public-board').count(), 0);
+      await page.locator('[data-gaia-tab="actions"]').click();
+      assert.equal(await page.locator('.gaia-actions-page .gaia-public-board').count(), 1);
       assert.equal(await page.locator('.gaia-public-action').count(), 10);
       assert.equal(await page.locator('.gaia-public-action:disabled').count(), 0);
       await bounds(page, `${width} public board`);
       await page.locator('#gaiaProjectPanel').screenshot({path:`${output}/${width}-public-board.png`});
       await page.locator('[data-gaia-public-action="knowledge_3"]').click();
       assert.equal(await page.locator('.gaia-public-board .gaia-confirm').count(), 1);
+      assert.equal(await page.locator('.gaia-confirm').count(), 1);
+      assert.equal(await page.locator('.gaia-tabs [data-gaia-tab="actions"].active').count(), 1);
       assert.equal(await page.evaluate(() => gaiaTestActions.length), 0);
       await bounds(page, `${width} public confirmation`);
       await page.locator('.gaia-public-board [data-gaia-command="confirm"]').click();
       assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()), {type:'power_action', action:'knowledge_3'});
-      await render(page, 'public', 'galaxy');
+      await render(page, 'public', 'actions');
       await page.locator('[data-gaia-public-action="rescore"]').click();
       assert.equal(await page.locator('.gaia-public-board [data-gaia-option]').count(), 2);
       await page.locator('.gaia-public-board [data-gaia-option]').last().click();
+      assert.equal(await page.locator('.gaia-confirm').count(), 1);
       await page.locator('.gaia-public-board [data-gaia-command="confirm"]').click();
       assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()), {type:'power_action', action:'rescore', token_index:1});
-      await render(page, 'public', 'galaxy');
+      await render(page, 'public', 'actions');
       await page.locator('[data-gaia-public-action="terraform_2"]').click();
+      assert.equal(await page.locator('.gaia-tabs [data-gaia-tab="galaxy"].active').count(), 1);
+      assert.equal(await page.locator('.gaia-public-board').count(), 0);
+      assert.match(await page.locator('.gaia-map-tools').textContent(), /选择星球.*改造两步/);
+      await page.locator('.gaia-map-tools [data-gaia-tab="actions"]').click();
       assert.equal(await page.locator('.gaia-public-action.selected').getAttribute('data-gaia-public-action'), 'terraform_2');
+      await page.locator('.gaia-tabs [data-gaia-tab="galaxy"]').click();
       const target = views.public.options.find(option => option.action.source === 'terraform_2').action.hex;
       await page.locator(`[data-gaia-hex="${target}"]`).evaluate(element => element.dispatchEvent(new MouseEvent('click', {bubbles:true})));
       const sources = await page.locator('.gaia-map-action-dialog [data-gaia-option]').evaluateAll(elements => elements.map(element => Number(element.dataset.gaiaOption)));
       assert(sources.length > 0 && sources.every(index => views.public.options[index].action.source === 'terraform_2'));
       await page.keyboard.press('Escape');
       await page.keyboard.press('Escape');
+      await page.locator('.gaia-tabs [data-gaia-tab="actions"]').click();
       assert.equal(await page.locator('.gaia-public-action.selected').count(), 0);
-      await render(page, 'public_disabled', 'galaxy');
+      await render(page, 'public_spectator', 'actions');
+      assert.equal(await page.locator('.gaia-public-action:disabled').count(), 10);
+      await render(page, 'waiting', 'actions');
+      assert.equal(await page.locator('.gaia-public-action:disabled').count(), 10);
+      await render(page, 'public_disabled', 'actions');
       assert.equal(await page.locator('.gaia-public-action:disabled').count(), 10);
       await page.locator('#gaiaProjectExplainBtn').click();
       const disabled = page.locator('[data-gaia-public-action="terraform_1"]');
@@ -518,6 +537,7 @@ async function render(page, key, tab) {
     await touchPage.waitForTimeout(250);
     await touchPage.locator('[data-gaia-command="fit"]').tap();
     assert.equal(await galaxy.getAttribute('viewBox'), initialBox);
+    await touchPage.locator('.gaia-tabs [data-gaia-tab="actions"]').tap();
     await touchPage.locator('.gaia-public-board').scrollIntoViewIfNeeded();
     const beforePageSwipe = await touchPage.evaluate(() => scrollY);
     await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:700}]});

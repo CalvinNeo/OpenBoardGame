@@ -114,7 +114,7 @@
     free: '自己的主行动前后都可以执行自由行动，资源转换不会结束回合。燃烧需要 II 碗有两枚普通能量，弃掉一枚，再将另一枚升至 III 碗。选择数量可以合并同一种转换的支付，避免浪费脑石或双倍能量的价值。内华拉人建成行星学院后，还可以一次兑换 1 矿石和 1 信用点。',
     pass: '先按当前推进器和高级科技获得放弃分，再选择市场中的另一张推进器。新推进器在下一轮生效，最先放弃者成为下轮起始玩家。第六轮不再领取新推进器。',
     power: '七个能量行动和三个 QIC 行动是全桌共享的十个格子，每个格子每轮最多使用一次。地形改造行动必须在同一主行动中选定星球并建矿，不能先拿改造步数留待以后使用。使用标记会在所有玩家确认进入下一轮后重置。',
-    actions: '在此处理响应、收入、自由转换与特殊行动。建造在 Galaxy，研究在 Research，选择科技在 Technology。Galaxy 的公共行动板始终展示全部十种行动及禁用原因。',
+    actions: '在此处理公共行动、响应、收入、自由转换与特殊行动。公共行动板展示全部十种行动及禁用原因。公共改造会跳转 Galaxy 选星球并建矿，其他公共行动在此确认。研究在 Research，选择科技在 Technology。',
     next: '主行动结束后可继续自由行动，再 End Turn。轮末必须所有玩家确认 Next Round 后才发下一轮收入。',
     player: '资源和研究均为公开信息。Income 可以查看当前种族、建筑、研究、推进器和未覆盖科技提供的固定收入。信用点上限为 30，矿石与知识上限均为 15。盖亚区与三个能量碗分开记录。',
     decision: '先处理当前选择，再继续主回合。邻居被动充能由接收方附近力量最大的建筑决定，第一点充能免费，之后每点花费 1 VP。在能量碗容量和 VP 允许的范围内，只能接受可获得的全部充能或拒绝，不能主动选择更少。',
@@ -549,8 +549,8 @@
       const center = positions.find(p => p.h.id === `${sector}-9`);
       return `<text x="${center.x}" y="${center.y + 4}" class="gaia-sector">${esc(sector.replace('outlined', ''))}</text>`;
     }).join('');
-    const mapModeLink = federationMode ? button('Actions', 'tab', 'data-gaia-tab="actions"') : '';
-    return `<div class="gaia-galaxy-layout"><section class="gaia-galaxy-board" aria-label="Galaxy"><div class="gaia-map-tools">${button('−', 'zoom-out', 'aria-label="Zoom out"')}${button('Fit', 'fit')}${button('Origin', 'origin')}${button('+', 'zoom-in', 'aria-label="Zoom in"')}${button(`Legend ${legendOpen ? '▾' : '▸'}`, 'toggle-legend', `aria-expanded="${legendOpen}" aria-controls="gaiaMapLegend"`)}${mapModeLink}<span>${federationMode ? '选择建筑与卫星连接格 · 完成后打开 Actions' : publicAction ? `选择星球 · ${rules.actions[publicAction][0]}` : '点击星球查看主行动 · 拖动平移'}</span></div><div class="gaia-map-wrap"><svg id="gaiaGalaxy" viewBox="${cx - w / 2} ${cy - h / 2} ${w} ${h}" aria-label="Gaia Project galaxy" role="group">${hexes}${sectors}</svg></div><div id="gaiaMapLegend"${legendOpen ? '' : ' hidden'}><p>T0–T3：按母星计算的改造步数。</p><div class="gaia-legend">${Object.entries(defs().planets).filter(([id]) => id !== 'lost').map(([, p]) => `<span><i style="background:${p.color}"></i>${esc(p.name)}</span>`).join('')}</div><div class="gaia-legend">${['mine', 'trading_station', 'lab', 'institute', 'academy_knowledge', 'station'].map(kind => hint('structure', `${building(kind, '#9ecbff', 'legend')}${esc(defs().buildings[kind].name)}`, defs().buildings[kind].name, 'gaia-legend-structure')).join('')}</div></div></section>${renderPublicActions()}</div>`;
+    const mapModeLink = federationMode || publicAction ? button('Actions', 'tab', 'data-gaia-tab="actions"') : '';
+    return `<section class="gaia-galaxy-board" aria-label="Galaxy"><div class="gaia-map-tools">${button('−', 'zoom-out', 'aria-label="Zoom out"')}${button('Fit', 'fit')}${button('Origin', 'origin')}${button('+', 'zoom-in', 'aria-label="Zoom in"')}${button(`Legend ${legendOpen ? '▾' : '▸'}`, 'toggle-legend', `aria-expanded="${legendOpen}" aria-controls="gaiaMapLegend"`)}${mapModeLink}<span>${federationMode ? '选择建筑与卫星连接格 · 完成后打开 Actions' : publicAction ? `选择星球 · ${rules.actions[publicAction][0]}` : '点击星球查看主行动 · 拖动平移'}</span></div><div class="gaia-map-wrap"><svg id="gaiaGalaxy" viewBox="${cx - w / 2} ${cy - h / 2} ${w} ${h}" aria-label="Gaia Project galaxy" role="group">${hexes}${sectors}</svg></div><div id="gaiaMapLegend"${legendOpen ? '' : ' hidden'}><p>T0–T3：按母星计算的改造步数。</p><div class="gaia-legend">${Object.entries(defs().planets).filter(([id]) => id !== 'lost').map(([, p]) => `<span><i style="background:${p.color}"></i>${esc(p.name)}</span>`).join('')}</div><div class="gaia-legend">${['mine', 'trading_station', 'lab', 'institute', 'academy_knowledge', 'station'].map(kind => hint('structure', `${building(kind, '#9ecbff', 'legend')}${esc(defs().buildings[kind].name)}`, defs().buildings[kind].name, 'gaia-legend-structure')).join('')}</div></div></section>`;
   }
   function renderResearch() {
     const descriptions = {
@@ -715,15 +715,15 @@
     const p = me();
     const options = activeOptions();
     const pending = view.pending[0];
-    if (!p) return '<h3>Spectating</h3><p class="gaia-muted">观察星图、研究与公开玩家信息。</p>';
+    if (!p) return `<section class="gaia-actions-page"><h3>Spectating</h3><p class="gaia-muted">观察星图、公共行动、研究与公开玩家信息。</p>${renderPublicActions()}</section>`;
     const isActing = view.current_turn === view.you || view.phase === 'round_end';
-    if (view.phase === 'booster' && view.current_turn === view.you) return '';
-    let html = '<section class="gaia-actions-page"><header class="gaia-actions-heading"><div><small>ACTIONS</small><h3>辅助行动</h3></div><button type="button" data-gaia-command="tab" data-gaia-tab="galaxy">查看 Galaxy</button></header>';
-    if (federationMode) return html + renderFederation() + '</section>';
+    if (view.phase === 'booster' && view.current_turn === view.you) return renderPublicActions();
+    let html = '<section class="gaia-actions-page"><header class="gaia-actions-heading"><div><small>ACTIONS</small><h3>公共与辅助行动</h3></div><button type="button" data-gaia-command="tab" data-gaia-tab="galaxy">查看 Galaxy</button></header>';
+    if (federationMode) return html + renderFederation() + renderPublicActions() + '</section>';
     if (view.phase === 'round_end') {
       html += `<h3>第 ${view.round} 轮结束</h3>${view.players.map(p => `<p>${esc(p.name)} <strong>${view.round_summary[p.player_id]?.delta >= 0 ? '+' : ''}${view.round_summary[p.player_id]?.delta} ${token('vp', '', 'small')}</strong> ${view.ready.includes(p.player_id) ? '✓' : ''}</p>`).join('')}<p>${view.ready.length} / ${view.players.length} ready</p>`;
     } else if (view.game_over) {
-      return `${html}<h3>Game complete</h3><p>最终分项见星图上方。房主可通过房间 Start Game 开始新局。</p></section>`;
+      return `${html}<h3>Game complete</h3><p>最终分项见星图上方。房主可通过房间 Start Game 开始新局。</p>${renderPublicActions()}</section>`;
     } else if (!isActing) {
       html += `<h3>Waiting for ${esc(player(view.current_turn)?.name || 'players')}</h3><p class="gaia-muted">${phaseNames[view.phase] || ''}</p>`;
     } else if (pending) {
@@ -737,11 +737,12 @@
       const terraformingText = terraforming === null ? '' : `<span class="gaia-terraform-value">改造强度 T${terraforming}</span>`;
       html += `<div class="gaia-planet-info"><strong>${defs().planets[hex.planet]?.emoji || '✨'} ${esc(defs().planets[hex.planet]?.name || '太空')} · ${esc(hex.id)} ${terraformingText}</strong><p>${Object.entries(hex.buildings).map(([id, kind]) => `${esc(player(id)?.name)} · ${esc(defs().buildings[kind].name)}`).join('<br>') || (hex.gaiaformer ? '🌱 ' + esc(player(hex.gaiaformer)?.name) + ' 的改造器' : '尚未殖民')}</p></div>`;
     }
-    html += renderSelection();
+    if (options[selectedOption]?.action.type !== 'power_action') html += renderSelection();
     const passOptions = options.filter(o => o.category === 'pass');
     if (isActing && view.phase === 'action' && !pending && passOptions.length) {
       html += `<div class="gaia-pass-action">${button(view.round < 6 ? 'Pass & choose booster' : 'Pass', 'open-pass-booster', 'class="gaia-pass-button"', 'pass')}</div>`;
     }
+    html += renderPublicActions();
     const categories = ['decision','income','faction','booster','technology','next','special','free'];
     for (const category of categories) {
       const group = options.map((o,i) => [o,i]).filter(([o]) => {
@@ -756,7 +757,6 @@
         html += `<details class="gaia-action-group" ${category === 'free' && view.main_done ? 'open' : ''}><summary>${titles[category]} <span>${group.length}</span></summary><div class="gaia-options">${items}</div></details>`;
       } else html += `<div class="gaia-options ${category === 'faction' ? 'gaia-faction-options' : ''}">${items}</div>`;
     }
-    html += button('Public actions → Galaxy', 'tab', 'data-gaia-tab="galaxy"', 'power');
     if (view.can_federate) html += button('🛰️ Form Federation', 'federation', 'class="gaia-federation-button"', 'federation');
     if (view.phase === 'faction' && selectedOption !== null) {
       const selected = defs().factions[options[selectedOption]?.action.faction];
@@ -967,7 +967,10 @@
       } else {
         publicAction = status.id;
         selectedOption = status.option_indices.length === 1 ? status.option_indices[0] : null;
-        activeTab = 'galaxy';
+        selectedHex = null;
+        federationMode = false;
+        federationHexes.clear();
+        activeTab = 'actions';
         render();
         panel.querySelector('.gaia-public-board .gaia-confirm,.gaia-public-board .gaia-options')?.scrollIntoView({block:'nearest', behavior:'smooth'});
       }

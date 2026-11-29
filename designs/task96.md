@@ -127,3 +127,11 @@
 - 浏览器交互覆盖公共行动原地确认、联邦重算选择、公共改造目标筛选、禁用格 Explain、不发送误操作、语言切换、章节固定、14 族 T0–T3 映射、弹窗关闭／焦点恢复和循环、轮末 Next Round 不重复确认。390px Chrome 触摸模拟另验证提示连续更新及 3 秒消失、Income／Federations 点按、地图内平移不滚页、移出区域结束拖动、Fit 恢复，以及地图外滑动滚页。
 - 截图位于忽略目录 `build/gaia-project-ui/`。本次相关文件的差异空白检查通过。全仓库 `git diff --cached --check` 另报告已暂存的无关 `tests/test_coup.py`、`tests/test_faraway.py`、`tests/test_kingdomino.py`、`tests/test_sea_salt_paper.py` 文件末尾空行，未改动这些文件。
 - 已验证本次涉及的 DEV_GUIDE 布局与交互要求，目标条局部横向滚动是响应“一行显示”的紧凑设计。未检查实体 iOS／Android、Windows 字体、完整多端网络对局或全部规则组合，不宣称全项目 DEV_GUIDE 或基础版全部规则已完成穷尽验收。官方 PDF 本次下载不完整，规则交叉核对使用已有设计与 BGA／历史公开引擎参考，不声称已完整阅读该 PDF。
+
+### Public actions 迁入 Actions（2026-11-30）
+
+- 按后续要求，将十格公共行动板从 Galaxy 移到 Actions。Galaxy 不再显示公共行动，去掉原来的左右分栏，让星图使用完整宽度。Actions 桌面按五列、手机按两列排列公共行动，保持费用、奖励和可用状态分区。
+- 普通公共行动及联邦重算留在 Actions 选择和确认，避免重复显示确认区域。公共改造仍跳转 Galaxy 高亮合法星球，地图工具栏可返回 Actions 查看已选公共行动，跨分页保留筛选，Escape 取消。旁观、等待与非行动阶段也可以在 Actions 查看禁用格及原因。
+- 同步更新中英文 Help／Explain 的入口指引及资源版本。修改文件为 `static/games/gaia_project.js`、`static/games/gaia_project_help.js`、`static/gaia_project.css`、`static/game_assets.js`、`static/index.html`、`tests/gaia_project.browser.cjs` 和本文件，未改服务端规则或公共 CSS。
+- 验证：14 项前端样式／Help／脚本命名检查、两个 Gaia 脚本 stub smoke、相关 JavaScript 语法及 `git diff --check` 通过。Chrome 浏览器回归覆盖 320／390／1024／1440px，目视复核各宽度 Actions 和 Galaxy 截图，无页面横向溢出。覆盖普通公共行动确认、联邦重算、公共改造跨分页筛选、禁用格 Explain、旁观／等待状态、Help 双语和触摸地图内外滚动。
+- 已通过本次涉及的 DEV_GUIDE 布局与交互检查，没有新增设计例外。未检查实体 iOS／Android、Windows 字体或完整多端网络对局，不宣称全项目完整验收。本次纯 UI 迁移，未重跑游戏逻辑测试。截图沿用 `build/gaia-project-ui/`。
