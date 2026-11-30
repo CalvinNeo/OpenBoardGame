@@ -707,6 +707,20 @@ def _gaia_cost(state: Dict, pid: str, action: Dict) -> Dict:
     return dict(cost=cost, tokens=tokens)
 
 
+def _free_conversions(state: Dict, pid: str) -> List[str]:
+    player = state['players'][pid]
+    conversions = list(CONVERSIONS)
+    if player['faction'] == 'hadsch_hallas' and _pi(state, pid):
+        conversions += ['credits_ore', 'credits_knowledge', 'credits_qic']
+    if player['faction'] == 'nevlas':
+        conversions += ['nevlas_knowledge']
+        if _pi(state, pid):
+            conversions += ['nevlas_ore_credits']
+    if player['faction'] == 'bal_taks':
+        conversions += ['bal_taks_qic']
+    return conversions
+
+
 def _conversion(state: Dict, pid: str, conversion: str) -> Tuple[Dict, Dict]:
     p = state['players'][pid]
     if conversion in CONVERSIONS:
@@ -1165,16 +1179,7 @@ def action_options(state: Dict, pid: str) -> List[Dict]:
             add('itars_tech', '4 盖亚能量 → 科技', 'decision')
         add('gaia_finish', 'Finish Gaia phase', 'next')
     elif phase == 'action':
-        conversions = list(CONVERSIONS)
-        if p['faction'] == 'hadsch_hallas' and _pi(state, pid):
-            conversions += ['credits_ore', 'credits_knowledge', 'credits_qic']
-        if p['faction'] == 'nevlas':
-            conversions += ['nevlas_knowledge']
-            if _pi(state, pid):
-                conversions += ['nevlas_ore_credits']
-        if p['faction'] == 'bal_taks':
-            conversions += ['bal_taks_qic']
-        for conversion in conversions:
+        for conversion in _free_conversions(state, pid):
             cost, gain = _conversion(state, pid, conversion)
             limit = min((p['power'][2] if k == 'token_iii' else p['gaiaformers'] if k == 'gaiaformers' else _power_available(state, pid) if k == 'power' else p[k]) // v for k, v in cost.items())
             if limit:
@@ -1252,6 +1257,47 @@ def action_options(state: Dict, pid: str) -> List[Dict]:
             params = {'booster': booster} if booster else {}
             add('pass', '放弃本轮' + (' · ' + BOOSTERS[booster]['name'] if booster else ''), 'pass', **params)
     return options
+
+
+def free_action_status(state: Dict, pid: str, options: List[Dict]) -> List[Dict]:
+    """Keep the full free-action catalog visible without granting illegal actions."""
+    player = state['players'].get(pid)
+    entries = []
+    for conversion in _free_conversions(state, pid) if player else list(CONVERSIONS):
+        cost, gain = _conversion(state, pid, conversion) if player else CONVERSIONS[conversion]
+        entries.append(dict(id=conversion, action=dict(type='convert', conversion=conversion),
+                            label=conversion, category='free', cost=cost.copy(), gain=gain.copy()))
+    entries.append(dict(id='burn', action=dict(type='burn', count=1),
+                        label='燃烧能量：II 碗 2 枚 → III 碗 1 枚', category='free', cost={}))
+    if player and player['brain'] is not None:
+        entries.append(dict(id='burn_brain', action=dict(type='burn', count=1, brain=True),
+                            label='燃烧并提升脑石：II 碗 1 枚 + 脑石 → III 碗脑石', category='free', cost={}))
+        entries.append(dict(id='power_preference',
+                            action=dict(type='power_preference', brain_first=not player['brain_first']),
+                            label='Brainstone first' if not player['brain_first'] else 'Regular tokens first',
+                            category='free', cost={}))
+    for entry in entries:
+        indices = [index for index, option in enumerate(options)
+                   if option['category'] == 'free' and option['action'] == entry['action']]
+        if state['game_over']:
+            reason = 'game_over'
+        elif not player:
+            reason = 'spectator'
+        elif state['phase'] != 'action':
+            reason = 'phase'
+        elif pid in state['passed']:
+            reason = 'passed'
+        elif state['pending']:
+            reason = 'pending'
+        elif _actor(state) != pid:
+            reason = 'turn'
+        elif not indices:
+            reason = 'brain' if entry['id'] == 'burn_brain' and player['brain'] != 1 else 'resources'
+        else:
+            reason = None
+        entry.update(available=reason is None, reason=reason,
+                     option_indices=indices if reason is None else [])
+    return entries
 
 
 def public_action_status(state: Dict, pid: str, options: List[Dict]) -> List[Dict]:
@@ -1470,6 +1516,7 @@ class GaiaProjectGame:
             tracks=TRACK_NAMES, boosters=BOOSTERS, techs=TECHS, advanced=ADVANCED, rounds=ROUND_TILES,
             finals=FINALS, federations=FEDERATIONS, power_actions=POWER_ACTIONS, wheel=WHEEL))
         view['public_actions'] = public_action_status(state, viewer_id, view['options'])
+        view['free_actions'] = free_action_status(state, viewer_id, view['options'])
         return view
 
     @staticmethod

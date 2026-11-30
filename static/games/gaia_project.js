@@ -15,6 +15,9 @@
   let boosterFocusPending = false;
   let boosterSwipe = null;
   let suppressBoosterClickUntil = 0;
+  let selectionGesture = null;
+  let suppressSelectionClickUntil = 0;
+  let suppressedSelectionTarget = null;
   let passDialogOpen = false;
   let passDocked = false;
   let passSelected = null;
@@ -109,20 +112,20 @@
   const phaseNames = {faction: '选择种族', placement: '放置起始建筑', booster: '选择首轮推进器', income: '领取收入', gaia: '盖亚阶段', action: '行动阶段', round_end: '轮末回顾', game_over: '终局'};
   const mainLabels = {academy: '大学行动', bescods: '最低轨道研究', ambas: '交换行星学院', firaks: '降级研究所', ivits: '放置空间站', knowledge_3: '获得 3 知识', knowledge_2: '获得 2 知识', ore_2: '获得 2 矿石', credits_7: '获得 7 信用点', tokens_2: '获得 2 能量', tech: '获取科技', rescore: '重算联邦', diversity: '星球种类计分'};
   const explainText = {
-    map: '点击星球查看它的类型、建筑与当前可执行行动，高亮边框表示有合法行动。建筑剪影按玩家颜色显示，下方数字对应玩家席位。小屋代表矿场，尖顶代表交易站，圆顶代表研究所，宽楼代表行星学院，高塔代表大学，六边形代表空间站。雪花六边形是盖亚改造器。在地图内拖动可以平移星图，使用 Zoom 按钮可以缩放。手机在地图内滑动只平移星图，在地图外滑动则滚动页面。',
+    map: '点击星球查看类型、建筑与合法行动，高亮边框表示可以行动。小屋是矿场，尖顶是交易站，圆顶是研究所，宽楼是行星学院，高塔是大学，六边形是空间站，雪花六边形是改造器。再次点选当前 Galaxy 页签可开关图例。手机全图或 Fit 状态下在地图上滑动会滚动页面，放大后才拖动星图。Fit 和 Origin 会重置视野，电脑版方向与拖动保持不变。',
     research: '研究通常花费 4 点知识。研究轨道从 2 级推进到 3 级时，还会自动充能 3 次。推进到 5 级需要翻开一枚绿色联邦标记，而且每条轨道只能有一名玩家到达 5 级。经济和科学轨道到达 5 级时会给一次性奖励，之后不再提供 4 级的每轮收入。',
     technology: '升级研究所或大学可以获得科技，行星学院本身不提供科技。也可以用 4 QIC 的公共行动获得科技，伊塔星人的学院能力也能获得科技。高级科技要求对应轨道至少 4 级，并且你要有一枚绿色联邦标记和一张尚未被覆盖的基础科技。拿到高级科技和推进到 5 级时，各自都会翻开一枚绿色联邦标记。',
     federation: '选择自己的建筑及连接它们的空白太空格。通常力量需达到 7，建成异星人行星学院后则只需 6。连接时必须使用最少必要卫星，而且普通新联邦不能接触旧联邦。每颗卫星弃一枚能量，蜂人改花 1 QIC 并扩张同一联邦。直接相邻的自有建筑会自动纳入。',
-    free: '自己的主行动前后都可以执行自由行动，资源转换不会结束回合。燃烧需要 II 碗有两枚普通能量，弃掉一枚，再将另一枚升至 III 碗。选择数量可以合并同一种转换的支付，避免浪费脑石或双倍能量的价值。内华拉人建成行星学院后，还可以一次兑换 1 矿石和 1 信用点。',
-    pass: '点击状态面板中 End Turn 旁的 Pass，选择下一轮推进器并确认后，才结算旧推进器和高级科技的放弃分。新推进器在下一轮生效，最先放弃者成为下轮起始玩家。第六轮不换推进器但仍需确认。放弃后本轮不能再执行主行动或自由行动，仍可接受被动充能。Cancel 或 Escape 关闭确认而不放弃。',
+    free: '公共行动下方始终列出八种基础转换和燃烧，资源不足或等待时禁用并说明原因。解锁的种族转换和脑石燃烧也在此列出。自己的主行动前后均可执行，不结束回合。燃烧用 II 碗两枚普通能量，弃一枚，另一枚升到 III。伊塔星人弃掉的能量进入盖亚区。数量选择合并支付，避免浪费脑石或双倍能量。内华拉学院还可一次兑换 1 矿石和 1 信用点。',
+    pass: '点击 End Turn 旁的 Pass，桌面位于状态面板内，手机位于 Log 右边。所选推进器上会出现半透明蒙版，点击 Confirm pass 才结算旧推进器和高级科技的放弃分。新推进器下轮生效，最先放弃者成为下轮起始玩家。第六轮不换推进器但仍需确认。放弃后本轮不能再主行动或自由行动，仍可被动充能。Cancel 或 Escape 关闭而不放弃。',
     power: '七个能量行动和三个 QIC 行动是全桌共享的十个格子，每个格子每轮最多使用一次。地形改造行动必须在同一主行动中选定星球并建矿，不能先拿改造步数留待以后使用。使用标记会在所有玩家确认进入下一轮后重置。',
-    actions: '公共行动下方是始终展开的辅助行动，包括 Free Actions 资源转换与可用的特殊行动。End Turn 和 Pass 位于状态面板，被动充能只在需要你响应时显示在面板下方。公共改造会跳转 Galaxy 选星球并建矿，其他公共行动在此确认。研究与科技都在 Research & Tech。',
-    next: '主行动结束后可继续自由行动，再点击状态面板中的 End Turn。主行动或待响应选择尚未完成时，该按钮不可用。轮末必须所有玩家确认 Next Round 后才发下一轮收入。',
+    actions: 'Actions 页签始终显示，公共行动下方保留完整自由行动与可用特殊行动。点选后在所选卡片或选项的半透明蒙版上 Confirm 或 Cancel，小卡片会适当扩大。公共改造跳转 Galaxy 选星球并原地确认建矿。研究与科技在 Research & Tech 原地确认。手机的阶段名称、Log、End Turn、Pass 同行，桌面回合按钮在状态面板内。充能、收入和轮末回顾按阶段显示在状态面板下方。',
+    next: '主行动后可继续自由行动，再选 End Turn。桌面按钮在状态面板内，手机按钮在 Log 右边。当前主行动和响应未完成时禁用。轮末回顾显示在状态面板下方，所有玩家点击 Next Round 后才开始下轮，无需二次确认。',
     player: '资源和研究均为公开信息。Income 可以查看当前种族、建筑、研究、推进器和未覆盖科技提供的固定收入。信用点上限为 30，矿石与知识上限均为 15。盖亚区与三个能量碗分开记录。',
     decision: '先处理当前选择，再继续主回合。需要你响应时，被动充能选项显示在状态面板正下方，平时隐藏。邻居被动充能由接收方附近力量最大的建筑决定，第一点充能免费，之后每点花费 1 VP。在能量碗容量和 VP 允许的范围内，只能接受可获得的全部充能或拒绝，不能主动选择更少。',
-    faction: '开局弹框依座次选择种族，同一母星颜色不能重复。点选后查看起始资源与能力，再 Confirm。Close 或 Escape 可暂时关闭，通过 Galaxy 的 Choose faction 重新打开。之后在 Galaxy 高亮母星上放置起始建筑，不在 Actions 处理。',
+    faction: '开局弹框依座次选择种族，同一母星颜色不能重复。点选后在原卡片蒙版上查看资源与能力，再 Confirm 或 Cancel。Close 或 Escape 可暂时关闭，通过 Galaxy 的 Choose faction 重新打开。之后在 Galaxy 点高亮母星，并在该星球行动选项的蒙版上确认起始建筑，不在 Actions 处理。',
     booster: '推进器提供本轮收入，有些还提供每轮一次的特殊行动或放弃计分。开局时逆序选择，之后在放弃时更换。',
-    income: '能量收入按每个收入图标作为一个整体领取。可以选择先充能或先新增能量，以免浪费充能。',
+    income: '普通资源在轮初自动入账。需要决定充能与新增能量的先后次序或脑石顺序时，在状态面板下方直接点选，每个收入图标整体领取，不再二次确认。Income 按钮只打开固定收入来源分析，不会领取资源。',
   };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const me = () => view?.players.find(p => p.player_id === view.you);
@@ -145,7 +148,7 @@
   const info = (kind, english = '') => `data-gaia-explain="${esc(explainText[kind] || kind)}" data-gaia-explain-en="${esc(english || rules.categories[kind] || kind)}"`;
   const button = (label, command, extra = '', explanation = '', english = '') => `<button type="button" data-gaia-command="${command}" ${extra} ${explanation ? info(explanation, english) : ''}>${label}</button>`;
   const activeOptions = () => view?.options || [];
-  const gaiaImmediateActionTypes = new Set(['place_initial', 'end_turn', 'next_round', 'leech']);
+  const gaiaImmediateActionTypes = new Set(['end_turn', 'next_round', 'leech', 'income']);
   const gaiaNeedsConfirmation = option => option && !gaiaImmediateActionTypes.has(option.action.type);
   const specText = spec => {
     if (!spec) return '';
@@ -258,6 +261,9 @@
       : `在 ${action.hex} 建造矿场。${rules.actions[action.source]?.[2] || '显示的总费用包括建矿、改造、适居及额外航程费用。'}`;
     if (action.type === 'upgrade') text = english ? `Upgrade the structure at ${action.hex} to ${action.building.replaceAll('_', ' ')}. ${rules.categories.technology}` : `将 ${action.hex} 升级为${defs().buildings[action.building].name}。${explainText.technology}`;
     if (action.type === 'convert') text = english ? `Free action: exchange ${resourceText(option.cost, true)} for ${resourceText(option.gain, true)} per unit. Batch quantity is paid together. This does not use your main action.` : `自由行动：每份支付 ${resourceText(option.cost)}，获得 ${resourceText(option.gain)}。可选择数量合并支付，不消耗主行动。`;
+    if (action.type === 'burn' && action.brain) text = english ? 'Discard one regular token from bowl II and move the Brainstone from II to III. The Brainstone is not discarded. Each additional batch unit burns two regular bowl-II tokens as usual. This is a free action.' : '弃掉 II 碗一枚普通能量，把脑石从 II 碗提升至 III 碗，不会弃掉脑石。批量中每多一份仍按通常规则燃烧两枚普通能量。这是自由行动。';
+    if (action.type === 'power_preference') text = english ? `Set ${action.brain_first ? 'the Brainstone' : 'regular tokens'} to be used first when charging or spending power. This preference moves no tokens and spends no resources.` : `将充能或消费能量的优先顺序设为${action.brain_first ? '脑石优先' : '普通能量优先'}。只更新偏好，不移动能量，也不花费资源。`;
+    if (action.type === 'place_initial') text = english ? `Place your initial ${action.building === 'institute' ? 'planetary institute' : 'mine'} on the selected home planet ${action.hex}. Confirm here to place it, or Cancel to inspect another planet.` : `在选中的母星 ${action.hex} 放置起始${action.building === 'institute' ? '行星学院' : '矿场'}。在此 Confirm 才放置，Cancel 可返回查看其他母星。`;
     if (action.type === 'research' || action.type === 'choose_track') text = english ? rules.research[action.track][me().research[action.track] + 1] : researchLevelExplain(action.track, me().research[action.track] + 1);
     if (spec) text = english ? `${rules.technologies[action.tile]} ${rules.categories.technology}` : `${technologyExplain(action.tile, !!defs().advanced[action.tile])}${action.cover ? `覆盖「${defs().techs[action.cover].name}」，其持续效果停止。` : ''}${explainText.technology}`;
     if (action.type === 'choose_faction') text = english ? rules.factions[action.faction].join(' ') : `${rules.factionDescriptions[action.faction][0]} 行星学院：${rules.factionDescriptions[action.faction][1]}`;
@@ -333,14 +339,14 @@
     const dockClass = docked ? 'gaia-booster-layer-docked' : 'gaia-booster-layer-floating';
     const utility = `${button('Help', 'booster-help')}${button(explainMode ? 'Explaining…' : 'Explain', 'booster-explain', `aria-pressed="${explainMode}"`)}`;
     const selectedBooster = selected && defs().boosters[selected.action.booster];
-    const dockedBody = selected ? `<div class="gaia-booster-docked-summary"><small>当前选择</small><strong>${esc(!selectedBooster && !initial ? '结束本轮' : (selectedBooster?.name || selected.label))}</strong><span>${!selectedBooster && !initial ? '本轮不再领取新推进器' : boosterEffectRows(selectedBooster)}</span></div>${renderBoosterSelection(selected, mode)}` : '<p class="gaia-booster-docked-empty">主板已解锁。查看完毕后点击 Resume 继续选择。</p>';
+    const dockedBody = selected ? `<div class="gaia-booster-docked-summary"><small>当前选择</small><strong>${esc(!selectedBooster && !initial ? '结束本轮' : (selectedBooster?.name || selected.label))}</strong><span>${!selectedBooster && !initial ? '本轮不再领取新推进器' : boosterEffectRows(selectedBooster)}</span></div>` : '<p class="gaia-booster-docked-empty">主板已解锁。查看完毕后点击 Resume 继续选择。</p>';
     const title = initial ? '选择首轮推进器' : 'Confirm Pass';
     const intro = initial ? '按座次逆序选择一张。推进器收入在本轮收入阶段生效，特殊行动和放弃奖励在对应时机使用。' : view.round < 6 ? '确认后本轮不能再执行主行动或自由行动，但仍可接受被动充能。请选择下一轮推进器，再点击 Confirm pass。当前推进器及科技的放弃奖励会在提交时结算。' : '这是第六轮，放弃后不再领取推进器。确认后结算放弃奖励，本轮不能再执行主行动或自由行动，但仍可接受被动充能。';
     return `<div class="gaia-booster-layer ${dockClass} ${initial ? '' : 'gaia-pass-layer'}" data-gaia-booster-layer data-gaia-booster-mode="${mode}">
       ${docked ? '' : '<div class="gaia-booster-scrim" aria-hidden="true"></div>'}
       <section class="gaia-booster-dialog" role="dialog" ${docked ? '' : 'aria-modal="true"'} aria-labelledby="gaiaBoosterTitle">
         <header class="gaia-booster-header"><div><small>${initial ? 'ROUND 1' : 'PASS'}</small><h2 id="gaiaBoosterTitle">${title}</h2></div><div class="gaia-booster-header-actions">${utility}${initial ? '' : button('Cancel', 'cancel-pass')}<button type="button" class="gaia-booster-dock-button" data-gaia-command="toggle-booster-dock" aria-label="${docked ? '重新打开推进器选择窗口' : '暂时收起并查看主板'}">${docked ? 'Resume' : 'View board'}</button></div></header>
-        ${docked ? dockedBody : `<p class="gaia-booster-intro">${intro}</p><div class="gaia-booster-grid" tabindex="0">${choices.map(({o, index}) => renderBoosterCard(o, index, selectedId, mode)).join('')}</div>${renderBoosterSelection(selected, mode)}`}
+        ${docked ? dockedBody : `<p class="gaia-booster-intro">${intro}</p><div class="gaia-booster-grid" tabindex="0">${choices.map(({o, index}) => renderBoosterCard(o, index, selectedId, mode)).join('')}</div>`}
       </section>
     </div>`;
   }
@@ -424,6 +430,7 @@
   }
   function closeModal() {
     if (!modal) return;
+    if (modal.querySelector('.gaia-confirm')) selectedOption = null;
     modal?.remove(); modal = null;
     if (previousFocus?.isConnected) previousFocus.focus();
   }
@@ -455,13 +462,18 @@
     openModal(english ? 'Choose faction' : '选择种族', `<div class="gaia-faction-list">${choices.map(({option,index}) => {
       const faction = defs().factions[option.action.faction];
       return `<button type="button" data-gaia-faction-option="${index}" aria-pressed="${selected?.index === index}" ${info(optionExplanation(option),optionExplanation(option,true))}><strong>${esc(faction.name)}</strong><span>${english ? 'Home' : '母星'}: ${helpPlanet(faction.home,english)}</span></button>`;
-    }).join('')}</div><div class="gaia-faction-preview"></div>`, true);
+    }).join('')}</div><p class="gaia-faction-intro">${english ? 'Choose a faction to inspect its resources and abilities, then confirm. Taken home colors are excluded.' : '选择种族查看起始资源与能力，再确认。已被占用的母星颜色不可选。'}</p>`, true);
     modal.classList.add('gaia-faction-dialog');
     const dialog = modal;
     const updatePreview = () => {
+      const body = dialog.querySelector('.gaia-dialog-body');
+      const scrollTop = body.scrollTop;
+      clearInlineConfirmation(dialog);
       const choice = choices.find(({option}) => option.action.faction === factionSelected);
       const faction = choice && defs().factions[factionSelected];
-      dialog.querySelector('.gaia-faction-preview').innerHTML = faction ? `<strong>${esc(faction.name)}</strong><div class="gaia-resources">${currentResources(faction)}</div><p>${esc(english ? rules.factions[factionSelected][0] : rules.factionDescriptions[factionSelected][0])}</p><p>${english ? 'Institute' : '行星学院'}: ${esc(english ? rules.factions[factionSelected][1] : rules.factionDescriptions[factionSelected][1])}</p><button type="button" data-gaia-confirm-faction>Confirm</button>` : `<p>${english ? 'Choose a faction to inspect its resources and abilities, then confirm. Taken home colors are excluded.' : '选择种族查看起始资源与能力，再确认。已被占用的母星颜色不可选。'}</p><button type="button" disabled>Confirm</button>`;
+      dialog.querySelectorAll('[data-gaia-faction-option]').forEach(card => card.setAttribute('aria-pressed',String(Number(card.dataset.gaiaFactionOption) === choice?.index)));
+      if (faction) mountInlineConfirmation(dialog.querySelector(`[data-gaia-faction-option="${choice.index}"]`),`<div class="gaia-faction-preview"><strong>${esc(faction.name)}</strong><div class="gaia-resources">${currentResources(faction)}</div><p>${esc(english ? rules.factions[factionSelected][0] : rules.factionDescriptions[factionSelected][0])}</p><p>${english ? 'Institute' : '行星学院'}: ${esc(english ? rules.factions[factionSelected][1] : rules.factionDescriptions[factionSelected][1])}</p><div class="gaia-confirm-buttons"><button type="button" data-gaia-confirm-faction>Confirm</button><button type="button" data-gaia-cancel-faction>Cancel</button></div></div>`);
+      body.scrollTop = scrollTop;
     };
     updatePreview();
     dialog.addEventListener('click', event => {
@@ -470,9 +482,10 @@
       const card = event.target.closest('[data-gaia-faction-option]');
       if (card) {
         factionSelected = activeOptions()[Number(card.dataset.gaiaFactionOption)]?.action.faction || null;
-        dialog.querySelectorAll('[data-gaia-faction-option]').forEach(button => button.setAttribute('aria-pressed',String(button === card)));
         updatePreview();
       }
+      if (event.target.closest('[data-gaia-cancel-faction]')) { factionSelected = null; updatePreview(); }
+      if (!card && !event.target.closest('button,input,.gaia-inline-overlay') && dialog.isConnected) { factionSelected = null; updatePreview(); }
       if (event.target.closest('[data-gaia-confirm-faction]')) {
         const choice = activeOptions().find(option => option.action.type === 'choose_faction' && option.action.faction === factionSelected);
         if (!choice) return;
@@ -489,6 +502,7 @@
     const paragraphs = entries => entries.map(([title, body]) => `<h3>${esc(title)}</h3><p>${esc(body)}</p>`).join('');
     let content = paragraphs(section[english ? 4 : 3]);
     if (helpSection === 'start') {
+      content += `<h3>${english ? 'In-place confirmation and controls' : '原地确认与控制'}</h3><p>${esc(english ? rules.categories.actions : explainText.actions)}</p><p>${esc(english ? rules.categories.faction : explainText.faction)}</p>`;
       content += `<h3>${english ? 'Resource legend' : '资源图例'}</h3><div class="gaia-help-legend">${['credits','ore','knowledge','qic','power','charge','tokens','vp','gaiaformers','brain','green_federation','gray_federation'].map(key => `<div><strong>${esc((english ? rules.hints : hintDefinitions)[key][0])} (${token(key)})</strong><p>${esc((english ? rules.hints : hintDefinitions)[key][1])}</p></div>`).join('')}</div>`;
     }
     if (helpSection === 'public') {
@@ -556,7 +570,6 @@
   function renderPublicActions() {
     const selected = publicStatuses().find(status => status.id === publicAction && status.available);
     const choices = selected && !defs().power_actions[selected.id].terraform && selected.option_indices.length > 1 ? `<div class="gaia-options">${selected.option_indices.map(index => optionButton(activeOptions()[index], index)).join('')}</div>` : '';
-    const confirmation = selectedOption !== null && activeOptions()[selectedOption]?.action.type === 'power_action' ? renderSelection() : '';
     return `<section class="gaia-public-board" aria-label="Public power and QIC actions"><header><h3>Public actions</h3><small>7 Power · 3 QIC</small></header><div class="gaia-public-grid">${publicStatuses().map(status => {
       const spec = defs().power_actions[status.id];
       const text = rules.actions[status.id];
@@ -565,7 +578,7 @@
       const explanation = `${text[2]} 本轮每格全桌只能使用一次。${reason[0]}。`;
       const english = `${text[3]} This shared space is usable once per round by one player. ${reason[1]}.`;
       return `<button type="button" class="gaia-public-action${status.used ? ' used' : ''}${status.id === publicAction ? ' selected' : ''}" data-gaia-public-action="${status.id}" ${status.available ? '' : 'disabled'} ${info(explanation, english)}><small class="gaia-public-cost">${resources(status.cost)}</small><strong>${gain}</strong><span>${esc(text[0])}</span><small class="gaia-public-status">${esc(reason[0])}</small></button>`;
-    }).join('')}</div>${choices}${confirmation}</section>`;
+    }).join('')}</div>${choices}</section>`;
   }
   function renderMap() {
     const board = Object.values(view.board);
@@ -594,18 +607,21 @@
       const sat = hex.satellites.map((id, i) => `<circle cx="${-9 + i * 6}" cy="13" r="2.5" fill="${color(id)}"/>`).join('');
       const structures = occupants.map(([id, building], i) => `<g transform="translate(${(i - (occupants.length - 1) / 2) * 15},0)"><use href="#gbd-${building}" x="-9" y="-11" width="18" height="18" style="color:${color(id)}"/><text y="17" class="gaia-seat" fill="${color(id)}">${seat(id)}</text></g>`).join('');
       const terraforming = gaiaTerraformingSteps(hex.planet);
-      const terraformingBadge = terraforming === null ? '' : `<g class="gaia-terraform-badge" aria-hidden="true"><rect x="-21" y="-21" width="13" height="10" rx="3"/><text x="-14.5" y="-13.5">T${terraforming}</text></g>`;
       const federation = Object.keys(hex.federations).map((id, i) => `<circle r="${20 + i}" fill="none" stroke="${color(id)}" stroke-width="1.5" stroke-dasharray="2 2"/>`).join('');
       const title = `${hex.id} · ${planet?.name || '太空'}${terraforming === null ? '' : ` · 改造强度 T${terraforming}`}`;
-      return `<g class="gaia-hex ${active ? 'available' : ''} ${chosen ? 'selected' : ''}" transform="translate(${x},${y})" role="button" tabindex="0" data-gaia-hex="${hex.id}" aria-label="${esc(title)}" ${info('map')}><title>${esc(title)}</title><polygon points="${shape}"/>${planet ? `<circle class="gaia-planet" r="15" fill="${planet.color}"/><ellipse cx="-4" cy="-5" rx="7" ry="4" fill="white" opacity=".17"/>` : '<circle r="1" fill="#59718d"/>'}${terraformingBadge}${structures}${sat}${hex.gaiaformer ? `<use href="#gtk-gaiaformers" x="-9" y="-9" width="18" height="18"/><circle r="10" fill="none" stroke="${color(hex.gaiaformer)}" stroke-width="1.5"/>` : ''}${federation}</g>`;
+      return `<g class="gaia-hex ${active ? 'available' : ''} ${chosen ? 'selected' : ''}" transform="translate(${x},${y})" role="button" tabindex="0" data-gaia-hex="${hex.id}" aria-label="${esc(title)}" ${info('map')}><title>${esc(title)}</title><polygon points="${shape}"/>${planet ? `<circle class="gaia-planet" r="15" fill="${planet.color}"/><ellipse cx="-4" cy="-5" rx="7" ry="4" fill="white" opacity=".17"/>` : '<circle r="1" fill="#59718d"/>'}${structures}${sat}${hex.gaiaformer ? `<use href="#gtk-gaiaformers" x="-9" y="-9" width="18" height="18"/><circle r="10" fill="none" stroke="${color(hex.gaiaformer)}" stroke-width="1.5"/>` : ''}${federation}</g>`;
     }).join('');
     const sectors = [...new Set(board.map(h => h.sector))].map(sector => {
       const center = positions.find(p => p.h.id === `${sector}-9`);
       return `<text x="${center.x}" y="${center.y + 4}" class="gaia-sector">${esc(sector.replace('outlined', ''))}</text>`;
     }).join('');
-    const guidance = view.phase === 'placement' ? `<div class="gaia-placement-guide" role="status">${view.current_turn === view.you ? `${esc(defs().factions[me().faction].name)} · 在高亮母星上${me().faction === 'ivits' ? '放置行星学院' : '放置起始矿场'}` : `等待 ${esc(player(view.current_turn)?.name || '')} 放置起始建筑`}</div>` : federationMode || publicAction ? `<div class="gaia-map-mode">${button('Actions','tab','data-gaia-tab="actions"')}<span>${federationMode ? '选择建筑与卫星连接格' : `选择星球 · ${rules.actions[publicAction][0]}`}</span></div>` : '';
+    const guidance = view.phase === 'placement' ? `<div class="gaia-placement-guide" role="status">${view.current_turn === view.you ? `${esc(defs().factions[me().faction].name)} · 在高亮母星上${me().faction === 'ivits' ? '放置行星学院' : '放置起始矿场'}` : `等待 ${esc(player(view.current_turn)?.name || '')} 放置起始建筑`}</div>` : federationMode ? `<div class="gaia-map-mode"><span>选择建筑与卫星连接格</span></div>${renderFederationReview()}` : publicAction ? `<div class="gaia-map-mode">${button('Actions','tab','data-gaia-tab="actions"')}<span>选择星球 · ${rules.actions[publicAction][0]}</span></div>` : '';
     const setup = view.phase === 'faction' && activeOptions().some(option => option.action.type === 'choose_faction') ? button('Choose faction','choose-faction','','faction') : '';
-    return `<section class="gaia-galaxy-board" aria-label="Galaxy">${setup}${guidance}<div class="gaia-map-wrap"><div class="gaia-map-tools" role="group" aria-label="Map controls">${button('−','zoom-out','aria-label="Zoom out"')}${button('+','zoom-in','aria-label="Zoom in"')}${button('Fit','fit')}${button('Origin','origin')}${button('Legend','toggle-legend',`aria-expanded="${legendOpen}" aria-controls="gaiaMapLegend"`)}</div><svg id="gaiaGalaxy" style="--gaia-map-aspect:${width} / ${height}" viewBox="${cx - w / 2} ${cy - h / 2} ${w} ${h}" aria-label="Gaia Project galaxy" role="group">${hexes}${sectors}</svg></div><div id="gaiaMapLegend"${legendOpen ? '' : ' hidden'}><p>T0–T3：按母星计算的改造步数。</p><div class="gaia-legend">${Object.entries(defs().planets).filter(([id]) => id !== 'lost').map(([, p]) => `<span><i style="background:${p.color}"></i>${esc(p.name)}</span>`).join('')}</div><div class="gaia-legend">${['mine', 'trading_station', 'lab', 'institute', 'academy_knowledge', 'station'].map(kind => hint('structure', `${building(kind, '#9ecbff', 'legend')}${esc(defs().buildings[kind].name)}`, defs().buildings[kind].name, 'gaia-legend-structure')).join('')}</div></div></section>`;
+    const badges = `<g class="gaia-terraform-layer" aria-hidden="true">${positions.map(({h:hex,x,y}) => {
+      const steps = gaiaTerraformingSteps(hex.planet);
+      return steps === null ? '' : `<g class="gaia-terraform-badge" transform="translate(${x},${y})"><rect x="-21" y="-21" width="13" height="10" rx="3"/><text x="-14.5" y="-13.5">T${steps}</text></g>`;
+    }).join('')}</g>`;
+    return `<section class="gaia-galaxy-board" aria-label="Galaxy">${setup}${guidance}<div class="gaia-map-wrap${mapOrientation.matches && mapZoom === 1 ? ' gaia-map-scroll' : ''}"><div class="gaia-map-tools" role="group" aria-label="Map controls">${button('−','zoom-out','aria-label="Zoom out"')}${button('+','zoom-in','aria-label="Zoom in"')}${button('Fit','fit')}${button('Origin','origin')}</div><svg id="gaiaGalaxy" style="--gaia-map-aspect:${width} / ${height}" viewBox="${cx - w / 2} ${cy - h / 2} ${w} ${h}" aria-label="Gaia Project galaxy" role="group">${hexes}${sectors}${badges}</svg></div><div id="gaiaMapLegend"${legendOpen ? '' : ' hidden'}><p>T0–T3：按母星计算的改造步数。</p><div class="gaia-legend">${Object.entries(defs().planets).filter(([id]) => id !== 'lost').map(([, p]) => `<span><i style="background:${p.color}"></i>${esc(p.name)}</span>`).join('')}</div><div class="gaia-legend">${['mine', 'trading_station', 'lab', 'institute', 'academy_knowledge', 'station'].map(kind => hint('structure', `${building(kind, '#9ecbff', 'legend')}${esc(defs().buildings[kind].name)}`, defs().buildings[kind].name, 'gaia-legend-structure')).join('')}</div></div></section>`;
   }
   function renderResearch() {
     const descriptions = {
@@ -620,9 +636,8 @@
       const key = {'信用点':'credits', '矿石':'ore', '充能':'charge', '知识':'knowledge', 'QIC':'qic', 'VP':'vp', '能量枚数':'tokens', '能量':'power', '改造器':'gaiaformers'}[symbol];
       return hint(key, `${label.startsWith('+') ? '+' : ''}${token(key, number, 'small')}`, `${resourceNames[key]} ${number}`, 'gaia-tk-wrap');
     });
-    const decision = ['research','choose_track','choose_tech'].includes(activeOptions()[selectedOption]?.action.type) ? renderSelection() : '';
     const skip = activeOptions().map((option,index) => ({option,index})).filter(({option}) => option.action.type === 'skip_track');
-    return `${me() ? renderGaiaTech(me()) : ''}${decision}${skip.map(({option,index}) => optionButton(option,index)).join('')}<div class="gaia-research">${Object.entries(defs().tracks).map(([id, name],index) => `<section class="gaia-track"><h3>${esc(name)}</h3>${renderTechnologyCard(view.advanced_market[id],id,true)}${[5,4,3,2,1,0].map(level => {
+    return `${me() ? renderGaiaTech(me()) : ''}${skip.map(({option,index}) => optionButton(option,index)).join('')}<div class="gaia-research">${Object.entries(defs().tracks).map(([id, name],index) => `<section class="gaia-track"><h3>${esc(name)}</h3>${renderTechnologyCard(view.advanced_market[id],id,true)}${[5,4,3,2,1,0].map(level => {
       const option = activeOptions().findIndex(o => ['research','choose_track'].includes(o.action.type) && o.action.track === id && me()?.research[id] + 1 === level);
       const markers = view.players.filter(p => p.research[id] === level).map(p => `<b class="gaia-hint-target" style="background:${color(p.player_id)}" ${hintAttributes('seat', `${p.name}，第 ${seat(p.player_id)} 位玩家，${name} ${level} 级`)}>${seat(p.player_id)}</b>`).join('');
       return `<button type="button" class="gaia-level ${level === 5 ? 'gaia-top-level' : ''}" ${option >= 0 ? `data-gaia-option="${option}"` : 'disabled'} ${info(researchLevelExplain(id, level), `${id}, level ${level}: ${rules.research[id][level]}`)}><strong>${level}${level === 5 ? ' ' + hint('green_federation', token('green_federation', '', 'small'), '', 'gaia-tk-wrap') : ''}</strong><span>${describeLevel(id, level)}</span><div class="gaia-markers">${markers}</div></button>`;
@@ -721,15 +736,21 @@
     const rounds = view.round_tiles.map((id, index) => `<div class="gaia-round-tile ${view.round === index + 1 ? 'current' : view.round > index + 1 ? 'past' : ''}" ${info(`第 ${index + 1} 轮目标：${defs().rounds[id].name}。只有本轮进行的对应行动才获得这些胜利点。`, `Round ${index + 1}: ${id.replaceAll('_', ' ')}. Only matching actions taken during this round score its VP.`)}><small>ROUND ${index + 1}</small><strong>${esc(defs().rounds[id].name)}</strong></div>`).join('');
     return `<div class="gaia-rounds" aria-label="Final and round objectives">${goals}${rounds}</div>`;
   }
-  function renderGaiaDashboard(p) {
+  function renderGaiaTurnControls() {
     const endTurn = activeOptions().find(option => option.action.type === 'end_turn');
     const canPass = activeOptions().some(option => option.action.type === 'pass');
-    const turnControls = view.phase === 'action' && !view.game_over ? `<div class="gaia-dashboard-turn-actions" aria-label="Turn controls">${button('End Turn','end-turn',endTurn ? '' : 'disabled',endTurn ? optionExplanation(endTurn) : '完成主行动和当前响应后，才能结束本回合。结束回合后，本轮仍可再次行动。',endTurn ? optionExplanation(endTurn, true) : 'Finish your main action and pending decisions before ending your turn. You may act again later this round.')}${button('Pass','open-pass-booster',`class="gaia-pass-button"${canPass ? '' : ' disabled'}`,'pass')}</div>` : '';
+    return me() && !view.game_over ? `<div class="gaia-dashboard-turn-actions" aria-label="Turn controls">${button('End Turn','end-turn',endTurn ? '' : 'disabled',endTurn ? optionExplanation(endTurn) : '完成主行动和当前响应后，才能结束本回合。结束回合后，本轮仍可再次行动。',endTurn ? optionExplanation(endTurn, true) : 'Finish your main action and pending decisions before ending your turn. You may act again later this round.')}${button('Pass','open-pass-booster',`class="gaia-pass-button"${canPass ? '' : ' disabled'}`,'pass')}</div>` : '';
+  }
+  function renderGaiaStatus() {
+    const acting = view.current_turn === view.you;
+    return `<div class="gaia-title"><div class="gaia-status ${acting ? 'your-turn' : ''}" aria-label="${esc(view.game_over ? 'Final scores' : acting ? 'Your turn' : `Waiting for ${player(view.current_turn)?.name || 'players'}`)}"><span class="gaia-phase">${esc(phaseNames[view.phase])}</span><div class="gaia-status-controls">${button('Log','game-log',`class="gaia-log-button" aria-label="Game Log · ${view.log.length}"`,'查看本局行动记录，最新记录显示在前。','Open the game log, with the newest entries first.')}${mapOrientation.matches ? renderGaiaTurnControls() : ''}</div></div></div>`;
+  }
+  function renderGaiaDashboard(p) {
     return `<section class="gaia-dashboard" ${info('player')} aria-label="我的盖亚计划状态">
       <div class="gaia-dashboard-heading"><strong style="color:${color(view.you)}">${p.faction ? esc(defs().factions[p.faction].name) : esc(p.name)}</strong><span class="gaia-dashboard-vp">${hint('vp', token('vp', p.vp), `胜利点 ${p.vp}`, 'gaia-tk-wrap')} <small>VP</small></span></div>
       <div class="gaia-dashboard-resource-block" aria-label="当前资源"><div class="gaia-resources gaia-dashboard-resources">${currentResources(p)}</div></div>
       <div class="gaia-dashboard-power-block" aria-label="能量与改造器">${renderPowerBowls(p)}</div>
-      <div class="gaia-dashboard-status">${renderGaiaBooster(p)}<div class="gaia-dashboard-buttons">${turnControls}<div class="gaia-dashboard-actions">${button('Income','income','','查看当前每轮固定收入的合计及来源。这不会领取资源。','View recurring income totals and sources. This does not collect resources.')}${button(`Federations · ${(p.federations || []).length}`,'federations','','查看已拥有的联邦标记、绿面或灰面状态及其奖励。','View owned federation tokens, their green or gray status, and rewards.')}</div></div></div>
+      <div class="gaia-dashboard-status">${renderGaiaBooster(p)}<div class="gaia-dashboard-buttons">${mapOrientation.matches ? '' : renderGaiaTurnControls()}<div class="gaia-dashboard-actions">${button('Income','income','','查看当前每轮固定收入的合计及来源。这不会领取资源。','View recurring income totals and sources. This does not collect resources.')}${button(`Federations · ${(p.federations || []).length}`,'federations','','查看已拥有的联邦标记、绿面或灰面状态及其奖励。','View owned federation tokens, their green or gray status, and rewards.')}</div></div></div>
     </section>`;
   }
   function renderLeechPrompt() {
@@ -739,6 +760,21 @@
   }
   function showGameLog() {
     openModal('Game Log', `<ol class="gaia-log">${[...view.log].reverse().map(entry => `<li><small>R${entry.round} ${esc(player(entry.player_id)?.name || '')}</small> ${esc(entry.message)}</li>`).join('')}</ol>`);
+  }
+  function renderRoundReview() {
+    if (view.phase !== 'round_end') return '';
+    const next = activeOptions().findIndex(option => option.action.type === 'next_round');
+    const upcoming = defs().rounds[view.round_tiles[view.round]];
+    return `<section class="gaia-round-review" role="region" aria-labelledby="gaiaRoundReviewTitle"><header><h3 id="gaiaRoundReviewTitle">第 ${view.round} 轮回顾</h3><small>${view.ready.length} / ${view.players.length} ready</small></header><div class="gaia-round-review-players">${view.players.map(owner => {
+      const score = view.round_summary[owner.player_id];
+      return `<div><strong style="color:${color(owner.player_id)}">${esc(owner.name)}</strong><span>${score ? `${score.delta >= 0 ? '+' : ''}${score.delta} VP · ${score.vp} VP` : '—'} ${view.ready.includes(owner.player_id) ? '✓' : ''}</span></div>`;
+    }).join('')}</div><footer><span>${upcoming ? `下一轮：${esc(upcoming.name)}` : ''}</span>${next >= 0 ? optionButton(activeOptions()[next],next) : `<small>${me() ? '已确认，等待其他玩家' : 'Spectating'}</small>`}</footer></section>`;
+  }
+  function renderIncomePrompt() {
+    if (view.phase !== 'income') return '';
+    const choices = activeOptions().map((option,index) => ({option,index})).filter(({option}) => option.action.type === 'income');
+    const owner = player(view.current_turn);
+    return `<section class="gaia-income-prompt" role="region" aria-labelledby="gaiaIncomePromptTitle"><header><h3 id="gaiaIncomePromptTitle">第 ${view.round} 轮收入</h3><small>${choices.length ? '选择下一项收入' : `等待 ${esc(owner?.name || '')} 选择收入顺序`}</small></header><p>普通资源已计入当前余额。这里只处理充能与新增能量的顺序，不会重复领取收入。</p>${choices.length ? `<div class="gaia-options">${choices.map(({option,index}) => optionButton(option,index)).join('')}</div>` : ''}</section>`;
   }
   function renderPlayers() {
     return `<div class="gaia-player-grid">${view.players.map(p => {
@@ -760,7 +796,10 @@
     const selectedStructures = picked.filter(id => view.board[id].buildings[view.you]);
     const satellites = picked.filter(id => !view.board[id].buildings[view.you] && !view.board[id].federations.hasOwnProperty(view.you));
     const supply = Object.entries(view.federation_supply).filter(([, n]) => n > 0);
-    return `<h3>🛰️ 联邦连接</h3><p class="gaia-muted">${selectedStructures.length} 个建筑 · ${satellites.length} 个卫星。相邻建筑和蜂人已有联邦会自动纳入；提交时检查最少卫星。</p><fieldset class="gaia-token-choice"><legend>Federation token</legend>${supply.map(([id, n], i) => `<label class="gaia-token-option"><input type="radio" name="gaiaFederationToken" value="${id}" ${i === 0 ? 'checked' : ''}><span>${token(id === 'points' ? 'gray_federation' : 'green_federation', '', 'small')}${resources(defs().federations[id])}<small>×${n}</small></span></label>`).join('')}</fieldset>${renderTokenPayment(satellites.length)}<div class="gaia-confirm-buttons">${button('Form Federation', 'form-federation', !picked.length ? 'disabled' : '', 'federation')}${button('Cancel', 'cancel')}</div>`;
+    return `<div class="gaia-federation-confirm"><h3>🛰️ 联邦连接</h3><p class="gaia-muted">${selectedStructures.length} 个建筑 · ${satellites.length} 个卫星。相邻建筑和蜂人已有联邦会自动纳入；提交时检查最少卫星。</p><fieldset class="gaia-token-choice"><legend>Federation token</legend>${supply.map(([id, n], i) => `<label class="gaia-token-option"><input type="radio" name="gaiaFederationToken" value="${id}" ${i === 0 ? 'checked' : ''}><span>${token(id === 'points' ? 'gray_federation' : 'green_federation', '', 'small')}${resources(defs().federations[id])}<small>×${n}</small></span></label>`).join('')}</fieldset>${renderTokenPayment(satellites.length)}<div class="gaia-confirm-buttons">${button('Form Federation', 'form-federation', !picked.length || !supply.length ? 'disabled' : '', 'federation')}${button('Cancel', 'cancel')}</div></div>`;
+  }
+  function renderFederationReview() {
+    return `<div class="gaia-federation-review"><h3>🛰️ 联邦连接</h3><p>${federationHexes.size} 个已选格</p></div>`;
   }
   function renderTokenPayment(required) {
     const p = me();
@@ -777,25 +816,101 @@
     const tokenCost = o.action.type === 'gaiaform' ? o.cost.tokens : 0;
     return `<div class="gaia-confirm"><small>CONFIRM ACTION</small><h3>${optionLabel(o)}</h3><div class="gaia-resources">${resources(o.cost)}</div>${o.max_count > 1 ? `<label class="gaia-field">Quantity <input id="gaiaActionCount" type="number" min="1" max="${o.max_count}" value="1"></label>` : ''}${tokenCost ? renderTokenPayment(tokenCost) : ''}<div class="gaia-confirm-buttons">${button('Confirm', 'confirm', '', o.category)}${button('Cancel', 'cancel')}</div></div>`;
   }
+  function mountInlineConfirmation(anchor, html) {
+    if (!anchor) return;
+    const container = document.createElement('div');
+    container.className = 'gaia-inline-choice';
+    anchor.before(container);
+    container.append(anchor);
+    anchor.inert = true;
+    anchor.setAttribute('aria-hidden','true');
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    const overlay = template.content.firstElementChild;
+    overlay.classList.add('gaia-inline-overlay');
+    overlay.setAttribute('role','group');
+    overlay.setAttribute('aria-label','Confirm selection');
+    container.append(overlay);
+    overlay.querySelector('input,button:last-child')?.focus({preventScroll:true});
+    return overlay;
+  }
+  function clearInlineConfirmation(root) {
+    root.querySelectorAll('.gaia-inline-choice').forEach(container => {
+      const anchor = container.firstElementChild;
+      anchor.inert = false;
+      anchor.removeAttribute('aria-hidden');
+      container.replaceWith(anchor);
+    });
+  }
+  function mountSelectedConfirmation(root = panel) {
+    const option = activeOptions()[selectedOption];
+    if (!option || !gaiaNeedsConfirmation(option)) return;
+    const anchor = root.querySelector(`[data-gaia-option="${selectedOption}"]`) || (option.action.type === 'power_action' && root.querySelector(`[data-gaia-public-action="${option.action.action}"]`));
+    return mountInlineConfirmation(anchor,renderSelection());
+  }
+  function mountBoosterConfirmation() {
+    panel.querySelectorAll('.gaia-booster-layer').forEach(layer => {
+      const pass = layer.dataset.gaiaBoosterMode === 'pass';
+      const selected = pass ? passSelected : boosterSelected;
+      const option = activeOptions().find(option => option.action.type === (pass ? 'pass' : 'choose_booster') && (option.action.booster || '__pass__') === selected);
+      if (!option) return;
+      const anchor = layer.querySelector('.gaia-booster-docked-summary') || [...layer.querySelectorAll('[data-gaia-booster]')].find(card => card.dataset.gaiaBooster === selected);
+      mountInlineConfirmation(anchor,renderBoosterSelection(option,pass ? 'pass' : 'initial'));
+    });
+  }
+  function confirmSelection(root = panel) {
+    const option = activeOptions()[selectedOption];
+    if (!option) return;
+    const action = {...option.action};
+    if (option.max_count > 1) {
+      const quantity = root.querySelector('#gaiaActionCount');
+      if (!quantity?.reportValidity()) return;
+      action.count = Number(quantity.value);
+    }
+    if (action.type === 'gaiaform') {
+      const invalid = [...root.querySelectorAll('[data-gaia-payment]')].find(input => !input.reportValidity());
+      if (invalid) return;
+      payment(action,root);
+    }
+    closeModal();
+    dispatch(action);
+  }
+  function handleModalSelection(event) {
+    if (!modal?.contains(event.target)) return;
+    const command = event.target.closest('[data-gaia-command]')?.dataset.gaiaCommand;
+    if (command === 'confirm') { confirmSelection(modal); return; }
+    if (command === 'cancel') { selectedOption = null; clearInlineConfirmation(modal); return; }
+    const choice = event.target.closest('[data-gaia-option]');
+    if (!choice) {
+      if (!event.target.closest('button,input,label,select,.gaia-inline-overlay')) {
+        selectedOption = null;
+        clearInlineConfirmation(modal);
+      }
+      return;
+    }
+    const option = activeOptions()[Number(choice.dataset.gaiaOption)];
+    if (!option) return;
+    if (!gaiaNeedsConfirmation(option)) { closeModal(); dispatch({...option.action}); return; }
+    clearInlineConfirmation(modal);
+    selectedOption = Number(choice.dataset.gaiaOption);
+    mountSelectedConfirmation(modal)?.scrollIntoView({block:'nearest'});
+  }
   function renderActionsTab() {
     const p = me();
     const options = activeOptions();
     const pending = view.pending[0];
-    if (view.phase === 'faction' || view.phase === 'placement') return '';
-    if (!p) return `<section class="gaia-actions-page"><h3>Spectating</h3><p class="gaia-muted">观察星图、公共行动、研究与公开玩家信息。</p>${renderPublicActions()}</section>`;
+    if (!p || ['faction','placement'].includes(view.phase)) return `<section class="gaia-actions-page">${renderPublicActions()}${renderAuxiliaryActions()}</section>`;
     const isActing = view.current_turn === view.you || view.phase === 'round_end';
-    if (view.phase === 'booster' && view.current_turn === view.you) return renderPublicActions();
-    let html = '<section class="gaia-actions-page"><header class="gaia-actions-heading"><div><small>ACTIONS</small><h3>公共与辅助行动</h3></div><button type="button" data-gaia-command="tab" data-gaia-tab="galaxy">查看 Galaxy</button></header>';
-    if (federationMode) return html + renderFederation() + renderPublicActions() + '</section>';
-    if (view.phase === 'round_end') {
-      html += `<h3>第 ${view.round} 轮结束</h3>${view.players.map(p => `<p>${esc(p.name)} <strong>${view.round_summary[p.player_id]?.delta >= 0 ? '+' : ''}${view.round_summary[p.player_id]?.delta} ${token('vp', '', 'small')}</strong> ${view.ready.includes(p.player_id) ? '✓' : ''}</p>`).join('')}<p>${view.ready.length} / ${view.players.length} ready</p>`;
-    } else if (view.game_over) {
-      return `${html}<h3>Game complete</h3><p>最终分项见星图上方。房主可通过房间 Start Game 开始新局。</p>${renderPublicActions()}</section>`;
+    if (view.phase === 'booster' && view.current_turn === view.you) return `<section class="gaia-actions-page">${renderPublicActions()}${renderAuxiliaryActions()}</section>`;
+    let html = '<section class="gaia-actions-page">';
+    if (federationMode) return html + renderFederationReview() + renderPublicActions() + '</section>';
+    if (view.game_over) {
+      return `${html}<h3>Game complete</h3><p>最终分项见星图上方。房主可通过房间 Start Game 开始新局。</p>${renderPublicActions()}${renderAuxiliaryActions()}</section>`;
     } else if (!isActing) {
       html += `<h3>Waiting for ${esc(player(view.current_turn)?.name || 'players')}</h3><p class="gaia-muted">${phaseNames[view.phase] || ''}</p>`;
     } else if (pending && pending.kind !== 'leech') {
       html += `<h3>${({leech:`${token('charge', '', 'small')} 邻居充能`,tech:'🔬 选择科技',track:'🧠 选择研究',lost:'🌌 放置失落星球'})[pending.kind]}</h3>`;
-    } else {
+    } else if (!['round_end','income'].includes(view.phase)) {
       html += `<h3>${view.main_done && view.phase === 'action' ? '主行动完成' : phaseNames[view.phase]}</h3>`;
     }
     if (selectedHex) {
@@ -804,14 +919,13 @@
       const terraformingText = terraforming === null ? '' : `<span class="gaia-terraform-value">改造强度 T${terraforming}</span>`;
       html += `<div class="gaia-planet-info"><strong>${defs().planets[hex.planet]?.emoji || '✨'} ${esc(defs().planets[hex.planet]?.name || '太空')} · ${esc(hex.id)} ${terraformingText}</strong><p>${Object.entries(hex.buildings).map(([id, kind]) => `${esc(player(id)?.name)} · ${esc(defs().buildings[kind].name)}`).join('<br>') || (hex.gaiaformer ? '🌱 ' + esc(player(hex.gaiaformer)?.name) + ' 的改造器' : '尚未殖民')}</p></div>`;
     }
-    if (options[selectedOption]?.action.type !== 'power_action') html += renderSelection();
     html += renderPublicActions();
     html += renderAuxiliaryActions();
-    const categories = ['decision','income','booster','next'];
+    const categories = ['decision','booster','next'];
     for (const category of categories) {
       const group = options.map((o,i) => [o,i]).filter(([o]) => {
         if (o.category !== category) return false;
-        if (['end_turn','leech','skip_track'].includes(o.action.type)) return false;
+        if (['end_turn','leech','skip_track','next_round'].includes(o.action.type)) return false;
         if (o.category === 'map') return false;
         return true;
       });
@@ -824,10 +938,16 @@
   }
   function renderAuxiliaryActions() {
     const options = activeOptions();
-    const free = options.map((option,index) => ({option,index})).filter(({option}) => option.category === 'free');
+    const free = view.free_actions || options.map((option,index) => ({...option,id:option.action.conversion || option.action.type,available:true,option_indices:[index]})).filter(option => option.category === 'free');
     const special = options.map((option,index) => ({option,index})).filter(({option}) => option.category === 'special');
     const empty = view.current_turn !== view.you ? '等待自己的行动回合后显示可用转换。' : view.pending.length ? '先处理当前响应或选择。' : '当前没有可支付的自由行动。';
-    return `<section class="gaia-auxiliary-actions" aria-label="Auxiliary actions"><h3>辅助行动</h3><section class="gaia-action-group gaia-free-actions"><h3>Free Actions <small>${free.length}</small></h3>${free.length ? `<div class="gaia-options">${free.map(({option,index}) => optionButton(option,index)).join('')}</div>` : `<p class="gaia-muted">${empty}</p>`}</section>${special.length ? `<section class="gaia-action-group gaia-special-actions"><h3>Special Actions</h3><div class="gaia-options">${special.map(({option,index}) => optionButton(option,index)).join('')}</div></section>` : ''}</section>`;
+    return `<section class="gaia-auxiliary-actions" aria-label="Auxiliary actions"><h3>辅助行动</h3><section class="gaia-action-group gaia-free-actions"><h3>Free Actions <small>${free.filter(status => status.available).length} / ${free.length}</small></h3>${free.length ? `<div class="gaia-options">${free.map(status => {
+      const reason = status.available ? ['可用','Available'] : rules.reasons[status.reason] || rules.reasons.resources;
+      const index = status.option_indices[0];
+      const explanation = `${optionExplanation(status)} ${explainText.free} ${reason[0]}。`;
+      const english = `${optionExplanation(status,true)} ${rules.categories.free} ${reason[1]}.`;
+      return `<button type="button" class="gaia-option gaia-free-action" data-gaia-free-action="${esc(status.id)}" ${status.available ? `data-gaia-option="${index}"` : 'disabled'} ${info(explanation,english)}><strong>${optionLabel(status)}</strong><small>${esc(reason[0])}</small></button>`;
+    }).join('')}</div>` : `<p class="gaia-muted">${empty}</p>`}</section>${special.length ? `<section class="gaia-action-group gaia-special-actions"><h3>Special Actions</h3><div class="gaia-options">${special.map(({option,index}) => optionButton(option,index)).join('')}</div></section>` : ''}</section>`;
   }
   function mapPlanetSummary(id) {
     const hex = view.board[id];
@@ -844,22 +964,7 @@
     openModal('主行动', body);
     if (!modal) return;
     modal.classList.add('gaia-map-action-dialog');
-    modal.addEventListener('click', event => {
-      const optionEl = event.target.closest('[data-gaia-option]');
-      if (!optionEl) return;
-      const option = activeOptions()[Number(optionEl.dataset.gaiaOption)];
-      if (!option) return;
-      closeModal();
-      if (!gaiaNeedsConfirmation(option)) {
-        if (option.action.type === 'place_initial') activeTab = 'galaxy';
-        dispatch({...option.action});
-        return;
-      }
-      activeTab = 'actions';
-      selectedOption = Number(optionEl.dataset.gaiaOption);
-      render();
-      panel.querySelector('.gaia-confirm')?.scrollIntoView({block:'nearest', behavior:'smooth'});
-    });
+    modal.addEventListener('click',handleModalSelection);
   }
   function renderGaiaHint() {
     if (!view) return '<p>当前还没有可以提示的 Gaia Project 局面。</p>';
@@ -867,8 +972,9 @@
     if (!p) return '<p>你正在旁观这局游戏。可以查看 Galaxy、Research & Tech 和 Players。</p>';
     if (view.game_over) return '<p>本局已经结束。请查看上方的最终分数和两个终局目标。</p>';
     if (view.phase === 'round_end') {
-      return `<p>第 ${view.round} 轮已经结束。等待所有玩家点击 <b>Next Round</b>，当前进度为 ${view.ready.length} / ${view.players.length}。</p>`;
+      return `<p>第 ${view.round} 轮已经结束。在状态栏下方的回顾区查看得分并点击 <b>Next Round</b>，当前进度为 ${view.ready.length} / ${view.players.length}。</p>`;
     }
+    if (view.phase === 'income') return '<p>在状态栏下方的收入区选择下一项充能或新增能量，普通资源已自动计入余额。</p>';
     if (view.phase === 'booster') {
       const count = activeOptions().filter(o => o.action.type === 'choose_booster').length;
       return `<p>现在是首轮推进器选择。按座次逆序从市场中选择一张推进器；当前可选 ${count} 张。点击推进器卡片即可查看收入和特殊行动。</p>`;
@@ -894,10 +1000,10 @@
         ? '请打开 Research & Tech 页签处理'
         : category === 'technology'
           ? '在 Research & Tech 页签选择科技并查看详情'
-          : category === 'next' && view.main_done ? '请点击状态面板中的 End Turn' : '可在 Actions 页签处理';
+          : category === 'next' && view.main_done ? '请点击 End Turn，手机在 Log 右边，桌面在状态面板内' : '可在 Actions 页签处理';
       groups.push(`<li><b>${names[category] || category}：</b>当前有 ${count} 个可选项，${location}。</li>`);
     });
-    if (options.some(o => o.category === 'pass')) groups.push(`<li><b>Pass：</b>点击状态面板的 Pass，选择下一轮推进器并确认后放弃本轮。</li>`);
+    if (options.some(o => o.category === 'pass')) groups.push(`<li><b>Pass：</b>点击 End Turn 旁的 Pass，选择下一轮推进器并确认后放弃本轮。</li>`);
     if (view.can_federate) groups.push('<li><b>联邦：</b>可以在 Actions 页签点击 Form Federation，然后回到 Galaxy 选择建筑和连接格。</li>');
     if (!groups.length) groups.push('<li>当前没有可执行的选项，请等待房间状态更新。</li>');
     return `<p>你现在可以做这些事：</p><ul class="gaia-hint-actions">${groups.join('')}</ul>${view.main_done ? '<p class="gaia-muted">主行动已经完成。仍可进行 Free Actions，之后选择 End Turn 结束本回合。</p>' : ''}`;
@@ -907,14 +1013,14 @@
     finishMapDrag();
     if (hintMode === 'tooltip') hideHint();
     const p = me();
-    const acting = view.current_turn === view.you;
-    const setup = view.phase === 'faction' || view.phase === 'placement';
-    if (setup && activeTab === 'actions') activeTab = 'galaxy';
-    const tabs = [['galaxy','Galaxy'],...(setup ? [] : [['actions','Actions']]),['research','Research & Tech'],['players','Players']];
+    const tabs = [['galaxy','Galaxy'],['actions','Actions'],['research','Research & Tech'],['players','Players']];
     const main = activeTab === 'galaxy' ? renderMap() : activeTab === 'actions' ? renderActionsTab() : activeTab === 'research' ? renderResearch() : renderPlayers();
     const tabControls = '';
-    panel.innerHTML = `${tokenSprite()}<div class="gaia-title"><div class="gaia-status ${acting ? 'your-turn' : ''}">${view.game_over ? 'Final scores' : acting ? 'Your turn' : 'Waiting'} <span>${esc(phaseNames[view.phase])}</span>${button(`Game Log · ${view.log.length}`,'game-log','class="gaia-log-button"','查看本局行动记录，最新记录显示在前。','Open the game log, with the newest entries first.')}</div></div>${renderGaiaGoals()}${p ? renderGaiaDashboard(p) : ''}${renderLeechPrompt()}${renderBoosterPrompt()}${renderBoosterPrompt('pass')}${renderResults()}<div class="gaia-layout"><section class="gaia-workspace"><nav class="gaia-tabs" aria-label="Game boards">${tabs.map(([id,label]) => button(label,'tab',`data-gaia-tab="${id}" class="${activeTab === id ? 'active' : ''}" aria-pressed="${activeTab === id}"`,id === 'galaxy' ? 'map' : id === 'players' ? 'player' : id)).join('')}</nav><div class="gaia-tab-content">${main}${tabControls}</div></section></div>`;
+    panel.innerHTML = `${tokenSprite()}${renderGaiaStatus()}${renderGaiaGoals()}${p ? renderGaiaDashboard(p) : ''}${renderLeechPrompt()}${renderRoundReview()}${renderIncomePrompt()}${renderBoosterPrompt()}${renderBoosterPrompt('pass')}${renderResults()}<div class="gaia-layout"><section class="gaia-workspace"><nav class="gaia-tabs" aria-label="Game boards">${tabs.map(([id,label]) => button(label,'tab',`data-gaia-tab="${id}" class="${activeTab === id ? 'active' : ''}" aria-pressed="${activeTab === id}"${id === 'galaxy' ? ` aria-expanded="${legendOpen}" aria-controls="gaiaMapLegend"` : ''}`,id === 'galaxy' ? 'map' : id === 'players' ? 'player' : id)).join('')}</nav><div class="gaia-tab-content">${main}${tabControls}</div></section></div>`;
     panel.classList.toggle('gaia-explaining', explainMode);
+    mountSelectedConfirmation();
+    mountBoosterConfirmation();
+    if (federationMode) mountInlineConfirmation(panel.querySelector('.gaia-federation-review'),renderFederation());
     prepareHints();
     positionMapTools();
     const boosterGrid = panel.querySelector('.gaia-booster-grid');
@@ -934,22 +1040,36 @@
     if (!tools || !svg) return;
     tools.classList.remove('gaia-map-tools-fallback');
     const bounds = svg.getBoundingClientRect();
-    const size = tools.getBoundingClientRect();
     const hexes = [...svg.querySelectorAll('.gaia-hex>polygon')].map(polygon => polygon.getBoundingClientRect());
-    const corners = [{left:3,top:3},{left:bounds.width-size.width-3,top:3},{left:3,top:bounds.height-size.height-3},{left:bounds.width-size.width-3,top:bounds.height-size.height-3}];
-    const corner = corners.find(position => !hexes.some(hex => hex.left < bounds.left+position.left+size.width && hex.right > bounds.left+position.left && hex.top < bounds.top+position.top+size.height && hex.bottom > bounds.top+position.top));
-    tools.classList.toggle('gaia-map-tools-fallback',!corner);
-    tools.style.left = `${corner?.left ?? 3}px`;
-    tools.style.top = `${corner?.top ?? 3}px`;
+    const occupied = [];
+    const buttons = [...tools.querySelectorAll('button')];
+    const fits = buttons.every((control, index) => {
+      const size = control.getBoundingClientRect();
+      const corners = [{left:3,top:3},{left:bounds.width-size.width-3,top:3},{left:3,top:bounds.height-size.height-3},{left:bounds.width-size.width-3,top:bounds.height-size.height-3}];
+      const candidates = [...corners.slice(index), ...corners.slice(0,index)];
+      for (let offset = 7; offset < bounds.height-size.height-3; offset += 4) {
+        candidates.push({left:3,top:offset},{left:bounds.width-size.width-3,top:offset});
+      }
+      const position = candidates.find(candidate => {
+        const rect = {left:bounds.left+candidate.left,top:bounds.top+candidate.top,right:bounds.left+candidate.left+size.width,bottom:bounds.top+candidate.top+size.height};
+        return candidate.left >= 0 && ![...hexes,...occupied].some(other => other.left < rect.right+2 && other.right > rect.left-2 && other.top < rect.bottom+2 && other.bottom > rect.top-2);
+      });
+      if (!position) return false;
+      control.style.left = `${position.left}px`;
+      control.style.top = `${position.top}px`;
+      occupied.push({left:bounds.left+position.left,top:bounds.top+position.top,right:bounds.left+position.left+size.width,bottom:bounds.top+position.top+size.height});
+      return true;
+    });
+    tools.classList.toggle('gaia-map-tools-fallback', !fits);
   }
   function cancelSelection() {
     publicAction = null; selectedOption = null; selectedHex = null; federationMode = false; federationHexes.clear(); render();
   }
-  function payment(action) {
-    const inputs = panel.querySelectorAll('[data-gaia-payment]');
+  function payment(action, root = panel) {
+    const inputs = root.querySelectorAll('[data-gaia-payment]');
     if (inputs.length) {
       action.power_tokens = [...inputs].map(input => Number(input.value));
-      action.brain = !!panel.querySelector('#gaiaPayBrain')?.checked;
+      action.brain = !!root.querySelector('#gaiaPayBrain')?.checked;
     }
     return action;
   }
@@ -1036,7 +1156,7 @@
   mapOrientation.addEventListener?.('change', () => {
     finishMapDrag();
     mapCenter = null;
-    if (view && activeTab === 'galaxy' && !panel.classList.contains('hidden')) render();
+    if (view && !panel.classList.contains('hidden')) render();
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) hideHint(); });
   panel?.addEventListener('click', event => {
@@ -1045,14 +1165,7 @@
     if (techTile) {
       const choices = activeOptions().map((option,index) => ({option,index})).filter(({option}) => option.action.type === 'choose_tech' && option.action.tile === techTile.dataset.gaiaTechTile);
       openModal('选择覆盖的基础科技',`<div class="gaia-options">${choices.map(({option,index}) => optionButton(option,index)).join('')}</div>`);
-      modal.addEventListener('click',event => {
-        const choice = event.target.closest('[data-gaia-option]');
-        if (!choice) return;
-        selectedOption = Number(choice.dataset.gaiaOption);
-        closeModal();
-        render();
-        panel.querySelector('.gaia-confirm')?.scrollIntoView({block:'nearest',behavior:'smooth'});
-      });
+      modal.addEventListener('click',handleModalSelection);
       return;
     }
     if (event.target.matches('.gaia-pass-layer .gaia-booster-scrim')) { closePassDialog(); return; }
@@ -1095,7 +1208,8 @@
       }
       render();
       const selectedId = mode === 'pass' ? passSelected : boosterSelected;
-      [...panel.querySelectorAll(`[data-gaia-booster-layer][data-gaia-booster-mode="${mode}"] [data-gaia-booster]`)].find(el => el.dataset.gaiaBooster === selectedId)?.focus({preventScroll:true});
+      const selectedCard = [...panel.querySelectorAll(`[data-gaia-booster-layer][data-gaia-booster-mode="${mode}"] [data-gaia-booster]`)].find(el => el.dataset.gaiaBooster === selectedId);
+      selectedCard?.parentElement.querySelector('.gaia-inline-overlay button:last-child')?.focus({preventScroll:true});
       return;
     }
     const optionEl = event.target.closest('[data-gaia-option]');
@@ -1144,7 +1258,7 @@
         if (!docked) {
           const selectedId = mode === 'pass' ? passSelected : boosterSelected;
           const selectedCard = selectedId && [...panel.querySelectorAll(`[data-gaia-booster-layer][data-gaia-booster-mode="${mode}"] [data-gaia-booster]`)].find(el => el.dataset.gaiaBooster === selectedId);
-          (selectedCard || panel.querySelector('[data-gaia-booster]'))?.focus({preventScroll:true});
+          (selectedCard?.parentElement.querySelector('.gaia-inline-overlay button:last-child') || selectedCard || panel.querySelector('[data-gaia-booster]'))?.focus({preventScroll:true});
         }
       } else if (command === 'booster-help') showHelp();
       else if (command === 'booster-explain') { setExplain(!explainMode); commandEl.textContent = explainMode ? 'Explaining…' : 'Explain'; commandEl.setAttribute('aria-pressed', String(explainMode)); }
@@ -1160,7 +1274,7 @@
       else if (command === 'cancel-pass') closePassDialog();
       else if (command === 'end-turn') {
         const option = activeOptions().find(option => option.action.type === 'end_turn');
-      if (option) dispatch({...option.action});
+        if (option) dispatch({...option.action});
       }
       else if (command === 'game-log') showGameLog();
       else if (command === 'confirm-booster' && boosterSelected) {
@@ -1183,32 +1297,37 @@
         passScrollTop = 0;
         dispatch({...option.action});
       } else if (command === 'confirm' && selectedOption !== null) {
-        const o = activeOptions()[selectedOption];
-        if (!o) return;
-        const action = {...o.action};
-        if (o.max_count > 1) action.count = Number(panel.querySelector('#gaiaActionCount').value);
-        if (action.type === 'gaiaform') payment(action);
-        dispatch(action);
+        confirmSelection();
       } else if (command === 'cancel') cancelSelection();
-      else if (command === 'toggle-legend') {
-        legendOpen = !legendOpen;
-        hideHint();
-        panel.querySelector('#gaiaMapLegend').hidden = !legendOpen;
-        commandEl.setAttribute('aria-expanded', String(legendOpen));
-        commandEl.textContent = 'Legend';
+      else if (command === 'tab') {
+        if (activeTab === 'galaxy' && commandEl.dataset.gaiaTab === 'galaxy') {
+          legendOpen = !legendOpen;
+          hideHint();
+          panel.querySelector('#gaiaMapLegend').hidden = !legendOpen;
+          commandEl.setAttribute('aria-expanded', String(legendOpen));
+        } else { activeTab = commandEl.dataset.gaiaTab; render(); }
       }
-      else if (command === 'tab') { activeTab = commandEl.dataset.gaiaTab; render(); }
       else if (command === 'choose-faction') showFactionDialog();
       else if (command === 'income' && me()) openModal('Income', renderGaiaIncome(me()));
       else if (command === 'federations' && me()) openModal('Federations', `${renderGaiaFederations(me())}<p>绿色联邦标记（${token('green_federation')}）可翻面支付高级科技或研究第 5 级的资格，每次各需一枚。灰色联邦标记（${token('gray_federation')}）仍计入联邦标记数量。下列奖励在获得标记时领取，只有使用联邦重算公共行动时才会再次领取。</p>`);
       else if (command === 'federation') { federationMode = true; selectedOption = null; selectedHex = null; activeTab = 'galaxy'; render(); }
-      else if (command === 'form-federation') { dispatch(payment({type:'federation', hexes:[...federationHexes], token:panel.querySelector('input[name="gaiaFederationToken"]:checked')?.value})); }
+      else if (command === 'form-federation') {
+        if ([...panel.querySelectorAll('[data-gaia-payment]')].some(input => !input.reportValidity())) return;
+        dispatch(payment({type:'federation', hexes:[...federationHexes], token:panel.querySelector('input[name="gaiaFederationToken"]:checked')?.value}));
+      }
       else if (command === 'zoom-in') { mapZoom = Math.min(3, mapZoom + .5); render(); }
-      else if (command === 'zoom-out') { mapZoom = Math.max(1, mapZoom - .5); render(); }
+      else if (command === 'zoom-out') { mapZoom = Math.max(1, mapZoom - .5); if (mapZoom === 1) mapCenter = null; render(); }
       else if (command === 'fit' || command === 'origin') { mapZoom = command === 'origin' ? 2 : 1; mapCenter = null; render(); }
       return;
     }
-    if (event.target.closest('[data-gaia-booster-layer],input,select,label,summary,details,a')) return;
+    if (event.target.closest('.gaia-inline-overlay,input,select,label,summary,details,a')) return;
+    const boosterLayer = event.target.closest('[data-gaia-booster-layer]');
+    if (boosterLayer) {
+      if (boosterLayer.dataset.gaiaBoosterMode === 'pass') passSelected = null;
+      else boosterSelected = null;
+      render();
+      return;
+    }
     if (selectedHex || selectedOption !== null || federationMode || publicAction) cancelSelection();
   });
   panel?.addEventListener('keydown', event => {
@@ -1226,7 +1345,7 @@
   }
   panel?.addEventListener('pointerdown', event => {
     const svg = event.target.closest('#gaiaGalaxy');
-    if (!svg || !event.isPrimary || event.button !== 0 || drag || explainMode) return;
+    if (!svg || !event.isPrimary || event.button !== 0 || drag || explainMode || (mapOrientation.matches && mapZoom === 1)) return;
     const box = svg.viewBox.baseVal;
     // Account for SVG letterboxing as well as zoom when translating finger movement.
     const transform = svg.getScreenCTM()?.inverse();
@@ -1250,6 +1369,28 @@
   document.addEventListener('pointercancel', finishMapDrag);
   panel?.addEventListener('lostpointercapture', finishMapDrag);
   window.addEventListener('blur', () => finishMapDrag());
+  document.addEventListener('pointerdown', event => {
+    const choice = event.target.closest('[data-gaia-option],[data-gaia-public-action],[data-gaia-tech-tile],[data-gaia-faction-option],[data-gaia-booster]');
+    selectionGesture = choice && event.isPrimary && event.button === 0 && event.pointerType !== 'mouse' ? {id:event.pointerId,x:event.clientX,y:event.clientY,moved:false,target:choice} : null;
+  },true);
+  document.addEventListener('pointermove', event => {
+    if (selectionGesture?.id === event.pointerId && Math.hypot(event.clientX-selectionGesture.x,event.clientY-selectionGesture.y)>10) selectionGesture.moved = true;
+  },true);
+  document.addEventListener('pointerup', event => {
+    if (selectionGesture?.id !== event.pointerId) return;
+    if (selectionGesture.moved) { suppressSelectionClickUntil = Date.now()+350; suppressedSelectionTarget = selectionGesture.target; }
+    selectionGesture = null;
+  },true);
+  document.addEventListener('pointercancel', () => {
+    if (selectionGesture) { suppressSelectionClickUntil = Date.now()+350; suppressedSelectionTarget = selectionGesture.target; }
+    selectionGesture = null;
+  },true);
+  document.addEventListener('click', event => {
+    if (Date.now() >= suppressSelectionClickUntil) return;
+    if (!suppressedSelectionTarget?.contains(event.target)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  },true);
   document.addEventListener('pointerdown', event => {
     if (!explainMode || panel.classList.contains('hidden') || modal || event.target.closest('#gaiaProjectHeaderActions')) return;
     let target = event.target.closest('[data-gaia-explain]');
@@ -1291,14 +1432,14 @@
       if (view && !panel.classList.contains('hidden')) cancelSelection();
     }
     if (event.key === 'Tab' && modal) {
-      const focusable=[...modal.querySelectorAll('button,a,summary,input,select')].filter(element => !element.disabled && element.getClientRects().length);
+      const focusable=[...modal.querySelectorAll('button,a,summary,input,select')].filter(element => !element.disabled && !element.closest('[inert]') && element.getClientRects().length);
       const first=focusable[0], last=focusable[focusable.length-1];
       if (event.shiftKey && document.activeElement===first) { event.preventDefault(); last.focus(); }
       if (!event.shiftKey && document.activeElement===last) { event.preventDefault(); first.focus(); }
     } else if (event.key === 'Tab' && panel && !panel.classList.contains('hidden')) {
       const boosterDialog = panel.querySelector('.gaia-booster-layer-floating .gaia-booster-dialog');
       if (boosterDialog) {
-        const focusable = [...boosterDialog.querySelectorAll('button,[href],input,select,summary')].filter(el => !el.disabled && el.offsetParent !== null);
+        const focusable = [...boosterDialog.querySelectorAll('button,[href],input,select,summary')].filter(el => !el.disabled && !el.closest('[inert]') && el.offsetParent !== null);
         const first = focusable[0], last = focusable[focusable.length - 1];
         if (first && last && ((event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last))) {
           event.preventDefault();
@@ -1316,6 +1457,7 @@
   };
   window.clearGaiaProjectState = () => {
     factionSelected = null;
+    selectionGesture = null; suppressedSelectionTarget = null; suppressSelectionClickUntil = 0;
     finishMapDrag(); hideHint(); hintGesture = null; consumedHintTap = null;
     legendOpen = false;
     publicAction = null;
@@ -1323,6 +1465,7 @@
   };
   window.renderGaiaProjectGameState = data => {
     const next = data.view;
+    if (next.phase === 'placement' && view?.phase !== 'placement') activeTab = 'galaxy';
     if (!view || view.you !== next.you || viewKey.split('|')[0] !== String(data.room_id) || next.phase !== 'faction') factionSelected = null;
     const researchDecision = next.current_turn === next.you && ['tech','track'].includes(next.pending[0]?.kind);
     if (researchDecision && (!view || view.pending[0]?.kind !== next.pending[0]?.kind || view.current_turn !== next.current_turn)) activeTab = 'research';
@@ -1338,8 +1481,6 @@
     if (viewKey && viewKey.split('|')[0] !== String(data.room_id)) { hideHint(); selectedHex=null; activeTab='galaxy'; legendOpen=false; mapZoom=1; mapCenter=null; }
     viewKey=key; view=next;
     if (currentGameType !== 'gaia_project') { currentGameType='gaia_project'; setGamePanelVisibility('gaia_project'); }
-    if (view.phase==='faction') activeTab='galaxy';
-    if (view.phase==='placement' && !selectedHex) activeTab='galaxy';
     render();
     if (view.phase === 'faction' && view.current_turn === view.you && !modal) showFactionDialog();
     if (typeof logGameEvents === 'function') logGameEvents(data);

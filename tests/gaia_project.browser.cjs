@@ -27,9 +27,18 @@ while not s['game_over'] and steps<600:
     if s['phase']=='booster' and 'booster' not in v:
         v['booster']=G.get_public_view(s,pid)
         v['booster_waiting']=G.get_public_view(s,'a')
+    if s['phase']=='income' and 'income' not in v:
+        v['income']=G.get_public_view(s,pid)
+        v['income_waiting']=G.get_public_view(s,next(other for other in s['seat_order'] if other != pid))
+        v['income_spectator']=G.get_public_view(s,'spectator')
     if s['phase']=='round_end':
         if 'round_end' not in v:
             v['round_end']=G.get_public_view(s,'a')
+            v['round_end_spectator']=G.get_public_view(s,'spectator')
+            import copy
+            ready=copy.deepcopy(s)
+            assert G.apply_action(ready,'a',{'type':'next_round'})[1] is None
+            v['round_end_ready']=G.get_public_view(ready,'a')
         for p in s['seat_order']:
             if p not in s['ready']:
                 G.apply_action(s,p,{'type':'next_round'})
@@ -70,9 +79,19 @@ technology['players']['a']['techs']=list(technology['tech_market'])[:2]
 technology['players']['a']['research']={track:4 for track in technology['players']['a']['research']}
 technology['pending']=[dict(kind='tech',player_id='a')]
 v['technology_choice']=G.get_public_view(technology,'a')
+gaia=copy.deepcopy(public)
+gaia['players']['a']['research']['gaia']=1
+gaia['players']['a']['gaiaformers']=1
+v['gaia_payment']=G.get_public_view(gaia,'a')
 public['used_power']=['terraform_1']
 public['players']['a'].update(power=[0,0,0],qic=0)
 v['public_disabled']=G.get_public_view(public,'a')
+from tests.test_gaia_project import position
+for faction in ('hadsch_hallas','nevlas','bal_taks','taklons'):
+    faction_state=position((faction,'xenos'))
+    faction_state['board']['0:0']['buildings']['a']='institute'
+    faction_state['players']['a']['gaiaformers']=1
+    v['free_'+faction]=G.get_public_view(faction_state,'a')
 print(json.dumps(v))
 `], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
 
@@ -97,8 +116,41 @@ async function render(page, key, tab) {
     currentGameType = 'gaia_project';
     setGamePanelVisibility('gaia_project');
     renderGaiaProjectGameState({room_id: roomId, state_version: Math.random(), view});
-    if (tab) document.querySelector(`[data-gaia-tab="${tab}"]`).click();
+    if (tab) {
+      const target = document.querySelector(`[data-gaia-tab="${tab}"]`);
+      if (!target.classList.contains('active')) target.click();
+    }
   }, [views[key], tab || '']);
+}
+async function checkOverlay(page, selector, label) {
+  const overlay = page.locator(selector);
+  assert.equal(await overlay.count(),1,`${label}: one overlay`);
+  assert.equal(await overlay.evaluate(element => {
+    const container = element.parentElement;
+    const anchor = container.firstElementChild;
+    const target = anchor.getBoundingClientRect();
+    const cover = element.getBoundingClientRect();
+    return container.classList.contains('gaia-inline-choice') && anchor.inert && getComputedStyle(element).backgroundColor.endsWith('0.9)') && cover.left <= target.left+1 && cover.right >= target.right-1 && cover.top <= target.top+1 && cover.bottom >= target.bottom-1;
+  }),true,`${label}: translucent overlay covers the inert selected item`);
+}
+async function checkFreeActionColumns(page, width) {
+  const layout = await page.locator('.gaia-free-actions .gaia-options').evaluate(element => {
+    const style = getComputedStyle(element);
+    const gap = parseFloat(style.columnGap);
+    const expected = innerWidth <= 760 ? 2 : Math.max(1,Math.min(element.children.length,Math.floor((element.clientWidth+gap)/(180+gap))));
+    const cards = [...element.children].slice(0,3).map(card => {
+      const rect = card.getBoundingClientRect();
+      return {left:rect.left,top:rect.top,right:rect.right,bottom:rect.bottom,width:rect.width};
+    });
+    return {columns:style.gridTemplateColumns.split(' ').length,expected,cards};
+  });
+  assert.equal(layout.columns,layout.expected,`${width}: free action column count`);
+  if (width <= 760) {
+    assert(Math.abs(layout.cards[0].top-layout.cards[1].top)<1,`${width}: two free actions share a row`);
+    assert(Math.abs(layout.cards[0].width-layout.cards[1].width)<1,`${width}: equal-width free action columns`);
+    assert(layout.cards[0].right<layout.cards[1].left,`${width}: free action columns do not overlap`);
+    assert(Math.abs(layout.cards[0].left-layout.cards[2].left)<1 && layout.cards[2].top>=layout.cards[0].bottom,`${width}: third free action starts the next row`);
+  }
 }
 
 (async () => {
@@ -119,13 +171,48 @@ async function render(page, key, tab) {
       await page.setViewportSize({width, height: width > 600 ? 1000 : 844});
       await page.evaluate(() => { if (typeof setRoomControlsCollapsed === 'function') setRoomControlsCollapsed(true); });
       await page.waitForFunction(() => !document.body.classList.contains('room-controls-drawer-open'));
+      await render(page,'round_end','galaxy');
+      assert.equal(await page.locator('.gaia-dashboard + .gaia-round-review').count(),1);
+      assert.equal(await page.locator('.gaia-round-review-players>div').count(),views.round_end.players.length);
+      await bounds(page,`${width} round review`);
+      await page.locator('#gaiaProjectPanel').screenshot({path:`${output}/${width}-round-review.png`});
+      await page.locator('.gaia-round-review [data-gaia-option]').click();
+      assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()),{type:'next_round'});
+      assert.equal(await page.locator('.gaia-confirm,.gaia-modal').count(),0);
+      await render(page,'round_end_ready','actions');
+      assert.equal(await page.locator('.gaia-round-review [data-gaia-option],.gaia-actions-page [data-gaia-option]').count(),0);
+      assert.match(await page.locator('.gaia-round-review').textContent(),/已确认/);
+      assert.doesNotMatch(await page.locator('.gaia-actions-page').textContent(),/轮回顾|Next Round|ready/);
+      await render(page,'round_end_spectator','galaxy');
+      assert.equal(await page.locator('.gaia-round-review [data-gaia-option]').count(),0);
+      assert.match(await page.locator('.gaia-round-review').textContent(),/Spectating/);
+      await render(page,'income','galaxy');
+      assert.equal(await page.locator('.gaia-dashboard + .gaia-income-prompt').count(),1);
+      assert.equal(await page.locator('.gaia-income-prompt [data-gaia-option]').count(),views.income.options.filter(option=>option.action.type==='income').length);
+      await bounds(page,`${width} income prompt`);
+      await page.locator('#gaiaProjectPanel').screenshot({path:`${output}/${width}-income-phase.png`});
+      const incomeIndex=views.income.options.findIndex(option=>option.action.type==='income');
+      await page.locator(`.gaia-income-prompt [data-gaia-option="${incomeIndex}"]`).click();
+      assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()),views.income.options[incomeIndex].action);
+      assert.equal(await page.locator('.gaia-confirm,.gaia-modal').count(),0);
+      await render(page,'income_waiting','actions');
+      assert.equal(await page.locator('.gaia-income-prompt [data-gaia-option],.gaia-actions-page [data-gaia-option]').count(),0);
+      assert.match(await page.locator('.gaia-income-prompt').textContent(),/等待/);
+      await render(page,'income_spectator','galaxy');
+      assert.equal(await page.locator('.gaia-income-prompt [data-gaia-option]').count(),0);
+      await render(page,'action','galaxy');
+      assert.equal(await page.locator('.gaia-round-review,.gaia-income-prompt').count(),0);
       await render(page,'choose_faction','galaxy');
       assert.equal(await page.locator('.gaia-faction-dialog').count(),1);
-      assert.equal(await page.locator('[data-gaia-tab="actions"]').count(),0);
+      assert.equal(await page.locator('.gaia-tabs [data-gaia-tab="actions"]').count(),1);
       const factionIndex = Number(await page.locator('[data-gaia-faction-option]').first().getAttribute('data-gaia-faction-option'));
       await page.locator('[data-gaia-faction-option]').first().click();
       assert.equal(await page.evaluate(() => gaiaTestActions.length),0);
       assert.equal(await page.locator('.gaia-faction-preview .gaia-current-resource').count(),4);
+      await checkOverlay(page,'.gaia-faction-preview','faction');
+      await page.locator('[data-gaia-cancel-faction]').click();
+      assert.equal(await page.locator('.gaia-inline-overlay').count(),0);
+      await page.locator('[data-gaia-faction-option]').first().click();
       await page.locator('.gaia-faction-dialog .gaia-dialog').screenshot({path:`${output}/${width}-faction-dialog.png`});
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('.gaia-faction-dialog').count(),0);
@@ -135,7 +222,21 @@ async function render(page, key, tab) {
       await render(page,'choose_faction_waiting','galaxy');
       assert.equal(await page.locator('.gaia-faction-dialog,[data-gaia-command="choose-faction"]').count(),0);
       await render(page,'placement','galaxy');
-      assert.equal(await page.locator('[data-gaia-tab="actions"]').count(),0);
+      assert.equal(await page.locator('.gaia-tabs [data-gaia-tab="actions"]').count(),1);
+      assert.equal(await page.locator('.gaia-status').evaluate(element => element.textContent.includes('Your turn')),false);
+      assert.equal(await page.locator('.gaia-log-button').textContent(),'Log');
+      if (width <= 760) {
+        const phase = await page.locator('.gaia-phase').boundingBox();
+        const controls = await page.locator('.gaia-status-controls').boundingBox();
+        assert(controls.x >= phase.x+phase.width && Math.abs(controls.y+controls.height/2-phase.y-phase.height/2)<1);
+        assert.equal(await page.locator('.gaia-status-controls button:disabled').count(),2);
+      }
+      await page.locator('.gaia-tabs [data-gaia-tab="actions"]').click();
+      assert.equal(await page.locator('.gaia-public-action').count(),10);
+      assert.equal(await page.locator('.gaia-free-action:disabled').count(),9);
+      await render(page,'placement','actions');
+      assert.equal(await page.locator('.gaia-tabs [data-gaia-tab="actions"].active').count(),1);
+      await page.locator('.gaia-tabs [data-gaia-tab="galaxy"]').click();
       assert.match(await page.locator('.gaia-placement-guide').textContent(),/高亮母星/);
       await bounds(page,`${width} setup galaxy`);
       await page.locator('#gaiaProjectPanel').screenshot({path:`${output}/${width}-setup-galaxy.png`});
@@ -146,18 +247,76 @@ async function render(page, key, tab) {
       const specialIndex = views.special.options.findIndex(option => option.category === 'special');
       assert.equal(await page.locator('.gaia-public-board + .gaia-auxiliary-actions .gaia-special-actions').count(),1);
       await page.locator(`.gaia-special-actions [data-gaia-option="${specialIndex}"]`).click();
+      await checkOverlay(page,'.gaia-special-actions .gaia-inline-overlay','special action');
       await page.locator('[data-gaia-command="confirm"]').click();
       assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()),views.special.options[specialIndex].action);
       await render(page,'zero_resources','actions');
       assert.deepEqual(await page.locator('.gaia-dashboard-resources b').allTextContents(),['0','0','0','0']);
       assert.equal(await page.locator('.gaia-public-board + .gaia-auxiliary-actions .gaia-free-actions').count(),1);
+      assert.equal(await page.locator('.gaia-free-action:disabled').count(),9);
+      assert.equal(await page.locator('.gaia-free-action[data-gaia-option]').count(),0);
+      await page.locator('#gaiaProjectExplainBtn').click();
+      const disabledFree = page.locator('[data-gaia-free-action="power_ore"]');
+      await disabledFree.scrollIntoViewIfNeeded();
+      const disabledFreeBounds = await disabledFree.boundingBox();
+      await page.mouse.click(disabledFreeBounds.x+disabledFreeBounds.width/2,disabledFreeBounds.y+disabledFreeBounds.height/2);
+      assert.match(await page.locator('.gaia-dialog-body').textContent(),/资源不足/);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(600);
+      assert.equal(await page.evaluate(() => gaiaTestActions.length),0);
+      for (const faction of ['hadsch_hallas','nevlas','bal_taks','taklons']) {
+        await render(page,'free_'+faction,'actions');
+        assert.deepEqual(await page.locator('[data-gaia-free-action]').evaluateAll(elements=>elements.map(element=>element.dataset.gaiaFreeAction)),views['free_'+faction].free_actions.map(status=>status.id));
+        await checkFreeActionColumns(page,width);
+        await bounds(page,`${width} ${faction} free catalog`);
+      }
+      await render(page,'zero_resources','actions');
+      await checkFreeActionColumns(page,width);
       await bounds(page,`${width} zero resources`);
       await page.locator('#gaiaProjectPanel').screenshot({path:`${output}/${width}-zero-resources.png`});
+      await render(page,'public','actions');
+      await checkFreeActionColumns(page,width);
+      await page.locator('.gaia-free-actions').screenshot({path:`${output}/${width}-free-actions-grid.png`});
+      const conversionIndex = views.public.options.findIndex(option => option.action.type === 'convert' && option.max_count > 1);
+      const conversion = page.locator(`.gaia-free-actions [data-gaia-option="${conversionIndex}"]`);
+      await conversion.click();
+      await checkOverlay(page,'.gaia-free-actions .gaia-inline-overlay','free conversion');
+      await checkFreeActionColumns(page,width);
+      await page.locator('#gaiaActionCount').fill('0');
+      await page.locator('[data-gaia-command="confirm"]').click();
+      assert.equal(await page.evaluate(() => gaiaTestActions.length),0);
+      await page.locator('#gaiaActionCount').fill('2');
+      await page.locator('[data-gaia-command="cancel"]').click();
+      assert.equal(await page.locator('.gaia-inline-overlay').count(),0);
+      await conversion.click();
+      await page.locator('#gaiaActionCount').fill('2');
+      await bounds(page,`${width} conversion overlay`);
+      await page.locator('.gaia-free-actions .gaia-inline-choice').screenshot({path:`${output}/${width}-free-confirm.png`});
+      await page.locator('.gaia-free-actions').screenshot({path:`${output}/${width}-free-actions-grid-confirm.png`});
+      await page.locator('[data-gaia-command="confirm"]').click();
+      assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()),{...views.public.options[conversionIndex].action,count:2});
+      await render(page,'gaia_payment','galaxy');
+      const gaiaIndex = views.gaia_payment.options.findIndex(option => option.action.type === 'gaiaform');
+      assert(gaiaIndex >= 0);
+      const gaiaOption = views.gaia_payment.options[gaiaIndex];
+      await page.locator(`[data-gaia-hex="${gaiaOption.action.hex}"]`).evaluate(element => element.dispatchEvent(new MouseEvent('click',{bubbles:true})));
+      await page.locator(`.gaia-modal [data-gaia-option="${gaiaIndex}"]`).click();
+      await checkOverlay(page,'.gaia-modal .gaia-inline-overlay','Gaia payment');
+      const tokenPayment = await page.locator('.gaia-modal [data-gaia-payment]').evaluateAll(elements => elements.map(element => Number(element.value)));
+      await page.locator('.gaia-modal [data-gaia-payment="0"]').fill('-1');
+      await page.locator('.gaia-modal [data-gaia-command="confirm"]').click();
+      assert.equal(await page.evaluate(() => gaiaTestActions.length),0);
+      await page.locator('.gaia-modal [data-gaia-payment="0"]').fill(String(tokenPayment[0]));
+      await page.locator('.gaia-dialog').screenshot({path:`${output}/${width}-gaia-payment.png`});
+      await page.locator('.gaia-modal [data-gaia-command="confirm"]').click();
+      assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()),{...gaiaOption.action,power_tokens:tokenPayment,brain:false});
       await render(page,'technology_choice','research');
       assert.equal(await page.locator('.gaia-research .gaia-tech.standard').count(),6);
       assert.equal(await page.locator('.gaia-research .gaia-tech.advanced').count(),6);
       const basicChoice = views.technology_choice.options.findIndex(option => option.action.type === 'choose_tech' && !option.action.cover);
       await page.locator(`.gaia-tech[data-gaia-option="${basicChoice}"]`).click();
+      await checkOverlay(page,'.gaia-inline-overlay','standard technology');
+      await page.locator('.gaia-inline-choice').screenshot({path:`${output}/${width}-technology-confirm.png`});
       assert.equal(await page.locator('.gaia-tabs [data-gaia-tab="research"].active').count(),1);
       await page.locator('[data-gaia-command="confirm"]').click();
       assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()),views.technology_choice.options[basicChoice].action);
@@ -168,6 +327,7 @@ async function render(page, key, tab) {
       const coverIndex = Number(await cover.getAttribute('data-gaia-option'));
       assert.equal(views.technology_choice.options[coverIndex].action.tile,advancedTile);
       await cover.click();
+      await checkOverlay(page,'.gaia-modal .gaia-inline-overlay','advanced cover choice');
       await page.locator('[data-gaia-command="confirm"]').click();
       assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()),views.technology_choice.options[coverIndex].action);
       await render(page, 'leech', 'galaxy');
@@ -183,12 +343,12 @@ async function render(page, key, tab) {
       assert.equal(await page.locator('.gaia-leech-prompt').count(), 0);
       await render(page, 'end_turn', 'galaxy');
       assert.equal(await page.locator('.gaia-leech-prompt').count(), 0);
-      assert.equal(await page.locator('.gaia-dashboard [data-gaia-command="end-turn"]:enabled').count(), 1);
-      assert.equal(await page.locator('.gaia-dashboard .gaia-pass-button:disabled').count(), 1);
+      assert.equal(await page.locator('[data-gaia-command="end-turn"]:enabled').count(), 1);
+      assert.equal(await page.locator('.gaia-pass-button:disabled').count(), 1);
       await page.locator('[data-gaia-command="end-turn"]').click();
       assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()), {type:'end_turn'});
       await render(page, 'last_pass', 'galaxy');
-      await page.locator('.gaia-dashboard .gaia-pass-button').click();
+      await page.locator('.gaia-pass-button').click();
       assert.equal(await page.evaluate(() => gaiaTestActions.length), 0);
       assert.equal(await page.locator('[data-gaia-command="confirm-pass"]').count(), 1);
       await bounds(page, `${width} final pass`);
@@ -222,6 +382,7 @@ async function render(page, key, tab) {
         const firstBooster = page.locator('.gaia-booster-card').first();
         const firstBoosterId = await firstBooster.getAttribute('data-gaia-booster');
         await firstBooster.click();
+        await checkOverlay(page,'.gaia-booster-grid .gaia-inline-overlay','booster');
         assert.equal(await page.locator('.gaia-booster-card.selected').getAttribute('data-gaia-booster'), firstBoosterId);
         assert.equal(await page.locator('[data-gaia-command="confirm-booster"]').count(), 1);
         await page.locator('[data-gaia-command="toggle-booster-dock"]').click();
@@ -266,6 +427,9 @@ async function render(page, key, tab) {
         await placementHex.click();
         assert.equal(await page.locator('.gaia-map-action-dialog').count(), 1);
         await page.locator('.gaia-map-action-dialog [data-gaia-option]').first().click();
+        assert.equal(await page.locator('.gaia-map-action-dialog .gaia-inline-overlay').count(),1);
+        assert.equal(await page.evaluate(() => gaiaTestActions.length),0);
+        await page.locator('.gaia-map-action-dialog [data-gaia-command="confirm"]').click();
         assert.equal(await page.locator('.gaia-modal').count(), 0);
         assert.equal(await page.locator('.gaia-confirm').count(), 0);
         assert.equal((await page.evaluate(() => gaiaTestActions.pop())).type, 'place_initial');
@@ -273,13 +437,13 @@ async function render(page, key, tab) {
         await page.evaluate(() => { gaiaTestActions.length = 0; });
         await render(page, 'end_turn', 'actions');
         assert.equal(await page.locator('.gaia-actions-page [data-gaia-option]').filter({hasText:'End Turn'}).count(), 0);
-        await page.locator('.gaia-dashboard [data-gaia-command="end-turn"]').click();
+        await page.locator('[data-gaia-command="end-turn"]').click();
         assert.equal(await page.locator('.gaia-confirm').count(), 0);
         assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()), {type: 'end_turn'});
 
         await page.evaluate(() => { gaiaTestActions.length = 0; });
         await render(page, 'round_end', 'actions');
-        await page.locator('.gaia-actions-page [data-gaia-option]').filter({hasText: 'Next Round'}).click();
+        await page.locator('.gaia-round-review [data-gaia-option]').filter({hasText: 'Next Round'}).click();
         assert.equal(await page.locator('.gaia-confirm').count(), 0);
         assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()), {type: 'next_round'});
 
@@ -310,22 +474,50 @@ async function render(page, key, tab) {
           assert.equal(await page.locator('.gaia-map-action-hud').count(), 0);
           assert.equal(await page.locator('.gaia-map-actions').count(), 0);
           assert.equal(await page.locator('.gaia-tab-content > .gaia-controls').count(), 0);
-          assert.equal(await page.locator('.gaia-dashboard .gaia-pass-button').count(), 1);
+          assert.equal(await page.locator(`${width <= 760 ? '.gaia-status-controls' : '.gaia-dashboard'} .gaia-pass-button`).count(), 1);
           const turnButtons = await page.locator('.gaia-dashboard-turn-actions button').evaluateAll(elements => elements.map(element => ({left:element.getBoundingClientRect().left,right:element.getBoundingClientRect().right,top:element.getBoundingClientRect().top})));
           assert.equal(turnButtons[0].top, turnButtons[1].top);
           assert(turnButtons[1].left > turnButtons[0].right);
-          assert.equal(await page.locator('.gaia-dashboard [data-gaia-command="end-turn"]:disabled').count(), 1);
+          assert.equal(await page.locator('[data-gaia-command="end-turn"]:disabled').count(), 1);
           assert.equal(await page.locator('.gaia-action-group').count(), 0);
           const dashboardHeight = await page.locator('.gaia-dashboard').evaluate(el => el.getBoundingClientRect().height);
           assert(dashboardHeight < (width <= 390 ? 145 : 130), `${width}: dashboard is too tall (${dashboardHeight})`);
-          const controls = await page.locator('.gaia-map-tools').boundingBox();
           const map = await page.locator('#gaiaGalaxy').boundingBox();
-          assert(controls.height <= 90 && controls.y >= map.y && controls.y+controls.height <= map.y+map.height,JSON.stringify({width,controls,map}));
+          const controls = await page.locator('.gaia-map-tools button').evaluateAll(elements => elements.map(element => ({x:element.getBoundingClientRect().x,y:element.getBoundingClientRect().y,width:element.getBoundingClientRect().width,height:element.getBoundingClientRect().height})));
+          assert.equal(controls.length,4);
+          controls.forEach(control => assert(control.height <= 30 && control.y >= map.y && control.y+control.height <= map.y+map.height,JSON.stringify({width,control,map})));
+          assert(controls[0].width >= 42 && controls[1].width >= 42);
           const overlaps = await page.locator('.gaia-map-tools').evaluate(tools => {
-            const bounds = tools.getBoundingClientRect();
-            return [...document.querySelectorAll('.gaia-hex>polygon')].some(hex => { const box = hex.getBoundingClientRect(); return box.left<bounds.right && box.right>bounds.left && box.top<bounds.bottom && box.bottom>bounds.top; });
+            return [...tools.querySelectorAll('button')].some(control => {
+              const bounds = control.getBoundingClientRect();
+              return [...document.querySelectorAll('.gaia-hex>polygon')].some(hex => { const box = hex.getBoundingClientRect(); return box.left<bounds.right && box.right>bounds.left && box.top<bounds.bottom && box.bottom>bounds.top; });
+            });
           });
           assert.equal(overlaps,false);
+          assert.equal(await page.locator('[data-gaia-command="toggle-legend"]').count(),0);
+          const galaxyTab = page.locator('.gaia-tabs [data-gaia-tab="galaxy"]');
+          const legendVisible = await page.locator('#gaiaMapLegend').isVisible();
+          await galaxyTab.click();
+          assert.equal(await page.locator('#gaiaMapLegend').isVisible(),!legendVisible);
+          assert.equal(await galaxyTab.getAttribute('aria-expanded'),String(!legendVisible));
+          await page.locator('.gaia-tabs [data-gaia-tab="actions"]').click();
+          assert.equal(await page.locator('.gaia-actions-heading,[data-gaia-tab="galaxy"]:not(.gaia-tabs button)').count(),0);
+          await galaxyTab.click();
+          assert.equal(await page.locator('#gaiaMapLegend').isVisible(),!legendVisible);
+          await galaxyTab.click();
+          assert.equal(await page.locator('#gaiaMapLegend').isVisible(),legendVisible);
+          if (width <= 760) {
+            const statusButtons = await page.locator('.gaia-status-controls button').evaluateAll(elements => elements.map(element => ({top:element.getBoundingClientRect().top,left:element.getBoundingClientRect().left,right:element.getBoundingClientRect().right})));
+            assert.equal(statusButtons.length,3);
+            assert(statusButtons.every(control => control.top === statusButtons[0].top));
+            assert(statusButtons[1].left > statusButtons[0].right && statusButtons[2].left > statusButtons[1].right);
+            const statusBounds = await page.locator('.gaia-status-controls').boundingBox();
+            assert(Math.abs(statusButtons[2].right-statusBounds.x-statusBounds.width)<2);
+            const boosterBounds = await page.locator('.gaia-dashboard .gaia-status-booster').boundingBox();
+            const detailsBounds = await page.locator('.gaia-dashboard-actions').boundingBox();
+            assert(detailsBounds.x >= boosterBounds.x+boosterBounds.width);
+            assert(detailsBounds.y < boosterBounds.y+boosterBounds.height && boosterBounds.y < detailsBounds.y+detailsBounds.height);
+          }
           const tabHeight = await page.locator('.gaia-tabs').evaluate(element => element.getBoundingClientRect().height);
           assert(tabHeight <= 36, `${width}: tabs too tall (${tabHeight})`);
           const transforms = await page.locator('[data-gaia-hex]').evaluateAll(elements => elements.slice(0,2).map(element => element.getAttribute('transform')));
@@ -337,6 +529,10 @@ async function render(page, key, tab) {
             assert.equal(transforms[index], `translate(${width <= 760 ? -vertical : horizontal},${width <= 760 ? horizontal : vertical})`);
           }
           if (width <= 390) assert((await page.locator('#gaiaGalaxy').boundingBox()).height >= 380);
+          assert.equal(await page.locator('#gaiaGalaxy').evaluate(svg=>svg.lastElementChild.matches('.gaia-terraform-layer')),true);
+          assert.equal(await page.locator('.gaia-hex .gaia-terraform-badge').count(),0);
+          assert((await page.locator('.gaia-terraform-layer .gaia-terraform-badge').count())>0);
+          assert.equal(await page.locator('.gaia-terraform-layer').evaluate(layer=>getComputedStyle(layer).pointerEvents),'none');
           assert.equal(await page.locator('#gaiaProjectPanel .gaia-log').count(), 0);
           await page.locator('.gaia-status [data-gaia-command="game-log"]').click();
           assert.equal(await page.locator('.gaia-dialog .gaia-log li').count(), views.action.log.length);
@@ -368,6 +564,7 @@ async function render(page, key, tab) {
             const passBooster = page.locator('.gaia-pass-layer .gaia-booster-card').first();
             const passBoosterId = await passBooster.getAttribute('data-gaia-booster');
             await passBooster.click();
+            await checkOverlay(page,'.gaia-pass-layer .gaia-inline-overlay','Pass booster');
             assert.equal(await page.locator('.gaia-pass-layer .gaia-booster-card.selected').getAttribute('data-gaia-booster'), passBoosterId);
             await page.locator('.gaia-pass-layer [data-gaia-command="toggle-booster-dock"]').click();
             await bounds(page, `${width} pass docked`);
@@ -392,6 +589,7 @@ async function render(page, key, tab) {
           assert.equal(await page.locator('.gaia-public-board + .gaia-auxiliary-actions').count(),1);
           assert.equal(await page.locator('details.gaia-action-group').count(), 0);
           assert.equal(await page.locator('.gaia-free-actions [data-gaia-option]:visible').count(), views.action.options.filter(option => option.category === 'free').length);
+          assert.equal(await page.locator('.gaia-free-action').count(),views.action.free_actions.length);
           const researchOptionCount = views.action.options.filter(o => ['research', 'choose_track'].includes(o.action.type)).length;
           assert.equal(await page.locator('.gaia-actions-page .gaia-action-group summary').filter({hasText: 'Research'}).count(), 0);
           assert.equal(await page.locator('.gaia-actions-tab-link').count(), 0);
@@ -402,6 +600,7 @@ async function render(page, key, tab) {
             const researchIndex = views.action.options.findIndex(option => option.action.type === 'research');
             if (researchIndex >= 0) {
               await page.locator(`.gaia-level[data-gaia-option="${researchIndex}"]`).click();
+              await checkOverlay(page,'.gaia-track .gaia-inline-overlay','research');
               assert.equal(await page.locator('.gaia-tabs [data-gaia-tab="research"].active').count(),1);
               await page.locator('[data-gaia-command="confirm"]').click();
               assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()),views.action.options[researchIndex].action);
@@ -470,7 +669,6 @@ async function render(page, key, tab) {
         await page.locator(`.gaia-tabs [data-gaia-tab="${tab}"]`).click();
         await page.locator('#gaiaProjectPanel').screenshot({path: `${output}/${width}-${key}-${tab}.png`});
       }
-      // Map interaction opens a focused main-action dialog; confirmation then moves to Actions.
       await render(page, 'action', 'galaxy');
       const legal = await page.locator('.gaia-hex.available').first();
       if (await legal.count()) {
@@ -479,9 +677,18 @@ async function render(page, key, tab) {
         const option = page.locator('.gaia-map-action-dialog [data-gaia-option]').first();
         if (await option.count()) {
           await option.click();
+          await checkOverlay(page,'.gaia-map-action-dialog .gaia-inline-overlay','map action');
+          const mapChoiceIndex = Number(await page.locator('.gaia-map-action-dialog .gaia-inline-choice [data-gaia-option]').getAttribute('data-gaia-option'));
+          assert.equal(await page.evaluate(() => gaiaTestActions.length),0);
+          await page.locator('.gaia-map-action-dialog [data-gaia-command="cancel"]').click();
+          assert.equal(await page.locator('.gaia-inline-overlay').count(),0);
+          await page.locator(`.gaia-map-action-dialog [data-gaia-option="${mapChoiceIndex}"]`).click();
           await bounds(page, `${width} confirm`);
-          assert.equal(await page.locator('.gaia-tabs [data-gaia-tab="actions"].active').count(), 1);
-          await page.locator('.gaia-actions-page').screenshot({path: `${output}/${width}-confirm.png`});
+          assert.equal(await page.locator('.gaia-tabs [data-gaia-tab="galaxy"].active').count(), 1);
+          assert.equal(await page.locator('.gaia-map-action-dialog .gaia-inline-overlay').count(),1);
+          await page.locator('.gaia-map-action-dialog .gaia-dialog').screenshot({path: `${output}/${width}-confirm.png`});
+          await page.locator('.gaia-map-action-dialog [data-gaia-command="confirm"]').click();
+          assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()),views.action.options[mapChoiceIndex].action);
         }
       }
       await page.keyboard.press('Escape');
@@ -490,9 +697,24 @@ async function render(page, key, tab) {
       const fed = page.locator('.gaia-federation-button');
       if (await fed.count()) {
         await fed.click();
+        await checkOverlay(page,'.gaia-federation-confirm','Galaxy federation');
+        await page.locator('.gaia-tabs [data-gaia-tab="actions"]').click();
+        await checkOverlay(page,'.gaia-federation-confirm','federation');
+        await bounds(page,`${width} federation overlay`);
+        await page.locator('.gaia-inline-choice').screenshot({path:`${output}/${width}-federation-confirm.png`});
+        await page.locator('.gaia-tabs [data-gaia-tab="galaxy"]').click();
         await bounds(page, `${width} federation`);
         assert.equal(await page.locator('.gaia-tabs [data-gaia-tab="galaxy"].active').count(), 1);
         await page.locator('#gaiaProjectPanel').screenshot({path: `${output}/${width}-federation.png`});
+        const ownBuilding = Object.values(views.late.board).find(hex => hex.buildings[views.late.you]);
+        await page.locator(`[data-gaia-hex="${ownBuilding.id}"]`).evaluate(element => element.dispatchEvent(new MouseEvent('click',{bubbles:true})));
+        const federationToken = await page.locator('input[name="gaiaFederationToken"]:checked').inputValue();
+        const federationPayment = await page.locator('[data-gaia-payment]').evaluateAll(elements => elements.map(element => Number(element.value)));
+        await page.locator('[data-gaia-command="form-federation"]').click();
+        const federationAction = await page.evaluate(() => gaiaTestActions.pop());
+        assert.deepEqual(federationAction.hexes,[ownBuilding.id]);
+        assert.equal(federationAction.token,federationToken);
+        assert.deepEqual(federationAction.power_tokens,federationPayment);
         await page.keyboard.press('Escape');
       }
       await page.locator('#gaiaProjectHelpBtn').click();
@@ -539,11 +761,13 @@ async function render(page, key, tab) {
       await bounds(page, `${width} public board`);
       await page.locator('#gaiaProjectPanel').screenshot({path:`${output}/${width}-public-board.png`});
       await page.locator('[data-gaia-public-action="knowledge_3"]').click();
+      await checkOverlay(page,'.gaia-public-board .gaia-inline-overlay','public action');
       assert.equal(await page.locator('.gaia-public-board .gaia-confirm').count(), 1);
       assert.equal(await page.locator('.gaia-confirm').count(), 1);
       assert.equal(await page.locator('.gaia-tabs [data-gaia-tab="actions"].active').count(), 1);
       assert.equal(await page.evaluate(() => gaiaTestActions.length), 0);
       await bounds(page, `${width} public confirmation`);
+      await page.locator('.gaia-public-board .gaia-inline-choice').screenshot({path:`${output}/${width}-public-confirm.png`});
       await page.locator('.gaia-public-board [data-gaia-command="confirm"]').click();
       assert.deepEqual(await page.evaluate(() => gaiaTestActions.pop()), {type:'power_action', action:'knowledge_3'});
       await render(page, 'public', 'actions');
@@ -674,23 +898,44 @@ async function render(page, key, tab) {
     assert.match(await touchPage.locator('.gaia-hint-banner').textContent(), /矿石/);
     await touchPage.waitForTimeout(1500);
     assert.equal(await touchPage.locator('.gaia-hint-banner').count(), 0);
+    await touchPage.setViewportSize({width:390,height:640});
     const galaxy = touchPage.locator('#gaiaGalaxy');
     await galaxy.scrollIntoViewIfNeeded();
     const initialBox = await galaxy.getAttribute('viewBox');
     const session = await touchContext.newCDPSession(touchPage);
+    await galaxy.evaluate(element => window.scrollTo(0,scrollY+element.getBoundingClientRect().top-350));
     const mapBounds = await galaxy.boundingBox();
-    const start = {x:Math.round(mapBounds.x + mapBounds.width / 2),y:Math.round(mapBounds.y + mapBounds.height / 2)};
+    const start = {x:Math.round(mapBounds.x + mapBounds.width / 2),y:Math.round(mapBounds.y + Math.min(150,mapBounds.height/2))};
     const initialScroll = await touchPage.evaluate(() => scrollY);
+    assert((await touchPage.evaluate(() => document.documentElement.scrollHeight)) > 640);
     await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]});
-    await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:start.x + 50,y:start.y - 60}]});
-    await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:389,y:start.y - 80}]});
+    for (const offset of [20,40,60,80]) {
+      await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:start.x,y:start.y-offset}]});
+      await touchPage.waitForTimeout(30);
+    }
     await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    assert.notEqual(await galaxy.getAttribute('viewBox'), initialBox);
-    assert.equal(await touchPage.evaluate(() => scrollY), initialScroll);
+    await touchPage.waitForTimeout(300);
+    assert.equal(await galaxy.getAttribute('viewBox'), initialBox);
+    assert((await touchPage.evaluate(() => scrollY)) > initialScroll,JSON.stringify({initialScroll,mapBounds,start,after:await touchPage.evaluate(() => scrollY)}));
     assert.equal(await touchPage.locator('.gaia-panning,.gaia-map-action-dialog').count(), 0);
+    await touchPage.locator('[data-gaia-command="zoom-in"]').tap();
+    assert.equal(await touchPage.locator('.gaia-map-scroll').count(),0);
+    await galaxy.scrollIntoViewIfNeeded();
+    const zoomedBox = await galaxy.getAttribute('viewBox');
+    const zoomedBounds = await galaxy.boundingBox();
+    const zoomedStart = {x:Math.round(zoomedBounds.x+zoomedBounds.width/2),y:Math.round(zoomedBounds.y+zoomedBounds.height/2)};
+    const zoomedScroll = await touchPage.evaluate(() => scrollY);
+    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[zoomedStart]});
+    await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:zoomedStart.x+50,y:zoomedStart.y-60}]});
+    await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:389,y:zoomedStart.y-80}]});
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    assert.notEqual(await galaxy.getAttribute('viewBox'),zoomedBox);
+    assert.equal(await touchPage.evaluate(() => scrollY),zoomedScroll);
+    assert.equal(await touchPage.locator('.gaia-panning,.gaia-map-action-dialog').count(),0);
     await touchPage.waitForTimeout(250);
     await touchPage.locator('[data-gaia-command="fit"]').tap();
     assert.equal(await galaxy.getAttribute('viewBox'), initialBox);
+    assert.equal(await touchPage.locator('.gaia-map-scroll').count(),1);
     const touchHex = touchPage.locator('.gaia-hex.available').first();
     const touchHexId = await touchHex.getAttribute('data-gaia-hex');
     await touchHex.tap();
@@ -699,7 +944,16 @@ async function render(page, key, tab) {
     assert.deepEqual(touchOptions, views.public.options.flatMap((option,index) => option.category === 'map' && option.action.hex === touchHexId ? [index] : []));
     assert(touchOptions.length > 0);
     await touchPage.keyboard.press('Escape');
+    await touchPage.setViewportSize({width:390,height:844});
     await touchPage.locator('.gaia-tabs [data-gaia-tab="actions"]').tap();
+    await touchPage.locator('.gaia-free-action:enabled').first().evaluate(card => {
+      const touch = {bubbles:true,isPrimary:true,button:0,pointerId:97,pointerType:'touch',clientX:40,clientY:40};
+      card.dispatchEvent(new PointerEvent('pointerdown',touch));
+      card.dispatchEvent(new PointerEvent('pointermove',{...touch,clientY:95}));
+      card.dispatchEvent(new PointerEvent('pointerup',{...touch,clientY:95}));
+      card.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1}));
+    });
+    assert.equal(await touchPage.locator('.gaia-inline-overlay').count(),0);
     await touchPage.locator('.gaia-public-board').scrollIntoViewIfNeeded();
     const beforePageSwipe = await touchPage.evaluate(() => scrollY);
     await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:700}]});

@@ -7,7 +7,7 @@ from game.gaia_project import (
     _gain, _metric, _neighbors, _pay, _power_value, _research, _start_round,
     action_options, build_cost, charge_power, distance, income_sources,
 )
-from game.gaia_project_data import ADVANCED, BOOSTERS, BUILDINGS, FACTIONS, FINALS, POWER_ACTIONS, ROUND_TILES, TECHS, TRACKS
+from game.gaia_project_data import ADVANCED, BOOSTERS, BUILDINGS, CONVERSIONS, FACTIONS, FINALS, POWER_ACTIONS, ROUND_TILES, TECHS, TRACKS
 
 
 def players(count=2):
@@ -70,6 +70,78 @@ class GaiaProjectTests(unittest.TestCase):
         status = next(item for item in Game.get_public_view(state, 'b')['public_actions'] if item['id'] == 'terraform_1')
         self.assertEqual(status['reason'], 'used')
         self.assertEqual(len(Game.get_public_view(state, 'spectator')['public_actions']), 10)
+
+    def test_free_action_catalog_keeps_unaffordable_actions_and_exact_indices(self):
+        state = position()
+        state['players']['a'].update(ore=0, credits=0, knowledge=0, qic=0, power=[0, 0, 0])
+        before = copy.deepcopy(state)
+        view = Game.get_public_view(state, 'a')
+        self.assertEqual([entry['id'] for entry in view['free_actions']], [*CONVERSIONS, 'burn'])
+        self.assertTrue(all(entry['reason'] == 'resources' and not entry['available']
+                            and not entry['option_indices'] for entry in view['free_actions']))
+        self.assertEqual(state, before)
+        self.reject(state, dict(type='convert', conversion='power_ore'))
+        state['players']['a'].update(ore=8, credits=10, knowledge=5, qic=3, power=[0, 4, 8])
+        for main_done in (False, True):
+            state['main_done'] = main_done
+            view = Game.get_public_view(state, 'a')
+            self.assertTrue(all(entry['available'] for entry in view['free_actions']))
+            indices = []
+            for entry in view['free_actions']:
+                self.assertTrue(entry['option_indices'])
+                for index in entry['option_indices']:
+                    self.assertEqual(view['options'][index]['action'], entry['action'])
+                    self.assertEqual(view['options'][index]['category'], 'free')
+                    self.act(copy.deepcopy(state), entry['action'])
+                    indices.append(index)
+            self.assertEqual(set(indices), {index for index, option in enumerate(view['options'])
+                                            if option['category'] == 'free'})
+
+    def test_free_action_catalog_respects_phase_turn_pending_passed_and_spectators(self):
+        state = position()
+        for viewer, change, reason in [
+            ('b', {}, 'turn'), ('spectator', {}, 'spectator'),
+            ('a', {'pending': [dict(kind='leech', player_id='a', value=1)]}, 'pending'),
+            ('a', {'passed': ['a']}, 'passed'), ('a', {'phase': 'round_end'}, 'phase'),
+            ('a', {'game_over': True}, 'game_over'),
+        ]:
+            with self.subTest(reason=reason):
+                trial = copy.deepcopy(state)
+                trial.update(change)
+                entries = Game.get_public_view(trial, viewer)['free_actions']
+                self.assertGreaterEqual(len(entries), 9)
+                self.assertTrue(all(entry['reason'] == reason and not entry['available']
+                                    and not entry['option_indices'] for entry in entries))
+
+    def test_free_action_catalog_includes_only_unlocked_faction_abilities(self):
+        for faction, expected in [
+            ('hadsch_hallas', {'credits_ore', 'credits_knowledge', 'credits_qic'}),
+            ('nevlas', {'nevlas_knowledge', 'nevlas_ore_credits'}),
+            ('bal_taks', {'bal_taks_qic'}),
+        ]:
+            with self.subTest(faction=faction):
+                state = position((faction, 'xenos'))
+                state['board']['0:0']['buildings']['a'] = 'institute'
+                state['players']['a']['gaiaformers'] = 1
+                view = Game.get_public_view(state, 'a')
+                extras = {entry['id'] for entry in view['free_actions']} - set(CONVERSIONS) - {'burn'}
+                self.assertEqual(extras, expected)
+                for entry in view['free_actions']:
+                    for index in entry['option_indices']:
+                        self.assertEqual(view['options'][index]['action'], entry['action'])
+                state['board']['0:0']['buildings']['a'] = 'mine'
+                ids = {entry['id'] for entry in Game.get_public_view(state, 'a')['free_actions']}
+                self.assertNotIn('nevlas_ore_credits', ids)
+                self.assertNotIn('credits_ore', ids)
+        state = position(('taklons', 'xenos'))
+        state['players']['a'].update(brain=1, power=[0, 1, 0])
+        entries = {entry['id']: entry for entry in Game.get_public_view(state, 'a')['free_actions']}
+        self.assertFalse(entries['burn']['available'])
+        self.assertTrue(entries['burn_brain']['available'])
+        self.assertTrue(entries['power_preference']['available'])
+        state['players']['a']['brain'] = 2
+        entries = {entry['id']: entry for entry in Game.get_public_view(state, 'a')['free_actions']}
+        self.assertEqual(entries['burn_brain']['reason'], 'brain')
 
     def test_public_action_options_point_to_exact_legal_choices(self):
         state = position()

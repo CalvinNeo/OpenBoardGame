@@ -1258,11 +1258,11 @@ const GAME_ASSETS = {
   "gaia_project": {
     "markup": "/static/games/gaia_project.html?v=2",
     "scripts": [
-      "/static/games/gaia_project_help.js?v=5",
-      "/static/games/gaia_project.js?v=gaia_v29"
+      "/static/games/gaia_project_help.js?v=6",
+      "/static/games/gaia_project.js?v=gaia_v30"
     ],
     "styles": [
-      "/static/gaia_project.css?v=gaia_v25"
+      "/static/gaia_project.css?v=gaia_v27"
     ],
     "panel": "gaiaProjectPanel",
     "panelTitle": "🌌 盖亚计划",

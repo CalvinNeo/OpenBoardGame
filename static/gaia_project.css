@@ -49,6 +49,7 @@
 .gaia-title h2 { margin:6px 0 0; font-size:25px; letter-spacing:2px; }
 .gaia-title h2 span { color:var(--gaia-muted); font-size:11px; font-weight:400; letter-spacing:2px; margin-left:10px; }
 .gaia-status { display:flex; flex-wrap:wrap; gap:5px 8px; align-items:center; font-size:12px; color:var(--gaia-muted); }
+.gaia-status-controls { display:flex; align-items:center; gap:5px; min-width:0; }
 .gaia-panel .gaia-log-button { padding:2px 6px; min-height:24px; font-size:10px; }
 .gaia-status span { font-size:11px; }
 .gaia-status.your-turn { color:var(--gaia-accent); }
@@ -137,6 +138,7 @@
 .gaia-panel span.gaia-hint-target { display:inline-block; max-width:100%; }
 .gaia-panel .gaia-hint-target:focus-visible { outline:2px solid var(--gaia-accent); outline-offset:3px; }
 .gaia-panel .gaia-hint-target:hover { color:#bcf4e5; }
+.gaia-panel button .gaia-hint-target,.gaia-panel label .gaia-hint-target,.gaia-modal button .gaia-hint-target,.gaia-modal label .gaia-hint-target { pointer-events:none; border-bottom:0; }
 .gaia-player-card .gaia-power-bowls { margin:10px 0; }
 .gaia-hint-popup { position:fixed; z-index:12010; box-sizing:border-box; width:max-content; max-width:min(340px,calc(100vw - 24px)); padding:12px 15px; color:#ebf4ff; background:#193349; border:1px solid #77b9b6; border-radius:10px; box-shadow:0 8px 30px #03101c66; font:13px/1.6 system-ui,-apple-system,sans-serif; overflow-wrap:anywhere; }
 .gaia-hint-popup strong { display:block; margin-bottom:4px; color:#a5efce; font-size:13px; }
@@ -156,11 +158,14 @@
 .gaia-tabs button { border-color:transparent; background:transparent; color:var(--gaia-muted); padding:3px 7px; min-height:28px; font-size:11px; flex:1 1 auto; white-space:nowrap; }
 .gaia-tabs button.active { background:#264242; color:#a6f2d5; }
 .gaia-tab-content { min-width:0; padding:12px; }
-.gaia-map-tools { position:absolute; z-index:1; display:grid; grid-template-columns:repeat(3,max-content); gap:2px; width:max-content; padding:1px; }
-.gaia-panel .gaia-map-tools button { padding:1px 4px; min-height:20px; min-width:20px; font-size:9px; line-height:14px; }
-.gaia-map-tools [data-gaia-command="toggle-legend"] { grid-column:span 2; }
-.gaia-map-tools.gaia-map-tools-fallback { position:relative; display:flex; top:auto !important; left:auto !important; }
+.gaia-map-tools { position:absolute; inset:0; z-index:1; pointer-events:none; }
+.gaia-panel .gaia-map-tools button { position:absolute; pointer-events:auto; padding:2px 6px; min-height:24px; min-width:32px; font-size:10px; line-height:16px; }
+.gaia-panel .gaia-map-tools [data-gaia-command^="zoom-"] { min-width:42px; font-size:15px; }
+.gaia-map-tools.gaia-map-tools-fallback { position:relative; display:flex; gap:4px; padding-bottom:3px; }
+.gaia-map-tools.gaia-map-tools-fallback button { position:static; }
 .gaia-map-wrap { position:relative; width:100%; min-width:0; overflow:hidden; touch-action:none; overscroll-behavior:contain; }
+.gaia-map-wrap.gaia-map-scroll,.gaia-map-scroll #gaiaGalaxy { touch-action:pan-y pinch-zoom; overscroll-behavior:auto; }
+.gaia-map-scroll #gaiaGalaxy { cursor:default; }
 .gaia-map-mode,.gaia-placement-guide { display:flex; align-items:center; gap:6px; padding:4px; font-size:11px; color:#b6edda; }
 .gaia-map-mode span { min-width:0; overflow-wrap:anywhere; }
 #gaiaGalaxy { display:block; width:100%; height:auto; min-height:260px; max-height:62vh; aspect-ratio:1.3; touch-action:none; user-select:none; cursor:grab; }
@@ -217,7 +222,23 @@
 .gaia-terraform-note { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; margin-top:7px; color:var(--gaia-muted); font-size:10px; line-height:1.5; }
 .gaia-terraform-note strong { color:#f1d18b; font-size:11px; }
 .gaia-terraform-value { display:inline-block; margin-left:6px; padding:2px 6px; border:1px solid #9b7a42; border-radius:5px; color:#f1d18b; font-size:10px; white-space:nowrap; }
-.gaia-terraform-badge { pointer-events:none; }
+.gaia-terraform-layer,.gaia-terraform-badge { pointer-events:none; }
+.gaia-round-review { margin-bottom:8px; padding:8px; border:1px solid #6eac9c; border-radius:7px; background:#173336; }
+.gaia-round-review header,.gaia-round-review footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
+.gaia-round-review h3 { margin:0; font-size:12px; }
+.gaia-round-review small,.gaia-round-review footer>span { font-size:10px; color:#bddecf; }
+.gaia-round-review-players { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:5px 12px; padding:7px 0; }
+.gaia-round-review-players>div { display:flex; flex-wrap:wrap; gap:3px 8px; align-items:center; min-width:0; font-size:11px; }
+.gaia-round-review-players strong { overflow-wrap:anywhere; }
+.gaia-round-review footer .gaia-option { width:auto; min-width:100px; margin:0; }
+.gaia-free-actions .gaia-free-action:disabled { opacity:.75; }
+.gaia-income-prompt { margin-bottom:8px; padding:8px; border:1px solid #9f8c54; border-radius:7px; background:#302f26; }
+.gaia-income-prompt header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
+.gaia-income-prompt h3 { margin:0; font-size:12px; }
+.gaia-income-prompt small,.gaia-income-prompt p { color:#ded6b6; font-size:10px; }
+.gaia-income-prompt p { margin:6px 0; }
+.gaia-income-prompt .gaia-options { grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); }
+.gaia-income-prompt .gaia-option { margin:0; min-height:36px; }
 .gaia-terraform-badge rect { fill:#0b1728dd; stroke:#f1d18b; stroke-width:.8; }
 .gaia-terraform-badge text { fill:#f8dfa1; font-size:7px; font-weight:800; text-anchor:middle; font-family:Inter,system-ui,sans-serif; }
  .gaia-inline-controls { margin:14px -12px -12px; border:0; border-top:1px solid var(--gaia-line); border-radius:0; max-height:none; overflow:visible; }
@@ -226,6 +247,15 @@
 .gaia-confirm h3 { font-size:13px; margin-top:7px; display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
 .gaia-confirm-buttons { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:12px; }
 .gaia-confirm-buttons button:first-child { background:#92e1c0; color:#112b2c; border-color:#92e1c0; font-weight:600; }
+.gaia-inline-choice { display:grid; min-width:0; position:relative; isolation:isolate; }
+.gaia-inline-choice>* { grid-area:1/1; min-width:0; width:100%; align-self:stretch; }
+.gaia-inline-choice>[inert] { pointer-events:none; opacity:.38; }
+.gaia-inline-choice>.gaia-inline-overlay { position:relative; z-index:1; margin:0; padding:8px; border:1px solid var(--gaia-accent,#81e2c1); border-radius:7px; color:#edf7ff; background:#122f38e6; overflow-wrap:anywhere; }
+.gaia-inline-overlay .gaia-confirm-buttons { gap:4px; margin-top:7px; }
+.gaia-inline-overlay h3 { font-size:11px; margin:4px 0; }
+.gaia-inline-overlay .gaia-resources { gap:4px; }
+.gaia-panel .gaia-inline-overlay button { padding:5px 4px; font-size:11px; }
+.gaia-inline-overlay .gaia-field { flex-wrap:wrap; }
 .gaia-field { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:10px 0; font-size:11px; }
 .gaia-panel input,.gaia-panel select { min-width:0; max-width:100%; background:#0e1d30; color:#eaf1fa; border:1px solid #51647e; border-radius:5px; padding:6px; font:inherit; }
 .gaia-field input[type=number] { width:65px; }
@@ -257,11 +287,32 @@
 .gaia-tech span { font-size:10px; line-height:1.6; color:#c8d6e7; display:inline-flex; flex-wrap:wrap; align-items:center; gap:2px; }
 .gaia-tech:disabled { opacity:.75 !important; }
 .gaia-tech.advanced { border-color:#5d5084; background:#27253f; }
-.gaia-player-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-.gaia-player-card { min-width:0; border:1px solid var(--gaia-line); border-top:3px solid var(--player-color); border-radius:8px; background:#17283d; padding:12px; }
-.gaia-player-card h3 { font-size:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:5px; }
-.gaia-player-card .gaia-resources { font-size:12px; gap:7px; }
-.gaia-player-faction { color:#b9cbe1; margin-top:4px !important; }
+.gaia-player-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.gaia-player-card { min-width:0; border:1px solid var(--gaia-line); border-top:3px solid var(--player-color); border-radius:7px; background:#17283d; padding:7px; }
+.gaia-player-card h3 { font-size:11px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:3px; margin-bottom:3px; }
+.gaia-player-card .gaia-resources { font-size:11px; gap:4px; }
+.gaia-player-card .gaia-tk { width:21px; height:21px; }
+.gaia-player-card .gaia-power-bowls { margin:3px 0; gap:3px; }
+.gaia-player-card .gaia-bowl-chip { padding:2px 4px; gap:3px; }
+.gaia-player-card .gaia-status-item { padding:3px 0; border:0; border-radius:0; background:none; font-size:10px; }
+.gaia-player-card .gaia-status-item>strong { display:inline; margin-right:4px; font-size:9px; }
+.gaia-player-card .gaia-owned-tech { display:inline-flex; gap:3px; font-size:9px; }
+.gaia-player-card .gaia-current-resources { margin:3px 0; padding:3px 5px; gap:3px; }
+.gaia-player-card .gaia-current-resources>span { font-size:9px; }
+.gaia-player-card .gaia-player-public-status { gap:3px; }
+.gaia-player-card .gaia-status-federations,.gaia-player-card .gaia-status-tech { display:flex; align-items:baseline; gap:4px; }
+.gaia-player-card .gaia-player-board { margin-top:5px; padding-top:5px; }
+.gaia-player-card .gaia-player-section-heading { margin-bottom:4px; font-size:10px; }
+.gaia-player-card .gaia-building-groups { gap:4px; }
+.gaia-player-card .gaia-building-group h4 { padding:3px 5px; }
+.gaia-player-card .gaia-building-row { padding:3px 1px; }
+.gaia-player-card .gaia-building-group-iii { grid-column:1/-1; }
+.gaia-player-card .gaia-building-group-iii .gaia-building-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.gaia-player-card .gaia-building-row-third { align-content:start; align-items:start; border:0; }
+.gaia-player-card .gaia-building-group-sat { grid-column:1/-1; display:flex; align-items:center; gap:4px; }
+.gaia-player-card .gaia-building-group-sat .gaia-building-list { flex:1; padding:0 4px; }
+.gaia-player-card .gaia-building-group-sat h4 { align-self:stretch; }
+.gaia-player-faction { color:#b9cbe1; margin:2px 0 !important; font-size:10px !important; }
 .gaia-current-resources { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:10px 0 8px; padding:8px 9px; border:1px solid #35516a; border-radius:7px; background:#122338; }
 .gaia-current-resources>span { color:#a9bed5; font-size:10px; font-weight:700; letter-spacing:.2px; }
 .gaia-current-resources .gaia-resources { flex:1 1 180px; min-width:0; }
@@ -343,7 +394,7 @@
 .gaia-booster-docked-summary>strong { font-size:13px; overflow-wrap:anywhere; }
 .gaia-booster-docked-summary>span { display:flex; flex-direction:column; gap:3px; max-height:90px; overflow:auto; color:#bfd4e2; font-size:10px; }
 .gaia-booster-docked-empty { margin:0; padding:12px; color:#b9cde0; font-size:10px; line-height:1.5; }
-.gaia-booster-layer-docked .gaia-booster-selected { margin:8px 12px 12px; padding:8px 9px; }
+.gaia-booster-layer-docked .gaia-booster-selected { margin:0; padding:8px 9px; }
 .gaia-booster-layer-docked .gaia-booster-selected-effects { display:none; }
 .gaia-booster-layer-docked .gaia-booster-selected .gaia-confirm-buttons { grid-template-columns:1fr 1fr; margin-top:7px; }
 .gaia-booster-layer-docked .gaia-booster-selected strong { font-size:12px; }
@@ -374,7 +425,8 @@
 .gaia-faction-list button[aria-pressed="true"] { background:#28544d; border-color:#91e4c8; }
 .gaia-faction-list strong { font-size:11px; overflow-wrap:anywhere; }
 .gaia-faction-list span { font-size:10px; }
-.gaia-faction-preview { position:sticky; bottom:-16px; padding:9px 0; background:#14253a; border-top:1px solid #496179; margin-top:8px; font-size:11px; }
+.gaia-faction-list>.gaia-inline-choice { grid-column:1/-1; }
+.gaia-faction-preview { min-width:0; font-size:11px; }
 .gaia-faction-preview p { margin:5px 0; }
 @media(max-width:1050px) { .game-panel[data-game-theme="gaia_project"] { padding:12px; } .gaia-research { grid-template-columns:repeat(3,minmax(0,1fr)); } .gaia-player-grid { grid-template-columns:1fr; } }
 @media(max-width:760px) { .gaia-layout { grid-template-columns:minmax(0,1fr); } .gaia-controls { max-height:none; } .gaia-controls>.gaia-options { grid-template-columns:repeat(2,minmax(0,1fr)); } .gaia-options.gaia-faction-options { max-height:340px; overflow:auto; } .gaia-title h2 { font-size:21px; } .gaia-title h2 span { display:block; margin:5px 0 0; font-size:9px; } .gaia-dashboard { gap:8px; } .gaia-status-tech { grid-column:auto; } .gaia-tech-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .gaia-tab-content { padding:8px; } #gaiaGalaxy { height:auto; min-height:380px; max-height:none; aspect-ratio:var(--gaia-map-aspect); } .game-panel[data-game-theme="gaia_project"] { padding:10px; } .gaia-goals { font-size:10px; gap:6px; } .gaia-map-tools span { font-size:9px; } .gaia-tabs button { padding:4px 3px; min-height:28px; font-size:10px; } .gaia-confirm { scroll-margin-top:10px; } .gaia-resources { gap:6px 8px; font-size:13px; } .gaia-dashboard-resources .gaia-tk { width:27px; height:27px; } .gaia-tk { width:24px; height:24px; } .gaia-building-groups { gap:5px; } .gaia-building-group h4 { padding-left:6px; padding-right:6px; } .gaia-income-panel { padding:8px; } .gaia-inline-controls { margin-left:-8px; margin-right:-8px; margin-bottom:-8px; } .gaia-booster-layer-floating { padding:10px; } .gaia-booster-dialog { max-height:calc(100vh - 20px); border-radius:12px; } .gaia-booster-header { padding:11px 12px 9px; gap:8px; } .gaia-booster-header h2 { font-size:16px; } .gaia-booster-header-actions { gap:3px; } .gaia-booster-header-actions button { padding:5px 6px; font-size:9px; } .gaia-booster-intro { padding:9px 12px 2px; font-size:10px; } .gaia-booster-grid { grid-template-columns:1fr; gap:6px; max-height:calc(100vh - 235px); padding:8px 12px 10px; } .gaia-booster-card { min-height:0; padding:9px 10px; gap:5px; } .gaia-booster-card-heading strong { font-size:12px; } .gaia-booster-card-effect { font-size:9px; } .gaia-booster-selected { margin:0 12px 12px; padding:9px 10px; } .gaia-booster-layer-docked { inset:auto 8px max(8px,env(safe-area-inset-bottom)) auto; width:min(320px,calc(100vw - 16px)); } }
@@ -416,11 +468,22 @@
   .gaia-current-resource b { font-size:12px; }
   .gaia-dashboard-power-block,.gaia-dashboard-status { grid-column:1/-1; }
   .gaia-dashboard-status { gap:3px; }
+  .gaia-title { margin-bottom:5px; }
+  .gaia-status { width:100%; flex-wrap:nowrap; gap:4px; font-size:10px; }
+  .gaia-status>span { font-size:10px; }
+  .gaia-status>.gaia-phase { flex:none; white-space:nowrap; }
+  .gaia-status-controls { flex:1; gap:4px; }
+  .gaia-status-controls .gaia-dashboard-turn-actions { display:contents; }
+  .gaia-panel .gaia-status-controls button { flex:1 1 0; min-height:28px; padding:3px 4px; font-size:10px; white-space:nowrap; }
   .gaia-dashboard-status .gaia-status-booster>strong { display:none; }
-  .gaia-dashboard-status .gaia-status-booster { font-size:9px; line-height:1.3; }
+  .gaia-dashboard-status { flex-wrap:nowrap; }
+  .gaia-dashboard-status .gaia-status-booster { flex:1 1 0; min-width:0; font-size:9px; line-height:1.3; }
+  .gaia-dashboard-status .gaia-status-booster>span { display:block; overflow-wrap:anywhere; }
   .gaia-dashboard-status .gaia-status-booster .gaia-tk { width:18px; height:18px; }
-  .gaia-dashboard-buttons { gap:4px; }
-  .gaia-dashboard-actions button,.gaia-panel .gaia-dashboard-turn-actions button { min-height:25px; padding:2px 5px; }
+  .gaia-dashboard-buttons { flex:none; gap:3px; }
+  .gaia-dashboard-actions { gap:3px; }
+  .gaia-dashboard-actions button { min-height:25px; padding:2px 4px; font-size:9px; white-space:nowrap; }
+  .gaia-free-actions .gaia-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .gaia-research { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .gaia-level { min-height:52px; padding:5px !important; }
   .gaia-level>span { min-height:16px; margin-top:2px; }

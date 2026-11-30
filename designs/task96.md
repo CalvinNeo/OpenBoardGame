@@ -158,3 +158,24 @@
 - 同步双语 Help／Explain、Hint 与资源缓存版本。修改文件：`static/games/gaia_project.js`、`static/games/gaia_project_help.js`、`static/gaia_project.css`、`static/game_assets.js`、`static/index.html`、`tests/gaia_project.browser.cjs`、本文件。未更改游戏规则、公共 CSS、存档格式或无关游戏，保留原有工作区和暂存改动。
 - 验证：14 项前端样式／Help／脚本命名契约、两个 Gaia stub smoke、四个改动 JS 的语法检查、Chrome 浏览器回归通过。320／390／1024／1440px 检查并目视复核截图，验证四项余额及全零、紧凑面板、工具组在地图内且不挡格子、选族关闭重开与确认、等待玩家禁用、起始建筑地图引导、辅助自由／特殊行动、研究与普通／高级科技覆盖确认。原有充能、Pass、公共行动、Help 八章、收入／联邦、缩放平移及触摸内外滚动继续通过。截图在忽略目录 `build/gaia-project-ui/`。
 - 本次涉及的 DEV_GUIDE 布局与交互要求已验证，保留用户要求的 Pass 二次确认和目标条局部滚动，地图无空角时退回紧凑行以防遮挡。未实测实体 iOS／Android、Windows 字体或完整多端网络对局，不宣称全项目完全验收。纯 UI 改动不运行游戏逻辑或全量套件，浏览器夹具使用现有引擎生成测试局面并捕获动作。
+
+### 阶段响应、紧凑控制与原地蒙版确认（2026-11-30）
+
+- 轮末回顾和收入顺序选择移到 Dashboard 下方，按阶段出现，不再列在 Actions。回顾保留全员 VP 变化、准备进度和下一轮目标，Next Round 点一次即提交。普通资源仍由引擎在轮初自动入账，收入面板只决定充能／新增标记／脑石顺序，点一次领取，不另加暂停或重复发资源。Income 仍只是固定收入分析。
+- Actions 始终显示，包括选族、起始摆放、等待和旁观。删除“公共与辅助行动”标题及“查看 Galaxy”入口，选族仍在开局弹框、起始建筑仍在 Galaxy 引导。更新开局状态时不再强制把已选的 Actions 切走，只在首次进入摆放阶段自动切至 Galaxy。
+- 服务端新增只读 `free_actions` 展示目录，共八种基础转换加燃烧，并按已解锁能力增加哈德施哈拉、内华拉、炽炎族、塔克隆脑石选项。不可用项保留费用／收益与禁用原因，只有与实际合法 options 完全匹配的条目获得可执行索引。自由行动不因主行动已完成而消失。不改规则、存档格式或资源结算。
+- 手机状态条为“阶段名称 · Log · End Turn · Pass”一行，删除可见 Your turn／Waiting，当前回合和等待对象仍保留在无障碍标签中。起始摆放等阶段保留禁用的回合按钮。桌面 End Turn／Pass 保留在 Dashboard。手机 Income／Federations 在推进器右边同行，余额、VP、三碗／盖亚区／脑石／改造器仍常显。Players 压缩卡片与状态间距，三级建筑并排，空间站改横行，保留能力全文。
+- Galaxy 删除 Legend 按钮，再点已选 Galaxy Tab 切换图例，从其他 Tab 进入不切换。−／+ 加宽到至少 42px，四个地图按钮分别放在不挡六角格的空角或边缘，极端视野无空隙时才回退紧凑工具行。T0–T3 放入最后绘制的独立 SVG 层并穿透指针，避免被相邻格或建筑遮盖。
+- 手机 Fit／最小缩放时不捕获地图拖动，地图和容器允许原生纵向滚页；放大后才接管平移。缩小回 Fit 同时复位中心，避免保留偏移导致“全图”仍被裁切。桌面方向与平移保持原样，继续保留移出地图后的抬起／取消处理。
+- 新增统一原地蒙版：公共行动、完整自由转换／燃烧、特殊行动、科研、基础科技、高级科技覆盖选择、选族、起始建筑、地图建矿／升级／盖亚行动、推进器及 Pass 都在原卡片或选项上显示半透明覆盖与 Confirm／Cancel。小卡片随内容撑高，选族卡片可扩至父列表宽度，不使用越界浮层或嵌套按钮。底层选项设为 inert，取消后恢复，键盘循环排除底层控件。
+- 地图行动保留在当前星球的行动窗口中确认，不再跳至 Actions 远处确认。联邦选择建筑／卫星仍在 Galaxy，确认蒙版也在 Galaxy 显示，Actions 保留同一选择的查看入口。蒙版内数量及能量输入进行原生有效性校验，非法值不会发送。Cancel、空白区域或 Escape 可退出相应选择，滑动不触发选项；按钮／标签中的资源图标不再吞掉交互点击。
+- 修改文件：`game/gaia_project.py`、`static/games/gaia_project.js`、`static/games/gaia_project_help.js`、`static/gaia_project.css`、`static/game_assets.js`、`static/index.html`、`tests/test_gaia_project.py`、`tests/gaia_project.browser.cjs`、本文件。更新脚本／CSS／首页清单版本；保留原有 `DEV_GUIDE.md` 外部修改、无关文件和本地数据，未修改公共 CSS 或其他游戏。
+- 验证：67 项 Gaia／前端样式／Help／全局脚本命名测试、四项 JS 语法检查、两个 Gaia stub smoke 和 `git diff --check` 通过。Chrome 浏览器回归覆盖 320、390、1024、1440px，检查页面与容器无溢出、手机阶段与三按钮同行、推进器右侧分析按钮、Actions 常显、重复 Galaxy 图例切换、轮末／收入／旁观响应、完整自由目录和种族增项、禁用 Explain、各类原地蒙版覆盖和取消、数量／能量输入校验及真实选项载荷、联邦选择载荷、Pass 与推进器 dock、焦点循环和 Escape。触摸上下文验证 Fit 内滑滚页、放大后平移、Fit 复位、点选星球和滑动不误选。浏览器使用真实引擎生成夹具并捕获提交，不等同完整网络对局。
+- 已目视复核上述四种宽度的 Galaxy／Players／阶段面板及确认截图，截图保存在忽略目录 `build/gaia-project-ui/`。本次涉及的 DEV_GUIDE 布局、原地确认与触摸要求已检查；保留用户明确要求的 Pass 二次确认，以及一行目标条局部横向滚动和地图无空隙时的工具行回退。未实测实体 iOS／Android、Windows 字体、完整多端网络对局和所有规则组合，不宣称全项目完全遵守或完全验收。
+
+### 手机 Free Actions 双列（2026-11-30）
+
+- 仅在不超过 760px 的手机断点把 Free Actions 固定为等宽两列，保留完整目录、禁用原因和原地确认蒙版。桌面继续按可用宽度自动分列，不调整规则或其他行动区。
+- 修改文件：`static/gaia_project.css`、`static/game_assets.js`、`static/index.html`、`tests/gaia_project.browser.cjs`、本文件；同步更新 CSS 和首页清单版本。
+- Chrome 浏览器回归通过，新增 320／390px 双列、等宽、同行与下一行位置断言，覆盖普通目录、零资源禁用目录、四种族增项和选中蒙版；1024／1440px 验证原有自动列数。已人工查看四种宽度的目录截图及两种手机宽度的确认截图，未发现重叠、溢出或页面横向滚动。数量输入、无效输入拦截、Confirm／Cancel 继续通过。
+- 14 项前端样式／Help／全局脚本命名测试、清单与浏览器测试脚本语法检查、`git diff --check` 通过。本次涉及的 DEV_GUIDE 紧凑排版与原地确认要求已检查，无新增例外；未实测实体 iOS／Android、Windows 字体和完整网络对局，不宣称全项目完全验收。截图在忽略目录 `build/gaia-project-ui/`，纯 UI 改动未重跑游戏逻辑测试。
