@@ -1,8 +1,8 @@
 // Game assets are fetched only when entering that game. Keep URLs versioned when assets change.
 const GAME_ASSETS = {
   "sea_salt_paper": {
-    "scripts": ["/static/games/sea_salt_paper.js?v=4"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/sea_salt_paper.css?v=4"],
+    "scripts": ["/static/games/sea_salt_paper.js?v=5"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/sea_salt_paper.css?v=5"],
     "markup": "/static/games/sea_salt_paper.html?v=4",
     "panel": "seaSaltPaperPanel", "panelTitle": "海盐折纸", "header": "showSeaSaltPaperHeaderActions"
   },
@@ -1258,11 +1258,11 @@ const GAME_ASSETS = {
   "gaia_project": {
     "markup": "/static/games/gaia_project.html?v=2",
     "scripts": [
-      "/static/games/gaia_project_help.js?v=3",
-      "/static/games/gaia_project.js?v=gaia_v27"
+      "/static/games/gaia_project_help.js?v=5",
+      "/static/games/gaia_project.js?v=gaia_v29"
     ],
     "styles": [
-      "/static/gaia_project.css?v=gaia_v23"
+      "/static/gaia_project.css?v=gaia_v25"
     ],
     "panel": "gaiaProjectPanel",
     "panelTitle": "🌌 盖亚计划",

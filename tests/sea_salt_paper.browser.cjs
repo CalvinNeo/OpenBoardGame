@@ -9,7 +9,7 @@ const widths = [320, 390, 1024, 1440];
 const fixtures = JSON.parse(execFileSync('python3', ['-c', `
 import copy
 import json
-from game.sea_salt_paper import CARDS, SeaSaltPaperGame as Game
+from game.sea_salt_paper import CARDS, COLLECTIONS, SeaSaltPaperGame as Game
 
 players = [{"player_id": "alice", "name": "Alexandria the Explorer", "seat": 0},
            {"player_id": "bob", "name": "Benedict of the Green Valley", "seat": 1}]
@@ -45,6 +45,7 @@ result["large_collection"] = Game.get_public_view(state, "alice")
 state.update(step=105, round=2, stage="draw")
 state["players"]["alice"].update(hand=[], played=[])
 result["new_round"] = Game.get_public_view(state, "alice")
+result["card_scales"] = {kind: values[1:] for kind, values in COLLECTIONS.items()}
 print(json.dumps(result))
 `], { encoding: 'utf8' }));
 
@@ -63,7 +64,7 @@ async function layout(page, label) {
         bad.push(`overflow: ${node.className} ${node.scrollWidth}/${node.clientWidth}`);
       }
     }
-    for (const selector of ['.sea_salt_paper-scores', '.sea_salt_paper-cards', '.sea_salt_paper-played', '.sea_salt_paper-duo-cards', '.sea_salt_paper-spread']) {
+    for (const selector of ['.sea_salt_paper-scores', '.sea_salt_paper-cards', '.sea_salt_paper-played', '.sea_salt_paper-duo-cards', '.sea_salt_paper-spread', '.sea_salt_paper-card', '.sea_salt_paper-score-scale']) {
       for (const container of document.querySelectorAll(selector)) {
         const boxes = [...container.children].map(node => node.getBoundingClientRect()).filter(box => box.width && box.height);
         for (let first = 0; first < boxes.length; first += 1) {
@@ -90,6 +91,14 @@ async function scoreMatches(page, view) {
   assert.equal(await page.locator('[data-sea-hand] [data-sea-card-id]').count(), player.hand.length);
   assert.equal(await page.locator('.sea_salt_paper-played [data-sea-card-id]').count(), player.played.flat().length);
   for (const card of player.hand) await page.locator(`[data-sea-hand] [data-sea-card-id="${card.id}"]`).waitFor();
+  const faces = await page.locator('#seaSaltPaperPanel .sea_salt_paper-card:has(.sea_salt_paper-card-title)').count();
+  assert.equal(await page.locator('[data-sea-effect]').count(), faces, 'Every face-up card has an effect');
+  for (const [kind, values] of Object.entries(fixtures.card_scales)) {
+    const scales = await page.locator(`[data-sea-effect="${kind}"] .sea_salt_paper-score-scale`).evaluateAll(nodes => nodes.map(node => [...node.children].map(value => Number(value.textContent))));
+    for (const scale of scales) assert.deepEqual(scale, values, `${kind} scoring scale matches the rules`);
+  }
+  const splitScores = await page.locator('.sea_salt_paper-score-scale>span').evaluateAll(nodes => nodes.filter(node => node.getBoundingClientRect().height > 18).map(node => node.textContent));
+  assert.deepEqual(splitScores, [], 'A scoring value must not wrap onto two lines');
 }
 
 (async () => {
@@ -151,7 +160,10 @@ async function scoreMatches(page, view) {
         await render(fixtures[state]);
         await host.evaluate(() => window.scrollTo(0, 0));
         await layout(host, `${state}-${viewport.width}x${viewport.height}`);
-        if (state === 'keeping') await host.locator('#seaSaltPaperBoard [data-sg-select]').first().click();
+        if (state === 'keeping') {
+          await host.locator('#seaSaltPaperBoard [data-sg-select]').first().click();
+          await host.evaluate(() => window.scrollTo(0, 0));
+        }
         const size = await host.evaluate(() => ({
           viewport: `${innerWidth}x${innerHeight}`,
           bottom: Math.ceil(document.getElementById('seaSaltPaperPanel').getBoundingClientRect().bottom),
@@ -160,10 +172,11 @@ async function scoreMatches(page, view) {
         }));
         measurements.push({ state, ...size });
         await host.screenshot({ path: `${output}/compact-${state}-${viewport.width}x${viewport.height}.png` });
-        if (viewport.height > 568 || state === 'after_duo' || state === 'waiting' || state === 'drawing') {
+        if (viewport.height >= 844 || viewport.width >= 390 && ['after_duo', 'waiting', 'drawing'].includes(state)) {
           if (size.decisionBottom > size.height) mobileIssues.push(`${state}: decision controls ${JSON.stringify(size)}`);
           if (state !== 'keeping' && size.bottom > size.height) mobileIssues.push(`${state}: one-screen ${JSON.stringify(size)}`);
         }
+        if (viewport.width === 320 && size.bottom > 760) mobileIssues.push(`${state}: compact content height ${JSON.stringify(size)}`);
       }
       await render(fixtures.new_round);
       await render(fixtures.before_duo);
@@ -214,11 +227,31 @@ async function scoreMatches(page, view) {
       await render(fixtures.large_collection);
       await scoreMatches(host, fixtures.large_collection);
       await layout(host, `large-collection-${width}`);
+      const effects = {
+        crab: ['Pair · 1 pt', 'Recover discard'], boat: ['Pair · 1 pt', 'Draw again'],
+        fish: ['Pair · 1 pt', 'Draw 1'], shark: ['Swimmer · 1 pt', 'Steal 1 randomly'],
+        swimmer: ['Shark · 1 pt', 'Steal 1 randomly'], mermaid: ['1 different color', '1 pt/card · 4 win'],
+        lighthouse: ['Boat', '+1 point'], shoal: ['Fish', '+1 point'],
+        colony: ['Penguin', '+2 points'], captain: ['Sailor', '+3 points'],
+      };
+      for (const [kind, lines] of Object.entries(effects)) {
+        const effect = host.locator(`[data-sea-effect="${kind}"]`).first();
+        for (const line of lines) assert.ok((await effect.innerText()).includes(line), `${kind}: ${line}`);
+      }
+      await host.screenshot({ path: `${output}/effects-all-${width}.png`, fullPage: true });
       await render(fixtures.new_round);
       assert.equal(await host.locator('[data-sea-score="round_score"]').innerText(), '0');
       assert.equal(await host.locator('[data-sea-hand] .is-recent').count(), 0);
     }
     await host.setViewportSize({ width: 390, height: 900 });
+    await render(fixtures.drawing);
+    await host.locator('[data-sea-pile="0"] .sea_salt_paper-card-effect').click();
+    assert.equal(await host.locator('[data-sg-commit]').innerText(), 'Take top card');
+    await host.keyboard.press('Escape');
+    await host.locator('#seaSaltPaperExplainBtn').click();
+    await host.locator('[data-sea-pile="0"]').click();
+    assert.match(await host.locator('dialog[open]').innerText(), /Captain.*Add three points per sailor/);
+    await host.keyboard.press('Escape');
     await render(fixtures.before_duo);
     const card = host.locator('[data-sea-hand] [data-sg-select]').first();
     await card.click();
@@ -251,7 +284,7 @@ async function scoreMatches(page, view) {
     await host.locator('#seaSaltPaperTooltip').waitFor({ state: 'hidden' });
     assert.deepEqual(await host.evaluate(() => seaCaptured.filter(entry => entry.event === 'game:action')), []);
     assert.deepEqual(errors, []);
-    console.log('PASS: real draw/keep/wait/reconnect, mobile one-screen controls, natural large-hand scrolling, live scores, full played cards, recent cards, score details, cancellation, touch scrolling, Help/Explain/tooltips, 320/390/1024/1440px');
+    console.log('PASS: real draw/keep/wait/reconnect, card effects and scoring scales, compact mobile controls, natural large-hand scrolling, live scores, full played cards, recent cards, score details, cancellation, touch scrolling, Help/Explain/tooltips, 320/390/1024/1440px');
   } finally {
     await browser.close();
   }

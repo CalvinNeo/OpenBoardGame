@@ -18,6 +18,9 @@ button.sea_salt_paper-card { width:100%; cursor:pointer; font:inherit; }
 .sea_salt_paper-card-top { display:flex; justify-content:space-between; gap:5px; font-size:11px; align-items:center; }
 .sea_salt_paper-icon { font-size:29px; line-height:1.25; }
 .sea_salt_paper-card-title { font-size:12px; font-weight:750; }
+.sea_salt_paper-card-effect { display:flex; flex-direction:column; gap:2px; border-top:1px solid #dce3e2; padding-top:4px; font-size:11px; line-height:1.25; color:#3e5962; }
+.sea_salt_paper-score-scale { display:grid; grid-template-columns:repeat(var(--sea-score-count),minmax(0,1fr)); gap:1px; font-size:10px; }
+.sea_salt_paper-score-scale>span { text-align:center; background:var(--sg-wash); border-radius:2px; font-weight:750; white-space:nowrap; }
 .sea_salt_paper-card small { font-size:11px; line-height:1.5; }
 .sea_salt_paper-condition { border-top:1px solid #dce3e2; padding-top:5px; font-size:11px; }
 .sea_salt_paper-reward { font-weight:750; color:var(--sg-accent); font-size:12px; }
@@ -113,8 +116,9 @@ button.sea_salt_paper-card { width:100%; cursor:pointer; font:inherit; }
  .sea_salt_paper-card-top { grid-column:2; grid-row:2; justify-content:flex-end; font-size:10px; line-height:1.2; }
  .sea_salt_paper-card-top>span+span { display:none; }
  .sea_salt_paper-card-face { grid-column:1; grid-row:2; display:flex; flex-direction:row; justify-content:start; align-items:center; gap:2px; }
- .sea_salt_paper-icon { font-size:21px; line-height:1.15; }
+ .sea_salt_paper-icon { font-size:18px; line-height:1.15; }
  .sea_salt_paper-card-title { grid-column:1/-1; grid-row:1; font-size:11px; line-height:1.2; }
+ .sea_salt_paper-card-effect { grid-column:1/-1; grid-row:3; gap:1px; padding-top:3px; font-size:10px; line-height:1.2; }
  .sea_salt_paper-new { padding:1px 2px; font-size:8px; }
  .sea_salt_paper-received { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); }
  .sea_salt_paper-inline { padding:5px 0; gap:5px; }
@@ -132,7 +136,6 @@ button.sea_salt_paper-card { width:100%; cursor:pointer; font:inherit; }
  .sea_salt_paper-deck strong { display:none; }
  .sea_salt_paper-deck small { font-size:10px; }
  .sea_salt_paper-pile .sea_salt_paper-card { min-height:68px; }
- .sea_salt_paper-pile .sea_salt_paper-icon { grid-column:1; grid-row:2; }
  .sea_salt_paper-pile>small { font-size:10px; margin:3px 0 0; }
  .sea_salt_paper-extras { margin-top:6px; padding-top:5px; gap:5px 15px; }
  .sea_salt_paper-extras>details { font-size:11px; }

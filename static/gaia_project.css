@@ -48,7 +48,8 @@
 .gaia-title small { color:var(--gaia-accent); font-size:9px; letter-spacing:2px; }
 .gaia-title h2 { margin:6px 0 0; font-size:25px; letter-spacing:2px; }
 .gaia-title h2 span { color:var(--gaia-muted); font-size:11px; font-weight:400; letter-spacing:2px; margin-left:10px; }
-.gaia-status { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; font-size:12px; color:var(--gaia-muted); }
+.gaia-status { display:flex; flex-wrap:wrap; gap:5px 8px; align-items:center; font-size:12px; color:var(--gaia-muted); }
+.gaia-panel .gaia-log-button { padding:2px 6px; min-height:24px; font-size:10px; }
 .gaia-status span { font-size:11px; }
 .gaia-status.your-turn { color:var(--gaia-accent); }
 .gaia-rounds { display:grid; grid-template-columns:repeat(8,minmax(90px,1fr)); gap:4px; overflow-x:auto; scrollbar-width:thin; padding-bottom:5px; margin-bottom:6px; }
@@ -60,8 +61,8 @@
 .gaia-round-tile.current { border-color:var(--gaia-accent); background:#1b393e; }
 .gaia-round-tile.past { opacity:.5; }
 .gaia-goals { display:flex; flex-wrap:wrap; gap:8px 24px; font-size:11px; color:#d2daed; padding:12px 2px; }
-.gaia-dashboard { display:grid; grid-template-columns:minmax(115px,.8fr) minmax(160px,1fr) minmax(250px,1.6fr); grid-template-areas:"identity resources power" "status status status"; align-items:center; gap:6px 12px; border:1px solid var(--gaia-line); border-radius:8px; padding:8px 10px; margin-bottom:10px; background:#122135; }
-.gaia-dashboard-heading { grid-area:identity; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; gap:4px; min-width:0; }
+.gaia-dashboard { display:flex; flex-wrap:wrap; align-items:center; gap:7px 16px; border:1px solid var(--gaia-line); border-radius:8px; padding:8px 10px; margin-bottom:8px; background:#122135; }
+.gaia-dashboard-heading { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; min-width:0; }
 .gaia-dashboard-heading>strong { min-width:0; max-width:100%; font-size:12px; line-height:1.25; overflow-wrap:anywhere; }
 .gaia-dashboard-heading>span { display:inline-flex; align-items:center; min-height:24px; gap:3px; }
 .gaia-dashboard-heading small { color:#9eb6ce; font-size:9px; }
@@ -74,13 +75,23 @@
 .gaia-power-bowls>.gaia-brain-chip { border-color:#7c5ac9; background:#241a3c; }
 .gaia-bowl-name { font-weight:700; letter-spacing:.5px; color:#f1d6ef; }
 .gaia-power-bowls b { margin-left:3px; }
-.gaia-dashboard-power-block { grid-area:power; min-width:0; }
+.gaia-dashboard-power-block { min-width:0; }
 .gaia-dashboard-power-block>strong { display:block; margin-bottom:5px; color:#a9bed5; font-size:10px; }
-.gaia-dashboard-status { grid-area:status; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; min-width:0; border-top:1px solid #2b4058; padding-top:6px; }
-.gaia-dashboard-status .gaia-status-booster { flex:1 1 160px; border:0; padding:0; background:none; }
+.gaia-dashboard-status { display:flex; flex:0 1 auto; flex-wrap:wrap; align-items:center; gap:6px 10px; min-width:0; }
+.gaia-dashboard-status .gaia-status-booster { border:0; padding:0; background:none; }
 .gaia-dashboard-status .gaia-status-booster>strong { display:inline; margin-right:6px; }
 .gaia-dashboard-actions { display:flex; flex:none; gap:5px; }
 .gaia-dashboard-actions button { padding:5px 9px; font-size:11px; }
+.gaia-dashboard-buttons { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+.gaia-dashboard-turn-actions { display:flex; flex:none; gap:5px; }
+.gaia-panel .gaia-dashboard-turn-actions button { min-width:0; min-height:32px; padding:5px 10px; font-size:11px; white-space:nowrap; }
+.gaia-dashboard-turn-actions [data-gaia-command="end-turn"]:not(:disabled) { color:#102d29; background:#81e2c1; border-color:#a4efdb; font-weight:700; }
+.gaia-leech-prompt { border:1px solid #9a7abf; border-radius:7px; padding:8px; margin-bottom:8px; background:#24263c; }
+.gaia-leech-prompt header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-bottom:7px; }
+.gaia-leech-prompt h3 { margin:0; font-size:12px; }
+.gaia-leech-prompt header small { color:#d9c3ee; font-size:10px; }
+.gaia-leech-prompt .gaia-options { grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); }
+.gaia-leech-prompt .gaia-option { margin:0; min-height:36px; }
 .gaia-status-item { min-width:0; padding:8px 9px; border:1px solid #304962; border-radius:7px; background:#14263b; font-size:10px; }
 .gaia-status-item>strong { display:block; margin-bottom:5px; color:#a9bed5; font-size:10px; }
 .gaia-status-item>span,.gaia-status-item>div { min-width:0; color:#d9e6f4; overflow-wrap:anywhere; }
@@ -101,10 +112,14 @@
 .gaia-tk-num.light { fill:#fff; stroke:#1a0a1c; stroke-width:1.6px; }
 .gaia-tk-num.dark { fill:#1d1a12; stroke:#fff8; stroke-width:1.4px; }
 .gaia-panel .gaia-tk-wrap { display:inline-flex; align-items:center; gap:2px; border-bottom:none; vertical-align:middle; }
-.gaia-dashboard-resource-block { grid-area:resources; display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0; }
+.gaia-dashboard-resource-block { display:flex; flex-direction:column; justify-content:center; gap:3px; min-width:0; }
 .gaia-dashboard-resource-block>strong { color:#a9bed5; font-size:10px; }
 .gaia-dashboard-resources { min-width:0; padding-top:2px; }
 .gaia-dashboard-resources .gaia-tk { width:28px; height:28px; }
+.gaia-current-resource { display:inline-flex; align-items:center; gap:2px; }
+.gaia-current-resource b { min-width:1ch; color:#f4f8ff; font-size:13px; font-variant-numeric:tabular-nums; }
+.gaia-dashboard-resources { gap:4px 8px; padding:0; }
+.gaia-dashboard-resources .gaia-tk { width:22px; height:22px; }
 .gaia-bd { display:inline-block; width:22px; height:22px; vertical-align:middle; flex:none; filter:drop-shadow(0 1px 1px #0008); }
 .gaia-bd.inline { width:18px; height:18px; }
 .gaia-bd.legend { width:16px; height:16px; }
@@ -133,18 +148,21 @@
 .gaia-layout { display:block; }
 .gaia-workspace,.gaia-controls { min-width:0; }
 .gaia-workspace { background:transparent; }
-.gaia-tabs { display:flex; flex-wrap:wrap; border-bottom:1px solid var(--gaia-line); padding:8px; gap:4px; }
+.gaia-tabs { display:flex; flex-wrap:nowrap; border-bottom:1px solid var(--gaia-line); padding:3px 2px; gap:3px; }
 .gaia-panel button { background:#1c3047; color:#e7effa; border:1px solid #3b526d; border-radius:7px; padding:9px 11px; box-shadow:none; font-size:12px; font-family:inherit; line-height:1.45; min-width:0; max-width:100%; cursor:pointer; white-space:normal; overflow-wrap:anywhere; }
 .gaia-panel button:hover:not(:disabled) { background:#2b4660; border-color:#7ebeb9; }
 .gaia-panel button:focus-visible,.gaia-panel [role=button]:focus-visible { outline:2px solid var(--gaia-accent); outline-offset:2px; }
 .gaia-panel button:disabled { opacity:.46; cursor:default; }
-.gaia-tabs button { border-color:transparent; background:transparent; color:var(--gaia-muted); padding:7px 12px; flex:1 1 auto; }
+.gaia-tabs button { border-color:transparent; background:transparent; color:var(--gaia-muted); padding:3px 7px; min-height:28px; font-size:11px; flex:1 1 auto; white-space:nowrap; }
 .gaia-tabs button.active { background:#264242; color:#a6f2d5; }
 .gaia-tab-content { min-width:0; padding:12px; }
-.gaia-map-tools { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
-.gaia-map-tools button { padding:4px 10px; min-height:30px; }
-.gaia-map-tools span { font-size:10px; margin-left:auto; color:var(--gaia-muted); }
-.gaia-map-wrap { width:100%; min-width:0; overflow:hidden; touch-action:none; overscroll-behavior:contain; }
+.gaia-map-tools { position:absolute; z-index:1; display:grid; grid-template-columns:repeat(3,max-content); gap:2px; width:max-content; padding:1px; }
+.gaia-panel .gaia-map-tools button { padding:1px 4px; min-height:20px; min-width:20px; font-size:9px; line-height:14px; }
+.gaia-map-tools [data-gaia-command="toggle-legend"] { grid-column:span 2; }
+.gaia-map-tools.gaia-map-tools-fallback { position:relative; display:flex; top:auto !important; left:auto !important; }
+.gaia-map-wrap { position:relative; width:100%; min-width:0; overflow:hidden; touch-action:none; overscroll-behavior:contain; }
+.gaia-map-mode,.gaia-placement-guide { display:flex; align-items:center; gap:6px; padding:4px; font-size:11px; color:#b6edda; }
+.gaia-map-mode span { min-width:0; overflow-wrap:anywhere; }
 #gaiaGalaxy { display:block; width:100%; height:auto; min-height:260px; max-height:62vh; aspect-ratio:1.3; touch-action:none; user-select:none; cursor:grab; }
 #gaiaGalaxy.gaia-panning, #gaiaGalaxy.gaia-panning .gaia-hex { cursor:grabbing; }
 .gaia-hex { cursor:pointer; }
@@ -187,6 +205,12 @@
 .gaia-panel summary { cursor:pointer; color:#d7e4f5; font-size:12px; padding:5px 0; }
 .gaia-panel summary>span { color:var(--gaia-muted); margin-left:6px; }
 .gaia-action-group .gaia-options { margin-top:9px; }
+.gaia-free-actions h3 { display:flex; align-items:center; gap:6px; margin:0; font-size:12px; }
+.gaia-free-actions h3 small { color:var(--gaia-muted); font-size:10px; }
+.gaia-free-actions .gaia-options { grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); }
+.gaia-auxiliary-actions { margin-top:12px; padding-top:8px; border-top:1px solid var(--gaia-line); }
+.gaia-auxiliary-actions>h3,.gaia-special-actions h3 { font-size:12px; margin:0; }
+.gaia-auxiliary-actions .gaia-action-group { margin:7px 0; padding-top:4px; border:0; }
 .gaia-muted,.gaia-map-hint { color:var(--gaia-muted); font-size:11px; }
 .gaia-planet-info { background:#0d1b2d; padding:10px; border-radius:8px; font-size:12px; margin:10px 0; }
 .gaia-planet-info p { font-size:11px; color:var(--gaia-muted); }
@@ -212,10 +236,15 @@
 .gaia-token-payment label { display:flex; align-items:center; gap:4px; font-size:10px; }
 .gaia-token-payment input[type=number] { width:48px; }
 .gaia-federation-button { width:100%; margin-top:12px; }
-.gaia-pass-action { display:flex; justify-content:flex-end; margin:8px 0 10px; }
-.gaia-pass-button { min-width:190px; border-color:#c49b56; background:#263c53; font-weight:700; }
+.gaia-pass-button { border-color:#c49b56; background:#263c53; font-weight:700; }
 .gaia-research { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }
 .gaia-track h3 { font-size:11px; text-align:center; }
+.gaia-track { min-width:0; }
+.gaia-track .gaia-tech { width:100%; min-height:110px; padding:7px; gap:5px; margin:6px 0; }
+.gaia-track .gaia-tech strong { font-size:11px; }
+.gaia-track .gaia-tech small,.gaia-track .gaia-tech span { font-size:9px; }
+.gaia-any-tech-title { font-size:12px; margin-top:12px !important; }
+.gaia-tab-content>.gaia-status-tech { margin-bottom:10px; }
 .gaia-level { display:block; width:100%; min-height:88px; margin:5px 0; text-align:left; padding:7px !important; }
 .gaia-level strong { font-size:12px; color:#8edfc0; display:inline-flex; align-items:center; gap:4px; }
 .gaia-level>span { display:flex; flex-wrap:wrap; align-items:center; gap:2px; min-height:28px; font-size:9px; margin-top:4px; }
@@ -282,6 +311,7 @@
 .gaia-booster-header-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:5px; flex:none; }
 .gaia-booster-header-actions button { padding:6px 9px; font-size:10px; white-space:nowrap; }
 .gaia-booster-header-actions .gaia-booster-dock-button { color:#09241f; background:#91e6c4; border-color:#91e6c4; font-weight:700; }
+.gaia-booster-header-actions [data-gaia-command="cancel-pass"] { display:inline-block; }
 .gaia-booster-intro { margin:0; padding:12px 18px 4px; color:#b9cde0; font-size:11px; }
 .gaia-booster-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; max-height:min(470px,calc(100vh - 250px)); overflow-y:auto; padding:12px 18px 14px; scrollbar-width:thin; overscroll-behavior:contain; touch-action:pan-y; }
 .gaia-booster-card { display:flex; flex-direction:column; align-items:stretch; gap:8px; min-width:0; min-height:112px; padding:11px 12px; text-align:left; background:#1b344d; border-color:#45647d; }
@@ -319,8 +349,8 @@
 .gaia-booster-layer-docked .gaia-booster-selected strong { font-size:12px; }
 .gaia-booster-layer-docked .gaia-booster-selected small { font-size:8px; }
 .gaia-booster-layer-docked .gaia-booster-selected>div:first-child { gap:6px; }
-.gaia-log { border-top:1px solid var(--gaia-line); padding-top:10px; margin-top:14px; }
-.gaia-log ol { max-height:180px; overflow:auto; padding-left:20px; font-size:11px; line-height:1.8; scrollbar-width:thin; }
+.gaia-log { margin:0; padding-left:24px; font-size:12px; line-height:1.7; overflow-wrap:anywhere; }
+.gaia-log li { padding:5px 0; border-bottom:1px solid #30445e; }
 .gaia-log small { color:var(--gaia-muted); }
 .gaia-explaining [data-gaia-explain] { outline:2px dashed #7dcfee; outline-offset:2px; cursor:help !important; }
 .gaia-explaining .gaia-hex { outline:none; }
@@ -338,12 +368,20 @@
 .gaia-dialog-body .gaia-bd { width:18px; height:18px; }
 .gaia-dialog-body a { color:#9adcff; }
 .gaia-dialog-body summary { cursor:pointer; padding:6px 0; }
+.gaia-faction-dialog .gaia-dialog { width:min(850px,100%); }
+.gaia-faction-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:5px; }
+.gaia-faction-list button { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; text-align:left; }
+.gaia-faction-list button[aria-pressed="true"] { background:#28544d; border-color:#91e4c8; }
+.gaia-faction-list strong { font-size:11px; overflow-wrap:anywhere; }
+.gaia-faction-list span { font-size:10px; }
+.gaia-faction-preview { position:sticky; bottom:-16px; padding:9px 0; background:#14253a; border-top:1px solid #496179; margin-top:8px; font-size:11px; }
+.gaia-faction-preview p { margin:5px 0; }
 @media(max-width:1050px) { .game-panel[data-game-theme="gaia_project"] { padding:12px; } .gaia-research { grid-template-columns:repeat(3,minmax(0,1fr)); } .gaia-player-grid { grid-template-columns:1fr; } }
-@media(max-width:760px) { .gaia-layout { grid-template-columns:minmax(0,1fr); } .gaia-controls { max-height:none; } .gaia-controls>.gaia-options { grid-template-columns:repeat(2,minmax(0,1fr)); } .gaia-options.gaia-faction-options { max-height:340px; overflow:auto; } .gaia-title h2 { font-size:21px; } .gaia-title h2 span { display:block; margin:5px 0 0; font-size:9px; } .gaia-dashboard { gap:8px; } .gaia-status-tech { grid-column:auto; } .gaia-tech-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .gaia-tab-content { padding:8px; } #gaiaGalaxy { min-height:250px; max-height:55vh; } .game-panel[data-game-theme="gaia_project"] { padding:10px; } .gaia-goals { font-size:10px; gap:6px; } .gaia-map-tools span { font-size:9px; } .gaia-tabs button { padding:7px 5px; font-size:11px; } .gaia-confirm { scroll-margin-top:10px; } .gaia-resources { gap:6px 8px; font-size:13px; } .gaia-dashboard-resources .gaia-tk { width:27px; height:27px; } .gaia-tk { width:24px; height:24px; } .gaia-building-groups { gap:5px; } .gaia-building-group h4 { padding-left:6px; padding-right:6px; } .gaia-income-panel { padding:8px; } .gaia-inline-controls { margin-left:-8px; margin-right:-8px; margin-bottom:-8px; } .gaia-booster-layer-floating { padding:10px; } .gaia-booster-dialog { max-height:calc(100vh - 20px); border-radius:12px; } .gaia-booster-header { padding:11px 12px 9px; gap:8px; } .gaia-booster-header h2 { font-size:16px; } .gaia-booster-header-actions { gap:3px; } .gaia-booster-header-actions button { padding:5px 6px; font-size:9px; } .gaia-booster-intro { padding:9px 12px 2px; font-size:10px; } .gaia-booster-grid { grid-template-columns:1fr; gap:6px; max-height:calc(100vh - 235px); padding:8px 12px 10px; } .gaia-booster-card { min-height:0; padding:9px 10px; gap:5px; } .gaia-booster-card-heading strong { font-size:12px; } .gaia-booster-card-effect { font-size:9px; } .gaia-booster-selected { margin:0 12px 12px; padding:9px 10px; } .gaia-booster-layer-docked { inset:auto 8px max(8px,env(safe-area-inset-bottom)) auto; width:min(320px,calc(100vw - 16px)); } }
-@media(max-width:340px) { .gaia-booster-header-actions button:not(.gaia-booster-dock-button) { display:none; } .gaia-booster-header h2 { font-size:14px; } .gaia-booster-intro { line-height:1.4; } .gaia-booster-grid { max-height:calc(100vh - 210px); } }
+@media(max-width:760px) { .gaia-layout { grid-template-columns:minmax(0,1fr); } .gaia-controls { max-height:none; } .gaia-controls>.gaia-options { grid-template-columns:repeat(2,minmax(0,1fr)); } .gaia-options.gaia-faction-options { max-height:340px; overflow:auto; } .gaia-title h2 { font-size:21px; } .gaia-title h2 span { display:block; margin:5px 0 0; font-size:9px; } .gaia-dashboard { gap:8px; } .gaia-status-tech { grid-column:auto; } .gaia-tech-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .gaia-tab-content { padding:8px; } #gaiaGalaxy { height:auto; min-height:380px; max-height:none; aspect-ratio:var(--gaia-map-aspect); } .game-panel[data-game-theme="gaia_project"] { padding:10px; } .gaia-goals { font-size:10px; gap:6px; } .gaia-map-tools span { font-size:9px; } .gaia-tabs button { padding:4px 3px; min-height:28px; font-size:10px; } .gaia-confirm { scroll-margin-top:10px; } .gaia-resources { gap:6px 8px; font-size:13px; } .gaia-dashboard-resources .gaia-tk { width:27px; height:27px; } .gaia-tk { width:24px; height:24px; } .gaia-building-groups { gap:5px; } .gaia-building-group h4 { padding-left:6px; padding-right:6px; } .gaia-income-panel { padding:8px; } .gaia-inline-controls { margin-left:-8px; margin-right:-8px; margin-bottom:-8px; } .gaia-booster-layer-floating { padding:10px; } .gaia-booster-dialog { max-height:calc(100vh - 20px); border-radius:12px; } .gaia-booster-header { padding:11px 12px 9px; gap:8px; } .gaia-booster-header h2 { font-size:16px; } .gaia-booster-header-actions { gap:3px; } .gaia-booster-header-actions button { padding:5px 6px; font-size:9px; } .gaia-booster-intro { padding:9px 12px 2px; font-size:10px; } .gaia-booster-grid { grid-template-columns:1fr; gap:6px; max-height:calc(100vh - 235px); padding:8px 12px 10px; } .gaia-booster-card { min-height:0; padding:9px 10px; gap:5px; } .gaia-booster-card-heading strong { font-size:12px; } .gaia-booster-card-effect { font-size:9px; } .gaia-booster-selected { margin:0 12px 12px; padding:9px 10px; } .gaia-booster-layer-docked { inset:auto 8px max(8px,env(safe-area-inset-bottom)) auto; width:min(320px,calc(100vw - 16px)); } }
+@media(max-width:340px) { .gaia-booster-header-actions button:not(.gaia-booster-dock-button):not([data-gaia-command="cancel-pass"]) { display:none; } .gaia-booster-header h2 { font-size:14px; } .gaia-booster-intro { line-height:1.4; } .gaia-booster-grid { max-height:calc(100vh - 210px); } }
 
 @media(max-width:760px) {
-  .gaia-dashboard { grid-template-columns:minmax(0,.85fr) minmax(0,1fr); grid-template-areas:"identity resources" "power power" "status status"; gap:6px; padding:7px; }
+  .gaia-dashboard { gap:6px 10px; padding:7px; }
   .gaia-dashboard-heading { min-width:0; }
   .gaia-dashboard-heading>strong { font-size:11px; }
   .gaia-dashboard-resource-block { justify-content:space-between; }
@@ -353,12 +391,12 @@
   .gaia-dashboard-power-block .gaia-bowl-chip { padding:2px 4px; }
   .gaia-dashboard-power-block .gaia-tk.bowl { width:19px; height:19px; }
   .gaia-dashboard-status { gap:6px; }
+  .gaia-dashboard-actions button,.gaia-panel .gaia-dashboard-turn-actions button { min-height:28px; padding:4px 6px; font-size:10px; }
+  .gaia-dashboard-status .gaia-status-booster { flex-basis:100%; }
   .gaia-dashboard-status .gaia-status-item { font-size:9px; }
   .gaia-dashboard-status .gaia-status-item>strong { margin-bottom:3px; font-size:9px; }
   .gaia-income-total { gap:4px 6px; }
   .gaia-income-total-value { justify-content:flex-start; }
-  .gaia-pass-action { justify-content:stretch; margin:8px 0; }
-  .gaia-pass-button { width:100%; min-height:42px; }
 }
 @media(max-width:340px) {
   .gaia-dashboard { gap:5px; padding:6px; }
@@ -366,4 +404,25 @@
   .gaia-dashboard-resources .gaia-tk { width:22px; height:22px; }
   .gaia-dashboard-power-block .gaia-bowl-chip { gap:2px; padding:2px 3px; }
   .gaia-dashboard-power-block .gaia-tk.bowl { width:18px; height:18px; }
+}
+@media(max-width:760px) {
+  .gaia-dashboard { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 6px; padding:6px; }
+  .gaia-dashboard-heading { gap:2px 4px; }
+  .gaia-dashboard-heading>strong { font-size:10px; }
+  .gaia-dashboard-heading small { font-size:8px; }
+  .gaia-dashboard-vp .gaia-tk { width:21px; height:21px; }
+  .gaia-dashboard-resources { gap:4px; }
+  .gaia-dashboard-resources .gaia-tk { width:18px; height:18px; }
+  .gaia-current-resource b { font-size:12px; }
+  .gaia-dashboard-power-block,.gaia-dashboard-status { grid-column:1/-1; }
+  .gaia-dashboard-status { gap:3px; }
+  .gaia-dashboard-status .gaia-status-booster>strong { display:none; }
+  .gaia-dashboard-status .gaia-status-booster { font-size:9px; line-height:1.3; }
+  .gaia-dashboard-status .gaia-status-booster .gaia-tk { width:18px; height:18px; }
+  .gaia-dashboard-buttons { gap:4px; }
+  .gaia-dashboard-actions button,.gaia-panel .gaia-dashboard-turn-actions button { min-height:25px; padding:2px 5px; }
+  .gaia-research { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .gaia-level { min-height:52px; padding:5px !important; }
+  .gaia-level>span { min-height:16px; margin-top:2px; }
+  .gaia-track .gaia-tech { min-height:82px; padding:6px; gap:3px; }
 }

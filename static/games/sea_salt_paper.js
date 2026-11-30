@@ -25,6 +25,19 @@
   };
   const kinds = {mermaid:["🧜","Mermaid","Score one different color count per mermaid. Four mermaids win immediately."],crab:["🦀","Crab","Play two crabs: score one duo point and recover any discard."],boat:["⛵","Boat","Play two boats: score one duo point and take another draw phase."],fish:["🐟","Fish","Play two fish: score one duo point and draw one card from the deck."],swimmer:["🏊","Swimmer","Pair with a shark to score one and steal one random opponent card."],shark:["🦈","Shark","Pair with a swimmer to score one and steal one random opponent card."],shell:["🐚","Shell","One through six score 0 / 2 / 4 / 6 / 8 / 10."],octopus:["🐙","Octopus","One through five score 0 / 3 / 6 / 9 / 12."],penguin:["🐧","Penguin","One through three score 1 / 3 / 5."],sailor:["⚓","Sailor","One scores zero. Two score five."],lighthouse:["🔦","Lighthouse","Add one point per boat, including played duos."],shoal:["🌊","Shoal","Add one point per fish, including played duos."],colony:["🐣","Colony","Add two points per penguin."],captain:["🧭","Captain","Add three points per sailor."]};
   const colors={white:"#c1cbd0",navy:"#334b7b",blue:"#5bace0",black:"#45454d",yellow:"#d9b744",green:"#6caa7a",grey:"#939b9f",peach:"#dca785",purple:"#a582c4",pink:"#d886ac",orange:"#db924b"};
+  const cardEffects = {
+    mermaid: ["1 different color", "1 pt/card · 4 win"],
+    crab: ["Pair · 1 pt", "Recover discard"],
+    boat: ["Pair · 1 pt", "Draw again"],
+    fish: ["Pair · 1 pt", "Draw 1"],
+    swimmer: ["+ 🦈 Shark · 1 pt", "Steal 1 randomly"],
+    shark: ["+ 🏊 Swimmer · 1 pt", "Steal 1 randomly"],
+    lighthouse: ["Each ⛵ Boat", "+1 point"],
+    shoal: ["Each 🐟 Fish", "+1 point"],
+    colony: ["Each 🐧 Penguin", "+2 points"],
+    captain: ["Each ⚓ Sailor", "+3 points"],
+  };
+  const cardScales = {shell:[0,2,4,6,8,10],octopus:[0,3,6,9,12],penguin:[1,3,5],sailor:[0,5]};
 
   function init() {
     if (typeof window.obgCreateHelp !== "function" || typeof window.obgCreateExplain !== "function") return;
@@ -105,10 +118,19 @@
       target.style.top = `${Math.max(12, Math.min(innerHeight-box.height-12,rect.bottom+6))}px`;
       tooltipTimer = setTimeout(hideTip, 3000);
     }
+    function cardEffect(kind) {
+      const scale=cardScales[kind];
+      if(scale) return `<span class="${CLASS}-card-effect" data-sea-effect="${kind}"><span>1–${scale.length} cards → pts</span><span class="${CLASS}-score-scale" style="--sea-score-count:${scale.length}">${scale.map((points,index)=>`<span aria-label="${index+1} ${index?"cards":"card"}: ${points} points">${points}</span>`).join("")}</span></span>`;
+      return `<span class="${CLASS}-card-effect" data-sea-effect="${kind}">${cardEffects[kind].map((line)=>`<span>${escape(line)}</span>`).join("")}</span>`;
+    }
+    function cardFace(card, recent=false) {
+      const kind=kinds[card.kind];
+      return `<span class="${CLASS}-card-top"><span>${escape(card.color)}</span><span>#${card.id}</span></span><span class="${CLASS}-card-face"><span class="${CLASS}-icon">${kind[0]}</span>${recent?`<span class="${CLASS}-new">NEW</span>`:""}</span><strong class="${CLASS}-card-title">${kind[1]}</strong>${cardEffect(card.kind)}`;
+    }
     function seaCard(card,selectable=false,highlight=false) {
       const kind=kinds[card.kind];
       const recent=highlight&&recentCards.includes(card.id);
-      return cardNode({recent,detail:`${kind[1]} (${kind[0]}) · ${card.color}. ${kind[2]} Color counts include cards in hand and played duos.`,html:`<span class="${CLASS}-card-top"><span>${escape(card.color)}</span><span>#${card.id}</span></span><span class="${CLASS}-card-face"><span class="${CLASS}-icon">${kind[0]}</span>${recent?`<span class="${CLASS}-new">NEW</span>`:""}</span><strong class="${CLASS}-card-title">${kind[1]}</strong>`},`card${card.id}`,card.id,selectable,colors[card.color]);
+      return cardNode({recent,detail:`${kind[1]} (${kind[0]}) · ${card.color}. ${kind[2]} Color counts include cards in hand and played duos.`,html:cardFace(card,recent)},`card${card.id}`,card.id,selectable,colors[card.color]);
     }
     function renderPersonal() {
       const player=me();
@@ -140,7 +162,12 @@
     }
     function renderBoard() {
       let html=view.caller?`<div class="${CLASS}-status">Last Chance · ${escape(name(view.caller))} called</div>`:"";
-      html+=caption("THE TIDE",`${view.deck_count} cards in deck`)+`<div class="${CLASS}-spread"><button type="button" class="${CLASS}-deck" data-sg-action='{"type":"draw"}' data-sg-explain="draw" ${can("draw")?"":"disabled"}><strong>≈</strong><span>Draw two</span><small>${view.deck_count} left</small></button>${view.piles.map((pile,index)=>`<div class="${CLASS}-pile">${pile.length ? `<button type="button" class="${CLASS}-card" style="--card-color:${colors[pile.at(-1).color]}" data-sea-pile="${index}" data-sg-explain="take" ${can("take")?"":"disabled"}><span class="${CLASS}-card-top">${escape(pile.at(-1).color)}</span><span class="${CLASS}-icon">${kinds[pile.at(-1).kind][0]}</span><strong class="${CLASS}-card-title">${kinds[pile.at(-1).kind][1]}</strong></button>` : `<div class="${CLASS}-card">Empty pile</div>`}<small>Pile ${index+1} · ${pile.length} cards</small>${choice?.type==="take" && choice.pile===index?confirmHTML("Take top card"):""}</div>`).join("")}</div>`;
+      html+=caption("THE TIDE",`${view.deck_count} cards in deck`)+`<div class="${CLASS}-spread"><button type="button" class="${CLASS}-deck" data-sg-action='{"type":"draw"}' data-sg-explain="draw" ${can("draw")?"":"disabled"}><strong>≈</strong><span>Draw two</span><small>${view.deck_count} left</small></button>${view.piles.map((pile,index)=>`<div class="${CLASS}-pile">${pile.length ? `<button type="button" class="${CLASS}-card" style="--card-color:${colors[pile.at(-1).color]}" data-sea-pile="${index}" data-sg-explain="card${pile.at(-1).id}" ${can("take")?"":"disabled"}>${cardFace(pile.at(-1))}</button>` : `<div class="${CLASS}-card">Empty pile</div>`}<small>Pile ${index+1} · ${pile.length} cards</small>${choice?.type==="take" && choice.pile===index?confirmHTML("Take top card"):""}</div>`).join("")}</div>`;
+      view.piles.filter((pile)=>pile.length).forEach((pile)=>{
+        const card=pile.at(-1);
+        const kind=kinds[card.kind];
+        explanations[`card${card.id}`]=`${explanations.take} ${kind[1]} (${kind[0]}) · ${card.color}. ${kind[2]}`;
+      });
       if(view.offered.length) html+=caption("KEEP ONE", "Discard the other")+`<div class="${CLASS}-cards">${view.offered.map((card)=>seaCard(card,can("keep"))).join("")}</div>${selected.length?`<div class="${CLASS}-inline">Discard other to ${view.piles.map((pile,index)=>button(`Pile ${index+1}`,"keep",{card:selected[0],pile:index},can("keep")&&(!view.piles.some((entry)=>!entry.length)||!pile.length))).join("")}</div>`:""}`;
       if(view.stage==="recover") html+=view.piles.map((pile,index)=>caption(`RECOVER · PILE ${index+1}`)+`<div class="${CLASS}-cards">${pile.map((card)=>`<div>${seaCard(card,can("recover"))}${selected.includes(card.id)?`<div class="${CLASS}-inline">${button("Recover card","recover",{card:card.id,pile:index})}</div>`:""}</div>`).join("")}</div>`).join("");
       if(view.stage==="steal") html+=caption("STEAL ONE RANDOM CARD")+`<div class="${CLASS}-inline">${view.players.filter((player)=>player.player_id!==view.you&&player.hand_count).map((player)=>`<button type="button" data-sea-target="${escape(player.player_id)}" ${can("steal")?"":"disabled"}>${escape(player.name)} · ${player.hand_count} cards</button>`).join("")}</div>${choice?.type==="steal"?confirmHTML(`Steal from ${name(choice.target)}`):""}`;
