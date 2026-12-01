@@ -1,0 +1,292 @@
+.game-panel[data-game-theme="kumata"] {
+  --kumata-ink: #1f332b;
+  --kumata-muted: #5d6d64;
+  --kumata-accent: #1f7a5c;
+  min-width: 0;
+  padding: 12px;
+  color: var(--kumata-ink);
+  background: #f4f6ee;
+  border-color: #c9d3c2;
+  border-radius: 18px;
+}
+.game-panel[data-game-theme="kumata"] > .panel-header { flex-wrap: nowrap; gap: 6px; margin-bottom: 6px; padding-bottom: 4px; }
+.game-panel[data-game-theme="kumata"] > .panel-header h2 { color: var(--kumata-ink); }
+.game-panel[data-game-theme="kumata"] .game-panel-title { flex: 1 1 auto; flex-wrap: nowrap; gap: 6px; min-width: 0; }
+.game-panel[data-game-theme="kumata"] .game-panel-title h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(16px, 2vw, 22px); }
+.game-panel[data-game-theme="kumata"] #gameReconnectBtn { flex: 0 0 auto; white-space: nowrap; }
+.game-panel[data-game-theme="kumata"] > .panel-header > .panel-header-actions { flex: 0 0 auto; flex-wrap: nowrap; }
+.game-panel[data-game-theme="kumata"] > .panel-header > .panel-header-actions button { white-space: nowrap; }
+
+.kumata-panel, .kumata-panel * { box-sizing: border-box; min-width: 0; }
+.kumata-panel { position: relative; }
+.kumata-panel button { margin: 0; font: inherit; cursor: pointer; }
+.kumata-panel button:disabled { cursor: default; }
+.kumata-panel button:focus-visible, .kumata-panel [tabindex]:focus-visible { outline: 3px solid #c98b1e; outline-offset: 2px; }
+
+.kumata-clan-monkey { --kumata-fill: #d6453d; --kumata-ink: #fff; }
+.kumata-clan-snake { --kumata-fill: #2f8f5b; --kumata-ink: #fff; }
+.kumata-clan-toucan { --kumata-fill: #7a4fb5; --kumata-ink: #fff; }
+.kumata-clan-tiger { --kumata-fill: #ecb824; --kumata-ink: #3a2b05; }
+.kumata-clan-hippo { --kumata-fill: #dd4f97; --kumata-ink: #fff; }
+.kumata-clan-crocodile { --kumata-fill: #12969a; --kumata-ink: #fff; }
+
+.kumata-status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 6px; }
+.kumata-turn { flex: 0 0 auto; font-size: 14px; font-weight: 700; }
+.kumata-hint { flex: 1 1 180px; font-size: 12px; color: var(--kumata-muted); overflow-wrap: anywhere; }
+
+.kumata-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: start; }
+.kumata-board-area { position: relative; min-width: 0; }
+.kumata-board {
+  position: relative;
+  width: min(100%, 560px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  border: 1px solid #c5cfbd;
+  border-radius: 12px;
+  background: #e6ecdf;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.kumata-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+}
+.kumata-frames, .kumata-ghost-layer { pointer-events: none; }
+.kumata-targets { pointer-events: none; }
+.kumata-targets > * { pointer-events: auto; }
+
+.kumata-cell { position: relative; padding: 2px; }
+.kumata-cell:focus-visible { outline-offset: -3px; border-radius: 7px; }
+.kumata-face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--kumata-fill, #888);
+  color: var(--kumata-ink, #fff);
+  font-weight: 800;
+  line-height: 1;
+}
+.kumata-face.is-square {
+  background: color-mix(in srgb, var(--kumata-fill) 32%, #f7f8f1);
+  color: #22302a;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kumata-fill) 60%, #f7f8f1);
+}
+.kumata-face.is-half {
+  box-shadow:
+    0 calc(var(--kumata-depth, 1) * 1.5px) 0 color-mix(in srgb, var(--kumata-fill) 52%, #1b241f),
+    inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+.kumata-value { font-size: clamp(15px, 5.2vw, 30px); }
+.kumata-mark { position: absolute; top: 2px; left: 3px; font-size: clamp(7px, 2vw, 11px); opacity: .85; }
+.kumata-level {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  min-width: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: rgba(20, 28, 24, .8);
+  color: #fff;
+  font-size: clamp(8px, 2.2vw, 11px);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.kumata-frame { position: relative; margin: 1px; border: 2px solid #26302a; border-radius: 8px; }
+.kumata-frame.is-last { border-color: #c8871c; box-shadow: 0 0 0 2px #f6d68a; }
+.kumata-frame.is-locked { border-color: #6f5210; background: rgba(255, 214, 102, .16); }
+.kumata-totem {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(12px, 3.4vw, 20px);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .55));
+}
+
+.kumata-target {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 3px;
+  padding: 0;
+  border: 2px dashed var(--kumata-accent);
+  border-radius: 8px;
+  background: rgba(31, 122, 92, .24);
+}
+.kumata-target::after { content: "+"; color: #0d4634; font-size: clamp(14px, 4vw, 24px); font-weight: 800; line-height: 1; }
+.kumata-target:hover { background: rgba(31, 122, 92, .38); }
+.kumata-target.is-chosen { border-style: solid; border-color: #c8871c; background: rgba(246, 214, 138, .5); }
+
+.kumata-ghost { display: flex; padding: 2px; }
+.kumata-ghost .kumata-domino { flex: 1 1 auto; width: 100%; height: 100%; }
+.kumata-ghost .kumata-face { flex: 1 1 0; }
+.kumata-ghost.is-vertical .kumata-domino { flex-direction: column; }
+.kumata-face.is-ghost { border: 2px dashed #c8871c; box-shadow: none; opacity: .92; }
+
+.kumata-confirm {
+  position: absolute;
+  z-index: 6;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(24, 34, 29, .9);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .32);
+}
+.kumata-confirm-card { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.kumata-confirm-text { font-size: 11px; white-space: nowrap; }
+.kumata-confirm-buttons { display: flex; gap: 5px; }
+.kumata-confirm-buttons button {
+  min-height: 32px;
+  padding: 4px 9px;
+  border: 1px solid #d7e2d2;
+  border-radius: 8px;
+  background: #fffef8;
+  color: var(--kumata-ink);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.kumata-panel .kumata-primary { border-color: var(--kumata-accent); background: var(--kumata-accent); color: #fff; }
+.kumata-panel .kumata-primary:hover:not(:disabled) { background: #155c45; }
+.kumata-panel .kumata-primary:disabled { opacity: .55; }
+
+.kumata-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.kumata-players { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 5px; }
+.kumata-player { padding: 5px 7px; border: 1px solid #d3dbcc; border-radius: 9px; background: #fbfcf7; }
+.kumata-player.is-current { border-color: var(--kumata-accent); background: #edf5e9; box-shadow: inset 0 3px 0 var(--kumata-accent); }
+.kumata-player.is-winner { border-color: #c8871c; background: #fdf3d8; }
+.kumata-player-head { display: flex; align-items: center; gap: 5px; }
+.kumata-clan-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--kumata-fill);
+  font-size: 13px;
+  line-height: 1;
+}
+.kumata-player-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 700; }
+.kumata-player-score {
+  flex: 0 0 auto;
+  min-width: 24px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #e2e8db;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.7;
+  text-align: center;
+}
+.kumata-player-stacks { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 4px; }
+.kumata-mini { display: inline-flex; align-items: center; gap: 3px; }
+.kumata-mini b { font-size: 10px; color: var(--kumata-muted); }
+.kumata-mini .kumata-face { width: 17px; height: 17px; border-radius: 4px; }
+.kumata-mini .kumata-value { font-size: 11px; }
+.kumata-mini.is-empty { font-size: 11px; color: var(--kumata-muted); }
+.kumata-totem-count { margin-left: auto; font-size: 11px; color: var(--kumata-muted); }
+
+.kumata-reserve-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
+.kumata-reserve-head h3 { margin: 0; color: var(--kumata-muted); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.kumata-totems { font-size: 12px; font-weight: 700; cursor: help; }
+.kumata-reserve-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+.kumata-note { font-size: 12px; color: var(--kumata-muted); }
+.kumata-stack {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 5px 8px;
+  border: 2px solid #c9d3c2;
+  border-radius: 10px;
+  background: #fffef8;
+}
+.kumata-stack .kumata-face { width: 30px; height: 30px; border-radius: 6px; }
+.kumata-stack .kumata-value { font-size: 18px; }
+.kumata-stack b { font-size: 11px; color: var(--kumata-muted); }
+.kumata-stack-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.kumata-stack:hover:not(:disabled) { background: #f0f5ea; }
+.kumata-stack.is-selected { border-color: #c8871c; background: #fff3d0; box-shadow: 0 0 0 1px #c8871c; }
+.kumata-stack.is-blocked { opacity: .55; }
+.kumata-stack:disabled { opacity: .5; }
+.kumata-tools { display: flex; gap: 6px; margin-top: 6px; }
+.kumata-tools button {
+  flex: 1 1 0;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid #c2ccbd;
+  border-radius: 9px;
+  background: #fffef8;
+  color: var(--kumata-ink);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.kumata-tools button:hover:not(:disabled) { background: #eaf0e4; }
+.kumata-tools button:disabled { opacity: .45; }
+
+.kumata-result { padding: 9px; border-left: 4px solid var(--kumata-accent); border-radius: 10px; background: #e8f1e1; }
+.kumata-result strong { display: block; font-size: 15px; }
+.kumata-result-reason { display: block; margin-top: 2px; font-size: 11px; color: var(--kumata-muted); }
+.kumata-score-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin-top: 7px; }
+.kumata-score-card { padding: 6px 7px; border: 1px solid #cfd9c6; border-radius: 8px; background: #fffef8; }
+.kumata-score-card.is-winner { border-color: #c8871c; background: #fff7df; }
+.kumata-score-head { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+.kumata-score-head b { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kumata-score-total { flex: 0 0 auto; font-size: 16px; font-weight: 800; }
+.kumata-score-rows { margin: 5px 0 0; font-size: 11px; }
+.kumata-score-rows div { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0; border-top: 1px dotted #d8dfd0; }
+.kumata-score-rows dt { color: var(--kumata-muted); }
+.kumata-score-rows dd { margin: 0; font-weight: 700; }
+#kumataPlayAgain { width: 100%; min-height: 38px; margin-top: 8px; border-radius: 9px; font-size: 13px; font-weight: 700; }
+.kumata-result-ready { display: block; margin-top: 4px; font-size: 11px; color: var(--kumata-muted); text-align: center; }
+
+.kumata-history { font-size: 12px; color: var(--kumata-muted); }
+.kumata-history summary { padding: 4px 0; cursor: pointer; }
+.kumata-history ol { max-height: 150px; overflow-y: auto; margin: 4px 0; padding: 0 4px 0 22px; }
+.kumata-history li { margin-bottom: 4px; overflow-wrap: anywhere; }
+.kumata-history .is-you { color: var(--kumata-accent); font-weight: 600; }
+
+.kumata-tooltip {
+  position: fixed;
+  z-index: 5000;
+  max-width: min(270px, calc(100vw - 20px));
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: #1f332b;
+  color: #fffef5;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .25);
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .kumata-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 16px; }
+  .kumata-board { width: min(100%, calc(100dvh - 200px), 760px); }
+}
+
+@media (max-width: 560px) {
+  .game-panel[data-game-theme="kumata"] { padding: 8px; }
+  .kumata-status { margin-bottom: 5px; }
+  .kumata-turn { font-size: 13px; }
+  .kumata-hint { font-size: 11px; }
+  .kumata-players { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kumata-player { padding: 4px 6px; }
+  .kumata-stack { min-height: 42px; padding: 4px 6px; }
+  .kumata-stack .kumata-face { width: 26px; height: 26px; }
+  .kumata-stack .kumata-value { font-size: 16px; }
+  .kumata-tools button { min-height: 32px; font-size: 12px; }
+}

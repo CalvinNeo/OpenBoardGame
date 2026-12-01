@@ -603,6 +603,8 @@
                   <select id="gameSelect" aria-label="Select game">
                     <option value="" selected disabled>Select a game</option>
                     <option value="cabo">Cabo</option>
+                    <option value="ace_of_spades">Ace of Spades · 黑桃大牌客</option>
+                    <option value="balatro">Balatro · 小丑牌 🤖</option>
                     <option value="ark_nova">Ark Nova</option>
                     <option value="flip7">flip7flash</option>
                     <option value="hot_streak">Hot Streak</option>
@@ -701,6 +703,7 @@
                     <option value="cockroach_poker">Cockroach Poker · 德国蟑螂 🤖</option>
                     <option value="machi_koro">Machi Koro · 骰子街 🤖</option>
                     <option value="thats_life">That's Life! · 糟了个糕</option>
+                    <option value="kumata">Kumata · 库玛搭搭 🤖</option>
                   </select>
                 </div>
                 <div id="roomList" class="room-list"></div>
@@ -732,6 +735,7 @@
                 <div class="game-configs" id="gameConfigSection">
                   <div class="game-config-card hidden" id="lasVegasConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="machiKoroConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="balatroConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="forNorthwoodConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="thatsLifeConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="rummikubConfigBox" aria-hidden="true"></div>
@@ -1122,6 +1126,7 @@
                   <div class="game-config-card hidden" id="mindTheLinesConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="powerGridConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="noThanksConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="aceOfSpadesConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="hiveConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="tactaConfigBox" aria-hidden="true">
                     <div class="game-config-title">TACTA</div>
@@ -1257,6 +1262,10 @@
             <div class="panel-header-actions" id="felixHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="modernArtHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="rummikubHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="kumataHeaderActions" style="display: none;">
+              <button id="kumataHelpBtn" type="button" aria-label="Help">Help</button>
+              <button id="kumataExplainBtn" type="button" aria-label="Explain" aria-pressed="false">Explain</button>
+            </div>
             <div class="panel-header-actions" id="chrominoHeaderActions" style="display: none;">
               <button id="chrominoHelpBtn" type="button" aria-label="Help">Help</button>
               <button id="chrominoExplainBtn" type="button" aria-label="Explain" aria-pressed="false">Explain</button>
@@ -1269,6 +1278,7 @@
               <button id="factoryFunnerHelpBtn" type="button">Help</button>
               <button id="factoryFunnerExplainBtn" type="button" aria-pressed="false">Explain</button>
             </div>
+            <div class="panel-header-actions" id="balatroHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="forNorthwoodHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="town77HeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="seaSaltPaperHeaderActions" style="display: none;"></div>
@@ -1493,6 +1503,7 @@
             <div class="panel-header-actions" id="nightNinjaHeaderActions" style="display: none;"></div>
               <div class="panel-header-actions" id="explodingKittensHeaderActions" style="display: none;"></div>
               <div class="panel-header-actions" id="noThanksHeaderActions" style="display: none;"></div>
+              <div class="panel-header-actions" id="aceOfSpadesHeaderActions" style="display: none;"></div>
               <div class="panel-header-actions" id="bohnanzaHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="diceThroneHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="orlojHeaderActions" style="display: none;"></div>
@@ -1685,11 +1696,13 @@
             <div id="nightNinjaPanel" class="hidden nn-panel"></div>
             <div id="explodingKittensPanel" class="hidden ek-panel"></div>
             <div id="noThanksPanel" class="hidden no-thanks-panel"></div>
+            <div id="aceOfSpadesPanel" class="hidden ace-of-spades-panel"></div>
             <div id="bohnanzaPanel" class="hidden"></div>
             <div id="pokemonAdventurePanel" class="hidden pokemon-adventure-panel"></div>
             <div id="diceThronePanel" class="hidden"></div>
             <div id="hivePanel" class="hidden hive-panel"></div>
             <div id="chrominoPanel" class="hidden chromino-panel"></div>
+            <div id="kumataPanel" class="hidden kumata-panel"></div>
             <div id="rummikubPanel" class="hidden"></div>
 
             <div id="semanticGuessPanel" class="hidden semantic-guess-panel"></div>
@@ -1822,6 +1835,7 @@
             <div id="projectLPanel" class="hidden"></div>
 
             <div id="factoryFunnerPanel" class="hidden"></div>
+            <div id="balatroPanel" class="hidden"></div>
             <div id="forNorthwoodPanel" class="hidden"></div>
             <div id="town77Panel" class="hidden"></div>
             <div id="seaSaltPaperPanel" class="hidden"></div>
@@ -1887,10 +1901,10 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=363" defer></script>
+  <script src="/static/game_assets.js?v=367" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v49" defer></script>
+  <script src="/static/games/shared.js?v=app_v50" defer></script>
   <script src="/static/games/shared_help.js?v=5" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
@@ -1918,6 +1932,7 @@
   <template id="nightNinjaDialog"></template>
   <template id="explodingKittensDialog"></template>
   <template id="noThanksDialog"></template>
+  <template id="aceOfSpadesDialog"></template>
   <template id="diceThroneDialog"></template>
   <template id="challengersDialog"></template>
   <template id="hiveDialog"></template>
@@ -1930,7 +1945,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v80" defer></script>
-  <script src="/static/room.js?v=app_v125" defer></script>
+  <script src="/static/app.js?v=app_v81" defer></script>
+  <script src="/static/room.js?v=app_v126" defer></script>
 </body>
 </html>

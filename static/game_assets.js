@@ -1,5 +1,13 @@
 // Game assets are fetched only when entering that game. Keep URLs versioned when assets change.
 const GAME_ASSETS = {
+  "ace_of_spades": {
+    "scripts": ["/static/games/ace_of_spades.js?v=1"],
+    "styles": ["/static/games/ace_of_spades.css?v=1"],
+    "markup": "/static/games/ace_of_spades.html?v=1",
+    "panel": "aceOfSpadesPanel",
+    "panelTitle": "♠️ 黑桃大牌客",
+    "header": "showAceOfSpadesHeaderActions"
+  },
   "sea_salt_paper": {
     "scripts": ["/static/games/sea_salt_paper.js?v=5"],
     "styles": ["/static/games/compact_help.css?v=1", "/static/games/sea_salt_paper.css?v=5"],
@@ -19,8 +27,8 @@ const GAME_ASSETS = {
     "panel": "farawayPanel", "panelTitle": "遥远之地", "header": "showFarawayHeaderActions"
   },
   "kingdomino": {
-    "scripts": ["/static/games/kingdomino.js?v=2"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/kingdomino.css?v=1"],
+    "scripts": ["/static/games/kingdomino.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/kingdomino.css?v=2"],
     "markup": "/static/games/kingdomino.html?v=1",
     "panel": "kingdominoPanel", "panelTitle": "多米诺王国", "header": "showKingdominoHeaderActions"
   },
@@ -844,6 +852,18 @@ const GAME_ASSETS = {
     "markup": "/static/games/turing_machine.html?v=2",
     "styleFragments": "/static/games/turing_machine.css?v=2"
   },
+  "kumata": {
+    "scripts": [
+      "/static/games/kumata.js?v=1"
+    ],
+    "styles": [
+      "/static/games/kumata.css?v=1"
+    ],
+    "panel": "kumataPanel",
+    "panelTitle": "🌴 库玛搭搭 · Kumata",
+    "header": "showKumataHeaderActions",
+    "markup": "/static/games/kumata.html?v=1"
+  },
   "kronologic": {
     "scripts": [
       "/static/games/kronologic.js?v=app_v5"
@@ -1394,6 +1414,14 @@ const GAME_ASSETS = {
     "panel": "bagOfChipsPanel",
     "panelTitle": "来包洋芋片",
     "header": "showBagOfChipsHeaderActions"
+  },
+  "balatro": {
+    "scripts": ["/static/games/balatro.js?v=1"],
+    "styles": ["/static/games/balatro.css?v=1"],
+    "markup": "/static/games/balatro.html?v=1",
+    "panel": "balatroPanel",
+    "panelTitle": "🃏 Balatro",
+    "header": "showBalatroHeaderActions"
   },
   "for_northwood": {
     "scripts": ["/static/games/for_northwood.js?v=3"],

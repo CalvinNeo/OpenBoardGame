@@ -1597,6 +1597,8 @@ function renderGameTypeFilters(games) {
 }
 
 const GAME_WEIGHT = {
+  balatro: null,
+  ace_of_spades: 2.2,
   sea_salt_paper: 1.50,
   coup: 1.41,
   faraway: 1.95,
@@ -1702,6 +1704,7 @@ const GAME_WEIGHT = {
   trekking_history: 1.76,
   turing_machine: 2.41,
   kronologic: 2.05,
+  kumata: 1.75,
   wandering_towers: 1.59,
   yahtzee: 1.17,
   fake_artist: 1.09,

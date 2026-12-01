@@ -2857,6 +2857,34 @@ async def on_room_cleanup_empty(sid, data=None):
     await _emit_room_list_update()
 
 
+@sio.on("game:preview")
+async def on_game_preview(sid, data):
+    # Optional non mutating preview hook implemented by some game modules.
+    session = SESSIONS.get(sid)
+    if not session:
+        return
+    room = _get_room(session.get("room_id"))
+    if not room or not room.game_state:
+        return
+    game_def = _get_game_definition(room.game_type)
+    preview = getattr(game_def.module, "preview_action", None) if game_def else None
+    if not callable(preview):
+        return
+    action = (data or {}).get("action")
+    if not isinstance(action, dict):
+        return
+    try:
+        result = preview(room.game_state, session.get("player_id"), action)
+    except Exception:
+        logger.exception("preview failed room=%s game=%s", room.room_id, room.game_type)
+        return
+    await sio.emit(
+        "game:preview",
+        {"room_id": room.room_id, "request_id": (data or {}).get("request_id"), "preview": result},
+        to=sid,
+    )
+
+
 @sio.on("game:action")
 async def on_game_action(sid, data):
     session = SESSIONS.get(sid)

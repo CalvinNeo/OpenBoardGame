@@ -1,0 +1,54 @@
+<template data-game-target="balatroHeaderActions" data-game-mode="contents">
+  <button id="balatroHelpBtn" type="button">Help</button>
+  <button id="balatroExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="balatroConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Balatro · Core edition</div>
+  <div class="row"><label for="balatroDeck">Deck</label><select id="balatroDeck"><option value="red">Red Deck · +1 discard</option><option value="blue">Blue Deck · +1 hand</option></select></div>
+</template>
+<template data-game-target="balatroPanel" data-game-mode="contents">
+  <div id="balatroLobby" class="balatro-lobby">
+    <div class="balatro-lobby-art" aria-hidden="true">♠️ <span>🃏</span> ♦️</div>
+    <h3>Every hand has potential.</h3>
+    <p>Core edition · 24 Jokers · 8 antes</p>
+    <p>Poker hands. Unlikely combinations. Eight antes.</p>
+    <p class="balatro-muted">Choose a deck in Room Control, then Start.</p>
+  </div>
+  <div id="balatroTable" class="hidden">
+    <div class="balatro-stats">
+      <div data-balatro-explain="ante" data-balatro-tip="ante" tabindex="0"><small>ANTE</small><strong id="balatroAnte"></strong></div>
+      <div data-balatro-explain="target" data-balatro-tip="target" tabindex="0"><small>TARGET</small><strong id="balatroTarget"></strong></div>
+      <div data-balatro-explain="score" data-balatro-tip="score" tabindex="0"><small>ROUND SCORE</small><strong id="balatroScore"></strong></div>
+      <div data-balatro-explain="money" data-balatro-tip="money" tabindex="0"><small>MONEY 💰</small><strong id="balatroMoney"></strong></div>
+    </div>
+    <section class="balatro-blind" aria-label="Current blind">
+      <div><span class="balatro-caption" id="balatroBlindCaption"></span><h3 id="balatroBlindTitle"></h3><p id="balatroBlindEffect"></p></div>
+      <div id="balatroBlindControls" class="balatro-inline"></div>
+      <progress id="balatroProgress" value="0" max="100" aria-label="Blind score progress"></progress>
+    </section>
+    <section class="balatro-rack-section" aria-label="Your Jokers">
+      <div class="balatro-caption-row"><h3>Jokers <span id="balatroJokerCount"></span></h3><span data-balatro-explain="jokers" data-balatro-tip="jokers" tabindex="0">🃏 Left → right</span></div>
+      <div id="balatroJokers" class="balatro-jokers"></div>
+      <div id="balatroJokerConfirm" class="balatro-confirm hidden"></div>
+    </section>
+    <section id="balatroReview" class="balatro-review hidden" aria-label="Blind settlement"></section>
+    <section id="balatroShop" class="hidden" aria-label="Shop">
+      <div class="balatro-caption-row"><h3>Shop</h3><div id="balatroShopControls" class="balatro-inline"></div></div>
+      <div id="balatroOffers" class="balatro-offers"></div>
+      <div id="balatroShopConfirm" class="balatro-confirm hidden"></div>
+    </section>
+    <section id="balatroHandSection" aria-label="Your hand">
+      <div class="balatro-caption-row"><h3>Your hand <span id="balatroHandCount"></span></h3><div class="balatro-inline"><button id="balatroSortRankBtn" type="button" data-balatro-explain="sort">Rank</button><button id="balatroSortSuitBtn" type="button" data-balatro-explain="sort">Suit</button></div></div>
+      <div id="balatroHand" class="balatro-hand"></div>
+      <div class="balatro-hand-footer">
+        <div id="balatroPreview" class="balatro-preview" role="status" aria-live="polite">Select up to 5 cards</div>
+        <div class="balatro-resources"><span id="balatroHands" data-balatro-explain="hands" data-balatro-tip="hands" tabindex="0"></span><span id="balatroDiscards" data-balatro-explain="discards" data-balatro-tip="discards" tabindex="0"></span><span id="balatroDeckCount" data-balatro-explain="deck" data-balatro-tip="deck" tabindex="0"></span></div>
+        <div class="balatro-play-controls"><button id="balatroPlayBtn" type="button" class="balatro-primary" data-balatro-explain="play">Play Hand</button><button id="balatroDiscardBtn" type="button" data-balatro-explain="discard">Discard</button></div>
+      </div>
+    </section>
+    <section id="balatroLastHand" class="balatro-last hidden" aria-label="Last hand score"></section>
+    <details class="balatro-reference"><summary>Poker hands &amp; levels</summary><div id="balatroLevels" class="balatro-levels"></div></details>
+    <details class="balatro-journal"><summary>Run journal</summary><div id="balatroHistory"></div><ol id="balatroLog"></ol></details>
+  </div>
+  <div id="balatroTooltip" class="balatro-tooltip hidden" role="tooltip"></div>
+</template>

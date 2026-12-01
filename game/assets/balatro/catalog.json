@@ -1,0 +1,51 @@
+{
+  "hands": {
+    "high_card": {"name": "High Card", "zh": "高牌", "chips": 5, "mult": 1, "chip_gain": 10, "mult_gain": 1, "planet": "Pluto"},
+    "pair": {"name": "Pair", "zh": "对子", "chips": 10, "mult": 2, "chip_gain": 15, "mult_gain": 1, "planet": "Mercury"},
+    "two_pair": {"name": "Two Pair", "zh": "两对", "chips": 20, "mult": 2, "chip_gain": 20, "mult_gain": 1, "planet": "Uranus"},
+    "three_kind": {"name": "Three of a Kind", "zh": "三条", "chips": 30, "mult": 3, "chip_gain": 20, "mult_gain": 2, "planet": "Venus"},
+    "straight": {"name": "Straight", "zh": "顺子", "chips": 30, "mult": 4, "chip_gain": 30, "mult_gain": 3, "planet": "Saturn"},
+    "flush": {"name": "Flush", "zh": "同花", "chips": 35, "mult": 4, "chip_gain": 15, "mult_gain": 2, "planet": "Jupiter"},
+    "full_house": {"name": "Full House", "zh": "葫芦", "chips": 40, "mult": 4, "chip_gain": 25, "mult_gain": 2, "planet": "Earth"},
+    "four_kind": {"name": "Four of a Kind", "zh": "四条", "chips": 60, "mult": 7, "chip_gain": 30, "mult_gain": 3, "planet": "Mars"},
+    "straight_flush": {"name": "Straight Flush", "zh": "同花顺", "chips": 100, "mult": 8, "chip_gain": 40, "mult_gain": 4, "planet": "Neptune"}
+  },
+  "jokers": {
+    "joker": {"name": "Joker", "zh": "小丑", "icon": "🃏", "cost": 2, "effect": "mult", "value": 4, "en": "+4 Mult.", "text_zh": "倍率 +4。"},
+    "greedy": {"name": "Greedy Joker", "zh": "贪婪小丑", "icon": "♦️", "cost": 5, "effect": "suit", "suit": "D", "value": 3, "en": "Each scoring Diamond (♦️) gives +3 Mult.", "text_zh": "每张计分的方块（♦️）使倍率 +3。"},
+    "lusty": {"name": "Lusty Joker", "zh": "色欲小丑", "icon": "♥️", "cost": 5, "effect": "suit", "suit": "H", "value": 3, "en": "Each scoring Heart (♥️) gives +3 Mult.", "text_zh": "每张计分的红桃（♥️）使倍率 +3。"},
+    "wrathful": {"name": "Wrathful Joker", "zh": "愤怒小丑", "icon": "♠️", "cost": 5, "effect": "suit", "suit": "S", "value": 3, "en": "Each scoring Spade (♠️) gives +3 Mult.", "text_zh": "每张计分的黑桃（♠️）使倍率 +3。"},
+    "gluttonous": {"name": "Gluttonous Joker", "zh": "暴食小丑", "icon": "♣️", "cost": 5, "effect": "suit", "suit": "C", "value": 3, "en": "Each scoring Club (♣️) gives +3 Mult.", "text_zh": "每张计分的梅花（♣️）使倍率 +3。"},
+    "jolly": {"name": "Jolly Joker", "zh": "开心小丑", "icon": "😄", "cost": 3, "effect": "contains_mult", "contains": "pair", "value": 8, "en": "+8 Mult if the played hand contains a Pair.", "text_zh": "打出的牌包含对子时，倍率 +8。"},
+    "zany": {"name": "Zany Joker", "zh": "古怪小丑", "icon": "🤪", "cost": 4, "effect": "contains_mult", "contains": "three_kind", "value": 12, "en": "+12 Mult if the played hand contains Three of a Kind.", "text_zh": "打出的牌包含三条时，倍率 +12。"},
+    "mad": {"name": "Mad Joker", "zh": "疯狂小丑", "icon": "😠", "cost": 4, "effect": "contains_mult", "contains": "two_pair", "value": 10, "en": "+10 Mult if the played hand contains Two Pair.", "text_zh": "打出的牌包含两对时，倍率 +10。"},
+    "crazy": {"name": "Crazy Joker", "zh": "狂乱小丑", "icon": "🌀", "cost": 4, "effect": "contains_mult", "contains": "straight", "value": 12, "en": "+12 Mult if the played hand contains a Straight.", "text_zh": "打出的牌包含顺子时，倍率 +12。"},
+    "droll": {"name": "Droll Joker", "zh": "滑稽小丑", "icon": "🎭", "cost": 4, "effect": "contains_mult", "contains": "flush", "value": 10, "en": "+10 Mult if the played hand contains a Flush.", "text_zh": "打出的牌包含同花时，倍率 +10。"},
+    "sly": {"name": "Sly Joker", "zh": "狡猾小丑", "icon": "🦊", "cost": 3, "effect": "contains_chips", "contains": "pair", "value": 50, "en": "+50 Chips if the played hand contains a Pair.", "text_zh": "打出的牌包含对子时，筹码 +50。"},
+    "wily": {"name": "Wily Joker", "zh": "诡计小丑", "icon": "🎩", "cost": 4, "effect": "contains_chips", "contains": "three_kind", "value": 100, "en": "+100 Chips if the played hand contains Three of a Kind.", "text_zh": "打出的牌包含三条时，筹码 +100。"},
+    "clever": {"name": "Clever Joker", "zh": "聪明小丑", "icon": "🧠", "cost": 4, "effect": "contains_chips", "contains": "two_pair", "value": 80, "en": "+80 Chips if the played hand contains Two Pair.", "text_zh": "打出的牌包含两对时，筹码 +80。"},
+    "devious": {"name": "Devious Joker", "zh": "阴险小丑", "icon": "🕵️", "cost": 4, "effect": "contains_chips", "contains": "straight", "value": 100, "en": "+100 Chips if the played hand contains a Straight.", "text_zh": "打出的牌包含顺子时，筹码 +100。"},
+    "crafty": {"name": "Crafty Joker", "zh": "精明小丑", "icon": "🎨", "cost": 4, "effect": "contains_chips", "contains": "flush", "value": 80, "en": "+80 Chips if the played hand contains a Flush.", "text_zh": "打出的牌包含同花时，筹码 +80。"},
+    "half": {"name": "Half Joker", "zh": "半张小丑", "icon": "🌗", "cost": 5, "effect": "half", "value": 20, "en": "+20 Mult if at most 3 cards were played.", "text_zh": "打出不超过 3 张牌时，倍率 +20。"},
+    "banner": {"name": "Banner", "zh": "旗帜", "icon": "🚩", "cost": 5, "effect": "banner", "value": 30, "en": "+30 Chips for each remaining discard.", "text_zh": "每剩余一次弃牌次数，筹码 +30。"},
+    "mystic": {"name": "Mystic Summit", "zh": "神秘山峰", "icon": "⛰️", "cost": 5, "effect": "mystic", "value": 15, "en": "+15 Mult when no discards remain.", "text_zh": "没有剩余弃牌次数时，倍率 +15。"},
+    "abstract": {"name": "Abstract Joker", "zh": "抽象小丑", "icon": "🖼️", "cost": 4, "effect": "abstract", "value": 3, "en": "+3 Mult for each owned Joker (🃏), including itself.", "text_zh": "每拥有一张小丑牌（🃏），倍率 +3，包含自身。"},
+    "blackboard": {"name": "Blackboard", "zh": "黑板", "icon": "⬛", "cost": 6, "effect": "blackboard", "value": 3, "en": "X3 Mult if every card left in hand is a Spade (♠️) or Club (♣️). An empty hand also qualifies.", "text_zh": "手中剩余的牌全部为黑桃（♠️）或梅花（♣️）时，倍率 ×3，空手也满足。"},
+    "fibonacci": {"name": "Fibonacci", "zh": "斐波那契", "icon": "🐚", "cost": 8, "effect": "fibonacci", "value": 8, "en": "Each scoring Ace, 2, 3, 5 or 8 gives +8 Mult.", "text_zh": "每张计分的 A、2、3、5、8 使倍率 +8。"},
+    "even": {"name": "Even Steven", "zh": "偶数史蒂文", "icon": "⚖️", "cost": 4, "effect": "even", "value": 4, "en": "Each scoring 2, 4, 6, 8 or 10 gives +4 Mult.", "text_zh": "每张计分的 2、4、6、8、10 使倍率 +4。"},
+    "odd": {"name": "Odd Todd", "zh": "奇数托德", "icon": "🎲", "cost": 4, "effect": "odd", "value": 31, "en": "Each scoring Ace, 3, 5, 7 or 9 gives +31 Chips.", "text_zh": "每张计分的 A、3、5、7、9 使筹码 +31。"},
+    "bus": {"name": "Ride the Bus", "zh": "搭乘巴士", "icon": "🚌", "cost": 6, "effect": "bus", "value": 1, "en": "Gains +1 Mult per consecutive hand without a scoring face card. A scoring Jack, Queen or King resets it to 0 before scoring.", "text_zh": "每连续打出不含计分人头牌的一手，累计倍率 +1。计分的 J、Q、K 会在本手计分前把累计倍率归零。"}
+  },
+  "bosses": {
+    "club": {"name": "The Club", "zh": "梅花", "en": "All Clubs (♣️) are debuffed. They still form hands but give no card Chips or card-triggered bonuses.", "text_zh": "所有梅花（♣️）失效。仍可组成牌型，但不提供卡牌筹码或卡牌触发加成。", "suit": "C"},
+    "goad": {"name": "The Goad", "zh": "尖刺", "en": "All Spades (♠️) are debuffed.", "text_zh": "所有黑桃（♠️）失效。", "suit": "S"},
+    "head": {"name": "The Head", "zh": "脑袋", "en": "All Hearts (♥️) are debuffed.", "text_zh": "所有红桃（♥️）失效。", "suit": "H"},
+    "window": {"name": "The Window", "zh": "窗户", "en": "All Diamonds (♦️) are debuffed.", "text_zh": "所有方块（♦️）失效。", "suit": "D"},
+    "water": {"name": "The Water", "zh": "水", "en": "Start this blind with 0 discards.", "text_zh": "本盲注没有弃牌次数。"},
+    "needle": {"name": "The Needle", "zh": "针", "en": "Only 1 hand for this blind. The target is the Small Blind target.", "text_zh": "本盲注只能出牌一次，目标分数等于小盲注。"},
+    "manacle": {"name": "The Manacle", "zh": "镣铐", "en": "Hand size is reduced by 1 during this blind.", "text_zh": "本盲注手牌上限减少 1 张。"},
+    "psychic": {"name": "The Psychic", "zh": "灵媒", "en": "Must play exactly 5 cards. Smaller plays are blocked instead of wasting a hand.", "text_zh": "必须打出 5 张牌。系统阻止不足 5 张的出牌，不消耗次数。"},
+    "wall": {"name": "The Wall", "zh": "墙壁", "en": "Extra large target: 4 times the Small Blind.", "text_zh": "目标分数为小盲注的 4 倍。"}
+  },
+  "ante_targets": [300, 800, 2000, 5000, 11000, 20000, 35000, 50000]
+}

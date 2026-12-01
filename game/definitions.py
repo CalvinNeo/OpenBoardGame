@@ -1,3 +1,5 @@
+from game.ace_of_spades import AceOfSpadesGame, ACTION_SCHEMA as ACE_OF_SPADES_ACTION_SCHEMA, CONFIG_SCHEMA as ACE_OF_SPADES_CONFIG_SCHEMA
+from game.balatro import BalatroGame, ACTION_SCHEMA as BALATRO_ACTION_SCHEMA, CONFIG_SCHEMA as BALATRO_CONFIG_SCHEMA
 from game.codenames import CodenamesGame, ACTION_SCHEMA as CODENAMES_ACTION_SCHEMA, CONFIG_SCHEMA as CODENAMES_CONFIG_SCHEMA
 from game.cockroach_poker import CockroachPokerGame, ACTION_SCHEMA as COCKROACH_POKER_ACTION_SCHEMA, CONFIG_SCHEMA as COCKROACH_POKER_CONFIG_SCHEMA
 from game.rummikub import RummikubGame, ACTION_SCHEMA as RUMMIKUB_ACTION_SCHEMA, CONFIG_SCHEMA as RUMMIKUB_CONFIG_SCHEMA
@@ -38,6 +40,7 @@ from game.coup import CoupGame, ACTION_SCHEMA as COUP_ACTION_SCHEMA, CONFIG_SCHE
 from game.faraway import FarawayGame, ACTION_SCHEMA as FARAWAY_ACTION_SCHEMA, CONFIG_SCHEMA as FARAWAY_CONFIG_SCHEMA
 from game.kingdomino import KingdominoGame, ACTION_SCHEMA as KINGDOMINO_ACTION_SCHEMA, CONFIG_SCHEMA as KINGDOMINO_CONFIG_SCHEMA
 from game.acquire import AcquireGame
+from game.kumata import KumataGame, ACTION_SCHEMA as KUMATA_ACTION_SCHEMA, CONFIG_SCHEMA as KUMATA_CONFIG_SCHEMA
 from game.registry import GameDefinition, register_game
 
 register_game(GameDefinition(
@@ -153,6 +156,22 @@ from game.take_time_data import ACTION_SCHEMA as TAKE_TIME_ACTION_SCHEMA, CONFIG
 from game.things_in_rings import ThingsInRingsGame
 from game.yahtzee import YahtzeeGame
 from game.town77 import Town77Game, ACTION_SCHEMA as TOWN77_ACTION_SCHEMA, CONFIG_SCHEMA as TOWN77_CONFIG_SCHEMA
+
+register_game(
+    GameDefinition(
+        game_id=BalatroGame.game_id,
+        name="Balatro",
+        name_zh="小丑牌",
+        min_players=1,
+        max_players=1,
+        turn_mode="turn",
+        action_schema=BALATRO_ACTION_SCHEMA,
+        config_schema=BALATRO_CONFIG_SCHEMA,
+        module=BalatroGame,
+        serialize=BalatroGame.serialize,
+        deserialize=BalatroGame.deserialize,
+    )
+)
 
 register_game(
     GameDefinition(
@@ -6797,5 +6816,37 @@ register_game(
         module=ForNorthwoodGame,
         serialize=ForNorthwoodGame.serialize,
         deserialize=ForNorthwoodGame.deserialize,
+    )
+)
+
+register_game(
+    GameDefinition(
+        game_id=AceOfSpadesGame.game_id,
+        name="Ace of Spades",
+        name_zh="黑桃大牌客",
+        min_players=AceOfSpadesGame.min_players,
+        max_players=AceOfSpadesGame.max_players,
+        turn_mode="turn",
+        action_schema=ACE_OF_SPADES_ACTION_SCHEMA,
+        config_schema=ACE_OF_SPADES_CONFIG_SCHEMA,
+        module=AceOfSpadesGame,
+        serialize=AceOfSpadesGame.serialize,
+        deserialize=AceOfSpadesGame.deserialize,
+    )
+)
+
+register_game(
+    GameDefinition(
+        game_id=KumataGame.game_id,
+        name="Kumata",
+        name_zh="库玛搭搭",
+        min_players=KumataGame.min_players,
+        max_players=KumataGame.max_players,
+        turn_mode="turn",
+        action_schema=KUMATA_ACTION_SCHEMA,
+        config_schema=KUMATA_CONFIG_SCHEMA,
+        module=KumataGame,
+        serialize=KumataGame.serialize,
+        deserialize=KumataGame.deserialize,
     )
 )

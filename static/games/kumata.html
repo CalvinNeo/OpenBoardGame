@@ -1,0 +1,37 @@
+<template data-game-target="kumataPanel" data-game-mode="contents">
+  <div class="kumata-status">
+    <span id="kumataTurn" class="kumata-turn" aria-live="polite">Waiting to start</span>
+    <span id="kumataHint" class="kumata-hint" role="status"></span>
+  </div>
+  <div class="kumata-layout">
+    <section class="kumata-board-area" aria-label="Jungle board">
+      <div id="kumataBoard" class="kumata-board" role="group" aria-label="Kumata board, six by six squares">
+        <div id="kumataCells" class="kumata-layer kumata-cells"></div>
+        <div id="kumataFrames" class="kumata-layer kumata-frames" aria-hidden="true"></div>
+        <div id="kumataGhost" class="kumata-layer kumata-ghost-layer" aria-hidden="true"></div>
+        <div id="kumataTargets" class="kumata-layer kumata-targets"></div>
+      </div>
+    </section>
+    <aside class="kumata-side">
+      <div id="kumataPlayers" class="kumata-players" aria-label="Players"></div>
+      <div class="kumata-reserve">
+        <div class="kumata-reserve-head">
+          <h3>Your reserve</h3>
+          <span id="kumataTotems" class="kumata-totems" tabindex="0" data-kumata-explain="totems"></span>
+        </div>
+        <div id="kumataReserve" class="kumata-reserve-row" aria-label="Your reserve dominoes"></div>
+        <div class="kumata-tools">
+          <button id="kumataRotate" type="button" data-kumata-explain="rotate" disabled>↻ Rotate</button>
+          <button id="kumataFlip" type="button" data-kumata-explain="flip" disabled>⇄ Flip</button>
+        </div>
+      </div>
+      <div id="kumataResult" class="kumata-result hidden" role="status"></div>
+      <details class="kumata-history">
+        <summary>Move history</summary>
+        <ol id="kumataLog" aria-label="Move history"></ol>
+      </details>
+    </aside>
+  </div>
+  <div id="kumataConfirm" class="kumata-confirm hidden" role="group" aria-label="Confirm"></div>
+  <div id="kumataTooltip" class="kumata-tooltip hidden" role="tooltip"></div>
+</template>

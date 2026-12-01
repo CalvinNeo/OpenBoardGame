@@ -15,6 +15,7 @@ from urllib.request import Request, urlopen
 
 GAME_URLS = {
     "sea_salt_paper": "https://boardgamegeek.com/boardgame/367220/sea-salt-and-paper",
+    "ace_of_spades": "https://boardgamegeek.com/boardgame/429861/ace-of-spades",
     "coup": "https://boardgamegeek.com/boardgame/131357/coup",
     "faraway": "https://boardgamegeek.com/boardgame/385761/faraway",
     "kingdomino": "https://boardgamegeek.com/boardgame/204583/kingdomino",
@@ -96,6 +97,7 @@ GAME_URLS = {
     "tacta": "https://boardgamegeek.com/boardgame/401636/tacta",
     "subtext": "https://boardgamegeek.com/boardgame/265684/subtext",
     "kronologic": "https://boardgamegeek.com/boardgame/402111/kronologic-paris-1920",
+    "kumata": "https://boardgamegeek.com/boardgame/458956/kumata",
     "a_feast_for_odin": "https://boardgamegeek.com/boardgame/177736/a-feast-for-odin",
     "dune_imperium": "https://boardgamegeek.com/boardgame/316554/dune-imperium",
     "mind_the_lines": "https://boardgamegeek.com/boardgame/419639/mind-the-lines",

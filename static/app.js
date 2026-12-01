@@ -279,6 +279,10 @@ function renderGameState(data) {
     if (typeof renderChrominoGameState === "function") renderChrominoGameState(data);
     return;
   }
+  if (gameType === "kumata") {
+    if (typeof window.renderKumataGameState === "function") window.renderKumataGameState(data);
+    return;
+  }
   if (gameType === "semantic_guess") {
     if (typeof renderSemanticGuessGameState === "function") renderSemanticGuessGameState(data);
     return;
@@ -365,6 +369,10 @@ function renderGameState(data) {
   }
   if (gameType === "dice_throne") {
     if (typeof renderDiceThroneGameState === "function") renderDiceThroneGameState(data);
+    return;
+  }
+  if (gameType === "ace_of_spades") {
+    if (typeof window.renderAceOfSpadesGameState === "function") window.renderAceOfSpadesGameState(data);
     return;
   }
   if (gameType === "no_thanks") {
@@ -777,6 +785,10 @@ function renderGameState(data) {
   }
   if (gameType === "bag_of_chips") {
     if (typeof renderBagOfChipsGameState === "function") renderBagOfChipsGameState(data);
+    return;
+  }
+  if (gameType === "balatro") {
+    if (typeof window.renderBalatroGameState === "function") window.renderBalatroGameState(data);
     return;
   }
   if (gameType === "for_northwood") {

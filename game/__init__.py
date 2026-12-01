@@ -1,3 +1,5 @@
+from game.ace_of_spades import AceOfSpadesGame
+from game.balatro import BalatroGame
 from game.codenames import CodenamesGame
 from game.thats_life import ThatsLifeGame
 from game.marrakech import MarrakechGame
@@ -76,6 +78,7 @@ from game.grand_austria_hotel import GrandAustriaHotelGame
 from game.orloj import OrlojGame
 from game.kobayakawa import KobayakawaGame
 from game.kronologic import KronologicGame
+from game.kumata import KumataGame
 from game.lost_code import LostCodeGame
 from game.love_letter import LoveLetterGame
 from game.manila import ManilaGame
@@ -214,6 +217,7 @@ __all__ = [
     "OrlojGame",
     "KobayakawaGame",
     "KronologicGame",
+    "KumataGame",
     "LostCodeGame",
     "LoveLetterGame",
     "ManilaGame",
@@ -265,6 +269,8 @@ __all__ = [
     "RummikubGame",
     "MushroomPickingGame",
     "FindDiffGame",
+    "AceOfSpadesGame",
+    "BalatroGame",
     "FactoryFunnerGame",
     "ForNorthwoodGame",
     "WerewolfGame",

@@ -41,6 +41,8 @@ function emitRoomStart() {
     payload.config = getThatsLifeConfig();
   } else if (currentGameType === "machi_koro" && typeof getMachiKoroConfig === "function") {
     payload.config = getMachiKoroConfig();
+  } else if (currentGameType === "balatro" && typeof window.getBalatroConfig === "function") {
+    payload.config = window.getBalatroConfig();
   } else if (currentGameType === "for_northwood" && typeof getForNorthwoodConfig === "function") {
     payload.config = getForNorthwoodConfig();
   } else if (currentGameType === "rummikub" && typeof getRummikubConfig === "function") {
@@ -261,6 +263,9 @@ function emitRoomStart() {
   }
   if (currentGameType === "dare_words" && typeof getDareWordsConfig === "function") {
     payload.config = getDareWordsConfig();
+  }
+  if (currentGameType === "ace_of_spades" && typeof window.getAceOfSpadesConfig === "function") {
+    payload.config = window.getAceOfSpadesConfig();
   }
   sendRoomRequest("room:start", payload, "Starting game...");
 }

@@ -6,6 +6,7 @@ from typing import FrozenSet
 # in game modules. Random/first-legal bots and simple fixed-threshold policies
 # are deliberately unmarked. Update this set when a game's strategy changes.
 STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
+    "balatro",
     "sea_salt_paper",
     "coup",
     "faraway",
@@ -71,6 +72,7 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "istanbul",
     "kobayakawa",
     "kronologic",
+    "kumata",
     "las_vegas",
     "love_letter",
     "mall_of_horror",

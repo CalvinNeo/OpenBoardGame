@@ -1,0 +1,1170 @@
+{
+  "_comment": "Enemy card data for Ace of Spades (黑桃大牌客). source: rulebook = printed in the official rulebook, video = read from a review video (frame text may be imperfect), designed = created for this implementation because the original text could not be verified.",
+  "cards": [
+    {
+      "id": "vulture",
+      "number": 0,
+      "suit": "S",
+      "life": 5,
+      "source": "rulebook",
+      "name": {
+        "zh": "秃鹫",
+        "en": "Vulture"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "value_shift",
+        "params": {
+          "n": 2
+        },
+        "text": {
+          "zh": "本回合打出的牌里，可以把 1 张牌的点数 +2 或 −2。",
+          "en": "Add or subtract 2 to the value of one card in the hand you play this turn."
+        }
+      }
+    },
+    {
+      "id": "scorpion",
+      "number": 0,
+      "suit": "H",
+      "life": 5,
+      "source": "rulebook",
+      "name": {
+        "zh": "蝎子",
+        "en": "Scorpion"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "suit_change_rank",
+        "params": {
+          "rank": 7
+        },
+        "text": {
+          "zh": "本回合打出的牌里，可以把任意一张 7 改成任意花色。",
+          "en": "Change the suit of any 7 in the hand you play this turn."
+        }
+      }
+    },
+    {
+      "id": "coyote",
+      "number": 0,
+      "suit": "D",
+      "life": 5,
+      "source": "video",
+      "name": {
+        "zh": "郊狼",
+        "en": "Coyote"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "suit_change_any",
+        "params": {},
+        "text": {
+          "zh": "本回合打出的牌里，可以把 1 张牌改成任意花色。",
+          "en": "Change the suit of one card in the hand you play this turn."
+        }
+      }
+    },
+    {
+      "id": "undertaker",
+      "number": 0,
+      "suit": "C",
+      "life": 5,
+      "source": "video",
+      "name": {
+        "zh": "掘墓人",
+        "en": "Undertaker"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "value_set",
+        "params": {
+          "values": [
+            2,
+            3
+          ]
+        },
+        "text": {
+          "zh": "本回合打出的牌里，可以把 1 张牌的点数改成 2 或 3。",
+          "en": "Set the value of one card in the hand you play this turn to 2 or 3."
+        }
+      }
+    },
+    {
+      "id": "warrior",
+      "number": 1,
+      "suit": "S",
+      "life": 7,
+      "source": "rulebook",
+      "name": {
+        "zh": "战士",
+        "en": "Warrior"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "suit_fixed",
+        "params": {
+          "suit": "S",
+          "to": "C"
+        },
+        "text": {
+          "zh": "本回合打出的牌里，黑桃视为梅花。",
+          "en": "Spades in the hand you play this turn count as Clubs."
+        }
+      }
+    },
+    {
+      "id": "sailor",
+      "number": 1,
+      "suit": "H",
+      "life": 7,
+      "source": "video",
+      "name": {
+        "zh": "水兵",
+        "en": "Sailor"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "suit_fixed",
+        "params": {
+          "suit": "S",
+          "to": "H"
+        },
+        "text": {
+          "zh": "本回合打出的牌里，黑桃视为红桃。",
+          "en": "Spades in the hand you play this turn count as Hearts."
+        }
+      }
+    },
+    {
+      "id": "crow",
+      "number": 1,
+      "suit": "D",
+      "life": 7,
+      "source": "video",
+      "name": {
+        "zh": "掠鸦之徒",
+        "en": "Crow"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "suit_fixed",
+        "params": {
+          "suit": "H",
+          "to": "C"
+        },
+        "text": {
+          "zh": "本回合打出的牌里，红桃视为梅花。",
+          "en": "Hearts in the hand you play this turn count as Clubs."
+        }
+      }
+    },
+    {
+      "id": "outlaw",
+      "number": 1,
+      "suit": "C",
+      "life": 7,
+      "source": "designed",
+      "name": {
+        "zh": "亡命徒",
+        "en": "Outlaw"
+      },
+      "bonus": {
+        "timing": "instant",
+        "effect": "recover",
+        "params": {
+          "n": 1
+        },
+        "text": {
+          "zh": "从弃牌堆拿 1 张牌回到手牌。",
+          "en": "Take 1 card from the discard pile back into your hand."
+        }
+      }
+    },
+    {
+      "id": "calamity_jane",
+      "number": 2,
+      "suit": "S",
+      "life": 10,
+      "source": "video",
+      "name": {
+        "zh": "灾星简",
+        "en": "Calamity Jane"
+      },
+      "penalty": {
+        "effect": "combo_immune",
+        "params": {
+          "combo": "pair"
+        },
+        "text": {
+          "zh": "免疫对子：只含一个对子的牌型对她不造成伤害，两对和葫芦照常。",
+          "en": "Immune to a single Pair: a hand whose only combination is one Pair deals no damage, Two Pair and Full House still count."
+        }
+      },
+      "bonus": {
+        "timing": "permanent",
+        "effect": "combo_set",
+        "params": {
+          "combo": "pair",
+          "n": 3
+        },
+        "text": {
+          "zh": "永久：对子改为 3 点伤害。",
+          "en": "Permanent: a Pair deals 3 damage instead of 1."
+        }
+      }
+    },
+    {
+      "id": "bandit",
+      "number": 2,
+      "suit": "H",
+      "life": 10,
+      "source": "video",
+      "name": {
+        "zh": "强盗",
+        "en": "Bandit"
+      },
+      "penalty": {
+        "effect": "combo_immune",
+        "params": {
+          "combo": "two_pair"
+        },
+        "text": {
+          "zh": "免疫两对：两对对他不造成伤害。",
+          "en": "Immune to Two Pair: a Two Pair deals no damage."
+        }
+      },
+      "bonus": {
+        "timing": "permanent",
+        "effect": "combo_set",
+        "params": {
+          "combo": "two_pair",
+          "n": 4
+        },
+        "text": {
+          "zh": "永久：两对改为 4 点伤害。",
+          "en": "Permanent: a Two Pair deals 4 damage instead of 2."
+        }
+      }
+    },
+    {
+      "id": "wolf",
+      "number": 2,
+      "suit": "D",
+      "life": 10,
+      "source": "video",
+      "name": {
+        "zh": "恶狼",
+        "en": "Wolf"
+      },
+      "penalty": {
+        "effect": "combo_immune",
+        "params": {
+          "combo": "three_kind"
+        },
+        "text": {
+          "zh": "免疫三条：三条对它不造成伤害，葫芦照常。",
+          "en": "Immune to Three of a Kind: a Three of a Kind deals no damage, a Full House still counts."
+        }
+      },
+      "bonus": {
+        "timing": "permanent",
+        "effect": "combo_set",
+        "params": {
+          "combo": "three_kind",
+          "n": 5
+        },
+        "text": {
+          "zh": "永久：三条改为 5 点伤害。",
+          "en": "Permanent: a Three of a Kind deals 5 damage instead of 3."
+        }
+      }
+    },
+    {
+      "id": "billy_the_kid",
+      "number": 2,
+      "suit": "C",
+      "life": 10,
+      "source": "video",
+      "name": {
+        "zh": "比利小子",
+        "en": "Billy the Kid"
+      },
+      "penalty": {
+        "effect": "combo_immune",
+        "params": {
+          "combo": "straight"
+        },
+        "text": {
+          "zh": "免疫顺子：顺子对他不造成伤害，同花顺照常。",
+          "en": "Immune to Straights: a Straight deals no damage, a Straight Flush still counts."
+        }
+      },
+      "bonus": {
+        "timing": "permanent",
+        "effect": "combo_set",
+        "params": {
+          "combo": "straight",
+          "n": 6
+        },
+        "text": {
+          "zh": "永久：顺子改为 6 点伤害。",
+          "en": "Permanent: a Straight deals 6 damage instead of 4."
+        }
+      }
+    },
+    {
+      "id": "gold_digger",
+      "number": 3,
+      "suit": "S",
+      "life": 12,
+      "source": "rulebook",
+      "name": {
+        "zh": "淘金者",
+        "en": "Gold Digger"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "suit_wild",
+        "params": {
+          "suit": "S"
+        },
+        "text": {
+          "zh": "本回合打出的牌里，黑桃视为任意花色。",
+          "en": "Spades in the hand you play this turn count as any suit."
+        }
+      }
+    },
+    {
+      "id": "prospector",
+      "number": 3,
+      "suit": "H",
+      "life": 12,
+      "source": "video",
+      "name": {
+        "zh": "探矿者",
+        "en": "Prospector"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "suit_fixed",
+        "params": {
+          "suit": "D",
+          "to": "S"
+        },
+        "text": {
+          "zh": "本回合打出的牌里，方块视为黑桃。",
+          "en": "Diamonds in the hand you play this turn count as Spades."
+        }
+      }
+    },
+    {
+      "id": "tailor",
+      "number": 3,
+      "suit": "D",
+      "life": 12,
+      "source": "video",
+      "name": {
+        "zh": "裁缝",
+        "en": "Tailor"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "j_hand_size",
+        "params": {
+          "rank": 11
+        },
+        "text": {
+          "zh": "本回合打出的牌里每有 1 张 J，本场对决的手牌上限 +1。",
+          "en": "For each Jack in the hand you play this turn, your hand size grows by 1 for this duel."
+        }
+      }
+    },
+    {
+      "id": "gambler",
+      "number": 3,
+      "suit": "C",
+      "life": 12,
+      "source": "designed",
+      "name": {
+        "zh": "赌徒",
+        "en": "Gambler"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "straight_gap",
+        "params": {},
+        "text": {
+          "zh": "本回合的顺子可以跳过 1 个点数。",
+          "en": "This turn a Straight may skip one value."
+        }
+      }
+    },
+    {
+      "id": "gunslinger",
+      "number": 4,
+      "suit": "S",
+      "life": 15,
+      "source": "designed",
+      "name": {
+        "zh": "快枪手",
+        "en": "Gunslinger"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "combo_plus",
+        "params": {
+          "combo": "three_kind",
+          "n": 2
+        },
+        "text": {
+          "zh": "本回合三条伤害 +2。",
+          "en": "This turn a Three of a Kind deals 2 extra damage."
+        }
+      }
+    },
+    {
+      "id": "snake_oil",
+      "number": 4,
+      "suit": "H",
+      "life": 15,
+      "source": "designed",
+      "name": {
+        "zh": "卖假药的",
+        "en": "Snake Oil Salesman"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "value_shift",
+        "params": {
+          "n": 1
+        },
+        "text": {
+          "zh": "本回合打出的牌里，可以把 1 张牌的点数 +1 或 −1。",
+          "en": "Add or subtract 1 to the value of one card in the hand you play this turn."
+        }
+      }
+    },
+    {
+      "id": "bank_robber",
+      "number": 4,
+      "suit": "D",
+      "life": 15,
+      "source": "designed",
+      "name": {
+        "zh": "劫匪",
+        "en": "Bank Robber"
+      },
+      "bonus": {
+        "timing": "instant",
+        "effect": "recover",
+        "params": {
+          "n": 2
+        },
+        "text": {
+          "zh": "从弃牌堆拿 2 张牌回到手牌。",
+          "en": "Take 2 cards from the discard pile back into your hand."
+        }
+      }
+    },
+    {
+      "id": "preacher",
+      "number": 4,
+      "suit": "C",
+      "life": 15,
+      "source": "designed",
+      "name": {
+        "zh": "牧师",
+        "en": "Preacher"
+      },
+      "bonus": {
+        "timing": "instant",
+        "effect": "hands_plus",
+        "params": {
+          "n": 1
+        },
+        "text": {
+          "zh": "子弹 +1。",
+          "en": "Increase your Hands dial by 1."
+        }
+      }
+    },
+    {
+      "id": "judge",
+      "number": 5,
+      "suit": "S",
+      "life": 20,
+      "source": "designed",
+      "name": {
+        "zh": "法官",
+        "en": "Judge"
+      },
+      "penalty": {
+        "effect": "no_suit",
+        "params": {
+          "suit": "H"
+        },
+        "text": {
+          "zh": "与他对决时，牌型里不能用红桃。",
+          "en": "While dueling him, Hearts cannot be part of your combination."
+        }
+      },
+      "bonus": {
+        "timing": "permanent",
+        "effect": "suit_bonus",
+        "params": {
+          "suit": "H",
+          "n": 2
+        },
+        "text": {
+          "zh": "永久：牌型里每张红桃 +2 伤害。",
+          "en": "Permanent: each Heart in your combination deals 2 extra damage."
+        }
+      }
+    },
+    {
+      "id": "sheriff",
+      "number": 5,
+      "suit": "H",
+      "life": 20,
+      "source": "rulebook",
+      "name": {
+        "zh": "警长",
+        "en": "Sheriff"
+      },
+      "penalty": {
+        "effect": "no_rank",
+        "params": {
+          "rank": 13
+        },
+        "text": {
+          "zh": "与他对决时，牌型里不能用 K。",
+          "en": "While dueling him, Kings cannot be part of your combination."
+        }
+      },
+      "bonus": {
+        "timing": "permanent",
+        "effect": "rank_bonus",
+        "params": {
+          "rank": 13,
+          "n": 3
+        },
+        "text": {
+          "zh": "永久：牌型里的 K 改为 +3 伤害。",
+          "en": "Permanent: each King in your combination deals 3 extra damage."
+        }
+      }
+    },
+    {
+      "id": "butcher",
+      "number": 5,
+      "suit": "D",
+      "life": 20,
+      "source": "video",
+      "name": {
+        "zh": "屠夫",
+        "en": "Butcher"
+      },
+      "penalty": {
+        "effect": "no_rank",
+        "params": {
+          "rank": 12
+        },
+        "text": {
+          "zh": "与他对决时，牌型里不能用 Q。",
+          "en": "While dueling him, Queens cannot be part of your combination."
+        }
+      },
+      "bonus": {
+        "timing": "permanent",
+        "effect": "rank_bonus",
+        "params": {
+          "rank": 12,
+          "n": 3
+        },
+        "text": {
+          "zh": "永久：牌型里的 Q 改为 +3 伤害。",
+          "en": "Permanent: each Queen in your combination deals 3 extra damage."
+        }
+      }
+    },
+    {
+      "id": "berserker",
+      "number": 5,
+      "suit": "C",
+      "life": 20,
+      "source": "video",
+      "name": {
+        "zh": "狂徒",
+        "en": "Berserker"
+      },
+      "penalty": {
+        "effect": "no_rank",
+        "params": {
+          "rank": 8
+        },
+        "text": {
+          "zh": "与他对决时，牌型里不能用 8。",
+          "en": "While dueling him, 8s cannot be part of your combination."
+        }
+      },
+      "bonus": {
+        "timing": "permanent",
+        "effect": "rank_bonus",
+        "params": {
+          "rank": 8,
+          "n": 3
+        },
+        "text": {
+          "zh": "永久：牌型里每张 8 +3 伤害。",
+          "en": "Permanent: each 8 in your combination deals 3 extra damage."
+        }
+      }
+    },
+    {
+      "id": "missionary",
+      "number": 6,
+      "suit": "S",
+      "life": 22,
+      "source": "video",
+      "name": {
+        "zh": "传教士",
+        "en": "Missionary"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "combo_plus",
+        "params": {
+          "combo": "flush",
+          "n": 2
+        },
+        "text": {
+          "zh": "本回合同花伤害 +2。",
+          "en": "This turn a Flush deals 2 extra damage."
+        }
+      }
+    },
+    {
+      "id": "stagecoach",
+      "number": 6,
+      "suit": "H",
+      "life": 22,
+      "source": "designed",
+      "name": {
+        "zh": "驿车夫",
+        "en": "Stagecoach Driver"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "suit_fixed",
+        "params": {
+          "suit": "D",
+          "to": "H"
+        },
+        "text": {
+          "zh": "本回合打出的牌里，方块视为红桃。",
+          "en": "Diamonds in the hand you play this turn count as Hearts."
+        }
+      }
+    },
+    {
+      "id": "telegraph",
+      "number": 6,
+      "suit": "D",
+      "life": 22,
+      "source": "designed",
+      "name": {
+        "zh": "电报员",
+        "en": "Telegraph Operator"
+      },
+      "bonus": {
+        "timing": "instant",
+        "effect": "draw",
+        "params": {
+          "n": 3
+        },
+        "text": {
+          "zh": "立即多抽 3 张牌。",
+          "en": "Draw 3 extra cards."
+        }
+      }
+    },
+    {
+      "id": "medicine_man",
+      "number": 6,
+      "suit": "C",
+      "life": 22,
+      "source": "designed",
+      "name": {
+        "zh": "巫医",
+        "en": "Medicine Man"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "face_plus",
+        "params": {
+          "n": 2
+        },
+        "text": {
+          "zh": "本回合牌型里的每张人头牌改为 +2 伤害。",
+          "en": "This turn each face card in your combination deals 2 extra damage."
+        }
+      }
+    },
+    {
+      "id": "voodoo_baron",
+      "number": 7,
+      "suit": "S",
+      "life": 25,
+      "source": "rulebook",
+      "name": {
+        "zh": "伏都男爵",
+        "en": "Voodoo Baron"
+      },
+      "bonus": {
+        "timing": "instant",
+        "effect": "recharge_plus",
+        "params": {
+          "n": 1
+        },
+        "text": {
+          "zh": "装填 +1。",
+          "en": "Increase your Discards dial by 1."
+        }
+      }
+    },
+    {
+      "id": "kingpin",
+      "number": 7,
+      "suit": "H",
+      "life": 25,
+      "source": "designed",
+      "name": {
+        "zh": "黑帮老大",
+        "en": "Underworld Kingpin"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "combo_plus",
+        "params": {
+          "combo": "full_house",
+          "n": 3
+        },
+        "text": {
+          "zh": "本回合葫芦伤害 +3。",
+          "en": "This turn a Full House deals 3 extra damage."
+        }
+      }
+    },
+    {
+      "id": "ghost_mayor",
+      "number": 7,
+      "suit": "D",
+      "life": 25,
+      "source": "designed",
+      "name": {
+        "zh": "鬼镇镇长",
+        "en": "Ghost Town Mayor"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "suit_change_rank",
+        "params": {
+          "rank": 10
+        },
+        "text": {
+          "zh": "本回合打出的牌里，可以把任意一张 10 改成任意花色。",
+          "en": "Change the suit of any 10 in the hand you play this turn."
+        }
+      }
+    },
+    {
+      "id": "grave_robber",
+      "number": 7,
+      "suit": "C",
+      "life": 25,
+      "source": "designed",
+      "name": {
+        "zh": "盗墓贼",
+        "en": "Grave Robber"
+      },
+      "bonus": {
+        "timing": "instant",
+        "effect": "recover",
+        "params": {
+          "n": 3
+        },
+        "text": {
+          "zh": "从弃牌堆拿 3 张牌回到手牌。",
+          "en": "Take 3 cards from the discard pile back into your hand."
+        }
+      }
+    },
+    {
+      "id": "spirit_of_the_game",
+      "number": 8,
+      "suit": "S",
+      "life": 30,
+      "source": "rulebook",
+      "name": {
+        "zh": "牌局之灵",
+        "en": "Spirit of the Game"
+      },
+      "penalty": {
+        "effect": "no_suit",
+        "params": {
+          "suit": "D"
+        },
+        "text": {
+          "zh": "与他对决时，牌型里不能用方块。",
+          "en": "While dueling him, Diamonds cannot be part of your combination."
+        }
+      },
+      "bonus": {
+        "timing": "permanent",
+        "effect": "suit_bonus",
+        "params": {
+          "suit": "D",
+          "n": 2
+        },
+        "text": {
+          "zh": "永久：牌型里每张方块 +2 伤害。",
+          "en": "Permanent: each Diamond in your combination deals 2 extra damage."
+        }
+      }
+    },
+    {
+      "id": "chimney_fiend",
+      "number": 8,
+      "suit": "H",
+      "life": 30,
+      "source": "video",
+      "name": {
+        "zh": "烟囱怪",
+        "en": "Chimney Fiend"
+      },
+      "penalty": {
+        "effect": "no_suit",
+        "params": {
+          "suit": "C"
+        },
+        "text": {
+          "zh": "与他对决时，牌型里不能用梅花。",
+          "en": "While dueling him, Clubs cannot be part of your combination."
+        }
+      },
+      "bonus": {
+        "timing": "permanent",
+        "effect": "suit_bonus",
+        "params": {
+          "suit": "C",
+          "n": 2
+        },
+        "text": {
+          "zh": "永久：牌型里每张梅花 +2 伤害。",
+          "en": "Permanent: each Club in your combination deals 2 extra damage."
+        }
+      }
+    },
+    {
+      "id": "hells_sheriff",
+      "number": 8,
+      "suit": "D",
+      "life": 30,
+      "source": "designed",
+      "name": {
+        "zh": "地狱警长",
+        "en": "Hell's Sheriff"
+      },
+      "penalty": {
+        "effect": "no_rank",
+        "params": {
+          "rank": 11
+        },
+        "text": {
+          "zh": "与他对决时，牌型里不能用 J。",
+          "en": "While dueling him, Jacks cannot be part of your combination."
+        }
+      },
+      "bonus": {
+        "timing": "permanent",
+        "effect": "rank_bonus",
+        "params": {
+          "rank": 11,
+          "n": 3
+        },
+        "text": {
+          "zh": "永久：牌型里的 J 改为 +3 伤害。",
+          "en": "Permanent: each Jack in your combination deals 3 extra damage."
+        }
+      }
+    },
+    {
+      "id": "vulture_queen",
+      "number": 8,
+      "suit": "C",
+      "life": 30,
+      "source": "designed",
+      "name": {
+        "zh": "秃鹫女王",
+        "en": "Vulture Queen"
+      },
+      "penalty": {
+        "effect": "combo_immune",
+        "params": {
+          "combo": "flush"
+        },
+        "text": {
+          "zh": "免疫同花：同花对她不造成伤害，同花顺照常。",
+          "en": "Immune to Flushes: a Flush deals no damage, a Straight Flush still counts."
+        }
+      },
+      "bonus": {
+        "timing": "permanent",
+        "effect": "combo_set",
+        "params": {
+          "combo": "flush",
+          "n": 7
+        },
+        "text": {
+          "zh": "永久：同花改为 7 点伤害。",
+          "en": "Permanent: a Flush deals 7 damage instead of 5."
+        }
+      }
+    },
+    {
+      "id": "three_gunmen",
+      "number": 9,
+      "suit": "S",
+      "life": 35,
+      "source": "video",
+      "name": {
+        "zh": "三枪客",
+        "en": "Three Gunmen"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "rank_bonus",
+        "params": {
+          "rank": 3,
+          "n": 2
+        },
+        "text": {
+          "zh": "本回合牌型里每张 3 +2 伤害。",
+          "en": "This turn each 3 in your combination deals 2 extra damage."
+        }
+      }
+    },
+    {
+      "id": "apprentice",
+      "number": 9,
+      "suit": "H",
+      "life": 35,
+      "source": "designed",
+      "name": {
+        "zh": "死灵学徒",
+        "en": "Necromancer's Apprentice"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "combo_plus",
+        "params": {
+          "combo": "four_kind",
+          "n": 4
+        },
+        "text": {
+          "zh": "本回合四条伤害 +4。",
+          "en": "This turn a Four of a Kind deals 4 extra damage."
+        }
+      }
+    },
+    {
+      "id": "hellhound",
+      "number": 9,
+      "suit": "D",
+      "life": 35,
+      "source": "designed",
+      "name": {
+        "zh": "地狱犬",
+        "en": "Hellhound"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "damage_plus",
+        "params": {
+          "n": 5
+        },
+        "text": {
+          "zh": "本回合打出的牌伤害 +5。",
+          "en": "The hand you play this turn deals 5 extra damage."
+        }
+      }
+    },
+    {
+      "id": "wraith",
+      "number": 9,
+      "suit": "C",
+      "life": 35,
+      "source": "designed",
+      "name": {
+        "zh": "怨灵",
+        "en": "Wraith"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "suit_wild",
+        "params": {
+          "suit": "C"
+        },
+        "text": {
+          "zh": "本回合打出的牌里，梅花视为任意花色。",
+          "en": "Clubs in the hand you play this turn count as any suit."
+        }
+      }
+    },
+    {
+      "id": "sharon",
+      "number": 10,
+      "suit": "S",
+      "life": 40,
+      "source": "rulebook",
+      "name": {
+        "zh": "莎伦",
+        "en": "Sharon"
+      },
+      "bonus": {
+        "timing": "instant",
+        "effect": "joker_to_deck",
+        "params": {},
+        "text": {
+          "zh": "弃掉 1 张未使用的一次性奖励卡，把小丑牌洗进扑克牌堆。",
+          "en": "Discard an unused one-time bonus card to shuffle the Joker into the Poker deck."
+        }
+      }
+    },
+    {
+      "id": "john",
+      "number": 10,
+      "suit": "H",
+      "life": 40,
+      "source": "video",
+      "name": {
+        "zh": "约翰",
+        "en": "John"
+      },
+      "bonus": {
+        "timing": "instant",
+        "effect": "joker_to_hand",
+        "params": {},
+        "text": {
+          "zh": "把小丑牌直接放进你的手牌。",
+          "en": "Put the Joker straight into your hand."
+        }
+      }
+    },
+    {
+      "id": "lieutenant",
+      "number": 10,
+      "suit": "D",
+      "life": 40,
+      "source": "designed",
+      "name": {
+        "zh": "副手",
+        "en": "Overkill's Lieutenant"
+      },
+      "bonus": {
+        "timing": "instant",
+        "effect": "hands_plus",
+        "params": {
+          "n": 2
+        },
+        "text": {
+          "zh": "子弹 +2。",
+          "en": "Increase your Hands dial by 2."
+        }
+      }
+    },
+    {
+      "id": "grave_warden",
+      "number": 10,
+      "suit": "C",
+      "life": 40,
+      "source": "designed",
+      "name": {
+        "zh": "墓地守卫",
+        "en": "Grave Warden"
+      },
+      "bonus": {
+        "timing": "hand",
+        "effect": "combo_plus",
+        "params": {
+          "combo": "straight_flush",
+          "n": 5
+        },
+        "text": {
+          "zh": "本回合同花顺伤害 +5。",
+          "en": "This turn a Straight Flush deals 5 extra damage."
+        }
+      }
+    }
+  ],
+  "bosses": [
+    {
+      "id": "lord_overkill_easy",
+      "difficulty": "easy",
+      "life": 50,
+      "source": "video",
+      "name": {
+        "zh": "Lord Overkill",
+        "en": "Lord Overkill"
+      },
+      "condition": null,
+      "condition_text": null
+    },
+    {
+      "id": "lord_overkill_normal",
+      "difficulty": "normal",
+      "life": 50,
+      "source": "video",
+      "name": {
+        "zh": "Lord Overkill",
+        "en": "Lord Overkill"
+      },
+      "condition": "ace_of_spades_once",
+      "condition_text": {
+        "zh": "你至少要有一次牌型组合包含黑桃 A（♠️A）。黑桃 A 会被困在他身上，不会进入弃牌堆。",
+        "en": "At least one of your combinations must contain the Ace of Spades (♠️A). The Ace of Spades is trapped on him and never reaches the discard pile."
+      }
+    },
+    {
+      "id": "lord_overkill_hard",
+      "difficulty": "hard",
+      "life": 50,
+      "source": "rulebook",
+      "name": {
+        "zh": "Lord Overkill",
+        "en": "Lord Overkill"
+      },
+      "condition": "ace_of_spades_final",
+      "condition_text": {
+        "zh": "击败他的最后一手牌，牌型组合里必须包含黑桃 A（♠️A），小丑牌可以充当。",
+        "en": "The scoring combination of the hand that defeats him must contain the Ace of Spades (♠️A); the Joker may stand in for it."
+      }
+    },
+    {
+      "id": "lord_overkill_nightmare",
+      "difficulty": "nightmare",
+      "life": 50,
+      "source": "video",
+      "name": {
+        "zh": "Lord Overkill",
+        "en": "Lord Overkill"
+      },
+      "condition": "ace_of_spades_final_natural",
+      "condition_text": {
+        "zh": "击败他的最后一手牌，牌型组合里必须包含真正的黑桃 A（♠️A），小丑牌和奖励都不能把它变出来。",
+        "en": "The scoring combination of the hand that defeats him must contain the real Ace of Spades (♠️A); neither the Joker nor a bonus may stand in for it."
+      }
+    }
+  ]
+}

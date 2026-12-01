@@ -1,0 +1,111 @@
+<template data-game-target="aceOfSpadesConfigBox" data-game-mode="contents">
+  <div class="game-config-title">♠️ Ace of Spades · 黑桃大牌客</div>
+  <div class="ace-of-spades-config-row">
+    <label for="aceOfSpadesDifficulty">Difficulty</label>
+    <select id="aceOfSpadesDifficulty">
+      <option value="easy">Easy · 简单</option>
+      <option value="normal" selected>Normal · 普通</option>
+      <option value="hard">Hard · 困难</option>
+      <option value="nightmare">Nightmare · 噩梦</option>
+    </select>
+  </div>
+</template>
+<template data-game-target="aceOfSpadesHeaderActions" data-game-mode="contents">
+  <button id="aceOfSpadesHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
+  <button id="aceOfSpadesExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="aceOfSpadesPanel" data-game-mode="contents">
+  <div class="ace-of-spades-statusbar">
+    <span id="aceOfSpadesStatus" role="status" aria-live="polite">Waiting to start</span>
+    <span id="aceOfSpadesRound" tabindex="0" data-ace-of-spades-explain="round" data-ace-of-spades-tip="Duel（对决）：第几场对决与场景。">Duel —</span>
+  </div>
+
+  <section id="aceOfSpadesSummary" class="ace-of-spades-summary hidden" aria-live="polite">
+    <h3 id="aceOfSpadesSummaryTitle">Duel won</h3>
+    <p id="aceOfSpadesSummaryText"></p>
+    <div class="ace-of-spades-summary-actions">
+      <span id="aceOfSpadesReady"></span>
+      <button id="aceOfSpadesNext" type="button" data-ace-of-spades-explain="next">Next Duel</button>
+    </div>
+  </section>
+
+  <section id="aceOfSpadesEnemy" class="ace-of-spades-enemy" aria-label="Enemy">
+    <div class="ace-of-spades-enemy-head">
+      <span id="aceOfSpadesEnemyIcon" class="ace-of-spades-enemy-icon" aria-hidden="true">🧟</span>
+      <div class="ace-of-spades-enemy-id">
+        <strong id="aceOfSpadesEnemyName" tabindex="0" data-ace-of-spades-explain="enemy">—</strong>
+        <span id="aceOfSpadesEnemyType" class="ace-of-spades-badge">—</span>
+      </div>
+      <div id="aceOfSpadesLife" class="ace-of-spades-life" tabindex="0" data-ace-of-spades-explain="life" data-ace-of-spades-tip="Life（❤️）：敌人的生命值，降到 0 即被击败。">
+        <span aria-hidden="true">❤️</span><strong id="aceOfSpadesLifeValue">—</strong>
+      </div>
+    </div>
+    <div class="ace-of-spades-lifebar" aria-hidden="true"><span id="aceOfSpadesLifeBar"></span></div>
+    <div class="ace-of-spades-dials">
+      <span id="aceOfSpadesHands" class="ace-of-spades-dial" tabindex="0" data-ace-of-spades-explain="hands" data-ace-of-spades-tip="Hands（🔫）：本场对决还能打出的牌型数。">🔫 —</span>
+      <span id="aceOfSpadesDiscards" class="ace-of-spades-dial" tabindex="0" data-ace-of-spades-explain="discards" data-ace-of-spades-tip="Discards（🔄）：本场对决还能弃牌或重整牌堆的次数。">🔄 —</span>
+      <span id="aceOfSpadesQueue" class="ace-of-spades-dial" tabindex="0" data-ace-of-spades-explain="queue" data-ace-of-spades-tip="Queue（💀）：后面还有几个敌人。">💀 —</span>
+    </div>
+    <p id="aceOfSpadesPenalty" class="ace-of-spades-penalty hidden" tabindex="0" data-ace-of-spades-explain="penalty"></p>
+    <p id="aceOfSpadesEnemyBonus" class="ace-of-spades-enemy-bonus hidden" tabindex="0" data-ace-of-spades-explain="enemy_bonus"></p>
+    <p id="aceOfSpadesCondition" class="ace-of-spades-condition hidden" tabindex="0" data-ace-of-spades-explain="condition"></p>
+  </section>
+
+  <section class="ace-of-spades-bonuses" aria-label="Bonuses">
+    <div class="ace-of-spades-bonus-row">
+      <span class="ace-of-spades-bonus-label" tabindex="0" data-ace-of-spades-explain="one_time" data-ace-of-spades-tip="One-time（⚡）：一次性奖励，可随时使用一次。">⚡ One-time</span>
+      <div id="aceOfSpadesOneTime" class="ace-of-spades-chips"></div>
+    </div>
+    <div class="ace-of-spades-bonus-row">
+      <span class="ace-of-spades-bonus-label" tabindex="0" data-ace-of-spades-explain="permanent" data-ace-of-spades-tip="Permanent（♾️）：永久奖励，之后每手牌都生效。">♾️ Permanent</span>
+      <div id="aceOfSpadesPermanent" class="ace-of-spades-chips"></div>
+    </div>
+  </section>
+
+  <section class="ace-of-spades-table" aria-label="Deck and discard">
+    <span id="aceOfSpadesDeck" class="ace-of-spades-table-item" tabindex="0" data-ace-of-spades-explain="deck" data-ace-of-spades-tip="Deck（🂠）：扑克牌堆剩余张数。">🂠 —</span>
+    <button id="aceOfSpadesDiscardBtn" type="button" class="ace-of-spades-table-item" data-ace-of-spades-explain="discard_pile" disabled>🗑 —</button>
+    <button id="aceOfSpadesRenewBtn" type="button" class="ace-of-spades-table-item" data-ace-of-spades-explain="renew" disabled>♻️ Renew deck</button>
+    <span id="aceOfSpadesJoker" class="ace-of-spades-table-item hidden" tabindex="0" data-ace-of-spades-explain="joker" data-ace-of-spades-tip="Joker（🃏）：小丑牌已洗入牌堆，是万能牌。">🃏 Joker in deck</span>
+  </section>
+
+  <section id="aceOfSpadesSharedRow" class="ace-of-spades-shared hidden" aria-label="Shared cards">
+    <span class="ace-of-spades-bonus-label" tabindex="0" data-ace-of-spades-explain="shared" data-ace-of-spades-tip="Shared（🤝）：两人共用的明牌，双方都可以用来组牌型。">🤝 Shared</span>
+    <div id="aceOfSpadesShared" class="ace-of-spades-cards"></div>
+  </section>
+
+  <section id="aceOfSpadesHandSection" class="ace-of-spades-hand" aria-label="Your hand">
+    <div class="ace-of-spades-hand-head">
+      <h3 id="aceOfSpadesHandTitle">Your hand</h3>
+      <span id="aceOfSpadesPreview" class="ace-of-spades-preview" tabindex="0" data-ace-of-spades-explain="preview">Select cards</span>
+    </div>
+    <div id="aceOfSpadesHand" class="ace-of-spades-cards"></div>
+    <div id="aceOfSpadesOverlay" class="ace-of-spades-overlay hidden">
+      <div class="ace-of-spades-overlay-box">
+        <p id="aceOfSpadesOverlayText"></p>
+        <div class="ace-of-spades-overlay-actions">
+          <button id="aceOfSpadesPlay" type="button" data-ace-of-spades-explain="play">Play Hand</button>
+          <button id="aceOfSpadesDiscard" type="button" data-ace-of-spades-explain="discard">Discard &amp; Draw</button>
+          <button id="aceOfSpadesCancel" type="button" data-ace-of-spades-explain="cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="ace-of-spades-footer">
+    <details id="aceOfSpadesLogBox" class="ace-of-spades-log">
+      <summary>Log <span id="aceOfSpadesLogCount"></span></summary>
+      <ol id="aceOfSpadesLog" aria-label="Log" tabindex="0"></ol>
+    </details>
+  </footer>
+  <div id="aceOfSpadesTooltip" class="ace-of-spades-tooltip hidden" role="tooltip"></div>
+</template>
+<template data-game-target="aceOfSpadesDialog" data-game-mode="replace">
+  <dialog id="aceOfSpadesDialog" class="ace-of-spades-dialog" aria-labelledby="aceOfSpadesDialogTitle">
+    <div class="ace-of-spades-dialog-head">
+      <h2 id="aceOfSpadesDialogTitle">Ace of Spades</h2>
+      <button id="aceOfSpadesDialogClose" type="button">Close</button>
+    </div>
+    <div id="aceOfSpadesDialogBody"></div>
+  </dialog>
+</template>

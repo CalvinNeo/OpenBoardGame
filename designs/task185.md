@@ -272,3 +272,31 @@ python -m unittest tests.test_frontend_script_names tests.test_frontend_style_as
 - 既有 `tests/game_assets.browser.cjs:50` 白名单失败仍存在，其只允许 `shared.js` 而首页原本还加载 `shared_help.js`、`shared_effects.js`。未修无关测试，故不宣称 DEV_GUIDE 全部验收或全仓测试通过；本次四款的实际按需加载已由专门浏览器回归验证。
 - 本次布局与交互检查遵循 `DEV_GUIDE.md`／`designs/task40.md`，但实体 iOS／Android、Safari、Windows 字体和辅助技术未实测。未重跑无关游戏的完整对局或游戏规则测试。
 - 本次未暂存 diff 的 `git diff --check` 通过。另行检查现有暂存区发现四款游戏的规则测试文件各有既有 EOF 空行警告，本次不改动这些规则测试或其暂存状态。
+
+## 2026-11-30 多米诺王国双人行动顺序可视化
+
+### 问题与范围
+
+- 双人每人两枚国王，对应同一轮两次“放一块、预订下一轮一块”的行动。旧界面只突出 NEXT DRAFT，本轮已预订板块仅显示成文字编号，玩家容易把本轮待放与下轮预订混淆，误以为预订两块却只放一块。
+- 本次只调整多米诺王国的展示与帮助，不修改 `game/kingdomino.py`、板块数量、排序、计分、合法动作或轮末全员确认。未找到现有独立游戏设计文档，沿用已记录该游戏 Help 的本文件，不另建一份改动文档。
+
+### 界面与交互
+
+- THIS ROUND · PLACE IN ORDER 展示本轮全部板块的实际两格地形、编号、归属与升序队列。当前行动加边框和 Place now，已放标 Placed，未到标 Waiting，无法放置而丢弃的标 Discarded。当前玩家放完进入预订阶段时，本块仍留在队列内，显示 Placed · reserve，不冒充尚未放置。
+- RESERVE FOR ROUND N 单独展示下一轮预订，只在这一排允许 Reserve，预订后显示 Reserved 和归属。开局明确预订 Round 1，最后一轮明确没有下一轮预订，结算时本轮不再保留虚假的当前高亮。
+- 顶部显示当前玩家的 King 1 of 2／King 2 of 2 与“Place #编号 → Reserve for round N”两步进度。三四人不显示双国王标记。
+- 个人进度明确以 You 标识，分别显示本轮已放 `1/2 placed · 1 left` 与下一轮 `1/2 reserved`，弃置单独计数，不把弃置计成已放。换轮时归零并更新轮号，旁观者不伪造个人进度。
+- 手机放置阶段让本轮队列紧邻棋盘，下一轮预订区排在棋盘之后。预订阶段改为队列、可选预订、棋盘，减少为了当前决策跨屏来回查找。桌面保持棋盘为主、两排板块在右侧；没有增加外层框。
+- 全名带颜色标记，空间不足使用前缀省略，桌面悬停／手机点击可看全名与状态，手机提示 3 秒关闭。保留原地 Reserve／Cancel、Escape、滑动不误选、选择不跳页、放置与旋转。新信息均支持 Explain。
+- Help 新增中英双语 Two kings 页签，用 `#3 → #32 → #36 → #40` 示例解释两位玩家行动穿插，说明开局、末轮和弃置。保留紧凑中／英／Close 顶栏和固定页签。
+
+### 文件与验收
+
+- 修改：`static/games/kingdomino.js`、`static/games/kingdomino.css`、`static/game_assets.js`、`static/index.html`、新增 `tests/kingdomino.browser.cjs`、本文件。游戏 JS 升至 v3、CSS 升至 v2；首页 manifest 版本在本次及并行改动后为 v365。其他并行游戏代码、资源注册与暂存状态保持原样。
+- Chrome 320／390／1024／1440px 验证开局、第一次放置、第一次预订、等待另一枚国王、第二次放置、轮末、换轮、弃置、末轮、旁观与三四人局。自动检查横向滚动、溢出、相邻元素重叠、Help／Reconnect 同行，以及手机当前决策区的顺序。
+- 目视复核四宽截图及 320px 原地 Reserve／Cancel。截图位于忽略目录 `tmp/kingdomino-ui/`。手机完整 9×9 候选棋盘及相关内容自然纵向展开，不把主棋盘放入内部小滚动区，不声称手机整局一屏。
+- 真实双浏览器房间完成双人首轮：开局各预订两块，按编号各放两块，双方本轮显示 `2/2 placed · 0 left`、下轮 `2/2 reserved`，刷新重连后保持。后端真实公共状态快照验证 #3／#40 的穿插顺序、换轮计数归零、弃置单列与最后一轮无预订。
+- `tests/kingdomino.browser.cjs` 通过，另覆盖原地确认／取消、Escape、滑动不误选、选预订不跳页、放置预览／旋转、全名轻提示、Explain 和双语 Help。无浏览器脚本异常。
+- `tests/short_games_help.browser.cjs` 四款四宽度通过；`python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract` 13 项通过；相关 JS 语法、Kingdomino stub smoke 与 `git diff --check` 通过。本次 UI-only，不重跑规则或全仓逻辑测试。
+- 通用 `tests/game_assets.browser.cjs:50` 仍被既有脚本白名单阻断：期望只有 `shared.js`，首页原本还包含 `shared_help.js`／`shared_effects.js`。未修无关断言；本次真实懒加载与重连由专用浏览器回归覆盖。
+- 按 DEV_GUIDE 完成本次涉及的布局与交互检查，但通用资源测试仍有上述既有失败，实体 iOS／Android、Safari、Windows 字体与辅助技术未实测，不能宣称全项验收或全平台验证通过。自然纵向滚动、长名字省略并可查全名为保留的移动布局处理。

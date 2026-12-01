@@ -1,0 +1,798 @@
+(() => {
+  "use strict";
+  const panel = document.getElementById("aceOfSpadesPanel");
+  const header = document.getElementById("aceOfSpadesHeaderActions");
+  const dialog = document.getElementById("aceOfSpadesDialog");
+  const tooltip = document.getElementById("aceOfSpadesTooltip");
+  const configBox = document.getElementById("aceOfSpadesConfigBox");
+  const byId = suffix => document.getElementById(`aceOfSpades${suffix}`);
+  let view = null;
+  let selected = new Set();
+  let handBonuses = new Set();
+  let preview = null;
+  let previewSeq = 0;
+  let previewTimer = null;
+  let pending = false;
+  let pendingTimer = null;
+  let tipTimer = null;
+  let focusBeforeDialog = null;
+  let configSignature = null;
+  let renderSignature = null;
+
+  const SUIT_ICON = { S: "♠️", H: "♥️", D: "♦️", C: "♣️" };
+  const RANK_LABEL = { 11: "J", 12: "Q", 13: "K", 14: "A" };
+  const COMBO_LABEL = {
+    high_card: { zh: "高牌（无牌型）", en: "High card" },
+    pair: { zh: "对子", en: "Pair" },
+    two_pair: { zh: "两对", en: "Two Pair" },
+    three_kind: { zh: "三条", en: "Three of a Kind" },
+    straight: { zh: "顺子", en: "Straight" },
+    flush: { zh: "同花", en: "Flush" },
+    full_house: { zh: "葫芦", en: "Full House" },
+    four_kind: { zh: "四条", en: "Four of a Kind" },
+    straight_flush: { zh: "同花顺", en: "Straight Flush" },
+    five_kind: { zh: "五条", en: "Five of a Kind" }
+  };
+  const TYPE_LABEL = { henchman: { zh: "小兵", en: "Henchman" }, villain: { zh: "恶徒", en: "Villain" }, boss: { zh: "首领", en: "Boss" } };
+  const DIFFICULTY_LABEL = { easy: { zh: "简单", en: "Easy" }, normal: { zh: "普通", en: "Normal" }, hard: { zh: "困难", en: "Hard" }, nightmare: { zh: "噩梦", en: "Nightmare" } };
+
+  const EXPLAIN = {
+    round: {
+      zh: "Duel（对决）：12 场连续对决，每场面对 1 个敌人。每 3 场为 1 个场景，场景决定子弹（🔫）与装填（🔄）的初始数值。",
+      en: "Duel: twelve duels in a row, one enemy each. Every three duels form a scene, and the scene sets the starting Hands (🔫) and Discards (🔄)."
+    },
+    enemy: {
+      zh: "Enemy（🧟）：当前对手。小兵给一次性奖励（⚡），恶徒有红色惩罚并给永久奖励（♾️），Lord Overkill 是最终首领。",
+      en: "Enemy (🧟): the current opponent. Henchmen give a one-time bonus (⚡), Villains add a red penalty and give a permanent bonus (♾️), and Lord Overkill is the final boss."
+    },
+    life: {
+      zh: "Life（❤️）：敌人剩余生命。伤害先扣生命，降到 0 即击败并翻开下一个敌人。",
+      en: "Life (❤️): the enemy's remaining life. Damage reduces it, and at 0 the enemy is defeated and the next one is revealed."
+    },
+    hands: {
+      zh: "Hands（🔫）：本场对决还能打出的牌型数。每打出一手牌减 1，归 0 时敌人还活着就输了。",
+      en: "Hands (🔫): how many poker hands you may still play in this duel. Each hand costs 1, and if it reaches 0 while the enemy lives you lose."
+    },
+    discards: {
+      zh: "Discards（🔄）：本场对决还能弃牌重抽或重整牌堆的次数。",
+      en: "Discards (🔄): how many times you may still discard and draw or renew the deck in this duel."
+    },
+    queue: {
+      zh: "Queue（💀）：后面还要面对的敌人数，最后一个是 Lord Overkill。",
+      en: "Queue (💀): how many enemies are still waiting, with Lord Overkill last."
+    },
+    penalty: {
+      zh: "Penalty（🚫）：恶徒的红色惩罚，只在这场对决里生效。",
+      en: "Penalty (🚫): the Villain's red restriction, active only during this duel."
+    },
+    enemy_bonus: {
+      zh: "Reward（🎁）：击败这个敌人后得到的奖励。⚡ 是一次性奖励，♾️ 是永久奖励。",
+      en: "Reward (🎁): what defeating this enemy grants. ⚡ is a one-time bonus and ♾️ is a permanent bonus."
+    },
+    condition: {
+      zh: "Boss condition（♠️）：Lord Overkill 的胜利条件，不满足时他不会被击败。",
+      en: "Boss condition (♠️): Lord Overkill's victory condition. He is not defeated while it is unmet."
+    },
+    one_time: {
+      zh: "One-time（⚡）：一次性奖励。点一下即可使用或加入当前这手牌，用掉后消失。",
+      en: "One-time (⚡): single use bonuses. Tap one to use it or to add it to the hand you are about to play."
+    },
+    permanent: {
+      zh: "Permanent（♾️）：永久奖励，击败恶徒后获得，之后每一手牌都自动生效。",
+      en: "Permanent (♾️): bonuses gained from defeated Villains that apply automatically to every later hand."
+    },
+    deck: {
+      zh: "Deck（🂠）：扑克牌堆剩余张数。牌堆抽空后必须用重整牌堆把弃牌堆洗回去。",
+      en: "Deck (🂠): cards left in the poker deck. Once it runs out you need a renew to shuffle the discard pile back in."
+    },
+    discard_pile: {
+      zh: "Discard pile（🗑）：已打出或弃掉的牌。简单与普通难度可以随时查看，困难与噩梦不能看。",
+      en: "Discard pile (🗑): cards you played or discarded. You may inspect it on Easy and Normal, but not on Hard or Nightmare."
+    },
+    renew: {
+      zh: "Renew deck（♻️）：消耗 1 次装填，把弃牌堆和剩余牌堆洗成新的牌堆。",
+      en: "Renew deck (♻️): spend 1 Discard to shuffle the discard pile together with the remaining deck."
+    },
+    joker: {
+      zh: "Joker（🃏）：小丑牌是万能牌，可以当作任意点数和花色，只有通过奖励才能加入牌局。",
+      en: "Joker (🃏): a wild card that can be any value and suit. It only enters play through a bonus."
+    },
+    shared: {
+      zh: "Shared（🤝）：双人合作时的 3 张公共明牌，双方都能用来组牌型，用掉后立即补新牌。",
+      en: "Shared (🤝): three face up cards in co-op that either player may use, replaced as soon as they are used."
+    },
+    preview: {
+      zh: "Preview：当前选牌能组成的最佳牌型与伤害。只有牌型组合里的牌才享受人头牌与 A 的额外伤害。",
+      en: "Preview: the best combination and damage for your current selection. Only cards inside the combination earn the face card and Ace bonuses."
+    },
+    play: {
+      zh: "Play Hand（🔫）：打出选中的牌并结算伤害，子弹减 1，然后补满手牌。",
+      en: "Play Hand (🔫): play the selected cards, deal the damage, spend 1 Hand and draw back up."
+    },
+    discard: {
+      zh: "Discard & Draw（🔄）：弃掉选中的牌并补满手牌，装填减 1。",
+      en: "Discard & Draw (🔄): discard the selected cards, draw back up and spend 1 Discard."
+    },
+    cancel: {
+      zh: "Cancel：取消当前选牌。点击周围空白处也可以取消。",
+      en: "Cancel: clear the current selection. Tapping empty space around the cards does the same."
+    },
+    next: {
+      zh: "Next Duel：确认已看完上一场的结果。所有玩家都确认后才开始下一场对决。",
+      en: "Next Duel: confirm that you have read the result of the last duel. The next duel starts once every player confirms."
+    }
+  };
+
+  const HELP_CONFIG = {
+    gameId: "ace_of_spades",
+    title: { zh: "黑桃大牌客 · Ace of Spades", en: "Ace of Spades" },
+    basic: {
+      win: {
+        zh: "用扑克牌型打出的伤害把 12 个敌人逐个击败，最后击倒 Lord Overkill 就赢。子弹（🔫）用完而敌人还活着就输。",
+        en: "Defeat twelve enemies one by one with the damage of your poker hands, and you win when Lord Overkill falls. You lose if your Hands (🔫) run out while an enemy still lives."
+      },
+      turn: {
+        zh: "轮到你时二选一：打出一手 5 张牌造成伤害并消耗 1 发子弹（🔫），或者弃牌重抽或重整牌堆并消耗 1 次装填（🔄）。",
+        en: "On your turn you either play a five card hand that deals damage and spends 1 Hand (🔫), or discard and draw or renew the deck and spend 1 Discard (🔄)."
+      },
+      key: {
+        zh: "每手牌必须打满 5 张，只有组成牌型的那几张牌才享受人头牌与 A 的额外伤害，所以留牌和算牌比硬凑大牌更重要。",
+        en: "Every hand uses five cards while only the cards inside the combination earn the face card and Ace bonuses, so planning what to keep matters more than chasing one big hand."
+      }
+    },
+    sections: [
+      {
+        id: "goal",
+        label: { zh: "目标", en: "Goal" },
+        html: {
+          zh: "<p>1 人单人或 2 人合作。你扮演一名赌徒，用扑克牌型化作魔法，一路击败 12 个敌人，最后面对首领 Lord Overkill（50 点生命）。</p><p>每场对决都有固定的子弹（🔫）与装填（🔄）次数。子弹耗尽而敌人仍有生命时本局失败，击败 Lord Overkill 即获胜。</p>",
+          en: "<p>Solo or 2 player co-op. You are a gambler who channels magic through poker hands, defeating twelve enemies in a row before facing the boss Lord Overkill with 50 life.</p><p>Each duel gives you a fixed number of Hands (🔫) and Discards (🔄). You lose when the Hands run out while the enemy still lives, and you win by defeating Lord Overkill.</p>"
+        }
+      },
+      {
+        id: "setup",
+        label: { zh: "准备", en: "Setup" },
+        html: {
+          zh: "<p>敌人牌堆共 12 张：1 张没有编号的敌人（5 点生命）在最上面，编号 1 到 10 各随机抽 1 张，最下面是 Lord Overkill。生命值依次为 5、7、10、12、15、20、22、25、30、35、40、50。</p><p>编号 2、5、8 是恶徒，击败后进入新场景。四个场景的子弹与装填分别是 2/2、3/2、3/3、4/4。</p><p>扑克牌堆是 52 张牌，小丑牌（🃏）先放在一边。开局抽 8 张手牌。</p>",
+          en: "<p>The enemy deck has twelve cards: one unnumbered enemy with 5 life on top, one random card of each number 1 to 10, and Lord Overkill at the bottom. Life values are 5, 7, 10, 12, 15, 20, 22, 25, 30, 35, 40 and 50.</p><p>Numbers 2, 5 and 8 are Villains, and defeating one starts a new scene. The four scenes give 2/2, 3/2, 3/3 and 4/4 Hands and Discards.</p><p>The poker deck is 52 cards with the Joker (🃏) set aside, and you start with a hand of 8 cards.</p>"
+        }
+      },
+      {
+        id: "turn",
+        label: { zh: "回合行动", en: "Your turn" },
+        html: {
+          zh: "<p><strong>Play Hand（🔫）</strong> 从手牌里选 5 张打出，系统按最佳牌型结算伤害，子弹减 1，然后补满手牌。</p><p><strong>Discard and Draw（🔄）</strong> 弃掉任意张手牌并补满，装填减 1。</p><p><strong>Renew deck（♻️）</strong> 把弃牌堆和剩余牌堆洗成新牌堆，装填减 1。牌堆抽空后不会自动洗回。</p><p>击败敌人后所有人确认（Next Duel）才进入下一场。击败恶徒进入新场景时，手牌与牌堆全部重洗。</p>",
+          en: "<p><strong>Play Hand (🔫)</strong> picks five cards from your hand, deals the damage of the best combination, spends 1 Hand and draws back up.</p><p><strong>Discard and Draw (🔄)</strong> throws away any number of cards and draws back up for 1 Discard.</p><p><strong>Renew deck (♻️)</strong> shuffles the discard pile into the remaining deck for 1 Discard. An empty deck never reshuffles by itself.</p><p>After an enemy falls everyone confirms with Next Duel. When a Villain falls a new scene begins and your hand and deck are reshuffled.</p>"
+        }
+      },
+      {
+        id: "hands",
+        label: { zh: "牌型伤害", en: "Hand damage" },
+        html: {
+          zh: "<p>牌型基础伤害：对子 1、两对 2、三条 3、顺子 4、同花 5、葫芦 6、四条 8、同花顺 10、五条 12。</p><p>牌型组合里每张人头牌（J、Q、K）+1，每张 A +3。凑不满牌型时可以打出 0 伤害的废牌，但同样消耗 1 发子弹。</p><p>顺子可以是 10-J-Q-K-A 或 A-2-3-4-5，不能 K-A-2-3-4 这样绕回来。五条需要 4 张同点加小丑牌（🃏）。</p><p>你也可以把牌型报低，例如把葫芦只算作对子，奖励只按实际报出的牌型生效。</p>",
+          en: "<p>Base damage: Pair 1, Two Pair 2, Three of a Kind 3, Straight 4, Flush 5, Full House 6, Four of a Kind 8, Straight Flush 10, Five of a Kind 12.</p><p>Each face card (J, Q, K) inside the combination adds 1 and each Ace adds 3. A hand with no combination still costs 1 Hand and deals 0.</p><p>A Straight may be 10-J-Q-K-A or A-2-3-4-5, but it can never wrap around as K-A-2-3-4. Five of a Kind needs four of a kind plus the Joker (🃏).</p><p>You may declare a lower combination, for example counting a Full House as a Pair, and bonuses follow the combination you declare.</p>"
+        }
+      },
+      {
+        id: "enemies",
+        label: { zh: "敌人与奖励", en: "Enemies and bonuses" },
+        html: {
+          zh: "<p>小兵给一次性奖励（⚡），可以随时使用一次，部分奖励能改变当前这手牌的花色或点数。</p><p>恶徒在对决期间带有红色惩罚，击败后给永久奖励（♾️），之后每手牌都自动生效。奖励可以叠加。</p><p>Lord Overkill 的胜利条件写在卡面：普通难度要求你至少有一次牌型组合包含黑桃 A（♠️A），困难要求最后一手牌的牌型组合包含它，噩梦还要求必须是真正的黑桃 A。简单难度没有额外条件。</p>",
+          en: "<p>Henchmen give a one-time bonus (⚡) that you may use once at any moment, and some of them change the suit or value of a card in the hand you are about to play.</p><p>Villains carry a red penalty during their duel and give a permanent bonus (♾️) that applies to every later hand. Bonuses stack.</p><p>Lord Overkill prints his own victory condition. Normal asks for at least one combination with the Ace of Spades (♠️A), Hard asks for it in the combination of the final hand, and Nightmare also demands the real card. Easy has no extra condition.</p>"
+        }
+      },
+      {
+        id: "difficulty",
+        label: { zh: "难度", en: "Difficulty" },
+        html: {
+          zh: "<p>简单：可以只打出组成牌型所需的几张牌，其余手牌保留。</p><p>普通：没有变化。</p><p>困难：不能查看弃牌堆（🗑）。</p><p>噩梦：不能查看弃牌堆，并且每场对决的装填再减 1。</p>",
+          en: "<p>Easy: you may play only the cards your combination needs and keep the rest.</p><p>Normal: no change.</p><p>Hard: you may not look at the discard pile (🗑).</p><p>Nightmare: no discard pile and 1 fewer Discard in every duel.</p>"
+        }
+      },
+      {
+        id: "coop",
+        label: { zh: "合作模式", en: "Co-op" },
+        html: {
+          zh: "<p>2 人合作时每人 5 张手牌，桌面另有 3 张公共明牌（🤝），双方都能用公共牌组牌型，用掉后立即补新牌。</p><p>双方轮流行动，轮到的人必须打出一手牌，之前可以先做任意多次弃牌或重整。回合结束后换人，无论敌人是否被击败。</p><p>不能给对方看手牌，也不能报出具体牌面，只能给模糊提示。</p>",
+          en: "<p>In 2 player co-op each player holds 5 cards and three shared cards (🤝) lie face up for both players, refilled as soon as they are used.</p><p>Players alternate. The active player must play a hand and may discard or renew as often as the Discards allow before it, then the turn passes on whether or not the enemy fell.</p><p>You may not show your hand or name exact cards, only give vague hints.</p>"
+        }
+      },
+      {
+        id: "online",
+        label: { zh: "线上操作", en: "Online notes" },
+        html: {
+          zh: "<p>点手牌即可选中，上方预览会显示当前选牌的最佳牌型与伤害。选好后手牌区会出现 Play Hand（🔫）、Discard and Draw（🔄）和 Cancel。点击手牌以外的空白处也能取消。</p><p>一次性奖励（⚡）点一下就加入当前这手牌或立即使用，永久奖励（♾️）自动生效。</p><p>点击 Explain 再点任意板块即可查看解释，灰色按钮也可以解释。按 Esc 退出解释或关闭弹窗，电脑悬停可看提示，手机点击后的提示 3 秒后消失。</p>",
+          en: "<p>Tap cards to select them and the preview above shows the best combination and its damage. The hand area then offers Play Hand (🔫), Discard and Draw (🔄) and Cancel, and tapping empty space also clears the selection.</p><p>Tap a one-time bonus (⚡) to add it to the hand you are about to play or to use it at once, while permanent bonuses (♾️) apply on their own.</p><p>Press Explain and then tap any area to read it, greyed out buttons included. Esc leaves Explain or closes a dialog, hovering shows a tip on desktop, and a tip from a tap on a phone disappears after 3 seconds.</p>"
+        }
+      }
+    ]
+  };
+
+  let helpWidget = null;
+  let explainWidget = null;
+
+  function initHelpExplain() {
+    if (helpWidget || typeof window.obgCreateHelp !== "function") return;
+    helpWidget = window.obgCreateHelp(HELP_CONFIG);
+    explainWidget = window.obgCreateExplain({
+      gameId: "ace_of_spades",
+      attribute: "data-ace-of-spades-explain",
+      explanations: EXPLAIN,
+      button: byId("ExplainBtn"),
+      root: () => panel,
+      bypass: ["#aceOfSpadesHelpBtn", "#aceOfSpadesExplainBtn", "#aceOfSpadesDialogClose"]
+    });
+    byId("HelpBtn")?.addEventListener("click", () => { explainWidget?.exit(); helpWidget.open(); });
+    byId("ExplainBtn")?.addEventListener("click", () => explainWidget?.toggle());
+  }
+
+  function lang() { return typeof window.obgHelpLang === "function" ? window.obgHelpLang() : "zh"; }
+  function pick(value) {
+    if (value == null) return "";
+    if (typeof value === "string") return value;
+    return value[lang()] ?? value.zh ?? value.en ?? "";
+  }
+  function text(suffix, value) { const node = byId(suffix); if (node) node.textContent = value; }
+  function element(tag, className, value) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value != null) node.textContent = value;
+    return node;
+  }
+  function tip(node, message, key) {
+    node.dataset.aceOfSpadesTip = message;
+    node.tabIndex = 0;
+    if (key) node.dataset.aceOfSpadesExplain = key;
+    return node;
+  }
+  function registerExplain(key, zh, en) { EXPLAIN[key] = { zh, en }; }
+  function rankLabel(card) { return card.joker ? "JOKER" : (RANK_LABEL[card.rank] || String(card.rank)); }
+  function cardName(card) { return card.joker ? "🃏" : `${SUIT_ICON[card.suit]}${rankLabel(card)}`; }
+  function myTurn() { return Boolean(view && view.phase === "playing" && view.current_turn === view.you && socket.connected); }
+  function ownHand() { return view?.players.find(player => player.player_id === view.you)?.hand || []; }
+  function availableCards() { return ownHand().concat(view?.mode === "coop" ? view.shared : []); }
+  function canAct(kind) { return !pending && view?.legal_actions.includes(kind) && socket.connected; }
+  function playerName(id) { return view?.players.find(player => player.player_id === id)?.name || id || "—"; }
+  function discardLimit() { return view?.config.difficulty === "easy" ? 1 : Math.min(5, availableCards().length); }
+
+  function hideTip() { clearTimeout(tipTimer); tooltip.classList.add("hidden"); }
+  function showTip(target, autoHide = false) {
+    if (!target || explainWidget?.isActive() || helpWidget?.isOpen() || dialog.open) return;
+    clearTimeout(tipTimer);
+    tooltip.textContent = target.dataset.aceOfSpadesTip;
+    tooltip.classList.remove("hidden");
+    const rect = target.getBoundingClientRect();
+    const box = tooltip.getBoundingClientRect();
+    const left = Math.max(12, Math.min(rect.left, innerWidth - box.width - 12));
+    const top = rect.bottom + box.height + 18 < innerHeight ? rect.bottom + 7 : Math.max(12, rect.top - box.height - 7);
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+    if (autoHide) tipTimer = setTimeout(hideTip, 3000);
+  }
+
+  function clearSelection() {
+    if (!selected.size && !handBonuses.size) return;
+    selected = new Set();
+    handBonuses = new Set();
+    preview = null;
+    renderHand();
+    renderOverlay();
+  }
+
+  function dispatch(action) {
+    pending = true;
+    clearTimeout(pendingTimer);
+    pendingTimer = setTimeout(() => { pending = false; renderActions(); }, 2500);
+    selected = new Set();
+    handBonuses = new Set();
+    preview = null;
+    renderActions();
+    sendAction(action);
+  }
+
+  function requestPreview() {
+    clearTimeout(previewTimer);
+    previewSeq += 1;
+    const seq = previewSeq;
+    if (!myTurn() || !selected.size) { preview = null; renderHandHead(); renderOverlay(); return; }
+    previewTimer = setTimeout(() => {
+      if (typeof roomId === "undefined" || !socket.connected) return;
+      socket.emit("game:preview", {
+        room_id: roomId,
+        request_id: seq,
+        action: { type: "play_hand", cards: [...selected], bonuses: [...handBonuses] }
+      });
+    }, 90);
+  }
+
+  function cardNode(card, options = {}) {
+    const node = element("button", "ace-of-spades-card");
+    node.type = "button";
+    node.dataset.cardId = String(card.id);
+    if (card.joker) node.classList.add("is-joker");
+    else node.classList.toggle("is-red", card.suit === "H" || card.suit === "D");
+    node.append(element("span", "ace-of-spades-card-rank", rankLabel(card)));
+    node.append(element("span", "ace-of-spades-card-suit", card.joker ? "🃏" : SUIT_ICON[card.suit]));
+    const key = `card:${card.id}`;
+    registerExplain(key,
+      `${cardName(card)}：手牌中的一张牌。牌型组合里每张人头牌（J、Q、K）+1 伤害，每张 A +3 伤害。点击可选中或取消选中。`,
+      `${cardName(card)}: one card in your hand. Each face card (J, Q, K) inside a combination adds 1 damage and each Ace adds 3. Tap to select or deselect it.`);
+    tip(node, `${cardName(card)}`, key);
+    if (options.selectable) {
+      node.classList.toggle("is-selected", selected.has(card.id));
+      node.classList.toggle("is-scoring", Boolean(preview?.ok && preview.scoring?.includes(card.id)));
+      node.setAttribute("aria-pressed", String(selected.has(card.id)));
+      node.addEventListener("click", event => { event.stopPropagation(); toggleCard(card.id); });
+    } else {
+      node.disabled = true;
+    }
+    return node;
+  }
+
+  function toggleCard(cardId) {
+    if (!myTurn() || pending) return;
+    if (selected.has(cardId)) selected.delete(cardId);
+    else if (selected.size >= 5) return;
+    else selected.add(cardId);
+    preview = null;
+    renderHand();
+    renderOverlay();
+    requestPreview();
+  }
+
+  function renderEnemy() {
+    const enemy = view?.enemy;
+    byId("Enemy").classList.toggle("hidden", !enemy);
+    if (!enemy) return;
+    const type = enemy.boss ? "boss" : enemy.villain ? "villain" : "henchman";
+    text("EnemyIcon", type === "boss" ? "👹" : type === "villain" ? "😈" : "🧟");
+    text("EnemyName", pick(enemy.name) || enemy.id);
+    const badge = byId("EnemyType");
+    badge.textContent = `${pick(TYPE_LABEL[type])} · ${enemy.life} ❤️`;
+    badge.dataset.type = type;
+    text("LifeValue", `${enemy.life} / ${enemy.max_life}`);
+    const bar = byId("LifeBar");
+    bar.style.width = `${Math.max(0, Math.min(100, (enemy.life / Math.max(1, enemy.max_life)) * 100))}%`;
+    const penalty = byId("Penalty");
+    penalty.classList.toggle("hidden", !enemy.penalty);
+    if (enemy.penalty) penalty.textContent = `🚫 ${pick(enemy.penalty)}`;
+    const bonus = byId("EnemyBonus");
+    bonus.classList.toggle("hidden", !enemy.bonus);
+    if (enemy.bonus) bonus.textContent = `${enemy.bonus_timing === "permanent" ? "♾️" : "⚡"} ${pick(enemy.bonus)}`;
+    const condition = byId("Condition");
+    condition.classList.toggle("hidden", !enemy.condition);
+    if (enemy.condition) condition.textContent = `♠️ ${pick(enemy.condition)}`;
+  }
+
+  function renderBonuses() {
+    const oneTime = byId("OneTime");
+    oneTime.replaceChildren();
+    if (!view?.one_time.length) oneTime.append(element("span", "ace-of-spades-empty", lang() === "zh" ? "暂无" : "None"));
+    for (const bonus of view?.one_time || []) {
+      const handBonus = bonus.timing === "hand";
+      const usable = handBonus ? myTurn() : bonus.usable && myTurn();
+      const chip = element("button", "ace-of-spades-chip");
+      chip.type = "button";
+      chip.dataset.bonusId = bonus.id;
+      chip.classList.toggle("is-on", handBonuses.has(bonus.id));
+      chip.classList.toggle("is-instant", !handBonus);
+      chip.disabled = !usable || pending;
+      const label = `${handBonus ? "⚡" : "⚡"} ${pick(bonus.name)}`;
+      chip.append(element("strong", "", label));
+      const reason = bonus.reason === "joker_already" ? (lang() === "zh" ? "小丑牌已在牌局中" : "The Joker is already in play")
+        : bonus.reason === "needs_bonus" ? (lang() === "zh" ? "需要另一张未使用的一次性奖励" : "Needs another unused one-time bonus")
+        : bonus.reason === "empty_discard" ? (lang() === "zh" ? "弃牌堆是空的" : "The discard pile is empty")
+        : bonus.reason === "empty_hand" ? (lang() === "zh" ? "没有可弃的手牌" : "No cards to discard")
+        : "";
+      const message = `${pick(bonus.text)}${reason ? ` (${reason})` : ""}`;
+      registerExplain(`bonus:${bonus.id}`,
+        `${pick(bonus.name)}（一次性奖励 ⚡）：${message}${handBonus ? "点击后加入当前这手牌，再点一次取消。" : "点击后立即使用。"}使用后这张奖励卡消失。`,
+        `${pick(bonus.name)} (one-time bonus ⚡): ${message}${handBonus ? " Tap to add it to the hand you are about to play, tap again to remove it." : " Tap to use it at once."} The card is gone once used.`);
+      tip(chip, message, `bonus:${bonus.id}`);
+      chip.addEventListener("click", event => { event.stopPropagation(); onBonusClick(bonus); });
+      oneTime.append(chip);
+    }
+    const permanent = byId("Permanent");
+    permanent.replaceChildren();
+    if (!view?.permanent.length) permanent.append(element("span", "ace-of-spades-empty", lang() === "zh" ? "暂无" : "None"));
+    for (const bonus of view?.permanent || []) {
+      const chip = element("span", "ace-of-spades-chip is-permanent");
+      chip.append(element("strong", "", `♾️ ${pick(bonus.name)}`));
+      registerExplain(`bonus:${bonus.id}`,
+        `${pick(bonus.name)}（永久奖励 ♾️）：${pick(bonus.text)}这是击败恶徒后得到的奖励，之后每一手牌都自动生效。`,
+        `${pick(bonus.name)} (permanent bonus ♾️): ${pick(bonus.text)} This bonus comes from a defeated Villain and applies to every later hand.`);
+      tip(chip, pick(bonus.text), `bonus:${bonus.id}`);
+      permanent.append(chip);
+    }
+  }
+
+  function onBonusClick(bonus) {
+    if (pending || !myTurn()) return;
+    if (bonus.timing === "hand") {
+      if (handBonuses.has(bonus.id)) handBonuses.delete(bonus.id);
+      else handBonuses.add(bonus.id);
+      preview = null;
+      renderBonuses();
+      renderHand();
+      renderOverlay();
+      requestPreview();
+      return;
+    }
+    if (!bonus.usable) return;
+    if (bonus.effect === "joker_to_deck") openJokerPicker(bonus);
+    else if (["recover", "free_discard_draw"].includes(bonus.effect)) openCardPicker(bonus);
+    else dispatch({ type: "use_bonus", bonus: bonus.id });
+  }
+
+  function renderTable() {
+    text("Deck", `🂠 ${view?.deck_count ?? "—"}`);
+    const discardBtn = byId("DiscardBtn");
+    discardBtn.textContent = `🗑 ${view?.discard_count ?? 0}`;
+    discardBtn.disabled = !view || !view.can_view_discard;
+    discardBtn.dataset.aceOfSpadesTip = view && !view.can_view_discard
+      ? (lang() === "zh" ? "困难与噩梦难度不能查看弃牌堆。" : "The discard pile is hidden on Hard and Nightmare.")
+      : (lang() === "zh" ? "点击查看弃牌堆。" : "Tap to inspect the discard pile.");
+    const renew = byId("RenewBtn");
+    renew.disabled = !canAct("renew_deck");
+    byId("Joker").classList.toggle("hidden", !view?.joker_in_play);
+    byId("SharedRow").classList.toggle("hidden", view?.mode !== "coop");
+    const shared = byId("Shared");
+    shared.replaceChildren();
+    for (const card of view?.shared || []) {
+      shared.append(cardNode(card, { selectable: myTurn() }));
+    }
+  }
+
+  function renderHandHead() {
+    const head = byId("Preview");
+    const own = ownHand();
+    text("HandTitle", view?.mode === "coop"
+      ? `${playerName(view.you)} · ${own.length}`
+      : `${lang() === "zh" ? "你的手牌" : "Your hand"} · ${own.length}`);
+    if (!view) { head.textContent = "—"; return; }
+    if (!selected.size) {
+      head.textContent = lang() === "zh" ? "点牌选择" : "Tap cards to select";
+      head.className = "ace-of-spades-preview";
+      return;
+    }
+    if (preview?.ok) {
+      const parts = preview.breakdown || {};
+      const extras = [];
+      if (parts.face) extras.push(`${lang() === "zh" ? "人头牌" : "Face"} +${parts.face}`);
+      if (parts.ace) extras.push(`A +${parts.ace}`);
+      if (parts.rank) extras.push(`${lang() === "zh" ? "点数" : "Rank"} +${parts.rank}`);
+      if (parts.suit) extras.push(`${lang() === "zh" ? "花色" : "Suit"} +${parts.suit}`);
+      if (parts.combo_bonus) extras.push(`${lang() === "zh" ? "牌型" : "Combo"} +${parts.combo_bonus}`);
+      if (parts.flat) extras.push(`${lang() === "zh" ? "奖励" : "Bonus"} +${parts.flat}`);
+      head.textContent = `${pick(COMBO_LABEL[preview.combo])} · ${preview.damage} ${lang() === "zh" ? "伤害" : "damage"}${extras.length ? ` (${extras.join(" · ")})` : ""}`;
+      head.className = "ace-of-spades-preview is-ready";
+    } else if (preview?.error) {
+      head.textContent = lang() === "zh" ? "这组牌还不能打出" : "This selection cannot be played";
+      head.className = "ace-of-spades-preview";
+    } else {
+      head.textContent = lang() === "zh" ? "计算中…" : "Calculating…";
+      head.className = "ace-of-spades-preview";
+    }
+  }
+
+  function renderHand() {
+    const container = byId("Hand");
+    container.replaceChildren();
+    for (const card of ownHand()) container.append(cardNode(card, { selectable: myTurn() }));
+    renderHandHead();
+  }
+
+  function renderOverlay() {
+    const overlay = byId("Overlay");
+    const active = myTurn() && selected.size > 0 && !pending;
+    overlay.classList.toggle("hidden", !active);
+    if (!active) return;
+    const need = discardLimit();
+    const playable = selected.size >= need && selected.size <= 5 && canAct("play_hand");
+    const canDiscard = canAct("discard_draw");
+    const label = preview?.ok
+      ? `${pick(COMBO_LABEL[preview.combo])} · ${preview.damage} ${lang() === "zh" ? "伤害" : "damage"}`
+      : selected.size < need
+        ? (lang() === "zh" ? `再选 ${need - selected.size} 张才能打出` : `Pick ${need - selected.size} more to play`)
+        : (lang() === "zh" ? "这组牌还不能打出" : "This selection cannot be played");
+    text("OverlayText", label);
+    const play = byId("Play");
+    play.disabled = !playable;
+    play.textContent = preview?.ok
+      ? `🔫 ${lang() === "zh" ? "打出" : "Play"} · ${preview.damage}`
+      : `🔫 ${lang() === "zh" ? "打出" : "Play"}`;
+    byId("Discard").disabled = !canDiscard;
+    byId("Discard").textContent = `🔄 ${lang() === "zh" ? "弃牌重抽" : "Discard & Draw"} (${selected.size})`;
+  }
+
+  function renderSummary() {
+    const box = byId("Summary");
+    const summary = view?.summary;
+    box.classList.toggle("hidden", !summary);
+    if (!summary) return;
+    const title = byId("SummaryTitle");
+    const body = byId("SummaryText");
+    const next = byId("Next");
+    if (view.phase === "game_over") {
+      title.textContent = view.won
+        ? (lang() === "zh" ? "🏆 胜利" : "🏆 Victory")
+        : (lang() === "zh" ? "💀 失败" : "💀 Defeat");
+      body.replaceChildren();
+      const line = element("p", "", view.won
+        ? (lang() === "zh" ? "Lord Overkill 倒下了。你用扑克牌赢下了这场复仇。" : "Lord Overkill is down. You won your revenge with a deck of cards.")
+        : (lang() === "zh" ? `子弹用尽，${pick(summary.name)} 仍然站着。` : `Out of Hands, and ${pick(summary.name)} still stands.`));
+      body.append(line);
+      const table = element("ul", "ace-of-spades-records");
+      view.records.forEach(record => {
+        table.append(element("li", "", `${pick(record.name)} · ${record.life} ❤️ · ${lang() === "zh" ? "伤害" : "damage"} ${record.damage} · ${lang() === "zh" ? "子弹" : "hands"} ${record.hands}`));
+      });
+      if (!view.records.length) table.append(element("li", "", lang() === "zh" ? "没有击败任何敌人。" : "No enemy defeated."));
+      body.append(table);
+      const total = view.records.reduce((sum, record) => sum + record.damage, 0);
+      body.append(element("p", "ace-of-spades-total", `${lang() === "zh" ? "击败" : "Defeated"} ${view.records.length} / ${view.total_rounds} · ${lang() === "zh" ? "总伤害" : "total damage"} ${total}`));
+      next.classList.add("hidden");
+      text("Ready", lang() === "zh" ? "用房间控制的 Reopen 再来一局。" : "Use Reopen in the room controls to play again.");
+      return;
+    }
+    next.classList.remove("hidden");
+    title.textContent = lang() === "zh" ? "对决胜利" : "Duel won";
+    const nextEnemy = summary.next ? `${pick(summary.next.name)} (${summary.next.life} ❤️)` : "—";
+    const bonusText = summary.bonus
+      ? `${summary.bonus.timing === "permanent" ? "♾️" : "⚡"} ${pick(view.one_time.concat(view.permanent).find(entry => entry.id === summary.bonus.id)?.name)}`
+      : (lang() === "zh" ? "无" : "none");
+    body.textContent = `${lang() === "zh" ? "击败" : "Defeated"} ${pick(summary.name)} · ${lang() === "zh" ? "奖励" : "bonus"} ${bonusText} · ${lang() === "zh" ? "下一个" : "next"} ${nextEnemy}${summary.new_scene ? (lang() === "zh" ? " · 新场景，手牌与牌堆重洗" : " · new scene, hand and deck reshuffled") : ""}`;
+    text("Ready", `${view.next_duel_ready.length} / ${view.players.length} ${lang() === "zh" ? "已确认" : "ready"}`);
+    next.disabled = !canAct("next_duel");
+    next.textContent = view.next_duel_ready.includes(view.you)
+      ? (lang() === "zh" ? "已确认 ✓" : "Ready ✓")
+      : (lang() === "zh" ? "下一场对决" : "Next Duel");
+  }
+
+  function renderLog() {
+    const log = byId("Log");
+    log.replaceChildren();
+    const rows = [...(view?.history || [])].reverse();
+    text("LogCount", rows.length ? `(${rows.length})` : "");
+    if (!rows.length) log.append(element("li", "", lang() === "zh" ? "还没有行动。" : "No actions yet."));
+    rows.forEach(row => {
+      let line = "";
+      if (row.type === "hand") {
+        line = `${playerName(row.player_id)}: ${row.cards.join(" ")} → ${pick(COMBO_LABEL[row.combo])} · ${row.damage} ${lang() === "zh" ? "伤害" : "damage"}`;
+        if (row.boss_blocked) line += lang() === "zh" ? "（未满足首领条件）" : " (boss condition unmet)";
+      } else if (row.type === "discard") {
+        line = `${playerName(row.player_id)}: ${lang() === "zh" ? "弃牌" : "discarded"} ${row.cards.join(" ")}`;
+      } else if (row.type === "renew") {
+        line = `${playerName(row.player_id)}: ${lang() === "zh" ? "重整牌堆" : "renewed the deck"}`;
+      } else if (row.type === "bonus") {
+        const bonus = view.one_time.concat(view.permanent).find(entry => entry.id === row.bonus);
+        line = `${playerName(row.player_id)}: ${lang() === "zh" ? "使用奖励" : "used bonus"} ${pick(bonus?.name) || row.bonus}`;
+      }
+      log.append(element("li", "", line));
+    });
+  }
+
+  function renderActions() {
+    const turn = myTurn();
+    document.getElementById("roomControlsPanel")?.classList.toggle("ace-of-spades-turn", Boolean(turn && socket.connected));
+    panel.classList.toggle("is-your-turn", turn);
+    if (!view) return;
+    let status = lang() === "zh" ? "等待开始" : "Waiting to start";
+    if (view.phase === "game_over") status = view.won ? (lang() === "zh" ? "已击败 Lord Overkill" : "Lord Overkill defeated") : (lang() === "zh" ? "本局结束" : "Game over");
+    else if (view.phase === "summary") status = lang() === "zh" ? "等待确认下一场对决" : "Waiting for the next duel";
+    else if (!socket.connected) status = lang() === "zh" ? "连接断开，请用 Reconnect 重连。" : "Connection lost. Use Reconnect to rejoin.";
+    else if (pending) status = lang() === "zh" ? "正在发送…" : "Sending…";
+    else if (turn) status = lang() === "zh" ? "轮到你行动" : "Your turn";
+    else status = `${lang() === "zh" ? "等待" : "Waiting for"} ${playerName(view.current_turn)}`;
+    text("Status", status);
+    tip(byId("Status"), status);
+    text("Round", `${lang() === "zh" ? "对决" : "Duel"} ${view.round_index} / ${view.total_rounds} · ${lang() === "zh" ? "场景" : "Scene"} ${view.scene} · ${pick(DIFFICULTY_LABEL[view.config.difficulty])}`);
+    text("Hands", `🔫 ${view.hands_left}`);
+    text("Discards", `🔄 ${view.discards_left}`);
+    text("Queue", `💀 ${Math.max(0, view.enemies_left - 1)}`);
+  }
+
+  function render() {
+    if (!view) return;
+    renderEnemy();
+    renderBonuses();
+    renderTable();
+    renderHand();
+    renderOverlay();
+    renderSummary();
+    renderLog();
+    renderActions();
+  }
+
+  function openDialog(title, build) {
+    focusBeforeDialog = document.activeElement;
+    text("DialogTitle", title);
+    const body = byId("DialogBody");
+    body.replaceChildren();
+    build(body);
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function openDiscardViewer() {
+    if (!view?.can_view_discard) return;
+    openDialog(lang() === "zh" ? "弃牌堆" : "Discard pile", body => {
+      const grid = element("div", "ace-of-spades-cards is-picker");
+      if (!view.discard.length) body.append(element("p", "", lang() === "zh" ? "弃牌堆是空的。" : "The discard pile is empty."));
+      view.discard.forEach(card => grid.append(cardNode(card)));
+      body.append(grid);
+    });
+  }
+
+  function openCardPicker(bonus) {
+    const recover = bonus.effect === "recover";
+    const limit = Number(bonus.params?.n || 1);
+    const pool = recover ? view.discard : ownHand();
+    const picks = new Set();
+    openDialog(`${pick(bonus.name)} · ${pick(bonus.text)}`, body => {
+      const grid = element("div", "ace-of-spades-cards is-picker");
+      if (!pool.length) body.append(element("p", "", lang() === "zh" ? "没有可选的牌。" : "No cards to choose."));
+      pool.forEach(card => {
+        const node = cardNode(card);
+        node.disabled = false;
+        node.addEventListener("click", () => {
+          if (picks.has(card.id)) picks.delete(card.id);
+          else if (picks.size < limit) picks.add(card.id);
+          grid.querySelectorAll(".ace-of-spades-card").forEach(item => item.classList.toggle("is-selected", picks.has(Number(item.dataset.cardId))));
+          confirm.disabled = picks.size === 0;
+        });
+        grid.append(node);
+      });
+      body.append(grid);
+      const confirm = element("button", "ace-of-spades-confirm", lang() === "zh" ? "确认" : "Confirm");
+      confirm.type = "button";
+      confirm.disabled = true;
+      confirm.addEventListener("click", () => {
+        dialog.close();
+        dispatch({ type: "use_bonus", bonus: bonus.id, cards: [...picks] });
+      });
+      body.append(confirm);
+    });
+  }
+
+  function openJokerPicker(bonus) {
+    const options = view.one_time.filter(entry => entry.id !== bonus.id);
+    let choice = null;
+    openDialog(`${pick(bonus.name)} · ${pick(bonus.text)}`, body => {
+      const list = element("div", "ace-of-spades-options");
+      options.forEach(entry => {
+        const button = element("button", "ace-of-spades-option", `⚡ ${pick(entry.name)} · ${pick(entry.text)}`);
+        button.type = "button";
+        button.addEventListener("click", () => {
+          choice = entry.id;
+          list.querySelectorAll(".ace-of-spades-option").forEach(item => item.classList.toggle("is-selected", item === button));
+          confirm.disabled = false;
+        });
+        list.append(button);
+      });
+      body.append(list);
+      const confirm = element("button", "ace-of-spades-confirm", lang() === "zh" ? "确认" : "Confirm");
+      confirm.type = "button";
+      confirm.disabled = true;
+      confirm.addEventListener("click", () => {
+        dialog.close();
+        dispatch({ type: "use_bonus", bonus: bonus.id, discard_bonus: choice });
+      });
+      body.append(confirm);
+    });
+  }
+
+  byId("Play").addEventListener("click", () => {
+    if (!canAct("play_hand") || selected.size < discardLimit()) return;
+    dispatch({ type: "play_hand", cards: [...selected], bonuses: [...handBonuses] });
+  });
+  byId("Discard").addEventListener("click", () => {
+    if (!canAct("discard_draw") || !selected.size) return;
+    dispatch({ type: "discard_draw", cards: [...selected] });
+  });
+  byId("Cancel").addEventListener("click", clearSelection);
+  byId("RenewBtn").addEventListener("click", () => { if (canAct("renew_deck")) dispatch({ type: "renew_deck" }); });
+  byId("DiscardBtn").addEventListener("click", openDiscardViewer);
+  byId("Next").addEventListener("click", () => { if (canAct("next_duel")) dispatch({ type: "next_duel" }); });
+  byId("DialogClose").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    const rect = dialog.getBoundingClientRect();
+    if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close();
+  });
+  dialog.addEventListener("close", () => { if (focusBeforeDialog?.isConnected) focusBeforeDialog.focus(); });
+  panel.addEventListener("click", event => {
+    if (event.target.closest("#aceOfSpadesHandSection, #aceOfSpadesShared, .ace-of-spades-chip, button, dialog")) return;
+    clearSelection();
+  });
+  panel.addEventListener("pointerover", event => { if (event.pointerType === "mouse") showTip(event.target.closest("[data-ace-of-spades-tip]")); });
+  panel.addEventListener("pointerout", event => { if (event.pointerType === "mouse") hideTip(); });
+  panel.addEventListener("focusin", event => showTip(event.target.closest("[data-ace-of-spades-tip]")));
+  panel.addEventListener("focusout", hideTip);
+  panel.addEventListener("click", event => {
+    const target = event.target.closest("[data-ace-of-spades-tip]");
+    if (target) showTip(target, true); else hideTip();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !panel.classList.contains("hidden")) { explainWidget?.exit(); hideTip(); }
+  }, true);
+  document.addEventListener("scroll", hideTip, true);
+  window.addEventListener("resize", hideTip);
+  window.addEventListener("blur", hideTip);
+  document.addEventListener("obg:help-lang", () => render());
+
+  function clearState() {
+    view = null; pending = false; renderSignature = null;
+    selected = new Set(); handBonuses = new Set(); preview = null;
+    clearTimeout(pendingTimer); clearTimeout(previewTimer);
+    explainWidget?.exit(); hideTip();
+    if (dialog.open) dialog.close();
+    ["OneTime", "Permanent", "Hand", "Shared", "Log"].forEach(suffix => byId(suffix).replaceChildren());
+    byId("Summary").classList.add("hidden");
+    byId("Enemy").classList.add("hidden");
+    byId("Overlay").classList.add("hidden");
+    byId("SharedRow").classList.add("hidden");
+    byId("Joker").classList.add("hidden");
+    byId("LogBox").open = false;
+    ["Round", "Hands", "Discards", "Queue", "Deck", "LifeValue", "Preview", "Ready"].forEach(suffix => text(suffix, "—"));
+    byId("DiscardBtn").textContent = "🗑 —";
+    text("Status", lang() === "zh" ? "等待开始" : "Waiting to start");
+    renderActions();
+  }
+
+  function syncConfig(state) {
+    const visible = state?.game_type === "ace_of_spades" && state.status === "lobby";
+    configBox.classList.toggle("hidden", !visible);
+    configBox.setAttribute("aria-hidden", String(!visible));
+    if (state?.game_type !== "ace_of_spades") return;
+    const signature = JSON.stringify([state.room_id, state.game_config]);
+    if (signature !== configSignature) {
+      byId("Difficulty").value = state.game_config?.difficulty || "normal";
+      configSignature = signature;
+    }
+    if (visible && view) clearState();
+  }
+
+  window.getAceOfSpadesConfig = () => view && currentRoomState?.status !== "lobby"
+    ? { ...view.config }
+    : { difficulty: byId("Difficulty").value };
+  window.renderAceOfSpadesGameState = data => {
+    if (data?.view?.game_id !== "ace_of_spades" || currentGameType !== "ace_of_spades") return;
+    if (data.room_id && currentRoomState?.room_id !== data.room_id) return;
+    const signature = JSON.stringify([data.room_id, data.view.round_index, data.view.hands_left, data.view.discards_left, data.view.deck_count, data.view.history.length, data.view.next_duel_ready, data.view.you, data.view.phase]);
+    if (signature !== renderSignature) {
+      pending = false;
+      clearTimeout(pendingTimer);
+      selected = new Set(); handBonuses = new Set(); preview = null;
+      hideTip();
+    }
+    renderSignature = signature;
+    view = data.view;
+    render();
+  };
+  window.clearAceOfSpadesState = clearState;
+  window.showAceOfSpadesHeaderActions = visible => {
+    header.style.display = visible ? "flex" : "none";
+    if (!visible) { clearState(); configBox.classList.add("hidden"); configBox.setAttribute("aria-hidden", "true"); }
+    else if (typeof currentRoomState !== "undefined") syncConfig(currentRoomState);
+  };
+
+  function onPreview(data) {
+    if (!data || (typeof roomId !== "undefined" && data.room_id !== roomId)) return;
+    if (data.request_id !== previewSeq) return;
+    preview = data.preview;
+    renderHand();
+    renderOverlay();
+  }
+
+  function sync() {
+    socket.on("room:state", syncConfig);
+    socket.on("game:preview", onPreview);
+    socket.on("system:error", () => { pending = false; clearTimeout(pendingTimer); renderActions(); });
+    socket.on("disconnect", () => { pending = false; clearTimeout(pendingTimer); renderActions(); hideTip(); });
+    socket.on("connect", renderActions);
+    if (typeof currentRoomState !== "undefined") syncConfig(currentRoomState);
+    if (typeof lastGameStatePayload !== "undefined" && lastGameStatePayload?.game_type === "ace_of_spades") window.renderAceOfSpadesGameState(lastGameStatePayload);
+  }
+
+  initHelpExplain();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sync, { once: true });
+  else sync();
+})();
