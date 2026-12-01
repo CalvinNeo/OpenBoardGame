@@ -97,9 +97,9 @@
       zh: "Joker（🃏）：小丑牌是万能牌，可以当作任意点数和花色，只有通过奖励才能加入牌局。",
       en: "Joker (🃏): a wild card that can be any value and suit. It only enters play through a bonus."
     },
-    shared: {
-      zh: "Shared（🤝）：双人合作时的 3 张公共明牌，双方都能用来组牌型，用掉后立即补新牌。",
-      en: "Shared (🤝): three face up cards in co-op that either player may use, replaced as soon as they are used."
+    log: {
+      zh: "Log：查看本局全部行动记录，包括每手牌的牌型、伤害与奖励的使用。",
+      en: "Log: every action of this run, with the combination and damage of each hand and the bonuses used."
     },
     preview: {
       zh: "Preview：当前选牌能组成的最佳牌型与伤害。只有牌型组合里的牌才享受人头牌与 A 的额外伤害。",
@@ -318,6 +318,10 @@
       `${cardName(card)}：手牌中的一张牌。牌型组合里每张人头牌（J、Q、K）+1 伤害，每张 A +3 伤害。点击可选中或取消选中。`,
       `${cardName(card)}: one card in your hand. Each face card (J, Q, K) inside a combination adds 1 damage and each Ace adds 3. Tap to select or deselect it.`);
     tip(node, `${cardName(card)}`, key);
+    if (options.shared) {
+      node.classList.add("is-shared");
+      node.append(element("span", "ace-of-spades-card-flag", "🤝"));
+    }
     if (options.selectable) {
       node.classList.toggle("is-selected", selected.has(card.id));
       node.classList.toggle("is-scoring", Boolean(preview?.ok && preview.scoring?.includes(card.id)));
@@ -435,19 +439,13 @@
     const renew = byId("RenewBtn");
     renew.disabled = !canAct("renew_deck");
     byId("Joker").classList.toggle("hidden", !view?.joker_in_play);
-    byId("SharedRow").classList.toggle("hidden", view?.mode !== "coop");
-    const shared = byId("Shared");
-    shared.replaceChildren();
-    for (const card of view?.shared || []) {
-      shared.append(cardNode(card, { selectable: myTurn() }));
-    }
   }
 
   function renderHandHead() {
     const head = byId("Preview");
     const own = ownHand();
     text("HandTitle", view?.mode === "coop"
-      ? `${playerName(view.you)} · ${own.length}`
+      ? `${playerName(view.you)} · ${own.length} + 🤝 ${view.shared.length}`
       : `${lang() === "zh" ? "你的手牌" : "Your hand"} · ${own.length}`);
     if (!view) { head.textContent = "—"; return; }
     if (!selected.size) {
@@ -478,7 +476,11 @@
   function renderHand() {
     const container = byId("Hand");
     container.replaceChildren();
+    const shared = view?.mode === "coop" ? view.shared : [];
     for (const card of ownHand()) container.append(cardNode(card, { selectable: myTurn() }));
+    for (const card of shared) container.append(cardNode(card, { selectable: myTurn(), shared: true }));
+    const columns = window.innerWidth >= 600 ? 8 : 4;
+    container.style.setProperty("--aos-rows", String(Math.max(1, Math.ceil((ownHand().length + shared.length) / columns))));
     renderHandHead();
   }
 
@@ -549,10 +551,13 @@
   }
 
   function renderLog() {
-    const log = byId("Log");
-    log.replaceChildren();
+    text("LogBtn", `Log${view?.history.length ? ` (${view.history.length})` : ""}`);
+  }
+
+  function openLog() {
+    openDialog("Log", body => {
+    const log = element("ol", "ace-of-spades-log");
     const rows = [...(view?.history || [])].reverse();
-    text("LogCount", rows.length ? `(${rows.length})` : "");
     if (!rows.length) log.append(element("li", "", lang() === "zh" ? "还没有行动。" : "No actions yet."));
     rows.forEach(row => {
       let line = "";
@@ -568,6 +573,8 @@
         line = `${playerName(row.player_id)}: ${lang() === "zh" ? "使用奖励" : "used bonus"} ${pick(bonus?.name) || row.bonus}`;
       }
       log.append(element("li", "", line));
+    });
+    body.append(log);
     });
   }
 
@@ -591,8 +598,18 @@
     text("Queue", `💀 ${Math.max(0, view.enemies_left - 1)}`);
   }
 
+  function syncViewport() {
+    if (!panel.isConnected) return;
+    const rect = panel.getBoundingClientRect();
+    const shell = panel.closest(".container");
+    const extra = shell ? Math.max(0, shell.getBoundingClientRect().bottom - rect.bottom) : 8;
+    const available = Math.max(0, window.innerHeight - (rect.top + window.scrollY) - extra - 1);
+    panel.style.setProperty("--aos-height", `${available}px`);
+  }
+
   function render() {
     if (!view) return;
+    syncViewport();
     renderEnemy();
     renderBonuses();
     renderTable();
@@ -691,6 +708,7 @@
   byId("Cancel").addEventListener("click", clearSelection);
   byId("RenewBtn").addEventListener("click", () => { if (canAct("renew_deck")) dispatch({ type: "renew_deck" }); });
   byId("DiscardBtn").addEventListener("click", openDiscardViewer);
+  byId("LogBtn").addEventListener("click", openLog);
   byId("Next").addEventListener("click", () => { if (canAct("next_duel")) dispatch({ type: "next_duel" }); });
   byId("DialogClose").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", event => {
@@ -699,7 +717,7 @@
   });
   dialog.addEventListener("close", () => { if (focusBeforeDialog?.isConnected) focusBeforeDialog.focus(); });
   panel.addEventListener("click", event => {
-    if (event.target.closest("#aceOfSpadesHandSection, #aceOfSpadesShared, .ace-of-spades-chip, button, dialog")) return;
+    if (event.target.closest("#aceOfSpadesHandSection, .ace-of-spades-chip, button, dialog")) return;
     clearSelection();
   });
   panel.addEventListener("pointerover", event => { if (event.pointerType === "mouse") showTip(event.target.closest("[data-ace-of-spades-tip]")); });
@@ -714,7 +732,7 @@
     if (event.key === "Escape" && !panel.classList.contains("hidden")) { explainWidget?.exit(); hideTip(); }
   }, true);
   document.addEventListener("scroll", hideTip, true);
-  window.addEventListener("resize", hideTip);
+  window.addEventListener("resize", () => { hideTip(); syncViewport(); render(); });
   window.addEventListener("blur", hideTip);
   document.addEventListener("obg:help-lang", () => render());
 
@@ -724,13 +742,12 @@
     clearTimeout(pendingTimer); clearTimeout(previewTimer);
     explainWidget?.exit(); hideTip();
     if (dialog.open) dialog.close();
-    ["OneTime", "Permanent", "Hand", "Shared", "Log"].forEach(suffix => byId(suffix).replaceChildren());
+    ["OneTime", "Permanent", "Hand"].forEach(suffix => byId(suffix).replaceChildren());
     byId("Summary").classList.add("hidden");
     byId("Enemy").classList.add("hidden");
     byId("Overlay").classList.add("hidden");
-    byId("SharedRow").classList.add("hidden");
     byId("Joker").classList.add("hidden");
-    byId("LogBox").open = false;
+    text("LogBtn", "Log");
     ["Round", "Hands", "Discards", "Queue", "Deck", "LifeValue", "Preview", "Ready"].forEach(suffix => text(suffix, "—"));
     byId("DiscardBtn").textContent = "🗑 —";
     text("Status", lang() === "zh" ? "等待开始" : "Waiting to start");

@@ -194,7 +194,7 @@ const TURN_SOUND_KEY = "openboardgame:turn_sound";
 const AUTO_READY_KEY = "openboardgame:auto_ready";
 const RECENT_GAMES_LIMIT = 50;
 const PLAYER_ACCESS_KEY_MAX_LENGTH = 1048576;
-const GAME_SORT_KEYS = new Set(["alpha", "recent", "updated", "dev_order", "weight"]);
+const GAME_SORT_KEYS = new Set(["recent", "updated", "dev_order", "alpha", "weight"]);
 
 // Private browsing or a storage quota must not interrupt a live room session.
 function readRoomStorage(key) {
@@ -1812,7 +1812,7 @@ function sortGames(games, sortKey, reverse = false) {
       const aRank = recentRank.get(a.game_id);
       const bRank = recentRank.get(b.game_id);
       if (aRank !== undefined && bRank !== undefined) {
-        return aRank - bRank;
+        return bRank - aRank;
       } else if (aRank !== undefined) {
         return -1;
       } else if (bRank !== undefined) {
@@ -1827,7 +1827,7 @@ function sortGames(games, sortKey, reverse = false) {
       const aUpdated = getGameUpdatedAt(a);
       const bUpdated = getGameUpdatedAt(b);
       if (Number.isFinite(aUpdated) && Number.isFinite(bUpdated)) {
-        const diff = bUpdated - aUpdated;
+        const diff = aUpdated - bUpdated;
         if (diff !== 0) return diff;
       } else if (Number.isFinite(aUpdated)) {
         return -1;

@@ -29,7 +29,7 @@ class GamePickerContractTests(unittest.TestCase):
     def test_player_filter_offers_eleven_or_more(self):
         self.assertIn("11+", self._select_values("playerCountFilter"))
 
-    def test_sort_offers_recently_updated(self):
+    def test_sort_offers_updated(self):
         self.assertIn("updated", self._select_values("gameSortSelect"))
 
     def test_every_sort_option_is_a_known_sort_key(self):
@@ -37,10 +37,10 @@ class GamePickerContractTests(unittest.TestCase):
         self.assertEqual(offered, self._sort_keys())
 
     def test_sort_offers_only_requested_options_in_order(self):
-        self.assertEqual(self._select_values("gameSortSelect"), ["alpha", "recent", "updated", "dev_order", "weight"])
+        self.assertEqual(self._select_values("gameSortSelect"), ["recent", "updated", "dev_order", "alpha", "weight"])
         block = re.search(r'<select id="gameSortSelect">(.*?)</select>', self.index, re.S)
         self.assertEqual(re.findall(r'<option[^>]*>([^<]*)</option>', block.group(1)),
-                         ["Alphabet", "Recent Played", "Recent Updated", "Development Order", "Weight"])
+                         ["Played", "Updated", "Development", "Alphabet", "Weight"])
 
     def test_reverse_checkbox_shares_the_sort_caption(self):
         caption = re.search(r'<div class="game-sort-caption">(.*?)</div>', self.index, re.S)
@@ -58,9 +58,13 @@ class GamePickerContractTests(unittest.TestCase):
         self.assertIn('raw.endsWith("+")', self.room)
         self.assertIn("count >= playerFilter.count", self.room)
 
-    def test_recently_updated_sorts_newest_first(self):
+    def test_played_sorts_oldest_first(self):
+        self.assertIn('if (sortKey === "recent")', self.room)
+        self.assertIn("return bRank - aRank;", self.room)
+
+    def test_updated_sorts_oldest_first(self):
         self.assertIn('if (sortKey === "updated")', self.room)
-        self.assertIn("const diff = bUpdated - aUpdated;", self.room)
+        self.assertIn("const diff = aUpdated - bUpdated;", self.room)
 
     def test_game_list_rows_do_not_stretch_when_filtered(self):
         styles = self._read("static/style.css")

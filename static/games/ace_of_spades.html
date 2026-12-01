@@ -18,11 +18,12 @@
   <div class="ace-of-spades-statusbar">
     <span id="aceOfSpadesStatus" role="status" aria-live="polite">Waiting to start</span>
     <span id="aceOfSpadesRound" tabindex="0" data-ace-of-spades-explain="round" data-ace-of-spades-tip="Duel（对决）：第几场对决与场景。">Duel —</span>
+    <button id="aceOfSpadesLogBtn" type="button" data-ace-of-spades-explain="log" data-ace-of-spades-tip="Log：查看本局全部行动记录。">Log</button>
   </div>
 
   <section id="aceOfSpadesSummary" class="ace-of-spades-summary hidden" aria-live="polite">
     <h3 id="aceOfSpadesSummaryTitle">Duel won</h3>
-    <p id="aceOfSpadesSummaryText"></p>
+    <div id="aceOfSpadesSummaryText"></div>
     <div class="ace-of-spades-summary-actions">
       <span id="aceOfSpadesReady"></span>
       <button id="aceOfSpadesNext" type="button" data-ace-of-spades-explain="next">Next Duel</button>
@@ -45,6 +46,10 @@
       <span id="aceOfSpadesHands" class="ace-of-spades-dial" tabindex="0" data-ace-of-spades-explain="hands" data-ace-of-spades-tip="Hands（🔫）：本场对决还能打出的牌型数。">🔫 —</span>
       <span id="aceOfSpadesDiscards" class="ace-of-spades-dial" tabindex="0" data-ace-of-spades-explain="discards" data-ace-of-spades-tip="Discards（🔄）：本场对决还能弃牌或重整牌堆的次数。">🔄 —</span>
       <span id="aceOfSpadesQueue" class="ace-of-spades-dial" tabindex="0" data-ace-of-spades-explain="queue" data-ace-of-spades-tip="Queue（💀）：后面还有几个敌人。">💀 —</span>
+      <span id="aceOfSpadesDeck" class="ace-of-spades-dial" tabindex="0" data-ace-of-spades-explain="deck" data-ace-of-spades-tip="Deck（🂠）：扑克牌堆剩余张数。">🂠 —</span>
+      <button id="aceOfSpadesDiscardBtn" type="button" class="ace-of-spades-dial" data-ace-of-spades-explain="discard_pile" disabled>🗑 —</button>
+      <button id="aceOfSpadesRenewBtn" type="button" class="ace-of-spades-dial" data-ace-of-spades-explain="renew" disabled>♻️ Renew</button>
+      <span id="aceOfSpadesJoker" class="ace-of-spades-dial hidden" tabindex="0" data-ace-of-spades-explain="joker" data-ace-of-spades-tip="Joker（🃏）：小丑牌已加入牌局，是万能牌。">🃏</span>
     </div>
     <p id="aceOfSpadesPenalty" class="ace-of-spades-penalty hidden" tabindex="0" data-ace-of-spades-explain="penalty"></p>
     <p id="aceOfSpadesEnemyBonus" class="ace-of-spades-enemy-bonus hidden" tabindex="0" data-ace-of-spades-explain="enemy_bonus"></p>
@@ -53,25 +58,13 @@
 
   <section class="ace-of-spades-bonuses" aria-label="Bonuses">
     <div class="ace-of-spades-bonus-row">
-      <span class="ace-of-spades-bonus-label" tabindex="0" data-ace-of-spades-explain="one_time" data-ace-of-spades-tip="One-time（⚡）：一次性奖励，可随时使用一次。">⚡ One-time</span>
+      <span class="ace-of-spades-bonus-label" tabindex="0" data-ace-of-spades-explain="one_time" data-ace-of-spades-tip="One-time（⚡）：一次性奖励，可随时使用一次。">⚡</span>
       <div id="aceOfSpadesOneTime" class="ace-of-spades-chips"></div>
     </div>
     <div class="ace-of-spades-bonus-row">
-      <span class="ace-of-spades-bonus-label" tabindex="0" data-ace-of-spades-explain="permanent" data-ace-of-spades-tip="Permanent（♾️）：永久奖励，之后每手牌都生效。">♾️ Permanent</span>
+      <span class="ace-of-spades-bonus-label" tabindex="0" data-ace-of-spades-explain="permanent" data-ace-of-spades-tip="Permanent（♾️）：永久奖励，之后每手牌都生效。">♾️</span>
       <div id="aceOfSpadesPermanent" class="ace-of-spades-chips"></div>
     </div>
-  </section>
-
-  <section class="ace-of-spades-table" aria-label="Deck and discard">
-    <span id="aceOfSpadesDeck" class="ace-of-spades-table-item" tabindex="0" data-ace-of-spades-explain="deck" data-ace-of-spades-tip="Deck（🂠）：扑克牌堆剩余张数。">🂠 —</span>
-    <button id="aceOfSpadesDiscardBtn" type="button" class="ace-of-spades-table-item" data-ace-of-spades-explain="discard_pile" disabled>🗑 —</button>
-    <button id="aceOfSpadesRenewBtn" type="button" class="ace-of-spades-table-item" data-ace-of-spades-explain="renew" disabled>♻️ Renew deck</button>
-    <span id="aceOfSpadesJoker" class="ace-of-spades-table-item hidden" tabindex="0" data-ace-of-spades-explain="joker" data-ace-of-spades-tip="Joker（🃏）：小丑牌已洗入牌堆，是万能牌。">🃏 Joker in deck</span>
-  </section>
-
-  <section id="aceOfSpadesSharedRow" class="ace-of-spades-shared hidden" aria-label="Shared cards">
-    <span class="ace-of-spades-bonus-label" tabindex="0" data-ace-of-spades-explain="shared" data-ace-of-spades-tip="Shared（🤝）：两人共用的明牌，双方都可以用来组牌型。">🤝 Shared</span>
-    <div id="aceOfSpadesShared" class="ace-of-spades-cards"></div>
   </section>
 
   <section id="aceOfSpadesHandSection" class="ace-of-spades-hand" aria-label="Your hand">
@@ -91,13 +84,6 @@
       </div>
     </div>
   </section>
-
-  <footer class="ace-of-spades-footer">
-    <details id="aceOfSpadesLogBox" class="ace-of-spades-log">
-      <summary>Log <span id="aceOfSpadesLogCount"></span></summary>
-      <ol id="aceOfSpadesLog" aria-label="Log" tabindex="0"></ol>
-    </details>
-  </footer>
   <div id="aceOfSpadesTooltip" class="ace-of-spades-tooltip hidden" role="tooltip"></div>
 </template>
 <template data-game-target="aceOfSpadesDialog" data-game-mode="replace">

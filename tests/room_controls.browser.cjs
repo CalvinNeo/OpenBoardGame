@@ -130,14 +130,15 @@ const viewport = { width: 393, height: 852 };
     const bigTable = await picker.$$eval('#gameList .game-item', items => items.map(item => item.dataset.gameId));
     assert.deepEqual(bigTable.slice().sort(), expectedBigTable);
 
-    // Recently Updated leads with the newest game the catalog reports.
-    const newest = catalog.filter(game => game.updated_at).sort((a, b) => b.updated_at - a.updated_at)[0];
-    assert(newest, 'catalog has no updated_at values');
+    const oldest = catalog.filter(game => game.updated_at).sort((first, second) =>
+      first.updated_at - second.updated_at || first.name.localeCompare(second.name))[0];
+    assert(oldest, 'catalog has no updated_at values');
     await picker.locator('#playerCountFilter').selectOption('');
     await picker.locator('#gameFilterDetails > summary').click();
     await picker.locator('#gameSortSelect').selectOption('updated');
-    await picker.waitForFunction(gameId => document.querySelector('#gameList .game-item')?.dataset.gameId === gameId, newest.game_id);
-    console.log('Game list: 11+ player filter and Recently Updated sort match the catalog.');
+    await picker.locator('#gameSortReverse').uncheck();
+    await picker.waitForFunction(gameId => document.querySelector('#gameList .game-item')?.dataset.gameId === gameId, oldest.game_id);
+    console.log('Game list: 11+ player filter and oldest-first Updated sort match the catalog.');
 
     const privatePage = await newPage(p => p.addInitScript(() => {
       Storage.prototype.setItem = () => { throw new DOMException('Unavailable', 'QuotaExceededError'); };
