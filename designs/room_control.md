@@ -52,7 +52,7 @@
 - 每款游戏右侧的 ☆ / ★ 独立切换本地收藏，不触发游戏选择或建房；收藏与玩家身份无关，改名或退出登录不清除。Settings 的 Favorite games 将 JSON 备份复制到剪贴板，或从剪贴板粘贴并合并导入，不使用文件。格式与安全限制见 `designs/tag_favorite.md`。
 - 游戏列表的 Grid 行顶部对齐；手机端列表仍占满剩余空间并独立滚动，但搜索或筛选后只有少量结果时，不得把条目拉高来填满列表。
 - Players 支持 1-10 的精确人数，另有 `11+`：匹配所有仍能容纳 11 人及以上的游戏，即 `max_players >= 11` 或 `supported_player_counts` 中存在 `>= 11` 的取值，而不是恰好 11 人。精确人数仍按原有语义匹配。
-- Sort 选项依次为 Alphabet、Recent Played（当前浏览器最近开过的房间，来自 localStorage）、Recent Updated（游戏代码最近一次改动）、Weight。Sort 标题旁提供同行的 Reverse 复选框，反转完整排序结果；默认按字母升序、最近游玩优先、最近更新优先、重度升序排列。排序方式与 Reverse 状态分别保存在 localStorage，关闭重开、刷新及重新进入页面时恢复。旧 Weight Asc / Weight Desc 偏好迁移为 Weight 与对应 Reverse 状态，已移除的 Development Order 回退为 Alphabet。
+- Sort 选项依次为 Alphabet、Recent Played（当前浏览器最近开过的房间，来自 localStorage）、Recent Updated（游戏代码最近一次改动）、Development Order（开发顺序）、Weight。Sort 标题旁提供同行的 Reverse 复选框，反转完整排序结果；默认按字母升序、最近游玩优先、最近更新优先、开发顺序升序、重度升序排列。Development Order 使用目录中的 `dev_order`，缺失值默认排在最后，同值按名称排列。排序方式与 Reverse 状态分别保存在 localStorage，关闭重开、刷新及重新进入页面时恢复。旧 Weight Asc / Weight Desc 偏好迁移为 Weight 与对应 Reverse 状态，已有 Development Order 偏好继续生效。
 - Recent Updated 依赖 `game/updated_at.json`，由 `python scripts/gen_dev_order.py` 与 dev order 一同生成：取该游戏主模块、同前缀的 `_ai` / `_data` 等模块、`static/games/<game_id>.*` 以及 `game/assets`、`assets`、`static/assets` 下同名资源最后一次 git 提交时间；尚未提交的新文件回退到文件修改时间。`/api/games` 通过 `updated_at` 字段下发，缺失该字段的游戏默认排在最后，勾选 Reverse 后随完整列表反转。
 - 新增或调整排序选项时，同步更新 `static/index.html` 的 `<option>`、`static/room.js` 的 `GAME_SORT_KEYS` 与 `sortGames` 分支；`tests/test_game_picker_contract.py` 会检查三者一致，`tests/test_game_updated_at.py` 会检查元数据覆盖所有已注册游戏。
 
@@ -63,3 +63,11 @@
 - `game_sort` 浏览器回归通过：四种排序及完整反转、同值与缺失元数据、标签点击、触摸、Space、搜索 / 人数筛选、Escape、关闭重开、刷新、新页面恢复、旧 Weight 偏好迁移、失效排序回退；`game_favorites` 浏览器回归通过：收藏、筛选记忆、存储回退、剪贴板导入和相关布局。
 - 26 项游戏选择器 / 前端样式 / Help 合约、修改脚本的 `node --check`、`git diff --check` 通过。本次相关 DEV_GUIDE 布局与交互验收通过，无新增 UI 例外。
 - 未检查项：实体 iOS / Android / Windows，以及其余游戏完整端到端流程。`game_ai_catalog`、`in_a_grove_ai`、`kobayakawa_ai` 仅同步排序控件并检查语法，未完整重跑；UI-only 修改未运行全量游戏逻辑测试，不宣称全项目验收完成。
+
+### 2026-12-01 Development Order 补充验收
+
+- 修改文件：`static/index.html`、`static/room.js`、`static/style.css`、`tests/test_game_picker_contract.py`、`tests/game_sort.browser.cjs`、本文件。保留其他已有文件与改动。
+- 恢复 Development Order，放在 Recent Updated 与 Weight 之间，支持开发顺序升序、Reverse 完整反转和本地偏好恢复。加宽桌面与手机排序列，确保完整显示 Development Order。
+- Chrome 桌面 / 触摸上下文覆盖 320、390、1024、1440px；四档截图人工检查通过，长选项文字、Sort 和 Reverse 无截断、重叠或横向溢出。
+- 26 项选择器 / 样式 / Help 合约、`game_sort` 浏览器回归、修改脚本语法与 `git diff --check` 通过。排序回归覆盖五种排序、正反向、同值与缺失元数据、键盘 / 触摸、筛选、Escape、关闭重开、刷新、新页面和已有 Development Order 偏好恢复。
+- 本次相关 DEV_GUIDE 布局与交互要求通过，无新增例外；未实测实体 iOS / Android / Windows，未运行全量游戏逻辑测试，不宣称全项目验收完成。

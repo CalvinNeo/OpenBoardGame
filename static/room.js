@@ -194,7 +194,7 @@ const TURN_SOUND_KEY = "openboardgame:turn_sound";
 const AUTO_READY_KEY = "openboardgame:auto_ready";
 const RECENT_GAMES_LIMIT = 50;
 const PLAYER_ACCESS_KEY_MAX_LENGTH = 1048576;
-const GAME_SORT_KEYS = new Set(["alpha", "recent", "updated", "weight"]);
+const GAME_SORT_KEYS = new Set(["alpha", "recent", "updated", "dev_order", "weight"]);
 
 // Private browsing or a storage quota must not interrupt a live room session.
 function readRoomStorage(key) {
@@ -1799,6 +1799,11 @@ function getGameUpdatedAt(game) {
   return Number.isFinite(updatedAt) && updatedAt > 0 ? updatedAt : null;
 }
 
+function getGameDevOrder(game) {
+  const order = Number(game && game.dev_order);
+  return Number.isFinite(order) && order > 0 ? order : null;
+}
+
 function sortGames(games, sortKey, reverse = false) {
   const ordered = [...games];
   if (sortKey === "recent") {
@@ -1827,6 +1832,22 @@ function sortGames(games, sortKey, reverse = false) {
       } else if (Number.isFinite(aUpdated)) {
         return -1;
       } else if (Number.isFinite(bUpdated)) {
+        return 1;
+      }
+      return a.name.localeCompare(b.name);
+    });
+    return reverse ? ordered.reverse() : ordered;
+  }
+  if (sortKey === "dev_order") {
+    ordered.sort((a, b) => {
+      const aOrder = getGameDevOrder(a);
+      const bOrder = getGameDevOrder(b);
+      if (Number.isFinite(aOrder) && Number.isFinite(bOrder)) {
+        const diff = aOrder - bOrder;
+        if (diff !== 0) return diff;
+      } else if (Number.isFinite(aOrder)) {
+        return -1;
+      } else if (Number.isFinite(bOrder)) {
         return 1;
       }
       return a.name.localeCompare(b.name);

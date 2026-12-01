@@ -37,10 +37,10 @@ class GamePickerContractTests(unittest.TestCase):
         self.assertEqual(offered, self._sort_keys())
 
     def test_sort_offers_only_requested_options_in_order(self):
-        self.assertEqual(self._select_values("gameSortSelect"), ["alpha", "recent", "updated", "weight"])
+        self.assertEqual(self._select_values("gameSortSelect"), ["alpha", "recent", "updated", "dev_order", "weight"])
         block = re.search(r'<select id="gameSortSelect">(.*?)</select>', self.index, re.S)
         self.assertEqual(re.findall(r'<option[^>]*>([^<]*)</option>', block.group(1)),
-                         ["Alphabet", "Recent Played", "Recent Updated", "Weight"])
+                         ["Alphabet", "Recent Played", "Recent Updated", "Development Order", "Weight"])
 
     def test_reverse_checkbox_shares_the_sort_caption(self):
         caption = re.search(r'<div class="game-sort-caption">(.*?)</div>', self.index, re.S)

@@ -1574,7 +1574,7 @@ body.settings-open {
 .create-room-controls {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) 150px 170px;
+  grid-template-columns: minmax(180px, 1fr) 150px 200px;
   gap: 8px;
   align-items: end;
   margin-bottom: 6px;
@@ -2031,7 +2031,7 @@ body.settings-open {
   }
 
   .create-room-controls {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(190px, 1fr);
     gap: 8px;
   }
 
