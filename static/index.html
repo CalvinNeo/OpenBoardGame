@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OpenBoardGame</title>
-  <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v161" />
+  <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v162" />
   <link rel="preload" href="/api/games" as="fetch" crossorigin="anonymous" />
 </head>
 <body>
@@ -97,14 +97,18 @@
               </div>
             </details>
             <div class="create-room-filter-control">
-              <label for="gameSortSelect">Sort</label>
+              <div class="game-sort-caption">
+                <label for="gameSortSelect">Sort</label>
+                <label class="game-sort-reverse" for="gameSortReverse">
+                  <input id="gameSortReverse" type="checkbox" />
+                  <span>Reverse</span>
+                </label>
+              </div>
               <select id="gameSortSelect">
                 <option value="alpha" selected>Alphabet</option>
-                <option value="recent">Recently Played</option>
-                <option value="updated">Recently Updated</option>
-                <option value="dev_order">Development Order</option>
-                <option value="difficulty_asc">Weight Asc</option>
-                <option value="difficulty_desc">Weight Desc</option>
+                <option value="recent">Recent Played</option>
+                <option value="updated">Recent Updated</option>
+                <option value="weight">Weight</option>
               </select>
             </div>
           </div>
@@ -1901,7 +1905,7 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=367" defer></script>
+  <script src="/static/game_assets.js?v=369" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
   <script src="/static/games/shared.js?v=app_v50" defer></script>
@@ -1946,6 +1950,6 @@
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
   <script src="/static/app.js?v=app_v81" defer></script>
-  <script src="/static/room.js?v=app_v126" defer></script>
+  <script src="/static/room.js?v=app_v127" defer></script>
 </body>
 </html>

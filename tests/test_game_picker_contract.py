@@ -34,7 +34,25 @@ class GamePickerContractTests(unittest.TestCase):
 
     def test_every_sort_option_is_a_known_sort_key(self):
         offered = {value for value in self._select_values("gameSortSelect") if value}
-        self.assertEqual(offered - self._sort_keys(), set())
+        self.assertEqual(offered, self._sort_keys())
+
+    def test_sort_offers_only_requested_options_in_order(self):
+        self.assertEqual(self._select_values("gameSortSelect"), ["alpha", "recent", "updated", "weight"])
+        block = re.search(r'<select id="gameSortSelect">(.*?)</select>', self.index, re.S)
+        self.assertEqual(re.findall(r'<option[^>]*>([^<]*)</option>', block.group(1)),
+                         ["Alphabet", "Recent Played", "Recent Updated", "Weight"])
+
+    def test_reverse_checkbox_shares_the_sort_caption(self):
+        caption = re.search(r'<div class="game-sort-caption">(.*?)</div>', self.index, re.S)
+        self.assertIsNotNone(caption)
+        self.assertIn('<label for="gameSortSelect">Sort</label>', caption.group(1))
+        self.assertIn('<input id="gameSortReverse" type="checkbox"', caption.group(1))
+        self.assertIn('for="gameSortReverse"', caption.group(1))
+
+    def test_reverse_selection_is_saved_and_restored(self):
+        self.assertIn('const GAME_SORT_REVERSE_KEY = "openboardgame:game_sort_reverse";', self.room)
+        self.assertIn('gameSortReverse.addEventListener("change"', self.room)
+        self.assertIn('gameSortReverse.checked = loadStoredGameSortReverse();', self.room)
 
     def test_player_filter_reads_open_ended_counts(self):
         self.assertIn('raw.endsWith("+")', self.room)

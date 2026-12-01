@@ -126,8 +126,12 @@
       en: "A square where the selected domino can go. The marker sits on its first half. Tap it to get the confirm buttons right there."
     },
     cell: {
-      zh: "版图上的一格。没有牌时显示版图格子的氏族颜色和点数，有牌时显示最上面那一半的主人、点数和层数。",
-      en: "One square of the board. Uncovered it shows the board square's clan colour and value. Covered it shows the top half's owner, value and level."
+      zh: "版图上的一格。没有牌时显示版图格子的氏族颜色和点数，有牌时显示最上面那一半的主人、点数和层数。右上角的数字是这一格的高度，没有数字表示还是空的版图格。",
+      en: "One square of the board. Uncovered it shows the board square's clan colour and value. Covered it shows the top half's owner, value and level. The number in the corner is the height of this square, and no number means it is still a bare board square."
+    },
+    legend: {
+      zh: "版图上每格右上角的数字是它的高度，叠牌时两半必须落在同一高度。",
+      en: "The number in the corner of each square is its height. A stacked domino must rest on two halves of the same height."
     },
     player: {
       zh: "一位玩家的氏族、牌堆顶上的牌、剩余图腾(🗿)和此刻已经可见的得分。",
@@ -352,19 +356,25 @@
     }
     const owner = player(cell.owner);
     const value = cell.value === null ? "blank" : `${cell.value} point${cell.value === 1 ? "" : "s"}`;
-    return `${owner ? owner.name : "Player"}'s ${value} half on level ${cell.level}${cell.totem ? ", locked by a totem" : ""}.`;
+    const below = (cell.stack || []).slice(0, -1).map((entry, index) => (
+      `level ${index + 1} ${emojiOf(entry.clan)} ${entry.value === null ? "blank" : entry.value}`
+    )).join(", ");
+    return `${owner ? owner.name : "Player"}'s ${value} half on level ${cell.level}${cell.totem ? ", locked by a totem" : ""}.`
+      + (below ? ` Underneath: ${below}.` : "");
   }
 
   function faceHtml(cell, extra) {
     const value = cell.value === null ? "" : cell.value;
-    const level = cell.level > 1 ? `<span class="kumata-level">${cell.level}</span>` : "";
-    return `<span class="kumata-face kumata-clan-${escape(cell.clan)} ${cell.level ? "is-half" : "is-square"}${extra ? " " + extra : ""}" style="--kumata-depth:${cell.level}">`
+    const level = cell.level > 0 ? `<span class="kumata-level">${cell.level}</span>` : "";
+    const depth = cell.level > 0 ? ` kumata-depth-${Math.min(cell.level, 8)}` : "";
+    return `<span class="kumata-face kumata-clan-${escape(cell.clan)} ${cell.level ? "is-half" : "is-square"}${depth}${extra ? " " + extra : ""}" style="--kumata-depth:${cell.level}">`
       + `<span class="kumata-mark">${escape(clanOf(cell.clan).symbol)}</span><span class="kumata-value">${value}</span>${level}</span>`;
   }
 
-  function dominoHtml(values, clan, extra) {
+  function dominoHtml(values, clan, extra, level) {
+    const chip = level ? `<span class="kumata-level">${level}</span>` : "";
     const halves = (values || [null, null]).map((value) => (
-      `<span class="kumata-face kumata-clan-${escape(clan)} is-half ${extra || ""}"><span class="kumata-value">${value === null ? "" : value}</span></span>`
+      `<span class="kumata-face kumata-clan-${escape(clan)} is-half ${extra || ""}"><span class="kumata-value">${value === null ? "" : value}</span>${chip}</span>`
     )).join("");
     return `<span class="kumata-domino">${halves}</span>`;
   }
@@ -424,8 +434,9 @@
     }
     const halves = move.flip ? [values[1], values[0]] : [values[0], values[1]];
     const clan = player(view.you).clan;
+    const level = view.board[move.row][move.col].level + 1;
     const second = move.orientation === "h" ? [move.row, move.col + 1] : [move.row + 1, move.col];
-    ghostLayer.innerHTML = `<div class="kumata-ghost${move.orientation === "h" ? "" : " is-vertical"}" style="${spanStyle([move.row, move.col], second)}">${dominoHtml(halves, clan, "is-ghost")}</div>`;
+    ghostLayer.innerHTML = `<div class="kumata-ghost${move.orientation === "h" ? "" : " is-vertical"}" style="${spanStyle([move.row, move.col], second)}">${dominoHtml(halves, clan, "is-ghost", level)}</div>`;
   }
 
   function renderConfirm() {
@@ -466,16 +477,35 @@
   function placeConfirm(anchors) {
     if (!anchors.length) return;
     const areaBounds = panel.getBoundingClientRect();
+    const centreY = (first, second) => (first + second) / 2 - areaBounds.top;
     const rects = anchors.map((node) => node.getBoundingClientRect());
     const left = Math.min(...rects.map((rect) => rect.left));
     const right = Math.max(...rects.map((rect) => rect.right));
     const top = Math.min(...rects.map((rect) => rect.top));
     const bottom = Math.max(...rects.map((rect) => rect.bottom));
     const box = confirmBox.getBoundingClientRect();
+    const gap = 6;
     const centreX = (left + right) / 2 - areaBounds.left;
-    const centreY = (top + bottom) / 2 - areaBounds.top;
-    const x = Math.max(0, Math.min(Math.max(0, areaBounds.width - box.width), centreX - box.width / 2));
-    const y = Math.max(0, Math.min(Math.max(0, areaBounds.height - box.height), centreY - box.height / 2));
+    const clampX = (value) => Math.max(0, Math.min(Math.max(0, areaBounds.width - box.width), value));
+    const clampY = (value) => Math.max(0, Math.min(Math.max(0, areaBounds.height - box.height), value));
+    // Keep the footprint itself visible: sit below it, then above, then beside it.
+    const below = bottom - areaBounds.top + gap;
+    const above = top - areaBounds.top - box.height - gap;
+    const beside = right - areaBounds.left + gap;
+    const before = left - areaBounds.left - box.width - gap;
+    const fitsY = (value) => value >= 0 && value + box.height <= areaBounds.height;
+    const fitsX = (value) => value >= 0 && value + box.width <= areaBounds.width;
+    let x = clampX(centreX - box.width / 2);
+    let y = clampY((top + bottom) / 2 - areaBounds.top - box.height / 2);
+    if (fitsY(below)) y = below;
+    else if (fitsY(above)) y = above;
+    else if (fitsX(beside)) {
+      x = beside;
+      y = clampY(centreY(top, bottom) - box.height / 2);
+    } else if (fitsX(before)) {
+      x = before;
+      y = clampY(centreY(top, bottom) - box.height / 2);
+    }
     confirmBox.style.left = `${x}px`;
     confirmBox.style.top = `${y}px`;
   }
@@ -500,9 +530,9 @@
         : "Points this player can already see on the board.";
       return `<div class="${classes.join(" ")}" tabindex="0" data-kumata-explain="player" data-kumata-tip="${escape(tip)}">`
         + `<div class="kumata-player-head"><span class="kumata-clan-badge kumata-clan-${escape(entry.clan)}">${emojiOf(entry.clan)}</span>`
-        + `<span class="kumata-player-name">${escape(entry.name)}${entry.is_bot ? " · AI" : ""}${entry.player_id === view.you ? " · You" : ""}</span></div>`
-        + `<div class="kumata-player-stacks">${stacks}<span class="kumata-totem-count" tabindex="0" data-kumata-tip="Totems still in reserve. Each unused totem costs 1 point at the end.">${totems}</span>`
-        + `<span class="kumata-player-score" tabindex="0" data-kumata-tip="${escape(scoreTip)}">${score}</span></div></div>`;
+        + `<span class="kumata-player-name">${escape(entry.name)}${entry.is_bot ? " · AI" : ""}${entry.player_id === view.you ? " · You" : ""}</span>`
+        + `<span class="kumata-player-score" tabindex="0" data-kumata-tip="${escape(scoreTip)}">${score}</span></div>`
+        + `<div class="kumata-player-stacks">${stacks}<span class="kumata-totem-count" tabindex="0" data-kumata-tip="Totems still in reserve. Each unused totem costs 1 point at the end.">${totems}</span></div></div>`;
     }).join("");
   }
 

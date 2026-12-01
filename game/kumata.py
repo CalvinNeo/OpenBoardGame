@@ -579,9 +579,20 @@ class KumataGame:
             line = []
             for col in range(GRID):
                 top = _top(state, row, col)
+                stack = []
+                for domino_id in state["stacks"][row][col]:
+                    domino = state["dominoes"][domino_id]
+                    index = 0 if [row, col] == domino["cells"][0] else 1
+                    stack.append({
+                        "value": domino["values"][index],
+                        "clan": state["players"][domino["owner"]]["clan"],
+                        "owner": domino["owner"],
+                        "totem": domino["totem"],
+                    })
                 line.append({
                     "value": top["value"], "clan": top["clan"], "owner": top["owner"],
                     "domino": top["domino"], "level": top["level"], "totem": top["totem"],
+                    "stack": stack,
                 })
             cells.append(line)
 

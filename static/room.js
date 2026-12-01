@@ -134,6 +134,7 @@ const gameFilterDetails = document.getElementById("gameFilterDetails");
 const gameFilterCount = document.getElementById("gameFilterCount");
 const favoriteGamesFilter = document.getElementById("favoriteGamesFilter");
 const gameSortSelect = document.getElementById("gameSortSelect");
+const gameSortReverse = document.getElementById("gameSortReverse");
 const gameTypeFilterSummary = document.getElementById("gameTypeFilterSummary");
 const gameTypeFilters = document.getElementById("gameTypeFilters");
 const gameListCount = document.getElementById("gameListCount");
@@ -182,6 +183,7 @@ const ROOM_AUTH_KEY = "openboardgame:room_auth";
 const NAME_STORAGE_KEY = "openboardgame:name";
 const LAST_ROOM_ID_KEY = "openboardgame:last_room_id";
 const GAME_SORT_KEY = "openboardgame:game_sort";
+const GAME_SORT_REVERSE_KEY = "openboardgame:game_sort_reverse";
 const GAME_FILTERS_KEY = "openboardgame:game_filters";
 const RECENT_GAMES_KEY = "openboardgame:recent_games";
 const FAVORITE_GAMES_KEY = "openboardgame:favorite_games";
@@ -192,7 +194,7 @@ const TURN_SOUND_KEY = "openboardgame:turn_sound";
 const AUTO_READY_KEY = "openboardgame:auto_ready";
 const RECENT_GAMES_LIMIT = 50;
 const PLAYER_ACCESS_KEY_MAX_LENGTH = 1048576;
-const GAME_SORT_KEYS = new Set(["alpha", "recent", "updated", "dev_order", "difficulty_asc", "difficulty_desc"]);
+const GAME_SORT_KEYS = new Set(["alpha", "recent", "updated", "weight"]);
 
 // Private browsing or a storage quota must not interrupt a live room session.
 function readRoomStorage(key) {
@@ -774,12 +776,19 @@ function clearStoredName() {
 
 function loadStoredGameSort() {
   const value = readRoomStorage(GAME_SORT_KEY);
+  if (value === "difficulty_asc" || value === "difficulty_desc") return "weight";
   return GAME_SORT_KEYS.has(value) ? value : "alpha";
+}
+
+function loadStoredGameSortReverse() {
+  const value = readRoomStorage(GAME_SORT_REVERSE_KEY);
+  return value === null ? readRoomStorage(GAME_SORT_KEY) === "difficulty_desc" : value === "true";
 }
 
 function saveStoredGameSort(sortKey) {
   if (!GAME_SORT_KEYS.has(sortKey)) return;
   writeRoomStorage(GAME_SORT_KEY, sortKey);
+  writeRoomStorage(GAME_SORT_REVERSE_KEY, String(Boolean(gameSortReverse && gameSortReverse.checked)));
 }
 
 function restoreStoredGameFilters() {
@@ -1785,17 +1794,12 @@ function getGameSortKey() {
   return gameSortSelect.value || "alpha";
 }
 
-function getGameDevOrder(game) {
-  const order = Number(game && game.dev_order);
-  return Number.isFinite(order) ? order : null;
-}
-
 function getGameUpdatedAt(game) {
   const updatedAt = Number(game && game.updated_at);
   return Number.isFinite(updatedAt) && updatedAt > 0 ? updatedAt : null;
 }
 
-function sortGames(games, sortKey) {
+function sortGames(games, sortKey, reverse = false) {
   const ordered = [...games];
   if (sortKey === "recent") {
     const recentRank = new Map(loadRecentGames().map((id, index) => [id, index]));
@@ -1811,7 +1815,7 @@ function sortGames(games, sortKey) {
       }
       return a.name.localeCompare(b.name);
     });
-    return ordered;
+    return reverse ? ordered.reverse() : ordered;
   }
   if (sortKey === "updated") {
     ordered.sort((a, b) => {
@@ -1827,25 +1831,9 @@ function sortGames(games, sortKey) {
       }
       return a.name.localeCompare(b.name);
     });
-    return ordered;
+    return reverse ? ordered.reverse() : ordered;
   }
-  if (sortKey === "dev_order") {
-    ordered.sort((a, b) => {
-      const aOrder = getGameDevOrder(a);
-      const bOrder = getGameDevOrder(b);
-      if (Number.isFinite(aOrder) && Number.isFinite(bOrder)) {
-        const diff = aOrder - bOrder;
-        if (diff !== 0) return diff;
-      } else if (Number.isFinite(aOrder)) {
-        return -1;
-      } else if (Number.isFinite(bOrder)) {
-        return 1;
-      }
-      return a.name.localeCompare(b.name);
-    });
-    return ordered;
-  }
-  if (sortKey === "difficulty_asc") {
+  if (sortKey === "weight") {
     ordered.sort((a, b) => {
       const aWeight = getGameWeight(a.game_id);
       const bWeight = getGameWeight(b.game_id);
@@ -1859,26 +1847,10 @@ function sortGames(games, sortKey) {
       }
       return a.name.localeCompare(b.name);
     });
-    return ordered;
-  }
-  if (sortKey === "difficulty_desc") {
-    ordered.sort((a, b) => {
-      const aWeight = getGameWeight(a.game_id);
-      const bWeight = getGameWeight(b.game_id);
-      if (Number.isFinite(aWeight) && Number.isFinite(bWeight)) {
-        const diff = bWeight - aWeight;
-        if (diff !== 0) return diff;
-      } else if (Number.isFinite(aWeight)) {
-        return -1;
-      } else if (Number.isFinite(bWeight)) {
-        return 1;
-      }
-      return a.name.localeCompare(b.name);
-    });
-    return ordered;
+    return reverse ? ordered.reverse() : ordered;
   }
   ordered.sort((a, b) => a.name.localeCompare(b.name));
-  return ordered;
+  return reverse ? ordered.reverse() : ordered;
 }
 
 function renderGameList(games) {
@@ -2202,7 +2174,7 @@ async function applyGameFilters() {
   const playerFilter = parsePlayerCountFilter(playerCountFilter ? playerCountFilter.value : "");
   const filtered = filterGames(games, searchText, playerFilter, selectedGameTagIds, favoriteGamesFilter.checked);
   const sortKey = getGameSortKey();
-  const sorted = sortGames(filtered, sortKey);
+  const sorted = sortGames(filtered, sortKey, Boolean(gameSortReverse && gameSortReverse.checked));
   updateGameListCount(sorted.length);
   renderGameList(sorted);
 }
@@ -2218,6 +2190,9 @@ async function openCreateRoomModal() {
   gameFilterDetails.open = false;
   if (gameSortSelect) {
     gameSortSelect.value = loadStoredGameSort();
+  }
+  if (gameSortReverse) {
+    gameSortReverse.checked = loadStoredGameSortReverse();
   }
   if (gameTypeFilters) {
     gameTypeFilters.innerHTML = "";
@@ -4188,6 +4163,13 @@ document.addEventListener("click", (event) => {
 if (gameSortSelect) {
   gameSortSelect.addEventListener("change", () => {
     saveStoredGameSort(gameSortSelect.value);
+    applyGameFilters();
+  });
+}
+
+if (gameSortReverse) {
+  gameSortReverse.addEventListener("change", () => {
+    saveStoredGameSort(getGameSortKey());
     applyGameFilters();
   });
 }

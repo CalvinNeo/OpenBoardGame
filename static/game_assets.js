@@ -857,12 +857,12 @@ const GAME_ASSETS = {
       "/static/games/kumata.js?v=1"
     ],
     "styles": [
-      "/static/games/kumata.css?v=1"
+      "/static/games/kumata.css?v=3"
     ],
     "panel": "kumataPanel",
     "panelTitle": "🌴 库玛搭搭 · Kumata",
     "header": "showKumataHeaderActions",
-    "markup": "/static/games/kumata.html?v=1"
+    "markup": "/static/games/kumata.html?v=2"
   },
   "kronologic": {
     "scripts": [

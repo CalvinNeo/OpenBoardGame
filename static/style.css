@@ -1619,6 +1619,29 @@ body.settings-open {
   line-height: 1;
 }
 
+.game-sort-caption,
+.game-sort-reverse {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.game-sort-caption {
+  justify-content: space-between;
+}
+
+.game-sort-reverse {
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.game-sort-reverse input {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  accent-color: #2563eb;
+}
+
 .game-filter-menu {
   min-width: 0;
 }

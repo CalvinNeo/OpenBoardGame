@@ -178,7 +178,8 @@ async function checkPresentation(page, width, finalView) {
                 assert.equal(await page.locator('#gameList .game-item').count(), 1);
                 assert.equal(await item.locator('.game-item-ai').textContent(), '🤖');
                 assert.match(await item.getAttribute('aria-label'), /Strategic AI available/);
-                await page.locator('#gameSortSelect').selectOption('difficulty_desc');
+                await page.locator('#gameSortSelect').selectOption('weight');
+                await page.locator('#gameSortReverse').check();
                 await page.locator('#gameFilterDetails > summary').click();
                 await page.locator('#playerCountFilter').selectOption('3');
                 await page.locator('#gameFilterDetails > summary').click();
