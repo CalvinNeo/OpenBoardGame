@@ -1,0 +1,576 @@
+import copy
+import json
+import random
+from collections import Counter
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+from jsonschema import Draft7Validator
+
+
+CATALOG = json.loads((Path(__file__).parent / "assets/castle_combo/catalog.json").read_text(encoding="utf-8"))
+CARDS = {card["id"]: card for card in CATALOG["cards"]}
+SHIELDS = CATALOG["shields"]
+PLACES = ("castle", "village")
+DIRECTIONS = ((-1, 0), (1, 0), (0, -1), (0, 1))
+CONFIG_SCHEMA = {"type": "object", "properties": {"seed": {"type": "integer"}}, "additionalProperties": False}
+ACTION_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "type": {"enum": ["recruit", "move_messenger", "refresh", "choose_effect", "discard", "fill_purses", "next_round", "confirm_end"]},
+        "step": {"type": "integer", "minimum": 0},
+        "card": {"type": "integer", "enum": list(CARDS)},
+        "x": {"type": "integer", "minimum": -2, "maximum": 2},
+        "y": {"type": "integer", "minimum": -2, "maximum": 2},
+        "face_down": {"type": "boolean"},
+        "choice": {"type": "integer", "enum": [0, 1]},
+        "cards": {"type": "array", "items": {"type": "integer", "enum": list(CARDS)}, "uniqueItems": True, "minItems": 1, "maxItems": 2},
+    },
+    "required": ["type", "step"],
+    "additionalProperties": False,
+}
+
+
+def legal_placements(board: List[Dict]) -> List[Dict]:
+    if not board:
+        return [{"x": 0, "y": 0}]
+    occupied = {(entry["x"], entry["y"]) for entry in board}
+    candidates = {(column + delta_x, row + delta_y) for column, row in occupied for delta_x, delta_y in DIRECTIONS} - occupied
+    return [{"x": column, "y": row} for column, row in sorted(candidates, key=lambda point: (point[1], point[0]))
+            if max([entry["x"] for entry in board] + [column]) - min([entry["x"] for entry in board] + [column]) < 3
+            and max([entry["y"] for entry in board] + [row]) - min([entry["y"] for entry in board] + [row]) < 3]
+
+
+def discounts(player: Dict) -> Dict[str, int]:
+    return {place: sum(effect.get(place, 0) for entry in player["board"] if not entry["face_down"]
+                       for effect in CARDS[entry["id"]]["effects"] if effect["type"] == "Discount") for place in PLACES}
+
+
+def purse_capacity(entry: Dict) -> int:
+    if entry["face_down"]:
+        return 0
+    condition = CARDS[entry["id"]]["scoring"]["condition"]
+    return condition["limit"] if condition["type"] == "PerGoldInPurse" else 0
+
+
+def _count(state: Dict, player_id: str, condition: Dict, entry: Optional[Dict] = None, origin: Optional[Tuple[int, int]] = None) -> int:
+    player = state["players"][player_id]
+    board = player["board"]
+    visible = [item for item in board if not item["face_down"]]
+    considered = visible
+    if entry and (condition.get("line") or condition.get("column")):
+        considered = [item for item in visible if (condition.get("line") and item["y"] == entry["y"])
+                      or (condition.get("column") and item["x"] == entry["x"])]
+    shields = Counter(shield for item in considered for shield in CARDS[item["id"]]["shields"])
+    kind = condition["type"]
+    if kind == "PerShield":
+        return shields[condition["shield"]]
+    if kind == "PerDifferentShieldType":
+        return len(shields)
+    if kind == "PerMissingShieldType":
+        return len(SHIELDS) - len(shields)
+    if kind == "IfShieldMissing":
+        return int(not shields[condition["shield"]])
+    if kind in ("PerShieldsSet", "PerBannersSet"):
+        values = shields if kind == "PerShieldsSet" else Counter(CARDS[item["id"]]["place"] for item in visible)
+        requirements = Counter(condition["shields"] if kind == "PerShieldsSet" else condition["banners"])
+        return min(values[key] // amount for key, amount in requirements.items())
+    if kind == "PerIdenticalShieldsSet":
+        return sum(amount // condition["count"] for amount in shields.values())
+    if kind == "PerKey":
+        return player["keys"]
+    if kind == "PerBanner":
+        return sum(CARDS[item["id"]]["place"] == condition["banner"] for item in visible)
+    if kind == "PerCardWithShieldCount":
+        return sum(len(CARDS[item["id"]]["shields"]) == condition["count"] for item in visible)
+    if kind == "PerCardWithCost":
+        return sum(CARDS[item["id"]]["cost"] >= condition["cost"] if condition.get("or_greater")
+                   else CARDS[item["id"]]["cost"] == condition["cost"] for item in visible)
+    if kind == "PerCardWithDiscount":
+        return sum(any(effect["type"] == "Discount" for effect in CARDS[item["id"]]["effects"]) for item in visible)
+    if kind == "IfCardFlippedDown":
+        return int(any(item["face_down"] for item in board))
+    if kind == "PerCardWithPurse":
+        return sum(purse_capacity(item) > 0 for item in visible)
+    if kind == "PerGoldInPurse":
+        return entry["purse"] if entry else 0
+    if kind == "PerGoldInAllPurses":
+        return sum(item["purse"] for item in visible)
+    if kind == "PerFullPosition":
+        return len(board)
+    if kind == "PerEmptyPosition":
+        return 9 - len(board)
+    if kind == "IfPosition":
+        minimum_x, minimum_y = origin or (min(item["x"] for item in board), min(item["y"] for item in board))
+        return int(condition["position"][entry["y"] - minimum_y][entry["x"] - minimum_x])
+    if kind == "BestNeighbor":
+        order = state["turn_order"]
+        seat = order.index(player_id)
+        neighbors = {order[(seat - 1) % len(order)], order[(seat + 1) % len(order)]}
+        return max(_count(state, neighbor, condition["condition"]) for neighbor in neighbors)
+    raise ValueError(f"Unknown Castle Combo condition: {kind}")
+
+
+def score_player(state: Dict, player_id: str, origin: Optional[Tuple[int, int]] = None) -> Dict:
+    player = state["players"][player_id]
+    cards = []
+    for entry in sorted(player["board"], key=lambda item: (item["y"], item["x"])):
+        scoring = CARDS[entry["id"]]["scoring"]
+        count = 0 if entry["face_down"] else _count(state, player_id, scoring["condition"], entry, origin)
+        cards.append({"id": None if entry["face_down"] else entry["id"], "x": entry["x"], "y": entry["y"],
+                      "face_down": entry["face_down"], "purse": entry["purse"], "count": count,
+                      "per": 0 if entry["face_down"] else scoring["score"], "points": count * scoring["score"]})
+    card_points = sum(item["points"] for item in cards)
+    return {"cards": cards, "card_points": card_points, "keys": player["keys"],
+            "purse_gold": sum(item["purse"] for item in player["board"]), "gold": player["gold"],
+            "total": card_points + player["keys"]}
+
+
+def _shuffle(state: Dict, values: List[int]) -> None:
+    generator = random.Random(state["shuffle_seed"])
+    generator.shuffle(values)
+    state["shuffle_seed"] = generator.getrandbits(63)
+
+
+def _refill(state: Dict) -> None:
+    for place in PLACES:
+        if place in state["closed"]:
+            continue
+        market = state["markets"][place]
+        deck = state["decks"][place]
+        while len(market) < 3:
+            if not deck:
+                deck.extend(state["discards"][place])
+                state["discards"][place] = []
+                _shuffle(state, deck)
+            if not deck:
+                state["removed"][place].extend(market)
+                market.clear()
+                state["closed"].append(place)
+                state["messenger"] = next((other for other in PLACES if other not in state["closed"]), place)
+                break
+            market.append(deck.pop())
+
+
+def _allocate_final_gold(state: Dict) -> None:
+    for player in state["players"].values():
+        for entry in sorted(player["board"], key=lambda item: (item["y"], item["x"])):
+            amount = min(player["gold"], max(0, purse_capacity(entry) - entry["purse"]))
+            entry["purse"] += amount
+            player["gold"] -= amount
+    state["summary"] = {player_id: score_player(state, player_id) for player_id in state["turn_order"]}
+    best = max((score["total"], score["gold"]) for score in state["summary"].values())
+    state["winners"] = [player_id for player_id, score in state["summary"].items() if (score["total"], score["gold"]) == best]
+
+
+def _finish_turn(state: Dict) -> None:
+    player_id = state["turn_order"][state["index"]]
+    entry = state["players"][player_id]["board"][-1]
+    if not entry["face_down"] and CARDS[entry["id"]]["move_messenger"]:
+        other = "castle" if CARDS[entry["id"]]["place"] == "village" else "village"
+        if other not in state["closed"]:
+            state["messenger"] = other
+    _refill(state)
+    state["round_moves"].append({"player_id": player_id, "card": None if entry["face_down"] else entry["id"],
+                                 "face_down": entry["face_down"], "x": entry["x"], "y": entry["y"],
+                                 "gold": state["players"][player_id]["gold"], "keys": state["players"][player_id]["keys"]})
+    state.update(pending=None, effects=[], key_used=False, index=state["index"] + 1)
+    if state["index"] == len(state["turn_order"]):
+        state["history"].append({"round": state["round"], "moves": copy.deepcopy(state["round_moves"])})
+        state.update(stage="round_over", ready=[])
+        if state["round"] == 9:
+            _allocate_final_gold(state)
+            state["stage"] = "final_review"
+    else:
+        state["stage"] = "recruit"
+
+
+def _eligible_purses(player: Dict) -> List[Dict]:
+    return [entry for entry in player["board"] if purse_capacity(entry) > entry["purse"]]
+
+
+def _gain(state: Dict, player_id: str, effect: Dict) -> None:
+    resource = "gold" if effect["type"] == "GainGold" else "keys"
+    multiplier = _count(state, player_id, effect["condition"]) if "condition" in effect else 1
+    state["players"][player_id][resource] += effect["gain"] * multiplier
+    for opponent in state["players"]:
+        if opponent != player_id:
+            state["players"][opponent][resource] += effect.get("opponents_gain", 0)
+
+
+def _resolve_effects(state: Dict) -> None:
+    player_id = state["turn_order"][state["index"]]
+    player = state["players"][player_id]
+    while state["effects"]:
+        effect = state["effects"].pop(0)
+        kind = effect["type"]
+        if kind == "Discount":
+            continue
+        if kind in ("GainGold", "GainKeys"):
+            _gain(state, player_id, effect)
+        elif kind == "PutGoldOnCard":
+            eligible = _eligible_purses(player)
+            if not eligible:
+                continue
+            limit = effect.get("cards_limit", len(eligible))
+            if len(eligible) > limit:
+                state.update(stage="fill_purses", pending={"effect": effect, "cards": [entry["id"] for entry in eligible], "count": limit})
+                return
+            for entry in eligible:
+                entry["purse"] += min(purse_capacity(entry) - entry["purse"], effect.get("gold", purse_capacity(entry)))
+        elif kind == "DiscardFromRiver":
+            candidates = state["markets"][effect["river"]]
+            if candidates:
+                state.update(stage="discard", pending={"effect": effect, "cards": list(candidates)})
+                return
+        elif kind == "ChooseBetween":
+            state.update(stage="choose_effect", pending={"effect": effect})
+            return
+        else:
+            raise ValueError(f"Unknown Castle Combo effect: {kind}")
+    _finish_turn(state)
+
+
+def describe_condition(condition: Dict, chinese: bool = False) -> str:
+    shield = lambda key: f'{SHIELDS[key]["name_zh" if chinese else "name"]}({SHIELDS[key]["icon"]})'
+    place = lambda key: {"castle": "城堡(🏰)" if chinese else "Castle(🏰)", "village": "村庄(🏘️)" if chinese else "Village(🏘️)"}[key]
+    kind = condition["type"]
+    scope = ("同一行和列" if condition.get("line") and condition.get("column") else "同一行" if condition.get("line") else "同一列") if chinese else (
+        "this row or column" if condition.get("line") and condition.get("column") else "this row" if condition.get("line") else "this column")
+    suffix = (f"（{scope}，交点只算一次）" if chinese else f" in {scope}, counting the intersection once") if condition.get("line") or condition.get("column") else ""
+    if kind == "PerShield":
+        return (f'每个{shield(condition["shield"])}盾徽' if chinese else f'each {shield(condition["shield"])} shield') + suffix
+    if kind == "PerDifferentShieldType":
+        return ("每种不同盾徽" if chinese else "each different shield type") + suffix
+    if kind == "PerMissingShieldType":
+        return "每种缺少的盾徽" if chinese else "each missing shield type"
+    if kind == "IfShieldMissing":
+        return (f'没有{shield(condition["shield"])}盾徽时' if chinese else f'if no {shield(condition["shield"])} shield is present')
+    if kind == "PerShieldsSet":
+        return ("每组" if chinese else "each set of ") + " + ".join(shield(key) for key in condition["shields"])
+    if kind == "PerIdenticalShieldsSet":
+        return f'每组 {condition["count"]} 个相同盾徽' if chinese else f'each set of {condition["count"]} identical shields'
+    if kind == "PerBanner":
+        return f'每张{place(condition["banner"])}牌' if chinese else f'each {place(condition["banner"])} card'
+    if kind == "PerBannersSet":
+        return ("每组" if chinese else "each set of ") + " + ".join(place(key) for key in condition["banners"])
+    if kind == "PerCardWithShieldCount":
+        return f'每张有 {condition["count"]} 个盾徽的牌' if chinese else f'each card with {condition["count"]} shields'
+    if kind == "PerCardWithCost":
+        qualifier = "至少" if condition.get("or_greater") else "恰好"
+        return f'每张印刷费用{qualifier} {condition["cost"]}💰的牌' if chinese else f'each card with printed cost {">=" if condition.get("or_greater") else "="} {condition["cost"]}💰'
+    if kind == "PerCardWithDiscount":
+        return "每张有永久折扣(🏷️)的牌" if chinese else "each card with a permanent discount(🏷️)"
+    if kind == "IfCardFlippedDown":
+        return "有背面牌(🂠)时" if chinese else "if there is a face-down card(🂠)"
+    if kind == "PerGoldInPurse":
+        return f'本钱袋(👛)内每枚金币，容量 {condition["limit"]}' if chinese else f'each gold in this purse(👛), capacity {condition["limit"]}'
+    if kind == "PerGoldInAllPurses":
+        return "全部钱袋(👛)内每枚金币" if chinese else "each gold stored across all purses(👛)"
+    if kind == "BestNeighbor":
+        return ("左右邻座中较多者的" if chinese else "the higher of your two neighbors: ") + describe_condition(condition["condition"], chinese)
+    if kind == "IfPosition":
+        pattern = condition["position"]
+        tags = {"100100100": ("左列", "left column"), "001001001": ("右列", "right column"),
+                "111000000": ("顶行", "top row"), "000000111": ("底行", "bottom row"),
+                "010010010": ("中列", "middle column"), "000111000": ("中行", "middle row"),
+                "101000101": ("角落", "a corner"), "010101010": ("边缘非角落", "a non-corner edge")}
+        tag = "".join("1" if value else "0" for row in pattern for value in row)
+        label = tags.get(tag, ("指定位置", "the marked position"))[0 if chinese else 1]
+        return f'最终位于{label}时' if chinese else f'if finally in {label}'
+    return {"PerKey": ("每把钥匙(🔑)", "each key(🔑)"), "PerCardWithPurse": ("每张有钱袋(👛)的牌", "each card with a purse(👛)"),
+            "PerFullPosition": ("每个已放置位置", "each occupied position"), "PerEmptyPosition": ("每个空位置", "each empty position")}[kind][0 if chinese else 1]
+
+
+def describe_effect(effect: Dict, chinese: bool = False) -> str:
+    kind = effect["type"]
+    if kind == "Discount":
+        parts = [("🏰" if place == "castle" else "🏘️") + f' −{effect[place]}💰' for place in PLACES if effect.get(place)]
+        return ("🏷️ 永久折扣：" if chinese else "🏷️ Future discount: ") + ", ".join(parts)
+    if kind in ("GainGold", "GainKeys"):
+        icon = "💰" if kind == "GainGold" else "🔑"
+        text = f'+{effect["gain"]}{icon}'
+        if "condition" in effect:
+            text += (" × " + describe_condition(effect["condition"], chinese))
+        if effect.get("opponents_gain"):
+            text += (f'，每位对手 +{effect["opponents_gain"]}{icon}' if chinese else f', every opponent +{effect["opponents_gain"]}{icon}')
+        return text
+    if kind == "ChooseBetween":
+        return ("二选一：" if chinese else "Choose: ") + describe_effect(effect["effect1"], chinese) + (" 或 " if chinese else " OR ") + describe_effect(effect["effect2"], chinese)
+    if kind == "DiscardFromRiver":
+        icon = "🏰" if effect["river"] == "castle" else "🏘️"
+        token = "💰" if effect["token"] == "gold" else "🔑"
+        return f'🗑️ 弃一张 {icon} 市场牌，获得其印刷费用数量的 {token}' if chinese else f'🗑️ Discard a {icon} market card and gain its printed cost in {token}'
+    if kind == "PutGoldOnCard":
+        if effect.get("cards_limit"):
+            return f'👛 从供应填满至多 {effect["cards_limit"]} 个钱袋' if chinese else f'👛 Fill up to {effect["cards_limit"]} purses from the supply'
+        return f'👛 从供应向每个钱袋放 {effect["gold"]}💰，不超过容量' if chinese else f'👛 Add {effect["gold"]}💰 from the supply to every purse, up to capacity'
+    raise ValueError(kind)
+
+
+def public_card(card_id: int) -> Dict:
+    card = copy.deepcopy(CARDS[card_id])
+    card["ability"] = ". ".join(describe_effect(effect) for effect in card["effects"])
+    card["ability_zh"] = "。".join(describe_effect(effect, True) for effect in card["effects"])
+    card["scoring_text"] = f'⭐ {card["scoring"]["score"]} points for ' + describe_condition(card["scoring"]["condition"])
+    card["scoring_zh"] = f'⭐ {card["scoring"]["score"]} 分 × ' + describe_condition(card["scoring"]["condition"], True)
+    return card
+
+
+def _future_value(state: Dict, player_id: str) -> float:
+    player = state["players"][player_id]
+    board = player["board"]
+    remaining = 9 - len(board)
+    score = score_player(state, player_id)["total"]
+    if board:
+        frames = [(column, row) for column in range(max(item["x"] for item in board) - 2, min(item["x"] for item in board) + 1)
+                  for row in range(max(item["y"] for item in board) - 2, min(item["y"] for item in board) + 1)]
+        score = max(score_player(state, player_id, frame)["total"] for frame in frames)
+    capacities = sum(purse_capacity(item) - item["purse"] for item in board)
+    gold_value = min(player["gold"], capacities) * 1.6 + max(0, player["gold"] - capacities) * (.3 + remaining * .035)
+    discount_value = sum(discounts(player).values()) * remaining * .32
+    return score + gold_value + discount_value + min(player["keys"], 2) * remaining * .08
+
+
+def _preview_effect(state: Dict, player_id: str, effect: Dict) -> None:
+    kind = effect["type"]
+    if kind in ("GainGold", "GainKeys"):
+        _gain(state, player_id, effect)
+    elif kind == "PutGoldOnCard":
+        eligible = sorted(_eligible_purses(state["players"][player_id]), key=lambda item: purse_capacity(item) - item["purse"], reverse=True)
+        for entry in eligible[:effect.get("cards_limit", len(eligible))]:
+            entry["purse"] += min(purse_capacity(entry) - entry["purse"], effect.get("gold", purse_capacity(entry)))
+    elif kind == "DiscardFromRiver":
+        cards = state["markets"][effect["river"]]
+        if cards:
+            state["players"][player_id][effect["token"]] += max(CARDS[card_id]["cost"] for card_id in cards)
+    elif kind == "ChooseBetween":
+        alternatives = []
+        for choice in ("effect1", "effect2"):
+            trial = {**state, "players": copy.deepcopy(state["players"])}
+            _preview_effect(trial, player_id, effect[choice])
+            alternatives.append((_future_value(trial, player_id), trial["players"]))
+        state["players"] = max(alternatives, key=lambda item: item[0])[1]
+
+
+def _best_purchase(state: Dict, player_id: str, place: str) -> Tuple[float, Dict]:
+    player = state["players"][player_id]
+    best = (-float("inf"), {})
+    for card_id in state["markets"][place]:
+        card = CARDS[card_id]
+        price = max(0, card["cost"] - discounts(player)[place])
+        for face_down in (False, True):
+            if not face_down and price > player["gold"]:
+                continue
+            for position in legal_placements(player["board"]):
+                trial = {**state, "players": copy.deepcopy(state["players"]), "markets": copy.deepcopy(state["markets"])}
+                trial["markets"][place].remove(card_id)
+                member = trial["players"][player_id]
+                member["board"].append({"id": card_id, **position, "face_down": face_down, "purse": 0})
+                if face_down:
+                    member["gold"] += 6
+                    member["keys"] += 2
+                else:
+                    member["gold"] -= price
+                    for effect in card["effects"]:
+                        _preview_effect(trial, player_id, effect)
+                value = _future_value(trial, player_id)
+                value -= sum(trial["players"][opponent]["keys"] - state["players"][opponent]["keys"] for opponent in state["players"] if opponent != player_id) * .12
+                if value > best[0]:
+                    best = (value, {"type": "recruit", "card": card_id, **position, "face_down": face_down})
+    return best
+
+
+class CastleComboGame:
+    game_id = "castle_combo"
+    min_players = 2
+    max_players = 5
+
+    @staticmethod
+    def init_game(config: Optional[Dict], players: List[Dict]) -> Dict:
+        config = {} if config is None else config
+        if not Draft7Validator(CONFIG_SCHEMA).is_valid(config) or not 2 <= len(players) <= 5:
+            raise ValueError("Castle Combo needs 2–5 players and a valid configuration")
+        if "seed" in config and type(config["seed"]) is not int:
+            raise ValueError("The seed must be an integer")
+        if len({player["player_id"] for player in players}) != len(players):
+            raise ValueError("Players must be distinct")
+        generator = random.Random(config.get("seed"))
+        order = [player["player_id"] for player in sorted(players, key=lambda player: player.get("seat", 0))]
+        first = generator.randrange(len(order))
+        order = order[first:] + order[:first]
+        state = {"game_id": "castle_combo", "config": copy.deepcopy(config), "player_meta": copy.deepcopy(players),
+                 "turn_order": order, "players": {player_id: {"gold": 15, "keys": 2, "board": []} for player_id in order},
+                 "decks": {place: [card_id for card_id, card in CARDS.items() if card["place"] == place] for place in PLACES},
+                 "markets": {place: [] for place in PLACES}, "discards": {place: [] for place in PLACES},
+                 "removed": {place: [] for place in PLACES}, "closed": [], "shuffle_seed": generator.getrandbits(63),
+                 "messenger": "village", "round": 1, "index": 0, "step": 0, "stage": "recruit", "key_used": False,
+                 "pending": None, "effects": [], "ready": [], "history": [], "round_moves": [], "summary": None,
+                 "winners": [], "game_over": False}
+        for deck in state["decks"].values():
+            _shuffle(state, deck)
+        _refill(state)
+        return state
+
+    @staticmethod
+    def active_player(state: Dict) -> Optional[str]:
+        return state["turn_order"][state["index"]] if state["stage"] in ("recruit", "choose_effect", "discard", "fill_purses") else None
+
+    @staticmethod
+    def get_legal_actions(state: Dict, player_id: str) -> List[str]:
+        if player_id not in state["players"]:
+            return []
+        if state["stage"] in ("round_over", "final_review"):
+            return [] if player_id in state["ready"] else ["next_round" if state["stage"] == "round_over" else "confirm_end"]
+        if player_id != CastleComboGame.active_player(state):
+            return []
+        if state["stage"] != "recruit":
+            return [state["stage"]]
+        legal = ["recruit"]
+        if state["players"][player_id]["keys"] and not state["key_used"]:
+            legal.append("refresh")
+            if len(state["closed"]) == 0:
+                legal.append("move_messenger")
+        return legal
+
+    @staticmethod
+    def apply_action(state: Dict, player_id: str, action: Dict, rng: Optional[random.Random] = None) -> Tuple[List[Dict], Optional[str]]:
+        if not isinstance(action, dict) or not Draft7Validator(ACTION_SCHEMA).is_valid(action):
+            return [], "Invalid action"
+        if any(field in action and type(action[field]) is not int for field in ("step", "card", "x", "y", "choice")):
+            return [], "Action numbers must be integers"
+        if "cards" in action and any(type(card_id) is not int for card_id in action["cards"]):
+            return [], "Card identifiers must be integers"
+        kind = action["type"]
+        if action["step"] != state["step"] or kind not in CastleComboGame.get_legal_actions(state, player_id):
+            return [], "This decision is no longer available"
+        fields = {"type", "step"} | {"recruit": {"card", "x", "y", "face_down"}, "discard": {"card"},
+                                       "choose_effect": {"choice"}, "fill_purses": {"cards"}}.get(kind, set())
+        if set(action) != fields:
+            return [], "Invalid action fields"
+        player = state["players"][player_id]
+        if kind == "recruit":
+            place = state["messenger"]
+            if action["card"] not in state["markets"][place]:
+                return [], "Recruit from the Messenger's location"
+            if {"x": action["x"], "y": action["y"]} not in legal_placements(player["board"]):
+                return [], "Place next to a card without exceeding 3 × 3"
+            price = max(0, CARDS[action["card"]]["cost"] - discounts(player)[place])
+            if not action["face_down"] and price > player["gold"]:
+                return [], "Not enough gold"
+            state["markets"][place].remove(action["card"])
+            player["board"].append({"id": action["card"], "x": action["x"], "y": action["y"], "face_down": action["face_down"], "purse": 0})
+            if action["face_down"]:
+                player["gold"] += 6
+                player["keys"] += 2
+                _finish_turn(state)
+            else:
+                player["gold"] -= price
+                state["effects"] = copy.deepcopy(CARDS[action["card"]]["effects"])
+                _resolve_effects(state)
+        elif kind in ("move_messenger", "refresh"):
+            player["keys"] -= 1
+            state["key_used"] = True
+            if kind == "move_messenger":
+                state["messenger"] = "castle" if state["messenger"] == "village" else "village"
+            else:
+                place = state["messenger"]
+                state["discards"][place].extend(state["markets"][place])
+                state["markets"][place] = []
+                _refill(state)
+        elif kind == "choose_effect":
+            effect = state["pending"]["effect"][f'effect{action["choice"] + 1}']
+            state["effects"].insert(0, effect)
+            state["pending"] = None
+            _resolve_effects(state)
+        elif kind == "discard":
+            if action["card"] not in state["pending"]["cards"]:
+                return [], "Choose a highlighted market card"
+            effect = state["pending"]["effect"]
+            state["markets"][effect["river"]].remove(action["card"])
+            state["discards"][effect["river"]].append(action["card"])
+            player[effect["token"]] += CARDS[action["card"]]["cost"]
+            state["pending"] = None
+            _resolve_effects(state)
+        elif kind == "fill_purses":
+            if len(action["cards"]) != state["pending"]["count"] or any(card_id not in state["pending"]["cards"] for card_id in action["cards"]):
+                return [], "Choose the required number of eligible purses"
+            for entry in player["board"]:
+                if entry["id"] in action["cards"]:
+                    entry["purse"] = purse_capacity(entry)
+            state["pending"] = None
+            _resolve_effects(state)
+        else:
+            state["ready"].append(player_id)
+            if len(state["ready"]) == len(state["players"]):
+                if kind == "confirm_end":
+                    state.update(stage="game_over", game_over=True)
+                else:
+                    state.update(stage="recruit", index=0, round=state["round"] + 1, ready=[], round_moves=[])
+        if kind not in ("next_round", "confirm_end") or state["stage"] not in ("round_over", "final_review"):
+            state["step"] += 1
+        return [], None
+
+    @staticmethod
+    def get_public_view(state: Dict, viewer_id: str) -> Dict:
+        view = {key: copy.deepcopy(state[key]) for key in ("game_id", "stage", "round", "step", "messenger", "closed", "key_used",
+                                                           "ready", "history", "round_moves", "summary", "winners", "game_over", "turn_order")}
+        view.update(you=viewer_id, active_player=CastleComboGame.active_player(state),
+                    legal_actions=CastleComboGame.get_legal_actions(state, viewer_id), shields=copy.deepcopy(SHIELDS), players=[])
+        for meta in state["player_meta"]:
+            player_id = meta["player_id"]
+            player = state["players"][player_id]
+            board = [{**{key: entry[key] for key in ("x", "y", "face_down", "purse")},
+                      "id": None if entry["face_down"] else entry["id"],
+                      "card": None if entry["face_down"] else public_card(entry["id"])} for entry in player["board"]]
+            view["players"].append({**meta, "gold": player["gold"], "keys": player["keys"], "board": board,
+                                    "discounts": discounts(player), "score": score_player(state, player_id), "ready": player_id in state["ready"]})
+        reduction = discounts(state["players"][viewer_id]) if viewer_id in state["players"] else dict.fromkeys(PLACES, 0)
+        view["markets"] = {place: [{**public_card(card_id), "price": max(0, CARDS[card_id]["cost"] - reduction[place])}
+                                    for card_id in state["markets"][place]] for place in PLACES}
+        view["discards"] = {place: [public_card(card_id) for card_id in state["discards"][place]] for place in PLACES}
+        view["deck_counts"] = {place: len(state["decks"][place]) for place in PLACES}
+        view["placements"] = legal_placements(state["players"][viewer_id]["board"]) if "recruit" in view["legal_actions"] else []
+        view["pending"] = copy.deepcopy(state["pending"])
+        if state["pending"]:
+            effect = state["pending"]["effect"]
+            view["pending"].update(text=describe_effect(effect), text_zh=describe_effect(effect, True))
+            if effect["type"] == "ChooseBetween":
+                view["pending"]["choices"] = [{"text": describe_effect(effect[f"effect{choice}"]), "text_zh": describe_effect(effect[f"effect{choice}"], True)} for choice in (1, 2)]
+        return view
+
+    @staticmethod
+    def bot_move(state: Dict, bot_id: str) -> Optional[Dict]:
+        legal = CastleComboGame.get_legal_actions(state, bot_id)
+        if not legal:
+            return None
+        kind = legal[0]
+        action = {"type": kind, "step": state["step"]}
+        if kind == "recruit":
+            place = state["messenger"]
+            value, purchase = _best_purchase(state, bot_id, place)
+            if "move_messenger" in legal:
+                other = "castle" if place == "village" else "village"
+                other_value, unused_purchase = _best_purchase(state, bot_id, other)
+                if other_value > value + 1.25:
+                    return {"type": "move_messenger", "step": state["step"]}
+            if "refresh" in legal and state["round"] < 8 and purchase.get("face_down") and state["players"][bot_id]["gold"] > 5:
+                return {"type": "refresh", "step": state["step"]}
+            action.update(purchase)
+        elif kind == "choose_effect":
+            values = []
+            for choice in (0, 1):
+                trial = {**state, "players": copy.deepcopy(state["players"])}
+                _preview_effect(trial, bot_id, state["pending"]["effect"][f"effect{choice + 1}"])
+                values.append(_future_value(trial, bot_id))
+            action["choice"] = 0 if values[0] >= values[1] else 1
+        elif kind == "discard":
+            action["card"] = max(state["pending"]["cards"], key=lambda card_id: (CARDS[card_id]["cost"], card_id))
+        elif kind == "fill_purses":
+            eligible = [entry for entry in state["players"][bot_id]["board"] if entry["id"] in state["pending"]["cards"]]
+            eligible.sort(key=lambda entry: (purse_capacity(entry) - entry["purse"], entry["id"]), reverse=True)
+            action["cards"] = [entry["id"] for entry in eligible[:state["pending"]["count"]]]
+        return action
+
+    serialize = staticmethod(copy.deepcopy)
+    deserialize = staticmethod(copy.deepcopy)

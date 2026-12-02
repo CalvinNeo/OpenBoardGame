@@ -8,8 +8,11 @@
     <div class="coup-top"><span id="coupRound"></span><span id="coupState" aria-live="polite"></span></div>
     <div id="coupBoard"></div>
     <div id="coupResults" data-sg-explain="review"></div>
-    <section aria-label="Players"><div id="coupPlayers" class="coup-players"></div></section>
-    <details class="coup-journal"><summary>Table journal</summary><div id="coupHistory"></div></details>
+    <section class="coup-table-players" aria-label="Players"><div class="coup-caption"><h3>THE TABLE</h3><span>💰 Coins · ◆ Influence</span></div><div id="coupPlayers" class="coup-players"></div></section>
+    <div class="coup-extras">
+      <details><summary>Role reference · 3 of each</summary><div id="coupRoles" class="coup-roles"></div></details>
+      <details class="coup-journal"><summary>Table journal</summary><div id="coupHistory"></div></details>
+    </div>
   </div>
   <div id="coupTooltip" class="coup-tip hidden" role="tooltip"></div>
 </template>

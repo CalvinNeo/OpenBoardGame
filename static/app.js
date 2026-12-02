@@ -247,6 +247,10 @@ function renderGameState(data) {
     // room:state starts the load and replays the latest game:state once ready.
     return;
   }
+  if (gameType === "flower_fields") {
+    if (typeof window.renderFlowerFieldsGameState === "function") window.renderFlowerFieldsGameState(data);
+    return;
+  }
   if (gameType === "sea_salt_paper") {
     if (typeof window.renderSeaSaltPaperGameState === "function") window.renderSeaSaltPaperGameState(data);
     return;
@@ -261,6 +265,14 @@ function renderGameState(data) {
   }
   if (gameType === "kingdomino") {
     if (typeof window.renderKingdominoGameState === "function") window.renderKingdominoGameState(data);
+    return;
+  }
+  if (gameType === "harmonies") {
+    if (typeof window.renderHarmoniesGameState === "function") window.renderHarmoniesGameState(data);
+    return;
+  }
+  if (gameType === "castle_combo") {
+    if (typeof window.renderCastleComboGameState === "function") window.renderCastleComboGameState(data);
     return;
   }
   if (gameType === "codenames") {

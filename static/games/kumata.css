@@ -171,7 +171,7 @@
   box-shadow: 0 6px 18px rgba(0, 0, 0, .32);
 }
 .kumata-confirm-card { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.kumata-confirm-text { font-size: 11px; white-space: nowrap; }
+.kumata-confirm-text { max-width: 240px; font-size: 11px; line-height: 1.35; text-align: center; }
 .kumata-confirm-buttons { display: flex; gap: 5px; }
 .kumata-confirm-buttons button {
   min-height: 32px;
@@ -237,10 +237,12 @@
   align-items: center;
   gap: 5px;
   min-height: 44px;
+  margin-bottom: 4px;
   padding: 5px 8px;
   border: 2px solid #c9d3c2;
   border-radius: 10px;
   background: #fffef8;
+  box-shadow: 0 2px 0 #cfd8c6, 0 4px 0 #b9c4b0;
 }
 .kumata-stack .kumata-face { width: 30px; height: 30px; border-radius: 6px; }
 .kumata-stack .kumata-value { font-size: 18px; }

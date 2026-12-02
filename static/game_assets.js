@@ -1,5 +1,21 @@
 // Game assets are fetched only when entering that game. Keep URLs versioned when assets change.
 const GAME_ASSETS = {
+  "flower_fields": {
+    "scripts": ["/static/games/flower_fields.js?v=2"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/flower_fields.css?v=2"],
+    "markup": "/static/games/flower_fields.html?v=2",
+    "panel": "flowerFieldsPanel",
+    "panelTitle": "🌼 花田筑梦",
+    "header": "showFlowerFieldsHeaderActions"
+  },
+  "castle_combo": {
+    "scripts": ["/static/games/castle_combo.js?v=2"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/castle_combo.css?v=2"],
+    "markup": "/static/games/castle_combo.html?v=2",
+    "panel": "castleComboPanel",
+    "panelTitle": "🏰 城堡嘉年华",
+    "header": "showCastleComboHeaderActions"
+  },
   "ace_of_spades": {
     "scripts": ["/static/games/ace_of_spades.js?v=3"],
     "styles": ["/static/games/ace_of_spades.css?v=3"],
@@ -15,9 +31,9 @@ const GAME_ASSETS = {
     "panel": "seaSaltPaperPanel", "panelTitle": "海盐折纸", "header": "showSeaSaltPaperHeaderActions"
   },
   "coup": {
-    "scripts": ["/static/games/coup.js?v=2"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/coup.css?v=1"],
-    "markup": "/static/games/coup.html?v=1",
+    "scripts": ["/static/games/coup.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/coup.css?v=2"],
+    "markup": "/static/games/coup.html?v=2",
     "panel": "coupPanel", "panelTitle": "政变", "header": "showCoupHeaderActions"
   },
   "faraway": {
@@ -852,17 +868,25 @@ const GAME_ASSETS = {
     "markup": "/static/games/turing_machine.html?v=2",
     "styleFragments": "/static/games/turing_machine.css?v=2"
   },
+  "harmonies": {
+    "scripts": ["/static/games/harmonies.js?v=2"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/harmonies.css?v=2"],
+    "markup": "/static/games/harmonies.html?v=1",
+    "panel": "harmoniesPanel",
+    "panelTitle": "自然和弦 · Harmonies",
+    "header": "showHarmoniesHeaderActions"
+  },
   "kumata": {
     "scripts": [
-      "/static/games/kumata.js?v=1"
+      "/static/games/kumata.js?v=3"
     ],
     "styles": [
-      "/static/games/kumata.css?v=5"
+      "/static/games/kumata.css?v=6"
     ],
     "panel": "kumataPanel",
     "panelTitle": "🌴 库玛搭搭 · Kumata",
     "header": "showKumataHeaderActions",
-    "markup": "/static/games/kumata.html?v=2"
+    "markup": "/static/games/kumata.html?v=3"
   },
   "kronologic": {
     "scripts": [

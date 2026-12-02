@@ -1,5 +1,7 @@
 from game.ace_of_spades import AceOfSpadesGame
 from game.balatro import BalatroGame
+from game.flower_fields import FlowerFieldsGame
+from game.castle_combo import CastleComboGame
 from game.codenames import CodenamesGame
 from game.thats_life import ThatsLifeGame
 from game.marrakech import MarrakechGame
@@ -31,6 +33,7 @@ from game.sea_salt_paper import SeaSaltPaperGame
 from game.coup import CoupGame
 from game.faraway import FarawayGame
 from game.kingdomino import KingdominoGame
+from game.harmonies import HarmoniesGame
 from game.abraca_what import AbracaWhatGame
 from game.age_of_war import AgeOfWarGame
 from game.ark_nova import ArkNovaGame
@@ -139,6 +142,8 @@ from game.werewolf import WerewolfGame
 from game import definitions as _definitions
 
 __all__ = [
+    "FlowerFieldsGame",
+    "CastleComboGame",
     "SeaSaltPaperGame",
     "CoupGame",
     "FarawayGame",
@@ -276,6 +281,7 @@ __all__ = [
     "WerewolfGame",
     "GameDefinition",
     "Town77Game",
+    "HarmoniesGame",
     "get_game",
     "list_games",
 ]

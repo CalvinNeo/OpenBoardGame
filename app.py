@@ -191,7 +191,9 @@ async def aidixit_card(deck: str, file: str):
 async def download_room_save(source_room_id: str):
     if not _is_safe_room_id(source_room_id):
         raise HTTPException(status_code=400, detail="invalid source_room_id")
-    if any(_has_unfinished_private_save(source_room_id, game_id) for game_id in ("sea_salt_paper", "coup", "faraway", "kingdomino")):
+    if _has_unfinished_private_save(source_room_id, "harmonies"):
+        raise HTTPException(status_code=403, detail="This Harmonies game is still active. Reconnect to the existing room.")
+    if any(_has_unfinished_private_save(source_room_id, game_id) for game_id in ("sea_salt_paper", "coup", "faraway", "kingdomino", "flower_fields")):
         raise HTTPException(status_code=403, detail="This game is still active. Reconnect to the existing room.")
     if _has_unfinished_private_save(source_room_id, "town77"):
         raise HTTPException(status_code=403, detail="This Town 77 game is still active. Reconnect to the existing room.")
@@ -673,6 +675,8 @@ async def _emit_room_state(room: Room) -> None:
             for p in room.players
         ],
     }
+    if room.game_type == "harmonies":
+        payload["game_config"].pop("seed", None)
     await sio.emit("room:state", payload, to=room.room_id)
 
 
@@ -809,7 +813,7 @@ def _bot_status_payload(room: Room) -> Dict:
 
 
 def _public_bot_action(game_type: str, action: Dict) -> Dict:
-    if game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino"):
+    if game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo"):
         return {"type": action.get("type")}
     if game_type == "town77":
         return {"type": action.get("type")}
@@ -1771,7 +1775,7 @@ async def _maybe_run_bots(room: Room) -> None:
                 events = [bot_event] + events
                 room.state_version += 1
                 if state.get("game_over"):
-                    notify_confirmed_end = room.game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "cockroach_poker", "bohnanza", "bag_of_chips", "codenames", "town77") and room.status != "game_over"
+                    notify_confirmed_end = room.game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "cockroach_poker", "bohnanza", "bag_of_chips", "codenames", "town77") and room.status != "game_over"
                     room.status = "game_over"
                     if notify_confirmed_end:
                         await _emit_room_state(room)
@@ -2024,7 +2028,9 @@ async def on_room_reconnect(sid, data):
         room = _restore_private_card_game_for_reconnect(room_id, player_id, reconnect_token, "word_sync")
     if not room:
         room = _restore_private_card_game_for_reconnect(room_id, player_id, reconnect_token, "for_northwood")
-    for game_id in ("sea_salt_paper", "coup", "faraway", "kingdomino"):
+    if not room:
+        room = _restore_private_card_game_for_reconnect(room_id, player_id, reconnect_token, "harmonies")
+    for game_id in ("sea_salt_paper", "coup", "faraway", "kingdomino", "flower_fields"):
         if not room:
             room = _restore_private_card_game_for_reconnect(room_id, player_id, reconnect_token, game_id)
     if not room:
@@ -2083,7 +2089,9 @@ async def on_room_reconnect(sid, data):
         to=sid,
     )
     await _emit_room_list_update()
-    if room.game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "town77", "bag_of_chips", "codenames", "colt_express", "dnd_starter_set", "moshimo_yusha", "mall_of_horror", "deception", "skull_king", "startups", "sagrada", "dice_throne", "natsumemo", "maskmen", "the_crew", "gloomhaven", "semantic_guess", "word_sync", "dare_words"):
+    if room.game_type == "harmonies":
+        await _maybe_run_bots(room)
+    if room.game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "flower_fields", "town77", "bag_of_chips", "codenames", "colt_express", "dnd_starter_set", "moshimo_yusha", "mall_of_horror", "deception", "skull_king", "startups", "sagrada", "dice_throne", "natsumemo", "maskmen", "the_crew", "gloomhaven", "semantic_guess", "word_sync", "dare_words"):
         await _maybe_run_bots(room)
 
 
@@ -2484,7 +2492,7 @@ async def on_room_reopen(sid, data=None):
     if room.status not in ("in_game", "game_over") or not room.game_state:
         await _send_error(sid, "game not active")
         return
-    if room.game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino") and not room.game_state.get("game_over"):
+    if room.game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies") and not room.game_state.get("game_over"):
         await _send_error(sid, "All players must confirm the final results before reopening.")
         return
     game_def = _get_game_definition(room.game_type)
@@ -2597,9 +2605,12 @@ async def on_room_load(sid, data):
     if not source_room_id:
         await sio.emit("room:load_result", {"ok": False, "message": "source_room_id required"}, to=sid)
         return
+    if isinstance(source_room_id, str) and _has_unfinished_private_save(source_room_id, "harmonies"):
+        await sio.emit("room:load_result", {"ok": False, "message": "This Harmonies game is still active. Reconnect to the existing room."}, to=sid)
+        return
     if isinstance(source_room_id, str) and (
         _has_live_boomerang_save(source_room_id)
-        or any(_has_unfinished_private_save(source_room_id, game_id) for game_id in ("sea_salt_paper", "coup", "faraway", "kingdomino"))
+        or any(_has_unfinished_private_save(source_room_id, game_id) for game_id in ("sea_salt_paper", "coup", "faraway", "kingdomino", "flower_fields"))
         or _has_unfinished_private_save(source_room_id, "town77")
         or _has_unfinished_private_save(source_room_id, "codenames")
         or _has_unfinished_private_save(source_room_id, "bag_of_chips")

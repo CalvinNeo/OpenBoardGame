@@ -32,6 +32,9 @@ function emitRoomStart() {
   }
   const payload = { room_id: roomId };
   attachSkipValidation(payload);
+  if (currentGameType === "harmonies" && typeof window.getHarmoniesConfig === "function") {
+    payload.config = window.getHarmoniesConfig();
+  }
   if (currentGameType === "ark_nova" && typeof getArkNovaConfig === "function") {
     payload.config = getArkNovaConfig();
   }
@@ -319,6 +322,7 @@ function renderRoomState(state) {
   }
   updateRoomControlsForStatus(state.status);
   if (previousGame !== currentGameType) {
+    if (typeof clearCastleComboState === "function") clearCastleComboState();
     if (typeof clearSelection === "function") clearSelection();
     if (typeof clearTargetSelection === "function") clearTargetSelection();
     if (typeof clearSkullSelection === "function") clearSkullSelection();

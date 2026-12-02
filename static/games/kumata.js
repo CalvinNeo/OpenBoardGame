@@ -17,10 +17,17 @@
   const tooltip = document.getElementById("kumataTooltip");
   const rotateButton = document.getElementById("kumataRotate");
   const flipButton = document.getElementById("kumataFlip");
+  const reserveTitle = document.getElementById("kumataReserveTitle");
+  const legendLabel = document.getElementById("kumataLegend");
   const kumataHelpButton = document.getElementById("kumataHelpBtn");
   const kumataExplainButton = document.getElementById("kumataExplainBtn");
 
   const CLAN_EMOJI = { monkey: "🐒", snake: "🐍", toucan: "🦜", tiger: "🐯", hippo: "🦛", crocodile: "🐊" };
+  const CLAN_ZH = { monkey: "猴子", snake: "蛇", toucan: "巨嘴鸟", tiger: "老虎", hippo: "河马", crocodile: "鳄鱼" };
+  // In-game wording follows the shared Help language (designs/help_explain_guide.md).
+  const lang = () => (typeof window.obgHelpLang === "function" && window.obgHelpLang() === "en" ? "en" : "zh");
+  const tr = (zh, en) => (lang() === "en" ? en : zh);
+  const halfText = (value) => (value === null ? tr("空白", "blank") : String(value));
 
   // --- Help & Explain (designs/task40.md, designs/help_explain_guide.md) -----
   const KUMATA_HELP_CONFIG = {
@@ -218,6 +225,7 @@
   const ownTurn = () => !!view && !view.game_over && view.current_turn === view.you;
   const clanOf = (id) => view?.clans[id] || { name: id, symbol: "" };
   const emojiOf = (id) => CLAN_EMOJI[id] || "🐾";
+  const clanName = (id) => (lang() === "en" ? clanOf(id).name : CLAN_ZH[id] || clanOf(id).name);
   const movesFor = (index) => view.legal_moves.filter((move) => move.stack === index);
   const currentMoves = () => (selected === null
     ? []
@@ -267,7 +275,7 @@
     if (!ownTurn() || !can("place")) return;
     const moves = movesFor(index);
     if (!moves.length) {
-      flash("This domino has no legal spot right now.");
+      flash(tr("这张牌现在没有可放的位置。", "This domino has no legal spot right now."));
       return;
     }
     if (index === selected) {
@@ -291,7 +299,7 @@
     const other = orientation === "h" ? "v" : "h";
     const moves = movesFor(selected).filter((move) => move.orientation === other);
     if (!moves.length) {
-      flash("This domino has no legal spot in the other direction.");
+      flash(tr("这张牌换个方向也没有可放的位置。", "This domino has no legal spot in the other direction."));
       return;
     }
     orientation = other;
@@ -304,7 +312,7 @@
   function flipDomino() {
     if (selected === null || !can("place")) return;
     if (!movesFor(selected).some((move) => move.orientation === orientation && move.flip === !flip)) {
-      flash("Swapping the halves leaves no legal spot in this direction.");
+      flash(tr("这个方向上对调两半后没有可放的位置。", "Swapping the halves leaves no legal spot in this direction."));
       return;
     }
     flip = !flip;
@@ -348,19 +356,23 @@
   }
 
   function cellTip(cell) {
-    const clan = clanOf(cell.clan);
+    const clan = clanName(cell.clan);
     if (cell.level === 0) {
       return cell.value === null
-        ? `Blank board square of ${clan.name}. Any half may cover it and it scores nothing.`
-        : `Board square: ${cell.value} point${cell.value === 1 ? "" : "s"} for ${clan.name} while it stays uncovered.`;
+        ? tr(`版图空格（${clan}）。任何半边都可以盖住它，它本身不计分。`, `Blank board square of ${clan}. Any half may cover it and it scores nothing.`)
+        : tr(`版图格：没被盖住时给${clan} ${cell.value} 分。`, `Board square: ${cell.value} point${cell.value === 1 ? "" : "s"} for ${clan} while it stays uncovered.`);
     }
     const owner = player(cell.owner);
-    const value = cell.value === null ? "blank" : `${cell.value} point${cell.value === 1 ? "" : "s"}`;
+    const name = owner ? owner.name : tr("玩家", "Player");
+    const value = cell.value === null
+      ? tr("空白", "blank")
+      : tr(`${cell.value} 分`, `${cell.value} point${cell.value === 1 ? "" : "s"}`);
     const below = (cell.stack || []).slice(0, -1).map((entry, index) => (
-      `level ${index + 1} ${emojiOf(entry.clan)} ${entry.value === null ? "blank" : entry.value}`
-    )).join(", ");
-    return `${owner ? owner.name : "Player"}'s ${value} half on level ${cell.level}${cell.totem ? ", locked by a totem" : ""}.`
-      + (below ? ` Underneath: ${below}.` : "");
+      tr(`第 ${index + 1} 层 ${emojiOf(entry.clan)} ${halfText(entry.value)}`, `level ${index + 1} ${emojiOf(entry.clan)} ${halfText(entry.value)}`)
+    )).join(tr("，", ", "));
+    return tr(`${name} 的半牌，${value}，在第 ${cell.level} 层${cell.totem ? "，被图腾锁定" : ""}。`,
+      `${name}'s ${value} half on level ${cell.level}${cell.totem ? ", locked by a totem" : ""}.`)
+      + (below ? tr(` 下面：${below}。`, ` Underneath: ${below}.`) : "");
   }
 
   function faceHtml(cell, extra) {
@@ -424,8 +436,8 @@
       const classes = ["kumata-target"];
       if (move.orientation === "v") classes.push("is-vertical");
       if (isChosen) classes.push("is-chosen");
-      const label = `Place on row ${move.row + 1}, columns ${move.col + 1} and ${move.col + 2}`;
-      const verticalLabel = `Place on column ${move.col + 1}, rows ${move.row + 1} and ${move.row + 2}`;
+      const label = tr(`放在第 ${move.row + 1} 行，第 ${move.col + 1} 和 ${move.col + 2} 列`, `Place on row ${move.row + 1}, columns ${move.col + 1} and ${move.col + 2}`);
+      const verticalLabel = tr(`放在第 ${move.col + 1} 列，第 ${move.row + 1} 和 ${move.row + 2} 行`, `Place on column ${move.col + 1}, rows ${move.row + 1} and ${move.row + 2}`);
       return `<button type="button" class="${classes.join(" ")}" style="${spanStyle([move.row, move.col], second)}" data-kumata-target="${move.row},${move.col}" data-kumata-explain="target" aria-label="${move.orientation === "h" ? label : verticalLabel}"></button>`;
     }).join("");
 
@@ -465,22 +477,24 @@
       const values = stackTop(selected);
       const halves = placement.flip ? [values[1], values[0]] : [values[0], values[1]];
       const level = Math.max(view.board[placement.row][placement.col].level, 0) + 1;
-      const describe = (value) => (value === null ? "blank" : value);
+      const describe = halfText;
       const totemButton = viewer.totems > 0
         ? '<button type="button" class="kumata-primary" data-kumata-confirm="totem" data-kumata-explain="confirm_totem">✓ + 🗿</button>'
         : "";
-      confirmBox.innerHTML = `<div class="kumata-confirm-card"><span class="kumata-confirm-text">Level ${level} · covers ${describe(halves[0])} and ${describe(halves[1])}</span>`
-        + `<div class="kumata-confirm-buttons"><button type="button" class="kumata-primary" data-kumata-confirm="place" data-kumata-explain="confirm_place">✓ Place</button>${totemButton}`
-        + '<button type="button" data-kumata-confirm="cancel" data-kumata-explain="confirm_cancel" aria-label="Cancel">✕</button></div></div>';
+      const line = tr(`第 ${level} 层 · 盖住 ${describe(halves[0])} 和 ${describe(halves[1])}`, `Level ${level} · covers ${describe(halves[0])} and ${describe(halves[1])}`);
+      confirmBox.innerHTML = `<div class="kumata-confirm-card"><span class="kumata-confirm-text">${line}</span>`
+        + `<div class="kumata-confirm-buttons"><button type="button" class="kumata-primary" data-kumata-confirm="place" data-kumata-explain="confirm_place">${tr("✓ 放下", "✓ Place")}</button>${totemButton}`
+        + `<button type="button" data-kumata-confirm="cancel" data-kumata-explain="confirm_cancel" aria-label="${tr("取消", "Cancel")}">✕</button></div></div>`;
       const cells = placement.orientation === "h"
         ? [[placement.row, placement.col], [placement.row, placement.col + 1]]
         : [[placement.row, placement.col], [placement.row + 1, placement.col]];
       placeConfirm(cells.map(([row, col]) => cellsLayer.children[row * 6 + col]));
       return;
     }
-    confirmBox.innerHTML = '<div class="kumata-confirm-card"><span class="kumata-confirm-text">Open a new stack from this pile?</span>'
-      + '<div class="kumata-confirm-buttons"><button type="button" class="kumata-primary" data-kumata-confirm="new_stack" data-kumata-explain="new_stack_confirm">✓ New stack</button>'
-      + '<button type="button" data-kumata-confirm="cancel" data-kumata-explain="confirm_cancel" aria-label="Cancel">✕</button></div></div>';
+    const ask = tr("把这堆顶上的牌放到旁边开一个新堆？本回合跳过。", "Set this pile's top domino aside as a new pile? You skip this turn.");
+    confirmBox.innerHTML = `<div class="kumata-confirm-card"><span class="kumata-confirm-text">${ask}</span>`
+      + `<div class="kumata-confirm-buttons"><button type="button" class="kumata-primary" data-kumata-confirm="new_stack" data-kumata-explain="new_stack_confirm">${tr("✓ 开新堆", "✓ New pile")}</button>`
+      + `<button type="button" data-kumata-confirm="cancel" data-kumata-explain="confirm_cancel" aria-label="${tr("取消", "Cancel")}">✕</button></div></div>`;
     const stackButton = reserveBox.querySelector(`[data-kumata-stack="${newStackPick}"]`);
     placeConfirm(stackButton ? [stackButton] : []);
   }
@@ -530,33 +544,38 @@
       if (view.winner.includes(entry.player_id)) classes.push("is-winner");
       const stacks = entry.stacks.map((stack) => {
         if (!stack.top) return '<span class="kumata-mini is-empty" aria-hidden="true">—</span>';
-        const tip = `Top domino ${stack.top[0] ?? "blank"} and ${stack.top[1] ?? "blank"}. ${stack.count} domino${stack.count === 1 ? "" : "es"} left in this stack.`;
-        return `<span class="kumata-mini" tabindex="0" data-kumata-tip="${escape(tip)}">${dominoHtml(stack.top, entry.clan)}<b>${stack.count}</b></span>`;
+        const tip = tr(`顶牌 ${halfText(stack.top[0])} 和 ${halfText(stack.top[1])}，这堆还剩 ${stack.count} 张。`,
+          `Top domino ${halfText(stack.top[0])} and ${halfText(stack.top[1])}. ${stack.count} domino${stack.count === 1 ? "" : "es"} left in this stack.`);
+        return `<span class="kumata-mini" tabindex="0" data-kumata-tip="${escape(tip)}">${dominoHtml(stack.top, entry.clan)}<b>×${stack.count}</b></span>`;
       }).join("");
       const totems = `🗿×${entry.totems}`;
-      const tip = `${entry.name} plays ${clanOf(entry.clan).name} and can see ${entry.visible} point${entry.visible === 1 ? "" : "s"} right now.`;
+      const tip = tr(`${entry.name} 使用${clanName(entry.clan)}，现在能看到 ${entry.visible} 分。`,
+        `${entry.name} plays ${clanName(entry.clan)} and can see ${entry.visible} point${entry.visible === 1 ? "" : "s"} right now.`);
       const score = view.game_over ? view.scores[entry.player_id].total : entry.visible;
       const scoreTip = view.game_over
-        ? "Final total, including totems and unused totem penalties."
-        : "Points this player can already see on the board.";
+        ? tr("最终总分，含图腾加分和未用图腾的罚分。", "Final total, including totems and unused totem penalties.")
+        : tr("这位玩家现在在版图上已经能看到的分数。", "Points this player can already see on the board.");
       return `<div class="${classes.join(" ")}" tabindex="0" data-kumata-explain="player" data-kumata-tip="${escape(tip)}">`
         + `<div class="kumata-player-head"><span class="kumata-clan-badge kumata-clan-${escape(entry.clan)}">${emojiOf(entry.clan)}</span>`
-        + `<span class="kumata-player-name">${escape(entry.name)}${entry.is_bot ? " · AI" : ""}${entry.player_id === view.you ? " · You" : ""}</span>`
+        + `<span class="kumata-player-name">${escape(entry.name)}${entry.is_bot ? " · AI" : ""}${entry.player_id === view.you ? tr(" · 你", " · You") : ""}</span>`
         + `<span class="kumata-player-score" tabindex="0" data-kumata-tip="${escape(scoreTip)}">${score}</span></div>`
-        + `<div class="kumata-player-stacks">${stacks}<span class="kumata-totem-count" tabindex="0" data-kumata-tip="Totems still in reserve. Each unused totem costs 1 point at the end.">${totems}</span></div></div>`;
+        + `<div class="kumata-player-stacks">${stacks}<span class="kumata-totem-count" tabindex="0" data-kumata-tip="${escape(tr("还剩的图腾。终局时每个没用的图腾扣 1 分。", "Totems still in reserve. Each unused totem costs 1 point at the end."))}">${totems}</span></div></div>`;
     }).join("");
   }
 
   function renderReserve() {
     const viewer = player(view.you);
     if (!viewer) {
-      reserveBox.innerHTML = '<span class="kumata-note">Spectating · every reserve is public.</span>';
+      reserveBox.innerHTML = `<span class="kumata-note">${tr("观战中 · 所有牌堆都是公开的。", "Spectating · every reserve is public.")}</span>`;
+      reserveTitle.textContent = tr("你的牌堆", "Your reserve");
       totemsLabel.textContent = "";
       rotateButton.disabled = true;
       flipButton.disabled = true;
       return;
     }
-    totemsLabel.textContent = viewer.totems > 0 ? `🗿 × ${viewer.totems}` : "No totem left";
+    const left = viewer.stacks.reduce((total, stack) => total + stack.count, 0);
+    reserveTitle.textContent = tr(`你的牌堆 · 共 ${left} 张`, `Your reserve · ${left} left`);
+    totemsLabel.textContent = viewer.totems > 0 ? `🗿 × ${viewer.totems}` : tr("图腾已用完", "No totem left");
     const mustOpen = ownTurn() && can("new_stack");
     const mayPlace = ownTurn() && can("place");
     reserveBox.innerHTML = viewer.stacks.map((stack, index) => {
@@ -568,10 +587,10 @@
       if (selected === index) classes.push("is-selected");
       if (newStackPick === index) classes.push("is-selected");
       if (mayPlace && !playable) classes.push("is-blocked");
-      const label = `${stack.top[0] ?? "blank"} and ${stack.top[1] ?? "blank"}, ${stack.count} left`;
+      const label = tr(`${halfText(stack.top[0])} 和 ${halfText(stack.top[1])}，这堆还剩 ${stack.count} 张`, `${halfText(stack.top[0])} and ${halfText(stack.top[1])}, ${stack.count} left`);
       return `<button type="button" class="${classes.join(" ")}" data-kumata-stack="${index}" data-kumata-explain="${openable ? "new_stack" : "reserve"}" aria-pressed="${selected === index}"${enabled ? "" : " disabled"}>`
-        + `${dominoHtml(stack.top, viewer.clan)}<b>${stack.count}</b><span class="kumata-stack-label">${escape(label)}</span></button>`;
-    }).join("") || '<span class="kumata-note">Your reserve is empty.</span>';
+        + `${dominoHtml(stack.top, viewer.clan)}<b>×${stack.count}</b><span class="kumata-stack-label">${escape(label)}</span></button>`;
+    }).join("") || `<span class="kumata-note">${tr("你的牌已经全部打出。", "Your reserve is empty.")}</span>`;
     rotateButton.disabled = selected === null || !can("place");
     flipButton.disabled = selected === null || !can("place");
   }
@@ -579,25 +598,28 @@
   function hintText() {
     if (!view) return "";
     if (flashText) return flashText;
-    if (pending) return "Sending move…";
-    if (view.game_over) return "Final scores are below. Everyone confirms before a rematch.";
-    if (!ownTurn()) return `Waiting for ${playerName(view.current_turn)}.`;
-    if (can("new_stack")) return "No legal placement. Open a new stack from a pile holding 2 or more dominoes.";
-    if (selected === null) return "Pick a domino from your reserve, then tap a highlighted square.";
-    if (chosen) return "Confirm on the board, or tap elsewhere to cancel.";
+    if (pending) return tr("正在发送…", "Sending move…");
+    if (view.game_over) return tr("终局得分在下方，所有人确认后才会重开。", "Final scores are below. Everyone confirms before a rematch.");
+    if (!ownTurn()) return tr(`等待 ${playerName(view.current_turn)} 行动。`, `Waiting for ${playerName(view.current_turn)}.`);
+    if (can("new_stack")) {
+      return tr("你牌堆顶上的牌都放不下。点一个还有 2 张以上牌的牌堆，把它顶上的牌放到旁边开一个新堆，本回合跳过。",
+        "None of your top dominoes fits. Tap a pile with 2 or more dominoes to set its top domino aside as a new pile. You skip this turn.");
+    }
+    if (selected === null) return tr("先从牌堆里选一张牌，再点版图上虚线框出的位置。", "Pick a domino from your reserve, then tap a dashed outline on the board.");
+    if (chosen) return tr("在版图旁确认，或点别处取消。", "Confirm next to the board, or tap elsewhere to cancel.");
     const count = currentMoves().length;
-    if (!count) return "No spot for this domino in this position.";
-    return `${count} legal spot${count === 1 ? "" : "s"} for this domino.`;
+    if (!count) return tr("这张牌在当前方向没有可放的位置。", "No spot for this domino in this position.");
+    return tr(`这张牌有 ${count} 个可放的位置。`, `${count} legal spot${count === 1 ? "" : "s"} for this domino.`);
   }
 
   function renderStatus() {
     if (!view) return;
     if (view.game_over) {
-      turnLabel.textContent = "Game over";
+      turnLabel.textContent = tr("对局结束", "Game over");
     } else if (ownTurn()) {
-      turnLabel.textContent = "Your turn";
+      turnLabel.textContent = tr("轮到你", "Your turn");
     } else {
-      turnLabel.textContent = `${playerName(view.current_turn)}'s turn`;
+      turnLabel.textContent = tr(`轮到 ${playerName(view.current_turn)}`, `${playerName(view.current_turn)}'s turn`);
     }
     hintLabel.textContent = hintText();
   }
@@ -609,10 +631,12 @@
       return;
     }
     const winners = view.winner.map(playerName);
-    const title = winners.length > 1 ? `${winners.join(" & ")} share the win!` : `${winners[0] || "Nobody"} wins!`;
+    const title = winners.length > 1
+      ? tr(`${winners.join(" 和 ")} 并列获胜！`, `${winners.join(" & ")} share the win!`)
+      : tr(`${winners[0] || "无人"} 获胜！`, `${winners[0] || "Nobody"} wins!`);
     const reason = view.result_reason === "no_reserve"
-      ? `${playerName(view.ended_by)} had no dominoes left, so the game ended at once.`
-      : `${playerName(view.ended_by)} could not place a domino or open a new stack, so the game ended at once.`;
+      ? tr(`${playerName(view.ended_by)} 已经没有牌了，对局立刻结束。`, `${playerName(view.ended_by)} had no dominoes left, so the game ended at once.`)
+      : tr(`${playerName(view.ended_by)} 既放不了牌也开不了新堆，对局立刻结束。`, `${playerName(view.ended_by)} could not place a domino or open a new pile, so the game ended at once.`);
     const cards = view.players.map((entry) => {
       const score = view.scores[entry.player_id];
       const classes = ["kumata-score-card"];
@@ -620,18 +644,18 @@
       if (entry.player_id === view.you) classes.push("is-you");
       const row = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
       return `<div class="${classes.join(" ")}"><div class="kumata-score-head"><span class="kumata-clan-badge kumata-clan-${escape(entry.clan)}">${emojiOf(entry.clan)}</span>`
-        + `<b>${escape(entry.name)}${entry.player_id === view.you ? " · You" : ""}</b><span class="kumata-score-total">${score.total}</span></div>`
-        + `<dl class="kumata-score-rows">${row("Board squares", score.board)}${row("Dominoes in play", score.play)}${row("Reserve tops", score.reserve)}`
-        + `${row("Totem height", score.totem)}${row("Unused totems", score.penalty)}</dl></div>`;
+        + `<b>${escape(entry.name)}${entry.player_id === view.you ? tr(" · 你", " · You") : ""}</b><span class="kumata-score-total">${score.total}</span></div>`
+        + `<dl class="kumata-score-rows">${row(tr("版图格", "Board squares"), score.board)}${row(tr("场上的牌", "Dominoes in play"), score.play)}${row(tr("牌堆顶牌", "Reserve tops"), score.reserve)}`
+        + `${row(tr("图腾高度", "Totem height"), score.totem)}${row(tr("未用图腾", "Unused totems"), score.penalty)}</dl></div>`;
     }).join("");
     const ready = view.rematch_ready.includes(view.you);
     const waiting = view.rematch_ready.length;
     const button = view.you
-      ? `<button type="button" id="kumataPlayAgain" class="kumata-primary" data-kumata-explain="play_again"${ready || !can("play_again") ? " disabled" : ""}>${ready ? "Ready ✓" : "✓ Confirm & Play Again"}</button>`
+      ? `<button type="button" id="kumataPlayAgain" class="kumata-primary" data-kumata-explain="play_again"${ready || !can("play_again") ? " disabled" : ""}>${ready ? tr("已确认 ✓", "Ready ✓") : tr("✓ 确认并再来一局", "✓ Confirm & Play Again")}</button>`
       : "";
     resultBox.innerHTML = `<strong>${escape(title)}</strong><span class="kumata-result-reason">${escape(reason)}</span>`
       + `<div class="kumata-score-cards">${cards}</div>${button}`
-      + `<span class="kumata-result-ready">${waiting} of ${view.players.length} confirmed.</span>`;
+      + `<span class="kumata-result-ready">${tr(`${waiting} / ${view.players.length} 已确认。`, `${waiting} of ${view.players.length} confirmed.`)}</span>`;
   }
 
   function renderLog() {
@@ -639,12 +663,13 @@
     const atBottom = logBox.scrollHeight - logBox.clientHeight - previous < 12;
     logBox.innerHTML = view.history.map((entry) => {
       const name = escape(playerName(entry.player_id));
-      let text = "ended the game";
+      let text = tr("结束了对局", "ended the game");
       if (entry.type === "place") {
-        const values = entry.values.map((value) => (value === null ? "blank" : value)).join(" and ");
-        text = `placed ${values} on level ${entry.level}${entry.totem ? " with the totem" : ""}`;
+        const values = entry.values.map(halfText).join(tr(" 和 ", " and "));
+        text = tr(`在第 ${entry.level} 层放下 ${values}${entry.totem ? "，并放上图腾" : ""}`,
+          `placed ${values} on level ${entry.level}${entry.totem ? " with the totem" : ""}`);
       } else if (entry.type === "new_stack") {
-        text = "opened a new stack";
+        text = tr("开了一个新堆", "opened a new pile");
       }
       return `<li class="${entry.player_id === view.you ? "is-you" : ""}">T${entry.turn} · ${name} ${escape(text)}</li>`;
     }).join("");
@@ -653,6 +678,8 @@
 
   function render() {
     if (!view) return;
+    legendLabel.textContent = tr("右上角数字 = 层数 · 没有数字 = 空的版图格", "Corner number = level · no number = bare board square");
+    legendLabel.dataset.kumataTip = tr("右上角的数字是这一格叠了几层。叠牌时两半必须落在同一层。", "The corner number is how many halves are stacked on this square. A stacked domino must rest on two halves of the same level.");
     renderStatus();
     renderPlayers();
     renderReserve();
@@ -776,6 +803,10 @@
     if (event.target.dataset?.kumataTip) showTip(event.target);
   });
 
+  document.addEventListener("obg:help-lang", () => {
+    if (view) render();
+  });
+
   document.addEventListener("keydown", (event) => {
     if (!active() || !view) return;
     if (event.key === "Escape") {
@@ -819,9 +850,11 @@
     confirmBox.classList.add("hidden");
     confirmBox.removeAttribute("style");
     resultBox.classList.add("hidden");
-    turnLabel.textContent = "Waiting to start";
+    turnLabel.textContent = tr("等待开始", "Waiting to start");
     hintLabel.textContent = "";
     totemsLabel.textContent = "";
+    reserveTitle.textContent = tr("你的牌堆", "Your reserve");
+    legendLabel.textContent = "";
     rotateButton.disabled = true;
     flipButton.disabled = true;
   }

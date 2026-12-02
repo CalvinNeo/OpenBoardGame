@@ -14,11 +14,14 @@ from typing import Dict, Optional
 from urllib.request import Request, urlopen
 
 GAME_URLS = {
+    "castle_combo": "https://boardgamegeek.com/boardgame/416851/castle-combo",
+    "flower_fields": "https://boardgamegeek.com/boardgame/424577/flower-fields",
     "sea_salt_paper": "https://boardgamegeek.com/boardgame/367220/sea-salt-and-paper",
     "ace_of_spades": "https://boardgamegeek.com/boardgame/429861/ace-of-spades",
     "coup": "https://boardgamegeek.com/boardgame/131357/coup",
     "faraway": "https://boardgamegeek.com/boardgame/385761/faraway",
     "kingdomino": "https://boardgamegeek.com/boardgame/204583/kingdomino",
+    "harmonies": "https://boardgamegeek.com/boardgame/414317/harmonies",
     "town77": "https://boardgamegeek.com/boardgame/402310/town-77",
     "codenames": "https://boardgamegeek.com/boardgame/178900/codenames",
     "bag_of_chips": "https://boardgamegeek.com/boardgame/344114/bag-of-chips",

@@ -1,0 +1,2572 @@
+{
+  "edition": "Castle Combo (2024), base game, 78 characters",
+  "sources": [
+    "https://teseraru.com/images/items/2392014/castle_combo_rules_en.pdf",
+    "https://github.com/gamepark/chateau-combo/tree/6b097d458c4710089f5eb1eef04387ace1094316/rules/src/material"
+  ],
+  "shields": {
+    "nobility": {
+      "name": "Nobility",
+      "name_zh": "贵族",
+      "icon": "👑",
+      "color": "#8351a4"
+    },
+    "faith": {
+      "name": "Faith",
+      "name_zh": "信仰",
+      "icon": "⛪",
+      "color": "#e6b942"
+    },
+    "scholarship": {
+      "name": "Scholarship",
+      "name_zh": "学识",
+      "icon": "🎓",
+      "color": "#4a8abb"
+    },
+    "military": {
+      "name": "Military",
+      "name_zh": "军事",
+      "icon": "⚔️",
+      "color": "#bb5852"
+    },
+    "craftsmanship": {
+      "name": "Craftsmanship",
+      "name_zh": "工艺",
+      "icon": "🔨",
+      "color": "#a76b40"
+    },
+    "peasantry": {
+      "name": "Peasantry",
+      "name_zh": "农民",
+      "icon": "🌾",
+      "color": "#648e50"
+    }
+  },
+  "cards": [
+    {
+      "id": 1,
+      "key": "steward",
+      "name": "Steward",
+      "name_zh": "管家",
+      "place": "castle",
+      "cost": 0,
+      "shields": [
+        "nobility"
+      ],
+      "effects": [
+        {
+          "type": "PutGoldOnCard",
+          "cards_limit": 2
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerGoldInPurse",
+          "limit": 3
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 2,
+      "key": "his_holiness",
+      "name": "His Holiness",
+      "name_zh": "教宗",
+      "place": "castle",
+      "cost": 7,
+      "shields": [
+        "faith"
+      ],
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 3,
+          "opponents_gain": 1
+        }
+      ],
+      "scoring": {
+        "score": 6,
+        "condition": {
+          "type": "PerMissingShieldType"
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 3,
+      "key": "chaplain",
+      "name": "Chaplain",
+      "name_zh": "随军牧师",
+      "place": "castle",
+      "cost": 5,
+      "shields": [
+        "faith"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerCardWithShieldCount",
+            "count": 1
+          }
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerBanner",
+          "banner": "village"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "key": "cardinal",
+      "name": "Cardinal",
+      "name_zh": "枢机主教",
+      "place": "castle",
+      "cost": 4,
+      "shields": [
+        "faith"
+      ],
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerBanner",
+            "banner": "castle"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerShield",
+          "shield": "faith",
+          "line": true
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 5,
+      "key": "templar",
+      "name": "Templar",
+      "name_zh": "圣殿骑士",
+      "place": "castle",
+      "cost": 5,
+      "shields": [
+        "faith",
+        "military"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "BestNeighbor",
+            "condition": {
+              "type": "PerShield",
+              "shield": "faith"
+            }
+          }
+        },
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "military"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 1,
+        "condition": {
+          "type": "PerKey"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "key": "gravedigger",
+      "name": "Gravedigger",
+      "name_zh": "掘墓人",
+      "place": "castle",
+      "cost": 4,
+      "shields": [
+        "faith",
+        "scholarship"
+      ],
+      "effects": [
+        {
+          "type": "DiscardFromRiver",
+          "river": "village",
+          "token": "gold"
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerGoldInPurse",
+          "limit": 8
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 7,
+      "key": "alchemist",
+      "name": "Alchemist",
+      "name_zh": "炼金术士",
+      "place": "castle",
+      "cost": 6,
+      "shields": [
+        "scholarship"
+      ],
+      "effects": [
+        {
+          "type": "Discount",
+          "castle": 1,
+          "village": 1
+        }
+      ],
+      "scoring": {
+        "score": 4,
+        "condition": {
+          "type": "PerCardWithDiscount"
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 8,
+      "key": "astronomer",
+      "name": "Astronomer",
+      "name_zh": "天文学家",
+      "place": "castle",
+      "cost": 5,
+      "shields": [
+        "scholarship",
+        "scholarship"
+      ],
+      "effects": [
+        {
+          "type": "Discount",
+          "castle": 1
+        }
+      ],
+      "scoring": {
+        "score": 8,
+        "condition": {
+          "type": "IfPosition",
+          "position": [
+            [
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              false
+            ]
+          ]
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 9,
+      "key": "pilgrim",
+      "name": "Pilgrim",
+      "name_zh": "朝圣者",
+      "place": "castle",
+      "cost": 6,
+      "shields": [
+        "faith"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "Discount",
+          "village": 1
+        }
+      ],
+      "scoring": {
+        "score": 4,
+        "condition": {
+          "type": "PerDifferentShieldType",
+          "line": true
+        }
+      }
+    },
+    {
+      "id": 10,
+      "key": "devout",
+      "name": "Devout",
+      "name_zh": "虔信者",
+      "place": "castle",
+      "cost": 4,
+      "shields": [
+        "faith"
+      ],
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerEmptyPosition"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 10,
+        "condition": {
+          "type": "IfShieldMissing",
+          "shield": "craftsmanship"
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 11,
+      "key": "nun",
+      "name": "Nun",
+      "name_zh": "修女",
+      "place": "castle",
+      "cost": 3,
+      "shields": [
+        "faith"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerBanner",
+            "banner": "castle"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerShield",
+          "shield": "faith",
+          "column": true
+        }
+      }
+    },
+    {
+      "id": 12,
+      "key": "architect",
+      "name": "Architect",
+      "name_zh": "建筑师",
+      "place": "castle",
+      "cost": 4,
+      "shields": [
+        "scholarship"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "Discount",
+          "village": 1
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerDifferentShieldType"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "key": "goldsmith",
+      "name": "Goldsmith",
+      "name_zh": "金匠",
+      "place": "castle",
+      "cost": 4,
+      "shields": [
+        "scholarship",
+        "craftsmanship"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerCardWithShieldCount",
+            "count": 2
+          }
+        }
+      ],
+      "scoring": {
+        "score": 6,
+        "condition": {
+          "type": "IfPosition",
+          "position": [
+            [
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              false
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": 14,
+      "key": "apothecary",
+      "name": "Apothecary",
+      "name_zh": "药剂师",
+      "place": "castle",
+      "cost": 3,
+      "shields": [
+        "scholarship"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "Discount",
+          "castle": 1
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerShield",
+          "shield": "scholarship",
+          "column": true
+        }
+      }
+    },
+    {
+      "id": 15,
+      "key": "professor",
+      "name": "Professor",
+      "name_zh": "教授",
+      "place": "castle",
+      "cost": 4,
+      "shields": [
+        "scholarship"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerDifferentShieldType"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerShield",
+          "shield": "scholarship",
+          "line": true
+        }
+      }
+    },
+    {
+      "id": 16,
+      "key": "officer",
+      "name": "Officer",
+      "name_zh": "军官",
+      "place": "castle",
+      "cost": 5,
+      "shields": [
+        "military"
+      ],
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "nobility"
+          }
+        },
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "military"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 4,
+        "condition": {
+          "type": "PerShieldsSet",
+          "shields": [
+            "nobility",
+            "military"
+          ]
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 17,
+      "key": "captain",
+      "name": "Captain",
+      "name_zh": "队长",
+      "place": "castle",
+      "cost": 5,
+      "shields": [
+        "military",
+        "military"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "Discount",
+          "village": 1
+        }
+      ],
+      "scoring": {
+        "score": 8,
+        "condition": {
+          "type": "IfPosition",
+          "position": [
+            [
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              false,
+              true
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": 18,
+      "key": "judge",
+      "name": "Judge",
+      "name_zh": "法官",
+      "place": "castle",
+      "cost": 4,
+      "shields": [
+        "scholarship"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 2
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerBannersSet",
+          "banners": [
+            "castle",
+            "village"
+          ]
+        }
+      }
+    },
+    {
+      "id": 19,
+      "key": "patron",
+      "name": "Patron",
+      "name_zh": "赞助人",
+      "place": "castle",
+      "cost": 7,
+      "shields": [
+        "scholarship"
+      ],
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 0,
+          "opponents_gain": 2
+        }
+      ],
+      "scoring": {
+        "score": 5,
+        "condition": {
+          "type": "PerCardWithCost",
+          "cost": 5,
+          "or_greater": true
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 20,
+      "key": "guildmaster",
+      "name": "Guildmaster",
+      "name_zh": "行会长",
+      "place": "castle",
+      "cost": 5,
+      "shields": [
+        "craftsmanship",
+        "craftsmanship"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "DiscardFromRiver",
+          "river": "village",
+          "token": "keys"
+        }
+      ],
+      "scoring": {
+        "score": 5,
+        "condition": {
+          "type": "IfPosition",
+          "position": [
+            [
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": 21,
+      "key": "general",
+      "name": "General",
+      "name_zh": "将军",
+      "place": "castle",
+      "cost": 7,
+      "shields": [
+        "military"
+      ],
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerDifferentShieldType"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 6,
+        "condition": {
+          "type": "PerIdenticalShieldsSet",
+          "count": 3
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 22,
+      "key": "knight",
+      "name": "Knight",
+      "name_zh": "骑士",
+      "place": "castle",
+      "cost": 5,
+      "shields": [
+        "military"
+      ],
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerBanner",
+            "banner": "castle"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerShield",
+          "shield": "nobility",
+          "line": true,
+          "column": true
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 23,
+      "key": "lookout",
+      "name": "Lookout",
+      "name_zh": "瞭望者",
+      "place": "castle",
+      "cost": 6,
+      "shields": [
+        "military"
+      ],
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "military"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 4,
+        "condition": {
+          "type": "PerDifferentShieldType",
+          "column": true
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 24,
+      "key": "royal_guard",
+      "name": "Royal guard",
+      "name_zh": "皇家卫兵",
+      "place": "castle",
+      "cost": 4,
+      "shields": [
+        "nobility",
+        "military"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "opponents_gain": 1
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerShield",
+          "shield": "nobility",
+          "column": true
+        }
+      }
+    },
+    {
+      "id": 25,
+      "key": "banker",
+      "name": "Banker",
+      "name_zh": "银行家",
+      "place": "castle",
+      "cost": 7,
+      "shields": [
+        "craftsmanship"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "ChooseBetween",
+          "effect1": {
+            "type": "PutGoldOnCard",
+            "gold": 2
+          },
+          "effect2": {
+            "type": "GainKeys",
+            "gain": 3
+          }
+        }
+      ],
+      "scoring": {
+        "score": 1,
+        "condition": {
+          "type": "PerGoldInAllPurses"
+        }
+      }
+    },
+    {
+      "id": 26,
+      "key": "pawnbroker",
+      "name": "Pawnbroker",
+      "name_zh": "典当商",
+      "place": "castle",
+      "cost": 4,
+      "shields": [
+        "craftsmanship"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerCardWithCost",
+            "cost": 4
+          }
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerCardWithCost",
+          "cost": 4
+        }
+      }
+    },
+    {
+      "id": 27,
+      "key": "chatelaine",
+      "name": "Chatelaine",
+      "name_zh": "女城主",
+      "place": "castle",
+      "cost": 2,
+      "shields": [
+        "nobility",
+        "craftsmanship"
+      ],
+      "effects": [
+        {
+          "type": "Discount",
+          "castle": 1
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerDifferentShieldType",
+          "line": true
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 28,
+      "key": "glassblower",
+      "name": "Glassblower",
+      "name_zh": "玻璃匠",
+      "place": "castle",
+      "cost": 5,
+      "shields": [
+        "craftsmanship"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "faith"
+          }
+        },
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "craftsmanship"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 4,
+        "condition": {
+          "type": "PerShieldsSet",
+          "shields": [
+            "faith",
+            "craftsmanship"
+          ]
+        }
+      }
+    },
+    {
+      "id": 29,
+      "key": "princess",
+      "name": "Princess",
+      "name_zh": "公主",
+      "place": "castle",
+      "cost": 3,
+      "shields": [
+        "nobility"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "Discount",
+          "castle": 1
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerShield",
+          "shield": "nobility",
+          "line": true
+        }
+      }
+    },
+    {
+      "id": 30,
+      "key": "prince",
+      "name": "Prince",
+      "name_zh": "王子",
+      "place": "castle",
+      "cost": 6,
+      "shields": [
+        "nobility"
+      ],
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "nobility"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 4,
+        "condition": {
+          "type": "PerShield",
+          "shield": "nobility",
+          "line": true
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 31,
+      "key": "his_majesty",
+      "name": "His Majesty",
+      "name_zh": "国王",
+      "place": "castle",
+      "cost": 6,
+      "shields": [
+        "nobility",
+        "faith"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 0,
+          "opponents_gain": 1
+        }
+      ],
+      "scoring": {
+        "score": 4,
+        "condition": {
+          "type": "PerShield",
+          "shield": "nobility",
+          "column": true
+        }
+      }
+    },
+    {
+      "id": 32,
+      "key": "queen_mother",
+      "name": "Queen Mother",
+      "name_zh": "王太后",
+      "place": "castle",
+      "cost": 3,
+      "shields": [
+        "nobility",
+        "nobility"
+      ],
+      "effects": [
+        {
+          "type": "PutGoldOnCard",
+          "gold": 2
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerGoldInPurse",
+          "limit": 5
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 33,
+      "key": "jester",
+      "name": "Jester",
+      "name_zh": "弄臣",
+      "place": "castle",
+      "cost": 3,
+      "shields": [
+        "nobility"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 2,
+          "condition": {
+            "type": "PerShield",
+            "shield": "nobility"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerShield",
+          "shield": "nobility",
+          "line": true,
+          "column": true
+        }
+      }
+    },
+    {
+      "id": 34,
+      "key": "chancellor",
+      "name": "Chancellor",
+      "name_zh": "宰相",
+      "place": "castle",
+      "cost": 6,
+      "shields": [
+        "nobility",
+        "scholarship"
+      ],
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "scholarship"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerBanner",
+          "banner": "castle"
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 35,
+      "key": "baron",
+      "name": "Baron",
+      "name_zh": "男爵",
+      "place": "castle",
+      "cost": 3,
+      "shields": [
+        "nobility"
+      ],
+      "effects": [
+        {
+          "type": "Discount",
+          "castle": 1,
+          "village": 1
+        }
+      ],
+      "scoring": {
+        "score": 10,
+        "condition": {
+          "type": "IfShieldMissing",
+          "shield": "peasantry"
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 36,
+      "key": "her_majesty_the_queen",
+      "name": "Her Majesty the Queen",
+      "name_zh": "王后",
+      "place": "castle",
+      "cost": 7,
+      "shields": [
+        "nobility"
+      ],
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "nobility"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 10,
+        "condition": {
+          "type": "PerShieldsSet",
+          "shields": [
+            "nobility",
+            "scholarship",
+            "craftsmanship"
+          ]
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 37,
+      "key": "duchess",
+      "name": "Duchess",
+      "name_zh": "公爵夫人",
+      "place": "castle",
+      "cost": 5,
+      "shields": [
+        "nobility",
+        "nobility"
+      ],
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 2
+        }
+      ],
+      "scoring": {
+        "score": 8,
+        "condition": {
+          "type": "IfPosition",
+          "position": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ]
+          ]
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 38,
+      "key": "scribe",
+      "name": "Scribe",
+      "name_zh": "抄写员",
+      "place": "castle",
+      "cost": 4,
+      "shields": [
+        "faith"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "faith"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerShield",
+          "shield": "scholarship",
+          "line": true,
+          "column": true
+        }
+      }
+    },
+    {
+      "id": 39,
+      "key": "mother_superior",
+      "name": "Mother Superior",
+      "name_zh": "女修道院长",
+      "place": "castle",
+      "cost": 5,
+      "shields": [
+        "faith",
+        "faith"
+      ],
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 4
+        }
+      ],
+      "scoring": {
+        "score": 5,
+        "condition": {
+          "type": "IfPosition",
+          "position": [
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ]
+          ]
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 100,
+      "key": "inventor",
+      "name": "Inventor",
+      "name_zh": "发明家",
+      "place": "village",
+      "cost": 2,
+      "shields": [
+        "scholarship",
+        "scholarship"
+      ],
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "scholarship"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 1,
+        "condition": {
+          "type": "PerBanner",
+          "banner": "village"
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 101,
+      "key": "spy",
+      "name": "Spy",
+      "name_zh": "间谍",
+      "place": "village",
+      "cost": 4,
+      "shields": [
+        "scholarship",
+        "military"
+      ],
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "scholarship"
+          }
+        },
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "BestNeighbor",
+            "condition": {
+              "type": "PerShield",
+              "shield": "military"
+            }
+          }
+        }
+      ],
+      "scoring": {
+        "score": 6,
+        "condition": {
+          "type": "IfPosition",
+          "position": [
+            [
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              true,
+              false
+            ]
+          ]
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 102,
+      "key": "vicar",
+      "name": "Vicar",
+      "name_zh": "乡村牧师",
+      "place": "village",
+      "cost": 0,
+      "shields": [
+        "faith"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerBanner",
+            "banner": "village"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerGoldInPurse",
+          "limit": 5
+        }
+      }
+    },
+    {
+      "id": 103,
+      "key": "miraculously_cured",
+      "name": "Miraculously Cured",
+      "name_zh": "痊愈者",
+      "place": "village",
+      "cost": 2,
+      "shields": [
+        "faith",
+        "faith"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerCardWithPurse"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerGoldInPurse",
+          "limit": 4
+        }
+      }
+    },
+    {
+      "id": 104,
+      "key": "squire",
+      "name": "Squire",
+      "name_zh": "侍从",
+      "place": "village",
+      "cost": 0,
+      "shields": [
+        "military"
+      ],
+      "effects": [
+        {
+          "type": "Discount",
+          "castle": 1,
+          "village": 1
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerShield",
+          "shield": "craftsmanship",
+          "line": true,
+          "column": true
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 105,
+      "key": "philosopher",
+      "name": "Philosopher",
+      "name_zh": "哲学家",
+      "place": "village",
+      "cost": 2,
+      "shields": [
+        "scholarship"
+      ],
+      "effects": [
+        {
+          "type": "Discount",
+          "castle": 1
+        }
+      ],
+      "scoring": {
+        "score": 10,
+        "condition": {
+          "type": "IfShieldMissing",
+          "shield": "military"
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 106,
+      "key": "doctor",
+      "name": "Doctor",
+      "name_zh": "医生",
+      "place": "village",
+      "cost": 5,
+      "shields": [
+        "scholarship"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "scholarship"
+          }
+        },
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "peasantry"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 4,
+        "condition": {
+          "type": "PerShieldsSet",
+          "shields": [
+            "scholarship",
+            "peasantry"
+          ]
+        }
+      }
+    },
+    {
+      "id": 107,
+      "key": "executioner",
+      "name": "Executioner",
+      "name_zh": "刽子手",
+      "place": "village",
+      "cost": 0,
+      "shields": [
+        "military"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "DiscardFromRiver",
+          "river": "castle",
+          "token": "gold"
+        }
+      ],
+      "scoring": {
+        "score": 1,
+        "condition": {
+          "type": "PerBanner",
+          "banner": "castle"
+        }
+      }
+    },
+    {
+      "id": 108,
+      "key": "barbarian",
+      "name": "Barbarian",
+      "name_zh": "野蛮人",
+      "place": "village",
+      "cost": 2,
+      "shields": [
+        "military"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "ChooseBetween",
+          "effect1": {
+            "type": "GainGold",
+            "gain": 1,
+            "condition": {
+              "type": "BestNeighbor",
+              "condition": {
+                "type": "PerShield",
+                "shield": "scholarship"
+              }
+            }
+          },
+          "effect2": {
+            "type": "GainKeys",
+            "gain": 2
+          }
+        }
+      ],
+      "scoring": {
+        "score": 10,
+        "condition": {
+          "type": "IfShieldMissing",
+          "shield": "scholarship"
+        }
+      }
+    },
+    {
+      "id": 109,
+      "key": "militiaman",
+      "name": "Militiaman",
+      "name_zh": "民兵",
+      "place": "village",
+      "cost": 2,
+      "shields": [
+        "military"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "ChooseBetween",
+          "effect1": {
+            "type": "GainGold",
+            "gain": 1,
+            "condition": {
+              "type": "BestNeighbor",
+              "condition": {
+                "type": "PerShield",
+                "shield": "peasantry"
+              }
+            }
+          },
+          "effect2": {
+            "type": "GainKeys",
+            "gain": 2
+          }
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerShield",
+          "shield": "military",
+          "line": true
+        }
+      }
+    },
+    {
+      "id": 110,
+      "key": "bombardier",
+      "name": "Bombardier",
+      "name_zh": "炮兵",
+      "place": "village",
+      "cost": 2,
+      "shields": [
+        "military"
+      ],
+      "effects": [
+        {
+          "type": "ChooseBetween",
+          "effect1": {
+            "type": "GainGold",
+            "gain": 1,
+            "condition": {
+              "type": "BestNeighbor",
+              "condition": {
+                "type": "PerShield",
+                "shield": "craftsmanship"
+              }
+            }
+          },
+          "effect2": {
+            "type": "GainKeys",
+            "gain": 2
+          }
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerShield",
+          "shield": "military",
+          "column": true
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 111,
+      "key": "stonemason",
+      "name": "Stonemason",
+      "name_zh": "石匠",
+      "place": "village",
+      "cost": 3,
+      "shields": [
+        "craftsmanship"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "Discount",
+          "village": 1
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerShield",
+          "shield": "craftsmanship",
+          "column": true
+        }
+      }
+    },
+    {
+      "id": 112,
+      "key": "blacksmith",
+      "name": "Blacksmith",
+      "name_zh": "铁匠",
+      "place": "village",
+      "cost": 5,
+      "shields": [
+        "military",
+        "craftsmanship"
+      ],
+      "effects": [
+        {
+          "type": "ChooseBetween",
+          "effect1": {
+            "type": "GainGold",
+            "gain": 1,
+            "condition": {
+              "type": "BestNeighbor",
+              "condition": {
+                "type": "PerShield",
+                "shield": "nobility"
+              }
+            }
+          },
+          "effect2": {
+            "type": "GainKeys",
+            "gain": 2
+          }
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerCardWithShieldCount",
+          "count": 2
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 113,
+      "key": "master_at_arms",
+      "name": "Master at arms",
+      "name_zh": "武术师",
+      "place": "village",
+      "cost": 2,
+      "shields": [
+        "military",
+        "military"
+      ],
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "military"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerGoldInPurse",
+          "limit": 4
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 114,
+      "key": "mercenary",
+      "name": "Mercenary",
+      "name_zh": "雇佣兵",
+      "place": "village",
+      "cost": 6,
+      "shields": [
+        "military",
+        "peasantry"
+      ],
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerDifferentShieldType"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 7,
+        "condition": {
+          "type": "PerShieldsSet",
+          "shields": [
+            "faith",
+            "military",
+            "peasantry"
+          ]
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 115,
+      "key": "innkeeper",
+      "name": "Innkeeper",
+      "name_zh": "旅店主",
+      "place": "village",
+      "cost": 0,
+      "shields": [
+        "craftsmanship"
+      ],
+      "effects": [
+        {
+          "type": "PutGoldOnCard",
+          "gold": 2
+        },
+        {
+          "type": "GainGold",
+          "gain": 0,
+          "opponents_gain": 2
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerGoldInPurse",
+          "limit": 6
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 116,
+      "key": "sculptor",
+      "name": "Sculptor",
+      "name_zh": "雕塑家",
+      "place": "village",
+      "cost": 3,
+      "shields": [
+        "faith",
+        "craftsmanship"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "faith"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerGoldInPurse",
+          "limit": 7
+        }
+      }
+    },
+    {
+      "id": 117,
+      "key": "clockmaker",
+      "name": "Clockmaker",
+      "name_zh": "钟表匠",
+      "place": "village",
+      "cost": 3,
+      "shields": [
+        "craftsmanship"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "craftsmanship"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerShield",
+          "shield": "craftsmanship",
+          "line": true
+        }
+      }
+    },
+    {
+      "id": 118,
+      "key": "spice_merchant",
+      "name": "Spice Merchant",
+      "name_zh": "香料商",
+      "place": "village",
+      "cost": 0,
+      "shields": [
+        "craftsmanship"
+      ],
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 2,
+          "condition": {
+            "type": "PerShield",
+            "shield": "craftsmanship"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 5,
+        "condition": {
+          "type": "IfPosition",
+          "position": [
+            [
+              false,
+              false,
+              false
+            ],
+            [
+              true,
+              true,
+              true
+            ],
+            [
+              false,
+              false,
+              false
+            ]
+          ]
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 119,
+      "key": "armorer",
+      "name": "Armorer",
+      "name_zh": "军械匠",
+      "place": "village",
+      "cost": 3,
+      "shields": [
+        "craftsmanship"
+      ],
+      "effects": [
+        {
+          "type": "Discount",
+          "castle": 1,
+          "village": 1
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerShield",
+          "shield": "military",
+          "line": true,
+          "column": true
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 120,
+      "key": "potter",
+      "name": "Potter",
+      "name_zh": "陶工",
+      "place": "village",
+      "cost": 2,
+      "shields": [
+        "craftsmanship",
+        "craftsmanship"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "PutGoldOnCard",
+          "gold": 2
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerGoldInPurse",
+          "limit": 4
+        }
+      }
+    },
+    {
+      "id": 121,
+      "key": "farmer",
+      "name": "Farmer",
+      "name_zh": "农夫",
+      "place": "village",
+      "cost": 5,
+      "shields": [
+        "peasantry",
+        "peasantry"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "peasantry"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 7,
+        "condition": {
+          "type": "IfPosition",
+          "position": [
+            [
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            [
+              true,
+              true,
+              true
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": 122,
+      "key": "locksmith",
+      "name": "Locksmith",
+      "name_zh": "锁匠",
+      "place": "village",
+      "cost": 4,
+      "shields": [
+        "craftsmanship",
+        "peasantry"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "craftsmanship"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 1,
+        "condition": {
+          "type": "PerKey"
+        }
+      }
+    },
+    {
+      "id": 123,
+      "key": "carpenter",
+      "name": "Carpenter",
+      "name_zh": "木匠",
+      "place": "village",
+      "cost": 0,
+      "shields": [
+        "craftsmanship"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerMissingShieldType"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 8,
+        "condition": {
+          "type": "IfCardFlippedDown"
+        }
+      }
+    },
+    {
+      "id": 124,
+      "key": "witch",
+      "name": "Witch",
+      "name_zh": "女巫",
+      "place": "village",
+      "cost": 4,
+      "shields": [
+        "peasantry"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "peasantry"
+          }
+        },
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "BestNeighbor",
+            "condition": {
+              "type": "PerShield",
+              "shield": "faith"
+            }
+          }
+        }
+      ],
+      "scoring": {
+        "score": 9,
+        "condition": {
+          "type": "IfShieldMissing",
+          "shield": "faith"
+        }
+      }
+    },
+    {
+      "id": 125,
+      "key": "brigand",
+      "name": "Brigand",
+      "name_zh": "强盗",
+      "place": "village",
+      "cost": 7,
+      "shields": [
+        "peasantry"
+      ],
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "BestNeighbor",
+            "condition": {
+              "type": "PerBanner",
+              "banner": "castle"
+            }
+          }
+        }
+      ],
+      "scoring": {
+        "score": 7,
+        "condition": {
+          "type": "PerBannersSet",
+          "banners": [
+            "village",
+            "village",
+            "village"
+          ]
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 126,
+      "key": "woodcutter",
+      "name": "Woodcutter",
+      "name_zh": "樵夫",
+      "place": "village",
+      "cost": 0,
+      "shields": [
+        "peasantry"
+      ],
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerFullPosition"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 5,
+        "condition": {
+          "type": "IfPosition",
+          "position": [
+            [
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              false,
+              true
+            ]
+          ]
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 127,
+      "key": "monk",
+      "name": "Monk",
+      "name_zh": "修士",
+      "place": "village",
+      "cost": 4,
+      "shields": [
+        "faith",
+        "peasantry"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "faith"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerShield",
+          "shield": "peasantry",
+          "line": true,
+          "column": true
+        }
+      }
+    },
+    {
+      "id": 128,
+      "key": "beggar",
+      "name": "Beggar",
+      "name_zh": "乞丐",
+      "place": "village",
+      "cost": 0,
+      "shields": [
+        "peasantry"
+      ],
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerFullPosition"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerShield",
+          "shield": "faith",
+          "line": true,
+          "column": true
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 129,
+      "key": "stable_boy",
+      "name": "Stable Boy",
+      "name_zh": "马童",
+      "place": "village",
+      "cost": 4,
+      "shields": [
+        "peasantry",
+        "nobility"
+      ],
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "nobility"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerShield",
+          "shield": "peasantry",
+          "column": true
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 130,
+      "key": "winemaker",
+      "name": "Winemaker",
+      "name_zh": "酿酒师",
+      "place": "village",
+      "cost": 2,
+      "shields": [
+        "scholarship",
+        "peasantry"
+      ],
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerBanner",
+            "banner": "village"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerDifferentShieldType",
+          "column": true
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 131,
+      "key": "shepherd",
+      "name": "Shepherd",
+      "name_zh": "牧羊人",
+      "place": "village",
+      "cost": 5,
+      "shields": [
+        "peasantry"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerEmptyPosition"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "PerShield",
+          "shield": "peasantry",
+          "line": true
+        }
+      }
+    },
+    {
+      "id": 132,
+      "key": "usurper",
+      "name": "Usurper",
+      "name_zh": "篡位者",
+      "place": "village",
+      "cost": 5,
+      "shields": [
+        "peasantry"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerCardWithShieldCount",
+            "count": 1
+          }
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerBanner",
+          "banner": "castle"
+        }
+      }
+    },
+    {
+      "id": 133,
+      "key": "traveler",
+      "name": "Traveler",
+      "name_zh": "旅人",
+      "place": "village",
+      "cost": 0,
+      "shields": [
+        "peasantry"
+      ],
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 3,
+          "condition": {
+            "type": "PerCardWithCost",
+            "cost": 0
+          }
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerCardWithCost",
+          "cost": 0
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 134,
+      "key": "farmhand",
+      "name": "Farmhand",
+      "name_zh": "农场帮工",
+      "place": "village",
+      "cost": 0,
+      "shields": [
+        "peasantry"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "Discount",
+          "village": 1
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerGoldInPurse",
+          "limit": 5
+        }
+      }
+    },
+    {
+      "id": 135,
+      "key": "revolutionary",
+      "name": "Revolutionary",
+      "name_zh": "革命者",
+      "place": "village",
+      "cost": 4,
+      "shields": [
+        "peasantry"
+      ],
+      "move_messenger": true,
+      "effects": [
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerBanner",
+            "banner": "village"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 9,
+        "condition": {
+          "type": "IfShieldMissing",
+          "shield": "nobility"
+        }
+      }
+    },
+    {
+      "id": 136,
+      "key": "fisherman",
+      "name": "Fisherman",
+      "name_zh": "渔夫",
+      "place": "village",
+      "cost": 2,
+      "shields": [
+        "peasantry",
+        "peasantry"
+      ],
+      "effects": [
+        {
+          "type": "Discount",
+          "castle": 1
+        }
+      ],
+      "scoring": {
+        "score": 4,
+        "condition": {
+          "type": "IfPosition",
+          "position": [
+            [
+              true,
+              false,
+              true
+            ],
+            [
+              false,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true
+            ]
+          ]
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 137,
+      "key": "baker",
+      "name": "Baker",
+      "name_zh": "面包师",
+      "place": "village",
+      "cost": 0,
+      "shields": [
+        "peasantry"
+      ],
+      "effects": [
+        {
+          "type": "GainGold",
+          "gain": 1,
+          "condition": {
+            "type": "PerShield",
+            "shield": "peasantry"
+          }
+        },
+        {
+          "type": "GainKeys",
+          "gain": 1,
+          "condition": {
+            "type": "PerBanner",
+            "banner": "village"
+          }
+        }
+      ],
+      "scoring": {
+        "score": 3,
+        "condition": {
+          "type": "IfPosition",
+          "position": [
+            [
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              false,
+              true
+            ],
+            [
+              false,
+              true,
+              false
+            ]
+          ]
+        }
+      },
+      "move_messenger": false
+    },
+    {
+      "id": 138,
+      "key": "beekeeper",
+      "name": "Beekeeper",
+      "name_zh": "养蜂人",
+      "place": "village",
+      "cost": 2,
+      "shields": [
+        "peasantry"
+      ],
+      "effects": [
+        {
+          "type": "PutGoldOnCard",
+          "gold": 2
+        }
+      ],
+      "scoring": {
+        "score": 2,
+        "condition": {
+          "type": "PerGoldInPurse",
+          "limit": 9
+        }
+      },
+      "move_messenger": false
+    }
+  ]
+}

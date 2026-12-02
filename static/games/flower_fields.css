@@ -1,0 +1,139 @@
+#flowerFieldsPanel {
+  --flower-fields-ink: #244c3e;
+  --flower-fields-leaf: #326b51;
+  --flower-fields-red: #b94d54;
+  --flower-fields-blue: #447b9d;
+  --flower-fields-yellow: #e0b44c;
+  color: var(--flower-fields-ink);
+  min-width: 0;
+  font-family: Georgia, "Times New Roman", serif;
+}
+.game-panel[data-game-theme="flower_fields"] { background: #fcfaf3; border-color: #d8dfcf; }
+.game-panel[data-game-theme="flower_fields"] .game-panel-title { min-width: 0; }
+.game-panel[data-game-theme="flower_fields"] .game-panel-title h2 { color: #244c3e; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-panel[data-game-theme="flower_fields"] .panel-header { flex-wrap: nowrap; gap: 6px; }
+#flowerFieldsHeaderActions { gap: 5px; flex-wrap: nowrap; }
+#flowerFieldsPanel button, #flowerFieldsHeaderActions button { font-family: system-ui, sans-serif; }
+#flowerFieldsPanel button { font-size: 12px; min-width: 0; touch-action: manipulation; }
+#flowerFieldsPanel button:focus-visible { outline: 3px solid #ba8a2d; outline-offset: 2px; }
+#flowerFieldsPanel button:disabled { cursor: not-allowed; }
+#flowerFieldsPanel [hidden] { display: none !important; }
+.flower-fields-lobby { text-align: center; padding: 35px 12px 30px; }
+.flower-fields-lobby h3 { font-size: clamp(30px, 6vw, 53px); font-weight: 500; letter-spacing: .18em; margin: 12px 0 4px; }
+.flower-fields-lobby p { font-size: 13px; line-height: 1.6; }
+.flower-fields-lobby-art { display: flex; align-items: end; justify-content: center; gap: 18px; height: 125px; margin-bottom: 22px; }
+.flower-fields-lobby-art span { font-size: 72px; color: var(--flower-fields-red); position: relative; }
+.flower-fields-lobby-art span::after { content: ""; position: absolute; top: 75%; left: 49%; width: 2px; height: 40px; background: var(--flower-fields-leaf); }
+.flower-fields-lobby-art span:nth-child(2n) { color: var(--flower-fields-yellow); font-size: 98px; }
+.flower-fields-lobby-art span:nth-child(3) { color: var(--flower-fields-blue); font-size: 110px; }
+.flower-fields-eyebrow, .flower-fields-lobby-subtitle { letter-spacing: .17em; font: 10px system-ui, sans-serif; }
+.flower-fields-lobby .flower-fields-edition { max-width: 480px; margin: 22px auto 0; font: 11px/1.6 system-ui, sans-serif; color: #677666; }
+.flower-fields-topline { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 12px; font: 12px/1.5 system-ui, sans-serif; }
+.flower-fields-topline > :last-child { text-align: right; overflow-wrap: anywhere; }
+.flower-fields-season { flex-shrink: 0; background: #e8eedf; padding: 5px 9px; border-radius: 20px; font-size: 10px; letter-spacing: .08em; }
+.flower-fields-player-tabs { display: grid; grid-template-columns: repeat(var(--flower-fields-players, 2), minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+#flowerFieldsPanel .flower-fields-player-tab { display: flex; align-items: center; gap: 7px; padding: 7px 9px; background: #f2f2e8; border: 1px solid #d8ddcc; border-radius: 7px; text-align: left; color: #345846; }
+#flowerFieldsPanel .flower-fields-player-tab[aria-selected="true"] { background: #e6eddf; border-color: #63816b; box-shadow: inset 0 -2px #63816b; }
+.flower-fields-player-tab .flower-fields-player-name { min-width: 0; flex: 1; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.flower-fields-player-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--flower-fields-player); }
+.flower-fields-player-tab.flower-fields-is-turn .flower-fields-player-dot { box-shadow: 0 0 0 3px #e9c46a70; }
+.flower-fields-player-tab small { white-space: nowrap; font-size: 10px; }
+.flower-fields-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(232px, .85fr); gap: 22px; align-items: start; }
+.flower-fields-garden-area, .flower-fields-field-area { min-width: 0; }
+.flower-fields-caption { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 24px; font: 10px/1.5 system-ui, sans-serif; color: #78836b; }
+.flower-fields-caption h3 { margin: 0; font: 600 10px/1.5 system-ui, sans-serif; letter-spacing: .1em; color: #52644f; }
+.flower-fields-caption > span { text-align: right; overflow-wrap: anywhere; }
+.flower-fields-board { position: relative; width: 100%; line-height: 0; margin-top: 4px; }
+.flower-fields-board > svg { display: block; width: 100%; height: auto; border-radius: 5px; }
+.flower-fields-board [data-flower-fields-cell] { cursor: pointer; }
+.flower-fields-board .flower-fields-cell-hit:hover { fill: #f6d58130; }
+.flower-fields-board [data-flower-fields-zone] { cursor: pointer; }
+.flower-fields-board [data-flower-fields-zone]:focus { outline: none; stroke: #efd16f; stroke-width: .14; }
+.flower-fields-sun-caption { display: flex; gap: 6px; align-items: center; font: 11px/1.4 system-ui, sans-serif; color: #8b7235; padding: 6px 0 8px; }
+.flower-fields-sun-caption span:last-child { margin-left: auto; }
+.flower-fields-market { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+#flowerFieldsPanel .flower-fields-tile { position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 3px; background: #f3f1e5; color: var(--flower-fields-ink); border: 1px solid #dedfce; border-radius: 6px; padding: 5px; min-height: 80px; overflow: hidden; }
+#flowerFieldsPanel .flower-fields-tile.flower-fields-selected { border-color: #b28a35; background: #f8efcf; box-shadow: 0 0 0 2px #d0b06565; }
+.flower-fields-tile-top { display: flex; justify-content: space-between; align-items: baseline; gap: 2px; font: 9px system-ui, sans-serif; color: #76816c; }
+.flower-fields-tile-top b { font-size: 10px; font-weight: 500; color: #566e50; }
+.flower-fields-tile svg { display: block; width: 100%; height: 43px; }
+.flower-fields-tile-bottom { display: flex; justify-content: space-between; font: 10px/1.2 system-ui, sans-serif; white-space: nowrap; }
+.flower-fields-tile-bottom .flower-fields-cost { color: #8e6338; }
+.flower-fields-market-confirm:empty, .flower-fields-planting:empty { display: none; }
+.flower-fields-market-confirm { margin-top: 7px; }
+.flower-fields-inline { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; border-radius: 6px; padding: 7px; background: #eeedde; font: 11px/1.4 system-ui, sans-serif; }
+.flower-fields-inline > span { flex: 1 1 90px; }
+#flowerFieldsPanel .flower-fields-inline button { padding: 6px 10px; border-radius: 5px; }
+#flowerFieldsPanel .flower-fields-primary { background: #326b51; color: #fff9e8; border: 1px solid #326b51; }
+.flower-fields-small-caption { margin-top: 12px; }
+.flower-fields-small-market { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
+#flowerFieldsPanel .flower-fields-small-market .flower-fields-tile { min-height: 65px; }
+.flower-fields-small-market svg { height: 31px; }
+#flowerFieldsPanel .flower-fields-bee-source { border: 1px dashed #c4ccaf; border-radius: 6px; background: #eef1e4; color: #586849; padding: 6px; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
+#flowerFieldsPanel .flower-fields-bee-source.flower-fields-selected { border: 2px solid #af8633; background: #fff2bf; }
+.flower-fields-bee-pool { margin-top: 8px; }
+.flower-fields-bee-pool > .flower-fields-bee-source { width: 100%; min-height: 37px !important; border-style: solid !important; }
+.flower-fields-bee-pool .flower-fields-inline { margin-top: 6px; }
+.flower-fields-planting { margin-top: 6px; padding: 7px; background: #edf0e2; border-radius: 6px; }
+.flower-fields-pending-caption { display: flex; align-items: center; gap: 8px; min-width: 0; font: 11px/1.5 system-ui, sans-serif; }
+.flower-fields-pending-caption > svg { width: 66px; height: 38px; flex: 0 0 auto; }
+.flower-fields-pending-caption > span { flex: 1; min-width: 0; }
+.flower-fields-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 5px; }
+#flowerFieldsPanel .flower-fields-controls button { padding: 7px 3px; font-size: 12px; }
+.flower-fields-placement-message { font: 11px/1.4 system-ui, sans-serif; margin: 5px 0 0; color: #627553; }
+.flower-fields-placement-message.flower-fields-invalid { color: #a04e45; }
+.flower-fields-score-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+.flower-fields-score-item { text-align: center; border-top: 2px solid var(--flower-fields-score-color); padding: 5px 1px 0; font: 10px/1.5 system-ui, sans-serif; min-width: 0; }
+.flower-fields-score-item b { display: block; font: 500 18px Georgia, serif; }
+.flower-fields-score-item span { white-space: nowrap; }
+.flower-fields-automa { font: 10px/1.5 system-ui, sans-serif; color: #78816c; margin-top: 8px; }
+.flower-fields-journal { margin-top: 15px; border-top: 1px solid #dce0cd; padding-top: 9px; font: 11px/1.6 system-ui, sans-serif; color: #617254; }
+.flower-fields-journal > div { max-height: 170px; overflow-y: auto; overflow-wrap: anywhere; }
+.flower-fields-journal p { margin: 6px 0; }
+.flower-fields-review { box-sizing: border-box; width: min(690px, calc(100vw - 24px)); max-height: calc(100dvh - 30px); padding: 0; border: 1px solid #a4b295; border-radius: 12px; background: #fcfaf3; color: #244c3e; }
+.flower-fields-review::backdrop { background: #142d24a8; }
+.flower-fields-review header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; border-bottom: 1px solid #dce1cf; }
+.flower-fields-review h3 { margin: 0; font: 500 19px Georgia, serif; }
+.flower-fields-review header button { flex-shrink: 0; padding: 6px 9px; font-size: 11px; }
+.flower-fields-review-body { max-height: calc(100dvh - 180px); overflow-y: auto; padding: 4px 12px 12px; }
+.flower-fields-review-card { border-top: 1px solid #dce1cf; padding: 10px 0; }
+.flower-fields-review-card:first-child { border: 0; }
+.flower-fields-review-card h4 { margin: 5px 0 9px; overflow-wrap: anywhere; font: 600 13px system-ui, sans-serif; }
+.flower-fields-review-card.flower-fields-self { background: #edf3e7; border-radius: 7px; padding: 10px 8px; }
+.flower-fields-review-colors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.flower-fields-review-color { border-top: 2px solid var(--flower-fields-score-color); padding: 5px 1px; text-align: center; font: 11px/1.7 system-ui, sans-serif; }
+.flower-fields-review-color strong { display: block; font-size: 18px; }
+.flower-fields-review-total { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-top: 7px; font: 11px/1.6 system-ui, sans-serif; }
+.flower-fields-review-total span { overflow-wrap: anywhere; }
+.flower-fields-review-total b { white-space: nowrap; font-size: 15px; }
+.flower-fields-review-moves { max-height: 150px; overflow-y: auto; font: 11px/1.7 system-ui, sans-serif; overflow-wrap: anywhere; }
+.flower-fields-review footer { padding: 10px 12px; border-top: 1px solid #dce1cf; display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 11px system-ui, sans-serif; }
+.flower-fields-review footer button { white-space: nowrap; }
+.flower-fields-review footer > span { overflow-wrap: anywhere; }
+.flower-fields-review-dock { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; background: #e8eedf; border-radius: 6px; margin-bottom: 10px; font: 11px system-ui, sans-serif; }
+.flower-fields-tooltip { position: fixed; z-index: 12020; max-width: min(280px, calc(100vw - 24px)); padding: 9px 11px; border-radius: 7px; background: #223f34; color: #fff9e7; box-shadow: 0 3px 14px #172e3430; font: 12px/1.5 system-ui, sans-serif; pointer-events: none; overflow-wrap: anywhere; box-sizing: border-box; }
+@media (max-width: 760px) {
+  .flower-fields-layout { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .flower-fields-garden-area { width: 100%; max-width: 520px; margin-inline: auto; }
+  .flower-fields-field-area { width: 100%; }
+  .flower-fields-player-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flower-fields-topline { margin-bottom: 8px; font-size: 11px; }
+  .flower-fields-caption { min-height: 20px; }
+  .flower-fields-market { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #flowerFieldsPanel .flower-fields-tile { min-height: 73px; padding: 4px; }
+  .flower-fields-tile svg { height: 37px; }
+  .flower-fields-player-tab small { font-size: 9px; }
+  .flower-fields-lobby-art { gap: 7px; }
+  .flower-fields-lobby-art span { font-size: 42px; }
+  .flower-fields-lobby-art span:nth-child(2n) { font-size: 58px; }
+  .flower-fields-lobby-art span:nth-child(3) { font-size: 70px; }
+}
+@media (max-width: 360px) {
+  #flowerFieldsPanel .flower-fields-player-tab { gap: 5px; padding: 6px; font-size: 11px; }
+  .flower-fields-tile-top { font-size: 8px; }
+  .flower-fields-tile-bottom { font-size: 9px; }
+  .flower-fields-topline { gap: 4px; font-size: 10px; }
+  .flower-fields-season { padding: 4px 6px; font-size: 9px; }
+  .flower-fields-review header { padding: 9px; }
+  .flower-fields-review h3 { font-size: 17px; }
+}

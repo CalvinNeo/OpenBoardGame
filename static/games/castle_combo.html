@@ -1,0 +1,44 @@
+<template data-game-target="castleComboHeaderActions" data-game-mode="contents">
+  <button id="castleComboHelpBtn" type="button">Help</button>
+  <button id="castleComboExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="castleComboPanel" data-game-mode="contents">
+  <div id="castleComboLobby" class="cc-lobby">
+    <div class="cc-castle-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+    <p class="cc-eyebrow">A SMALL KINGDOM. A GRAND COMBINATION.</p>
+    <h3>Castle Combo</h3>
+    <p>2–5 players · 9 characters · One splendid little kingdom</p>
+    <p>Ready up and use Start in Room Control.</p>
+  </div>
+  <div id="castleComboTable" class="hidden">
+    <div class="cc-top"><span id="castleComboRound" class="cc-eyebrow"></span><span id="castleComboStatus" aria-live="polite"></span></div>
+    <div id="castleComboResources" class="cc-resources" data-cc-explain="resources"></div>
+    <div class="cc-layout">
+      <section class="cc-market-section" aria-label="Character markets">
+        <div class="cc-caption"><h3>THE TWO SQUARES</h3><span id="castleComboMessenger" data-cc-explain="messenger"></span></div>
+        <div id="castleComboMarketTabs" class="cc-market-tabs" role="tablist" aria-label="Market location"></div>
+        <div id="castleComboMarkets" class="cc-markets"></div>
+        <div id="castleComboSelection" class="cc-selection" aria-live="polite"></div>
+      </section>
+      <section class="cc-tableau-section" aria-label="Character tableau">
+        <div class="cc-caption"><h3>YOUR CAST OF CHARACTERS</h3><span id="castleComboProgress"></span></div>
+        <div id="castleComboPlayers" class="cc-players" aria-label="View a player's tableau"></div>
+        <div class="cc-board-heading"><span id="castleComboBoardName"></span><div id="castleComboFrame" class="cc-frame" data-cc-explain="frame"></div></div>
+        <div id="castleComboBoard" class="cc-board" aria-label="Three by three tableau"></div>
+        <div id="castleComboDecision" class="cc-decision"></div>
+      </section>
+    </div>
+    <div id="castleComboReviewDock" class="cc-review-dock"></div>
+    <div class="cc-extras">
+      <details><summary>Table journal</summary><div id="castleComboHistory" class="cc-history"></div></details>
+      <details><summary>Public discards</summary><div id="castleComboDiscards" class="cc-discards"></div></details>
+      <details><summary>Score breakdown</summary><div id="castleComboScores"></div></details>
+    </div>
+  </div>
+  <dialog id="castleComboReview" class="cc-review" aria-labelledby="castleComboReviewTitle">
+    <header><h3 id="castleComboReviewTitle"></h3><button id="castleComboReviewClose" type="button">View board</button></header>
+    <div id="castleComboReviewBody" class="cc-review-body"></div>
+    <footer id="castleComboReviewActions" data-cc-explain="review"></footer>
+  </dialog>
+  <div id="castleComboTooltip" class="cc-tooltip hidden" role="tooltip"></div>
+</template>

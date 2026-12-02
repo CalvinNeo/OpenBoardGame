@@ -1,0 +1,44 @@
+<template data-game-target="flowerFieldsHeaderActions" data-game-mode="contents">
+  <button id="flowerFieldsHelpBtn" type="button">Help</button>
+  <button id="flowerFieldsExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="flowerFieldsPanel" data-game-mode="contents">
+  <div id="flowerFieldsLobby" class="flower-fields-lobby">
+    <div class="flower-fields-lobby-art" aria-hidden="true"><span>✿</span><span>❋</span><span>✿</span><span>❋</span><span>✿</span></div>
+    <p class="flower-fields-eyebrow">A LITTLE GARDEN. ROOM TO DREAM.</p>
+    <h3>花田筑梦</h3><p class="flower-fields-lobby-subtitle">FLOWER FIELDS</p>
+    <p>1–4 players · Three seasons · A garden of your own</p>
+    <p>Ready up, then use Start in Room Control.</p>
+    <p class="flower-fields-edition">Original garden set · Official gameplay with original tile and garden layouts, not an exact reproduction of the physical components.</p>
+  </div>
+  <div id="flowerFieldsTable" class="hidden">
+    <div class="flower-fields-topline"><span id="flowerFieldsSeason" class="flower-fields-season" data-flower-fields-explain="season"></span><span id="flowerFieldsStatus" role="status" aria-live="polite"></span></div>
+    <div id="flowerFieldsPlayers" class="flower-fields-player-tabs" role="tablist" aria-label="Player gardens"></div>
+    <div id="flowerFieldsReviewDock"></div>
+    <div class="flower-fields-layout">
+      <section class="flower-fields-garden-area" aria-label="Garden">
+        <div class="flower-fields-caption"><h3 id="flowerFieldsGardenTitle">Your garden</h3><span id="flowerFieldsGardenStats"></span></div>
+        <div id="flowerFieldsBoard" class="flower-fields-board" data-flower-fields-explain="garden"></div>
+        <div id="flowerFieldsPlanting" class="flower-fields-planting" aria-live="polite"></div>
+        <div id="flowerFieldsScores" class="flower-fields-score-strip"></div>
+      </section>
+      <aside class="flower-fields-field-area" aria-label="Flower market">
+        <div class="flower-fields-caption"><h3>THE FLOWER FIELD</h3><span id="flowerFieldsRingCount"></span></div>
+        <div class="flower-fields-sun-caption" data-flower-fields-explain="sun">☀️ <span>Pick clockwise from here</span><span aria-hidden="true">→</span></div>
+        <div id="flowerFieldsMarket" class="flower-fields-market"></div>
+        <div id="flowerFieldsMarketConfirm" class="flower-fields-market-confirm"></div>
+        <div class="flower-fields-caption flower-fields-small-caption"><h3>SMALL FLOWERS</h3><span data-flower-fields-tip="Small tiles cost 2 reserve bees. Leave them on the empty field space.">2 🐝 each</span></div>
+        <div id="flowerFieldsSmall" class="flower-fields-small-market"></div>
+        <div id="flowerFieldsBeePool" class="flower-fields-bee-pool" data-flower-fields-explain="take_bees"></div>
+        <div id="flowerFieldsAutoma" class="flower-fields-automa"></div>
+      </aside>
+    </div>
+    <details class="flower-fields-journal"><summary>Garden journal</summary><div id="flowerFieldsJournal"></div></details>
+  </div>
+  <dialog id="flowerFieldsReview" class="flower-fields-review" aria-labelledby="flowerFieldsReviewTitle">
+    <header><h3 id="flowerFieldsReviewTitle"></h3><button type="button" data-flower-fields-dock>View board</button></header>
+    <div id="flowerFieldsReviewBody" class="flower-fields-review-body"></div>
+    <footer id="flowerFieldsReviewActions"></footer>
+  </dialog>
+  <div id="flowerFieldsTooltip" class="flower-fields-tooltip hidden" role="tooltip"></div>
+</template>

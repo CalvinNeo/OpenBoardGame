@@ -1,0 +1,48 @@
+<template data-game-target="harmoniesHeaderActions" data-game-mode="contents">
+  <button id="harmoniesHelpBtn" type="button">Help</button>
+  <button id="harmoniesExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="harmoniesConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Harmonies · Base game</div>
+  <div class="row"><label for="harmoniesSide">Landscape</label><select id="harmoniesSide"><option value="A">A · Rivers · 23 spaces</option><option value="B">B · Islands · 25 spaces</option></select></div>
+  <label class="harmonies-checkbox" for="harmoniesSpirits"><input id="harmoniesSpirits" type="checkbox">Nature's Spirits · base-box advanced rules</label>
+</template>
+<template data-game-target="harmoniesPanel" data-game-mode="contents">
+  <div id="harmoniesLobby" class="harmonies-lobby">
+    <div class="harmonies-lobby-orbit" aria-hidden="true"><span>🌿</span><span>⛰️</span><span>💧</span><span>🐾</span></div>
+    <p class="harmonies-eyebrow">A LITTLE WORLD, IN BALANCE</p>
+    <h3>自然和弦</h3><p>Harmonies</p>
+    <p class="harmonies-muted">Build a landscape. Make room for life.</p>
+    <small>Base game · 1–4 players · No DLC</small>
+  </div>
+  <div id="harmoniesTable" class="hidden">
+    <div class="harmonies-topline"><span id="harmoniesRound"></span><span id="harmoniesSupply" data-harmonies-explain="supply" data-harmonies-tip="supply" tabindex="0"></span></div>
+    <div class="harmonies-turnbar"><div id="harmoniesStatus" role="status" aria-live="polite"></div><button id="harmoniesEndTurnBtn" type="button" data-harmonies-explain="end_turn">End turn</button></div>
+    <div id="harmoniesPlayers" class="harmonies-players" aria-label="Player landscapes"></div>
+    <section id="harmoniesSpiritChoice" class="harmonies-spirit-choice hidden" aria-label="Choose your Nature's Spirit"><div class="harmonies-caption"><h3>Choose your Nature's Spirit</h3><span>Private · choose one</span></div><div id="harmoniesSpiritOffers" class="harmonies-spirit-offers"></div></section>
+    <div class="harmonies-layout">
+      <section class="harmonies-landscape" aria-label="Landscape">
+        <div class="harmonies-caption"><h3 id="harmoniesBoardTitle">Your landscape</h3><span id="harmoniesBoardInfo" data-harmonies-explain="landscape" data-harmonies-tip="landscape" tabindex="0"></span><button id="harmoniesHabitatDockBtn" class="harmonies-dock-toggle" type="button" aria-expanded="false" data-harmonies-explain="capacity">Habitats</button></div>
+        <div id="harmoniesBoard" class="harmonies-board" role="group" aria-label="Hexagonal landscape"></div>
+        <div id="harmoniesPlacement" class="harmonies-placement hidden" aria-live="polite"></div>
+        <div class="harmonies-handbar"><span class="harmonies-caption-label" id="harmoniesHandLabel">In hand</span><div id="harmoniesHand" class="harmonies-hand" aria-label="Tokens in hand"></div></div>
+        <div id="harmoniesScore" class="harmonies-scoreline" aria-label="Landscape score"></div>
+        <div id="harmoniesLegend" class="harmonies-legend" aria-label="Token colors"></div>
+      </section>
+      <aside class="harmonies-habitats" aria-label="Your animal cards">
+        <div class="harmonies-caption"><h3 id="harmoniesHabitatTitle">Your habitats</h3><span id="harmoniesCapacity" data-harmonies-explain="capacity" data-harmonies-tip="capacity" tabindex="0"></span><button id="harmoniesHabitatDockClose" class="harmonies-dock-toggle" type="button">Close</button></div>
+        <div id="harmoniesOwned" class="harmonies-owned"></div>
+        <details id="harmoniesCompleted" class="harmonies-completed"><summary>Completed habitats <span id="harmoniesCompletedCount">0</span></summary><div id="harmoniesCompletedCards" class="harmonies-owned"></div></details>
+      </aside>
+      <section class="harmonies-market-section" aria-label="Shared market">
+        <div class="harmonies-caption"><h3>Meadow market</h3><span data-harmonies-explain="market" data-harmonies-tip="market" tabindex="0">Take one group</span></div>
+        <div id="harmoniesMarket" class="harmonies-market"></div>
+        <div class="harmonies-caption"><h3>Animal trail</h3><span data-harmonies-explain="take_card" data-harmonies-tip="take_card" tabindex="0">Up to one card / turn</span></div>
+        <div id="harmoniesCardMarket" class="harmonies-card-market"></div>
+      </section>
+    </div>
+    <section id="harmoniesReview" class="harmonies-review hidden" aria-label="Round review"></section>
+    <details class="harmonies-journal"><summary>Game log</summary><ol id="harmoniesLog"></ol></details>
+  </div>
+  <div id="harmoniesTooltip" class="harmonies-tooltip hidden" role="tooltip"></div>
+</template>

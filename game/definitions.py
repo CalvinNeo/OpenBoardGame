@@ -1,5 +1,7 @@
 from game.ace_of_spades import AceOfSpadesGame, ACTION_SCHEMA as ACE_OF_SPADES_ACTION_SCHEMA, CONFIG_SCHEMA as ACE_OF_SPADES_CONFIG_SCHEMA
 from game.balatro import BalatroGame, ACTION_SCHEMA as BALATRO_ACTION_SCHEMA, CONFIG_SCHEMA as BALATRO_CONFIG_SCHEMA
+from game.flower_fields import FlowerFieldsGame, ACTION_SCHEMA as FLOWER_FIELDS_ACTION_SCHEMA, CONFIG_SCHEMA as FLOWER_FIELDS_CONFIG_SCHEMA
+from game.castle_combo import CastleComboGame, ACTION_SCHEMA as CASTLE_COMBO_ACTION_SCHEMA, CONFIG_SCHEMA as CASTLE_COMBO_CONFIG_SCHEMA
 from game.codenames import CodenamesGame, ACTION_SCHEMA as CODENAMES_ACTION_SCHEMA, CONFIG_SCHEMA as CODENAMES_CONFIG_SCHEMA
 from game.cockroach_poker import CockroachPokerGame, ACTION_SCHEMA as COCKROACH_POKER_ACTION_SCHEMA, CONFIG_SCHEMA as COCKROACH_POKER_CONFIG_SCHEMA
 from game.rummikub import RummikubGame, ACTION_SCHEMA as RUMMIKUB_ACTION_SCHEMA, CONFIG_SCHEMA as RUMMIKUB_CONFIG_SCHEMA
@@ -39,9 +41,24 @@ from game.sea_salt_paper import SeaSaltPaperGame, ACTION_SCHEMA as SEA_SALT_PAPE
 from game.coup import CoupGame, ACTION_SCHEMA as COUP_ACTION_SCHEMA, CONFIG_SCHEMA as COUP_CONFIG_SCHEMA
 from game.faraway import FarawayGame, ACTION_SCHEMA as FARAWAY_ACTION_SCHEMA, CONFIG_SCHEMA as FARAWAY_CONFIG_SCHEMA
 from game.kingdomino import KingdominoGame, ACTION_SCHEMA as KINGDOMINO_ACTION_SCHEMA, CONFIG_SCHEMA as KINGDOMINO_CONFIG_SCHEMA
+from game.harmonies import HarmoniesGame, ACTION_SCHEMA as HARMONIES_ACTION_SCHEMA, CONFIG_SCHEMA as HARMONIES_CONFIG_SCHEMA
 from game.acquire import AcquireGame
 from game.kumata import KumataGame, ACTION_SCHEMA as KUMATA_ACTION_SCHEMA, CONFIG_SCHEMA as KUMATA_CONFIG_SCHEMA
 from game.registry import GameDefinition, register_game
+
+register_game(GameDefinition(
+    game_id=FlowerFieldsGame.game_id, name="Flower Fields", name_zh="花田筑梦",
+    min_players=FlowerFieldsGame.min_players, max_players=FlowerFieldsGame.max_players, turn_mode="turn",
+    action_schema=FLOWER_FIELDS_ACTION_SCHEMA, config_schema=FLOWER_FIELDS_CONFIG_SCHEMA,
+    module=FlowerFieldsGame, serialize=FlowerFieldsGame.serialize, deserialize=FlowerFieldsGame.deserialize,
+))
+
+register_game(GameDefinition(
+    game_id=HarmoniesGame.game_id, name="Harmonies", name_zh="自然和弦",
+    min_players=HarmoniesGame.min_players, max_players=HarmoniesGame.max_players, turn_mode="turn",
+    action_schema=HARMONIES_ACTION_SCHEMA, config_schema=HARMONIES_CONFIG_SCHEMA,
+    module=HarmoniesGame, serialize=HarmoniesGame.serialize, deserialize=HarmoniesGame.deserialize,
+))
 
 register_game(GameDefinition(
     game_id=SeaSaltPaperGame.game_id, name="Sea Salt & Paper", name_zh="海盐折纸",
@@ -6848,5 +6865,21 @@ register_game(
         module=KumataGame,
         serialize=KumataGame.serialize,
         deserialize=KumataGame.deserialize,
+    )
+)
+
+register_game(
+    GameDefinition(
+        game_id=CastleComboGame.game_id,
+        name="Castle Combo",
+        name_zh="城堡嘉年华",
+        min_players=CastleComboGame.min_players,
+        max_players=CastleComboGame.max_players,
+        turn_mode="turn",
+        action_schema=CASTLE_COMBO_ACTION_SCHEMA,
+        config_schema=CASTLE_COMBO_CONFIG_SCHEMA,
+        module=CastleComboGame,
+        serialize=CastleComboGame.serialize,
+        deserialize=CastleComboGame.deserialize,
     )
 )

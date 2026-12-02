@@ -34,10 +34,13 @@ GAME_TAG_ORDER: Dict[str, int] = {tag.tag_id: index for index, tag in enumerate(
 # classification. The tuple order does not affect filtering; GAME_TAGS controls
 # display order.
 GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
+    "flower_fields": ("puzzle", "abstract", "euro"),
     "sea_salt_paper": ("filler", "push_your_luck"),
     "coup": ("filler", "bluffing"),
     "faraway": ("filler", "euro"),
     "kingdomino": ("filler", "abstract", "euro"),
+    "harmonies": ("puzzle", "abstract", "euro"),
+    "castle_combo": ("filler", "euro"),
     "codenames": ("filler", "puzzle", "creative"),
     "town77": ("filler", "puzzle", "abstract"),
     "cockroach_poker": ("filler", "bluffing"),
