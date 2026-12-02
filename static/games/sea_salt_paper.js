@@ -18,6 +18,10 @@
         zh: "<p>YOUR HAND 始终展示自己的手牌，不受当前行动玩家影响。新拿到的牌标为 NEW。YOUR PLAYED DUOS 展示已打出的对子，这些牌仍属于你，仍计入颜色、美人鱼和倍增牌，但不能再次发动。</p><p>Round points 是本轮实时牌分，由手牌及已打对子共同组成。Banked total 只统计已经结算的轮次。Color bonus 是同色牌的最大数量，只有最后机会结算才会单独用到，不重复加入普通牌分。展开 Score breakdown 可看每类得分与颜色数量。最后机会或牌库耗尽可能使实际入账分数与实时牌分不同。</p>",
         en: "<p>YOUR HAND always shows your cards, even during another player's turn. Newly received cards are marked NEW. YOUR PLAYED DUOS shows cards you have already played. They still belong to you and count for colors, mermaids and multipliers, but cannot be activated again.</p><p>Round points is your live card score from your hand and played duos. Banked total includes only settled rounds. Color bonus is your largest color count and is used separately only for Last Chance, not added again to normal card points. Open Score breakdown for individual scoring families and color counts. Last Chance or deck exhaustion can make the awarded score differ from your live card score.</p>"
       } },
+      { id: "effect_icons", label: { zh: "效果图标", en: "Effect icons" }, html: {
+        zh: "<p>牌名旁的小图标表示能力，与牌种本身的图案分开。回收弃牌(♻️)表示螃蟹对子从任一弃牌堆任选一张。再次抽取(🔁)表示小船对子再进行一次抽取阶段。抽一张(🎴)表示鱼对子从牌库抽一张。随机偷牌(🖐️)表示鲨鱼和游泳者组成对子后，从指定对手手中随机拿一张，不能挑牌。</p><p>颜色计分(🎨)表示美人鱼按一个不同颜色的牌数计分，不是能代替其他牌的百搭牌。额外加分(➕)表示灯塔、鱼群、群落或船长按牌面指定的种类与数量增加分数。图标只是帮助识别，发动条件、每张分数和四张美人鱼立即获胜仍以牌面短文字及牌效说明为准。</p>",
+        en: "<p>The small symbol beside a card's name identifies its ability, separately from its card-kind picture. Recover discard (♻️) lets a crab duo take any card from either discard pile. Draw again (🔁) gives a boat duo another draw phase. Draw one (🎴) gives a fish duo one card from the deck. Random steal (🖐️) lets a shark and swimmer duo take a random hidden card from a chosen opponent, not a card of your choice.</p><p>Color scoring (🎨) marks a mermaid's different-color scoring, not a wildcard that replaces another card. Bonus points (➕) marks a lighthouse, shoal, colony or captain's bonus for the kind and amount shown on the card. Symbols help recognition but do not replace the printed conditions, scoring amounts or the four-mermaid instant win.</p>"
+      } },
       { id: "flow", label: { zh: "流程", en: "Flow" }, html: { zh: "<p>弃牌分两堆。抽两张时选择留下的牌，再选择另一张进入哪堆，必须先填空堆。也可直接拿任一弃牌堆顶。然后任意打出合法对子。每组只得 1 分，手中未打出的对子也计分。回合结束才检查牌库耗尽，耗尽时本轮无人得分。</p><p>轮末全员点击 Next Round 后继续。目标被达到后，先比较总分，再比较最后一轮得分，仍平分则共享胜利。持有四张美人鱼立即赢得整局。</p>", en: "<p>There are two discard piles. Draw two, choose one to keep and choose a pile for the other, filling an empty pile first. Alternatively take either discard top. You may then play any valid duos. Each duo is worth one point, including unplayed duos in hand. An exhausted deck at turn end cancels the round unless Last Chance is underway.</p><p>Every player reviews before Next Round. At the target compare total score, then last-round score, then share victory. Collecting four mermaids wins the whole game immediately.</p>" } },
       { id: "cards", label: { zh: "牌效", en: "Cards" }, html: { zh: "<p>螃蟹(🦀)对子从弃牌中任选一张。小船(⛵)对子再进行一次抽取阶段。鱼(🐟)对子从牌库抽一张。鲨鱼(🦈)与游泳者(🏊)组成对子，从一名对手手中随机偷一张。</p><p>贝壳(🐚)按数量得 0/2/4/6/8/10 分。章鱼(🐙)得 0/3/6/9/12 分。企鹅(🐧)得 1/3/5 分。水手(⚓)一张零分，两张 5 分。灯塔(🔦)每船加 1，鱼群(🌊)每鱼加 1，群落(🐣)每企鹅加 2，船长(🧭)每水手加 3。所有已打对子仍计入数量及颜色。</p><p>每张美人鱼(🧜)选择一个不同颜色，得该色牌数，因此依次取数量最多的不同颜色。</p>", en: "<p>Crabs (\ud83e\udd80) recover any discard. Boats (\u26f5) grant another draw phase. Fish (\ud83d\udc1f) draw one deck card. A shark (\ud83e\udd88) and swimmer (\ud83c\udfca) steal one random card from an opponent.</p><p>Shells (\ud83d\udc1a) score 0/2/4/6/8/10 for one through six. Octopuses (\ud83d\udc19) score 0/3/6/9/12. Penguins (\ud83d\udc27) score 1/3/5. Sailors (\u2693) score zero for one and five for two. Lighthouse (\ud83d\udd26) adds one per boat, Shoal (\ud83c\udf0a) one per fish, Colony (\ud83d\udc23) two per penguin and Captain (\ud83e\udded) three per sailor. Played duos still count for collections and colors.</p><p>Each mermaid (\ud83e\udddc) scores a different color, taking the largest remaining color count.</p>" } },
       { id: "calling", label: { zh: "叫停", en: "Calling" }, html: { zh: "<p>至少 7 分才可 Stop 或 Last Chance。Stop 立即结束，所有人拿正常牌分。Last Chance 公开叫牌者手牌，其他人各再一回合且随后亮牌。无人严格超过叫牌者时，叫牌者得正常牌分加最多颜色数量，其他人只得最多颜色数量。否则叫牌者只得最多颜色数量，其他人拿正常牌分。</p>", en: "<p>Stop and Last Chance require seven points. Stop settles everyone normally. Last Chance reveals the caller and gives each opponent one final turn, revealing their hand afterward. If nobody strictly beats the caller, the caller gets normal points plus their largest color count and opponents get only their largest color count. Otherwise the caller gets only that color bonus and opponents get normal points.</p>" } },
@@ -38,6 +42,18 @@
     captain: ["Each ⚓ Sailor", "+3 points"],
   };
   const cardScales = {shell:[0,2,4,6,8,10],octopus:[0,3,6,9,12],penguin:[1,3,5],sailor:[0,5]};
+  const abilityIcons = {
+    crab: ["♻️", "Recover discard"],
+    boat: ["🔁", "Draw again"],
+    fish: ["🎴", "Draw one from the deck"],
+    swimmer: ["🖐️", "Steal one random opponent card"],
+    shark: ["🖐️", "Steal one random opponent card"],
+    mermaid: ["🎨", "Color scoring, not a wildcard"],
+    lighthouse: ["➕", "Bonus per boat"],
+    shoal: ["➕", "Bonus per fish"],
+    colony: ["➕", "Bonus per penguin"],
+    captain: ["➕", "Bonus per sailor"],
+  };
 
   function init() {
     if (typeof window.obgCreateHelp !== "function" || typeof window.obgCreateExplain !== "function") return;
@@ -125,12 +141,17 @@
     }
     function cardFace(card, recent=false) {
       const kind=kinds[card.kind];
-      return `<span class="${CLASS}-card-top"><span>${escape(card.color)}</span><span>#${card.id}</span></span><span class="${CLASS}-card-face"><span class="${CLASS}-icon">${kind[0]}</span>${recent?`<span class="${CLASS}-new">NEW</span>`:""}</span><strong class="${CLASS}-card-title">${kind[1]}</strong>${cardEffect(card.kind)}`;
+      const ability=abilityIcons[card.kind];
+      return `<span class="${CLASS}-card-top"><span>${escape(card.color)}</span><span>#${card.id}</span></span><span class="${CLASS}-card-face"><span class="${CLASS}-icon">${kind[0]}</span>${recent?`<span class="${CLASS}-new">NEW</span>`:""}</span><strong class="${CLASS}-card-title"><span>${kind[1]}</span>${ability?`<span class="${CLASS}-ability-icon" data-sea-ability="${card.kind}" role="img" aria-label="${escape(`${ability[1]} (${ability[0]})`)}">${ability[0]}</span>`:""}</strong>${cardEffect(card.kind)}`;
+    }
+    function abilityDetail(kind) {
+      const ability=abilityIcons[kind];
+      return ability?` ${ability[1]} (${ability[0]}).`:"";
     }
     function seaCard(card,selectable=false,highlight=false) {
       const kind=kinds[card.kind];
       const recent=highlight&&recentCards.includes(card.id);
-      return cardNode({recent,detail:`${kind[1]} (${kind[0]}) · ${card.color}. ${kind[2]} Color counts include cards in hand and played duos.`,html:cardFace(card,recent)},`card${card.id}`,card.id,selectable,colors[card.color]);
+      return cardNode({recent,detail:`${kind[1]} (${kind[0]}) · ${card.color}. ${kind[2]}${abilityDetail(card.kind)} Color counts include cards in hand and played duos.`,html:cardFace(card,recent)},`card${card.id}`,card.id,selectable,colors[card.color]);
     }
     function renderPersonal() {
       const player=me();
@@ -166,7 +187,7 @@
       view.piles.filter((pile)=>pile.length).forEach((pile)=>{
         const card=pile.at(-1);
         const kind=kinds[card.kind];
-        explanations[`card${card.id}`]=`${explanations.take} ${kind[1]} (${kind[0]}) · ${card.color}. ${kind[2]}`;
+        explanations[`card${card.id}`]=`${explanations.take} ${kind[1]} (${kind[0]}) · ${card.color}. ${kind[2]}${abilityDetail(card.kind)}`;
       });
       if(view.offered.length) html+=caption("KEEP ONE", "Discard the other")+`<div class="${CLASS}-cards">${view.offered.map((card)=>seaCard(card,can("keep"))).join("")}</div>${selected.length?`<div class="${CLASS}-inline">Discard other to ${view.piles.map((pile,index)=>button(`Pile ${index+1}`,"keep",{card:selected[0],pile:index},can("keep")&&(!view.piles.some((entry)=>!entry.length)||!pile.length))).join("")}</div>`:""}`;
       if(view.stage==="recover") html+=view.piles.map((pile,index)=>caption(`RECOVER · PILE ${index+1}`)+`<div class="${CLASS}-cards">${pile.map((card)=>`<div>${seaCard(card,can("recover"))}${selected.includes(card.id)?`<div class="${CLASS}-inline">${button("Recover card","recover",{card:card.id,pile:index})}</div>`:""}</div>`).join("")}</div>`).join("");

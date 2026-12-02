@@ -45,6 +45,10 @@ result["large_collection"] = Game.get_public_view(state, "alice")
 state.update(step=105, round=2, stage="draw")
 state["players"]["alice"].update(hand=[], played=[])
 result["new_round"] = Game.get_public_view(state, "alice")
+icons = copy.deepcopy(state)
+icons.update(stage="play", step=107)
+icons["players"]["alice"]["hand"] = [by_kind(kind)[0] for kind in dict.fromkeys(card["kind"] for card in CARDS.values())]
+result["ability_icons"] = Game.get_public_view(icons, "alice")
 result["card_scales"] = {kind: values[1:] for kind, values in COLLECTIONS.items()}
 print(json.dumps(result))
 `], { encoding: 'utf8' }));
@@ -64,7 +68,7 @@ async function layout(page, label) {
         bad.push(`overflow: ${node.className} ${node.scrollWidth}/${node.clientWidth}`);
       }
     }
-    for (const selector of ['.sea_salt_paper-scores', '.sea_salt_paper-cards', '.sea_salt_paper-played', '.sea_salt_paper-duo-cards', '.sea_salt_paper-spread', '.sea_salt_paper-card', '.sea_salt_paper-score-scale']) {
+    for (const selector of ['.sea_salt_paper-scores', '.sea_salt_paper-cards', '.sea_salt_paper-played', '.sea_salt_paper-duo-cards', '.sea_salt_paper-spread', '.sea_salt_paper-card', '.sea_salt_paper-score-scale', '.sea_salt_paper-card-title']) {
       for (const container of document.querySelectorAll(selector)) {
         const boxes = [...container.children].map(node => node.getBoundingClientRect()).filter(box => box.width && box.height);
         for (let first = 0; first < boxes.length; first += 1) {
@@ -238,13 +242,41 @@ async function scoreMatches(page, view) {
         const effect = host.locator(`[data-sea-effect="${kind}"]`).first();
         for (const line of lines) assert.ok((await effect.innerText()).includes(line), `${kind}: ${line}`);
       }
+      const icons = {crab:'♻️',boat:'🔁',fish:'🎴',shark:'🖐️',swimmer:'🖐️',mermaid:'🎨',lighthouse:'➕',shoal:'➕',colony:'➕',captain:'➕'};
+      for (const [kind, symbol] of Object.entries(icons)) {
+        const badges = host.locator(`[data-sea-ability="${kind}"]`);
+        assert.ok(await badges.count() > 0, `${kind} has ability symbols`);
+        for (const badge of await badges.all()) {
+          assert.equal(await badge.textContent(), symbol);
+          assert.equal(await badge.getAttribute('role'), 'img');
+          assert.ok((await badge.getAttribute('aria-label')).includes(symbol));
+        }
+      }
+      for (const kind of Object.keys(fixtures.card_scales)) {
+        const collectionCard = host.locator(`.sea_salt_paper-card:has([data-sea-effect="${kind}"])`).first();
+        assert.equal(await collectionCard.locator('[data-sea-ability]').count(), 0, 'Collection scales are not action abilities');
+      }
       await host.screenshot({ path: `${output}/effects-all-${width}.png`, fullPage: true });
+      await render(fixtures.ability_icons);
+      await layout(host, `ability-icons-${width}`);
+      const lighthouseName = host.locator('.sea_salt_paper-card-title>span:first-child').filter({ hasText: /^Lighthouse$/ }).first();
+      const titleLines = await lighthouseName.evaluate(node => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getClientRects().length;
+      });
+      assert.equal(titleLines, 1, 'The longest card name stays on one line beside its badge');
+      await host.screenshot({ path: `${output}/ability-icons-${width}.png`, fullPage: true });
       await render(fixtures.new_round);
       assert.equal(await host.locator('[data-sea-score="round_score"]').innerText(), '0');
       assert.equal(await host.locator('[data-sea-hand] .is-recent').count(), 0);
     }
     await host.setViewportSize({ width: 390, height: 900 });
     await render(fixtures.drawing);
+    await host.locator('[data-sea-pile="0"] [data-sea-ability]').click();
+    assert.equal(await host.locator('[data-sg-commit]').innerText(), 'Take top card', 'Tapping the badge selects the card, not a separate tooltip');
+    assert.equal(await host.locator('#seaSaltPaperTooltip').isVisible(), false);
+    await host.keyboard.press('Escape');
     await host.locator('[data-sea-pile="0"] .sea_salt_paper-card-effect').click();
     assert.equal(await host.locator('[data-sg-commit]').innerText(), 'Take top card');
     await host.keyboard.press('Escape');
@@ -252,9 +284,20 @@ async function scoreMatches(page, view) {
     await host.locator('[data-sea-pile="0"]').click();
     assert.match(await host.locator('dialog[open]').innerText(), /Captain.*Add three points per sailor/);
     await host.keyboard.press('Escape');
+    await render(fixtures.ability_icons);
+    await host.locator('#seaSaltPaperExplainBtn').click();
+    await host.locator('[data-sea-ability="mermaid"]').first().click();
+    assert.match(await host.locator('dialog[open]').innerText(), /Color scoring, not a wildcard \(🎨\)/);
+    await host.keyboard.press('Escape');
+    await host.locator('#seaSaltPaperExplainBtn').click();
+    await host.locator('[data-sea-ability="shark"]').first().click();
+    assert.match(await host.locator('dialog[open]').innerText(), /Steal one random opponent card \(🖐️\)/);
+    await host.keyboard.press('Escape');
     await render(fixtures.before_duo);
     const card = host.locator('[data-sea-hand] [data-sg-select]').first();
-    await card.click();
+    await card.locator('[data-sea-ability]').click();
+    assert.equal(await card.getAttribute('aria-pressed'), 'true', 'Tapping an ability badge preserves card selection');
+    assert.equal(await host.locator('#seaSaltPaperTooltip').isVisible(), false);
     await host.locator('[data-sg-cancel]').click();
     assert.equal(await host.locator('[data-sg-commit]').count(), 0);
     await card.click();
@@ -271,7 +314,17 @@ async function scoreMatches(page, view) {
     await layout(host, 'help-en');
     await host.locator('[data-obg-help-lang="zh"]').click();
     assert.match(await host.locator('dialog[open]').innerText(), /已打出的对子/);
+    await host.locator('[data-obg-help-tab="effect_icons"]').click();
+    assert.match(await host.locator('dialog[open]').innerText(), /回收弃牌\(♻️\)/);
+    assert.match(await host.locator('dialog[open]').innerText(), /不是能代替其他牌的百搭牌/);
+    await host.locator('[data-obg-help-lang="en"]').click();
+    assert.match(await host.locator('dialog[open]').innerText(), /Random steal \(🖐️\)/);
+    await layout(host, 'help-effect-icons');
     await host.keyboard.press('Escape');
+    await host.locator('.sea_salt_paper-played [data-sea-ability="boat"]').first().tap();
+    assert.match(await host.locator('#seaSaltPaperTooltip').innerText(), /Draw again \(🔁\)/, 'Passive played-card badge includes an ability explanation');
+    await host.waitForTimeout(3100);
+    await host.locator('#seaSaltPaperTooltip').waitFor({ state: 'hidden' });
     await host.locator('#seaSaltPaperExplainBtn').click();
     await host.locator('[data-sea-score="round_score"]').click();
     assert.match(await host.locator('dialog[open]').innerText(), /live card score/);
@@ -284,7 +337,7 @@ async function scoreMatches(page, view) {
     await host.locator('#seaSaltPaperTooltip').waitFor({ state: 'hidden' });
     assert.deepEqual(await host.evaluate(() => seaCaptured.filter(entry => entry.event === 'game:action')), []);
     assert.deepEqual(errors, []);
-    console.log('PASS: real draw/keep/wait/reconnect, card effects and scoring scales, compact mobile controls, natural large-hand scrolling, live scores, full played cards, recent cards, score details, cancellation, touch scrolling, Help/Explain/tooltips, 320/390/1024/1440px');
+    console.log('PASS: real draw/keep/wait/reconnect, ability icons and labels, badge selection and static tooltips, color scoring not wildcard, card effects and scoring scales, compact mobile controls, natural large-hand scrolling, live scores, full played cards, recent cards, score details, cancellation, touch scrolling, Help/Explain/tooltips, 320/390/1024/1440px');
   } finally {
     await browser.close();
   }

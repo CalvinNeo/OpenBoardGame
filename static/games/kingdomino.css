@@ -50,11 +50,26 @@ button.kingdomino-card { width:100%; cursor:pointer; font:inherit; }
 .kingdomino-layout { display:grid; grid-template-columns:minmax(240px,1.35fr) minmax(200px,1fr); gap:16px; align-items:start; }
 .kingdomino-layout section,.kingdomino-layout aside { min-width:0; }
 .kingdomino-grid { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); aspect-ratio:1; position:relative; border:1px solid #d7dccd; background:#f7f9f3; border-radius:7px; overflow:hidden; width:100%; max-width:550px; margin:auto; }
-.kingdomino-cell { min-width:0; padding:0!important; border:1px solid #e0e5da!important; border-radius:0!important; background:transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; font-size:clamp(12px,2.4vw,25px); line-height:1; aspect-ratio:1; }
+.kingdomino-cell { position:relative; min-width:0; padding:0!important; border:1px solid #e0e5da!important; border-radius:0!important; background:transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; font-size:clamp(12px,2.4vw,25px); line-height:1; aspect-ratio:1; }
 .kingdomino-cell small { font-size:clamp(8px,1.4vw,12px); letter-spacing:-1px; line-height:1.3; }
 .kingdomino-cell.is-hint { background:#e4edc8; }
+.kingdomino-cell.is-hint:empty::after { content:""; width:6px; height:6px; border-radius:50%; background:#678d3a; }
+.kingdomino-cell.is-outside { background:repeating-linear-gradient(135deg,#e9ece6,#e9ece6 3px,#f3f4f1 3px,#f3f4f1 6px); }
+.kingdomino-half-number { position:absolute; top:1px; left:1px; color:#183e2f; background:#fff; border-radius:2px; font:700 9px/1 sans-serif; padding:1px; }
+.kingdomino-rotation-ghost { position:absolute; pointer-events:none; transform-origin:50% 50%; z-index:1; opacity:.8; }
+.kingdomino-rotation-ghost .kingdomino-domino { height:100%; }
+.kingdomino-rotation-ghost .kingdomino-half { min-height:0; padding:0; font-size:18px; }
+.kingdomino-placement-feedback { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; line-height:1.4; margin-top:5px; min-height:34px; }
+.kingdomino-placement-feedback button { flex-shrink:0; padding:4px 7px; min-height:28px; font-size:11px; }
+.kingdomino-placement-feedback.is-valid { color:#216542; }
+.kingdomino-placement-feedback.is-invalid { color:#a33030; }
 .kingdomino-cell.is-preview { outline:2px solid #27836c; outline-offset:-3px; background:#c4e6ce!important; }
 .kingdomino-cell.is-invalid { outline-color:#b84b46; background:#f0cdca!important; }
+.kingdomino-frame-outline { position:absolute; z-index:2; box-sizing:border-box; border:3px dashed #1d5fb2; border-radius:3px; box-shadow:inset 0 0 0 1px #ffffffb3; pointer-events:none; }
+.kingdomino-frame-controls { display:flex; align-items:center; gap:5px; padding-top:4px; font-size:11px; color:#174d91; }
+.kingdomino-frame-controls>span { margin-right:auto; min-width:0; overflow-wrap:anywhere; }
+.kingdomino-frame-controls>span::before { content:""; display:inline-block; width:13px; height:9px; border:2px dashed #1d5fb2; margin-right:5px; vertical-align:middle; }
+.kingdomino-frame-controls button { min-width:30px; min-height:28px; padding:3px 7px; font-size:13px; }
 .kingdomino-domino { display:grid; grid-template-columns:1fr 1fr; width:100%; min-width:0; border:1px solid #d1d2c4; border-radius:7px; overflow:hidden; padding:0; font:inherit; }
 .kingdomino-half { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:58px; padding:5px; gap:3px; font-size:22px; color:#26343a; }
 .kingdomino-half small { font-size:11px; }
@@ -64,8 +79,27 @@ button.kingdomino-card { width:100%; cursor:pointer; font:inherit; }
 .kingdomino-controls { display:flex; flex-wrap:wrap; gap:5px; align-items:center; justify-content:center; padding:7px 0; }
 .kingdomino-controls button { min-width:36px; }
 .kingdomino-preview-piece { width:100px; margin:14px auto; transform-origin:50% 50%; transition:transform .18s; }
-.kingdomino-tabs { display:flex; flex-wrap:wrap; gap:5px; padding:7px 0; }
-.kingdomino-tabs button { font-size:12px; overflow-wrap:anywhere; max-width:100%; }
+.kingdomino-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; padding:5px 0; }
+.kingdomino-tabs button { display:flex; gap:4px; align-items:center; min-width:0; font-size:12px; max-width:100%; border:1px solid #b8c4ae; background:#f7f9f3; color:#405335; padding:5px; }
+.kingdomino-tabs button>span:nth-child(2) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.kingdomino-tabs button>strong { margin-left:auto; }
+.kingdomino-tabs button[aria-pressed="true"] { color:#fff; background:#426627; border-color:#294916; box-shadow:inset 0 0 0 1px #fff6; font-weight:750; }
+.kingdomino-kingdom>.kingdomino-caption>span { overflow-wrap:anywhere; max-width:100%; }
+.kingdomino-player-details { margin-top:8px; font-size:12px; }
+.kingdomino-review-dock { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 0; font-size:12px; }
+.kingdomino-review-dock span { min-width:0; overflow-wrap:anywhere; }
+.kingdomino-review-dialog { width:min(560px,calc(100vw - 24px)); max-width:calc(100vw - 24px); max-height:calc(100dvh - 32px); box-sizing:border-box; padding:0; border:1px solid #a4b293; border-radius:10px; color:#25343b; background:#fff; }
+.kingdomino-review-dialog[open] { display:flex; flex-direction:column; }
+.kingdomino-review-dialog::backdrop { background:#18271280; }
+.kingdomino-review-dialog>header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; border-bottom:1px solid #dde4d7; }
+.kingdomino-review-dialog h3 { font-size:15px; margin:0; min-width:0; overflow-wrap:anywhere; }
+.kingdomino-review-dialog header button { flex-shrink:0; padding:6px 8px; font-size:12px; }
+.kingdomino-review-body { min-height:0; overflow:auto; padding:0 12px; overscroll-behavior:contain; }
+.kingdomino-review-wait { font-size:12px; overflow-wrap:anywhere; }
+.kingdomino-review-dialog .kingdomino-review { margin:0; padding:0; border:0; }
+.kingdomino-review-dialog footer { flex-shrink:0; padding:9px 12px; border-top:1px solid #dde4d7; font-size:12px; }
+.kingdomino-review-dialog footer button { width:100%; min-height:38px; background:#426627; color:white; border:0; }
+.kingdomino-review-dialog footer button:disabled { background:#e7ecdf; color:#56614a; }
 .kingdomino-status { display:flex; flex-wrap:wrap; align-items:center; gap:5px 9px; }
 .kingdomino-owner { display:flex; align-items:center; gap:3px; min-width:0; font-size:11px; }
 .kingdomino-owner strong { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
@@ -96,4 +130,29 @@ button.kingdomino-card { width:100%; cursor:pointer; font:inherit; }
  .kingdomino-draft-section { grid-row:3; }
  .kingdomino-layout[data-kd-phase="claim"] .kingdomino-draft-section,.kingdomino-layout[data-kd-phase="opening"] .kingdomino-draft-section { grid-row:2; }
  .kingdomino-layout[data-kd-phase="claim"] .kingdomino-kingdom,.kingdomino-layout[data-kd-phase="opening"] .kingdomino-kingdom { grid-row:3; }
+ .kingdomino-top { padding:3px 0; font-size:10px; letter-spacing:0; }
+ .kingdomino-status { padding:5px 7px; gap:3px 7px; }
+ .kingdomino-status>.kingdomino-owner { max-width:65%; }
+ .kingdomino-turn-steps { font-size:11px; gap:3px; }
+ .kingdomino-round-progress { padding:4px 0; gap:2px 8px; font-size:10px; }
+ .kingdomino-caption { margin:3px 0; font-size:10px; gap:3px; }
+ .kingdomino-current-order { margin-bottom:0; gap:3px; }
+ .kingdomino-order-entry { padding:3px; gap:2px; }
+ .kingdomino-order-entry.is-active { padding:2px; }
+ .kingdomino-current-order .kingdomino-half { min-height:21px; font-size:14px; }
+ .kingdomino-order-entry .kingdomino-owner { font-size:10px; }
+ .kingdomino-market { grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+ .kingdomino-market .kingdomino-half { min-height:30px; padding:2px 0; gap:1px; font-size:15px; }
+ .kingdomino-market .kingdomino-half small { font-size:9px; }
+ .kingdomino-ticket>small { margin:2px 0; font-size:10px; }
+ .kingdomino-tabs { padding:3px 0; }
+ .kingdomino-tabs button { min-height:29px; padding:4px; font-size:11px; }
+ .kingdomino-controls { gap:4px; padding:3px 0; justify-content:flex-start; }
+ .kingdomino-controls button { min-width:30px; min-height:32px; padding:4px 7px; font-size:11px; }
+ .kingdomino-controls [data-sg-action] { margin-left:auto; }
+ .kingdomino-grid { touch-action:pan-y; }
+ .kingdomino-cell { font-size:16px; }
+ .kingdomino-placement-feedback { font-size:11px; min-height:30px; }
+ .kingdomino-player-details,.kingdomino-journal { margin:6px 0; }
+ .kingdomino-layout { gap:5px; }
 }

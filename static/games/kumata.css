@@ -131,17 +131,28 @@
 
 .kumata-target {
   display: flex;
-  align-items: center;
-  justify-content: center;
   margin: 3px;
   padding: 0;
   border: 2px dashed var(--kumata-accent);
-  border-radius: 8px;
-  background: rgba(31, 122, 92, .24);
+  border-radius: 10px;
+  background: rgba(31, 122, 92, .16);
 }
-.kumata-target::after { content: "+"; color: #0d4634; font-size: clamp(14px, 4vw, 24px); font-weight: 800; line-height: 1; }
-.kumata-target:hover { background: rgba(31, 122, 92, .38); }
-.kumata-target.is-chosen { border-style: solid; border-color: #c8871c; background: rgba(246, 214, 138, .5); }
+.kumata-target::before {
+  content: "+";
+  flex: 0 0 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0d4634;
+  font-size: clamp(14px, 4vw, 24px);
+  font-weight: 800;
+  line-height: 1;
+}
+.kumata-target.is-vertical { flex-direction: column; }
+.kumata-targets.is-dense .kumata-target { border-width: 1.5px; border-style: dotted; background: rgba(31, 122, 92, .08); }
+.kumata-targets.is-dense .kumata-target:hover { background: rgba(31, 122, 92, .26); }
+.kumata-target:hover { background: rgba(31, 122, 92, .3); }
+.kumata-target.is-chosen { border-style: solid; border-color: #c8871c; background: rgba(246, 214, 138, .35); }
 
 .kumata-domino { display: inline-flex; gap: 2px; }
 .kumata-ghost { display: flex; padding: 2px; }

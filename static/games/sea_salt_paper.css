@@ -17,7 +17,9 @@ button.sea_salt_paper-card { width:100%; cursor:pointer; font:inherit; }
 .sea_salt_paper-card:disabled { opacity:.7; cursor:default; }
 .sea_salt_paper-card-top { display:flex; justify-content:space-between; gap:5px; font-size:11px; align-items:center; }
 .sea_salt_paper-icon { font-size:29px; line-height:1.25; }
-.sea_salt_paper-card-title { font-size:12px; font-weight:750; }
+.sea_salt_paper-card-title { display:flex; align-items:center; justify-content:space-between; gap:3px; font-size:11px; font-weight:750; }
+.sea_salt_paper-card-title>span:first-child { min-width:0; }
+.sea_salt_paper-ability-icon { flex-shrink:0; font-size:12px; line-height:1; }
 .sea_salt_paper-card-effect { display:flex; flex-direction:column; gap:2px; border-top:1px solid #dce3e2; padding-top:4px; font-size:11px; line-height:1.25; color:#3e5962; }
 .sea_salt_paper-score-scale { display:grid; grid-template-columns:repeat(var(--sea-score-count),minmax(0,1fr)); gap:1px; font-size:10px; }
 .sea_salt_paper-score-scale>span { text-align:center; background:var(--sg-wash); border-radius:2px; font-weight:750; white-space:nowrap; }

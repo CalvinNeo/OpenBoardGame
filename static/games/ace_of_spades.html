@@ -48,7 +48,7 @@
       <span id="aceOfSpadesQueue" class="ace-of-spades-dial" tabindex="0" data-ace-of-spades-explain="queue" data-ace-of-spades-tip="Queue（💀）：后面还有几个敌人。">💀 —</span>
       <span id="aceOfSpadesDeck" class="ace-of-spades-dial" tabindex="0" data-ace-of-spades-explain="deck" data-ace-of-spades-tip="Deck（🂠）：扑克牌堆剩余张数。">🂠 —</span>
       <button id="aceOfSpadesDiscardBtn" type="button" class="ace-of-spades-dial" data-ace-of-spades-explain="discard_pile" disabled>🗑 —</button>
-      <button id="aceOfSpadesRenewBtn" type="button" class="ace-of-spades-dial" data-ace-of-spades-explain="renew" disabled>♻️ Renew</button>
+      <button id="aceOfSpadesRenewBtn" type="button" class="ace-of-spades-dial" data-ace-of-spades-explain="renew" disabled>♻️ <span class="ace-of-spades-narrow-hide">Renew</span></button>
       <span id="aceOfSpadesJoker" class="ace-of-spades-dial hidden" tabindex="0" data-ace-of-spades-explain="joker" data-ace-of-spades-tip="Joker（🃏）：小丑牌已加入牌局，是万能牌。">🃏</span>
     </div>
     <p id="aceOfSpadesPenalty" class="ace-of-spades-penalty hidden" tabindex="0" data-ace-of-spades-explain="penalty"></p>
@@ -57,11 +57,11 @@
   </section>
 
   <section class="ace-of-spades-bonuses" aria-label="Bonuses">
-    <div class="ace-of-spades-bonus-row">
+    <div class="ace-of-spades-bonus-row" id="aceOfSpadesOneTimeRow">
       <span class="ace-of-spades-bonus-label" tabindex="0" data-ace-of-spades-explain="one_time" data-ace-of-spades-tip="One-time（⚡）：一次性奖励，可随时使用一次。">⚡</span>
       <div id="aceOfSpadesOneTime" class="ace-of-spades-chips"></div>
     </div>
-    <div class="ace-of-spades-bonus-row">
+    <div class="ace-of-spades-bonus-row" id="aceOfSpadesPermanentRow">
       <span class="ace-of-spades-bonus-label" tabindex="0" data-ace-of-spades-explain="permanent" data-ace-of-spades-tip="Permanent（♾️）：永久奖励，之后每手牌都生效。">♾️</span>
       <div id="aceOfSpadesPermanent" class="ace-of-spades-chips"></div>
     </div>
@@ -73,14 +73,11 @@
       <span id="aceOfSpadesPreview" class="ace-of-spades-preview" tabindex="0" data-ace-of-spades-explain="preview">Select cards</span>
     </div>
     <div id="aceOfSpadesHand" class="ace-of-spades-cards"></div>
-    <div id="aceOfSpadesOverlay" class="ace-of-spades-overlay hidden">
-      <div class="ace-of-spades-overlay-box">
-        <p id="aceOfSpadesOverlayText"></p>
-        <div class="ace-of-spades-overlay-actions">
-          <button id="aceOfSpadesPlay" type="button" data-ace-of-spades-explain="play">Play Hand</button>
-          <button id="aceOfSpadesDiscard" type="button" data-ace-of-spades-explain="discard">Discard &amp; Draw</button>
-          <button id="aceOfSpadesCancel" type="button" data-ace-of-spades-explain="cancel">Cancel</button>
-        </div>
+    <div id="aceOfSpadesOverlay" class="ace-of-spades-bar">
+      <span id="aceOfSpadesOverlayText" class="ace-of-spades-bar-text" tabindex="0" data-ace-of-spades-explain="preview"></span>
+      <div class="ace-of-spades-bar-actions">
+        <button id="aceOfSpadesDiscard" type="button" data-ace-of-spades-explain="discard">Discard &amp; Draw</button>
+        <button id="aceOfSpadesPlay" type="button" data-ace-of-spades-explain="play">Play Hand</button>
       </div>
     </div>
   </section>

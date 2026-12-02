@@ -122,8 +122,8 @@
       en: "One of your stacks. Only the top domino can be played or moved to a new stack, and the number is how many dominoes are left in it."
     },
     target: {
-      zh: "选中的牌可以放下的位置，亮点落在牌的第一个半边上。点它之后会在原地出现确认按钮。",
-      en: "A square where the selected domino can go. The marker sits on its first half. Tap it to get the confirm buttons right there."
+      zh: "选中的牌可以放下的位置。每个虚线框就是这张牌会占的两格，加号在牌的第一个半边上，点框内任意位置都会选中这个落点，然后在原地出现确认按钮。",
+      en: "A place where the selected domino can go. Each dashed outline is the two squares that domino would cover, the plus sits on its first half, and tapping anywhere inside picks that spot and brings up the confirm buttons."
     },
     cell: {
       zh: "版图上的一格。没有牌时显示版图格子的氏族颜色和点数，有牌时显示最上面那一半的主人、点数和层数。右上角的数字是这一格的高度，没有数字表示还是空的版图格。",
@@ -267,7 +267,7 @@
     if (!ownTurn() || !can("place")) return;
     const moves = movesFor(index);
     if (!moves.length) {
-      flash("This domino has no legal square right now.");
+      flash("This domino has no legal spot right now.");
       return;
     }
     if (index === selected) {
@@ -291,7 +291,7 @@
     const other = orientation === "h" ? "v" : "h";
     const moves = movesFor(selected).filter((move) => move.orientation === other);
     if (!moves.length) {
-      flash("This domino has no legal square in the other direction.");
+      flash("This domino has no legal spot in the other direction.");
       return;
     }
     orientation = other;
@@ -304,7 +304,7 @@
   function flipDomino() {
     if (selected === null || !can("place")) return;
     if (!movesFor(selected).some((move) => move.orientation === orientation && move.flip === !flip)) {
-      flash("Swapping the halves leaves no legal square in this direction.");
+      flash("Swapping the halves leaves no legal spot in this direction.");
       return;
     }
     flip = !flip;
@@ -413,9 +413,20 @@
       return `<div class="${classes.join(" ")}" style="${spanStyle(first, second)}">${totem}</div>`;
     }).join("");
 
-    targetsLayer.innerHTML = currentMoves().map((move) => {
+    const moves = currentMoves();
+    targetsLayer.classList.toggle("is-dense", moves.length > 12);
+    // One outline per legal placement, covering the whole 1x2 footprint. Footprints
+    // come in row-major order, so each one is the topmost target on its own first
+    // square and a tap there always picks the placement that starts on it.
+    targetsLayer.innerHTML = moves.map((move) => {
       const isChosen = chosen && chosen.row === move.row && chosen.col === move.col;
-      return `<button type="button" class="kumata-target${isChosen ? " is-chosen" : ""}" style="grid-row:${move.row + 1};grid-column:${move.col + 1}" data-kumata-target="${move.row},${move.col}" data-kumata-explain="target" aria-label="Place here, row ${move.row + 1} column ${move.col + 1}"></button>`;
+      const second = move.orientation === "h" ? [move.row, move.col + 1] : [move.row + 1, move.col];
+      const classes = ["kumata-target"];
+      if (move.orientation === "v") classes.push("is-vertical");
+      if (isChosen) classes.push("is-chosen");
+      const label = `Place on row ${move.row + 1}, columns ${move.col + 1} and ${move.col + 2}`;
+      const verticalLabel = `Place on column ${move.col + 1}, rows ${move.row + 1} and ${move.row + 2}`;
+      return `<button type="button" class="${classes.join(" ")}" style="${spanStyle([move.row, move.col], second)}" data-kumata-target="${move.row},${move.col}" data-kumata-explain="target" aria-label="${move.orientation === "h" ? label : verticalLabel}"></button>`;
     }).join("");
 
     renderGhost();
@@ -575,8 +586,8 @@
     if (selected === null) return "Pick a domino from your reserve, then tap a highlighted square.";
     if (chosen) return "Confirm on the board, or tap elsewhere to cancel.";
     const count = currentMoves().length;
-    if (!count) return "No square for this domino in this position.";
-    return `${count} legal square${count === 1 ? "" : "s"} for this domino.`;
+    if (!count) return "No spot for this domino in this position.";
+    return `${count} legal spot${count === 1 ? "" : "s"} for this domino.`;
   }
 
   function renderStatus() {

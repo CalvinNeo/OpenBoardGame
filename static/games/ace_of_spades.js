@@ -113,10 +113,6 @@
       zh: "Discard & Draw（🔄）：弃掉选中的牌并补满手牌，装填减 1。",
       en: "Discard & Draw (🔄): discard the selected cards, draw back up and spend 1 Discard."
     },
-    cancel: {
-      zh: "Cancel：取消当前选牌。点击周围空白处也可以取消。",
-      en: "Cancel: clear the current selection. Tapping empty space around the cards does the same."
-    },
     next: {
       zh: "Next Duel：确认已看完上一场的结果。所有玩家都确认后才开始下一场对决。",
       en: "Next Duel: confirm that you have read the result of the last duel. The next duel starts once every player confirms."
@@ -201,8 +197,8 @@
         id: "online",
         label: { zh: "线上操作", en: "Online notes" },
         html: {
-          zh: "<p>点手牌即可选中，上方预览会显示当前选牌的最佳牌型与伤害。选好后手牌区会出现 Play Hand（🔫）、Discard and Draw（🔄）和 Cancel。点击手牌以外的空白处也能取消。</p><p>一次性奖励（⚡）点一下就加入当前这手牌或立即使用，永久奖励（♾️）自动生效。</p><p>点击 Explain 再点任意板块即可查看解释，灰色按钮也可以解释。按 Esc 退出解释或关闭弹窗，电脑悬停可看提示，手机点击后的提示 3 秒后消失。</p>",
-          en: "<p>Tap cards to select them and the preview above shows the best combination and its damage. The hand area then offers Play Hand (🔫), Discard and Draw (🔄) and Cancel, and tapping empty space also clears the selection.</p><p>Tap a one-time bonus (⚡) to add it to the hand you are about to play or to use it at once, while permanent bonuses (♾️) apply on their own.</p><p>Press Explain and then tap any area to read it, greyed out buttons included. Esc leaves Explain or closes a dialog, hovering shows a tip on desktop, and a tip from a tap on a phone disappears after 3 seconds.</p>"
+          zh: "<p>点手牌即可选中，上方预览会显示当前选牌的最佳牌型与伤害。手牌区底部常驻 Play Hand（🔫）和 Discard and Draw（🔄），选牌后可用。再点一次已选的牌或点击手牌以外的空白处即可取消。</p><p>一次性奖励（⚡）点一下就加入当前这手牌或立即使用，永久奖励（♾️）自动生效。</p><p>点击 Explain 再点任意板块即可查看解释，灰色按钮也可以解释。按 Esc 退出解释或关闭弹窗，电脑悬停可看提示，手机点击后的提示 3 秒后消失。</p>",
+          en: "<p>Tap cards to select them and the preview above shows the best combination and its damage. The bar under the cards always offers Play Hand (🔫) and Discard and Draw (🔄), enabled once cards are picked. Tap a picked card again or tap empty space to clear the selection.</p><p>Tap a one-time bonus (⚡) to add it to the hand you are about to play or to use it at once, while permanent bonuses (♾️) apply on their own.</p><p>Press Explain and then tap any area to read it, greyed out buttons included. Esc leaves Explain or closes a dialog, hovering shows a tip on desktop, and a tip from a tap on a phone disappears after 3 seconds.</p>"
         }
       }
     ]
@@ -247,6 +243,7 @@
   }
   function registerExplain(key, zh, en) { EXPLAIN[key] = { zh, en }; }
   function rankLabel(card) { return card.joker ? "JOKER" : (RANK_LABEL[card.rank] || String(card.rank)); }
+  function prettyLabel(label) { return String(label).replace(/^([SHDC])/, match => SUIT_ICON[match] || match); }
   function cardName(card) { return card.joker ? "🃏" : `${SUIT_ICON[card.suit]}${rankLabel(card)}`; }
   function myTurn() { return Boolean(view && view.phase === "playing" && view.current_turn === view.you && socket.connected); }
   function ownHand() { return view?.players.find(player => player.player_id === view.you)?.hand || []; }
@@ -323,9 +320,11 @@
       node.append(element("span", "ace-of-spades-card-flag", "🤝"));
     }
     if (options.selectable) {
-      node.classList.toggle("is-selected", selected.has(card.id));
+      const isSelected = selected.has(card.id);
+      node.classList.toggle("is-selected", isSelected);
       node.classList.toggle("is-scoring", Boolean(preview?.ok && preview.scoring?.includes(card.id)));
-      node.setAttribute("aria-pressed", String(selected.has(card.id)));
+      node.setAttribute("aria-pressed", String(isSelected));
+      if (isSelected) node.append(element("span", "ace-of-spades-card-flag is-check", "✓"));
       node.addEventListener("click", event => { event.stopPropagation(); toggleCard(card.id); });
     } else {
       node.disabled = true;
@@ -371,6 +370,8 @@
   function renderBonuses() {
     const oneTime = byId("OneTime");
     oneTime.replaceChildren();
+    byId("OneTimeRow").classList.toggle("is-empty", !view?.one_time.length);
+    byId("PermanentRow").classList.toggle("is-empty", !view?.permanent.length);
     if (!view?.one_time.length) oneTime.append(element("span", "ace-of-spades-empty", lang() === "zh" ? "暂无" : "None"));
     for (const bonus of view?.one_time || []) {
       const handBonus = bonus.timing === "hand";
@@ -441,7 +442,9 @@
     byId("Joker").classList.toggle("hidden", !view?.joker_in_play);
   }
 
+  let previewText = "";
   function renderHandHead() {
+    previewText = "";
     const head = byId("Preview");
     const own = ownHand();
     text("HandTitle", view?.mode === "coop"
@@ -463,6 +466,7 @@
       if (parts.combo_bonus) extras.push(`${lang() === "zh" ? "牌型" : "Combo"} +${parts.combo_bonus}`);
       if (parts.flat) extras.push(`${lang() === "zh" ? "奖励" : "Bonus"} +${parts.flat}`);
       head.textContent = `${pick(COMBO_LABEL[preview.combo])} · ${preview.damage} ${lang() === "zh" ? "伤害" : "damage"}${extras.length ? ` (${extras.join(" · ")})` : ""}`;
+      previewText = head.textContent.split(" (")[0];
       head.className = "ace-of-spades-preview is-ready";
     } else if (preview?.error) {
       head.textContent = lang() === "zh" ? "这组牌还不能打出" : "This selection cannot be played";
@@ -485,26 +489,29 @@
   }
 
   function renderOverlay() {
-    const overlay = byId("Overlay");
-    const active = myTurn() && selected.size > 0 && !pending;
-    overlay.classList.toggle("hidden", !active);
-    if (!active) return;
+    byId("Overlay").classList.remove("hidden");
+    const turn = myTurn() && !pending;
     const need = discardLimit();
-    const playable = selected.size >= need && selected.size <= 5 && canAct("play_hand");
-    const canDiscard = canAct("discard_draw");
-    const label = preview?.ok
-      ? `${pick(COMBO_LABEL[preview.combo])} · ${preview.damage} ${lang() === "zh" ? "伤害" : "damage"}`
-      : selected.size < need
-        ? (lang() === "zh" ? `再选 ${need - selected.size} 张才能打出` : `Pick ${need - selected.size} more to play`)
-        : (lang() === "zh" ? "这组牌还不能打出" : "This selection cannot be played");
+    const playable = turn && selected.size >= need && selected.size <= 5 && canAct("play_hand");
+    const canDiscard = turn && selected.size > 0 && canAct("discard_draw");
+    const zh = lang() === "zh";
+    let label;
+    if (!turn) label = zh ? "轮到你时点牌选择" : "Tap cards on your turn";
+    else if (!selected.size) label = zh ? "选满 " + need + " 张打出一手牌" : "Pick " + need + " cards to play a hand";
+    else if (selected.size < need) label = zh ? "已选 " + selected.size + " 张，再选 " + (need - selected.size) + " 张" : selected.size + " picked, " + (need - selected.size) + " more to play";
+    else label = zh ? "已选 " + selected.size + " 张" : selected.size + " cards picked";
+    if (previewText && selected.size >= need && window.innerWidth < 600) label = previewText;
     text("OverlayText", label);
     const play = byId("Play");
     play.disabled = !playable;
     play.textContent = preview?.ok
-      ? `🔫 ${lang() === "zh" ? "打出" : "Play"} · ${preview.damage}`
-      : `🔫 ${lang() === "zh" ? "打出" : "Play"}`;
-    byId("Discard").disabled = !canDiscard;
-    byId("Discard").textContent = `🔄 ${lang() === "zh" ? "弃牌重抽" : "Discard & Draw"} (${selected.size})`;
+      ? "🔫 " + (zh ? "打出" : "Play") + " · " + preview.damage
+      : "🔫 " + (zh ? "打出" : "Play");
+    const discard = byId("Discard");
+    discard.disabled = !canDiscard;
+    discard.textContent = selected.size
+      ? "🔄 " + (zh ? "弃牌重抽" : "Discard") + " (" + selected.size + ")"
+      : "🔄 " + (zh ? "弃牌重抽" : "Discard");
   }
 
   function renderSummary() {
@@ -562,10 +569,10 @@
     rows.forEach(row => {
       let line = "";
       if (row.type === "hand") {
-        line = `${playerName(row.player_id)}: ${row.cards.join(" ")} → ${pick(COMBO_LABEL[row.combo])} · ${row.damage} ${lang() === "zh" ? "伤害" : "damage"}`;
+        line = `${playerName(row.player_id)}: ${row.cards.map(prettyLabel).join(" ")} → ${pick(COMBO_LABEL[row.combo])} · ${row.damage} ${lang() === "zh" ? "伤害" : "damage"}`;
         if (row.boss_blocked) line += lang() === "zh" ? "（未满足首领条件）" : " (boss condition unmet)";
       } else if (row.type === "discard") {
-        line = `${playerName(row.player_id)}: ${lang() === "zh" ? "弃牌" : "discarded"} ${row.cards.join(" ")}`;
+        line = `${playerName(row.player_id)}: ${lang() === "zh" ? "弃牌" : "discarded"} ${row.cards.map(prettyLabel).join(" ")}`;
       } else if (row.type === "renew") {
         line = `${playerName(row.player_id)}: ${lang() === "zh" ? "重整牌堆" : "renewed the deck"}`;
       } else if (row.type === "bonus") {
@@ -705,7 +712,6 @@
     if (!canAct("discard_draw") || !selected.size) return;
     dispatch({ type: "discard_draw", cards: [...selected] });
   });
-  byId("Cancel").addEventListener("click", clearSelection);
   byId("RenewBtn").addEventListener("click", () => { if (canAct("renew_deck")) dispatch({ type: "renew_deck" }); });
   byId("DiscardBtn").addEventListener("click", openDiscardViewer);
   byId("LogBtn").addEventListener("click", openLog);
@@ -745,7 +751,6 @@
     ["OneTime", "Permanent", "Hand"].forEach(suffix => byId(suffix).replaceChildren());
     byId("Summary").classList.add("hidden");
     byId("Enemy").classList.add("hidden");
-    byId("Overlay").classList.add("hidden");
     byId("Joker").classList.add("hidden");
     text("LogBtn", "Log");
     ["Round", "Hands", "Discards", "Queue", "Deck", "LifeValue", "Preview", "Ready"].forEach(suffix => text(suffix, "—"));

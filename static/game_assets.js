@@ -1,16 +1,16 @@
 // Game assets are fetched only when entering that game. Keep URLs versioned when assets change.
 const GAME_ASSETS = {
   "ace_of_spades": {
-    "scripts": ["/static/games/ace_of_spades.js?v=1"],
-    "styles": ["/static/games/ace_of_spades.css?v=1"],
-    "markup": "/static/games/ace_of_spades.html?v=1",
+    "scripts": ["/static/games/ace_of_spades.js?v=3"],
+    "styles": ["/static/games/ace_of_spades.css?v=3"],
+    "markup": "/static/games/ace_of_spades.html?v=3",
     "panel": "aceOfSpadesPanel",
     "panelTitle": "♠️ 黑桃大牌客",
     "header": "showAceOfSpadesHeaderActions"
   },
   "sea_salt_paper": {
-    "scripts": ["/static/games/sea_salt_paper.js?v=5"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/sea_salt_paper.css?v=5"],
+    "scripts": ["/static/games/sea_salt_paper.js?v=6"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/sea_salt_paper.css?v=6"],
     "markup": "/static/games/sea_salt_paper.html?v=4",
     "panel": "seaSaltPaperPanel", "panelTitle": "海盐折纸", "header": "showSeaSaltPaperHeaderActions"
   },
@@ -27,9 +27,9 @@ const GAME_ASSETS = {
     "panel": "farawayPanel", "panelTitle": "遥远之地", "header": "showFarawayHeaderActions"
   },
   "kingdomino": {
-    "scripts": ["/static/games/kingdomino.js?v=3"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/kingdomino.css?v=2"],
-    "markup": "/static/games/kingdomino.html?v=1",
+    "scripts": ["/static/games/kingdomino.js?v=5"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/kingdomino.css?v=4"],
+    "markup": "/static/games/kingdomino.html?v=2",
     "panel": "kingdominoPanel", "panelTitle": "多米诺王国", "header": "showKingdominoHeaderActions"
   },
   "codenames": {
@@ -857,7 +857,7 @@ const GAME_ASSETS = {
       "/static/games/kumata.js?v=1"
     ],
     "styles": [
-      "/static/games/kumata.css?v=3"
+      "/static/games/kumata.css?v=5"
     ],
     "panel": "kumataPanel",
     "panelTitle": "🌴 库玛搭搭 · Kumata",

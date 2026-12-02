@@ -6,10 +6,15 @@
   <div id="kingdominoLobby" class="kingdomino-lobby"><p>A SMALL KINGDOM. A GRAND PLAN.</p><h3>Kingdomino</h3><p>2–4 players · Ready up and use Start in Room Control.</p></div>
   <div id="kingdominoTable" class="hidden">
     <div class="kingdomino-top"><span id="kingdominoRound"></span><span id="kingdominoState" aria-live="polite"></span></div>
-    <div id="kingdominoBoard"></div>
     <div id="kingdominoResults" data-sg-explain="review"></div>
-    <section aria-label="Players"><div id="kingdominoPlayers" class="kingdomino-players"></div></section>
+    <div id="kingdominoBoard"></div>
+    <details class="kingdomino-player-details"><summary>Players · scores &amp; tiebreakers</summary><div id="kingdominoPlayers" class="kingdomino-players"></div></details>
     <details class="kingdomino-journal"><summary>Table journal</summary><div id="kingdominoHistory"></div></details>
   </div>
+  <dialog id="kingdominoReview" class="kingdomino-review-dialog" aria-labelledby="kingdominoReviewTitle">
+    <header><h3 id="kingdominoReviewTitle"></h3><button type="button" data-kd-review-close>View board</button></header>
+    <div id="kingdominoReviewBody" class="kingdomino-review-body"></div>
+    <footer id="kingdominoReviewActions"></footer>
+  </dialog>
   <div id="kingdominoTooltip" class="kingdomino-tip hidden" role="tooltip"></div>
 </template>

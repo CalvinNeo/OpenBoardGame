@@ -300,3 +300,41 @@ python -m unittest tests.test_frontend_script_names tests.test_frontend_style_as
 - `tests/short_games_help.browser.cjs` 四款四宽度通过；`python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract` 13 项通过；相关 JS 语法、Kingdomino stub smoke 与 `git diff --check` 通过。本次 UI-only，不重跑规则或全仓逻辑测试。
 - 通用 `tests/game_assets.browser.cjs:50` 仍被既有脚本白名单阻断：期望只有 `shared.js`，首页原本还包含 `shared_help.js`／`shared_effects.js`。未修无关断言；本次真实懒加载与重连由专用浏览器回归覆盖。
 - 按 DEV_GUIDE 完成本次涉及的布局与交互检查，但通用资源测试仍有上述既有失败，实体 iOS／Android、Safari、Windows 字体与辅助技术未实测，不能宣称全项验收或全平台验证通过。自然纵向滚动、长名字省略并可查全名为保留的移动布局处理。
+
+## 2026-12-02 多米诺王国摆放反馈、轮末弹框与手机紧凑布局
+
+### 摆放排查
+
+- 核对 `game/kingdomino.py` 的 `can_place` 与公共状态 `placements`，本次未发现需要修改的规则错误，也未放宽服务器合法性校验。王国连同城堡的整体跨度不得超过 5×5，但城堡不必居中。至少一半沿边接城堡或已有同类地形即可，对角相接不算，另一半不必同时匹配。
+- 原界面只突出当前朝向的第一半起点，其他朝向合法的位置没有提示；红色预览没有原因，且会覆盖原有地形，看不出占位。这些反馈让合法目标看似不可放，也让实际无效位置难以判断。
+- 圆点改为服务器给出的全部合法第一半起点。点选时优先保留当前朝向，否则自动采用该起点的可放朝向，不发送动作；仍须 Place domino 确认。预览标出两半的 1／2，无效占位不再遮掉城堡或已有地形。
+- 棋盘下方实时显示 Ready to place 与当前跨度，或具体说明 Occupied square、超过 5×5、No edge match。已禁用的 Place 支持 Explain 查看同一原因。超过现有王国五格跨度的格子用斜纹区分。
+- 保留上下左右、Cancel、Escape 与空白取消。旋转在棋盘内以板块几何中心动画，再吸附格线；去掉棋盘下方占用高度的独立大号旋转样片。四次旋转回到原位置，两半地形不会交换错位。
+- 中英 Placement 帮助同步说明圆点、自动选向、两半编号、斜纹、跨度、对角和无效原因。
+
+### 轮末与手机界面
+
+- 每轮结束自动弹出结算，Next Round 固定在弹框底部，得分明细独立滚动，不再要求到主页面底部找按钮，也不再二次确认。末局使用相同结构展示 Confirm final scores。
+- View board 或 Escape 临时收起弹框，页首 Review results 可重开；同一轮后续状态更新不打断查看棋盘。按房间、查看者、轮次及阶段识别新结算，切房或进入下一轮会关闭旧弹框。旁观者不能确认，已确认者显示禁用 Waiting for table…；保持原有全员确认门槛。
+- 手机缩小标题、状态、队列、板块、页签的间距与高度，四张预订维持一排，包括 320px。Cancel 与实时反馈同行，移动／旋转／Place 同行。分数和全名在地图选择中可见，详细 Players 与日志默认折叠。
+- 保留完整 9×9 候选网格以免遗漏向任意方向扩展的合法目标；不强行固定成以城堡为中心的 5×5，也不把主棋盘放进狭窄内部滚动区。整页自然纵向滚动是保留项，不承诺所有手机一屏放下全部内容。
+- 玩家地图按钮有明确两态：选中为深绿底、白字、勾号，未选为浅底、彩色身份标记；每个按钮显示分数，长名省略，当前地图 caption 展示完整名字，辅助名称包含全名和分数。切换地图保留本地预览，对手地图只读。
+
+### 文件与验收
+
+- 修改 `static/games/kingdomino.js`、`static/games/kingdomino.css`、`static/games/kingdomino.html`、`static/game_assets.js`、`static/index.html`、既有未跟踪文件 `tests/kingdomino.browser.cjs` 和本文件。Kingdomino JS／CSS／markup 升为 v4／v3／v2，首页 manifest 升至 v370。未修改后端规则、公共 CSS 或其他游戏已有改动。
+- Chrome 触摸上下文检查 320、390px，桌面检查 1024、1440px；自动检查整页横向滚动、内容溢出、相邻队列／预订／进度／地图页签／控制按钮重叠以及 Help／Reconnect 同行。人工复核四档棋盘和结算截图、手机合法／无效预览与 320×568 长结算。截图位于忽略目录 `tmp/kingdomino-ui/`。
+- `tests/kingdomino.browser.cjs` 通过：真实两浏览器开局、双国王首轮、刷新重连、弹框 Next Round、仅一人确认不换轮、全员确认后自动关闭并换轮；状态快照覆盖开局、两次放置／预订、弃置、末轮、末局确认、旁观和三四人局。
+- 专项回归覆盖其他朝向的合法起点自动选向、只需第二半匹配、同类邻接而不接城堡、占位不遮原格、5×5 跨度与偏置城堡、无边匹配、禁用 Place 的 Explain、几何中心四次旋转、地图选中样式与只读状态、Cancel／Escape、触摸滑动不误选、预订不跳页、轻提示和双语 Help。弹框覆盖自动打开、View board／Escape／重开、同轮更新不强制重开、旁观者无确认、最终结果，以及 320×568 下明细滚动而底部确认固定可见。
+- `tests/short_games_help.browser.cjs` 四款四宽 Help 回归通过；`python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract` 13 项通过；Kingdomino JS／浏览器测试语法、stub smoke、`git diff --check` 通过。UI-only，不重跑全仓或后端规则测试。
+- DEV_GUIDE 本次范围的布局与交互门槛检查通过。未实测实体 iOS／Android、Safari、Windows 字体及辅助技术，未运行全仓对局；通用 `game_assets.browser.cjs` 本轮未重跑，其此前记录的首页脚本白名单问题不在本次修改范围，不宣称通用资源验收或全平台验证全部通过。完整候选地图自然纵向展开和窄屏姓名省略为保留处理。
+
+### 2026-12-02 补充：无法放置时的 5×5 候选框
+
+- 红色无效预览时在棋盘上显示蓝色虚线 5×5 框，并在棋盘下方显示候选序号／总数和前后切换。完全无合法放置而需弃置时同样展示；合法预览、取消或查看其他玩家地图时隐藏。
+- 枚举所有能包含已放领土与城堡的五格窗口：横向起点从 `maxX - 4` 到 `minX`，纵向同理，不把无效预览算作已放领土。默认选框靠近预览，修改预览时重新选取；手动切换可循环查看全部候选，仅剩一框时不显示切换按钮。
+- 一次只描一个框，避免最多 25 个框叠成网格。蓝框透明且不接管点击／滑动，不锁定边界、不移动预览、不发送游戏动作，也不代表框内无需地形匹配。保留红色无效原因、合法圆点和所有合法动作；Help 新增中英 Frames 页，框说明支持 Explain 和悬停／轻触提示。
+- 本轮增量文件为 `static/games/kingdomino.js`、`static/games/kingdomino.css`、`static/game_assets.js`、`static/index.html`、`tests/kingdomino.browser.cjs`、本文件。JS／CSS 升至 v5／v4，首页 manifest v371。保留此前 UI 改动、其他游戏改动与未跟踪文件，不改后端规则或 HTML。
+- `tests/kingdomino.browser.cjs` 通过，新增城堡单格的 25 框无遗漏／无重复、五格宽领土的 5 框横界固定、完整 5×5 的唯一框、循环前后切换、框不包含无效预览、每框容纳全部已放格、精确五格宽高、合法／取消隐藏、不挡地图点选、不发送动作、滚动不误切换与不跳页、其他玩家地图不显示、双语 Help／Explain。原有真实双人首轮、重连、全员轮末弹框等回归继续通过。
+- Chrome 320／390／1024／1440px 检查并目视复核无效预览候选框，另复核 320px 超跨度与唯一框；无横向溢出或控件重叠。截图保存在忽略目录 `tmp/kingdomino-ui/placement-invalid-*.png`、`frame-span-limit-*.png`、`frame-only-option-*.png`。框线作为用户要求的地图提示覆盖在格线边缘，不遮盖地形内容。
+- 四款 Help 浏览器回归、前端样式／Help 合约 13 项、JS 与浏览器测试语法、Kingdomino stub smoke、`git diff --check` 通过。本次范围按 DEV_GUIDE 完成桌面与移动布局／交互检查；未做实体设备／Safari／辅助技术或通用资源浏览器复验，沿用前述范围与例外，不宣称全项目全平台通过。
