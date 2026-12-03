@@ -214,6 +214,7 @@
   let tipTimer = null;
   let flashTimer = null;
   let flashText = "";
+  let rejectTimer = null;
 
   const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]
@@ -319,6 +320,56 @@
     chosen = null;
     hovered = null;
     render();
+  }
+
+  // Why a domino cannot start on this square, for feedback only. The server
+  // still validates every move, so this never decides what is legal.
+  function fitError(row, col, dir, swapped) {
+    const values = stackTop(selected);
+    if (!values) return "generic";
+    const second = dir === "h" ? [row, col + 1] : [row + 1, col];
+    if (second[0] >= 6 || second[1] >= 6) return "edge";
+    const first = view.board[row][col];
+    const other = view.board[second[0]][second[1]];
+    if (first.level !== other.level) return "height";
+    if (first.level > 0 && (first.totem || other.totem)) return "totem";
+    if (first.level > 0 && first.domino === other.domino) return "same";
+    const halves = swapped ? [values[1], values[0]] : [values[0], values[1]];
+    const matches = (half, top) => half === null || top === null || half === top;
+    if (!matches(halves[0], first.value) || !matches(halves[1], other.value)) return "value";
+    return null;
+  }
+
+  function whyNot(row, col) {
+    const reasons = {
+      edge: tr("牌不能伸出版图。", "A domino cannot hang off the board."),
+      height: tr("两半必须落在同一层。", "Both halves must rest on the same level."),
+      totem: tr("有图腾的牌不能再被盖住。", "A domino locked by a totem cannot be covered."),
+      same: tr("不能把下面一张牌整个盖住。", "You cannot cover a whole domino with one new domino."),
+      value: tr("两半都要盖住相同的点数，空白可以盖任何东西。", "Both halves must cover matching values, and a blank half covers anything.")
+    };
+    const here = fitError(row, col, orientation, flip);
+    if (here === null) return tr("这一格可以放，点它的虚线框。", "This spot is legal, so tap its dashed outline.");
+    if (fitError(row, col, orientation, !flip) === null) {
+      return tr("这一格可以放，但两半要对调。按 Flip 再点。", "It fits here with the halves swapped. Press Flip, then tap again.");
+    }
+    if (fitError(row, col, orientation === "h" ? "v" : "h", flip) === null) {
+      return tr("这一格换个方向就能放。按 Rotate 再点。", "It fits here in the other direction. Press Rotate, then tap again.");
+    }
+    return reasons[here] || tr("这一格不能放这张牌。", "This domino cannot go there.");
+  }
+
+  function rejectSpot(row, col) {
+    chosen = null;
+    hovered = null;
+    hideTip();
+    flash(whyNot(row, col));
+    render();
+    const cell = cellsLayer.children[row * 6 + col];
+    if (!cell) return;
+    cell.classList.add("is-rejected");
+    clearTimeout(rejectTimer);
+    rejectTimer = setTimeout(() => cell.classList.remove("is-rejected"), 900);
   }
 
   function chooseTarget(key) {
@@ -726,7 +777,13 @@
     }
     if (event.target.closest("#kumataConfirm")) return;
     const cell = event.target.closest("[data-kumata-cell]");
-    if (cell && selected === null && newStackPick === null) {
+    if (cell && selected !== null) {
+      // Trying an illegal square keeps the domino selected and says why it fails.
+      const [row, col] = cell.dataset.kumataCell.split(",").map(Number);
+      rejectSpot(row, col);
+      return;
+    }
+    if (cell && newStackPick === null) {
       showTip(cell);
       return;
     }
@@ -791,7 +848,8 @@
   flipButton.addEventListener("click", flipDomino);
 
   panel.addEventListener("pointerover", (event) => {
-    if (event.pointerType === "touch") return;
+    // A rejection message owns the status line while it is showing.
+    if (event.pointerType === "touch" || flashText) return;
     const target = event.target.closest("[data-kumata-tip]");
     if (target && !target.closest("button")) showTip(target);
   });
@@ -839,6 +897,7 @@
   function clear() {
     clearTimeout(pendingTimer);
     clearTimeout(flashTimer);
+    clearTimeout(rejectTimer);
     hideTip();
     resetSelection();
     pending = false;

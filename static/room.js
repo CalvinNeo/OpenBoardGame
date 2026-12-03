@@ -20,6 +20,7 @@ let createRoomPending = false;
 let pendingReadyAfterJoin = false;
 let pendingReadyRoomId = null;
 let cachedGameList = null;
+let gameListFetchedAt = 0;
 let gameListRequest = null;
 let gameFilterRevision = 0;
 let favoriteGamesStoragePending = false;
@@ -30,6 +31,7 @@ let roomFeedbackMessage = "";
 let roomFeedbackIsError = false;
 let roomFeedbackTooltipTimer = null;
 const ROOM_REQUEST_TIMEOUT = 15000;
+const GAME_LIST_CACHE_TTL = 5 * 60 * 1000;
 const roomStorageCache = new Map();
 const roomConnectionLog = [];
 let currentRoomList = [];
@@ -1423,8 +1425,27 @@ function closeLoadModal() {
   setModalVisible(loadModal, false);
 }
 
-async function fetchGameList() {
-  if (cachedGameList) {
+function parseGameList(payload) {
+  const games = Array.isArray(payload) ? payload : payload?.games;
+  if (!Array.isArray(games) || !games.length || games.some((game) =>
+    !game || typeof game.game_id !== "string" || typeof game.name !== "string")) {
+    throw new Error("Invalid game list response");
+  }
+  const tagsById = new Map((Array.isArray(payload?.tags) ? payload.tags : [])
+    .filter((tag) => tag && typeof tag.id === "string")
+    .map((tag) => [tag.id, tag]));
+  return games.map((game) => {
+    const tags = (Array.isArray(game.tags) ? game.tags : [])
+      .map((tag) => typeof tag === "string" ? tagsById.get(tag) : tag);
+    if (tags.some((tag) => !tag || typeof tag.id !== "string")) {
+      throw new Error("Invalid game tag response");
+    }
+    return { ...game, tags };
+  });
+}
+
+async function fetchGameList(refresh = false) {
+  if (cachedGameList && !refresh) {
     return cachedGameList;
   }
   if (gameListRequest) return gameListRequest;
@@ -1432,14 +1453,15 @@ async function fetchGameList() {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), ROOM_REQUEST_TIMEOUT);
     try {
-      const response = await fetch("/api/games", { signal: controller.signal, cache: "no-store" });
+      const response = await fetch("/api/games?compact=true", {
+        signal: controller.signal,
+        cache: refresh ? "no-cache" : "default",
+      });
       if (!response.ok) throw new Error(`Game list request failed (${response.status})`);
-      const games = await response.json();
-      if (!Array.isArray(games) || !games.length || games.some((game) =>
-        !game || typeof game.game_id !== "string" || typeof game.name !== "string")) {
-        throw new Error("Invalid game list response");
-      }
+      const games = parseGameList(await response.json());
       cachedGameList = games;
+      gameListFetchedAt = Date.now();
+      if (gameTypeFilters) delete gameTypeFilters.dataset.ready;
       updateRoomActionButtons();
       return games;
     } finally {
@@ -2218,16 +2240,15 @@ async function openCreateRoomModal() {
   if (gameSortReverse) {
     gameSortReverse.checked = loadStoredGameSortReverse();
   }
-  if (gameTypeFilters) {
-    gameTypeFilters.innerHTML = "";
-    delete gameTypeFilters.dataset.ready;
-  }
   syncGameTypeFilterButtons();
   showCreateRoomGameStep();
   setModalVisible(createRoomModal, true);
-  // A server update may have added games since this page was first opened.
-  cachedGameList = null;
   await applyGameFilters();
+  if (cachedGameList && Date.now() - gameListFetchedAt >= GAME_LIST_CACHE_TTL) {
+    fetchGameList(true).then(() => {
+      if (!createRoomModal.classList.contains("hidden")) void applyGameFilters();
+    }).catch(() => {});
+  }
 }
 
 function closeCreateRoomModal() {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OpenBoardGame</title>
   <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v163" />
-  <link rel="preload" href="/api/games" as="fetch" crossorigin="anonymous" />
+  <link rel="preload" href="/api/games?compact=true" as="fetch" crossorigin="anonymous" />
 </head>
 <body>
   <div id="roomFeedbackTooltip" class="room-feedback-tooltip" role="status" aria-live="polite" aria-atomic="true" popover="manual" hidden></div>
@@ -1916,7 +1916,7 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=382" defer></script>
+  <script src="/static/game_assets.js?v=384" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
   <script src="/static/games/shared.js?v=app_v52" defer></script>
@@ -1961,6 +1961,6 @@
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
   <script src="/static/app.js?v=app_v84" defer></script>
-  <script src="/static/room.js?v=app_v133" defer></script>
+  <script src="/static/room.js?v=app_v134" defer></script>
 </body>
 </html>

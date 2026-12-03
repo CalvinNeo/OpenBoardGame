@@ -101,7 +101,7 @@ const viewport = { width: 393, height: 852 };
 
     let attempts = 0;
     const picker = await newPage(async p => {
-      await p.route('**/api/games', route => {
+      await p.route('**/api/games*', route => {
         attempts++;
         return attempts === 1 ? route.fulfill({status: 503, contentType: 'application/json', body: '{}'}) : route.continue();
       });

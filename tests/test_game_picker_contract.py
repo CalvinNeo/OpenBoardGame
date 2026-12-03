@@ -106,6 +106,18 @@ class GamePickerContractTests(unittest.TestCase):
         self.assertIn('favoriteGamesPasteForm.classList.remove("hidden")', self.room)
         self.assertNotIn("Clipboard access requires HTTPS", self.room)
 
+    def test_game_list_preload_and_fetch_use_the_same_compact_catalog(self):
+        self.assertIn('href="/api/games?compact=true" as="fetch"', self.index)
+        self.assertIn('fetch("/api/games?compact=true", {', self.room)
+        self.assertIn('cache: refresh ? "no-cache" : "default"', self.room)
+
+    def test_opening_game_picker_preserves_the_cached_list(self):
+        opening = self.room.split("async function openCreateRoomModal()", 1)[1].split("function closeCreateRoomModal()", 1)[0]
+        self.assertNotIn("cachedGameList = null", opening)
+        self.assertIn("await applyGameFilters();", opening)
+        self.assertIn("gameListFetchedAt >= GAME_LIST_CACHE_TTL", opening)
+        self.assertIn("fetchGameList(true).then", opening)
+
 
 if __name__ == "__main__":
     unittest.main()

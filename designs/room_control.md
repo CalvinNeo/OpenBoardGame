@@ -56,6 +56,17 @@
 - Updated 依赖 `game/updated_at.json`，由 `python scripts/gen_dev_order.py` 与 dev order 一同生成：取该游戏主模块、同前缀的 `_ai` / `_data` 等模块、`static/games/<game_id>.*` 以及 `game/assets`、`assets`、`static/assets` 下同名资源最后一次 git 提交时间；尚未提交的新文件回退到文件修改时间。`/api/games` 通过 `updated_at` 字段下发，缺失该字段的游戏默认排在最后，勾选 Reverse 后随完整列表反转。
 - 新增或调整排序选项时，同步更新 `static/index.html` 的 `<option>`、`static/room.js` 的 `GAME_SORT_KEYS` 与 `sortGames` 分支；`tests/test_game_picker_contract.py` 会检查三者一致，`tests/test_game_updated_at.py` 会检查元数据覆盖所有已注册游戏。
 
+### 2026-12-03 Select Game 按需目录与缓存
+
+- 首页预加载与选择器统一请求 `/api/games?compact=true`，仅包含名称、中译名、人数、策略 AI 标记、排序及标签元数据。每款游戏只携带标签 ID，标签说明在顶层字典中传输一次，客户端还原现有筛选结构；不下载各游戏规则、配置 schema、图片、模板或独立脚本。原 `/api/games` 列表格式保持兼容。
+- 移除每次打开时清空目录的行为；预加载、打开、搜索、筛选和排序共用内存缓存与进行中的请求。目录缓存五分钟，过期后先展示已有列表、再后台更新；更新失败保留可用列表，首次失败仍显示 Retry。标签筛选按钮只在目录更新后重建。公共目录允许浏览器缓存五分钟，后续页面可复用响应。
+- 当前 152 款游戏实测 JSON 从 63,084 bytes 降为 31,807 bytes（减少 49.6%）；gzip 从 7,784 bytes 降为 7,270 bytes。主要交互收益是预加载与首次打开只发一次请求，五分钟内重开、筛选、排序不再等待网络，而不是把未压缩比例等同于传输提速。
+- 修改文件：`app.py`、`static/room.js`、`static/index.html`、`tests/test_game_catalog.py`、`tests/test_game_picker_contract.py`、`tests/game_catalog.browser.cjs`、`tests/game_sort.browser.cjs`、`tests/room_controls.browser.cjs`、本文件。保留已有 Kumata、资源清单和其他本地改动，未提交或部署。
+- Chrome 桌面 / 触摸上下文检查 320、390、1024、1440px：真实目录四档截图目视复核，无新增重叠或横向溢出；原有长英文名省略与完整 title 保持不变。目录、五种排序和收藏浏览器回归通过，覆盖搜索、筛选、Reverse、Escape、重开、存储恢复、离线缓存、后台更新及失败 Retry。新页面实测使用 HTTP 缓存，不重复下载；选中 Cabo 后才加载其独立资源，不加载其他游戏资源。
+- 112 项相关 Python 房间 / 合约 / 目录 / 元数据测试通过，修改脚本语法、目录解析非法响应检查和 `git diff --check` 通过。另发现原有 `test_game_tags` 缺少 Marrakech 标签映射，`game_assets.browser.cjs` 仍只允许一个公共脚本、未计入已有 `shared_help.js` / `shared_effects.js`，以及 `room_controls.browser.cjs` 等待已不存在的 `#downloadMemoriesBtn`；未作无关修复。
+- 全量 `python3 -m unittest` 运行 5,475 项，记录 15 个失败（含子测试），涉及 Ark Nova 的旧前端断言和地图生成物、Bomb Busters 第 45 关、Marrakech 标签映射、Halli Galli 翻牌 / 按铃；本次未修改这些规则、资源或断言。日志保存在忽略目录 `tmp/game-catalog/unittest.log`，未为本次性能优化扩展无关修复。
+- 本次相关布局与交互检查通过；不宣称全项目完全验收。未实测实体 iOS / Android / Windows，其余游戏完整端到端流程未覆盖。现有非热重载服务器需重启后才能启用精简响应；新前端兼容旧列表格式，不主动重启现存房间服务。
+
 ### 2026-12-01 Sort UI 验收记录
 
 - 修改文件：`static/index.html`、`static/room.js`、`static/style.css`、本文件、`tests/test_game_picker_contract.py`、`tests/game_sort.browser.cjs`、`tests/game_favorites.browser.cjs`、`tests/game_ai_catalog.browser.cjs`、`tests/in_a_grove_ai.browser.cjs`、`tests/kobayakawa_ai.browser.cjs`。保留原有 Kumata 及首页资源清单版本改动。

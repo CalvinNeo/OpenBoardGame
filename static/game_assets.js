@@ -878,10 +878,10 @@ const GAME_ASSETS = {
   },
   "kumata": {
     "scripts": [
-      "/static/games/kumata.js?v=3"
+      "/static/games/kumata.js?v=5"
     ],
     "styles": [
-      "/static/games/kumata.css?v=6"
+      "/static/games/kumata.css?v=7"
     ],
     "panel": "kumataPanel",
     "panelTitle": "🌴 库玛搭搭 · Kumata",

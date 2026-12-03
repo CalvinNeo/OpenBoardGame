@@ -102,8 +102,8 @@ async def index():
 
 
 @fastapi_app.get("/api/games")
-async def api_list_games():
-    return [
+async def api_list_games(compact: bool = False, response: Response = None):
+    games = [
         {
             "game_id": g.game_id,
             "name": g.name,
@@ -119,6 +119,14 @@ async def api_list_games():
         }
         for g in list_games()
     ]
+    if not compact:
+        return games
+    tags = {tag["id"]: tag for game in games for tag in game["tags"]}
+    for game in games:
+        game["tags"] = [tag["id"] for tag in game["tags"]]
+    if response is not None:
+        response.headers["Cache-Control"] = "public, max-age=300"
+    return {"games": games, "tags": sorted(tags.values(), key=lambda tag: tag["order"])}
 
 
 @fastapi_app.get("/api/carcassonne/templates")
