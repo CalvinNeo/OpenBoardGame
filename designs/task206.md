@@ -99,3 +99,48 @@
   `game/dev_order.json`、`game/updated_at.json`、`scripts/bgg_weight_scrape.py`、
   `static/app.js`、`static/game_assets.js`、`static/index.html`、`static/room.js`。
 - 未修改根 README、共享 style.css、其他游戏规则或本地模型/缓存。
+
+## 2026-12-04 结束原因与逐轮复盘
+
+- 保留原规则，不改为固定轮数。三至六人局每轮第一得 2 枚奖励，达到 4 枚即可
+  触发终局，因此连赢两轮便可能结束。双人局目标为 3 枚。特殊加分牌(★)要求
+  醋味(🟣)多于原味(🟡)，达成后不看奖励数量，立即赢得整局。
+- 终局在主板顶部明确显示 Why the match ended：奖励达标、奖励相同后的末轮
+  比分判定，或特殊加分牌直接获胜。奖励达标显示前值、当轮获得量和总量；特殊牌
+  显示当轮两色实际数量。Help 同步说明“两轮可能结束”与非固定轮数规则。
+- Match review / Round journal 保持默认折叠，终局提供直接入口。通过 Previous、
+  Next 或 Round 下拉框切换已完成轮次，不发送游戏动作，不影响 Next Round、
+  全员终局确认或 Play Again 的现有门禁。
+- 每轮复盘展示按顺序揭出的 14 片、最后一片及颜色汇总、各玩家公开的三张目标牌、
+  达成依据、正负分、按片计分乘法、总分算式、奖励名次依据及奖励累计变化。
+  本人条目保持突出，长内容可内部滚动，切轮控件始终留在滚动区外。Socket 状态
+  更新不清除当前浏览轮次或滚动位置，Play Again 和切房清空复盘选择。
+- `_settle` 为 summary/history 保存独立的 `drawn`、`target`、`winners`、
+  `end_reason` 和逐玩家 `rewards_before`。结束类型为 `reward_target`、
+  `round_score_tiebreak`、`special_objective`，未结束时为 null。原有逐牌结果和
+  奖励终值继续保留，序列化及重连直接沿用这些快照，不公开其他人的手牌、弃牌、
+  袋序或随机状态。
+- 旧存档不强制迁移：本轮可使用仍在公开视图中的薯片，历史轮缺少快照时明确标记
+  Chip snapshot unavailable，不用当前轮薯片冒充过去的局面。奖励前值可由终值减
+  当轮奖励恢复，历史目标条件和计分仍可查看。
+- 变更范围：`game/bag_of_chips.py`、`static/games/bag_of_chips.js`、
+  `static/games/bag_of_chips.html`、`static/games/bag_of_chips.css`、
+  `static/game_assets.js`、`static/index.html`、`tests/test_bag_of_chips.py`、
+  `tests/bag_of_chips.browser.cjs` 及本文档。不改胜负规则、共享 loader 逻辑或其他游戏，
+  保留工作区同时发生的 Poison 等无关改动。
+- 验收：`python3 -m unittest tests.test_bag_of_chips tests.test_frontend_style_assets
+  tests.test_help_contract` 共 35 项通过；本游戏 JS、资源清单和浏览器脚本的
+  `node --check`、`node scripts/smoke_load.cjs bag_of_chips` 及 `git diff --check`
+  通过。规则测试覆盖两轮奖励达标、末轮分数决胜、特殊牌、快照深复制/隐私、存档
+  往返及旧存档继续游戏。
+- Chrome 真浏览器回归通过：320 / 390 / 1024 / 1440px 的结算与展开复盘、六人长
+  姓名、奖励达标/特殊牌/末轮比分三种终局、切轮/下拉框/选中轮次保留、各轮最后一片
+  和奖励累计、复盘 Explain 与 Escape、旧存档降级、刷新重连、全员确认、Play Again
+  重置及真实人机对局。检查无横向滚动、溢出或同级重叠，Help/Reconnect 保持同行。
+  四档终局与复盘截图已目视复核，验收产物保存在忽略目录 `tmp/bag-of-chips/browser/`。
+- 修复本游戏浮动提示在缩窄视口瞬间沿用旧横坐标的问题，横向位置使用 CSS clamp
+  随当前视口约束。既有房间服务不重启，浏览器验证使用独立 8786 测试服务，存档留在
+  `tmp/bag-of-chips/review-saves/`，不读写用户的现存房间存档。
+- 本次适用的 DEV_GUIDE 布局、交互、隐私与轮末/终局停顿要求通过，无新增 UI 例外。
+  未做实体 iOS / Android / Windows 设备实测，使用 Chrome 移动视口/触摸模拟替代；
+  未运行其他游戏的全量逻辑回归，不宣称全项目验收。未新增依赖、分支或提交。

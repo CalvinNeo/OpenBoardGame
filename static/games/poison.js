@@ -6,6 +6,9 @@
   let poisonPendingAction = false;
   let poisonPendingTimer = null;
   let poisonExplainMode = false;
+  let poisonExplainGesture = null;
+  let poisonSuppressExplainClick = false;
+  let poisonTooltipTimer = null;
 
   const poisonPanel = document.getElementById("poisonPanel");
   const poisonHeaderActions = document.getElementById("poisonHeaderActions");
@@ -33,6 +36,7 @@
   const poisonNextRoundBtn = document.getElementById("poisonNextRoundBtn");
   const poisonPlayAgainBtn = document.getElementById("poisonPlayAgainBtn");
   const poisonLog = document.getElementById("poisonLog");
+  const poisonTooltip = document.getElementById("poisonTooltip");
 
   const POISON_CARD_META = {
     red: { emoji: "🔴", label: "Red potion", short: "R" },
@@ -98,6 +102,37 @@
     return (player && (player.name || player.player_id)) || playerId || "-";
   }
 
+  function poisonAddTip(element, message) {
+    element.dataset.poisonTip = message;
+    element.tabIndex = 0;
+    return element;
+  }
+
+  function poisonHideTip() {
+    window.clearTimeout(poisonTooltipTimer);
+    poisonTooltipTimer = null;
+    if (!poisonTooltip) return;
+    poisonTooltip.classList.add("hidden");
+    poisonTooltip.setAttribute("aria-hidden", "true");
+  }
+
+  function poisonShowTip(target, autoHide = false) {
+    if (!poisonTooltip || poisonExplainMode || !target) return;
+    poisonHideTip();
+    poisonTooltip.textContent = target.dataset.poisonTip;
+    poisonTooltip.classList.remove("hidden");
+    poisonTooltip.setAttribute("aria-hidden", "false");
+    const bounds = target.getBoundingClientRect();
+    const tipBounds = poisonTooltip.getBoundingClientRect();
+    const left = Math.max(12, Math.min(bounds.left, window.innerWidth - tipBounds.width - 12));
+    const top = bounds.bottom + tipBounds.height + 16 < window.innerHeight
+      ? bounds.bottom + 6
+      : Math.max(12, bounds.top - tipBounds.height - 6);
+    poisonTooltip.style.left = `${left}px`;
+    poisonTooltip.style.top = `${top}px`;
+    if (autoHide) poisonTooltipTimer = window.setTimeout(poisonHideTip, 3000);
+  }
+
   function poisonHasAction(actionType) {
     return Boolean(
       poisonView &&
@@ -161,6 +196,8 @@
   }
 
   function poisonSetExplainMode(enabled) {
+    poisonHideTip();
+    poisonExplainGesture = null;
     poisonExplainMode = Boolean(enabled);
     document.body.classList.toggle("poison-explain-mode", poisonExplainMode);
     if (poisonExplainBtn) poisonExplainBtn.setAttribute("aria-pressed", poisonExplainMode ? "true" : "false");
@@ -213,33 +250,37 @@
       const card = document.createElement("article");
       card.className = "poison-player";
       if (player.player_id === view.you) card.classList.add("is-self");
-      if (player.player_id === view.current_turn) card.classList.add("is-current");
+      if (player.player_id === view.current_turn) {
+        card.classList.add("is-current");
+        card.setAttribute("aria-current", "true");
+      }
 
       const heading = document.createElement("div");
       heading.className = "poison-player-heading";
       const name = document.createElement("strong");
       name.textContent = player.name || player.player_id;
+      poisonAddTip(name, `${name.textContent}${player.is_bot ? " · Bot" : ""}`);
       const badges = document.createElement("span");
       badges.className = "poison-player-badges";
-      if (player.player_id === view.dealer_id) badges.appendChild(poisonTextBadge("Dealer"));
+      if (player.player_id === view.dealer_id) badges.appendChild(poisonTextBadge("Dealer", "is-dealer"));
       if (player.player_id === view.current_turn) {
         badges.appendChild(poisonTextBadge(player.player_id === view.you ? "Your turn" : "Turn"));
       }
-      if (player.is_bot) badges.appendChild(poisonTextBadge("Bot"));
-      if (player.player_id === view.you) badges.appendChild(poisonTextBadge("You"));
+      if (player.is_bot) badges.appendChild(poisonTextBadge("Bot", "is-bot"));
+      if (player.player_id === view.you && player.player_id !== view.current_turn) badges.appendChild(poisonTextBadge("You"));
       heading.append(name, badges);
 
       const stats = document.createElement("div");
       stats.className = "poison-player-stats";
       const hand = document.createElement("span");
       hand.textContent = `🃏 ${Number(player.hand_count || 0)}`;
-      hand.title = "Cards in hand";
+      poisonAddTip(hand, `${name.textContent}: ${Number(player.hand_count || 0)} cards in hand (🃏).`);
       const captured = document.createElement("span");
       captured.textContent = `🂠 ${Number(player.captured_count || 0)}`;
-      captured.title = "Captured face-down cards";
+      poisonAddTip(captured, `${name.textContent}: ${Number(player.captured_count || 0)} captured face-down cards (🂠).`);
       const score = document.createElement("span");
       score.textContent = `⚠️ ${Number(player.total_score || 0)}`;
-      score.title = "Total penalty";
+      poisonAddTip(score, `${name.textContent}: ${Number(player.total_score || 0)} total penalty points (⚠️). Lower is better.`);
       stats.append(hand, captured, score);
 
       const state = document.createElement("div");
@@ -261,9 +302,9 @@
     });
   }
 
-  function poisonTextBadge(text) {
+  function poisonTextBadge(text, className = "") {
     const badge = document.createElement("span");
-    badge.className = "poison-player-badge";
+    badge.className = `poison-player-badge ${className}`.trim();
     badge.textContent = text;
     return badge;
   }
@@ -286,6 +327,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "poison-hand-card";
+      button.dataset.poisonCardId = card.id;
       button.dataset.poisonExplanation = "hand";
       button.disabled = !canPlay || poisonPendingAction;
       const penaltyLabel = card.kind === "poison" ? "2 penalty points if captured" : "1 penalty point if captured";
@@ -352,11 +394,13 @@
       const preview = document.createElement("span");
       preview.className = "poison-cauldron-preview";
       if (!selectedCard) {
-        preview.textContent = "Select a card first";
+        preview.textContent = Number(cauldron.total || 0) === Number(view.cauldron_limit || 13)
+          ? "At limit"
+          : `${(cauldron.cards || []).length} cards`;
       } else if (!legalIndices.has(index)) {
         preview.textContent = "Different potion color";
       } else if (outcome && outcome.will_overflow) {
-        preview.textContent = `Overflow ${outcome.new_total} · take ${outcome.captured_count}`;
+        preview.textContent = `${outcome.new_total} · Overflow · take ${outcome.captured_count}`;
       } else if (outcome) {
         preview.textContent = Number(outcome.new_total) === Number(view.cauldron_limit || 13)
           ? `${outcome.new_total}/13 · At limit`
@@ -386,7 +430,7 @@
     chip.className = `poison-score-chip poison-score-${color}${breakdown.immune ? " is-immune" : ""}`;
     const points = Number(breakdown.points || 0);
     chip.textContent = `${meta.emoji} ${Number(breakdown.count || 0)} → ${points}${breakdown.immune ? " 🛡️" : ""}`;
-    chip.title = `${meta.label}: ${breakdown.count || 0} cards, ${points} points${breakdown.immune ? ", majority immunity" : ""}`;
+    poisonAddTip(chip, `${meta.label}: ${breakdown.count || 0} cards, ${points} points${breakdown.immune ? ", majority immunity" : ""}`);
     return chip;
   }
 
@@ -431,6 +475,7 @@
       const name = document.createElement("strong");
       name.textContent = player.name || player.player_id;
       const totals = document.createElement("span");
+      poisonAddTip(name, name.textContent);
       totals.textContent = `Round +${Number(result.round_score ?? player.round_score ?? 0)} · Total ${Number(result.total_score ?? player.total_score ?? 0)}`;
       heading.append(name, totals);
 
@@ -469,7 +514,7 @@
     }
     if (view.current_turn === view.you) {
       if (poisonSelectedCardId) {
-        poisonStatus.textContent = "Choose one highlighted cauldron. Tap open space to cancel your card selection.";
+        poisonStatus.textContent = "Choose a cauldron. Tap blank space to cancel.";
       } else {
         poisonStatus.textContent = "Your turn — choose a card, then choose a cauldron.";
       }
@@ -497,17 +542,25 @@
   }
 
   function poisonRenderInteractive(view) {
+    const focusedCardId = document.activeElement?.dataset.poisonCardId;
     poisonRenderHand(view);
     poisonRenderCauldrons(view);
     poisonRenderSummary(view);
     poisonRenderStatus(view);
     poisonRefreshExplainTargets();
+    if (focusedCardId && poisonHand) {
+      const focusedCard = Array.from(poisonHand.querySelectorAll("[data-poison-card-id]"))
+        .find((button) => button.dataset.poisonCardId === focusedCardId);
+      focusedCard?.focus({ preventScroll: true });
+    }
   }
 
   function poisonRenderGameState(data) {
     const view = data && data.view;
     if (!view) return;
     poisonView = view;
+    poisonHideTip();
+    if (poisonPanel) poisonPanel.dataset.phase = view.phase;
     poisonPendingAction = false;
     if (poisonPendingTimer) window.clearTimeout(poisonPendingTimer);
     poisonPendingTimer = null;
@@ -523,8 +576,14 @@
     }
     if (poisonRoundLabel) poisonRoundLabel.textContent = view.round_number ?? "-";
     if (poisonTotalRoundsLabel) poisonTotalRoundsLabel.textContent = view.total_rounds ?? "-";
-    if (poisonDealerLabel) poisonDealerLabel.textContent = poisonPlayerName(view, view.dealer_id);
-    if (poisonTurnLabel) poisonTurnLabel.textContent = view.current_turn ? poisonPlayerName(view, view.current_turn) : "Review";
+    if (poisonDealerLabel) {
+      poisonDealerLabel.textContent = poisonPlayerName(view, view.dealer_id);
+      poisonAddTip(poisonDealerLabel, `Dealer: ${poisonDealerLabel.textContent}`);
+    }
+    if (poisonTurnLabel) {
+      poisonTurnLabel.textContent = view.current_turn ? poisonPlayerName(view, view.current_turn) : "Review";
+      poisonAddTip(poisonTurnLabel, `Turn: ${poisonTurnLabel.textContent}`);
+    }
 
     poisonRenderPlayers(view);
     poisonRenderInteractive(view);
@@ -532,6 +591,9 @@
   }
 
   function poisonClearState() {
+    poisonHideTip();
+    poisonSuppressExplainClick = false;
+    if (poisonPanel) delete poisonPanel.dataset.phase;
     poisonView = null;
     poisonSelectedCardId = null;
     poisonPendingAction = false;
@@ -551,6 +613,8 @@
   function poisonShowHeaderActions(show) {
     if (poisonHeaderActions) poisonHeaderActions.style.display = show ? "flex" : "none";
     if (!show) {
+      poisonHideTip();
+      poisonSuppressExplainClick = false;
       poisonSelectedCardId = null;
       poisonSetExplainMode(false);
       poisonSetModal(poisonHelpModal, false);
@@ -575,7 +639,10 @@
     });
   }
   if (poisonHelpBtn) {
-    poisonHelpBtn.addEventListener("click", () => poisonSetModal(poisonHelpModal, true));
+    poisonHelpBtn.addEventListener("click", () => {
+      poisonHideTip();
+      poisonSetModal(poisonHelpModal, true);
+    });
   }
   if (poisonExplainBtn) {
     poisonExplainBtn.addEventListener("click", () => poisonSetExplainMode(!poisonExplainMode));
@@ -598,6 +665,12 @@
   document.addEventListener(
     "click",
     (event) => {
+      if (poisonSuppressExplainClick) {
+        poisonSuppressExplainClick = false;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
       if (!poisonExplainMode || typeof currentGameType === "undefined" || currentGameType !== "poison") return;
       const button = event.target.closest("button");
       if (!button) return;
@@ -617,16 +690,41 @@
   document.addEventListener(
     "pointerdown",
     (event) => {
+      poisonSuppressExplainClick = false;
       if (!poisonExplainMode || typeof currentGameType === "undefined" || currentGameType !== "poison") return;
+      if (!event.isPrimary || event.button !== 0 || !poisonPanel?.contains(event.target)) return;
       const target = poisonFindDisabledExplainTargetAtPoint(event.clientX, event.clientY);
       if (!target) return;
-      event.preventDefault();
       event.stopPropagation();
-      poisonShowExplanation(target.dataset.poisonExplanation);
-      poisonSetExplainMode(false);
+      poisonExplainGesture = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, target, moved: false };
     },
     true
   );
+
+  document.addEventListener("pointermove", (event) => {
+    if (!poisonExplainGesture || poisonExplainGesture.pointerId !== event.pointerId) return;
+    if (Math.hypot(event.clientX - poisonExplainGesture.startX, event.clientY - poisonExplainGesture.startY) > 10) {
+      poisonExplainGesture.moved = true;
+    }
+  }, true);
+
+  document.addEventListener("pointerup", (event) => {
+    const gesture = poisonExplainGesture;
+    poisonExplainGesture = null;
+    if (!poisonExplainMode || !gesture || gesture.pointerId !== event.pointerId || gesture.moved) return;
+    if (Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) > 10) return;
+    event.preventDefault();
+    event.stopPropagation();
+    poisonSuppressExplainClick = true;
+    poisonShowExplanation(gesture.target.dataset.poisonExplanation);
+    poisonSetExplainMode(false);
+  }, true);
+
+  document.addEventListener("pointercancel", () => { poisonExplainGesture = null; }, true);
+
+  document.addEventListener("keydown", () => {
+    poisonSuppressExplainClick = false;
+  }, true);
 
   document.addEventListener("pointerdown", (event) => {
     if (
@@ -646,6 +744,7 @@
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
+    poisonHideTip();
     if (poisonExplainMode) poisonSetExplainMode(false);
     if (poisonSelectedCardId) {
       poisonSelectedCardId = null;
@@ -658,6 +757,23 @@
       poisonSetModal(poisonExplainModal, false);
     }
   });
+
+  if (poisonPanel) {
+    poisonPanel.addEventListener("pointerover", (event) => {
+      if (event.pointerType === "mouse") poisonShowTip(event.target.closest("[data-poison-tip]"));
+    });
+    poisonPanel.addEventListener("pointerout", (event) => {
+      if (event.target.closest("[data-poison-tip]")) poisonHideTip();
+    });
+    poisonPanel.addEventListener("focusin", (event) => poisonShowTip(event.target.closest("[data-poison-tip]")));
+    poisonPanel.addEventListener("focusout", poisonHideTip);
+    poisonPanel.addEventListener("click", (event) => {
+      const target = event.target.closest("[data-poison-tip]");
+      if (target) poisonShowTip(target, true);
+    });
+  }
+  window.addEventListener("resize", poisonHideTip);
+  window.addEventListener("scroll", poisonHideTip, true);
 
   window.clearPoisonState = poisonClearState;
   window.renderPoisonGameState = poisonRenderGameState;

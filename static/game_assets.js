@@ -1029,14 +1029,14 @@ const GAME_ASSETS = {
   },
   "poison": {
     "scripts": [
-      "/static/games/poison.js?v=app_v1"
+      "/static/games/poison.js?v=app_v2"
     ],
     "styles": [],
     "panel": "poisonPanel",
     "panelTitle": "☠️ 毒药",
     "header": "showPoisonHeaderActions",
-    "markup": "/static/games/poison.html?v=2",
-    "styleFragments": "/static/games/poison.css?v=3"
+    "markup": "/static/games/poison.html?v=3",
+    "styleFragments": "/static/games/poison.css?v=4"
   },
   "bohnanza_dice": {
     "scripts": [
@@ -1432,9 +1432,9 @@ const GAME_ASSETS = {
     "header": "showMachiKoroHeaderActions"
   },
   "bag_of_chips": {
-    "scripts": ["/static/games/bag_of_chips.js?v=2"],
-    "styles": ["/static/games/bag_of_chips.css?v=1"],
-    "markup": "/static/games/bag_of_chips.html?v=1",
+    "scripts": ["/static/games/bag_of_chips.js?v=3"],
+    "styles": ["/static/games/bag_of_chips.css?v=2"],
+    "markup": "/static/games/bag_of_chips.html?v=2",
     "panel": "bagOfChipsPanel",
     "panelTitle": "来包洋芋片",
     "header": "showBagOfChipsHeaderActions"

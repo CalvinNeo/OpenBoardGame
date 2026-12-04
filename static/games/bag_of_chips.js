@@ -9,7 +9,7 @@
     gameId: GAME_ID,
     title: { zh: "来包洋芋片", en: "Bag of Chips" },
     basic: {
-      win: { zh: "完成目标牌来争夺奖励(🏅)，率先达到 4 枚时比较奖励总数，最多者获胜，双人局改为 3 枚。", en: "Complete objectives to earn rewards (🏅). Reaching four triggers the final ranking by rewards, with a target of three in a two-player game." },
+      win: { zh: "完成目标牌来争夺奖励(🏅)，达到 4 枚时比较奖励总数，双人局改为 3 枚，特殊加分牌(★)达成则直接赢得整局。", en: "Earn rewards (🏅) from objectives. Four rewards trigger the final ranking, or three with two players. A completed special positive objective (★) wins the whole match immediately." },
       turn: { zh: "每轮拿 6 张目标牌，在揭出 5 片、4 片薯片后分别弃 2 张、1 张，再揭 3 片后将剩余牌分成两张加分和一张扣分。", en: "Start with six objectives. After five chips discard two cards, after four more discard one, and after three more assign two positive cards and one negative card." },
       key: { zh: "所有人共用桌上的薯片，用已经出现的颜色和袋中剩余数量判断目标，在最后两片揭晓前留下最有利的组合。", en: "Everyone uses the same chips. Read the colors already drawn and their remaining supply to keep the best combination before the final two chips appear." }
     },
@@ -23,8 +23,8 @@
         en: "<p>Each color: all five colors meet the minimum. At least: every listed color meets its minimum. Equal: both colors have equal counts, including zero against zero. Last chip: chip 14 has the named color. None: that color is absent from the 14 chips. Per chip: multiply the printed value by that color’s count. More than: the left color strictly outnumbers the right.</p><p>All objectives use the final shared set of 14 chips, not personal chips or individual draw groups. An unmet objective is worth zero, even on the negative side. Per-chip values are multiplied before applying their sign. A card’s printed points are conditional, not guaranteed.</p>"
       } },
       { id: "scoring", label: { zh: "得分与特殊牌", en: "Scoring & special" }, html: {
-        zh: "<p>两张加分牌的分数减去一张扣分牌的分数就是本轮得分，可以是负数。三至六人局，第一名获 2 枚奖励(🏅)，第二名获 1 枚。并列第一各获 2 枚且无人获得第二名奖励，并列第二各获 1 枚。双人局只有第一名获 1 枚，并列时两人各得 1 枚。</p><p>特殊牌要求醋味(🟣)比原味(🟡)多。放在加分侧且达成会立刻赢得整局，放在扣分侧且达成则输掉本轮，不能获得奖励。没有达成就没有效果。</p><p>三至六人局达到 4 枚、双人局达到 3 枚后，奖励最多者赢。奖励相同则比较刚结束一轮的分数，如果仍然相同就再玩一轮。每位玩家的三张牌、是否达成、加扣分及奖励变化都在结算中公开。</p>",
-        en: "<p>Your round score is the two positive objectives minus the negative objective and may be below zero. With three to six players, first place gets two rewards (🏅) and second gets one. Tied first places each get two with no second-place reward. Tied second places each get one. With two players, only first place gets one reward, and a tie gives one to each.</p><p>The special objective requires more Vinegar (🟣) than Original (🟡). Completing it on the positive side immediately wins the game. Completing it on the negative side loses the round and makes you ineligible for rewards. If unmet, it has no effect.</p><p>At four rewards, or three with two players, most rewards wins. Break a reward tie using the last round’s score. If still tied, play another round. Settlement reveals all three objectives, their success, signed points, and reward changes for every player.</p>"
+        zh: "<p>两张加分牌的分数减去一张扣分牌的分数就是本轮得分，可以是负数。三至六人局，第一名获 2 枚奖励(🏅)，第二名获 1 枚。并列第一各获 2 枚且无人获得第二名奖励，并列第二各获 1 枚。双人局只有第一名获 1 枚，并列时两人各得 1 枚。</p><p>特殊牌(★)要求醋味(🟣)比原味(🟡)多。放在加分侧且达成会立刻赢得整局，放在扣分侧且达成则输掉本轮，不能获得奖励。没有达成就没有效果。</p><p>三至六人局达到 4 枚、双人局达到 3 枚后，奖励最多者赢。因此多人局连赢两轮就能结束，并不是固定玩若干轮。奖励相同则比较刚结束一轮的分数，如果仍然相同就再玩一轮。结束时会显示触发原因，Match review 可以切换查看每轮薯片、目标达成依据、加扣分和奖励累计。</p>",
+        en: "<p>Your round score is the two positive objectives minus the negative objective and may be below zero. With three to six players, first place gets two rewards (🏅) and second gets one. Tied first places each get two with no second-place reward. Tied second places each get one. With two players, only first place gets one reward, and a tie gives one to each.</p><p>The special objective (★) requires more Vinegar (🟣) than Original (🟡). Completing it on the positive side immediately wins the game. Completing it on the negative side loses the round and makes you ineligible for rewards. If unmet, it has no effect.</p><p>At four rewards, or three with two players, most rewards wins. Two round wins can therefore finish a multiplayer match. There is no fixed number of rounds. Break a reward tie using the last round’s score. If still tied, play another round. The outcome explains the ending, and Match review lets you revisit each round’s chips, objective evidence, signed points, and reward progression.</p>"
       } }
     ]
   };
@@ -54,6 +54,7 @@
     let tooltipTimer = null;
     let press = null;
     let suppressClick = false;
+    let reviewRound = null;
     const explanations = {
       rewards: "Rewards (🏅) determine the winner. First/second receive 2/1, with no second reward when first is tied. With two players only first gets 1. The target is 4 rewards, or 3 with two players. Reward ties use the final round score, and a remaining tie adds a round.",
       bag: "All players use the same 25-chip bag: Original (🟡) ×7, Cheese (🟠) ×6, Barbecue (🔴) ×5, Onion (🟢) ×4, Vinegar (🟣) ×3. Exactly fourteen chips are drawn each round. Unseen chips remain private.",
@@ -62,7 +63,9 @@
       reveal: "The thirteenth chip has appeared and assignments are public. After all players acknowledge, reveal chip fourteen, which alone determines Last chip objectives.",
       next: "Acknowledge the current score breakdown. The next round starts only after every player confirms. No additional confirmation dialog is needed.",
       end: "Confirm the final itemized results. Play Again is available only when everyone has confirmed.",
-      again: "Start a fresh game with the same players after every player has confirmed the final scores."
+      again: "Start a fresh game with the same players after every player has confirmed the final scores.",
+      outcome: "The outcome explains whether rewards, a final-round tiebreak or a special positive objective ended the match.",
+      review: "Revisit a completed round without changing the game. The review shows that round's shared chips, the final chip, each revealed objective, score calculation and rewards before and after. Unrevealed hands and discarded objectives stay private. Previous saves may not contain chip snapshots."
     };
     const help = window.obgCreateHelp(HELP);
     const explain = window.obgCreateExplain({ gameId: GAME_ID, attribute: "data-boc-explain", explanations: explanations,
@@ -84,7 +87,7 @@
       tooltip.classList.remove("hidden");
       const rect = node.getBoundingClientRect();
       const box = tooltip.getBoundingClientRect();
-      tooltip.style.left = `${Math.max(12, Math.min(innerWidth - box.width - 12, rect.left))}px`;
+      tooltip.style.left = `clamp(12px, ${Math.max(12, rect.left)}px, calc(100vw - ${box.width}px - 12px))`;
       tooltip.style.top = `${Math.max(12, Math.min(innerHeight - box.height - 12, rect.bottom + 7))}px`;
       tooltipTimer = setTimeout(hideTooltip, 3000);
     }
@@ -128,9 +131,9 @@
       if (!view) return;
       byId("Lobby").classList.add("hidden");
       byId("Table").classList.remove("hidden");
-      byId("Round").textContent = `ROUND ${view.round} · ${view.stage === "discard" || view.stage === "place" ? `DRAW ${view.phase} / 4` : "FINAL DRAW"}`;
-      byId("Target").textContent = `🏅 First to ${view.target}`;
-      byId("Target").dataset.bocTip = `Rewards (🏅): reach ${view.target} to trigger the final ranking. Most rewards wins, then last round score breaks ties.`;
+      byId("Round").textContent = `ROUND ${view.round} · ${view.winners.length ? "MATCH ENDED" : view.stage === "discard" || view.stage === "place" ? `DRAW ${view.phase} / 4` : "FINAL DRAW"}`;
+      byId("Target").textContent = `🏅 Target ${view.target}`;
+      byId("Target").dataset.bocTip = `Rewards (🏅): reach ${view.target} to trigger the final ranking. Most rewards wins, then last round score breaks ties. A completed special positive objective (★) wins immediately.`;
       byId("Bag").textContent = `${view.bag_count} left in bag`;
       byId("Bag").dataset.bocTip = explanations.bag;
       const slices = [view.drawn.slice(0, 5), view.drawn.slice(5, 9), view.drawn.slice(9, 12), view.drawn.slice(12)];
@@ -156,32 +159,117 @@
       }).join("");
       const waiting = view.players.filter((entry) => ["discard", "place"].includes(view.stage) ? !entry.submitted : !entry.ready);
       byId("Waiting").textContent = view.stage === "game_over" ? "Game complete" : `${waiting.length} ${["discard", "place"].includes(view.stage) ? "choosing" : "to review"}`;
+      const outcome = byId("Outcome");
+      outcome.classList.toggle("hidden", !view.winners.length);
+      explanations.outcome = view.summary ? roundReason(view.summary) : "The match has not ended yet.";
+      outcome.innerHTML = view.winners.length ? `<strong>Why the match ended · Round ${view.round}</strong><p>${escape(explanations.outcome)}</p><button type="button" data-boc-review-open data-boc-explain="review">Review ${view.history.length} completed round${view.history.length === 1 ? "" : "s"}</button>` : "";
       renderResults();
-      const journalOpen = panel.querySelector(".boc-journal").open;
-      byId("History").innerHTML = view.history.length ? view.history.map((round) => `<p><strong>Round ${round.round}</strong> · ${round.rows.map((row) => `${escape(row.name)}: ${row.lost ? "lost" : row.score} (+${row.awarded} 🏅)`).join(" · ")}</p>`).join("") : "<p>No completed rounds yet.</p>";
-      panel.querySelector(".boc-journal").open = journalOpen;
+      renderHistory();
       renderSelection();
+    }
+
+    function roundChips(round) {
+      if (Array.isArray(round.drawn)) return round.drawn;
+      return round.round === view.round && view.summary?.round === round.round ? view.drawn : null;
+    }
+
+    function roundWinners(round) {
+      return round.winners || (round.round === view.summary?.round ? view.winners : []);
+    }
+
+    function roundReason(round) {
+      const winners = roundWinners(round);
+      const target = round.target || view.target;
+      const winningRows = round.rows.filter((row) => winners.includes(row.player_id));
+      if (winningRows.length) {
+        const winnerNames = winningRows.map((row) => row.name).join(", ");
+        if (round.instant || round.end_reason === "special_objective") {
+          const chips = roundChips(round);
+          const evidence = chips ? ` (${chips.filter((color) => color === "purple").length} > ${chips.filter((color) => color === "yellow").length})` : "";
+          return `${winnerNames} completed the special positive objective: 🟣 > 🟡${evidence}. This wins the whole match immediately, without needing ${target} rewards (🏅).`;
+        }
+        const winner = winningRows[0];
+        const leaders = round.rows.filter((row) => row.rewards === winner.rewards);
+        if (leaders.length > 1) {
+          return `${winner.name} wins the final-round tiebreak. Rewards are tied at ${winner.rewards} (🏅), meeting the target of ${target}. Final-round results: ${leaders.map((row) => `${row.name}: ${row.lost ? "lost round" : `${row.score} pts`}`).join(" · ")}. Earlier round scores are not added together.`;
+        }
+        return `${winner.name} reached ${winner.rewards} rewards (🏅), meeting the target of ${target}. This round: ${winner.rewards_before ?? winner.rewards - winner.awarded} + ${winner.awarded} = ${winner.rewards}. ${round.rows.length === 2 ? "With two players, first place earns 1 reward per round." : "First place earns 2 rewards per round, so two round wins can finish the match."}`;
+      }
+      const bestRewards = Math.max(...round.rows.map((row) => row.rewards));
+      return bestRewards >= target ? `The leaders remain tied on rewards and the final-round result. Another round is needed to decide the winner.` : `The reward target is ${target} (🏅). The highest total is ${bestRewards}, so the match continues after everyone reviews.`;
+    }
+
+    function rewardReason(row, round) {
+      if (row.lost) return "Special negative met · no round reward";
+      if (round.instant) return "Special positive ended the match · no round rewards awarded";
+      const eligible = round.rows.filter((entry) => !entry.lost);
+      const firstScore = Math.max(...eligible.map((entry) => entry.score));
+      const firstCount = eligible.filter((entry) => entry.score === firstScore).length;
+      if (row.score === firstScore) return firstCount > 1 ? "Tied first place" : "First place";
+      if (firstCount > 1) return "Tied first places · no second-place reward";
+      if (row.awarded) return eligible.filter((entry) => entry.score === row.score).length > 1 ? "Tied second place" : "Second place";
+      return "Outside the rewarded places";
+    }
+
+    function cardEvidence(item, chips) {
+      if (!chips) return "Chip snapshot unavailable in this older save.";
+      const card = item.card;
+      const counts = Object.fromEntries(Object.keys(symbols).map((color) => [color, chips.filter((chip) => chip === color).length]));
+      if (card.kind === "last") return `14th chip: ${colorName(chips[chips.length - 1])}`;
+      const colors = card.kind === "each" ? Object.keys(symbols) : card.kind === "minimum" ? Object.keys(card.needs) : card.colors;
+      return `Observed: ${colors.map((color) => `${symbols[color]} ${counts[color]}`).join(" · ")}`;
+    }
+
+    function resultRows(round) {
+      const chips = roundChips(round);
+      return round.rows.map((row, rowIndex) => {
+        const cards = row.cards.map((item) => {
+          const key = `result${round.round}_${rowIndex}_${item.card.id}`;
+          const evidence = cardEvidence(item, chips);
+          const status = item.skipped ? "0 · skipped" : item.success ? item.card.special ? item.negative ? "LOSE ROUND" : "WIN MATCH" : `${item.points > 0 ? "+" : ""}${item.points}` : "0 · unmet";
+          explanations[key] = `${row.name}. ${cardText(item.card).detail} ${item.negative ? "Negative objective." : "Positive objective."} ${evidence}. ${item.skipped ? "Not scored because the special negative objective lost this round." : item.success ? item.card.special ? item.negative ? "Completed: loses the round." : "Completed: wins the game." : `Completed: ${item.points} points.` : "Not completed: zero points."}`;
+          const multiplication = item.card.kind === "per" && item.success && !item.skipped && chips ? ` · ${item.negative ? "−" : ""}${chips.filter((color) => color === item.card.colors[0]).length} × ${item.card.points} = ${item.points} pts` : "";
+          return `<div class="boc-result-card ${item.success && !item.skipped ? "" : "is-miss"}" data-boc-explain="${key}" data-boc-tip="${escape(explanations[key])}" tabindex="0"><span>${item.negative ? "−" : "+"} ${escape(cardText(item.card).formula)} · ${escape(cardText(item.card).text)}<small>${escape(evidence + multiplication)}</small></span><strong>${status}</strong></div>`;
+        }).join("");
+        const negative = row.cards.find((item) => item.negative);
+        const equation = row.lost ? "Special negative met · positive objectives skipped" : row.cards.some((item) => item.success && !item.negative && item.card.special) ? "Special positive met · instant match win" : `${row.cards.filter((item) => !item.negative).map((item) => item.points).join(" + ")} − ${Math.abs(negative?.points || 0)} = ${row.score} pts`;
+        const rewardsBefore = row.rewards_before ?? row.rewards - row.awarded;
+        return `<div class="boc-result-row ${row.player_id === view.you ? "is-you" : ""}"><div class="boc-result-heading"><strong>${escape(row.name)}${row.player_id === view.you ? " · You" : ""}</strong><span>${row.lost ? "Lost round" : `${row.score} pts`} · +${row.awarded} 🏅</span></div><div class="boc-result-cards">${cards}</div><p class="boc-score-equation">${escape(equation)}</p><p class="boc-reward-change">${escape(rewardReason(row, round))} · 🏅 ${rewardsBefore} → <strong>${row.rewards}</strong> / ${round.target || view.target}</p></div>`;
+      }).join("");
+    }
+
+    function renderHistory() {
+      const history = byId("History");
+      const scrollTop = history.querySelector(".boc-review-body")?.scrollTop || 0;
+      if (!view.history.length) { history.innerHTML = "<p>No completed rounds yet.</p>"; reviewRound = null; return; }
+      let index = view.history.findIndex((round) => round.round === reviewRound);
+      if (index < 0) index = view.history.length - 1;
+      const round = view.history[index];
+      const chips = roundChips(round);
+      const spread = chips ? `<div class="boc-review-chips" aria-label="Chips in reveal order">${chips.map((color, chipIndex) => `<span class="boc-chip boc-${escape(color)}${chipIndex === 13 ? " is-last" : ""}" data-boc-tip="${escape(`Chip ${chipIndex + 1}: ${colorName(color)}${chipIndex === 13 ? " · Last chip" : ""}`)}" tabindex="0" aria-label="${escape(`Chip ${chipIndex + 1}: ${colorName(color)}`)}"></span>`).join("")}</div><p class="boc-review-counts">${Object.keys(symbols).map((color) => `${symbols[color]} ${chips.filter((chip) => chip === color).length}`).join(" · ")}<br>14th / last chip: ${escape(colorName(chips[chips.length - 1]))}</p>` : "<p>Chip snapshot unavailable in this older save. Saved scores and rewards are still shown.</p>";
+      history.innerHTML = `<div class="boc-review-controls"><button type="button" data-boc-review-step="-1" data-boc-explain="review" ${index ? "" : "disabled"}>Previous</button><label for="bagOfChipsReviewRound">Round <select id="bagOfChipsReviewRound" data-boc-explain="review">${view.history.map((entry) => `<option value="${entry.round}" ${entry.round === round.round ? "selected" : ""}>${entry.round}${roundWinners(entry).length ? " · Final" : ""}</option>`).join("")}</select></label><button type="button" data-boc-review-step="1" data-boc-explain="review" ${index < view.history.length - 1 ? "" : "disabled"}>Next</button></div><div class="boc-review-body" aria-live="polite"><h3>Round ${round.round} · ${roundWinners(round).length ? "Match ended" : "Round review"}</h3><p>${escape(roundReason(round))}</p>${spread}${resultRows(round)}</div>`;
+      history.querySelector(".boc-review-body").scrollTop = scrollTop;
     }
 
     function renderResults() {
       const results = byId("Results");
       results.classList.toggle("hidden", !view.summary);
       if (!view.summary) { results.innerHTML = ""; return; }
-      view.summary.rows.forEach((row) => row.cards.forEach((item) => {
-        explanations[`result${item.card.id}`] = `${row.name}. ${cardText(item.card).detail} ${item.negative ? "Negative objective." : "Positive objective."} ${item.skipped ? "Not scored because the special negative objective lost this round." : item.success ? item.card.special ? item.negative ? "Completed: loses the round." : "Completed: wins the game." : `Completed: ${item.points} points.` : "Not completed: zero points."}`;
-      }));
       const winners = view.players.filter((player) => view.winners.includes(player.player_id)).map((player) => player.name).join(", ");
-      const rows = view.summary.rows.map((row) => `<div class="boc-result-row ${row.player_id === view.you ? "is-you" : ""}"><div class="boc-result-heading"><strong>${escape(row.name)}${row.player_id === view.you ? " · You" : ""}</strong><span data-boc-tip="${escape(`${row.awarded} rewards (🏅) earned this round. Total: ${row.rewards}.`)}" tabindex="0">${row.lost ? "Lost round" : `${row.score} pts`} · +${row.awarded} 🏅</span></div><div class="boc-result-cards">${row.cards.map((item) => `<div class="boc-result-card ${item.success && !item.skipped ? "" : "is-miss"}" data-boc-explain="result${item.card.id}" data-boc-tip="${escape(explanations[`result${item.card.id}`])}" tabindex="0"><span>${item.negative ? "−" : "+"} ${escape(cardText(item.card).formula)} · ${escape(cardText(item.card).text)}</span><strong>${item.skipped ? "0 · skipped" : item.success ? item.card.special ? item.negative ? "LOSE" : "WIN" : `${item.points > 0 ? "+" : ""}${item.points}` : "0 · unmet"}</strong></div>`).join("")}</div></div>`).join("");
       const action = view.stage === "round_over" ? "next_round" : view.stage === "final_review" ? "confirm_end" : "play_again";
       const key = action === "next_round" ? "next" : action === "confirm_end" ? "end" : "again";
       const label = action === "next_round" ? "Next Round" : action === "confirm_end" ? "Confirm final scores" : "Play Again";
-      results.innerHTML = `<h3>${winners ? `${escape(winners)} wins${view.summary.instant ? " · special objective!" : "!"}` : `Round ${view.round} · the crunch count`}</h3><p>${winners ? "Final scores · review every objective below." : "Two positives − one negative = your round score."}</p>${rows}<button type="button" data-boc-do="${action}" data-boc-explain="${key}" ${can(action) ? "" : "disabled"}>${me()?.ready && action !== "play_again" ? "Waiting for table…" : label}</button>`;
+      results.innerHTML = `<h3>${winners ? `${escape(winners)} · ${view.winners.length > 1 ? "Winners" : "Winner"}` : `Round ${view.round} · the crunch count`}</h3><p>${winners ? "Final round scores · use Match review to revisit earlier rounds." : escape(roundReason(view.summary))}</p>${resultRows(view.summary)}<button type="button" data-boc-do="${action}" data-boc-explain="${key}" ${can(action) ? "" : "disabled"}>${me()?.ready && action !== "play_again" ? "Waiting for table…" : label}</button>`;
     }
 
     function renderState(data) {
       if (data?.game_type !== GAME_ID || !data.view) return;
       if (typeof currentRoomState !== "undefined" && currentRoomState?.room_id && data.room_id !== currentRoomState.room_id) return;
       const nextSignature = JSON.stringify([data.room_id, data.view.round, data.view.step, data.view.you]);
+      if (activeRoom !== data.room_id || data.view.history.length < (view?.history.length || 0)) {
+        reviewRound = null;
+        panel.querySelector(".boc-journal").open = false;
+      }
       if (signature !== nextSignature || data.view.players.find((player) => player.player_id === data.view.you)?.submitted) selected = [];
       signature = nextSignature;
       activeRoom = data.room_id;
@@ -197,6 +285,8 @@
         view = null;
         selected = [];
         signature = "";
+        reviewRound = null;
+        panel.querySelector(".boc-journal").open = false;
         inFlight = false;
         clearTimeout(requestTimer);
         hideTooltip();
@@ -213,6 +303,27 @@
     panel.addEventListener("pointercancel", () => { suppressClick = true; press = null; });
     panel.addEventListener("click", (event) => {
       if (suppressClick) { suppressClick = false; return; }
+      if (event.target.closest("[data-boc-review-open]")) {
+        panel.querySelector(".boc-journal").open = true;
+        panel.querySelector(".boc-journal").scrollIntoView({ block: "start", behavior: "smooth" });
+        byId("ReviewRound")?.focus({ preventScroll: true });
+        return;
+      }
+      const reviewStep = event.target.closest("[data-boc-review-step]");
+      if (reviewStep && !reviewStep.disabled) {
+        const current = Number(byId("ReviewRound").value);
+        const index = view.history.findIndex((round) => round.round === current) + Number(reviewStep.dataset.bocReviewStep);
+        if (view.history[index]) {
+          reviewRound = view.history[index].round;
+          hideTooltip();
+          byId("History").querySelector(".boc-review-body").scrollTop = 0;
+          renderHistory();
+          explain.refresh();
+          const nextControl = panel.querySelector(`[data-boc-review-step="${reviewStep.dataset.bocReviewStep}"]`);
+          (nextControl.disabled ? byId("ReviewRound") : nextControl).focus({ preventScroll: true });
+        }
+        return;
+      }
       if (event.target.closest("#bagOfChipsCommitBtn")) { send(view.stage, selected.slice()); return; }
       if (event.target.closest("#bagOfChipsCancelBtn")) { selected = []; renderSelection(); return; }
       const action = event.target.closest("[data-boc-do]");
@@ -230,6 +341,15 @@
       const tip = event.target.closest("[data-boc-tip]");
       if (tip && !tip.closest("button")) { showTooltip(tip); return; }
       if (!event.target.closest("button, summary, details, .boc-confirm")) { selected = []; renderSelection(); }
+    });
+    panel.addEventListener("change", (event) => {
+      if (event.target.id !== "bagOfChipsReviewRound") return;
+      reviewRound = Number(event.target.value);
+      hideTooltip();
+      byId("History").querySelector(".boc-review-body").scrollTop = 0;
+      renderHistory();
+      explain.refresh();
+      byId("ReviewRound").focus({ preventScroll: true });
     });
     panel.addEventListener("pointerover", (event) => {
       const node = event.target.closest("[data-boc-tip]");

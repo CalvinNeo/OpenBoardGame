@@ -22,7 +22,7 @@ async function layout(page, label) {
         bad.push(`overflow: ${node.className} ${node.scrollWidth}/${node.clientWidth}`);
       }
     }
-    for (const selector of ['.boc-hand', '.boc-draws', '.boc-draw-chips', '.boc-players', '.boc-counts', '.boc-result-heading', '.boc-result-card']) {
+    for (const selector of ['.boc-hand', '.boc-draws', '.boc-draw-chips', '.boc-players', '.boc-counts', '.boc-result-heading', '.boc-result-card', '.boc-review-controls', '.boc-review-chips']) {
       for (const container of document.querySelectorAll(selector)) {
         const boxes = [...container.children].map(node => node.getBoundingClientRect()).filter(box => box.width && box.height);
         for (let first = 0; first < boxes.length; first += 1) {
@@ -179,36 +179,98 @@ async function choose(page, amount, preserveSpecial = true) {
     await host.waitForFunction(() => lastGameStatePayload.view.summary);
     const summary = await host.evaluate(() => structuredClone(lastGameStatePayload));
     assert.equal(summary.view.drawn.length, 14);
-    assert.equal(await host.locator('.boc-result-card').count(), 6);
+    assert.equal(await host.locator('#bagOfChipsResults .boc-result-card').count(), 6);
+    assert.deepEqual(summary.view.summary.drawn, summary.view.drawn);
+    assert.match(await host.locator('#bagOfChipsResults .boc-reward-change').first().innerText(), /0 →/);
     for (const width of widths) {
       await host.setViewportSize({ width, height: 900 });
       await layout(host, `results-${width}`);
       await host.screenshot({ path: `${output}/results-${width}.png`, fullPage: true });
     }
     await host.locator('#bagOfChipsExplainBtn').click();
-    await host.locator('.boc-result-card').first().click();
+    await host.locator('#bagOfChipsResults .boc-result-card').first().click();
     assert.match(await host.locator('dialog[open]').innerText(), /Negative objective|Positive objective/);
     await host.keyboard.press('Escape');
 
     const fixtures = JSON.parse(execFileSync('python3', ['-c', `
-import json
+import copy,json
 from game.bag_of_chips import BagOfChipsGame,OBJECTIVES,_settle
 from tests.test_bag_of_chips import score_fixture
 state=score_fixture(6)
 for index,meta in enumerate(state['player_meta'].values()): meta['name']='Long player name '+str(index)+' with extra characters'
 _settle(state)
 result=BagOfChipsGame.get_public_view(state,'player-0')
-state['players']['player-0']['rewards']=4
+state=score_fixture(6)
+for index,meta in enumerate(state['player_meta'].values()): meta['name']='Long player name '+str(index)+' with extra characters'
 state['players']['player-0'].update(negative=1,positive=[25,26])
 _settle(state)
+state['round']=2
+state['drawn'].reverse()
+_settle(state)
 final=BagOfChipsGame.get_public_view(state,'player-0')
-print(json.dumps({'result':result,'final':final,'cards':list(OBJECTIVES.values())}))
+legacy=copy.deepcopy(final)
+for summary in [legacy['summary'],*legacy['history']]:
+    for key in ('drawn','target','winners','end_reason'): summary.pop(key)
+    for row in summary['rows']: row.pop('rewards_before')
+state=score_fixture()
+state['drawn']=['purple']*3+['yellow']*2+['orange']*4+['red']*3+['green']*2
+state['players']['player-0'].update(negative=1,positive=[36,25])
+_settle(state)
+special=BagOfChipsGame.get_public_view(state,'player-0')
+state=score_fixture()
+state['players']['player-0'].update(rewards=2,negative=1,positive=[25,26])
+state['players']['player-1']['rewards']=3
+_settle(state)
+tiebreak=BagOfChipsGame.get_public_view(state,'player-0')
+print(json.dumps({'result':result,'final':final,'special':special,'tiebreak':tiebreak,'legacy':legacy,'cards':list(OBJECTIVES.values())}))
 `], { encoding: 'utf8' }));
-    for (const [fixtureName, fixture] of Object.entries({ crowded: fixtures.result, final: fixtures.final })) {
+    for (const [fixtureName, fixture] of Object.entries({ crowded: fixtures.result, final: fixtures.final, special: fixtures.special, tiebreak: fixtures.tiebreak, legacy: fixtures.legacy })) {
       await host.evaluate(view => renderBagOfChipsGameState({ game_type: 'bag_of_chips', room_id: roomId, view }), fixture);
+      if (fixtureName === 'final') assert.match(await host.locator('#bagOfChipsOutcome').innerText(), /two round wins|two round/i);
+      if (fixtureName === 'special') assert.match(await host.locator('#bagOfChipsOutcome').innerText(), /3 > 2.*immediately/);
+      if (fixtureName === 'tiebreak') assert.match(await host.locator('#bagOfChipsOutcome').innerText(), /tiebreak.*tied at 4/s);
       for (const width of widths) {
         await host.setViewportSize({ width, height: 900 });
         await layout(host, `${fixtureName}-${width}`);
+        if (fixture.winners.length) await host.locator('[data-boc-review-open]').click();
+        else await host.locator('.boc-journal summary').click();
+        await layout(host, `review-${fixtureName}-${width}`);
+        if (fixtureName === 'final' || fixtureName === 'special') {
+          await host.locator('.boc-journal').screenshot({ path: `${output}/review-${fixtureName}-${width}.png` });
+          await host.screenshot({ path: `${output}/outcome-${fixtureName}-${width}.png`, fullPage: true });
+        }
+        await host.locator('.boc-journal summary').click();
+      }
+      if (fixtureName === 'final') {
+        await host.locator('[data-boc-review-open]').click();
+        assert.equal(await host.locator('#bagOfChipsReviewRound').inputValue(), '2');
+        assert.match(await host.locator('#bagOfChipsHistory .boc-reward-change').first().innerText(), /2 → 4/);
+        await host.locator('[data-boc-review-step="-1"]').click();
+        assert.equal(await host.locator('#bagOfChipsReviewRound').inputValue(), '1');
+        assert.match(await host.locator('#bagOfChipsHistory .boc-reward-change').first().innerText(), /0 → 2/);
+        assert.equal(await host.locator('#bagOfChipsHistory .boc-chip').count(), 14);
+        assert.match(await host.locator('.boc-review-counts').innerText(), /last chip: Onion/);
+        await host.evaluate(view => renderBagOfChipsGameState({ game_type: 'bag_of_chips', room_id: roomId, view }), fixture);
+        assert.equal(await host.locator('#bagOfChipsReviewRound').inputValue(), '1');
+        await host.locator('#bagOfChipsReviewRound').selectOption('2');
+        assert.match(await host.locator('.boc-review-counts').innerText(), /last chip: Original/);
+        await host.locator('#bagOfChipsExplainBtn').click();
+        await host.locator('[data-boc-review-step="-1"]').click();
+        assert.equal(await host.locator('#bagOfChipsReviewRound').inputValue(), '2');
+        assert.match(await host.locator('dialog[open]').innerText(), /Revisit a completed round/);
+        await host.keyboard.press('Escape');
+        await host.locator('#bagOfChipsExplainBtn').click();
+        await host.locator('#bagOfChipsHistory .boc-result-card').first().click();
+        assert.match(await host.locator('dialog[open]').innerText(), /Observed:/);
+        await host.keyboard.press('Escape');
+        await host.locator('.boc-journal summary').click();
+      }
+      if (fixtureName === 'legacy') {
+        await host.locator('[data-boc-review-open]').click();
+        await host.locator('#bagOfChipsReviewRound').selectOption('1');
+        assert.match(await host.locator('.boc-review-body').innerText(), /snapshot unavailable.*older save/);
+        assert.equal(await host.locator('#bagOfChipsHistory .boc-chip').count(), 0);
+        await host.locator('.boc-journal summary').click();
       }
     }
     for (let offset = 0; offset < fixtures.cards.length; offset += 6) {
@@ -238,14 +300,30 @@ print(json.dumps({'result':result,'final':final,'cards':list(OBJECTIVES.values()
       }
     }
     await host.waitForFunction(() => lastGameStatePayload.view.stage === 'final_review');
+    assert.equal(await host.locator('#bagOfChipsOutcome').isVisible(), true);
+    await host.locator('[data-boc-review-open]').click();
+    const reviewHistory = await host.evaluate(() => structuredClone(lastGameStatePayload.view.history));
+    assert.equal(await host.locator('#bagOfChipsReviewRound option').count(), reviewHistory.length);
+    await host.locator('#bagOfChipsReviewRound').selectOption(String(reviewHistory[0].round));
+    const historyBeforeReview = await host.evaluate(() => JSON.stringify(lastGameStatePayload.view.history));
+    await host.reload();
+    await host.waitForFunction(() => lastGameStatePayload?.view.stage === 'final_review');
+    assert.equal(await host.evaluate(() => JSON.stringify(lastGameStatePayload.view.history)), historyBeforeReview);
+    await host.locator('[data-boc-review-open]').click();
+    await host.locator('#bagOfChipsReviewRound').selectOption(String(reviewHistory[0].round));
+    assert.equal(await host.locator('#bagOfChipsHistory .boc-chip').count(), 14);
+    await host.locator('.boc-journal summary').click();
     assert.equal(await host.locator('[data-boc-do="play_again"]').count(), 0);
     await accept(host, 'confirm_end');
     assert.equal(await host.evaluate(() => lastGameStatePayload.view.game_over), false);
     await accept(guest, 'confirm_end');
     await host.waitForFunction(() => lastGameStatePayload.view.game_over);
+    await host.evaluate(() => setRoomControlsCollapsed(true));
     await accept(host, 'play_again');
     await host.waitForFunction(() => lastGameStatePayload.view.stage === 'discard' && lastGameStatePayload.view.round === 1);
     assert.equal(await host.evaluate(() => lastGameStatePayload.view.history.length), 0);
+    assert.equal(await host.locator('#bagOfChipsOutcome').isVisible(), false);
+    assert.match(await host.locator('#bagOfChipsHistory').textContent(), /No completed rounds yet/);
     await host.evaluate(() => socket.emit('room:create', { name: 'Solo human', game_type: 'bag_of_chips' }));
     await host.waitForFunction(previous => roomSessionReady && roomId !== previous && currentRoomState.status === 'lobby', room);
     await host.evaluate(() => socket.emit('room:add_bot', { name: 'Crunch Bot' }));
@@ -268,7 +346,7 @@ print(json.dumps({'result':result,'final':final,'cards':list(OBJECTIVES.values()
     await accept(host, 'play_again');
     await host.waitForFunction(() => currentRoomState.status === 'in_game' && lastGameStatePayload.view.round === 1);
     assert.deepEqual(errors, []);
-    fs.writeFileSync(`${output}/acceptance.json`, JSON.stringify({ widths, errors, checks: ['lazy load', 'lobby', 'all card types', 'selection cancellation', 'scroll intent', 'private submissions', 'selection preservation', 'Help bilingual tabs', 'Explain disabled controls', 'tooltip timeout', 'reconnect', '13th/14th reveal gate', 'round review', 'six long names', 'final review', 'Play Again', 'live bot game and final room status'] }, null, 2));
+    fs.writeFileSync(`${output}/acceptance.json`, JSON.stringify({ widths, errors, checks: ['lazy load', 'lobby', 'all card types', 'selection cancellation', 'scroll intent', 'private submissions', 'selection preservation', 'Help bilingual tabs', 'Explain disabled controls', 'tooltip timeout', 'reconnect', '13th/14th reveal gate', 'round review', 'six long names', 'reward target outcome', 'special objective outcome', 'tiebreak outcome', 'round review navigation and evidence', 'review Explain', 'review persistence on reconnect', 'older save fallback', 'final review', 'Play Again resets review', 'live bot game and final room status'] }, null, 2));
     console.log('PASS Bag of Chips: four widths, human and bot multiplayer lifecycle, Help/Explain, privacy, touch and reconnect');
   } finally {
     await browser.close();

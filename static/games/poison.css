@@ -28,7 +28,7 @@
 
 .poison-panel {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
   max-width: 100%;
 }
@@ -70,6 +70,11 @@
 .poison-panel h3,
 .poison-rules h3 {
   margin: 0;
+}
+
+.poison-panel h3 {
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .poison-topbar {
@@ -139,12 +144,8 @@
 .poison-activity,
 .poison-summary {
   display: grid;
-  gap: 9px;
-  padding: 12px;
-  border: 1px solid var(--poison-line);
-  border-radius: 14px;
-  background: var(--poison-surface);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  gap: 7px;
+  padding: 0;
 }
 
 .poison-section-heading,
@@ -200,6 +201,7 @@
 
 .poison-player-heading > strong,
 .poison-summary-player-heading > strong {
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -207,6 +209,7 @@
 
 .poison-player-badges {
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 3px;
@@ -222,6 +225,7 @@
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .poison-player-stats {
@@ -354,11 +358,8 @@ button.poison-cauldron.at-limit:not(.will-overflow) {
   flex: 1;
   flex-wrap: wrap;
   gap: 4px;
-  max-height: 137px;
   min-height: 93px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
+  overflow: visible;
 }
 
 .poison-cauldron-empty {
@@ -558,6 +559,9 @@ button.poison-hand-card.is-selected {
 }
 
 .poison-summary {
+  padding: 12px;
+  border: 1px solid;
+  border-radius: 12px;
   border-color: rgba(251, 191, 36, 0.3);
   background:
     radial-gradient(circle at 90% 0%, rgba(245, 158, 11, 0.12), transparent 30%),
@@ -566,6 +570,18 @@ button.poison-hand-card.is-selected {
 
 .poison-summary.hidden {
   display: none;
+}
+
+.poison-panel[data-phase="round_summary"] .poison-player-section,
+.poison-panel[data-phase="game_over"] .poison-player-section,
+.poison-panel[data-phase="round_summary"] .poison-hand-section,
+.poison-panel[data-phase="game_over"] .poison-hand-section {
+  display: none;
+}
+
+.poison-panel[data-phase="round_summary"] .poison-summary,
+.poison-panel[data-phase="game_over"] .poison-summary {
+  grid-row: 3;
 }
 
 .poison-eyebrow {
@@ -663,6 +679,42 @@ button.poison-hand-card.is-selected {
   font-size: 12px;
   line-height: 1.45;
   scrollbar-width: thin;
+  overflow-wrap: anywhere;
+}
+
+.poison-activity {
+  display: block;
+  border-top: 1px solid var(--poison-line);
+}
+
+.poison-activity summary {
+  width: fit-content;
+  padding: 10px 0;
+  color: var(--poison-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.poison-tooltip {
+  position: fixed;
+  z-index: 20000;
+  max-width: min(290px, calc(100vw - 24px));
+  padding: 8px 10px;
+  color: #ecfdf5;
+  border: 1px solid #4c7967;
+  border-radius: 8px;
+  background: #102e26;
+  box-shadow: 0 5px 20px #0004;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.poison-status,
+.poison-summary-heading,
+.poison-summary-player-heading {
+  overflow-wrap: anywhere;
 }
 
 .poison-header-btn {
@@ -720,34 +772,196 @@ body.poison-explain-mode button.has-explanation[data-poison-explanation]:disable
 @media all, obg-game-poison-2 {
 
 @media (max-width: 720px) {
+  .poison-panel {
+    gap: 8px;
+  }
+
   .poison-topbar {
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+  }
+
+  .poison-subtitle {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0;
+    text-transform: none;
   }
 
   .poison-turn-meta {
     display: grid;
-    flex: 1;
-    grid-template-columns: 1fr;
-    justify-content: stretch;
-    max-width: 180px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .poison-turn-meta > span {
-    justify-content: space-between;
-    width: 100%;
+    gap: 4px;
+    min-height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .poison-turn-meta strong {
+    max-width: none;
+  }
+
+  .poison-player-section,
+  .poison-board,
+  .poison-hand-section {
+    gap: 5px;
   }
 
   .poison-players {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+
+  .poison-player {
+    grid-template-columns: minmax(0, 1fr) 116px;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 4px 7px;
+    border-radius: 7px;
+  }
+
+  .poison-player-heading {
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .poison-player-heading > strong {
+    flex: 1;
+  }
+
+  .poison-player-badges {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+  }
+
+  .poison-player-badge {
+    padding: 1px 4px;
+    font-size: 8px;
+  }
+
+  .poison-player-badge.is-dealer,
+  .poison-player-badge.is-bot,
+  .poison-player-state {
+    display: none;
+  }
+
+  .poison-player-stats {
+    gap: 2px;
+  }
+
+  .poison-player-stats span {
+    padding: 2px 0;
+    background: none;
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .poison-cauldrons {
-    gap: 7px;
+    gap: 6px;
   }
 
   button.poison-cauldron {
-    min-height: 222px;
-    padding: 8px;
+    grid-template-rows: auto auto minmax(32px, 1fr) auto;
+    gap: 5px;
+    min-height: 144px;
+    padding: 7px;
+    border-radius: 12px 12px 22px 22px;
+  }
+
+  .poison-cauldron-heading strong {
+    font-size: 14px;
+  }
+
+  .poison-cauldron-total {
+    padding: 2px 4px;
+    font-size: 11px;
+  }
+
+  .poison-cauldron-color {
+    min-height: 22px;
+    padding: 3px 4px;
+    font-size: 10px;
+  }
+
+  .poison-cauldron-cards {
+    gap: 3px;
+    min-height: 32px;
+  }
+
+  .poison-cauldron-empty {
+    min-height: 32px;
+    height: 100%;
+  }
+
+  .poison-cauldron-preview {
+    min-height: 28px;
+    padding: 3px 4px;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .poison-card-face.is-compact {
+    display: flex;
+    flex: 0 0 calc((100% - 6px) / 3);
+    justify-content: center;
+    gap: 2px;
+    width: auto;
+    height: 26px;
+    aspect-ratio: auto;
+  }
+
+  .poison-card-face.is-compact .poison-card-marker {
+    position: static;
+    font-size: 8px;
+  }
+
+  .poison-card-face.is-compact .poison-card-value {
+    font-size: 16px;
+  }
+
+  .poison-card-face.is-compact .poison-card-key {
+    display: none;
+  }
+
+  .poison-hand {
+    grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+    gap: 5px;
+  }
+
+  button.poison-hand-card {
+    min-height: 64px;
+    padding: 2px;
+    border-radius: 9px;
+  }
+
+  button.poison-hand-card.is-selected,
+  button.poison-hand-card:not(:disabled):hover {
+    transform: none;
+  }
+
+  button.poison-hand-card.is-selected {
+    box-shadow: inset 0 0 0 1px var(--poison-accent);
+  }
+
+  .poison-hand-card .poison-card-face {
+    width: min(54px, 100%);
+    aspect-ratio: 5 / 6;
+  }
+
+  #poisonSummaryTitle {
+    font-size: 14px;
   }
 
   .poison-summary-players {
@@ -762,64 +976,27 @@ body.poison-explain-mode button.has-explanation[data-poison-explanation]:disable
   }
 
   .poison-panel {
-    gap: 10px;
+    gap: 7px;
   }
 
   .poison-topbar {
     gap: 8px;
   }
 
-  .poison-topbar h2 {
-    font-size: 24px;
-  }
-
-  .poison-turn-meta {
-    max-width: 154px;
-  }
-
   .poison-turn-meta > span {
-    min-height: 29px;
-    padding: 4px 7px;
     font-size: 10px;
   }
 
-  .poison-turn-meta strong {
-    max-width: 86px;
-  }
-
-  .poison-status,
-  .poison-player-section,
-  .poison-board,
-  .poison-hand-section,
-  .poison-activity,
   .poison-summary {
-    padding: 9px;
+    padding: 8px;
   }
 
   .poison-status {
+    padding: 7px 9px;
     font-size: 12px;
   }
 
-  .poison-players {
-    gap: 6px;
-  }
-
-  .poison-player {
-    gap: 6px;
-    padding: 7px;
-  }
-
-  .poison-player-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .poison-player-badges {
-    justify-content: flex-start;
-  }
-
-  .poison-player-stats span {
+  .poison-section-heading > span {
     font-size: 10px;
   }
 
@@ -828,79 +1005,18 @@ body.poison-explain-mode button.has-explanation[data-poison-explanation]:disable
   }
 
   button.poison-cauldron {
-    gap: 5px;
-    min-height: 205px;
     padding: 6px;
-    border-radius: 12px 12px 25px 25px;
-  }
-
-  .poison-cauldron-heading strong {
-    font-size: 14px;
-  }
-
-  .poison-cauldron-total {
-    padding: 2px 4px;
-    font-size: 9px;
   }
 
   .poison-cauldron-color {
-    min-height: 24px;
-    padding: 3px 4px;
     font-size: 9px;
   }
 
-  .poison-cauldron-cards {
-    gap: 3px;
-    max-height: 118px;
-    min-height: 79px;
-  }
-
-  .poison-cauldron-empty {
-    min-height: 74px;
-  }
-
-  .poison-cauldron-preview {
-    min-height: 28px;
-    padding: 4px;
-    font-size: 8px;
-  }
-
-  .poison-card-face.is-compact {
-    width: 27px;
-    flex-basis: 27px;
-  }
-
-  .poison-card-face.is-compact .poison-card-marker {
-    font-size: 7px;
-  }
-
-  .poison-card-face.is-compact .poison-card-value {
-    font-size: 14px;
-  }
-
-  .poison-card-face.is-compact .poison-card-key {
-    display: none;
-  }
-
-  .poison-hand {
-    grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
-    gap: 4px;
-  }
-
-  button.poison-hand-card {
-    min-height: 78px;
-    padding: 3px;
-  }
-
-  .poison-card-face {
-    width: min(52px, 100%);
-  }
-
-  .poison-card-value {
+  .poison-hand-card .poison-card-value {
     font-size: 24px;
   }
 
-  .poison-card-marker {
+  .poison-hand-card .poison-card-marker {
     left: 3px;
     font-size: 10px;
   }

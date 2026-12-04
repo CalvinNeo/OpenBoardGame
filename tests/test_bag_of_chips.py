@@ -194,6 +194,63 @@ class BagOfChipsTests(unittest.TestCase):
         _settle(state)
         self.assertEqual(state["winners"], ["player-0"])
         self.assertEqual(state["stage"], "final_review")
+        self.assertEqual(state["summary"]["end_reason"], "round_score_tiebreak")
+
+    def test_review_explains_two_round_reward_target(self):
+        state = score_fixture()
+        state["players"]["player-0"].update(negative=1, positive=[25, 26])
+        _settle(state)
+        self.assertEqual(state["summary"]["end_reason"], None)
+        self.assertEqual(state["summary"]["winners"], [])
+        self.assertEqual(state["summary"]["target"], 4)
+        self.assertEqual(state["summary"]["rows"][0]["rewards_before"], 0)
+        self.assertEqual(state["summary"]["rows"][0]["rewards"], 2)
+        first_round = copy.deepcopy(state["history"][0])
+        state["round"] += 1
+        state["drawn"] = list(reversed(state["drawn"]))
+        _settle(state)
+        self.assertEqual(state["stage"], "final_review")
+        self.assertEqual(state["summary"]["end_reason"], "reward_target")
+        self.assertEqual(state["summary"]["winners"], ["player-0"])
+        self.assertEqual(state["summary"]["rows"][0]["rewards_before"], 2)
+        self.assertEqual(state["summary"]["rows"][0]["rewards"], 4)
+        self.assertEqual(state["history"][0], first_round)
+        self.assertEqual(state["history"][1]["drawn"], state["drawn"])
+        self.assertNotEqual(state["history"][0]["drawn"], state["drawn"])
+
+    def test_review_is_public_detached_and_survives_save_load(self):
+        state = score_fixture()
+        _settle(state)
+        restored = Game.deserialize(json.loads(json.dumps(Game.serialize(state))))
+        self.assertEqual(restored["history"], state["history"])
+        view = Game.get_public_view(restored, "outsider")
+        self.assertEqual(view["summary"]["drawn"], state["drawn"])
+        self.assertEqual(view["history"], state["history"])
+        for row in view["history"][0]["rows"]:
+            self.assertEqual(len(row["cards"]), 3)
+            self.assertNotIn("hand", row)
+            self.assertNotIn("discarded", row)
+        view["summary"]["drawn"].clear()
+        view["history"][0]["drawn"].clear()
+        view["history"][0]["rows"][0]["cards"].clear()
+        self.assertEqual(restored["history"], state["history"])
+        move_all(restored, "next_round")
+        self.assertEqual(restored["history"], state["history"])
+        self.assertIsNone(restored["summary"])
+
+    def test_older_review_saves_remain_loadable(self):
+        state = score_fixture()
+        _settle(state)
+        for summary in [state["summary"], *state["history"]]:
+            for key in ("drawn", "target", "winners", "end_reason"):
+                summary.pop(key)
+            for row in summary["rows"]:
+                row.pop("rewards_before")
+        restored = Game.deserialize(json.loads(json.dumps(Game.serialize(state))))
+        self.assertEqual(Game.get_public_view(restored, "player-0")["history"], state["history"])
+        move_all(restored, "next_round")
+        self.assertEqual(restored["stage"], "discard")
+        self.assertEqual(len(restored["history"]), 1)
 
     def test_special_positive_and_negative(self):
         for negative in (True, False):
@@ -208,9 +265,14 @@ class BagOfChipsTests(unittest.TestCase):
                 self.assertEqual(row["awarded"], 0)
                 self.assertTrue(all(item["skipped"] and item["points"] == 0 for item in row["cards"][1:]))
                 self.assertEqual(state["winners"], [])
+                self.assertIsNone(state["summary"]["end_reason"])
             else:
                 self.assertEqual(state["winners"], ["player-0"])
                 self.assertTrue(state["summary"]["instant"])
+                self.assertEqual(state["summary"]["end_reason"], "special_objective")
+                self.assertEqual(state["summary"]["rows"][0]["rewards"], 0)
+                self.assertEqual(state["summary"]["drawn"].count("purple"), 3)
+                self.assertEqual(state["summary"]["drawn"].count("yellow"), 2)
 
     def test_round_pause_and_final_review_gate(self):
         state = score_fixture()

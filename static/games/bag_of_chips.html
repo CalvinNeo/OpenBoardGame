@@ -11,6 +11,7 @@
   </div>
   <div id="bagOfChipsTable" class="hidden">
     <div class="boc-topline"><span id="bagOfChipsRound"></span><span id="bagOfChipsTarget" data-boc-explain="rewards" data-boc-tip="Rewards (🏅): reach 4 to trigger the final ranking. With two players, reach 3." tabindex="0"></span></div>
+    <div id="bagOfChipsOutcome" class="boc-outcome hidden" role="status" data-boc-explain="outcome" tabindex="0"></div>
     <section class="boc-draw-section" aria-label="Shared chips">
       <div class="boc-caption"><h3>THE SHARED SPREAD</h3><span id="bagOfChipsBag" data-boc-explain="bag" tabindex="0"></span></div>
       <div id="bagOfChipsDraws" class="boc-draws"></div>
@@ -28,7 +29,7 @@
     </section>
     <section id="bagOfChipsResults" class="boc-results hidden" aria-label="Round results" data-boc-explain="results"></section>
     <section aria-label="Players"><div class="boc-caption"><h3>AT THE TABLE</h3><span id="bagOfChipsWaiting" aria-live="polite"></span></div><div id="bagOfChipsPlayers" class="boc-players"></div></section>
-    <details class="boc-journal"><summary>Round journal</summary><div id="bagOfChipsHistory"></div></details>
+    <details class="boc-journal"><summary>Match review · Round journal</summary><div id="bagOfChipsHistory"></div></details>
   </div>
   <div id="bagOfChipsTooltip" class="boc-tooltip hidden" role="tooltip"></div>
 </template>

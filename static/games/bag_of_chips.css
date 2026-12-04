@@ -6,7 +6,7 @@
 #bagOfChipsPanel *, #bagOfChipsPanel *::before, #bagOfChipsPanel *::after { box-sizing: border-box; }
 #bagOfChipsPanel button { touch-action: manipulation; }
 .boc-topline, .boc-caption, .boc-result-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-.boc-topline { font-size: 12px; margin-bottom: 12px; font-weight: 700; }
+.boc-topline { font-size: 12px; margin-bottom: 12px; font-weight: 700; flex-wrap: wrap; }
 .boc-caption { margin: 12px 0 8px; font-size: 11px; color: #75664e; flex-wrap: wrap; }
 .boc-caption h3 { margin: 0; font-size: 10px; letter-spacing: 1.4px; color: #75664e; }
 .boc-caption span { overflow-wrap: anywhere; }
@@ -63,11 +63,25 @@
 .boc-result-card > span { min-width: 0; overflow-wrap: anywhere; }
 .boc-result-card > strong { flex-shrink: 0; }
 .boc-result-card.is-miss { color: #857c6c; }
+.boc-result-card small { display: block; font-size: 10px; line-height: 1.6; margin-top: 3px; }
+.boc-score-equation, .boc-reward-change { margin: 7px 0 0; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+.boc-score-equation { font-weight: 700; }
+.boc-outcome { margin-bottom: 12px; padding: 12px; border-left: 4px solid #9c6a1b; border-radius: 6px; background: #ffedbb; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.boc-outcome p { margin: 5px 0 9px; font-size: 12px; }
+.boc-outcome button { min-height: 40px; max-width: 100%; white-space: normal; }
 .boc-public-bets { font-size: 10px; line-height: 1.7; margin-top: 8px; overflow-wrap: anywhere; }
 .boc-journal { margin-top: 14px; font-size: 11px; color: #78694f; }
 .boc-journal summary { cursor: pointer; padding: 7px 0; }
-#bagOfChipsHistory { max-height: 200px; overflow: auto; }
+#bagOfChipsHistory { min-width: 0; }
 #bagOfChipsHistory p { margin: 8px 0; overflow-wrap: anywhere; }
+.boc-review-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; padding-block: 8px; }
+.boc-review-controls button { min-height: 38px; }
+.boc-review-controls label { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.boc-review-controls select { width: auto; min-width: 0; max-width: 110px; min-height: 38px; padding: 5px; }
+.boc-review-body { max-height: 65vh; overflow: auto; overscroll-behavior: contain; padding: 3px 8px 8px 0; }
+.boc-review-body h3 { font-size: 13px; margin: 5px 0; }
+.boc-review-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 3px; }
+.boc-review-counts { font-size: 12px; line-height: 1.8; }
 .boc-tooltip { position: fixed; z-index: 11000; width: max-content; max-width: min(300px, calc(100vw - 24px)); padding: 9px 12px; background: #35291df5; color: #fff9ed; border-radius: 8px; font-size: 12px; line-height: 1.5; pointer-events: none; overflow-wrap: anywhere; }
 .boc-lobby { text-align: center; padding: 36px 4px; }
 .boc-wordmark { font-size: clamp(22px, 5vw, 42px); letter-spacing: 3px; color: #946623; }

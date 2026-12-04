@@ -32,7 +32,10 @@
               <div id="poisonStatus" class="poison-status" role="status" aria-live="polite">Waiting for game state…</div>
 
               <section class="poison-player-section" aria-labelledby="poisonPlayersHeading">
-                <h3 id="poisonPlayersHeading">Players</h3>
+                <div class="poison-section-heading">
+                  <h3 id="poisonPlayersHeading">Players</h3>
+                  <span>🃏 Hand · 🂠 Taken · ⚠️ Total</span>
+                </div>
                 <div id="poisonPlayers" class="poison-players"></div>
               </section>
 
@@ -67,8 +70,9 @@
                 </div>
               </section>
 
-              <section class="poison-activity" aria-labelledby="poisonActivityHeading">
-                <h3 id="poisonActivityHeading">Latest Activity</h3>
+              <details class="poison-activity">
+                <summary>Latest Activity</summary>
                 <div id="poisonLog" class="poison-log" tabindex="0">No actions yet.</div>
-              </section>
+              </details>
+              <div id="poisonTooltip" class="poison-tooltip hidden" role="tooltip" aria-hidden="true"></div>
             </template>

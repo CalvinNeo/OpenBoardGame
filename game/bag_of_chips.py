@@ -109,6 +109,7 @@ def _settle(state: Dict) -> None:
     counts = Counter(state["drawn"])
     rows = []
     instant = []
+    end_reason = None
     for player_id, player in state["players"].items():
         breakdown = []
         lost = False
@@ -129,9 +130,11 @@ def _settle(state: Dict) -> None:
         score = sum(item["points"] for item in breakdown)
         player["round_score"] = score
         rows.append({"player_id": player_id, "name": state["player_meta"][player_id]["name"],
-                     "cards": breakdown, "score": score, "lost": lost, "awarded": 0})
+                     "cards": breakdown, "score": score, "lost": lost, "awarded": 0,
+                     "rewards_before": player["rewards"]})
     if instant:
         state["winners"] = instant
+        end_reason = "special_objective"
     else:
         eligible = sorted((row for row in rows if not row["lost"]), key=lambda row: row["score"], reverse=True)
         if eligible:
@@ -153,9 +156,15 @@ def _settle(state: Dict) -> None:
                     == (state["players"][best["player_id"]]["rewards"], best["lost"], best["score"])]
             if len(tied) == 1:
                 state["winners"] = [best["player_id"]]
+                reward_leaders = [row for row in ranking
+                                  if state["players"][row["player_id"]]["rewards"]
+                                  == state["players"][best["player_id"]]["rewards"]]
+                end_reason = "round_score_tiebreak" if len(reward_leaders) > 1 else "reward_target"
     for row in rows:
         row["rewards"] = state["players"][row["player_id"]]["rewards"]
-    state["summary"] = {"round": state["round"], "rows": rows, "instant": bool(instant)}
+    state["summary"] = {"round": state["round"], "rows": rows, "instant": bool(instant),
+                        "drawn": list(state["drawn"]), "target": state["target"],
+                        "winners": list(state["winners"]), "end_reason": end_reason}
     state["history"].append(copy.deepcopy(state["summary"]))
     state["stage"] = "final_review" if state["winners"] else "round_over"
     state["ready"] = []
