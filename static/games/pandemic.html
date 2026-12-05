@@ -1,0 +1,67 @@
+<template data-game-target="pandemicHeaderActions" data-game-mode="contents">
+  <button id="pandemicHelpBtn" type="button">Help</button>
+  <button id="pandemicExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="pandemicConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Pandemic · 瘟疫危机</div>
+  <div class="row">
+    <label for="pandemicEpidemics">Difficulty</label>
+    <select id="pandemicEpidemics" data-pd-explain="config">
+      <option value="4">Introductory · 4 epidemics</option>
+      <option value="5" selected>Standard · 5 epidemics</option>
+      <option value="6">Heroic · 6 epidemics</option>
+    </select>
+  </div>
+</template>
+<template data-game-target="pandemicPanel" data-game-mode="contents">
+  <div id="pandemicLobby" class="pd-lobby">
+    <div class="pd-lobby-art" aria-hidden="true">🌍 🧪 💊</div>
+    <p>Cure four diseases together before the world panics.</p>
+    <p class="pd-muted">Ready up, then use Start in Room Control. Difficulty is set in the Room panel.</p>
+  </div>
+  <div id="pandemicTable" class="pd-table hidden">
+    <div id="pandemicStatus" class="pd-status" role="status" aria-live="polite"></div>
+    <div id="pandemicMapWrap" class="pd-mapwrap">
+      <svg id="pandemicMap" class="pd-map" viewBox="0 0 1000 387" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map with 48 connected cities"></svg>
+      <div class="pd-map-tools" role="group" aria-label="Map zoom">
+        <button id="pandemicZoomOut" type="button" aria-label="Zoom out" data-pd-explain="zoom">−</button>
+        <button id="pandemicZoomIn" type="button" aria-label="Zoom in" data-pd-explain="zoom">+</button>
+        <button id="pandemicFit" type="button" data-pd-explain="fit">Fit</button>
+        <button id="pandemicOrigin" type="button" data-pd-explain="origin">1:1</button>
+      </div>
+      <div id="pandemicHint" class="pd-hint hidden"></div>
+      <div id="pandemicMenu" class="pd-menu hidden" role="dialog" aria-label="City actions"></div>
+    </div>
+    <div id="pandemicReviewDock" class="pd-review-dock hidden"></div>
+    <div id="pandemicDock" class="pd-dock">
+      <div class="pd-tabs" role="tablist" aria-label="Game panels">
+        <button type="button" role="tab" data-pd-tab="hand" data-pd-explain="tabs">🃏 Hand</button>
+        <button type="button" role="tab" data-pd-tab="team" data-pd-explain="tabs">👥 Team</button>
+        <button type="button" role="tab" data-pd-tab="log" data-pd-explain="tabs">📜 Log</button>
+        <button id="pandemicDockToggle" type="button" aria-label="Collapse panels" data-pd-explain="dock_toggle">▾</button>
+      </div>
+      <div class="pd-panes">
+        <section id="pandemicHandPane" class="pd-pane" aria-label="Your hand"></section>
+        <section id="pandemicTeamPane" class="pd-pane" aria-label="Team"></section>
+        <section id="pandemicLogPane" class="pd-pane" aria-label="Activity log"></section>
+      </div>
+    </div>
+  </div>
+  <dialog id="pandemicReview" class="pd-dialog" aria-label="Turn review">
+    <div class="pd-dialog-head">
+      <strong id="pandemicReviewTitle"></strong>
+      <button id="pandemicReviewClose" type="button" data-pd-explain="review">View board · 查看版图</button>
+    </div>
+    <div id="pandemicReviewBody" class="pd-dialog-body"></div>
+    <div id="pandemicReviewActions" class="pd-dialog-actions"></div>
+  </dialog>
+  <dialog id="pandemicEvent" class="pd-dialog" aria-label="Event card">
+    <div class="pd-dialog-head">
+      <strong id="pandemicEventTitle"></strong>
+      <button id="pandemicEventClose" type="button">Cancel</button>
+    </div>
+    <div id="pandemicEventBody" class="pd-dialog-body"></div>
+    <div id="pandemicEventActions" class="pd-dialog-actions"></div>
+  </dialog>
+  <div id="pandemicTooltip" class="pd-tooltip hidden" role="tooltip"></div>
+</template>

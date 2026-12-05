@@ -183,3 +183,23 @@
     * Round 1: A->T0, B->T1, C->T2. (T3, T4 闲置)
     * Round 2: A->T4 (上轮闲置的), B->T0 (A传来的), C->T1 (B传来的).
 * **处理**：闲置的工具在 UI 上不显示，也不参与创作和评分，仅在后台逻辑中参与轮换计算。
+
+## 7. UI 优化与图片预览（2026-12-06）
+
+- 保留 Matrix、Craft / Guess / Round Results、Players 的分区和移动端顺序。桌面并排展示 Matrix 与当前工作区，手机按原顺序上下排列，不额外嵌套外框。
+- 将游戏名与 Help 放入共享 Game 标题栏，保留 Reconnect 同行，Explain 继续由 Room Control 管理。状态栏、区块标题、按钮和玩家列表紧凑排列，长姓名允许换行，不使用玩家编号代替姓名。
+- Matrix 保留 4×4 网格及秘密目标高亮。每张照片使用原生按钮，手机轻点、桌面点击或键盘 Enter 均可打开完整图片预览；预览使用 `object-fit: contain`，不裁掉原图内容。
+- 预览显示照片坐标、当前位置和 Previous / Next，可用左右方向键切换。Close、Escape、点击窗口外关闭，焦点回到原照片，不能提交猜测或改变创作。推进器在预览期间暂停，关闭后继续，不额外消耗尝试次数。
+- 滚动 Matrix 不触发预览。相同矩阵的状态广播不重建照片节点，保留焦点；新轮次、更换矩阵、清理状态和切换游戏关闭旧预览。竞猜状态更新保留已选坐标及选择框节点。
+- 画布与舞台保持正方形，像素网格保留空白棋盘格，七种工具均限制在容器内。字母、图标、几何图形统一使用 360×360 逻辑坐标，屏幕变化不改变提交作品的位置比例；拖动支持区域外松手及 `pointercancel`，取消不触发轻点旋转。
+- 非操作性状态提供桌面悬停、手机点击的说明浮层，3 秒后自动消失；可操作照片、画布、按钮和选择框不弹此类提示。双语 Help 增补预览说明，Explain 点照片只解释，不打开预览；禁用提交按钮仍可解释。
+- Players 可折叠，Works & guesses 可折叠并限高滚动；本人作品、得分和玩家行使用一致强调色。保留既有提交、竞猜、计分、轮换和 Download Memories 接口，本次不改后端游戏规则。
+
+### 验收记录
+
+- 修改文件：`static/games/cyber_pictures.html`、`static/games/cyber_pictures.css`、`static/games/cyber_pictures.js`、`static/game_assets.js`、`static/index.html`、`tests/cyber_pictures.browser.cjs`、本文件。共享清单与首页只修改本游戏资源、标题接入和缓存版本，保留其他并行改动与暂存状态。
+- Chrome 桌面 / 触摸上下文检查 320、390、1024、1440px，人工复核布局、图片预览、Help、七种工具、竞猜和长姓名结算截图；无页面横向溢出，标题与 Help / Reconnect 保持同行。截图位于忽略目录 `tmp/cyber-pictures-ui-qa/`。
+- 新增浏览器回归覆盖懒加载、16 张照片及目标框、完整图片与前后导航、键盘与触摸、Close / Escape / 遮罩及焦点恢复、预览与广播后的创作和猜测保留、换轮 / 清理 / 切游戏关闭、手机滚动不误触、说明浮层自动消失、Help / Explain、禁用按钮解释、七种工具、拖动越界结束 / 取消、尺寸变化保持作品、推进器预览暂停、竞猜与 Next Round 动作载荷。四档宽度均通过。
+- 前端样式合约与限定 Cyber Pictures 的 Help 合约共 13 项、修改 JS / 测试脚本语法、Cyber Pictures stub smoke、`git diff --check` 通过。整组前端合约早期运行通过，最后重跑时其他并行开发的 `cv_life` 在 `test_explain_keys_covered_in_markup` 中缺少 `discount` 的可解析解释而失败，未修改其代码或断言。UI-only 未运行游戏逻辑或全量 Python 测试。
+- 既有 `tests/game_assets.browser.cjs:50` 因首页脚本白名单漏掉已存在的 `shared_help.js`、`shared_effects.js` 失败，未修改该无关断言；本游戏浏览器回归已验证本游戏的真实按需加载和样式安装。
+- 未检查 / 保留例外：实体 iOS / Android / Windows 未实测，本地 `.cyber_pictures/` 为空，使用测试脚本内生成的横向图片验收，未写入图库或下载资源。原后端允许任意玩家点击 Next Round 推进，且终局没有全员确认后 Play Again 的流程，本次仅保留轮末展示与手动推进，不扩大到规则改造。因此本次相关布局与新增交互验收通过，不宣称 DEV_GUIDE 全部验收通过。

@@ -1,11 +1,14 @@
-"""Static board data for Ticket to Ride (North America, 2004 base map).
+"""Static board data for Ticket to Ride's North America and Europe maps.
 
 City coordinates, the 100 route segments and the 30 destination tickets were
 transcribed from the published North America board. Coordinates are laid out on a
 1000x640 canvas so the client can draw the map without any extra assets.
+The classic Europe board is loaded from assets/ticket_to_ride/europe.json.
 """
 
-from typing import Dict, List, Tuple
+import json
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
 
 # Eight train-car colours plus the multicoloured Locomotive (🚂) wild card.
 CARD_COLORS: Tuple[str, ...] = ("red", "orange", "yellow", "green",
@@ -216,9 +219,9 @@ DESTINATIONS: Dict[str, Dict[str, object]] = {
 DESTINATION_IDS: Tuple[str, ...] = tuple(DESTINATIONS)
 
 
-def route_pair_key(route_id: str) -> Tuple[str, str]:
+def route_pair_key(route_id: str, routes: Optional[Dict] = None) -> Tuple[str, str]:
     """Both tracks of a double route share this key."""
-    route = ROUTES[route_id]
+    route = (ROUTES if routes is None else routes)[route_id]
     return tuple(sorted((route["a"], route["b"])))  # type: ignore[return-value]
 
 
@@ -229,3 +232,44 @@ def city_neighbors() -> Dict[str, List[Tuple[str, str]]]:
         graph[route["a"]].append((route["b"], route_id))
         graph[route["b"]].append((route["a"], route_id))
     return graph
+
+
+def _load_europe() -> Dict:
+    path = Path(__file__).parent / "assets" / "ticket_to_ride" / "europe.json"
+    with path.open(encoding="utf-8") as source:
+        data = json.load(source)
+    cities = {name: {"name": name, **city} for name, city in data["cities"].items()}
+    routes = {}
+    for group in data["route_groups"]:
+        count = len(group["colors"])
+        for index, color in enumerate(group["colors"]):
+            route_id = f'{group["a"].lower()}--{group["b"].lower()}--{index}'
+            routes[route_id] = {
+                "a": group["a"], "b": group["b"], "length": group["length"],
+                "color": color, "parallel": index, "parallel_count": count,
+                "offset": (index - (count - 1) / 2) * 9,
+                "tunnel": group.get("tunnel", False), "ferries": group.get("ferries", 0),
+            }
+    destinations = {f'{ticket["a"].lower()}--{ticket["b"].lower()}': ticket
+                    for ticket in data["destinations"]}
+    return {
+        "name": data["name"], "cities": cities, "routes": routes,
+        "destinations": destinations, "route_points": {**ROUTE_POINTS, 8: 21},
+        "starting_tickets": 4, "stations": True,
+        "long_tickets": tuple(ticket_id for ticket_id, ticket in destinations.items()
+                              if ticket.get("long")),
+    }
+
+
+MAPS: Dict[str, Dict] = {
+    "north_america": {
+        "name": "North America", "cities": CITIES, "routes": ROUTES,
+        "destinations": DESTINATIONS, "route_points": ROUTE_POINTS,
+        "starting_tickets": STARTING_TICKETS, "stations": False, "long_tickets": (),
+    },
+    "europe": _load_europe(),
+}
+
+
+def board_for(state: Dict) -> Dict:
+    return MAPS[state.get("map_id", state.get("config", {}).get("map", "north_america"))]

@@ -121,10 +121,17 @@
 .lv-log p:first-child { border-top: 0; }
 .lv-log small { color: var(--lv-gold); flex-shrink: 0; font-size: .65rem; }
 .lv-box { min-width: 0; padding: 8px 0; margin-bottom: 7px; border-bottom: 1px solid var(--lv-line); }
-.lv-earnings { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
-.lv-earning { display: grid; grid-template-columns: 7px minmax(0, 1fr); gap: 2px 4px; align-items: center; font-size: .75rem; }
-.lv-earning > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lv-earning > strong { grid-column: 2; color: var(--lv-gold); }
+.lv-earnings { display: grid; gap: 2px; }
+.lv-earning { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 3fr); gap: 4px 14px; align-items: start; padding: 6px 8px; border-left: 2px solid transparent; font-size: .75rem; }
+.lv-earning.is-you { border-left-color: var(--lv-mint); background: #24403f; }
+.lv-earning-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.lv-earning-heading > strong { flex-shrink: 0; color: var(--lv-gold); white-space: nowrap; }
+.lv-income-sources { display: flex; flex-wrap: wrap; gap: 4px 14px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.lv-income-source { display: flex; align-items: baseline; gap: 5px; min-width: 0; max-width: 100%; font-size: .72rem; line-height: 1.6; }
+.lv-income-source > span { min-width: 0; color: var(--lv-muted); }
+.lv-income-source > strong { flex-shrink: 0; color: var(--lv-mint); white-space: nowrap; }
+.lv-income-source.is-negative > strong { color: #ffb2a8; }
+.lv-no-income { font-size: .72rem; line-height: 1.6; }
 .lv-review-note { color: var(--lv-muted); margin: 6px 0; font-size: .7rem; line-height: 1.5; }
 .lv-final h3 { font-size: 1.1rem; overflow-wrap: anywhere; }
 .lv-final > p { margin: 5px 0 7px; color: var(--lv-muted); font-size: .75rem; }
@@ -155,10 +162,25 @@
 .lv-help-languages { margin-bottom: 7px; }
 .lv-help-nav button { background: #253f45; color: #edf4ef; border: 1px solid #526e70; border-radius: 5px; padding: 5px 9px; font-size: .74rem; }
 .lv-help-nav button[aria-selected="true"], .lv-help-nav button[aria-pressed="true"] { background: #50472f; border-color: #edca79; color: #ffe4a5; }
+.lv-dialog.lv-dialog-help[open] { display: flex; flex-direction: column; max-height: min(94dvh, 850px); overflow: hidden; }
+.lv-dialog-help .lv-dialog-heading { flex: 0 0 auto; gap: 5px; padding: 4px 8px; }
+.lv-dialog-help .lv-dialog-heading h2 { flex: 1 1 auto; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-dialog-help .lv-dialog-heading button { flex: 0 0 auto; min-height: 30px; padding: 4px 8px; font-size: 12px; line-height: 20px; }
+.lv-dialog-help .lv-help-languages { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; margin: 0; }
+.lv-dialog-help .lv-help-languages button { background: #253f45; color: #edf4ef; }
+.lv-dialog-help .lv-help-languages button[aria-pressed="true"] { background: #50472f; border-color: #edca79; }
+.lv-dialog-help .lv-dialog-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 0; }
+.lv-dialog-help .lv-help-nav { position: static; flex: 0 0 auto; padding: 5px 8px; }
+.lv-dialog-help .lv-help-tabs { gap: 4px; max-height: 76px; overflow-y: auto; }
+.lv-dialog-help .lv-help-tabs button { min-height: 28px; padding: 3px 8px; line-height: 20px; }
+.lv-dialog-help #lasVegasHelpSection { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px 14px; }
+@media (max-width: 560px) {
+    .lv-dialog-help #lasVegasHelpSection { font-size: 15px; }
+}
 @media (max-width: 720px) {
     .lv-players { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
     .lv-casino { padding: 7px; }
-    .lv-earnings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .lv-earning { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 500px) {
     .game-panel[data-game-theme="las_vegas"] { padding: 9px; }

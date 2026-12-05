@@ -107,3 +107,17 @@ AI 选择函数不会修改原始状态。使用 `python3 -m unittest tests.test
 已验证拿牌确认/取消、赠送、偷窃、保护、跳过、巨嘴鸟顺序选择、滑动不误选、选择后保留滚动及 Scores 展开状态、Help/Explain 与 Esc、轻提示替换和自动消失、RC 展开/收起、真实房间开始和刷新重连。浏览器无未捕获异常。另通过 `python3 -m unittest tests.test_frontend_style_assets`、`tests/game_assets.browser.cjs`、JavaScript 语法检查及 `git diff --check`；本次不改后端规则，按规范未运行游戏逻辑测试。
 
 复现命令：本地启动 `python3 -m uvicorn app:app --host 127.0.0.1 --port 8784`，再执行 `PLAYWRIGHT_MODULE=<playwright模块路径> node tests/tucano.browser.cjs`。截图和尺寸记录位于忽略目录 `build/tucano-ui/`。未覆盖真实 iOS Safari、Android 和 Windows 设备；卡牌超过容器时的局部滚动、主动打开的对话框/轻提示及 RC dock 属于保留的交互，不作为普通面板重叠处理。
+
+## 11. Collections 卡牌效果与负分颜色
+
+Collections 中的公开水果卡补上与牌列一致的计分效果，包括按数量排列的总分条，以及多数决的获胜和失败分值。两处共用效果渲染函数，收藏卡保留水果图标、名称和数量，略微加宽以完整展示分值，卡牌仍只在收藏区内部横向滚动，不展示受保护的暗牌内容。
+
+所有负分数字与多数决失败效果统一使用红色字体，非负分值保持原有配色，并同步更新 Help 的读牌说明、资源清单和首页缓存版本。浏览器回归增加两处效果完整性、负分标记及实际字体颜色检查。
+
+### 2026-12-05 验收记录
+
+- 修改文件：`static/games/tucano.js`、`static/tucano.css`、`static/game_assets.js`、`static/index.html`、`tests/tucano.browser.cjs` 和本文件。未改后端规则、AI、公共样式或已有无关文件。
+- Chrome 触摸上下文检查 320、390、1024、1440px，另以桌面上下文检查 1024、1440px，并人工查看四档截图。公开水果均有完整效果，扣分数字和多数决失败文字为红色，无卡内重叠或页面横向溢出。四人密集场景游戏高度在 320px 下约 847px、390px 下约 832px，收藏仍局部横向滚动。
+- `tests/tucano.browser.cjs` 通过，覆盖空收藏、长名字、长牌列、等待、旁观、终局、125% 文字、拿牌确认/取消、赠送、偷窃、保护、跳过、巨嘴鸟顺序、滑动不误选、滚动位置和 Scores 状态保留、Help/Explain/Escape、轻提示、RC 展开/收起，以及实际开局和刷新重连。浏览器无未捕获异常。
+- 13 项前端样式与 Help 合约、修改脚本的 `node --check`、`node scripts/smoke_load.cjs tucano` 和 `git diff --check` 通过。UI-only 改动未运行游戏逻辑或全量测试。
+- `tests/game_assets.browser.cjs:50` 因既有首页公共脚本白名单未包含 `shared_effects.js`、`shared_help.js` 失败，未为本次改动修复无关断言。未实测实体 iOS / Android / Windows，保留局部滚动、轻提示与 RC dock 的既有交互例外。本次相关 DEV_GUIDE 布局与交互检查通过，但不宣称全项验收完成。

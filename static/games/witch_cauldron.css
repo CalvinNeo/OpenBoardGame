@@ -233,7 +233,8 @@
 
 .witch-cauldron-dialog {
     width: min(560px, 94vw);
-    max-height: 86vh;
+    max-height: 94dvh;
+    overflow: hidden;
     padding: 0;
     border: none;
     border-radius: 12px;
@@ -241,34 +242,42 @@
     color: #2c2318;
 }
 
+.witch-cauldron-dialog[open] { display: flex; flex-direction: column; }
+
 .witch-cauldron-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
 
 .witch-cauldron-dialog-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 10px 12px;
+    flex: 0 0 auto;
+    gap: 5px;
+    padding: 4px 8px;
     border-bottom: 1px solid rgba(44, 35, 24, 0.2);
 }
 
-.witch-cauldron-dialog-head h2 { margin: 0; font-size: 16px; }
-.witch-cauldron-dialog-tools { display: flex; gap: 6px; }
+.witch-cauldron-dialog-head h2 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.witch-cauldron-dialog-tools { display: flex; flex: 0 0 auto; gap: 4px; }
 
 .witch-cauldron-dialog-head button {
-    padding: 5px 10px;
+    min-height: 30px;
+    padding: 4px 8px;
     border: 1px solid rgba(44, 35, 24, 0.35);
     border-radius: 6px;
     background: #f6eddc;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 12px;
+    line-height: 20px;
 }
 
 .witch-cauldron-tabs {
     display: flex;
+    flex: 0 0 auto;
     flex-wrap: wrap;
     gap: 4px;
-    padding: 8px 12px 0;
+    max-height: 76px;
+    overflow-y: auto;
+    padding: 5px 8px;
 }
 
 .witch-cauldron-tab {
@@ -283,9 +292,11 @@
 .witch-cauldron-tab.is-on { background: #2c2318; color: #f6eddc; border-color: #2c2318; }
 
 .witch-cauldron-dialog-body {
+    min-height: 0;
     padding: 10px 14px 16px;
     overflow-y: auto;
-    max-height: 62vh;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
     font-size: 13px;
     line-height: 1.6;
 }

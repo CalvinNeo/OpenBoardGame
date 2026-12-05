@@ -4000,7 +4000,7 @@ button[id$="ExplainBtn"]::after {
 
 .obg-help-dialog {
   width: min(680px, 94vw);
-  max-height: min(86vh, 720px);
+  max-height: min(90dvh, 720px);
   padding: 0;
   border: 1px solid #2f3a4d;
   border-radius: 12px;
@@ -4009,15 +4009,22 @@ button[id$="ExplainBtn"]::after {
   overflow: hidden;
 }
 
+.obg-help-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
 .obg-help-dialog::backdrop {
   background: rgba(6, 10, 16, 0.66);
 }
 
 .obg-help-head {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
+  flex-wrap: nowrap;
+  gap: 5px;
+  padding: 4px 8px;
   border-bottom: 1px solid #2a3446;
   background: #182131;
 }
@@ -4025,6 +4032,7 @@ button[id$="ExplainBtn"]::after {
 .obg-help-title {
   flex: 1 1 auto;
   min-width: 0;
+  margin: 0;
   font-size: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4040,12 +4048,14 @@ button[id$="ExplainBtn"]::after {
 .obg-help-lang button,
 .obg-help-close {
   flex: 0 0 auto;
-  padding: 4px 10px;
+  min-height: 30px;
+  padding: 4px 9px;
   border: 1px solid #3a4761;
   border-radius: 6px;
   background: #1f2a3c;
   color: #cfd9ea;
   font-size: 12px;
+  line-height: 20px;
   cursor: pointer;
 }
 
@@ -4056,36 +4066,56 @@ button[id$="ExplainBtn"]::after {
 }
 
 .obg-help-content {
-  max-height: calc(min(86vh, 720px) - 48px);
-  overflow-y: auto;
-  padding: 12px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
   line-height: 1.6;
   font-size: 14px;
+}
+
+.obg-help-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px 14px;
+  overflow-wrap: anywhere;
+}
+
+.obg-explain-dialog .obg-help-content {
+  display: block;
+  overflow-y: auto;
+  padding: 12px 14px 16px;
+  overflow-wrap: anywhere;
 }
 
 /* Tabs wrap onto extra rows so more are visible at once; anything past the
    cap scrolls instead of eating the whole dialog. */
 .obg-help-tabs {
   display: flex;
+  flex: 0 0 auto;
   flex-wrap: wrap;
-  gap: 6px;
-  max-height: 108px;
+  gap: 4px;
+  max-height: 76px;
   overflow-y: auto;
   overflow-x: hidden;
-  padding-bottom: 8px;
-  margin-bottom: 10px;
+  padding: 5px 0;
+  margin: 0 8px;
   border-bottom: 1px solid #2a3446;
   scrollbar-width: thin;
 }
 
 .obg-help-tab {
   flex: 0 0 auto;
-  padding: 5px 10px;
+  min-height: 28px;
+  padding: 3px 8px;
   border: 1px solid #3a4761;
   border-radius: 999px;
   background: #1b2434;
   color: #b9c6da;
   font-size: 12px;
+  line-height: 20px;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -4172,46 +4202,44 @@ body.obg-explaining {
   .obg-help-dialog {
     width: calc(100vw - 10px);
     max-width: none;
-    max-height: 94vh;
+    max-height: 94dvh;
     border-radius: 10px;
   }
 
   .obg-help-head {
-    gap: 6px;
-    padding: 7px 10px;
+    gap: 5px;
+    padding: 4px 8px;
   }
 
   .obg-help-title {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .obg-help-lang button,
   .obg-help-close {
-    min-height: 40px;
-    padding: 7px 12px;
-    font-size: 14px;
+    min-height: 30px;
+    padding: 4px 9px;
+    font-size: 12px;
     border-radius: 7px;
   }
 
   .obg-help-content {
-    max-height: calc(94vh - 52px);
-    padding: 12px 14px 20px;
     font-size: 15px;
     line-height: 1.7;
   }
 
   /* Up to three rows of 32px tabs; anything beyond that scrolls. */
   .obg-help-tabs {
-    gap: 5px;
-    max-height: 114px;
-    padding-bottom: 8px;
-    margin-bottom: 10px;
+    gap: 4px;
+    max-height: 76px;
+    padding: 5px 0;
+    margin: 0 8px;
   }
 
   .obg-help-tab {
-    min-height: 32px;
-    padding: 6px 10px;
-    font-size: 13px;
+    min-height: 28px;
+    padding: 3px 8px;
+    font-size: 12px;
   }
 
   .obg-help-section h3 {

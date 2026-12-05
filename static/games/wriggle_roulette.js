@@ -486,7 +486,7 @@
   }
 
   if (helpContent) helpContent.innerHTML = HELP_HTML;
-  if (helpBtn) helpBtn.addEventListener("click", () => setModal(helpModal, true));
+  if (helpBtn) helpBtn.addEventListener("click", () => { setExplainMode(false); window.obgOpenGameHelp("wriggle_roulette", { en: HELP_HTML }); });
   if (explainBtn) explainBtn.addEventListener("click", () => setExplainMode(!wriggleRouletteExplainMode));
   if (helpCloseBtn) helpCloseBtn.addEventListener("click", () => setModal(helpModal, false, helpBtn));
   if (explainCloseBtn) explainCloseBtn.addEventListener("click", () => setModal(explainModal, false));

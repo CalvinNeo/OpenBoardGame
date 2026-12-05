@@ -909,8 +909,8 @@ function centuryShowTooltip(target) {
 
 if (centuryHelpBtn) {
   centuryHelpBtn.addEventListener("click", () => {
-    if (centuryHelpContent) centuryHelpContent.innerHTML = CENTURY_HELP_HTML;
-    if (centuryHelpModal) setModalVisible(centuryHelpModal, true);
+    setCenturyExplainMode(false);
+    window.obgOpenGameHelp("century_spice_road", { en: CENTURY_HELP_HTML });
   });
 }
 if (centuryHelpModalCloseBtn) {

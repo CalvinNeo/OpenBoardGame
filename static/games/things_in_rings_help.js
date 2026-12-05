@@ -1,0 +1,28 @@
+(function () {
+  "use strict";
+
+  window.obgRegisterGameHelp({
+    "gameId": "things_in_rings",
+    "title": {
+      "zh": "环中物语",
+      "en": "Things in Rings"
+    },
+    "basic": {
+      "win": {
+        "zh": "寻找者通过正确放置卡牌，率先清空手牌即可获胜。",
+        "en": "Be the first Finder to empty your hand with a correct placement."
+      },
+      "turn": {
+        "zh": "选择一张手牌和一个圆环区域，正确则继续，错误则补一张并结束回合。",
+        "en": "Choose a card and zone, continue after a correct placement, or draw a replacement and end after an error."
+      },
+      "key": {
+        "zh": "比较公开例子，推理每个圆环代表的隐藏规则。",
+        "en": "Infer each hidden ring rule from the public examples."
+      }
+    },
+    "rules": {
+      "zh": "<h3>角色与开局</h3><p>一位玩家为知情者 Knower，其余为寻找者 Finder。房间选择 1–3 种圆环：文字 Word、属性 Attribute、语境 Context。知情者知道每个圆环的隐藏规则，并先放三张公开线索卡。</p><h3>区域与判定</h3><p>每个区域代表卡牌符合哪些圆环规则，也包括所有环以外的区域。寻找者每次选择一张手牌和一个区域。正确可以继续，错误则卡牌移到正确区域，自己补一张后结束。Word 规则由系统判定，Attribute 和 Context 由知情者裁定。</p><h3>胜负与操作</h3><p>寻找者正确放出最后一张牌立即获胜。利用已放卡牌和纠正后的区域推理，不要把卡牌所在位置当作额外文字提示。点击卡牌和区域完成选择，Explain 可解释区域与判定控件，Escape 关闭帮助。</p>"
+    }
+  });
+})();

@@ -100,6 +100,8 @@
 
     function openDialog(title, html) {
         hideTip();
+        dialog.classList.remove("boomerang-dialog-help");
+        dialog.querySelector(".boomerang-dialog-heading .boomerang-help-languages")?.remove();
         returnFocus = document.activeElement;
         dialogTitle.textContent = title;
         dialogBody.innerHTML = html;
@@ -122,7 +124,10 @@
 
     function renderHelp() {
         const sections = helpContent[helpLanguage];
-        dialogBody.innerHTML = `<div class="boomerang-help-languages" role="group" aria-label="Language">${[["zh", "中文"], ["en", "English"]].map(([language, label]) => `<button type="button" data-boomerang-language="${language}" aria-pressed="${language === helpLanguage}">${label}</button>`).join("")}</div><div class="boomerang-help-tabs" role="group" aria-label="Help sections">${Object.entries(sections).map(([key, [label]]) => `<button type="button" data-boomerang-section="${key}" aria-pressed="${key === helpSection}">${label}</button>`).join("")}</div><section class="boomerang-help-content" lang="${helpLanguage === "zh" ? "zh-CN" : "en"}">${sections[helpSection][1]}</section>`;
+        dialog.querySelector(".boomerang-dialog-heading .boomerang-help-languages")?.remove();
+        dialogBody.innerHTML = `<div class="boomerang-help-languages" role="group" aria-label="Language">${[["zh", "中"], ["en", "英"]].map(([language, label]) => `<button type="button" data-boomerang-language="${language}" aria-pressed="${language === helpLanguage}">${label}</button>`).join("")}</div><div class="boomerang-help-tabs" role="group" aria-label="Help sections">${Object.entries(sections).map(([key, [label]]) => `<button type="button" data-boomerang-section="${key}" aria-pressed="${key === helpSection}">${label}</button>`).join("")}</div><section class="boomerang-help-content" lang="${helpLanguage === "zh" ? "zh-CN" : "en"}">${sections[helpSection][1]}</section>`;
+        dialog.classList.add("boomerang-dialog-help");
+        dialog.querySelector(".boomerang-dialog-heading").insertBefore(dialog.querySelector(".boomerang-help-languages"), dialogClose);
     }
 
     function showHelp() {
@@ -448,7 +453,7 @@
     helpButton.addEventListener("click", showHelp);
     explainButton.addEventListener("click", () => setExplain(!explaining));
     dialogClose.addEventListener("click", () => dialog.close());
-    dialogBody.addEventListener("click", event => {
+    dialog.addEventListener("click", event => {
         const language = event.target.closest("[data-boomerang-language]");
         const section = event.target.closest("[data-boomerang-section]");
         if (!language && !section) return;
@@ -456,7 +461,7 @@
         if (section) helpSection = section.dataset.boomerangSection;
         const selector = language ? `[data-boomerang-language="${helpLanguage}"]` : `[data-boomerang-section="${helpSection}"]`;
         renderHelp();
-        dialogBody.querySelector(selector)?.focus({preventScroll: true});
+        dialog.querySelector(selector)?.focus({preventScroll: true});
     });
     dialog.addEventListener("click", event => {
         if (event.target !== dialog) return;

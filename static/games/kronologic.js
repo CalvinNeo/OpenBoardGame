@@ -1516,10 +1516,8 @@
   }
 
   function kronologicShowHelp() {
-    if (kronologicHelpContent) {
-      kronologicHelpContent.innerHTML = kronologicIsChinese() ? KRONOLOGIC_HELP_HTML_ZH : KRONOLOGIC_HELP_HTML;
-    }
-    kronologicOpenModal(kronologicHelpModal, kronologicHelpCloseBtn);
+    kronologicExitExplainMode();
+    window.obgOpenGameHelp("kronologic", { zh: KRONOLOGIC_HELP_HTML_ZH, en: KRONOLOGIC_HELP_HTML });
   }
 
   function kronologicRefreshExplainTargets() {

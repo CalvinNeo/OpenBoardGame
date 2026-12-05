@@ -1111,7 +1111,7 @@
       });
     });
   }
-  if (emeraldSkullsHelpBtn) emeraldSkullsHelpBtn.addEventListener("click", () => emeraldSkullsSetModal(emeraldSkullsHelpModal, true));
+  if (emeraldSkullsHelpBtn) emeraldSkullsHelpBtn.addEventListener("click", () => { emeraldSkullsSetExplainMode(false); window.obgOpenGameHelp("emerald_skulls", { en: EMERALD_SKULLS_HELP_HTML }); });
   if (emeraldSkullsExplainBtn) emeraldSkullsExplainBtn.addEventListener("click", () => emeraldSkullsSetExplainMode(!emeraldSkullsExplainMode));
   if (emeraldSkullsHelpCloseBtn) emeraldSkullsHelpCloseBtn.addEventListener("click", () => emeraldSkullsSetModal(emeraldSkullsHelpModal, false, emeraldSkullsHelpBtn));
   if (emeraldSkullsExplainCloseBtn) emeraldSkullsExplainCloseBtn.addEventListener("click", () => emeraldSkullsSetModal(emeraldSkullsExplainModal, false));

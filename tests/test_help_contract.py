@@ -35,6 +35,23 @@ def registered_games():
     return re.findall(r'^\s{2}"([a-z0-9_]+)":\s*\{', text, re.M)
 
 
+def game_assets():
+    source = _read(ASSETS).split("const GAME_ASSETS = ", 1)[1]
+    return json.JSONDecoder().raw_decode(source)[0]
+
+
+def legacy_help_configs():
+    configs = {}
+    for game_id in registered_games():
+        source = read(game_id, "_help.js")
+        if "obgRegisterGameHelp(" not in source:
+            continue
+        configs[game_id] = json.JSONDecoder().raw_decode(
+            source.split("obgRegisterGameHelp(", 1)[1].lstrip()
+        )[0]
+    return configs
+
+
 def migrated_games():
     """Games whose script calls the shared Help factory."""
     found = []
@@ -218,6 +235,46 @@ class HelpContractTest(unittest.TestCase):
                 markup = read(game_id, ".html") + index
                 self.assertIn("HelpBtn", markup, "no Help button in markup")
                 self.assertIn("ExplainBtn", markup, "no Explain button in markup")
+
+    def test_legacy_help_dependencies_belong_to_their_game(self):
+        assets = game_assets()
+        configs = legacy_help_configs()
+        self.assertGreaterEqual(len(configs), 48)
+        for game_id, asset in assets.items():
+            with self.subTest(game=game_id):
+                helpers = [url.split("?", 1)[0] for url in asset["scripts"]
+                           if url.split("?", 1)[0].endswith("_help.js")]
+                for owner in configs:
+                    helper = f"/static/games/{owner}_help.js"
+                    if helper in helpers:
+                        self.assertEqual(owner, game_id)
+                if game_id in configs:
+                    expected = f"/static/games/{game_id}_help.js"
+                    self.assertEqual(asset["scripts"][0].split("?", 1)[0], expected)
+
+    def test_legacy_help_has_bilingual_basics_and_live_rules(self):
+        assets = game_assets()
+        for game_id, config in legacy_help_configs().items():
+            with self.subTest(game=game_id):
+                self.assertEqual(config["gameId"], game_id)
+                for field in ("title",):
+                    self.assertTrue(all(config[field].get(language) for language in ("zh", "en")))
+                for field in ("win", "turn", "key"):
+                    for language in ("zh", "en"):
+                        self.assertTrue(config["basic"][field][language])
+                        self.assertNotRegex(config["basic"][field][language], SEMICOLON)
+                main = _read(os.path.join(ROOT, assets[game_id]["scripts"][-1].split("?", 1)[0].lstrip("/")))
+                self.assertIn("obgOpenGameHelp(", main)
+                for language in ("zh", "en"):
+                    if language in config["rules"]:
+                        self.assertGreaterEqual(config["rules"][language].count("<h3>"), 3)
+                    else:
+                        self.assertRegex(main, rf"\b{language}:|HELP_HTML\)")
+
+    def test_texas_help_is_initialized(self):
+        source = read("texas_holdem", ".js")
+        initialize = source.split("function initialize() {", 1)[1]
+        self.assertIn("initTexasHelpExplain();", initialize.split("\n    }", 1)[0])
 
 
 if __name__ == "__main__":

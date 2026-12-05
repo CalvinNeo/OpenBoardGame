@@ -1567,14 +1567,8 @@ function showDecryptoHeaderActions(show) {
 }
 
 function showDecryptoHelpModal() {
-  if (!decryptoHelpModal) {
-    return;
-  }
   exitDecryptoExplainMode();
-  if (decryptoHelpContent) {
-    decryptoHelpContent.innerHTML = DECRYPTO_HELP_TEXT;
-  }
-  setDecryptoModalVisible(decryptoHelpModal, true);
+  window.obgOpenGameHelp("decrypto", { en: DECRYPTO_HELP_TEXT });
 }
 
 function closeDecryptoHelpModal() {

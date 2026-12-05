@@ -990,13 +990,8 @@ function showTrekkingHeaderActions(show) {
 }
 
 function showTrekkingHelpModal() {
-  if (!trekkingHelpModal) {
-    return;
-  }
-  if (trekkingHelpContent) {
-    trekkingHelpContent.innerHTML = TREKKING_HELP_TEXT;
-  }
-  setModalVisible(trekkingHelpModal, true);
+  exitTrekkingExplainMode();
+  window.obgOpenGameHelp("trekking_history", { en: TREKKING_HELP_TEXT });
 }
 
 function closeTrekkingHelpModal() {

@@ -972,14 +972,9 @@ function showAzulHeaderActions(show) {
 }
 
 function showAzulHelpModal() {
-  if (!azulHelpModal) {
-    return;
-  }
-  if (azulHelpContent) {
-    azulHelpContent.innerHTML = AZUL_HELP_TEXT;
-  }
+  exitAzulExplainMode();
   hideAzulTip();
-  setModalVisible(azulHelpModal, true);
+  window.obgOpenGameHelp("azul", { en: AZUL_HELP_TEXT });
 }
 
 function closeAzulHelpModal() {

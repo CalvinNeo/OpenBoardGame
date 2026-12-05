@@ -1325,11 +1325,8 @@ function showSkyeHeaderActions(show) {
 }
 
 function showSkyeHelpModal() {
-  if (!skyeHelpModal) return;
-  if (skyeHelpContent) {
-    skyeHelpContent.innerHTML = SKYE_HELP_TEXT;
-  }
-  setModalVisible(skyeHelpModal, true);
+  exitSkyeExplainMode();
+  window.obgOpenGameHelp("isle_of_skye", { en: SKYE_HELP_TEXT });
 }
 
 function closeSkyeHelpModal() {

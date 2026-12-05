@@ -39,7 +39,8 @@
 .balatro-joker small, .balatro-offer small { font-size: 11px; line-height: 1.4; }
 .balatro-joker .balatro-price, .balatro-offer .balatro-price { margin-top: auto; padding-top: 6px; font-size: 12px; font-weight: 700; color: #455f3e; }
 .balatro-empty { min-height: 74px; padding: 12px; border: 1px dashed #679384; border-radius: 8px; display: grid; place-content: center; color: #acccbd; font-size: 12px; }
-.balatro-jokers > .balatro-empty { grid-column: 1 / -1; }
+.balatro-joker-empty { display: grid; gap: 3px; padding: 3px 0; color: var(--balatro-dim); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.balatro-joker-empty strong { color: var(--balatro-ink); font-size: 12px; }
 #balatroPanel .balatro-selected { outline: 3px solid #f1c35e; outline-offset: 0; }
 .balatro-confirm { margin-top: 10px; padding: 10px 0; border-top: 1px solid #5e8979; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .balatro-confirm > span { flex: 1 1 100%; font-size: 12px; line-height: 1.5; }

@@ -26,6 +26,7 @@
         prize: "奖池合计(💵)是这个赌场所有钞票的总额，每位有效参与者最多拿一张。例如 $90K + $30K 合计 $120K，只有一人获奖时，他拿 $90K，剩下的 $30K 回收。K 表示千美元。投骰期间奖池金额不变，轮末才发钱；结算后的原奖池仅用于回顾。",
         ties: "平手取消(✕)：同一赌场里，骰子数量相同的所有参与者都取消领奖资格，包括低位平手和白骰(⚪)。剩下的参与者按骰子数从多到少领奖；无人领取的钞票(💵)回到牌库底。",
         payout: "奖金预览(💵)按当前盘面的骰子数计算；选中点数后，该赌场显示放置后的预计结果。每张钞票旁标明预计由谁领取，所有人用完骰子前仍可能改变。轮末才正式支付，每位有效参与者每个赌场最多拿一张钞票。已发放表示钞票已经计入获奖玩家的累计奖金。",
+        earnings: "轮末收入(💵)按玩家列出实际获奖的赌场(🎰)和金额，合计即为本轮收入。平手取消或无人领取的奖金不计入玩家收入。自己的条目以浅色背景突出显示。",
         returned: "回收(↩)：没有有效玩家领取的钞票(💵)，以及中立方白骰(⚪)取得的钞票，都会在轮末回到牌库底。预计回收仍可能随骰子排名变化；已回收表示本轮已经结算，保留的钞票仅用于回顾，不再可领取。",
         player: "玩家栏显示剩余骰子(🎲)、持有钞票(💵)张数和当前行动者。赢得的钞票面朝下保存，其他人的金额在终局前保密。玩家颜色仅用于辨认，姓名始终同时显示。",
         private: "私有奖金(🔒)：只有你能查看自己的钞票(💵)面额和累计金额。其他玩家只能看到张数；已公开的历史收入仍可在 Activity 中查看。",
@@ -52,6 +53,7 @@
         round: "Royale 共 3 轮，每轮重新获得 7 小骰、1 大骰及 2 筹码，1–3 号赌场重抽小游戏板。首轮随机先手；以后由最高号赌场的大钞获奖者先手，无人获奖则向低号查找。",
         closed: "⛔ 赌场封锁期间不能添加或取回骰子，包括小游戏效果。若本次只掷出被封锁的点数，线上版本允许免费跳过本回合。",
         payout: "预览显示当前赌场排名对应的奖金(💵)，每位有效参与者最多一张。大骰计两枚；中立骰(⚪)与灰骰(⬜)分别参加平手和排名。此预览不含小游戏奖励；小游戏可能再次改变盘面。已发放表示钞票已进入玩家账户。",
+        earnings: "本轮净增(💵)逐项列出赌场(🎰)奖金、对应赌场的小游戏奖励(🎁)、Bad Luck 罚金(💸)和 Pass 的筹码(💰)消耗。同一来源多次收支合并显示。筹码每枚按 $10K 计，不包含开轮发放的 2 枚筹码。旧存档未记录的来源会单独标为未细分收支，不会推测来源。自己的条目以浅色背景突出显示。",
         tile_lucky_punch: "激活后秘密藏 1／2／3 枚标记，左手边下一位玩家猜数量。猜错时，你分别获得 2💰／$30K／$40K；猜中则无奖励。双方选择结束前秘密不会公开。",
         tile_jackpot: "激活后掷两枚黑骰：对子或合计 7 点即赢得当前奖池，奖池重置 $30K；否则奖池增加 $10K，最高 $80K。",
         tile_prime_time: "轮末发钱前，本赌场的大钞获奖者掷两枚黑骰，可选择放置 0、1 或 2 枚到对应赌场，之后作为自己的骰子参与结算。可以拆分对子，不触发小游戏。",
@@ -137,6 +139,8 @@
 
     function openDialog(title, html) {
         hideTip();
+        dialog.classList.remove("lv-dialog-help");
+        dialog.querySelector(".lv-dialog-heading .lv-help-languages")?.remove();
         if (!dialog.open) returnFocus = document.activeElement;
         document.getElementById("lasVegasDialogTitle").textContent = title;
         document.getElementById("lasVegasDialogBody").innerHTML = html;
@@ -192,13 +196,16 @@
                 text("骰子(🎲)表示剩余数量，大骰(🎲×2)计两点实力。赌场(🎰)对应点数，钞票(💵)表示奖金，筹码(💰)每枚价值 $10K，白骰(⚪)与灰骰(⬜)分别是独立中立方。", "Dice (🎲) show remaining pieces. Biggy (🎲×2) has strength two. Casinos (🎰) match die faces, banknotes (💵) are prizes and chips (💰) are worth $10K each. White dice (⚪) and gray dice (⬜) are separate neutral participants."),
                 text("私有资产(🔒)只对自己可见，平手取消(✕)不能领奖，回收(↩)表示返回银行，胜者(🏆)表示最终第一名，机器人(🤖)只使用自己的公开视图。封锁(⛔)禁止增减骰子，强势行动(⚡)允许持标记者指定投放。K 表示千美元。", "Private assets (🔒) are visible only to you. Ties (✕) cannot win, returns (↩) go to the bank, the trophy (🏆) marks the winner and bots (🤖) use only their own public view. Closure (⛔) prevents adding or removing dice. Power Play (⚡) lets its holder place a chosen die. K means thousand dollars."),
                 text("先 Roll Dice，再点选赌场左上角的彩色骰子，最后在赌场内 Place Dice 确认。×N 表示本次实体骰数，大骰另标两点实力。点击空白或按 Esc 取消尚未提交的选择。小游戏在对应赌场内完成，秘密选择只向操作者展示。长姓名以颜色和前缀显示，悬停或轻点可看全名。", "Use Roll Dice, select a colored die at its casino and confirm there with Place Dice. ×N shows physical dice to place, while Biggy is marked with strength two. Click empty space or press Esc to cancel an unsubmitted selection. Resolve bonus choices inside their casino. Secret choices are visible only to their actor. Long names retain their color and prefix. Hover or tap to read the full name."),
+                text(royale() ? "轮末按玩家列出赌场(🎰)奖金、小游戏奖励(🎁)、罚金(💸)及 Pass 的筹码(💰)消耗，同一来源多次收支合并。合计为本轮净增，不含开轮发放的 2 枚筹码。旧存档缺少的来源标为未细分收支。自己的条目有浅色背景。" : "轮末按玩家列出每个获奖赌场(🎰)及奖金(💵)，没有获奖也会明确显示。合计为本轮收入，自己的条目有浅色背景。", royale() ? "Round payouts list each player's casino (🎰) winnings, bonus rewards (🎁), fines (💸) and chips (💰) spent on Pass. Repeated payments from one source are grouped. Their sum is the net change, excluding the two chips granted at round start. Missing details in older saves are marked as unitemized. Your row has a light background." : "Round payouts list each player's winning casinos (🎰) and banknotes (💵), or explicitly show no winnings. Their sum is the round income. Your row has a light background."),
                 text("Help 可切换中英文与章节。Explain 后点选虚线元素查看解释，禁用按钮也支持，查看后自动退出，也可按 Esc 退出。悬停或聚焦信息显示说明，手机轻点提示在 3 秒后关闭，滑动不会触发解释。Esc 或点击弹窗外侧关闭弹窗。Activity 可展开并独立滚动。", "Help provides language and chapter switches. Explain highlights described elements, including disabled buttons, and exits after an explanation or Esc. Hover or focus information for a tooltip. Phone taps show it for three seconds and scrolling never opens an explanation. Esc or the backdrop closes dialogs. Expand Activity to read its independently scrollable public log."),
                 ...(royale() ? [text("线上边界：若只掷出封锁点数，可免费跳过并保留骰子。小游戏奖金不受实体钞票数量限制。罚金找零保留为现金，不会变成可用于 Pass 的筹码。", "Digital conventions: if every rolled die matches the closed casino, a free pass preserves those dice. Bonus awards are not limited by physical note supply. Fine change remains cash and never becomes spendable pass chips.")] : [])
             ])}
         };
         if (royale()) sections.tiles = {label: text("16 种小游戏", "16 Bonus Games"), html: Object.entries(tileNames).map(([id, name]) => `<h3>${esc(english ? name.split(" · ")[0] : name)}</h3><p>${esc(english ? englishTiles[id] : royaleExplanations[`tile_${id}`]).replace(/；/g, "。")}</p>`).join("")};
         if (!sections[helpTab]) helpTab = "basics";
-        openDialog(royale() ? "Help · Las Vegas Royale" : "Help · Las Vegas", `<div class="lv-help-nav"><div class="lv-help-languages" role="group" aria-label="Language">${["zh", "en"].map(language => `<button type="button" data-lv-language="${language}" aria-pressed="${language === helpLanguage}">${language === "zh" ? "中文" : "EN"}</button>`).join("")}</div><div class="lv-help-tabs" role="tablist" aria-label="Help chapters">${Object.entries(sections).map(([id, section]) => `<button type="button" id="lasVegasHelpTab-${id}" role="tab" aria-controls="lasVegasHelpSection" aria-selected="${id === helpTab}" data-lv-help-tab="${id}">${section.label}</button>`).join("")}</div></div><section id="lasVegasHelpSection" role="tabpanel" aria-labelledby="lasVegasHelpTab-${helpTab}" lang="${helpLanguage}">${sections[helpTab].html}</section>`);
+        openDialog(royale() ? "Help · Las Vegas Royale" : "Help · Las Vegas", `<div class="lv-help-nav"><div class="lv-help-languages" role="group" aria-label="Language">${["zh", "en"].map(language => `<button type="button" data-lv-language="${language}" aria-pressed="${language === helpLanguage}">${language === "zh" ? "中" : "英"}</button>`).join("")}</div><div class="lv-help-tabs" role="tablist" aria-label="Help chapters">${Object.entries(sections).map(([id, section]) => `<button type="button" id="lasVegasHelpTab-${id}" role="tab" aria-controls="lasVegasHelpSection" aria-selected="${id === helpTab}" data-lv-help-tab="${id}">${section.label}</button>`).join("")}</div></div><section id="lasVegasHelpSection" role="tabpanel" aria-labelledby="lasVegasHelpTab-${helpTab}" lang="${helpLanguage}">${sections[helpTab].html}</section>`);
+        dialog.classList.add("lv-dialog-help");
+        dialog.querySelector(".lv-dialog-heading").insertBefore(dialog.querySelector(".lv-help-languages"), closeButton);
     }
 
     function projectedCasino(casino) {
@@ -301,11 +308,37 @@
             ${allowed("royale_power") ? '<button type="button" class="lv-option" data-lv-action="royale_power" data-lv-explain="tile_power_play">Power Play</button>' : ""}</div>`;
     }
 
+    function renderEarning(row) {
+        const sources = (view.round_summary.casinos || []).flatMap(casino => casino.payouts
+            .filter(payout => payout.player_id === row.player_id)
+            .map(payout => ({kind: "casino", face: casino.face, amount: payout.amount})));
+        sources.push(...(row.adjustments || []));
+        const remainder = row.amount - sum(sources.map(source => source.amount));
+        if (remainder) sources.push({kind: "legacy", amount: remainder});
+        const grouped = new Map();
+        sources.forEach(source => {
+            const key = JSON.stringify([source.kind, source.face, source.tile_id]);
+            const entry = grouped.get(key) || {...source, amount: 0, count: 0};
+            entry.amount += source.amount;
+            entry.count += 1;
+            grouped.set(key, entry);
+        });
+        const breakdown = [...grouped.values()].map(source => {
+            const label = source.kind === "casino" ? `🎰 赌场 ${source.face}` : source.kind === "pass" ? "💰 Pass"
+                : source.kind === "legacy" ? "未细分收支（旧存档）"
+                : `${source.kind === "fine" ? "💸" : "🎁"} ${tileNames[source.tile_id] || "Bonus"} · 赌场 ${source.face}`;
+            const sign = source.amount < 0 ? "−" : "+";
+            const detail = `${playerName(row.player_id)} · ${label}：${sign}${money(Math.abs(source.amount))}${source.count > 1 ? `（合计 ${source.count} 次）` : ""}。${source.kind === "legacy" ? "此存档未保存更早的详细来源。" : royale() ? "金额包含现金及每枚 $10K 的筹码等值。" : "已计入本轮收入。"}`;
+            return `<li class="lv-income-source${source.amount < 0 ? " is-negative" : ""}" tabindex="0" data-lv-explain="earnings" data-lv-tip="${esc(detail)}" data-lv-income="${esc(source.kind)}" data-lv-income-face="${source.face || ""}" data-lv-income-tile="${esc(source.tile_id || "")}" data-lv-income-amount="${source.amount}"><span>${esc(label)}</span><strong>${sign}${shortMoney(Math.abs(source.amount))}</strong></li>`;
+        }).join("");
+        return `<div class="lv-earning${row.player_id === view.you ? " is-you" : ""}" data-lv-earning-player="${esc(row.player_id)}"><div class="lv-earning-heading">${identity(row.player_id)}<strong>${money(row.amount)}</strong></div>${breakdown ? `<ul class="lv-income-sources">${breakdown}</ul>` : `<span class="lv-muted lv-no-income">${royale() ? "本轮无收支" : "本轮未获奖"}</span>`}</div>`;
+    }
+
     function renderReview() {
         if (view.phase !== "round_end" || !view.round_summary) return "";
         const own = view.round_summary.earnings.find(item => item.player_id === view.you);
-        return `<section class="lv-box lv-review"><div class="lv-section-heading"><h3>Round ${view.round} · Payouts</h3>${info("💵 已结算", "payout")}</div><div class="lv-earnings">${view.round_summary.earnings.map(row => `<div class="lv-earning"><span class="lv-player-dot lv-color-${playerColor(row.player_id)}" aria-hidden="true"></span>${info(esc(playerName(row.player_id)), "player", `${playerName(row.player_id)}：本轮 ${money(row.amount)}。`)}<strong>${money(row.amount)}</strong></div>`).join("")}</div>
-            <div class="lv-review-note">${own ? `${royale() ? "本轮净增（含筹码消耗及小游戏）" : "本轮收入"} ${money(own.amount)}` : "赌场保留本轮最终分配"}${view.round_summary.neutral_returned ? ` · ${royale() ? "中立方" : "白骰"}回收 ${money(view.round_summary.neutral_returned)}` : ""}</div>
+        return `<section class="lv-box lv-review"><div class="lv-section-heading"><h3>Round ${view.round} · Payouts</h3>${info("💵 已结算", "earnings")}</div><div class="lv-earnings">${view.round_summary.earnings.map(renderEarning).join("")}</div>
+            <div class="lv-review-note">${own ? `${royale() ? "本轮净增（含小游戏及支出，不含开轮 2💰）" : "本轮收入"} ${money(own.amount)}` : "赌场保留本轮最终分配"}${view.round_summary.neutral_returned ? ` · ${royale() ? "中立方" : "白骰"}回收 ${money(view.round_summary.neutral_returned)}` : ""}</div>
             <div class="lv-action-line"><span>Ready <b>${view.next_ready.length} / ${view.players.length}</b></span><button type="button" class="lv-primary" data-lv-action="next" data-lv-explain="next" ${!allowed("next_round") ? "disabled" : ""}>${pending ? "Sending…" : view.next_ready.includes(view.you) ? "Waiting…" : "Next Round"}</button></div></section>`;
     }
 
@@ -471,7 +504,7 @@
             }
             if (tab) helpTab = tab.dataset.lvHelpTab;
             openHelp();
-            dialog.querySelector(language ? `[data-lv-language="${helpLanguage}"]` : `[data-lv-help-tab="${helpTab}"]`)?.focus();
+            dialog.querySelector(language ? `[data-lv-language="${helpLanguage}"]` : `[data-lv-help-tab="${helpTab}"]`)?.focus({preventScroll: true});
             return;
         }
         if (event.target !== dialog) return;

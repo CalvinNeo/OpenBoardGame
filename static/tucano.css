@@ -5,6 +5,7 @@
   --tucano-muted: #5f766d;
   --tucano-line: #cfe0cf;
   --tucano-paper: #fbfdf7;
+  --tucano-negative: #b42318;
   display: grid;
   gap: 12px;
   min-width: 0;
@@ -299,8 +300,11 @@
 }
 
 .tucano-score-scale .is-negative {
-  background: #fbe8dd;
-  color: #994735;
+  background: #fde9e7;
+}
+
+.tucano-card-effect .is-negative {
+  color: var(--tucano-negative);
 }
 
 .tucano-card-toucan {
@@ -418,12 +422,12 @@
 
 .tucano-panel .tucano-fruit-card {
   display: grid;
-  flex: 0 0 76px;
-  grid-template-columns: 22px minmax(0, 1fr);
-  grid-template-areas: "icon count" "name name";
+  flex: 0 0 116px;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  grid-template-areas: "icon name count" "effect effect effect";
   align-items: center;
   justify-items: center;
-  gap: 1px 2px;
+  gap: 0 2px;
   padding: 3px;
   text-align: center;
 }
@@ -445,6 +449,12 @@
   color: inherit;
   font-size: 12px;
   line-height: 1.2;
+}
+
+.tucano-fruit-card-effect {
+  grid-area: effect;
+  align-self: start;
+  font-weight: 400;
 }
 
 .tucano-panel .tucano-fruit-card.selected {
@@ -782,7 +792,6 @@ body.tucano-explain-mode #tucanoPanel .has-explanation {
   }
 
   .tucano-panel .tucano-fruit-card {
-    flex-basis: 74px;
     padding: 2px;
   }
 }

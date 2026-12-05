@@ -2,6 +2,16 @@
   <button id="ticketToRideHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
   <button id="ticketToRideExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
 </template>
+<template data-game-target="ticketToRideConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Ticket to Ride</div>
+  <div class="row">
+    <label for="ticketToRideMapChoice">Map</label>
+    <select id="ticketToRideMapChoice">
+      <option value="north_america">North America · 北美</option>
+      <option value="europe">Europe · 欧洲</option>
+    </select>
+  </div>
+</template>
 <template data-game-target="ticketToRidePanel" data-game-mode="contents">
   <header class="ttr-heading">
     <div id="ticketToRideRound" class="ttr-round" data-ttr-explain="turn" data-ttr-tip="Turn：当前是第几个行动。Final Round：有人降到 2 辆以下后，每人还有最后一次行动。" tabindex="0">Setup</div>
@@ -10,9 +20,9 @@
   </header>
   <div id="ticketToRideStats" class="ttr-stats"></div>
   <div class="ttr-board">
-    <section class="ttr-map-section" aria-label="North America rail network" data-ttr-explain="map">
+    <section class="ttr-map-section" aria-label="Rail network" data-ttr-explain="map">
       <div class="ttr-section-heading">
-        <h3>01 / THE MAP</h3>
+        <h3 id="ticketToRideMapTitle">01 / THE MAP</h3>
         <div class="ttr-map-controls">
           <button id="ticketToRideZoomOut" type="button" aria-label="Zoom out" data-ttr-explain="zoom">−</button>
           <button id="ticketToRideZoomIn" type="button" aria-label="Zoom in" data-ttr-explain="zoom">+</button>
@@ -21,10 +31,15 @@
           <button id="ticketToRideFocus" type="button" aria-label="Full-screen map" data-ttr-explain="focus">⛶</button>
         </div>
       </div>
+      <div id="ticketToRideStationTools" class="ttr-station-tools hidden">
+        <span id="ticketToRideStationCount" data-ttr-explain="stations" tabindex="0"></span>
+        <button id="ticketToRideStationMode" type="button" data-ttr-explain="stations" aria-pressed="false">🚉 Build station</button>
+      </div>
       <div id="ticketToRideMapFrame" class="ttr-map-frame">
-        <svg id="ticketToRideMap" viewBox="0 0 1000 640" role="img" aria-label="North America route map; choose a route or use the route list"></svg>
+        <svg id="ticketToRideMap" viewBox="0 0 1000 640" role="img" aria-label="Route map; choose a route or use the route list"></svg>
         <div id="ticketToRideRouteOverlay" class="ttr-route-overlay hidden"></div>
       </div>
+      <div id="ticketToRideTunnelStatus" class="ttr-tunnel-status hidden" data-ttr-explain="tunnel" role="status" aria-live="polite"></div>
       <details class="ttr-route-list"><summary>Route list · claimable routes</summary><div id="ticketToRideRoutes"></div></details>
     </section>
     <div class="ttr-workstation">

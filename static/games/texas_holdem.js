@@ -570,6 +570,7 @@
         });
     }
     function initialize() {
+        initTexasHelpExplain();
         panel.querySelectorAll("[data-texas-explain]").forEach((node) => {
             if (node.matches("button, input") || node.querySelector("button, input")) return;
             const info = explanations[node.dataset.texasExplain];

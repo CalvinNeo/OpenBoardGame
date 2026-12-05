@@ -1629,6 +1629,7 @@ function renderGameTypeFilters(games) {
 
 const GAME_WEIGHT = {
   flower_fields: 2.00,
+  heat: 2.20,
   balatro: null,
   ace_of_spades: 2.2,
   sea_salt_paper: 1.50,
@@ -1642,6 +1643,8 @@ const GAME_WEIGHT = {
   rummikub: 1.71,
   machi_koro: 1.52,
   thats_life: 1.32,
+  // BGG boardgame/143986 (CV, Filip Miłuński / Granna 2013), averageweight 1.84.
+  cv_life: 1.84,
   marrakech: 1.33,
   werewolf: 1.38,
   word_sync: null,
@@ -1778,6 +1781,8 @@ const GAME_WEIGHT = {
   no_thanks: 1.13,
   bohnanza: 1.67,
   power_grid: 3.25,
+  // BGG averageweight for Pandemic (2013, 2nd edition).
+  pandemic: 2.39,
   ticket_to_ride: 1.82,
   twelve_rivers: 2.00,
   // Chinese original (2026 Modian crowdfunding); no BoardGameGeek entry yet.
@@ -1786,7 +1791,12 @@ const GAME_WEIGHT = {
   give_me_or_him: null,
   // BGG averageweight for Trio (2021, Cocktail Games reissue of nana).
   trio: 1.07,
+  // No BoardGameGeek page exists for this Chinese original, so this is a manual
+  // estimate from the rulebook. See designs/task215.md §7.
+  entropy_cats: 1.60,
   dadada: 1.10,
+  // BGG averageweight for dnup (2026, Space Cowboys / asmodee).
+  dnup: 1.33,
 };
 
 function getGameWeight(gameId) {
@@ -1837,7 +1847,7 @@ function sortGames(games, sortKey, reverse = false) {
       const aRank = recentRank.get(a.game_id);
       const bRank = recentRank.get(b.game_id);
       if (aRank !== undefined && bRank !== undefined) {
-        return bRank - aRank;
+        return aRank - bRank;
       } else if (aRank !== undefined) {
         return -1;
       } else if (bRank !== undefined) {
@@ -2016,7 +2026,6 @@ function createRoomForGame(gameId, config = null) {
   if (config && typeof config === "object") {
     payload.config = config;
   }
-  recordRecentGame(gameId);
   sendRoomRequest("room:create", payload, "Creating room...", false);
 }
 
@@ -3815,7 +3824,7 @@ socket.on("room:state", (state) => {
   if (!wasInitializing && isSemanticRoomInitializing()) {
     setRoomControlsCollapsed(true, { auto: true });
   }
-  if (state && state.room_id) {
+  if (state?.room_id && state.status === "in_game" && !state.initialization) {
     recordRecentGame(state.game_type);
   }
   if (pendingRoomRequest?.roomId === state.room_id &&

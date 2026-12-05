@@ -743,13 +743,8 @@ function showWordDecodeHeaderActions(show) {
 }
 
 function showWordDecodeHelpModal() {
-  if (!wordDecodeHelpModal) {
-    return;
-  }
-  if (wordDecodeHelpContent) {
-    wordDecodeHelpContent.innerHTML = WORD_DECODE_HELP_TEXT;
-  }
-  setModalVisible(wordDecodeHelpModal, true);
+  exitWordDecodeExplainMode();
+  window.obgOpenGameHelp("word_decode", { en: WORD_DECODE_HELP_TEXT });
 }
 
 function closeWordDecodeHelpModal() {

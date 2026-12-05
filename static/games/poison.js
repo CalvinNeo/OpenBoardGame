@@ -641,7 +641,8 @@
   if (poisonHelpBtn) {
     poisonHelpBtn.addEventListener("click", () => {
       poisonHideTip();
-      poisonSetModal(poisonHelpModal, true);
+      poisonSetExplainMode(false);
+      window.obgOpenGameHelp("poison", { en: POISON_HELP_HTML });
     });
   }
   if (poisonExplainBtn) {

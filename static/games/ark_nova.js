@@ -697,7 +697,7 @@
       header.dataset.arkNovaBound = "true";
       const help = header.querySelector("#arkNovaHelpBtn");
       const explain = header.querySelector("#arkNovaExplainBtn");
-      if (help) help.addEventListener("click", () => arkNovaOpenModal("How to play", ARK_NOVA_HELP_HTML, "help"));
+      if (help) help.addEventListener("click", () => { arkNovaExitExplainMode(); window.obgOpenGameHelp("ark_nova", { en: ARK_NOVA_HELP_HTML }); });
       if (explain) explain.addEventListener("click", arkNovaToggleExplainMode);
     }
     return panel;

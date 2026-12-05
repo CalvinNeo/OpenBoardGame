@@ -58,9 +58,14 @@ class GamePickerContractTests(unittest.TestCase):
         self.assertIn('raw.endsWith("+")', self.room)
         self.assertIn("count >= playerFilter.count", self.room)
 
-    def test_played_sorts_oldest_first(self):
+    def test_played_sorts_most_recent_first(self):
         self.assertIn('if (sortKey === "recent")', self.room)
-        self.assertIn("return bRank - aRank;", self.room)
+        self.assertIn("return aRank - bRank;", self.room)
+
+    def test_played_records_only_confirmed_active_games(self):
+        creating = self.room.split("function createRoomForGame(", 1)[1].split("function showCreateRoomGameStep()", 1)[0]
+        self.assertNotIn("recordRecentGame(", creating)
+        self.assertIn('if (state?.room_id && state.status === "in_game" && !state.initialization)', self.room)
 
     def test_updated_sorts_oldest_first(self):
         self.assertIn('if (sortKey === "updated")', self.room)

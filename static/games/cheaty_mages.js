@@ -134,6 +134,8 @@
     }
     function openDialog(title, html) {
         hideTip();
+        dialog.classList.remove("cm-dialog-help");
+        dialog.querySelector(".cm-dialog-heading .cm-help-language")?.remove();
         if (!dialog.open) returnFocus = document.activeElement;
         dialog.querySelector("h2").textContent = title;
         dialog.querySelector(".cm-dialog-body").innerHTML = html;
@@ -201,7 +203,9 @@
         const headings = [...chinese.matchAll(/<h3>.*?<\/h3>[\s\S]*?(?=<h3>|$)/g)].map(match => match[0]);
         const chineseSections = [headings.slice(0, 4).join(""), headings.slice(4, 6).join(""), headings.slice(6, 8).join(""), headings[8], headings[9]].map(section => section.replace(/；/g, "。"));
         const labels = helpLanguage === "zh" ? ["入门", "结算", "法术", "裁判", "操作"] : ["Basics", "Scoring", "Spells", "Judges", "Controls"];
-        openDialog("Help · 诈赌巫师", `<div class="cm-help-language" role="group" aria-label="Language"><button type="button" data-cm-help-lang="zh" aria-pressed="${helpLanguage === "zh"}">中文</button><button type="button" data-cm-help-lang="en" aria-pressed="${helpLanguage === "en"}">EN</button></div><div class="cm-help-tabs" role="tablist" aria-label="Help sections">${labels.map((label, index) => `<button type="button" role="tab" id="cheatyMagesHelpTab${index}" data-cm-help-tab="${index}" aria-controls="cheatyMagesHelpContent" aria-selected="${helpSection === index}">${label}</button>`).join("")}</div><section id="cheatyMagesHelpContent" role="tabpanel" aria-labelledby="cheatyMagesHelpTab${helpSection}">${helpLanguage === "zh" ? chineseSections[helpSection] : english[helpSection]}</section>`);
+        openDialog("Help · 诈赌巫师", `<div class="cm-help-language" role="group" aria-label="Language"><button type="button" data-cm-help-lang="zh" aria-pressed="${helpLanguage === "zh"}">中</button><button type="button" data-cm-help-lang="en" aria-pressed="${helpLanguage === "en"}">英</button></div><div class="cm-help-tabs" role="tablist" aria-label="Help sections">${labels.map((label, index) => `<button type="button" role="tab" id="cheatyMagesHelpTab${index}" data-cm-help-tab="${index}" aria-controls="cheatyMagesHelpContent" aria-selected="${helpSection === index}">${label}</button>`).join("")}</div><section id="cheatyMagesHelpContent" role="tabpanel" aria-labelledby="cheatyMagesHelpTab${helpSection}">${helpLanguage === "zh" ? chineseSections[helpSection] : english[helpSection]}</section>`);
+        dialog.classList.add("cm-dialog-help");
+        dialog.querySelector(".cm-dialog-heading").insertBefore(dialog.querySelector(".cm-help-language"), dialogClose);
     }
 
     function resetSelection() {
@@ -472,7 +476,7 @@
             if (language) helpLanguage = language.dataset.cmHelpLang;
             if (section) helpSection = Number(section.dataset.cmHelpTab);
             help();
-            dialog.querySelector(language ? `[data-cm-help-lang="${helpLanguage}"]` : `[data-cm-help-tab="${helpSection}"]`).focus();
+            dialog.querySelector(language ? `[data-cm-help-lang="${helpLanguage}"]` : `[data-cm-help-tab="${helpSection}"]`).focus({preventScroll: true});
             return;
         }
         if (event.target !== dialog) return;

@@ -242,11 +242,9 @@ function showIstanbulHeaderActions(show) {
 }
 
 function showIstanbulHelpModal() {
-  if (!istanbulHelpModal || !istanbulHelpContent) return;
   istanbulHints?.hide();
   exitIstanbulExplainMode();
-  istanbulHelpContent.innerHTML = ISTANBUL_HELP_TEXT;
-  setModalVisible(istanbulHelpModal, true);
+  window.obgOpenGameHelp("istanbul", { zh: ISTANBUL_HELP_TEXT });
 }
 
 function closeIstanbulHelpModal() {

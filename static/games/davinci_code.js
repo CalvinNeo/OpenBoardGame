@@ -272,11 +272,9 @@ function showDaVinciCodeHeaderActions(show) {
 }
 
 function openDaVinciCodeHelpModal() {
-  if (!davinciCodeHelpContent || !davinciCodeHelpModal) return;
   setDaVinciExplainMode(false);
   hideDaVinciTip();
-  davinciCodeHelpContent.innerHTML = DAVINCI_HELP_HTML;
-  setModalVisible(davinciCodeHelpModal, true);
+  window.obgOpenGameHelp("davinci_code", { en: DAVINCI_HELP_HTML });
 }
 
 function daVinciDescribe(element, text) {

@@ -1,0 +1,879 @@
+{
+  "cities": [
+    {
+      "id": "san_francisco",
+      "name": "San Francisco",
+      "name_zh": "旧金山",
+      "color": "blue",
+      "lat": 37.77,
+      "lon": -122.42
+    },
+    {
+      "id": "chicago",
+      "name": "Chicago",
+      "name_zh": "芝加哥",
+      "color": "blue",
+      "lat": 41.88,
+      "lon": -87.63
+    },
+    {
+      "id": "atlanta",
+      "name": "Atlanta",
+      "name_zh": "亚特兰大",
+      "color": "blue",
+      "lat": 33.75,
+      "lon": -84.39
+    },
+    {
+      "id": "washington",
+      "name": "Washington",
+      "name_zh": "华盛顿",
+      "color": "blue",
+      "lat": 38.91,
+      "lon": -77.04
+    },
+    {
+      "id": "new_york",
+      "name": "New York",
+      "name_zh": "纽约",
+      "color": "blue",
+      "lat": 40.71,
+      "lon": -74.01
+    },
+    {
+      "id": "montreal",
+      "name": "Montreal",
+      "name_zh": "蒙特利尔",
+      "color": "blue",
+      "lat": 45.5,
+      "lon": -73.57
+    },
+    {
+      "id": "london",
+      "name": "London",
+      "name_zh": "伦敦",
+      "color": "blue",
+      "lat": 51.51,
+      "lon": -0.13
+    },
+    {
+      "id": "madrid",
+      "name": "Madrid",
+      "name_zh": "马德里",
+      "color": "blue",
+      "lat": 40.42,
+      "lon": -3.7
+    },
+    {
+      "id": "paris",
+      "name": "Paris",
+      "name_zh": "巴黎",
+      "color": "blue",
+      "lat": 48.86,
+      "lon": 2.35
+    },
+    {
+      "id": "essen",
+      "name": "Essen",
+      "name_zh": "埃森",
+      "color": "blue",
+      "lat": 51.46,
+      "lon": 7.01
+    },
+    {
+      "id": "milan",
+      "name": "Milan",
+      "name_zh": "米兰",
+      "color": "blue",
+      "lat": 45.46,
+      "lon": 9.19
+    },
+    {
+      "id": "st_petersburg",
+      "name": "St. Petersburg",
+      "name_zh": "圣彼得堡",
+      "color": "blue",
+      "lat": 59.93,
+      "lon": 30.34
+    },
+    {
+      "id": "los_angeles",
+      "name": "Los Angeles",
+      "name_zh": "洛杉矶",
+      "color": "yellow",
+      "lat": 34.05,
+      "lon": -118.24
+    },
+    {
+      "id": "mexico_city",
+      "name": "Mexico City",
+      "name_zh": "墨西哥城",
+      "color": "yellow",
+      "lat": 19.43,
+      "lon": -99.13
+    },
+    {
+      "id": "miami",
+      "name": "Miami",
+      "name_zh": "迈阿密",
+      "color": "yellow",
+      "lat": 25.76,
+      "lon": -80.19
+    },
+    {
+      "id": "bogota",
+      "name": "Bogota",
+      "name_zh": "波哥大",
+      "color": "yellow",
+      "lat": 4.71,
+      "lon": -74.07
+    },
+    {
+      "id": "lima",
+      "name": "Lima",
+      "name_zh": "利马",
+      "color": "yellow",
+      "lat": -12.05,
+      "lon": -77.04
+    },
+    {
+      "id": "santiago",
+      "name": "Santiago",
+      "name_zh": "圣地亚哥",
+      "color": "yellow",
+      "lat": -33.45,
+      "lon": -70.67
+    },
+    {
+      "id": "buenos_aires",
+      "name": "Buenos Aires",
+      "name_zh": "布宜诺斯艾利斯",
+      "color": "yellow",
+      "lat": -34.6,
+      "lon": -58.38
+    },
+    {
+      "id": "sao_paulo",
+      "name": "Sao Paulo",
+      "name_zh": "圣保罗",
+      "color": "yellow",
+      "lat": -23.55,
+      "lon": -46.63
+    },
+    {
+      "id": "lagos",
+      "name": "Lagos",
+      "name_zh": "拉各斯",
+      "color": "yellow",
+      "lat": 6.52,
+      "lon": 3.38
+    },
+    {
+      "id": "kinshasa",
+      "name": "Kinshasa",
+      "name_zh": "金沙萨",
+      "color": "yellow",
+      "lat": -4.44,
+      "lon": 15.27
+    },
+    {
+      "id": "khartoum",
+      "name": "Khartoum",
+      "name_zh": "喀土穆",
+      "color": "yellow",
+      "lat": 15.5,
+      "lon": 32.56
+    },
+    {
+      "id": "johannesburg",
+      "name": "Johannesburg",
+      "name_zh": "约翰内斯堡",
+      "color": "yellow",
+      "lat": -26.2,
+      "lon": 28.05
+    },
+    {
+      "id": "algiers",
+      "name": "Algiers",
+      "name_zh": "阿尔及尔",
+      "color": "black",
+      "lat": 36.75,
+      "lon": 3.06
+    },
+    {
+      "id": "cairo",
+      "name": "Cairo",
+      "name_zh": "开罗",
+      "color": "black",
+      "lat": 30.04,
+      "lon": 31.24
+    },
+    {
+      "id": "istanbul",
+      "name": "Istanbul",
+      "name_zh": "伊斯坦布尔",
+      "color": "black",
+      "lat": 41.01,
+      "lon": 28.98
+    },
+    {
+      "id": "moscow",
+      "name": "Moscow",
+      "name_zh": "莫斯科",
+      "color": "black",
+      "lat": 55.76,
+      "lon": 37.62
+    },
+    {
+      "id": "baghdad",
+      "name": "Baghdad",
+      "name_zh": "巴格达",
+      "color": "black",
+      "lat": 33.31,
+      "lon": 44.37
+    },
+    {
+      "id": "riyadh",
+      "name": "Riyadh",
+      "name_zh": "利雅得",
+      "color": "black",
+      "lat": 24.71,
+      "lon": 46.68
+    },
+    {
+      "id": "tehran",
+      "name": "Tehran",
+      "name_zh": "德黑兰",
+      "color": "black",
+      "lat": 35.69,
+      "lon": 51.39
+    },
+    {
+      "id": "karachi",
+      "name": "Karachi",
+      "name_zh": "卡拉奇",
+      "color": "black",
+      "lat": 24.86,
+      "lon": 67.01
+    },
+    {
+      "id": "mumbai",
+      "name": "Mumbai",
+      "name_zh": "孟买",
+      "color": "black",
+      "lat": 19.08,
+      "lon": 72.88
+    },
+    {
+      "id": "delhi",
+      "name": "Delhi",
+      "name_zh": "德里",
+      "color": "black",
+      "lat": 28.61,
+      "lon": 77.21
+    },
+    {
+      "id": "chennai",
+      "name": "Chennai",
+      "name_zh": "金奈",
+      "color": "black",
+      "lat": 13.08,
+      "lon": 80.27
+    },
+    {
+      "id": "kolkata",
+      "name": "Kolkata",
+      "name_zh": "加尔各答",
+      "color": "black",
+      "lat": 22.57,
+      "lon": 88.36
+    },
+    {
+      "id": "beijing",
+      "name": "Beijing",
+      "name_zh": "北京",
+      "color": "red",
+      "lat": 39.9,
+      "lon": 116.41
+    },
+    {
+      "id": "seoul",
+      "name": "Seoul",
+      "name_zh": "首尔",
+      "color": "red",
+      "lat": 37.57,
+      "lon": 126.98
+    },
+    {
+      "id": "tokyo",
+      "name": "Tokyo",
+      "name_zh": "东京",
+      "color": "red",
+      "lat": 35.68,
+      "lon": 139.65
+    },
+    {
+      "id": "shanghai",
+      "name": "Shanghai",
+      "name_zh": "上海",
+      "color": "red",
+      "lat": 31.23,
+      "lon": 121.47
+    },
+    {
+      "id": "osaka",
+      "name": "Osaka",
+      "name_zh": "大阪",
+      "color": "red",
+      "lat": 34.69,
+      "lon": 135.5
+    },
+    {
+      "id": "taipei",
+      "name": "Taipei",
+      "name_zh": "台北",
+      "color": "red",
+      "lat": 25.03,
+      "lon": 121.57
+    },
+    {
+      "id": "hong_kong",
+      "name": "Hong Kong",
+      "name_zh": "香港",
+      "color": "red",
+      "lat": 22.32,
+      "lon": 114.17
+    },
+    {
+      "id": "bangkok",
+      "name": "Bangkok",
+      "name_zh": "曼谷",
+      "color": "red",
+      "lat": 13.76,
+      "lon": 100.5
+    },
+    {
+      "id": "jakarta",
+      "name": "Jakarta",
+      "name_zh": "雅加达",
+      "color": "red",
+      "lat": -6.21,
+      "lon": 106.85
+    },
+    {
+      "id": "ho_chi_minh_city",
+      "name": "Ho Chi Minh City",
+      "name_zh": "胡志明市",
+      "color": "red",
+      "lat": 10.82,
+      "lon": 106.63
+    },
+    {
+      "id": "manila",
+      "name": "Manila",
+      "name_zh": "马尼拉",
+      "color": "red",
+      "lat": 14.6,
+      "lon": 120.98
+    },
+    {
+      "id": "sydney",
+      "name": "Sydney",
+      "name_zh": "悉尼",
+      "color": "red",
+      "lat": -33.87,
+      "lon": 151.21
+    }
+  ],
+  "links": [
+    [
+      "atlanta",
+      "chicago"
+    ],
+    [
+      "atlanta",
+      "washington"
+    ],
+    [
+      "atlanta",
+      "miami"
+    ],
+    [
+      "washington",
+      "montreal"
+    ],
+    [
+      "washington",
+      "new_york"
+    ],
+    [
+      "washington",
+      "miami"
+    ],
+    [
+      "new_york",
+      "montreal"
+    ],
+    [
+      "new_york",
+      "london"
+    ],
+    [
+      "new_york",
+      "madrid"
+    ],
+    [
+      "montreal",
+      "chicago"
+    ],
+    [
+      "chicago",
+      "san_francisco"
+    ],
+    [
+      "chicago",
+      "los_angeles"
+    ],
+    [
+      "chicago",
+      "mexico_city"
+    ],
+    [
+      "san_francisco",
+      "tokyo"
+    ],
+    [
+      "san_francisco",
+      "manila"
+    ],
+    [
+      "san_francisco",
+      "los_angeles"
+    ],
+    [
+      "london",
+      "madrid"
+    ],
+    [
+      "london",
+      "paris"
+    ],
+    [
+      "london",
+      "essen"
+    ],
+    [
+      "madrid",
+      "paris"
+    ],
+    [
+      "madrid",
+      "algiers"
+    ],
+    [
+      "madrid",
+      "sao_paulo"
+    ],
+    [
+      "paris",
+      "essen"
+    ],
+    [
+      "paris",
+      "milan"
+    ],
+    [
+      "paris",
+      "algiers"
+    ],
+    [
+      "essen",
+      "milan"
+    ],
+    [
+      "essen",
+      "st_petersburg"
+    ],
+    [
+      "milan",
+      "istanbul"
+    ],
+    [
+      "st_petersburg",
+      "istanbul"
+    ],
+    [
+      "st_petersburg",
+      "moscow"
+    ],
+    [
+      "moscow",
+      "istanbul"
+    ],
+    [
+      "moscow",
+      "tehran"
+    ],
+    [
+      "istanbul",
+      "algiers"
+    ],
+    [
+      "istanbul",
+      "cairo"
+    ],
+    [
+      "istanbul",
+      "baghdad"
+    ],
+    [
+      "algiers",
+      "cairo"
+    ],
+    [
+      "cairo",
+      "baghdad"
+    ],
+    [
+      "cairo",
+      "riyadh"
+    ],
+    [
+      "cairo",
+      "khartoum"
+    ],
+    [
+      "baghdad",
+      "tehran"
+    ],
+    [
+      "baghdad",
+      "karachi"
+    ],
+    [
+      "baghdad",
+      "riyadh"
+    ],
+    [
+      "tehran",
+      "karachi"
+    ],
+    [
+      "tehran",
+      "delhi"
+    ],
+    [
+      "riyadh",
+      "karachi"
+    ],
+    [
+      "karachi",
+      "delhi"
+    ],
+    [
+      "karachi",
+      "mumbai"
+    ],
+    [
+      "delhi",
+      "mumbai"
+    ],
+    [
+      "delhi",
+      "chennai"
+    ],
+    [
+      "delhi",
+      "kolkata"
+    ],
+    [
+      "kolkata",
+      "chennai"
+    ],
+    [
+      "kolkata",
+      "bangkok"
+    ],
+    [
+      "kolkata",
+      "hong_kong"
+    ],
+    [
+      "chennai",
+      "mumbai"
+    ],
+    [
+      "chennai",
+      "bangkok"
+    ],
+    [
+      "chennai",
+      "jakarta"
+    ],
+    [
+      "bangkok",
+      "hong_kong"
+    ],
+    [
+      "bangkok",
+      "ho_chi_minh_city"
+    ],
+    [
+      "bangkok",
+      "jakarta"
+    ],
+    [
+      "jakarta",
+      "ho_chi_minh_city"
+    ],
+    [
+      "jakarta",
+      "sydney"
+    ],
+    [
+      "sydney",
+      "manila"
+    ],
+    [
+      "sydney",
+      "los_angeles"
+    ],
+    [
+      "manila",
+      "ho_chi_minh_city"
+    ],
+    [
+      "manila",
+      "hong_kong"
+    ],
+    [
+      "manila",
+      "taipei"
+    ],
+    [
+      "ho_chi_minh_city",
+      "hong_kong"
+    ],
+    [
+      "hong_kong",
+      "shanghai"
+    ],
+    [
+      "hong_kong",
+      "taipei"
+    ],
+    [
+      "taipei",
+      "shanghai"
+    ],
+    [
+      "taipei",
+      "osaka"
+    ],
+    [
+      "shanghai",
+      "beijing"
+    ],
+    [
+      "shanghai",
+      "seoul"
+    ],
+    [
+      "shanghai",
+      "tokyo"
+    ],
+    [
+      "beijing",
+      "seoul"
+    ],
+    [
+      "seoul",
+      "tokyo"
+    ],
+    [
+      "tokyo",
+      "osaka"
+    ],
+    [
+      "los_angeles",
+      "mexico_city"
+    ],
+    [
+      "mexico_city",
+      "miami"
+    ],
+    [
+      "mexico_city",
+      "bogota"
+    ],
+    [
+      "mexico_city",
+      "lima"
+    ],
+    [
+      "miami",
+      "bogota"
+    ],
+    [
+      "bogota",
+      "sao_paulo"
+    ],
+    [
+      "bogota",
+      "buenos_aires"
+    ],
+    [
+      "bogota",
+      "lima"
+    ],
+    [
+      "lima",
+      "santiago"
+    ],
+    [
+      "buenos_aires",
+      "sao_paulo"
+    ],
+    [
+      "sao_paulo",
+      "lagos"
+    ],
+    [
+      "lagos",
+      "kinshasa"
+    ],
+    [
+      "lagos",
+      "khartoum"
+    ],
+    [
+      "kinshasa",
+      "khartoum"
+    ],
+    [
+      "kinshasa",
+      "johannesburg"
+    ],
+    [
+      "johannesburg",
+      "khartoum"
+    ]
+  ],
+  "colors": {
+    "blue": {
+      "name": "Blue",
+      "name_zh": "蓝色",
+      "hex": "#2f6fb5"
+    },
+    "yellow": {
+      "name": "Yellow",
+      "name_zh": "黄色",
+      "hex": "#e0b12e"
+    },
+    "black": {
+      "name": "Black",
+      "name_zh": "黑色",
+      "hex": "#3a3f47"
+    },
+    "red": {
+      "name": "Red",
+      "name_zh": "红色",
+      "hex": "#d4443c"
+    }
+  },
+  "roles": [
+    {
+      "id": "medic",
+      "name": "Medic",
+      "name_zh": "医务兵",
+      "color": "#f08a24",
+      "ability": "Treat Disease removes all cubes of the chosen color. Once a disease is cured, the Medic removes all cubes of that color from a city simply by entering it or being there, and no cubes of a cured disease are placed in the Medic's city.",
+      "ability_zh": "治疗疾病时移除所选颜色的全部方块。某种疾病被治愈后，医务兵只要进入或身处该城市，就自动移除该颜色的全部方块，并且医务兵所在城市不会再放置已治愈疾病的方块。"
+    },
+    {
+      "id": "scientist",
+      "name": "Scientist",
+      "name_zh": "科学家",
+      "color": "#8a8f98",
+      "ability": "The Scientist needs only 4 City cards of the same color to Discover a Cure.",
+      "ability_zh": "科学家只需 4 张同色城市牌即可研发解药。"
+    },
+    {
+      "id": "researcher",
+      "name": "Researcher",
+      "name_zh": "研究员",
+      "color": "#b5651d",
+      "ability": "When doing Share Knowledge, the Researcher may give any City card from her hand to another player in the same city as her. A player in her city may also take any City card from her.",
+      "ability_zh": "分享知识时，研究员可以把手中任意一张城市牌交给与她同城的玩家。与她同城的玩家也可以从她手中拿走任意一张城市牌。"
+    },
+    {
+      "id": "dispatcher",
+      "name": "Dispatcher",
+      "name_zh": "调度员",
+      "color": "#7b5cc4",
+      "ability": "As an action, the Dispatcher may move any pawn to any city containing another pawn, or move another player's pawn as if it were his own, paying for flights with his own cards.",
+      "ability_zh": "作为行动，调度员可以把任意棋子移动到有其他棋子的城市，或把其他玩家的棋子当作自己的棋子来移动，航班费用用他自己的手牌支付。"
+    },
+    {
+      "id": "operations_expert",
+      "name": "Operations Expert",
+      "name_zh": "运营专家",
+      "color": "#4f9d4a",
+      "ability": "The Operations Expert may build a research station in his current city without discarding a City card. Once per turn, he may move from a research station to any city by discarding any City card.",
+      "ability_zh": "运营专家可以在当前城市建造研究站而无需弃掉城市牌。每回合一次，他可以在研究站弃掉任意一张城市牌，飞到任意城市。"
+    },
+    {
+      "id": "quarantine_specialist",
+      "name": "Quarantine Specialist",
+      "name_zh": "检疫专家",
+      "color": "#1f7a6b",
+      "ability": "The Quarantine Specialist prevents both outbreaks and the placement of disease cubes in her city and in all cities connected to it.",
+      "ability_zh": "检疫专家阻止在她所在城市以及所有与该城市相连的城市中放置疾病方块和发生爆发。"
+    },
+    {
+      "id": "contingency_planner",
+      "name": "Contingency Planner",
+      "name_zh": "应急规划师",
+      "color": "#2a9bc4",
+      "ability": "As an action, the Contingency Planner may take an Event card from the Player Discard Pile and store it on his role card. Only one Event card can be stored, and it does not count against his hand limit. He may play it as if it were in his hand, and it is removed from the game afterwards.",
+      "ability_zh": "作为行动，应急规划师可以从玩家弃牌堆中取一张事件牌放在自己的角色卡上。只能存放一张，且不计入手牌上限。他可以像打出自己的手牌一样打出它，打出后移出游戏。"
+    }
+  ],
+  "events": [
+    {
+      "id": "airlift",
+      "name": "Airlift",
+      "name_zh": "空运",
+      "text": "Move any 1 pawn to any city.",
+      "text_zh": "把任意 1 个棋子移动到任意城市。"
+    },
+    {
+      "id": "forecast",
+      "name": "Forecast",
+      "name_zh": "预测",
+      "text": "Examine the top 6 cards of the Infection Deck, rearrange them in any order, and place them back on top.",
+      "text_zh": "查看感染牌堆顶的 6 张牌，按任意顺序重新排列后放回牌堆顶。"
+    },
+    {
+      "id": "government_grant",
+      "name": "Government Grant",
+      "name_zh": "政府拨款",
+      "text": "Add 1 Research Station to any city for free.",
+      "text_zh": "免费在任意城市建造 1 座研究站。"
+    },
+    {
+      "id": "one_quiet_night",
+      "name": "One Quiet Night",
+      "name_zh": "宁静一夜",
+      "text": "Skip the next Infect step.",
+      "text_zh": "跳过下一次感染阶段。"
+    },
+    {
+      "id": "resilient_population",
+      "name": "Resilient Population",
+      "name_zh": "韧性人群",
+      "text": "Remove any 1 card in the Infection Discard Pile from the game.",
+      "text_zh": "把感染弃牌堆中的任意 1 张牌移出游戏。"
+    }
+  ]
+}

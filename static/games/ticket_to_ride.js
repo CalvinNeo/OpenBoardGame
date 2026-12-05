@@ -23,6 +23,7 @@
 
   let view = null, pending = false, pendingTimer, signature = "", stageSignature = "";
   let selectedRoute = null, payment = null;
+  let stationMode = false, selectedCity = null, activeRoom = null;
   let tipTimer, tipTarget, ticketChoice = null;
   let helpWidget = null, explainWidget = null;
   let mapBox = {x: 0, y: 0, w: MAP_W, h: MAP_H}, drag = null, mapKey = "";
@@ -45,8 +46,8 @@
       en: "Each route on the map is drawn as a row of slots, and the number of slots is how many train pieces (🚃) it costs. Gray routes are any colour (🎨) and accept any single colour.",
     },
     zoom: {
-      zh: "加号和减号缩放，Fit 把整张地图收进视野，1:1 按原始比例显示。拖动地图可以平移，手机端由地图自己接管触摸手势，拖动结束时不会误选线路。",
-      en: "Plus and minus zoom, Fit frames the whole board, and 1:1 shows it at native size. Drag to pan. On phones the map claims the touch gesture so dragging never scrolls the page or mis-selects a route.",
+      zh: "加号和减号缩放，Fit 把整张地图收进视野，1:1 按原始比例显示。放大后拖动地图可以平移，地图接管触摸手势且不会误选线路；Fit 全图状态不平移，滑动会滚动页面。",
+      en: "Plus and minus zoom, Fit frames the whole board, and 1:1 shows it at native size. Drag a zoomed map to pan without scrolling the page or selecting a route. In Fit view, swiping scrolls the page instead of panning.",
     },
     origin: {
       zh: "1:1 按原始比例显示地图，一个地图单位对应屏幕一个像素，适合放大查看密集区域。Fit 会重新把整张地图收进视野。",
@@ -89,8 +90,20 @@
       en: "Every player's remaining train pieces (🚃), hand size (🃏), ticket count (🎫) and route points. Whoever has the fewest train pieces is closest to ending the game.",
     },
     scoring: {
-      zh: "总分等于线路分加完成的车票(🎫)分，减去未完成的车票分，再加上最长连续线路的 10 分。",
-      en: "Your total is route points plus completed destination tickets (🎫), minus the tickets you failed, plus 10 points for the longest continuous path.",
+      zh: "总分等于线路分加完成的车票(🎫)分，减去未完成的车票分，再加上最长连续线路的 10 分。欧洲地图中每座未使用的车站(🚉)额外加 4 分。",
+      en: "Your total is route points plus completed destination tickets (🎫), minus the tickets you failed, plus 10 points for the longest continuous path. On the Europe map each unused station (🚉) also scores 4 points.",
+    },
+    tunnel: {
+      zh: "虚线描边表示隧道(⛰️)。尝试认领时翻开最多 3 张牌，每张同色牌或万能牌(🚂)都要求多付 1 张原颜色或万能牌。只用万能牌时只匹配万能牌。可以放弃，保留支付牌，但仍结束回合。",
+      en: "Dashed slots mark tunnels (⛰️). Reveal up to 3 cards when attempting a claim. Each matching colour or locomotive (🚂) costs one extra card of the original colour or a locomotive. A locomotive-only payment matches only locomotives. You may abandon the attempt and keep your payment cards, but your turn ends.",
+    },
+    ferry: {
+      zh: "轮渡(⛴️)线路上标有万能牌(🚂)的位置必须用万能牌支付，其他位置用同色牌或更多万能牌补足。",
+      en: "Ferries (⛴️) require at least as many locomotives (🚂) as marked slots. Pay the remaining slots with one colour or more locomotives.",
+    },
+    stations: {
+      zh: "欧洲每人有 3 座车站(🚉)。依次花 1、2、3 张同色牌在空城市建站，万能牌(🚂)可替代。每座站允许借用该城相邻的 1 条对手线路来完成任意数量的车票(🎫)，不计入最长线路。结算自动选择总车票分最高的统一借线路方案，每座未用车站加 4 分。",
+      en: "Europe gives each player 3 stations (🚉). Build in an unoccupied city for 1, then 2, then 3 matching cards, with locomotives (🚂) allowed. Each station borrows one adjacent opponent route for any number of destination tickets (🎫), never for the longest path. Scoring automatically chooses one consistent best set of borrowed routes. Each unused station scores 4 points.",
     },
   };
 
@@ -99,12 +112,12 @@
     title: {zh: "铁路环游 · Ticket to Ride", en: "Ticket to Ride"},
     basic: {
       win: {
-        zh: "总分最高的人获胜，总分由线路分、完成的车票(🎫)分和最长连续线路的 10 分组成。",
-        en: "The highest total wins, and that total is your route points plus completed destination tickets (🎫) plus 10 points for the longest continuous path.",
+        zh: "总分最高的人获胜，分数来自线路、车票(🎫)的完成奖励或失败扣分、最长线路奖励，以及欧洲未使用的车站(🚉)。",
+        en: "The highest total wins after adding route points, completed destination tickets (🎫), the longest-path bonus and unused Europe stations (🚉), and subtracting failed tickets.",
       },
       turn: {
-        zh: "轮到你时必须三选一：抽 2 张火车牌(🃏)、认领一段线路，或者抽 3 张目的地车票(🎫)并至少保留 1 张。",
-        en: "On your turn you do exactly one of three things: draw 2 train car cards (🃏), claim one route, or draw 3 destination tickets (🎫) and keep at least 1.",
+        zh: "轮到你时选择抽 2 张火车牌(🃏)、认领一段线路，或者抽 3 张目的地车票(🎫)并至少保留 1 张，欧洲地图还可以建造一座车站(🚉)。",
+        en: "On your turn draw 2 train car cards (🃏), claim one route, draw 3 destination tickets (🎫) and keep at least 1, or on the Europe map build a station (🚉).",
       },
       key: {
         zh: "长线路的每一节车厢(🚃)都更值钱，而车票(🎫)只有真正连通才加分，所以关键是赶在别人抢走之前把自己的车票路径铺出来。",
@@ -116,13 +129,15 @@
         id: "setup",
         label: {zh: "组件与准备", en: "Setup"},
         html: {
-          zh: "<p>这是 2 到 5 人的北美铁路游戏。地图上有 36 座城市和 100 段线路，其中 22 组是并行双线。</p>"
+          zh: "<p>这是 2 到 5 人的铁路游戏。在 Room Control 的 Room 区域开局前选择北美或欧洲地图，开始后不能切换。北美地图有 36 座城市和 100 段线路，欧洲地图有 47 座城市和 101 段线路。</p>"
             + "<p>牌库共 110 张火车牌(🃏)，八种颜色各 12 张，外加 14 张万能牌(🚂)。翻出 5 张作为明牌，如果其中万能牌(🚂)达到 3 张，就全部弃掉重发。</p>"
-            + "<p>每位玩家拿 45 辆车厢(🚃)和 4 张起手牌(🃏)，再抽 3 张目的地车票(🎫)并至少保留 2 张，其余的放回牌堆底。</p>"
+            + "<p>每位玩家拿 45 辆车厢(🚃)和 4 张起手牌(🃏)。北美开局抽 3 张目的地车票(🎫)并至少保留 2 张，其余放回牌堆底。</p>"
+            + "<p>欧洲改为发 1 张长途车票(🎫)和 3 张普通车票，至少保留 2 张，可以不保留长途票。开局未保留的票和未发出的长途票移出本局。每人另有 3 座车站(🚉)。游戏中抽票仍抽 3 留至少 1，未保留的普通票放回票堆底。</p>"
             + "<p>八种颜色分别是红色(🟥)、橙色(🟧)、黄色(🟨)、绿色(🟩)、蓝色(🟦)、紫色(🟪)、白色(⬜)和黑色(⬛)。</p>",
-          en: "<p>This is a North American railway game for 2 to 5 players. The map has 36 cities and 100 routes, 22 of which are parallel double routes.</p>"
+          en: "<p>This is a railway game for 2 to 5 players. Choose North America or Europe in the Room area of Room Control before starting. The map cannot change during play. North America has 36 cities and 100 routes. Europe has 47 cities and 101 routes.</p>"
             + "<p>The deck holds 110 train car cards (🃏): twelve of each of the eight colours plus fourteen locomotives (🚂). Five cards are turned face up, and if three or more of them are locomotives (🚂) the whole display is scrapped and redealt.</p>"
-            + "<p>Every player takes 45 train pieces (🚃) and 4 starting cards (🃏), then draws 3 destination tickets (🎫) and keeps at least 2, returning the rest to the bottom of the deck.</p>"
+            + "<p>Every player takes 45 train pieces (🚃) and 4 starting cards (🃏). In North America, draw 3 destination tickets (🎫) and keep at least 2, returning the rest to the bottom of the deck.</p>"
+            + "<p>Europe instead deals 1 long destination ticket (🎫) and 3 regular tickets. Keep at least 2, with no obligation to keep the long ticket. Unkept starting tickets and undealt long tickets are removed. Each player also has 3 stations (🚉). Later ticket draws still take 3 and keep at least 1, returning unkept regular tickets to the bottom.</p>"
             + "<p>The eight colours are red (🟥), orange (🟧), yellow (🟨), green (🟩), blue (🟦), purple (🟪), white (⬜) and black (⬛).</p>",
         },
       },
@@ -154,12 +169,26 @@
         id: "tickets",
         label: {zh: "目的地车票", en: "Destination tickets"},
         html: {
-          zh: "<p>目的地车票(🎫)写着两座城市和一个分值，只有你自己能看到内容。你只需要用自己的线路把这两座城市连起来就算完成。</p>"
+          zh: "<p>目的地车票(🎫)写着两座城市和一个分值，只有你自己能看到内容。用自己的线路把这两座城市连起来就算完成，欧洲还可借助车站(🚉)使用相邻的对手线路。</p>"
             + "<p>完成的车票(🎫)结算时加上分值，没完成的车票会扣掉同样的分值，所以开局时贪心留票往往比少留更危险。</p>"
             + "<p>游戏中你可以用一回合抽 3 张车票(🎫)，但至少要保留 1 张，其余放回牌堆底。已经连通的车票会显示为完成状态。</p>",
-          en: "<p>A destination ticket (🎫) names two cities and a point value, and only you can see yours. Completing it simply means joining those two cities with your own routes.</p>"
+          en: "<p>A destination ticket (🎫) names two cities and a point value, and only you can see yours. Complete it by joining those cities with your own routes. In Europe, stations (🚉) can also borrow adjacent opponent routes.</p>"
             + "<p>A completed ticket (🎫) adds its value at scoring and a failed one subtracts the same value, so hoarding tickets early is usually more dangerous than keeping fewer.</p>"
             + "<p>During the game you may spend a turn drawing 3 more tickets (🎫), but you must keep at least 1 and return the rest to the bottom of the deck. Tickets you have already connected are shown as complete.</p>",
+        },
+      },
+      {
+        id: "europe",
+        label: {zh: "欧洲规则", en: "Europe"},
+        html: {
+          zh: "<p>轮渡(⛴️)的万能牌(🚂)标记表示必须支付的万能牌数量，其余格用同一种颜色或更多万能牌补足。</p>"
+            + "<p>隧道(⛰️)以虚线描边显示。先选择支付牌，再翻开最多 3 张火车牌，每张与支付颜色相同的牌或万能牌(🚂)都要求额外付 1 张原颜色或万能牌。若基础支付全为万能牌，则只有翻出的万能牌增加费用。选择追加支付或放弃，放弃保留原支付牌但消耗回合。翻出的牌最终进入弃牌堆(♻️)。8 格隧道计 21 分。</p>"
+            + "<p>车站(🚉)是第四种回合行动。点地图旁的 Build station 后点城市，选择支付并原地确认。第一、二、三座分别需 1、2、3 张同色牌，万能牌(🚂)可补，每个城市最多一座站，无需连着自己的铁路。</p>"
+            + "<p>每座车站可借用相邻的一条对手线路来连接车票(🎫)，同一座站对所有车票必须借同一条线路。结算自动寻找总车票分最高的组合。借用不改变线路归属，不参与最长线路。每座未用车站加 4 分，总分与完成票数均平手时，先比未用车站数，再比最长线路奖励。</p>",
+          en: "<p>Ferries (⛴️) require the number of locomotives (🚂) shown on their slots. Fill the remaining spaces with one colour or additional locomotives.</p>"
+            + "<p>Tunnels (⛰️) have dashed outlines. Choose the base payment and reveal up to 3 train cards. Each card matching the payment colour or a locomotive (🚂) requires one additional card of that colour or a locomotive. A locomotive-only payment only matches revealed locomotives. Pay the surcharge or abandon the attempt, keeping the payment cards but spending your turn. Revealed cards then enter the discards (♻️). The 8-space tunnel scores 21 points.</p>"
+            + "<p>A station (🚉) is a fourth turn action. Choose Build station beside the map, select a city, choose payment and confirm there. Your first, second and third stations cost 1, 2 and 3 matching cards, with locomotives (🚂) allowed. Each city holds at most one station, even without your own connecting railway.</p>"
+            + "<p>Each station borrows one adjacent opponent route for destination tickets (🎫), using that same route for all tickets. Scoring automatically finds the consistent combination worth the most ticket points. Borrowing never changes ownership or counts toward the longest path. Each unused station scores 4 points. Ties in total and completed tickets compare unused stations, then the longest-path bonus.</p>",
         },
       },
       {
@@ -167,13 +196,13 @@
         label: {zh: "终局与计分", en: "Ending and scoring"},
         html: {
           zh: "<p>当有人在回合结束时只剩 0、1 或 2 辆车厢(🚃)，终局立刻触发。此时每位玩家，包括触发的那个人，都还可以再行动一次，然后才结算。</p>"
-            + "<p>总分等于线路分，加上完成的车票(🎫)分值，减去未完成的车票(🎫)分值，再加上最长连续线路的 10 分。</p>"
+            + "<p>总分等于线路分，加上完成的车票(🎫)分值，减去未完成的车票(🎫)分值，再加上最长连续线路的 10 分。欧洲每座未使用的车站(🚉)再加 4 分。</p>"
             + "<p>最长连续线路可以绕圈，也可以重复经过同一座城市，但同一节车厢(🚃)不能被计算两次。并列最长的人都能拿到 10 分。</p>"
-            + "<p>总分平手时，先比完成的车票(🎫)数量，再比是否持有最长连续线路。</p>",
+            + "<p>总分平手时，先比完成的车票(🎫)数量。欧洲接着比未使用的车站(🚉)数量，最后两张地图都比是否持有最长连续线路奖励。</p>",
           en: "<p>The moment a player ends a turn with 0, 1 or 2 train pieces (🚃) left, the endgame triggers. Every player then takes one final turn, including the one who triggered it, and only after that is scoring done.</p>"
-            + "<p>Your total is your route points, plus the value of completed destination tickets (🎫), minus the value of the ones you failed, plus 10 points for the longest continuous path.</p>"
+            + "<p>Your total is your route points, plus the value of completed destination tickets (🎫), minus the value of the ones you failed, plus 10 points for the longest continuous path. Europe also adds 4 points for each unused station (🚉).</p>"
             + "<p>The longest path may loop and may pass through the same city more than once, but no single train piece (🚃) is ever counted twice. Players tied for longest all score the 10 points.</p>"
-            + "<p>If totals are tied, the player with more completed destination tickets (🎫) wins, and after that the holder of the longest path.</p>",
+            + "<p>If totals are tied, compare completed destination tickets (🎫) first. Europe next compares unused stations (🚉). The final tiebreak on either map is holding the longest-path bonus.</p>",
         },
       },
     ],
@@ -221,6 +250,24 @@
     return meta ? `${meta.label}（${meta.emoji}）` : color;
   }
   function routeName(route) { return `${route.a} → ${route.b}`; }
+  function routeFeatures(route) {
+    return `${route.tunnel ? " · ⛰️ Tunnel" : ""}${route.ferries ? ` · ⛴️ ${route.ferries} 🚂` : ""}`;
+  }
+  function tunnelActive() {
+    return view?.stage === "tunnel" && view.pending_tunnel?.player_id === view.you;
+  }
+  function selectionRoute() {
+    if (selectedCity) return {length: 4 - own().stations_left, color: "gray"};
+    if (tunnelActive()) return {length: view.pending_tunnel.extra, color: view.pending_tunnel.color};
+    return view?.routes[selectedRoute] || null;
+  }
+  function paymentHand() {
+    const hand = {...own()?.hand};
+    if (tunnelActive()) {
+      for (const [color, count] of Object.entries(view.pending_tunnel.cards)) hand[color] -= count;
+    }
+    return hand;
+  }
 
   function send(kind, fields = {}) {
     if (!can(kind)) return;
@@ -228,13 +275,13 @@
     pending = true;
     clearTimeout(pendingTimer);
     pendingTimer = setTimeout(releasePending, 4000);
-    renderMarket();
+    render();
     sendAction(action);
   }
   function releasePending() {
     pending = false;
     clearTimeout(pendingTimer);
-    if (view) { renderMarket(); renderMarketTools(); renderHand(); }
+    if (view) render();
   }
 
   // --------------------------------------------------------------- map layout
@@ -255,7 +302,8 @@
   function renderMap() {
     if (!view) return;
     const claimable = claimableNow();
-    const key = JSON.stringify([view.revision, selectedRoute, [...claimable].join(",")]);
+    const key = JSON.stringify([view.map_id, view.revision, selectedRoute, selectedCity, stationMode,
+      view.claimed, view.players.map(player => player.stations), [...claimable].join(",")]);
     if (key === mapKey) { positionOverlay(); return; }
     mapKey = key;
     const frag = document.createDocumentFragment();
@@ -266,6 +314,12 @@
       const owner = claimed[routeId];
       const group = svg("g", {class: "ttr-route"});
       group.dataset.route = routeId;
+      if (route.tunnel) group.classList.add("is-tunnel");
+      group.dataset.ttrExplain = route.tunnel ? "tunnel" : route.ferries ? "ferry" : "claim";
+      const title = svg("title");
+      title.textContent = `${routeName(route)} · ${route.length} 🚃${routeFeatures(route)}`;
+      if (!claimable.has(routeId)) group.dataset.ttrTip = title.textContent;
+      group.append(title);
       const hit = svg("line", {
         class: "ttr-route-hit", x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2,
         "stroke-width": 17, "stroke-linecap": "round",
@@ -274,15 +328,20 @@
       const span = Math.hypot(g.x2 - g.x1, g.y2 - g.y1);
       const seg = span / route.length;
       const fill = owner ? playerColor(owner) : META[route.color].hex;
-      for (let i = 0; i < route.length; i++) {
-        const t = (i + 0.5) / route.length;
-        const cx = g.x1 + (g.x2 - g.x1) * t, cy = g.y1 + (g.y2 - g.y1) * t;
+      for (let slotIndex = 0; slotIndex < route.length; slotIndex++) {
+        const fraction = (slotIndex + 0.5) / route.length;
+        const cx = g.x1 + (g.x2 - g.x1) * fraction, cy = g.y1 + (g.y2 - g.y1) * fraction;
         const slot = svg("rect", {
           class: "ttr-slot", x: cx - seg * 0.34, y: cy - 4.6,
           width: seg * 0.68, height: 9.2, rx: 2.4, fill,
           transform: `rotate(${g.angle.toFixed(2)} ${cx.toFixed(2)} ${cy.toFixed(2)})`,
         });
         group.append(slot);
+        if (slotIndex < route.ferries) {
+          const mark = svg("text", {class: "ttr-ferry-mark", x: cx, y: cy});
+          mark.textContent = "🚂";
+          group.append(mark);
+        }
       }
       if (owner) group.classList.add("is-claimed");
       else if (claimable.has(routeId)) group.classList.add("is-claimable");
@@ -292,6 +351,14 @@
 
     for (const [name, city] of Object.entries(view.cities)) {
       const group = svg("g", {class: "ttr-city"});
+      group.dataset.city = name;
+      group.dataset.ttrExplain = view.map_id === "europe" ? "stations" : "map";
+      if (stationMode && view.station_cities?.includes(name)) group.classList.add("is-station-choice");
+      if (group.classList.contains("is-station-choice")) {
+        group.setAttribute("tabindex", "0");
+        group.setAttribute("role", "button");
+        group.setAttribute("aria-label", `Build station in ${name}`);
+      }
       const lx = city.x + (city.lx || 0);
       const ly = city.y + (city.ly == null ? -11 : city.ly);
       // A label pushed away from its dot gets a short leader so it stays readable.
@@ -301,6 +368,15 @@
         }));
       }
       group.append(svg("circle", {class: "ttr-city-dot", cx: city.x, cy: city.y, r: 6.5}));
+      const stationOwner = view.players.find(player => player.stations?.includes(name));
+      if (stationOwner) {
+        group.dataset.ttrTip = `🚉 ${stationOwner.name} · ${name}`;
+        group.append(svg("rect", {class: "ttr-station-marker", x: city.x - 8, y: city.y - 8,
+          width: 16, height: 16, rx: 3, fill: playerColor(stationOwner.player_id)}));
+        const title = svg("title");
+        title.textContent = `🚉 ${stationOwner.name} · ${name}`;
+        group.append(title);
+      }
       const label = svg("text", {
         class: "ttr-city-name", x: lx, y: ly, "text-anchor": city.anchor || "middle",
       });
@@ -314,6 +390,7 @@
 
   function applyMapBox() {
     map.setAttribute("viewBox", `${mapBox.x} ${mapBox.y} ${mapBox.w} ${mapBox.h}`);
+    map.classList.toggle("ttr-fit", Boolean(bounds && mapBox.w >= bounds.w - 1 && mapBox.h >= bounds.h - 1));
     positionOverlay();
   }
   // The board never fills the whole 1000x640 canvas, so the default view frames
@@ -399,14 +476,15 @@
   }
 
   function positionOverlay() {
-    if (!selectedRoute || !view || !view.routes[selectedRoute]) {
+    if (!view || (!selectedCity && (!selectedRoute || !view.routes[selectedRoute]))) {
       overlay.classList.add("hidden");
       return;
     }
-    const g = geometry(view.routes[selectedRoute]);
+    const city = selectedCity ? view.cities[selectedCity] : null;
+    const g = city ? null : geometry(view.routes[selectedRoute]);
     const point = map.createSVGPoint();
-    point.x = (g.x1 + g.x2) / 2;
-    point.y = (g.y1 + g.y2) / 2;
+    point.x = city ? city.x : (g.x1 + g.x2) / 2;
+    point.y = city ? city.y : (g.y1 + g.y2) / 2;
     const matrix = map.getScreenCTM();
     if (!matrix) return;
     const screen = point.matrixTransform(matrix);
@@ -427,12 +505,16 @@
   // never needs a separate action column.
   function renderOverlay() {
     overlay.replaceChildren();
-    if (!selectedRoute || !view) { overlay.classList.add("hidden"); return; }
-    const route = view.routes[selectedRoute];
-    const head = explainable(node("div", "ttr-claim-head"), "claim");
-    head.append(node("strong", "", routeName(route)));
-    head.append(node("span", "ttr-claim-meta",
-      `${route.length} 🚃 · ${colorLabel(route.color)} · +${view.route_points[route.length]}`));
+    if ((!selectedRoute && !selectedCity) || !view) { overlay.classList.add("hidden"); return; }
+    const route = selectionRoute();
+    if (!route) { overlay.classList.add("hidden"); return; }
+    const tunnel = tunnelActive();
+    const explanation = selectedCity ? "stations" : tunnel || route.tunnel ? "tunnel" : route.ferries ? "ferry" : "claim";
+    const head = explainable(node("div", "ttr-claim-head"), explanation);
+    head.append(node("strong", "", selectedCity ? `🚉 ${selectedCity}` : routeName(view.routes[selectedRoute])));
+    head.append(node("span", "ttr-claim-meta", selectedCity ? `Build station · ${route.length} matching cards`
+      : tunnel ? `Extra payment · ${view.pending_tunnel.revealed.map(color => META[color].emoji).join(" ")}`
+      : `${route.length} 🚃 · ${colorLabel(route.color)} · +${view.route_points[route.length]}${routeFeatures(route)}`));
     overlay.append(head);
     const options = paymentOptions(route);
     if (!options.length) {
@@ -442,7 +524,7 @@
       options.forEach(option => {
         const active = payment && option.color === payment.color
           && option.count === payment.count && option.locomotives === payment.locomotives;
-        const chip = button("", () => { payment = option; renderOverlay(); }, "claim");
+        const chip = button("", () => { payment = option; renderOverlay(); }, explanation, pending);
         chip.className = `ttr-payment-chip${active ? " is-active" : ""}`;
         if (option.count) {
           const part = node("span", "ttr-payment-part");
@@ -460,22 +542,27 @@
       if (payment && payment.color !== "locomotive") {
         const range = wildRange(route, payment.color);
         if (range.max > range.min) {
-          const wilds = explainable(node("div", "ttr-wild-row"), "claim",
+          const wilds = explainable(node("div", "ttr-wild-row"), explanation,
             "🚂 是万能牌，可以代替任意颜色。用 −／+ 决定这次花掉几张。");
           wilds.append(node("span", "", "🚂"));
-          wilds.append(button("−", () => shiftWilds(-1), "claim", payment.locomotives <= range.min));
+          wilds.append(button("−", () => shiftWilds(-1), explanation, pending || payment.locomotives <= range.min));
           wilds.append(node("strong", "", payment.locomotives));
-          wilds.append(button("+", () => shiftWilds(1), "claim", payment.locomotives >= range.max));
+          wilds.append(button("+", () => shiftWilds(1), explanation, pending || payment.locomotives >= range.max));
           wilds.append(node("span", "", `${META[payment.color].emoji} ×${payment.count}`));
           overlay.append(wilds);
         }
       }
     }
     const row = node("div", "ttr-claim-row");
-    row.append(button("Claim", confirmClaim, "claim", !payment || !can("claim_route"), true));
-    row.append(button("Cancel", () => selectRoute(null), "claim"));
+    const action = selectedCity ? "build_station" : tunnel ? "resolve_tunnel" : "claim_route";
+    row.append(button(selectedCity ? "Build" : tunnel ? "Pay extra" : "Claim", confirmClaim,
+      explanation, !payment || !can(action), true));
+    row.append(button(tunnel ? "Abandon" : "Cancel", () => {
+      if (tunnel) send("abandon_tunnel"); else selectRoute(null);
+    }, explanation, tunnel && !can("abandon_tunnel")));
     overlay.append(row);
-    overlay.setAttribute("aria-label", `Claim ${routeName(route)}`);
+    overlay.setAttribute("aria-label", selectedCity ? `Build station in ${selectedCity}`
+      : `${tunnel ? "Tunnel" : "Claim"} ${routeName(view.routes[selectedRoute])}`);
     positionOverlay();
   }
 
@@ -484,13 +571,13 @@
   // stepper below the chips then trades colour cards for wilds, so every legal
   // payment stays reachable without listing dozens of combinations.
   function paymentOptions(route) {
-    const hand = own()?.hand || {};
+    const hand = paymentHand();
     const length = route.length;
     const wilds = hand.locomotive || 0;
     const options = [];
     for (const color of COLORS) {
       if (route.color !== "gray" && color !== route.color) continue;
-      const used = Math.min(length, hand[color] || 0);
+      const used = Math.min(length - (route.ferries || 0), hand[color] || 0);
       if (used + wilds < length) continue;
       options.push({color, count: used, locomotives: length - used});
     }
@@ -498,14 +585,14 @@
     return options;
   }
   function wildRange(route, color) {
-    const hand = own()?.hand || {};
+    const hand = paymentHand();
     const length = route.length;
     if (color === "locomotive") return {min: length, max: length};
     const available = hand[color] || 0;
-    return {min: Math.max(0, length - available), max: Math.min(length, hand.locomotive || 0)};
+    return {min: Math.max(route.ferries || 0, length - available), max: Math.min(length, hand.locomotive || 0)};
   }
   function shiftWilds(delta) {
-    const route = view.routes[selectedRoute];
+    const route = selectionRoute();
     if (!route || !payment || payment.color === "locomotive") return;
     const range = wildRange(route, payment.color);
     const next = Math.min(range.max, Math.max(range.min, payment.locomotives + delta));
@@ -526,18 +613,48 @@
     return cards;
   }
   function selectRoute(routeId) {
+    if (tunnelActive()) {
+      if (!routeId) {
+        selectedRoute = null;
+        renderMap();
+        renderOverlay();
+      }
+      return;
+    }
     selectedRoute = routeId;
+    selectedCity = null;
+    stationMode = false;
     payment = routeId ? defaultPayment(view.routes[routeId]) : null;
     mapKey = "";
     renderMap();
     renderOverlay();
     renderHand();
     renderRouteList();
+    renderEuropeTools();
+  }
+  function selectStation(city) {
+    if (!can("build_station") || !view.station_cities.includes(city)) return;
+    selectedRoute = null;
+    selectedCity = city;
+    payment = defaultPayment(selectionRoute());
+    mapKey = "";
+    renderMap();
+    renderOverlay();
+    renderHand();
   }
   function confirmClaim() {
-    if (!selectedRoute || !payment) return;
+    if ((!selectedRoute && !selectedCity) || !payment) return;
     const route = selectedRoute;
     const cards = paymentCards(payment);
+    if (selectedCity) {
+      send("build_station", {city: selectedCity, cards});
+      selectRoute(null);
+      return;
+    }
+    if (tunnelActive()) {
+      send("resolve_tunnel", {cards});
+      return;
+    }
     send("claim_route", {route, cards});
     selectRoute(null);
   }
@@ -577,7 +694,7 @@
     box.replaceChildren();
     const me = own();
     if (!me || !me.hand) return;
-    const route = selectedRoute ? view.routes[selectedRoute] : null;
+    const route = selectionRoute();
     const useful = new Set();
     if (route) {
       if (route.color === "gray") COLORS.forEach(c => useful.add(c));
@@ -624,7 +741,7 @@
         const row = explainable(node("div", `ttr-ticket${done ? " is-done" : ""}`), "tickets",
           done ? "已连通，结算时加分。" : "尚未连通，结算时扣分。");
         row.append(node("span", "ttr-ticket-route", `${ticket.a} → ${ticket.b}`));
-        row.append(node("strong", "ttr-ticket-points", `${done ? "✅" : "⏳"} ${ticket.points}`));
+        row.append(node("strong", "ttr-ticket-points", `${done ? "✅" : "⏳"} ${ticket.points}${ticket.long ? " · Long" : ""}`));
         box.append(row);
       });
     }
@@ -660,7 +777,7 @@
       });
       label.append(input,
         node("span", "ttr-ticket-route", `${ticket.a} → ${ticket.b}`),
-        node("strong", "ttr-ticket-points", `${ticket.points}`));
+        node("strong", "ttr-ticket-points", `${ticket.points}${ticket.long ? " · Long" : ""}`));
       block.append(label);
     });
     const row = node("div", "ttr-choice-row");
@@ -689,7 +806,7 @@
       row.style.setProperty("--ttr-card", META[route.color].hex);
       row.append(node("span", "ttr-route-swatch"));
       row.append(node("span", "ttr-route-name", routeName(route)));
-      row.append(node("span", "ttr-route-meta", `${route.length} 🚃 · ${view.route_points[route.length]} pts`));
+      row.append(node("span", "ttr-route-meta", `${route.length} 🚃 · ${view.route_points[route.length]} pts${routeFeatures(route)}`));
       box.append(row);
     });
   }
@@ -700,6 +817,40 @@
     hint.textContent = view.stage === "drawing"
       ? `Take ${view.draws_left} more`
       : (view.legal_actions.includes("draw_card") ? "Take 2 cards" : "");
+  }
+
+  function renderEuropeTools() {
+    const europe = view?.map_id === "europe";
+    const tools = byId("StationTools"), mode = byId("StationMode");
+    tools.classList.toggle("hidden", !europe);
+    if (!europe) {
+      byId("TunnelStatus").classList.add("hidden");
+      return;
+    }
+    const me = own();
+    text("StationCount", stationMode ? "Choose an empty city on the map"
+      : `🚉 ${me?.stations_left ?? "—"} unused${me?.stations_left ? ` · next costs ${4 - me.stations_left}` : ""}`);
+    byId("StationCount").dataset.ttrTip = TICKET_TO_RIDE_EXPLAIN.stations.en;
+    mode.disabled = !can("build_station");
+    mode.setAttribute("aria-pressed", String(stationMode));
+    mode.textContent = stationMode ? "Cancel" : "🚉 Build station";
+    const status = byId("TunnelStatus");
+    status.replaceChildren();
+    const tunnel = view.pending_tunnel || view.last_tunnel;
+    status.classList.toggle("hidden", !tunnel || view.game_over);
+    if (!tunnel || view.game_over) return;
+    const route = view.routes[tunnel.route];
+    const revealed = tunnel.revealed.map(color => META[color].emoji).join(" ") || "No cards";
+    const suffix = view.pending_tunnel ? `+${tunnel.extra} extra`
+      : tunnel.outcome === "claimed" ? "Claimed" : "Abandoned";
+    status.append(node("span", "", `⛰️ ${playerName(tunnel.player_id)} · ${routeName(route)} · ${revealed} · ${suffix}`));
+    if (tunnelActive()) {
+      status.append(button("Review tunnel", () => {
+        selectedRoute = tunnel.route;
+        renderOverlay();
+        byId("MapFrame").scrollIntoView({block: "center", behavior: "smooth"});
+      }, "tunnel"));
+    }
   }
 
   function renderPlayers() {
@@ -720,6 +871,10 @@
       stats.append(node("span", "", `🃏 ${player.hand_count}`));
       stats.append(node("span", "", `🎫 ${player.ticket_count}`));
       stats.append(node("span", "", `⭐ ${player.route_points}`));
+      if (view.map_id === "europe") {
+        stats.append(explainable(node("span", "", `🚉 ${player.stations_left}`), "stations",
+          `${player.stations_left} unused stations · +${player.stations_left * 4} points`));
+      }
       card.append(stats);
       card.append(node("div", "ttr-player-routes", `${player.routes.length} routes${view.longest_path?.[player.player_id] ? ` · longest ${view.longest_path[player.player_id]}` : ""}`));
       box.append(card);
@@ -741,11 +896,17 @@
       head.append(node("span", "ttr-result-total", `${result.total}`));
       card.append(head);
       const lines = explainable(node("div", "ttr-result-lines"), "scoring",
-        "线路分 + 完成车票 − 未完成车票 + 最长线路 10 分");
+        `线路分 + 完成车票 − 未完成车票 + 最长线路 10 分${view.map_id === "europe" ? " + 每座未用车站 4 分" : ""}`);
       lines.append(node("span", "", `Routes ${result.route_points}`));
       lines.append(node("span", "", `Tickets +${result.ticket_points}`));
       lines.append(node("span", "", `Failed −${result.penalty}`));
       lines.append(node("span", "", `Longest ${result.longest_path}${result.longest_bonus ? " +10" : ""}`));
+      if (view.map_id === "europe") {
+        lines.append(explainable(node("span", "", `🚉 Unused +${result.station_bonus}`), "stations"));
+        Object.entries(result.station_links || {}).forEach(([city, routeId]) => {
+          lines.append(node("span", "", `🚉 ${city}: ${routeName(view.routes[routeId])}`));
+        });
+      }
       card.append(lines);
       box.append(card);
     });
@@ -774,6 +935,8 @@
   function render() {
     if (!view) return;
     const me = own();
+    text("MapTitle", `01 / ${view.map_name || "North America"}`);
+    map.setAttribute("aria-label", `${view.map_name || "North America"} route map`);
     text("Round", view.game_over ? "Game over"
       : view.phase === "setup" ? "Setup · choose tickets"
       : `Turn ${view.round}${view.last_round ? " · Final Round" : ""}`);
@@ -791,6 +954,7 @@
     renderMap();
     renderMarket();
     renderMarketTools();
+    renderEuropeTools();
     renderHand();
     renderTickets();
     renderRouteList();
@@ -833,22 +997,40 @@
   byId("Fit").addEventListener("click", fitMap);
   byId("Origin").addEventListener("click", originMap);
   byId("Focus").addEventListener("click", () => setFocus(!focusMode));
+  byId("StationMode").addEventListener("click", () => {
+    if (!can("build_station")) return;
+    const next = !stationMode;
+    selectRoute(null);
+    stationMode = next;
+    mapKey = "";
+    renderMap();
+    renderEuropeTools();
+  });
+  map.addEventListener("keydown", event => {
+    const city = event.target.closest("[data-city]")?.dataset.city;
+    if (stationMode && city && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      selectStation(city);
+    }
+  });
 
   map.addEventListener("pointerdown", event => {
     if (drag) return;
-    event.preventDefault();
+    const pan = !map.classList.contains("ttr-fit");
+    if (pan) event.preventDefault();
     hideTip();
     drag = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
-      box: {...mapBox}, route: event.target.closest("[data-route]")?.dataset.route, moved: false,
+      box: {...mapBox}, route: event.target.closest("[data-route]")?.dataset.route,
+      city: event.target.closest("[data-city]")?.dataset.city, moved: false, pan,
     };
-    map.setPointerCapture(event.pointerId);
+    if (pan) map.setPointerCapture(event.pointerId);
   });
   map.addEventListener("pointermove", event => {
     if (!drag || drag.id !== event.pointerId) return;
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
     drag.moved = drag.moved || Math.hypot(dx, dy) > 6;
-    if (!drag.moved) return;
+    if (!drag.moved || !drag.pan) return;
     const rect = map.getBoundingClientRect();
     const scale = drag.box.w / Math.max(1, rect.width);
     mapBox = {...drag.box, x: drag.box.x - dx * scale, y: drag.box.y - dy * scale};
@@ -862,11 +1044,14 @@
     drag = null;
     map.classList.remove("is-dragging");
     if (map.hasPointerCapture(event.pointerId)) map.releasePointerCapture(event.pointerId);
-    if (event.type !== "pointerup" || ended.moved) return;
-    if (ended.route && claimableNow().has(ended.route)) selectRoute(ended.route);
+    if (event.type !== "pointerup" || ended.moved
+        || Math.hypot(event.clientX - ended.x, event.clientY - ended.y) > 6) return;
+    if (stationMode && ended.city) selectStation(ended.city);
+    else if (ended.route && claimableNow().has(ended.route)) selectRoute(ended.route);
     else if (!ended.route) selectRoute(null);
   }
   ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => map.addEventListener(type, finishDrag));
+  ["pointerup", "pointercancel"].forEach(type => window.addEventListener(type, finishDrag));
   map.addEventListener("wheel", event => {
     if (!view) return;
     event.preventDefault();
@@ -877,7 +1062,7 @@
     const tip = event.target.closest("[data-ttr-tip]");
     if (tip) showTip(tip, true); else hideTip();
     if (!event.target.closest("button,input,label,summary,svg,[data-ttr-tip],.ttr-route-row,.ttr-payment-chip")) {
-      if (selectedRoute) selectRoute(null);
+      if (selectedRoute || selectedCity || stationMode) selectRoute(null);
     }
   });
   panel.addEventListener("pointerover", event => {
@@ -894,7 +1079,7 @@
     if (panel.classList.contains("hidden")) return;
     if (event.key === "Escape") {
       hideTip();
-      if (selectedRoute) selectRoute(null);
+      if (selectedRoute || selectedCity || stationMode) selectRoute(null);
     }
   }, true);
   document.addEventListener("scroll", hideTip, true);
@@ -911,10 +1096,13 @@
   // ------------------------------------------------------------------ socket
   function clearState() {
     view = null;
+    window.currentTicketToRideView = null;
     signature = "";
     stageSignature = "";
     ticketChoice = null;
     selectedRoute = null;
+    selectedCity = null;
+    stationMode = false;
     payment = null;
     pending = false;
     mapKey = "";
@@ -926,6 +1114,8 @@
     bounds = null;
     setFocus(false);
     byId("Review").classList.add("hidden");
+    byId("StationTools").classList.add("hidden");
+    byId("TunnelStatus").classList.add("hidden");
     overlay.classList.add("hidden");
     text("Status", "Waiting to start");
     fitMap();
@@ -935,13 +1125,26 @@
     if (data?.view?.game_id !== GAME || currentGameType !== GAME
         || (data.room_id && currentRoomState?.room_id !== data.room_id)) return;
     const next = data.view;
-    const nextSignature = JSON.stringify([data.room_id, next.revision, next.phase, next.stage, next.current_turn, next.you]);
+    const boardChanged = view && view.map_id !== next.map_id;
+    const nextSignature = JSON.stringify([data.room_id, next.map_id, next.revision, next.phase,
+      next.stage, next.current_turn, next.you]);
     if (nextSignature !== signature) { pending = false; clearTimeout(pendingTimer); hideTip(); }
-    const stage = JSON.stringify([data.room_id, next.round, next.stage, next.current_turn, next.you]);
-    if (stage !== stageSignature && (next.stage !== "action" || selectedRoute)) selectRoute(null);
+    const stage = JSON.stringify([data.room_id, next.map_id, next.round, next.stage, next.current_turn, next.you]);
+    const changedStage = stage !== stageSignature;
+    if (changedStage) {
+      selectedRoute = null;
+      selectedCity = null;
+      stationMode = false;
+      payment = null;
+    }
+    if (boardChanged) { bounds = null; mapKey = ""; }
     signature = nextSignature;
     stageSignature = stage;
     view = next;
+    if (tunnelActive() && changedStage) {
+      selectedRoute = view.pending_tunnel.route;
+      payment = defaultPayment(selectionRoute());
+    }
     window.currentTicketToRideView = next;
     const firstView = !bounds;
     render();
@@ -953,8 +1156,29 @@
   };
   window.showTicketToRideHeaderActions = visible => {
     byId("HeaderActions").style.display = visible ? "flex" : "none";
-    if (!visible) clearState();
+    if (!visible) {
+      byId("ConfigBox").classList.add("hidden");
+      byId("ConfigBox").setAttribute("aria-hidden", "true");
+      helpWidget?.close();
+      clearState();
+    }
   };
+  window.getTicketToRideConfig = () => ({map: byId("MapChoice").value});
+
+  function syncRoom(room) {
+    const matching = room?.game_type === GAME;
+    const lobby = matching && room.status === "lobby";
+    const config = byId("ConfigBox");
+    config.classList.toggle("hidden", !lobby);
+    config.setAttribute("aria-hidden", String(!lobby));
+    if (!matching) { activeRoom = null; return; }
+    if (activeRoom !== room.room_id || !lobby) {
+      byId("MapChoice").value = room.game_config?.map || "north_america";
+    }
+    activeRoom = room.room_id;
+    byId("MapChoice").disabled = !lobby || !socket.connected;
+    if (lobby) clearState();
+  }
 
   function initTicketToRideHelpExplain() {
     if (helpWidget || typeof window.obgCreateHelp !== "function") return;
@@ -977,9 +1201,18 @@
   function sync() {
     initTicketToRideHelpExplain();
     socket.on("system:error", releasePending);
-    socket.on("disconnect", () => { releasePending(); hideTip(); });
-    socket.on("connect", releasePending);
+    socket.on("room:state", syncRoom);
+    socket.on("disconnect", () => {
+      releasePending();
+      hideTip();
+      byId("MapChoice").disabled = true;
+    });
+    socket.on("connect", () => {
+      releasePending();
+      if (typeof currentRoomState !== "undefined") syncRoom(currentRoomState);
+    });
     fitMap();
+    if (typeof currentRoomState !== "undefined") syncRoom(currentRoomState);
     if (typeof lastGameStatePayload !== "undefined" && lastGameStatePayload?.game_type === GAME) {
       window.renderTicketToRideGameState(lastGameStatePayload);
     }

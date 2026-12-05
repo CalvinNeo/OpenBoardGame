@@ -1,0 +1,61 @@
+# Task 214: 自然和弦 · Harmonies
+
+## 范围与来源
+
+- 游戏 ID `harmonies`，1–4 人，2024 年基础盒。不含 Pulse、Crescendo、促销卡或其他 DLC。
+- 实现基础盒 32 张动物卡、120 枚板块、A/B 双面地图及单人规则。基础盒内的 10 张自然之灵属于可选进阶规则，不是 DLC，默认关闭。
+- 出版社：<https://www.libellud.com/game/harmonies/>。
+- 官方规则书：<https://cdn.svc.asmodee.net/production-libelludv2/uploads/2026/07/HARMONIES_Rules_EN_compressed-1.pdf>。
+- 动物与自然之灵图案、数值交叉核对机械资料：<https://github.com/davidxmoody/harmonies-ai/blob/main/harmonies_ai/cards.py>、<https://github.com/nutki/harmonies-ai/blob/main/harminies.c>。仅录入机制事实，不复制外部实现或商业插画。
+- BGG：<https://boardgamegeek.com/boardgame/414317/harmonies>。通过 `scripts/bgg_weight_scrape.py` 核验 `averageweight` 约 2.0118，游戏选择器显示 2.01。
+- 配置、卡牌、板块数量与计分表保存在 `game/assets/harmonies/catalog.json`。无需外部模型或额外运行时依赖。
+
+## 规则与状态机
+
+- 同局使用相同地图面。A 面 23 格，B 面 25 格。多人市场五组板块和五张动物卡，单人为三组和三张。
+- 每回合必须取同一组的三枚板块并逐枚放完。最多领取一张动物卡，可在取板块之前、两次放置之间或之后领取。放动物不限次数，允许穿插执行。
+- 树干最多两层，树冠可放在零至两层树干上。岩石最多三层。红色建筑可单独放置，或放在单枚红色、树干或岩石上成为完整建筑。水域与田野不能堆叠。已有动物或自然之灵方块的落点永久禁止叠放。
+- 每人最多四张未完成卡，未完成自然之灵占一个名额。完成卡释放名额，不允许弃掉已领取的卡。动物图案精确匹配地形与高度，允许六向旋转、不允许镜像。支持格可以共享、可以有其他方块，只有新方块落点必须空闲。支撑地形后续改变不撤回已放动物。
+- 动物使用当前进度对应的累计分，不累加分数轨。树木与相邻其他山峰的山峰按一至三层得 1/3/7 分，孤山零分。每片至少两格田野得 5 分。完整建筑相邻格顶层至少三种颜色才得 5 分。
+- A 面仅计最佳河流，使用水域图中两点间最短路的最大长度，分叉与闭环不绕路。长度 1–6 得 0/2/5/8/11/15 分，之后每格加 4。B 面每座岛 5 分，非水域空格也属于岛。
+- 每位玩家第一回合先从私有两张自然之灵中选一张，不消耗领取动物卡机会。完成图案并放方块后激活，依据终局地图额外计分。未激活零分。
+- 回合结束补市场。玩家剩余最多两格空位、或补板块时袋中不足，触发最后一轮，保证所有人回合数相同。动物牌库空不触发结束。总分同分比较动物方块数，不计自然之灵方块，再同分共享胜利。
+- 每整轮进入 `round_review`，所有人点击 Next Round 才继续。终局进入 `final_review`，逐项列出地形、每张动物卡与自然之灵得分；全员 Confirm results 后才 `game_over` 并允许 Room Control 的 Play Again。
+- 轮末及终局同时确认共用同一个决策修订号，只有最后确认推进阶段时递增，避免多人同按导致过期错误。普通行动严格验证 `step`、身份、阶段、字段和合法位置，拒绝时保持状态原子不变。
+- 单人每回合移除未选的六枚板块，再补九枚。若本回合未领动物卡，可放完三枚后轮换一张市场卡，轮换后本回合不能再领卡。太阳门槛 40/70/90/110/130/140/150/160，A 面加一，无自然之灵加二，群组计分自然之灵加一，按数量或高度计分不加。
+
+## 服务端、隐私与机器人
+
+- 规则、计分、序列化与机器人集中在 `game/harmonies.py`。接入游戏注册、公开目录、标签、开发顺序、更新时间及战略 AI 标记。
+- 公开视图只发公开地图、市场、已选卡和剩余数量，不发袋子、牌库顺序或随机种子。未选自然之灵只对所属玩家可见。返回对象与序列化对象深拷贝。
+- 进行中存档不可公开下载或通过选座载入，避免泄漏未来抽取顺序与私有选择。服务器重启后，原玩家凭 `player_id` 与正确的 `reconnect_token` 恢复完整私有存档；恢复后继续机器人。
+- 专用启发式机器人比较地形实际增分、未完成动物栖息地进度、建造潜力，并对三枚板块做连续贪心模拟。优先合法安置动物，能完成单人及 2/3/4 人对局，不读取袋子或牌库未来顺序。Select Game 显示 🤖。
+
+## 前端与规范
+
+- 游戏主体直接置于 Game 面板，地图优先。A 面平顶六角格，B 面转置为尖顶显示以利用手机纵向空间。全图自适应，无地图内部滚动或缩放，滑动正常滚动页面且不会误选。
+- 开局配置仅在 Room Control 的 Room 区域显示，开局、切房、离房后隐藏。首页仅留空挂载点，脚本、样式和模板按需加载。脚本使用 IIFE，公开入口带 Harmonies 前缀。
+- 取板块、领取卡、选自然之灵均原地确认。选手中板块或动物后在地图预览，再原地 Place/Settle；六向移动与双向旋转按钮紧邻地图。旋转保持几何中心并吸附最近六角格，金色方块只表示动物落点。
+- 手机辅助卡牌可打开右下角 Habitats dock，选卡后收起，避免遮挡地图。玩家用颜色、形状和姓名区分，可切换查看公开地图。不使用 P1/P2。
+- 共享双语 Help 按基本规则、回合、地形、动物、自然之灵、终局/单人分 Tab。Explain 包含当前卡图案和具体计分，禁用按钮也可解释，解释时不执行行动。对话框支持 Escape，空白或 Escape 取消本地选择。
+- 非交互图标悬停或触摸显示说明，触摸提示三秒消失。Help/Reconnect 同行，日志默认折叠且限高。非游戏 UI 为英文。使用原创 CSS/SVG 与系统 Emoji，不使用商业 UI 素材。
+
+## 修改文件
+
+- 规则与数据：`game/harmonies.py`、`game/assets/harmonies/catalog.json`。
+- 游戏界面：`static/games/harmonies.js`、`static/games/harmonies.html`、`static/games/harmonies.css`。
+- 注册与目录：`game/__init__.py`、`game/definitions.py`、`game/ai_metadata.py`、`game/tags.py`、`game/dev_order.json`、`game/updated_at.json`、`scripts/bgg_weight_scrape.py`。
+- 房间与资源集成：`app.py`、`static/app.js`、`static/game_assets.js`、`static/games/shared.js`、`static/index.html`、`static/room.js`。只加入 Harmonies 分支，保留这些文件中的并行改动。
+- 回归与文档：`tests/test_harmonies.py`、`tests/harmonies.browser.cjs`、本文件。未修改根部 README，未创建分支或提交，未改其他游戏规则。
+- Harmonies 的 JS/CSS 资源版本为 2，模板版本为 1，本轮首页资源清单版本更新至 382。保留其他任务对公共脚本和游戏资源的版本更新。
+
+## 2026-12-02 验收记录
+
+- macOS 真实 Chrome 无头浏览器检查 320、390、1024、1440px，手机使用触摸上下文。覆盖 A/B 地图、四人长姓名、等候、自然之灵私选、轮末、终局、卡牌 dock、放置预览及中英文 Help 各 Tab。逐档截图人工复核，主体突出，无整页横向滚动、非 dock 重叠或可见内容溢出，Help/Reconnect 不换行。
+- `tests/harmonies.browser.cjs` 通过。实际 Socket.IO 两人建房、加入、Ready、Room 配置、Start、私选自然之灵、领卡、取三枚板块、逐枚预览确认、换手、刷新重连和全员 Next Round 屏障通过。另实际完成一局单人游戏，确认详细终局后才出现 Play Again，重开创建全新空地图，离房并切换 Cabo 后 Harmonies 配置、标题入口和回合提示样式均隐藏。
+- 浏览器还验证双向六十度几何中心旋转、六次旋转复位、R/Shift+R、Escape 取消、手机滑动不误选、三秒提示、禁用按钮与具体卡牌 Explain 不发送行动、单人同时提供 Take card/Cycle、最终确认载荷。所有页面无 JavaScript 异常。
+- `python3 -m unittest tests.test_harmonies tests.test_game_dev_order tests.test_game_updated_at tests.test_frontend_style_assets tests.test_help_contract tests.test_ai_metadata tests.test_room_session tests.test_game_picker_contract`：最终 150 项通过，其中 Harmonies 59 项。覆盖全部卡图案、堆叠与计分、同时确认、严格数值类型、原子拒绝、私有选择、存档/重连/错误凭证、种子隐藏、终局房间状态与 Bot 最后确认，以及单人和 2/3/4 人 Bot 完整对局。
+- `python3 scripts/gen_dev_order.py`、受影响公共和游戏脚本的 `node --check`、`node scripts/smoke_load.cjs harmonies`、`git diff --check` 通过。BGG 权重抓取结果和所有临时日志、规则研究文件、截图仅位于忽略目录 `tmp/harmonies-reference/`、`tmp/harmonies-ui/`，不加入补丁。
+- 共享逻辑改动已运行 `python3 -m unittest`：5460 项、15 项失败。失败分别为 Ark Nova 集成 5 项、地图产物 1 项，Bomb Busters 第 45 任务与组合数 4 项，Marrakech 缺标签 1 项，Halli Galli 翻牌/铃铛 4 项。均不涉及 Harmonies，本任务不修改这些无关实现。新增并发确认和隐私等用例在最终 150 项专项回归中另行复验。
+- `tests/game_assets.browser.cjs` 未通过其首页白名单断言：它只允许 `shared.js`，而当前首页在本任务前已加载 `shared_help.js`、`shared_effects.js`。未放宽无关共享测试。Harmonies 专项实际验证首页不请求本游戏资源、空面板、进入房间按需加载、刷新重连及切换游戏。
+- 本游戏所涉 DEV_GUIDE 布局、交互、文档、资源和本地验收要求已落实，无新增 UI 例外。由于上述共享检查未全绿，不宣称全仓库所有验收通过。未实测实体 iOS/Android、Windows 字体与安全区，未部署线上服务，也未覆盖其他游戏完整端到端流程。

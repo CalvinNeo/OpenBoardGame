@@ -561,8 +561,7 @@ function closeGangModal(modal) {
 
 function showGangHelpModal() {
     exitGangExplainMode();
-    gangHelpContent.innerHTML = GANG_HELP_TEXT;
-    showGangModal(gangHelpModal, gangHelpModalCloseBtn);
+    window.obgOpenGameHelp("the_gang", { en: GANG_HELP_TEXT });
 }
 
 function closeGangHelpModal() {

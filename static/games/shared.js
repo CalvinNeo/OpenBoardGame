@@ -44,10 +44,16 @@ function emitRoomStart() {
     payload.config = getThatsLifeConfig();
   } else if (currentGameType === "machi_koro" && typeof getMachiKoroConfig === "function") {
     payload.config = getMachiKoroConfig();
+  } else if (currentGameType === "heat" && typeof window.getHeatConfig === "function") {
+    payload.config = window.getHeatConfig();
   } else if (currentGameType === "balatro" && typeof window.getBalatroConfig === "function") {
     payload.config = window.getBalatroConfig();
   } else if (currentGameType === "for_northwood" && typeof getForNorthwoodConfig === "function") {
     payload.config = getForNorthwoodConfig();
+  } else if (currentGameType === "pandemic" && typeof window.getPandemicConfig === "function") {
+    payload.config = window.getPandemicConfig();
+  } else if (currentGameType === "ticket_to_ride" && typeof getTicketToRideConfig === "function") {
+    payload.config = getTicketToRideConfig();
   } else if (currentGameType === "rummikub" && typeof getRummikubConfig === "function") {
     payload.config = getRummikubConfig();
   } else if (currentGameType === "draw_guess") {

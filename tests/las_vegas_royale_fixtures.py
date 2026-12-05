@@ -78,6 +78,35 @@ def views():
     royale._move(crowded, royale._pieces(crowded, "p4", "supply")[0], "nice:6", 6)
     crowded["players"]["p0"]["banknotes"] = [40000] * 8 + [60000] * 4
     result["crowded"] = Game.get_public_view(crowded, "p0")
+    income = Game.init_game({"edition": "royale"}, players)
+    income.update(current_turn="p0", start_player="p0", tiles=[
+        royale._new_tile("pay_day", 1), royale._new_tile("bad_luck", 2),
+        royale._new_tile("high_five", 3),
+    ])
+    for _ in range(2):
+        income.update(current_turn="p0", phase="roll")
+        Game.apply_action(income, "p0", {"type": "roll", "round": 1, "turn": income["turn"]})
+        Game.apply_action(income, "p0", {"type": "royale_pass", "round": 1, "turn": income["turn"]})
+    for index, die in enumerate(royale._pieces(income, "p0")):
+        face = 1 if index < 3 else 3
+        royale._move(income, die, f"casino:{face}", face)
+    for _ in range(2):
+        royale._activate(income, 1, "p0", [], [])
+    royale._activate(income, 3, "p0", [], [])
+    for pid, count in (("p1", 2), ("p2", 1)):
+        for die in royale._pieces(income, pid)[:count]:
+            royale._move(income, die, "casino:6", 6)
+    for pid in ("p3", "p4"):
+        royale._move(income, royale._pieces(income, pid)[0], "casino:2", 2)
+    royale._begin_settlement(income)
+    royale._drain(income)
+    result["income_breakdown"] = Game.get_public_view(income, "p0")
+    result["income_spectator"] = Game.get_public_view(income, "visitor")
+    result["legacy_income"] = copy.deepcopy(result["income_breakdown"])
+    for row in result["legacy_income"]["round_summary"]["earnings"]:
+        row.pop("adjustments")
+    Game.apply_action(income, "p0", {"type": "next_round", "round": 1})
+    result["income_waiting"] = Game.get_public_view(income, "p0")
     for edition, config in (("classic", {}), ("neutral", {"neutral_dice": True})):
         sample = Game.init_game(config, players[:3])
         sample["current_turn"] = "p0"

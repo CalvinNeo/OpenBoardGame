@@ -150,5 +150,10 @@
   "kumata": 149,
   "castle_combo": 150,
   "flower_fields": 151,
-  "harmonies": 152
+  "harmonies": 152,
+  "pandemic": 153,
+  "heat": 154,
+  "cv_life": 155,
+  "entropy_cats": 156,
+  "dnup": 157
 }

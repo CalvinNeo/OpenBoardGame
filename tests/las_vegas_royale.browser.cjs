@@ -32,6 +32,36 @@ async function render(page, key) {
     }, {view: views[key], key});
 }
 async function lastAction(page) { return page.evaluate(() => vegasActions.at(-1)); }
+async function checkEarnings(page, key) {
+    const view = views[key];
+    const rendered = await page.locator('.lv-earning').evaluateAll(nodes => nodes.map(node => ({
+        playerId: node.dataset.lvEarningPlayer,
+        own: node.classList.contains('is-you'),
+        sources: [...node.querySelectorAll('[data-lv-income]')].map(source => ({
+            kind: source.dataset.lvIncome,
+            face: Number(source.dataset.lvIncomeFace),
+            amount: Number(source.dataset.lvIncomeAmount),
+        })),
+    })));
+    assert.equal(rendered.length, view.round_summary.earnings.length, `${key} all players have a summary`);
+    for (const row of view.round_summary.earnings) {
+        const actual = rendered.find(item => item.playerId === row.player_id);
+        assert.ok(actual, `${key} ${row.player_id}`);
+        assert.equal(actual.own, row.player_id === view.you, `${key} highlight self only`);
+        assert.equal(actual.sources.reduce((total, source) => total + source.amount, 0), row.amount, `${key} income reconciles`);
+        const casinos = view.round_summary.casinos.flatMap(casino => casino.payouts
+            .filter(payout => payout.player_id === row.player_id)
+            .map(payout => ({kind: 'casino', face: casino.face, amount: payout.amount})));
+        assert.deepEqual(actual.sources.filter(source => source.kind === 'casino'), casinos, `${key} exact casino sources`);
+        if (row.adjustments) assert.equal(actual.sources.some(source => source.kind === 'legacy'), false, `${key} all new income is itemized`);
+    }
+    const overlaps = await page.locator('.lv-earning-heading, .lv-income-source').evaluateAll(nodes => nodes.filter(node => {
+        const label = node.firstElementChild.getBoundingClientRect();
+        const amount = node.lastElementChild.getBoundingClientRect();
+        return label.right > amount.left + 1;
+    }).map(node => node.innerText));
+    assert.deepEqual(overlaps, [], `${key} names and sources do not overlap amounts`);
+}
 (async () => {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     let browser;
@@ -114,6 +144,12 @@ async function lastAction(page) { return page.evaluate(() => vegasActions.at(-1)
             await page.setViewportSize({width, height: 1000});
             for (const key of Object.keys(views)) {
                 await render(page, key);
+                if (views[key].phase === 'round_end') {
+                    await checkEarnings(page, key);
+                    if ([320, 390, 1024, 1440].includes(width) && ['classic_settled', 'neutral_settled', 'income_breakdown'].includes(key)) {
+                        await page.locator('.lv-review').screenshot({path: path.join(output, `payouts-${key}-${width}.png`)});
+                    }
+                }
                 const issues = await page.evaluate(() => [...document.querySelectorAll('#lasVegasPanel *')].filter(node => {
                     const r = node.getBoundingClientRect(), s = getComputedStyle(node);
                     return node.checkVisibility() && r.width && r.height && (r.left < -1 || r.right > innerWidth + 1 ||
@@ -163,6 +199,28 @@ async function lastAction(page) { return page.evaluate(() => vegasActions.at(-1)
             }
         }
         await page.setViewportSize({width: 1440, height: 1000});
+        await render(page, 'income_breakdown');
+        const ownIncome = page.locator('[data-lv-earning-player="p0"]');
+        assert.equal(await ownIncome.locator('[data-lv-income="casino"]').count(), 2);
+        assert.equal(await ownIncome.locator('[data-lv-income="pass"]').getAttribute('data-lv-income-amount'), '-20000');
+        assert.equal(await ownIncome.locator('[data-lv-income-tile="pay_day"]').getAttribute('data-lv-income-amount'), '40000');
+        assert.equal(await ownIncome.locator('[data-lv-income-tile="high_five"]').getAttribute('data-lv-income-amount'), '100000');
+        assert.equal(await ownIncome.locator('[data-lv-income-tile="bad_luck"]').getAttribute('data-lv-income-amount'), '-50000');
+        assert.match(await page.locator('[data-lv-earning-player="p4"]').innerText(), /本轮无收支/);
+        await page.locator('#lasVegasExplainBtn').click();
+        await ownIncome.locator('[data-lv-income-tile="pay_day"] > span').click();
+        assert.match(await page.locator('#lasVegasDialogBody').innerText(), /Pay Day.*赌场 1.*\+\$40,000.*合计 2 次/s);
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('#lasVegasExplainBtn').getAttribute('aria-pressed'), 'false');
+        await render(page, 'income_waiting');
+        assert.equal(await page.locator('[data-lv-action="next"]').isDisabled(), true);
+        assert.match(await page.locator('.lv-action-line').innerText(), /1 \/ 5/);
+        await render(page, 'income_spectator');
+        assert.equal(await page.locator('.lv-earning.is-you').count(), 0);
+        assert.equal(await page.locator('[data-lv-action="next"]').isDisabled(), true);
+        await render(page, 'legacy_income');
+        assert.match(await page.locator('[data-lv-earning-player="p0"] [data-lv-income="legacy"]').innerText(), /旧存档/);
+        assert.equal(await page.locator('[data-lv-earning-player="p0"] [data-lv-income="bonus"]').count(), 0);
         await render(page, 'playing');
         await page.screenshot({path: path.join(output, 'desktop.png'), fullPage: true});
         await page.locator('#lasVegasExplainBtn').click();
@@ -226,6 +284,18 @@ async function lastAction(page) { return page.evaluate(() => vegasActions.at(-1)
             window.vegasActions = [];
             sendAction = action => vegasActions.push(action);
         });
+        for (const width of [320, 390]) {
+            await touchPage.setViewportSize({width, height: 844});
+            await render(touchPage, 'income_breakdown');
+            await checkEarnings(touchPage, 'income_breakdown');
+            await touchPage.locator('[data-lv-earning-player="p0"] [data-lv-income-tile="pay_day"] > span').tap();
+            assert.match(await touchPage.locator('#lasVegasTooltip').innerText(), /Pay Day.*赌场 1.*\+\$40,000/s);
+            await touchPage.locator('[data-lv-earning-player="p0"] [data-lv-income-tile="bad_luck"] > span').tap();
+            assert.match(await touchPage.locator('#lasVegasTooltip').innerText(), /Bad Luck.*−\$50,000/s);
+            await touchPage.waitForTimeout(3200);
+            assert.equal(await touchPage.locator('#lasVegasTooltip').isVisible(), false);
+            assert.deepEqual(await touchPage.evaluate(() => vegasActions), []);
+        }
         await render(touchPage, 'playing');
         await touchPage.locator('.lv-roll-group[data-lv-face="1"]').tap();
         assert.equal(await touchPage.locator('.lv-casino.is-selected').count(), 1);

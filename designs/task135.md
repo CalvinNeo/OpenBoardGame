@@ -72,3 +72,23 @@ Help 集中完整规则、特殊牌、计分例子、2 人模式和实现范围�
 - 本游戏规则／房间集成、前端样式资源、AI 元数据测试共 26 项通过，包含 2–8 人 × 两种模式全 Bot 完整对局。单独限定骷髅王运行 Help 合约 11 项通过。JS 语法、stub smoke 和 `git diff --check` 通过。
 - 公共验收缺口：全量 Help 合约运行时被同时新增的 `modern_art` 中 `hand` Explain 静态解析断言阻断，未修改该无关游戏。`tests/game_assets.browser.cjs:50` 仍被既有首页白名单断言阻断：它只允许 `shared.js`，实际首页还加载 `shared_help.js` 和 `shared_effects.js`，因此未运行到通用失败重试／跨游戏 CSS 顺序检查。桌面 Help 中 RC 的已有 28px 折叠栏内部 2px 布局差异不属于本游戏，局部布局检查不把 portal 进去的整套 RC 当作游戏 Help 正文检查。
 - 遵循本次涉及的 `DEV_GUIDE.md` 布局与交互要求，但由于上述公共测试缺口，**不宣称全项验收完成**。未检查实体 iOS / Windows 设备、所有浏览器或 AI 对战胜率，未引入商业素材、模型依赖或新全局行为。
+
+## 2026-12-06 UI 层级与移动端优化
+
+### 界面与交互
+
+- 将公共 Game 标题替换为 `💀 Skull King`，删除主板内重复的游戏大标题。游戏专属标题栏样式保持 Help 与 Reconnect 同行，窄屏优先压缩标题，不改公共 CSS。
+- 保留深海色牌桌与金色行动提示，用紧凑状态栏区分叫墩、出牌和结算。当前行动席位增加金色轮廓，本人姓名额外强调；每个席位直接展示赢墩／叫墩，查看牌桌即可判断其他玩家的目标。
+- 卡面放大数字与主体图标，数字／角色位于左上、花色位于右上，奖励图标与名称位于底部。手机手牌固定四列、逐行展开，不引入内部横向滚动；空牌位缩短，平板八张手牌优先保持同一行，单张牌不被拉满。
+- 原地确认仅覆盖选中卡牌所在的一行，避免多行手牌把确认按钮推远。虎女明确提示选择身份，保留 Pirate／Escape、Cancel、Escape 键、空白取消及取消后的焦点恢复；窗口改变宽度时同步重定位确认层。
+- The crew 可折叠，收起状态在后续状态刷新时保留，牌桌上的赢墩／叫墩不受影响。姓名至多显示两行并保留完整姓名提示，历史保持默认折叠和独立滚动。
+- 轮末、终局和旁观时移除空手牌区域，将得分明细放到主列、紧接墩面复盘，避免被整列玩家信息推到页面底部。逐墩、逐轮和终局的全员确认流程、游戏规则与 AI 均不变，无新增商业素材或运行依赖。
+
+### 验收记录
+
+- 修改文件：`static/games/skull_king.html`、`static/games/skull_king.css`、`static/games/skull_king.js`、`static/game_assets.js`、`static/index.html`、`tests/skull_king.browser.cjs`、本文件。资源清单只更新骷髅王入口与版本，首页更新清单缓存版本，保留其他游戏、共享文件及既有暂存状态中的并行修改。
+- Chrome／Playwright 检查 320、390、1024、1440px：叫墩、本人行动、等待、旁观、跟色限制、Graybeard、八人长姓名、单张和十张手牌、墩末、轮末、终局确认及完成状态。游戏内容和标题栏无横向溢出，Help／Reconnect 同行；四档整页截图及选牌、轮末、终局、Help 截图已目视复核。截图保存在忽略目录 `build/skull-king-ui/`。
+- `tests/skull_king.browser.cjs` 通过真实双浏览器会话与服务端 Bot 的完整一轮、下一轮及刷新重连。交互覆盖秘密叫墩、全员确认、虎女两种身份、原地确认、末行确认、选择中改变屏宽、Cancel 焦点恢复、空白／Escape 取消、crew 折叠与状态刷新、Help 双语和章节、Explain 禁用牌与无解释按钮、三秒提示以及触屏滑动不误选。
+- `python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract` 的 13 项测试通过，本次全量 Help 合约不再出现上一轮记录的断言阻断。游戏脚本和浏览器回归的 `node --check`、`node scripts/smoke_load.cjs skull_king`、`git diff --check` 通过。纯 UI 改动不运行游戏逻辑或全项目测试。
+- 通用资源浏览器回归仍在 `tests/game_assets.browser.cjs:50` 被既有首页脚本白名单阻断：断言只允许 `shared.js`，首页已有 `shared_help.js` 与 `shared_effects.js`。未修改无关断言，通用资源失败重试和跨游戏样式顺序未完成本轮验证；骷髅王独立回归已验证自身按需加载与首状态恢复。
+- 本次已检查的布局与交互符合 `DEV_GUIDE.md`，没有新增游戏特例；因上述公共验收缺口，**不宣称全项验收完成**。未实测实体 iOS／Android／Windows、其他浏览器、全部游戏流程或 AI 强度。

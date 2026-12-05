@@ -353,7 +353,7 @@ function wavelengthCloseModal(event) {
 }
 
 wavelengthRenderTicks(); wavelengthSetNeedle(0);
-if (wavelengthHelpBtn) wavelengthHelpBtn.addEventListener("click", () => { if (wavelengthHelpContent) wavelengthHelpContent.innerHTML = wavelengthHelpHtml; wavelengthSetModal(wavelengthHelpModal, true); });
+if (wavelengthHelpBtn) wavelengthHelpBtn.addEventListener("click", () => { wavelengthExitExplainMode(); window.obgOpenGameHelp("wavelength", { en: wavelengthHelpHtml }); });
 if (wavelengthExplainBtn) wavelengthExplainBtn.addEventListener("click", () => { wavelengthExplainMode = !wavelengthExplainMode; document.body.classList.toggle("wavelength-explain-mode", wavelengthExplainMode); wavelengthExplainBtn.classList.toggle("active", wavelengthExplainMode); wavelengthExplainBtn.setAttribute("aria-pressed", String(wavelengthExplainMode)); });
 if (wavelengthById("wavelengthHelpModalCloseBtn")) wavelengthById("wavelengthHelpModalCloseBtn").addEventListener("click", () => wavelengthSetModal(wavelengthHelpModal, false));
 if (wavelengthById("wavelengthExplainModalCloseBtn")) wavelengthById("wavelengthExplainModalCloseBtn").addEventListener("click", () => wavelengthSetModal(wavelengthExplainModal, false));

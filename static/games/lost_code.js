@@ -879,8 +879,7 @@ function renderLostCodeControls(view) {
 
 function openLostCodeHelpModal() {
   exitLostCodeExplainMode();
-  renderLostCodeHelpContent();
-  lostCodeSetModal(lostCodeHelpModal, true);
+  window.obgOpenGameHelp("lost_code", { zh: LOST_CODE_HELP_HTML_ZH, en: LOST_CODE_HELP_HTML_EN });
 }
 
 function renderLostCodeGameState(data) {

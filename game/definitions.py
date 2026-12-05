@@ -1,4 +1,7 @@
 from game.ace_of_spades import AceOfSpadesGame, ACTION_SCHEMA as ACE_OF_SPADES_ACTION_SCHEMA, CONFIG_SCHEMA as ACE_OF_SPADES_CONFIG_SCHEMA
+from game.cv_life import CvLifeGame, ACTION_SCHEMA as CV_LIFE_ACTION_SCHEMA, CONFIG_SCHEMA as CV_LIFE_CONFIG_SCHEMA
+from game.heat import HeatGame, ACTION_SCHEMA as HEAT_ACTION_SCHEMA, CONFIG_SCHEMA as HEAT_CONFIG_SCHEMA
+from game.pandemic import PandemicGame, ACTION_SCHEMA as PANDEMIC_ACTION_SCHEMA, CONFIG_SCHEMA as PANDEMIC_CONFIG_SCHEMA
 from game.balatro import BalatroGame, ACTION_SCHEMA as BALATRO_ACTION_SCHEMA, CONFIG_SCHEMA as BALATRO_CONFIG_SCHEMA
 from game.flower_fields import FlowerFieldsGame, ACTION_SCHEMA as FLOWER_FIELDS_ACTION_SCHEMA, CONFIG_SCHEMA as FLOWER_FIELDS_CONFIG_SCHEMA
 from game.castle_combo import CastleComboGame, ACTION_SCHEMA as CASTLE_COMBO_ACTION_SCHEMA, CONFIG_SCHEMA as CASTLE_COMBO_CONFIG_SCHEMA
@@ -327,6 +330,11 @@ from game.trio import (
     TrioGame,
     ACTION_SCHEMA as TRIO_ACTION_SCHEMA,
     CONFIG_SCHEMA as TRIO_CONFIG_SCHEMA,
+)
+from game.entropy_cats import (
+    EntropyCatsGame,
+    ACTION_SCHEMA as ENTROPY_CATS_ACTION_SCHEMA,
+    CONFIG_SCHEMA as ENTROPY_CATS_CONFIG_SCHEMA,
 )
 from game.find_diff import (
     FindDiffGame,
@@ -6756,6 +6764,21 @@ register_game(
     )
 )
 
+register_game(GameDefinition(
+        game_id=EntropyCatsGame.game_id,
+        name="Entropy Cats",
+        name_zh="熵增猫",
+        min_players=EntropyCatsGame.min_players,
+        max_players=EntropyCatsGame.max_players,
+        turn_mode="turn",
+        action_schema=ENTROPY_CATS_ACTION_SCHEMA,
+        config_schema=ENTROPY_CATS_CONFIG_SCHEMA,
+        module=EntropyCatsGame,
+        serialize=EntropyCatsGame.serialize,
+        deserialize=EntropyCatsGame.deserialize,
+    )
+)
+
 register_game(
     GameDefinition(
         game_id=BubbleShooterGame.game_id,
@@ -6870,6 +6893,22 @@ register_game(
 
 register_game(
     GameDefinition(
+        game_id=HeatGame.game_id,
+        name="HEAT: Pedal to the Metal",
+        name_zh="热力狂飙",
+        min_players=HeatGame.min_players,
+        max_players=HeatGame.max_players,
+        turn_mode="simultaneous",
+        action_schema=HEAT_ACTION_SCHEMA,
+        config_schema=HEAT_CONFIG_SCHEMA,
+        module=HeatGame,
+        serialize=HeatGame.serialize,
+        deserialize=HeatGame.deserialize,
+    )
+)
+
+register_game(
+    GameDefinition(
         game_id=CastleComboGame.game_id,
         name="Castle Combo",
         name_zh="城堡嘉年华",
@@ -6881,5 +6920,55 @@ register_game(
         module=CastleComboGame,
         serialize=CastleComboGame.serialize,
         deserialize=CastleComboGame.deserialize,
+    )
+)
+
+register_game(
+    GameDefinition(
+        game_id=CvLifeGame.game_id,
+        name="CV: The Game of Life",
+        name_zh="人生履历",
+        min_players=CvLifeGame.min_players,
+        max_players=CvLifeGame.max_players,
+        turn_mode="turn",
+        action_schema=CV_LIFE_ACTION_SCHEMA,
+        config_schema=CV_LIFE_CONFIG_SCHEMA,
+        module=CvLifeGame,
+        serialize=CvLifeGame.serialize,
+        deserialize=CvLifeGame.deserialize,
+    )
+)
+
+register_game(
+    GameDefinition(
+        game_id=PandemicGame.game_id,
+        name="Pandemic",
+        name_zh="瘟疫危机",
+        min_players=PandemicGame.min_players,
+        max_players=PandemicGame.max_players,
+        turn_mode="turn",
+        action_schema=PANDEMIC_ACTION_SCHEMA,
+        config_schema=PANDEMIC_CONFIG_SCHEMA,
+        module=PandemicGame,
+        serialize=PandemicGame.serialize,
+        deserialize=PandemicGame.deserialize,
+    )
+)
+
+from game.dnup import DnupGame, ACTION_SCHEMA as DNUP_ACTION_SCHEMA, CONFIG_SCHEMA as DNUP_CONFIG_SCHEMA
+
+register_game(
+    GameDefinition(
+        game_id=DnupGame.game_id,
+        name="dnup",
+        name_zh="dnup",
+        min_players=DnupGame.min_players,
+        max_players=DnupGame.max_players,
+        turn_mode="turn",
+        action_schema=DNUP_ACTION_SCHEMA,
+        config_schema=DNUP_CONFIG_SCHEMA,
+        module=DnupGame,
+        serialize=DnupGame.serialize,
+        deserialize=DnupGame.deserialize,
     )
 )

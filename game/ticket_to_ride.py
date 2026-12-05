@@ -1,18 +1,16 @@
-"""Server-authoritative Ticket to Ride (North America, 2004 base game)."""
+"""Server-authoritative Ticket to Ride for North America and Europe."""
 
 import copy
 import random
 import secrets
 from collections import defaultdict
+from itertools import product
 from typing import Dict, List, Optional, Tuple
 
 from game.ticket_to_ride_data import (
     ALL_CARD_TYPES,
     CARDS_PER_COLOR,
     CARD_COLORS,
-    CITIES,
-    DESTINATIONS,
-    DESTINATION_IDS,
     DOUBLE_ROUTE_MAX_PLAYERS,
     DRAW_TICKETS,
     DRAW_TICKETS_MIN_KEEP,
@@ -21,19 +19,19 @@ from game.ticket_to_ride_data import (
     LOCOMOTIVE,
     LOCOMOTIVE_CARDS,
     LONGEST_PATH_BONUS,
-    ROUTES,
-    ROUTE_IDS,
-    ROUTE_POINTS,
+    MAPS,
     STARTING_HAND,
     STARTING_TICKETS,
     STARTING_TICKETS_MIN_KEEP,
     TRAINS_PER_PLAYER,
+    board_for,
     route_pair_key,
 )
 
 CONFIG_SCHEMA = {
     "type": "object",
     "properties": {
+        "map": {"type": "string", "enum": list(MAPS), "default": "north_america"},
         "seed": {"oneOf": [{"type": "integer"}, {"type": "string", "maxLength": 80}]},
     },
     "additionalProperties": False,
@@ -41,15 +39,17 @@ CONFIG_SCHEMA = {
 ACTION_SCHEMA = {
     "type": "object",
     "properties": {
-        "type": {"enum": ["keep_tickets", "draw_card", "claim_route", "draw_tickets", "pass"]},
+        "type": {"enum": ["keep_tickets", "draw_card", "claim_route", "draw_tickets", "pass",
+                          "build_station", "resolve_tunnel", "abandon_tunnel"]},
         "revision": {"type": "integer", "minimum": 0},
         "tickets": {"type": "array", "items": {"type": "string"},
-                    "uniqueItems": True, "maxItems": STARTING_TICKETS},
+                    "uniqueItems": True, "maxItems": 4},
         "source": {"enum": ["deck", "face_up"]},
         "index": {"type": "integer", "minimum": 0, "maximum": FACE_UP_SLOTS - 1},
         "route": {"type": "string", "maxLength": 80},
+        "city": {"type": "string", "maxLength": 80},
         "cards": {"type": "object", "properties": {
-            color: {"type": "integer", "minimum": 0, "maximum": 6} for color in ALL_CARD_TYPES},
+            color: {"type": "integer", "minimum": 0, "maximum": 8} for color in ALL_CARD_TYPES},
             "additionalProperties": False},
     },
     "required": ["type"],
@@ -62,6 +62,9 @@ ACTION_FIELDS = {
     "claim_route": {"route", "cards"},
     "draw_tickets": set(),
     "pass": set(),
+    "build_station": {"city", "cards"},
+    "resolve_tunnel": {"cards"},
+    "abandon_tunnel": set(),
 }
 
 # Longest-path search is exponential in theory; the board is sparse enough that a
@@ -138,6 +141,7 @@ def _draw_ticket_cards(state: Dict, count: int) -> List[str]:
 def payment_options(hand: Dict[str, int], route: Dict) -> List[Dict[str, object]]:
     """Every legal way to pay for a route, cheapest in locomotives first."""
     length = int(route["length"])
+    required_wilds = int(route.get("ferries", 0))
     color = route["color"]
     options: List[Dict[str, object]] = []
     for primary in CARD_COLORS:
@@ -146,7 +150,7 @@ def payment_options(hand: Dict[str, int], route: Dict) -> List[Dict[str, object]
         available = hand.get(primary, 0)
         locomotives = hand.get(LOCOMOTIVE, 0)
         low = max(0, length - locomotives)
-        for used in range(low, min(length, available) + 1):
+        for used in range(low, min(length - required_wilds, available) + 1):
             options.append({"color": primary, "count": used, "locomotives": length - used})
     # A pure locomotive set is legal on any route, including coloured ones.
     if hand.get(LOCOMOTIVE, 0) >= length:
@@ -191,6 +195,8 @@ def _payment_from_cards(route: Dict, cards: Dict[str, int]) -> Optional[Dict[str
     if total != int(route["length"]):
         return None
     locomotives = cards.get(LOCOMOTIVE, 0)
+    if locomotives < int(route.get("ferries", 0)):
+        return None
     route_color = route["color"]
     if primary_color is None:
         return {"color": LOCOMOTIVE, "count": 0, "locomotives": locomotives}
@@ -201,14 +207,15 @@ def _payment_from_cards(route: Dict, cards: Dict[str, int]) -> Optional[Dict[str
 
 def route_blocked_reason(state: Dict, pid: str, route_id: str) -> Optional[str]:
     """Why this route cannot be claimed right now, or None when it is open."""
-    route = ROUTES.get(route_id)
+    routes = board_for(state)["routes"]
+    route = routes.get(route_id)
     if route is None:
         return "unknown route"
     owner = state["claimed"].get(route_id)
     if owner is not None:
         return "already claimed"
-    pair = route_pair_key(route_id)
-    siblings = [rid for rid in ROUTE_IDS if route_pair_key(rid) == pair]
+    pair = route_pair_key(route_id, routes)
+    siblings = [rid for rid in routes if route_pair_key(rid, routes) == pair]
     for sibling in siblings:
         if state["claimed"].get(sibling) == pid:
             return "you already own the parallel route"
@@ -226,10 +233,11 @@ def claimable_routes(state: Dict, pid: str) -> List[str]:
     if not player:
         return []
     result = []
-    for route_id in ROUTE_IDS:
+    routes = board_for(state)["routes"]
+    for route_id in routes:
         if route_blocked_reason(state, pid, route_id) is not None:
             continue
-        if payment_options(player["hand"], ROUTES[route_id]):
+        if payment_options(player["hand"], routes[route_id]):
             result.append(route_id)
     return result
 
@@ -242,8 +250,9 @@ def longest_path(state: Dict, pid: str) -> int:
     if not route_ids:
         return 0
     adjacency: Dict[str, List[Tuple[str, str, int]]] = defaultdict(list)
+    routes = board_for(state)["routes"]
     for route_id in route_ids:
-        route = ROUTES[route_id]
+        route = routes[route_id]
         length = int(route["length"])
         adjacency[route["a"]].append((route["b"], route_id, length))
         adjacency[route["b"]].append((route["a"], route_id, length))
@@ -274,9 +283,10 @@ def longest_path(state: Dict, pid: str) -> int:
     return best
 
 
-def connected_cities(state: Dict, pid: str) -> Dict[str, set]:
+def connected_cities(state: Dict, pid: str, borrowed: Tuple[str, ...] = ()) -> Dict[str, set]:
     """Component label per city for one player's claimed network."""
-    parent: Dict[str, str] = {city: city for city in CITIES}
+    board = board_for(state)
+    parent: Dict[str, str] = {city: city for city in board["cities"]}
 
     def find(city: str) -> str:
         while parent[city] != city:
@@ -284,36 +294,69 @@ def connected_cities(state: Dict, pid: str) -> Dict[str, set]:
             city = parent[city]
         return city
 
-    for route_id in state["players"][pid]["routes"]:
-        route = ROUTES[route_id]
-        a, b = find(route["a"]), find(route["b"])
-        if a != b:
-            parent[a] = b
+    for route_id in [*state["players"][pid]["routes"], *borrowed]:
+        route = board["routes"][route_id]
+        first, second = find(route["a"]), find(route["b"])
+        if first != second:
+            parent[first] = second
     groups: Dict[str, set] = defaultdict(set)
-    for city in CITIES:
+    for city in board["cities"]:
         groups[find(city)].add(city)
-    return {city: groups[find(city)] for city in CITIES}
+    return {city: groups[find(city)] for city in board["cities"]}
+
+
+def station_network(state: Dict, pid: str) -> Tuple[Dict[str, bool], Dict[str, str]]:
+    board = board_for(state)
+    tickets = state["players"][pid]["tickets"]
+    stations = state["players"][pid].get("stations", [])
+    options = [[None] + [route_id for route_id, owner in state["claimed"].items()
+                          if owner != pid and city in (board["routes"][route_id]["a"],
+                                                       board["routes"][route_id]["b"])]
+               for city in stations]
+    best_key = None
+    best_status, best_links = {}, {}
+    for chosen in product(*options):
+        borrowed = tuple(route_id for route_id in chosen if route_id is not None)
+        groups = connected_cities(state, pid, borrowed)
+        status = {ticket_id: board["destinations"][ticket_id]["b"] in
+                  groups[board["destinations"][ticket_id]["a"]] for ticket_id in tickets}
+        points = sum(board["destinations"][ticket_id]["points"]
+                     for ticket_id, done in status.items() if done)
+        key = (points, sum(status.values()), -len(borrowed))
+        if best_key is None or key > best_key:
+            best_key = key
+            best_status = status
+            best_links = {city: route_id for city, route_id in zip(stations, chosen)
+                          if route_id is not None}
+    return best_status, best_links
 
 
 def ticket_completed(state: Dict, pid: str, ticket_id: str) -> bool:
-    ticket = DESTINATIONS[ticket_id]
+    if state["players"][pid].get("stations") and ticket_id in state["players"][pid]["tickets"]:
+        return station_network(state, pid)[0][ticket_id]
+    ticket = board_for(state)["destinations"][ticket_id]
     groups = connected_cities(state, pid)
     return ticket["b"] in groups[ticket["a"]]
 
 
 def score_game(state: Dict) -> None:
+    board = board_for(state)
+    destinations = board["destinations"]
     lengths = {pid: longest_path(state, pid) for pid in state["seat_order"]}
     best_length = max(lengths.values()) if lengths else 0
     results = []
     for pid in state["seat_order"]:
         player = state["players"][pid]
+        status, station_links = station_network(state, pid)
         completed, missed = [], []
         for ticket_id in player["tickets"]:
-            (completed if ticket_completed(state, pid, ticket_id) else missed).append(ticket_id)
+            (completed if status[ticket_id] else missed).append(ticket_id)
         bonus = LONGEST_PATH_BONUS if lengths[pid] == best_length and best_length > 0 else 0
-        ticket_points = sum(DESTINATIONS[t]["points"] for t in completed)
-        penalty = sum(DESTINATIONS[t]["points"] for t in missed)
-        total = player["route_points"] + ticket_points - penalty + bonus
+        ticket_points = sum(destinations[t]["points"] for t in completed)
+        penalty = sum(destinations[t]["points"] for t in missed)
+        stations_left = 3 - len(player.get("stations", [])) if board["stations"] else 0
+        station_bonus = stations_left * 4
+        total = player["route_points"] + ticket_points - penalty + bonus + station_bonus
         results.append({
             "player_id": pid,
             "route_points": player["route_points"],
@@ -325,14 +368,22 @@ def score_game(state: Dict) -> None:
             "penalty": penalty,
             "longest_path": lengths[pid],
             "longest_bonus": bonus,
+            "stations_left": stations_left,
+            "station_bonus": station_bonus,
+            "station_links": station_links,
             "total": total,
         })
-    results.sort(key=lambda r: (r["total"], len(r["completed"]), r["longest_bonus"]), reverse=True)
+
+    def rank(result: Dict) -> Tuple[int, int, int, int]:
+        return (result["total"], len(result["completed"]), result["stations_left"],
+                result["longest_bonus"])
+
+    results.sort(key=rank, reverse=True)
     best = results[0] if results else None
     if best:
-        key = (best["total"], len(best["completed"]), best["longest_bonus"])
+        key = rank(best)
         state["winner_ids"] = [r["player_id"] for r in results
-                               if (r["total"], len(r["completed"]), r["longest_bonus"]) == key]
+                               if rank(r) == key]
     state["final_results"] = results
     state["game_over"] = True
     state["phase"] = "game_over"
@@ -381,6 +432,9 @@ def _begin_setup(state: Dict) -> None:
     state["current_turn"] = None
     for pid in state["seat_order"]:
         state["players"][pid]["pending_tickets"] = _draw_ticket_cards(state, STARTING_TICKETS)
+        if state.get("long_ticket_deck"):
+            state["players"][pid]["pending_tickets"].insert(0, state["long_ticket_deck"].pop())
+    state["removed_tickets"].extend(state.pop("long_ticket_deck", []))
 
 
 def _maybe_start_play(state: Dict) -> None:
@@ -405,6 +459,19 @@ def _can_draw_tickets(state: Dict) -> bool:
     return bool(state["ticket_deck"])
 
 
+def station_cities(state: Dict, pid: str) -> List[str]:
+    if not board_for(state)["stations"]:
+        return []
+    player = state["players"].get(pid)
+    if not player or len(player.get("stations", [])) >= 3:
+        return []
+    cost = len(player.get("stations", [])) + 1
+    if not payment_options(player["hand"], {"length": cost, "color": "gray"}):
+        return []
+    occupied = {city for seat in state["players"].values() for city in seat.get("stations", [])}
+    return [city for city in board_for(state)["cities"] if city not in occupied]
+
+
 class TicketToRideGame:
     game_id = "ticket_to_ride"
     min_players = 2
@@ -416,8 +483,12 @@ class TicketToRideGame:
         if not 2 <= len(players) <= 5:
             raise ValueError("Ticket to Ride requires 2-5 players")
         cfg = {} if config is None else config
-        if not isinstance(cfg, dict) or set(cfg) - {"seed"}:
+        if not isinstance(cfg, dict) or set(cfg) - {"seed", "map"}:
             raise ValueError("invalid Ticket to Ride configuration")
+        map_id = cfg.get("map", "north_america")
+        if not isinstance(map_id, str) or map_id not in MAPS:
+            raise ValueError("unknown Ticket to Ride map")
+        board = MAPS[map_id]
         seed = cfg.get("seed", secrets.token_hex(16))
         if type(seed) is not int and not (isinstance(seed, str) and len(seed) <= 80):
             raise ValueError("invalid seed")
@@ -438,24 +509,32 @@ class TicketToRideGame:
         deck = [color for color in CARD_COLORS for _ in range(CARDS_PER_COLOR)]
         deck += [LOCOMOTIVE] * LOCOMOTIVE_CARDS
         rng.shuffle(deck)
-        ticket_deck = list(DESTINATION_IDS)
+        ticket_deck = [ticket_id for ticket_id in board["destinations"]
+                       if ticket_id not in board["long_tickets"]]
         rng.shuffle(ticket_deck)
+        long_tickets = list(board["long_tickets"])
+        rng.shuffle(long_tickets)
 
         state = {
-            "version": 1,
+            "version": 2,
             "seed": seed,
-            "config": {},
+            "config": {"map": map_id},
+            "map_id": map_id,
             "player_meta": meta,
             "seat_order": seats,
             "order": seats_from_start,
             "players": {pid: {"trains": TRAINS_PER_PLAYER, "hand": _empty_hand(),
                               "tickets": [], "pending_tickets": [], "routes": [],
-                              "route_points": 0, "ready": False} for pid in seats},
+                              "route_points": 0, "ready": False, "stations": []} for pid in seats},
             "claimed": {},
             "deck": deck,
             "discard": [],
             "face_up": [],
             "ticket_deck": ticket_deck,
+            "long_ticket_deck": long_tickets,
+            "removed_tickets": [],
+            "pending_tunnel": None,
+            "last_tunnel": None,
             "phase": "setup",
             "stage": "choosing_tickets",
             "current_turn": None,
@@ -477,7 +556,8 @@ class TicketToRideGame:
                     state["players"][pid]["hand"][card] += 1
         _refill_face_up(state)
         _begin_setup(state)
-        _log(state, "North America · keep at least 2 of your 3 🎫 destination tickets.")
+        _log(state, f'{board["name"]} · keep at least 2 of your '
+                    f'{board["starting_tickets"]} 🎫 destination tickets.')
         return state
 
     @staticmethod
@@ -488,6 +568,11 @@ class TicketToRideGame:
             return [] if state["players"][player_id]["ready"] else ["keep_tickets"]
         if state["current_turn"] != player_id:
             return []
+        if state["stage"] == "tunnel":
+            actions = ["abandon_tunnel"]
+            if tunnel_payment_options(state, player_id):
+                actions.insert(0, "resolve_tunnel")
+            return actions
         if state["stage"] == "drawing":
             return ["draw_card"]
         if state["stage"] == "choosing_tickets":
@@ -499,6 +584,8 @@ class TicketToRideGame:
             actions.append("claim_route")
         if _can_draw_tickets(state):
             actions.append("draw_tickets")
+        if station_cities(state, player_id):
+            actions.append("build_station")
         if not actions:
             actions.append("pass")
         return actions
@@ -519,6 +606,7 @@ class TicketToRideGame:
 
     @staticmethod
     def get_public_view(state: Dict, viewer_id: str) -> Dict:
+        board = board_for(state)
         players = []
         for pid in state["seat_order"]:
             player, meta = state["players"][pid], state["player_meta"][pid]
@@ -537,6 +625,8 @@ class TicketToRideGame:
                 "tickets": list(player["tickets"]) if mine or state["game_over"] else None,
                 "pending_tickets": list(player["pending_tickets"]) if mine else None,
                 "ready": player["ready"],
+                "stations": list(player.get("stations", [])),
+                "stations_left": 3 - len(player.get("stations", [])) if board["stations"] else 0,
             })
         view = {key: state[key] for key in (
             "phase", "stage", "current_turn", "round", "revision", "order", "seat_order",
@@ -544,6 +634,8 @@ class TicketToRideGame:
             "winner_ids", "final_results", "game_over", "log")}
         view.update(
             game_id=TicketToRideGame.game_id,
+            map_id=state.get("map_id", state.get("config", {}).get("map", "north_america")),
+            map_name=board["name"],
             you=viewer_id,
             players=players,
             face_up=list(state["face_up"]),
@@ -551,19 +643,23 @@ class TicketToRideGame:
             discard_count=len(state["discard"]),
             ticket_deck_count=len(state["ticket_deck"]),
             claimed=dict(state["claimed"]),
-            cities=CITIES,
-            routes=ROUTES,
-            destinations=DESTINATIONS,
-            route_points=ROUTE_POINTS,
+            cities=board["cities"],
+            routes=board["routes"],
+            destinations=board["destinations"],
+            route_points=board["route_points"],
+            station_cities=station_cities(state, viewer_id) if not state["game_over"] else [],
+            pending_tunnel=state.get("pending_tunnel"),
+            last_tunnel=state.get("last_tunnel"),
             claimable=claimable_routes(state, viewer_id) if not state["game_over"] else [],
             longest_path={pid: longest_path(state, pid) for pid in state["seat_order"]},
             legal_actions=TicketToRideGame.get_legal_actions(state, viewer_id),
         )
         own = state["players"].get(viewer_id)
         if own:
-            view["ticket_status"] = {t: ticket_completed(state, viewer_id, t) for t in own["tickets"]}
+            view["ticket_status"], view["station_links"] = station_network(state, viewer_id)
         else:
             view["ticket_status"] = {}
+            view["station_links"] = {}
         return copy.deepcopy(view)
 
     @staticmethod
@@ -622,6 +718,17 @@ def _apply(state: Dict, pid: str, action: Dict, kind: str) -> None:
         _apply_draw_card(state, pid, action)
     elif kind == "claim_route":
         _apply_claim_route(state, pid, action)
+    elif kind == "build_station":
+        _apply_build_station(state, pid, action)
+    elif kind == "resolve_tunnel":
+        _apply_resolve_tunnel(state, pid, action["cards"])
+    elif kind == "abandon_tunnel":
+        tunnel = state["pending_tunnel"]
+        state["discard"].extend(tunnel["revealed"])
+        state["last_tunnel"] = {**tunnel, "outcome": "abandoned"}
+        state["pending_tunnel"] = None
+        _log(state, f'{_name(state, pid)} abandoned the tunnel and kept the payment cards.')
+        _end_turn(state)
     elif kind == "draw_tickets":
         drawn = _draw_ticket_cards(state, DRAW_TICKETS)
         if not drawn:
@@ -646,10 +753,12 @@ def _apply_keep_tickets(state: Dict, pid: str, tickets: List[str]) -> None:
     if len(tickets) < minimum:
         raise ValueError(f"keep at least {minimum} destination ticket(s)")
     player["tickets"].extend(tickets)
-    # Unkept tickets go back to the bottom of the deck.
     for ticket in offered:
         if ticket not in tickets:
-            state["ticket_deck"].append(ticket)
+            if setup and board_for(state)["stations"]:
+                state.setdefault("removed_tickets", []).append(ticket)
+            else:
+                state["ticket_deck"].append(ticket)
     player["pending_tickets"] = []
     if setup:
         player["ready"] = True
@@ -699,7 +808,7 @@ def _apply_claim_route(state: Dict, pid: str, action: Dict) -> None:
     reason = route_blocked_reason(state, pid, route_id)
     if reason is not None:
         raise ValueError(reason)
-    route = ROUTES[route_id]
+    route = board_for(state)["routes"][route_id]
     option = _payment_from_cards(route, action["cards"])
     if option is None:
         raise ValueError("those cards do not pay for this route")
@@ -707,14 +816,88 @@ def _apply_claim_route(state: Dict, pid: str, action: Dict) -> None:
     for color, count in cards.items():
         if count > player["hand"].get(color, 0):
             raise ValueError("you do not hold those cards")
+    if route.get("tunnel"):
+        revealed = []
+        for _ in range(3):
+            card = _draw_train_card(state)
+            if card is None:
+                break
+            revealed.append(card)
+        color = option["color"]
+        extra = sum(card == LOCOMOTIVE or card == color for card in revealed)
+        tunnel = {"player_id": pid, "route": route_id, "cards": dict(cards),
+                  "color": color, "revealed": revealed, "extra": extra,
+                  "round": state["round"]}
+        state["last_tunnel"] = {**tunnel, "outcome": "revealed"}
+        _log(state, f'{_name(state, pid)} revealed {" · ".join(revealed) or "no cards"}'
+                    f' for the tunnel: {extra} extra card(s).')
+        if extra:
+            state["pending_tunnel"] = tunnel
+            state["stage"] = "tunnel"
+            return
+        state["discard"].extend(revealed)
+        state["last_tunnel"]["outcome"] = "claimed"
+    _finish_claim(state, pid, route_id, cards)
+
+
+def _spend_cards(state: Dict, pid: str, cards: Dict[str, int]) -> None:
+    player = state["players"][pid]
     for color, count in cards.items():
         if count:
             player["hand"][color] -= count
             state["discard"].extend([color] * count)
+
+
+def _finish_claim(state: Dict, pid: str, route_id: str, cards: Dict[str, int]) -> None:
+    player = state["players"][pid]
+    route = board_for(state)["routes"][route_id]
+    _spend_cards(state, pid, cards)
     player["routes"].append(route_id)
     player["trains"] -= int(route["length"])
-    points = ROUTE_POINTS[int(route["length"])]
+    points = board_for(state)["route_points"][int(route["length"])]
     player["route_points"] += points
     state["claimed"][route_id] = pid
     _log(state, f'{_name(state, pid)} claimed {route["a"]} → {route["b"]} for {points} points.')
+    _end_turn(state)
+
+
+def tunnel_payment_options(state: Dict, pid: str) -> List[Dict[str, object]]:
+    tunnel = state.get("pending_tunnel")
+    if not tunnel or tunnel["player_id"] != pid:
+        return []
+    hand = {color: count - tunnel["cards"].get(color, 0)
+            for color, count in state["players"][pid]["hand"].items()}
+    color = tunnel["color"]
+    if color == LOCOMOTIVE:
+        return ([{"color": LOCOMOTIVE, "count": 0, "locomotives": tunnel["extra"]}]
+                if hand.get(LOCOMOTIVE, 0) >= tunnel["extra"] else [])
+    return payment_options(hand, {"length": tunnel["extra"], "color": color})
+
+
+def _apply_resolve_tunnel(state: Dict, pid: str, cards: Dict[str, int]) -> None:
+    tunnel = state["pending_tunnel"]
+    option = _payment_from_cards({"length": tunnel["extra"], "color": tunnel["color"]}, cards)
+    if option is None or option not in tunnel_payment_options(state, pid):
+        raise ValueError("pay the tunnel surcharge with the original colour or locomotives")
+    combined = {color: tunnel["cards"].get(color, 0) + cards.get(color, 0)
+                for color in ALL_CARD_TYPES}
+    state["discard"].extend(tunnel["revealed"])
+    state["last_tunnel"] = {**tunnel, "outcome": "claimed"}
+    state["pending_tunnel"] = None
+    _finish_claim(state, pid, tunnel["route"], combined)
+
+
+def _apply_build_station(state: Dict, pid: str, action: Dict) -> None:
+    city = action["city"]
+    if not isinstance(city, str) or city not in station_cities(state, pid):
+        raise ValueError("choose an unoccupied city and keep an unused station")
+    player = state["players"][pid]
+    cost = len(player.get("stations", [])) + 1
+    option = _payment_from_cards({"length": cost, "color": "gray"}, action["cards"])
+    if option is None or any(count > player["hand"].get(color, 0)
+                             for color, count in action["cards"].items()):
+        raise ValueError(f"pay {cost} matching card(s) for this station")
+    _spend_cards(state, pid, action["cards"])
+    player.setdefault("stations", []).append(city)
+    _log(state, f'{_name(state, pid)} built a 🚉 station in {city}.')
     _end_turn(state)

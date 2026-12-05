@@ -27,7 +27,8 @@
       <progress id="balatroProgress" value="0" max="100" aria-label="Blind score progress"></progress>
     </section>
     <section class="balatro-rack-section" aria-label="Your Jokers">
-      <div class="balatro-caption-row"><h3>Jokers <span id="balatroJokerCount"></span></h3><span data-balatro-explain="jokers" data-balatro-tip="jokers" tabindex="0">🃏 Left → right</span></div>
+      <div class="balatro-caption-row"><h3>Your Jokers <span id="balatroJokerCount"></span></h3><span id="balatroJokerOrder" data-balatro-explain="jokers" data-balatro-tip="jokers" tabindex="0">🃏 Left → right</span></div>
+      <div id="balatroJokerEmpty" class="balatro-joker-empty hidden" data-balatro-explain="jokers" data-balatro-tip="jokers" tabindex="0"><strong>No Jokers owned</strong><span id="balatroJokerEmptyHint"></span></div>
       <div id="balatroJokers" class="balatro-jokers"></div>
       <div id="balatroJokerConfirm" class="balatro-confirm hidden"></div>
     </section>

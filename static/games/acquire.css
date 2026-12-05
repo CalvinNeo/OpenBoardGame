@@ -1,341 +1,955 @@
-/* Loaded into the matching style.css groups by loadGameStyleFragments. */
 @media all, obg-game-acquire-1 {
-
-.acquire-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 0.9fr);
-  gap: 16px;
-}
-
-.acquire-pending {
-  margin: 10px 0 14px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #fff7ed, #fffbeb);
-  border: 1px solid #fdba74;
-  color: #7c2d12;
-  font-weight: 600;
-}
-
-.acquire-board-grid {
-  display: grid;
-  grid-template-columns: repeat(13, minmax(0, 1fr));
-  gap: 4px;
-}
-
-.acquire-board-corner,
-.acquire-board-header {
-  min-height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  color: #475569;
-}
-
-.acquire-cell {
-  min-height: 52px;
-  border-radius: 10px;
-  border: 1px solid #cbd5e1;
-  padding: 4px;
-  white-space: pre-line;
-  text-align: center;
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.acquire-empty {
-  background: #f8fafc;
-  color: #94a3b8;
-}
-
-.acquire-hand-target {
-  position: relative;
-}
-
-.acquire-hand-target-legal {
-  background:
-    radial-gradient(circle at top, rgba(16, 185, 129, 0.22), transparent 58%),
-    #ecfdf5;
-  border-color: #10b981;
-  color: #065f46;
-  box-shadow: inset 0 0 0 2px rgba(16, 185, 129, 0.22);
-  cursor: pointer;
-  font-weight: 800;
-}
-
-.acquire-hand-target-legal::after {
-  content: "Play";
-  position: absolute;
-  right: 4px;
-  bottom: 3px;
-  font-size: 10px;
-  line-height: 1;
-  color: #047857;
-}
-
-.acquire-hand-target-dead {
-  background:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(220, 38, 38, 0.08),
-      rgba(220, 38, 38, 0.08) 6px,
-      transparent 6px,
-      transparent 12px
-    ),
-    #fff7f7;
-  border-color: #ef4444;
-  color: #991b1b;
-  box-shadow: inset 0 0 0 2px rgba(239, 68, 68, 0.14);
-}
-
-.acquire-orphan {
-  background: #e2e8f0;
-  color: #334155;
-  font-weight: 700;
-}
-
-.acquire-chain-cell {
-  border-width: 2px;
-  font-weight: 800;
-}
-
-.acquire-cell-coord {
-  font-size: 11px;
-  line-height: 1;
-}
-
-.acquire-cell-chain {
-  font-size: 13px;
-  line-height: 1;
-  letter-spacing: 0.04em;
-}
-
-.acquire-hand {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.acquire-hand-tile {
-  min-width: 64px;
-}
-
-.acquire-hand-tile[data-status="dead"] {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.acquire-actions,
-.acquire-choice-wrap,
-.acquire-dispose-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.acquire-action-title {
-  width: 100%;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.acquire-dispose-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.acquire-dispose-controls input {
-  width: 74px;
-}
-
-.acquire-chains,
-.acquire-players {
-  display: grid;
-  gap: 10px;
-}
-
-.acquire-chain-card,
-.acquire-player-card {
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 10px 12px;
-  background: #fff;
-}
-
-.acquire-player-card.active {
-  border-color: #0f766e;
-  box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.12);
-}
-
-.acquire-chain-title,
-.acquire-player-title {
-  font-weight: 800;
-  margin-bottom: 4px;
-}
-
-.acquire-chain-meta,
-.acquire-player-line {
-  color: #475569;
-  margin-bottom: 4px;
-}
-
-body.acquire-explain-mode [data-acquire-explain].has-explanation,
-body.acquire-explain-mode button.has-explanation {
-  cursor: help;
-  outline: 2px dashed #2563eb;
-  outline-offset: 2px;
-}
-
-.acquire-header-btn.active {
-  background: #1d4ed8;
-  color: #ffffff;
-}
-
-@media (max-width: 900px) {
-  #acquirePanel h3:nth-of-type(2) {
-    display: none;
+  .game-panel[data-game-theme="acquire"] {
+    background: linear-gradient(145deg, #fff 65%, #f2f7fb);
+    color: #182c3e;
   }
 
-  #acquireHand {
-    display: none;
+  .game-panel[data-game-theme="acquire"] > .panel-header,
+  .game-panel[data-game-theme="acquire"] .game-panel-title,
+  .game-panel[data-game-theme="acquire"] > .panel-header > .panel-header-actions {
+    flex-wrap: nowrap;
   }
 
-  #acquirePanel > .row:first-child {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 10px;
-  }
-
-  #acquirePanel > .row.actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    align-items: stretch;
-  }
-
-  #acquirePanel > .row.actions button {
+  .game-panel[data-game-theme="acquire"] .game-panel-title {
     min-width: 0;
-    width: 100%;
-    padding: 10px 8px;
-    font-size: 13px;
-    line-height: 1.2;
   }
 
-  #acquireEndGameBtn {
-    grid-column: 1 / -1;
+  .game-panel[data-game-theme="acquire"] .game-panel-title h2 {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #194660;
+    letter-spacing: .02em;
+  }
+
+  #acquirePanel,
+  #acquirePanel section,
+  #acquirePanel button {
+    min-width: 0;
+  }
+
+  #acquirePanel button {
+    font: inherit;
+    cursor: pointer;
+    border: 1px solid #c7d4df;
+    border-radius: 6px;
+    background: #fff;
+    color: #233e52;
+  }
+
+  #acquirePanel button:disabled {
+    cursor: default;
+    opacity: .5;
+  }
+
+  #acquirePanel button.acquire-primary {
+    background: #164e63;
+    color: #fff;
+    border-color: #164e63;
+    font-weight: 700;
+  }
+
+  #acquirePanel button:focus-visible,
+  #acquirePanel [tabindex]:focus-visible {
+    outline: 2px solid #0284c7;
+    outline-offset: 2px;
+  }
+
+  .acquire-statusbar,
+  .acquire-section-heading,
+  .acquire-pending {
+    display: flex;
+    align-items: center;
+    gap: 6px 12px;
+    justify-content: space-between;
+  }
+
+  .acquire-statusbar {
+    margin-bottom: 9px;
+    font-size: 13px;
+  }
+
+  #acquireStatus {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  #acquireCash {
+    flex: 0 0 auto;
+    font-weight: 700;
+    color: #16634d;
   }
 
   .acquire-layout {
-    grid-template-columns: 1fr;
-    gap: 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+    gap: 18px;
+    align-items: start;
   }
 
-  .acquire-board-grid {
-    gap: 3px;
+  .acquire-section-heading {
+    min-height: 24px;
+    margin-bottom: 5px;
+    color: #667b8b;
+    font-size: 11px;
   }
 
-  .acquire-board-corner,
-  .acquire-board-header {
-    display: none;
+  .acquire-section-heading h3 {
+    margin: 0 auto 0 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #526b7b;
   }
 
-  .acquire-board-grid {
+  .acquire-board-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .acquire-legend-square {
+    width: 10px;
+    height: 10px;
+    border: 2px solid #258064;
+    border-radius: 2px;
+    background: #e4f5ec;
+  }
+
+  .acquire-board {
+    display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 3px;
+    padding: 5px;
+    background: #dce6ed;
+    border-radius: 8px;
+    touch-action: pan-y;
   }
 
-  .acquire-cell {
-    min-height: 42px;
-    font-size: 10px;
-    padding: 2px;
+  #acquirePanel .acquire-cell {
+    aspect-ratio: 1.16;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 1px;
+    border: 1px solid #d6e1e8;
+    border-radius: 4px;
+    background: #f7fafc;
+    color: #7a8b9a;
+    line-height: 1;
+    user-select: none;
+  }
+
+  #acquirePanel button.acquire-cell:disabled {
+    opacity: 1;
+  }
+
+  #acquirePanel .acquire-cell[data-owner="orphan"] {
+    background: #bccad5;
+    color: #273d50;
+    border-color: #96aabb;
+    font-weight: 700;
+  }
+
+  #acquirePanel .acquire-cell.acquire-hand-target-legal {
+    background: #e3f6ec;
+    border: 2px solid #258064;
+    color: #0a5a3c;
+    font-weight: 700;
+  }
+
+  #acquirePanel .acquire-cell.acquire-hand-target-dead {
+    background: repeating-linear-gradient(-45deg, #fee2e2, #fee2e2 3px, #fff4f4 3px, #fff4f4 6px);
+    color: #a52626;
+    border-color: #e78888;
+  }
+
+  #acquirePanel .acquire-chain-cell {
+    border-bottom-width: 3px;
+    font-weight: 700;
   }
 
   .acquire-cell-coord {
-    font-size: 9px;
+    font-size: clamp(9px, 1.1vw, 14px);
   }
 
   .acquire-cell-chain {
-    font-size: 10px;
+    font-size: clamp(8px, 1vw, 12px);
+    letter-spacing: .015em;
   }
 
-  .acquire-hand-target-legal::after {
-    right: 3px;
-    bottom: 2px;
-    font-size: 8px;
+  .acquire-last-tile {
+    box-shadow: inset 0 0 0 2px #203b52;
+  }
+
+  #acquirePanel .is-selected {
+    box-shadow: inset 0 0 0 2px #155e75, 0 0 0 2px #0e7490;
+    background: #bce8e4;
+    color: #063e49;
+  }
+
+  .acquire-hand-area {
+    margin-top: 7px;
+  }
+
+  .acquire-hand-wrap {
+    position: relative;
+    min-height: 46px;
   }
 
   .acquire-hand {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 6px;
   }
 
-  .acquire-hand-tile {
-    min-width: 56px;
-    padding: 8px 6px;
+  #acquirePanel .acquire-hand-tile {
+    min-height: 43px;
+    padding: 6px 2px;
+    background: #f2f8f8;
+    border-color: #97bcb0;
+    font-size: 15px;
+    font-weight: 700;
   }
 
-  .acquire-actions,
-  .acquire-choice-wrap,
-  .acquire-dispose-wrap {
-    gap: 6px;
+  #acquirePanel .acquire-hand-tile[data-status="dead"] {
+    background: #fee2e2;
+    color: #991b1b;
   }
 
-  .acquire-chains {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .acquire-tile-confirm {
+    position: absolute;
+    inset: -2px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     gap: 8px;
-  }
-
-  .acquire-chain-card {
-    padding: 8px 9px;
-  }
-
-  .acquire-chain-title {
+    padding: 4px;
+    border: 1px solid #7baea5;
+    border-radius: 7px;
+    background: rgb(239 250 246 / 96%);
     font-size: 13px;
+    font-weight: 700;
   }
 
-  .acquire-chain-meta {
-    font-size: 11px;
-    line-height: 1.25;
-    margin-bottom: 3px;
+  .acquire-tile-confirm button {
+    min-height: 34px;
+    padding: 5px 12px;
   }
 
-  .acquire-chain-card button {
-    width: 100%;
-    min-width: 0;
-    padding: 8px 6px;
+  .acquire-portfolios {
+    margin-top: 11px;
+    border-top: 1px solid #dce6ed;
     font-size: 12px;
-    line-height: 1.2;
   }
 
-  .acquire-choice-wrap button,
-  .acquire-dispose-wrap button {
+  .acquire-portfolios > summary {
+    padding: 8px 0;
+    color: #526b7b;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .acquire-player-row {
+    display: grid;
+    grid-template-columns: minmax(85px, 1fr) auto;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 6px 7px;
+    border: 1px solid transparent;
+    border-bottom-color: #e5ebef;
+    border-radius: 5px;
+  }
+
+  .acquire-player-row.is-acting,
+  .acquire-player-row.is-winner {
+    background: #edf7f5;
+    border-color: #80b5aa;
+  }
+
+  .acquire-player-identity {
+    display: flex;
+    align-items: center;
+    gap: 5px;
     min-width: 0;
-    padding: 9px 8px;
-    font-size: 13px;
-    line-height: 1.2;
   }
 
-  .acquire-dispose-controls {
+  .acquire-player-marker {
+    flex: 0 0 auto;
+  }
+
+  .acquire-player-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .acquire-player-cash {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .acquire-player-stocks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    grid-column: 1 / -1;
+    min-width: 0;
+    font-size: 10px;
+  }
+
+  .acquire-company-badge {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 3px 5px;
+    background: var(--acquire-chain-bg, #e2e8f0);
+    color: var(--acquire-chain-fg, #334155);
+    border-radius: 4px;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .acquire-market-row {
+    display: grid;
+    grid-template-columns: minmax(95px, 1fr) 48px 30px 26px 88px;
+    align-items: center;
+    gap: 6px;
+    min-height: 47px;
+    border-bottom: 1px solid #e1e9ef;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .acquire-market-row > :not(:first-child) {
+    text-align: center;
+  }
+
+  #acquirePanel:not(.acquire-is-buying) .acquire-market-row {
+    grid-template-columns: minmax(0, 1fr) 52px 36px 32px;
+  }
+
+  #acquirePanel:not(.acquire-is-buying) .acquire-stock-stepper,
+  #acquirePanel:not(.acquire-is-buying) .acquire-market-labels > :last-child {
+    display: none;
+  }
+
+  .acquire-market-labels {
+    min-height: 25px;
+    color: #718293;
+    font-size: 10px;
+  }
+
+  .acquire-market-row.is-inactive {
+    color: #7a8c9a;
+  }
+
+  .acquire-chain-identity {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 5px;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .acquire-chain-identity > .acquire-company-badge {
+    grid-row: 1 / 3;
+    justify-content: center;
+    font-size: 10px;
+    min-width: 35px;
+    min-height: 26px;
+    padding: 3px;
+  }
+
+  .acquire-chain-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .acquire-chain-size {
+    font-weight: 700;
+    font-size: 11px;
+  }
+
+  .acquire-stock-stepper,
+  .acquire-allocation-stepper {
+    display: grid;
+    grid-template-columns: 28px 24px 28px;
+    align-items: center;
+    justify-content: end;
+    gap: 3px;
+  }
+
+  #acquirePanel .acquire-stock-stepper button {
+    min-height: 32px;
+    padding: 0;
+    font-size: 19px;
+    line-height: 1;
+  }
+
+  .acquire-queued-count {
+    font-weight: 700;
+  }
+
+  .acquire-buy-controls {
+    display: grid;
+    gap: 8px;
+    padding-top: 10px;
+  }
+
+  .acquire-buy-summary {
+    font-size: 12px;
+    color: #526b7b;
+    line-height: 1.4;
+  }
+
+  #acquireSubmitBuyBtn,
+  #acquireEndGameBtn {
+    min-height: 38px;
+    padding: 8px;
+    font-size: 13px;
+  }
+
+  #acquirePanel .acquire-end-game {
+    border-color: #d19c54;
+    color: #865008;
+    background: #fff8eb;
+  }
+
+  .acquire-pending {
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    border: 1px solid #e3bf7a;
+    border-radius: 6px;
+    background: #fff7e6;
+    color: #784a0d;
+    font-size: 12px;
+  }
+
+  .acquire-pending > div {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .acquire-pending button {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    min-height: 33px;
+  }
+
+  .acquire-decision-modal {
+    width: min(540px, calc(100vw - 20px));
+    max-height: min(90dvh, 760px);
+    padding: 0;
+    border: 1px solid #9db6c3;
+    border-radius: 12px;
+    background: #fbfdff;
+    color: #233e52;
+    box-shadow: 0 24px 80px #142c4540;
+    overflow: hidden;
+    font-size: 13px;
+  }
+
+  .acquire-decision-modal[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .acquire-decision-modal::backdrop {
+    background: rgb(16 35 51 / 42%);
+  }
+
+  .acquire-dialog-header {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 7px;
+    padding: 9px 12px;
+    border-bottom: 1px solid #dce6ed;
+    background: #edf5f8;
+  }
+
+  .acquire-dialog-header h2 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+
+  #acquireDockBtn {
+    padding: 5px 8px;
+    min-height: 30px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .acquire-dialog-body {
+    min-height: 0;
+    overflow: auto;
+    padding: 12px;
+    overscroll-behavior: contain;
+  }
+
+  .acquire-decision-lead {
+    margin: 0 0 10px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .acquire-merge-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .acquire-merge-company {
+    display: grid;
+    gap: 5px;
+    padding: 7px;
+    background: #f0f5f9;
+    border-radius: 6px;
+  }
+
+  .acquire-merge-company .acquire-company-badge {
+    justify-self: start;
+  }
+
+  .acquire-merge-company small {
+    font-size: 11px;
+    color: #526b7b;
+  }
+
+  .acquire-merger-steps {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-    width: 100%;
-    align-items: end;
+    gap: 5px;
+    padding: 0;
+    margin: 0 0 9px;
+    list-style: none;
+    font-size: 10px;
   }
 
-  .acquire-dispose-controls label {
+  .acquire-merger-steps li {
+    padding: 5px 3px;
+    border-radius: 4px;
+    background: #e9f3ed;
+    color: #32604b;
+    text-align: center;
+  }
+
+  .acquire-merger-steps .is-current {
+    background: #dceef8;
+    color: #13527a;
+    font-weight: 700;
+  }
+
+  .acquire-decision-order {
+    margin: 0 0 10px;
+    color: #617786;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+
+  .acquire-disposal-facts {
+    display: grid;
+    gap: 4px;
+    padding: 8px 0;
+    border-top: 1px solid #e1e9ef;
+    line-height: 1.4;
+  }
+
+  .acquire-disposal-facts > span {
+    font-size: 11px;
+    color: #617786;
+  }
+
+  .acquire-disposal-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0;
+  }
+
+  .acquire-disposal-presets button {
+    flex: 1;
+    padding: 6px;
+    min-height: 31px;
+    font-size: 11px !important;
+    white-space: nowrap;
+  }
+
+  .acquire-allocation-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 0;
+    border-bottom: 1px solid #e1e9ef;
+  }
+
+  .acquire-allocation-label {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .acquire-allocation-label small {
+    font-size: 11px;
+    color: #617786;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .acquire-allocation-stepper {
+    flex: 0 0 auto;
+    grid-template-columns: 30px 42px 30px;
+    gap: 4px;
+  }
+
+  #acquirePanel .acquire-allocation-stepper button {
+    min-height: 34px;
+    padding: 0;
+    font-size: 19px;
+  }
+
+  .acquire-allocation-stepper input {
+    width: 42px;
+    min-width: 0;
+    height: 34px;
+    padding: 3px 0;
+    border: 1px solid #b9cbd6;
+    border-radius: 5px;
+    background: #fff;
+    color: #233e52;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+
+  .acquire-allocation-stepper input::-webkit-inner-spin-button,
+  .acquire-allocation-stepper input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  .acquire-keep-count {
+    padding-right: 46px;
+    font-size: 14px;
+  }
+
+  .acquire-allocation-preview {
+    display: grid;
+    gap: 5px;
+    margin-top: 10px;
+    padding: 9px;
+    border-radius: 6px;
+    background: #e9f5f0;
+    color: #205641;
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .acquire-dialog-footer {
+    flex: 0 0 auto;
+    padding: 10px 12px;
+    border-top: 1px solid #dce6ed;
+    background: #f4f8fb;
     font-size: 12px;
   }
 
-  .acquire-dispose-controls input {
+  .acquire-dialog-footer button {
     width: 100%;
-    min-width: 0;
+    min-height: 39px;
+    padding: 8px;
   }
-}
+
+  .acquire-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  #acquirePanel .acquire-choice-btn {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    min-height: 66px;
+    padding: 9px;
+    background: #f4f8fb;
+    font-size: 11px;
+    text-align: left;
+  }
+
+  .acquire-waiting {
+    color: #617786;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .acquire-muted {
+    color: #6f8290;
+    overflow-wrap: anywhere;
+  }
+
+  .acquire-tooltip {
+    position: fixed;
+    inset: auto;
+    z-index: 3000;
+    width: max-content;
+    max-width: min(300px, calc(100vw - 16px));
+    margin: 0;
+    padding: 7px 9px;
+    border: 1px solid #718e9e;
+    border-radius: 6px;
+    background: #193647;
+    color: #fff;
+    box-shadow: 0 4px 16px #122a3540;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  }
+
+  #acquirePanel .hidden {
+    display: none;
+  }
+
+  .obg-help-dialog[data-obg-help-game="acquire"] {
+    max-height: min(86dvh, 720px);
+  }
+
+  .obg-help-dialog[data-obg-help-game="acquire"][open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .obg-help-dialog[data-obg-help-game="acquire"] .obg-help-head {
+    flex: 0 0 auto;
+    padding: 5px 8px;
+  }
+
+  .obg-help-dialog[data-obg-help-game="acquire"] .obg-help-lang button,
+  .obg-help-dialog[data-obg-help-game="acquire"] .obg-help-close {
+    min-height: 28px;
+    padding: 4px 8px;
+  }
+
+  .obg-help-dialog[data-obg-help-game="acquire"] .obg-help-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 10px 12px;
+    overflow: hidden;
+  }
+
+  .obg-help-dialog[data-obg-help-game="acquire"] .obg-help-tabs {
+    flex: 0 0 auto;
+    gap: 4px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    max-height: 76px;
+  }
+
+  .obg-help-dialog[data-obg-help-game="acquire"] .obg-help-tab {
+    padding: 4px 8px;
+  }
+
+  .obg-help-dialog[data-obg-help-game="acquire"] .obg-help-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: 13px;
+  }
+
+  @media (max-width: 900px) {
+    .acquire-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .acquire-main {
+      display: contents;
+    }
+
+    .acquire-main > .acquire-section-heading {
+      grid-row: 1;
+      margin-bottom: -6px;
+    }
+
+    .acquire-board {
+      grid-row: 2;
+    }
+
+    .acquire-hand-area {
+      grid-row: 3;
+      margin-top: -4px;
+    }
+
+    .acquire-market {
+      grid-row: 4;
+    }
+
+    .acquire-statusbar {
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .acquire-market-row {
+      grid-template-columns: minmax(100px, 1fr) 48px 30px 26px 88px;
+      min-height: 39px;
+    }
+
+    .acquire-market-labels {
+      min-height: 22px;
+    }
+
+    .acquire-chain-identity {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 4px;
+    }
+
+    .acquire-chain-identity > .acquire-company-badge {
+      grid-row: auto;
+    }
+
+    .acquire-cell-coord {
+      font-size: clamp(8px, 2.3vw, 13px);
+    }
+
+    .acquire-cell-chain {
+      font-size: clamp(7px, 1.8vw, 11px);
+    }
+
+    #acquirePanel .acquire-cell {
+      aspect-ratio: .95;
+      gap: 2px;
+    }
+  }
+
+  @media (max-width: 500px) {
+    .acquire-layout {
+      gap: 8px;
+    }
+
+    .acquire-board {
+      gap: 2px;
+      padding: 3px;
+      border-radius: 5px;
+    }
+
+    #acquirePanel .acquire-cell {
+      border-radius: 3px;
+    }
+
+    .acquire-market-row {
+      grid-template-columns: minmax(73px, 1fr) 38px 25px 23px 82px;
+      gap: 4px;
+      min-height: 39px;
+      font-size: 11px;
+    }
+
+    .acquire-market-labels {
+      min-height: 21px;
+      font-size: 10px;
+    }
+
+    .acquire-chain-name {
+      display: none;
+    }
+
+    #acquirePanel:not(.acquire-is-buying) .acquire-chain-name {
+      display: inline;
+    }
+
+    #acquirePanel:not(.acquire-is-buying) .acquire-chain-identity {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .acquire-chain-identity {
+      grid-template-columns: auto 1fr;
+    }
+
+    .acquire-chain-identity > .acquire-company-badge {
+      min-width: 31px;
+      min-height: 23px;
+      font-size: 9px;
+    }
+
+    .acquire-chain-size {
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .acquire-stock-stepper {
+      grid-template-columns: 27px 20px 27px;
+      gap: 3px;
+    }
+
+    .acquire-section-heading {
+      gap: 6px;
+      font-size: 10px;
+    }
+
+    #acquirePanel .acquire-hand-tile {
+      min-height: 37px;
+      font-size: 13px;
+    }
+
+    .acquire-hand {
+      gap: 4px;
+    }
+
+    .acquire-hand-wrap {
+      min-height: 37px;
+    }
+
+    .acquire-allocation-label small {
+      font-size: 10px;
+    }
+
+    .acquire-dialog-header {
+      padding: 8px;
+      gap: 5px;
+    }
+
+    .acquire-dialog-header h2 {
+      font-size: 13px;
+    }
+
+    .acquire-dialog-body,
+    .acquire-dialog-footer {
+      padding: 9px;
+    }
+
+    .acquire-decision-modal {
+      font-size: 12px;
+    }
+
+    .acquire-merge-company {
+      padding: 6px;
+    }
+
+    .acquire-merge-company small {
+      font-size: 10px;
+    }
+
+    .acquire-allocation-preview {
+      font-size: 11px;
+    }
+  }
 }

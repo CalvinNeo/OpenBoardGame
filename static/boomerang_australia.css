@@ -191,6 +191,18 @@
 .boomerang-help-table { background: #eaf0e3; border-radius: 9px; padding: 9px; }
 .boomerang-help-table > div { display: grid; grid-template-columns: 70px repeat(6, minmax(0, 1fr)); align-items: center; text-align: center; gap: 3px; padding: 5px 0; font-size: 11px; }
 .boomerang-help-table strong { font-size: 11px; }
+.boomerang-dialog.boomerang-dialog-help[open] { display: flex; flex-direction: column; max-height: min(94dvh, 850px); overflow: hidden; padding: 0; }
+.boomerang-dialog-help .boomerang-dialog-heading { flex: 0 0 auto; align-items: center; gap: 5px; margin: 0; padding: 4px 8px; border-bottom: 1px solid #c8d4c9; }
+.boomerang-dialog-help .boomerang-dialog-heading h2 { flex: 1 1 auto; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.boomerang-dialog-help .boomerang-dialog-heading button { flex: 0 0 auto; min-height: 30px; padding: 4px 8px; font-size: 12px; line-height: 20px; }
+.boomerang-dialog-help .boomerang-help-languages { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; margin: 0; }
+.boomerang-dialog-help .boomerang-dialog-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 0; }
+.boomerang-dialog-help .boomerang-help-tabs { flex: 0 0 auto; gap: 4px; max-height: 76px; overflow-y: auto; margin: 0 8px; padding: 5px 0; }
+.boomerang-dialog-help .boomerang-help-tabs button { min-height: 28px; padding: 3px 8px; line-height: 20px; }
+.boomerang-dialog-help .boomerang-help-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px 14px; }
+@media (max-width: 560px) {
+    .boomerang-dialog-help .boomerang-help-content p, .boomerang-dialog-help .boomerang-help-content li { font-size: 15px; }
+}
 .boomerang-tip { position: fixed; z-index: 12000; max-width: min(330px, calc(100vw - 24px)); padding: 11px 13px; border-radius: 10px; color: #fffef5; background: #294f50; box-shadow: 0 6px 20px #243f4333; font: 12px/1.7 system-ui; pointer-events: none; overflow-wrap: anywhere; }
 #boomerangAustraliaPanel.is-explaining [data-boomerang-explain] { outline: 2px dashed #548cbb; outline-offset: 2px; cursor: help; }
 #boomerangAustraliaConfigBox label { display: flex; align-items: center; gap: 8px; font-size: 12px; }

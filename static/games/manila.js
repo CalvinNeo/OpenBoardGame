@@ -704,7 +704,7 @@
         byId("BidNotice").textContent = !validBid() ? "请输入高于当前出价、且现金与可抵押股票足以支付的整数。" : bidAmount > own().cash ? "出价超过现金，竞得后需抵押股票。" : `可用现金 💰${own().cash}`;
     });
     byId("HelpBody").innerHTML = help;
-    byId("HelpBtn").addEventListener("click", () => { setExplain(false); openDialog(helpDialog); });
+    byId("HelpBtn").addEventListener("click", () => { setExplain(false); window.obgOpenGameHelp("manila", { zh: help }); });
     byId("ExplainBtn").addEventListener("click", () => setExplain(!explaining));
     byId("HelpClose").addEventListener("click", () => helpDialog.close());
     byId("ExplainClose").addEventListener("click", () => explainDialog.close());

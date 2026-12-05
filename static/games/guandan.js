@@ -1229,12 +1229,8 @@ function showGuandanHeaderActions(show) {
 }
 
 function showGuandanHelpModal() {
-  if (!guandanHelpModal) return;
-  const content = guandanHelpModal.querySelector(".guandan-help-content");
-  if (content) {
-    content.innerHTML = GUANDAN_HELP_TEXT;
-  }
-  setModalVisible(guandanHelpModal, true);
+  exitGuandanExplainMode();
+  window.obgOpenGameHelp("guandan", { en: GUANDAN_HELP_TEXT });
 }
 
 function closeGuandanHelpModal() {

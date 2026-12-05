@@ -591,8 +591,8 @@ function showNineUpperHeaderActions(show) {
 }
 
 function nineUpperShowHelp() {
-  if (nineUpperHelpContent) nineUpperHelpContent.innerHTML = NINE_UPPER_HELP_HTML;
-  nineUpperSetModalVisible(nineUpperHelpModal, true);
+  nineUpperExitExplainMode();
+  window.obgOpenGameHelp("nine_upper", { zh: NINE_UPPER_HELP_HTML });
 }
 
 function nineUpperShowExplanation(buttonId) {

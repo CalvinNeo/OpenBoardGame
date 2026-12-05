@@ -1,50 +1,60 @@
-<template data-game-target="acquireHelpModal" data-game-mode="replace"><section id="acquireHelpModal" class="modal hidden" aria-hidden="true">
-    <div class="modal-content acquire-help-modal">
-      <div class="modal-header">
-        <h2>Acquire - Game Rules</h2>
-        <button id="acquireHelpModalCloseBtn" type="button">Close</button>
-      </div>
-      <div class="modal-body acquire-help-content" id="acquireHelpContent"></div>
-    </div>
-  </section></template>
-<template data-game-target="acquireExplainModal" data-game-mode="replace"><section id="acquireExplainModal" class="modal hidden" aria-hidden="true">
-    <div class="modal-content acquire-explain-modal">
-      <div class="modal-header">
-        <h2>Button Explanation</h2>
-        <button id="acquireExplainModalCloseBtn" type="button">Close</button>
-      </div>
-      <div class="modal-body">
-        <div id="acquireExplainContent"></div>
-      </div>
-    </div>
-  </section></template>
+<template data-game-target="acquireHelpModal" data-game-mode="replace"></template>
+<template data-game-target="acquireExplainModal" data-game-mode="replace"></template>
 <template data-game-target="acquirePanel" data-game-mode="contents">
-              <div class="row">
-                <div>Turn: <span id="acquireTurn">-</span></div>
-                <div>Stage: <span id="acquireStage">-</span></div>
-                <div>Last Tile: <span id="acquireLastTile">-</span></div>
-                <div>Winner: <span id="acquireWinner">-</span></div>
-              </div>
-              <div class="row actions">
-                <button id="acquireClearBuyBtn" type="button" data-acquire-explain="acquireClearBuyBtn">Clear Buys</button>
-                <button id="acquireSubmitBuyBtn" type="button" data-acquire-explain="acquireSubmitBuyBtn">Confirm Buys + End Turn</button>
-                <button id="acquireEndGameBtn" type="button" data-acquire-explain="acquireEndGameBtn">End + Score</button>
-              </div>
-              <div id="acquirePending" class="acquire-pending" data-acquire-explain="pending"></div>
-              <div class="acquire-layout">
-                <div class="acquire-main">
-                  <h3>Board</h3>
-                  <div id="acquireBoard" class="acquire-board" data-acquire-explain="board"></div>
-                  <h3>Your Hand</h3>
-                  <div id="acquireHand" class="acquire-hand" data-acquire-explain="hand"></div>
-                  <div id="acquireBuyQueue" class="hint" data-acquire-explain="buyQueue">Queued buys: -</div>
-                  <div id="acquireActions" class="acquire-actions" data-acquire-explain="actionArea"></div>
-                </div>
-                <div class="acquire-side">
-                  <h3>Chains</h3>
-                  <div id="acquireChains" class="acquire-chains" data-acquire-explain="chains"></div>
-                  <h3>Players</h3>
-                  <div id="acquirePlayers" class="acquire-players" data-acquire-explain="players"></div>
-                </div>
-              </div>
-            </template>
+  <div class="acquire-statusbar">
+    <strong id="acquireStatus" role="status" aria-live="polite">Waiting to start</strong>
+    <span id="acquireCash" data-acquire-explain="cash" tabindex="0">💵 —</span>
+  </div>
+  <div id="acquirePending" class="acquire-pending hidden">
+    <div><strong id="acquirePendingTitle"></strong><span id="acquirePendingActor"></span></div>
+    <button id="acquireReviewBtn" type="button" data-acquire-explain="decision">Review</button>
+  </div>
+  <div class="acquire-layout">
+    <section class="acquire-main" aria-label="Board and tiles">
+      <div class="acquire-section-heading">
+        <h3>Board</h3>
+        <span id="acquireLastTile" tabindex="0" data-acquire-explain="lastTile">Last tile —</span>
+        <span class="acquire-board-legend" tabindex="0" data-acquire-explain="board">Your tiles <span class="acquire-legend-square"></span></span>
+      </div>
+      <div id="acquireBoard" class="acquire-board" data-acquire-explain="board" aria-label="Acquire board"></div>
+      <div class="acquire-hand-area">
+        <div class="acquire-section-heading"><h3>Your tiles</h3><span id="acquireHandHint"></span></div>
+        <div class="acquire-hand-wrap">
+          <div id="acquireHand" class="acquire-hand" data-acquire-explain="hand"></div>
+          <div id="acquireTileConfirm" class="acquire-tile-confirm hidden">
+            <span id="acquireTilePreview"></span>
+            <button id="acquirePlayTileBtn" class="acquire-primary" type="button" data-acquire-explain="place">Place</button>
+            <button id="acquireCancelTileBtn" type="button" data-acquire-explain="cancel">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="acquire-market" aria-label="Stock market">
+      <div class="acquire-section-heading"><h3>Stock market</h3><span id="acquireMarketHint">Up to 3 shares per turn</span></div>
+      <div id="acquireChains" class="acquire-chains" data-acquire-explain="market"></div>
+      <div id="acquireBuyControls" class="acquire-buy-controls hidden">
+        <div id="acquireBuyQueue" class="acquire-buy-summary" data-acquire-explain="basket" aria-live="polite"></div>
+        <button id="acquireSubmitBuyBtn" class="acquire-primary" type="button" data-acquire-explain="finish">Skip buying · End turn</button>
+        <button id="acquireEndGameBtn" class="acquire-end-game hidden" type="button" data-acquire-explain="endGame">End &amp; score</button>
+      </div>
+      <details id="acquirePortfolios" class="acquire-portfolios">
+        <summary>Portfolios <span id="acquirePlayerCount"></span></summary>
+        <div id="acquirePlayers" class="acquire-players" data-acquire-explain="portfolios"></div>
+      </details>
+    </section>
+  </div>
+  <div id="acquireTooltip" class="acquire-tooltip hidden" popover="manual" role="tooltip"></div>
+  <dialog id="acquireDecisionDialog" class="acquire-decision-modal" aria-labelledby="acquireDecisionTitle">
+    <div class="acquire-dialog-header">
+      <h2 id="acquireDecisionTitle">Merger</h2>
+      <button id="acquireDecisionExplainBtn" type="button" aria-label="Explain" aria-pressed="false">Explain</button>
+      <button id="acquireDockBtn" type="button" data-acquire-explain="dock">View board</button>
+    </div>
+    <div id="acquireDecisionBody" class="acquire-dialog-body"></div>
+    <div id="acquireDecisionFooter" class="acquire-dialog-footer"></div>
+  </dialog>
+</template>
+<template data-game-target="acquireHeaderActions" data-game-mode="contents">
+  <button id="acquireHelpBtn" class="acquire-header-btn" type="button" aria-label="Help">Help</button>
+  <button id="acquireExplainBtn" class="acquire-header-btn" type="button" aria-label="Explain" aria-pressed="false">Explain</button>
+</template>

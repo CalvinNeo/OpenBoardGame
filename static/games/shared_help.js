@@ -10,6 +10,9 @@
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ESCAPES[ch]);
 
   let lang = "zh";
+  const gameHelpConfigs = new Map();
+  const gameHelpWidgets = new Map();
+  const gameHelpSources = new Map();
   try {
     lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "zh";
   } catch (error) {
@@ -49,6 +52,43 @@
 
     let dialog = null;
     let activeSection = null;
+    let returnFocus = null;
+
+    function htmlSections() {
+      const content = typeof config.html === "function" ? config.html() : config.html;
+      if (!content) return [];
+      const template = document.createElement("template");
+      const source = content[lang];
+      const value = typeof source === "function" ? source() : source;
+      template.innerHTML = value?.outerHTML || value || "";
+      const entries = [];
+      let section = null;
+      function appendNode(node) {
+        if (node.nodeType === Node.ELEMENT_NODE && node.matches("div, section, article") && node.querySelector("h2, h3, h4")) {
+          Array.from(node.childNodes).forEach(appendNode);
+        } else if (node.nodeType === Node.ELEMENT_NODE && node.matches("h2, h3, h4")) {
+          section = { label: node.textContent.trim(), html: "" };
+          entries.push(section);
+        } else if (node.nodeType === Node.ELEMENT_NODE && node.matches("p") && node.firstElementChild?.matches("strong, b") && node.firstChild === node.firstElementChild) {
+          section = { label: node.firstElementChild.textContent.trim().replace(/[.:：。]$/, ""), html: node.outerHTML };
+          entries.push(section);
+        } else {
+          const html = node.nodeType === Node.ELEMENT_NODE ? node.outerHTML : esc(node.textContent);
+          if (!html.trim()) return;
+          if (!section) {
+            section = { label: lang === "zh" ? "规则" : "Rules", html: "" };
+            entries.push(section);
+          }
+          section.html += html;
+        }
+      }
+      Array.from(template.content.childNodes).forEach(appendNode);
+      return entries.filter((entry) => entry.html.trim()).map((entry, index) => ({
+        id: "rules_" + index,
+        label: entry.label,
+        html: entry.html
+      }));
+    }
 
     function basicSection() {
       const basic = config.basic;
@@ -73,11 +113,12 @@
       const basic = basicSection();
       if (basic) list.push(basic);
       (config.sections || []).forEach((section) => list.push(section));
+      htmlSections().forEach((section) => list.push(section));
       return list;
     }
 
     function useTabs() {
-      return sections().length >= 3;
+      return config.tabs === true || sections().length >= 3;
     }
 
     // The tab strip is built once and then only patched. Rebuilding it would
@@ -113,9 +154,8 @@
     // Full render, used on open and on language change.
     function render() {
       if (!dialog) return;
-      const t = ui();
       dialog.querySelector(".obg-help-title").textContent = pick(config.title) || gameId;
-      dialog.querySelector(".obg-help-close").textContent = config.compact ? "Close" : t.close;
+      dialog.querySelector(".obg-help-close").textContent = "Close";
       dialog.querySelectorAll("[data-obg-help-lang]").forEach((button) => {
         const on = button.dataset.obgHelpLang === lang;
         button.classList.toggle("is-active", on);
@@ -137,6 +177,7 @@
       };
       content.innerHTML = (tabs ? buildTabs(list) : "")
         + '<div class="obg-help-body">' + buildBody(list, tabs) + "</div>";
+      dialog.querySelector(".obg-help-body").lang = lang === "zh" ? "zh-CN" : "en";
 
       const strip = content.querySelector(".obg-help-tabs");
       if (strip) {
@@ -157,7 +198,7 @@
       const body = dialog.querySelector(".obg-help-body");
       if (body) {
         body.innerHTML = buildBody(list, tabs);
-        if (config.compact) body.scrollTop = 0;
+        body.scrollTop = 0;
       }
       syncTabs();
     }
@@ -170,8 +211,8 @@
         '<div class="obg-help-head">'
         + '<strong class="obg-help-title"></strong>'
         + '<div class="obg-help-lang" role="group" aria-label="Language">'
-        + '<button type="button" data-obg-help-lang="zh">' + (config.compact ? "中" : "中文") + '</button>'
-        + '<button type="button" data-obg-help-lang="en">' + (config.compact ? "英" : "EN") + '</button>'
+        + '<button type="button" data-obg-help-lang="zh">中</button>'
+        + '<button type="button" data-obg-help-lang="en">英</button>'
         + "</div>"
         + '<button type="button" class="obg-help-close"></button>'
         + "</div>"
@@ -193,16 +234,22 @@
           showSection(tab.dataset.obgHelpTab);
           return;
         }
-        if (event.target === dialog) dialog.close();
+        if (event.target === dialog) {
+          const bounds = dialog.getBoundingClientRect();
+          if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+        }
       });
       dialog.addEventListener("close", () => {
         config.onClose?.();
+        if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
       });
       document.body.appendChild(dialog);
     }
 
     function open() {
+      returnFocus = document.activeElement;
       if (!dialog) build();
+      activeSection = null;
       render();
       if (!dialog.open) dialog.showModal();
     }
@@ -216,6 +263,32 @@
     });
 
     return { open, close, isOpen: () => !!dialog?.open, element: () => dialog };
+  }
+
+  function obgRegisterGameHelp(config) {
+    gameHelpConfigs.set(config.gameId, config);
+  }
+
+  function obgOpenGameHelp(gameId, sources = {}) {
+    const config = gameHelpConfigs.get(gameId);
+    if (!config) throw new Error("Missing Help content for " + gameId);
+    gameHelpSources.set(gameId, sources);
+    if (!gameHelpWidgets.has(gameId)) {
+      const widget = obgCreateHelp({
+        ...config,
+        tabs: true,
+        html: () => ({ ...config.rules, ...gameHelpSources.get(gameId) })
+      });
+      gameHelpWidgets.set(gameId, widget);
+      const panelId = typeof GAME_ASSETS !== "undefined" ? GAME_ASSETS[gameId]?.panel : null;
+      const panel = panelId && document.getElementById(panelId);
+      if (panel) {
+        new MutationObserver(() => {
+          if (panel.closest(".hidden, [hidden], [aria-hidden='true']")) widget.close();
+        }).observe(panel, { attributes: true, attributeFilter: ["class", "hidden", "aria-hidden"] });
+      }
+    }
+    gameHelpWidgets.get(gameId).open();
   }
 
   /* ------------------------------------------------------------------ *
@@ -418,6 +491,8 @@
   }
 
   window.obgCreateHelp = obgCreateHelp;
+  window.obgRegisterGameHelp = obgRegisterGameHelp;
+  window.obgOpenGameHelp = obgOpenGameHelp;
   window.obgCreateExplain = obgCreateExplain;
   window.obgHelpLang = () => lang;
   window.obgHelpSetLang = setLang;

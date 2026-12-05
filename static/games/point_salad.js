@@ -465,7 +465,7 @@
     ui.ExplainBtn.setAttribute("aria-label", "Explain a Point Salad item");
     ui.ExplainBtn.title = "Explain";
     ui.ExplainBtn.setAttribute("aria-pressed", "false");
-    ui.HelpBtn.addEventListener("click", () => { ui.HelpContent.innerHTML = helpText; openModal(ui.HelpModal); });
+    ui.HelpBtn.addEventListener("click", () => { explainMode = false; updateExplainMode(); hideTooltip(); window.obgOpenGameHelp("point_salad", { en: helpText }); });
     ui.ExplainBtn.addEventListener("click", () => { hideTooltip(); explainMode = !explainMode; updateExplainMode(); });
     ui.TakePointBtn.addEventListener("click", () => submit("take_point"));
     ui.TakeVeggiesBtn.addEventListener("click", () => submit("take_veggies"));

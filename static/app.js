@@ -263,6 +263,10 @@ function renderGameState(data) {
     if (typeof window.renderFarawayGameState === "function") window.renderFarawayGameState(data);
     return;
   }
+  if (gameType === "heat") {
+    if (typeof window.renderHeatGameState === "function") window.renderHeatGameState(data);
+    return;
+  }
   if (gameType === "kingdomino") {
     if (typeof window.renderKingdominoGameState === "function") window.renderKingdominoGameState(data);
     return;
@@ -273,6 +277,10 @@ function renderGameState(data) {
   }
   if (gameType === "castle_combo") {
     if (typeof window.renderCastleComboGameState === "function") window.renderCastleComboGameState(data);
+    return;
+  }
+  if (gameType === "pandemic") {
+    if (typeof window.renderPandemicGameState === "function") window.renderPandemicGameState(data);
     return;
   }
   if (gameType === "codenames") {
@@ -391,6 +399,10 @@ function renderGameState(data) {
     if (typeof renderNoThanksGameState === "function") renderNoThanksGameState(data);
     return;
   }
+  if (gameType === "dnup") {
+    if (typeof window.renderDnupGameState === "function") window.renderDnupGameState(data);
+    return;
+  }
   if (gameType === "bohnanza") {
     if (typeof renderBohnanzaGameState === "function") renderBohnanzaGameState(data);
     return;
@@ -417,6 +429,10 @@ function renderGameState(data) {
   }
   if (gameType === "for_sale") {
     renderForSaleGameState(data);
+    return;
+  }
+  if (gameType === "cv_life") {
+    if (typeof window.renderCvLifeGameState === "function") window.renderCvLifeGameState(data);
     return;
   }
   if (gameType === "cheaty_mages") {
@@ -665,6 +681,10 @@ function renderGameState(data) {
   }
   if (gameType === "trio") {
     if (typeof renderTrioGameState === "function") renderTrioGameState(data);
+    return;
+  }
+  if (gameType === "entropy_cats") {
+    if (typeof renderEntropyCatsGameState === "function") renderEntropyCatsGameState(data);
     return;
   }
   if (gameType === "mushroom_picking") {

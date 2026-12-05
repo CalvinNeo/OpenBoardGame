@@ -963,7 +963,7 @@
       }
     });
   });
-  $("HelpBtn").addEventListener("click", () => { setExplain(false); openDialog("Dice Throne · Help", helpContent()); });
+  $("HelpBtn").addEventListener("click", () => { setExplain(false); window.obgOpenGameHelp("dice_throne", { en: helpContent() }); });
   $("ExplainBtn").addEventListener("click", () => setExplain(!explainMode));
   $("DialogClose").addEventListener("click", () => $("Dialog").close());
   $("Dialog").addEventListener("close", () => {

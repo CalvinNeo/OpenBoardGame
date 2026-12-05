@@ -158,13 +158,13 @@
     const dialog = document.createElement("dialog");
     dialog.id = "witchCauldronDialog";
     dialog.className = "witch-cauldron-dialog";
-    dialog.innerHTML = '<div class="witch-cauldron-dialog-head"><h2></h2><div class="witch-cauldron-dialog-tools"><button type="button" class="witch-cauldron-lang">EN</button><button type="button" class="witch-cauldron-dialog-close">Close</button></div></div><div class="witch-cauldron-tabs"></div><div class="witch-cauldron-dialog-body"></div>';
+    dialog.innerHTML = '<div class="witch-cauldron-dialog-head"><h2></h2><div class="witch-cauldron-dialog-tools"><button type="button" class="witch-cauldron-lang" data-wc-help-lang="zh">中</button><button type="button" class="witch-cauldron-lang" data-wc-help-lang="en">英</button><button type="button" class="witch-cauldron-dialog-close">Close</button></div></div><div class="witch-cauldron-tabs"></div><div class="witch-cauldron-dialog-body"></div>';
     document.body.append(dialog);
     const dialogTitle = dialog.querySelector("h2");
     const dialogBody = dialog.querySelector(".witch-cauldron-dialog-body");
     const dialogTabs = dialog.querySelector(".witch-cauldron-tabs");
     const dialogClose = dialog.querySelector(".witch-cauldron-dialog-close");
-    const dialogLang = dialog.querySelector(".witch-cauldron-lang");
+    const dialogLanguages = dialog.querySelectorAll(".witch-cauldron-lang");
 
     const tip = document.createElement("div");
     tip.className = "witch-cauldron-tip";
@@ -340,6 +340,9 @@
         returnFocus = document.activeElement;
         dialogTitle.textContent = title;
         dialogBody.innerHTML = html;
+        dialogBody.scrollTop = 0;
+        dialogTabs.replaceChildren();
+        dialogLanguages.forEach(button => { button.hidden = true; });
         if (!dialog.open) dialog.showModal();
         dialogClose.focus();
     }
@@ -348,8 +351,11 @@
         setExplain(false);
         const pack = HELP[helpLang];
         const sections = [pack.basic, pack.flow, pack.score, pack.cards, pack.online];
-        dialogLang.textContent = helpLang === "zh" ? "EN" : "中文";
         openDialog(pack.title, sections[helpTab]);
+        dialogLanguages.forEach(button => {
+            button.hidden = false;
+            button.setAttribute("aria-pressed", String(button.dataset.wcHelpLang === helpLang));
+        });
         dialogTabs.innerHTML = pack.tabs.map((label, index) => `<button type="button" class="witch-cauldron-tab${index === helpTab ? " is-on" : ""}" data-wc-tab="${index}">${esc(label)}</button>`).join("");
     }
 
@@ -473,10 +479,10 @@
         helpTab = Number(tab.getAttribute("data-wc-tab"));
         showHelp();
     });
-    dialogLang.addEventListener("click", () => {
-        helpLang = helpLang === "zh" ? "en" : "zh";
+    dialogLanguages.forEach(button => button.addEventListener("click", () => {
+        helpLang = button.dataset.wcHelpLang;
         showHelp();
-    });
+    }));
     helpButton.addEventListener("click", showHelp);
     explainButton.addEventListener("click", () => setExplain(!explaining));
     dialogClose.addEventListener("click", () => dialog.close());

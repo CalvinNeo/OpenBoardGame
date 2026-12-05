@@ -20,14 +20,15 @@ from game.ticket_to_ride_data import (
     FACE_UP_SLOTS,
     LOCOMOTIVE,
     LOCOMOTIVE_CARDS,
+    MAPS,
     ROUTES,
     ROUTE_POINTS,
     TRAINS_PER_PLAYER,
 )
 
 
-def make_state(count=3, seed="t"):
-    return Game.init_game({"seed": seed}, [
+def make_state(count=3, seed="t", map_id="north_america"):
+    return Game.init_game({"seed": seed, "map": map_id}, [
         {"player_id": f"p{i}", "name": f"P{i}", "seat": i, "is_bot": True} for i in range(count)])
 
 
@@ -441,6 +442,398 @@ class ProtocolTests(unittest.TestCase):
         state = start(make_state(3))
         restored = Game.deserialize(Game.serialize(state))
         self.assertEqual(restored, state)
+
+
+class EuropeTests(unittest.TestCase):
+    def europe(self, count=3):
+        return start(make_state(count, map_id="europe"))
+
+    def own_route(self, state, pid, route_id):
+        state["claimed"][route_id] = pid
+        state["players"][pid]["routes"].append(route_id)
+
+    def reject(self, state, pid, kind, **fields):
+        before = copy.deepcopy(state)
+        _, error = Game.apply_action(state, pid, {
+            "type": kind, "revision": state["revision"], **fields})
+        self.assertIsNotNone(error)
+        self.assertEqual(state, before)
+
+    def test_europe_catalog_and_published_special_routes(self):
+        board = MAPS["europe"]
+        self.assertEqual((len(board["cities"]), len(board["routes"]),
+                          len(board["destinations"]), len(board["long_tickets"])),
+                         (47, 101, 46, 6))
+        self.assertEqual(board["route_points"][8], 21)
+        self.assertEqual(sum(route["tunnel"] for route in board["routes"].values()), 18)
+        self.assertEqual(sum(bool(route["ferries"]) for route in board["routes"].values()), 13)
+        for route in board["routes"].values():
+            self.assertIn(route["a"], board["cities"])
+            self.assertIn(route["b"], board["cities"])
+            self.assertIn(route["length"], board["route_points"])
+            self.assertLessEqual(route["ferries"], route["length"])
+        self.assertEqual(board["routes"]["zurich--marseille--0"]["color"], "purple")
+        self.assertEqual(board["routes"]["palermo--smyrna--0"]["length"], 6)
+        self.assertNotIn("palermo--athina--0", board["routes"])
+        self.assertEqual(board["destinations"]["stockholm--wien"]["points"], 11)
+
+    def test_default_and_invalid_maps(self):
+        players = [{"player_id": "Alex"}, {"player_id": "Beatrice"}]
+        default = Game.init_game({}, players)
+        self.assertEqual(default["config"], {"map": "north_america"})
+        self.assertEqual(default["map_id"], "north_america")
+        for map_id in ("unknown", "Europe", None, [], {}, True):
+            with self.subTest(map_id=map_id), self.assertRaises(ValueError):
+                Game.init_game({"map": map_id}, players)
+
+    def test_europe_deals_one_long_and_three_regular_tickets(self):
+        board = MAPS["europe"]
+        for count in (2, 3, 4, 5):
+            state = make_state(count, map_id="europe")
+            self.assertEqual(len(state["ticket_deck"]), 40 - 3 * count)
+            dealt = []
+            for player in state["players"].values():
+                self.assertEqual(len(player["pending_tickets"]), 4)
+                self.assertEqual(sum(ticket_id in board["long_tickets"]
+                                     for ticket_id in player["pending_tickets"]), 1)
+                self.assertEqual(player["stations"], [])
+                self.assertEqual(player["trains"], 45)
+                dealt.extend(player["pending_tickets"])
+            self.assertEqual(len(set(dealt)), len(dealt))
+            self.assertEqual(len(state["removed_tickets"]), 6 - count)
+            self.assertFalse(set(board["long_tickets"]) & set(state["ticket_deck"]))
+            self.assertEqual(len(state["deck"]) + len(state["face_up"])
+                             + sum(sum(player["hand"].values())
+                                   for player in state["players"].values()), 110)
+
+    def test_initial_unkept_tickets_are_removed_but_later_draws_return_to_bottom(self):
+        state = make_state(map_id="europe")
+        pid = state["seat_order"][0]
+        offered = list(state["players"][pid]["pending_tickets"])
+        deck_before = list(state["ticket_deck"])
+        act(state, "keep_tickets", pid=pid, tickets=offered[1:3])
+        self.assertEqual(state["ticket_deck"], deck_before)
+        self.assertTrue(set((offered[0], offered[3])) <= set(state["removed_tickets"]))
+        for other in state["seat_order"][1:]:
+            act(state, "keep_tickets", pid=other,
+                tickets=state["players"][other]["pending_tickets"][:2])
+        pid = state["current_turn"]
+        act(state, "draw_tickets")
+        offered = list(state["players"][pid]["pending_tickets"])
+        act(state, "keep_tickets", pid=pid, tickets=offered[:1])
+        self.assertEqual(state["ticket_deck"][-2:], offered[1:])
+
+    def test_setup_can_keep_all_four_tickets_and_schema_accepts_eight_cards(self):
+        from jsonschema import validate
+        from game.ticket_to_ride import ACTION_SCHEMA, CONFIG_SCHEMA
+        state = make_state(map_id="europe")
+        pid = state["seat_order"][0]
+        action = {"type": "keep_tickets", "tickets": state["players"][pid]["pending_tickets"][:]}
+        validate(action, ACTION_SCHEMA)
+        act(state, "keep_tickets", pid=pid, tickets=action["tickets"])
+        self.assertEqual(len(state["players"][pid]["tickets"]), 4)
+        validate({"type": "claim_route", "route": "petrograd--stockholm--0",
+                  "cards": {"red": 8}}, ACTION_SCHEMA)
+        validate({"map": "europe"}, CONFIG_SCHEMA)
+
+    def test_europe_public_view_and_privacy(self):
+        state = make_state(map_id="europe")
+        view = Game.get_public_view(state, "p0")
+        self.assertEqual(view["map_id"], "europe")
+        self.assertEqual(view["map_name"], "Europe")
+        self.assertEqual(len(view["cities"]), 47)
+        self.assertNotIn("Seattle", view["cities"])
+        self.assertEqual(view["route_points"][8], 21)
+        self.assertNotIn("seed", view)
+        self.assertNotIn("deck", view)
+        self.assertNotIn("removed_tickets", view)
+        for player in view["players"]:
+            self.assertEqual(player["stations_left"], 3)
+            if player["player_id"] != "p0":
+                self.assertIsNone(player["hand"])
+                self.assertIsNone(player["tickets"])
+                self.assertIsNone(player["pending_tickets"])
+        observer = Game.get_public_view(state, "spectator")
+        self.assertEqual(observer["station_cities"], [])
+        self.assertEqual(observer["legal_actions"], [])
+
+    def test_maps_do_not_accept_each_others_routes(self):
+        for state, route_id in ((self.europe(), "seattle--portland--0"),
+                                 (start(make_state()), "paris--dieppe--0")):
+            pid = state["current_turn"]
+            give(state, pid, purple=8)
+            self.reject(state, pid, "claim_route", route=route_id, cards={"purple": 1})
+
+    def test_ferry_requires_marked_number_of_locomotives(self):
+        state = self.europe()
+        pid = state["current_turn"]
+        route_id = "dieppe--london--0"
+        give(state, pid, red=2, locomotive=1)
+        self.reject(state, pid, "claim_route", route=route_id, cards={"red": 2})
+        self.assertIn(route_id, claimable_routes(state, pid))
+        act(state, "claim_route", route=route_id, cards={"red": 1, LOCOMOTIVE: 1})
+        self.assertEqual(state["claimed"][route_id], pid)
+        self.assertEqual(state["players"][pid]["route_points"], 2)
+
+    def test_two_locomotive_ferry_and_payment_options(self):
+        state = self.europe()
+        pid = state["current_turn"]
+        route_id = "amsterdam--london--0"
+        give(state, pid, blue=5, locomotive=1)
+        self.assertNotIn(route_id, claimable_routes(state, pid))
+        self.assertFalse(payment_options(state["players"][pid]["hand"],
+                                         MAPS["europe"]["routes"][route_id]))
+        give(state, pid, locomotive=2)
+        act(state, "claim_route", route=route_id, cards={LOCOMOTIVE: 2})
+        self.assertEqual(state["claimed"][route_id], pid)
+
+    def test_tunnel_reveals_and_waits_for_extra_payment(self):
+        state = self.europe()
+        pid = state["current_turn"]
+        give(state, pid, red=5, locomotive=1)
+        state["deck"] = ["green", LOCOMOTIVE, "red"]
+        state["discard"] = []
+        act(state, "claim_route", route="paris--zurich--0", cards={"red": 3})
+        self.assertEqual(state["stage"], "tunnel")
+        self.assertEqual(state["current_turn"], pid)
+        self.assertEqual(state["pending_tunnel"]["extra"], 2)
+        self.assertEqual(state["pending_tunnel"]["revealed"], ["red", LOCOMOTIVE, "green"])
+        self.assertEqual(state["players"][pid]["hand"]["red"], 5)
+        self.assertNotIn("paris--zurich--0", state["claimed"])
+        self.reject(state, pid, "resolve_tunnel", cards={"blue": 2})
+        self.reject(state, pid, "draw_card", source="deck")
+        act(state, "resolve_tunnel", cards={"red": 1, LOCOMOTIVE: 1})
+        self.assertIsNone(state["pending_tunnel"])
+        self.assertEqual(state["claimed"]["paris--zurich--0"], pid)
+        self.assertEqual(state["players"][pid]["hand"]["red"], 1)
+        self.assertEqual(state["players"][pid]["trains"], 42)
+        self.assertEqual(len(state["discard"]), 8)
+        self.assertEqual(state["last_tunnel"]["outcome"], "claimed")
+
+    def test_unaffordable_tunnel_can_only_be_abandoned_and_refunds_base_payment(self):
+        state = self.europe()
+        pid = state["current_turn"]
+        give(state, pid, purple=2)
+        state["deck"] = ["purple", "green", "blue"]
+        state["discard"] = []
+        act(state, "claim_route", route="zurich--marseille--0", cards={"purple": 2})
+        self.assertEqual(Game.get_legal_actions(state, pid), ["abandon_tunnel"])
+        self.reject(state, pid, "resolve_tunnel", cards={"purple": 1})
+        act(state, "abandon_tunnel")
+        self.assertNotEqual(state["current_turn"], pid)
+        self.assertEqual(state["players"][pid]["hand"]["purple"], 2)
+        self.assertEqual(state["players"][pid]["trains"], 45)
+        self.assertEqual(len(state["discard"]), 3)
+        self.assertNotIn("zurich--marseille--0", state["claimed"])
+
+    def test_locomotive_only_tunnel_matches_only_locomotives(self):
+        state = self.europe()
+        pid = state["current_turn"]
+        give(state, pid, locomotive=3, red=5)
+        state["deck"] = ["red", "blue", LOCOMOTIVE]
+        state["discard"] = []
+        act(state, "claim_route", route="pamplona--barcelona--0", cards={LOCOMOTIVE: 2})
+        self.assertEqual(state["pending_tunnel"]["extra"], 1)
+        self.reject(state, pid, "resolve_tunnel", cards={"red": 1})
+        act(state, "resolve_tunnel", cards={LOCOMOTIVE: 1})
+        self.assertEqual(state["players"][pid]["hand"][LOCOMOTIVE], 0)
+
+    def test_eight_space_tunnel_and_short_draw_pile(self):
+        state = self.europe()
+        pid = state["current_turn"]
+        give(state, pid, blue=8)
+        state["deck"] = ["green"]
+        state["discard"] = []
+        act(state, "claim_route", route="petrograd--stockholm--0", cards={"blue": 8})
+        self.assertEqual(state["players"][pid]["route_points"], 21)
+        self.assertEqual(state["players"][pid]["trains"], 37)
+        self.assertEqual(longest_path(state, pid), 8)
+        self.assertEqual(state["last_tunnel"]["revealed"], ["green"])
+
+    def test_tunnel_on_last_turn_scores_only_after_resolution(self):
+        state = self.europe()
+        pid = state["current_turn"]
+        state["last_round"] = True
+        state["phase"] = "final_round"
+        state["final_turns"] = [pid]
+        give(state, pid, purple=3)
+        state["deck"] = ["purple"]
+        state["discard"] = []
+        act(state, "claim_route", route="zurich--marseille--0", cards={"purple": 2})
+        self.assertFalse(state["game_over"])
+        self.assertEqual(state["final_turns"], [pid])
+        act(state, "resolve_tunnel", cards={"purple": 1})
+        self.assertTrue(state["game_over"])
+        result = next(result for result in state["final_results"] if result["player_id"] == pid)
+        self.assertEqual(result["route_points"], 2)
+
+    def test_tunnel_can_reveal_from_reshuffled_discards(self):
+        state = self.europe()
+        pid = state["current_turn"]
+        give(state, pid, purple=2)
+        state["deck"] = []
+        state["discard"] = ["blue", "red"]
+        act(state, "claim_route", route="zurich--marseille--0", cards={"purple": 2})
+        self.assertEqual(set(state["last_tunnel"]["revealed"]), {"red", "blue"})
+        self.assertEqual(state["claimed"]["zurich--marseille--0"], pid)
+
+    def test_station_costs_one_then_two_then_three_matching_cards(self):
+        state = self.europe()
+        pid = state["current_turn"]
+        give(state, pid, red=6)
+        for cost, city in enumerate(("Paris", "London", "Berlin"), 1):
+            state["current_turn"] = pid
+            if cost > 1:
+                self.reject(state, pid, "build_station", city=city, cards={"red": cost - 1})
+            act(state, "build_station", city=city, cards={"red": cost})
+            self.assertEqual(len(state["players"][pid]["stations"]), cost)
+            self.assertEqual(state["players"][pid]["trains"], 45)
+            self.assertEqual(state["players"][pid]["route_points"], 0)
+        state["current_turn"] = pid
+        self.reject(state, pid, "build_station", city="Roma", cards={"red": 1})
+
+    def test_station_rejects_occupied_unknown_cities_and_mixed_colours(self):
+        state = self.europe()
+        pid = state["current_turn"]
+        give(state, pid, locomotive=1, red=3, blue=3)
+        self.reject(state, pid, "build_station", city="Seattle", cards={"red": 1})
+        act(state, "build_station", city="Paris", cards={LOCOMOTIVE: 1})
+        other = state["current_turn"]
+        give(state, other, blue=4)
+        self.reject(state, other, "build_station", city="Paris", cards={"blue": 1})
+        state["current_turn"] = pid
+        self.reject(state, pid, "build_station", city="Roma", cards={"red": 1, "blue": 1})
+        north = start(make_state())
+        give(north, north["current_turn"], red=5)
+        self.reject(north, north["current_turn"], "build_station", city="Seattle", cards={"red": 1})
+
+    def test_station_borrows_opponent_route_for_tickets_not_longest_path(self):
+        state = self.europe()
+        pid, other = state["seat_order"][:2]
+        player = state["players"][pid]
+        player["tickets"] = ["london--berlin"]
+        self.own_route(state, pid, "amsterdam--london--0")
+        self.own_route(state, pid, "frankfurt--essen--0")
+        self.own_route(state, pid, "berlin--essen--0")
+        self.own_route(state, other, "amsterdam--frankfurt--0")
+        self.assertFalse(ticket_completed(state, pid, "london--berlin"))
+        before = longest_path(state, pid)
+        player["stations"] = ["Amsterdam"]
+        self.assertTrue(ticket_completed(state, pid, "london--berlin"))
+        self.assertEqual(longest_path(state, pid), before)
+        self.assertEqual(state["claimed"]["amsterdam--frankfurt--0"], other)
+        score_game(state)
+        result = next(result for result in state["final_results"] if result["player_id"] == pid)
+        self.assertEqual(result["completed"], ["london--berlin"])
+        self.assertEqual(result["station_bonus"], 8)
+        self.assertEqual(result["station_links"], {"Amsterdam": "amsterdam--frankfurt--0"})
+
+    def test_one_station_must_choose_one_consistent_route_for_all_tickets(self):
+        state = self.europe()
+        pid, other = state["seat_order"][:2]
+        state["players"][pid]["tickets"] = ["london--berlin", "london--wien"]
+        state["players"][pid]["stations"] = ["London"]
+        for route_id in ("amsterdam--frankfurt--0", "berlin--frankfurt--0",
+                         "dieppe--brest--0", "pamplona--brest--0", "madrid--pamplona--0",
+                         "madrid--barcelona--0", "marseille--barcelona--0", "marseille--roma--0",
+                         "venezia--roma--0", "zagrab--venezia--0", "wien--zagrab--0"):
+            self.own_route(state, pid, route_id)
+        for route_id in ("amsterdam--london--0", "dieppe--london--0"):
+            self.own_route(state, other, route_id)
+        view = Game.get_public_view(state, pid)
+        self.assertFalse(view["ticket_status"]["london--berlin"])
+        self.assertTrue(view["ticket_status"]["london--wien"])
+        self.assertEqual(view["station_links"], {"London": "dieppe--london--0"})
+
+    def test_unused_stations_score_and_break_ties_before_longest_path(self):
+        state = self.europe(2)
+        first, second = state["seat_order"]
+        for player in state["players"].values():
+            player["tickets"] = []
+        state["players"][second]["stations"] = ["Paris"]
+        state["players"][second]["route_points"] = 4
+        score_game(state)
+        self.assertEqual([result["total"] for result in state["final_results"]], [12, 12])
+        self.assertEqual(state["winner_ids"], [first])
+
+    def test_bot_builds_a_station_to_complete_a_blocked_ticket(self):
+        state = self.europe()
+        pid = state["current_turn"]
+        other = next(player_id for player_id in state["seat_order"] if player_id != pid)
+        state["players"][pid]["tickets"] = ["london--berlin"]
+        for route_id in ("amsterdam--london--0", "frankfurt--essen--0", "berlin--essen--0"):
+            self.own_route(state, pid, route_id)
+        self.own_route(state, other, "amsterdam--frankfurt--0")
+        give(state, pid, red=1)
+        action = Game.bot_move(state, pid)
+        self.assertEqual(action["type"], "build_station")
+        self.assertIn(action["city"], ("Amsterdam", "Frankfurt"))
+        _, error = Game.apply_action(state, pid, action)
+        self.assertIsNone(error)
+        self.assertTrue(ticket_completed(state, pid, "london--berlin"))
+
+    def test_europe_double_route_closes_in_small_games(self):
+        state = self.europe(3)
+        first, second = state["seat_order"][:2]
+        self.own_route(state, first, "bruxelles--paris--0")
+        self.assertIsNotNone(route_blocked_reason(state, second, "bruxelles--paris--1"))
+        state = self.europe(4)
+        first, second = state["seat_order"][:2]
+        self.own_route(state, first, "bruxelles--paris--0")
+        self.assertIsNone(route_blocked_reason(state, second, "bruxelles--paris--1"))
+        self.assertIsNotNone(route_blocked_reason(state, first, "bruxelles--paris--1"))
+
+    def test_europe_save_round_trip_including_pending_tunnel(self):
+        state = self.europe()
+        pid = state["current_turn"]
+        give(state, pid, purple=4)
+        state["deck"] = ["purple", "green", "blue"]
+        state["discard"] = []
+        act(state, "claim_route", route="zurich--marseille--0", cards={"purple": 2})
+        restored = Game.deserialize(Game.serialize(state))
+        self.assertEqual(restored, state)
+        act(restored, "resolve_tunnel", cards={"purple": 1})
+        self.assertEqual(restored["claimed"]["zurich--marseille--0"], pid)
+        self.assertEqual(Game.get_public_view(restored, pid)["map_id"], "europe")
+
+    def test_legacy_north_america_save_remains_playable(self):
+        state = start(make_state())
+        for key in ("map_id", "pending_tunnel", "last_tunnel", "removed_tickets"):
+            state.pop(key, None)
+        state["version"] = 1
+        state["config"] = {}
+        for player in state["players"].values():
+            player.pop("stations")
+        restored = Game.deserialize(Game.serialize(state))
+        view = Game.get_public_view(restored, restored["current_turn"])
+        self.assertEqual(view["map_id"], "north_america")
+        self.assertEqual(len(view["routes"]), 100)
+        self.assertEqual(view["station_cities"], [])
+        act(restored, "draw_card", source="deck")
+        score_game(restored)
+        self.assertTrue(all(result["station_bonus"] == 0 for result in restored["final_results"]))
+
+    def test_bots_finish_europe_games_with_legal_actions(self):
+        for count in (2, 5):
+            state = make_state(count, seed=f"europe-bot-{count}", map_id="europe")
+            steps = 0
+            while not state["game_over"] and steps < 2400:
+                for pid in state["seat_order"]:
+                    if not Game.get_legal_actions(state, pid):
+                        continue
+                    action = Game.bot_move(state, pid)
+                    self.assertIsNotNone(action)
+                    _, error = Game.apply_action(state, pid, action)
+                    self.assertIsNone(error, (pid, action, error))
+                    self.assertEqual(len(state["deck"]) + len(state["discard"]) + len(state["face_up"])
+                                     + sum(sum(player["hand"].values()) for player in state["players"].values())
+                                     + len((state.get("pending_tunnel") or {}).get("revealed", [])), 110)
+                    steps += 1
+                    if state["game_over"]:
+                        break
+            self.assertTrue(state["game_over"], (count, steps))
+            self.assertTrue(state["winner_ids"])
+            self.assertTrue(all(player["trains"] >= 0 for player in state["players"].values()))
 
 
 class BotTests(unittest.TestCase):

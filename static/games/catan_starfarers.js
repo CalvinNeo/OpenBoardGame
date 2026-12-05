@@ -1140,7 +1140,8 @@
   applyStaticCopy();
   if (helpBtn) helpBtn.addEventListener("click", () => {
     applyStaticCopy();
-    setModal(helpModal, true);
+    setExplainMode(false);
+    window.obgOpenGameHelp("catan_starfarers", HELP_HTML);
   });
   if (helpCloseBtn) helpCloseBtn.addEventListener("click", () => setModal(helpModal, false, helpBtn));
   if (explainBtn) explainBtn.addEventListener("click", () => setExplainMode(!explainMode));

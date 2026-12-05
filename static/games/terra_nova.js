@@ -935,7 +935,7 @@
     }
   }
 
-  if (helpBtn) helpBtn.addEventListener("click", () => { setExplainMode(false); openModal("Help · 神秘小地", helpHTML(), true); });
+  if (helpBtn) helpBtn.addEventListener("click", () => { setExplainMode(false); window.obgOpenGameHelp("terra_nova", { zh: helpHTML() }); });
   if (explainBtn) explainBtn.addEventListener("click", () => setExplainMode(!explainMode));
 
   function explanationTarget(target) {

@@ -668,13 +668,8 @@ function showGoldRushHeaderActions(show) {
 }
 
 function showGoldRushHelpModal() {
-  if (!goldRushHelpModal) {
-    return;
-  }
-  if (goldRushHelpContent) {
-    goldRushHelpContent.innerHTML = GOLD_RUSH_HELP_TEXT;
-  }
-  setModalVisible(goldRushHelpModal, true);
+  exitGoldRushExplainMode();
+  window.obgOpenGameHelp("gold_rush", { en: GOLD_RUSH_HELP_TEXT });
 }
 
 function closeGoldRushHelpModal() {

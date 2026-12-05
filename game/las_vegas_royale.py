@@ -67,7 +67,17 @@ def _total(state: Dict, pid: str) -> int:
     return _cash(state, pid) + CHIP_VALUE * state["players"][pid]["chips"]
 
 
-def _reward(state: Dict, pid: str, amount: int, reason: str) -> None:
+def _record_round_adjustment(state: Dict, pid: str, kind: str, amount: int,
+                             face: Optional[int] = None) -> None:
+    if not amount:
+        return
+    adjustment = {"kind": kind, "amount": amount}
+    if face is not None:
+        adjustment.update(face=face, tile_id=_tile(state, face)["id"])
+    state.setdefault("round_adjustments", {}).setdefault(pid, []).append(adjustment)
+
+
+def _reward(state: Dict, pid: str, amount: int, reason: str, face: int) -> None:
     if not amount:
         return
     if amount < 30000:
@@ -77,6 +87,7 @@ def _reward(state: Dict, pid: str, amount: int, reason: str) -> None:
     else:
         state["players"][pid]["banknotes"].append(amount)
         _log(state, f"{_name(state, pid)} · {reason}：获得奖金 (💵 ${amount:,})。")
+    _record_round_adjustment(state, pid, "bonus", amount, face)
 
 
 def _casino(state: Dict, face: int) -> Dict:
@@ -170,7 +181,8 @@ def _start_round(state: Dict) -> None:
     state.update(casinos=[{"face": i + 1, "banknotes": notes, "gray_dice": 0}
                           for i, notes in enumerate(pairs)],
                  pieces=[], closed_casino=None, pending=None, queue=[], round_summary=None,
-                 round_results=[], next_ready=[], roll_ids=[], phase="roll", current_turn=state["start_player"])
+                 round_results=[], round_adjustments={pid: [] for pid in state["turn_order"]},
+                 next_ready=[], roll_ids=[], phase="roll", current_turn=state["start_player"])
     state["tiles"] = [_new_tile(random.choice(pair), face)
                       for face, pair in enumerate(random.sample(list(TILE_PAIRS), 3), 1)]
     state["round_start_totals"] = {}
@@ -239,7 +251,7 @@ def _activate(state: Dict, face: int, actor: str, rolled: List[str], placed: Lis
         dice = [random.randint(1, 6), random.randint(1, 6)]
         tile["last_roll"] = dice
         if sum(dice) == 7 or dice[0] == dice[1]:
-            _reward(state, actor, tile["jackpot"], "Jackpot")
+            _reward(state, actor, tile["jackpot"], "Jackpot", face)
             tile["last_result"] = f"中奖 ${tile['jackpot']:,}"
             tile["jackpot"] = 30000
         else:
@@ -257,7 +269,7 @@ def _activate(state: Dict, face: int, actor: str, rolled: List[str], placed: Lis
             _log(state, f"{_name(state, actor)} 取得五骰大奖标记 (🖐 $100,000)，轮末领取。")
     elif kind == "pay_day":
         amount = sum(bool(_pieces(state, actor, f"casino:{i}")) for i in range(1, 7)) * CHIP_VALUE
-        _reward(state, actor, amount, "Pay Day")
+        _reward(state, actor, amount, "Pay Day", face)
     elif kind == "power_play":
         result = _casino(state, face)
         counts = {**result["dice"], NEUTRAL_ID: result["neutral_dice"], GRAY_ID: result["gray_dice"]}
@@ -336,11 +348,11 @@ def _resolve_choice(state: Dict, pending: Dict, option: Dict) -> None:
         success = option["number"] != number
         _log(state, f"Lucky Punch 揭晓：藏了 {number} 枚，{_name(state, actor)} 猜 {option['number']} 枚。")
         if success:
-            _reward(state, context["winner"], {1: 20000, 2: 30000, 3: 40000}[number], "Lucky Punch")
+            _reward(state, context["winner"], {1: 20000, 2: 30000, 3: 40000}[number], "Lucky Punch", face)
         tile["last_result"] = "猜错，奖励已发放" if success else "猜中，无奖励"
     elif kind == "fifty_fifty":
         if key == "stop":
-            _reward(state, actor, context["reward"], "Fifty Fifty")
+            _reward(state, actor, context["reward"], "Fifty Fifty", face)
             tile["last_result"] = f"领取 ${context['reward']:,} 等值奖励"
             tile["track"] = 0
         else:
@@ -358,7 +370,7 @@ def _resolve_choice(state: Dict, pending: Dict, option: Dict) -> None:
     elif kind == "no_entry" and key != "skip":
         state["closed_casino"] = option["face"]
         tile["track"] = (tile["track"] + 1) % 6
-        _reward(state, actor, (0, 20000, 0, 30000, 0, 10000)[tile["track"]], "No Entry!")
+        _reward(state, actor, (0, 20000, 0, 30000, 0, 10000)[tile["track"]], "No Entry!", face)
     elif kind == "knockout":
         die = next(die for die in state["pieces"] if die["id"] == option["die"])
         _move(state, die, "knockout")
@@ -374,7 +386,7 @@ def _resolve_choice(state: Dict, pending: Dict, option: Dict) -> None:
         if option["reward"] == "move":
             _ask(state, "manipulate", actor, face, _manipulate_options(state, actor))
         else:
-            _reward(state, actor, 10000 if option["reward"] == "chip" else 30000, "Handicap")
+            _reward(state, actor, 10000 if option["reward"] == "chip" else 30000, "Handicap", face)
     elif kind in ("manipulate", "power") and key != "skip":
         die = next(die for die in state["pieces"] if die["id"] == option["die"])
         if option["operation"] == "return":
@@ -396,7 +408,7 @@ def _resolve_choice(state: Dict, pending: Dict, option: Dict) -> None:
     elif kind == "my_choice":
         number = option["number"]
         if number <= 3:
-            _reward(state, actor, number * CHIP_VALUE, "My Choice")
+            _reward(state, actor, number * CHIP_VALUE, "My Choice", face)
         elif number == 4:
             _ask(state, "activate_other", actor, face,
                  [_option(str(t["face"]), f"赌场 {t['face']} · {t['name']}", face=t["face"])
@@ -426,11 +438,11 @@ def _resolve_choice(state: Dict, pending: Dict, option: Dict) -> None:
              [_option(str(i), f"盒 {'AB'[i]} · {len(group)} 块标记", group=i) for i, group in enumerate(groups)], groups=groups)
     elif kind == "black_pick":
         amount = sum(context["groups"][option["group"]])
-        _reward(state, actor, amount, "Black Box")
+        _reward(state, actor, amount, "Black Box", face)
         _log(state, f"Black Box 揭晓：选择的盒子合计 ${amount:,}。")
 
 
-def _pay_fine(state: Dict, pid: str) -> None:
+def _pay_fine(state: Dict, pid: str, face: int) -> None:
     player = state["players"][pid]
     amount = min(50000, _total(state, pid))
     remaining = amount
@@ -443,6 +455,7 @@ def _pay_fine(state: Dict, pid: str) -> None:
             player["banknotes"].append(note - remaining)
         remaining = max(0, remaining - note)
     player["chips"] -= remaining // CHIP_VALUE
+    _record_round_adjustment(state, pid, "fine", -amount, face)
     _log(state, f"{_name(state, pid)} · Bad Luck：支付罚金 (💸 ${amount:,})。")
 
 
@@ -464,21 +477,21 @@ def _settle_payouts(state: Dict) -> None:
     for tile in state["tiles"]:
         face, kind = tile["face"], tile["id"]
         if kind == "high_five" and tile["owner"]:
-            _reward(state, tile["owner"], 100000, "High Five")
+            _reward(state, tile["owner"], 100000, "High Five", face)
         elif kind == "nice_dice":
             for die in state["pieces"]:
                 if die["location"].startswith("nice:"):
-                    _reward(state, die["player_id"], die["face"] * CHIP_VALUE, "Nice Dice")
+                    _reward(state, die["player_id"], die["face"] * CHIP_VALUE, "Nice Dice", face)
         elif kind == "my_choice":
             for die in _pieces(state, location="golden"):
-                _reward(state, die["player_id"], 60000, "My Choice")
+                _reward(state, die["player_id"], 60000, "My Choice", face)
         elif kind == "double_down":
             counts = {pid: sum(_weight(d) for d in _pieces(state, pid, "double_down")) for pid in state["turn_order"]}
             frequencies = Counter(count for count in counts.values() if count)
             ranked = sorted((pid for pid in counts if counts[pid] and frequencies[counts[pid]] == 1),
                             key=lambda pid: counts[pid], reverse=True)
             for pid, amount in zip(ranked, (60000, 30000)):
-                _reward(state, pid, amount, "Double Down")
+                _reward(state, pid, amount, "Double Down", face)
         elif kind == "black_box":
             winner = _winner(state, face)
             if winner in state["players"]:
@@ -493,11 +506,13 @@ def _finish_settlement(state: Dict) -> None:
             minimum = min(counts.values())
             for pid, count in counts.items():
                 if count == minimum:
-                    _pay_fine(state, pid)
+                    _pay_fine(state, pid, tile["face"])
     state.update(phase="round_end", current_turn=None, next_ready=[], roll_ids=[],
                  round_summary={"round": state["round"], "casinos": copy.deepcopy(state["round_results"]),
                                 "earnings": [{"player_id": pid, "amount": _total(state, pid) - state["round_start_totals"][pid],
-                                              "banknotes": []} for pid in state["turn_order"]],
+                                              "banknotes": [],
+                                              "adjustments": copy.deepcopy(state.get("round_adjustments", {}).get(pid, []))}
+                                             for pid in state["turn_order"]],
                                 "neutral_returned": sum(row["amount"] for c in state["round_results"] for row in c["payouts"]
                                                         if row["player_id"] not in state["players"])})
     _log(state, "本轮小游戏和赌场奖金均已结算，等待所有玩家确认。")
@@ -630,6 +645,7 @@ def apply_action(state: Dict, pid: str, action: Dict) -> Tuple[List[Dict], Optio
     elif kind == "royale_pass":
         if "place" in get_legal_actions(state, pid):
             state["players"][pid]["chips"] -= 1
+            _record_round_adjustment(state, pid, "pass", -CHIP_VALUE)
             _log(state, f"{_name(state, pid)} 支付 1💰，跳过本次投放。")
         else:
             _log(state, f"{_name(state, pid)} 只掷出被封锁的点数，本回合无法投放。")

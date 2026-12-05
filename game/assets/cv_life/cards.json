@@ -1,0 +1,2711 @@
+{
+ "meta": {
+  "source": "preliminary",
+  "notes": "engine testing only"
+ },
+ "decks": {
+  "childhood": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "early": [
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38
+  ],
+  "middle": [
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58
+  ],
+  "old": [
+   59,
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75
+  ]
+ },
+ "cards": [
+  {
+   "id": 1,
+   "deck": "childhood",
+   "name": {
+    "en": "Placeholder 1",
+    "zh": "占位 1"
+   },
+   "emoji": "❔",
+   "types": [
+    "event"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [],
+    "dice": 0,
+    "discount": null,
+    "insurance": false,
+    "old_age_only": false
+   },
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 2,
+   "deck": "childhood",
+   "name": {
+    "en": "Placeholder 2",
+    "zh": "占位 2"
+   },
+   "emoji": "❔",
+   "types": [
+    "event"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [],
+    "dice": 0,
+    "discount": null,
+    "insurance": false,
+    "old_age_only": false
+   },
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 3,
+   "deck": "childhood",
+   "name": {
+    "en": "Placeholder 3",
+    "zh": "占位 3"
+   },
+   "emoji": "❔",
+   "types": [
+    "event"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [],
+    "dice": 0,
+    "discount": null,
+    "insurance": false,
+    "old_age_only": false
+   },
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 4,
+   "deck": "childhood",
+   "name": {
+    "en": "Placeholder 4",
+    "zh": "占位 4"
+   },
+   "emoji": "❔",
+   "types": [
+    "event"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [],
+    "dice": 0,
+    "discount": null,
+    "insurance": false,
+    "old_age_only": false
+   },
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 5,
+   "deck": "childhood",
+   "name": {
+    "en": "Card 5",
+    "zh": "卡牌 5"
+   },
+   "emoji": "🃏",
+   "types": [
+    "event"
+   ],
+   "cost": [],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [],
+    "dice": 0,
+    "discount": null,
+    "insurance": true,
+    "old_age_only": false
+   },
+   "notes": "rulebook"
+  },
+  {
+   "id": 6,
+   "deck": "childhood",
+   "name": {
+    "en": "Placeholder 6",
+    "zh": "占位 6"
+   },
+   "emoji": "❔",
+   "types": [
+    "event"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [],
+    "dice": 0,
+    "discount": null,
+    "insurance": false,
+    "old_age_only": false
+   },
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 7,
+   "deck": "childhood",
+   "name": {
+    "en": "First bank account",
+    "zh": "First bank account"
+   },
+   "emoji": "🃏",
+   "types": [
+    "event"
+   ],
+   "cost": [],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [],
+    "dice": 0,
+    "discount": "M",
+    "insurance": false,
+    "old_age_only": false
+   },
+   "notes": "preliminary"
+  },
+  {
+   "id": 8,
+   "deck": "childhood",
+   "name": {
+    "en": "Trip to the country",
+    "zh": "Trip to the country"
+   },
+   "emoji": "🃏",
+   "types": [
+    "event"
+   ],
+   "cost": [],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [],
+    "dice": 0,
+    "discount": "H",
+    "insurance": false,
+    "old_age_only": false
+   },
+   "notes": "preliminary"
+  },
+  {
+   "id": 9,
+   "deck": "childhood",
+   "name": {
+    "en": "First love",
+    "zh": "First love"
+   },
+   "emoji": "🃏",
+   "types": [
+    "event"
+   ],
+   "cost": [],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [],
+    "dice": 0,
+    "discount": "R",
+    "insurance": false,
+    "old_age_only": false
+   },
+   "notes": "preliminary"
+  },
+  {
+   "id": 10,
+   "deck": "childhood",
+   "name": {
+    "en": "Science club",
+    "zh": "Science club"
+   },
+   "emoji": "🃏",
+   "types": [
+    "event"
+   ],
+   "cost": [],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [],
+    "dice": 0,
+    "discount": "K",
+    "insurance": false,
+    "old_age_only": false
+   },
+   "notes": "preliminary"
+  },
+  {
+   "id": 11,
+   "deck": "childhood",
+   "name": {
+    "en": "Card 11",
+    "zh": "卡牌 11"
+   },
+   "emoji": "🃏",
+   "types": [
+    "event"
+   ],
+   "cost": [],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [],
+    "dice": 2,
+    "discount": null,
+    "insurance": false,
+    "old_age_only": false
+   },
+   "notes": "rulebook"
+  },
+  {
+   "id": 12,
+   "deck": "childhood",
+   "name": {
+    "en": "Card 12",
+    "zh": "卡牌 12"
+   },
+   "emoji": "🃏",
+   "types": [
+    "possession"
+   ],
+   "cost": [],
+   "cost_text": null,
+   "condition": null,
+   "vp": 1,
+   "starting_player": true,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "rulebook"
+  },
+  {
+   "id": 13,
+   "deck": "early",
+   "name": {
+    "en": "Placeholder 13",
+    "zh": "占位 13"
+   },
+   "emoji": "❔",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 14,
+   "deck": "early",
+   "name": {
+    "en": "Coche de segunda mano",
+    "zh": "Coche de segunda mano"
+   },
+   "emoji": "🃏",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M",
+    "M",
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 3,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 15,
+   "deck": "early",
+   "name": {
+    "en": "Inherited apartment",
+    "zh": "Inherited apartment"
+   },
+   "emoji": "🃏",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "L",
+    "L"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 4,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 16,
+   "deck": "early",
+   "name": {
+    "en": "Studia",
+    "zh": "Studia"
+   },
+   "emoji": "🃏",
+   "types": [
+    "relationship",
+    "knowledge"
+   ],
+   "cost": [
+    "R",
+    "K"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 17,
+   "deck": "early",
+   "name": {
+    "en": "First aid training",
+    "zh": "First aid training"
+   },
+   "emoji": "🃏",
+   "types": [
+    "knowledge"
+   ],
+   "cost": [
+    "K",
+    "H"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": "H",
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 18,
+   "deck": "early",
+   "name": {
+    "en": "Marriage",
+    "zh": "Marriage"
+   },
+   "emoji": "🃏",
+   "types": [
+    "relationship"
+   ],
+   "cost": [
+    "R",
+    "L"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 1,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 19,
+   "deck": "early",
+   "name": {
+    "en": "Máster en Administración de Empresas",
+    "zh": "Máster en Administración de Empresas"
+   },
+   "emoji": "🃏",
+   "types": [
+    "knowledge"
+   ],
+   "cost": [
+    "K",
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 20,
+   "deck": "early",
+   "name": {
+    "en": "Child",
+    "zh": "Child"
+   },
+   "emoji": "🃏",
+   "types": [
+    "relationship"
+   ],
+   "cost": [
+    "R",
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "R",
+     "L"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [
+     "M"
+    ],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 21,
+   "deck": "early",
+   "name": {
+    "en": "College friends",
+    "zh": "College friends"
+   },
+   "emoji": "🃏",
+   "types": [
+    "relationship"
+   ],
+   "cost": [
+    "R",
+    "K"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": "K",
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 22,
+   "deck": "early",
+   "name": {
+    "en": "Donante de sangre",
+    "zh": "Donante de sangre"
+   },
+   "emoji": "🃏",
+   "types": [
+    "health"
+   ],
+   "cost": [
+    "H",
+    "H"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "R"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 23,
+   "deck": "early",
+   "name": {
+    "en": "Scientist",
+    "zh": "Scientist"
+   },
+   "emoji": "🃏",
+   "types": [
+    "work"
+   ],
+   "cost": [
+    "K",
+    "K",
+    "K"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "K",
+     "M"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 24,
+   "deck": "early",
+   "name": {
+    "en": "Salir a correr",
+    "zh": "Salir a correr"
+   },
+   "emoji": "🃏",
+   "types": [
+    "health"
+   ],
+   "cost": [
+    "H",
+    "H"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "H"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 25,
+   "deck": "early",
+   "name": {
+    "en": "Sportsman",
+    "zh": "Sportsman"
+   },
+   "emoji": "🃏",
+   "types": [
+    "work"
+   ],
+   "cost": [
+    "H",
+    "H",
+    "H"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "H"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 26,
+   "deck": "early",
+   "name": {
+    "en": "Científico",
+    "zh": "Científico"
+   },
+   "emoji": "🃏",
+   "types": [
+    "work"
+   ],
+   "cost": [
+    "K",
+    "K",
+    "K"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "K",
+     "M"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 27,
+   "deck": "early",
+   "name": {
+    "en": "Becario",
+    "zh": "Becario"
+   },
+   "emoji": "🃏",
+   "types": [
+    "work"
+   ],
+   "cost": [
+    "L",
+    "K",
+    "H"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "R",
+     "M"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 28,
+   "deck": "early",
+   "name": {
+    "en": "Card 28",
+    "zh": "卡牌 28"
+   },
+   "emoji": "🃏",
+   "types": [
+    "work"
+   ],
+   "cost": [
+    "R",
+    "R",
+    "R"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "M",
+     "M",
+     "M",
+     "B"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "rulebook"
+  },
+  {
+   "id": 29,
+   "deck": "early",
+   "name": {
+    "en": "Card 29",
+    "zh": "卡牌 29"
+   },
+   "emoji": "🃏",
+   "types": [
+    "event"
+   ],
+   "cost": [],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [
+     "M",
+     "M",
+     "M",
+     "M"
+    ],
+    "dice": 0,
+    "discount": null,
+    "insurance": false,
+    "old_age_only": true
+   },
+   "notes": "rulebook"
+  },
+  {
+   "id": 30,
+   "deck": "early",
+   "name": {
+    "en": "Card 30",
+    "zh": "卡牌 30"
+   },
+   "emoji": "🃏",
+   "types": [
+    "event"
+   ],
+   "cost": [],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [],
+    "dice": 0,
+    "discount": null,
+    "insurance": true,
+    "old_age_only": false
+   },
+   "notes": "rulebook"
+  },
+  {
+   "id": 31,
+   "deck": "early",
+   "name": {
+    "en": "Tourism",
+    "zh": "Tourism"
+   },
+   "emoji": "🃏",
+   "types": [
+    "event"
+   ],
+   "cost": [
+    "H"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [
+     "H",
+     "H"
+    ],
+    "dice": 0,
+    "discount": null,
+    "insurance": false,
+    "old_age_only": false
+   },
+   "notes": "preliminary"
+  },
+  {
+   "id": 32,
+   "deck": "early",
+   "name": {
+    "en": "Clubbing",
+    "zh": "Clubbing"
+   },
+   "emoji": "🃏",
+   "types": [
+    "event"
+   ],
+   "cost": [
+    "R"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [
+     "R",
+     "R"
+    ],
+    "dice": 0,
+    "discount": null,
+    "insurance": false,
+    "old_age_only": false
+   },
+   "notes": "preliminary"
+  },
+  {
+   "id": 33,
+   "deck": "early",
+   "name": {
+    "en": "Placeholder 33",
+    "zh": "占位 33"
+   },
+   "emoji": "❔",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 34,
+   "deck": "early",
+   "name": {
+    "en": "Fitness training",
+    "zh": "Fitness training"
+   },
+   "emoji": "🃏",
+   "types": [
+    "health"
+   ],
+   "cost": [
+    "H",
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": "R",
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 35,
+   "deck": "early",
+   "name": {
+    "en": "Card 35",
+    "zh": "卡牌 35"
+   },
+   "emoji": "🃏",
+   "types": [
+    "knowledge"
+   ],
+   "cost": [
+    "K",
+    "K"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [
+     {
+      "from": [
+       "H",
+       "K",
+       "R",
+       "M",
+       "W"
+      ],
+      "to": [
+       "H",
+       "K",
+       "R",
+       "M",
+       "W"
+      ],
+      "once": true
+     }
+    ],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "rulebook"
+  },
+  {
+   "id": 36,
+   "deck": "early",
+   "name": {
+    "en": "Card 36",
+    "zh": "卡牌 36"
+   },
+   "emoji": "🃏",
+   "types": [
+    "relationship"
+   ],
+   "cost": [
+    "R",
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": true,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "rulebook"
+  },
+  {
+   "id": 37,
+   "deck": "early",
+   "name": {
+    "en": "PhD",
+    "zh": "PhD"
+   },
+   "emoji": "🃏",
+   "types": [
+    "knowledge"
+   ],
+   "cost": [
+    "K",
+    "K"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 1,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 38,
+   "deck": "early",
+   "name": {
+    "en": "Lottery jackpot",
+    "zh": "Lottery jackpot"
+   },
+   "emoji": "🃏",
+   "types": [
+    "event"
+   ],
+   "cost": [
+    "L",
+    "L"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [
+     "M",
+     "M",
+     "M",
+     "M",
+     "M"
+    ],
+    "dice": 0,
+    "discount": null,
+    "insurance": false,
+    "old_age_only": false
+   },
+   "notes": "preliminary"
+  },
+  {
+   "id": 39,
+   "deck": "middle",
+   "name": {
+    "en": "Placeholder 39",
+    "zh": "占位 39"
+   },
+   "emoji": "❔",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 40,
+   "deck": "middle",
+   "name": {
+    "en": "Własna firma",
+    "zh": "Własna firma"
+   },
+   "emoji": "🃏",
+   "types": [
+    "work"
+   ],
+   "cost": [
+    "M",
+    "M",
+    "H",
+    "K"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "M",
+     "M",
+     "M",
+     "R"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [
+     "H"
+    ],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 41,
+   "deck": "middle",
+   "name": {
+    "en": "Card 41",
+    "zh": "卡牌 41"
+   },
+   "emoji": "🃏",
+   "types": [
+    "work"
+   ],
+   "cost": [],
+   "cost_text": null,
+   "condition": "has_work",
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "L",
+     "M"
+    ],
+    "dice": 1,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": true
+   },
+   "event": null,
+   "notes": "rulebook"
+  },
+  {
+   "id": 42,
+   "deck": "middle",
+   "name": {
+    "en": "Manager",
+    "zh": "Manager"
+   },
+   "emoji": "🃏",
+   "types": [
+    "work"
+   ],
+   "cost": [
+    "H",
+    "H",
+    "R",
+    "K"
+   ],
+   "cost_text": "You have a job",
+   "condition": "has_work",
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "M",
+     "M",
+     "M"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 43,
+   "deck": "middle",
+   "name": {
+    "en": "Card 43",
+    "zh": "卡牌 43"
+   },
+   "emoji": "🃏",
+   "types": [
+    "knowledge"
+   ],
+   "cost": [
+    "K",
+    "K",
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "W"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "rulebook"
+  },
+  {
+   "id": 44,
+   "deck": "middle",
+   "name": {
+    "en": "Wikipedia author",
+    "zh": "Wikipedia author"
+   },
+   "emoji": "🃏",
+   "types": [
+    "knowledge"
+   ],
+   "cost": [
+    "K",
+    "K"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 2,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 45,
+   "deck": "middle",
+   "name": {
+    "en": "Card 45",
+    "zh": "卡牌 45"
+   },
+   "emoji": "🃏",
+   "types": [
+    "health"
+   ],
+   "cost": [
+    "H",
+    "H",
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [
+     {
+      "from": [
+       "B"
+      ],
+      "to": [
+       "H",
+       "K",
+       "R",
+       "M"
+      ],
+      "once": true
+     }
+    ],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "rulebook"
+  },
+  {
+   "id": 46,
+   "deck": "middle",
+   "name": {
+    "en": "Card 46",
+    "zh": "卡牌 46"
+   },
+   "emoji": "🃏",
+   "types": [
+    "health"
+   ],
+   "cost": [
+    "H",
+    "H",
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "H"
+    ],
+    "dice": 0,
+    "throws": 1,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "rulebook"
+  },
+  {
+   "id": 47,
+   "deck": "middle",
+   "name": {
+    "en": "Dieta sana",
+    "zh": "Dieta sana"
+   },
+   "emoji": "🃏",
+   "types": [
+    "health"
+   ],
+   "cost": [
+    "M",
+    "M",
+    "K"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 2,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 48,
+   "deck": "middle",
+   "name": {
+    "en": "Bliżniaki",
+    "zh": "Bliżniaki"
+   },
+   "emoji": "🃏",
+   "types": [
+    "relationship"
+   ],
+   "cost": [
+    "R",
+    "M",
+    "M",
+    "L"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "L",
+     "L"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [
+     "M",
+     "M"
+    ],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 49,
+   "deck": "middle",
+   "name": {
+    "en": "Volunteer work",
+    "zh": "Volunteer work"
+   },
+   "emoji": "🃏",
+   "types": [
+    "relationship"
+   ],
+   "cost": [
+    "H",
+    "R",
+    "K"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "L"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 50,
+   "deck": "middle",
+   "name": {
+    "en": "Friends from an orchestra",
+    "zh": "Friends from an orchestra"
+   },
+   "emoji": "🃏",
+   "types": [
+    "relationship"
+   ],
+   "cost": [
+    "R",
+    "R",
+    "L"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 2,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 51,
+   "deck": "middle",
+   "name": {
+    "en": "Building site",
+    "zh": "Building site"
+   },
+   "emoji": "🃏",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M",
+    "M",
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 4,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 52,
+   "deck": "middle",
+   "name": {
+    "en": "Yacht",
+    "zh": "Yacht"
+   },
+   "emoji": "🃏",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M",
+    "M",
+    "K"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 3,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 53,
+   "deck": "middle",
+   "name": {
+    "en": "Card 53",
+    "zh": "卡牌 53"
+   },
+   "emoji": "🃏",
+   "types": [
+    "knowledge"
+   ],
+   "cost": [
+    "M",
+    "M",
+    "R"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": true,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "rulebook"
+  },
+  {
+   "id": 54,
+   "deck": "middle",
+   "name": {
+    "en": "Placeholder 54",
+    "zh": "占位 54"
+   },
+   "emoji": "❔",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 55,
+   "deck": "middle",
+   "name": {
+    "en": "E-learning",
+    "zh": "E-learning"
+   },
+   "emoji": "🃏",
+   "types": [
+    "event"
+   ],
+   "cost": [
+    "K"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": null,
+   "event": {
+    "tokens": [
+     "K",
+     "K"
+    ],
+    "dice": 0,
+    "discount": null,
+    "insurance": false,
+    "old_age_only": false
+   },
+   "notes": "preliminary"
+  },
+  {
+   "id": 56,
+   "deck": "middle",
+   "name": {
+    "en": "Amiga en la empresa",
+    "zh": "Amiga en la empresa"
+   },
+   "emoji": "🃏",
+   "types": [
+    "relationship"
+   ],
+   "cost": [
+    "R",
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 57,
+   "deck": "middle",
+   "name": {
+    "en": "Card 57",
+    "zh": "卡牌 57"
+   },
+   "emoji": "🃏",
+   "types": [
+    "work"
+   ],
+   "cost": [],
+   "cost_text": null,
+   "condition": "no_work",
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "M",
+     "M"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "rulebook"
+  },
+  {
+   "id": 58,
+   "deck": "middle",
+   "name": {
+    "en": "Placeholder 58",
+    "zh": "占位 58"
+   },
+   "emoji": "❔",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 59,
+   "deck": "old",
+   "name": {
+    "en": "Placeholder 59",
+    "zh": "占位 59"
+   },
+   "emoji": "❔",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 60,
+   "deck": "old",
+   "name": {
+    "en": "Card 60",
+    "zh": "卡牌 60"
+   },
+   "emoji": "🃏",
+   "types": [
+    "health"
+   ],
+   "cost": [
+    "B",
+    "B"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "M"
+    ],
+    "dice": 2,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "rulebook"
+  },
+  {
+   "id": 61,
+   "deck": "old",
+   "name": {
+    "en": "Placeholder 61",
+    "zh": "占位 61"
+   },
+   "emoji": "❔",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 62,
+   "deck": "old",
+   "name": {
+    "en": "Placeholder 62",
+    "zh": "占位 62"
+   },
+   "emoji": "❔",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 63,
+   "deck": "old",
+   "name": {
+    "en": "Placeholder 63",
+    "zh": "占位 63"
+   },
+   "emoji": "❔",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 64,
+   "deck": "old",
+   "name": {
+    "en": "Placeholder 64",
+    "zh": "占位 64"
+   },
+   "emoji": "❔",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 65,
+   "deck": "old",
+   "name": {
+    "en": "Placeholder 65",
+    "zh": "占位 65"
+   },
+   "emoji": "❔",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 66,
+   "deck": "old",
+   "name": {
+    "en": "Mansion",
+    "zh": "Mansion"
+   },
+   "emoji": "🃏",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M",
+    "M",
+    "M",
+    "M",
+    "M",
+    "M"
+   ],
+   "cost_text": "Only for money!",
+   "condition": null,
+   "vp": 8,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 67,
+   "deck": "old",
+   "name": {
+    "en": "Placeholder 67",
+    "zh": "占位 67"
+   },
+   "emoji": "❔",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 68,
+   "deck": "old",
+   "name": {
+    "en": "Jacht żaglowy",
+    "zh": "Jacht żaglowy"
+   },
+   "emoji": "🃏",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M",
+    "M",
+    "K"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 5,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 69,
+   "deck": "old",
+   "name": {
+    "en": "Placeholder 69",
+    "zh": "占位 69"
+   },
+   "emoji": "❔",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 70,
+   "deck": "old",
+   "name": {
+    "en": "Placeholder 70",
+    "zh": "占位 70"
+   },
+   "emoji": "❔",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 71,
+   "deck": "old",
+   "name": {
+    "en": "Factory",
+    "zh": "Factory"
+   },
+   "emoji": "🃏",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M",
+    "M",
+    "M",
+    "M",
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 5,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "M"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "preliminary"
+  },
+  {
+   "id": 72,
+   "deck": "old",
+   "name": {
+    "en": "Placeholder 72",
+    "zh": "占位 72"
+   },
+   "emoji": "❔",
+   "types": [
+    "possession"
+   ],
+   "cost": [
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "PLACEHOLDER"
+  },
+  {
+   "id": 73,
+   "deck": "old",
+   "name": {
+    "en": "Card 73",
+    "zh": "卡牌 73"
+   },
+   "emoji": "🃏",
+   "types": [
+    "health"
+   ],
+   "cost": [
+    "H",
+    "H",
+    "H"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": "health",
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "rulebook"
+  },
+  {
+   "id": 74,
+   "deck": "old",
+   "name": {
+    "en": "Card 74",
+    "zh": "卡牌 74"
+   },
+   "emoji": "🃏",
+   "types": [
+    "relationship"
+   ],
+   "cost": [
+    "R",
+    "R",
+    "R",
+    "R"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": "relationship",
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "rulebook"
+  },
+  {
+   "id": 75,
+   "deck": "old",
+   "name": {
+    "en": "Card 75",
+    "zh": "卡牌 75"
+   },
+   "emoji": "🃏",
+   "types": [
+    "knowledge"
+   ],
+   "cost": [
+    "K",
+    "K",
+    "K"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": "knowledge",
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "rulebook"
+  }
+ ],
+ "goals": [
+  {
+   "id": 76,
+   "name": {
+    "en": "Collector",
+    "zh": "Collector"
+   },
+   "kind": "collector"
+  },
+  {
+   "id": 77,
+   "name": {
+    "en": "Jack of all trades",
+    "zh": "Jack of all trades"
+   },
+   "kind": "jack_of_all_trades"
+  },
+  {
+   "id": 78,
+   "name": {
+    "en": "Renaissance man",
+    "zh": "Renaissance man"
+   },
+   "kind": "renaissance_man"
+  },
+  {
+   "id": 79,
+   "name": {
+    "en": "Hard worker",
+    "zh": "Hard worker"
+   },
+   "kind": "hard_worker"
+  },
+  {
+   "id": 80,
+   "name": {
+    "en": "A sound mind in a sound body",
+    "zh": "A sound mind in a sound body"
+   },
+   "kind": "sound_mind"
+  },
+  {
+   "id": 81,
+   "name": {
+    "en": "Activist",
+    "zh": "Activist"
+   },
+   "kind": "activist"
+  },
+  {
+   "id": 82,
+   "name": {
+    "en": "Successful person",
+    "zh": "Successful person"
+   },
+   "kind": "successful_person"
+  },
+  {
+   "id": 83,
+   "name": {
+    "en": "The Life of the Party",
+    "zh": "The Life of the Party"
+   },
+   "kind": "life_of_the_party"
+  }
+ ]
+}

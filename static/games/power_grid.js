@@ -460,7 +460,7 @@
     const log=byId("Log"),scroll=log.scrollTop;log.replaceChildren(...[...view.log].reverse().map(row=>node("li","",`R${row.round} · ${row.text}`)));log.scrollTop=scroll;
   }
 
-  byId("HelpBtn").addEventListener("click",()=>{setExplain(false);showDialog("Power Grid · Game Rules",help,true);});
+  byId("HelpBtn").addEventListener("click",()=>{setExplain(false);window.obgOpenGameHelp("power_grid",{zh:help});});
   byId("ExplainBtn").addEventListener("click",()=>setExplain(!explaining));
   byId("DialogClose").addEventListener("click",()=>dialog.close());
   dialog.addEventListener("close",()=>{if(previousFocus?.isConnected)previousFocus.focus();});

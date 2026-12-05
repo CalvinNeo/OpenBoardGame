@@ -79,8 +79,39 @@ async function checkLayout(page, label) {
         };
         const root = document.getElementById('tucanoPanel');
         checkChildren(root, [...root.children].filter(element => !element.matches('.modal, .tucano-tooltip')));
-        for (const parent of root.querySelectorAll('.tucano-columns, .tucano-players, .tucano-column, .tucano-player-card, .tucano-card, .tucano-fruit-card, .tucano-column-confirm, .tucano-pile-card-scroller, .tucano-status-grid, .tucano-player-heading, .tucano-score-scale')) {
+        for (const parent of root.querySelectorAll('.tucano-columns, .tucano-players, .tucano-column, .tucano-player-card, .tucano-card, .tucano-fruit-card, .tucano-card-effect, .tucano-column-confirm, .tucano-pile-card-scroller, .tucano-status-grid, .tucano-player-heading, .tucano-score-scale')) {
             checkChildren(parent, [...parent.children]);
+        }
+        for (const card of root.querySelectorAll('.tucano-card-fruit, .tucano-fruit-card')) {
+            if (!visible(card)) continue;
+            const name = card.querySelector('.tucano-card-name, .tucano-fruit-card-name').textContent;
+            const spec = Object.values(currentTucanoView.fruit_defs).find(fruit => fruit.name === name);
+            const effect = card.querySelector('.tucano-card-effect');
+            if (!effect || !visible(effect) || !effect.textContent.trim()) {
+                problems.push(`Missing scoring effect: ${name}`);
+                continue;
+            }
+            if (spec.score) {
+                const expected = Object.entries(spec.score).sort(([first], [second]) => Number(first) - Number(second)).map(([, points]) => String(points));
+                const values = [...effect.querySelectorAll('.tucano-score-scale span')];
+                if (JSON.stringify(values.map(value => value.textContent)) !== JSON.stringify(expected)) {
+                    problems.push(`Incorrect scoring scale: ${name}`);
+                }
+                for (const value of values) {
+                    if (value.classList.contains('is-negative') !== (Number(value.textContent) < 0)) {
+                        problems.push(`Incorrect negative score marker: ${name}`);
+                    }
+                }
+            } else if (spec.majority) {
+                if (effect.children[0]?.textContent !== `Most +${spec.majority.win}/card` || effect.children[1]?.textContent !== `Else -${spec.majority.lose}/card` || !effect.children[1]?.classList.contains('is-negative')) {
+                    problems.push(`Incorrect majority effect: ${name}`);
+                }
+            }
+            for (const penalty of effect.querySelectorAll('.is-negative')) {
+                if (getComputedStyle(penalty).color !== 'rgb(180, 35, 24)') {
+                    problems.push(`Negative effect is not red: ${name}`);
+                }
+            }
         }
         for (const element of root.querySelectorAll('.tucano-card *, .tucano-fruit-card *, .tucano-player-name, .tucano-score-details > summary')) {
             if (!visible(element)) continue;

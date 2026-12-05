@@ -136,6 +136,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "kobayakawa": ("filler", "push_your_luck", "bluffing"),
     "kronologic": ("puzzle",),
     "kumata": ("filler", "abstract"),
+    "heat": ("filler", "push_your_luck"),
     "ace_of_spades": ("ameritrash", "push_your_luck", "cooperative"),
     "balatro": ("puzzle", "push_your_luck"),
     "lost_code": ("puzzle", "push_your_luck"),
@@ -180,11 +181,14 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "yahtzee": ("filler", "push_your_luck"),
     "give_me_or_him": ("filler", "cooperative", "creative"),
     "trio": ("filler", "puzzle"),
+    "entropy_cats": ("filler", "puzzle", "abstract"),
     "mushroom_picking": ("filler", "euro"),
     "find_diff": ("filler", "puzzle"),
     "factory_funner": ("puzzle", "euro", "abstract"),
     "for_northwood": ("puzzle", "trick_taking"),
     "thats_life": ("filler", "push_your_luck"),
+    "cv_life": ("filler", "push_your_luck", "euro"),
+    "pandemic": ("cooperative", "euro"),
 }
 
 

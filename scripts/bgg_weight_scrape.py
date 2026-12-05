@@ -15,6 +15,8 @@ from urllib.request import Request, urlopen
 
 GAME_URLS = {
     "castle_combo": "https://boardgamegeek.com/boardgame/416851/castle-combo",
+    "dnup": "https://boardgamegeek.com/boardgame/432456/dnup",
+    "heat": "https://boardgamegeek.com/boardgame/366013/heat-pedal-to-the-metal",
     "flower_fields": "https://boardgamegeek.com/boardgame/424577/flower-fields",
     "sea_salt_paper": "https://boardgamegeek.com/boardgame/367220/sea-salt-and-paper",
     "ace_of_spades": "https://boardgamegeek.com/boardgame/429861/ace-of-spades",
@@ -57,6 +59,7 @@ GAME_URLS = {
     "challengers": "https://boardgamegeek.com/boardgame/359970/challengers",
     "las_vegas": "https://boardgamegeek.com/boardgame/117959/las-vegas",
     "for_sale": "https://boardgamegeek.com/boardgame/172/for-sale",
+    "cv_life": "https://boardgamegeek.com/boardgame/143986/cv",
     "cheaty_mages": "https://boardgamegeek.com/boardgame/38194/cheaty-mages",
     "hive": "https://boardgamegeek.com/boardgame/2655/hive",
     "ticket_to_ride": "https://boardgamegeek.com/boardgame/9209/ticket-to-ride",
@@ -108,6 +111,7 @@ GAME_URLS = {
     "not_a_hat": "https://boardgamegeek.com/boardgame/375651/thats-not-a-hat",
     "trio": "https://boardgamegeek.com/boardgame/352515/trio",
     "power_grid": "https://boardgamegeek.com/boardgame/2651/power-grid",
+    "pandemic": "https://boardgamegeek.com/boardgame/30549/pandemic",
     # dnd_starter_set is intentionally omitted: no matching BGG boardgame entry
     # found for Heroes of the Borderlands (2025) as of 2026-10-21.
     # word_decode is intentionally omitted: no BGG entry found as of 2026-10-21.

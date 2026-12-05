@@ -281,14 +281,17 @@ if (document.readyState === "loading") {
             node.setAttribute("aria-description", SKULL_KING_EXPLAIN[key].zh);
         } else tip(node, key, `${cardLabel(card, mode)}：${SKULL_KING_EXPLAIN[key].zh}`);
         const top = el("span", "skull-king-card-top");
-        top.append(el("span", "", card.rank || info[0]), el("span", "", card.rank === 14 ? "✨" : ""));
-        node.append(top, el("span", "skull-king-card-icon", info[0]),
-            el("strong", "skull-king-card-value", card.rank || ""), el("span", "skull-king-card-label", mode ? specials[mode][1] : info[1]));
+        top.append(el("strong", card.rank ? "skull-king-card-value" : "skull-king-card-role", card.rank || info[2]), el("span", "", info[0]));
+        const footer = el("span", "skull-king-card-footer");
+        footer.append(el("span", "skull-king-card-label", mode ? specials[mode][1] : info[1]));
+        if (card.rank === 14) footer.append(el("span", "skull-king-card-bonus", "✨"));
+        node.append(top, el("span", "skull-king-card-icon", info[0]), footer);
         return node;
     }
     function renderPlayers() {
         const container = byId("Players"); container.replaceChildren();
         const rows = [...view.players, ...(view.ghost ? [{...view.ghost, ghost: true}] : [])];
+        text("CrewCount", `${rows.length} aboard`);
         rows.forEach(player => {
             const node = el("article", "skull-king-player");
             node.classList.toggle("is-you", player.player_id === view.you);
@@ -298,6 +301,7 @@ if (document.readyState === "loading") {
             heading.append(playerLabel("strong", "", player.player_id));
             const labels = [];
             if (player.player_id === view.you) labels.push("You");
+            if (player.player_id === view.current_turn) labels.push("Playing");
             if (player.is_bot) labels.push("Bot");
             if (view.ready.includes(player.player_id)) labels.push("Ready ✓");
             if (view.winner_ids.includes(player.player_id)) labels.push("Winner");
@@ -323,14 +327,21 @@ if (document.readyState === "loading") {
         order.forEach(pid => {
             const slot = el("div", "skull-king-trick-slot");
             slot.classList.toggle("is-winner", view.trick_result?.winner_id === pid);
+            slot.classList.toggle("is-current", view.phase === "playing" && view.current_turn === pid);
+            slot.classList.toggle("is-you", view.you === pid);
             const play = view.trick.find(p => p.player_id === pid);
             if (play) slot.append(cardNode(play.card, false, play.mode));
             else {
                 const back = el("div", "skull-king-card sk-back");
-                back.append(el("span", "skull-king-card-icon", "⚓"), el("span", "skull-king-card-label", view.phase === "bidding" ? "Bid first" : pid === view.current_turn ? "Playing…" : "Waiting"));
+                back.append(el("span", "skull-king-card-icon", "⚓"), el("span", "skull-king-card-label", pid === view.current_turn ? pid === view.you ? "Your turn" : "Playing…" : "Waiting"));
                 slot.append(tip(back, "trick"));
             }
-            slot.append(playerLabel("span", "skull-king-trick-name", pid)); container.append(slot);
+            const label = playerLabel("span", "skull-king-trick-name", pid);
+            label.setAttribute("aria-label", `${name(pid)}${pid === view.you ? " · You" : ""}`);
+            slot.append(label);
+            const player = view.players.find(entry => entry.player_id === pid);
+            slot.append(tip(el("span", "skull-king-trick-target", player ? `🎯 ${player.won} / ${player.bid ?? "—"}` : `👻 ${view.ghost.won} won`), player ? "target" : "ghost"));
+            container.append(slot);
         });
         byId("TrickResult").classList.toggle("hidden", !view.trick_result);
         if (view.trick_result) {
@@ -364,9 +375,10 @@ if (document.readyState === "loading") {
         const container = byId("Hand"); container.replaceChildren();
         view.hand.forEach(card => container.append(cardNode(card, true)));
         container.parentElement.classList.toggle("is-empty", !view.hand.length);
+        byId("HandBox").classList.toggle("hidden", !view.hand.length && view.phase !== "bidding");
         text("HandTitle", own() ? "Your hand" : "Spectating");
         const me = own();
-        text("Target", me ? `🎯 ${me.won} / ${me.bid ?? "—"}` : "🎯 —");
+        text("Target", me ? `🎯 Won ${me.won} / Bid ${me.bid ?? "—"}` : "Spectating");
         text("HandHint", !me ? "Hands stay private." : view.phase === "bidding" ? `${view.hand.length} cards · Study your hand, then bid.` :
             can("play") ? "Select a card, then confirm." : view.phase === "playing" ? `Waiting for ${name(view.current_turn)}.` : view.game_over ? "All cards played · Final standings below." : "Review the result before continuing.");
         renderSelection();
@@ -378,9 +390,18 @@ if (document.readyState === "loading") {
         if (!card) return;
         text("SelectedLabel", cardLabel(card));
         const tigress = card.kind === "tigress";
+        text("SelectionHint", tigress ? "CHOOSE A ROLE" : "PLAY THIS CARD?");
+        positionSelection();
         byId("Play").classList.toggle("hidden", tigress);
         byId("Pirate").classList.toggle("hidden", !tigress); byId("Escape").classList.toggle("hidden", !tigress);
         ["Play", "Pirate", "Escape"].forEach(s => { byId(s).disabled = !can("play"); });
+    }
+    function positionSelection() {
+        if (!selectedCard) return;
+        const selected = byId("Hand").querySelector(`[data-card-id="${selectedCard}"]`);
+        if (!selected) return;
+        byId("Selection").style.top = `${selected.offsetTop}px`;
+        byId("Selection").style.minHeight = `${selected.offsetHeight}px`;
     }
     function renderScores() {
         byId("RoundSummary").classList.toggle("hidden", !view.round_summary);
@@ -443,6 +464,8 @@ if (document.readyState === "loading") {
         text("Trick", `Trick ${view.trick_number} / ${view.cards_dealt}`);
         text("Lead", view.led_suit ? `Lead ${suits[view.led_suit][0]} ${suits[view.led_suit][1]}` : "Lead · Open");
         byId("Table").classList.toggle("hidden", view.phase === "bidding");
+        panel.dataset.skPhase = view.phase;
+        text("Phase", view.phase === "bidding" ? "SECRET BIDS" : view.phase === "playing" ? "TAKE THE HELM" : view.phase === "trick_review" ? "TRICK COMPLETE" : view.phase === "round_review" ? "ROUND SCORES" : "VOYAGE COMPLETE");
         panel.classList.toggle("skull-king-your-turn", can("bid") || can("play"));
         document.body.classList.toggle("skull-king-needs-action", view.legal_actions.length > 0 && socket.connected && !pending);
         let status = own() ? own().bid_locked ? "Bid locked · Waiting for the crew" : "Study your hand · Lock in your bid" : "The crew is bidding";
@@ -521,19 +544,22 @@ if (document.readyState === "loading") {
         const target = event.target.closest("[data-sk-tip]");
         if (target) showTip(target, true); else hideTip();
     });
-    document.addEventListener("scroll", hideTip, true); window.addEventListener("resize", hideTip); window.addEventListener("blur", hideTip);
+    document.addEventListener("scroll", hideTip, true); window.addEventListener("resize", () => { hideTip(); positionSelection(); }); window.addEventListener("blur", hideTip);
 
     function clearState() {
         view = null; selectedCard = null; selectedBid = null; pending = false; renderSignature = null;
         byId("Hand").inert = false;
         byId("Hand").parentElement.classList.remove("is-empty");
         byId("Table").classList.remove("hidden");
+        byId("HandBox").classList.remove("hidden");
+        delete panel.dataset.skPhase;
         panel.classList.remove("skull-king-your-turn");
         document.body.classList.remove("skull-king-needs-action");
         clearTimeout(pendingTimer); hideTip();
         ["Hand", "Players", "TrickCards", "Bids", "ScoreRows", "History", "ScoreHistory"].forEach(s => byId(s).replaceChildren());
         ["BidBox", "Review", "RoundSummary", "TrickResult", "Selection"].forEach(s => byId(s).classList.add("hidden"));
         ["ConfirmBid", "Next", "Play", "Pirate", "Escape"].forEach(s => { byId(s).disabled = true; });
+        text("Phase", "ALL ABOARD"); text("CrewCount", "");
         text("Status", "Waiting to start"); text("Round", "Round —"); text("Trick", "Trick —");
         text("Lead", "Lead —"); text("Target", "🎯 —"); text("HandHint", "Your cards will appear here.");
     }

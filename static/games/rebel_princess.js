@@ -578,7 +578,7 @@
             content.append(element("h3", "", "Your current round"), element("p", "", `${view.round_card?.name}: ${roundDescription()}`));
             if (view.your_princess) content.append(element("h3", "", view.your_princess.name), element("p", "", `${view.your_princess.summary} ${princessTiming()}`));
         }
-        openDialog("HelpModal");
+        window.obgOpenGameHelp("rebel_princess", { en: content.innerHTML });
     }
     function closeDialogs() { panel.querySelectorAll("dialog[open]").forEach(dialog => dialog.close()); }
     function clear() {

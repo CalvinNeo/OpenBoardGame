@@ -457,7 +457,9 @@ const yahtzeeGuide = (() => {
   }
 
   function openHelp() {
-    openDialog("Help · Yahtzee", ["1–8 players · 5 dice · 13 categories. Fill your scorecard to earn the highest Total."]);
+    setExplain(false);
+    dialogBody.replaceChildren();
+    appendText("p", "1–8 players · 5 dice · 13 categories. Fill your scorecard to earn the highest Total.");
     appendText("h3", "Your turn");
     const steps = document.createElement("ol");
     ["Roll all five dice. Click dice to keep them: a dark border and LOCKED label mean they will not roll again. Click a locked die to release it.",
@@ -483,6 +485,7 @@ const yahtzeeGuide = (() => {
     details.ai.slice(1).forEach(text => appendText("p", text));
     appendText("h3", "Help (?) & Explain (🔎)");
     appendText("p", "Help opens these rules. Explain highlights items with a dashed outline: select one to read its meaning, including disabled controls. Other buttons do not act while Explain is on. Selecting an explanation or pressing Esc exits Explain; Esc also closes this dialog. Hover over U, B, L, or Y for a short hint, or tap on a phone to show it for 3 seconds.");
+    window.obgOpenGameHelp("yahtzee", { en: dialogBody.innerHTML });
   }
 
   function explain(element) {

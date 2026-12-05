@@ -1032,13 +1032,8 @@ function showWanderingTowersHeaderActions(show) {
 }
 
 function showWanderingHelpModal() {
-  if (!wanderingTowersHelpModal) {
-    return;
-  }
-  if (wanderingTowersHelpContent) {
-    wanderingTowersHelpContent.innerHTML = WANDERING_HELP_TEXT;
-  }
-  setModalVisible(wanderingTowersHelpModal, true);
+  exitWanderingExplainMode();
+  window.obgOpenGameHelp("wandering_towers", { en: WANDERING_HELP_TEXT });
 }
 
 function closeWanderingHelpModal() {

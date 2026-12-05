@@ -78,9 +78,8 @@ function dumbQuestionsCan(actionType) {
 }
 
 function showDumbQuestionsHelpModal() {
-  if (!dumbQuestionsHelpModal || !dumbQuestionsHelpContent) return;
-  dumbQuestionsHelpContent.innerHTML = DUMB_QUESTIONS_HELP_HTML;
-  setModalVisible(dumbQuestionsHelpModal, true);
+  exitDumbQuestionsExplainMode();
+  window.obgOpenGameHelp("dumb_questions", { en: DUMB_QUESTIONS_HELP_HTML });
 }
 
 function exitDumbQuestionsExplainMode() {

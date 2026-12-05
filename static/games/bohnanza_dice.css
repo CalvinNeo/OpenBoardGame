@@ -1108,6 +1108,40 @@ button.bohnanza-dice-cover-toggle:hover {
   overflow-y: auto;
 }
 
+#bohnanzaDiceHelpModal .modal-header {
+  flex-wrap: nowrap;
+  gap: 5px;
+  padding: 4px 8px;
+}
+
+#bohnanzaDiceHelpModal .modal-header h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#bohnanzaDiceHelpModal .modal-header button {
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+#bohnanzaDiceHelpLanguages {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 0;
+}
+
+#bohnanzaDiceHelpTabs {
+  max-height: 76px;
+  overflow-y: auto;
+}
+
 .bohnanza-dice-help-languages,
 .bohnanza-dice-help-tabs {
   display: flex;

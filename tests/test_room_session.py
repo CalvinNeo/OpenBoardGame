@@ -260,6 +260,29 @@ class RoomSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(room.game_config, {"bot_strategy": "territory"})
         self.assertEqual(room.game_state["config"], room.game_config)
 
+    async def test_ticket_to_ride_start_persists_map_and_reopen_keeps_it(self):
+        room_id = await self._create_room("sid-ttr-host", "Alex", game_type="ticket_to_ride")
+        await app.on_room_join("sid-ttr-guest", {"room_id": room_id, "name": "Beatrice"})
+        for player in app.ROOMS[room_id].players:
+            player.ready = True
+        await app.on_room_start("sid-ttr-host", {"config": {"map": "europe"}})
+        room = app.ROOMS[room_id]
+        self.assertEqual(room.status, "in_game")
+        self.assertEqual(room.game_config, {"map": "europe"})
+        self.assertEqual(room.game_state["map_id"], "europe")
+        await app.on_room_reopen("sid-ttr-host", {"room_id": room_id})
+        reopened = app.ROOMS[app.SESSIONS["sid-ttr-host"]["room_id"]]
+        self.assertEqual(reopened.game_config, {"map": "europe"})
+
+    async def test_ticket_to_ride_start_rejects_unknown_map(self):
+        room_id = await self._create_room("sid-ttr-host", "Alex", game_type="ticket_to_ride")
+        await app.on_room_join("sid-ttr-guest", {"room_id": room_id, "name": "Beatrice"})
+        for player in app.ROOMS[room_id].players:
+            player.ready = True
+        await app.on_room_start("sid-ttr-host", {"config": {"map": "unknown"}})
+        self.assertEqual(app.ROOMS[room_id].status, "lobby")
+        self.assertIsNone(app.ROOMS[room_id].game_state)
+
     async def test_catan_starfarers_creation_rejects_unknown_language(self):
         sid = "sid-1"
 

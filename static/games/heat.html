@@ -1,0 +1,44 @@
+<template data-game-target="heatHeaderActions" data-game-mode="contents">
+  <button id="heatHelpBtn" type="button">Help</button>
+  <button id="heatExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="heatConfigBox" data-game-mode="contents">
+  <div class="game-config-title">HEAT: Pedal to the Metal</div>
+  <div class="row"><label for="heatTrack">Track</label><select id="heatTrack" data-heat-explain="track">
+    <option value="usa">USA · 69 spaces · 2 laps</option>
+    <option value="france">France · 60 spaces · 2 laps</option>
+    <option value="great_britain">Great Britain · 63 spaces · 2 laps</option>
+    <option value="italy">Italy · 54 spaces · 1 lap</option>
+  </select></div>
+  <div class="row"><label for="heatLaps">Laps</label><select id="heatLaps" data-heat-explain="laps">
+    <option value="1">1 lap</option>
+    <option value="2">2 laps</option>
+    <option value="3">3 laps</option>
+  </select></div>
+  <p class="hint">Every car starts with 6 Heat and 3 Stress cards. Printed laps are the default.</p>
+</template>
+<template data-game-target="heatPanel" data-game-mode="contents">
+  <div id="heatLobby" class="heat-lobby">
+    <p class="heat-lobby-kicker">SHIFT · PLAY · COOL DOWN</p>
+    <h3>HEAT: Pedal to the Metal</h3>
+    <p>Race the printed number of laps. Shift gears, play cards to build speed, and keep enough Heat in the engine to survive the corners.</p>
+    <p class="heat-muted">1–6 players · Add bots in Room Control for solo play · Ready up, then Start.</p>
+  </div>
+  <div id="heatTable" class="hidden">
+    <div class="heat-status">
+      <span id="heatRound" class="heat-chip" data-heat-tip="Current round. Every round everyone plans at the same time, then cars resolve from the leader back."></span>
+      <span id="heatTrackName" class="heat-chip"></span>
+      <span id="heatCorners" class="heat-corners" data-heat-explain="corners" data-heat-tip="Corner speed limits in race order. The next corner on your way is highlighted." tabindex="0"></span>
+      <span id="heatState" class="heat-state" aria-live="polite"></span>
+    </div>
+    <div class="heat-layout">
+      <div class="heat-board"><svg id="heatBoard" role="img" aria-label="Race track"></svg></div>
+      <aside class="heat-side">
+        <div id="heatRacers" class="heat-racers" aria-label="Drivers in race order"></div>
+        <section id="heatDock" class="heat-dock" aria-label="Your controls"></section>
+        <details class="heat-log" id="heatLog"><summary data-heat-explain="log">Race log</summary><div id="heatLogBody" class="heat-log-body"></div></details>
+      </aside>
+    </div>
+  </div>
+  <div id="heatTooltip" class="heat-tip hidden" role="tooltip"></div>
+</template>

@@ -881,8 +881,8 @@ if (tactaNextRoundBtn) tactaNextRoundBtn.addEventListener("click", () => sendAct
 
 if (tactaHelpBtn) {
   tactaHelpBtn.addEventListener("click", () => {
-    if (tactaHelpContent) tactaHelpContent.innerHTML = TACTA_HELP_HTML;
-    openTactaModal(tactaHelpModal);
+    exitTactaExplainMode();
+    window.obgOpenGameHelp("tacta", { en: TACTA_HELP_HTML });
   });
 }
 if (tactaHelpCloseBtn) tactaHelpCloseBtn.addEventListener("click", () => closeTactaModal(tactaHelpModal));

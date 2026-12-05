@@ -6,10 +6,8 @@ from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from game.ticket_to_ride_data import (
     CARD_COLORS,
-    DESTINATIONS,
     LOCOMOTIVE,
     ROUTES,
-    ROUTE_POINTS,
     route_pair_key,
 )
 
@@ -25,12 +23,6 @@ TICKET_DRAW_TRAINS = 30
 UNREACHABLE = 1 << 30
 
 # Both tracks of a double route share a key, so closing one can close the other.
-_PAIR_GROUPS: Dict[Tuple[str, str], List[str]] = defaultdict(list)
-for _route_id in ROUTES:
-    _PAIR_GROUPS[route_pair_key(_route_id)].append(_route_id)
-PAIR_GROUPS: Dict[Tuple[str, str], List[str]] = dict(_PAIR_GROUPS)
-
-
 def _me(view: Dict) -> Dict:
     return next((p for p in view["players"] if p["player_id"] == view["you"]), {})
 
@@ -40,7 +32,10 @@ def _blocked_routes(view: Dict) -> Set[str]:
     claimed = view["claimed"]
     blocked = {route_id for route_id, owner in claimed.items() if owner != view["you"]}
     small_game = len(view["players"]) <= 3
-    for group in PAIR_GROUPS.values():
+    pair_groups: Dict[Tuple[str, str], List[str]] = defaultdict(list)
+    for route_id in view["routes"]:
+        pair_groups[route_pair_key(route_id, view["routes"])].append(route_id)
+    for group in pair_groups.values():
         owners = [claimed.get(route_id) for route_id in group]
         taken = [owner for owner in owners if owner is not None]
         if not taken:
@@ -55,10 +50,11 @@ def _blocked_routes(view: Dict) -> Set[str]:
     return blocked
 
 
-def _shortest_path(blocked: Set[str], owned: Set[str], start: str, goal: str) -> Tuple[int, List[str]]:
+def _shortest_path(blocked: Set[str], owned: Set[str], start: str, goal: str,
+                   routes: Optional[Dict] = None) -> Tuple[int, List[str]]:
     """Cheapest chain of routes between two cities; trains already placed are free."""
     graph: Dict[str, List[Tuple[str, str, int]]] = defaultdict(list)
-    for route_id, route in ROUTES.items():
+    for route_id, route in (ROUTES if routes is None else routes).items():
         if route_id in blocked:
             continue
         cost = 0 if route_id in owned else int(route["length"])
@@ -94,14 +90,14 @@ def _plan(view: Dict) -> Tuple[Set[str], Dict[str, int]]:
     wanted: Set[str] = set()
     cost: Dict[str, int] = {}
     for ticket_id in _open_tickets(view):
-        ticket = DESTINATIONS[ticket_id]
-        distance, path = _shortest_path(blocked, owned, ticket["a"], ticket["b"])
+        ticket = view["destinations"][ticket_id]
+        distance, path = _shortest_path(blocked, owned, ticket["a"], ticket["b"], view["routes"])
         if distance >= UNREACHABLE:
             continue
         for route_id in path:
             if route_id not in owned:
                 wanted.add(route_id)
-                cost[route_id] = int(ROUTES[route_id]["length"])
+                cost[route_id] = int(view["routes"][route_id]["length"])
     return wanted, cost
 
 
@@ -109,8 +105,8 @@ def _ticket_cost(view: Dict, ticket_id: str) -> Tuple[int, List[str]]:
     """Trains still required for one ticket, and the routes that would do it."""
     blocked = _blocked_routes(view)
     owned = set(_me(view).get("routes") or [])
-    ticket = DESTINATIONS[ticket_id]
-    distance, path = _shortest_path(blocked, owned, ticket["a"], ticket["b"])
+    ticket = view["destinations"][ticket_id]
+    distance, path = _shortest_path(blocked, owned, ticket["a"], ticket["b"], view["routes"])
     if distance >= UNREACHABLE:
         return UNREACHABLE, []
     return distance, [r for r in path if r not in owned]
@@ -121,23 +117,25 @@ def _color_needs(view: Dict, wanted: Set[str]) -> Dict[str, int]:
     hand = _me(view).get("hand") or {}
     needs = dict.fromkeys(list(CARD_COLORS) + [LOCOMOTIVE], 0)
     for route_id in sorted(wanted):
-        route = ROUTES[route_id]
+        route = view["routes"][route_id]
         length = int(route["length"])
         color = route["color"]
         if color == "gray":
             color = max(CARD_COLORS, key=lambda c: (hand.get(c, 0) - needs[c], c))
-        needs[color] += length
+        required_wilds = int(route.get("ferries", 0))
+        needs[color] += length - required_wilds
+        needs[LOCOMOTIVE] += required_wilds
     return {color: max(0, count - hand.get(color, 0)) for color, count in needs.items()}
 
 
 def _contested(view: Dict, route_id: str) -> bool:
     """True when an opponent's trains already touch one end of this route."""
-    route = ROUTES[route_id]
+    route = view["routes"][route_id]
     ends = {route["a"], route["b"]}
     for other_id, owner in view["claimed"].items():
         if owner == view["you"]:
             continue
-        other = ROUTES[other_id]
+        other = view["routes"][other_id]
         if ends & {other["a"], other["b"]}:
             return True
     return False
@@ -145,41 +143,20 @@ def _contested(view: Dict, route_id: str) -> bool:
 
 def _cheapest_payment(hand: Dict[str, int], route: Dict) -> Optional[Dict[str, int]]:
     """Spend the fewest wilds, and prefer the colour we hold most of."""
-    length = int(route["length"])
-    color = route["color"]
-    best: Optional[Tuple[Tuple[int, int], Dict[str, object]]] = None
-    for primary in CARD_COLORS:
-        if color != "gray" and primary != color:
-            continue
-        available = hand.get(primary, 0)
-        locomotives = hand.get(LOCOMOTIVE, 0)
-        for used in range(max(0, length - locomotives), min(length, available) + 1):
-            option = {"color": primary, "count": used, "locomotives": length - used}
-            key = (int(option["locomotives"]), -used)
-            if best is None or key < best[0]:
-                best = (key, option)
-    if hand.get(LOCOMOTIVE, 0) >= length and (best is None or length < best[0][0]):
-        best = ((length, 0), {"color": LOCOMOTIVE, "count": 0, "locomotives": length})
-    if best is None:
-        return None
-    option = best[1]
-    cards: Dict[str, int] = {}
-    if option["count"]:
-        cards[str(option["color"])] = int(option["count"])
-    if option["locomotives"]:
-        cards[LOCOMOTIVE] = int(option["locomotives"])
-    return cards
+    from game.ticket_to_ride import cards_to_dict, payment_options
+    options = payment_options(hand, route)
+    return cards_to_dict(options[0]) if options else None
 
 
 def _best_claim(view: Dict, wanted: Set[str]) -> Optional[Tuple[float, bool, str, Dict[str, int]]]:
     hand = _me(view).get("hand") or {}
-    big_ticket = any(DESTINATIONS[t]["points"] >= 13 for t in _open_tickets(view))
+    big_ticket = any(view["destinations"][t]["points"] >= 13 for t in _open_tickets(view))
     best = None
     for route_id in view["claimable"]:
-        route = ROUTES[route_id]
+        route = view["routes"][route_id]
         length = int(route["length"])
         planned = route_id in wanted
-        score = ROUTE_POINTS[length] / length + LONGEST_PATH_WEIGHT * length
+        score = view["route_points"][length] / length + LONGEST_PATH_WEIGHT * length
         if planned:
             score += TICKET_ROUTE_BONUS + (BIG_TICKET_BONUS if big_ticket else 0.0)
         if _contested(view, route_id):
@@ -205,8 +182,8 @@ def _keep_tickets(view: Dict) -> List[str]:
 
     options = []
     for ticket_id in pending:
-        ticket = DESTINATIONS[ticket_id]
-        distance, path = _shortest_path(blocked, owned, ticket["a"], ticket["b"])
+        ticket = view["destinations"][ticket_id]
+        distance, path = _shortest_path(blocked, owned, ticket["a"], ticket["b"], view["routes"])
         options.append((ticket_id, int(ticket["points"]), distance, path))
 
     # Budget keeps a little slack for opportunistic scoring and the final round.
@@ -232,7 +209,7 @@ def _keep_tickets(view: Dict) -> List[str]:
             for route_id in path:
                 if route_id not in routes:
                     routes.add(route_id)
-                    cost += int(ROUTES[route_id]["length"])
+                    cost += int(view["routes"][route_id]["length"])
         if not feasible:
             continue
         over = max(0, cost - budget)
@@ -272,6 +249,21 @@ def choose_bot_action(view: Dict) -> Optional[Dict]:
         return None
     if "keep_tickets" in legal:
         return {"type": "keep_tickets", "tickets": _keep_tickets(view)}
+    if view["stage"] == "tunnel":
+        if "resolve_tunnel" not in legal:
+            return {"type": "abandon_tunnel"}
+        tunnel = view["pending_tunnel"]
+        hand = {color: count - tunnel["cards"].get(color, 0)
+                for color, count in (_me(view).get("hand") or {}).items()}
+        if tunnel["color"] == LOCOMOTIVE:
+            cards = {LOCOMOTIVE: tunnel["extra"]}
+        else:
+            cards = _cheapest_payment(hand, {"length": tunnel["extra"], "color": tunnel["color"]})
+        return {"type": "resolve_tunnel", "cards": cards}
+
+    station = _best_station(view) if "build_station" in legal else None
+    if station:
+        return station
 
     wanted, _ = _plan(view)
     if view["stage"] == "drawing":
@@ -301,6 +293,34 @@ def choose_bot_action(view: Dict) -> Optional[Dict]:
         return {"type": "claim_route", "route": claim[2], "cards": claim[3]}
     if "draw_tickets" in legal and trains >= TICKET_DRAW_TRAINS and not open_tickets:
         return {"type": "draw_tickets"}
+    if "build_station" in legal:
+        cost = len(me.get("stations", [])) + 1
+        cards = _cheapest_payment(me["hand"], {"length": cost, "color": "gray"})
+        return {"type": "build_station", "city": view["station_cities"][0], "cards": cards}
     if "pass" in legal:
         return {"type": "pass"}
     return None
+
+
+def _best_station(view: Dict) -> Optional[Dict]:
+    from game.ticket_to_ride import station_network
+    me = _me(view)
+    state = {"map_id": view["map_id"], "claimed": view["claimed"],
+             "players": {player["player_id"]: player for player in view["players"]}}
+    current, _ = station_network(state, view["you"])
+    points = sum(view["destinations"][ticket_id]["points"]
+                 for ticket_id, done in current.items() if done)
+    best_city, best_gain = None, 4
+    for city in view.get("station_cities", []):
+        candidate = {**state, "players": {**state["players"], view["you"]:
+                     {**me, "stations": [*me.get("stations", []), city]}}}
+        status, _ = station_network(candidate, view["you"])
+        gain = 2 * (sum(view["destinations"][ticket_id]["points"]
+                        for ticket_id, done in status.items() if done) - points)
+        if gain > best_gain:
+            best_city, best_gain = city, gain
+    if best_city is None:
+        return None
+    cost = len(me.get("stations", [])) + 1
+    cards = _cheapest_payment(me["hand"], {"length": cost, "color": "gray"})
+    return {"type": "build_station", "city": best_city, "cards": cards}

@@ -547,11 +547,8 @@ function showRaHeaderActions(show) {
 }
 
 function openRaHelpModal() {
-  if (!raHelpModal || !raHelpContent) {
-    return;
-  }
-  raHelpContent.innerHTML = RA_HELP_HTML;
-  setModalVisible(raHelpModal, true);
+  exitRaExplainMode();
+  window.obgOpenGameHelp("ra", { en: RA_HELP_HTML });
 }
 
 function raExplanationForKey(key) {

@@ -1078,14 +1078,8 @@ function showBlokusHeaderActions(show) {
 }
 
 function showBlokusHelpModal() {
-  if (!blokusHelpModal) {
-    return;
-  }
-  const content = blokusHelpModal.querySelector(".blokus-help-content");
-  if (content) {
-    content.innerHTML = BLOKUS_HELP_TEXT;
-  }
-  setModalVisible(blokusHelpModal, true);
+  exitBlokusExplainMode();
+  window.obgOpenGameHelp("blokus", { en: BLOKUS_HELP_TEXT });
 }
 
 function closeBlokusHelpModal() {

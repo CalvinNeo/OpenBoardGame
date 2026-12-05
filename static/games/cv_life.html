@@ -1,0 +1,42 @@
+<template data-game-target="cvLifeHeaderActions" data-game-mode="contents">
+  <button id="cvLifeHelpBtn" type="button">Help</button>
+  <button id="cvLifeExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="cvLifePanel" data-game-mode="contents">
+  <div class="cvl-surface">
+    <div class="cvl-status" data-cvl-explain="status"></div>
+    <section class="cvl-box cvl-track-box">
+      <div class="cvl-track" data-cvl-explain="track"></div>
+      <div class="cvl-decks" data-cvl-explain="deck"></div>
+      <div class="cvl-goals" data-cvl-explain="goals"></div>
+      <div data-cvl-explain="card"></div>
+      <div data-cvl-explain="cost"></div>
+      <div data-cvl-explain="effect"></div>
+      <div data-cvl-explain="upkeep"></div>
+      <div data-cvl-explain="discount"></div>
+    </section>
+    <section class="cvl-box cvl-dice-box">
+      <div class="cvl-dice-row" data-cvl-explain="dice"></div>
+      <div class="cvl-pool" data-cvl-explain="pool"></div>
+      <div class="cvl-actions" data-cvl-explain="roll"></div>
+      <div class="cvl-actions" data-cvl-explain="end_turn"></div>
+      <div class="cvl-actions" data-cvl-explain="buy"></div>
+      <div class="cvl-actions" data-cvl-explain="ability"></div>
+    </section>
+    <section class="cvl-box cvl-cv-box">
+      <div class="cvl-stacks" data-cvl-explain="cv"></div>
+      <div class="cvl-token-row" data-cvl-explain="tokens"></div>
+    </section>
+    <section class="cvl-box cvl-hand-box" data-cvl-explain="play"></section>
+    <section class="cvl-box cvl-players-box" data-cvl-explain="players"></section>
+    <details class="cvl-box cvl-log-box" data-cvl-explain="log"></details>
+    <section class="cvl-box cvl-draft-box" data-cvl-explain="draft"></section>
+    <section class="cvl-box cvl-review" data-cvl-explain="next_round"></section>
+    <section class="cvl-box cvl-final" data-cvl-explain="final"></section>
+    <section class="cvl-box" data-cvl-explain="misfortune"></section>
+    <section class="cvl-box" data-cvl-explain="social"></section>
+    <div class="cvl-sheet">
+      <button type="button" data-cvl-explain="dialog_close">Close</button>
+    </div>
+  </div>
+</template>

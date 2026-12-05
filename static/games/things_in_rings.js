@@ -1347,12 +1347,8 @@ if (thingsInRingsRingCountSelect) {
 }
 
 function showThingsInRingsHelpModal() {
-  if (thingsInRingsHelpContent) {
-    thingsInRingsHelpContent.innerHTML = THINGS_IN_RINGS_HELP_TEXT;
-  }
-  if (thingsInRingsHelpModal) {
-    setModalVisible(thingsInRingsHelpModal, true);
-  }
+  exitThingsInRingsExplainMode();
+  window.obgOpenGameHelp("things_in_rings", { en: THINGS_IN_RINGS_HELP_TEXT });
 }
 
 function closeThingsInRingsHelpModal() {

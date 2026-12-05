@@ -94,6 +94,33 @@ finish_setup(five)
 five['current_turn'] = five['seat_order'][0]
 five['players'][five['current_turn']]['hand'] = dict(hand)
 save('five_players', five)
+
+europe = Game.init_game({'seed': 'europe-ui', 'map': 'europe'},
+                       roster(['Alex', 'Beatrice', 'Celine', 'Dominic']))
+save('europe_setup', europe)
+finish_setup(europe)
+europe['current_turn'] = europe['seat_order'][0]
+europe['players']['p0']['hand'] = dict(hand)
+save('europe_turn', europe)
+
+tunnel = copy.deepcopy(europe)
+tunnel['deck'] = ['blue', 'red', 'red']
+tunnel['discard'] = []
+_, error = Game.apply_action(tunnel, 'p0', {'type': 'claim_route',
+    'route': 'paris--zurich--0', 'cards': {'red': 3}})
+assert error is None, error
+save('europe_tunnel', tunnel)
+_, error = Game.apply_action(tunnel, 'p0', {'type': 'resolve_tunnel', 'cards': {'red': 2}})
+assert error is None, error
+save('europe_tunnel_resolved', tunnel)
+
+station = copy.deepcopy(europe)
+_, error = Game.apply_action(station, 'p0', {'type': 'build_station',
+    'city': 'Paris', 'cards': {'red': 1}})
+assert error is None, error
+save('europe_station', station)
+score_game(station)
+save('europe_over', station)
 print(json.dumps(views))
 `], { encoding: 'utf8' }));
 
@@ -211,7 +238,84 @@ async function bounds(page, label) {
       await page.screenshot({ path: `${output}/over-${width}.png`, fullPage: true });
       await render(page, 'turn');
       await page.screenshot({ path: `${output}/turn-${width}.png`, fullPage: true });
+
+      for (const key of ['europe_setup', 'europe_turn', 'europe_tunnel', 'europe_station', 'europe_over']) {
+        await render(page, key);
+        await bounds(page, `${width}px ${key}`);
+        await page.screenshot({ path: `${output}/${key}-${width}.png`, fullPage: true });
+      }
     }
+
+    for (const width of [320, 390, 1024, 1440]) {
+      await page.setViewportSize({ width, height: width < 500 ? 844 : 1000 });
+      await render(page, 'europe_turn');
+      await clickClear(page, '#ticketToRideFit');
+      await clickClear(page, '#ticketToRideStationMode');
+      assert.equal(await page.locator('#ticketToRideStationMode').getAttribute('aria-pressed'), 'true');
+      const city = page.locator('#ticketToRideMap [data-city="Paris"]');
+      assert.equal(await city.getAttribute('role'), 'button');
+      const point = await city.locator('.ttr-city-dot').evaluate(element => {
+        const box = element.getBoundingClientRect();
+        return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+      });
+      await page.mouse.click(point.x, point.y);
+      await page.waitForSelector('#ticketToRideRouteOverlay:not(.hidden)');
+      await bounds(page, `${width}px station payment`);
+      await page.screenshot({ path: `${output}/europe-station-payment-${width}.png`, fullPage: true });
+      await page.locator('#ticketToRideRouteOverlay button', { hasText: /^Build$/ }).click();
+      const stationAction = await page.evaluate(() => ticketToRideTestActions.at(-1));
+      assert.equal(stationAction.type, 'build_station');
+      assert.equal(stationAction.city, 'Paris');
+      assert.equal(Object.values(stationAction.cards).reduce((total, count) => total + count, 0), 1);
+
+      await render(page, 'europe_tunnel');
+      await bounds(page, `${width}px tunnel surcharge`);
+      await page.locator('#ticketToRideRouteOverlay button', { hasText: /^Pay extra$/ }).click();
+      const tunnelAction = await page.evaluate(() => ticketToRideTestActions.at(-1));
+      assert.equal(tunnelAction.type, 'resolve_tunnel');
+      assert.equal(Object.values(tunnelAction.cards).reduce((total, count) => total + count, 0), 2);
+      await render(page, 'europe_tunnel_resolved');
+      await render(page, 'europe_tunnel');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#ticketToRideRouteOverlay').isVisible(), false);
+      await clickClear(page, '#ticketToRideTunnelStatus button');
+      await page.waitForSelector('#ticketToRideRouteOverlay:not(.hidden)');
+      await page.locator('#ticketToRideRouteOverlay button', { hasText: /^Abandon$/ }).click();
+      assert.equal(await page.evaluate(() => ticketToRideTestActions.at(-1).type), 'abandon_tunnel');
+      await render(page, 'europe_tunnel_resolved');
+    }
+
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await render(page, 'europe_turn');
+    await clickClear(page, '#ticketToRideFit');
+    const ferry = await page.locator('#ticketToRideMap [data-route="dieppe--london--0"] .ttr-route-hit')
+      .evaluate(element => {
+        const matrix = element.getScreenCTM();
+        const point = new DOMPoint((Number(element.getAttribute('x1')) + Number(element.getAttribute('x2'))) / 2,
+          (Number(element.getAttribute('y1')) + Number(element.getAttribute('y2'))) / 2).matrixTransform(matrix);
+        return { x: point.x, y: point.y };
+      });
+    await page.mouse.click(ferry.x, ferry.y);
+    await page.waitForSelector('#ticketToRideRouteOverlay:not(.hidden)');
+    const ferryPayments = await page.locator('#ticketToRideRouteOverlay .ttr-payment-chip').allTextContents();
+    assert.ok(ferryPayments.length > 0 && ferryPayments.every(text => text.includes('🚂')));
+    await page.locator('#ticketToRideRouteOverlay button', { hasText: /^Claim$/ }).click();
+    assert.ok(await page.evaluate(() => ticketToRideTestActions.at(-1).cards.locomotive >= 1));
+    await render(page, 'europe_station');
+    assert.equal(await page.locator('#ticketToRideMap [data-city="Paris"] .ttr-station-marker').count(), 1);
+    await render(page, 'europe_over');
+    assert.ok((await page.locator('#ticketToRideResults').innerText()).includes('Unused +8'));
+
+    await render(page, 'europe_turn');
+    await clickClear(page, '#ticketToRideHelpBtn');
+    const europeHelp = page.locator('.obg-help-dialog[open]');
+    await europeHelp.locator('[data-obg-help-lang="en"]').click();
+    await europeHelp.locator('.obg-help-tab', { hasText: /^Europe$/ }).click();
+    assert.match(await europeHelp.innerText(), /Ferries.*Tunnels.*station/s);
+    await europeHelp.locator('[data-obg-help-lang="zh"]').click();
+    assert.match(await europeHelp.innerText(), /轮渡.*隧道.*车站/s);
+    await europeHelp.locator('[data-obg-help-tab="__basic"]').click();
+    await page.keyboard.press('Escape');
 
     // Route selection: click an affordable route and confirm the overlay appears.
     for (const width of [390, 1440]) {
@@ -351,10 +455,39 @@ async function bounds(page, label) {
       await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: mapBox.x + mapBox.width / 2, y: startY - distance }] });
     }
     await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await session.detach();
     assert.equal(await page.evaluate(() => scrollY), 0, 'map drag does not scroll the page');
     assert.ok(await page.evaluate(() => document.getElementById('ticketToRideRouteOverlay').classList.contains('hidden')),
       'map drag does not select a route');
+
+    await page.mouse.move(mapBox.x + mapBox.width / 2, startY);
+    await page.mouse.down();
+    await page.mouse.move(mapBox.x + mapBox.width + 30, startY + 50, { steps: 8 });
+    await page.mouse.up();
+    const releasedBox = await page.locator('#ticketToRideMap').getAttribute('viewBox');
+    await page.mouse.move(mapBox.x + mapBox.width / 3, startY - 30, { steps: 4 });
+    assert.equal(await page.locator('#ticketToRideMap').getAttribute('viewBox'), releasedBox,
+      'releasing outside the map terminates panning');
+    assert.equal(await page.locator('#ticketToRideRouteOverlay').isVisible(), false,
+      'releasing a drag outside the map never selects a route');
+
+    await clickClear(page, '#ticketToRideFit');
+    await page.evaluate(() => scrollTo(0, 0));
+    const fitBox = await page.locator('#ticketToRideMap').getAttribute('viewBox');
+    assert.equal(await page.locator('#ticketToRideMap').evaluate(element => element.classList.contains('ttr-fit')), true);
+    const fitRect = await page.locator('#ticketToRideMap').boundingBox();
+    const fitX = fitRect.x + fitRect.width / 2;
+    const fitY = fitRect.y + fitRect.height / 2;
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: fitX, y: fitY }] });
+    for (const distance of [20, 45, 70, 95]) {
+      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: fitX, y: fitY - distance }] });
+    }
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForFunction(() => scrollY > 20);
+    assert.equal(await page.locator('#ticketToRideMap').getAttribute('viewBox'), fitBox,
+      'Fit view scrolls the page without panning the map');
+    assert.equal(await page.locator('#ticketToRideRouteOverlay').isVisible(), false,
+      'scrolling across Fit view never selects a route');
+    await session.detach();
 
     assert.deepEqual(errors, [], 'no page errors');
     console.log('ticket_to_ride UI checks passed');

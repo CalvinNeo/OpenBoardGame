@@ -1399,13 +1399,8 @@ function showCarcassonneHeaderActions(show) {
 }
 
 function showCarcassonneHelpModal() {
-  if (!carcHelpModal) {
-    return;
-  }
-  if (carcHelpContent) {
-    carcHelpContent.innerHTML = CARC_HELP_TEXT;
-  }
-  setModalVisible(carcHelpModal, true);
+  exitCarcassonneExplainMode();
+  window.obgOpenGameHelp("carcassonne", { en: CARC_HELP_TEXT });
 }
 
 function closeCarcassonneHelpModal() {

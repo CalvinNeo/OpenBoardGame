@@ -396,14 +396,14 @@
       ['月亮与画家',descriptions.moon+' '+descriptions.painter],
       ['生产与升级',effectExplanation({kind:'upgrade'})+' 生产 I：1 个本类资源；II：2 个；III：2 个加 1 任意基础资源；IV：2 个加 1 黄金(🟨)。'],
       ['使徒与仓库',descriptions.gears+' '+descriptions.apostle],
-      ['工坊与助手',descriptions.workshop+' 助手(👥)须从仓库安置到空工坊并支付该牌示基础资源 1 份，立即拿中间奖励。每种助手只能拥有一个。'+Object.values(view.catalog.assistants).map(a=>`${a.name}：${a.text}。`).join(' ')],
-      ['建造与锤子',descriptions.build+' 锤子六交点依次邻接 4 个格子。具体移动和费用在确认区显示。最后一个日历完成后，建造改为金(🟨)、木(🌲)、颜料(🎨)、铁(🔩)各一，得 8 分(⭐)与锤子奖励，不放工人。'+Object.entries(view.catalog.hammers).map(([key,h])=>`${h.name}(🔨)：I/II/III 级免费移动 ${h.moves.join('/')} 格；奖励依次为${hammerRewards[key].join('、')}。`).join(' ')],
+      ['工坊与助手',descriptions.workshop+' 助手(👥)须从仓库安置到空工坊并支付该牌示基础资源 1 份，立即拿中间奖励。每种助手只能拥有一个。'+Object.values(view?.catalog?.assistants || {}).map(a=>`${a.name}：${a.text}。`).join(' ')],
+      ['建造与锤子',descriptions.build+' 锤子六交点依次邻接 4 个格子。具体移动和费用在确认区显示。最后一个日历完成后，建造改为金(🟨)、木(🌲)、颜料(🎨)、铁(🔩)各一，得 8 分(⭐)与锤子奖励，不放工人。'+Object.entries(view?.catalog?.hammers || {}).map(([key,h])=>`${h.name}(🔨)：I/II/III 级免费移动 ${h.moves.join('/')} 格；奖励依次为${hammerRewards[key].join('、')}。`).join(' ')],
       ['雕刻师',descriptions.sculptor+' I/II 级多需承担 1 偏差(⚙️)，I 级建造需 2；III 级改为修复 1。月亮选项无需偏差。'],
       ['卷轴与目标','红卷轴(📜)可在自己回合翻面使用一次，保留用于计分；皇家卷轴(👑)只给第一个到达的玩家，立即按条件计分，最多 10 分。'+descriptions.objective],
       ['报晓与终局',descriptions.rooster+' '+descriptions.next+' 终局每条达到 7 格的彩窗计分：最高位置（并列均可）用主倍率，其余用 1 倍，每张上限 15。黄金(🟨)每个 1 分，资源/金币最优三换一；残留偏差每个 −1。安置助手和目标计分；同分比已放使徒数，再同分共同胜利。'],
       ['操作','Help 打开规则；Explain 后点击区域或按钮查看说明，禁用按钮也可解释。无交互图标悬停/点击显示提示，3 秒自动关闭。点击空白、Cancel 或 Esc 取消选择，Esc 也可关闭弹窗。Next Round、Pass、End Turn 直接执行。'],
     ];
-    openDialog('Help · 布拉格天文钟',sections.map(([title,text])=>`<h3>${esc(title)}</h3><p>${esc(text)}</p>`).join('')+'<p><a href="https://perrolokogames.com/wp-content/uploads/2025/09/Rulebook_EN_Orloj.pdf" target="_blank" rel="noopener noreferrer">Publisher rulebook</a></p>',true);
+    window.obgOpenGameHelp('orloj', { zh: sections.map(([title,text])=>`<h3>${esc(title)}</h3><p>${esc(text)}</p>`).join('')+'<p><a href="https://perrolokogames.com/wp-content/uploads/2025/09/Rulebook_EN_Orloj.pdf" target="_blank" rel="noopener noreferrer">Publisher rulebook</a></p>' });
   });
   explain.addEventListener('click',()=>setExplain(!explaining));
   document.getElementById('orlojClose').addEventListener('click',()=>dialog.close());

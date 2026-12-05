@@ -95,3 +95,22 @@
 - 交互通过：大厅版本位置与开局载荷、赌场内选点／确认、大骰预览、封锁、Pass、秘密小游戏、旁观权限、轮末 Next Round、空白／Escape 取消、双语 Help 章节、禁用 Explain、不误发动作、具体面额 Explain、钱包面额合并与折叠保留、Activity 展开保留。Chrome 触屏检查长姓名全名提示、钞票提示、连续 tooltip 更新及 3 秒关闭、常规滑动不选中、Explain 滑动不弹窗与点选后退出。
 - 检查通过：`node --check static/games/las_vegas.js`、`node --check tests/las_vegas_royale.browser.cjs`、`node scripts/smoke_load.cjs las_vegas`、`python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract`（13 项）、`node tests/las_vegas_royale.browser.cjs`（使用已有 Playwright，`PYTHON=python3`）及 `git diff --check`。
 - 本次涉及的 DEV_GUIDE 布局与交互验收项通过，无新增 UI 例外。未实测实体 iOS／Android、Safari 与 Windows 字体，不宣称跨平台真机全部验收；本次纯 UI 修改，不运行游戏规则或全量测试。
+
+## 轮末收入来源明细
+
+### 行为与数据
+
+- 每轮结算按玩家列出总收入及逐个获奖赌场（🎰）的实际奖金（💵），不再只有合计。所有席位都有一行，未获奖明确提示，自己的行高亮。基础版和白骰版直接读取既有 `round_summary.casinos[].payouts`，不改变奖金、平手和中立回收规则。
+- Royale 同时列出小游戏奖励（🎁）、来源赌场及小游戏名称，Bad Luck 实付罚金（💸）和 Pass 消耗（💰）使用负数。重复来源合并，悬停、键盘聚焦或触屏提示显示完整金额及发生次数，Explain 读取具体收支内容。各项合计严格等于现有本轮资产净增，仍不包含开轮发放的两枚筹码。
+- Royale 内部新增每轮 `round_adjustments: {player_id: [{kind, amount, face?, tile_id?}]}`，记录小游戏实付、实扣而非预计奖金。开轮清空，存档保留，轮末深拷贝到 `round_summary.earnings[].adjustments`；轮中不向公开视图新增私有账户信息。赌场奖金仍从原结算快照读取，避免重复计入。
+- 旧存档缺省支持无 `round_adjustments` 或 `adjustments` 的状态。已知赌场奖金照常展示，缺少记录的净差额标为“未细分收支（旧存档）”，不推测或伪造具体来源。全员 Next Round、最终轮暂停、旁观权限及确认等待流程保持不变。
+- 手机每位玩家使用姓名／合计一行、收支自动换行的紧凑排版；桌面姓名／合计和来源并列。无新增对话框、配置、商业素材或公共样式。
+
+### 验收记录
+
+- 修改文件：`game/las_vegas_royale.py`、`static/games/las_vegas.js`、`static/las_vegas.css`、`static/game_assets.js`、`static/index.html`、`tests/test_las_vegas_royale.py`、`tests/las_vegas_royale_fixtures.py`、`tests/las_vegas_royale.browser.cjs` 及本文件。清单和首页仅更新本游戏脚本／CSS 及清单版本，保留原有 Acquire、Tucano 等本地修改。
+- Python 聚焦回归 77 项通过：基础／白骰／Royale、房间集成、样式与 Help 合约；新增实际罚金、重复小游戏、筹码消耗、保存／恢复、旧存档、视图深拷贝及跨轮清零测试。32 个种子完整 Royale 机器人对局逐次核对每轮所有玩家的明细总额，覆盖 16 种小游戏。
+- Chrome 浏览器回归覆盖 320／390／600／768／1024／1440px × 36 种视图，共 216 组。新增逐人赌场来源及总额核对、同来源合并、无收入、自己高亮、旁观、已确认等待、旧存档与具体明细 Explain 检查。触屏上下文在 320／390px 检查来源提示、连续更新、3 秒关闭及不误发行动；既有 Help／Escape、赌场操作及轮末确认回归通过。
+- 目视复核 320／390／1024／1440px Royale 收支截图，姓名与金额无重叠、来源未横向溢出。基础／白骰／Royale 各档结算截图保存在忽略目录 `build/las-vegas-royale-qa/payouts-*.png`。
+- `node --check static/games/las_vegas.js`、`node --check tests/las_vegas_royale.browser.cjs`、`node scripts/smoke_load.cjs las_vegas` 及 `git diff --check` 通过。本次相关 DEV_GUIDE 布局与交互要求检查通过，无新增 UI 例外。
+- 未实测实体 iOS／Android、Safari／Windows 字体与真实多人联机操作；浏览器使用真实游戏公开视图和动作捕获，房间流程由集成测试覆盖。未运行与本游戏无关的全量套件，未提交或部署。

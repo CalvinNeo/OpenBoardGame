@@ -599,12 +599,8 @@ if (fakeArtistLastGuessInput) {
 }
 
 function showFakeArtistHelpModal() {
-  if (fakeArtistHelpModal) {
-    if (fakeArtistHelpContent) {
-      fakeArtistHelpContent.innerHTML = FAKE_ARTIST_HELP_TEXT;
-    }
-    setModalVisible(fakeArtistHelpModal, true);
-  }
+  exitFakeArtistExplainMode();
+  window.obgOpenGameHelp("fake_artist", { zh: FAKE_ARTIST_HELP_TEXT });
 }
 
 function closeFakeArtistHelpModal() {

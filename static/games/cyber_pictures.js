@@ -25,10 +25,12 @@ const CYBER_PICTURES_HELP_CONFIG = {
       label: { zh: "矩阵与目标", en: "Matrix and target" },
       html: {
         zh: "<p>每轮开始时系统摆出一面 4×4 的照片矩阵(🖼️)，行用 A B C D，列用 1 2 3 4，所以坐标从 A1 排到 D4。</p>"
+          + "<p>点击照片可以放大查看完整图片，在窗口底部切换前后照片，按 Close、Esc 或点击窗口外即可返回，不会改变创作或猜测。</p>"
           + "<p>每位玩家会被秘密分配其中一个坐标作为本轮目标(Target)，只有你自己看得到，矩阵里会用高亮框标出它。</p>"
           + "<p>目标默认互不重复，如果房间允许重复目标，也可能出现两个人盯上同一张照片。</p>"
           + "<p>每一轮都会重新抽 16 张照片并重新分配目标，所以上一轮记住的布局没有用。</p>",
         en: "<p>Every round opens a 4×4 photo matrix (🖼️). Rows are labelled A to D and columns 1 to 4, so the coordinates run from A1 to D4.</p>"
+          + "<p>Tap a photo to see the full image and use Previous and Next to browse. Close, Escape or a tap outside returns to the board without changing your creation or guesses.</p>"
           + "<p>Each player is secretly handed one of those coordinates as the round's target, and only you can see yours. The matrix highlights it for you.</p>"
           + "<p>Targets are normally all different, but a room that allows duplicates can point two players at the same photo.</p>"
           + "<p>Sixteen fresh photos are drawn and targets are reassigned every round, so nothing you memorised last round carries over.</p>"
@@ -115,7 +117,7 @@ const CYBER_PICTURES_EXPLAIN = {
   target: { zh: "你本轮的秘密目标坐标，你要用工具把矩阵(🖼️)里这张照片重画出来。", en: "Your secret target coordinate for this round. You rebuild that photo from the matrix (🖼️) with your tool." },
   submitted: { zh: "你本轮是否已经提交作品，要等所有人提交完才进入竞猜。", en: "Whether you have submitted your work. Guessing starts once everyone has." },
   guessed: { zh: "你本轮是否已经提交猜测，要等所有人提交完才结算。", en: "Whether you have submitted your guesses. Scoring starts once everyone has." },
-  matrix: { zh: "本轮的 4×4 照片矩阵(🖼️)，行是 A 到 D，列是 1 到 4，你的目标坐标会用高亮框标出来。", en: "This round's 4×4 photo matrix (🖼️) with rows A to D and columns 1 to 4. Your target coordinate is highlighted." },
+  matrix: { zh: "本轮的 4×4 照片矩阵(🖼️)，行是 A 到 D，列是 1 到 4，你的目标坐标会用高亮框标出来。点击照片可以放大查看，不会更改或提交猜测。", en: "This round's 4×4 photo matrix (🖼️) with rows A to D and columns 1 to 4. Your target coordinate is highlighted. Tap a photo to enlarge it without changing or submitting a guess." },
   shoelace_canvas: { zh: "鞋带线(Shoelaces)的画布，按住拖动就拉出一条线，整轮最多两条路径。", en: "The Shoelaces canvas. Press and drag to pull out a line, with at most two paths per round." },
   shoelace_undo: { zh: "撤销最后画的那条路径，只剩一条时按它就等于清空。", en: "Remove the path you drew last. Pressing it with a single path left empties the canvas." },
   shoelace_clear: { zh: "清空鞋带线(Shoelaces)画布上的全部路径，重新开始画。", en: "Wipe every path from the Shoelaces canvas and start again." },
@@ -180,9 +182,13 @@ function initCyberPicturesHelpExplain() {
   });
   cyberPicturesHelpButton?.addEventListener("click", () => {
     cyberPicturesExplainWidget?.exit();
+    hideCyberPicturesTooltip();
     cyberPicturesHelpWidget.open();
   });
-  cyberPicturesExplainButton?.addEventListener("click", () => cyberPicturesExplainWidget?.toggle());
+  cyberPicturesExplainButton?.addEventListener("click", () => {
+    hideCyberPicturesTooltip();
+    cyberPicturesExplainWidget?.toggle();
+  });
 }
 
 if (document.readyState === "loading") {
@@ -233,7 +239,7 @@ const CYBER_THRUSTER_RADIUS = 5;
 const CYBER_THRUSTER_TOLERANCE = 20;
 const CYBER_SYNTH_BARS = 10;
 
-function clampValue(value, min, max) {
+function clampCyberValue(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
@@ -298,6 +304,18 @@ const cyberReveal = document.getElementById("cyberReveal");
 const cyberNextRoundBtn = document.getElementById("cyberNextRoundBtn");
 const cyberGameOverNotice = document.getElementById("cyberGameOverNotice");
 const cyberPlayers = document.getElementById("cyberPlayers");
+const cyberPicturesRoot = document.getElementById("cyberPicturesPanel");
+const cyberPicturesHeaderActions = document.getElementById("cyberPicturesHeaderActions");
+const cyberCraftTool = document.getElementById("cyberCraftTool");
+const cyberGuessProgress = document.getElementById("cyberGuessProgress");
+const cyberMatrixDialog = document.getElementById("cyberMatrixDialog");
+const cyberMatrixPhoto = document.getElementById("cyberMatrixPhoto");
+const cyberMatrixPhotoCoord = document.getElementById("cyberMatrixPhotoCoord");
+const cyberMatrixPhotoPosition = document.getElementById("cyberMatrixPhotoPosition");
+const cyberMatrixCloseBtn = document.getElementById("cyberMatrixCloseBtn");
+const cyberMatrixPrevBtn = document.getElementById("cyberMatrixPrevBtn");
+const cyberMatrixNextBtn = document.getElementById("cyberMatrixNextBtn");
+const cyberPicturesTooltip = document.getElementById("cyberPicturesTooltip");
 const cyberShoelaceCtx = cyberShoelaceCanvas ? cyberShoelaceCanvas.getContext("2d") : null;
 const cyberThrusterCtx = cyberThrusterCanvas ? cyberThrusterCanvas.getContext("2d") : null;
 
@@ -335,8 +353,96 @@ let cyberSynthValues = [];
 let cyberSynthBarEls = [];
 let cyberSynthSliderEls = [];
 let cyberGuessSelections = {};
+let cyberGuessSignature = null;
+let cyberMatrixCells = [];
+let cyberMatrixSignature = null;
+let cyberMatrixPhotoId = null;
+let cyberMatrixGesture = null;
+let cyberPicturesTooltipTimer = null;
 
 let cyberPicturesDisabledTools = new Set();
+
+function showCyberPicturesHeaderActions(show) {
+  const header = document.querySelector(".game-panel > .panel-header");
+  if (header && cyberPicturesHeaderActions.parentElement !== header) {
+    header.appendChild(cyberPicturesHeaderActions);
+  }
+  cyberPicturesHeaderActions.style.display = show ? "flex" : "none";
+  if (!show) {
+    cyberMatrixDialog.close();
+    cyberPicturesHelpWidget?.close();
+    cyberPicturesExplainWidget?.exit();
+    hideCyberPicturesTooltip();
+    endCyberShoelaceDraw();
+    onCyberIconDragEnd({ type: "pointercancel" });
+    onCyberLetterDragEnd({ type: "pointercancel" });
+    onCyberShapeDragEnd();
+    setCyberThrusterThrusting(false);
+  }
+}
+
+function updateCyberMatrixPhoto() {
+  const photoIndex = cyberMatrixCells.findIndex((cell) => cell.id === cyberMatrixPhotoId);
+  const cell = cyberMatrixCells[photoIndex];
+  if (!cell) {
+    cyberMatrixDialog.close();
+    return;
+  }
+  cyberMatrixPhoto.src = cell.url;
+  cyberMatrixPhoto.alt = `Matrix photo ${cell.id}`;
+  cyberMatrixPhotoCoord.textContent = cell.id;
+  cyberMatrixPhotoPosition.textContent = `${photoIndex + 1} / ${cyberMatrixCells.length}`;
+  cyberMatrixPrevBtn.disabled = photoIndex === 0;
+  cyberMatrixNextBtn.disabled = photoIndex === cyberMatrixCells.length - 1;
+}
+
+function openCyberMatrixPhoto(photoId) {
+  if (!cyberMatrixCells.some((cell) => cell.id === photoId)) return;
+  cyberMatrixPhotoId = photoId;
+  hideCyberPicturesTooltip();
+  cyberPicturesExplainWidget?.exit();
+  setCyberThrusterThrusting(false);
+  updateCyberMatrixPhoto();
+  if (!cyberMatrixDialog.open) cyberMatrixDialog.showModal();
+}
+
+function stepCyberMatrixPhoto(direction) {
+  const photoIndex = cyberMatrixCells.findIndex((cell) => cell.id === cyberMatrixPhotoId);
+  const cell = cyberMatrixCells[photoIndex + direction];
+  if (cell) {
+    cyberMatrixPhotoId = cell.id;
+    updateCyberMatrixPhoto();
+  }
+}
+
+function hideCyberPicturesTooltip() {
+  window.clearTimeout(cyberPicturesTooltipTimer);
+  cyberPicturesTooltip.hidePopover?.();
+  cyberPicturesTooltip.classList.add("hidden");
+}
+
+function showCyberPicturesTooltip(target) {
+  if (cyberPicturesExplainWidget?.isActive()) return;
+  const entry = CYBER_PICTURES_EXPLAIN[target.dataset.cyberPicturesExplain];
+  if (!entry) return;
+  hideCyberPicturesTooltip();
+  const language = typeof window.obgHelpLang === "function" ? window.obgHelpLang() : "en";
+  cyberPicturesTooltip.textContent = entry[language] || entry.en;
+  cyberPicturesTooltip.classList.remove("hidden");
+  cyberPicturesTooltip.showPopover?.();
+  const anchor = target.getBoundingClientRect();
+  const bounds = cyberPicturesTooltip.getBoundingClientRect();
+  cyberPicturesTooltip.style.left = `${Math.max(8, Math.min(anchor.left, window.innerWidth - bounds.width - 8))}px`;
+  cyberPicturesTooltip.style.top = `${Math.max(8, Math.min(anchor.bottom + 6, window.innerHeight - bounds.height - 8))}px`;
+  cyberPicturesTooltipTimer = window.setTimeout(hideCyberPicturesTooltip, 3000);
+}
+
+function getCyberPicturesTooltipTarget(target) {
+  if (target.closest("button, input, select, canvas, .cyber-stage, summary, dialog")) return null;
+  const explained = target.closest("[data-cyber-pictures-explain]");
+  if (!explained || explained.querySelector("button, input, select, canvas, .cyber-stage")) return null;
+  return explained;
+}
 
 function updateCyberPicturesConfigRow() {
   const showRow = currentRoomState && currentGameType === "cyber_pictures" && currentRoomState.status === "lobby";
@@ -386,32 +492,26 @@ function renderCyberPicturesToolOptions() {
 
 function getCyberCanvasPos(event, canvas) {
   const rect = canvas.getBoundingClientRect();
-  const scaleX = rect.width ? canvas.width / rect.width : 1;
-  const scaleY = rect.height ? canvas.height / rect.height : 1;
+  const scaleX = canvas.width / (canvas.clientWidth || canvas.width);
+  const scaleY = canvas.height / (canvas.clientHeight || canvas.height);
   return {
-    x: (event.clientX - rect.left) * scaleX,
-    y: (event.clientY - rect.top) * scaleY,
+    x: clampCyberValue((event.clientX - rect.left - canvas.clientLeft) * scaleX, 0, canvas.width),
+    y: clampCyberValue((event.clientY - rect.top - canvas.clientTop) * scaleY, 0, canvas.height),
   };
 }
 
 function getCyberRelativePos(event, container) {
   const rect = container.getBoundingClientRect();
   return {
-    x: event.clientX - rect.left,
-    y: event.clientY - rect.top,
-    width: rect.width || CYBER_CANVAS_SIZE,
-    height: rect.height || CYBER_CANVAS_SIZE,
+    x: (event.clientX - rect.left - container.clientLeft) * CYBER_CANVAS_SIZE / (container.clientWidth || CYBER_CANVAS_SIZE),
+    y: (event.clientY - rect.top - container.clientTop) * CYBER_CANVAS_SIZE / (container.clientHeight || CYBER_CANVAS_SIZE),
+    width: CYBER_CANVAS_SIZE,
+    height: CYBER_CANVAS_SIZE,
   };
 }
 
-function getCyberStageSize(container) {
-  if (!container) {
-    return { width: CYBER_CANVAS_SIZE, height: CYBER_CANVAS_SIZE };
-  }
-  const rect = container.getBoundingClientRect();
-  const width = rect.width && rect.width > 0 ? rect.width : CYBER_CANVAS_SIZE;
-  const height = rect.height && rect.height > 0 ? rect.height : CYBER_CANVAS_SIZE;
-  return { width, height };
+function getCyberStageSize() {
+  return { width: CYBER_CANVAS_SIZE, height: CYBER_CANVAS_SIZE };
 }
 
 function renderCyberShoelaceCanvas() {
@@ -443,7 +543,7 @@ function startCyberShoelaceDraw(event) {
   if (!cyberShoelaceCanvas || !cyberShoelaceCtx) {
     return;
   }
-  if (cyberShoelacePaths.length >= 2) {
+  if (event.button !== 0 || event.isPrimary === false || cyberShoelaceDrawing || cyberShoelacePaths.length >= 2) {
     return;
   }
   event.preventDefault();
@@ -451,6 +551,7 @@ function startCyberShoelaceDraw(event) {
   cyberShoelaceCurrentPath = { points: [pos], color: "#111111", width: 4 };
   cyberShoelacePaths.push(cyberShoelaceCurrentPath);
   cyberShoelaceDrawing = true;
+  cyberShoelaceCanvas.setPointerCapture?.(event.pointerId);
   renderCyberShoelaceCanvas();
 }
 
@@ -467,6 +568,7 @@ function moveCyberShoelaceDraw(event) {
 function endCyberShoelaceDraw() {
   cyberShoelaceDrawing = false;
   cyberShoelaceCurrentPath = null;
+  updateCyberSubmitButton(currentCyberView);
 }
 
 function clearCyberShoelace() {
@@ -502,6 +604,8 @@ function renderCyberPixelPalette() {
     button.className = "cyber-pixel-color";
     button.setAttribute("data-cyber-pictures-explain", "pixel_color");
     button.style.background = color;
+    button.dataset.color = color;
+    button.setAttribute("aria-label", `Paint ${color}`);
     button.title = color;
     button.addEventListener("click", () => {
       cyberPixelSelectedColor = color;
@@ -518,8 +622,9 @@ function updateCyberPixelPaletteHighlight() {
   }
   const buttons = Array.from(cyberPixelPalette.querySelectorAll(".cyber-pixel-color"));
   buttons.forEach((button) => {
-    const active = button.style.background === cyberPixelSelectedColor;
+    const active = button.dataset.color === cyberPixelSelectedColor;
     button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
   });
 }
 
@@ -529,8 +634,10 @@ function initCyberPixelGrid() {
   }
   ensureCyberPixelCells();
   for (let idx = 0; idx < 9; idx += 1) {
-    const cell = document.createElement("div");
+    const cell = document.createElement("button");
+    cell.type = "button";
     cell.className = "cyber-pixel-cell";
+    cell.setAttribute("aria-label", `Paint row ${Math.floor(idx / 3) + 1}, column ${idx % 3 + 1}`);
     cell.dataset.index = `${idx}`;
     cell.addEventListener("click", () => {
       ensureCyberPixelCells();
@@ -581,7 +688,7 @@ function addCyberIcon(emoji) {
   if (cyberIconItems.length >= 5) {
     return;
   }
-  const { width, height } = getCyberStageSize(cyberIconCanvas);
+  const { width, height } = getCyberStageSize();
   const offset = (cyberIconItems.length % 3) * 12;
   const id = `icon-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   cyberIconItems.push({
@@ -608,9 +715,9 @@ function renderCyberIconCanvas() {
       el.classList.add("selected");
     }
     el.textContent = item.emoji;
-    el.style.left = `${item.x}px`;
-    el.style.top = `${item.y}px`;
-    el.style.fontSize = "32px";
+    el.style.left = `${item.x / CYBER_CANVAS_SIZE * 100}%`;
+    el.style.top = `${item.y / CYBER_CANVAS_SIZE * 100}%`;
+    el.style.fontSize = `${32 * (cyberIconCanvas.clientWidth || CYBER_CANVAS_SIZE) / CYBER_CANVAS_SIZE}px`;
     el.style.transform = `translate(-50%, -50%) rotate(${item.rotation || 0}deg)`;
     el.dataset.id = item.id;
     el.addEventListener("pointerdown", startCyberIconDrag);
@@ -641,6 +748,7 @@ function startCyberIconDrag(event) {
   cyberIconSelectedId = id;
   window.addEventListener("pointermove", onCyberIconDragMove);
   window.addEventListener("pointerup", onCyberIconDragEnd, { once: true });
+  window.addEventListener("pointercancel", onCyberIconDragEnd, { once: true });
 }
 
 function onCyberIconDragMove(event) {
@@ -652,23 +760,25 @@ function onCyberIconDragMove(event) {
     return;
   }
   const pos = getCyberRelativePos(event, cyberIconCanvas);
-  const x = clampValue(pos.x + cyberIconDragging.offsetX, 0, pos.width);
-  const y = clampValue(pos.y + cyberIconDragging.offsetY, 0, pos.height);
+  const x = clampCyberValue(pos.x + cyberIconDragging.offsetX, 0, pos.width);
+  const y = clampCyberValue(pos.y + cyberIconDragging.offsetY, 0, pos.height);
   item.x = x;
   item.y = y;
   if (Math.hypot(pos.x - cyberIconDragging.startX, pos.y - cyberIconDragging.startY) > 4) {
     cyberIconDragging.moved = true;
   }
   if (cyberIconDragging.element) {
-    cyberIconDragging.element.style.left = `${x}px`;
-    cyberIconDragging.element.style.top = `${y}px`;
+    cyberIconDragging.element.style.left = `${x / CYBER_CANVAS_SIZE * 100}%`;
+    cyberIconDragging.element.style.top = `${y / CYBER_CANVAS_SIZE * 100}%`;
   }
 }
 
-function onCyberIconDragEnd() {
+function onCyberIconDragEnd(event) {
   window.removeEventListener("pointermove", onCyberIconDragMove);
+  window.removeEventListener("pointerup", onCyberIconDragEnd);
+  window.removeEventListener("pointercancel", onCyberIconDragEnd);
   const dragState = cyberIconDragging;
-  if (dragState && !dragState.moved) {
+  if (dragState && !dragState.moved && event?.type !== "pointercancel") {
     const item = cyberIconItems.find((entry) => entry.id === dragState.id);
     if (item) {
       item.rotation = (item.rotation + 90) % 360;
@@ -717,7 +827,7 @@ function addCyberLetter(char) {
   if (cyberLetterItems.length >= 10) {
     return;
   }
-  const { width, height } = getCyberStageSize(cyberLetterCanvas);
+  const { width, height } = getCyberStageSize();
   const offset = (cyberLetterItems.length % 4) * 10;
   const id = `letter-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   cyberLetterItems.push({
@@ -745,9 +855,9 @@ function renderCyberLetterCanvas() {
       el.classList.add("selected");
     }
     el.textContent = item.char;
-    el.style.left = `${item.x}px`;
-    el.style.top = `${item.y}px`;
-    el.style.fontSize = "42px";
+    el.style.left = `${item.x / CYBER_CANVAS_SIZE * 100}%`;
+    el.style.top = `${item.y / CYBER_CANVAS_SIZE * 100}%`;
+    el.style.fontSize = `${42 * (cyberLetterCanvas.clientWidth || CYBER_CANVAS_SIZE) / CYBER_CANVAS_SIZE}px`;
     el.style.fontWeight = "700";
     el.style.transform = `translate(-50%, -50%) rotate(${item.rotation}deg)`;
     el.dataset.id = item.id;
@@ -802,6 +912,7 @@ function startCyberLetterDrag(event) {
   updateCyberLetterRotationControl();
   window.addEventListener("pointermove", onCyberLetterDragMove);
   window.addEventListener("pointerup", onCyberLetterDragEnd, { once: true });
+  window.addEventListener("pointercancel", onCyberLetterDragEnd, { once: true });
 }
 
 function onCyberLetterDragMove(event) {
@@ -813,23 +924,25 @@ function onCyberLetterDragMove(event) {
     return;
   }
   const pos = getCyberRelativePos(event, cyberLetterCanvas);
-  const x = clampValue(pos.x + cyberLetterDragging.offsetX, 0, pos.width);
-  const y = clampValue(pos.y + cyberLetterDragging.offsetY, 0, pos.height);
+  const x = clampCyberValue(pos.x + cyberLetterDragging.offsetX, 0, pos.width);
+  const y = clampCyberValue(pos.y + cyberLetterDragging.offsetY, 0, pos.height);
   item.x = x;
   item.y = y;
   if (Math.hypot(pos.x - cyberLetterDragging.startX, pos.y - cyberLetterDragging.startY) > 4) {
     cyberLetterDragging.moved = true;
   }
   if (cyberLetterDragging.element) {
-    cyberLetterDragging.element.style.left = `${x}px`;
-    cyberLetterDragging.element.style.top = `${y}px`;
+    cyberLetterDragging.element.style.left = `${x / CYBER_CANVAS_SIZE * 100}%`;
+    cyberLetterDragging.element.style.top = `${y / CYBER_CANVAS_SIZE * 100}%`;
   }
 }
 
-function onCyberLetterDragEnd() {
+function onCyberLetterDragEnd(event) {
   window.removeEventListener("pointermove", onCyberLetterDragMove);
+  window.removeEventListener("pointerup", onCyberLetterDragEnd);
+  window.removeEventListener("pointercancel", onCyberLetterDragEnd);
   const dragState = cyberLetterDragging;
-  if (dragState && !dragState.moved) {
+  if (dragState && !dragState.moved && event?.type !== "pointercancel") {
     const item = cyberLetterItems.find((entry) => entry.id === dragState.id);
     if (item) {
       item.rotation = (item.rotation + 90) % 360;
@@ -904,7 +1017,7 @@ function addCyberShape(shape) {
   if (cyberShapeItems.length >= 12) {
     return;
   }
-  const { width, height } = getCyberStageSize(cyberShapeCanvas);
+  const { width, height } = getCyberStageSize();
   const offset = (cyberShapeItems.length % 4) * 10;
   const id = `shape-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   cyberShapeItems.push({
@@ -1033,10 +1146,10 @@ function renderCyberShapeCanvas() {
     if (item.id === cyberShapeSelectedId) {
       wrapper.classList.add("selected");
     }
-    wrapper.style.left = `${item.x}px`;
-    wrapper.style.top = `${item.y}px`;
-    wrapper.style.width = `${spec.w}px`;
-    wrapper.style.height = `${spec.h}px`;
+    wrapper.style.left = `${item.x / CYBER_CANVAS_SIZE * 100}%`;
+    wrapper.style.top = `${item.y / CYBER_CANVAS_SIZE * 100}%`;
+    wrapper.style.width = `${spec.w / CYBER_CANVAS_SIZE * 100}%`;
+    wrapper.style.height = `${spec.h / CYBER_CANVAS_SIZE * 100}%`;
     wrapper.style.transform = `translate(-50%, -50%) rotate(${item.rotation}deg)`;
     wrapper.dataset.id = item.id;
     wrapper.addEventListener("pointerdown", startCyberShapeDrag);
@@ -1068,6 +1181,7 @@ function startCyberShapeDrag(event) {
   updateCyberShapeRotationControl();
   window.addEventListener("pointermove", onCyberShapeDragMove);
   window.addEventListener("pointerup", onCyberShapeDragEnd, { once: true });
+  window.addEventListener("pointercancel", onCyberShapeDragEnd, { once: true });
 }
 
 function onCyberShapeDragMove(event) {
@@ -1079,18 +1193,20 @@ function onCyberShapeDragMove(event) {
     return;
   }
   const pos = getCyberRelativePos(event, cyberShapeCanvas);
-  const x = clampValue(pos.x + cyberShapeDragging.offsetX, 0, pos.width);
-  const y = clampValue(pos.y + cyberShapeDragging.offsetY, 0, pos.height);
+  const x = clampCyberValue(pos.x + cyberShapeDragging.offsetX, 0, pos.width);
+  const y = clampCyberValue(pos.y + cyberShapeDragging.offsetY, 0, pos.height);
   item.x = x;
   item.y = y;
   if (cyberShapeDragging.element) {
-    cyberShapeDragging.element.style.left = `${x}px`;
-    cyberShapeDragging.element.style.top = `${y}px`;
+    cyberShapeDragging.element.style.left = `${x / CYBER_CANVAS_SIZE * 100}%`;
+    cyberShapeDragging.element.style.top = `${y / CYBER_CANVAS_SIZE * 100}%`;
   }
 }
 
 function onCyberShapeDragEnd() {
   window.removeEventListener("pointermove", onCyberShapeDragMove);
+  window.removeEventListener("pointerup", onCyberShapeDragEnd);
+  window.removeEventListener("pointercancel", onCyberShapeDragEnd);
   cyberShapeDragging = null;
   renderCyberShapeCanvas();
   updateCyberSubmitButton(currentCyberView);
@@ -1210,7 +1326,7 @@ function isCyberThrusterInBounds(bounds, x, y) {
   return x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom;
 }
 
-function formatSignedMetric(value) {
+function formatCyberSignedMetric(value) {
   const rounded = Math.round(value * 10) / 10;
   const display = Math.abs(rounded) < 0.05 ? 0 : rounded;
   const sign = display >= 0 ? "+" : "";
@@ -1230,10 +1346,10 @@ function updateCyberThrusterMetrics(width, height) {
     velocity = -cyberThrusterVelocity;
   }
   if (cyberThrusterAccel) {
-    cyberThrusterAccel.textContent = `Acceleration (up +): ${formatSignedMetric(accel)} px/s^2`;
+    cyberThrusterAccel.textContent = `Acceleration (up +): ${formatCyberSignedMetric(accel)} px/s^2`;
   }
   if (cyberThrusterVelocityLabel) {
-    cyberThrusterVelocityLabel.textContent = `Velocity (up +): ${formatSignedMetric(velocity)} px/s`;
+    cyberThrusterVelocityLabel.textContent = `Velocity (up +): ${formatCyberSignedMetric(velocity)} px/s`;
   }
 }
 
@@ -1346,6 +1462,11 @@ function stepCyberThruster(timestamp) {
     cyberThrusterFrame = null;
     return;
   }
+  if (cyberMatrixDialog.open) {
+    cyberThrusterLastTs = timestamp;
+    cyberThrusterFrame = window.requestAnimationFrame(stepCyberThruster);
+    return;
+  }
   const width = cyberThrusterCanvas.width;
   const height = cyberThrusterCanvas.height;
   if (!cyberThrusterLastTs) {
@@ -1417,7 +1538,7 @@ function isCyberThrusterToolActive() {
   if (!currentCyberView || currentGameType !== "cyber_pictures") {
     return false;
   }
-  if (currentCyberView.phase !== "crafting") {
+  if (currentCyberView.phase !== "crafting" || cyberMatrixDialog.open || document.querySelector("dialog[open]")) {
     return false;
   }
   const toolKey = Number.isFinite(currentCyberView.your_tool)
@@ -1496,6 +1617,7 @@ function initCyberSynthGrid() {
     slider.step = "1";
     slider.value = `${cyberSynthValues[i]}`;
     slider.className = "cyber-synth-slider";
+    slider.setAttribute("aria-label", `Bar ${i + 1} height`);
     slider.addEventListener("input", () => {
       cyberSynthValues[i] = Number(slider.value);
       renderCyberSynthGrid();
@@ -1516,11 +1638,11 @@ function renderCyberSynthGrid() {
   }
   ensureCyberSynthValues();
   cyberSynthBarEls.forEach((fill, idx) => {
-    const value = clampValue(Number(cyberSynthValues[idx] || 0), 0, 100);
+    const value = clampCyberValue(Number(cyberSynthValues[idx] || 0), 0, 100);
     fill.style.height = `${value}%`;
   });
   cyberSynthSliderEls.forEach((slider, idx) => {
-    const value = clampValue(Number(cyberSynthValues[idx] || 0), 0, 100);
+    const value = clampCyberValue(Number(cyberSynthValues[idx] || 0), 0, 100);
     slider.value = `${value}`;
   });
 }
@@ -1682,7 +1804,7 @@ function renderCyberSubmission(canvas, submission) {
     const gap = Math.max(2, Math.round(sourceW * 0.01));
     const barW = (sourceW - gap * (CYBER_SYNTH_BARS - 1)) / CYBER_SYNTH_BARS;
     for (let i = 0; i < CYBER_SYNTH_BARS; i += 1) {
-      const value = clampValue(Number(values[i] || 0), 0, 100);
+      const value = clampCyberValue(Number(values[i] || 0), 0, 100);
       const barH = (sourceH * value) / 100;
       const x = i * (barW + gap);
       const y = sourceH - barH;
@@ -1777,7 +1899,7 @@ function buildCyberSubmission(toolIndex) {
     };
   }
   if (toolKey === "icon_set") {
-    const { width, height } = getCyberStageSize(cyberIconCanvas);
+    const { width, height } = getCyberStageSize();
     return {
       tool: toolKey,
       width,
@@ -1791,7 +1913,7 @@ function buildCyberSubmission(toolIndex) {
     };
   }
   if (toolKey === "aeiou") {
-    const { width, height } = getCyberStageSize(cyberLetterCanvas);
+    const { width, height } = getCyberStageSize();
     return {
       tool: toolKey,
       width,
@@ -1827,7 +1949,7 @@ function buildCyberSubmission(toolIndex) {
       values: cyberSynthValues.map((value) => Math.round(value)),
     };
   }
-  const { width, height } = getCyberStageSize(cyberShapeCanvas);
+  const { width, height } = getCyberStageSize();
   return {
     tool: toolKey,
     width,
@@ -1895,22 +2017,36 @@ function renderCyberMatrix(matrix, target) {
   if (!cyberMatrixEl) {
     return;
   }
-  cyberMatrixEl.innerHTML = "";
-  (matrix || []).forEach((cell) => {
-    const wrapper = document.createElement("div");
-    wrapper.className = "cyber-cell";
-    if (target && cell.id === target) {
-      wrapper.classList.add("target");
-    }
-    const img = document.createElement("img");
-    img.src = cell.url;
-    img.alt = cell.id || "card";
-    const label = document.createElement("div");
-    label.className = "cyber-coord";
-    label.textContent = cell.id || "-";
-    wrapper.appendChild(img);
-    wrapper.appendChild(label);
-    cyberMatrixEl.appendChild(wrapper);
+  const cells = Array.isArray(matrix) ? matrix : [];
+  const signature = JSON.stringify(cells.map((cell) => [cell.id, cell.url]));
+  if (signature !== cyberMatrixSignature) {
+    cyberMatrixDialog.close();
+    cyberMatrixPhotoId = null;
+    cyberMatrixGesture = null;
+    cyberMatrixCells = cells;
+    cyberMatrixSignature = signature;
+    cyberMatrixEl.innerHTML = "";
+    cells.forEach((cell) => {
+      const wrapper = document.createElement("button");
+      wrapper.type = "button";
+      wrapper.className = "cyber-cell";
+      wrapper.dataset.coord = cell.id;
+      wrapper.setAttribute("aria-label", `Enlarge photo ${cell.id}`);
+      wrapper.setAttribute("aria-haspopup", "dialog");
+      const img = document.createElement("img");
+      img.src = cell.url;
+      img.alt = `Matrix photo ${cell.id}`;
+      img.draggable = false;
+      const label = document.createElement("span");
+      label.className = "cyber-coord";
+      label.textContent = cell.id || "-";
+      wrapper.appendChild(img);
+      wrapper.appendChild(label);
+      cyberMatrixEl.appendChild(wrapper);
+    });
+  }
+  Array.from(cyberMatrixEl.children).forEach((cell) => {
+    cell.classList.toggle("target", cell.dataset.coord === target);
   });
 }
 
@@ -1924,7 +2060,14 @@ function renderCyberPlayers(view) {
     row.className = "player-row";
     const toolKey = Number.isFinite(player.tool_index) ? CYBER_TOOL_KEYS[player.tool_index] : null;
     const toolLabel = toolKey ? CYBER_TOOL_LABELS[toolKey] : "-";
-    row.textContent = `${player.name || "?"} · ${player.score ?? 0} pts · ${toolLabel}`;
+    const name = document.createElement("span");
+    name.className = "cyber-player-name";
+    name.textContent = `${player.name || "?"}${player.player_id === view.you ? " (you)" : ""}`;
+    const detail = document.createElement("span");
+    detail.className = "cyber-player-detail";
+    detail.textContent = `${player.score ?? 0} pts · ${toolLabel}`;
+    row.appendChild(name);
+    row.appendChild(detail);
     if (player.player_id === view.you) {
       row.classList.add("player-you");
     }
@@ -1940,10 +2083,21 @@ function renderCyberGuessArea(view) {
     cyberGuessSelections = { ...view.your_guesses };
   }
   const works = Array.isArray(view.works) ? view.works : [];
+  const signature = JSON.stringify([view.round, works]);
+  if (cyberGuessSignature === signature) {
+    cyberWorks.querySelectorAll("select[data-work-id]").forEach((select) => {
+      select.disabled = Boolean(view.guessed);
+      select.value = cyberGuessSelections[select.dataset.workId] || "";
+    });
+    updateCyberGuessButton(view);
+    return;
+  }
+  cyberGuessSignature = signature;
   cyberWorks.innerHTML = "";
   works.forEach((work, index) => {
     const card = document.createElement("div");
     card.className = "cyber-work-card";
+    card.classList.toggle("cyber-work-self", work.is_self);
     const header = document.createElement("div");
     header.className = "cyber-work-header";
     header.textContent = work.is_self ? "Your Work" : `Work #${index + 1}`;
@@ -1963,10 +2117,12 @@ function renderCyberGuessArea(view) {
     if (!work.is_self) {
       const select = document.createElement("select");
       select.className = "cyber-guess-select";
+      select.dataset.workId = work.work_id;
+      select.setAttribute("aria-label", `Target for Work #${index + 1}`);
       select.setAttribute("data-cyber-pictures-explain", "work_select");
       const empty = document.createElement("option");
       empty.value = "";
-      empty.textContent = "-";
+      empty.textContent = "Choose…";
       select.appendChild(empty);
       CYBER_COORDS.forEach((coord) => {
         const option = document.createElement("option");
@@ -1980,7 +2136,7 @@ function renderCyberGuessArea(view) {
       select.disabled = view.guessed;
       select.addEventListener("change", () => {
         cyberGuessSelections[work.work_id] = select.value;
-        updateCyberGuessButton(view);
+        updateCyberGuessButton(currentCyberView);
       });
       body.appendChild(select);
     } else {
@@ -2007,9 +2163,15 @@ function updateCyberGuessButton(view) {
   }
   if (view.guessed) {
     cyberSubmitGuessBtn.disabled = true;
+    if (cyberGuessProgress) cyberGuessProgress.textContent = "Submitted · waiting for others";
     return;
   }
   const works = Array.isArray(view.works) ? view.works : [];
+  const otherWorks = works.filter((work) => !work.is_self);
+  if (cyberGuessProgress) {
+    const completed = otherWorks.filter((work) => cyberGuessSelections[work.work_id]).length;
+    cyberGuessProgress.textContent = `${completed} / ${otherWorks.length} chosen`;
+  }
   const ready = works.every((work) => {
     if (work.is_self) {
       return true;
@@ -2025,6 +2187,7 @@ function renderCyberScoreArea(view) {
     (view.round_scores || []).forEach((score) => {
       const card = document.createElement("div");
       card.className = "cyber-score-card";
+      card.classList.toggle("cyber-work-self", score.player_id === view.you);
       const name = document.createElement("div");
       name.className = "score-name";
       name.textContent = score.name || "?";
@@ -2040,6 +2203,7 @@ function renderCyberScoreArea(view) {
     (view.reveal || []).forEach((entry, idx) => {
       const card = document.createElement("div");
       card.className = "cyber-reveal-card";
+      card.classList.toggle("cyber-work-self", entry.owner_id === view.you);
       const header = document.createElement("div");
       header.className = "cyber-reveal-header";
       header.textContent = `#${idx + 1} ${entry.owner_name || "?"} · Target ${entry.target || "-"}`;
@@ -2069,6 +2233,17 @@ function renderCyberScoreArea(view) {
 }
 
 function clearCyberState() {
+  cyberMatrixDialog.close();
+  cyberPicturesHelpWidget?.close();
+  cyberPicturesExplainWidget?.exit();
+  hideCyberPicturesTooltip();
+  onCyberIconDragEnd({ type: "pointercancel" });
+  onCyberLetterDragEnd({ type: "pointercancel" });
+  onCyberShapeDragEnd();
+  cyberMatrixCells = [];
+  cyberMatrixSignature = null;
+  cyberMatrixPhotoId = null;
+  cyberMatrixGesture = null;
   currentCyberView = null;
   cyberLastRound = null;
   cyberLastPhase = null;
@@ -2103,6 +2278,7 @@ function clearCyberState() {
   cyberThrusterWasOutside = false;
   cyberSynthValues = Array(CYBER_SYNTH_BARS).fill(0);
   cyberGuessSelections = {};
+  cyberGuessSignature = null;
   if (cyberPhaseLabel) cyberPhaseLabel.textContent = "-";
   if (cyberRoundLabel) cyberRoundLabel.textContent = "-";
   if (cyberTotalRoundsLabel) cyberTotalRoundsLabel.textContent = "-";
@@ -2133,6 +2309,11 @@ function clearCyberState() {
 
 function renderCyberPicturesGameState(data) {
   const view = data.view;
+  if (!view) {
+    clearCyberState();
+    return;
+  }
+  if (cyberLastRound !== view.round) cyberMatrixDialog.close();
   currentCyberView = view;
   if (currentGameType !== "cyber_pictures") {
     currentGameType = "cyber_pictures";
@@ -2151,6 +2332,7 @@ function renderCyberPicturesGameState(data) {
   if (cyberToolLabel) {
     cyberToolLabel.textContent = toolKey ? CYBER_TOOL_LABELS[toolKey] : "-";
   }
+  if (cyberCraftTool) cyberCraftTool.textContent = toolKey ? CYBER_TOOL_LABELS[toolKey] : "";
   if (cyberTargetLabel) {
     cyberTargetLabel.textContent = view.your_target || "-";
   }
@@ -2222,7 +2404,8 @@ if (cyberShoelaceCanvas) {
   cyberShoelaceCanvas.addEventListener("pointerdown", startCyberShoelaceDraw);
   cyberShoelaceCanvas.addEventListener("pointermove", moveCyberShoelaceDraw);
   cyberShoelaceCanvas.addEventListener("pointerup", endCyberShoelaceDraw);
-  cyberShoelaceCanvas.addEventListener("pointerleave", endCyberShoelaceDraw);
+  cyberShoelaceCanvas.addEventListener("pointercancel", endCyberShoelaceDraw);
+  cyberShoelaceCanvas.addEventListener("lostpointercapture", endCyberShoelaceDraw);
 }
 
 if (cyberShoelaceClearBtn) {
@@ -2330,4 +2513,92 @@ if (cyberNextRoundBtn) {
   cyberNextRoundBtn.addEventListener("click", () => {
     sendAction({ type: "next_round" });
   });
+}
+
+cyberMatrixEl.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return;
+  const cell = event.target.closest(".cyber-cell");
+  if (!cell) return;
+  cyberMatrixGesture = {
+    id: event.pointerId,
+    coord: cell.dataset.coord,
+    startX: event.clientX,
+    startY: event.clientY,
+    moved: false,
+  };
+});
+
+function trackCyberMatrixGesture(event) {
+  if (!cyberMatrixGesture || event.pointerId !== cyberMatrixGesture.id) return;
+  if (event.type === "pointercancel" || Math.hypot(event.clientX - cyberMatrixGesture.startX, event.clientY - cyberMatrixGesture.startY) > 8) {
+    cyberMatrixGesture.moved = true;
+  }
+}
+
+window.addEventListener("pointermove", trackCyberMatrixGesture);
+window.addEventListener("pointerup", trackCyberMatrixGesture);
+window.addEventListener("pointercancel", trackCyberMatrixGesture);
+cyberMatrixEl.addEventListener("click", (event) => {
+  const cell = event.target.closest(".cyber-cell");
+  if (!cell) return;
+  const gesture = cyberMatrixGesture;
+  cyberMatrixGesture = null;
+  if (event.detail && gesture && (gesture.moved || gesture.coord !== cell.dataset.coord)) return;
+  openCyberMatrixPhoto(cell.dataset.coord);
+});
+
+cyberMatrixCloseBtn.addEventListener("click", () => cyberMatrixDialog.close());
+cyberMatrixPrevBtn.addEventListener("click", () => stepCyberMatrixPhoto(-1));
+cyberMatrixNextBtn.addEventListener("click", () => stepCyberMatrixPhoto(1));
+cyberMatrixDialog.addEventListener("click", (event) => {
+  if (event.target !== cyberMatrixDialog) return;
+  const bounds = cyberMatrixDialog.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+    cyberMatrixDialog.close();
+  }
+});
+cyberMatrixDialog.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    event.preventDefault();
+    stepCyberMatrixPhoto(event.key === "ArrowLeft" ? -1 : 1);
+  }
+});
+cyberMatrixDialog.addEventListener("close", () => {
+  if (cyberThrusterActive) cyberThrusterLastTs = null;
+});
+
+cyberPicturesRoot.addEventListener("pointerover", (event) => {
+  if (event.pointerType === "touch") return;
+  const target = getCyberPicturesTooltipTarget(event.target);
+  if (target && !target.contains(event.relatedTarget)) showCyberPicturesTooltip(target);
+});
+cyberPicturesRoot.addEventListener("pointerout", (event) => {
+  const target = getCyberPicturesTooltipTarget(event.target);
+  if (!target || !target.contains(event.relatedTarget)) hideCyberPicturesTooltip();
+});
+cyberPicturesRoot.addEventListener("click", (event) => {
+  const target = getCyberPicturesTooltipTarget(event.target);
+  if (target) showCyberPicturesTooltip(target);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") hideCyberPicturesTooltip();
+});
+window.addEventListener("scroll", hideCyberPicturesTooltip, true);
+window.addEventListener("resize", () => {
+  hideCyberPicturesTooltip();
+  onCyberIconDragEnd({ type: "pointercancel" });
+  onCyberLetterDragEnd({ type: "pointercancel" });
+  onCyberShapeDragEnd();
+});
+window.addEventListener("blur", () => {
+  endCyberShoelaceDraw();
+  onCyberIconDragEnd({ type: "pointercancel" });
+  onCyberLetterDragEnd({ type: "pointercancel" });
+  onCyberShapeDragEnd();
+  setCyberThrusterThrusting(false);
+});
+
+showCyberPicturesHeaderActions(typeof currentGameType !== "undefined" && currentGameType === "cyber_pictures");
+if (typeof currentRoomState !== "undefined" && currentRoomState?.game_type === "cyber_pictures") {
+  updateCyberPicturesConfigRow();
 }

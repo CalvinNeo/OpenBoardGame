@@ -59,7 +59,7 @@ async function render(page, key) {
 }
 async function bounds(page, label) {
   const result = await page.evaluate(() => {
-    const bad = [...document.querySelectorAll('#skullKingPanel *, .obg-help-dialog[open] > .obg-help-head *, .obg-help-dialog[open] > .obg-help-content *, #skullKingHeaderActions *, #mobileExplainSlot *')].filter(el => {
+    const bad = [...document.querySelectorAll('#skullKingPanel *, .game-panel[data-game-theme="skull_king"] > .panel-header *, .obg-help-dialog[open] > .obg-help-head *, .obg-help-dialog[open] > .obg-help-content *, #mobileExplainSlot *')].filter(el => {
       const r=el.getBoundingClientRect(), s=getComputedStyle(el);
       return r.width > 0 && r.height > 0 && (r.left < -1 || r.right > innerWidth+1 ||
         (el.clientWidth && el.scrollWidth > el.clientWidth+1 && !['hidden','auto'].includes(s.overflowX)));
@@ -151,6 +151,9 @@ async function playVisibleCard(page) {
     await host.waitForFunction(()=>lastGameStatePayload.view.players.filter(p=>p.is_bot).every(p=>p.bid_locked));
     await host.evaluate(()=>{window.skullKingTestActions=[];sendAction=a=>skullKingTestActions.push(a);setRoomControlsCollapsed(true);});
     await render(host,'playing');await bounds(host,'desktop');
+    assert.match(await host.locator('.game-panel-title h2').textContent(), /Skull King/);
+    assert.equal(await host.locator('#skullKingTrickCards .is-current').count(), 1);
+    assert.equal(await host.locator('#skullKingTrickCards .skull-king-trick-target').count(), views.playing.players.length);
     await host.locator('#skullKingPanel').screenshot({path:`${output}/desktop.png`});
     await host.locator('#skullKingHelpBtn').click();
     const help=host.locator('[data-obg-help-game="skull_king"]');
@@ -178,7 +181,7 @@ async function playVisibleCard(page) {
     assert.equal(await host.locator('#skullKingTooltip').isVisible(),false);
     assert.equal(await host.locator('#skullKingHand').evaluate(element=>element.inert),true);
     assert.equal(await host.locator('#skullKingPlay').evaluate(element=>element===document.activeElement),true);
-    await host.locator('.skull-king-heading h2').click();assert.equal(await host.locator('#skullKingSelection').isVisible(),false);
+    await host.locator('#skullKingPhase').click();assert.equal(await host.locator('#skullKingSelection').isVisible(),false);
     await host.locator('[data-card-id="green_2"]').click();await host.keyboard.press('Escape');assert.equal(await host.locator('#skullKingSelection').isVisible(),false);
     await host.locator('[data-card-id="tigress_1"]').click();assert.equal(await host.locator('#skullKingPlay').isVisible(),false);
     await host.locator('#skullKingEscape').click();assert.equal(await host.evaluate(()=>skullKingTestActions.at(-1).mode),'escape');
@@ -200,6 +203,11 @@ async function playVisibleCard(page) {
       }
       await render(host,'playing');
       await host.evaluate(()=>window.scrollTo(0,0));
+      const headerActions=await host.evaluate(()=>['gameReconnectBtn','skullKingHelpBtn'].map(id=>{
+        const rectangle=document.getElementById(id).getBoundingClientRect();
+        return rectangle.y+rectangle.height/2;
+      }));
+      assert(Math.abs(headerActions[0]-headerActions[1])<2, `${width} Help and Reconnect stay on one line`);
       await host.screenshot({path:`${output}/viewport-${width}.png`});
       await host.locator('#skullKingPanel').screenshot({path:`${output}/playing-${width}.png`});
       await host.locator('[data-card-id="tigress_1"]').click();
@@ -207,14 +215,35 @@ async function playVisibleCard(page) {
       const selection=await host.locator('#skullKingSelection').boundingBox();
       const hand=await host.locator('.skull-king-hand-stage').boundingBox();
       assert(selection.y>=hand.y-1&&selection.y+selection.height<=hand.y+hand.height+1);
+      const selectedCard=await host.locator('[data-card-id="tigress_1"]').boundingBox();
+      assert(Math.abs(selection.y-selectedCard.y)<2, `${width} confirmation stays with the selected row`);
       await host.locator('#skullKingPanel').screenshot({path:`${output}/selection-${width}.png`});
       await host.locator('#skullKingCancel').click();
       assert.equal(await host.locator('#skullKingHand').evaluate(element=>element.inert),false);
       assert.equal(await host.locator('[data-card-id="tigress_1"]').evaluate(element=>element===document.activeElement),true);
+      await host.locator('#skullKingCrew > summary').click();
+      assert.equal(await host.locator('#skullKingPlayers').isVisible(),false);
+      assert.equal(await host.locator('#skullKingTrickCards .skull-king-trick-target').count(), views.playing.players.length);
+      await render(host,'waiting');
+      assert.equal(await host.locator('#skullKingCrew').evaluate(element=>element.open),false);
+      await host.locator('#skullKingCrew > summary').click();
+      assert.equal(await host.locator('#skullKingPlayers').isVisible(),true);
+      await render(host,'max_hand');
+      const lastCard=host.locator('#skullKingHand button:enabled').last();
+      await lastCard.click();
+      const lastCardBounds=await lastCard.boundingBox();
+      const lastSelection=await host.locator('#skullKingSelection').boundingBox();
+      assert(Math.abs(lastSelection.y-lastCardBounds.y)<2, `${width} last-row confirmation stays in place`);
+      await bounds(host,`${width} last-row confirmation`);
+      await host.keyboard.press('Escape');
       await render(host,'bidding');
       assert.equal(await host.locator('#skullKingTable').isVisible(),false);
       await host.locator('#skullKingPanel').screenshot({path:`${output}/bidding-${width}.png`});
       await render(host,'round_review');
+      assert.equal(await host.locator('#skullKingHandBox').isVisible(),false);
+      const resultBounds=await host.locator('#skullKingRoundSummary').boundingBox();
+      const reviewBounds=await host.locator('#skullKingReview').boundingBox();
+      assert(resultBounds.y>=reviewBounds.y+reviewBounds.height, `${width} scores follow the review controls`);
       await host.locator('#skullKingPanel').screenshot({path:`${output}/round-${width}.png`});
       await render(host,'finished');
       assert.match(await host.locator('#skullKingSummaryTitle').textContent(),/Final standings/);
@@ -228,6 +257,17 @@ async function playVisibleCard(page) {
       if(width===390) await help.screenshot({path:`${output}/help.png`});
       await host.keyboard.press('Escape');
     }
+    await render(host,'max_hand');
+    await host.locator('#skullKingHand button:enabled').last().click();
+    for(const width of [320,390,1024,1440]) {
+      await host.setViewportSize({width,height:950});
+      await host.waitForFunction(()=>{
+        const selected=document.querySelector('#skullKingHand .is-selected');
+        return Math.abs(document.getElementById('skullKingSelection').offsetTop-selected.offsetTop)<2;
+      });
+      await bounds(host,`${width} resize with selected card`);
+    }
+    await host.keyboard.press('Escape');
     await host.setViewportSize({width:390,height:950});await render(host,'playing');
     await host.locator('[data-card-id="green_2"]').scrollIntoViewIfNeeded();
     const swipeCard=await host.locator('[data-card-id="green_2"]').boundingBox();
@@ -246,6 +286,7 @@ async function playVisibleCard(page) {
     await render(host,'waiting');await host.locator('#skullKingExplainBtn').tap();await pointClick(host,host.locator('#skullKingHand button').first(),true);
     assert.equal(await explanation.evaluate(element=>element.open),true);await host.keyboard.press('Escape');
     await render(host,'spectator');assert.equal(await host.locator('#skullKingHand button').count(),0);
+    assert.equal(await host.locator('#skullKingHandBox').isVisible(),false);
     await render(host,'finished');assert.equal(await host.locator('#skullKingNext').isVisible(),false);
     await host.locator('#skullKingPanel').screenshot({path:`${output}/finished.png`});
     assert.deepEqual(errors,[]);console.log('Skull King: live multiplayer, bots, reconnect, controls, Help/Explain, touch tips and responsive bounds passed.');

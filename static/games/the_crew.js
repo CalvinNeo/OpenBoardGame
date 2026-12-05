@@ -269,7 +269,13 @@
     if (!entry) return;
     setExplain(false); showDialog(entry[0], target.dataset.tcDetail || (key === "mission" ? `${view?.spec.text || ""} ${entry[1]}` : entry[1]));
   }
-  byId("HelpBtn").addEventListener("click", () => { setExplain(false); showDialog("The Crew · Game Rules", missionHelp + help, true); if (view) { byId("DialogBody").prepend(el("p", "", `Current mission: ${view.spec.text}`)); } });
+  byId("HelpBtn").addEventListener("click", () => {
+    setExplain(false);
+    const content = document.createElement("div");
+    content.innerHTML = missionHelp + help;
+    if (view) content.append(el("h3", "", "Current mission"), el("p", "", view.spec.text));
+    window.obgOpenGameHelp("the_crew", { zh: content.innerHTML });
+  });
   byId("ExplainBtn").addEventListener("click", () => setExplain(!explaining));
   byId("DialogClose").addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => { if (focusBeforeDialog?.isConnected) focusBeforeDialog.focus(); });

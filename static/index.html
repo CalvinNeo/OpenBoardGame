@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OpenBoardGame</title>
-  <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v163" />
+  <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v164" />
   <link rel="preload" href="/api/games?compact=true" as="fetch" crossorigin="anonymous" />
 </head>
 <body>
@@ -743,9 +743,12 @@
                 <div class="game-configs" id="gameConfigSection">
                   <div class="game-config-card hidden" id="lasVegasConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="machiKoroConfigBox" aria-hidden="true"></div>
+                <div class="game-config-card hidden" id="heatConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="balatroConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="harmoniesConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="forNorthwoodConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="pandemicConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="ticketToRideConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="thatsLifeConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="rummikubConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="semanticGuessConfigBox" aria-hidden="true"></div>
@@ -1293,10 +1296,12 @@
             <div class="panel-header-actions" id="seaSaltPaperHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="coupHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="farawayHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="heatHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="kingdominoHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="flowerFieldsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="harmoniesHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="castleComboHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="pandemicHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="bagOfChipsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="cockroachPokerHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="marrakechHeaderActions" style="display: none;"></div>
@@ -1516,6 +1521,7 @@
               <div class="panel-header-actions" id="explodingKittensHeaderActions" style="display: none;"></div>
               <div class="panel-header-actions" id="noThanksHeaderActions" style="display: none;"></div>
               <div class="panel-header-actions" id="aceOfSpadesHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="dnupHeaderActions" style="display: none;"></div>
               <div class="panel-header-actions" id="bohnanzaHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="diceThroneHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="orlojHeaderActions" style="display: none;"></div>
@@ -1533,6 +1539,7 @@
               <button id="forSaleHelpBtn" type="button">Help</button>
               <button id="forSaleExplainBtn" type="button" aria-pressed="false">Explain</button>
             </div>
+            <div class="panel-header-actions" id="cvLifeHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="loveLetterHeaderActions" style="display: none;">
               <button id="loveLetterHelpBtn" type="button">Help</button>
               <button id="loveLetterExplainBtn" type="button" aria-pressed="false">Explain</button>
@@ -1552,6 +1559,10 @@
             <div class="panel-header-actions" id="trioHeaderActions" style="display: none;">
               <button id="trioHelpBtn" type="button">Help</button>
               <button id="trioExplainBtn" type="button" aria-pressed="false">Explain</button>
+            </div>
+            <div class="panel-header-actions" id="entropyCatsHeaderActions" style="display: none;">
+              <button id="entropyCatsHelpBtn" type="button">Help</button>
+              <button id="entropyCatsExplainBtn" type="button" aria-pressed="false">Explain</button>
             </div>
             <div class="panel-header-actions" id="dadadaHeaderActions" style="display: none;">
               <button id="dadadaHelpBtn" type="button">Help</button>
@@ -1673,12 +1684,14 @@
 
             <div id="dadadaPanel" class="hidden"></div>
             <div id="trioPanel" class="hidden"></div>
+            <div id="entropyCatsPanel" class="hidden"></div>
             <div id="mushroomPickingPanel" class="hidden"></div>
             <div id="findDiffPanel" class="hidden"></div>
             <div id="giveMeOrHimDialogs"></div>
             <div id="lasVegasPanel" class="hidden"></div>
             <div id="modernArtPanel" class="hidden"></div>
             <div id="forSalePanel" class="hidden"></div>
+            <div id="cvLifePanel" class="hidden"></div>
             <div id="cheatyMagesPanel" class="hidden"></div>
             <div id="loveLetterPanel" class="hidden"></div>
             <div id="spiritIslandPanel" class="hidden"></div>
@@ -1708,6 +1721,7 @@
             <div id="nightNinjaPanel" class="hidden nn-panel"></div>
             <div id="explodingKittensPanel" class="hidden ek-panel"></div>
             <div id="noThanksPanel" class="hidden no-thanks-panel"></div>
+            <div id="dnupPanel" class="hidden dnup-panel"></div>
             <div id="aceOfSpadesPanel" class="hidden ace-of-spades-panel"></div>
             <div id="bohnanzaPanel" class="hidden"></div>
             <div id="pokemonAdventurePanel" class="hidden pokemon-adventure-panel"></div>
@@ -1853,10 +1867,12 @@
             <div id="seaSaltPaperPanel" class="hidden"></div>
             <div id="coupPanel" class="hidden"></div>
             <div id="farawayPanel" class="hidden"></div>
+            <div id="heatPanel" class="hidden"></div>
             <div id="kingdominoPanel" class="hidden"></div>
             <div id="flowerFieldsPanel" class="hidden"></div>
             <div id="harmoniesPanel" class="hidden"></div>
             <div id="castleComboPanel" class="hidden"></div>
+            <div id="pandemicPanel" class="hidden"></div>
             <div id="cockroachPokerPanel" class="hidden"></div>
             <div id="marrakechPanel" class="hidden"></div>
             <div id="machiKoroPanel" class="hidden"></div>
@@ -1916,11 +1932,11 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=386" defer></script>
+  <script src="/static/game_assets.js?v=402" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v52" defer></script>
-  <script src="/static/games/shared_help.js?v=5" defer></script>
+  <script src="/static/games/shared.js?v=app_v54" defer></script>
+  <script src="/static/games/shared_help.js?v=6" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
   <template id="startupsDialog"></template>
@@ -1960,7 +1976,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v84" defer></script>
-  <script src="/static/room.js?v=app_v134" defer></script>
+  <script src="/static/app.js?v=app_v85" defer></script>
+  <script src="/static/room.js?v=app_v135" defer></script>
 </body>
 </html>

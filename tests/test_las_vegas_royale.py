@@ -52,6 +52,84 @@ class RoyaleTests(unittest.TestCase):
         royale._begin_settlement(self.state)
         royale._drain(self.state)
 
+    def assert_earnings_reconcile(self, state):
+        summary = state["round_summary"]
+        for row in summary["earnings"]:
+            casino_income = sum(payout["amount"] for casino in summary["casinos"]
+                                for payout in casino["payouts"] if payout["player_id"] == row["player_id"])
+            self.assertEqual(casino_income + sum(source["amount"] for source in row["adjustments"]),
+                             row["amount"], row)
+
+    def test_round_earnings_identify_bonuses_passes_and_actual_fines(self):
+        self.tile("pay_day", 1)
+        self.tile("bad_luck", 2)
+        high_five = self.tile("high_five", 3)
+        with patch.object(royale.random, "randint", return_value=4):
+            self.act("roll", "p0")
+        self.act("royale_pass", "p0")
+        self.place("p0", 1, small=1)
+        self.activate(1)
+        self.place("p0", 3, small=1)
+        self.activate(1)
+        high_five["owner"] = "p0"
+        self.place("p1", 6, small=1)
+        self.finish()
+        self.assert_earnings_reconcile(self.state)
+        rows = {row["player_id"]: row for row in self.state["round_summary"]["earnings"]}
+        self.assertEqual(rows["p0"]["adjustments"], [
+            {"kind": "pass", "amount": -10000},
+            {"kind": "bonus", "amount": 10000, "face": 1, "tile_id": "pay_day"},
+            {"kind": "bonus", "amount": 20000, "face": 1, "tile_id": "pay_day"},
+            {"kind": "bonus", "amount": 100000, "face": 3, "tile_id": "high_five"},
+            {"kind": "fine", "amount": -50000, "face": 2, "tile_id": "bad_luck"},
+        ])
+        self.assertEqual(rows["p2"]["adjustments"], [
+            {"kind": "fine", "amount": -20000, "face": 2, "tile_id": "bad_luck"},
+        ])
+        self.assertEqual(rows["p2"]["amount"], -20000)
+        self.assertEqual(self.state["round_adjustments"]["p0"], rows["p0"]["adjustments"])
+        for viewer in ("p0", "p1", "visitor"):
+            view = Game.get_public_view(self.state, viewer)
+            self.assertEqual(view["round_summary"], self.state["round_summary"])
+            view["round_summary"]["earnings"][0]["adjustments"][0]["amount"] = 0
+            self.assertEqual(rows["p0"]["adjustments"][0]["amount"], -10000)
+
+    def test_round_adjustments_survive_saves_and_reset_after_all_confirm(self):
+        self.tile("pay_day")
+        self.place("p0", 1, small=1)
+        self.activate()
+        saved = json.loads(json.dumps(Game.serialize(self.state)))
+        self.state = Game.deserialize(saved)
+        saved["round_adjustments"]["p0"].clear()
+        self.assertEqual(len(self.state["round_adjustments"]["p0"]), 1)
+        view = Game.get_public_view(self.state, "p1")
+        self.assertNotIn("round_adjustments", view)
+        self.assertIsNone(next(row for row in view["players"] if row["player_id"] == "p0")["total"])
+        self.finish()
+        self.state = Game.deserialize(json.loads(json.dumps(Game.serialize(self.state))))
+        self.assert_earnings_reconcile(self.state)
+        for pid in self.state["turn_order"]:
+            self.act("next_round", pid)
+        self.assertEqual(self.state["round"], 2)
+        self.assertIsNone(self.state["round_summary"])
+        self.assertEqual(self.state["round_adjustments"], {pid: [] for pid in self.state["turn_order"]})
+
+    def test_older_save_without_adjustments_keeps_known_sources(self):
+        self.tile("pay_day")
+        self.place("p0", 1, small=1)
+        self.activate()
+        self.state.pop("round_adjustments")
+        self.state = Game.deserialize(json.loads(json.dumps(Game.serialize(self.state))))
+        self.activate()
+        self.finish()
+        row = self.state["round_summary"]["earnings"][0]
+        self.assertEqual(row["adjustments"], [
+            {"kind": "bonus", "amount": 10000, "face": 1, "tile_id": "pay_day"},
+        ])
+        casino_income = sum(payout["amount"] for casino in self.state["round_summary"]["casinos"]
+                            for payout in casino["payouts"] if payout["player_id"] == "p0")
+        self.assertEqual(row["amount"] - casino_income - row["adjustments"][0]["amount"], 10000)
+
     def test_setup_deck_pairs_chips_biggies_and_distinct_tile_sides(self):
         self.assertEqual(len(royale.BANKNOTES), 90)
         for count in range(2, 6):
@@ -431,6 +509,8 @@ class RoyaleTests(unittest.TestCase):
                     self.assertEqual(sum(d["big"] for d in dice), 1)
                     self.assertGreaterEqual(state["players"][pid]["chips"], 0)
                 self.assertEqual(len({d["id"] for d in state["pieces"]}), len(state["pieces"]))
+                if state["phase"] == "round_end":
+                    self.assert_earnings_reconcile(state)
                 if state["game_over"]:
                     break
                 actor = state["current_turn"] or next(pid for pid in state["turn_order"] if pid not in state["next_ready"])

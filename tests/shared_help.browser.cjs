@@ -10,7 +10,7 @@ const base = process.env.ROOM_TEST_URL || 'http://127.0.0.1:8000';
 // skull Help/Explain config extracted from the game script.
 const fixture = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<link rel="stylesheet" href="${base}/static/style.css?v=app_v148">
+<link rel="stylesheet" href="${base}/static/style.css">
 </head><body>
 <div id="skullPanel">
   <button id="skullHelpBtn" type="button">Help</button>
@@ -19,7 +19,7 @@ const fixture = `<!DOCTYPE html>
   <button id="skullStartBidBtn" data-skull-explain="start_bid" disabled>Start Bid</button>
   <button id="skullPlainBtn">No Explanation</button>
 </div>
-<script src="${base}/static/games/shared_help.js?v=1"></script>
+<script src="${base}/static/games/shared_help.js"></script>
 <script>
   window.__plainClicks = 0;
   window.__playClicks = 0;
@@ -148,17 +148,19 @@ const fixture = `<!DOCTYPE html>
   await page.waitForSelector('.obg-help-dialog[open]');
   const mobile = await page.evaluate(() => {
     const dialog = document.querySelector('.obg-help-dialog');
-    const content = document.querySelector('.obg-help-content');
+    const content = document.querySelector('.obg-help-body');
     const close = document.querySelector('.obg-help-close');
     return {
       fontSize: parseFloat(getComputedStyle(content).fontSize),
       closeHeight: close.getBoundingClientRect().height,
+      headerHeight: document.querySelector('.obg-help-head').getBoundingClientRect().height,
       widthRatio: dialog.getBoundingClientRect().width / window.innerWidth,
     };
   });
   check('Mobile body text is at least 15px', mobile.fontSize >= 15, mobile.fontSize + 'px');
-  check('Mobile close button is a comfortable target', mobile.closeHeight >= 40,
+  check('Mobile close button remains compact and usable', mobile.closeHeight >= 30 && mobile.closeHeight <= 40,
     Math.round(mobile.closeHeight) + 'px');
+  check('Mobile title row stays compact', mobile.headerHeight <= 45, mobile.headerHeight + 'px');
   check('Mobile dialog uses most of the width', mobile.widthRatio >= 0.9,
     Math.round(mobile.widthRatio * 100) + '%');
   await page.keyboard.press('Escape');

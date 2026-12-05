@@ -57,7 +57,7 @@ const TUCANO_HELP_HTML = `
     <p><strong>Turn.</strong> Take one full column, immediately resolve any toucan cards you took, then each column receives one new card while the deck has cards. If you take multiple toucans, choose their resolution order.</p>
     <p><strong>Toucans.</strong> 🎁 Give one of your face-up fruit to another player. 🪶 Steal one face-up fruit from another player. 🛡️ Flip protects all your face-up fruit face down.</p>
     <p><strong>End.</strong> When the deck is empty and only one column remains, the game ends and the final column is discarded. Jokers are assigned automatically to the highest scoring fruit for their owner.</p>
-    <p><strong>Reading cards.</strong> The numbers below each fruit are the total points for collecting 1, 2, 3… cards of that fruit. Orange numbers are negative. Use Explain to inspect a card or fruit stack, including unavailable actions.</p>
+    <p><strong>Reading cards.</strong> Cards in the piles and Collections show their scoring effects. The numbers below each fruit are the total points for collecting 1, 2, 3… cards of that fruit. Red text marks negative points and penalties. Use Explain to inspect a card or fruit stack, including unavailable actions.</p>
     <p><strong>Controls.</strong> Tap a pile and confirm to take it. Use the arrows at the sides of a pile to inspect more cards. For Give, tap your fruit and then a recipient. Tap the selected fruit again or empty space to cancel. Press Esc or tap outside a dialog to close it.</p>
     <p><strong>Scoring variant.</strong> This game uses a simplified fruit distribution and scoring table. The values shown on the cards are the rules used for this game.</p>
   </div>
@@ -130,6 +130,38 @@ function tucanoCardInfo(view, card) {
   };
 }
 
+function renderTucanoCardEffect(spec, effectText) {
+  const effect = document.createElement("div");
+  effect.className = "tucano-card-effect";
+  if (spec && spec.majority) {
+    const majority = document.createElement("div");
+    majority.textContent = `Most +${spec.majority.win}/card`;
+    const penalty = document.createElement("div");
+    penalty.className = "is-negative";
+    penalty.textContent = `Else -${spec.majority.lose}/card`;
+    effect.append(majority, penalty);
+  } else if (spec && spec.score) {
+    const entries = Object.entries(spec.score).sort(([first], [second]) => Number(first) - Number(second));
+    const range = document.createElement("div");
+    range.textContent = `${entries[0][0]}–${entries[entries.length - 1][0]} cards`;
+    const scale = document.createElement("div");
+    scale.className = "tucano-score-scale";
+    scale.style.setProperty("--tucano-score-count", entries.length);
+    entries.forEach(([count, points]) => {
+      const value = document.createElement("span");
+      value.textContent = points;
+      value.title = `${count} cards: ${points} points`;
+      value.setAttribute("aria-label", `${count} cards: ${points} points`);
+      value.classList.toggle("is-negative", points < 0);
+      scale.appendChild(value);
+    });
+    effect.append(range, scale);
+  } else {
+    effect.textContent = effectText;
+  }
+  return effect;
+}
+
 function renderTucanoCardFace(view, card) {
   const info = tucanoCardInfo(view, card);
   const cardEl = document.createElement("div");
@@ -149,28 +181,7 @@ function renderTucanoCardFace(view, card) {
   title.className = "tucano-card-name";
   title.textContent = info.title;
 
-  const effect = document.createElement("div");
-  effect.className = "tucano-card-effect";
-  const spec = view.fruit_defs && view.fruit_defs[card.fruit];
-  if (spec && spec.score) {
-    const entries = Object.entries(spec.score).sort(([first], [second]) => Number(first) - Number(second));
-    const range = document.createElement("div");
-    range.textContent = `${entries[0][0]}–${entries[entries.length - 1][0]} cards`;
-    const scale = document.createElement("div");
-    scale.className = "tucano-score-scale";
-    scale.style.setProperty("--tucano-score-count", entries.length);
-    entries.forEach(([count, points]) => {
-      const value = document.createElement("span");
-      value.textContent = points;
-      value.title = `${count} cards: ${points} points`;
-      value.setAttribute("aria-label", `${count} cards: ${points} points`);
-      value.classList.toggle("is-negative", points < 0);
-      scale.appendChild(value);
-    });
-    effect.append(range, scale);
-  } else {
-    effect.textContent = info.effect;
-  }
+  const effect = renderTucanoCardEffect(view.fruit_defs && view.fruit_defs[card.fruit], info.effect);
 
   cardEl.append(icon, title, effect);
   return cardEl;
@@ -577,7 +588,9 @@ function renderTucanoFruitStack(view, player, fruit, count) {
   const quantity = document.createElement("strong");
   quantity.className = "tucano-fruit-card-count";
   quantity.textContent = `×${count}`;
-  button.append(icon, name, quantity);
+  const effect = renderTucanoCardEffect(view.fruit_defs && view.fruit_defs[fruit], info.effect);
+  effect.classList.add("tucano-fruit-card-effect");
+  button.append(icon, name, quantity, effect);
   const description = `${info.icon} ${info.title} ×${count}: ${info.effect || "Wild at end"}`;
   button.setAttribute("aria-label", description);
   button.dataset.explainTitle = description;
@@ -907,7 +920,8 @@ function showTucanoHelp() {
   reference.append(summary, fruits);
   tucanoHelpContent.appendChild(reference);
   exitTucanoExplainMode();
-  openTucanoModal(tucanoHelpModal);
+  hideTucanoTooltip();
+  window.obgOpenGameHelp("tucano", { en: tucanoHelpContent.innerHTML });
 }
 
 function openTucanoModal(modal) {

@@ -477,11 +477,8 @@ function showTagironHeaderActions(show) {
 }
 
 function showTagironHelpModal() {
-  if (!tagironHelpModal) return;
-  if (tagironHelpContent) {
-    tagironHelpContent.innerHTML = TAGIRON_HELP_TEXT;
-  }
-  setModalVisible(tagironHelpModal, true);
+  exitTagironExplainMode();
+  window.obgOpenGameHelp("tagiron", { en: TAGIRON_HELP_TEXT });
 }
 
 function closeTagironHelpModal() {

@@ -804,17 +804,9 @@ function showAbracaHeaderActions(show) {
 }
 
 function showAbracaHelpModal() {
-  if (!abracaHelpModal) {
-    return;
-  }
-  if (abracaHelpContent) {
-    abracaHelpContent.innerHTML = ABRACA_HELP_TEXT;
-  }
   exitAbracaExplainMode();
   hideAbracaTooltip();
-  abracaModalReturnFocus = document.activeElement;
-  setModalVisible(abracaHelpModal, true);
-  abracaHelpModalCloseBtn?.focus({ preventScroll: true });
+  window.obgOpenGameHelp("abraca_what", { en: ABRACA_HELP_TEXT });
 }
 
 function closeAbracaHelpModal() {

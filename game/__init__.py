@@ -1,7 +1,10 @@
 from game.ace_of_spades import AceOfSpadesGame
+from game.heat import HeatGame
 from game.balatro import BalatroGame
 from game.flower_fields import FlowerFieldsGame
 from game.castle_combo import CastleComboGame
+from game.cv_life import CvLifeGame
+from game.pandemic import PandemicGame
 from game.codenames import CodenamesGame
 from game.thats_life import ThatsLifeGame
 from game.marrakech import MarrakechGame
@@ -131,12 +134,14 @@ from game.ticket_to_ride import TicketToRideGame
 from game.twelve_rivers import TwelveRiversGame
 from game.dadada import DadadaGame
 from game.trio import TrioGame
+from game.entropy_cats import EntropyCatsGame
 from game.cockroach_poker import CockroachPokerGame
 from game.rummikub import RummikubGame
 from game.mushroom_picking import MushroomPickingGame
 from game.find_diff import FindDiffGame
 from game.factory_funner import FactoryFunnerGame
 from game.for_northwood import ForNorthwoodGame
+from game.dnup import DnupGame
 from game.bag_of_chips import BagOfChipsGame
 from game.werewolf import WerewolfGame
 from game import definitions as _definitions
@@ -144,6 +149,7 @@ from game import definitions as _definitions
 __all__ = [
     "FlowerFieldsGame",
     "CastleComboGame",
+    "CvLifeGame",
     "SeaSaltPaperGame",
     "CoupGame",
     "FarawayGame",
@@ -271,6 +277,7 @@ __all__ = [
     "TwelveRiversGame",
     "DadadaGame",
     "TrioGame",
+    "EntropyCatsGame",
     "RummikubGame",
     "MushroomPickingGame",
     "FindDiffGame",
@@ -278,10 +285,13 @@ __all__ = [
     "BalatroGame",
     "FactoryFunnerGame",
     "ForNorthwoodGame",
+    "DnupGame",
     "WerewolfGame",
     "GameDefinition",
     "Town77Game",
     "HarmoniesGame",
+    "HeatGame",
+    "PandemicGame",
     "get_game",
     "list_games",
 ]

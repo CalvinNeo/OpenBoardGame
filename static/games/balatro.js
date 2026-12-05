@@ -31,14 +31,14 @@
       target: { zh: "在出牌次数耗尽前，累计本轮分数达到目标即过关。Boss 会增加分数要求或限制卡牌和资源。", en: "Reach this round's target before your hands run out. Bosses change the target or restrict cards and resources." },
       score: { zh: "本盲注的累计分数。每手得分等于筹码乘以倍率，达到目标立即结算，不必打完剩余次数。", en: "Your cumulative score for this blind. Each hand scores Chips times Mult. Reaching the target ends the blind immediately." },
       money: { zh: "金钱（💰）用于购买小丑和升级牌型。过关收入包括盲注奖励、每次剩余出牌 1 元，以及结算前每 5 元获得 1 元利息，利息最多 5 元。", en: "Money (💰) buys Jokers and hand upgrades. Clear a blind to earn its reward, $1 per unused hand and $1 interest per $5 held before payout, up to $5 interest." },
-      jokers: { zh: "最多持有 5 张小丑牌（🃏）。卡牌触发的奖励先结算，然后按从左到右的顺序结算小丑自身的加法或乘法。点击小丑可原地出售或调整顺序。", en: "Hold up to five Jokers (🃏). Card-triggered bonuses resolve first, then independent Joker effects resolve from left to right. Select a Joker to sell or reorder it in place." },
+      jokers: { zh: "这里显示已拥有的小丑牌（🃏），不是扑克牌型预览。开局没有小丑，过关后点击 Open Shop 进入商店购买，买到的小丑会立即出现在这里，最多 5 张。卡牌触发的奖励先结算，然后按从左到右的顺序结算小丑自身的加法或乘法。点击小丑可原地出售或调整顺序。", en: "This area shows owned Jokers (🃏), not a poker-hand preview. Start with none, clear a blind and use Open Shop to buy one. Purchased Jokers appear here immediately, up to five. Card-triggered bonuses resolve first, then independent Joker effects resolve from left to right. Select a Joker to sell or reorder it in place." },
       hands: { zh: "剩余出牌次数。通常每盲注 4 次，蓝牌组多 1 次，针 Boss 只有 1 次。过关时每次剩余出牌获得 1 元。", en: "Remaining hands. Normally four per blind, five with the Blue Deck and one against The Needle. Each unused hand pays $1 after a win." },
       discards: { zh: "每次可以弃掉 1 到 5 张牌，再从牌库补到手牌上限。通常每盲注 3 次，红牌组多 1 次。", en: "Discard one to five cards and refill from the deck. Normally three discards per blind, with one extra for the Red Deck." },
       deck: { zh: "牌库的剩余张数。每个盲注重新洗匀 52 张牌，已经打出或弃掉的牌在本盲注不会再抽到，未知顺序始终隐藏。", en: "Cards remaining in the deck. Shuffle all 52 cards at each blind. Played and discarded cards do not return during that blind, and the draw order remains hidden." },
       sort: { zh: "按点数或花色整理手牌，不消耗行动，也不会取消已经选中的牌。", en: "Sort your hand by rank or suit without spending an action or changing the selection." },
       play: { zh: "打出选中的 1 到 5 张牌，消耗 1 次出牌。只计算组成最佳牌型的卡牌筹码和触发，但所有选中的牌都会弃掉。灵媒 Boss 要求恰好 5 张。", en: "Play one to five selected cards and spend one hand. Only cards forming the best poker hand score card Chips and card triggers, but all played cards leave your hand. The Psychic requires five cards." },
       discard: { zh: "弃掉选中的 1 到 5 张牌，消耗 1 次弃牌，不计分也不消耗出牌次数，然后补牌。牌库为空时不能弃牌。", en: "Discard one to five selected cards, spend one discard and draw replacements. This scores nothing and spends no hand. You cannot discard when the deck is empty." },
-      advance: { zh: "结果会暂停保留。Next Round 直接进入商店，Next Blind 离开商店，Select Blind 开始下一场。终局先查看明细并确认，才能 Play Again。", en: "Results remain visible until you continue. Next Round opens the shop, Next Blind leaves it and Select Blind starts the next challenge. Review and confirm the final score before Play Again becomes available." },
+      advance: { zh: "结果会暂停保留。Open Shop 直接进入商店购买小丑或行星，Next Blind 离开商店，Select Blind 开始下一场。终局先查看明细并确认，才能 Play Again。", en: "Results remain visible until you continue. Open Shop lets you buy Jokers or Planets, Next Blind leaves the shop and Select Blind starts the next challenge. Review and confirm the final score before Play Again becomes available." },
       shop: { zh: "商店提供两张小丑和一张行星。点选商品后原地确认购买。行星立即提高对应牌型 1 级。刷新起价 5 元，同一商店每次加价 1 元。", en: "Each shop offers two Jokers and one Planet. Select an offer and confirm the purchase in place. A Planet immediately raises its poker hand by one level. Rerolls start at $5 and cost $1 more each time in the same shop." },
       confirm: { zh: "确认选中的购买、出售或调整顺序。Cancel 或点击牌桌空白处取消选择，不消耗行动。", en: "Confirm the selected purchase, sale or reorder. Cancel or tap empty table space to deselect without spending an action." },
       levels: { zh: "每种牌型列出当前等级、基础筹码、基础倍率和本局使用次数。这里的数值尚未加入计分卡牌或小丑奖励。", en: "Each poker hand shows its current level, base Chips, base Mult and number of plays this run. Card Chips and Joker bonuses have not been added to these base values." },
@@ -55,8 +55,8 @@
           zh: "<p>标准牌组有黑桃（♠️）、红桃（♥️）、梅花（♣️）、方块（♦️）四种花色，每种从 2 到 A。A 是 Ace，J、Q、K 是人头牌。顺子只能是五个连续点数，A2345 和 10JQKA 合法，QKA23 不合法。</p><p>牌型从低到高为高牌、对子、两对、三条、顺子、同花、葫芦、四条、同花顺。所有出牌都会移走，但只有组成最佳牌型的牌计分。高牌只算最大一张，对子不算杂牌。</p><p>从牌型基础筹码和倍率开始，加上计分卡牌的筹码。2 到 10 按点数，J、Q、K 为 10，A 为 11。卡牌触发的小丑奖励先计入，然后按从左到右的顺序结算独立小丑效果，最后相乘。每手展示完整计分步骤。</p><p>Mult 表示倍率，X3 表示将当前倍率乘以 3，Lv. 表示牌型等级。行星（🪐）立即使对应牌型升级 1 级。打开 Poker hands &amp; levels 可查看当前基础筹码、倍率和使用次数。</p>",
           en: "<p>The standard deck has Spades (♠️), Hearts (♥️), Clubs (♣️) and Diamonds (♦️), each ranked 2 through Ace. A means Ace, and J, Q and K are Jack, Queen and King. Straights need five consecutive ranks. A2345 and 10JQKA count, but QKA23 does not.</p><p>Hands rank from High Card through Pair, Two Pair, Three of a Kind, Straight, Flush, Full House, Four of a Kind and Straight Flush. All played cards leave your hand, but only the cards forming the best hand score. A High Card scores just its highest card and a Pair excludes its kickers.</p><p>Start with the hand's base Chips and Mult, then score each eligible card. Ranks 2 through 10 give their face value, face cards give 10 and Aces give 11. Apply card-triggered Joker bonuses first, then independent Joker effects from left to right, and multiply. Each hand retains its complete scoring steps.</p><p>Mult means multiplier, X3 means multiply the current Mult by three, and Lv. means hand level. Planets (🪐) immediately raise their associated poker hand one level. Open Poker hands &amp; levels for current base Chips, Mult and play counts.</p>" } },
         { id: "economy", label: { zh: "盲注与商店", en: "Blinds & shop" }, html: {
-          zh: "<p>每个底注依次挑战小盲注、大盲注和 Boss。通常每场有 8 张手牌、4 次出牌、3 次弃牌。红牌组多 1 次弃牌，蓝牌组多 1 次出牌。每场重新洗牌，弃牌和出牌不在本场回流。</p><p>过关后暂停结算。小盲注奖励 3 元，大盲注 4 元，Boss 5 元。每次剩余出牌奖励 1 元，结算前每 5 元本金获得 1 元利息，最多 5 元。Next Round 进入商店，Next Blind 继续，不会二次弹窗。</p><p>商店提供两张尚未持有的小丑和一张随机行星。最多持有 5 张小丑，小丑可按原价一半向下取整出售，最低 1 元。点击小丑后可用箭头调整顺序。刷新起价 5 元，本商店每次加价 1 元。</p>",
-          en: "<p>Each ante has a Small, Big and Boss Blind. Normally you have eight cards, four hands and three discards per blind. Red Deck grants one extra discard, while Blue Deck grants one extra hand. Shuffle afresh each blind. Used cards never return during that blind.</p><p>Clearing a blind pauses at its settlement. Rewards are $3 for Small, $4 for Big and $5 for Boss. Add $1 per unused hand and $1 per $5 held before payout, capped at $5 interest. Next Round opens the shop and Next Blind continues without another confirmation.</p><p>Shops offer two unowned Jokers and one random Planet. Hold at most five Jokers. Sell one for half its price rounded down, with a $1 minimum. Select a Joker and use the arrows to reorder it. Rerolls start at $5 and rise by $1 within the current shop.</p>" } },
+          zh: "<p>每个底注依次挑战小盲注、大盲注和 Boss。通常每场有 8 张手牌、4 次出牌、3 次弃牌。红牌组多 1 次弃牌，蓝牌组多 1 次出牌。每场重新洗牌，弃牌和出牌不在本场回流。</p><p>过关后暂停结算。小盲注奖励 3 元，大盲注 4 元，Boss 5 元。每次剩余出牌奖励 1 元，结算前每 5 元本金获得 1 元利息，最多 5 元。Open Shop 进入商店，Next Blind 继续，不会二次弹窗。</p><p>Your Jokers 是已经拥有的小丑牌（🃏），不是扑克牌型预览。开局没有小丑，需要先用普通扑克牌过关。商店提供两张尚未持有的小丑和一张随机行星，购买的小丑立即出现在 Your Jokers。最多持有 5 张小丑，小丑可按原价一半向下取整出售，最低 1 元。点击小丑后可用箭头调整顺序。刷新起价 5 元，本商店每次加价 1 元。</p>",
+          en: "<p>Each ante has a Small, Big and Boss Blind. Normally you have eight cards, four hands and three discards per blind. Red Deck grants one extra discard, while Blue Deck grants one extra hand. Shuffle afresh each blind. Used cards never return during that blind.</p><p>Clearing a blind pauses at its settlement. Rewards are $3 for Small, $4 for Big and $5 for Boss. Add $1 per unused hand and $1 per $5 held before payout, capped at $5 interest. Open Shop enters the shop and Next Blind continues without another confirmation.</p><p>Your Jokers shows owned Jokers (🃏), not a poker-hand preview. Start with none and clear your first blind using ordinary playing cards. Shops offer two unowned Jokers and one random Planet. Purchased Jokers appear in Your Jokers immediately. Hold at most five. Sell one for half its price rounded down, with a $1 minimum. Select a Joker and use the arrows to reorder it. Rerolls start at $5 and rise by $1 within the current shop.</p>" } },
         { id: "catalog", label: { zh: "小丑与 Boss", en: "Jokers & Bosses" }, html: { zh: "<p>开始游戏后此处列出全部效果。</p>", en: "Start a run to load all card effects here." } },
         { id: "edition", label: { zh: "版本范围", en: "Edition" }, html: {
           zh: "<p>这是规则公开透明的核心闯关版，不是商业游戏的完整复刻。包含红蓝牌组、9 种牌型、24 种小丑、9 种 Boss、8 底注和即时行星升级。所有美术均为代码绘制和通用符号。</p><p>本版不包含跳过盲注与标签、塔罗、幻灵、卡牌增强、蜡封、版本、补充包、优惠券、解锁收藏、多赌注难度或无尽模式。商店固定提供两张小丑和一张立即使用的行星。灵媒阻止不足 5 张的出牌，而不是浪费次数。终局必须确认明细后才能再来一局。</p>",
@@ -126,7 +126,17 @@
       const rack = byId("Jokers");
       rack.replaceChildren();
       byId("JokerCount").textContent = `${view.jokers.length} / 5`;
-      if (!view.jokers.length) rack.innerHTML = '<div class="balatro-empty">🃏 Your next combination starts in the shop</div>';
+      const empty = view.jokers.length === 0;
+      rack.classList.toggle("hidden", empty);
+      byId("JokerEmpty").classList.toggle("hidden", !empty);
+      byId("JokerOrder").classList.toggle("hidden", empty);
+      byId("JokerEmptyHint").textContent = view.phase === "shop"
+        ? "Choose a Joker below, then Buy. It will appear here."
+        : view.phase === "round_review"
+          ? "Blind cleared. Open the shop to buy a Joker."
+          : ["end_review", "game_over"].includes(view.phase)
+            ? "This run ended with no Jokers owned."
+            : "Clear a blind, then buy Jokers in the shop. They will appear here.";
       view.jokers.forEach((joker, slot) => {
         const data = view.catalog.jokers[joker.id];
         const node = document.createElement("button");
@@ -173,9 +183,12 @@
         if (!offer) node.textContent = "Sold";
         else {
           const data = offer.kind === "joker" ? view.catalog.jokers[offer.id] : view.catalog.hands[offer.id];
-          const text = offer.kind === "joker" ? data.en : `${data.name}: +${data.chip_gain} Chips, +${data.mult_gain} Mult. Level ${view.levels[offer.id]} → ${view.levels[offer.id] + 1}.`;
-          node.innerHTML = `<span class="balatro-joker-icon" aria-hidden="true">${offer.kind === "joker" ? esc(data.icon) : "🪐"}</span><strong>${esc(offer.kind === "joker" ? data.name : data.planet)}</strong><small>${esc(text)}</small><span class="balatro-price">💰${offer.cost}</span>`;
-          describe(node, `offer-${slot}`, { zh: offer.kind === "joker" ? `${data.zh}。${data.text_zh} 价格 ${offer.cost} 元。` : `${data.zh}升级 1 级。基础筹码 +${data.chip_gain}，倍率 +${data.mult_gain}。价格 ${offer.cost} 元。`, en: `${text} Costs $${offer.cost}.` });
+          const text = {
+            zh: offer.kind === "joker" ? data.text_zh : `${data.zh}：基础筹码 +${data.chip_gain}，倍率 +${data.mult_gain}。等级 ${view.levels[offer.id]} → ${view.levels[offer.id] + 1}。`,
+            en: offer.kind === "joker" ? data.en : `${data.name}: +${data.chip_gain} Chips, +${data.mult_gain} Mult. Level ${view.levels[offer.id]} → ${view.levels[offer.id] + 1}.`
+          };
+          node.innerHTML = `<span class="balatro-joker-icon" aria-hidden="true">${offer.kind === "joker" ? esc(data.icon) : "🪐"}</span><strong>${esc(offer.kind === "joker" ? data.name : data.planet)}</strong><small lang="zh-CN">${esc(text.zh)}</small><small lang="en">${esc(text.en)}</small><span class="balatro-price">💰${offer.cost}</span>`;
+          describe(node, `offer-${slot}`, { zh: `${offer.kind === "joker" ? `${data.zh}。` : ""}${text.zh} 价格 ${offer.cost} 元。`, en: `${text.en} Costs $${offer.cost}.` });
           node.addEventListener("click", () => { selectedOffer = selectedOffer === slot ? null : slot; renderShop(); });
         }
         offers.appendChild(node);
@@ -208,7 +221,7 @@
       controls.className = "balatro-inline";
       if (view.is_owner) {
         const type = view.phase === "game_over" ? "play_again" : final ? "confirm_end" : "next_round";
-        controls.appendChild(button(type === "play_again" ? "Play Again" : final ? "Confirm Result" : "Next Round →", () => send({ type }), "advance", true));
+        controls.appendChild(button(type === "play_again" ? "Play Again" : final ? "Confirm Result" : "Open Shop →", () => send({ type }), "advance", true));
       }
       node.appendChild(controls);
     }

@@ -1200,13 +1200,8 @@ function showForestShuffleHeaderActions(show) {
 }
 
 function showForestShuffleHelpModal() {
-  if (!forestShuffleHelpModal) {
-    return;
-  }
-  if (forestShuffleHelpContent) {
-    forestShuffleHelpContent.innerHTML = forestShuffleText().helpHtml;
-  }
-  setModalVisible(forestShuffleHelpModal, true);
+  exitForestShuffleExplainMode();
+  window.obgOpenGameHelp("forest_shuffle", { zh: FOREST_SHUFFLE_COPY.zh.helpHtml, en: FOREST_SHUFFLE_COPY.en.helpHtml });
 }
 
 function closeForestShuffleHelpModal() {

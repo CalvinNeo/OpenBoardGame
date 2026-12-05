@@ -1,0 +1,248 @@
+{
+  "_note": "熵增猫 (Entropy Cats) card data. Provenance for every field is recorded in designs/task215.md §2.",
+  "kitten": {
+    "orange": 25,
+    "black": 25
+  },
+  "dice": {
+    "count": 3,
+    "faces": [
+      "orange",
+      "orange",
+      "orange",
+      "black",
+      "black",
+      "black"
+    ]
+  },
+  "goal": {
+    "levels": [
+      2,
+      3,
+      4
+    ],
+    "patterns": {
+      "2": [
+        [
+          "black",
+          "black"
+        ],
+        [
+          "black",
+          "orange"
+        ],
+        [
+          "orange",
+          "orange"
+        ]
+      ],
+      "3": [
+        [
+          "black",
+          "black",
+          "black"
+        ],
+        [
+          "black",
+          "black",
+          "orange"
+        ],
+        [
+          "black",
+          "orange",
+          "orange"
+        ],
+        [
+          "orange",
+          "orange",
+          "orange"
+        ]
+      ],
+      "4": [
+        [
+          "black",
+          "black",
+          "black",
+          "black"
+        ],
+        [
+          "black",
+          "black",
+          "black",
+          "orange"
+        ],
+        [
+          "black",
+          "black",
+          "orange",
+          "orange"
+        ],
+        [
+          "black",
+          "orange",
+          "orange",
+          "orange"
+        ],
+        [
+          "orange",
+          "orange",
+          "orange",
+          "orange"
+        ]
+      ]
+    },
+    "directions": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "deal": {
+    "2": {
+      "2": 3,
+      "3": 2,
+      "4": 2,
+      "start_bonus": 0
+    },
+    "3": {
+      "2": 3,
+      "3": 2,
+      "4": 2,
+      "start_bonus": 0
+    },
+    "4": {
+      "2": 2,
+      "3": 2,
+      "4": 2,
+      "start_bonus": 1
+    }
+  },
+  "rules": {
+    "reserve_max": 3,
+    "reserve_max_duel": 4,
+    "paw_limit": 2,
+    "swap_per_turn": 1,
+    "item_per_turn": 1,
+    "initial_items": 2
+  },
+  "items": [
+    {
+      "id": "matthew_nest",
+      "name_zh": "马太的猫窝",
+      "name_en": "Matthew's Nest",
+      "kind": "turn_place",
+      "copies": 2,
+      "text_zh": "放置到合法的小猫格上。下一名玩家必须先在这个格子上放一张小猫牌。",
+      "text_en": "Place on a legal kitten cell. The next player must place a kitten card on that cell first."
+    },
+    {
+      "id": "murphy_litter",
+      "name_zh": "墨菲的猫砂盆",
+      "name_en": "Murphy's Litter Box",
+      "kind": "instant",
+      "copies": 2,
+      "text_zh": "任意一名玩家对你使用的下一张道具牌无效。",
+      "text_en": "The next item card another player uses against you has no effect."
+    },
+    {
+      "id": "tesla_collar",
+      "name_zh": "特斯拉的项圈",
+      "name_en": "Tesla's Collar",
+      "kind": "instant",
+      "copies": 2,
+      "text_zh": "在别人的回合里，强行打出你的一张目标牌。",
+      "text_en": "During another player's turn, force out one of your goal cards."
+    },
+    {
+      "id": "galileo_disc",
+      "name_zh": "伽利略的逗猫盘",
+      "name_en": "Galileo's Teaser Disc",
+      "kind": "turn_effect",
+      "copies": 2,
+      "text_zh": "与一名玩家互换一张目标牌。",
+      "text_en": "Swap one goal card with another player."
+    },
+    {
+      "id": "oppenheimer_coil",
+      "name_zh": "奥本海默的线圈",
+      "name_en": "Oppenheimer's Coil",
+      "kind": "turn_effect",
+      "copies": 2,
+      "text_zh": "本回合所有四猫目标牌盖住的格子视为空位，可以在上面放小猫牌。",
+      "text_en": "This turn every cell covered by a four-cat goal card counts as empty, so kitten cards may go on it."
+    },
+    {
+      "id": "faraday_cage",
+      "name_zh": "法拉第的猫笼",
+      "name_en": "Faraday's Cat Cage",
+      "kind": "instant",
+      "copies": 2,
+      "text_zh": "任意一名玩家下一次投骰数量减 1。",
+      "text_en": "A chosen player's next dice roll loses one die."
+    },
+    {
+      "id": "archimedes_crowbar",
+      "name_zh": "阿基米德的撬棍",
+      "name_en": "Archimedes' Crowbar",
+      "kind": "turn_effect",
+      "copies": 2,
+      "text_zh": "拿走任意一名玩家的一张道具牌，本回合可以立即使用。",
+      "text_en": "Take one item card from any player and you may use it this turn."
+    },
+    {
+      "id": "hawking_hole",
+      "name_zh": "霍金的老鼠洞",
+      "name_en": "Hawking's Mouse Hole",
+      "kind": "instant",
+      "copies": 2,
+      "text_zh": "清空任意一名玩家的全部储备小猫，再投骰子补回同样数量。",
+      "text_en": "Clear all of a chosen player's reserve kittens, then roll to refill the same number."
+    },
+    {
+      "id": "occam_razor",
+      "name_zh": "奥卡姆的剃毛刀",
+      "name_en": "Occam's Razor",
+      "kind": "turn_cover",
+      "copies": 2,
+      "text_zh": "覆盖场上一个带猫的格子并消除上面的猫，这个格子变成脚印。",
+      "text_en": "Cover a cell that shows cats and remove them. That cell becomes a paw print."
+    },
+    {
+      "id": "newton_wand",
+      "name_zh": "牛顿的逗猫棒",
+      "name_en": "Newton's Teaser Wand",
+      "kind": "turn_effect",
+      "copies": 3,
+      "text_zh": "本回合放置目标牌时不需要先盖住场上的脚印。",
+      "text_en": "This turn you may place a goal card without covering the paw prints first."
+    },
+    {
+      "id": "skinner_bowl",
+      "name_zh": "斯金纳的猫碗",
+      "name_en": "Skinner's Bowl",
+      "kind": "turn_effect",
+      "copies": 2,
+      "text_zh": "投 1 颗骰子，补 1 张小猫牌到储备。",
+      "text_en": "Roll one die and add one kitten card to your reserve."
+    },
+    {
+      "id": "mendel_can",
+      "name_zh": "孟德尔的猫罐头",
+      "name_en": "Mendel's Cat Food",
+      "kind": "turn_effect",
+      "copies": 2,
+      "text_zh": "把场上一张小猫牌的颜色改成黑猫或橘猫。",
+      "text_en": "Change the colour of one kitten card on the board to black or orange."
+    },
+    {
+      "id": "lomonosov_pad",
+      "name_zh": "罗蒙诺索夫的抓板",
+      "name_en": "Lomonosov's Scratching Post",
+      "kind": "turn_cover",
+      "copies": 2,
+      "text_zh": "覆盖场上任意一个格子，这个格子变成脚印。",
+      "text_en": "Cover any cell on the board. That cell becomes a paw print."
+    }
+  ]
+}

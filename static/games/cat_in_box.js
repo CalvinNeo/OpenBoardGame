@@ -838,13 +838,8 @@ function showCatInBoxHeaderActions(show) {
 }
 
 function showCatInBoxHelpModal() {
-  if (!catInBoxHelpModal) {
-    return;
-  }
-  if (catInBoxHelpContent) {
-    catInBoxHelpContent.innerHTML = CAT_IN_BOX_HELP_TEXT;
-  }
-  setModalVisible(catInBoxHelpModal, true);
+  exitCatInBoxExplainMode();
+  window.obgOpenGameHelp("cat_in_box", { en: CAT_IN_BOX_HELP_TEXT });
 }
 
 function closeCatInBoxHelpModal() {

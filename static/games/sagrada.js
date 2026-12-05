@@ -451,7 +451,7 @@
   };
   $("sagradaSkipBtn")?.addEventListener("click", () => { if (hasAction("end_turn")) send({ type: "end_turn" }); else if (hasAction("skip_die") && chosenDie()) send({ type: "skip_die", die_id: selectedDie }); });
   $("sagradaNextRoundBtn")?.addEventListener("click", () => { if (hasAction("next_round")) send({ type: "next_round" }); });
-  $("sagradaHelpBtn")?.addEventListener("click", () => { setExplainMode(false); $("sagradaHelpContent").innerHTML = help; modal("sagradaHelpModal", true); });
+  $("sagradaHelpBtn")?.addEventListener("click", () => { setExplainMode(false); window.obgOpenGameHelp("sagrada", { en: help }); });
   $("sagradaHelpClose")?.addEventListener("click", () => modal("sagradaHelpModal", false));
   $("sagradaExplainBtn")?.addEventListener("click", () => setExplainMode(!explainMode));
   $("sagradaExplainClose")?.addEventListener("click", () => modal("sagradaExplainModal", false));

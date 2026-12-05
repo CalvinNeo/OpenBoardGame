@@ -55,7 +55,7 @@
 
 - 过关收入为盲注奖励（3/4/5）、每次剩余出牌 1 元和利息。
 - 利息按结算前持有的钱计算，每 5 元得 1 元，上限 5 元。失败不给收入。
-- 每场结束停在结算，保留本手和收入明细。本人点击 Next Round 后才进入商店。
+- 每场结束停在结算，保留本手和收入明细。本人点击 Open Shop 后才进入商店。
 - 商店固定两张未持有的小丑和一张随机行星。行星 3 元，立即让对应牌型升一级。没有消耗品库存。
 - 点商品后原地确认购买，不足钱或小丑满额时禁止确认。出售所得为原价一半向下取整，最低 1 元。
 - 刷新起价 5 元，同店每次加 1，下一商店恢复 5 元。
@@ -105,3 +105,21 @@
 - 全量 Python 回归完成：`python3 -m unittest discover`，5349 项，15 项失败，耗时约 12 分钟。失败分布为 Ark Nova integration 5 项、Ark Nova map5a 1 项、Bomb Busters mission 45 及组合数量 4 项、Marrakech 缺标签 1 项、Halli Galli 4 项。失败均在本次未修改的游戏规则、数据或既有前端契约，未修改无关功能。全量回归启动时游戏自身为 27 项，随后补入的 4 项边界/数值/存档回归均在最终 54 项定向检查中通过。
 - 未在 iOS Safari、Windows 或实体触摸设备运行，未做完整 8 底注人工实玩或机器人胜率测试。
 - **DEV_GUIDE 合规声明**：已针对适用规范实现并完成上述四档布局与交互检查，但公共基线仍有失败以及未覆盖的平台，不宣称全仓零例外或所有验证均通过。
+
+## 2026-12-06 小丑持有区空态说明
+
+- 原 `Your next combination starts in the shop` 是没有持有小丑时的固定占位，并非组合预览或资源加载。它没有说明展示对象与获取时机，且大块虚线框容易让玩家误认为内容未加载。
+- 持有区标题改为 `Your Jokers`，无小丑时显示紧凑的 `No Jokers owned`，分别在出牌、过关结算、商店与终局提示下一步。没有小丑时隐藏没有意义的 `Left → right` 顺序标记，不渲染空卡槽大框。
+- 过关按钮由 `Next Round` 改为 `Open Shop`，仍发送原 `next_round` 行动，保留轮末暂停，不改变规则、收入或商店开启条件。双语 Help 和 Explain 同步说明“这是已持有的小丑，不是扑克牌型预览”，买入后立即展示，售空后恢复提示。
+- 修改文件：`static/games/balatro.html`、`static/games/balatro.css`、`static/games/balatro.js`、`static/game_assets.js`、`static/index.html`、`tests/balatro.browser.cjs`、本文件。资源版本升级为 v2，首页加载器随之升级；保留共享文件中其他游戏正在进行的改动。
+- 验收：Chrome 320/390/1024/1440px 检查无小丑与满持有的出牌、商店、普通结算和终局，中英文 Help、Explain、排序、购买载荷与展示、售空恢复、Escape、触摸、刷新重连和切房返回。空态四档截图目视复核，检查无横向溢出或牌面重叠，Help/Reconnect 同行。截图在忽略目录 `tmp/balatro-ui/empty-*.png`。
+- 检查：前端样式与 Help 合约 13 项，`node --check`、`smoke_load balatro`、Balatro 浏览器回归与 `git diff --check`。UI-only 不运行游戏逻辑或全量套件。
+- 本次修改适用的 DEV_GUIDE 布局与交互要求通过。未实测实体 iOS/Android/Windows，不代表全部游戏验收完成；未提交或部署，不修改线上服务。
+
+## 2026-12-06 商店效果中英同显
+
+- Shop 商品卡直接分行显示中文与英文效果，无需进入 Help 或切换语言。24 种小丑复用目录中的 `text_zh` / `en`，9 种行星显示对应牌型、筹码与倍率升级量、当前等级到下一级。使用语言标签并转义文字，价格与效果保持分区，购买/取消等非游戏 UI 继续为英文。
+- 修改文件：`static/games/balatro.js`、`static/game_assets.js`、`static/index.html`、`tests/balatro.browser.cjs`、本文件。脚本版本升至 v3，同步首页清单缓存版本；无后端、规则或购买流程变更，保留工作区其他改动。
+- Chrome 桌面 / 触摸上下文检查 320、390、1024、1440px，逐批覆盖全部 33 种商品的双语文本、行星等级 3 → 4 和无溢出/重叠，人工复核四档截图（包括较长的小丑效果和行星效果）。沿用原响应式网格，无需新增样式。截图在忽略目录 `tmp/balatro-ui/bilingual-shop-*.png`。
+- 检查：13 项前端样式 / Help 合约、脚本语法、`smoke_load balatro`、Balatro 浏览器回归与本次文件的 `git diff --check`。浏览器另验证小丑/行星中英文 Explain 和价格、原地购买/取消、满槽禁用、Help、Escape、触摸、排序和刷新重连。UI-only 不运行游戏逻辑或全量测试。
+- 本次适用的 DEV_GUIDE 布局与交互验收通过，无新增 UI 例外。收尾时全仓差异检查发现并发改动的 `static/games/cv_life.js:199` 存在末尾多余空行，未修改无关文件。未实测实体 iOS / Android / Windows，不代表全项目验收；未提交或部署。

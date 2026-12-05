@@ -98,13 +98,13 @@
     }
     function showHelp() {
         setExplain(false);
-        openDialog("Help · 灵迹岛", `<p>1–4 位玩家合作扮演岛屿精灵，保护土地与达汉(🛖)，驱逐入侵者。每位玩家选择一个不同精灵，并控制自己的存在(●)、能量(⚡)和法术(🃏)。所有人共同胜负。</p>
+        window.obgOpenGameHelp("spirit_island", { zh: `<p>1–4 位玩家合作扮演岛屿精灵，保护土地与达汉(🛖)，驱逐入侵者。每位玩家选择一个不同精灵，并控制自己的存在(●)、能量(⚡)和法术(🃏)。所有人共同胜负。</p>
             <h3>胜利与失败</h3><p>${explanations.fear}</p><p>任意一位精灵失去岛上全部存在(●)、荒芜(☠️)供应耗尽，或需要探索却无法抽入侵牌时，全队失败。</p>
             <h3>一轮的顺序</h3><ol><li><b>成长(🌱)与出牌(🃏)：</b>${explanations.growth} 支付能量打出法术，各自 Ready。</li><li><b>快速法术(⚡)：</b>${explanations.power}</li><li><b>入侵者：</b>${explanations.invader_plan}</li><li><b>慢速法术(🐢)：</b>结算慢速法术与先天法术。</li><li><b>时间流逝(🌙)：</b>打出的法术进入弃牌，元素与临时效果消失，单位恢复生命；随后全员回顾。</li></ol>
             <h3>地图与单位</h3><p>${explanations.map}</p><p>${explanations.presence}</p><p>${explanations.invaders}</p><p>${explanations.dahan}</p><p>${explanations.blight}</p>
             <h3>范围、目标与元素</h3><p>${explanations.card} 距离从自己的存在或圣地(◎)按相邻土地计算，距离 0 指来源土地本身。聚集将相邻土地单位移入目标；推动将目标单位移到相邻土地。</p><p>${Object.entries(elements).map(([key, value]) => `${elementNames[key]}(${value})`).join("、")}是八种元素。只有满足先天法术阈值，才能使用对应效果；元素不会被消耗。</p>
             <h3>入门模式</h3><p>提供四位低复杂度精灵，前七次学习力量使用各精灵固定成长序列，用尽后从次级或高级牌库抽四留一。支持基础版 74 张力量牌（16 张专属、36 张次级、22 张高级）及基础恐惧牌；取得高级力量须遗忘一张。采用固定示例岛板组合：单人 A，双人 A/C，三人 B/C/D，四人 A/B/C/D。没有对手、剧情、事件、扩展精灵或荒芜卡。原创地图按这些组合连续拼接，土地边界表达相邻关系；点击土地可核对 Adjacent 列表。</p>
-            <h3>操作与回顾</h3><p>${explanations.choice}</p><p>${explanations.confirm}</p><p>${explanations.next} 图标支持鼠标悬停说明，手机轻点后浮动提示会在 3 秒后消失。Help 与 Explain 可随时打开，Esc 关闭对话框或取消选择。</p>`);
+            <h3>操作与回顾</h3><p>${explanations.choice}</p><p>${explanations.confirm}</p><p>${explanations.next} 图标支持鼠标悬停说明，手机轻点后浮动提示会在 3 秒后消失。Help 与 Explain 可随时打开，Esc 关闭对话框或取消选择。</p>` });
     }
     function elementHTML(value) {
         const list = Array.isArray(value) ? value : Object.entries(value || {}).flatMap(([key, amount]) => Array.from({length: amount}, () => key));

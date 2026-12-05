@@ -635,13 +635,8 @@ function showFangNiaoHeaderActions(show) {
 }
 
 function showFangNiaoHelpModal() {
-  if (!fangNiaoHelpModal) {
-    return;
-  }
-  if (fangNiaoHelpContent) {
-    fangNiaoHelpContent.innerHTML = FANG_NIAO_HELP_TEXT;
-  }
-  setModalVisible(fangNiaoHelpModal, true);
+  exitFangNiaoExplainMode();
+  window.obgOpenGameHelp("fang_niao", { en: FANG_NIAO_HELP_TEXT });
 }
 
 function closeFangNiaoHelpModal() {

@@ -63,6 +63,17 @@
 #ticketToRideMap { display:block; width:100%; aspect-ratio:1.92; max-height:min(64vh,640px); touch-action:none;
   user-select:none; cursor:grab; }
 #ticketToRideMap.is-dragging { cursor:grabbing; }
+#ticketToRideMap.ttr-fit { touch-action:pan-y; cursor:default; }
+#ticketToRideMap .ttr-route.is-tunnel .ttr-slot { stroke-dasharray:3 2; stroke-width:1.7; }
+#ticketToRideMap .ttr-ferry-mark { font-size:9px; text-anchor:middle; dominant-baseline:central; pointer-events:none; }
+#ticketToRideMap .ttr-city.is-station-choice { cursor:pointer; }
+#ticketToRideMap .ttr-city.is-station-choice .ttr-city-dot { stroke:#c8792a; stroke-width:4; }
+#ticketToRideMap .ttr-station-marker { stroke:#fff; stroke-width:1.5; pointer-events:none; }
+.ttr-station-tools, .ttr-tunnel-status { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:11px; margin:6px 0; }
+.ttr-station-tools > span { flex:1; overflow-wrap:anywhere; }
+.ttr-station-tools button, .ttr-tunnel-status button { padding:4px 7px; font-size:11px; }
+.ttr-tunnel-status { color:var(--ttr-ink); overflow-wrap:anywhere; }
+.ttr-tunnel-status > span { flex:1; }
 #ticketToRideMap .ttr-route-hit { stroke:transparent; fill:none; cursor:pointer; }
 #ticketToRideMap .ttr-slot { stroke:#7d8894; stroke-width:.9; pointer-events:none; }
 #ticketToRideMap .ttr-route.is-claimable .ttr-slot { stroke:#1d4e6b; stroke-width:1.6; }

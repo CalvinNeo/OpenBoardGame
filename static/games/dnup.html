@@ -1,0 +1,28 @@
+<template data-game-target="dnupHeaderActions" data-game-mode="contents">
+  <button id="dnupHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
+  <button id="dnupExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="dnupPanel" data-game-mode="contents">
+  <div class="dnup-status">
+    <span id="dnupStatusText" class="dnup-status-text" role="status" aria-live="polite" tabindex="0" data-dnup-explain="status" data-dnup-tip-key="status">Waiting to start</span>
+    <span id="dnupRoundInfo" class="dnup-round" tabindex="0" data-dnup-explain="round" data-dnup-tip-key="round">Round —</span>
+  </div>
+  <div id="dnupSummary" class="dnup-summary hidden" data-dnup-explain="summary"></div>
+  <div id="dnupTable" class="dnup-table" aria-label="Play areas"></div>
+  <section id="dnupHandPanel" class="dnup-hand-panel" aria-label="Your hand">
+    <div class="dnup-hand-head">
+      <h3 class="dnup-hand-title">Your hand <span id="dnupHandCount" class="dnup-hand-count" tabindex="0" data-dnup-explain="hand_count" data-dnup-tip-key="hand_count"></span></h3>
+      <div class="dnup-hand-actions">
+        <button id="dnupPlayBtn" type="button" class="dnup-btn dnup-btn-primary" data-dnup-explain="play" disabled>Play</button>
+        <button id="dnupRotateBtn" type="button" class="dnup-btn" data-dnup-explain="rotate" disabled>Rotate hand</button>
+      </div>
+    </div>
+    <div id="dnupHand" class="dnup-hand" data-dnup-explain="hand"></div>
+    <p id="dnupHint" class="dnup-hint"></p>
+  </section>
+  <details id="dnupLogBox" class="dnup-log">
+    <summary data-dnup-explain="log">Recent moves <span id="dnupLogCount"></span></summary>
+    <ol id="dnupLog"></ol>
+  </details>
+  <div id="dnupTooltip" class="dnup-tooltip hidden" role="tooltip"></div>
+</template>
