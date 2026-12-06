@@ -68,12 +68,12 @@ const AIDIXIT_HELP_CONFIG = {
       html: {
         zh: "<p>投票阶段所有人都能看到打乱后的牌面，讲述者(🗣️)不参与投票，其他每个人都必须投出一票。</p>"
           + "<p>你不能投给自己交上去的那张牌，那张牌会带着 Yours(🔹) 标记，系统会直接拒绝这样的投票。</p>"
-          + "<p>投票是公开的，每张牌下方会直接列出投给它的玩家名字，所以你能看着别人的选择再决定自己要投谁。</p>"
-          + "<p>票投出去之后不能更改，等最后一个人投完，本轮立刻结算并把结果展示在 Last Round(📜) 里。</p>",
+          + "<p>投票过程保密，只显示已经收到多少票，不显示每张牌的票数或投票者。所有人投完后才在 Last Round(📜) 里揭晓结果。</p>"
+          + "<p>票投出去之后不能更改，等最后一个人投完，本轮立刻结算。Last Round(📜) 中每张画左下角的 Played by 标注出牌者，画面下方的姓名胶囊则是投给这张画的人。</p>",
         en: "<p>During voting everyone sees the shuffled cards. The Storyteller(🗣️) does not vote, while every other player has to cast exactly one vote.</p>"
           + "<p>You may not vote for the card you submitted yourself. That card carries the Yours(🔹) mark and the system rejects such a vote outright.</p>"
-          + "<p>Votes are public. The names listed under each card are the players who voted for it, so you can watch other choices before making your own.</p>"
-          + "<p>A vote cannot be changed once it is cast, and the round settles the moment the last player votes, with the result shown under Last Round(📜).</p>"
+          + "<p>Votes stay secret while voting is in progress. Only the total number of votes cast is shown, not each card's vote count or voters. Results are revealed in Last Round(📜) once everyone has voted.</p>"
+          + "<p>A vote cannot be changed once it is cast, and the round settles the moment the last player votes. In Last Round(📜), Played by at the bottom left of each picture identifies who submitted it, while the name pills below list its voters.</p>"
       }
     },
     {
@@ -110,13 +110,14 @@ const AIDIXIT_EXPLAIN = {
   clue_input: { zh: "在这里写下你的线索，可以是单词、句子或者一个梗，只有轮到你当讲述者(🗣️)时才能输入。", en: "Write your clue here. It can be a word, a sentence, or an inside joke, and only the Storyteller(🗣️) may type in it." },
   hand: { zh: "你的手牌，每轮结束时会被补回 6 张。", en: "Your hand, which is refilled to 6 cards at the end of every round." },
   hand_card: { zh: "一张手牌。点它会盖上一层确认蒙版，在蒙版上选 Play Card(🃏) 或 Tell Story(🗣️) 才真正出牌。", en: "One hand card. Tapping it lays a confirmation shade over the card, and you commit with Play Card(🃏) or Tell Story(🗣️) on that shade." },
-  pool: { zh: "本轮所有玩家交上来的牌，打乱后一起亮在这里。", en: "Every card submitted this round, shuffled and revealed together." },
+  pool: { zh: "本轮所有玩家交上来的牌，打乱后一起亮在这里。投票期间只显示总进度，各牌票数和投票者在所有人投完后才揭晓。", en: "Every card submitted this round, shuffled and revealed together. Only overall voting progress is shown until everyone has voted, when each card's vote count and voters are revealed." },
   pool_card: { zh: "一张候选牌。点它会盖上确认蒙版，在蒙版上按 Vote(🗳️) 才真正投票。", en: "One candidate card. Tapping it lays a confirmation shade over the card, and you commit with Vote(🗳️) on that shade." },
   zoom: { zh: "放大镜 Zoom(🔍)按钮，点开可以看清这张牌的细节。", en: "The Zoom(🔍) button opens a larger view so you can study the card." },
   vote_count: { zh: "这张牌收到的票数。", en: "How many votes this card received." },
   story_badge: { zh: "Story 标记，表示这张牌就是讲述者(🗣️)出的那张。", en: "The Story badge marks the card the Storyteller(🗣️) actually played." },
   own_card: { zh: "Yours(🔹) 标记，表示这张牌是你自己交上去的，你不能投它。", en: "The Yours(🔹) mark shows this is the card you submitted yourself, and you may not vote for it." },
-  result_card: { zh: "上一轮的一张牌，右上角的数字是它得到的票数，左上角的 Story(👑) 表示它就是讲述者的牌，下方列出投给它的玩家。", en: "One card from last round. The number at the top right is its vote count, the Story(👑) mark at the top left means it was the storyteller's card, and the voters are listed underneath." },
+  result_card: { zh: "上一轮的一张牌，右上角的数字是它得到的票数，左上角的 Story(👑) 表示它就是讲述者的牌。左下角的 Played by 标注出牌者，画面下方的姓名胶囊列出投给它的玩家。", en: "One card from last round. The number at the top right is its vote count, and the Story(👑) mark at the top left identifies the storyteller's card. Played by at the bottom left names the player who submitted it, while the name pills below list its voters." },
+  card_owner: { zh: "Played by 后的玩家是这张画的出牌者，不是投票者。左边的色条是该玩家的专属颜色。出牌者只在本轮全部投票结束后公开。", en: "Played by identifies the player who submitted this picture, not a voter. The stripe uses that player's colour. Owners are revealed only after everyone has voted." },
   voters: { zh: "投给这张牌的玩家，直接写出名字，名字前面的圆点是他专属的颜色。", en: "The players who voted for this card, listed by name. The dot in front of a name is that player's own colour." },
   round_notice: { zh: "上一轮的结算记录，点标题可以折叠或者展开，会一直保留到本轮结束。", en: "The scoring summary of the previous round. Tap the header to collapse or expand it. It is kept until the current round ends." },
   round_result: { zh: "上一轮的结果，包括结算类型、讲述者、线索以及猜中的人。", en: "Last round's outcome, including the scoring case, the storyteller, the clue, and who guessed correctly." },
@@ -151,6 +152,7 @@ function showAidixitHeaderActions(show) {
   if (!show) {
     aidixitExplainWidget?.exit();
     closeAidixitZoom();
+    hideAidixitOwnerTooltip();
   }
 }
 
@@ -212,6 +214,8 @@ const aidixitDiscardCountLabel = document.getElementById("aidixitDiscardCount");
 const aidixitZoomModal = document.getElementById("aidixitZoomModal");
 const aidixitZoomCloseBtn = document.getElementById("aidixitZoomCloseBtn");
 const aidixitZoomImage = document.getElementById("aidixitZoomImage");
+const aidixitOwnerTooltip = document.getElementById("aidixitOwnerTooltip");
+let aidixitOwnerTooltipTimer = null;
 
 function updateAidixitDeckRow() {
   const showRow = currentRoomState && currentGameType === "aidixit" && currentRoomState.status === "lobby";
@@ -535,6 +539,23 @@ function createAidixitCardElement(card, options = {}) {
   frame.appendChild(img);
   wrapper.appendChild(frame);
 
+  if (options.owner) {
+    const owner = document.createElement("div");
+    owner.className = "aidixit-card-owner";
+    owner.dataset.aidixitExplain = "card_owner";
+    owner.dataset.playerId = options.owner.player_id || "";
+    owner.style.borderLeftColor = options.owner.color || "#9ca3af";
+    owner.textContent = `Played by ${options.owner.name || "Unknown"}`;
+    owner.setAttribute("aria-describedby", "aidixitOwnerTooltip");
+    owner.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "touch") showAidixitOwnerTooltip(owner);
+    });
+    owner.addEventListener("pointerleave", (event) => {
+      if (event.pointerType !== "touch") hideAidixitOwnerTooltip();
+    });
+    owner.addEventListener("click", () => showAidixitOwnerTooltip(owner));
+    frame.appendChild(owner);
+  }
   if (Array.isArray(options.votes) && options.votes.length) {
     wrapper.appendChild(buildAidixitVoters(options.votes));
   }
@@ -542,6 +563,28 @@ function createAidixitCardElement(card, options = {}) {
     wrapper.addEventListener("click", () => options.onSelect(wrapper, cardId));
   }
   return wrapper;
+}
+
+function hideAidixitOwnerTooltip() {
+  window.clearTimeout(aidixitOwnerTooltipTimer);
+  if (!aidixitOwnerTooltip) return;
+  aidixitOwnerTooltip.hidePopover?.();
+  aidixitOwnerTooltip.classList.add("hidden");
+}
+
+function showAidixitOwnerTooltip(owner) {
+  if (!aidixitOwnerTooltip || aidixitExplainWidget?.isActive()) return;
+  hideAidixitOwnerTooltip();
+  const language = typeof window.obgHelpLang === "function" ? window.obgHelpLang() : "en";
+  const description = AIDIXIT_EXPLAIN.card_owner[language] || AIDIXIT_EXPLAIN.card_owner.en;
+  aidixitOwnerTooltip.textContent = `${owner.textContent}. ${description}`;
+  aidixitOwnerTooltip.classList.remove("hidden");
+  aidixitOwnerTooltip.showPopover?.();
+  const anchor = owner.getBoundingClientRect();
+  const bounds = aidixitOwnerTooltip.getBoundingClientRect();
+  aidixitOwnerTooltip.style.left = `${Math.max(8, Math.min(anchor.left, window.innerWidth - bounds.width - 8))}px`;
+  aidixitOwnerTooltip.style.top = `${Math.max(8, Math.min(anchor.bottom + 6, window.innerHeight - bounds.height - 8))}px`;
+  aidixitOwnerTooltipTimer = window.setTimeout(hideAidixitOwnerTooltip, 3000);
 }
 
 function buildAidixitBadge(className, explainKey, text) {
@@ -743,9 +786,8 @@ function renderAidixitPool(view) {
     return;
   }
   const pool = Array.isArray(view.pool_cards) ? view.pool_cards : [];
-  const votesByCard = view.votes_by_card || {};
   const mine = aidixitIsStoryteller(view);
-  const cast = Object.values(votesByCard).reduce((total, list) => total + (list?.length || 0), 0);
+  const cast = view.votes_cast || 0;
   const expected = Math.max(0, (view.players?.length || 1) - 1);
   if (aidixitPoolNote) {
     const progress = `${cast}/${expected} votes in`;
@@ -764,7 +806,6 @@ function renderAidixitPool(view) {
       mine: isOwn,
       zoomable: true,
       explain: "pool_card",
-      votes: votesByCard[cardId] || [],
       onSelect: canAct
         ? (element, id) => selectAidixitCard(element, id, "vote")
         : null,
@@ -774,6 +815,7 @@ function renderAidixitPool(view) {
 }
 
 function renderAidixitResult(view) {
+  hideAidixitOwnerTooltip();
   if (!aidixitRoundNotice || !aidixitRoundNoticeBody) {
     return;
   }
@@ -857,12 +899,16 @@ function renderAidixitResult(view) {
     }
     cardIds.forEach((cardId) => {
       const count = voteCounts[cardId];
+      const ownerId = result.card_owners?.[cardId]
+        || (cardId === result.story_card ? result.storyteller_id : null);
+      const owner = (view.players || []).find((player) => player.player_id === ownerId);
       const cardEl = createAidixitCardElement({ card_id: cardId, image_url: aidixitCardUrl(cardId) }, {
         locked: true,
         story: cardId === result.story_card,
         count: typeof count === "number" ? count : 0,
         zoomable: true,
         explain: "result_card",
+        owner: owner || { player_id: ownerId, name: "Unknown" },
         votes: votesByCard[cardId] || [],
       });
       aidixitRoundNoticeCards.appendChild(cardEl);
@@ -1134,6 +1180,7 @@ function renderAidixitView() {
 }
 
 function clearAidixitState() {
+  hideAidixitOwnerTooltip();
   currentAidixitView = null;
   clearAidixitSelection();
   if (aidixitPrompt) aidixitPrompt.textContent = "-";
@@ -1288,6 +1335,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") {
     return;
   }
+  hideAidixitOwnerTooltip();
   if (aidixitZoomModal && !aidixitZoomModal.classList.contains("hidden")) {
     closeAidixitZoom();
     return;

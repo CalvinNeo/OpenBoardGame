@@ -57,6 +57,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "mall_of_horror": ("ameritrash", "bluffing"),
     "gloomhaven": ("ameritrash", "cooperative", "euro"),
     "the_crew": ("cooperative", "trick_taking", "puzzle"),
+    "sky_team": ("cooperative", "push_your_luck", "puzzle"),
     "maskmen": ("filler", "trick_taking"),
     "startups": ("filler", "euro", "bluffing"),
     "natsumemo": ("filler", "bluffing", "push_your_luck"),

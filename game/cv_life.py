@@ -11,7 +11,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from jsonschema import Draft7Validator
+from jsonschema import Draft7Validator, validators
 
 
 CATALOG = json.loads((Path(__file__).parent / "assets/cv_life/cards.json").read_text(encoding="utf-8"))
@@ -30,6 +30,22 @@ BASE_THROWS = 3
 TRACK_SIZE = 5
 SET_SCORE = (0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55)
 BICYCLE_ID = next(card["id"] for card in CARDS.values() if card.get("starting_player"))
+CATALOG_PATH = Path(__file__).parent / "assets/cv_life/cards.json"
+_CATALOG_MTIME = CATALOG_PATH.stat().st_mtime
+
+
+def _refresh_catalog() -> None:
+    """Reload card data when the file changed, so new games need no server restart."""
+    global CATALOG, CARDS, GOALS, DECK_CARDS, BICYCLE_ID, _CATALOG_MTIME
+    mtime = CATALOG_PATH.stat().st_mtime
+    if mtime == _CATALOG_MTIME:
+        return
+    catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    cards = {card["id"]: card for card in catalog["cards"]}
+    goals = {goal["id"]: goal for goal in catalog["goals"]}
+    decks = {deck: list(ids) for deck, ids in catalog["decks"].items()}
+    bicycle = next(card["id"] for card in cards.values() if card.get("starting_player"))
+    CATALOG, CARDS, GOALS, DECK_CARDS, BICYCLE_ID, _CATALOG_MTIME = catalog, cards, goals, decks, bicycle, mtime
 
 CONFIG_SCHEMA = {"type": "object", "properties": {}, "additionalProperties": False}
 ACTION_SCHEMA = {
@@ -54,8 +70,19 @@ ACTION_SCHEMA = {
     },
     "required": ["type", "step"],
     "additionalProperties": False,
+    "allOf": [
+        {"if": {"properties": {"type": {"const": action_type}}}, "then": {"required": fields}}
+        for action_type, fields in {
+            "draft_pick": ["card"], "reroll": ["dice"], "play_hand": ["card"],
+            "buy": ["slot"], "convert": ["card", "from", "to", "count"],
+            "neighbor_symbol": ["neighbor", "symbol"], "discard": ["kind"], "social_take": ["slot"],
+        }.items()
+    ],
 }
-_ACTION_VALIDATOR = Draft7Validator(ACTION_SCHEMA)
+_ACTION_VALIDATOR = validators.extend(
+    Draft7Validator,
+    type_checker=Draft7Validator.TYPE_CHECKER.redefine("integer", lambda checker, value: type(value) is int),
+)(ACTION_SCHEMA)
 _CONFIG_VALIDATOR = Draft7Validator(CONFIG_SCHEMA)
 
 SYMBOL_NAMES = {
@@ -653,6 +680,7 @@ class CvLifeGame:
 
     @staticmethod
     def init_game(config: Optional[Dict], players: List[Dict]) -> Dict:
+        _refresh_catalog()
         config = {} if config is None else config
         if not _CONFIG_VALIDATOR.is_valid(config):
             raise ValueError("invalid CV configuration")
@@ -823,9 +851,13 @@ class CvLifeGame:
             if error:
                 return [], error
         elif kind == "end_buy":
-            turn["misfortunes"] = turn["bad_luck"] // 3
-            if turn["misfortunes"] > 0 and (any(player["stacks"].values())
-                                            or any((CARDS[c].get("event") or {}).get("insurance") for c in player["hand"])):
+            misfortunes = turn["bad_luck"] // 3
+            covered = min(turn["insurance"], misfortunes)
+            turn["insurance"] -= covered
+            turn["misfortunes"] = misfortunes - covered
+            if covered:
+                _log(state, f"{_name(state, player_id)} 的人寿保险抵消 {covered} 次不幸。")
+            if turn["misfortunes"] > 0 and any(player["stacks"].values()):
                 state["phase"] = "misfortune"
                 _log(state, f"{_name(state, player_id)} 遭遇不幸：每 3 个厄运必须弃掉 1 张生效卡。")
             else:
@@ -850,22 +882,25 @@ class CvLifeGame:
         finished = state["game_over"] or state["phase"] == "game_over"
         own = state["players"].get(viewer_id)
         turn = state["turn"]
-        visible: Dict[int, Dict] = {}
-        for card_id in state["track"]:
-            if card_id is not None:
-                visible[card_id] = _public_card(card_id)
+        public_cards = {card_id for card_id in state["track"] if card_id is not None}
         for player in state["players"].values():
             for stack in player["stacks"].values():
-                for card_id in stack:
-                    visible[card_id] = _public_card(card_id)
+                public_cards.update(stack)
         if own is not None:
-            for card_id in own["hand"]:
-                visible[card_id] = _public_card(card_id)
-        if state["phase"] == "draft":
-            for player_id, options in state["draft"]["options"].items():
-                if player_id == viewer_id:
-                    for card_id in options:
-                        visible[card_id] = _public_card(card_id)
+            public_cards.update(own["hand"])
+            if state["phase"] == "draft":
+                public_cards.update(state["draft"]["options"][viewer_id])
+        if turn is not None:
+            public_cards.update(item["card"] for item in turn["bought"])
+            public_cards.update(turn["played"])
+        summaries = list(state.get("history", []))
+        if state["round_summary"] is not None:
+            summaries.append(state["round_summary"])
+        public_events = list(state["round_events"])
+        for summary in summaries:
+            public_events.extend(summary["events"])
+        public_cards.update(entry["card"] for entry in public_events if entry.get("card") is not None)
+        visible = {card_id: _public_card(card_id) for card_id in sorted(public_cards)}
         players = []
         for player_id in state["turn_order"]:
             player = state["players"][player_id]
@@ -903,17 +938,20 @@ class CvLifeGame:
             "draft": ({"step": state["draft"]["step"], "picked": list(state["draft"]["picked"])}
                       if state["phase"] == "draft" else None),
         }
-        if own is not None and turn is not None:
+        if turn is not None:
+            actor = state["players"][state["current_turn"]]
             view["turn"] = {
                 "pool": copy.deepcopy(turn["pool"]), "dice": copy.deepcopy(turn["dice"]),
                 "throws_left": turn["throws_left"], "rolled": turn["rolled"],
                 "bought": copy.deepcopy(turn["bought"]), "played": list(turn["played"]),
-                "discounts": _discounts_for(own, turn), "bad_luck": turn["bad_luck"],
+                "discounts": _discounts_for(actor, turn), "bad_luck": turn["bad_luck"],
                 "misfortunes": turn["misfortunes"], "insurance": turn["insurance"],
                 "psychotherapy": turn["psychotherapy"],
-                "slots": _slot_info(state, own, turn) if state["phase"] == "buy" else [],
-                "hand_info": _hand_info(state, own, turn),
-                "abilities": _ability_info(state, own, turn) if state["phase"] == "buy" else [],
+                "can_reroll_badluck": not turn["psychotherapy"] and any(
+                    CARDS[card_id]["effect"].get("reroll_badluck") for card_id in _active_cards(actor)),
+                "slots": _slot_info(state, actor, turn) if state["phase"] in ("roll", "buy") else [],
+                "hand_info": _hand_info(state, actor, turn) if actor is own else [],
+                "abilities": _ability_info(state, actor, turn) if state["phase"] == "buy" else [],
             }
         goals = {goal_id: _public_goal(goal_id) for goal_id in state["public_goals"]}
         for player in state["players"].values():
@@ -972,20 +1010,20 @@ def _apply_play_hand(state: Dict, player: Dict, turn: Dict, card_id: int) -> Opt
     if event.get("discount"):
         turn["discounts"].append(event["discount"])
     if event.get("insurance"):
-        turn["insurance"] += 1
         if state["phase"] == "misfortune":
             turn["misfortunes"] -= 1
             _log(state, f"{_name(state, state['current_turn'])} 打出{_card_title(card_id)}，抵消一次不幸。")
             if turn["misfortunes"] <= 0 or not any(player["stacks"].values()):
                 _finish_turn(state, state["current_turn"])
             return None
+        turn["insurance"] += 1
     _log(state, f"{_name(state, state['current_turn'])} 打出{_card_title(card_id)}。")
     return None
 
 
 def _apply_buy(state: Dict, player: Dict, turn: Dict, action: Dict) -> Optional[str]:
     slot = action["slot"]
-    if slot >= len(state["track"]):
+    if slot >= len(state["track"]) or state["track"][slot] is None:
         return "no card in that slot"
     card_id = state["track"][slot]
     card = CARDS[card_id]
@@ -1000,6 +1038,8 @@ def _apply_buy(state: Dict, player: Dict, turn: Dict, action: Dict) -> Optional[
             return "choose a card type for this card"
         if _take_condition(player, card, chosen) is not None:
             return _take_condition(player, card, chosen)
+    elif chosen is not None:
+        return "event cards cannot be placed in a CV stack"
     elif _take_condition(player, card, None) is not None:
         return _take_condition(player, card, None)
     under = action.get("under")
@@ -1042,6 +1082,8 @@ def _apply_convert(state: Dict, player: Dict, turn: Dict, action: Dict) -> Optio
             key = f"{card_id}:{index}"
             if entry.get("once") and turn["abilities"].get(key):
                 return "this ability is already used this turn"
+            if entry.get("once") and count != 1:
+                return "this ability converts only one symbol per turn"
             matches = [item for item in turn["pool"] if item["sym"] == source][:count]
             if len(matches) < count:
                 return "not enough symbols to convert"
@@ -1092,12 +1134,14 @@ def _apply_social_take(state: Dict, player: Dict, action: Dict) -> Optional[str]
             return "choose a card type for this card"
         if _take_condition(player, card, chosen) is not None:
             return _take_condition(player, card, chosen)
+    elif chosen is not None:
+        return "event cards cannot be placed in a CV stack"
     under = action.get("under")
     if under is not None:
         if chosen not in FLEX_TYPES or under not in player["stacks"][chosen]:
             return "that card is not in the chosen stack"
     state["track"][slot] = None
-    state["social"]["queue"].pop(0)
+    player_id = state["social"]["queue"].pop(0)
     if card["types"] == ["event"]:
         player["hand"].append(card_id)
     else:
@@ -1108,6 +1152,6 @@ def _apply_social_take(state: Dict, player: Dict, action: Dict) -> Optional[str]
             stack.append(card_id)
         if chosen == "work" and card["effect"].get("no_more_work"):
             player["no_more_work"] = True
-    _log(state, f"{_name(state, state['current_turn'])} 获得社会援助，免费取得{_card_title(card_id)}。")
-    _record(state, state["current_turn"], "social", card_id)
+    _log(state, f"{_name(state, player_id)} 获得社会援助，免费取得{_card_title(card_id)}。")
+    _record(state, player_id, "social", card_id)
     return None

@@ -107,3 +107,23 @@ Select Game 中标记 🤖（已加入 `STRATEGIC_AI_GAME_IDS`）。
 ## 并行提交说明
 
 本任务进行期间，另一会话的提交 53caf19c（new games with m4）卷入了本任务的中间版本，其中 game/assets/cv_life/cards.json 是带占位卡的临时卡表。工作区当前的文件已是正式数据（git status 显示该文件为已修改），需要提交工作区改动才会覆盖仓库里的占位版本。
+
+## 2026-12-06 排查与修复
+
+- 保留原有已暂存与未跟踪的本地修改，未创建提交或分支。本次修改 `game/cv_life.py`、`game/cv_life_ai.py`、`static/games/cv_life.js`、`static/game_assets.js`、`static/index.html`、`tests/test_cv_life.py`，新增 `tests/cv_life.browser.cjs`，并更新本文件；未修改卡表和游戏 CSS。
+- 动作校验：按动作要求 `card / dice / slot / kind / from / to / count / neighbor / symbol` 等必要字段，拒绝非 Python 整数的索引，避免缺字段和 `0.0` 索引导致服务端异常。购买已取走的牌轨位置、给事件卡指定履历类型时，在扣费或改动状态前返回错误。
+- 人寿保险：掷骰或购牌阶段提前打出的保险会在不幸结算时抵消对应次数，一张仅抵消一次。没有履历牌时直接结束不幸，不会因为手中有保险而被迫消耗它。
+- 特殊能力：魔术师与环球旅行的每回合一次能力只能转换一个符号，不能用大于一的 `count` 绕过限制。公开视图增加 `can_reroll_badluck`，前端和机器人在心理治疗可用时可以选中冻结的厄运骰，用过后恢复冻结限制，Explain 和提示同步说明例外。
+- 公开视图：补齐已购但尚未放入履历的牌、本回合已打出的牌，以及当前轮和历史小结引用的卡牌，防止购牌区、已打出区与轮末小结缺牌。其他玩家和观战者可以看到当前行动者的骰子、符号池与公开操作，折扣、费用与能力按行动者计算；未公开的童年手牌、秘密目标和其他玩家的 `hand_info` 保持隐藏。
+- 社会援助：日志与轮末小结记录实际领取者，而非刚结束回合的人。牌轨区域提供 `Skip`，即使所有卡牌均不满足取得条件，也能放弃援助继续游戏。保险快捷入口使用与手牌一致的确认面板，非行动者不能在手牌详情中误发出牌请求。
+- 机器人：掷骰阶段也提供牌轨费用，机器人不再因为费用列表为空而盲目重掷所有基础符号；可以正确保留购牌所需骰面并使用心理治疗。
+
+### 验证与 UI 验收
+
+- `python3 -m unittest tests.test_cv_life tests.test_frontend_style_assets tests.test_help_contract`：66 项检查完成，无失败，其中 3 项为其他游戏的已有 Explain 合约跳过。CV 自身 50 项测试通过，覆盖错误动作不改变状态、保险、转换次数、社会援助、公开信息与隐私、轮末卡牌和机器人行为。
+- 额外运行 2 / 3 / 4 人各 40 个种子的机器人完整对局，共 120 局全部完成，无非法动作或无合法行动的死局。
+- `node --check static/games/cv_life.js`、`node --check static/game_assets.js`、`node --check tests/cv_life.browser.cjs`、`node scripts/smoke_load.cjs cv_life` 与 `git diff --check` 通过。
+- 浏览器运行：`ROOM_TEST_URL=http://127.0.0.1:8798 PLAYWRIGHT_MODULE=<已有 Playwright 安装目录> node tests/cv_life.browser.cjs`。真实 Socket.IO 双人开局、两步童年轮抽、掷骰、可支付时购牌、轮末等待全员确认、进入第二轮及刷新重连通过。服务器存储隔离在忽略目录 `tmp/cv-review/data/`，未使用现有运行存档。
+- Chrome 桌面 / 触屏上下文覆盖 320、390、1024、1440px：检查掷骰、购牌、保险确认、社会援助、对手 / 观战视图、轮末与终局。无页面横向滚动、内容越界或相邻控件重叠，Help 与 Reconnect 保持同行。四档截图人工复核，位于忽略目录 `tmp/cv-review/browser/`。
+- 心理治疗的可选 / 已使用 / 无卡三种状态、保险确认负载、援助 Skip、已购 / 已打出卡牌、轮末 / 终局等待按钮、Help 中英与全部章节、Explain 含禁用按钮、Escape、鼠标提示、触屏提示替换及三秒自动消失通过，浏览器无 JavaScript 异常。
+- 本次相关 DEV_GUIDE 布局、交互、懒加载和验收条目已检查，无新增商业素材或布局例外。未实测实体 iOS / Android、Windows 字体、其余游戏与全项目套件，不宣称全项目或所有设备完整验收。原有「数据存疑与推定」仍待实物核对，本次不凭推测修改卡牌数据。

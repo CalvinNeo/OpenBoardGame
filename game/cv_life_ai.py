@@ -246,7 +246,7 @@ def _reroll_action(view: Dict) -> Optional[Dict]:
     reroll = []
     for index, die in enumerate(turn["dice"]):
         symbol = die["sym"]
-        if symbol == "B" and die["frozen"]:
+        if symbol == "B" and die["frozen"] and not turn.get("can_reroll_badluck"):
             keep[symbol] += 1
             continue
         if symbol in wanted and wanted[symbol] > keep[symbol]:

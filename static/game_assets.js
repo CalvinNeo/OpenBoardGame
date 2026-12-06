@@ -1,8 +1,8 @@
 // Game assets are fetched only when entering that game. Keep URLs versioned when assets change.
 const GAME_ASSETS = {
   "cv_life": {
-    "scripts": ["/static/games/cv_life.js?v=3"],
-    "styles": ["/static/games/cv_life.css?v=2"],
+    "scripts": ["/static/games/cv_life.js?v=5"],
+    "styles": ["/static/games/cv_life.css?v=3"],
     "markup": "/static/games/cv_life.html?v=1",
     "panel": "cvLifePanel",
     "panelTitle": "📄 人生履历",
@@ -53,9 +53,9 @@ const GAME_ASSETS = {
     "panel": "coupPanel", "panelTitle": "政变", "header": "showCoupHeaderActions"
   },
   "heat": {
-    "scripts": ["/static/games/heat.js?v=5"],
-    "styles": ["/static/games/heat.css?v=5"],
-    "markup": "/static/games/heat.html?v=5",
+    "scripts": ["/static/games/heat.js?v=6"],
+    "styles": ["/static/games/heat.css?v=6"],
+    "markup": "/static/games/heat.html?v=6",
     "panel": "heatPanel",
     "panelTitle": "🏎️ 热力狂飙 · HEAT",
     "header": "showHeatHeaderActions"
@@ -458,12 +458,14 @@ const GAME_ASSETS = {
   },
   "draw_guess": {
     "scripts": [
-      "/static/games/draw_guess.js?v=app_v4_h1"
+      "/static/games/draw_guess.js?v=app_v5"
     ],
     "styles": [],
     "panel": "drawGuessPanel",
-    "markup": "/static/games/draw_guess.html?v=1_h1",
-    "styleFragments": "/static/games/draw_guess.css?v=1"
+    "markup": "/static/games/draw_guess.html?v=2",
+    "styleFragments": "/static/games/draw_guess.css?v=2",
+    "header": "showDrawGuessHeaderActions",
+    "panelTitle": "🎨 Draw & Guess"
   },
   "cyber_pictures": {
     "scripts": [
@@ -638,15 +640,15 @@ const GAME_ASSETS = {
   },
   "aidixit": {
     "scripts": [
-      "/static/games/aidixit.js?v=app_v4_h6"
+      "/static/games/aidixit.js?v=app_v4_h8"
     ],
     "styles": [
-      "/static/games/aidixit.css?v=6"
+      "/static/games/aidixit.css?v=7"
     ],
     "panel": "aidixitPanel",
     "panelTitle": "🖼️ AI 画物语",
     "header": "showAidixitHeaderActions",
-    "markup": "/static/games/aidixit.html?v=2_h5"
+    "markup": "/static/games/aidixit.html?v=2_h6"
   },
   "hanabi": {
     "scripts": [
@@ -1490,8 +1492,8 @@ const GAME_ASSETS = {
     "header": "showTrioHeaderActions"
   },
   "entropy_cats": {
-    "scripts": ["/static/games/entropy_cats.js?v=1"],
-    "styles": ["/static/games/entropy_cats.css?v=1"],
+    "scripts": ["/static/games/entropy_cats.js?v=2"],
+    "styles": ["/static/games/entropy_cats.css?v=2"],
     "markup": "/static/games/entropy_cats.html?v=1",
     "panel": "entropyCatsPanel",
     "panelTitle": "🐈 熵增猫",
@@ -1576,6 +1578,14 @@ const GAME_ASSETS = {
     "panel": "forNorthwoodPanel",
     "panelTitle": "🌲 For Northwood!",
     "header": "showForNorthwoodHeaderActions"
+  },
+  "sky_team": {
+    "scripts": ["/static/games/sky_team.js?v=2"],
+    "styles": ["/static/games/sky_team.css?v=3"],
+    "markup": "/static/games/sky_team.html?v=1",
+    "panel": "skyTeamPanel",
+    "panelTitle": "✈️ 天合小队 · Sky Team",
+    "header": "showSkyTeamHeaderActions"
   }
 };
 

@@ -329,6 +329,9 @@ def _end_round(state: Dict) -> None:
     last_result = _score_round(state)
     last_result["pool_cards"] = list(state.get("pool_cards", []))
     last_result["votes_by_card"] = _build_votes_by_card(state)
+    last_result["card_owners"] = {
+        card_id: player_id for player_id, card_id in state.get("submissions", {}).items()
+    }
     state["last_result"] = last_result
     state["discard"].extend(state.get("pool_cards", []))
     state["pool_cards"] = []
@@ -510,9 +513,6 @@ class AiDixitGame:
         pool_cards: List[Dict] = []
         if state.get("phase") == "vote":
             pool_cards = [_card_ref(card_id) for card_id in state.get("pool_cards", [])]
-            votes_by_card = _build_votes_by_card(state)
-        else:
-            votes_by_card = {}
 
         return {
             "game_id": AiDixitGame.game_id,
@@ -529,7 +529,8 @@ class AiDixitGame:
             "your_submission": state.get("submissions", {}).get(viewer_id),
             "vote_card_id": state.get("votes", {}).get(viewer_id),
             "pool_cards": pool_cards,
-            "votes_by_card": votes_by_card,
+            "votes_cast": len(state.get("votes", {})),
+            "votes_by_card": {},
             "target_score": state.get("config", {}).get("target_score"),
             "deck_count": len(state.get("deck", [])),
             "discard_count": len(state.get("discard", [])),

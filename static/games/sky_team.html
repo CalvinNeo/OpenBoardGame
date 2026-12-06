@@ -1,0 +1,43 @@
+<template data-game-target="skyTeamConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Sky Team</div>
+  <div class="st-config-row">
+    <label class="st-config-label" for="skyTeamScenario">Airport</label>
+    <select id="skyTeamScenario"></select>
+  </div>
+  <div id="skyTeamScenarioInfo" class="st-config-info hint"></div>
+  <div class="st-config-row">
+    <label class="st-config-label" for="skyTeamPilotSeat">Pilot</label>
+    <select id="skyTeamPilotSeat">
+      <option value="0">Seat 1 flies as Pilot</option>
+      <option value="1">Seat 2 flies as Pilot</option>
+    </select>
+  </div>
+  <div id="skyTeamAbilityBox" class="st-config-abilities"></div>
+  <p class="hint">Two players only. Add an AI partner in Room Control to fly alone.</p>
+</template>
+<template data-game-target="skyTeamHeaderActions" data-game-mode="contents">
+  <button id="skyTeamHelpBtn" type="button">Help</button>
+  <button id="skyTeamExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="skyTeamPanel" data-game-mode="contents">
+  <div id="skyTeamLobby" class="st-lobby" data-sky-team-explain="lobby">
+    <p class="st-lobby-tag">SILENT DICE, SHARED LANDING</p>
+    <h3>Sky Team</h3>
+    <p>Two pilots, seven rounds, no talking once the dice are rolled.</p>
+    <p>Pick an airport in Room Control, then press Start.</p>
+  </div>
+  <div id="skyTeamTable" class="st-table hidden" data-sky-team-explain="board">
+    <div id="skyTeamStatus" class="st-status" data-sky-team-explain="status"></div>
+    <div id="skyTeamTrack" class="st-track" data-sky-team-explain="track"></div>
+    <div id="skyTeamAltitude" class="st-alt" data-sky-team-explain="altitude"></div>
+    <div id="skyTeamPanelGrid" class="st-grid"></div>
+    <div id="skyTeamModules" class="st-modules"></div>
+    <details id="skyTeamLogBox" class="st-log">
+      <summary>Flight log</summary>
+      <div id="skyTeamLog" class="st-log-body"></div>
+    </details>
+    <div id="skyTeamTray" class="st-tray" data-sky-team-explain="tray"></div>
+    <div id="skyTeamOverlay" class="st-overlay hidden"></div>
+    <div id="skyTeamTip" class="st-tip hidden" role="tooltip"></div>
+  </div>
+</template>

@@ -167,10 +167,13 @@
 
 .cvl-sym {
   position: relative;
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
   min-width: 18px;
-  height: 18px;
+  min-height: 18px;
+  max-width: 100%;
   padding: 0 2px;
   border: 1px solid #d1d5db;
   border-radius: 5px;
@@ -178,6 +181,9 @@
   font-size: 12px;
   line-height: 1;
 }
+.cvl-sym-badge { font-size: 8px; font-weight: 700; line-height: 1; }
+.cvl-dense .cvl-sym { min-width: 15px; min-height: 15px; padding: 0 1px; font-size: 10px; }
+.cvl-dense .cvl-sym-badge { font-size: 7px; }
 .cvl-sym-H { background: #fde3c8; border-color: #f0a868; }
 .cvl-sym-K { background: #e3f3c8; border-color: #9ccf5a; }
 .cvl-sym-R { background: #e6dcf7; border-color: #a98bdc; }
@@ -192,10 +198,9 @@
   white-space: nowrap;
   max-width: 100%;
 }
-.cvl-sym-conv { white-space: normal; }
+.cvl-sym-conv { white-space: normal; overflow-wrap: anywhere; }
 .cvl-sym-vp { background: #fdf0b8; border-color: #e6c14a; font-weight: 700; }
 .cvl-sym-x { border-style: dashed; font-weight: 700; }
-.cvl-sym-x sup { font-size: 8px; }
 .cvl-upkeep::after {
   content: "";
   position: absolute;
@@ -233,6 +238,21 @@
   min-height: 20px;
 }
 .cvl-pool-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; }
+.cvl-pool-chip.cvl-fresh { animation: cvl-pulse 1.8s ease-out; }
+@keyframes cvl-pulse {
+  0% { transform: scale(1.3); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.5); border-radius: 6px; }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+}
+.cvl-played {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: #4b5563;
+}
+.cvl-played-chip { padding: 1px 6px; border-radius: 999px; background: #eef2f6; color: #374151; }
 .cvl-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .cvl-actions button, .cvl-sheet-actions button, .cvl-seg button {
   padding: 6px 12px;
@@ -414,7 +434,8 @@
   .cvl-card-head { font-size: 10.5px; padding: 2px 4px; }
   .cvl-card-art { min-height: 20px; font-size: 16px; }
   .cvl-card-cost, .cvl-card-effect { min-height: 19px; padding: 2px 3px; }
-  .cvl-sym { min-width: 16px; height: 16px; font-size: 11px; }
+  .cvl-sym { min-width: 16px; min-height: 16px; font-size: 11px; }
+  .cvl-dense .cvl-sym { min-width: 14px; min-height: 14px; font-size: 10px; }
   .cvl-stacks { gap: 4px; }
   .cvl-stack > header, .cvl-stack > .cvl-card, .cvl-stack > .cvl-strips, .cvl-stack > .cvl-empty-stack { display: none; }
   .cvl-pill {

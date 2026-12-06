@@ -47,6 +47,7 @@ from game.kingdomino import KingdominoGame, ACTION_SCHEMA as KINGDOMINO_ACTION_S
 from game.harmonies import HarmoniesGame, ACTION_SCHEMA as HARMONIES_ACTION_SCHEMA, CONFIG_SCHEMA as HARMONIES_CONFIG_SCHEMA
 from game.acquire import AcquireGame
 from game.kumata import KumataGame, ACTION_SCHEMA as KUMATA_ACTION_SCHEMA, CONFIG_SCHEMA as KUMATA_CONFIG_SCHEMA
+from game.sky_team import SkyTeamGame, ACTION_SCHEMA as SKY_TEAM_ACTION_SCHEMA, CONFIG_SCHEMA as SKY_TEAM_CONFIG_SCHEMA
 from game.registry import GameDefinition, register_game
 
 register_game(GameDefinition(
@@ -2627,6 +2628,12 @@ SIX_NIMMT_CONFIG_SCHEMA = {
 DRAW_GUESS_ACTION_SCHEMA = {
     "type": "object",
     "oneOf": [
+        {
+            "type": "object",
+            "properties": {"type": {"enum": ["next_round", "confirm_end"]}},
+            "required": ["type"],
+            "additionalProperties": False,
+        },
         {
             "type": "object",
             "properties": {"type": {"const": "submit_drawing"}, "image_data": {"type": "string", "minLength": 1}},
@@ -7006,3 +7013,10 @@ register_game(
         deserialize=IsleOfCatsGame.deserialize,
     )
 )
+
+register_game(GameDefinition(
+    game_id=SkyTeamGame.game_id, name="Sky Team", name_zh="天合小队",
+    min_players=SkyTeamGame.min_players, max_players=SkyTeamGame.max_players, turn_mode="turn",
+    action_schema=SKY_TEAM_ACTION_SCHEMA, config_schema=SKY_TEAM_CONFIG_SCHEMA,
+    module=SkyTeamGame, serialize=SkyTeamGame.serialize, deserialize=SkyTeamGame.deserialize,
+))

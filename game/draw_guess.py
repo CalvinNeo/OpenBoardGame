@@ -283,13 +283,12 @@ def _apply_round(state: Dict) -> None:
         state["books"][owner_id]["entries"].append(entry)
 
     state["submissions"] = {}
+    state["ready"] = []
     if round_num >= state["total_rounds"]:
         state["phase"] = "review"
-        state["game_over"] = True
         return
 
-    state["round"] = round_num + 1
-    state["phase"] = "guess" if phase == "draw" else "draw"
+    state["phase"] = "round_over"
 
 
 class DrawGuessGame:
@@ -337,6 +336,7 @@ class DrawGuessGame:
             "total_rounds": total_rounds,
             "phase": "draw",
             "submissions": {},
+            "ready": [],
             "books": books,
             "config": cfg,
             "player_meta": player_meta,
@@ -352,6 +352,10 @@ class DrawGuessGame:
             return []
         if player_id not in state.get("players", {}):
             return []
+        if state["phase"] in ("round_over", "review"):
+            if player_id in state.get("ready", []):
+                return []
+            return ["next_round" if state["phase"] == "round_over" else "confirm_end"]
         if player_id in state.get("submissions", {}):
             return []
         if state["phase"] == "draw":
@@ -366,11 +370,29 @@ class DrawGuessGame:
             return [], "game over"
         if player_id not in state.get("players", {}):
             return [], "player not found"
-        if player_id in state.get("submissions", {}):
-            return [], "already submitted"
 
         phase = state.get("phase")
         action_type = action.get("type")
+        if phase in ("round_over", "review"):
+            expected_action = "next_round" if phase == "round_over" else "confirm_end"
+            if action_type != expected_action:
+                return [], "invalid action"
+            ready = state.setdefault("ready", [])
+            if player_id in ready:
+                return [], "already ready"
+            ready.append(player_id)
+            if all(player_id in ready for player_id in state["turn_order"]):
+                if phase == "review":
+                    state["game_over"] = True
+                else:
+                    state["round"] += 1
+                    state["phase"] = "draw" if state["round"] % 2 else "guess"
+                    state["ready"] = []
+            return [], None
+
+        if player_id in state.get("submissions", {}):
+            return [], "already submitted"
+
         if phase == "draw":
             if action_type != "submit_drawing":
                 return [], "invalid action"
@@ -415,6 +437,7 @@ class DrawGuessGame:
                     "seat": meta.get("seat"),
                     "is_bot": meta.get("is_bot"),
                     "submitted": pid in state.get("submissions", {}),
+                    "ready": pid in state.get("ready", []),
                 }
             )
 
@@ -476,6 +499,12 @@ class DrawGuessGame:
                 )
             review = {"books": books_view}
 
+        own_submission = state.get("submissions", {}).get(viewer_id, {})
+        if viewer_id in state.get("players", {}) and state["phase"] == "round_over":
+            book = _current_book(state, viewer_id)
+            entries = book.get("entries", []) if book else []
+            own_submission = entries[-1] if entries else {}
+
         return {
             "game_id": DrawGuessGame.game_id,
             "you": viewer_id,
@@ -483,10 +512,22 @@ class DrawGuessGame:
             "round": state["round"],
             "total_rounds": state["total_rounds"],
             "submitted": viewer_id in state.get("submissions", {}),
+            "ready": viewer_id in state.get("ready", []),
+            "game_over": bool(state.get("game_over")),
+            "config": {
+                "language": state.get("language", DEFAULT_LANGUAGE),
+                "guess_method": state.get("config", {}).get("guess_method", GUESS_METHOD_NORMAL),
+                "show_answer_length": show_answer_length,
+            },
             "players": players_view,
             "current_prompt": current_prompt,
             "current_drawing": current_drawing,
             "answer_length": answer_length,
+            "your_submission": {
+                "type": own_submission.get("type"),
+                "text": own_submission.get("text"),
+                "image_data": own_submission.get("image_data"),
+            } if own_submission else None,
             "review": review,
             "legal_actions": DrawGuessGame.get_legal_actions(state, viewer_id),
         }
@@ -497,6 +538,9 @@ class DrawGuessGame:
             return None
         if bot_id not in state.get("players", {}):
             return None
+        if state.get("phase") in ("round_over", "review"):
+            actions = DrawGuessGame.get_legal_actions(state, bot_id)
+            return {"type": actions[0]} if actions else None
         if bot_id in state.get("submissions", {}):
             return None
 

@@ -1,8 +1,8 @@
 (function () {
   "use strict";
   const GAME_ID = "heat";
-  const TRACKS_URL = "/static/heat/tracks.json?v=2";
-  const DEFAULT_LAPS = { usa: 2, france: 2, great_britain: 2, italy: 1 };
+  const TRACKS_URL = "/static/heat/tracks.json?v=3";
+  const DEFAULT_LAPS = { usa: 2, france: 2, great_britain: 2, italy: 3 };
   const COLORS = [
     { fill: "#d9483b", stroke: "#ffffff" },
     { fill: "#2f7ed8", stroke: "#ffffff" },
@@ -29,16 +29,16 @@
         id: "flow",
         label: { zh: "回合流程", en: "Round flow" },
         html: {
-          zh: "<p>每轮所有车手同时完成两步。第一步是换挡，可以保持不变，或者免费上下调一挡，跨两挡要立刻支付 1 张 Heat(🔥)。第二步是出牌，挡位是几就打几张，Heat(🔥) 牌不能打出。</p><p>所有人都提交后，按当前名次从领先到落后逐辆结算。翻牌后把数值相加得到速度 Speed(🏎️)，车前进同样格数，并优先停在靠近赛车线的车位。Stress(⚠️) 牌没有数值，每打出一张就从牌堆顶翻牌，直到翻出基础牌为止，这张基础牌加入出牌区并计入速度，翻出的其他牌直接进入弃牌堆。</p><p>本轮最后一名（开局五辆车以上时是最后两名）获得 Adrenaline(⚡)，可以多走 1 格并让速度加 1，同时多获得 1 次 Cooldown(❄️)。之后依次处理 Cooldown(❄️)、Boost(🚀)、Slipstream(💨) 和弯道检查，最后把出牌区的牌放进弃牌堆并补满 7 张手牌。</p><p>所有车结算完后本轮暂停，全员点击 Next Round 才进入下一轮。</p>",
-          en: "<p>Every round all drivers take two steps at the same time. First shift gears: stay, or move one step up or down for free, or jump two steps by paying 1 Heat(🔥) right away. Then play cards: your gear sets how many, and Heat(🔥) cards cannot be played.</p><p>Once everyone has submitted, cars resolve from the leader back. Add the revealed numbers to get your Speed(🏎️) and move that many spaces, taking the spot closest to the race line when it is free. A Stress(⚠️) card has no value. Each one you play flips cards from your deck until a Basic card shows, that card joins your play area and adds to your speed, and everything else flipped goes to the discard pile.</p><p>The last car to move (the last two when five or more cars started) gets Adrenaline(⚡): 1 extra space with 1 added to its speed, plus 1 extra Cooldown(❄️). Then Cooldown(❄️), Boost(🚀), Slipstream(💨) and the corner check are resolved, the play area goes to the discard pile, and the hand is refilled to 7 cards.</p><p>When every car has resolved, the round pauses until all players click Next Round.</p>",
+          zh: "<p>每轮所有车手同时完成两步。第一步是换挡，可以保持不变，或者免费上下调一挡，跨两挡要立刻支付 1 张 Heat(🔥)。第二步是出牌，挡位是几就打几张，Heat(🔥) 牌不能打出。</p><p>所有人都提交后，按当前名次从领先到落后逐辆结算。翻牌后把数值相加得到速度 Speed(🏎️)，车前进同样格数，并优先停在靠近赛车线的车位。Stress(⚠️) 牌没有数值，每打出一张就从牌堆顶翻牌，直到翻出基础牌为止，这张基础牌加入出牌区并计入速度，翻出的其他牌直接进入弃牌堆。</p><p>本轮最后一名（开局五辆车以上时是最后两名）获得 Adrenaline(⚡)，可以多走 1 格并让速度加 1，同时多获得 1 次 Cooldown(❄️)。反应时可以自行排序并逐个使用 Cooldown(❄️)、Boost(🚀) 和 Adrenaline(⚡)，看到翻牌结果后再决定剩余效果。结束反应后选择 Slipstream(💨)，检查弯道，决定弃牌，最后把出牌区放进弃牌堆并补满 7 张。</p><p>所有车结算完后本轮暂停，全员点击 Next Round 才进入下一轮。</p>",
+          en: "<p>Every round all drivers take two steps at the same time. First shift gears: stay, or move one step up or down for free, or jump two steps by paying 1 Heat(🔥) right away. Then play cards: your gear sets how many, and Heat(🔥) cards cannot be played.</p><p>Once everyone has submitted, cars resolve from the leader back. Add the revealed numbers to get your Speed(🏎️) and move that many spaces, taking the spot closest to the race line when it is free. A Stress(⚠️) card has no value. Each one you play flips cards from your deck until a Basic card shows, that card joins your play area and adds to your speed, and everything else flipped goes to the discard pile.</p><p>The last car to move (the last two when five or more cars started) gets Adrenaline(⚡): 1 extra space with 1 added to its speed, plus 1 extra Cooldown(❄️). Use Cooldown(❄️), Boost(🚀) and Adrenaline(⚡) one at a time in any order, deciding on later effects after seeing a flip. Then choose Slipstream(💨), check corners, decide which cards to discard, discard the play area, and draw up to 7.</p><p>When every car has resolved, the round pauses until all players click Next Round.</p>",
         },
       },
       {
         id: "cards",
         label: { zh: "卡牌与 Heat", en: "Cards and Heat" },
         html: {
-          zh: "<p>每辆车开局有 12 张基础牌（1 到 4 各三张）、一张 0 和一张 5 的升级牌、3 张 Stress(⚠️) 和 1 张额外的 Heat(🔥)。基础牌和升级牌按牌面数值计入速度。升级牌被翻牌效果翻出时会直接弃置，不会计入速度。</p><p>引擎里放着 6 张 Heat(🔥)。每次支付 Heat(🔥) 都从引擎移入弃牌堆，之后会重新洗回牌堆并抽到手牌里。Heat(🔥) 牌不能打出也不能弃掉，只会占用手牌位置。Cooldown(❄️) 是把它们从手牌送回引擎的唯一途径，一挡可以送回 3 张，二挡 1 张，三挡和四挡没有。</p><p>手牌里可以出的牌不够挡位要求时视为手牌拥堵：把能出的牌和 Heat(🔥) 一起打出，本轮不移动，挡位直接降到一挡，然后补牌。</p><p>规划阶段可以先弃掉不需要的基础牌或升级牌再补牌，刚补到的牌本轮不能弃。Stress(⚠️) 和 Heat(🔥) 永远不能弃。</p>",
-          en: "<p>Every car starts with 12 Basic cards (three each of 1 to 4), a 0 and a 5 Upgrade, 3 Stress(⚠️) cards and 1 extra Heat(🔥). Basic and Upgrade cards add their number to your speed. An Upgrade card flipped for a flip effect is discarded instead of counting.</p><p>The engine holds 6 Heat(🔥). Every payment moves Heat(🔥) from the engine to your discard pile, and it is later shuffled back into your deck and drawn into your hand. Heat(🔥) cards can never be played or discarded, so they only clog your hand. Cooldown(❄️) is the only way to send them back to the engine: 3 cards in first gear, 1 in second, none in third or fourth.</p><p>When your hand has fewer playable cards than your gear, the hand is cluttered: play every playable card and cover the rest with Heat(🔥), the car does not move, the gear drops to first, and the hand is refilled.</p><p>During planning you may discard unwanted Basic or Upgrade cards and refill. Cards drawn this round cannot be discarded, and Stress(⚠️) and Heat(🔥) can never be discarded.</p>",
+          zh: "<p>每辆车开局有 12 张基础牌（1 到 4 各三张）、一张 0 和一张 5 的升级牌、3 张 Stress(⚠️) 和 1 张额外的 Heat(🔥)。基础牌和升级牌按牌面数值计入速度。升级牌被翻牌效果翻出时会直接弃置，不会计入速度。</p><p>引擎里放着 6 张 Heat(🔥)。每次支付 Heat(🔥) 都从引擎移入弃牌堆，之后会重新洗回牌堆并抽到手牌里。Heat(🔥) 牌不能打出也不能弃掉，只会占用手牌位置。Cooldown(❄️) 是把它们从手牌送回引擎的唯一途径，一挡可以送回 3 张，二挡 1 张，三挡和四挡没有。</p><p>手牌里可以出的牌不够挡位要求时视为手牌拥堵：把能出的牌和 Heat(🔥) 一起打出，本轮不移动，挡位直接降到一挡，然后补牌。</p><p>每回合检查弯道后、补牌之前，可以一次选择弃掉不需要的基础牌或升级牌。必须先决定所有弃牌，再补满 7 张，不能看过补牌后继续弃牌，也不能在规划阶段换手牌。Stress(⚠️) 和 Heat(🔥) 永远不能弃。</p>",
+          en: "<p>Every car starts with 12 Basic cards (three each of 1 to 4), a 0 and a 5 Upgrade, 3 Stress(⚠️) cards and 1 extra Heat(🔥). Basic and Upgrade cards add their number to your speed. An Upgrade card flipped for a flip effect is discarded instead of counting.</p><p>The engine holds 6 Heat(🔥). Every payment moves Heat(🔥) from the engine to your discard pile, and it is later shuffled back into your deck and drawn into your hand. Heat(🔥) cards can never be played or discarded, so they only clog your hand. Cooldown(❄️) is the only way to send them back to the engine: 3 cards in first gear, 1 in second, none in third or fourth.</p><p>When your hand has fewer playable cards than your gear, the hand is cluttered: play every playable card and cover the rest with Heat(🔥), the car does not move, the gear drops to first, and the hand is refilled.</p><p>After checking corners and before drawing, make one decision about unwanted Basic or Upgrade cards. Choose all discards before drawing up to 7. You cannot discard again after seeing the new cards, or exchange cards during planning. Stress(⚠️) and Heat(🔥) can never be discarded.</p>",
         },
       },
       {
@@ -53,8 +53,8 @@
         id: "icons",
         label: { zh: "图标", en: "Icons" },
         html: {
-          zh: "<p>Gear(⚙️) 是当前挡位，决定本轮要打几张牌。Heat(🔥) 是引擎里的热量，也是手牌里的废牌。Stress(⚠️) 必须打出并带来随机速度。Cooldown(❄️) 把手牌里的 Heat(🔥) 送回引擎。Boost(🚀) 支付 1 张 Heat(🔥) 后翻牌追加速度。Slipstream(💨) 借前车尾流前进 2 格。Adrenaline(⚡) 是给最后一名车手的补偿。Speed(🏎️) 是本轮打出的数值总和。弯道限速(🚦) 是红色弯道线旁圆牌上的数字。</p><p>赛道上的白色虚线标出赛车线一侧，两个车位中靠近它的那一个更靠前。车位的先后还决定同一格内两辆车的名次。</p>",
-          en: "<p>Gear(⚙️) is your current gear and sets how many cards you play. Heat(🔥) is engine heat and also the junk card in your hand. Stress(⚠️) must be played and gives a random speed. Cooldown(❄️) sends Heat(🔥) from your hand back to the engine. Boost(🚀) pays 1 Heat(🔥) and flips for extra speed. Slipstream(💨) moves you 2 spaces in another car's draft. Adrenaline(⚡) is the compensation for the last car. Speed(🏎️) is the total of the values you played. Corner limit(🚦) is the number on the round sign beside a red corner line.</p><p>The dashed white line on the track marks the race line side. Of the two spots in a space, the one closer to it is further ahead, and it also breaks ties between two cars on the same space.</p>",
+          zh: "<p>Gear(⚙️) 是当前挡位，决定本轮要打几张牌。Heat(🔥) 是引擎里的热量，也是手牌里的废牌。Stress(⚠️) 必须打出并带来随机速度。Cooldown(❄️) 把手牌里的 Heat(🔥) 送回引擎。Boost(🚀) 支付 1 张 Heat(🔥) 后翻牌追加速度。Slipstream(💨) 借前车尾流前进 2 格。Adrenaline(⚡) 是给最后一名车手的补偿。Speed(🏎️) 是本轮打出的数值总和。弯道限速(🚦) 是红色弯道线旁圆牌上的数字。</p><p>赛车线是赛道边缘较粗的白色实线，中央虚线仅分隔两个车位。同格时，靠近赛车线的车更靠前，这也决定结算顺序和冲线时的同格排名。</p>",
+          en: "<p>Gear(⚙️) is your current gear and sets how many cards you play. Heat(🔥) is engine heat and also the junk card in your hand. Stress(⚠️) must be played and gives a random speed. Cooldown(❄️) sends Heat(🔥) from your hand back to the engine. Boost(🚀) pays 1 Heat(🔥) and flips for extra speed. Slipstream(💨) moves you 2 spaces in another car's draft. Adrenaline(⚡) is the compensation for the last car. Speed(🏎️) is the total of the values you played. Corner limit(🚦) is the number on the round sign beside a red corner line.</p><p>The thick solid white line along the track edge is the race line. The dashed center line only divides the spots. Within a space, the car closer to the race line leads for turn order and finish ties.</p>",
         },
       },
     ],
@@ -70,13 +70,12 @@
     card_stress: { zh: "Stress(⚠️) 牌。没有数值，打出后从牌堆顶翻到一张基础牌为止，用它决定速度。", en: "A Stress(⚠️) card. It has no value. Playing it flips cards until a Basic card shows, and that card sets the speed." },
     card_heat: { zh: "Heat(🔥) 牌。不能打出也不能弃掉，只能用 Cooldown(❄️) 送回引擎。", en: "A Heat(🔥) card. It cannot be played or discarded. Cooldown(❄️) is the only way to send it back to the engine." },
     commit: { zh: "确认本轮计划：提交所选挡位和手牌。所有人都提交后才会一起翻牌。", en: "Confirm this round's plan: the chosen gear and cards. Nothing is revealed until everyone has submitted." },
-    discard_toggle: { zh: "进入弃牌模式，选择不需要的基础牌或升级牌弃掉并补牌。Stress(⚠️)、Heat(🔥) 和刚补到的牌不能弃。", en: "Enter discard mode to drop unwanted Basic or Upgrade cards and draw replacements. Stress(⚠️), Heat(🔥) and freshly drawn cards cannot be discarded." },
-    discard_commit: { zh: "弃掉选中的牌并立刻补满手牌。", en: "Discard the selected cards and refill your hand right away." },
-    discard_cancel: { zh: "退出弃牌模式，不弃任何牌。", en: "Leave discard mode without discarding." },
-    commit_react: { zh: "确认本次移动：按所选项目执行 Cooldown(❄️)、Boost(🚀)、Adrenaline(⚡) 和 Slipstream(💨)，然后检查弯道。", en: "Confirm this move: resolve the chosen Cooldown(❄️), Boost(🚀), Adrenaline(⚡) and Slipstream(💨), then check the corners." },
+    discard_commit: { zh: "弃掉选中的基础牌和升级牌，把出牌区移入弃牌堆，然后补满 7 张。也可以不选牌直接补牌。每回合只能在此时弃牌一次，Stress(⚠️) 和 Heat(🔥) 不可弃。", en: "Discard the selected Basic and Upgrade cards, discard the play area, then draw up to 7. Select nothing to keep your hand. This is the only discard decision this turn. Stress(⚠️) and Heat(🔥) cannot be discarded." },
+    commit_react: { zh: "结束反应，不再使用剩余效果。之后可以选择 Slipstream(💨)，再检查弯道，最后在补牌前选择弃牌。", en: "Finish reacting without using more effects. Next choose Slipstream(💨) when available, check corners, then discard before refilling." },
     boost: { zh: "Boost(🚀)。支付 1 张 Heat(🔥)，从牌堆顶翻到一张基础牌为止，把它加入速度并前进同样格数。每轮一次。", en: "Boost(🚀). Pay 1 Heat(🔥), flip until a Basic card shows, add it to your speed and move that many spaces. Once per round." },
     adrenaline_move: { zh: "Adrenaline(⚡)。本轮最后移动的车可以多走 1 格，同时速度加 1。", en: "Adrenaline(⚡). The last car to move this round may move 1 extra space and adds 1 to its speed." },
-    cooldown: { zh: "Cooldown(❄️)。把最多这么多数量的 Heat(🔥) 从手牌送回引擎。一挡 3 张，二挡 1 张，Adrenaline(⚡) 再加 1 张。每次轮到你反应时默认已经选到上限，可以用减号调低。", en: "Cooldown(❄️). Send up to this many Heat(🔥) cards from your hand back to the engine. First gear cools 3, second gear 1, and Adrenaline(⚡) adds 1. Each new React step starts at the maximum, and minus lowers it." },
+    cooldown: { zh: "Cooldown(❄️)。按挡位把手牌里的 Heat(🔥) 送回引擎。一挡最多 3 张，二挡最多 1 张。此挡位效果每回合用一次，可以在 Boost(🚀) 前或后使用。默认选到上限，用减号调低，再点击冷却按钮执行。", en: "Cooldown(❄️). First gear returns up to 3 Heat(🔥) from your hand to the engine, second gear up to 1. Use this gear effect once per turn, before or after Boost(🚀). The amount starts at the maximum. Lower it with minus, then click Cool to apply it." },
+    adrenaline_cooldown: { zh: "Adrenaline(⚡) 额外提供一次 Cooldown(❄️)，把 1 张手牌 Heat(🔥) 送回引擎。这与挡位冷却、额外移动相互独立，可以自行决定先后。", en: "Adrenaline(⚡) gives a separate Cooldown(❄️) effect: return 1 Heat(🔥) from your hand to the engine. Use it independently of gear cooldown and extra movement, in any order." },
     cooldown_minus: { zh: "少送回 1 张 Heat(🔥)。", en: "Send back 1 fewer Heat(🔥)." },
     cooldown_plus: { zh: "多送回 1 张 Heat(🔥)。", en: "Send back 1 more Heat(🔥)." },
     slipstream: { zh: "Slipstream(💨)。停在别的车旁边或正后方时，可以再前进 2 格，不增加速度，也不能用来冲线。", en: "Slipstream(💨). When you stop next to or right behind another car, move 2 extra spaces. It adds no speed and cannot cross the finish line." },
@@ -85,7 +84,7 @@
     next_round: { zh: "确认看过本轮结算。全员点击后才会开始下一轮。", en: "Acknowledge this round. The next round starts only after every player clicks." },
     confirm_end: { zh: "确认最终排名。所有人确认后，Room Control 才会开放 Play Again。", en: "Confirm the final standings. Room Control enables Play Again only after everyone confirms." },
     dock_toggle: { zh: "收起或展开这块操作区，方便查看赛道。", en: "Collapse or expand this panel so the track stays visible." },
-    board: { zh: "赛道图。白色虚线是赛车线，红色线是弯道线，旁边圆牌是限速(🚦)，弯道线之前的四格是黄色刹车区，格子旗是起终点线。点击任意格子可以查看它离下一个弯道还有几步。", en: "The track. The dashed white line is the race line, red lines are corner lines with their speed limit(🚦) on the round sign, the four spaces before a corner line are the yellow braking zone, and the chequered band is the start and finish line. Tap any space to see how many steps it is from the next corner." },
+    board: { zh: "赛道图。路边较粗的白色实线是赛车线，同格时靠近它的车更靠前。中央虚线只分隔两个车位。红色线是弯道线，旁边圆牌是限速(🚦)，弯道线前四格是黄色刹车区，格子旗是起终点线。点击格子可查看到下一个弯道的距离。", en: "The thick solid white line along the track edge is the race line. The car closer to it leads within a space. The dashed center line only divides the spots. Red corner lines carry speed limits(🚦), yellow spaces mark braking zones, and the chequered band is the finish. Tap a space for its distance to the next corner." },
     log: { zh: "历轮记录：每轮每辆车的速度、前进格数以及是否打滑或完赛。", en: "Round history: each car's speed, spaces moved, spin-outs and finishes." },
   };
 
@@ -104,10 +103,9 @@
     let tooltipTimer = null;
     let resizeTimer = null;
     let selected = [];
-    let discardMode = false;
     let discardSel = [];
     let gearChoice = null;
-    let react = { boost: false, adrenaline_move: false, cooldown: 0, slipstream: false };
+    let cooldownChoice = 0;
     let tracks = null;
     let tracksPromise = null;
     let boardError = "";
@@ -199,17 +197,15 @@
 
     function resetSelection() {
       selected = [];
-      discardMode = false;
       discardSel = [];
       gearChoice = null;
-      react = { boost: false, adrenaline_move: false, cooldown: 0, slipstream: false };
+      cooldownChoice = 0;
     }
 
     function clearSelection() {
-      if (!selected.length && !discardSel.length && !discardMode) return;
+      if (!selected.length && !discardSel.length) return;
       selected = [];
       discardSel = [];
-      discardMode = false;
       render();
     }
 
@@ -245,18 +241,14 @@
         const center = centroid([[ax, ay], [bx, by], [cx, cy], [dx, dy]]);
         sumX += center[0];
         sumY += center[1];
-        spaces.push({ quad: [[ax, ay], [bx, by], [cx, cy], [dx, dy]], line: [[ax, ay], [bx, by]], spots: onA ? [sideA, sideB] : [sideB, sideA], center });
+        spaces.push({ quad: [[ax, ay], [bx, by], [cx, cy], [dx, dy]], line: [[ax, ay], [bx, by]], raceLine: onA ? [[ax, ay], [dx, dy]] : [[bx, by], [cx, cy]], spots: onA ? [sideA, sideB] : [sideB, sideA], center });
       }
-      const racePoints = spaces.map((space) => {
-        const near = centroid(space.spots[0]);
-        return [(space.center[0] + near[0]) / 2, (space.center[1] + near[1]) / 2];
-      });
-      return { id: view.track.id, spaces, racePoints, center: [sumX / count, sumY / count], bounds: data.bounds };
+      return { id: view.track.id, spaces, center: [sumX / count, sumY / count], bounds: data.bounds };
     }
 
     function currentPlan() {
       const player = me();
-      if (!player || view.phase !== "plan" || player.submitted || !player.hand) return null;
+      if (!player || !player.on_track || view.phase !== "plan" || player.submitted || !player.hand) return null;
       const gear = gearChoice ?? player.gear;
       const playable = player.hand.filter((card) => card.kind !== "heat");
       if (playable.length < gear) {
@@ -302,12 +294,20 @@
 
     function reactOptions(player) {
       const turn = view.turn;
+      if (view.react_options) return {
+        boost: view.react_options.boost,
+        adrenaline: view.react_options.adrenaline,
+        cooldownMax: view.react_options.cooldown_max,
+        adrenalineCooldown: view.react_options.adrenaline_cooldown_max > 0,
+        heatInHand: view.react_options.heat_in_hand,
+      };
       const heatInHand = (player.hand || []).filter((card) => card.kind === "heat").length;
       const base = { 1: 3, 2: 1, 3: 0, 4: 0 }[player.gear] || 0;
       return {
-        boost: player.engine >= 1,
-        adrenaline: !!(turn && turn.adrenaline_available),
-        cooldownMax: Math.min(base + (turn && turn.adrenaline_available ? 1 : 0), heatInHand),
+        boost: player.engine >= 1 && !turn?.boost,
+        adrenaline: !!(turn?.adrenaline_available && !turn.adrenaline_move),
+        cooldownMax: turn?.gear_cooldown_used ? 0 : Math.min(base, heatInHand),
+        adrenalineCooldown: !!(turn?.adrenaline_available && !turn.adrenaline_cooldown_used && heatInHand),
         heatInHand,
         slipstream: canSlipstream(player),
       };
@@ -332,10 +332,10 @@
       if (busy) return "Sending…";
       if (view.phase === "plan") {
         if (view.legal_actions.includes("plan")) return "Your plan: pick a gear and cards";
-        const waiting = total - view.submitted.length;
+        const waiting = view.players.filter((player) => player.on_track).length - view.submitted.length;
         return "Waiting for " + waiting + " driver" + (waiting === 1 ? "" : "s");
       }
-      if (view.phase === "react" || view.phase === "slipstream") {
+      if (["react", "slipstream", "discard"].includes(view.phase)) {
         return view.pending === view.you ? "Your decision" : nameOf(view.pending) + " is deciding";
       }
       if (view.phase === "round_over") return "Round complete · " + view.ready.length + "/" + total + " ready";
@@ -403,7 +403,8 @@
         }
       });
       parts.push(geo.spaces.map((space) => '<line class="heat-sep" ' + lineAttrs(space.line) + "/>").join(""));
-      parts.push('<path class="heat-raceline" d="' + geo.racePoints.map((point, index) => (index ? "L" : "M") + point[0].toFixed(1) + "," + point[1].toFixed(1)).join(" ") + 'Z"/>');
+      parts.push(geo.spaces.map((space) => '<line class="heat-raceline" ' + lineAttrs(space.raceLine) + "/>").join(""));
+      parts.push('<path class="heat-midline" d="' + geo.spaces.map((space, index) => (index ? "L" : "M") + space.center[0].toFixed(1) + "," + space.center[1].toFixed(1)).join(" ") + 'Z"/>');
       [0, 1].forEach((index) => {
         const space = geo.spaces[index];
         const ahead = geo.spaces[(index + 1) % count].center;
@@ -469,7 +470,7 @@
 
     function racerStatus(player) {
       if (player.finished) return { icon: "🏁", text: ordinal(player.place || 1), done: true };
-      if (view.phase === "react" || view.phase === "slipstream") {
+      if (["react", "slipstream", "discard"].includes(view.phase)) {
         return player.player_id === view.pending ? { icon: "⏳", text: "deciding", done: false } : { icon: "", text: "", done: false };
       }
       if (view.phase === "plan") {
@@ -493,11 +494,7 @@
 
     function planHTML(player) {
       const plan = currentPlan();
-      const fresh = new Set(player.fresh || []);
-      const discardable = (card) => (card.kind === "basic" || card.kind === "upgrade") && !fresh.has(card.id);
-      const discardableCount = player.hand.filter(discardable).length;
       const hand = player.hand.map((card) => {
-        if (discardMode) return handCard(card, { selected: discardSel.includes(card.id), disabled: !discardable(card) || busy });
         if (plan.cluttered) return handCard(card, { selected: plan.ids.includes(card.id), disabled: true });
         return handCard(card, { selected: plan.ids.includes(card.id), disabled: card.kind === "heat" || busy });
       }).join("");
@@ -508,9 +505,7 @@
         return '<button type="button" class="heat-gear' + (gear === plan.gear ? " active" : "") + '" data-heat-gear="' + gear + '" data-heat-explain="gear" aria-pressed="' + (gear === plan.gear) + '"' + (allowed && !busy ? "" : " disabled") + ">" + gear + "<small>" + cost + "</small></button>";
       }).join("");
       let preview = "";
-      if (discardMode) {
-        preview = '<p class="heat-preview">Pick Basic or Upgrade cards to discard, then confirm. Freshly drawn cards, Stress(⚠️) and Heat(🔥) stay.</p>';
-      } else if (plan.cluttered) {
+      if (plan.cluttered) {
         preview = '<p class="heat-preview heat-warn">Cluttered hand: not enough playable cards for this gear. The car stays put and drops to 1st gear.</p>';
       } else if (plan.ids.length) {
         const info = previewPlan(player, plan);
@@ -532,18 +527,26 @@
         + '<span data-heat-tip="Cards left in your draw deck.">🃏 <span class="heat-count-label">Deck </span>' + player.deck_count + "</span>"
         + '<span data-heat-tip="Your discard pile. Only the top card is public.">♻️ <span class="heat-count-label">Discard </span>' + player.discard_count + (top ? '<span class="heat-count-extra"> (' + face(top) + ")</span>" : "") + "</span>"
         + '<span data-heat-tip="Shared Stress reserve handed out on spin-outs.">⚠️ <span class="heat-count-label">Reserve </span>' + view.stress_reserve + "</span></span>";
-      const actions = discardMode
-        ? '<button type="button" class="heat-primary" data-heat-commit="discard" data-heat-explain="discard_commit"' + (discardSel.length && !busy ? "" : " disabled") + ">🗑 Discard " + (discardSel.length || "") + '</button><button type="button" class="heat-secondary" data-heat-cancel data-heat-explain="discard_cancel">Cancel</button>'
-        : '<button type="button" class="heat-secondary" data-heat-discard data-heat-explain="discard_toggle" aria-pressed="' + discardMode + '"' + (discardableCount && !busy ? "" : " disabled") + '>🗑 Discard</button><button type="button" class="heat-primary" data-heat-commit="plan" data-heat-explain="commit"' + (plan.ready && can("plan") ? "" : " disabled") + ">" + (busy ? "Sending…" : plan.cluttered ? "✓ Play cluttered hand" : "✓ Play " + plan.gear + " card" + (plan.gear === 1 ? "" : "s")) + "</button>";
+      const actions = '<button type="button" class="heat-primary" data-heat-commit="plan" data-heat-explain="commit"' + (plan.ready && can("plan") ? "" : " disabled") + ">" + (busy ? "Sending…" : plan.cluttered ? "✓ Play cluttered hand" : "✓ Play " + plan.gear + " card" + (plan.gear === 1 ? "" : "s")) + "</button>";
       return '<div class="heat-dock-head"><strong>Your plan</strong><span class="heat-muted heat-hint">Shift gears, then play one card per gear.</span>' + counts + "</div>"
         + '<div class="heat-gears" role="group" aria-label="Gear">' + gears + "</div>"
         + '<div class="heat-hand">' + hand + "</div>" + preview + '<div class="heat-actions">' + actions + "</div>";
     }
 
     function lockedHTML(player) {
-      const waiting = view.players.length - view.submitted.length;
+      const waiting = view.players.filter((driver) => driver.on_track).length - view.submitted.length;
       const cards = (player.plan ? player.plan.cards : []).map((id) => player.hand.find((card) => card.id === id)).filter(Boolean).map(miniCard).join("");
       return '<div class="heat-dock-head"><strong>Plan locked</strong><span class="heat-muted">Gear ' + (player.plan ? player.plan.gear : player.gear) + " · waiting for " + waiting + " driver" + (waiting === 1 ? "" : "s") + '</span></div><div class="heat-reveal">' + cards + "</div>";
+    }
+
+    function discardHTML(player) {
+      const hand = player.hand.map((card) => handCard(card, {
+        selected: discardSel.includes(card.id),
+        disabled: busy || (card.kind !== "basic" && card.kind !== "upgrade"),
+      })).join("");
+      const text = discardSel.length ? "🗑 Discard " + discardSel.length + " & draw" : "✓ Keep hand & draw";
+      return '<div class="heat-dock-head"><strong>Discard before drawing</strong><span class="heat-muted">Choose unwanted cards, or keep your hand.</span></div>'
+        + '<div class="heat-hand">' + hand + '</div><div class="heat-actions"><button type="button" class="heat-primary" data-heat-commit="discard" data-heat-explain="discard_commit"' + (can("discard") ? "" : " disabled") + ">" + (busy ? "Sending…" : text) + "</button></div>";
     }
 
     function revealHTML(turn) {
@@ -560,7 +563,7 @@
         + '<button type="button" data-heat-cool="-1" data-heat-explain="cooldown_minus"' + off(cool <= 0) + ">−</button>"
         + "<b>" + cool + "</b>"
         + '<button type="button" data-heat-cool="1" data-heat-explain="cooldown_plus"' + off(cool >= options.cooldownMax) + ">+</button>"
-        + "<small>" + note + "</small></div>";
+        + "<small>" + note + '</small><button type="button" class="heat-cool-apply" data-heat-effect="cooldown" data-heat-explain="cooldown"' + off(cool <= 0) + ">Cool " + cool + "</button></div>";
     }
 
     function reactHTML(player) {
@@ -573,15 +576,16 @@
           + '<p class="heat-preview">Your move opened a slipstream. Move 2 more spaces?</p>'
           + '<div class="heat-actions"><button type="button" class="heat-primary" data-heat-slip="yes" data-heat-explain="slipstream_yes"' + (busy ? " disabled" : "") + '>💨 Slipstream +2</button><button type="button" class="heat-secondary" data-heat-slip="no" data-heat-explain="slipstream_no"' + (busy ? " disabled" : "") + ">No thanks</button></div>";
       }
-      const option = (key, icon, title, sub, enabled) => '<button type="button" class="heat-opt" data-heat-opt="' + key + '" data-heat-explain="' + key + '" aria-pressed="' + !!react[key] + '"' + (enabled && !busy ? "" : " disabled") + ">" + icon + " " + title + "<small>" + sub + "</small></button>";
-      const cool = clamp(react.cooldown, 0, options.cooldownMax);
+      const option = (key, icon, title, sub, enabled) => '<button type="button" class="heat-opt" data-heat-effect="' + key + '" data-heat-explain="' + key + '"' + (enabled && !busy ? "" : " disabled") + ">" + icon + " " + title + "<small>" + sub + "</small></button>";
+      const cool = clamp(cooldownChoice, 0, options.cooldownMax);
       return head + revealHTML(turn)
+        + '<p class="heat-preview">Use effects one at a time, in any order.</p>'
         + '<div class="heat-options">'
         + option("boost", "🚀", "Boost", "pay 🔥1 · flip for extra speed", options.boost)
         + option("adrenaline_move", "⚡", "Adrenaline", "+1 space · +1 speed", options.adrenaline)
         + cooldownHTML(options, cool)
-        + option("slipstream", "💨", "Slipstream", "+2 spaces · no speed", options.slipstream)
-        + '</div><div class="heat-actions"><button type="button" class="heat-primary" data-heat-commit="react" data-heat-explain="commit_react"' + (can("react") ? "" : " disabled") + ">" + (busy ? "Sending…" : "✓ Confirm move") + "</button></div>";
+        + option("adrenaline_cooldown", "⚡❄️", "Adrenaline cool", "return 1 Heat to the engine", options.adrenalineCooldown)
+        + '</div><div class="heat-actions"><button type="button" class="heat-primary" data-heat-commit="react" data-heat-explain="commit_react"' + (can("react") ? "" : " disabled") + ">" + (busy ? "Sending…" : "✓ Finish reacting") + "</button></div>";
     }
 
     function waitingHTML() {
@@ -601,6 +605,7 @@
       if (entry.boost) bits.push("boost +" + entry.boost.value + " (🔥1)");
       if (entry.adrenaline_move) bits.push("adrenaline +1");
       if (entry.cooldown) bits.push("cooldown ❄️" + entry.cooldown);
+      if (entry.discarded?.length) bits.push("discarded " + entry.discarded.length);
       if (entry.slipstream) bits.push("slipstream +2");
       (entry.corners || []).forEach((corner) => {
         if (corner.spin) bits.push("<b>🚦" + corner.limit + " spin-out (🔥" + corner.paid + ")</b>");
@@ -638,13 +643,17 @@
         return;
       }
       let body = "";
-      if (view.phase === "plan") body = player.submitted ? lockedHTML(player) : planHTML(player);
+      if (view.phase === "plan") body = !player.on_track
+        ? '<div class="heat-dock-head"><strong>🏁 You have finished</strong><span class="heat-muted">Waiting for the remaining drivers.</span></div>'
+        : player.submitted ? lockedHTML(player) : planHTML(player);
       else if (view.phase === "react" || view.phase === "slipstream") body = view.pending === view.you ? reactHTML(player) : waitingHTML();
+      else if (view.phase === "discard") body = view.pending === view.you ? discardHTML(player) : waitingHTML();
       else if (view.phase === "round_over") body = reviewHTML(false);
       else body = reviewHTML(true);
       dock.className = "heat-dock" + (dockCollapsed ? " collapsed" : "");
       dock.innerHTML = '<button type="button" class="heat-dock-toggle" data-heat-dock-toggle data-heat-explain="dock_toggle" aria-expanded="' + !dockCollapsed + '">' + (dockCollapsed ? "▴ Show controls" : "▾ Hide controls") + '</button><div class="heat-dock-body">' + body + "</div>";
       byId("Table").style.setProperty("--heat-dock-h", dock.offsetHeight + 24 + "px");
+      byId("Table").style.setProperty("--heat-racers-h", byId("Racers").offsetHeight + "px");
     }
 
     function renderLog() {
@@ -702,21 +711,20 @@
         if (!plan || !plan.ready || !can("plan")) return;
         send({ type: "plan", gear: plan.gear, cards: plan.ids });
       } else if (kind === "discard") {
-        if (!discardSel.length || !can("discard")) return;
+        if (!can("discard")) return;
         const cards = discardSel.slice();
-        discardMode = false;
         discardSel = [];
         send({ type: "discard", cards });
       } else if (kind === "react") {
         if (!can("react")) return;
-        send({ type: "react", boost: react.boost, adrenaline_move: react.adrenaline_move, cooldown: react.cooldown, slipstream: react.slipstream });
+        send({ type: "react" });
       } else if (can(kind)) {
         send({ type: kind });
       }
     }
 
     function toggleCard(id) {
-      if (discardMode) {
+      if (view.phase === "discard") {
         discardSel = discardSel.includes(id) ? discardSel.filter((value) => value !== id) : discardSel.concat(id);
       } else {
         const plan = currentPlan();
@@ -734,13 +742,11 @@
       if (moved) { moved = false; return; }
       if (explain.isActive()) return;
       const target = event.target;
-      if (target.closest("[data-heat-cancel]")) { discardMode = false; discardSel = []; render(); return; }
       const commit = target.closest("[data-heat-commit]");
       if (commit && !commit.disabled) { commitAction(commit.dataset.heatCommit); return; }
       const gear = target.closest("[data-heat-gear]");
       if (gear && !gear.disabled) {
         gearChoice = Number(gear.dataset.heatGear);
-        discardMode = false;
         discardSel = [];
         selected = selected.slice(0, gearChoice);
         render();
@@ -748,18 +754,22 @@
       }
       const card = target.closest("[data-heat-card]");
       if (card && !card.disabled) { toggleCard(Number(card.dataset.heatCard)); return; }
-      const option = target.closest("[data-heat-opt]");
-      if (option && !option.disabled) { react[option.dataset.heatOpt] = !react[option.dataset.heatOpt]; render(); return; }
+      const effect = target.closest("[data-heat-effect]");
+      if (effect && !effect.disabled && can("react")) {
+        const action = { type: "react", effect: effect.dataset.heatEffect };
+        if (action.effect === "cooldown") action.cooldown = cooldownChoice;
+        send(action);
+        return;
+      }
       const cool = target.closest("[data-heat-cool]");
       if (cool && !cool.disabled) {
         const player = me();
-        react.cooldown = clamp(react.cooldown + Number(cool.dataset.heatCool), 0, reactOptions(player).cooldownMax);
+        cooldownChoice = clamp(cooldownChoice + Number(cool.dataset.heatCool), 0, reactOptions(player).cooldownMax);
         render();
         return;
       }
       const slip = target.closest("[data-heat-slip]");
       if (slip && !slip.disabled) { send({ type: "slipstream", slipstream: slip.dataset.heatSlip === "yes" }); return; }
-      if (target.closest("[data-heat-discard]")) { discardMode = !discardMode; discardSel = []; render(); return; }
       if (target.closest("[data-heat-dock-toggle]")) { dockCollapsed = !dockCollapsed; renderDock(); explain.refresh(); return; }
       const car = target.closest("[data-heat-car]");
       if (car) { showTip(car); return; }
@@ -835,11 +845,7 @@
       if (gearChoice && player && Math.abs(gearChoice - player.gear) > 2) gearChoice = null;
       if (view.phase === "react" || view.phase === "slipstream") {
         const options = reactOptions(player);
-        // A new React step starts at the highest Cooldown available; the player can lower it.
-        react.cooldown = fresh ? options.cooldownMax : clamp(react.cooldown, 0, options.cooldownMax);
-        if (!options.boost) react.boost = false;
-        if (!options.adrenaline) react.adrenaline_move = false;
-        if (!options.slipstream) react.slipstream = false;
+        cooldownChoice = fresh ? options.cooldownMax : clamp(cooldownChoice, 0, options.cooldownMax);
       }
       if (!tracks || !geo || geo.id !== view.track.id) {
         render();

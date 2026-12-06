@@ -1,72 +1,101 @@
+<template data-game-target="drawGuessHeaderActions" data-game-mode="contents">
+  <button id="drawGuessHelpBtn" type="button">Help</button>
+  <button id="drawGuessExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="drawGuessConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Draw &amp; Guess</div>
+  <div class="row" id="drawGuessLanguageRow">
+    <label for="drawGuessLanguageSelect">Language</label>
+    <select id="drawGuessLanguageSelect"><option value="en">English</option><option value="zh" selected>中文</option></select>
+  </div>
+  <div class="row" id="drawGuessGuessMethodRow">
+    <label for="drawGuessGuessMethodSelect">Bot Guess</label>
+    <select id="drawGuessGuessMethodSelect"><option value="normal" selected>Normal</option><option value="cv">CV</option></select>
+  </div>
+  <div class="row toggle-row" id="drawGuessAnswerLengthOptionRow">
+    <label for="drawGuessAnswerLengthToggle">Answer Length</label>
+    <input id="drawGuessAnswerLengthToggle" type="checkbox" aria-describedby="drawGuessAnswerLengthDescription" />
+    <span class="hint" id="drawGuessAnswerLengthDescription">Show the number of characters while guessing.</span>
+  </div>
+</template>
 <template data-game-target="drawGuessPanel" data-game-mode="contents">
-              <div class="draw-guess-toolbar" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; margin: 0 0 10px;">
-                <h3 style="margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" data-draw-guess-explain="game_title">🎨 Draw &amp; Guess</h3>
-                <div class="draw-guess-tools" style="display: flex; align-items: center; gap: 6px; flex: 0 0 auto;">
-                  <button id="drawGuessHelpBtn" type="button" style="white-space: nowrap;">Help</button>
-                  <button id="drawGuessExplainBtn" type="button" aria-pressed="false" style="white-space: nowrap;">Explain</button>
-                </div>
+  <div id="drawGuessLobby" class="draw-guess-lobby">Ready up in Room Control to begin.</div>
+  <div id="drawGuessTable" class="hidden">
+    <div class="draw-guess-status" aria-live="polite">
+      <span class="draw-guess-chip" data-draw-guess-explain="phase" data-draw-guess-tip="Draw the word, guess the picture, then pass the book on.">Stage: <strong id="drawGuessPhase">-</strong></span>
+      <span class="draw-guess-chip" data-draw-guess-explain="round" data-draw-guess-tip="Odd rounds are drawing rounds. Even rounds are guessing rounds.">Round <strong id="drawGuessRound">-</strong>/<span id="drawGuessTotalRounds">-</span></span>
+      <span id="drawGuessSubmitted" data-draw-guess-explain="submitted">-</span>
+    </div>
+    <div class="draw-guess-layout">
+      <div class="draw-guess-workspace">
+        <div id="drawGuessPromptRow" class="draw-guess-prompt" data-draw-guess-explain="prompt" data-draw-guess-tip="Only you can see the word for this drawing.">
+          <span class="draw-guess-caption">Your word</span><strong id="drawGuessPrompt">-</strong>
+        </div>
+        <div id="drawGuessDrawArea" class="hidden">
+          <div class="draw-guess-canvas-wrap">
+            <canvas id="drawGuessCanvas" width="960" height="720" aria-label="Drawing canvas" data-draw-guess-explain="canvas"></canvas>
+            <div id="drawGuessClearConfirm" class="draw-guess-clear-confirm hidden" role="dialog" aria-modal="true" aria-labelledby="drawGuessClearTitle">
+              <div class="draw-guess-clear-card">
+                <strong id="drawGuessClearTitle">Clear this drawing?</strong>
+                <div class="draw-guess-actions"><button id="drawGuessClearCancelBtn" type="button">Cancel</button><button id="drawGuessClearConfirmBtn" type="button">Clear Drawing</button></div>
               </div>
-              <div class="row">
-                <div data-draw-guess-explain="phase">Phase: <span id="drawGuessPhase">-</span></div>
-                <div data-draw-guess-explain="round">Round: <span id="drawGuessRound">-</span>/<span id="drawGuessTotalRounds">-</span></div>
-                <div data-draw-guess-explain="submitted">Submitted: <span id="drawGuessSubmitted">-</span></div>
-              </div>
-
-              <div class="row" id="drawGuessPromptRow" data-draw-guess-explain="prompt">
-                <div>Prompt: <span id="drawGuessPrompt">-</span></div>
-              </div>
-
-              <div id="drawGuessDrawArea">
-                <div class="row">
-                  <canvas id="drawGuessCanvas" width="480" height="360" data-draw-guess-explain="canvas"></canvas>
-                </div>
-                <div class="row draw-guess-colors" id="drawGuessColorPalette">
-                  <span class="draw-guess-color-label" data-draw-guess-explain="colors">Color:</span>
-                  <button class="draw-guess-color" type="button" data-color="#000000" style="background: #000000;" title="Black" aria-label="Black" data-draw-guess-explain="color_black"></button>
-                  <button class="draw-guess-color" type="button" data-color="#ef4444" style="background: #ef4444;" title="Red" aria-label="Red" data-draw-guess-explain="color_red"></button>
-                  <button class="draw-guess-color" type="button" data-color="#f97316" style="background: #f97316;" title="Orange" aria-label="Orange" data-draw-guess-explain="color_orange"></button>
-                  <button class="draw-guess-color" type="button" data-color="#eab308" style="background: #eab308;" title="Yellow" aria-label="Yellow" data-draw-guess-explain="color_yellow"></button>
-                  <button class="draw-guess-color" type="button" data-color="#facc15" style="background: #facc15;" title="Bright Yellow" aria-label="Bright Yellow" data-draw-guess-explain="color_bright_yellow"></button>
-                  <button class="draw-guess-color" type="button" data-color="#22c55e" style="background: #22c55e;" title="Green" aria-label="Green" data-draw-guess-explain="color_green"></button>
-                  <button class="draw-guess-color" type="button" data-color="#3b82f6" style="background: #3b82f6;" title="Blue" aria-label="Blue" data-draw-guess-explain="color_blue"></button>
-                  <button class="draw-guess-color" type="button" data-color="#8b5cf6" style="background: #8b5cf6;" title="Purple" aria-label="Purple" data-draw-guess-explain="color_purple"></button>
-                  <button class="draw-guess-color" type="button" data-color="#a16207" style="background: #a16207;" title="Brown" aria-label="Brown" data-draw-guess-explain="color_brown"></button>
-                </div>
-                <div class="row draw-guess-brush" id="drawGuessBrushSizes">
-                  <span class="draw-guess-color-label" data-draw-guess-explain="brush">Brush:</span>
-                  <button class="draw-guess-size" type="button" data-size="2" title="Small brush" aria-label="Small brush" data-draw-guess-explain="brush_s">S</button>
-                  <button class="draw-guess-size" type="button" data-size="3" title="Medium brush" aria-label="Medium brush" data-draw-guess-explain="brush_m">M</button>
-                  <button class="draw-guess-size" type="button" data-size="6" title="Large brush" aria-label="Large brush" data-draw-guess-explain="brush_l">L</button>
-                  <button class="draw-guess-size" type="button" data-size="9" title="Extra large brush" aria-label="Extra large brush" data-draw-guess-explain="brush_xl">XL</button>
-                </div>
-                <div class="row actions">
-                  <button id="drawGuessClearBtn" data-draw-guess-explain="clear">Clear</button>
-                  <button id="drawGuessEraserBtn" data-draw-guess-explain="eraser">Eraser</button>
-                  <button id="drawGuessSubmitDrawBtn" data-draw-guess-explain="submit_drawing">Submit Drawing</button>
-                </div>
-              </div>
-
-              <div id="drawGuessGuessArea">
-                <div class="row">
-                  <img id="drawGuessImage" class="draw-guess-image" alt="Drawing to guess" data-draw-guess-explain="image" />
-                </div>
-                <div class="row hidden" id="drawGuessAnswerLengthHintRow" data-draw-guess-explain="answer_length">
-                  <div class="hint">Display length: <span id="drawGuessAnswerLength">-</span></div>
-                </div>
-                <div class="row actions">
-                  <input id="drawGuessInput" type="text" placeholder="Your guess" data-draw-guess-explain="guess_input" />
-                  <button id="drawGuessSubmitGuessBtn" data-draw-guess-explain="submit_guess">Submit Guess</button>
-                </div>
-              </div>
-
-              <h3>Players</h3>
-              <div id="drawGuessPlayers" data-draw-guess-explain="players"></div>
-
-              <div id="drawGuessReview" class="hidden">
-                <h3>Review</h3>
-                <div id="drawGuessBooks" data-draw-guess-explain="books"></div>
-                <div class="row actions">
-                  <button id="drawGuessRestartBtn" data-draw-guess-explain="restart">Play Again</button>
-                </div>
-              </div>
-            </template>
+            </div>
+          </div>
+          <div class="draw-guess-colors" id="drawGuessColorPalette" role="group" aria-label="Pen color">
+            <span class="draw-guess-caption" data-draw-guess-explain="colors">Color</span>
+            <button class="draw-guess-color" type="button" data-color="#000000" style="--draw-guess-color: #000000" title="Black" aria-label="Black" data-draw-guess-explain="color_black"></button>
+            <button class="draw-guess-color" type="button" data-color="#ef4444" style="--draw-guess-color: #ef4444" title="Red" aria-label="Red" data-draw-guess-explain="color_red"></button>
+            <button class="draw-guess-color" type="button" data-color="#f97316" style="--draw-guess-color: #f97316" title="Orange" aria-label="Orange" data-draw-guess-explain="color_orange"></button>
+            <button class="draw-guess-color" type="button" data-color="#eab308" style="--draw-guess-color: #eab308" title="Yellow" aria-label="Yellow" data-draw-guess-explain="color_yellow"></button>
+            <button class="draw-guess-color" type="button" data-color="#facc15" style="--draw-guess-color: #facc15" title="Bright yellow" aria-label="Bright yellow" data-draw-guess-explain="color_bright_yellow"></button>
+            <button class="draw-guess-color" type="button" data-color="#22c55e" style="--draw-guess-color: #22c55e" title="Green" aria-label="Green" data-draw-guess-explain="color_green"></button>
+            <button class="draw-guess-color" type="button" data-color="#3b82f6" style="--draw-guess-color: #3b82f6" title="Blue" aria-label="Blue" data-draw-guess-explain="color_blue"></button>
+            <button class="draw-guess-color" type="button" data-color="#8b5cf6" style="--draw-guess-color: #8b5cf6" title="Purple" aria-label="Purple" data-draw-guess-explain="color_purple"></button>
+            <button class="draw-guess-color" type="button" data-color="#a16207" style="--draw-guess-color: #a16207" title="Brown" aria-label="Brown" data-draw-guess-explain="color_brown"></button>
+          </div>
+          <div class="draw-guess-tool-row">
+            <div class="draw-guess-brush" id="drawGuessBrushSizes" role="group" aria-label="Brush size">
+              <span class="draw-guess-caption" data-draw-guess-explain="brush">Brush</span>
+              <button class="draw-guess-size" type="button" data-size="2" title="Small brush" aria-label="Small brush" data-draw-guess-explain="brush_s">S</button>
+              <button class="draw-guess-size" type="button" data-size="3" title="Medium brush" aria-label="Medium brush" data-draw-guess-explain="brush_m">M</button>
+              <button class="draw-guess-size" type="button" data-size="6" title="Large brush" aria-label="Large brush" data-draw-guess-explain="brush_l">L</button>
+              <button class="draw-guess-size" type="button" data-size="9" title="Extra large brush" aria-label="Extra large brush" data-draw-guess-explain="brush_xl">XL</button>
+            </div>
+            <div class="draw-guess-actions">
+              <button id="drawGuessEraserBtn" type="button" aria-pressed="false" data-draw-guess-explain="eraser">Eraser</button>
+              <button id="drawGuessClearBtn" type="button" data-draw-guess-explain="clear">Clear</button>
+            </div>
+          </div>
+          <button id="drawGuessSubmitDrawBtn" class="draw-guess-primary" type="button" data-draw-guess-explain="submit_drawing">Submit Drawing</button>
+        </div>
+        <div id="drawGuessGuessArea" class="hidden">
+          <div class="draw-guess-picture-head">
+            <span class="draw-guess-caption">Name this drawing</span>
+            <span class="draw-guess-chip hidden" id="drawGuessAnswerLengthHintRow" data-draw-guess-explain="answer_length" data-draw-guess-tip="Number of non-space characters in the word that inspired this drawing.">Answer length: <strong id="drawGuessAnswerLength">-</strong></span>
+          </div>
+          <img id="drawGuessImage" class="draw-guess-image" alt="Drawing to guess" data-draw-guess-explain="image" />
+          <form id="drawGuessGuessForm" class="draw-guess-guess-form">
+            <label class="draw-guess-caption" for="drawGuessInput">Your guess</label>
+            <div class="draw-guess-guess-controls"><input id="drawGuessInput" type="text" placeholder="Your guess" autocomplete="off" data-draw-guess-explain="guess_input" /><button id="drawGuessSubmitGuessBtn" class="draw-guess-primary" type="submit" data-draw-guess-explain="submit_guess">Submit Guess</button></div>
+          </form>
+        </div>
+        <div id="drawGuessRoundEnd" class="draw-guess-round-end hidden" data-draw-guess-explain="round_end">
+          <div class="draw-guess-section-head"><h3 id="drawGuessRoundEndTitle">Round complete</h3><span id="drawGuessReadyCount" class="draw-guess-caption"></span></div>
+          <img id="drawGuessRoundImage" class="draw-guess-image hidden" alt="Your submitted drawing" />
+          <p id="drawGuessRoundText" class="draw-guess-round-text hidden"></p>
+          <button id="drawGuessNextRoundBtn" class="draw-guess-primary" type="button" data-draw-guess-explain="next_round">Next Round</button>
+        </div>
+      </div>
+      <details id="drawGuessPlayersDetails" class="draw-guess-players-details" open>
+        <summary>Players <span id="drawGuessPlayerCount"></span></summary>
+        <div id="drawGuessPlayers" data-draw-guess-explain="players"></div>
+      </details>
+    </div>
+    <div id="drawGuessReview" class="hidden">
+      <div class="draw-guess-section-head"><h3>Book review</h3><span id="drawGuessReviewStatus" class="draw-guess-caption"></span></div>
+      <div class="draw-guess-review-actions"><button id="drawGuessConfirmEndBtn" class="draw-guess-primary" type="button" data-draw-guess-explain="confirm_end">Finish Review</button><button id="drawGuessMemoriesBtn" type="button" data-draw-guess-explain="memories">Download Memories</button><button id="drawGuessRestartBtn" class="hidden" type="button" data-draw-guess-explain="restart">Play Again</button></div>
+      <div id="drawGuessBooks" data-draw-guess-explain="books"></div>
+    </div>
+  </div>
+  <div id="drawGuessTooltip" class="draw-guess-tooltip hidden" role="tooltip"></div>
+</template>

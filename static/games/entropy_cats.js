@@ -20,8 +20,8 @@ const EC_HELP_CONFIG = {
       en: "On your turn you first roll the dice to refill your reserve with kitten cards (🐱). Then, in any order, you may lay kitten cards (🐱), lay goal cards (🎯), swap a goal card (🎯) once, and play one item card (🃏), before ending the turn."
     },
     key: {
-      zh: "目标牌(🎯)必须盖住两格带猫的格子，这两格上猫的总数和花色都要和牌面一致，而且第一张目标牌(🎯)定下的方向之后不能改变。",
-      en: "A goal card (🎯) must cover two cells that both show cats, and the total number and colours of those cats must match the card. The direction set by the first goal card (🎯) can never change."
+      zh: "目标牌(🎯)必须盖住两格带猫的格子，这两格上猫的总数和花色都要和牌面一致，而且第一张目标牌(🎯)定下的轴向之后不能改变。",
+      en: "A goal card (🎯) must cover two cells that both show cats, and the total number and colours of those cats must match the card. The axis set by the first goal card (🎯) can never change."
     }
   },
   sections: [
@@ -56,11 +56,11 @@ const EC_HELP_CONFIG = {
       label: { zh: "目标牌三原则", en: "The three rules" },
       html: {
         zh: "<p><strong>场无脚印。</strong>场上还有脚印(🐾)时不能放目标牌(🎯)，必须先用小猫牌(🐱)把脚印(🐾)盖住。</p>"
-          + "<p><strong>顺应方向。</strong>每张目标牌(🎯)的角上有一个三角，指向牌上印着脚印(🐾)的那一半。第一张目标牌(🎯)决定了全场的方向，之后每张目标牌(🎯)的三角都必须朝同一个方向。</p>"
+          + "<p><strong>顺应方向。</strong>每张目标牌(🎯)的角上有一个三角，指向牌上印着脚印(🐾)的那一半，三角朝上下就是竖牌、朝左右就是横牌。第一张目标牌(🎯)决定了全场的轴向，之后每张目标牌(🎯)都必须顺着这个轴放，同一个轴上朝哪一边都可以。</p>"
           + "<p><strong>同数同色。</strong>目标牌(🎯)盖住的两格都必须有猫，这两格牌面上猫的总数和花色必须和目标牌(🎯)上的图案完全一致。</p>"
           + "<p>小猫牌(🐱)只能放在已有猫的上下左右相邻格，可以盖住脚印(🐾)，但不能盖住猫。目标牌(🎯)可以叠在已有的目标牌(🎯)上，只要那两格仍然符合要求。</p>",
         en: "<p><strong>No paw prints.</strong> You cannot lay a goal card (🎯) while a paw print (🐾) is still on the table, so cover it with a kitten card (🐱) first.</p>"
-          + "<p><strong>Follow the direction.</strong> Every goal card (🎯) carries a corner triangle that points at the half printed with paw prints (🐾). The first goal card (🎯) fixes the direction for the whole game and every later card must point the same way.</p>"
+          + "<p><strong>Follow the direction.</strong> Every goal card (🎯) carries a corner triangle that points at the half printed with paw prints (🐾), and an up or down triangle means a vertical card while a left or right triangle means a horizontal one. The first goal card (🎯) fixes the axis for the whole game and every later card must lie along it, facing either way.</p>"
           + "<p><strong>Same count, same colour.</strong> Both covered cells must show cats, and the total count and colours of those cats must match the pattern printed on the goal card (🎯).</p>"
           + "<p>A kitten card (🐱) may only go on an empty cell next to a cat, and it may cover a paw print (🐾) but never a cat. A goal card (🎯) may stack on an existing goal card (🎯) as long as the two cells still qualify.</p>"
       }
@@ -71,9 +71,11 @@ const EC_HELP_CONFIG = {
       html: {
         zh: "<p>道具牌(🃏)分五类。回合生效卡只能在自己的回合用，即时生效卡任何时候都能用，延时生效卡抽到就立刻发动，回合放置卡相当于一张小猫牌(🐱)，回合覆盖卡用来盖住场上的格子。</p>"
           + "<p>每张道具牌(🃏)的具体效果写在牌面上，鼠标悬停或点一下就能看到。墨菲的猫砂盆可以抵消别人对你使用的下一张道具牌(🃏)。</p>"
+          + "<p>特斯拉的项圈只能在别人的回合打出目标牌(🎯)。使用伽利略的逗猫盘或阿基米德的撬棍时，先选玩家，再从背面朝上的牌里盲选，不能提前查看对手的手牌。</p>"
           + "<p>讲解者本人更推荐无道具玩法，所以开局配置里可以关掉道具牌(🃏)。</p>",
         en: "<p>Item cards (🃏) come in five kinds. Turn-effect cards only work on your own turn, instant cards work at any time, delayed cards fire the moment you draw them, turn-placement cards behave like a kitten card (🐱), and turn-cover cards cover a cell on the table.</p>"
           + "<p>Each item card (🃏) carries its own effect text, which appears on hover or on a tap. Murphy's litter box cancels the next item card (🃏) another player uses against you.</p>"
+          + "<p>Tesla's collar only plays a goal card (🎯) during another player's turn. For Galileo's disc or Archimedes' crowbar, choose a player and then a face-down card without seeing their hand.</p>"
           + "<p>The reviewer who taught the game prefers the no-item variant, so the room configuration can switch item cards (🃏) off.</p>"
       }
     },
@@ -83,10 +85,12 @@ const EC_HELP_CONFIG = {
       html: {
         zh: "<p>轮到你在准备流程时，按面板上的 Roll dice 投骰子。行动流程里先点手牌，再点棋盘上亮起来的格子，棋盘上会盖一层蒙版，按 Confirm 才会真的落子，按 Cancel 或点蒙版空白处取消。</p>"
           + "<p>点目标牌(🎯)时手牌下方会出现更换选项。点道具牌(🃏)时手牌下方会列出它的目标。点面板空白处可以取消选择。</p>"
+          + "<p>同一格有多个合法摆法时，在确认层选择猫(🐱)和脚印(🐾)各自所在的格子，再按 Confirm。结束流程只盖到剩下 2 个脚印(🐾)，然后按 End turn。</p>"
           + "<p>每个回合结束都会暂停并结算，所有人按下 Continue 之后才轮到下一位。分出胜负后按 Play again 再来一局。</p>"
           + "<p>按 Explain 之后再点任意控件可以查看它的说明，Explain 模式下不会执行任何游戏操作，再按一次 Explain 或按 Esc 退出。</p>",
         en: "<p>In the preparation step press Roll dice on the panel. During actions pick a hand card first and then a highlighted cell on the board, and a layer appears over the board so that only Confirm commits the move. Cancel or a tap on the empty part of the layer drops it.</p>"
           + "<p>Selecting a goal card (🎯) shows the swap choices under your hand, and selecting an item card (🃏) lists its targets there. Tapping empty panel space clears the selection.</p>"
+          + "<p>If a cell has several legal placements, choose which cell will show cats (🐱) and which will show paw prints (🐾) in the confirmation layer. Cleanup stops at two paw prints (🐾), then End turn becomes available.</p>"
           + "<p>Every turn ends with a settlement pause, and play only moves on once everybody has pressed Continue. After a result, Play again starts a fresh game.</p>"
           + "<p>Press Explain and then any control to read its description. Explain never performs a game action, and a second press or Esc leaves the mode.</p>"
       }
@@ -100,8 +104,8 @@ const EC_EXPLAIN = {
     en: "The mode in play. Item mode uses item cards (🃏), no-item mode turns the triple reward into a kitten card (🐱) of any colour, and duel mode drops items and raises the reserve cap to 4."
   },
   direction: {
-    zh: "全场方向。第一张目标牌(🎯)放下去时定下，之后所有目标牌(🎯)的角上三角都必须朝这个方向。",
-    en: "The table direction. The first goal card (🎯) fixes it, and every later goal card (🎯) must point its corner triangle the same way."
+    zh: "全场方向，也就是目标牌(🎯)的摆放轴向。第一张目标牌(🎯)放下去时定下：定成上下就只能竖着放，定成左右就只能横着放，同一个轴上朝哪一边都可以。",
+    en: "The table direction, which is the axis goal cards (🎯) must lie along. The first goal card (🎯) fixes it: up or down means vertical only, left or right means horizontal only, and either facing along that axis is fine."
   },
   turn: {
     zh: "当前是第几个回合以及轮到谁。只有轮到你的时候，手牌和棋盘上的格子才可以点。",
@@ -281,9 +285,7 @@ function ecGoalCardHtml(card, options) {
   const body = catsFirst ? cats + paws : paws + cats;
   let dirClass = "";
   if (ecView.direction !== null && ecView.direction !== undefined) {
-    const ok = ecView.bidirectional
-      ? (info.dir === ecView.direction || info.dir === (ecView.direction + 2) % 4)
-      : info.dir === ecView.direction;
+    const ok = ecView.bidirectional || (info.dir % 2) === (ecView.direction % 2);
     dirClass = ok ? " ec-dir-match" : " ec-dir-blocked";
   }
   const classes = ["ec-card", vert ? "ec-card-vert" : "ec-card-horiz"];
@@ -322,7 +324,14 @@ function ecItemHtml(card, options) {
 function ecTargetMap() {
   const map = {};
   if (!ecView) return map;
-  if (ecView.stage === "cleanup") {
+  const addPlacement = (entry, kind) => {
+    entry.cells.forEach((cell) => {
+      const key = ecKey(cell[0], cell[1]);
+      if (!map[key]) map[key] = { kind, cell, entries: [] };
+      map[key].entries.push(entry);
+    });
+  };
+  if (ecView.stage === "cleanup" && ecPicked?.kind !== "item") {
     (ecView.legal_cover_cells || []).forEach((cell) => {
       map[ecKey(cell[0], cell[1])] = { kind: "cover", cell };
     });
@@ -336,9 +345,7 @@ function ecTargetMap() {
   } else if (ecPicked.kind === "goal") {
     (ecView.legal_goal_placements || []).forEach((entry) => {
       if (entry.card !== ecPicked.card) return;
-      entry.cells.forEach((cell) => {
-        map[ecKey(cell[0], cell[1])] = { kind: "goal", entry, cell };
-      });
+      addPlacement(entry, "goal");
     });
   } else if (ecPicked.kind === "item") {
     const option = (ecView.legal_items || []).find((entry) => entry.card === ecPicked.card);
@@ -351,9 +358,7 @@ function ecTargetMap() {
     const goals = option && option.targets && option.targets.goals;
     if (goals) {
       goals.forEach((entry) => {
-        entry.cells.forEach((cell) => {
-          map[ecKey(cell[0], cell[1])] = { kind: "item-goal", entry, cell };
-        });
+        addPlacement(entry, "item-goal");
       });
     }
   }
@@ -436,10 +441,9 @@ function ecFitBoard() {
   const wrap = document.getElementById("ecBoardWrap");
   if (!wrap || !ecPanel) return;
   const availW = Math.max(120, wrap.clientWidth - 6);
-  const availH = Math.max(150, Math.min(460, Math.round(window.innerHeight * 0.46)));
-  const cell = Math.max(30, Math.min(62, Math.floor(Math.min(availW / ecGrid.cols, availH / ecGrid.rows)) - 2));
+  const availH = Math.max(120, Math.min(340, Math.round(window.innerHeight * 0.36)));
+  const cell = Math.max(28, Math.min(54, Math.floor(Math.min(availW / ecGrid.cols, availH / ecGrid.rows)) - 2));
   ecPanel.style.setProperty("--ec-cell", cell + "px");
-  ecPanel.style.setProperty("--ec-half", Math.max(26, Math.min(40, Math.round(cell * 0.74))) + "px");
 }
 
 function ecRenderHand() {
@@ -536,12 +540,12 @@ function ecRenderPick() {
       }).join("");
     }
     if (targets.cards) {
-      buttons += '<span class="ec-pick-hint">拿走：</span>' + targets.cards.map((card) => {
-        const info2 = ecView.catalog.goals[card] || ecView.catalog.items[card];
-        const label = info2 && info2.name_zh ? info2.name_zh : (info2 ? info2.level + "猫" + EC_DIR_ARROW[info2.dir] : card);
+      const cards = targets.cards[ecPickState.player] || [];
+      hint = ecPickState.player ? "选择一张背面朝上的牌。" : "先选择一名玩家，再盲选一张牌。";
+      buttons += cards.map((card, index) => {
         const on = ecPickState.take === card;
         return '<button type="button" class="ec-btn' + (on ? " ec-btn-primary" : "") + '" data-ec-ttake="'
-          + ecEsc(card) + '">' + ecEsc(label) + "</button>";
+          + ecEsc(card) + '">🂠 Card ' + (index + 1) + "</button>";
       }).join("");
     }
     if (ecPicked.card.indexOf("mendel_can") >= 0) {
@@ -555,7 +559,7 @@ function ecRenderPick() {
     const needsMine = !!targets.mine;
     const needsTake = !!targets.cards;
     const needsColor = ecPicked.card.indexOf("mendel_can") >= 0;
-    const ready = (!needsPlayer || ecPickState.player)
+    const ready = !!option && (!needsPlayer || ecPickState.player)
       && (!needsMine || ecPickState.own)
       && (!needsTake || ecPickState.take)
       && (!needsColor || ecPickState.color)
@@ -587,8 +591,9 @@ function ecRenderPlayers() {
       + (entry.item_count ? " · 🃏" + entry.item_count : "")
       + (entry.shield ? " · 🛡️" + entry.shield : "")
       + (entry.finished ? " · ✔" : "");
-    const tag = pickable ? "button" : "div";
-    const attrs = pickable
+    const selectable = pickable && pickable.includes(entry.player_id);
+    const tag = selectable ? "button" : "div";
+    const attrs = selectable
       ? ' type="button" data-ec-tplayer="' + ecEsc(entry.player_id) + '"'
       : "";
     return "<" + tag + ' class="' + classes.join(" ") + '" data-ec-explain="player"' + attrs + ">"
@@ -708,7 +713,9 @@ function ecRenderBanner() {
     }
   } else if (ecView.stage === "cleanup") {
     text = ecIsMyTurn()
-      ? "结束流程：场上有 " + ecView.paw_count + " 个脚印，超过 " + ecView.paw_limit + " 个。投骰子拿小猫牌盖掉多出来的脚印。"
+      ? (ecView.legal_cover_cells || []).length
+        ? "结束流程：场上有 " + ecView.paw_count + " 个脚印，超过 " + ecView.paw_limit + " 个。投骰子拿小猫牌盖掉多出来的脚印。"
+        : "脚印已处理完毕，可以结束回合。"
       : "等待 " + who + " 盖掉多出来的脚印。";
     if (ecLegal("end_turn") && !(ecView.legal_cover_cells || []).length) {
       buttons += '<button type="button" class="ec-btn" data-ec-end="1">End turn</button>';
@@ -738,9 +745,11 @@ function ecRenderStatus() {
   if (!mode || !ecView) return;
   const modeWord = EC_MODE_WORD[ecView.mode] || { zh: ecView.mode, en: ecView.mode };
   mode.textContent = modeWord.zh + (ecView.bidirectional ? " · 双向" : "");
-  direction.textContent = ecView.direction === null || ecView.direction === undefined
-    ? "方向未定"
-    : "方向 " + EC_DIR_ARROW[ecView.direction] + " " + EC_DIR_WORD[ecView.direction].zh;
+  direction.textContent = ecView.bidirectional
+    ? "方向 双向"
+    : ecView.direction === null || ecView.direction === undefined
+      ? "方向未定"
+      : (ecView.direction % 2 === 0 ? "方向 ⬆️⬇️ 纵向" : "方向 ⬅️➡️ 横向");
   const current = (ecView.players || []).find((entry) => entry.player_id === ecView.current_player);
   turn.textContent = "第 " + ecView.turn + " 回合" + (current ? " · " + current.name : "");
   paws.textContent = "脚印 " + ecView.paw_count + "/" + ecView.paw_limit;
@@ -750,7 +759,8 @@ function ecRenderStatus() {
     const bits = [];
     if (flags.no_paw_rule) bits.push("本回合不用盖脚印");
     if (flags.four_cat_empty) bits.push("四猫牌格视为空位");
-    if (flags.must_cover) bits.push("必须先放 " + flags.must_cover);
+    if (ecView.nest && ecView.nest.player === ecView.you) bits.push("必须先在 " + ecView.nest.cell + " 放小猫");
+    else if (ecView.nest) bits.push(ecView.nest.cell + " 的猫窝等待下一位");
     note.textContent = bits.join(" · ");
   }
   const handNote = document.getElementById("ecHandNote");
@@ -768,6 +778,7 @@ function ecRenderBoardMask() {
   const mask = document.getElementById("ecBoardMask");
   const panel = document.getElementById("ecBoardMaskPanel");
   if (!mask || !panel) return;
+  document.getElementById("ecBoardWrap")?.classList.toggle("ec-board-confirming", !!ecTarget);
   if (!ecTarget) {
     mask.hidden = true;
     panel.innerHTML = "";
@@ -792,7 +803,18 @@ function ecRenderBoardMask() {
     text = "用" + info.name_zh + "打出目标牌，盖住 " + ecTarget.entry.cells[0].join(",")
       + " 和 " + ecTarget.entry.cells[1].join(",") + "？";
   }
+  let choices = "";
+  if (ecTarget.entries && ecTarget.entries.length > 1) {
+    choices = '<div class="ec-btn-row ec-placement-choices">' + ecTarget.entries.map((entry, index) => {
+      const on = entry === ecTarget.entry;
+      const info = ecView.catalog.goals[entry.card];
+      const label = info.level + "🐱 · 🐱 " + entry.cells[0].join(",") + " → 🐾 " + entry.cells[1].join(",");
+      return '<button type="button" class="ec-btn' + (on ? " ec-btn-primary" : "")
+        + '" data-ec-placement="' + index + '" aria-pressed="' + on + '">' + ecEsc(label) + "</button>";
+    }).join("") + "</div>";
+  }
   panel.innerHTML = '<div class="ec-mask-text">' + ecEsc(text) + "</div>"
+    + choices
     + '<div class="ec-btn-row">'
     + '<button type="button" class="ec-btn ec-btn-primary" data-ec-confirm="1">Confirm</button>'
     + '<button type="button" class="ec-btn" data-ec-cancel="1">Cancel</button>'
@@ -840,6 +862,7 @@ function ecConfirmTarget() {
       card: ecPicked.card,
       target_card: ecTarget.entry.card,
       target_cell: ecTarget.entry.cells[0],
+      dir: ecTarget.entry.dir,
     });
   }
 }
@@ -868,6 +891,12 @@ function ecBindPanel() {
     }
     if (!ecView) return;
     const target = event.target;
+    const placement = target.closest("[data-ec-placement]");
+    if (placement && ecTarget?.entries) {
+      ecTarget.entry = ecTarget.entries[Number(placement.getAttribute("data-ec-placement"))];
+      ecRenderBoardMask();
+      return;
+    }
     if (target.closest("[data-ec-confirm]")) {
       ecConfirmTarget();
       return;
@@ -906,7 +935,7 @@ function ecBindPanel() {
       const map = ecTargetMap();
       const entry = map[key];
       if (!entry) return;
-      ecTarget = { kind: entry.kind, key, cell: entry.cell, entry: entry.entry };
+      ecTarget = { kind: entry.kind, key, cell: entry.cell, entries: entry.entries, entry: entry.entries?.[0] };
       ecRender();
       return;
     }
@@ -945,6 +974,7 @@ function ecBindPanel() {
     const tplayer = target.closest("[data-ec-tplayer]");
     if (tplayer && ecPicked && ecPicked.kind === "item") {
       ecPickState.player = tplayer.getAttribute("data-ec-tplayer");
+      delete ecPickState.take;
       ecRender();
       return;
     }
@@ -985,7 +1015,19 @@ function ecClearState() {
   ecPending = false;
   ecSignature = null;
   window.clearTimeout(ecPendingTimer);
-  if (ecPanel) ecPanel.innerHTML = "";
+  ecHelpWidget?.close();
+  ecExplainWidget?.exit();
+  ecExplainPress = false;
+  if (ecPanel) {
+    ["ecMode", "ecDirection", "ecTurn", "ecPaws", "ecBanner", "ecBoard", "ecGoals", "ecReserve", "ecItems", "ecPick", "ecPlayers", "ecPiles", "ecLog", "ecBoardMaskPanel", "ecBoardNote", "ecHandNote", "ecGoalsCount", "ecReserveCount", "ecItemsCount"].forEach((id) => {
+      document.getElementById(id)?.replaceChildren();
+    });
+    document.getElementById("ecBoardWrap")?.classList.remove("ec-board-confirming");
+    const mask = document.getElementById("ecBoardMask");
+    if (mask) mask.hidden = true;
+    const pick = document.getElementById("ecPick");
+    if (pick) pick.hidden = true;
+  }
 }
 
 window.renderEntropyCatsGameState = (data) => {
@@ -993,11 +1035,8 @@ window.renderEntropyCatsGameState = (data) => {
   if (!next?.players || next.game_id !== "entropy_cats") return;
   const signature = JSON.stringify([
     data?.room_id,
-    next.turn,
-    next.stage,
-    next.current_player,
-    next.seq,
-    (next.players || []).map((entry) => entry.goal_count + ":" + (entry.reserve || []).length).join(","),
+    data?.state_version,
+    next,
   ]);
   if (signature !== ecSignature) {
     ecClearPick();
@@ -1071,6 +1110,7 @@ function connectEntropyCatsEvents() {
   socket.on("system:error", () => {
     if (ecPending) {
       ecPending = false;
+      window.clearTimeout(ecPendingTimer);
       ecRender();
     }
   });

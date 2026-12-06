@@ -57,10 +57,7 @@ function emitRoomStart() {
   } else if (currentGameType === "rummikub" && typeof getRummikubConfig === "function") {
     payload.config = getRummikubConfig();
   } else if (currentGameType === "draw_guess") {
-    const language = drawGuessLanguageSelect ? drawGuessLanguageSelect.value || "zh" : "zh";
-    const guessMethod = drawGuessGuessMethodSelect ? drawGuessGuessMethodSelect.value || "normal" : "normal";
-    const showAnswerLength = drawGuessAnswerLengthToggle ? drawGuessAnswerLengthToggle.checked : false;
-    payload.config = { language, guess_method: guessMethod, show_answer_length: showAnswerLength };
+    payload.config = getDrawGuessConfig();
   } else if (currentGameType === "cyber_pictures") {
     const allowDuplicates = cyberPicturesDuplicateToggle ? cyberPicturesDuplicateToggle.checked : false;
     const disabledTools = Array.from(cyberPicturesDisabledTools);
@@ -278,6 +275,9 @@ function emitRoomStart() {
   }
   if (currentGameType === "turn_the_tide" && typeof window.getTurnTheTideConfig === "function") {
     payload.config = window.getTurnTheTideConfig();
+  }
+  if (currentGameType === "sky_team" && typeof window.getSkyTeamConfig === "function") {
+    payload.config = window.getSkyTeamConfig();
   }
   sendRoomRequest("room:start", payload, "Starting game...");
 }

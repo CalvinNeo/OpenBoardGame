@@ -780,28 +780,7 @@
                     </div>
                     <div class="hint" id="wordSyncModeHint">Team pairs adjacent seats and needs 2 / 4 / 6 / 8 / 10 players. Free-for-all has no teams and takes 2-10 players: anyone who writes the same word as someone else wins at once.</div>
                   </div>
-                  <div class="game-config-card hidden" id="drawGuessConfigBox" aria-hidden="true">
-                    <div class="game-config-title">Draw &amp; Guess</div>
-                    <div class="row hidden" id="drawGuessLanguageRow">
-                      <label for="drawGuessLanguageSelect">Language</label>
-                      <select id="drawGuessLanguageSelect">
-                        <option value="en">English</option>
-                        <option value="zh" selected>中文</option>
-                      </select>
-                    </div>
-                    <div class="row hidden" id="drawGuessGuessMethodRow">
-                      <label for="drawGuessGuessMethodSelect">Bot Guess</label>
-                      <select id="drawGuessGuessMethodSelect">
-                        <option value="normal" selected>Normal</option>
-                        <option value="cv">CV</option>
-                      </select>
-                    </div>
-                    <div class="row hidden toggle-row" id="drawGuessAnswerLengthOptionRow">
-                      <label for="drawGuessAnswerLengthToggle">Answer Length</label>
-                      <input id="drawGuessAnswerLengthToggle" type="checkbox" />
-                      <span class="hint">Show the number of characters while guessing.</span>
-                    </div>
-                  </div>
+                  <div class="game-config-card hidden" id="drawGuessConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="guandanConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="blitzSketchConfigBox" aria-hidden="true">
                     <div class="game-config-title">Blitz Sketch</div>
@@ -1234,6 +1213,7 @@
                     <div class="hint" data-kronologic-copy="config_hint">原创兼容案件；不包含商业版案件。</div>
                   </div>
                   <div class="game-config-card hidden" id="turnTheTideConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="skyTeamConfigBox" aria-hidden="true"></div>
                 </div>
                 <div id="roomActionStatus" class="room-feedback" role="status" aria-live="polite"></div>
                 <div class="room-players-header">
@@ -1263,6 +1243,7 @@
               <template id="takeTimeClockButtonMount"></template>
             </div>
             <div class="panel-header-actions" id="codenamesHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="drawGuessHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="rebelPrincessHeaderActions" style="display: none;">
               <button id="rebelHelpBtn" type="button" aria-label="Help">Help</button>
               <button id="rebelExplainBtn" type="button" aria-label="Explain" aria-pressed="false">Explain</button>
@@ -1608,6 +1589,7 @@
             <div class="panel-header-actions" id="semanticGuessHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="dareWordsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="turnTheTideHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="skyTeamHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="coltExpressHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="dndStarterSetHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="moshimoYushaHeaderActions" style="display: none;"></div>
@@ -1878,6 +1860,8 @@
             <div id="harmoniesPanel" class="hidden"></div>
             <div id="castleComboPanel" class="hidden"></div>
             <div id="turnTheTidePanel" class="hidden"></div>
+
+            <div id="skyTeamPanel" class="hidden"></div>
             <div id="pandemicPanel" class="hidden"></div>
             <div id="cockroachPokerPanel" class="hidden"></div>
             <div id="marrakechPanel" class="hidden"></div>
@@ -1938,10 +1922,10 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=422" defer></script>
+  <script src="/static/game_assets.js?v=433" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v54" defer></script>
+  <script src="/static/games/shared.js?v=app_v56" defer></script>
   <script src="/static/games/shared_help.js?v=7" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
@@ -1982,7 +1966,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v85" defer></script>
-  <script src="/static/room.js?v=app_v135" defer></script>
+  <script src="/static/app.js?v=app_v86" defer></script>
+  <script src="/static/room.js?v=app_v136" defer></script>
 </body>
 </html>

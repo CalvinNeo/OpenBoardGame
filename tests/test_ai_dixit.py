@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -124,3 +125,90 @@ class AiDixitTests(unittest.TestCase):
         state = self._vote_state()
         _, error = AiDixitGame.apply_action(state, "p2", {"type": "submit_vote", "card_id": "base/p2.jpg"})
         self.assertEqual(error, "cannot vote for your card")
+
+    def test_public_view_has_no_votes_before_voting(self):
+        state = self._vote_state()
+        for viewer_id in (*state["turn_order"], "spectator"):
+            with self.subTest(viewer=viewer_id):
+                view = AiDixitGame.get_public_view(state, viewer_id)
+                self.assertEqual(view["votes_cast"], 0)
+                self.assertEqual(view["votes_by_card"], {})
+                self.assertFalse(view["voted"])
+                self.assertIsNone(view["vote_card_id"])
+
+    def test_public_view_keeps_in_progress_vote_choices_private(self):
+        for card_id in ("base/story.jpg", "base/p3.jpg"):
+            state = self._vote_state()
+            _, error = AiDixitGame.apply_action(
+                state, "p2", {"type": "submit_vote", "card_id": card_id}
+            )
+            self.assertIsNone(error)
+            self.assertEqual(state["phase"], "vote")
+            for viewer_id in (*state["turn_order"], "spectator"):
+                with self.subTest(card=card_id, viewer=viewer_id):
+                    view = AiDixitGame.get_public_view(state, viewer_id)
+                    self.assertEqual(view["votes_cast"], 1)
+                    self.assertEqual(view["votes_by_card"], {})
+                    self.assertEqual(view["voted"], viewer_id == "p2")
+                    self.assertEqual(view["vote_card_id"], card_id if viewer_id == "p2" else None)
+                    self.assertEqual(
+                        [card["card_id"] for card in view["pool_cards"]], state["pool_cards"]
+                    )
+                    self.assertIsNone(view["last_result"])
+                    for private_field in ("votes", "vote_counts", "story_card", "submissions", "card_owners"):
+                        self.assertNotIn(private_field, view)
+            self.assertEqual(state["votes"], {"p2": card_id})
+
+    def test_public_view_reveals_votes_only_after_last_vote(self):
+        for target_score, expected_phase in ((30, "story"), (1, "game_over")):
+            with self.subTest(phase=expected_phase):
+                state = self._vote_state()
+                state["config"]["target_score"] = target_score
+                for player_id, card_id in (("p2", "base/story.jpg"), ("p3", "base/p2.jpg")):
+                    _, error = AiDixitGame.apply_action(
+                        state, player_id, {"type": "submit_vote", "card_id": card_id}
+                    )
+                    self.assertIsNone(error)
+                self.assertEqual(state["phase"], expected_phase)
+                for viewer_id in (*state["turn_order"], "spectator"):
+                    view = AiDixitGame.get_public_view(state, viewer_id)
+                    result = view["last_result"]
+                    self.assertEqual(result["story_card"], "base/story.jpg")
+                    self.assertEqual(result["vote_counts"], {"base/story.jpg": 1, "base/p2.jpg": 1})
+                    self.assertEqual(result["votes_by_card"], {
+                        "base/story.jpg": [{"player_id": "p2", "name": "Bob", "color": "#0f0"}],
+                        "base/p2.jpg": [{"player_id": "p3", "name": "Cara", "color": "#00f"}],
+                    })
+                    self.assertEqual(result["card_owners"], {
+                        "base/story.jpg": "p1", "base/p2.jpg": "p2", "base/p3.jpg": "p3",
+                    })
+                    self.assertEqual(view["votes_cast"], 0)
+                    self.assertEqual(view["votes_by_card"], {})
+
+    def test_result_card_owners_survive_save_load_and_new_submissions(self):
+        state = self._vote_state()
+        expected_owners = {card_id: player_id for player_id, card_id in state["submissions"].items()}
+        for player_id in ("p2", "p3"):
+            _, error = AiDixitGame.apply_action(
+                state, player_id, {"type": "submit_vote", "card_id": "base/story.jpg"}
+            )
+            self.assertIsNone(error)
+        self.assertEqual(state["submissions"], {})
+        restored = AiDixitGame.deserialize(json.loads(json.dumps(AiDixitGame.serialize(state))))
+        restored["submissions"]["p2"] = "base/new.jpg"
+        for viewer_id in (*state["turn_order"], "spectator"):
+            with self.subTest(viewer=viewer_id):
+                view = AiDixitGame.get_public_view(restored, viewer_id)
+                self.assertEqual(view["last_result"]["card_owners"], expected_owners)
+
+    def test_saved_votes_stay_private_after_loading(self):
+        state = self._vote_state()
+        state["votes"] = {"p2": "base/story.jpg"}
+        restored = AiDixitGame.deserialize(json.loads(json.dumps(AiDixitGame.serialize(state))))
+        self.assertEqual(restored["votes"], state["votes"])
+        for viewer_id in (*state["turn_order"], "spectator"):
+            with self.subTest(viewer=viewer_id):
+                view = AiDixitGame.get_public_view(restored, viewer_id)
+                self.assertEqual(view["votes_cast"], 1)
+                self.assertEqual(view["votes_by_card"], {})
+                self.assertEqual(view["vote_card_id"], "base/story.jpg" if viewer_id == "p2" else None)

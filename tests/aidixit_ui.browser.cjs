@@ -101,7 +101,7 @@ async function auditLayout(page, width, label) {
     await page.waitForFunction(() => isGameAssetsLoaded('aidixit'));
     await page.evaluate(() => setRoomControlsCollapsed(false));
 
-    for (let i = 0; i < 2; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       await page.evaluate(() => socket.emit('room:add_bot', { room_id: roomId }));
       await page.waitForFunction(count => currentRoomState.players.length === count, 2 + i);
     }
@@ -221,10 +221,11 @@ async function auditLayout(page, width, label) {
       const pool = hand.slice(0, 4).map(card => ({ card_id: card.card_id, image_url: card.image_url }));
       const votesByCard = {};
       votesByCard[pool[1].card_id] = [
-        { player_id: players[2].player_id, name: players[2].name, color: players[2].color },
+        { player_id: players[0].player_id, name: players[0].name, color: players[0].color },
+        { player_id: players[1].player_id, name: players[1].name, color: players[1].color },
       ];
       votesByCard[pool[2].card_id] = [
-        { player_id: players[3] ? players[3].player_id : players[0].player_id, name: players[3] ? players[3].name : players[0].name, color: players[3] ? players[3].color : players[0].color },
+        { player_id: players[3].player_id, name: players[3].name, color: players[3].color },
       ];
       return {
         story: build({ phase: 'story', clue: null, game_over: false, last_result: null }),
@@ -243,7 +244,8 @@ async function auditLayout(page, width, label) {
           storyteller_name: players[1].name,
           pool_cards: pool,
           your_submission: pool[0].card_id,
-          votes_by_card: votesByCard,
+          votes_cast: 1,
+          votes_by_card: {},
           voted: false,
           game_over: false,
         }),
@@ -259,12 +261,19 @@ async function auditLayout(page, width, label) {
             storyteller_id: players[2].player_id,
             story_card: pool[1].card_id,
             clue: 'a lonely lighthouse',
-            correct_voters: [players[0].player_id],
-            vote_counts: { [pool[1].card_id]: 1, [pool[2].card_id]: 1, [pool[3].card_id]: 0, [pool[0].card_id]: 0 },
+            correct_voters: [players[0].player_id, players[1].player_id],
+            vote_counts: { [pool[1].card_id]: 2, [pool[2].card_id]: 1, [pool[3].card_id]: 0, [pool[0].card_id]: 0 },
+            card_owners: {
+              [pool[0].card_id]: players[0].player_id,
+              [pool[1].card_id]: players[2].player_id,
+              [pool[2].card_id]: players[1].player_id,
+              [pool[3].card_id]: players[3].player_id,
+            },
             scores_delta: {
               [players[0].player_id]: 3,
-              [players[1].player_id]: 0,
+              [players[1].player_id]: 4,
               [players[2].player_id]: 3,
+              [players[3].player_id]: 0,
             },
             pool_cards: pool.map(card => card.card_id),
             votes_by_card: votesByCard,
@@ -279,6 +288,43 @@ async function auditLayout(page, width, label) {
       };
     });
 
+    const votingCases = {
+      unvoted: phases.vote,
+      voted: {
+        ...phases.vote,
+        view: { ...phases.vote.view, voted: true, vote_card_id: phases.vote.view.pool_cards[1].card_id },
+      },
+      storyteller: {
+        ...phases.vote,
+        view: { ...phases.vote.view, storyteller_id: phases.vote.view.you },
+      },
+      legacy: {
+        ...phases.vote,
+        view: { ...phases.vote.view, votes_by_card: phases.result.view.last_result.votes_by_card },
+      },
+    };
+    for (const [width, height] of WIDTHS) {
+      await page.setViewportSize({ width, height });
+      for (const [name, payload] of Object.entries(votingCases)) {
+        await page.evaluate(data => renderAidixitGameState(data), payload);
+        await settle(page);
+        const expected = payload.view.players.length - 1;
+        const prefix = name === 'storyteller' ? '' : `${payload.view.voted ? '✅ Voted' : '⏳ Not voted'} · `;
+        assert.equal(await page.locator('#aidixitPoolNote').textContent(), `${prefix}1/${expected} votes in`,
+          `${name}: voting progress is wrong at ${width}px`);
+        assert.equal(await page.locator('#aidixitPool .aidixit-votes, #aidixitPool .aidixit-card-votes, #aidixitPool .aidixit-card-owner').count(), 0,
+          `${name}: voting results leaked at ${width}px`);
+        assert.equal(await page.locator('#aidixitPool .aidixit-card-story').count(), 0,
+          `${name}: the storyteller card leaked at ${width}px`);
+        const candidates = page.locator('#aidixitPool .aidixit-card:not(.is-mine) .aidixit-card-img');
+        await candidates.first().click();
+        const canVote = name !== 'voted' && name !== 'storyteller';
+        assert.equal(await page.locator('#aidixitPool .aidixit-card-overlay').count(), canVote ? 1 : 0,
+          `${name}: voting availability changed at ${width}px`);
+        await page.keyboard.press('Escape');
+      }
+    }
+
     // Last Round detail: the Story mark must never sit on the voter list, and
     // the voters have to be readable names rather than bare colour dots.
     await page.evaluate(data => renderAidixitGameState(data), phases.result);
@@ -292,6 +338,9 @@ async function auditLayout(page, width, label) {
         return cards.map(card => {
           const story = card.querySelector('.aidixit-card-story');
           const voters = card.querySelector('.aidixit-votes');
+          const owner = card.querySelector('.aidixit-card-owner');
+          const frame = card.querySelector('.aidixit-card-frame').getBoundingClientRect();
+          const ownerBox = owner?.getBoundingClientRect();
           const names = Array.from(card.querySelectorAll('.aidixit-voter-name')).map(node => node.textContent.trim());
           const overlaps = (() => {
             if (!story || !voters) return false;
@@ -302,7 +351,20 @@ async function auditLayout(page, width, label) {
           const spills = voters
             ? voters.getBoundingClientRect().right > card.getBoundingClientRect().right + 1
             : false;
-          return { isStory: !!story, names, overlaps, spills };
+          return {
+            isStory: !!story, names, overlaps, spills,
+            ownerId: owner?.dataset.playerId,
+            ownerText: owner?.textContent,
+            ownerColour: owner && getComputedStyle(owner).borderLeftColor,
+            ownerOverlaps: Boolean(ownerBox && Array.from(card.querySelectorAll('.aidixit-card-badge, .aidixit-zoom-btn, .aidixit-votes')).some(node => {
+              const bounds = node.getBoundingClientRect();
+              return ownerBox.left < bounds.right - 1 && bounds.left < ownerBox.right - 1
+                && ownerBox.top < bounds.bottom - 1 && bounds.top < ownerBox.bottom - 1;
+            })),
+            ownerSpills: Boolean(owner && (ownerBox.right > frame.right + 1
+              || ownerBox.bottom > frame.bottom + 1 || ownerBox.left < frame.left - 1 || ownerBox.top < frame.top - 1
+              || owner.scrollWidth > owner.clientWidth + 1)),
+          };
         });
       });
       assert(detail.length > 0, `no result cards at ${width}px`);
@@ -310,11 +372,95 @@ async function auditLayout(page, width, label) {
       detail.forEach((card, index) => {
         assert.equal(card.overlaps, false, `Story mark covers the voters on card ${index} at ${width}px`);
         assert.equal(card.spills, false, `voter list spills out of card ${index} at ${width}px`);
+        const cardId = phases.result.view.last_result.pool_cards[index];
+        const ownerId = phases.result.view.last_result.card_owners[cardId];
+        const owner = phases.result.view.players.find(player => player.player_id === ownerId);
+        assert.equal(card.ownerId, ownerId, `wrong owner on card ${index} at ${width}px`);
+        assert.equal(card.ownerText, `Played by ${owner.name}`, `missing owner name on card ${index} at ${width}px`);
+        const expectedColour = owner.color.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+        assert.equal(card.ownerColour, `rgb(${expectedColour.slice(1).map(channel => parseInt(channel, 16)).join(', ')})`,
+          `wrong owner colour on card ${index} at ${width}px`);
+        assert.equal(card.ownerOverlaps, false, `owner overlaps another badge or voters on card ${index} at ${width}px`);
+        assert.equal(card.ownerSpills, false, `owner spills out of card ${index} at ${width}px`);
       });
       const named = detail.flatMap(card => card.names);
       assert(named.length > 0 && named.every(name => name.length > 0),
         `voters are not named at ${width}px: ${JSON.stringify(named)}`);
       await page.screenshot({ path: `${output}/lastround-${width}px.png`, fullPage: true });
+    }
+
+    const legacyResult = JSON.parse(JSON.stringify(phases.result));
+    delete legacyResult.view.last_result.card_owners;
+    await page.evaluate(data => renderAidixitGameState(data), legacyResult);
+    await page.evaluate(() => setAidixitResultOpen(true));
+    const legacyOwners = await page.locator('#aidixitRoundNoticeCards .aidixit-card-owner').allTextContents();
+    legacyResult.view.last_result.pool_cards.forEach((cardId, index) => {
+      const owner = legacyResult.view.players.find(player => player.player_id === legacyResult.view.last_result.storyteller_id);
+      const name = cardId === legacyResult.view.last_result.story_card ? owner.name : 'Unknown';
+      assert.equal(legacyOwners[index], `Played by ${name}`, 'legacy results guessed a missing owner');
+    });
+
+    const longNames = JSON.parse(JSON.stringify(phases.result));
+    longNames.view.players[0].name = 'AveryLighthouseKeeperWithAVeryLongUnbrokenName';
+    longNames.view.players[1].name = '星空下喜欢画画的玩家带着一个很长很长的名字';
+    for (const [width, height] of WIDTHS) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(data => renderAidixitGameState(data), longNames);
+      await page.evaluate(() => setAidixitResultOpen(true));
+      await settle(page);
+      const ownerOverflow = await page.locator('#aidixitRoundNoticeCards .aidixit-card-owner').evaluateAll(owners =>
+        owners.some(owner => owner.scrollWidth > owner.clientWidth + 1
+          || owner.getBoundingClientRect().right > owner.closest('.aidixit-card').getBoundingClientRect().right + 1));
+      assert.equal(ownerOverflow, false, `long owner names overflow at ${width}px`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1), false,
+        `long owner names cause horizontal scrolling at ${width}px`);
+      await page.screenshot({ path: `${output}/owners-long-${width}px.png`, fullPage: true });
+    }
+
+    await page.setViewportSize({ width: 1440, height: 950 });
+    await page.evaluate(data => renderAidixitGameState(data), phases.result);
+    await page.evaluate(() => setAidixitResultOpen(true));
+    const ownerLabel = page.locator('#aidixitRoundNoticeCards .aidixit-card-owner').first();
+    const ownerTooltip = page.locator('#aidixitOwnerTooltip');
+    await ownerLabel.hover();
+    await ownerTooltip.waitFor({ state: 'visible' });
+    assert.match(await ownerTooltip.textContent(), /Played by/);
+    await page.locator('#aidixitPromptBox').hover();
+    await ownerTooltip.waitFor({ state: 'hidden' });
+    await ownerLabel.click();
+    await ownerTooltip.waitFor({ state: 'visible' });
+    await ownerTooltip.waitFor({ state: 'hidden', timeout: 4000 });
+    await page.locator('#aidixitExplainBtn').click();
+    await ownerLabel.click();
+    await page.locator('dialog.obg-explain-dialog[open]').waitFor();
+    assert.match(await page.locator('dialog.obg-explain-dialog .obg-explain-text').textContent(), /Played by/);
+    assert.equal(await ownerTooltip.isVisible(), false, 'tooltip opened during Explain');
+    await page.keyboard.press('Escape');
+
+    const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    try {
+      await touchContext.addInitScript(credentials => {
+        Object.entries(credentials).forEach(([key, value]) => localStorage.setItem(key, value));
+      }, await page.evaluate(() => Object.fromEntries(Object.entries(localStorage))));
+      const touchPage = await touchContext.newPage();
+      await touchPage.route('https://fonts.googleapis.com/**', route => route.abort());
+      await touchPage.goto(base);
+      await touchPage.waitForFunction(() => isGameAssetsLoaded('aidixit') && currentGameType === 'aidixit');
+      await touchPage.evaluate(data => renderAidixitGameState(data), phases.result);
+      await touchPage.evaluate(() => setAidixitResultOpen(true));
+      const labels = touchPage.locator('#aidixitRoundNoticeCards .aidixit-card-owner');
+      const tooltip = touchPage.locator('#aidixitOwnerTooltip');
+      await labels.first().tap();
+      await tooltip.waitFor({ state: 'visible' });
+      const firstText = await labels.first().textContent();
+      assert((await tooltip.textContent()).startsWith(firstText), 'touch tooltip has the wrong owner');
+      await labels.nth(1).tap();
+      const secondText = await labels.nth(1).textContent();
+      assert((await tooltip.textContent()).startsWith(secondText), 'second tap did not replace the tooltip');
+      await tooltip.waitFor({ state: 'hidden', timeout: 4000 });
+      await touchPage.screenshot({ path: `${output}/owners-touch-390px.png`, fullPage: true });
+    } finally {
+      await touchContext.close();
     }
 
     const reports = [];

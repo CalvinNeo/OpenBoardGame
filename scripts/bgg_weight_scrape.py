@@ -15,6 +15,7 @@ from urllib.request import Request, urlopen
 
 GAME_URLS = {
     "castle_combo": "https://boardgamegeek.com/boardgame/416851/castle-combo",
+    "sky_team": "https://boardgamegeek.com/boardgame/373106/sky-team",
     "isle_of_cats": "https://boardgamegeek.com/boardgame/281259/the-isle-of-cats",
     "dnup": "https://boardgamegeek.com/boardgame/432456/dnup",
     "heat": "https://boardgamegeek.com/boardgame/366013/heat-pedal-to-the-metal",

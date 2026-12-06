@@ -271,6 +271,10 @@ function renderGameState(data) {
     if (typeof window.renderTurnTheTideGameState === "function") window.renderTurnTheTideGameState(data);
     return;
   }
+  if (gameType === "sky_team") {
+    if (typeof window.renderSkyTeamGameState === "function") window.renderSkyTeamGameState(data);
+    return;
+  }
   if (gameType === "heat") {
     if (typeof window.renderHeatGameState === "function") window.renderHeatGameState(data);
     return;

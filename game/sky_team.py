@@ -57,7 +57,8 @@ ACTION_SCHEMA = {
     "properties": {
         "type": {"enum": ["place", "pass", "reroll", "ability", "next_round", "play_again"]},
         "step": {"type": "integer", "minimum": 0},
-        "die": {"type": "string", "maxLength": 12},
+        "die": {"oneOf": [{"type": "string", "maxLength": 12},
+                           {"type": "integer", "minimum": 0, "maximum": 3}]},
         "space": {"type": "string", "maxLength": 24},
         "coffee": {"type": "integer", "minimum": -3, "maximum": 3},
         "dice": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 3}, "maxItems": 4},
@@ -67,6 +68,30 @@ ACTION_SCHEMA = {
     "additionalProperties": False,
 }
 ACTION_VALIDATOR = Draft7Validator(ACTION_SCHEMA)
+
+
+def scenario_catalog() -> Dict:
+    """Public scenario list used by the room configuration card."""
+    return {
+        "scenarios": [
+            {
+                "id": item["id"], "airport": item["airport"], "name": item["name"],
+                "name_zh": item["name_zh"], "difficulty": item["difficulty"],
+                "source": item["source"], "modules": list(item["modules"]),
+                "ability_cards": item["ability_cards"], "special": item.get("special"),
+                "special_zh": item.get("special_zh"),
+                "spaces": len(item["track"]) - 1,
+                "planes": sum(space["planes"] for space in item["track"]),
+            }
+            for item in SCENARIOS
+        ],
+        "abilities": [
+            {"id": key, "name": value["name"], "name_zh": value["name_zh"],
+             "text": value["text"], "text_zh": value["text_zh"]}
+            for key, value in ABILITIES.items()
+        ],
+        "modules": copy.deepcopy(MODULE_INFO),
+    }
 
 
 def _config(config: Optional[Dict]) -> Dict:
@@ -145,7 +170,7 @@ def _brake_value(state: Dict) -> int:
 
 
 def _unplaced(state: Dict, role: str) -> int:
-    return sum(1 for value in state["dice"][role] if value is not None)
+    return sum(1 for value in state["dice"][role][:state["hand_size"]] if value is not None)
 
 
 def _passed(state: Dict, role: str) -> bool:
@@ -252,7 +277,7 @@ def _space_values(state: Dict, role: str, space: str, kind: str) -> Optional[fro
 
 def _available_dice(state: Dict, role: str) -> List[Dict]:
     dice = [{"id": f"r{index}", "value": value, "kind": "regular", "index": index}
-            for index, value in enumerate(state["dice"][role]) if value is not None]
+            for index, value in enumerate(state["dice"][role][:state["hand_size"]]) if value is not None]
     return dice + list(state["extra"][role])
 
 
@@ -640,6 +665,7 @@ class SkyTeamGame:
             "intern_board": intern_board,
             "extra": {"pilot": [], "copilot": []},
             "extra_seq": 0,
+            "hand_size": int(scenario["dice_per_round"]),
             "dice": {"pilot": [], "copilot": []},
             "passed": {"pilot": False, "copilot": False},
             "placed": {"pilot": 0, "copilot": 0},
@@ -734,7 +760,7 @@ class SkyTeamGame:
                 state["reroll_window"] = {"pilot": False, "copilot": False}
             rng = _rng(state, f"reroll:{state['step']}:{role}")
             for index in sorted(set(indices)):
-                if not 0 <= index < len(state["dice"][role]) or state["dice"][role][index] is None:
+                if not 0 <= index < state["hand_size"] or state["dice"][role][index] is None:
                     return [], "choose dice you have not placed yet"
             for index in sorted(set(indices)):
                 state["dice"][role][index] = rng.randint(1, 6)
@@ -812,10 +838,12 @@ class SkyTeamGame:
         for key in ROLES:
             mine = key == role
             view["dice"][key] = [
-                {"id": f"r{index}", "value": value, "placed": value is None}
+                {"id": f"r{index}", "value": value, "placed": value is None,
+                 "locked": index >= state["hand_size"]}
                 for index, value in enumerate(state["dice"][key])
-            ] if mine else [{"id": f"r{index}", "placed": value is None}
-                            for index, value in enumerate(state["dice"][key])]
+            ] if mine else [{"id": f"r{index}", "placed": value is None,
+                            "locked": index >= state["hand_size"]}
+                           for index, value in enumerate(state["dice"][key])]
             view["extra"][key] = copy.deepcopy(state["extra"][key]) if mine else [
                 {"id": item["id"], "kind": item["kind"]} for item in state["extra"][key]]
         if role is not None and not state["game_over"] and state["phase"] == "place":
@@ -884,12 +912,14 @@ def _apply_ability(state: Dict, role: str, action: Dict) -> Tuple[List[Dict], Op
     if pending:
         if name != "working_together" or pending["from"] == role:
             return [], "that ability cannot be used right now"
-        die = _find_die(state, role, action.get("die", ""))
-        if die is None or die["kind"] != "regular":
+        die_index = action.get("die")
+        if not isinstance(die_index, int) or not 0 <= die_index < state["hand_size"]:
             return [], "choose one of your own dice"
-        mine = state["dice"][role][die["index"]]
+        if state["dice"][role][die_index] is None:
+            return [], "choose one of your own unplaced dice"
+        mine = state["dice"][role][die_index]
         theirs = state["dice"][pending["from"]][pending["index"]]
-        state["dice"][role][die["index"]] = theirs
+        state["dice"][role][die_index] = theirs
         state["dice"][pending["from"]][pending["index"]] = mine
         state["pending"] = None
         state["ability_state"]["working_together"] = True
@@ -900,9 +930,9 @@ def _apply_ability(state: Dict, role: str, action: Dict) -> Tuple[List[Dict], Op
         return [], "that ability is not available right now"
     die_index = action.get("die")
     if name in ("adaptation", "anticipation"):
-        if not isinstance(die_index, int):
+        if not isinstance(die_index, int) or not 0 <= die_index < state["hand_size"]:
             return [], "choose one of your own dice"
-        if not 0 <= die_index < len(state["dice"][role]) or state["dice"][role][die_index] is None:
+        if state["dice"][role][die_index] is None:
             return [], "choose one of your own unplaced dice"
         if name == "adaptation":
             state["dice"][role][die_index] = 7 - state["dice"][role][die_index]
@@ -923,9 +953,9 @@ def _apply_ability(state: Dict, role: str, action: Dict) -> Tuple[List[Dict], Op
         state["step"] += 1
         return [], None
     if name == "working_together":
-        if not isinstance(die_index, int):
+        if not isinstance(die_index, int) or not 0 <= die_index < state["hand_size"]:
             return [], "choose one of your own dice"
-        if not 0 <= die_index < len(state["dice"][role]) or state["dice"][role][die_index] is None:
+        if state["dice"][role][die_index] is None:
             return [], "choose one of your own unplaced dice"
         state["pending"] = {"kind": "working_together", "from": role, "index": die_index}
         _log(state, "working_together", roles=[role])

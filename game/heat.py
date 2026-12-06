@@ -49,13 +49,14 @@ ACTION_SCHEMA = {
         "step": {"type": "integer"},
         "gear": {"type": "integer", "minimum": 1, "maximum": 4},
         "cards": {"type": "array", "items": {"type": "integer"}},
-        "boost": {"type": "boolean"},
-        "adrenaline_move": {"type": "boolean"},
+        "effect": {"enum": ["boost", "adrenaline_move", "cooldown", "adrenaline_cooldown"]},
         "cooldown": {"type": "integer", "minimum": 0, "maximum": 4},
         "slipstream": {"type": "boolean"},
     },
     "required": ["type", "step"],
     "additionalProperties": False,
+    "allOf": [{"if": {"properties": {"type": {"const": "plan"}}},
+               "then": {"required": ["gear", "cards"]}}],
 }
 
 
@@ -91,9 +92,9 @@ def _new_deck(generator: random.Random) -> List[Dict]:
 
 
 def _initial_to_go(track: Dict, laps: int, space: int) -> int:
-    """Spaces left to the finish line. Grids sit either just after or just before it."""
+    """Spaces left to the finish line, including the approach from the grid."""
     count = track["space_count"]
-    return laps * count - space if space < count // 2 else laps * count + (count - space)
+    return laps * count + (count - space)
 
 
 def _occupancy(state: Dict, exclude: Optional[str] = None) -> Dict[int, set]:
@@ -136,27 +137,18 @@ def _advance(state: Dict, player_id: str, steps: int) -> List[Dict]:
     count = track["space_count"]
     corner_after = {corner["after"]: corner for corner in track["corners"]}
     crossed: List[Dict] = []
-    finish_step: Optional[int] = None
-    for step in range(steps):
+    for _ in range(steps):
         before = player["space"]
+        if player["to_go"] > 0 and before in corner_after:
+            crossed.append(corner_after[before])
         player["space"] = (before + 1) % count
         player["to_go"] -= 1
-        if player["to_go"] == 0:
-            finish_step = step
-        if before in corner_after:
-            crossed.append(corner_after[before])
     back = _place(state, player_id, player["space"])
     if back:
         player["to_go"] += back
-    if player["to_go"] > 0:
-        # Pushed back behind the line by blocking, so the race is still on.
-        player["finished"] = False
-        player["finish_round"] = None
-        return crossed
-    player["finished"] = True
-    player["finish_round"] = state["round"]
-    # Speed limits in corners after the finish line are disregarded.
-    return crossed[:finish_step] if finish_step is not None else crossed
+    player["finished"] = player["to_go"] <= 0
+    player["finish_round"] = state["round"] if player["finished"] else None
+    return crossed
 
 
 def _move_back_before(state: Dict, player_id: str, space: int) -> int:
@@ -194,23 +186,18 @@ def _draw(state: Dict, player: Dict, generator: random.Random, amount: int) -> L
 
 
 def _refill(state: Dict, player: Dict, generator: random.Random) -> None:
-    """Step 9. Freshly drawn cards cannot be discarded during the next planning."""
+    """Step 9, after the single discard decision has been completed."""
     missing = HAND_SIZE - len(player["hand"])
     if missing <= 0:
         return
-    drawn = _draw(state, player, generator, missing)
-    player["fresh"] = [card["id"] for card in drawn]
+    _draw(state, player, generator, missing)
 
 
 def _flip_basic(state: Dict, player: Dict, generator: random.Random, entry: Dict) -> Optional[Dict]:
-    """Resolve a '?' symbol: flip until a Basic card shows up.
-
-    Every card in the deck and discard pile is looked at once at most, so a pile
-    without any Basic card ends the flip instead of cycling forever.
-    """
-    budget = len(player["deck"]) + len(player["discard"])
-    while budget > 0:
-        budget -= 1
+    """Resolve a '?' symbol, including reshuffled cards, unless no Basic exists."""
+    if not any(card["kind"] == "basic" for card in itertools.chain(player["deck"], player["discard"])):
+        return None
+    while player["deck"] or player["discard"]:
         if not player["deck"]:
             if not player["discard"]:
                 return None
@@ -262,11 +249,13 @@ def _react_options(state: Dict, player_id: str) -> Dict:
     player = state["players"][player_id]
     turn = state["turn"]
     heat_in_hand = sum(1 for card in player["hand"] if card["kind"] == "heat")
-    cooldown = GEAR_COOLDOWN[player["gear"]] + (1 if turn["adrenaline_available"] else 0)
+    cooldown = 0 if turn.get("gear_cooldown_used") else GEAR_COOLDOWN[player["gear"]]
+    adrenaline_cooldown = turn["adrenaline_available"] and not turn.get("adrenaline_cooldown_used")
     return {
-        "boost": player["engine"] >= 1,
-        "adrenaline": turn["adrenaline_available"],
+        "boost": player["engine"] >= 1 and turn["boost"] is None,
+        "adrenaline": turn["adrenaline_available"] and not turn["adrenaline_move"],
         "cooldown_max": min(cooldown, heat_in_hand),
+        "adrenaline_cooldown_max": min(1 if adrenaline_cooldown else 0, heat_in_hand),
         "heat_in_hand": heat_in_hand,
         "engine": player["engine"],
         "slipstream": _can_slipstream(state, player_id),
@@ -289,6 +278,8 @@ def _check_corners(state: Dict, player_id: str, entry: Dict) -> None:
         record["spin"] = True
         entry["spin_out"] = True
         entry["spin_back"] = _move_back_before(state, player_id, corner["after"])
+        player["finished"] = player["to_go"] <= 0
+        player["finish_round"] = state["round"] if player["finished"] else None
         entry["stress_gained"] = _gain_stress(state, player, 1 if player["gear"] <= 2 else 2)
         player["gear"] = 1
         player["stats"]["spinouts"] += 1
@@ -296,10 +287,20 @@ def _check_corners(state: Dict, player_id: str, entry: Dict) -> None:
 
 
 def _close_car(state: Dict, player_id: str, generator: random.Random) -> None:
-    """Steps 7 and 9, then hand over to the next car."""
+    """Check corners, then offer step 8 before any cards are replenished."""
+    player = state["players"][player_id]
+    _check_corners(state, player_id, state["turn"])
+    if any(card["kind"] in DISCARDABLE for card in player["hand"]):
+        state["phase"] = "discard"
+        state["pending"] = player_id
+    else:
+        _finish_car(state, player_id, generator)
+
+
+def _finish_car(state: Dict, player_id: str, generator: random.Random) -> None:
+    """Replenish the hand and hand over to the next car."""
     player = state["players"][player_id]
     entry = state["turn"]
-    _check_corners(state, player_id, entry)
     entry["to"] = [player["space"], player["spot"]]
     entry["to_go"] = player["to_go"]
     entry["moved"] = entry["to_go_from"] - player["to_go"]
@@ -323,19 +324,7 @@ def _cluttered_car(state: Dict, player_id: str, generator: random.Random) -> Non
     entry = state["turn"]
     entry["cluttered"] = True
     player["gear"] = 1
-    entry["gear"] = 1
-    entry["to"] = [player["space"], player["spot"]]
-    entry["to_go"] = player["to_go"]
-    entry["moved"] = 0
-    entry["engine"] = player["engine"]
-    player["discard"].extend(entry["cards"])
-    player["plan"] = None
-    _refill(state, player, generator)
-    state["round_entries"].append(entry)
-    state["turn"] = None
-    state["pending"] = None
-    state["resolve_index"] += 1
-    _next_car(state, generator)
+    _finish_car(state, player_id, generator)
 
 
 def _begin_car(state: Dict, player_id: str, generator: random.Random) -> None:
@@ -360,7 +349,10 @@ def _begin_car(state: Dict, player_id: str, generator: random.Random) -> None:
         "adrenaline_available": player_id in state["adrenaline_pids"],
         "adrenaline_move": False,
         "cooldown": 0,
+        "gear_cooldown_used": False,
+        "adrenaline_cooldown_used": False,
         "slipstream": False,
+        "discarded": [],
         "crossed": [],
         "corners": [],
         "spin_out": False,
@@ -399,11 +391,11 @@ def _begin_car(state: Dict, player_id: str, generator: random.Random) -> None:
     entry["crossed"] = _advance(state, player_id, entry["speed"])
 
     options = _react_options(state, player_id)
-    if options["boost"] or options["adrenaline"] or options["cooldown_max"] > 0 or options["slipstream"]:
+    if _has_reactions(options):
         state["phase"] = "react"
         state["pending"] = player_id
     else:
-        _close_car(state, player_id, generator)
+        _end_react(state, player_id, generator)
 
 
 def _next_car(state: Dict, generator: random.Random) -> None:
@@ -461,23 +453,43 @@ def _start_resolution(state: Dict, generator: random.Random) -> None:
     _next_car(state, generator)
 
 
-def _apply_react(state: Dict, player_id: str, action: Dict, generator: random.Random) -> None:
-    """Steps 4 to 6: Cooldown, Boost, Adrenaline and Slipstream."""
+def _has_reactions(options: Dict) -> bool:
+    return any(options[key] for key in ("boost", "adrenaline", "cooldown_max", "adrenaline_cooldown_max"))
+
+
+def _end_react(state: Dict, player_id: str, generator: random.Random) -> None:
+    if _can_slipstream(state, player_id):
+        state["phase"] = "slipstream"
+        state["pending"] = player_id
+    else:
+        _close_car(state, player_id, generator)
+
+
+def _apply_react(state: Dict, player_id: str, action: Dict, generator: random.Random) -> Optional[str]:
+    """Resolve one optional symbol, leaving later choices until its result is known."""
     player = state["players"][player_id]
     entry = state["turn"]
     options = _react_options(state, player_id)
 
-    cooldown = max(0, min(int(action.get("cooldown", 0)), options["cooldown_max"]))
-    if cooldown:
+    effect = action.get("effect")
+    if effect is None:
+        _end_react(state, player_id, generator)
+        return None
+    if effect in ("cooldown", "adrenaline_cooldown"):
+        maximum = options["cooldown_max" if effect == "cooldown" else "adrenaline_cooldown_max"]
+        cooldown = action.get("cooldown", maximum)
+        if not 1 <= cooldown <= maximum:
+            return "You cannot cool down that much Heat"
         cooled = [card for card in player["hand"] if card["kind"] == "heat"][:cooldown]
         for card in cooled:
             player["hand"].remove(card)
         player["engine"] += len(cooled)
         player["stats"]["cooldowns"] += len(cooled)
-        entry["cooldown"] = len(cooled)
-
-    boosted = bool(action.get("boost")) and options["boost"]
-    if boosted:
+        entry["cooldown"] += len(cooled)
+        entry["gear_cooldown_used" if effect == "cooldown" else "adrenaline_cooldown_used"] = True
+    elif effect == "boost":
+        if not options["boost"]:
+            return "Boost needs 1 Heat and can only be used once"
         _pay_heat(state, player, 1)
         player["stats"]["boosts"] += 1
         flipped = _flip_basic(state, player, generator, entry)
@@ -488,24 +500,16 @@ def _apply_react(state: Dict, player_id: str, action: Dict, generator: random.Ra
         entry["boost"] = {"value": value, "heat": 1}
         entry["crossed"].extend(_advance(state, player_id, value))
 
-    moved = bool(action.get("adrenaline_move")) and options["adrenaline"]
-    if moved:
+    elif effect == "adrenaline_move":
+        if not options["adrenaline"]:
+            return "Adrenaline is not available"
         entry["speed"] += 1
         entry["adrenaline_move"] = True
         entry["crossed"].extend(_advance(state, player_id, 1))
 
-    wanted = bool(action.get("slipstream"))
-    available = _can_slipstream(state, player_id)
-    if wanted and available:
-        entry["crossed"].extend(_advance(state, player_id, 2))
-        entry["slipstream"] = True
-        player["stats"]["slipstreams"] += 1
-    elif available and not wanted and (boosted or moved):
-        # React movement may have opened a Slipstream the player could not see.
-        state["phase"] = "slipstream"
-        state["pending"] = player_id
-        return
-    _close_car(state, player_id, generator)
+    if not _has_reactions(_react_options(state, player_id)):
+        _end_react(state, player_id, generator)
+    return None
 
 
 def _projected_heat(track: Dict, space: int, to_go: int, crossed: List[Dict],
@@ -603,31 +607,25 @@ def _bot_react(state: Dict, player_id: str) -> Dict:
     track = state["track"]
     entry = state["turn"]
     options = _react_options(state, player_id)
-    action = {"boost": False, "adrenaline_move": False, "cooldown": 0, "slipstream": False}
     if options["cooldown_max"] > 0 and player["engine"] <= 4:
-        action["cooldown"] = options["cooldown_max"]
-    engine = player["engine"] + action["cooldown"]
+        return {"effect": "cooldown", "cooldown": options["cooldown_max"]}
+    if options["adrenaline_cooldown_max"] > 0 and player["engine"] <= 4:
+        return {"effect": "adrenaline_cooldown", "cooldown": 1}
+    engine = player["engine"]
     crossed = entry["crossed"]
 
     def safe(steps: int, speed: float) -> bool:
         return _projected_heat(track, player["space"], player["to_go"], crossed, steps, speed) <= engine
 
-    boost_values = (0,)
     if options["boost"] and engine >= 2 and all(
-        safe(value, entry["speed"] + value) for value in (1, 2, 3, 4)
+        _projected_heat(track, player["space"], player["to_go"], crossed,
+                        value, entry["speed"] + value) <= engine - 1
+        for value in (1, 2, 3, 4)
     ):
-        action["boost"] = True
-        engine -= 1
-        boost_values = (1, 2, 3, 4)
-    if options["adrenaline"]:
-        if action["boost"]:
-            if all(safe(value + 1, entry["speed"] + value + 1) for value in boost_values):
-                action["adrenaline_move"] = True
-        elif safe(1, entry["speed"] + 1):
-            action["adrenaline_move"] = True
-    if options["slipstream"] and safe(2, entry["speed"]):
-        action["slipstream"] = True
-    return action
+        return {"effect": "boost"}
+    if options["adrenaline"] and safe(1, entry["speed"] + 1):
+        return {"effect": "adrenaline_move"}
+    return {}
 
 
 class HeatGame:
@@ -699,7 +697,6 @@ class HeatGame:
                 "deck": deck,
                 "discard": [],
                 "hand": [],
-                "fresh": [],
                 "plan": None,
                 "on_track": True,
                 "finished": False,
@@ -719,8 +716,9 @@ class HeatGame:
             return []
         phase = state["phase"]
         if phase == "plan":
-            return [] if player_id in state["submitted"] else ["plan", "discard"]
-        if phase in ("react", "slipstream"):
+            racing = state["players"][player_id]["on_track"]
+            return ["plan"] if racing and player_id not in state["submitted"] else []
+        if phase in ("react", "slipstream", "discard"):
             return [phase] if state["pending"] == player_id else []
         if phase in ("round_over", "final_review"):
             if player_id in state["ready"]:
@@ -743,17 +741,17 @@ class HeatGame:
 
         if kind == "discard":
             ids = action.get("cards") or []
-            fresh = set(player["fresh"])
             allowed = {card["id"] for card in player["hand"]
-                       if card["kind"] in DISCARDABLE and card["id"] not in fresh}
-            if not ids or len(set(ids)) != len(ids) or any(card_id not in allowed for card_id in ids):
+                       if card["kind"] in DISCARDABLE}
+            if len(set(ids)) != len(ids) or any(card_id not in allowed for card_id in ids):
                 error = "You cannot discard those cards"
             else:
                 chosen = set(ids)
                 for card in [card for card in player["hand"] if card["id"] in chosen]:
                     player["hand"].remove(card)
                     player["discard"].append(card)
-                _refill(state, player, generator)
+                    state["turn"].setdefault("discarded", []).append(card)
+                _finish_car(state, player_id, generator)
 
         elif kind == "plan":
             gear = action["gear"]
@@ -778,19 +776,13 @@ class HeatGame:
                         error = "A cluttered hand must play every playable card"
                 if error is None:
                     player["plan"] = {"gear": gear, "cards": list(ids)}
-                    player["fresh"] = []
                     state["submitted"].append(player_id)
-                    if len(state["submitted"]) == len(state["players"]):
+                    if all(not driver["on_track"] or driver_id in state["submitted"]
+                           for driver_id, driver in state["players"].items()):
                         _start_resolution(state, generator)
 
         elif kind == "react":
-            options = _react_options(state, player_id)
-            if int(action.get("cooldown", 0)) > options["cooldown_max"]:
-                error = "You cannot cool down that much Heat"
-            elif action.get("boost") and not options["boost"]:
-                error = "Boost needs 1 Heat in the engine"
-            else:
-                _apply_react(state, player_id, action, generator)
+            error = _apply_react(state, player_id, action, generator)
 
         elif kind == "slipstream":
             if action.get("slipstream") and _can_slipstream(state, player_id):
@@ -812,6 +804,8 @@ class HeatGame:
                 state["phase"] = "game_over"
                 state["game_over"] = True
 
+        if error is not None:
+            return [], error
         state["step"] += 1
         _save_rng(state, generator)
         return [], error
@@ -869,9 +863,10 @@ class HeatGame:
             }
             if player_id == viewer_id:
                 row["hand"] = copy.deepcopy(player["hand"])
-                row["fresh"] = list(player["fresh"])
                 row["plan"] = copy.deepcopy(player["plan"])
             view["players"].append(row)
+        if state["phase"] == "react" and state["pending"] == viewer_id:
+            view["react_options"] = _react_options(state, viewer_id)
         return view
 
     @staticmethod
@@ -885,6 +880,10 @@ class HeatGame:
             action.update(_bot_plan(state, bot_id))
         elif kind == "react":
             action.update(_bot_react(state, bot_id))
+        elif kind == "discard":
+            player = state["players"][bot_id]
+            action["cards"] = [card["id"] for card in player["hand"]
+                               if card["kind"] in DISCARDABLE and card["value"] <= 1]
         elif kind == "slipstream":
             player = state["players"][bot_id]
             entry = state["turn"]
