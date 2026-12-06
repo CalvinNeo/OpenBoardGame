@@ -114,3 +114,12 @@
 - 目视复核 320／390／1024／1440px Royale 收支截图，姓名与金额无重叠、来源未横向溢出。基础／白骰／Royale 各档结算截图保存在忽略目录 `build/las-vegas-royale-qa/payouts-*.png`。
 - `node --check static/games/las_vegas.js`、`node --check tests/las_vegas_royale.browser.cjs`、`node scripts/smoke_load.cjs las_vegas` 及 `git diff --check` 通过。本次相关 DEV_GUIDE 布局与交互要求检查通过，无新增 UI 例外。
 - 未实测实体 iOS／Android、Safari／Windows 字体与真实多人联机操作；浏览器使用真实游戏公开视图和动作捕获，房间流程由集成测试覆盖。未运行与本游戏无关的全量套件，未提交或部署。
+
+
+## 2026-12-06 Help 布局统一
+
+保留本游戏原有的双语 Help、章节内容与 Explain，仅调整弹窗结构和样式：中／英与 Close 移至紧凑标题行右侧，章节栏不随正文滚动，正文独立滚动。
+
+标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
+
+本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。

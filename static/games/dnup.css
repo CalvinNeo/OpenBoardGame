@@ -170,18 +170,20 @@
     color: var(--dnup-v, #333);
     font-weight: 700;
     line-height: 1;
+    padding-top: calc(var(--dnup-h, 52px) * 0.16);
+    padding-bottom: calc(var(--dnup-h, 52px) * 0.2);
     user-select: none;
 }
-.dnup-card-value { font-size: calc(var(--dnup-h, 52px) * 0.42); }
+.dnup-card-value { display: block; font-size: calc(var(--dnup-h, 52px) * 0.42); line-height: 1.15; }
 .dnup-card-other {
     position: absolute;
     right: 3px;
-    bottom: 2px;
-    font-size: calc(var(--dnup-h, 52px) * 0.22);
+    bottom: 1px;
+    font-size: calc(var(--dnup-h, 52px) * 0.2);
+    line-height: 1.2;
     color: var(--dnup-o, #667);
-    transform: rotate(180deg);
 }
-.dnup-card-star { position: absolute; left: 3px; top: 1px; font-size: calc(var(--dnup-h, 52px) * 0.22); color: #f9a825; }
+.dnup-card-star { position: absolute; left: 3px; top: 1px; font-size: calc(var(--dnup-h, 52px) * 0.16); line-height: 1.2; color: #f9a825; }
 .dnup-card[data-v="1"] { --dnup-v: #6f9e2a; --dnup-v-soft: #f1f8e2; }
 .dnup-card[data-v="2"] { --dnup-v: #8e24aa; --dnup-v-soft: #f5e9f8; }
 .dnup-card[data-v="3"] { --dnup-v: #00796b; --dnup-v-soft: #e2f3f1; }
@@ -215,7 +217,7 @@
 .dnup-hand-title { font-size: 13px; font-weight: 600; }
 .dnup-hand-count { font-weight: 400; color: var(--dnup-muted); margin-left: 4px; }
 .dnup-hand-actions { display: flex; align-items: center; gap: 6px; }
-.dnup-hand { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-height: 80px; align-content: flex-start; }
+.dnup-hand { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; padding-top: 8px; min-height: 80px; align-content: flex-start; }
 .dnup-hand .dnup-card { --dnup-w: 58px; --dnup-h: 78px; cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
 .dnup-hand .dnup-card.is-selected { transform: translateY(-7px); box-shadow: 0 0 0 3px var(--dnup-accent); }
 #dnupPanel.is-waiting .dnup-hand .dnup-card { cursor: default; opacity: .8; }
@@ -251,7 +253,7 @@
     .dnup-set .dnup-card { --dnup-w: 32px; --dnup-h: 44px; }
     .dnup-set .dnup-card + .dnup-card { margin-left: -10px; }
     .dnup-hand-panel { padding: 6px 7px 8px; }
-    .dnup-hand { gap: 5px; min-height: 70px; margin-top: 6px; }
+    .dnup-hand { gap: 5px; min-height: 70px; margin-top: 0; }
     .dnup-hand .dnup-card { --dnup-w: 50px; --dnup-h: 68px; }
     .dnup-hand .dnup-card.is-selected { transform: translateY(-5px); }
     #dnupPanel button { min-height: 44px; padding: 6px 10px; }

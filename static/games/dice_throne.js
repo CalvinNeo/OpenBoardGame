@@ -227,24 +227,36 @@
       grid.append(item);
     });
     legend.append(grid);
+    content.append(heroHelpReference(false));
+    section("Controls", "Click a hero's name on either player panel or in the hero picker to see all six numbered Dice (🎲) faces, Defense (🛡️), and every ability's pattern and effect. Repeated dice symbols stay visible; current Upgrade (⬆️) bonuses appear beside the base effects. Close or Esc returns to the board. On phones, status tokens show symbols and counts; tap for their names and effects. The current phase remains in the phase strip, and Battle log contains the detailed activity. Abilities and Hand use the remaining screen height and scroll inside their panel; short screens can still scroll the page. Help opens these rules. Explain lets you inspect a die, resource, status, card, ability or disabled control without taking an action. It blocks other controls until you inspect a target or press Esc. Hover a static icon on desktop or tap it on a phone for a three-second tooltip; the latest tap replaces the previous tip. Click empty space or Cancel to deselect a card. Scrolling preserves the selection. Esc closes the dialog or cancels the selection. Battle log retains recent public actions, including defensive rolls after reconnect; opponent card identities are never shown.");
+    return content;
+  }
+  function heroHelpReference(chinese) {
+    const content = el("div", "dt-hero-help-reference");
+    if (chinese) content.append(el("h3", "", "本局英雄与状态参考"), el("p", "", nextEditionText()));
     for (const [id, hero] of Object.entries(heroes)) {
       const details = el("details", "dt-rule-section");
-      details.append(el("summary", "", `${heroName(id)} · ability reference`));
+      details.append(el("summary", "", chinese ? `${hero.name_zh || hero.name} (${hero.icon}) · 能力参考` : `${heroName(id)} · ability reference`));
       details.append(el("p", "", `${hero.name_zh || hero.name} · ${hero.subtitle}`));
       if (hero.passive) details.append(el("p", "", namedText(hero.passive)));
       details.append(heroFaceReference(hero));
       const defense = hero.defense;
-      if (defense) details.append(el("p", "", `Defense (🛡️) · ${defense.name}: ${namedText(defense.description || "")} (${defense.dice} Dice 🎲)`));
+      if (defense) details.append(el("p", "", `${chinese ? "防御" : "Defense"} (🛡️) · ${defense.name}: ${namedText(defense.description || "")} (${defense.dice} 🎲)`));
       const ids = (hero.abilities || []).map(ability => ability.id);
       ids.forEach(key => {
         const ability = abilityCatalog[key];
         const entry = el("div", "dt-rule-ability");
-        entry.append(el("strong", "", ability.name), el("p", "", `Pattern: ${conditionText(key)}`), richText(el("p"), ability.description));
+        entry.append(el("strong", "", ability.name), el("p", "", `${chinese ? "骰面条件" : "Pattern"}: ${conditionText(key)}`), richText(el("p"), ability.description));
         details.append(entry);
       });
       content.append(details);
     }
-    section("Controls", "Click a hero's name on either player panel or in the hero picker to see all six numbered Dice (🎲) faces, Defense (🛡️), and every ability's pattern and effect. Repeated dice symbols stay visible; current Upgrade (⬆️) bonuses appear beside the base effects. Close or Esc returns to the board. On phones, status tokens show symbols and counts; tap for their names and effects. The current phase remains in the phase strip, and Battle log contains the detailed activity. Abilities and Hand use the remaining screen height and scroll inside their panel; short screens can still scroll the page. Help opens these rules. Explain lets you inspect a die, resource, status, card, ability or disabled control without taking an action. It blocks other controls until you inspect a target or press Esc. Hover a static icon on desktop or tap it on a phone for a three-second tooltip; the latest tap replaces the previous tip. Click empty space or Cancel to deselect a card. Scrolling preserves the selection. Esc closes the dialog or cancels the selection. Battle log retains recent public actions, including defensive rolls after reconnect; opponent card identities are never shown.");
+    if (chinese) {
+      content.append(el("h3", "", "状态标记完整效果"));
+      Object.values(view?.status_catalog || {}).forEach(status => {
+        content.append(el("p", "", `${status.name_zh || status.name} (${status.icon}) · 上限 ${status.limit}：${status.description}`));
+      });
+    }
     return content;
   }
   function nextEditionText() {
@@ -963,7 +975,10 @@
       }
     });
   });
-  $("HelpBtn").addEventListener("click", () => { setExplain(false); window.obgOpenGameHelp("dice_throne", { en: helpContent() }); });
+  $("HelpBtn").addEventListener("click", () => {
+    setExplain(false);
+    window.obgOpenGameHelp("dice_throne", { en: helpContent(), references: { zh: heroHelpReference(true) } });
+  });
   $("ExplainBtn").addEventListener("click", () => setExplain(!explainMode));
   $("DialogClose").addEventListener("click", () => $("Dialog").close());
   $("Dialog").addEventListener("close", () => {

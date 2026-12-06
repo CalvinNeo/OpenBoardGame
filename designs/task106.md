@@ -61,3 +61,12 @@
 - 全局接入变更时运行 `python3 -m unittest`：当时共 1468 项，5 项失败。独立导出修改前的 `HEAD` 后运行同一命令，1430 项同样有完全一致的 5 项失败，分别为掼蛋 `test_bot4_does_not_feed_low_single_to_seven_card_enemy_after_taking_lead`，以及德国心脏病 `test_flip_wait_allows_flip_after_ready`、`test_flip_wait_blocks_flip`、`test_ring_false_when_no_fruit_total_is_five`、`test_ring_success_when_fruit_total_is_five`。本任务没有修改这些规则。后续仅本游戏逻辑和 UI 调整，按 `FRONTEND.md` 运行对应专项检查。
 
 截图、浏览器验证脚本及结果、机器人对局记录和两份全量测试日志位于 `tmp/task106/`，不作为产品资源发布。规则与组件出处及易混淆规则解释见 [terra_nova_sources.md](terra_nova_sources.md)。
+
+
+## 2026-12-06 Help 布局统一
+
+为原先未分 Tab 的 Help 增加双语三句基本规则，并按原有完整规则标题拆分章节；通过独立 `_help.js` 注册到共享 Help，保留原来的 Explain、tooltip 和按需加载依赖。保留全部种族、收入、奖励与城镇公开参考；两种语言均可查阅，原始目录正文保留其原始语言。修正浅色参考卡文字对比度，并使 Escape 优先关闭 Help，避免被旧游戏键盘处理拦截。
+
+标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
+
+本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。

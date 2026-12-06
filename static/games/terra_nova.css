@@ -227,7 +227,7 @@ body.terra-nova-needs-action.room-controls-drawer-closed #roomControlsPanel .col
 .tn-modal-body p { margin: 6px 0 10px; }
 .tn-modal-body ul, .tn-modal-body ol { padding-left: 21px; margin: 8px 0; }
 .tn-help-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-.tn-help-card { background: #eeefdf; border: 1px solid #d9deca; border-radius: 9px; padding: 10px; font-size: 12px; min-width: 0; }
+.tn-help-card { background: #eeefdf; color: #293e30; border: 1px solid #d9deca; border-radius: 9px; padding: 10px; font-size: 12px; min-width: 0; }
 .tn-help-card strong { display: block; margin-bottom: 3px; }
 .tn-help-card p { margin: 4px 0; }
 .tn-income-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 10px; margin-top: 9px; }

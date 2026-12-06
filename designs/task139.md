@@ -115,3 +115,12 @@ python3 -m unittest tests.test_the_crew tests.test_the_crew_integration \
 浏览器验证使用 `build/poop-effect-qa/crew.html`（`build/` 已 gitignore）：以真实 `static/games/the_crew.js` 接收 `mission_review` 公开视图，实测失败局播放一次且名牌显示 payload 指定玩家的名字、同一 payload 重放不重复播放、`result.success` 为真时不播放、换一个 `culprit_id` 则指认对应玩家。特效本体在 320／390／1024／1440px 的布局验收见 `designs/task88.md` 第 22.3 节。
 
 未执行：真机 iOS Safari / Android 触控验收；本机未安装 Playwright，`tests/the_crew.browser.cjs` 未运行。
+
+
+## 2026-12-06 Help 布局统一
+
+为原先未分 Tab 的 Help 增加双语三句基本规则，并按原有完整规则标题拆分章节；通过独立 `_help.js` 注册到共享 Help，保留原来的 Explain、tooltip 和按需加载依赖。完整保留原规则与当前任务的公开说明，每次打开时刷新任务参考；两种语言均可查看当前任务，原有任务正文保留其原始语言。
+
+标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
+
+本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。

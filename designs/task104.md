@@ -139,3 +139,12 @@ PLAYWRIGHT_MODULE=<playwright> ROOM_TEST_URL=http://127.0.0.1:8000 node tests/bo
 - `python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract`：13 项通过。游戏 JS、资源清单及浏览器回归 JS 的 `node --check`、`node scripts/smoke_load.cjs boomerang_australia`、`git diff --check` 均通过。
 - 浏览器命令：`ROOM_TEST_URL=http://127.0.0.1:8766 PLAYWRIGHT_MODULE=<playwright> node tests/boomerang_australia.browser.cjs`。截图、`report.json` 与日志位于忽略目录 `tmp/task104/icon-ui/` 和 `tmp/task104/icon-ui-run.log`。
 - 已通过本次涉及的 DEV_GUIDE 布局和交互验收。未实测实体 iOS / Android、Windows 的字体和 Emoji，未重跑通用资源加载脚本或其他游戏回归，因此不声称跨设备、全项目的 DEV_GUIDE 全项验收完成。纯 UI 改动按规范未跑游戏逻辑或全量测试。
+
+
+## 2026-12-06 Help 布局统一
+
+保留本游戏原有的双语 Help、章节内容与 Explain，仅调整弹窗结构和样式：中／英与 Close 移至紧凑标题行右侧，章节栏不随正文滚动，正文独立滚动。
+
+标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
+
+本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。

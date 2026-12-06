@@ -152,3 +152,12 @@
 - `tests.test_frontend_style_assets` 与 `tests.test_help_contract` 共 13 项通过，JS syntax、stub smoke、游戏浏览器回归及 `git diff --check` 通过。截图保存在忽略目录 `tmp/age-of-war-ui/`。
 - 本游戏的主板展开、手机屏幕利用率、原地确认、Help / Explain 和资源加载检查通过。额外运行 `tests/game_assets.browser.cjs`，其首页初始资源断言仍仅允许 `shared.js`，但当前首页还加载既有的 `shared_help.js` 和 `shared_effects.js`，因此在进入游戏之前失败；该无关测试未修改，不声称全部验收通过。
 - 320px 保留主页面纵向滚动，骰子栏为 `DEV_GUIDE.md` 允许覆盖的 dock；真实 iOS / Android 设备未验证。
+
+
+## 2026-12-06 Help 布局统一
+
+保留本游戏原有的双语 Help、章节内容与 Explain，仅调整弹窗结构和样式：中／英与 Close 移至紧凑标题行右侧，章节栏不随正文滚动，正文独立滚动。
+
+标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
+
+本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。

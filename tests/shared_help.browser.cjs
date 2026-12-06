@@ -298,6 +298,69 @@ const fixture = `<!DOCTYPE html>
   const overflow = await page.evaluate(() =>
     document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check('No horizontal overflow at 320px', overflow <= 1, 'overflow=' + overflow);
+  await page.keyboard.press('Escape');
+
+  await page.evaluate(() => {
+    window.__referenceRevision = 1;
+    window.__legacyEscapeCalls = 0;
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      window.__legacyEscapeCalls += 1;
+      event.preventDefault();
+    }, true);
+    obgRegisterGameHelp({
+      gameId: 'help_regression',
+      title: { zh: '动态章节回归', en: 'Dynamic chapter regression' },
+      basic: {
+        win: { zh: '完成目标获胜。', en: 'Complete the goal to win.' },
+        turn: { zh: '每回合执行一个行动。', en: 'Take one action per turn.' },
+        key: { zh: '查看当前规则。', en: 'Read the current rules.' }
+      },
+      rules: {
+        zh: '<h3>第一章</h3><p>中文第一章。</p><h3>第二章</h3><p>中文第二章。</p><h3>第三章</h3><p>中文第三章。</p>',
+        en: '<h3>A very long English chapter title that must fit even on a narrow mobile screen</h3>'
+          + '<p>English rules are never blank.</p>'.repeat(50)
+      }
+    });
+    window.__openRegression = () => obgOpenGameHelp('help_regression', {
+      references: { en: () => '<h3>Live reference</h3><p>Revision ' + window.__referenceRevision + '</p>' }
+    });
+    document.getElementById('skullHelpBtn').focus();
+    window.__openRegression();
+  });
+  const regression = page.locator('dialog[data-obg-help-game="help_regression"]');
+  await regression.locator('[data-obg-help-lang="zh"]').click();
+  await regression.locator('[data-obg-help-tab]').last().click();
+  await regression.locator('[data-obg-help-lang="en"]').click();
+  check('Unequal bilingual chapter counts never leave an empty body',
+    (await regression.locator('.obg-help-body').textContent()).trim().length > 5);
+  await regression.locator('[data-obg-help-tab="rules_0"]').click();
+  const scrolling = await regression.evaluate(dialog => {
+    const body = dialog.querySelector('.obg-help-body');
+    const tabs = dialog.querySelector('.obg-help-tabs');
+    const head = dialog.querySelector('.obg-help-head');
+    const before = { tabs: tabs.getBoundingClientRect().top, head: head.getBoundingClientRect().top };
+    body.scrollTop = 300;
+    return {
+      distance: body.scrollTop,
+      tabs: tabs.getBoundingClientRect().top - before.tabs,
+      head: head.getBoundingClientRect().top - before.head,
+      longTabFits: [...tabs.children].every(button => button.getBoundingClientRect().width <= tabs.clientWidth + 1)
+    };
+  });
+  check('Only the rule body scrolls', scrolling.distance > 0 && scrolling.tabs === 0 && scrolling.head === 0);
+  check('Long English chapter labels fit the mobile strip', scrolling.longTabFits);
+  await regression.locator('[data-obg-help-tab]').last().click();
+  check('Live reference is visible', (await regression.locator('.obg-help-body').textContent()).includes('Revision 1'));
+  await page.keyboard.press('Escape');
+  check('Escape closes Help before legacy game handlers',
+    !(await regression.isVisible()) && await page.evaluate(() => window.__legacyEscapeCalls === 0));
+  check('Closing Help returns keyboard focus', await page.evaluate(() => document.activeElement.id === 'skullHelpBtn'));
+  await page.evaluate(() => { window.__referenceRevision = 2; window.__openRegression(); });
+  check('Reopening Help starts with basic rules', await regression.locator('[data-obg-help-tab="__basic"]').getAttribute('aria-selected') === 'true');
+  await regression.locator('[data-obg-help-tab]').last().click();
+  check('Live references refresh when Help reopens', (await regression.locator('.obg-help-body').textContent()).includes('Revision 2'));
+  await page.keyboard.press('Escape');
 
   check('No page errors', errors.length === 0, errors.join(' | '));
 

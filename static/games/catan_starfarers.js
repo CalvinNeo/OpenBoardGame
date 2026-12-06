@@ -1167,6 +1167,7 @@
     if (!explainMode) return;
     const hit = document.elementFromPoint(event.clientX, event.clientY);
     if (!hit) return;
+    if (helpBtn?.contains(hit)) return;
     suppressClickUntil = performance.now() + 650;
     if (hit === explainBtn || explainBtn && explainBtn.contains(hit)) {
       event.preventDefault();

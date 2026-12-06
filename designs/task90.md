@@ -601,3 +601,12 @@ ROOM_TEST_URL=... PYTHON=python3 PLAYWRIGHT_MODULE=... node tests/game_assets.br
 
 资源版本：`kronologic.js?v=app_v5`、`kronologic.html?v=2`、`kronologic.css?v=3`，并同步提升首页 `game_assets.js` 版本号。
 
+
+## 2026-12-06 Help 布局统一
+
+为原先未分 Tab 的 Help 增加双语三句基本规则，并按原有完整规则标题拆分章节；通过独立 `_help.js` 注册到共享 Help，保留原来的 Explain、tooltip 和按需加载依赖。保留原有中英文完整规则与推理说明，不改变调查、记录或答案提交。
+
+标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
+
+本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。
+

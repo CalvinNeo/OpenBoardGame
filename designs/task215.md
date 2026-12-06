@@ -2,10 +2,10 @@
 
 ## 范围与来源
 
-- 游戏 ID \`cv_life\`，2–4 人，2013 年基础盒（Filip Miłuński / Granna）。不含 Gossip（绯闻）扩充、促销卡与 CV Pocket。
+- 游戏 ID `cv_life`，2–4 人，2013 年基础盒（Filip Miłuński / Granna）。不含 Gossip（绯闻）扩充、促销卡与 CV Pocket。
 - 规则来源：英文规则书附录 <https://rulespal.com/cv/rulebook>、<https://cdn.ultraboardgames.com/cv/game-rules.php>、中文规则整理 <https://www.186996.com/Rule/CV.html>。三者互相核对，冲突处以英文规则书为准。
-- 卡牌数据来源：BoardGameGeek 图库 <https://boardgamegeek.com/boardgame/143986/cv/images> 的实拍原图（140 张，下载到忽略目录 \`tmp/cv_research/orig/\`），逐张转录后合并成 \`game/assets/cv_life/cards.json\`。只录入机制事实（费用、效果、胜利点），不使用任何商业插画，卡面 emoji 为本项目自选。
-- BGG：<https://boardgamegeek.com/boardgame/143986/cv>。\`averageweight\` 1.84（页面 Complexity Weight 1.84/5），游戏选择器显示 1.84。\`scripts/bgg_weight_scrape.py\` 已登记 URL，但本机直连 BGG 会被 Cloudflare 拦截，数值取自 BGG 页面文本。
+- 卡牌数据来源：BoardGameGeek 图库 <https://boardgamegeek.com/boardgame/143986/cv/images> 的实拍原图（140 张，下载到忽略目录 `tmp/cv_research/orig/`），逐张转录后合并成 `game/assets/cv_life/cards.json`。只录入机制事实（费用、效果、胜利点），不使用任何商业插画，卡面 emoji 为本项目自选。
+- BGG：<https://boardgamegeek.com/boardgame/143986/cv>。`averageweight` 1.84（页面 Complexity Weight 1.84/5），游戏选择器显示 1.84。`scripts/bgg_weight_scrape.py` 已登记 URL，但本机直连 BGG 会被 Cloudflare 拦截，数值取自 BGG 页面文本。
 - 无外部模型或额外依赖。
 
 ## 规则实现
@@ -30,43 +30,43 @@
 
 ## 状态机与动作
 
-状态是纯嵌套 dict（\`game/cv_life.py\`）。阶段 \`phase\`：\`draft\` → \`roll\` → \`buy\` → \`misfortune\` →（下一位）→ \`round_end\` → … → \`game_over\`；牌堆抽完时插入 \`social\`。
+状态是纯嵌套 dict（`game/cv_life.py`）。阶段 `phase`：`draft` → `roll` → `buy` → `misfortune` →（下一位）→ `round_end` → … → `game_over`；牌堆抽完时插入 `social`。
 
 | 动作 | 说明 |
 | --- | --- |
-| \`draft_pick\` | 轮抽选牌，所有人同时选，齐了自动传递 |
-| \`roll\` / \`reroll\` / \`end_roll\` | 掷骰、选骰重掷、进入购牌 |
-| \`play_hand\` | 打出手牌（符号、折扣、额外骰子、保险） |
-| \`buy\` | 买牌轨上的牌，带 \`kind\`（双色卡）和 \`under\`（压在哪张下面） |
-| \`convert\` / \`neighbor_symbol\` | 生效卡的符号转换、借用邻居工作卡符号 |
-| \`end_buy\` | 结束购牌，结算厄运 |
-| \`discard\` | 不幸时弃掉某个牌叠的生效卡 |
-| \`social_take\` / \`social_skip\` | 社会援助免费拿牌或放弃 |
-| \`next_round\` / \`confirm_end\` | 轮末与终局的全员确认 |
+| `draft_pick` | 轮抽选牌，所有人同时选，齐了自动传递 |
+| `roll` / `reroll` / `end_roll` | 掷骰、选骰重掷、进入购牌 |
+| `play_hand` | 打出手牌（符号、折扣、额外骰子、保险） |
+| `buy` | 买牌轨上的牌，带 `kind`（双色卡）和 `under`（压在哪张下面） |
+| `convert` / `neighbor_symbol` | 生效卡的符号转换、借用邻居工作卡符号 |
+| `end_buy` | 结束购牌，结算厄运 |
+| `discard` | 不幸时弃掉某个牌叠的生效卡 |
+| `social_take` / `social_skip` | 社会援助免费拿牌或放弃 |
+| `next_round` / `confirm_end` | 轮末与终局的全员确认 |
 
-每个动作带 \`step\`（状态版本），过期动作直接拒绝。服务端校验全部合法性；费用支付由服务端按「先用同型符号、再用万能」自动完成，折扣在费用含对应符号时少付 1 个。
+每个动作带 `step`（状态版本），过期动作直接拒绝。服务端校验全部合法性；费用支付由服务端按「先用同型符号、再用万能」自动完成，折扣在费用含对应符号时少付 1 个。
 
 ## 卡牌数据
 
-- \`game/assets/cv_life/cards.json\`：75 张卡 + 8 张目标卡，字段为 \`id / deck / name{en,zh} / emoji / types / cost / cost_text / condition / vp / starting_player / effect / event\`。
-- \`effect\`：\`tokens / dice / throws / reroll_badluck / upkeep / discount / convert / double / neighbor_work / no_more_work\`。
-- \`event\`：\`tokens / dice / discount / insurance / old_age_only\`。
+- `game/assets/cv_life/cards.json`：75 张卡 + 8 张目标卡，字段为 `id / deck / name{en,zh} / emoji / types / cost / cost_text / condition / vp / starting_player / effect / event`。
+- `effect`：`tokens / dice / throws / reroll_badluck / upkeep / discount / convert / double / neighbor_work / no_more_work`。
+- `event`：`tokens / dice / discount / insurance / old_age_only`。
 - 规则书点名的特殊卡（人寿保险、动物园之旅、魔术师、环球旅行、记忆大师、心理治疗、提前退休、就业中心、退休金、马拉松运动员 / 名人 / 教授）按规则书编号与效果录入，费用与符号以英文扫描图为准。
 - 卡牌中文名为本项目自译，非官方译名。
 - 编号存疑的卡见本文件末尾「数据存疑与推定」。
 
 ## 前端
 
-- \`static/games/cv_life.js\`（IIFE，全局 \`renderCvLifeGameState\` / \`showCvLifeHeaderActions\`）、\`cv_life.html\`（模板片段 + Help/Explain 静态锚点）、\`cv_life.css\`（独立样式，经 \`styles\` 注册）。
+- `static/games/cv_life.js`（IIFE，全局 `renderCvLifeGameState` / `showCvLifeHeaderActions`）、`cv_life.html`（模板片段 + Help/Explain 静态锚点）、`cv_life.css`（独立样式，经 `styles` 注册）。
 - 布局：状态条 → 牌轨（5 张，主视觉）+ 牌堆计数 + 公共目标 → 骰子与符号池 + 行动按钮 → 我的履历（桌面 5 叠完整卡牌，手机 5 个药丸按钮）→ 手牌 → 玩家栏 → 可折叠日志。
 - 交互：点牌轨 / 手牌 / 童年卡弹出原地确认面板（选类型、选位置、3 个好运开关、Buy / Cancel），点面板外侧或 Esc 取消；掷骰阶段点选骰子后 Reroll；点任意卡牌看完整说明；能力按钮打开转换 / 借用面板。
 - 符号用 emoji：健康(➕)、知识(💡)、关系(👥)、金钱(💵)、好运(😊)、厄运(☹️)、万能(🃏)、额外骰子(🎲)、重掷(🔄)、胜利点(✌️)。费用行在卡牌上方、效果行在下方，红色斜杠表示维持费。
-- Help 用 \`obgCreateHelp\`（中英切换、6 个章节 tab），Explain 用 \`obgCreateExplain\`（26 个键），非交互图标提供悬停 / 聚焦 / 触屏 3 秒提示。
+- Help 用 `obgCreateHelp`（中英切换、6 个章节 tab）。Explain 用 `obgCreateExplain`：通用键 26 个，另外在渲染时为每张卡（`card_<id>`）、每个费用符号（`cost_<id>_<n>`）、每个效果元素（`eff_<id>_<n>`）、卡牌类型、牌堆、公共目标、骰子、符号池、标记、能力按钮和牌叠药丸注册专属说明，所以点任意具体元素都会解释它自己的效果。非交互图标另提供悬停 / 聚焦 / 触屏 3 秒提示。
 - 轮末展示本轮小结并等全员 Next Round；终局展示逐项得分表并等全员 Confirm 后才允许 Play Again。
 
 ## AI 设计
 
-\`game/cv_life_ai.py\` 的 \`choose_action(view)\` 只读公开视图，是启发式评估而非随机或首个合法动作：
+`game/cv_life_ai.py` 的 `choose_action(view)` 只读公开视图，是启发式评估而非随机或首个合法动作：
 
 - 卡牌估值 = 套装边际分（按当前张数查表）+ 标记价值 × 剩余回合估计 + 财产分 + 目标契合奖励 − 费用权重；事件卡按一次性价值折算。
 - 掷骰：保留目标卡需要的符号与好运，厄运骰不动，其余重掷；已有可买好牌时停止。
@@ -74,14 +74,36 @@
 - 放置：健康 / 知识 / 关系牌在当前生效卡更值钱或带「多算 1 张」时压到下面，否则放栈顶。
 - 不幸：优先打保险，否则弃估值最低的生效卡；社会援助拿估值最高的牌。
 
-Select Game 中标记 🤖（已加入 \`STRATEGIC_AI_GAME_IDS\`）。
+Select Game 中标记 🤖（已加入 `STRATEGIC_AI_GAME_IDS`）。
 
 ## 测试
 
-- \`tests/test_cv_life.py\`：卡表完整性、准备与轮抽、掷骰 / 重掷 / 冻结、购牌与折扣、3 个好运、工作卡条件、不幸与保险、维持费、标记刷新、补牌与轮末弃牌、计分与平局、隐私、序列化、动作 schema，以及 2–4 人整局机器人对局。
-- 共享契约：\`tests.test_help_contract\`、\`tests.test_frontend_style_assets\`、\`tests.test_game_tags\`、\`tests.test_game_dev_order\`、\`tests.test_game_picker_contract\`。
-- 前端：\`node --check static/games/cv_life.js\`、\`node scripts/smoke_load.cjs cv_life\`、浏览器四档宽度检查。
+- `tests/test_cv_life.py`：卡表完整性、准备与轮抽、掷骰 / 重掷 / 冻结、购牌与折扣、3 个好运、工作卡条件、不幸与保险、维持费、标记刷新、补牌与轮末弃牌、计分与平局、隐私、序列化、动作 schema，以及 2–4 人整局机器人对局。
+- 共享契约：`tests.test_help_contract`、`tests.test_frontend_style_assets`、`tests.test_game_tags`、`tests.test_game_dev_order`、`tests.test_game_picker_contract`。
+- 前端：`node --check static/games/cv_life.js`、`node scripts/smoke_load.cjs cv_life`、浏览器四档宽度检查。
 
 ## 数据存疑与推定
 
-（构建完成后填写）
+卡牌数据由 140 张 BGG 实拍原图逐张转录后合并而成，合并脚本与全部裁剪图放在忽略目录 tmp/cv_transcribe/（不属于仓库）。已知的偏差如下：
+
+- **版次编号不一致**：图库照片来自英文首版、波兰语 Granna 版、西班牙语 Devir 版、德语版、立陶宛语版等。波兰语版编号与英文规则书附录并不完全一致（例如波兰语版「Kumpel z podwórka」印 5、「Psychoterapia」印 55，而英文规则书把 5 给了 Life Insurance、把 53 给了 Psychotherapy）。本实现以英文规则书附录的编号为权威，其余卡牌按人生阶段区间推定，因此部分卡的编号可能与某个具体印刷版不同。
+- **编号为推定**（区间内空号，照片读数冲突或缺失）：2、3、13、26、56、61、62、63、69。
+- **完全没有照片证据**：童年卡 4 与 6。两者按 1/2/3 号童年事件卡（无费用、+1 基础符号）的模式补为 +1 健康与 +1 好运，名称为「未核对童年卡 4 / 6」，notes 标 UNVERIFIED，待实物核对。
+- **只有标题目击**：61 Discussion club 的费用与效果未读到，费用按同类知识卡保守取 [K,K]，效果留空。
+- **费用未读到**：5 Life Insurance 与 11 Zoo trip 的费用按免费处理（规则书只给出效果）。
+- **有照片但放不进牌堆的目击**：Sailing（财产，费用 [M,M] + 胜利点）、Athlete / Sportsman（工作，费用 [H,H,H]，效果 [H,M]）等在各阶段牌堆已满的情况下未录入。
+- **卡牌中文名**为本项目自译，不是官方译名。
+- **MBA（19）的折扣是「工作」而不是「知识」**：英文扫描图与 g04 的高置信读数都显示效果行方块是蓝色「CV」图标（工作类型），因此实现为「购买工作卡时少付 1 个符号」，引擎支持按卡牌类型的折扣。
+- **成功人士（82）每套 4 分**：英文规则书附录写 3 分，但目标卡实拍（4528868 / 4528872）效果行是「2 个财产方块 + 1 个工作方块 → 4」，台湾规则整理也写 4 分，本实现按卡面取 4 分。
+
+## 验收记录
+
+- 测试：python3 -m unittest tests.test_cv_life tests.test_help_contract tests.test_frontend_style_assets tests.test_game_dev_order 全部通过（48 项）。tests.test_game_tags 仍失败，原因是仓库里 marrakech 已注册但 GAME_TAG_IDS 缺它，与本任务无关。
+- 前端：node --check static/games/cv_life.js、node scripts/smoke_load.cjs cv_life 通过。
+- 界面：用 playwright-core 驱动本机 Chrome，在 320 / 390 / 1024 / 1440 四档宽度下渲染 draft、roll、buy、misfortune、social、round_end、game_over 七个阶段的真实对局视图，检查页面与面板横向溢出、元素裁剪和 JS 报错，全部为 0；截图在忽略目录 tmp/cv_ui/。
+- 交互：同样在 390 与 1024 两档宽度下用真实点击走完童年轮抽、掷骰、购牌（含 3 个好运开关）、打出手牌、结束回合、不幸弃牌、社会援助领取、下一轮、终局确认、Help 与 Explain，并核对发出的动作负载。这一步查出并修掉了三个缺陷：购买 / 领取动作把面板类型写进了卡牌类型字段；社会援助阶段点牌轨只打开详情而没有领取面板；手机端不幸阶段没有弃牌入口。
+- 未检查：实体 iOS / Android、Windows 字体、真实多房间开局与重连的完整端到端流程、其他游戏的回归。
+
+## 并行提交说明
+
+本任务进行期间，另一会话的提交 53caf19c（new games with m4）卷入了本任务的中间版本，其中 game/assets/cv_life/cards.json 是带占位卡的临时卡表。工作区当前的文件已是正式数据（git status 显示该文件为已修改），需要提交工作区改动才会覆盖仓库里的占位版本。

@@ -4108,6 +4108,7 @@ button[id$="ExplainBtn"]::after {
 
 .obg-help-tab {
   flex: 0 0 auto;
+  max-width: 100%;
   min-height: 28px;
   padding: 3px 8px;
   border: 1px solid #3a4761;
@@ -4117,6 +4118,8 @@ button[id$="ExplainBtn"]::after {
   font-size: 12px;
   line-height: 20px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
 }
 

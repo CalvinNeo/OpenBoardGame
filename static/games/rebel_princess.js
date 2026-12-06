@@ -573,12 +573,17 @@
             <h3>4 · Read the round rule and your princess</h3><p>Each round’s rule can change scoring, passing or what wins a trick. Each princess has one ability per round. Your current rule and ability timing are listed below. Alice activates automatically. Enabled cards and controls show what you can do now.</p>
             <h3>5 · Review together</h3><p>When the hands are empty, the results show your round proposals (💍), your total before and after scoring, and your overall rank. Positive round scores add proposals; negative scores remove them. <strong>Round best</strong> marks the fewest proposals in that round. Standings are sorted by the lowest total, then the most zero-proposal rounds; an equals sign (=) marks a shared rank. Every player must press <strong>Next Round</strong> to continue. Ready players have a check mark (✓). After round 5, the winner is marked with a trophy (🏆).</p>
             <h3>Using this screen</h3><p>Select cards, then use the action below your hand to confirm. Tap a selected card again or empty space around your hand to deselect. Dimmed cards cannot be selected now. Every card shows its proposal value (💍) in the top-right corner: hover it on a desktop or tap it on a touch screen to read why the card scores that and whether you may play it. The same explanation is available from <strong>Explain</strong>, which also covers disabled controls. Close dialogs with Close or Esc.</p>`;
+        const reference = document.createElement("div");
         if (view) {
             content.append(element("h3", "", "Current phase"), element("p", "", phaseGuidance().detail));
             content.append(element("h3", "", "Your current round"), element("p", "", `${view.round_card?.name}: ${roundDescription()}`));
             if (view.your_princess) content.append(element("h3", "", view.your_princess.name), element("p", "", `${view.your_princess.summary} ${princessTiming()}`));
+            reference.append(element("h3", "", "本局阶段与卡牌原文"), element("p", "", phaseGuidance().detail));
+            reference.append(element("p", "", `${view.round_card?.name}: ${roundDescription()}`));
+            if (view.your_princess) reference.append(element("p", "", `${view.your_princess.name}: ${view.your_princess.summary} ${princessTiming()}`));
         }
-        window.obgOpenGameHelp("rebel_princess", { en: content.innerHTML });
+        setExplain(false);
+        window.obgOpenGameHelp("rebel_princess", { en: content.innerHTML, references: { zh: reference } });
     }
     function closeDialogs() { panel.querySelectorAll("dialog[open]").forEach(dialog => dialog.close()); }
     function clear() {

@@ -403,7 +403,10 @@
       ['报晓与终局',descriptions.rooster+' '+descriptions.next+' 终局每条达到 7 格的彩窗计分：最高位置（并列均可）用主倍率，其余用 1 倍，每张上限 15。黄金(🟨)每个 1 分，资源/金币最优三换一；残留偏差每个 −1。安置助手和目标计分；同分比已放使徒数，再同分共同胜利。'],
       ['操作','Help 打开规则；Explain 后点击区域或按钮查看说明，禁用按钮也可解释。无交互图标悬停/点击显示提示，3 秒自动关闭。点击空白、Cancel 或 Esc 取消选择，Esc 也可关闭弹窗。Next Round、Pass、End Turn 直接执行。'],
     ];
-    window.obgOpenGameHelp('orloj', { zh: sections.map(([title,text])=>`<h3>${esc(title)}</h3><p>${esc(text)}</p>`).join('')+'<p><a href="https://perrolokogames.com/wp-content/uploads/2025/09/Rulebook_EN_Orloj.pdf" target="_blank" rel="noopener noreferrer">Publisher rulebook</a></p>' });
+    const reference = '<h3>Live assistant and hammer reference</h3><p>Exact current-edition descriptions are retained in their original Chinese. Hammer movement lists levels I / II / III, followed by their rewards.</p>'
+      + Object.values(view?.catalog?.assistants || {}).map(assistant=>`<p>${esc(assistant.name)} (👥): ${esc(assistant.text)}</p>`).join('')
+      + Object.entries(view?.catalog?.hammers || {}).map(([key,hammer])=>`<p>${esc(hammer.name)} (🔨): ${esc(hammer.moves.join(' / '))}. ${esc(hammerRewards[key].join(' / '))}</p>`).join('');
+    window.obgOpenGameHelp('orloj', { zh: sections.map(([title,text])=>`<h3>${esc(title)}</h3><p>${esc(text)}</p>`).join('')+'<p><a href="https://perrolokogames.com/wp-content/uploads/2025/09/Rulebook_EN_Orloj.pdf" target="_blank" rel="noopener noreferrer">Publisher rulebook</a></p>', references: { en: reference } });
   });
   explain.addEventListener('click',()=>setExplain(!explaining));
   document.getElementById('orlojClose').addEventListener('click',()=>dialog.close());

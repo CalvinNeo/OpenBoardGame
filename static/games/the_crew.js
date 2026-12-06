@@ -273,8 +273,12 @@
     setExplain(false);
     const content = document.createElement("div");
     content.innerHTML = missionHelp + help;
-    if (view) content.append(el("h3", "", "Current mission"), el("p", "", view.spec.text));
-    window.obgOpenGameHelp("the_crew", { zh: content.innerHTML });
+    const reference = document.createElement("div");
+    if (view) {
+      content.append(el("h3", "", "当前任务"), el("p", "", view.spec.text));
+      reference.append(el("h3", "", "Current mission"), el("p", "", view.spec.text));
+    }
+    window.obgOpenGameHelp("the_crew", { zh: content.innerHTML, references: { en: reference } });
   });
   byId("ExplainBtn").addEventListener("click", () => setExplain(!explaining));
   byId("DialogClose").addEventListener("click", () => dialog.close());

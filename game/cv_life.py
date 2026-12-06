@@ -111,8 +111,13 @@ def describe_card(card: Dict, lang: str) -> str:
             parts.append(("生效时每回合必须支付 " if zh else "While active, pay ") + _sym_list(effect["upkeep"], lang)
                          + ("，付不起就失去这张卡" if zh else " each turn or lose this card"))
         if effect.get("discount"):
-            parts.append(("购买含%s的卡时少付 1 个符号" if zh else "Pay one fewer symbol for costs that include %s")
-                         % _sym(effect["discount"], lang))
+            symbol = effect["discount"]
+            if symbol in STACKS:
+                name = STACK_NAMES[symbol][0 if zh else 1]
+                parts.append(("购买%s卡时少付 1 个符号" if zh else "Pay one fewer symbol when buying a %s card") % name)
+            else:
+                parts.append(("购买含%s的卡时少付 1 个符号" if zh else "Pay one fewer symbol for costs that include %s")
+                             % _sym(symbol, lang))
         for entry in effect.get("convert", []):
             source = _sym_list(entry["from"], lang) if len(entry["from"]) > 1 else _sym(entry["from"][0], lang)
             target = _sym_list(entry["to"], lang) if len(entry["to"]) > 1 else _sym(entry["to"][0], lang)
@@ -148,7 +153,7 @@ def describe_goal(goal: Dict, lang: str) -> str:
         "hard_worker": ("每张工作卡 3 分" if zh else "3 points per work card"),
         "sound_mind": ("每凑齐 1 组知识卡加健康卡 2 分" if zh else "2 points per pair of knowledge and health cards"),
         "activist": ("每凑齐 1 组关系卡加健康卡 2 分" if zh else "2 points per pair of relationship and health cards"),
-        "successful_person": ("每凑齐 2 张财产卡加 1 张工作卡 3 分" if zh else "3 points per set of two possession cards and one work card"),
+        "successful_person": ("每凑齐 2 张财产卡加 1 张工作卡 4 分" if zh else "4 points per set of two possession cards and one work card"),
         "life_of_the_party": ("每凑齐 1 组关系卡加知识卡 2 分" if zh else "2 points per pair of relationship and knowledge cards"),
     }[kind]
     return text
@@ -215,12 +220,39 @@ def _discounts_for(player: Dict, turn: Dict) -> List[str]:
     return discounts + list(turn["discounts"])
 
 
-def _effective_cost(card: Dict, discounts: List[str]) -> Counter:
+def _cost_options(card: Dict, discounts: List[str], kind: Optional[str] = None) -> List[Counter]:
+    """Candidate costs after discounts.
+
+    A discount is either a cost symbol or a card type. A type discount waives
+    any one symbol, so every way of waiving it is offered and the caller picks
+    the first one the pool can pay.
+    """
     need = Counter(card["cost"])
     for symbol in discounts:
-        if need[symbol] > 0:
+        if symbol not in STACKS and need[symbol] > 0:
             need[symbol] -= 1
-    return need
+    kinds = [kind] if kind else _kinds_for(card)
+    waivers = sum(1 for symbol in discounts if symbol in STACKS and symbol in kinds)
+    options = [need]
+    for _ in range(min(waivers, sum(need.values()))):
+        widened = []
+        for option in options:
+            for symbol in [key for key in option if option[key] > 0]:
+                candidate = Counter(option)
+                candidate[symbol] -= 1
+                if candidate[symbol] <= 0:
+                    del candidate[symbol]
+                widened.append(candidate)
+        options = widened
+    return options
+
+
+def _best_payment(pool: List[Dict], options: List[Counter]) -> Tuple[Optional[List[int]], Counter]:
+    for option in options:
+        used = _pay(pool, option)
+        if used is not None:
+            return used, option
+    return None, options[0]
 
 
 def _pay(pool: List[Dict], need: Counter) -> Optional[List[int]]:
@@ -495,7 +527,7 @@ def _goal_value(goal: Dict, player: Dict, counts: Dict[str, int]) -> int:
 
 
 GOAL_POINTS = {"collector": 1, "jack_of_all_trades": 1, "renaissance_man": 7, "hard_worker": 3,
-               "sound_mind": 2, "activist": 2, "successful_person": 3, "life_of_the_party": 2}
+               "sound_mind": 2, "activist": 2, "successful_person": 4, "life_of_the_party": 2}
 
 
 def _score_player(state: Dict, player_id: str) -> Dict:
@@ -562,10 +594,18 @@ def _slot_info(state: Dict, player: Dict, turn: Dict) -> List[Dict]:
             blocked = "本回合已买满 2 张"
         elif not allowed:
             blocked = reasons[0]
-        need = _effective_cost(card, discounts)
-        affordable = _pay(turn["pool"], need) is not None
+        kinds_to_try = allowed or [None]
+        affordable = False
+        shown = None
+        for option in kinds_to_try:
+            used, need = _best_payment(turn["pool"], _cost_options(card, discounts, option))
+            if used is not None:
+                affordable = True
+                shown = need
+                break
+            shown = shown or need
         info.append({"card": card_id, "slot": index, "kinds": allowed if kinds else [], "blocked": blocked,
-                     "affordable": affordable, "luck": luck, "need": dict(need)})
+                     "affordable": affordable, "luck": luck, "need": dict(shown)})
     return info
 
 
@@ -975,8 +1015,7 @@ def _apply_buy(state: Dict, player: Dict, turn: Dict, action: Dict) -> Optional[
             return "three good luck symbols are required"
         _remove_ids(turn["pool"], [item["id"] for item in luck])
     else:
-        need = _effective_cost(card, _discounts_for(player, turn))
-        used = _pay(turn["pool"], need)
+        used, _ = _best_payment(turn["pool"], _cost_options(card, _discounts_for(player, turn), chosen))
         if used is None:
             return "you cannot pay this cost"
         _remove_ids(turn["pool"], used)

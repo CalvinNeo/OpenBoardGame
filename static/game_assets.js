@@ -1,7 +1,7 @@
 // Game assets are fetched only when entering that game. Keep URLs versioned when assets change.
 const GAME_ASSETS = {
   "cv_life": {
-    "scripts": ["/static/games/cv_life.js?v=1"],
+    "scripts": ["/static/games/cv_life.js?v=2"],
     "styles": ["/static/games/cv_life.css?v=1"],
     "markup": "/static/games/cv_life.html?v=1",
     "panel": "cvLifePanel",
@@ -225,7 +225,7 @@ const GAME_ASSETS = {
   "the_crew": {
     "scripts": [
       "/static/games/the_crew_help.js?v=1",
-      "/static/games/the_crew.js?v=5"
+      "/static/games/the_crew.js?v=6"
     ],
     "styles": ["/static/games/the_crew.css?v=4"],
     "markup": "/static/games/the_crew.html?v=3",
@@ -312,9 +312,9 @@ const GAME_ASSETS = {
   "dice_throne": {
     "scripts": [
       "/static/games/dice_throne_help.js?v=1",
-      "/static/games/dice_throne.js?v=13"
+      "/static/games/dice_throne.js?v=14"
     ],
-    "styles": ["/static/games/dice_throne.css?v=12"],
+    "styles": ["/static/games/dice_throne.css?v=13"],
     "markup": "/static/games/dice_throne.html?v=6",
     "panel": "diceThronePanel",
     "header": "showDiceThroneHeaderActions"
@@ -338,7 +338,7 @@ const GAME_ASSETS = {
   "orloj": {
     "scripts": [
       "/static/games/orloj_help.js?v=1",
-      "/static/games/orloj.js?v=5"
+      "/static/games/orloj.js?v=6"
     ],
     "styles": ["/static/games/orloj.css?v=4"],
     "markup": "/static/games/orloj.html?v=1",
@@ -740,7 +740,7 @@ const GAME_ASSETS = {
     "scripts": [
       "/static/games/rebel_princess_help.js?v=1",
       "/static/games/rebel_princess_hints.js?v=2",
-      "/static/games/rebel_princess.js?v=app_v7"
+      "/static/games/rebel_princess.js?v=app_v8"
     ],
     "styles": [
       "/static/rebel_princess.css?v=6"
@@ -1137,7 +1137,7 @@ const GAME_ASSETS = {
   },
   "emerald_skulls": {
     "scripts": [
-      "/static/games/emerald_skulls_help.js?v=1",
+      "/static/games/emerald_skulls_help.js?v=2",
       "/static/games/emerald_skulls.js?v=app_v9"
     ],
     "styles": [],
@@ -1161,7 +1161,7 @@ const GAME_ASSETS = {
   "catan_starfarers": {
     "scripts": [
       "/static/games/catan_starfarers_help.js?v=1",
-      "/static/games/catan_starfarers.js?v=app_v6"
+      "/static/games/catan_starfarers.js?v=app_v7"
     ],
     "styles": [
       "/static/catan_starfarers.css?v=app_v5"
@@ -1279,10 +1279,10 @@ const GAME_ASSETS = {
     "scripts": [
       "/static/games/terra_nova_help.js?v=1",
       "/static/games/terra_nova_rules.js?v=1",
-      "/static/games/terra_nova.js?v=3"
+      "/static/games/terra_nova.js?v=4"
     ],
     "styles": [
-      "/static/games/terra_nova.css?v=4"
+      "/static/games/terra_nova.css?v=5"
     ],
     "markup": "/static/games/terra_nova.html?v=2",
     "panel": "terraNovaPanel",
@@ -1340,10 +1340,10 @@ const GAME_ASSETS = {
     "panelTitle": "🌴 Tucano",
     "scripts": [
       "/static/games/tucano_help.js?v=1",
-      "/static/games/tucano.js?v=app_v13"
+      "/static/games/tucano.js?v=app_v14"
     ],
     "styles": [
-      "/static/tucano.css?v=app_v11"
+      "/static/tucano.css?v=app_v12"
     ],
     "panel": "tucanoPanel",
     "header": "showTucanoHeaderActions",
@@ -1362,7 +1362,7 @@ const GAME_ASSETS = {
   },
   "ra": {
     "scripts": [
-      "/static/games/ra_help.js?v=1",
+      "/static/games/ra_help.js?v=2",
       "/static/games/ra.js?v=app_v9"
     ],
     "styles": [],
@@ -1384,11 +1384,11 @@ const GAME_ASSETS = {
   },
   "ark_nova": {
     "scripts": [
-      "/static/games/ark_nova_help.js?v=1",
+      "/static/games/ark_nova_help.js?v=2",
       "/static/games/ark_nova.js?v=app_v27"
     ],
     "styles": [
-      "/static/ark_nova.css?v=app_v22"
+      "/static/ark_nova.css?v=app_v23"
     ],
     "panel": "arkNovaPanel",
     "header": "showArkNovaHeaderActions",

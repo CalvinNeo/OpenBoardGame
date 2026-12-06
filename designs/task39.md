@@ -125,3 +125,12 @@
     * `dealerIndex`, `sbIndex`, `bbIndex`, `currentPlayerIndex`。
     * `currentHighestBet`: 当前轮需要跟注的目标金额。
     * `processAction(playerId, actionType, amount)`: 处理玩家请求的核心函数，用于推动状态机。
+
+
+## 2026-12-06 Help 布局统一
+
+修复初始化遗漏的 `initTexasHelpExplain()`，使按需加载后 Help 和 Explain 均可正常打开；沿用共享双语章节，不改变下注、摊牌或结算。
+
+标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
+
+本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。

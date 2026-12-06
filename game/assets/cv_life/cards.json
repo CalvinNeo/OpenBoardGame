@@ -1,7 +1,7 @@
 {
  "meta": {
-  "source": "preliminary",
-  "notes": "engine testing only"
+  "source": "BGG 图库实拍转录（tmp/cv_transcribe/b*.json、g*.json）+ 规则书附录编号 + BUILD_SPEC.md 人工核对清单；生成脚本 tmp/cv_transcribe/build/build_cards.py",
+  "notes": "费用、效果、胜利点来自 BoardGameGeek 图库实拍与规则书附录；卡牌中文名为本项目自译。编号 4、6 无照片证据（效果为按模式推定），编号 2、3、13、26、56、61、62、63、69 为区间推定，详见 designs/task215.md。"
  },
  "decks": {
   "childhood": [
@@ -93,122 +93,122 @@
    "id": 1,
    "deck": "childhood",
    "name": {
-    "en": "Placeholder 1",
-    "zh": "占位 1"
+    "en": "Piggy bank",
+    "zh": "存钱罐"
    },
-   "emoji": "❔",
+   "emoji": "🪙",
    "types": [
     "event"
    ],
-   "cost": [
-    "M"
-   ],
+   "cost": [],
    "cost_text": null,
    "condition": null,
    "vp": 0,
    "starting_player": false,
    "effect": null,
    "event": {
-    "tokens": [],
+    "tokens": [
+     "M"
+    ],
     "dice": 0,
     "discount": null,
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "PLACEHOLDER"
+   "notes": "照片读数：g01 7862098 底部牌堆里一张只露出编号 1 与效果行单个 $ 的卡（标题被上方卡牌遮住）；g03 2362555 立陶宛语版「Kiaulė taupyklė」（存钱罐）费用行空白、效果行被相邻卡遮住。两处合起来判定 1 号 = 童年事件卡「存钱罐」：无费用、效果 1 个金钱符号。立陶宛语版标题栏偏浅蓝（按理财产卡应为黄色），类型按 g01 童年牌堆语境取 event，待复核。"
   },
   {
    "id": 2,
    "deck": "childhood",
    "name": {
-    "en": "Placeholder 2",
-    "zh": "占位 2"
+    "en": "Childhood memory",
+    "zh": "童年回忆"
    },
-   "emoji": "❔",
+   "emoji": "🎈",
    "types": [
     "event"
    ],
-   "cost": [
-    "M"
-   ],
+   "cost": [],
    "cost_text": null,
    "condition": null,
    "vp": 0,
    "starting_player": false,
    "effect": null,
    "event": {
-    "tokens": [],
+    "tokens": [
+     "K"
+    ],
     "dice": 0,
     "discount": null,
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "PLACEHOLDER"
+   "notes": "编号为推定：落在童年区间空号 2（1/2/4/6 之一，无编号读数）。标题在照片中不可读，名称为占位；费用/效果来自照片：g02 2906288（灰蓝事件卡，费用行空白，效果行 1 个知识符号）与 g03 2362555（空费用行 + 单个灯泡；该图标题可读为立陶宛语 Geriausias mokinys「最好的学生」，如需正式名称可替换占位名）。"
   },
   {
    "id": 3,
    "deck": "childhood",
    "name": {
-    "en": "Placeholder 3",
-    "zh": "占位 3"
+    "en": "Buddy from the yard",
+    "zh": "发小"
    },
-   "emoji": "❔",
+   "emoji": "👫",
    "types": [
     "event"
    ],
-   "cost": [
-    "M"
-   ],
+   "cost": [],
    "cost_text": null,
    "condition": null,
    "vp": 0,
    "starting_player": false,
    "effect": null,
    "event": {
-    "tokens": [],
+    "tokens": [
+     "R"
+    ],
     "dice": 0,
     "discount": null,
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "PLACEHOLDER"
+   "notes": "编号为推定：波兰语版印 5，但规则书 5 号是 Life Insurance；落在童年区间空号 3。费用/效果来自 b03 2602007。"
   },
   {
    "id": 4,
    "deck": "childhood",
    "name": {
-    "en": "Placeholder 4",
-    "zh": "占位 4"
+    "en": "Unverified childhood card #4",
+    "zh": "未核对童年卡 4"
    },
    "emoji": "❔",
    "types": [
     "event"
    ],
-   "cost": [
-    "M"
-   ],
+   "cost": [],
    "cost_text": null,
    "condition": null,
    "vp": 0,
    "starting_player": false,
    "effect": null,
    "event": {
-    "tokens": [],
+    "tokens": [
+     "H"
+    ],
     "dice": 0,
     "discount": null,
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "PLACEHOLDER"
+   "notes": "UNVERIFIED：无任何照片证据。按 1/2/3 号童年事件卡（无费用、+1 基础符号）的模式推定为 +1 健康，待实物核对；名称为占位。"
   },
   {
    "id": 5,
    "deck": "childhood",
    "name": {
-    "en": "Card 5",
-    "zh": "卡牌 5"
+    "en": "Life Insurance",
+    "zh": "人寿保险"
    },
-   "emoji": "🃏",
+   "emoji": "🛡️",
    "types": [
     "event"
    ],
@@ -225,44 +225,44 @@
     "insurance": true,
     "old_age_only": false
    },
-   "notes": "rulebook"
+   "notes": "规则书编号 5。无照片证据；insurance=true，费用按童年事件卡量级推定为空。b07 2574338 / g01 3314817 读到的 Life insurance（cost [M]）编号为 30 或不可读，未能确认是否属于 5 号。"
   },
   {
    "id": 6,
    "deck": "childhood",
    "name": {
-    "en": "Placeholder 6",
-    "zh": "占位 6"
+    "en": "Unverified childhood card #6",
+    "zh": "未核对童年卡 6"
    },
    "emoji": "❔",
    "types": [
     "event"
    ],
-   "cost": [
-    "M"
-   ],
+   "cost": [],
    "cost_text": null,
    "condition": null,
    "vp": 0,
    "starting_player": false,
    "effect": null,
    "event": {
-    "tokens": [],
+    "tokens": [
+     "L"
+    ],
     "dice": 0,
     "discount": null,
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "PLACEHOLDER"
+   "notes": "UNVERIFIED：无任何照片证据。按 1/2/3 号童年事件卡（无费用、+1 基础符号）的模式推定为 +1 好运，待实物核对；名称为占位。"
   },
   {
    "id": 7,
    "deck": "childhood",
    "name": {
     "en": "First bank account",
-    "zh": "First bank account"
+    "zh": "首个银行账户"
    },
-   "emoji": "🃏",
+   "emoji": "🏦",
    "types": [
     "event"
    ],
@@ -279,16 +279,16 @@
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "preliminary"
+   "notes": "人工核对确认 + 英文扫描图 2708928（编号 7）；event.discount=M。"
   },
   {
    "id": 8,
    "deck": "childhood",
    "name": {
     "en": "Trip to the country",
-    "zh": "Trip to the country"
+    "zh": "乡间旅行"
    },
-   "emoji": "🃏",
+   "emoji": "🏞️",
    "types": [
     "event"
    ],
@@ -305,16 +305,16 @@
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "preliminary"
+   "notes": "人工核对确认 + 英文扫描图 2708928（编号 8）；event.discount=H。"
   },
   {
    "id": 9,
    "deck": "childhood",
    "name": {
     "en": "First love",
-    "zh": "First love"
+    "zh": "初恋"
    },
-   "emoji": "🃏",
+   "emoji": "💘",
    "types": [
     "event"
    ],
@@ -331,16 +331,16 @@
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "preliminary"
+   "notes": "人工核对确认 + 英文扫描图 2708928（编号 9）；event.discount=R。"
   },
   {
    "id": 10,
    "deck": "childhood",
    "name": {
     "en": "Science club",
-    "zh": "Science club"
+    "zh": "科学社团"
    },
-   "emoji": "🃏",
+   "emoji": "🔬",
    "types": [
     "event"
    ],
@@ -357,16 +357,16 @@
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "preliminary"
+   "notes": "人工核对确认 + 英文扫描图 2708928（编号 10）；event.discount=K。"
   },
   {
    "id": 11,
    "deck": "childhood",
    "name": {
-    "en": "Card 11",
-    "zh": "卡牌 11"
+    "en": "Zoo trip",
+    "zh": "动物园之旅"
    },
-   "emoji": "🃏",
+   "emoji": "🦁",
    "types": [
     "event"
    ],
@@ -383,16 +383,16 @@
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "rulebook"
+   "notes": "规则书编号 11。无照片证据；event.dice=2，费用按童年事件卡量级推定为空。"
   },
   {
    "id": 12,
    "deck": "childhood",
    "name": {
-    "en": "Card 12",
-    "zh": "卡牌 12"
+    "en": "Bicycle",
+    "zh": "自行车"
    },
-   "emoji": "🃏",
+   "emoji": "🚲",
    "types": [
     "possession"
    ],
@@ -414,25 +414,26 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "rulebook"
+   "notes": "规则书编号 12 + 英文扫描图 2708928；财产卡，vp=1，starting_player=true。"
   },
   {
    "id": 13,
    "deck": "early",
    "name": {
-    "en": "Placeholder 13",
-    "zh": "占位 13"
+    "en": "Scooter",
+    "zh": "小摩托"
    },
-   "emoji": "❔",
+   "emoji": "🛵",
    "types": [
     "possession"
    ],
    "cost": [
+    "M",
     "M"
    ],
    "cost_text": null,
    "condition": null,
-   "vp": 0,
+   "vp": 2,
    "starting_player": false,
    "effect": {
     "tokens": [],
@@ -447,16 +448,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "PLACEHOLDER"
+   "notes": "编号为推定：西班牙语版印 15，但英文版 15 是 Inherited apartment（b02 1971142/1971143 已放大确认）；落在青年区间空号 13。费用/效果来自 b05 1822832/1820646、b06 2291871/2291879。"
   },
   {
    "id": 14,
    "deck": "early",
    "name": {
-    "en": "Coche de segunda mano",
-    "zh": "Coche de segunda mano"
+    "en": "Used car",
+    "zh": "二手车"
    },
-   "emoji": "🃏",
+   "emoji": "🚗",
    "types": [
     "possession"
    ],
@@ -482,16 +483,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "照片读数：b06 2291867/2291878、g01 英文 Used car（编号 14，high）。"
   },
   {
    "id": 15,
    "deck": "early",
    "name": {
     "en": "Inherited apartment",
-    "zh": "Inherited apartment"
+    "zh": "继承的公寓"
    },
-   "emoji": "🃏",
+   "emoji": "🏠",
    "types": [
     "possession"
    ],
@@ -516,16 +517,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "照片读数：英文版 b02 1971142/1971143（编号 15，已放大确认），g01 波兰语 Mieszkanie w spadku / 西班牙语 Piso en herencia 亦读 15。冲突：西班牙语版 b06 把 15 读作 Patinete(Scooter)，按「英文版优先」把 15 给本卡，Scooter 放到 13。"
   },
   {
    "id": 16,
    "deck": "early",
    "name": {
-    "en": "Studia",
-    "zh": "Studia"
+    "en": "Studies",
+    "zh": "学业"
    },
-   "emoji": "🃏",
+   "emoji": "📚",
    "types": [
     "relationship",
     "knowledge"
@@ -545,24 +546,41 @@
     "reroll_badluck": false,
     "upkeep": [],
     "discount": null,
-    "convert": [],
+    "convert": [
+     {
+      "from": [
+       "K"
+      ],
+      "to": [
+       "R"
+      ]
+     },
+     {
+      "from": [
+       "R"
+      ],
+      "to": [
+       "K"
+      ]
+     }
+    ],
     "double": null,
     "neighbor_work": false,
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 16；双色关系+知识，双向转换 K↔R（b03 2602007 波兰语 Studia、b05 1816685 英文、g01 英文 16）。"
   },
   {
    "id": 17,
    "deck": "early",
    "name": {
     "en": "First aid training",
-    "zh": "First aid training"
+    "zh": "急救培训"
    },
-   "emoji": "🃏",
+   "emoji": "🩹",
    "types": [
-    "knowledge"
+    "health"
    ],
    "cost": [
     "K",
@@ -585,16 +603,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 17 + 英文扫描图 2708928（cost [K,H]，discount H）。冲突：扫描图与 b02 1802622 的标题栏都是黄绿色+灯泡（knowledge）；本文件按人工核对清单取 health，如需改成 knowledge 只改判定表这一行。"
   },
   {
    "id": 18,
    "deck": "early",
    "name": {
     "en": "Marriage",
-    "zh": "Marriage"
+    "zh": "婚姻"
    },
-   "emoji": "🃏",
+   "emoji": "💍",
    "types": [
     "relationship"
    ],
@@ -619,16 +637,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 18；b01 5404873、b06 2291867、g01 英文 Marriage（18，high）一致。"
   },
   {
    "id": 19,
    "deck": "early",
    "name": {
-    "en": "Máster en Administración de Empresas",
-    "zh": "Máster en Administración de Empresas"
+    "en": "MBA",
+    "zh": "工商管理硕士"
    },
-   "emoji": "🃏",
+   "emoji": "📊",
    "types": [
     "knowledge"
    ],
@@ -646,23 +664,23 @@
     "throws": 0,
     "reroll_badluck": false,
     "upkeep": [],
-    "discount": null,
+    "discount": "work",
     "convert": [],
     "double": null,
     "neighbor_work": false,
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "规则书编号 19。费用 [K,M] 来自英文扫描图 2708931（已放大确认）。效果行文字里的方块是蓝色「CV」图标，即工作类型：购买工作卡时少付 1 个符号（g04 3932553 高置信读数）。"
   },
   {
    "id": 20,
    "deck": "early",
    "name": {
     "en": "Child",
-    "zh": "Child"
+    "zh": "孩子"
    },
-   "emoji": "🃏",
+   "emoji": "👶",
    "types": [
     "relationship"
    ],
@@ -692,16 +710,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 20；b04 1695056、b05 1695059/1816685 一致。"
   },
   {
    "id": 21,
    "deck": "early",
    "name": {
     "en": "College friends",
-    "zh": "College friends"
+    "zh": "大学好友"
    },
-   "emoji": "🃏",
+   "emoji": "🧑‍🎓",
    "types": [
     "relationship"
    ],
@@ -726,16 +744,172 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 21 + 英文扫描图 2708931；b05 1816685、g01 英文（21，high）一致。"
   },
   {
    "id": 22,
    "deck": "early",
    "name": {
-    "en": "Donante de sangre",
-    "zh": "Donante de sangre"
+    "en": "Work and travel",
+    "zh": "打工旅行"
    },
-   "emoji": "🃏",
+   "emoji": "✈️",
+   "types": [
+    "health"
+   ],
+   "cost": [
+    "H",
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 1,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "照片读数：b02 2919439（编号 22，high）。冲突：b06 2291871 读作 25、g01 4182905 读作 23（均 medium）；25 已判给 Boardgame club、23 已判给 Scientist。"
+  },
+  {
+   "id": 23,
+   "deck": "early",
+   "name": {
+    "en": "Scientist",
+    "zh": "科学家"
+   },
+   "emoji": "🧪",
+   "types": [
+    "work"
+   ],
+   "cost": [
+    "K",
+    "K",
+    "K"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "K",
+     "M"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "照片读数：英文版 b02 1971142/1971143（编号 23）。冲突：西班牙语版 b06 2291871 印 26（本文件 26 给了 Blood donor）。"
+  },
+  {
+   "id": 24,
+   "deck": "early",
+   "name": {
+    "en": "Running",
+    "zh": "跑步"
+   },
+   "emoji": "🏃",
+   "types": [
+    "health"
+   ],
+   "cost": [
+    "H",
+    "H"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "H"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "照片读数：b06 2291867/2291878（Salir a correr，编号 24，high）；英文 Running（b02 2919439）与波兰语 Bigganie/Bieganie（b03）为仅标题目击。"
+  },
+  {
+   "id": 25,
+   "deck": "early",
+   "name": {
+    "en": "Boardgame club",
+    "zh": "桌游俱乐部"
+   },
+   "emoji": "♟️",
+   "types": [
+    "relationship"
+   ],
+   "cost": [
+    "K",
+    "K",
+    "R",
+    "M"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [
+     {
+      "from": [
+       "R"
+      ],
+      "to": [
+       "H",
+       "K",
+       "R",
+       "M"
+      ]
+     }
+    ],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "人工核对确认 25；照片效果行读作 R→W（万能），按人工核对写成 R→[H,K,R,M]（不含好运厄运）。冲突：g01 3314817 读作 63、b03 2602008 读作 51、b04 渲染图读作 25（Sportsman）。"
+  },
+  {
+   "id": 26,
+   "deck": "early",
+   "name": {
+    "en": "Blood donor",
+    "zh": "献血者"
+   },
+   "emoji": "🩸",
    "types": [
     "health"
    ],
@@ -762,165 +936,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
-  },
-  {
-   "id": 23,
-   "deck": "early",
-   "name": {
-    "en": "Scientist",
-    "zh": "Scientist"
-   },
-   "emoji": "🃏",
-   "types": [
-    "work"
-   ],
-   "cost": [
-    "K",
-    "K",
-    "K"
-   ],
-   "cost_text": null,
-   "condition": null,
-   "vp": 0,
-   "starting_player": false,
-   "effect": {
-    "tokens": [
-     "K",
-     "M"
-    ],
-    "dice": 0,
-    "throws": 0,
-    "reroll_badluck": false,
-    "upkeep": [],
-    "discount": null,
-    "convert": [],
-    "double": null,
-    "neighbor_work": false,
-    "no_more_work": false
-   },
-   "event": null,
-   "notes": "preliminary"
-  },
-  {
-   "id": 24,
-   "deck": "early",
-   "name": {
-    "en": "Salir a correr",
-    "zh": "Salir a correr"
-   },
-   "emoji": "🃏",
-   "types": [
-    "health"
-   ],
-   "cost": [
-    "H",
-    "H"
-   ],
-   "cost_text": null,
-   "condition": null,
-   "vp": 0,
-   "starting_player": false,
-   "effect": {
-    "tokens": [
-     "H"
-    ],
-    "dice": 0,
-    "throws": 0,
-    "reroll_badluck": false,
-    "upkeep": [],
-    "discount": null,
-    "convert": [],
-    "double": null,
-    "neighbor_work": false,
-    "no_more_work": false
-   },
-   "event": null,
-   "notes": "preliminary"
-  },
-  {
-   "id": 25,
-   "deck": "early",
-   "name": {
-    "en": "Sportsman",
-    "zh": "Sportsman"
-   },
-   "emoji": "🃏",
-   "types": [
-    "work"
-   ],
-   "cost": [
-    "H",
-    "H",
-    "H"
-   ],
-   "cost_text": null,
-   "condition": null,
-   "vp": 0,
-   "starting_player": false,
-   "effect": {
-    "tokens": [
-     "H"
-    ],
-    "dice": 0,
-    "throws": 0,
-    "reroll_badluck": false,
-    "upkeep": [],
-    "discount": null,
-    "convert": [],
-    "double": null,
-    "neighbor_work": false,
-    "no_more_work": false
-   },
-   "event": null,
-   "notes": "preliminary"
-  },
-  {
-   "id": 26,
-   "deck": "early",
-   "name": {
-    "en": "Científico",
-    "zh": "Científico"
-   },
-   "emoji": "🃏",
-   "types": [
-    "work"
-   ],
-   "cost": [
-    "K",
-    "K",
-    "K"
-   ],
-   "cost_text": null,
-   "condition": null,
-   "vp": 0,
-   "starting_player": false,
-   "effect": {
-    "tokens": [
-     "K",
-     "M"
-    ],
-    "dice": 0,
-    "throws": 0,
-    "reroll_badluck": false,
-    "upkeep": [],
-    "discount": null,
-    "convert": [],
-    "double": null,
-    "neighbor_work": false,
-    "no_more_work": false
-   },
-   "event": null,
-   "notes": "preliminary"
+   "notes": "编号为推定：b06 2291879 / b07 2291877 读作 22（已被 Work and travel 占用，且西班牙语版编号与英文版不一致）；落在青年区间空号 26。费用/效果来自 b06/b07。"
   },
   {
    "id": 27,
    "deck": "early",
    "name": {
-    "en": "Becario",
-    "zh": "Becario"
+    "en": "Intern",
+    "zh": "实习生"
    },
-   "emoji": "🃏",
+   "emoji": "📋",
    "types": [
     "work"
    ],
@@ -949,16 +974,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "照片读数：b06 2291867（Becario，编号 27，high）、g01 英文 Intern（27，high）；b01 2635847、b02 2063544 为仅标题目击。"
   },
   {
    "id": 28,
    "deck": "early",
    "name": {
-    "en": "Card 28",
-    "zh": "卡牌 28"
+    "en": "Job at Dad's company",
+    "zh": "父亲公司的工作"
    },
-   "emoji": "🃏",
+   "emoji": "🏢",
    "types": [
     "work"
    ],
@@ -989,20 +1014,23 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "rulebook"
+   "notes": "规则书编号 28；b01 5404874、b05 1822832、b06 2291878、g01 英文（28）一致。"
   },
   {
    "id": 29,
    "deck": "early",
    "name": {
-    "en": "Card 29",
-    "zh": "卡牌 29"
+    "en": "Pension fund",
+    "zh": "养老基金"
    },
-   "emoji": "🃏",
+   "emoji": "🐷",
    "types": [
     "event"
    ],
-   "cost": [],
+   "cost": [
+    "M",
+    "M"
+   ],
    "cost_text": null,
    "condition": null,
    "vp": 0,
@@ -1020,20 +1048,22 @@
     "insurance": false,
     "old_age_only": true
    },
-   "notes": "rulebook"
+   "notes": "规则书编号 29；b01 5404873 读到费用 [M,M]、效果 [M×4]，g01 英文 Pension fund（29）一致；old_age_only=true。"
   },
   {
    "id": 30,
    "deck": "early",
    "name": {
-    "en": "Card 30",
-    "zh": "卡牌 30"
+    "en": "Life Insurance",
+    "zh": "人寿保险"
    },
-   "emoji": "🃏",
+   "emoji": "🛡️",
    "types": [
     "event"
    ],
-   "cost": [],
+   "cost": [
+    "M"
+   ],
    "cost_text": null,
    "condition": null,
    "vp": 0,
@@ -1046,16 +1076,16 @@
     "insurance": true,
     "old_age_only": false
    },
-   "notes": "rulebook"
+   "notes": "规则书编号 30（与 5 号同名事件卡）。insurance=true；cost [M] 来自照片 g01 3314817（编号 30，medium）与 b07 2574338（编号不可读）。照片效果行是「1 个图标 + 一段文字（疑似 Restock）」，图标在两处读数不一致（M / 人脸），故 event.tokens 留空待补。"
   },
   {
    "id": 31,
    "deck": "early",
    "name": {
     "en": "Tourism",
-    "zh": "Tourism"
+    "zh": "旅游"
    },
-   "emoji": "🃏",
+   "emoji": "🧳",
    "types": [
     "event"
    ],
@@ -1077,16 +1107,16 @@
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "preliminary"
+   "notes": "人工核对确认 31 + 英文扫描图 2721225（编号 31 已放大确认）。"
   },
   {
    "id": 32,
    "deck": "early",
    "name": {
     "en": "Clubbing",
-    "zh": "Clubbing"
+    "zh": "泡吧"
    },
-   "emoji": "🃏",
+   "emoji": "🪩",
    "types": [
     "event"
    ],
@@ -1108,49 +1138,47 @@
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "preliminary"
+   "notes": "英文扫描图 2721225（编号 32，已放大确认）+ b06 2291871（32，medium）+ g01 英文 Clubbing（32，high）。冲突：人工核对清单把 33 给了 Clubbing；本文件按扫描图取 32，33 给 E-learning。"
   },
   {
    "id": 33,
    "deck": "early",
    "name": {
-    "en": "Placeholder 33",
-    "zh": "占位 33"
+    "en": "E-learning",
+    "zh": "在线学习"
    },
-   "emoji": "❔",
+   "emoji": "💻",
    "types": [
-    "possession"
+    "event"
    ],
    "cost": [
-    "M"
+    "K"
    ],
    "cost_text": null,
    "condition": null,
    "vp": 0,
    "starting_player": false,
-   "effect": {
-    "tokens": [],
+   "effect": null,
+   "event": {
+    "tokens": [
+     "K",
+     "K"
+    ],
     "dice": 0,
-    "throws": 0,
-    "reroll_badluck": false,
-    "upkeep": [],
     "discount": null,
-    "convert": [],
-    "double": null,
-    "neighbor_work": false,
-    "no_more_work": false
+    "insurance": false,
+    "old_age_only": false
    },
-   "event": null,
-   "notes": "PLACEHOLDER"
+   "notes": "英文扫描图 2721225（编号 33，已放大确认；BUILD_SPEC 已纠正 b04 的 55 误读）+ b06 2291879（读作 55，备选 33/35）。"
   },
   {
    "id": 34,
    "deck": "early",
    "name": {
     "en": "Fitness training",
-    "zh": "Fitness training"
+    "zh": "健身训练"
    },
-   "emoji": "🃏",
+   "emoji": "🏋️",
    "types": [
     "health"
    ],
@@ -1175,22 +1203,22 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 34 + 英文扫描图 2708931；b01 5404874、b05 1816685、g01 英文（34，high）一致。"
   },
   {
    "id": 35,
    "deck": "early",
    "name": {
-    "en": "Card 35",
-    "zh": "卡牌 35"
+    "en": "Magician",
+    "zh": "魔术师"
    },
-   "emoji": "🃏",
+   "emoji": "🎩",
    "types": [
     "knowledge"
    ],
    "cost": [
     "K",
-    "K"
+    "M"
    ],
    "cost_text": null,
    "condition": null,
@@ -1227,16 +1255,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "rulebook"
+   "notes": "规则书编号 35；convert 按人工核对。冲突：b02 2063544（德语）读作 B→B、b06 2291878（西语）读作 W→W。"
   },
   {
    "id": 36,
    "deck": "early",
    "name": {
-    "en": "Card 36",
-    "zh": "卡牌 36"
+    "en": "Friend from work",
+    "zh": "职场好友"
    },
-   "emoji": "🃏",
+   "emoji": "🤝",
    "types": [
     "relationship"
    ],
@@ -1261,16 +1289,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "rulebook"
+   "notes": "规则书编号 36 + 英文扫描图 2708931；neighbor_work=true。冲突：b06 2291878（西语）读作 56。"
   },
   {
    "id": 37,
    "deck": "early",
    "name": {
     "en": "PhD",
-    "zh": "PhD"
+    "zh": "博士学位"
    },
-   "emoji": "🃏",
+   "emoji": "🎓",
    "types": [
     "knowledge"
    ],
@@ -1295,16 +1323,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 37；b01 5404873、b06 2291871/2291879、g01 英文 PhD（37，high）一致。冲突：b02 1971142/1971143 读作 57。"
   },
   {
    "id": 38,
    "deck": "early",
    "name": {
     "en": "Lottery jackpot",
-    "zh": "Lottery jackpot"
+    "zh": "彩票头奖"
    },
-   "emoji": "🃏",
+   "emoji": "🎰",
    "types": [
     "event"
    ],
@@ -1330,20 +1358,23 @@
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "preliminary"
+   "notes": "英文扫描图 2721225（编号 38，已放大确认）+ b02 1971142/1971143 + b06 2291867/2291878/2291879（均 high）。冲突：人工核对清单写作 58；g01 3314817 把 58 读作 University of the third age（high）。"
   },
   {
    "id": 39,
    "deck": "middle",
    "name": {
-    "en": "Placeholder 39",
-    "zh": "占位 39"
+    "en": "Freelancer",
+    "zh": "自由职业者"
    },
-   "emoji": "❔",
+   "emoji": "🧑‍💻",
    "types": [
-    "possession"
+    "work"
    ],
    "cost": [
+    "R",
+    "K",
+    "L",
     "M"
    ],
    "cost_text": null,
@@ -1351,7 +1382,11 @@
    "vp": 0,
    "starting_player": false,
    "effect": {
-    "tokens": [],
+    "tokens": [
+     "L",
+     "M",
+     "R"
+    ],
     "dice": 0,
     "throws": 0,
     "reroll_badluck": false,
@@ -1363,16 +1398,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "PLACEHOLDER"
+   "notes": "照片读数：g02 3598537（编号 39，12 倍放大清晰，high）。冲突：数字渲染图 1695060 读作 45（不可靠）。费用/效果在 b01 2635847、b03 2602008、b04 1695060、g02 3598537 完全一致。"
   },
   {
    "id": 40,
    "deck": "middle",
    "name": {
-    "en": "Własna firma",
-    "zh": "Własna firma"
+    "en": "Own business",
+    "zh": "自主创业"
    },
-   "emoji": "🃏",
+   "emoji": "🏪",
    "types": [
     "work"
    ],
@@ -1406,21 +1441,21 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 40；b03 2602007（波兰语 Własna firma，40）、b05 1820646（Own business）、g01 英文（40，high）一致。"
   },
   {
    "id": 41,
    "deck": "middle",
    "name": {
-    "en": "Card 41",
-    "zh": "卡牌 41"
+    "en": "Early retirement",
+    "zh": "提前退休"
    },
-   "emoji": "🃏",
+   "emoji": "🌴",
    "types": [
     "work"
    ],
    "cost": [],
-   "cost_text": null,
+   "cost_text": "You have a job",
    "condition": "has_work",
    "vp": 0,
    "starting_player": false,
@@ -1440,16 +1475,16 @@
     "no_more_work": true
    },
    "event": null,
-   "notes": "rulebook"
+   "notes": "规则书编号 41 + 英文扫描图 2708931；condition=has_work，no_more_work=true。"
   },
   {
    "id": 42,
    "deck": "middle",
    "name": {
     "en": "Manager",
-    "zh": "Manager"
+    "zh": "经理"
    },
-   "emoji": "🃏",
+   "emoji": "👔",
    "types": [
     "work"
    ],
@@ -1480,16 +1515,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 42；cost_text=You have a job → condition=has_work。冲突：b06 2291878（西语 Director）效果行读到 [M,M,M,K] + upkeep R，本文件按人工核对取 [M,M,M]。"
   },
   {
    "id": 43,
    "deck": "middle",
    "name": {
-    "en": "Card 43",
-    "zh": "卡牌 43"
+    "en": "Memory master",
+    "zh": "记忆大师"
    },
-   "emoji": "🃏",
+   "emoji": "🧠",
    "types": [
     "knowledge"
    ],
@@ -1517,16 +1552,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "rulebook"
+   "notes": "规则书编号 43；b01 5404875、g01 英文（43，high）、g01 波兰语 Mistrz mnemotechniki（43，high）一致。"
   },
   {
    "id": 44,
    "deck": "middle",
    "name": {
     "en": "Wikipedia author",
-    "zh": "Wikipedia author"
+    "zh": "维基百科作者"
    },
-   "emoji": "🃏",
+   "emoji": "📖",
    "types": [
     "knowledge"
    ],
@@ -1551,23 +1586,23 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 44；b01 4418386、g01 英文（44，high）、g01 西班牙语 Autor de la Wikipedia（44）一致。"
   },
   {
    "id": 45,
    "deck": "middle",
    "name": {
-    "en": "Card 45",
-    "zh": "卡牌 45"
+    "en": "Trip around the world",
+    "zh": "环球旅行"
    },
-   "emoji": "🃏",
+   "emoji": "🌍",
    "types": [
     "health"
    ],
    "cost": [
     "H",
     "H",
-    "M"
+    "H"
    ],
    "cost_text": null,
    "condition": null,
@@ -1599,16 +1634,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "rulebook"
+   "notes": "规则书编号 45；convert 按人工核对。冲突：b06 2291878（西语）费用读作 [M,H,H]、效果读作 1×B→1×W。"
   },
   {
    "id": 46,
    "deck": "middle",
    "name": {
-    "en": "Card 46",
-    "zh": "卡牌 46"
+    "en": "Bike instead of car",
+    "zh": "骑车代步"
    },
-   "emoji": "🃏",
+   "emoji": "🚴",
    "types": [
     "health"
    ],
@@ -1636,16 +1671,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "rulebook"
+   "notes": "规则书编号 46 + 人工核对；b01 5404876（英文 46）、g01 英文（46，high）、g01 西语 Bici en vez de coche（46）一致；b03 2602008 波兰语版读作 40。"
   },
   {
    "id": 47,
    "deck": "middle",
    "name": {
-    "en": "Dieta sana",
-    "zh": "Dieta sana"
+    "en": "Healthy diet",
+    "zh": "健康饮食"
    },
-   "emoji": "🃏",
+   "emoji": "🥗",
    "types": [
     "health"
    ],
@@ -1671,16 +1706,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "照片读数：b06 2291875（Dieta sana，编号 47，high）；b01 4418386、b05 1820646 英文 Healthy diet 费用一致。"
   },
   {
    "id": 48,
    "deck": "middle",
    "name": {
-    "en": "Bliżniaki",
-    "zh": "Bliżniaki"
+    "en": "Twins",
+    "zh": "双胞胎"
    },
-   "emoji": "🃏",
+   "emoji": "👯",
    "types": [
     "relationship"
    ],
@@ -1697,7 +1732,9 @@
    "effect": {
     "tokens": [
      "L",
-     "L"
+     "L",
+     "M",
+     "M"
     ],
     "dice": 0,
     "throws": 0,
@@ -1713,16 +1750,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 48；b03 2602007（Bliźniaki，48）、g01 西语 Gemelos（48，high）一致。注意：b05 1820646 读到一张标题为 Family、费用与效果几乎相同的卡，按同一张卡处理（未单独建卡）。"
   },
   {
    "id": 49,
    "deck": "middle",
    "name": {
     "en": "Volunteer work",
-    "zh": "Volunteer work"
+    "zh": "志愿工作"
    },
-   "emoji": "🃏",
+   "emoji": "🤲",
    "types": [
     "relationship"
    ],
@@ -1750,16 +1787,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 49 + 英文扫描图 2721225；b01 4418386、g01 英文（49，high）一致。"
   },
   {
    "id": 50,
    "deck": "middle",
    "name": {
     "en": "Friends from an orchestra",
-    "zh": "Friends from an orchestra"
+    "zh": "乐团好友"
    },
-   "emoji": "🃏",
+   "emoji": "🎻",
    "types": [
     "relationship"
    ],
@@ -1785,16 +1822,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 50；b01 5404876、b06 2291875、g01 英文（50）一致。"
   },
   {
    "id": 51,
    "deck": "middle",
    "name": {
     "en": "Building site",
-    "zh": "Building site"
+    "zh": "建筑工地"
    },
-   "emoji": "🃏",
+   "emoji": "🏗️",
    "types": [
     "possession"
    ],
@@ -1820,16 +1857,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 51 + 英文扫描图 2721225；b03 2602008（波兰语 Dzienna budowlanka）费用/效果一致，g01 西语 Terreno edificable（51）。"
   },
   {
    "id": 52,
    "deck": "middle",
    "name": {
     "en": "Yacht",
-    "zh": "Yacht"
+    "zh": "游艇"
    },
-   "emoji": "🃏",
+   "emoji": "⛵",
    "types": [
     "possession"
    ],
@@ -1855,16 +1892,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 52；b01 4418386 英文 Yacht（vp=3）、g01 西语 Yate（52）。冲突：b03 2602008 波兰语 Jacht żaglowy 读作 68 且 vp=5。"
   },
   {
    "id": 53,
    "deck": "middle",
    "name": {
-    "en": "Card 53",
-    "zh": "卡牌 53"
+    "en": "Psychotherapy",
+    "zh": "心理治疗"
    },
-   "emoji": "🃏",
+   "emoji": "🛋️",
    "types": [
     "knowledge"
    ],
@@ -1890,25 +1927,28 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "rulebook"
+   "notes": "规则书编号 53 + 人工核对；照片效果行读作 1x RR : B（RR→reroll_badluck，B 是被重掷的骰面，不计为 token）。g01 西班牙语 Psicoterapia 读作 53；冲突：波兰语/西班牙语版多数读作 55、渲染图 1695056 读作 57。"
   },
   {
    "id": 54,
    "deck": "middle",
    "name": {
-    "en": "Placeholder 54",
-    "zh": "占位 54"
+    "en": "Apartment bought from friend",
+    "zh": "向朋友买的公寓"
    },
-   "emoji": "❔",
+   "emoji": "🏘️",
    "types": [
     "possession"
    ],
    "cost": [
-    "M"
+    "M",
+    "M",
+    "M",
+    "R"
    ],
    "cost_text": null,
    "condition": null,
-   "vp": 0,
+   "vp": 5,
    "starting_player": false,
    "effect": {
     "tokens": [],
@@ -1923,21 +1963,61 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "PLACEHOLDER"
+   "notes": "照片读数：g01 4182905（编号 54，medium，10 倍放大）；g02 2906290 只能看出「34 或 54」，g01 7862098 西语版读作「5?」。费用 [M,M,M,R]、vp=5 在 g01/g02 三处一致。"
   },
   {
    "id": 55,
    "deck": "middle",
    "name": {
-    "en": "E-learning",
-    "zh": "E-learning"
+    "en": "Board game author",
+    "zh": "桌游作者"
    },
-   "emoji": "🃏",
+   "emoji": "✍️",
+   "types": [
+    "work"
+   ],
+   "cost": [
+    "L",
+    "L",
+    "K",
+    "K"
+   ],
+   "cost_text": null,
+   "condition": null,
+   "vp": 0,
+   "starting_player": false,
+   "effect": {
+    "tokens": [
+     "L",
+     "K",
+     "R"
+    ],
+    "dice": 0,
+    "throws": 0,
+    "reroll_badluck": false,
+    "upkeep": [],
+    "discount": null,
+    "convert": [],
+    "double": null,
+    "neighbor_work": false,
+    "no_more_work": false
+   },
+   "event": null,
+   "notes": "照片读数：g01 7862098（西班牙语 Autor de juegos de mesa，编号 55，low；备注说也可能是 53 或 35，但 53=Psychotherapy、35=Magician 已由规则书占用，故取 55）。该卡未出现在 BUILD_SPEC。"
+  },
+  {
+   "id": 56,
+   "deck": "middle",
+   "name": {
+    "en": "Leisure time",
+    "zh": "闲暇时光"
+   },
+   "emoji": "🏖️",
    "types": [
     "event"
    ],
    "cost": [
-    "K"
+    "L"
    ],
    "cost_text": null,
    "condition": null,
@@ -1945,64 +2025,27 @@
    "starting_player": false,
    "effect": null,
    "event": {
-    "tokens": [
-     "K",
-     "K"
-    ],
+    "tokens": [],
     "dice": 0,
     "discount": null,
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "preliminary"
-  },
-  {
-   "id": 56,
-   "deck": "middle",
-   "name": {
-    "en": "Amiga en la empresa",
-    "zh": "Amiga en la empresa"
-   },
-   "emoji": "🃏",
-   "types": [
-    "relationship"
-   ],
-   "cost": [
-    "R",
-    "M"
-   ],
-   "cost_text": null,
-   "condition": null,
-   "vp": 0,
-   "starting_player": false,
-   "effect": {
-    "tokens": [],
-    "dice": 0,
-    "throws": 0,
-    "reroll_badluck": false,
-    "upkeep": [],
-    "discount": null,
-    "convert": [],
-    "double": null,
-    "neighbor_work": false,
-    "no_more_work": false
-   },
-   "event": null,
-   "notes": "preliminary"
+   "notes": "编号为推定：落在壮年区间唯一空号 56（壮年牌堆目前没有别的事件卡）。照片 b07 2574338 只看到标题「Leisure te」（后半被遮，完整标题为推断）、灰色事件标题栏与费用行 1 个好运；效果行与编号被遮挡，event 字段留空待补。"
   },
   {
    "id": 57,
    "deck": "middle",
    "name": {
-    "en": "Card 57",
-    "zh": "卡牌 57"
+    "en": "Offer from a job center",
+    "zh": "就业中心推荐"
    },
-   "emoji": "🃏",
+   "emoji": "🗂️",
    "types": [
     "work"
    ],
    "cost": [],
-   "cost_text": null,
+   "cost_text": "You still don't have a job",
    "condition": "no_work",
    "vp": 0,
    "starting_player": false,
@@ -2022,20 +2065,24 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "rulebook"
+   "notes": "规则书编号 57 + 英文扫描图 2708931；condition=no_work。"
   },
   {
    "id": 58,
    "deck": "middle",
    "name": {
-    "en": "Placeholder 58",
-    "zh": "占位 58"
+    "en": "University of the third age",
+    "zh": "第三年龄大学"
    },
-   "emoji": "❔",
+   "emoji": "📜",
    "types": [
-    "possession"
+    "knowledge",
+    "health"
    ],
    "cost": [
+    "H",
+    "K",
+    "M",
     "M"
    ],
    "cost_text": null,
@@ -2049,27 +2096,47 @@
     "reroll_badluck": false,
     "upkeep": [],
     "discount": null,
-    "convert": [],
+    "convert": [
+     {
+      "from": [
+       "H"
+      ],
+      "to": [
+       "K"
+      ]
+     },
+     {
+      "from": [
+       "K"
+      ],
+      "to": [
+       "H"
+      ]
+     }
+    ],
     "double": null,
     "neighbor_work": false,
     "no_more_work": false
    },
    "event": null,
-   "notes": "PLACEHOLDER"
+   "notes": "照片读数：g01 3314817（编号 58，6 倍放大清晰，high）；双色知识+健康，费用 [H,K,M,M]，效果 H↔K。冲突：人工核对清单把 58 写成 Lottery jackpot（英文扫描图与三个批次都读作 38）。德语 Dritter Bildungsweg（b02 2063544，同为知识+健康双色）按同一张卡处理，待复核。"
   },
   {
    "id": 59,
    "deck": "old",
    "name": {
-    "en": "Placeholder 59",
-    "zh": "占位 59"
+    "en": "Nordic walking",
+    "zh": "北欧健走"
    },
-   "emoji": "❔",
+   "emoji": "🥾",
    "types": [
-    "possession"
+    "health"
    ],
    "cost": [
-    "M"
+    "M",
+    "H",
+    "K",
+    "R"
    ],
    "cost_text": null,
    "condition": null,
@@ -2082,22 +2149,34 @@
     "reroll_badluck": false,
     "upkeep": [],
     "discount": null,
-    "convert": [],
+    "convert": [
+     {
+      "from": [
+       "H"
+      ],
+      "to": [
+       "H",
+       "K",
+       "R",
+       "M"
+      ]
+     }
+    ],
     "double": null,
     "neighbor_work": false,
     "no_more_work": false
    },
    "event": null,
-   "notes": "PLACEHOLDER"
+   "notes": "照片读数：g02 4528868（编号 59，8 倍放大清晰，high）；费用 [M,H,K,R]，效果行读作 H→W（万能）。冲突：g01 3576163 把效果行读作 H→骰子（low，需复核）。"
   },
   {
    "id": 60,
    "deck": "old",
    "name": {
-    "en": "Card 60",
-    "zh": "卡牌 60"
+    "en": "Pension",
+    "zh": "退休金"
    },
-   "emoji": "🃏",
+   "emoji": "🧓",
    "types": [
     "health"
    ],
@@ -2124,21 +2203,22 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "rulebook"
+   "notes": "规则书编号 60 + 人工核对；b01 2635847、g01 英文 Pension（60，high）一致。"
   },
   {
    "id": 61,
    "deck": "old",
    "name": {
-    "en": "Placeholder 61",
-    "zh": "占位 61"
+    "en": "Discussion club",
+    "zh": "讨论俱乐部"
    },
-   "emoji": "❔",
+   "emoji": "🗣️",
    "types": [
-    "possession"
+    "knowledge"
    ],
    "cost": [
-    "M"
+    "K",
+    "K"
    ],
    "cost_text": null,
    "condition": null,
@@ -2157,25 +2237,29 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "PLACEHOLDER"
+   "notes": "编号为推定（无编号读数，落在晚年区间空号 61）。仅标题目击（b01 2635847、b01 5404876），费用与效果未读到；费用按同类知识卡保守取 [K,K]，效果留空待实物核对。"
   },
   {
    "id": 62,
    "deck": "old",
    "name": {
-    "en": "Placeholder 62",
-    "zh": "占位 62"
+    "en": "Sports car",
+    "zh": "跑车"
    },
-   "emoji": "❔",
+   "emoji": "🏎️",
    "types": [
     "possession"
    ],
    "cost": [
+    "M",
+    "M",
+    "M",
+    "M",
     "M"
    ],
    "cost_text": null,
    "condition": null,
-   "vp": 0,
+   "vp": 6,
    "starting_player": false,
    "effect": {
     "tokens": [],
@@ -2190,25 +2274,28 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "PLACEHOLDER"
+   "notes": "编号为推定（无编号读数，落在晚年区间空号 62）。费用 [M×5] 与 vp=6 来自规则书计分示例图 （Felix 的财产牌堆：Sports car 费用 5 个金钱、效果 6 分，合计 19 分）。"
   },
   {
    "id": 63,
    "deck": "old",
    "name": {
-    "en": "Placeholder 63",
-    "zh": "占位 63"
+    "en": "House in the countryside",
+    "zh": "乡间住宅"
    },
-   "emoji": "❔",
+   "emoji": "🏡",
    "types": [
     "possession"
    ],
    "cost": [
-    "M"
+    "M",
+    "M",
+    "M",
+    "H"
    ],
    "cost_text": null,
    "condition": null,
-   "vp": 0,
+   "vp": 5,
    "starting_player": false,
    "effect": {
     "tokens": [],
@@ -2223,20 +2310,23 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "PLACEHOLDER"
+   "notes": "编号为推定：无编号读数；落在晚年区间空号 63。费用 [M,M,M,H]、vp=5 来自 g02 2906289（medium）；与 68 House in the mountains 是不同的卡。"
   },
   {
    "id": 64,
    "deck": "old",
    "name": {
-    "en": "Placeholder 64",
-    "zh": "占位 64"
+    "en": "Grandchildren",
+    "zh": "孙辈"
    },
-   "emoji": "❔",
+   "emoji": "🧒",
    "types": [
-    "possession"
+    "relationship"
    ],
    "cost": [
+    "L",
+    "L",
+    "R",
     "M"
    ],
    "cost_text": null,
@@ -2244,7 +2334,11 @@
    "vp": 0,
    "starting_player": false,
    "effect": {
-    "tokens": [],
+    "tokens": [
+     "L",
+     "R",
+     "H"
+    ],
     "dice": 0,
     "throws": 0,
     "reroll_badluck": false,
@@ -2256,20 +2350,24 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "PLACEHOLDER"
+   "notes": "照片读数：g01 1929451（编号 64，high）、g01 3576163（64，medium）、b07 1996240（64，medium）；费用/效果与 b02 德语 Enkelkinder 完全一致。"
   },
   {
    "id": 65,
    "deck": "old",
    "name": {
-    "en": "Placeholder 65",
-    "zh": "占位 65"
+    "en": "CEO",
+    "zh": "首席执行官"
    },
-   "emoji": "❔",
+   "emoji": "💼",
    "types": [
-    "possession"
+    "work"
    ],
    "cost": [
+    "R",
+    "K",
+    "H",
+    "H",
     "M"
    ],
    "cost_text": null,
@@ -2277,7 +2375,13 @@
    "vp": 0,
    "starting_player": false,
    "effect": {
-    "tokens": [],
+    "tokens": [
+     "M",
+     "M",
+     "M",
+     "M",
+     "R"
+    ],
     "dice": 0,
     "throws": 0,
     "reroll_badluck": false,
@@ -2289,16 +2393,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "PLACEHOLDER"
+   "notes": "照片读数：g01 3856091 / 1929452 / 3314817（编号 65，均 high）、g02 3377743 波兰语 Prezes firmy（65，medium）；b05 1820646 英文 CEO 费用/效果一致。"
   },
   {
    "id": 66,
    "deck": "old",
    "name": {
     "en": "Mansion",
-    "zh": "Mansion"
+    "zh": "豪宅"
    },
-   "emoji": "🃏",
+   "emoji": "🏰",
    "types": [
     "possession"
    ],
@@ -2327,21 +2431,24 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 66；b01 5404876、b06 2291878（Mansión，66）、g01 英文（66，high）一致。"
   },
   {
    "id": 67,
    "deck": "old",
    "name": {
-    "en": "Placeholder 67",
-    "zh": "占位 67"
+    "en": "Playing football with work colleagues",
+    "zh": "和同事踢球"
    },
-   "emoji": "❔",
+   "emoji": "⚽",
    "types": [
-    "possession"
+    "health",
+    "relationship"
    ],
    "cost": [
-    "M"
+    "H",
+    "M",
+    "R"
    ],
    "cost_text": null,
    "condition": null,
@@ -2354,36 +2461,57 @@
     "reroll_badluck": false,
     "upkeep": [],
     "discount": null,
-    "convert": [],
+    "convert": [
+     {
+      "from": [
+       "H"
+      ],
+      "to": [
+       "R"
+      ]
+     },
+     {
+      "from": [
+       "R"
+      ],
+      "to": [
+       "H"
+      ]
+     }
+    ],
     "double": null,
     "neighbor_work": false,
     "no_more_work": false
    },
    "event": null,
-   "notes": "PLACEHOLDER"
+   "notes": "照片读数：g01 1929451（编号 67，medium，单次目击）；双色健康+关系，费用 [H,M,R]，效果 H↔R。需人工复核。"
   },
   {
    "id": 68,
    "deck": "old",
    "name": {
-    "en": "Jacht żaglowy",
-    "zh": "Jacht żaglowy"
+    "en": "House in the mountains",
+    "zh": "山间住宅"
    },
-   "emoji": "🃏",
+   "emoji": "🏔️",
    "types": [
     "possession"
    ],
    "cost": [
     "M",
     "M",
-    "K"
+    "M",
+    "M",
+    "M"
    ],
    "cost_text": null,
    "condition": null,
    "vp": 5,
    "starting_player": false,
    "effect": {
-    "tokens": [],
+    "tokens": [
+     "H"
+    ],
     "dice": 0,
     "throws": 0,
     "reroll_badluck": false,
@@ -2395,25 +2523,27 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "照片读数：g01 3576163 / 3314817（编号 68，均 medium）；费用 [M×5]、效果 5VP+H。波兰语 Willa z górach（b03 2602008，费用/效果完全相同）按同一张卡处理。冲突：b03 把 68 读作波兰语版 Jacht żaglowy。"
   },
   {
    "id": 69,
    "deck": "old",
    "name": {
-    "en": "Placeholder 69",
-    "zh": "占位 69"
+    "en": "Home cinema",
+    "zh": "家庭影院"
    },
-   "emoji": "❔",
+   "emoji": "📽️",
    "types": [
     "possession"
    ],
    "cost": [
+    "M",
+    "M",
     "M"
    ],
    "cost_text": null,
    "condition": null,
-   "vp": 0,
+   "vp": 4,
    "starting_player": false,
    "effect": {
     "tokens": [],
@@ -2428,25 +2558,30 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "PLACEHOLDER"
+   "notes": "编号为推定：无编号读数；落在晚年区间空号 69。费用 [M,M,M]、vp=4 在 b01 5404875、b02 2063544（德语 Heimkino）、b07 2669867（西语）三处一致。"
   },
   {
    "id": 70,
    "deck": "old",
    "name": {
-    "en": "Placeholder 70",
-    "zh": "占位 70"
+    "en": "Art collection",
+    "zh": "艺术收藏"
    },
-   "emoji": "❔",
+   "emoji": "🖼️",
    "types": [
     "possession"
    ],
    "cost": [
+    "M",
+    "M",
+    "M",
+    "M",
+    "M",
     "M"
    ],
    "cost_text": null,
    "condition": null,
-   "vp": 0,
+   "vp": 7,
    "starting_player": false,
    "effect": {
     "tokens": [],
@@ -2461,16 +2596,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "PLACEHOLDER"
+   "notes": "照片读数：g01 3856091 / 1929452（编号 70，均 medium）；费用 [M×6]、vp=7。"
   },
   {
    "id": 71,
    "deck": "old",
    "name": {
     "en": "Factory",
-    "zh": "Factory"
+    "zh": "工厂"
    },
-   "emoji": "🃏",
+   "emoji": "🏭",
    "types": [
     "possession"
    ],
@@ -2500,28 +2635,35 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "preliminary"
+   "notes": "人工核对确认 71；b01 2635847（英文 Factory，71）、b03 2602008（Fabryka）一致。"
   },
   {
    "id": 72,
    "deck": "old",
    "name": {
-    "en": "Placeholder 72",
-    "zh": "占位 72"
+    "en": "Foundation",
+    "zh": "基金会"
    },
-   "emoji": "❔",
+   "emoji": "🏛️",
    "types": [
     "possession"
    ],
    "cost": [
+    "M",
+    "M",
+    "M",
+    "M",
+    "M",
     "M"
    ],
    "cost_text": null,
    "condition": null,
-   "vp": 0,
+   "vp": 5,
    "starting_player": false,
    "effect": {
-    "tokens": [],
+    "tokens": [
+     "L"
+    ],
     "dice": 0,
     "throws": 0,
     "reroll_badluck": false,
@@ -2533,20 +2675,21 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "PLACEHOLDER"
+   "notes": "照片读数：g02 4528872（英文 Foundation，编号 72，high）、g02 3377743（波兰语 Fundacja，72，high）；费用 [M×6]、效果 5VP+好运。"
   },
   {
    "id": 73,
    "deck": "old",
    "name": {
-    "en": "Card 73",
-    "zh": "卡牌 73"
+    "en": "Marathon runner",
+    "zh": "马拉松跑者"
    },
-   "emoji": "🃏",
+   "emoji": "🥇",
    "types": [
     "health"
    ],
    "cost": [
+    "H",
     "H",
     "H",
     "H"
@@ -2568,16 +2711,16 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "rulebook"
+   "notes": "规则书编号 73 + 人工核对；b02 2063544（Marathonsläufer）一致；两个 X_H → double=health。"
   },
   {
    "id": 74,
    "deck": "old",
    "name": {
-    "en": "Card 74",
-    "zh": "卡牌 74"
+    "en": "Celebrity",
+    "zh": "名人"
    },
-   "emoji": "🃏",
+   "emoji": "🌟",
    "types": [
     "relationship"
    ],
@@ -2604,20 +2747,21 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "rulebook"
+   "notes": "规则书编号 74 + 人工核对；b06 2291878（Celebridad，74）、g01 波兰语 Idol（74，high）一致；两个 X_R → double=relationship。冲突：b01 2635847 读作 73、b02 1802622 读作 21。"
   },
   {
    "id": 75,
    "deck": "old",
    "name": {
-    "en": "Card 75",
-    "zh": "卡牌 75"
+    "en": "Professor",
+    "zh": "教授"
    },
-   "emoji": "🃏",
+   "emoji": "👨‍🏫",
    "types": [
     "knowledge"
    ],
    "cost": [
+    "K",
     "K",
     "K",
     "K"
@@ -2639,7 +2783,7 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "rulebook"
+   "notes": "规则书编号 75 + 人工核对；b01 5404876、b05 1820646、g01 英文（75）一致；两个 X_K → double=knowledge。冲突：数字渲染图 1695061 读作 81。"
   }
  ],
  "goals": [
@@ -2647,7 +2791,7 @@
    "id": 76,
    "name": {
     "en": "Collector",
-    "zh": "Collector"
+    "zh": "收藏家"
    },
    "kind": "collector"
   },
@@ -2655,7 +2799,7 @@
    "id": 77,
    "name": {
     "en": "Jack of all trades",
-    "zh": "Jack of all trades"
+    "zh": "多面手"
    },
    "kind": "jack_of_all_trades"
   },
@@ -2663,7 +2807,7 @@
    "id": 78,
    "name": {
     "en": "Renaissance man",
-    "zh": "Renaissance man"
+    "zh": "博学者"
    },
    "kind": "renaissance_man"
   },
@@ -2671,7 +2815,7 @@
    "id": 79,
    "name": {
     "en": "Hard worker",
-    "zh": "Hard worker"
+    "zh": "勤奋者"
    },
    "kind": "hard_worker"
   },
@@ -2679,7 +2823,7 @@
    "id": 80,
    "name": {
     "en": "A sound mind in a sound body",
-    "zh": "A sound mind in a sound body"
+    "zh": "身心健全"
    },
    "kind": "sound_mind"
   },
@@ -2687,7 +2831,7 @@
    "id": 81,
    "name": {
     "en": "Activist",
-    "zh": "Activist"
+    "zh": "社会活动家"
    },
    "kind": "activist"
   },
@@ -2695,7 +2839,7 @@
    "id": 82,
    "name": {
     "en": "Successful person",
-    "zh": "Successful person"
+    "zh": "成功人士"
    },
    "kind": "successful_person"
   },
@@ -2703,7 +2847,7 @@
    "id": 83,
    "name": {
     "en": "The Life of the Party",
-    "zh": "The Life of the Party"
+    "zh": "聚会之星"
    },
    "kind": "life_of_the_party"
   }

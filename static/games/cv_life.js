@@ -218,15 +218,90 @@
   const me = () => view?.players?.find((player) => player.player_id === view.you) || null;
   const tip = (value, key) => `data-cvl-tip="${esc(value)}"${key ? ` data-cvl-explain="${esc(key)}"` : ""}`;
 
-  function symChip(symbol, extra = "", key = "") {
-    const name = SYMBOL_NAMES[symbol];
-    return `<span class="cvl-sym cvl-sym-${symbol} ${extra}" tabindex="0" ${tip(`${name[lang()]}(${SYMBOLS[symbol]})`, key)}>${SYMBOLS[symbol]}</span>`;
+  const pick = (value, language) => (value && typeof value === "object" ? value[language] || value.en || value.zh || "" : String(value ?? ""));
+  const nameOf = (card, language) => pick(card?.name, language);
+  const typeNameOf = (type, language) => (TYPES[type] ? TYPES[type][language] : type);
+  const typeLabel = (type, language) => `${typeNameOf(type, language)}(${typeIcon(type)})`;
+  const symLabel = (symbol, language) => `${SYMBOL_NAMES[symbol] ? SYMBOL_NAMES[symbol][language] : symbol}(${SYMBOLS[symbol] || symbol})`;
+  const listLabels = (symbols, language) => symbols.map((symbol) => symLabel(symbol, language)).join(language === "zh" ? "、" : ", ");
+  const explain = (key, zh, en) => { explanations[key] = { zh, en }; };
+  const tipOf = (zh, en) => (lang() === "en" ? en : zh);
+
+  function costSentence(card, language) {
+    const parts = (card.cost || []).map((symbol) => symLabel(symbol, language));
+    let body = parts.join(" ");
+    if (card.cost_text) body += (body ? " " : "") + pick(card.cost_text, language);
+    if (!body) body = language === "zh" ? "免费" : "free";
+    return language === "zh" ? `费用：${body}。` : `Cost: ${body}. `;
+  }
+
+  function cardExplanation(card) {
+    const typesZh = (card.types || []).map((type) => typeLabel(type, "zh")).join(" / ");
+    const typesEn = (card.types || []).map((type) => typeLabel(type, "en")).join(" / ");
+    return {
+      zh: `「${nameOf(card, "zh")}」· ${typesZh} · #${card.id}。${costSentence(card, "zh")}${card.text_zh}`,
+      en: `${nameOf(card, "en")} · ${typesEn} · #${card.id}. ${costSentence(card, "en")}${card.text_en}`,
+    };
+  }
+
+  function registerStaticExplanations() {
+    STACKS.forEach((kind) => {
+      const flex = ["health", "knowledge", "relationship"].includes(kind);
+      explanations[`type_${kind}`] = {
+        zh: `${typeLabel(kind, "zh")}卡：新卡${flex ? "可以放在牌叠顶上或压在任意牌下面" : "必须放在牌叠顶上"}，只有每叠最上面的牌生效。`,
+        en: `${typeLabel(kind, "en")} cards: a new card ${flex ? "may go on top or under any card of the stack" : "must go on top of the stack"}, and only the top card of each stack is active.`,
+      };
+      explanations[`stack_${kind}`] = {
+        zh: `你的${typeLabel(kind, "zh")}牌叠：只有最上面的牌生效，点开可以查看整叠。`,
+        en: `Your ${typeLabel(kind, "en")} stack: only the top card is active, and tapping it shows the whole stack.`,
+      };
+      explanations[`count_${kind}`] = {
+        zh: `这位玩家的${typeLabel(kind, "zh")}卡数量。`,
+        en: `The number of ${typeLabel(kind, "en")} cards this player holds.`,
+      };
+    });
+    explanations.type_event = {
+      zh: "事件卡(⚡)：一次性使用，打出后移出游戏，不会进入履历。",
+      en: "Event cards (⚡) are used once, leave the game after use and never enter the CV.",
+    };
+    Object.keys(SYMBOLS).forEach((symbol) => {
+      explanations[`dice_${symbol}`] = {
+        zh: `这颗骰子显示${symLabel(symbol, "zh")}。${symbol === "B" ? "厄运(☹️)骰会被冻结，不能重掷。" : "点选后可以重掷。"}`,
+        en: `This die shows ${symLabel(symbol, "en")}. ${symbol === "B" ? "Bad luck (☹️) dice are frozen and cannot be rerolled." : "Select it to reroll."}`,
+      };
+      explanations[`pool_${symbol}`] = {
+        zh: `符号池里的${symLabel(symbol, "zh")}：本回合可以用来支付费用。没用掉的符号回合结束就作废。`,
+        en: `${symLabel(symbol, "en")} in your pool: you can spend it this turn. Unused symbols are lost at the end of the turn.`,
+      };
+      explanations[`tokens_${symbol}`] = {
+        zh: `标记：你的生效卡每回合提供${symLabel(symbol, "zh")}，回合开始时刷新，不会累积。`,
+        en: `Tokens: your active cards provide ${symLabel(symbol, "en")} each turn. They refresh at the start of your turn and do not accumulate.`,
+      };
+    });
   }
 
   function costHTML(card) {
-    const parts = (card.cost || []).map((symbol) => symChip(symbol, "", "cost"));
-    if (card.cost_text) parts.push(`<span class="cvl-card-text">${esc(text(card.cost_text))}</span>`);
-    return parts.join("") || `<span class="cvl-card-text cvl-free">${lang() === "en" ? "Free" : "免费"}</span>`;
+    const parts = (card.cost || []).map((symbol, index) => {
+      const key = `cost_${card.id}_${index}`;
+      explain(key, `「${nameOf(card, "zh")}」的费用需要 1 个${symLabel(symbol, "zh")}。`, `The cost of ${nameOf(card, "en")} needs one ${symLabel(symbol, "en")}.`);
+      return `<span class="cvl-sym cvl-sym-${symbol}" tabindex="0" data-cvl-tip="${esc(`${symLabel(symbol, lang())} · ${lang() === "en" ? card.text_en : card.text_zh}`)}" data-cvl-explain="${key}">${SYMBOLS[symbol]}</span>`;
+    });
+    if (card.cost_text) {
+      const key = `cost_${card.id}_text`;
+      const condition = card.condition === "has_work"
+        ? ["取得条件：已拥有至少 1 张工作卡(💼)。", "Requirement: you already have a work card (💼)."]
+        : card.condition === "no_work"
+          ? ["取得条件：没有任何工作卡(💼)。", "Requirement: you have no work card (💼)."]
+          : [`费用行文字：${pick(card.cost_text, "zh")}。`, `Cost row text: ${pick(card.cost_text, "en")}.`];
+      explain(key, `「${nameOf(card, "zh")}」没有符号费用。${condition[0]}`, `${nameOf(card, "en")} has no symbol cost. ${condition[1]}`);
+      parts.push(`<span class="cvl-card-text" tabindex="0" data-cvl-tip="${esc(pick(card.cost_text, lang()))}" data-cvl-explain="${key}">${esc(text(card.cost_text))}</span>`);
+    }
+    if (!parts.length) {
+      const key = `cost_${card.id}_free`;
+      explain(key, `「${nameOf(card, "zh")}」没有费用。`, `${nameOf(card, "en")} has no cost.`);
+      parts.push(`<span class="cvl-card-text cvl-free" tabindex="0" data-cvl-tip="${esc(lang() === "en" ? "Free" : "免费")}" data-cvl-explain="${key}">${lang() === "en" ? "Free" : "免费"}</span>`);
+    }
+    return parts.join("");
   }
 
   function effectHTML(card) {
@@ -234,45 +309,78 @@
     const effect = card.effect || {};
     const event = card.event || {};
     const conversions = effect.convert || [];
-    (effect.tokens || []).forEach((symbol) => parts.push(symChip(symbol, "", "effect")));
+    const zhName = `「${nameOf(card, "zh")}」`;
+    const enName = nameOf(card, "en");
+    const chip = (className, content, tipText, zh, en) => {
+      const key = `eff_${card.id}_${parts.length}`;
+      explain(key, zh, en);
+      parts.push(`<span class="cvl-sym ${className}" tabindex="0" data-cvl-tip="${esc(tipText)}" data-cvl-explain="${key}">${content}</span>`);
+    };
+    (effect.tokens || []).forEach((symbol) => chip(`cvl-sym-${symbol}`, SYMBOLS[symbol], symLabel(symbol, lang()),
+      `${zhName}生效时每回合提供 1 个${symLabel(symbol, "zh")}。${symbol === "W" ? "万能(🃏)可以当作健康、知识、关系或金钱之一。" : ""}`,
+      `While active, ${enName} adds one ${symLabel(symbol, "en")} each turn.${symbol === "W" ? " Any (🃏) counts as health, knowledge, relationship or money." : ""}`));
     for (let index = 0; index < (effect.dice || 0); index += 1) {
-      parts.push(`<span class="cvl-sym cvl-sym-die" tabindex="0" ${tip(`${lang() === "en" ? "Extra die" : "额外骰子"}(🎲)`, "effect")}>🎲</span>`);
+      chip("cvl-sym-die", "🎲", tipOf("额外骰子(🎲)", "Extra die (🎲)"),
+        `${zhName}生效时每回合多掷 1 颗骰子(🎲)，最多 7 颗。`, `While active, ${enName} adds one extra die (🎲) each turn, up to 7 dice.`);
     }
-    if (effect.throws) parts.push(`<span class="cvl-sym cvl-sym-rr" tabindex="0" ${tip(`${lang() === "en" ? "Extra throw" : "额外一次掷骰"}(🔄)`, "effect")}>🔄</span>`);
-    if (effect.reroll_badluck) parts.push(`<span class="cvl-sym cvl-sym-rr" tabindex="0" ${tip(lang() === "en" ? "Once per turn reroll bad luck dice (🔄☹️)" : "每回合一次重掷厄运骰(🔄☹️)", "effect")}>1×🔄</span>`);
-    (effect.upkeep || []).forEach((symbol) => parts.push(symChip(symbol, "cvl-upkeep", "upkeep")));
+    if (effect.throws) chip("cvl-sym-rr", "🔄", tipOf("额外一次掷骰(🔄)", "Extra throw (🔄)"),
+      `${zhName}生效时每回合多一次掷骰机会(🔄)，也就是可以重掷 3 次。`, `While active, ${enName} gives one extra throw (🔄) each turn, so you may reroll three times.`);
+    if (effect.reroll_badluck) chip("cvl-sym-rr", "1×🔄", tipOf("每回合一次重掷厄运骰(🔄☹️)", "Once per turn reroll bad luck dice (🔄☹️)"),
+      `${zhName}生效时，每回合可以在一次重掷中重掷厄运(☹️)骰。`, `While active, ${enName} lets you reroll bad luck (☹️) dice in one reroll each turn.`);
+    (effect.upkeep || []).forEach((symbol) => chip(`cvl-sym-${symbol} cvl-upkeep`, SYMBOLS[symbol], tipOf(`${symLabel(symbol, "zh")} · 维持费`, `${symLabel(symbol, "en")} · upkeep`),
+      `${zhName}生效时每回合必须支付 1 个${symLabel(symbol, "zh")}，付不起就失去这张卡。`, `While active, ${enName} costs one ${symLabel(symbol, "en")} each turn, or the card is lost.`));
     if (effect.discount) {
-      const label = lang() === "en"
-        ? `Pay one fewer ${SYMBOL_NAMES[effect.discount].en}(${SYMBOLS[effect.discount]})`
-        : `少付 1 个${SYMBOL_NAMES[effect.discount].zh}(${SYMBOLS[effect.discount]})`;
-      parts.push(`<span class="cvl-sym cvl-sym-x cvl-x-${effect.discount}" tabindex="0" ${tip(label, "discount")}>${SYMBOLS[effect.discount]}<sup>−1</sup></span>`);
+      const value = effect.discount;
+      const isType = Boolean(TYPES[value]);
+      chip(isType ? "cvl-sym-x cvl-x-type" : `cvl-sym-x cvl-x-${value}`, `${isType ? typeIcon(value) : SYMBOLS[value]}<sup>−1</sup>`,
+        tipOf(`少付 1 个${isType ? typeLabel(value, "zh") : symLabel(value, "zh")}`, `Pay one fewer ${isType ? typeLabel(value, "en") : symLabel(value, "en")}`),
+        isType ? `${zhName}生效时，购买${typeLabel(value, "zh")}卡少付 1 个符号。` : `${zhName}生效时，购买费用里含有${symLabel(value, "zh")}的卡少付 1 个符号。`,
+        isType ? `While active, ${enName} makes ${typeLabel(value, "en")} cards cost one fewer symbol.` : `While active, ${enName} makes cards whose cost includes ${symLabel(value, "en")} one symbol cheaper.`);
     }
     conversions.forEach((entry) => {
       const reverse = conversions.some((other) => other.from.join() === entry.to.join() && other.to.join() === entry.from.join());
       const from = entry.from.length > 2 ? SYMBOLS.W : entry.from.map((symbol) => SYMBOLS[symbol]).join("");
       const to = entry.to.length > 2 ? SYMBOLS.W : entry.to.map((symbol) => SYMBOLS[symbol]).join("");
-      parts.push(`<span class="cvl-sym cvl-sym-conv" tabindex="0" ${tip(lang() === "en" ? `Turn ${from} into ${to}` : `把${from}换成${to}`, "effect")}>${from}${reverse ? "↔" : "→"}${to}</span>`);
+      const limit = entry.once ? ["每回合一次：", "once per turn "] : ["", ""];
+      chip("cvl-sym-conv", `${from}${reverse ? "↔" : "→"}${to}`, tipOf(`把${from}换成${to}`, `Turn ${from} into ${to}`),
+        `${zhName}生效时，${limit[0]}把${listLabels(entry.from, "zh")}换成${listLabels(entry.to, "zh")}。`,
+        `While active, ${enName} ${limit[1]}turns ${listLabels(entry.from, "en")} into ${listLabels(entry.to, "en")}.`);
     });
-    if (effect.double) {
-      parts.push(`<span class="cvl-sym cvl-sym-double" tabindex="0" ${tip(lang() === "en" ? `Counts as one extra ${typeName(effect.double)} card at scoring` : `计分时多算 1 张${typeName(effect.double)}卡`, "effect")}>+1${typeIcon(effect.double)}</span>`);
-    }
-    if (effect.neighbor_work) parts.push(`<span class="cvl-sym cvl-sym-text" tabindex="0" ${tip(lang() === "en" ? "Use one symbol from a neighbour's work card" : "借用相邻玩家工作卡上的 1 个符号", "effect")}>🤝💼</span>`);
-    if (effect.no_more_work) parts.push(`<span class="cvl-sym cvl-sym-text" tabindex="0" ${tip(lang() === "en" ? "No more work cards" : "不能再拿工作卡", "effect")}>🚫💼</span>`);
-    if (card.vp) parts.push(`<span class="cvl-sym cvl-sym-vp" tabindex="0" ${tip(`${lang() === "en" ? "Victory points" : "胜利点"}(✌️)`, "effect")}>✌️${card.vp}</span>`);
-    (event.tokens || []).forEach((symbol) => parts.push(symChip(symbol, "", "effect")));
+    if (effect.double) chip("cvl-sym-double", `+1${typeIcon(effect.double)}`, tipOf(`计分时多算 1 张${typeName(effect.double)}卡`, `Counts as one extra ${typeNameOf(effect.double, "en")} card at scoring`),
+      `${zhName}生效时，终局计分多算 1 张${typeLabel(effect.double, "zh")}卡。`, `While active, ${enName} counts as one extra ${typeLabel(effect.double, "en")} card at scoring.`);
+    if (effect.neighbor_work) chip("cvl-sym-text", "🤝💼", tipOf("借用相邻玩家工作卡上的 1 个符号", "Use one symbol from a neighbour's work card"),
+      `${zhName}生效时，每回合可以使用相邻玩家生效工作卡(💼)上的 1 个符号，对方不会失去它。`, `While active, ${enName} lets you use one symbol from a neighbour's active work card (💼) each turn, and the neighbour keeps it.`);
+    if (effect.no_more_work) chip("cvl-sym-text", "🚫💼", tipOf("不能再拿工作卡", "No more work cards"),
+      `取得${zhName}后，本局不能再取得任何工作卡(💼)。`, `After taking ${enName}, you may not take any more work cards (💼) this game.`);
+    if (card.vp) chip("cvl-sym-vp", `✌️${card.vp}`, tipOf(`胜利点(✌️) ${card.vp}`, `Victory points (✌️) ${card.vp}`),
+      `${zhName}在终局计 ${card.vp} 分。`, `${enName} scores ${card.vp} points at the end.`);
+    (event.tokens || []).forEach((symbol) => chip(`cvl-sym-${symbol}`, SYMBOLS[symbol], symLabel(symbol, lang()),
+      `打出${zhName}后，本回合获得 1 个${symLabel(symbol, "zh")}。事件卡一次性使用，用完移出游戏。`,
+      `Playing ${enName} adds one ${symLabel(symbol, "en")} for this turn. Event cards are used once and leave the game.`));
     for (let index = 0; index < (event.dice || 0); index += 1) {
-      parts.push(`<span class="cvl-sym cvl-sym-die" tabindex="0" ${tip(`${lang() === "en" ? "Extra die this turn" : "本回合额外骰子"}(🎲)`, "effect")}>🎲</span>`);
+      chip("cvl-sym-die", "🎲", tipOf("本回合额外骰子(🎲)", "Extra die this turn (🎲)"),
+        `打出${zhName}后，本回合多掷 1 颗骰子(🎲)，最多 7 颗。`, `Playing ${enName} adds one extra die (🎲) for this turn, up to 7 dice.`);
     }
     if (event.discount) {
-      const label = lang() === "en"
-        ? `Pay one fewer ${SYMBOL_NAMES[event.discount].en}(${SYMBOLS[event.discount]})`
-        : `少付 1 个${SYMBOL_NAMES[event.discount].zh}(${SYMBOLS[event.discount]})`;
-      parts.push(`<span class="cvl-sym cvl-sym-x cvl-x-${event.discount}" tabindex="0" ${tip(label, "discount")}>${SYMBOLS[event.discount]}<sup>−1</sup></span>`);
+      const value = event.discount;
+      const isType = Boolean(TYPES[value]);
+      chip(isType ? "cvl-sym-x cvl-x-type" : `cvl-sym-x cvl-x-${value}`, `${isType ? typeIcon(value) : SYMBOLS[value]}<sup>−1</sup>`,
+        tipOf(`少付 1 个${isType ? typeLabel(value, "zh") : symLabel(value, "zh")}`, `Pay one fewer ${isType ? typeLabel(value, "en") : symLabel(value, "en")}`),
+        isType ? `打出${zhName}后，本回合购买${typeLabel(value, "zh")}卡少付 1 个符号。` : `打出${zhName}后，本回合购买费用里含有${symLabel(value, "zh")}的卡少付 1 个符号。`,
+        isType ? `Playing ${enName} makes ${typeLabel(value, "en")} cards cost one fewer symbol this turn.` : `Playing ${enName} makes cards whose cost includes ${symLabel(value, "en")} one symbol cheaper this turn.`);
     }
-    if (event.insurance) parts.push(`<span class="cvl-sym cvl-sym-text" tabindex="0" ${tip(lang() === "en" ? "Cancels one misfortune" : "抵消一次不幸", "effect")}>🛡️</span>`);
-    if (event.old_age_only) parts.push(`<span class="cvl-sym cvl-sym-text" tabindex="0" ${tip(lang() === "en" ? "Old age only" : "只能在晚年打出", "effect")}>👓</span>`);
-    if (card.starting_player) parts.push(`<span class="cvl-sym cvl-sym-text" tabindex="0" ${tip(lang() === "en" ? "Starting player" : "起始玩家", "effect")}>🚲</span>`);
-    return parts.join("") || `<span class="cvl-card-text">${esc(lang() === "en" ? card.text_en : card.text_zh)}</span>`;
+    if (event.insurance) chip("cvl-sym-text", "🛡️", tipOf("抵消一次不幸", "Cancels one misfortune"),
+      `打出${zhName}可以抵消一次不幸，不用弃牌。`, `Playing ${enName} cancels one misfortune, so you lose no card.`);
+    if (event.old_age_only) chip("cvl-sym-text", "👓", tipOf("只能在晚年打出", "Old age only"),
+      `${zhName}只能在晚年阶段打出，也就是牌轨上已经出现晚年(👓)卡之后。`, `${enName} can only be played in old age, once an old age (👓) card is on the track.`);
+    if (card.starting_player) chip("cvl-sym-text", "🚲", tipOf("起始玩家", "Starting player"),
+      `持有${zhName}的玩家翻开它并成为起始玩家。`, `Whoever holds ${enName} reveals it and is the starting player.`);
+    if (!parts.length) {
+      const key = `eff_${card.id}_text`;
+      explain(key, `${zhName}的效果：${card.text_zh}`, `Effect of ${enName}: ${card.text_en}`);
+      return `<span class="cvl-card-text" tabindex="0" data-cvl-tip="${esc(lang() === "en" ? card.text_en : card.text_zh)}" data-cvl-explain="${key}">${esc(lang() === "en" ? card.text_en : card.text_zh)}</span>`;
+    }
+    return parts.join("");
   }
 
   function cardHTML(card, options = {}) {
@@ -285,15 +393,18 @@
     if (options.disabled) classes.push("is-disabled");
     if (options.active) classes.push("is-active");
     if (options.large) classes.push("cvl-card-large");
+    const cardKey = `card_${card.id}`;
+    explanations[cardKey] = cardExplanation(card);
+    const tipText = lang() === "en" ? card.text_en : card.text_zh;
     const attrs = options.button
-      ? `type="button" data-cvl-card="${card.id}" ${options.dataset || ""} aria-label="${esc(cardName(card))}" aria-disabled="${options.disabled ? "true" : "false"}"`
-      : `tabindex="0" data-cvl-detail="${card.id}" ${tip(lang() === "en" ? card.text_en : card.text_zh, "card")}`;
-    const icons = types.map((entry) => `<span class="cvl-card-type" ${tip(`${typeName(entry)}(${typeIcon(entry)})`)}>${typeIcon(entry)}</span>`).join("");
+      ? `type="button" data-cvl-card="${card.id}" ${options.dataset || ""} aria-label="${esc(cardName(card))}" aria-disabled="${options.disabled ? "true" : "false"}" data-cvl-tip="${esc(tipText)}" data-cvl-explain="${cardKey}"`
+      : `tabindex="0" data-cvl-detail="${card.id}" data-cvl-tip="${esc(tipText)}" data-cvl-explain="${cardKey}"`;
+    const icons = types.map((entry) => `<span class="cvl-card-type" tabindex="0" data-cvl-tip="${esc(typeLabel(entry, lang()))}" data-cvl-explain="type_${entry}">${typeIcon(entry)}</span>`).join("");
     return `<${tag} class="${classes.join(" ")}" ${attrs}>
       <span class="cvl-card-head"><span class="cvl-card-name">${esc(cardName(card))}</span>${icons}</span>
-      <span class="cvl-card-cost" ${options.button ? "" : tip(lang() === "en" ? "Cost row" : "费用行", "cost")}>${costHTML(card)}</span>
+      <span class="cvl-card-cost" data-cvl-tip="${esc(lang() === "en" ? "Cost row" : "费用行")}" data-cvl-explain="cost">${costHTML(card)}</span>
       <span class="cvl-card-art" aria-hidden="true">${esc(card.emoji || "")}</span>
-      <span class="cvl-card-effect" ${options.button ? "" : tip(lang() === "en" ? "Effect row" : "效果行", "effect")}>${effectHTML(card)}</span>
+      <span class="cvl-card-effect" data-cvl-tip="${esc(lang() === "en" ? "Effect row" : "效果行")}" data-cvl-explain="effect">${effectHTML(card)}</span>
       <span class="cvl-card-foot">#${card.id}</span>
     </${tag}>`;
   }
@@ -328,9 +439,13 @@
       const count = view.decks[key];
       const done = view.exhausted.includes(key);
       const icon = key === "early" ? "🚲" : key === "middle" ? "🚗" : "👓";
-      return `<span class="cvl-deck ${done ? "is-empty" : ""}" ${tip(`${text(label)} ${count}`, "deck")}>${icon} ${count}</span>`;
+      explain(`deck_${key}`, `${label.zh}牌堆还剩 ${count} 张${done ? "（已抽完）" : ""}。牌堆抽完时触发社会援助。`, `The ${label.en} deck holds ${count} cards${done ? " (empty)" : ""}. When a deck runs out, social assistance is checked.`);
+      return `<span class="cvl-deck ${done ? "is-empty" : ""}" tabindex="0" data-cvl-tip="${esc(`${text(label)} ${count}`)}" data-cvl-explain="deck_${key}">${icon} ${count}</span>`;
     }).join("");
-    const goals = view.public_goals.map((goal) => `<button type="button" class="cvl-goal" data-cvl-goal="${goal.id}" ${tip(lang() === "en" ? goal.text_en : goal.text_zh, "goals")}>🎯 ${esc(text(goal.name))}</button>`).join("");
+    const goals = view.public_goals.map((goal) => {
+      explain(`goal_${goal.id}`, `公共人生目标「${nameOf(goal, "zh")}」：${goal.text_zh}。终局时完成得最好的玩家得到全部分数，并列则各得一份。`, `Public life goal ${nameOf(goal, "en")}: ${goal.text_en}. At the end the player who fulfils it best takes the full points, and a tie shares them.`);
+      return `<button type="button" class="cvl-goal" data-cvl-goal="${goal.id}" data-cvl-tip="${esc(lang() === "en" ? goal.text_en : goal.text_zh)}" data-cvl-explain="goal_${goal.id}">🎯 ${esc(text(goal.name))}</button>`;
+    }).join("");
     const canBuy = allowed("buy") && view.phase === "buy";
     const canTake = allowed("social_take") && view.phase === "social";
     const slots = (view.turn?.slots?.length ? view.turn.slots : view.social_slots) || [];
@@ -352,7 +467,7 @@
   function poolHTML() {
     const counts = {};
     (view.turn?.pool || []).forEach((item) => { counts[item.sym] = (counts[item.sym] || 0) + 1; });
-    const chips = Object.keys(SYMBOLS).filter((symbol) => counts[symbol]).map((symbol) => `<span class="cvl-pool-chip">${symChip(symbol, "", "pool")}<b>${counts[symbol]}</b></span>`).join("");
+    const chips = Object.keys(SYMBOLS).filter((symbol) => counts[symbol]).map((symbol) => `<span class="cvl-pool-chip" tabindex="0" data-cvl-tip="${esc(`${symLabel(symbol, lang())} × ${counts[symbol]}`)}" data-cvl-explain="pool_${symbol}"><span class="cvl-sym cvl-sym-${symbol}">${SYMBOLS[symbol]}</span><b>${counts[symbol]}</b></span>`).join("");
     return chips || `<span class="cvl-muted">${lang() === "en" ? "Nothing to spend" : "没有可用符号"}</span>`;
   }
 
@@ -366,7 +481,7 @@
       const selectable = rolling && turn.rolled && turn.throws_left > 0 && !die.frozen;
       const chosen = diceSelection.has(index);
       const label = `${SYMBOL_NAMES[die.sym]?.[lang()] || ""}(${SYMBOLS[die.sym] || "?"})${die.frozen ? (en ? " · frozen" : " · 已冻结") : ""}`;
-      return `<button type="button" class="cvl-die ${die.frozen ? "is-frozen" : ""} ${chosen ? "is-selected" : ""} ${selectable ? "" : "is-locked"}" data-cvl-die="${index}" aria-disabled="${selectable ? "false" : "true"}" aria-pressed="${chosen}" ${tip(label, "dice")}>${SYMBOLS[die.sym] || "?"}</button>`;
+      return `<button type="button" class="cvl-die ${die.frozen ? "is-frozen" : ""} ${chosen ? "is-selected" : ""} ${selectable ? "" : "is-locked"}" data-cvl-die="${index}" aria-disabled="${selectable ? "false" : "true"}" aria-pressed="${chosen}" data-cvl-tip="${esc(label)}" data-cvl-explain="dice_${die.sym}">${SYMBOLS[die.sym] || "?"}</button>`;
     }).join("");
     const actions = [];
     if (rolling && !turn.rolled) actions.push(`<button type="button" class="cvl-primary" data-cvl-act="roll" data-cvl-explain="roll" ${allowed("roll") ? "" : "disabled"}>${en ? "Roll" : "掷骰"}</button>`);
@@ -375,6 +490,9 @@
       actions.push(`<button type="button" class="cvl-primary" data-cvl-act="end_roll" data-cvl-explain="roll" ${allowed("end_roll") ? "" : "disabled"}>${en ? "Done" : "继续"}</button>`);
     }
     if (mine && view.phase === "buy") actions.push(`<button type="button" class="cvl-primary" data-cvl-act="end_buy" data-cvl-explain="end_turn" ${allowed("end_buy") ? "" : "disabled"}>${en ? "End Turn" : "结束回合"}</button>`);
+    if (mine && view.phase === "misfortune" && allowed("discard")) {
+      actions.push(`<button type="button" class="cvl-primary" data-cvl-act="open_discard" data-cvl-explain="misfortune">${en ? "Discard an active card" : "弃掉一张生效卡"}</button>`);
+    }
     if (mine && view.phase === "misfortune" && turn.hand_info.some((entry) => entry.playable)) {
       const insurance = turn.hand_info.find((entry) => entry.playable);
       actions.push(`<button type="button" data-cvl-act="play" data-cvl-card="${insurance.card}" data-cvl-explain="misfortune" ${allowed("play_hand") ? "" : "disabled"}>${en ? "Play Life Insurance" : "打出人寿保险"}</button>`);
@@ -382,7 +500,16 @@
     const abilities = (turn.abilities || []).map((ability, index) => {
       const label = ability.kind === "convert" ? (en ? "Convert" : "换符号") : (en ? "Borrow" : "借用");
       const action = ability.kind === "convert" ? "convert" : "neighbor_symbol";
-      return `<button type="button" class="cvl-ability" data-cvl-ability="${index}" data-cvl-explain="ability" ${ability.used || !allowed(action) ? "disabled" : ""}>${label}</button>`;
+      const abilityCard = cardById(ability.card);
+      const abilityKey = `ability_${ability.card}_${ability.kind === "convert" ? ability.index : "neighbor"}`;
+      if (ability.kind === "convert") {
+        const pairs = ability.options.map((option) => `${symLabel(option.from, "zh")} → ${symLabel(option.to, "zh")}`).join("；");
+        const pairsEn = ability.options.map((option) => `${symLabel(option.from, "en")} → ${symLabel(option.to, "en")}`).join("; ");
+        explain(abilityKey, `「${nameOf(abilityCard, "zh")}」的能力（${ability.once ? "每回合一次" : "不限次数"}）：${pairs}。`, `${nameOf(abilityCard, "en")} ability (${ability.once ? "once per turn" : "any number of times"}): ${pairsEn}.`);
+      } else {
+        explain(abilityKey, `「${nameOf(abilityCard, "zh")}」的能力：每回合可以借用相邻玩家生效工作卡(💼)上的 1 个符号。`, `${nameOf(abilityCard, "en")} ability: each turn borrow one symbol from a neighbour's active work card (💼).`);
+      }
+      return `<button type="button" class="cvl-ability" data-cvl-ability="${index}" data-cvl-tip="${esc(label)}" data-cvl-explain="${abilityKey}" ${ability.used || !allowed(action) ? "disabled" : ""}>${label}</button>`;
     }).join("");
     const pendingCards = turn.bought.map((item) => cardById(item.card)).filter(Boolean);
     const throws = turn.rolled ? (en ? `${turn.throws_left} rerolls left` : `可重掷 ${turn.throws_left} 次`) : (en ? "Not rolled" : "尚未掷骰");
@@ -410,16 +537,17 @@
       const activeCard = stack.length ? cardById(stack[stack.length - 1]) : null;
       const covered = stack.slice(0, -1).map((cardId) => {
         const card = cardById(cardId);
-        return `<span class="cvl-strip" tabindex="0" data-cvl-detail="${cardId}" ${tip(lang() === "en" ? card.text_en : card.text_zh, "card")}>${esc(cardName(card))}</span>`;
+        explanations[`card_${cardId}`] = cardExplanation(card);
+        return `<span class="cvl-strip" tabindex="0" data-cvl-detail="${cardId}" data-cvl-tip="${esc(lang() === "en" ? card.text_en : card.text_zh)}" data-cvl-explain="card_${cardId}">${esc(cardName(card))}</span>`;
       }).join("");
       return `<div class="cvl-stack" data-cvl-explain="cv">
         <header><span class="cvl-stack-icon">${typeIcon(kind)}</span><span class="cvl-stack-name">${typeName(kind)}</span><span class="cvl-stack-count">${stack.length}</span></header>
         ${activeCard ? cardHTML(activeCard, { active: true }) : `<div class="cvl-empty-stack">${en ? "Empty" : "空"}</div>`}
         <div class="cvl-strips">${covered}</div>
-        <button type="button" class="cvl-pill" data-cvl-stack="${kind}" aria-label="${typeName(kind)} ${stack.length}">${typeIcon(kind)}<b>${stack.length}</b>${activeCard ? `<small>${esc(cardName(activeCard))}</small>` : ""}</button>
+        <button type="button" class="cvl-pill" data-cvl-stack="${kind}" aria-label="${typeName(kind)} ${stack.length}" data-cvl-tip="${esc(`${typeLabel(kind, lang())} × ${stack.length}`)}" data-cvl-explain="stack_${kind}">${typeIcon(kind)}<b>${stack.length}</b>${activeCard ? `<small>${esc(cardName(activeCard))}</small>` : ""}</button>
       </div>`;
     }).join("");
-    const tokens = Object.entries(player.tokens).filter(([, count]) => count > 0).map(([symbol, count]) => `<span class="cvl-pool-chip">${symChip(symbol, "", "tokens")}<b>${count}</b></span>`).join("");
+    const tokens = Object.entries(player.tokens).filter(([, count]) => count > 0).map(([symbol, count]) => `<span class="cvl-pool-chip" tabindex="0" data-cvl-tip="${esc(`${symLabel(symbol, lang())} × ${count}`)}" data-cvl-explain="tokens_${symbol}"><span class="cvl-sym cvl-sym-${symbol}">${SYMBOLS[symbol]}</span><b>${count}</b></span>`).join("");
     return `<section class="cvl-box cvl-cv-box">
       <header class="cvl-box-head"><h3>${en ? "Your CV" : "你的履历"}</h3><span class="cvl-cv-count" ${tip(en ? "Cards in your CV" : "履历牌总数", "cv")}>${player.cv_count}</span></header>
       <div class="cvl-stacks">${stacks}</div>
@@ -448,8 +576,8 @@
     const rows = view.players.map((player) => {
       const own = player.player_id === view.you;
       const current = player.player_id === view.current_turn && ["roll", "buy", "misfortune"].includes(view.phase);
-      const counts = STACKS.map((kind) => `<span class="cvl-mini" ${tip(`${typeName(kind)}(${typeIcon(kind)})`)}>${typeIcon(kind)}${player.stacks[kind].length}</span>`).join("");
-      const tokens = Object.entries(player.tokens).filter(([, count]) => count > 0).map(([symbol, count]) => `<span class="cvl-mini">${SYMBOLS[symbol]}${count}</span>`).join("");
+      const counts = STACKS.map((kind) => `<span class="cvl-mini" tabindex="0" data-cvl-tip="${esc(typeLabel(kind, lang()))}" data-cvl-explain="count_${kind}">${typeIcon(kind)}${player.stacks[kind].length}</span>`).join("");
+      const tokens = Object.entries(player.tokens).filter(([, count]) => count > 0).map(([symbol, count]) => `<span class="cvl-mini" tabindex="0" data-cvl-tip="${esc(`${symLabel(symbol, lang())} × ${count}`)}" data-cvl-explain="tokens_${symbol}">${SYMBOLS[symbol]}${count}</span>`).join("");
       const ready = (view.phase === "round_end" || view.phase === "game_over") && player.ready ? ` · ${en ? "Ready" : "已确认"}` : "";
       return `<button type="button" class="cvl-player ${current ? "is-current" : ""} ${own ? "is-own" : ""}" data-cvl-player="${esc(player.player_id)}" data-cvl-explain="players">
         <span class="cvl-marker ${MARKERS[player.seat % MARKERS.length]}" aria-hidden="true"></span>
@@ -545,9 +673,9 @@
     const en = lang() === "en";
     if (kind === "buy" || kind === "take") {
       const card = cardById(view.track[selected.slot]);
-      const info = (view.turn?.slots || view.social_slots || []).find((slot) => slot.card === card.id);
+      const info = (view.turn?.slots?.length ? view.turn.slots : view.social_slots || []).find((slot) => slot.card === card.id);
       const kinds = info?.kinds || [];
-      const chosenKind = selected.kind || kinds[0] || null;
+      const chosenKind = selected.type || kinds[0] || null;
       const stack = chosenKind ? me().stacks[chosenKind] || [] : [];
       const flex = ["health", "knowledge", "relationship"].includes(chosenKind);
       const options = [];
@@ -580,10 +708,10 @@
     if (kind === "discard") {
       const player = me();
       const stacks = STACKS.filter((stack) => player.stacks[stack].length);
-      const chosen = selected.kind && player.stacks[selected.kind]?.length ? selected.kind : stacks[0];
+      const chosen = selected.stack && player.stacks[selected.stack]?.length ? selected.stack : stacks[0];
       const rows = stacks.map((stack) => {
         const card = cardById(player.stacks[stack][player.stacks[stack].length - 1]);
-        return `<button type="button" class="cvl-pick ${stack === chosen ? "is-on" : ""}" data-cvl-kind="${stack}">${cardHTML(card, { active: true })}</button>`;
+        return `<button type="button" class="cvl-pick ${stack === chosen ? "is-on" : ""}" data-cvl-pick="${stack}">${cardHTML(card, { active: true })}</button>`;
       }).join("");
       return { card: null, html: `<p class="cvl-sheet-note">${en ? "Choose the active card to lose." : "选择要弃掉的生效卡。"}</p><div class="cvl-picks">${rows}</div><div class="cvl-sheet-actions"><button type="button" class="cvl-primary" data-cvl-act="discard">${en ? "Discard" : "弃掉"}</button><button type="button" data-cvl-act="cancel">${en ? "Cancel" : "取消"}</button></div>` };
     }
@@ -621,8 +749,8 @@
 
   function renderOverlay() {
     if (!selected) return "";
-    const sheet = sheetFor(selected.kind);
-    return `<div class="cvl-overlay" data-cvl-overlay><div class="cvl-sheet" role="dialog" aria-label="${esc(selected.kind)}">
+    const sheet = sheetFor(selected.sheet);
+    return `<div class="cvl-overlay" data-cvl-overlay><div class="cvl-sheet" role="dialog" aria-label="${esc(selected.sheet)}">
       ${sheet.card ? cardHTML(sheet.card, { large: true }) : ""}
       ${sheet.html}
     </div></div>`;
@@ -682,6 +810,12 @@
     if (temporary) tipTimer = setTimeout(hideTip, 3000);
   }
 
+  function openDiscard() {
+    const player = me();
+    const first = STACKS.find((stack) => player.stacks[stack].length) || null;
+    openSelection({ sheet: "discard", stack: first });
+  }
+
   function openSelection(next) {
     selected = next;
     hideTip();
@@ -703,16 +837,17 @@
       if (data.cvlAct === "end_buy") { submit({ type: "end_buy" }); return; }
       if (data.cvlAct === "next_round") { submit({ type: "next_round" }); return; }
       if (data.cvlAct === "confirm_end") { submit({ type: "confirm_end" }); return; }
+      if (data.cvlAct === "open_discard") { openDiscard(); return; }
       if (data.cvlSlot !== undefined) {
         const card = cardById(view.track[Number(data.cvlSlot)]);
-        const info = (view.turn?.slots || view.social_slots || []).find((slot) => slot.card === card.id);
+        const info = (view.turn?.slots?.length ? view.turn.slots : view.social_slots || []).find((slot) => slot.card === card.id);
         const kind = view.phase === "social" ? "take" : "buy";
-        if (!info || info.blocked || (kind === "buy" && !info.affordable && !info.luck)) { openSelection({ kind: "detail", card: card.id }); return; }
-        openSelection({ kind, slot: Number(data.cvlSlot), kindChoice: info.kinds[0] || null, under: null, luck: false });
+        if (!info || info.blocked || (kind === "buy" && !info.affordable && !info.luck)) { openSelection({ sheet: "detail", card: card.id }); return; }
+        openSelection({ sheet: kind, slot: Number(data.cvlSlot), type: info.kinds[0] || null, under: null, luck: false });
         return;
       }
-      if (data.cvlHand !== undefined) { openSelection({ kind: "play", card: Number(data.cvlHand) }); return; }
-      if (data.cvlDraft !== undefined) { openSelection({ kind: "draft", card: Number(data.cvlDraft) }); return; }
+      if (data.cvlHand !== undefined) { openSelection({ sheet: "play", card: Number(data.cvlHand) }); return; }
+      if (data.cvlDraft !== undefined) { openSelection({ sheet: "draft", card: Number(data.cvlDraft) }); return; }
       if (data.cvlDie !== undefined) {
         if (button.getAttribute("aria-disabled") === "true") return;
         const index = Number(data.cvlDie);
@@ -720,17 +855,22 @@
         render();
         return;
       }
-      if (data.cvlStack !== undefined) { openSelection({ kind: "stack", player: view.you, stack: data.cvlStack }); return; }
-      if (data.cvlPlayer !== undefined) { openSelection({ kind: "stack", player: data.cvlPlayer }); return; }
-      if (data.cvlGoal !== undefined) { openSelection({ kind: "goal", goal: Number(data.cvlGoal) }); return; }
+      if (data.cvlStack !== undefined) {
+        if (view.phase === "misfortune" && view.current_turn === view.you) { openDiscard(); return; }
+        openSelection({ sheet: "stack", player: view.you, stack: data.cvlStack });
+        return;
+      }
+      if (data.cvlPlayer !== undefined) { openSelection({ sheet: "stack", player: data.cvlPlayer }); return; }
+      if (data.cvlGoal !== undefined) { openSelection({ sheet: "goal", goal: Number(data.cvlGoal) }); return; }
       if (data.cvlAbility !== undefined) {
         const ability = view.turn.abilities[Number(data.cvlAbility)];
         const first = ability.kind === "convert" ? ability.options[0] : null;
-        openSelection({ kind: "ability", index: Number(data.cvlAbility), from: first?.from || null, to: first?.to || null,
+        openSelection({ sheet: "ability", index: Number(data.cvlAbility), from: first?.from || null, to: first?.to || null,
           neighbor: ability.neighbors?.[0]?.player_id || null, symbol: ability.neighbors?.[0]?.symbols?.[0] || null });
         return;
       }
-      if (data.cvlKind !== undefined && selected) { selected.kind = data.cvlKind; selected.under = null; render(); return; }
+      if (data.cvlPick !== undefined && selected) { selected.stack = data.cvlPick; render(); return; }
+      if (data.cvlKind !== undefined && selected) { selected.type = data.cvlKind; selected.under = null; render(); return; }
       if (data.cvlUnder !== undefined && selected) { selected.under = data.cvlUnder === "" ? null : Number(data.cvlUnder); render(); return; }
       if (data.cvlFrom !== undefined && selected) { selected.from = data.cvlFrom; selected.to = null; render(); return; }
       if (data.cvlTo !== undefined && selected) { selected.to = data.cvlTo; render(); return; }
@@ -738,7 +878,7 @@
       if (data.cvlSymbol !== undefined && selected) { selected.symbol = data.cvlSymbol; render(); return; }
       if (data.cvlAct === "buy" && selected) {
         const action = { type: "buy", slot: selected.slot, luck: Boolean(selected.luck) };
-        if (selected.kind) action.kind = selected.kind;
+        if (selected.type) action.kind = selected.type;
         if (selected.under != null) action.under = selected.under;
         selected = null;
         submit(action);
@@ -746,7 +886,7 @@
       }
       if (data.cvlAct === "take" && selected) {
         const action = { type: "social_take", slot: selected.slot };
-        if (selected.kind) action.kind = selected.kind;
+        if (selected.type) action.kind = selected.type;
         if (selected.under != null) action.under = selected.under;
         selected = null;
         submit(action);
@@ -766,7 +906,7 @@
         return;
       }
       if (data.cvlAct === "discard" && selected) {
-        const action = { type: "discard", kind: selected.kind };
+        const action = { type: "discard", kind: selected.stack };
         selected = null;
         submit(action);
         return;
@@ -783,7 +923,11 @@
       return;
     }
     const detail = target.closest("[data-cvl-detail]");
-    if (detail) { openSelection({ kind: "detail", card: Number(detail.dataset.cvlDetail) }); return; }
+    if (detail) {
+      if (view.phase === "misfortune" && view.current_turn === view.you && detail.closest(".cvl-cv-box")) { openDiscard(); return; }
+      openSelection({ sheet: "detail", card: Number(detail.dataset.cvlDetail) });
+      return;
+    }
     const tipAnchor = target.closest("[data-cvl-tip]");
     if (tipAnchor) showTip(tipAnchor, true);
   });
@@ -798,7 +942,7 @@
   panel.addEventListener("keydown", (event) => {
     if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-cvl-detail]")) {
       event.preventDefault();
-      openSelection({ kind: "detail", card: Number(event.target.dataset.cvlDetail) });
+      openSelection({ sheet: "detail", card: Number(event.target.dataset.cvlDetail) });
     }
   });
   document.addEventListener("keydown", (event) => {
@@ -856,6 +1000,7 @@
       if (pending) { pending = false; clearTimeout(pendingTimer); render(); }
     });
   }
+  registerStaticExplanations();
   initCvLifeHelpExplain();
   if (document.readyState === "loading" || typeof socket === "undefined") window.addEventListener("DOMContentLoaded", connectEvents, { once: true });
   else connectEvents();

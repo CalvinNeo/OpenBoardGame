@@ -155,6 +155,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "ra": ("euro", "auction"),
     "rebel_princess": ("trick_taking",),
     "scout": ("filler", "trick_taking"),
+    "dnup": ("filler", "trick_taking"),
     "six_nimmt": ("filler",),
     "skull": ("filler", "bluffing"),
     "splendor": ("euro",),

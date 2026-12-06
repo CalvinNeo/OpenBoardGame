@@ -163,13 +163,20 @@
 2. `game/assets/dnup/deck.json`：牌组数据。
 3. `game/definitions.py`、`game/__init__.py`：注册与导出。
 4. `game/ai_metadata.py`：标记专门策略。
-5. `static/game_assets.js`：按需加载清单（脚本、样式、模板、面板、标题、header 回调）。
-6. `static/index.html`：`dnupPanel` 容器、`dnupHeaderActions` 容器、清单版本号。
-7. `static/app.js`：`game:state` 分发分支。
-8. `static/room.js`：`GAME_WEIGHT.dnup = 1.33`。
-9. `scripts/bgg_weight_scrape.py`：`GAME_URLS` 增加 dnup 条目。
-10. `game/dev_order.json`、`game/updated_at.json`：`python scripts/gen_dev_order.py` 重新生成。
+5. `game/tags.py`：`GAME_TAG_IDS` 增加 dnup（filler、trick_taking）。
+6. `game/definitions.py` 里的 `name_zh` 用“翻转牌组”，因为 `tests.test_game_names` 要求每个游戏都有中文名。
+7. `static/game_assets.js`：按需加载清单（脚本、样式、模板、面板、标题、header 回调）。
+8. `static/index.html`：`dnupPanel` 容器、`dnupHeaderActions` 容器、清单版本号。
+9. `static/app.js`：`game:state` 分发分支。
+10. `static/room.js`：`GAME_WEIGHT.dnup = 1.33`。
+11. `scripts/bgg_weight_scrape.py`：`GAME_URLS` 增加 dnup 条目。
+12. `game/dev_order.json`、`game/updated_at.json`：`python scripts/gen_dev_order.py` 重新生成。
 
 ## 验证记录
 
-（待补）
+- 后端：python -m unittest tests.test_dnup（33 项通过），覆盖牌组结构与符号数量、发牌与先手、四种行动、压制与翻转、出完手牌计分、双人牌区与回合顺序、回合确认、终局确认与再来一局、公开视图隐藏手牌、存档往返，以及 2 到 5 人 AI 整局可以终局。
+- 接线：python -m unittest tests.test_game_dev_order tests.test_ai_metadata tests.test_frontend_style_assets tests.test_help_contract tests.test_game_picker_contract 全部通过。
+- 前端：node --check static/games/dnup.js 与 node scripts/smoke_load.cjs dnup 通过。
+- UI 验收：node tests/dnup.browser.cjs 在 320 / 390 / 1024 / 1440 四个宽度通过，检查了页面横向溢出、面板内越界与重叠、裁剪内容、选牌与出牌、对手牌组的加牌与拿牌蒙版、空白处与 Escape 取消选择、旋转手牌、等待状态禁用、回合结算与终局按钮、Help 与 Explain 对话框。手机端面板高度 517px（320）与 433px（390），整页高度等于视口高度，没有页面滚动。
+- BGG 权重：python scripts/bgg_weight_scrape.py 读到 dnup = 1.3294，static/room.js 的 GAME_WEIGHT.dnup 写入 1.33。
+- 未检查：真实 iOS 与 Android 设备、真实多房间开局与断线重连、实体牌与官方牌表的一致性（7 张牌面与约 20 个移除符号是推断值）。

@@ -9,6 +9,8 @@
 ```js
 window.obgCreateHelp(config)     // 返回 { open, close, isOpen, element }
 window.obgCreateExplain(config)  // 返回 { enter, exit, toggle, isActive, refresh }
+window.obgRegisterGameHelp(config)
+window.obgOpenGameHelp(gameId, sources)
 ```
 
 两者都接受 `{ zh, en }` 双语对象或纯字符串。语言状态存 `localStorage`，全局共享，默认中文。
@@ -34,6 +36,16 @@ const XXX_HELP_CONFIG = {
 - `basic` 三句必填，中英都要有。共享模块自动渲染成「基本规则」章节并置于最前。
 - `sections` 达到 3 个及以上时，共享模块自动渲染顶部 tab。
 - `html` 内允许 HTML，但内容由游戏自己保证安全。
+
+### 保留旧规则的 Help-only 迁移
+
+已有稳定 Explain／tooltip 时，可以只迁移 Help。把双语标题、`basic` 和补充规则注册到独立的 `static/games/<game_id>_help.js`，在 `GAME_ASSETS` 中放在主脚本之前。保留其余脚本依赖和实际 Explain 入口。
+
+注册配置的 `rules` 为 `{zh: html, en: html}`。每次点击 Help 先退出本游戏 Explain，再调用 `obgOpenGameHelp(gameId, sources)`。`sources.zh`／`sources.en` 会覆盖相应静态规则，可以传 HTML、DOM 元素或返回它们的函数。`sources.references.zh`／`sources.references.en` 只在对应正文后追加当前公开参考。动态目录须在每次打开时读取，不使用开局快照，不包含对手秘密信息。
+
+共享模块从当前语言的 `h2`／`h3`／`h4` 生成章节，并过滤空章节，不要求两种语言章节数量相等。标题、中／英／Close 保持紧凑单行，章节栏固定，仅正文独立滚动。原规则含浅色卡片时，在本游戏 CSS 中为共享弹窗明确设置文字颜色；不要把游戏专属样式放入公共 CSS。
+
+`tests/help_layout.browser.cjs` 使用真实资源加载器及确定性公开视图验证全部注册游戏，不创建真实房间。运行方式与本次验收记录见 `designs/task185.md`。
 
 ## 3. Explain 配置
 

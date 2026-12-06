@@ -51,8 +51,9 @@ def _goal_bonus(view: Dict, me: Dict, card: Dict) -> float:
     counts = {kind: len(cards) for kind, cards in me["stacks"].items()}
     types = [kind for kind in card["types"] if kind in STACKS]
     bonus = 0.0
+    public_ids = {goal["id"] for goal in view["public_goals"]}
     goals = [view["goals"][goal_id] for goal_id in view["goals"]
-             if goal_id in view["public_goals"] or goal_id == view.get("goal")]
+             if goal_id in public_ids or goal_id == view.get("goal")]
     for goal in goals:
         kind = goal["kind"]
         if kind == "collector" and "possession" in types:
@@ -155,26 +156,30 @@ def _best_slot(view: Dict, me: Dict, require_affordable: bool = True) -> Optiona
 
 
 def _convert_action(view: Dict, me: Dict) -> Optional[Dict]:
+    """Turn a surplus symbol into one a wanted cost is still missing."""
     turn = view["turn"]
     pool = _pool_counts(view)
     wanted = Counter()
     for slot in turn["slots"]:
         if not slot["blocked"]:
             wanted.update(slot["need"])
+    missing = {symbol for symbol, count in wanted.items() if pool.get(symbol, 0) < count}
+    if not missing:
+        return None
     for ability in turn["abilities"]:
         if ability["kind"] != "convert" or ability["used"]:
             continue
         for option in ability["options"]:
             source, target = option["from"], option["to"]
-            if source == target or pool.get(source, 0) <= 0:
+            if source == target or target == "B" or target not in missing:
                 continue
-            if target == "B":
+            surplus = pool.get(source, 0) - wanted.get(source, 0)
+            if source == "B":
+                surplus = pool.get("B", 0) - 2
+            if surplus <= 0:
                 continue
-            if source == "B" and pool.get("B", 0) < 2:
-                continue
-            if wanted.get(target, 0) > pool.get(target, 0) or (source in ("L",) and pool.get("L", 0) >= 3):
-                return {"type": "convert", "step": view["step"], "card": ability["card"],
-                        "from": source, "to": target, "count": 1}
+            return {"type": "convert", "step": view["step"], "card": ability["card"],
+                    "from": source, "to": target, "count": 1}
     return None
 
 

@@ -97,21 +97,22 @@ R1 / R3 / R6 是**全局性缺失**（缺失率 98%–99%），不是个别游�
   gameId: "hanabi",
   title: { zh: "花火", en: "Hanabi" },
   basic: {
-    zh: { win: "...", turn: "...", key: "..." },   // R3 三句
-    en: { win: "...", turn: "...", key: "..." }
+    win: { zh: "完成游戏目标获胜。", en: "Complete the game goal to win." },
+    turn: { zh: "轮到你时执行一个合法行动。", en: "Take a legal action on your turn." },
+    key: { zh: "根据公开信息规划行动。", en: "Plan using the public information." }
   },
-  sections: [                                        // R5 / R6
-    { id: "basic",   zh: "基本规则", en: "Basics",   zhHtml: "...", enHtml: "..." },
-    { id: "cards",   zh: "卡牌",     en: "Cards",    zhHtml: "...", enHtml: "..." }
+  tabs: true,
+  sections: [
+    { id: "cards", label: { zh: "卡牌", en: "Cards" }, html: { zh: "<p>卡牌规则。</p>", en: "<p>Card rules.</p>" } }
   ]
 }
 ```
 
 行为：
 - 顶部渲染语言切换按钮（R1），状态存 `localStorage`，默认中文。
-- 章节数 >= 3 时顶部自动渲染 tab（R6）；章节少时平铺。
+- 包含基本规则在内的章节数 >= 3 时自动渲染 tab（R6）；`tabs: true` 可以让较少的章节也显示 tab。
 - 「基本规则」章节固定在最前，渲染 R3 的三句。
-- 统一弹窗结构，Esc 关闭。
+- 标题、中／英／Close 单行排列，章节栏不随正文滚动。仅正文滚动，切换章节归零正文滚动位置，关闭后返回入口焦点，Esc 关闭。
 
 **`obgCreateExplain(config)`**
 
@@ -363,3 +364,120 @@ python -m unittest tests.test_frontend_script_names tests.test_frontend_style_as
 - `tests/coup.browser.cjs` 通过，包含真实双浏览器收税、偷取、阻挡、换牌、质疑、失去影响力和刷新重连，另用后端生成的确定性公开状态覆盖各阶段、两种保留数量、10 金币强制政变、等待／旁观／出局、手牌隐私、禁用解释、目标高亮与确认、Cancel／Escape、滚动不误选与不跳页、长名三秒提示、双语 Help。四款 `tests/short_games_help.browser.cjs` 通过，覆盖四档宽度、固定 tabs、中英切换和 Close／Escape。
 - Coup 限定的 Help 合约 11 项、JS 与浏览器脚本语法、stub smoke 和 `git diff --check` 通过。完整 `tests.test_frontend_style_assets`／`tests.test_help_contract` 最终联跑 13 项通过，其中 1 项跳过；较早一轮曾遇到并行开发中的 `flower_fields` Explain 键 `take_bees` 无解释的瞬时失败，本任务未修改该游戏，外部更新后复验通过。UI-only，不运行后端逻辑或全仓测试。
 - 本次范围完成 DEV_GUIDE 的手机／桌面布局与相关交互检查，不宣称全项目、全平台全部通过。未实测实体 iOS／Android、Safari、Windows 字体或辅助技术；通用 `game_assets.browser.cjs` 本轮未重跑，沿用此前首页脚本白名单问题的记录。Room Control dock 与浮动提示的覆盖沿用既有允许行为。
+
+
+## 2026-12-06 Help 布局统一验收
+
+### 请求范围与结果
+
+- 修复德州扑克 Help／Explain 的初始化遗漏。给以下 48 款未分 Tab 的 Help 增加双语基本规则及完整章节；并修复共享弹窗和 6 款自定义弹窗的滚动与手机标题栏。
+- 标题、中／英／Close 单行排列，语言与关闭按钮右对齐。四档宽度实测标题栏高 37–41px；章节栏不随正文滚动，仅正文独立滚动，切换章节正文归零，长章节名不撑出弹窗。
+- 保留原有完整规则、计分表与实时公开参考，不用简短摘要替换原内容。打开 Help 先退出 Explain，Escape 优先关闭 Help，关闭后返回入口焦点；隐藏游戏面板时关闭迁移后的 Help。没有更改游戏规则、AI、服务端动作、Room Control 或真实房间数据。
+- 本轮验收基准为当时资源清单中的 157 款游戏。共享样式覆盖已使用共享 Help 的游戏；6 款自定义 Help 分别为诈赌巫师、拉斯维加斯、世界巡游·澳洲、战国时代、种豆：骰子游戏和女巫坩埚。
+
+### 修改文件清单
+
+共享文件：`static/games/shared_help.js`、`static/style.css`、`static/game_assets.js`、`static/index.html`。新增 `obgRegisterGameHelp(config)`／`obgOpenGameHelp(gameId, sources)`，在原有 Help／Explain API 上增加无损迁移和动态参考支持。相应 JS、CSS、manifest 与首页缓存版本已更新；本轮末次记录为 shared Help v7、首页 CSS app_v165、manifest v405。
+
+下表逐项列出 48 款迁移的主脚本、新增配置和已有设计文档；这些行之外的原游戏依赖不作替换。无专用规则文档的三款在本节记录，不新建独立设计文档。
+
+| 游戏 | 主脚本 | 新增 Help 配置 | 设计记录 |
+| --- | --- | --- | --- |
+| 宇航员（`the_crew`） | `static/games/the_crew.js` | `static/games/the_crew_help.js` | `designs/task139.md` |
+| 出神入画（`mind_the_lines`） | `static/games/mind_the_lines.js` | `static/games/mind_the_lines_help.js` | `designs/task132.md` |
+| 电力公司（`power_grid`） | `static/games/power_grid.js` | `static/games/power_grid_help.js` | `designs/task131.md` |
+| 王权骰铸（`dice_throne`） | `static/games/dice_throne.js` | `static/games/dice_throne_help.js` | `designs/task163.md` |
+| 布拉格天文钟（`orloj`） | `static/games/orloj.js` | `static/games/orloj_help.js` | `designs/125.md` |
+| 角斗士棋（`blokus`） | `static/games/blokus.js` | `static/games/blokus_help.js` | `designs/task11.md` |
+| 卡卡颂（`carcassonne`） | `static/games/carcassonne.js` | `static/games/carcassonne_help.js` | `designs/task36.md` |
+| 花砖物语（`azul`） | `static/games/azul.js` | `static/games/azul_help.js` | `designs/task42.md` |
+| 圣家族大教堂（`sagrada`） | `static/games/sagrada.js` | `static/games/sagrada_help.js` | `designs/task162.md` |
+| 伪装艺术（`fake_artist`） | `static/games/fake_artist.js` | `static/games/fake_artist_help.js` | `designs/task49.md` |
+| 环中物语（`things_in_rings`） | `static/games/things_in_rings.js` | `static/games/things_in_rings_help.js` | `designs/task54.md` |
+| 香料之路（`century_spice_road`） | `static/games/century_spice_road.js` | `static/games/century_spice_road_help.js` | `designs/task78.md` |
+| 截码战（`decrypto`） | `static/games/decrypto.js` | `static/games/decrypto_help.js` | `designs/task10.md` |
+| 电波同步（`wavelength`） | `static/games/wavelength.js` | `static/games/wavelength_help.js` | `designs/task67.md` |
+| 问非所答（`dumb_questions`） | `static/games/dumb_questions.js` | `static/games/dumb_questions_help.js` | `designs/task70.md` |
+| 瞎掰王（`nine_upper`） | `static/games/nine_upper.js` | `static/games/nine_upper_help.js` | 本节（`nine_upper`） |
+| 猜字解底（`word_decode`） | `static/games/word_decode.js` | `static/games/word_decode_help.js` | `designs/task41.md` |
+| 历史奇旅（`trekking_history`） | `static/games/trekking.js` | `static/games/trekking_history_help.js` | `designs/task8.md` |
+| 纸牌帮（`the_gang`） | `static/games/gang.js` | `static/games/the_gang_help.js` | `designs/task23.md` |
+| 盒中猫（`cat_in_box`） | `static/games/cat_in_box.js` | `static/games/cat_in_box_help.js` | `designs/task26.md` |
+| 得分沙拉（`point_salad`） | `static/games/point_salad.js` | `static/games/point_salad_help.js` | `designs/task22.md` |
+| 森森不息（`forest_shuffle`） | `static/games/forest_shuffle.js` | `static/games/forest_shuffle_help.js` | `designs/task59.md` |
+| 斯凯岛（`isle_of_skye`） | `static/games/isle_of_skye.js` | `static/games/isle_of_skye_help.js` | `designs/task60.md` |
+| 谁是牛头王（`six_nimmt`） | `static/games/six_nimmt.js` | `static/games/six_nimmt_help.js` | `designs/task28.md` |
+| 叛逆公主（`rebel_princess`） | `static/games/rebel_princess.js` | `static/games/rebel_princess_help.js` | `designs/task80.md` |
+| 掼蛋（`guandan`） | `static/games/guandan.js` | `static/games/guandan_help.js` | `designs/task68.md` |
+| 出包魔法师（`abraca_what`） | `static/games/abraca_what.js` | `static/games/abraca_what_help.js` | `designs/task7.md` |
+| 方鸟（`fang_niao`） | `static/games/fang_niao.js` | `static/games/fang_niao_help.js` | `designs/task30.md` |
+| 逻辑对决（`tagiron`） | `static/games/tagiron.js` | `static/games/tagiron_help.js` | `designs/task50.md` |
+| 达芬奇密码（`davinci_code`） | `static/games/davinci_code.js` | `static/games/davinci_code_help.js` | `designs/task61.md` |
+| 迷失代码（`lost_code`） | `static/games/lost_code.js` | `static/games/lost_code_help.js` | `designs/task65.md` |
+| 时空神探：巴黎 1920（`kronologic`） | `static/games/kronologic.js` | `static/games/kronologic_help.js` | `designs/task90.md` |
+| 快艇骰子（`yahtzee`） | `static/games/yahtzee.js` | `static/games/yahtzee_help.js` | `designs/task35.md` |
+| 伊斯坦堡（`istanbul`） | `static/games/istanbul.js` | `static/games/istanbul_help.js` | `designs/task44.md` |
+| 淘金热（`gold_rush`） | `static/games/gold_rush.js` | `static/games/gold_rush_help.js` | `designs/19.1.md` |
+| 巫师飞塔（`wandering_towers`） | `static/games/wandering_towers.js` | `static/games/wandering_towers_help.js` | `designs/task48.md` |
+| 马尼拉（`manila`） | `static/games/manila.js` | `static/games/manila_help.js` | `designs/task51.md` |
+| 毒药（`poison`） | `static/games/poison.js` | `static/games/poison_help.js` | `designs/task87.md` |
+| 翡翠骰骨（`emerald_skulls`） | `static/games/emerald_skulls.js` | `static/games/emerald_skulls_help.js` | `designs/task93.md` |
+| 鳗载而归（`wriggle_roulette`） | `static/games/wriggle_roulette.js` | `static/games/wriggle_roulette_help.js` | 本节（`wriggle_roulette`） |
+| 星际卡坦（`catan_starfarers`） | `static/games/catan_starfarers.js` | `static/games/catan_starfarers_help.js` | `designs/task94.md` |
+| 灵迹岛（`spirit_island`） | `static/games/spirit_island.js` | `static/games/spirit_island_help.js` | `designs/task105.md` |
+| 神秘小地（`terra_nova`） | `static/games/terra_nova.js` | `static/games/terra_nova_help.js` | `designs/task106.md` |
+| 塔克塔（`tacta`） | `static/games/tacta.js` | `static/games/tacta_help.js` | `designs/task84.md` |
+| 巨嘴鸟（`tucano`） | `static/games/tucano.js` | `static/games/tucano_help.js` | `designs/task75.md` |
+| 太阳神（`ra`） | `static/games/ra.js` | `static/games/ra_help.js` | `designs/task73.md` |
+| 方舟动物园（`ark_nova`） | `static/games/ark_nova.js` | `static/games/ark_nova_help.js` | `designs/task4.md` |
+| 词语雷达（`semantic_guess`） | `static/games/semantic_guess.js` | `static/games/semantic_guess_help.js` | 本节（`semantic_guess`） |
+
+其他游戏文件：
+
+| 范围 | 本次修改文件 | 设计记录 |
+| --- | --- | --- |
+| 德州扑克初始化 | `static/games/texas_holdem.js` | `designs/task39.md` |
+| 诈赌巫师自定义 Help | `static/games/cheaty_mages.js`、`static/cheaty_mages.css` | `designs/task115.md` |
+| 拉斯维加斯自定义 Help | `static/games/las_vegas.js`、`static/las_vegas.css` | `designs/task113.md` |
+| 世界巡游·澳洲自定义 Help | `static/games/boomerang_australia.js`、`static/boomerang_australia.css` | `designs/task104.md` |
+| 战国时代自定义 Help | `static/games/age_of_war.html`、`static/games/age_of_war.css` | `designs/task46.md` |
+| 种豆：骰子游戏自定义 Help | `static/games/bohnanza_dice.html`、`static/games/bohnanza_dice.css` | `designs/task89.md` |
+| 女巫坩埚自定义 Help | `static/games/witch_cauldron.js`、`static/games/witch_cauldron.css` | `designs/task188.md` |
+| 骰子王座浅色参考卡可读性 | `static/games/dice_throne.css` | `designs/task163.md` |
+| 神秘小地浅色参考卡可读性 | `static/games/terra_nova.css` | `designs/task106.md` |
+| Tucano 水果参考卡可读性 | `static/tucano.css` | `designs/task75.md` |
+| 方舟动物园图标参考布局 | `static/ark_nova.css` | `designs/task4.md` |
+
+测试文件：新增 `tests/help_layout.browser.cjs`、`tests/help_layout_fixtures.py`，扩展 `tests/shared_help.browser.cjs`、`tests/test_help_contract.py`。文档文件：本文件、`designs/help_explain_guide.md` 和表内列出的 52 份现有游戏设计文档。其他并行工作中的游戏逻辑、数据、文档和暂存状态保持不动。
+
+### 布局、交互与内容检查
+
+- Chrome 触摸上下文 320、390px，桌面上下文 1024、1440px；使用真实按需资源加载器，验证重复加载不重复执行依赖。每款游戏切换中英文、遍历全部章节并展开详情，检查标题栏高度、语言按钮位置、非空章节、弹窗边界、无横向溢出、正文滚动不带走标题和 tabs、章节切换归零。
+- 验证 Help 在 Explain 已开启时仍可点击，Help 不发送任何 `game:action`；验证 Close、Escape、回焦、关闭重开默认基本规则、隐藏面板关闭。共享专项覆盖中英章节数量不同、长标题、外侧点击、旧 Escape 拦截、动态参考重新打开后刷新。
+- 以确定性后端公开视图装载复杂参考内容，检查原有段落、列表、表格和折叠说明的保留；覆盖当前英雄、状态、种族、锤子、助手、水果、任务与本人公主等。没有创建或加入真实房间，没有发送游戏动作。
+- 人工复核 320、390、1024、1440px 的代表性截图及手机长参考内容；Tucano、骰子王座和神秘小地浅色参考卡补做文字对比度不低于 4.5 的检查。滚动时正文以外区域位置保持不变，未发现本次 Help 内文字重叠或弹窗超出视口。
+
+### 检查命令与结果
+
+本机 `PLAYWRIGHT_MODULE=/Users/minimax/.cache/obg-playwright/node_modules/playwright-core`，`ROOM_TEST_URL=http://127.0.0.1:8766`，服务已运行。浏览器脚本通过公开视图夹具检查 UI，不依赖修改用户房间。
+
+```sh
+PLAYWRIGHT_MODULE=/Users/minimax/.cache/obg-playwright/node_modules/playwright-core ROOM_TEST_URL=http://127.0.0.1:8766 HELP_TEST_OUTPUT=tmp/help-layout-final-pass node tests/help_layout.browser.cjs
+PLAYWRIGHT_MODULE=/Users/minimax/.cache/obg-playwright/node_modules/playwright-core ROOM_TEST_URL=http://127.0.0.1:8766 HELP_TEST_OUTPUT=tmp/help-layout-reference-final node tests/help_layout.browser.cjs dice_throne terra_nova tucano ark_nova
+PLAYWRIGHT_MODULE=/Users/minimax/.cache/obg-playwright/node_modules/playwright-core ROOM_TEST_URL=http://127.0.0.1:8766 node tests/shared_help.browser.cjs
+python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract tests.test_frontend_script_names
+git diff --check
+git diff --cached --check
+```
+
+- 全清单浏览器检查：157 款、16,080 组状态、1,813 次可自然滚动的正文检查，零失败。
+- 全清单通过后仅调整 Tucano 游戏专属文字颜色，并增加参考卡对比度断言；随后骰子王座、神秘小地、Tucano、方舟动物园定向复验 4 款、600 组状态、79 次自然滚动检查，零失败。
+- 共享 Help 浏览器专项 44／44 通过；前端样式、Help 合约与前端脚本命名 17 项通过。112 个相关 JavaScript 文件通过 `node --check`，包括新增配置、游戏主脚本和依赖、共享模块、manifest 与浏览器测试。Python 3.9 的 LibreSSL 环境警告不影响结果。
+- 截图与结果在忽略目录 `tmp/help-layout-final-pass/`、`tmp/help-layout-reference-final/`；日志为同名 `.log` 及 `tmp/help-shared-final.log`，不作为产品资源发布。
+- 此次为 UI／帮助内容改动，未运行游戏逻辑或完整 Python 套件。既有 `tests/game_assets.browser.cjs` 本轮未重跑，其旧首页脚本白名单的问题见此前记录；本次实际资源按需加载和重复加载由新增浏览器脚本覆盖。
+
+### 合规边界与未检查项
+
+本次请求涉及的 Help 布局、语言按钮位置、固定章节、手机标题高度、关闭交互、内容保留与资源加载，按 `DEV_GUIDE.md`、`designs/task40.md` 和 `designs/room_control.md` 完成上述范围检查，不宣称全项目或所有规范条款全面合规。
+
+原有精确动态目录中的部分技能、种族、锤子／助手、任务与公主说明仍为原始中／英文文本；两种语言均能访问这些参考，标题、基本规则及章节有双语版本，但本轮不是全量术语与规则翻译审计。未实测 Safari／Firefox、实体 iOS／Android／Windows、辅助技术，以及所有游戏的完整联机对局、重连和结算流程。未部署线上服务，未主动提交、暂存或创建分支；并行发生的提交不代表本任务执行了提交。

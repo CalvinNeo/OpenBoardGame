@@ -935,7 +935,14 @@
     }
   }
 
-  if (helpBtn) helpBtn.addEventListener("click", () => { setExplainMode(false); window.obgOpenGameHelp("terra_nova", { zh: helpHTML() }); });
+  if (helpBtn) helpBtn.addEventListener("click", () => {
+    setExplainMode(false);
+    const reference = `<h3>Live faction, income and reward reference</h3><p>Exact current-edition descriptions are shown in their original Chinese. Each faction includes both income tracks, starting resources and palace effects.</p>`
+      + Object.entries(directory("factions")).map(([id, def]) => factionHelpHTML(id, def)).join("")
+      + `<h3>Bonus tiles</h3>` + Object.values(directory("bonus_tiles")).map(def => `<p>${escape(nameOf(def))}: ${escape(bonusDescription(def))}</p>`).join("")
+      + `<h3>Town rewards</h3>` + Object.values(directory("town_tiles")).map(def => `<p>${escape(nameOf(def))}: ${escape(townDescription(def))}</p>`).join("");
+    window.obgOpenGameHelp("terra_nova", { zh: helpHTML(), references: { en: reference } });
+  });
   if (explainBtn) explainBtn.addEventListener("click", () => setExplainMode(!explainMode));
 
   function explanationTarget(target) {

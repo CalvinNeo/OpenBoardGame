@@ -1190,3 +1190,12 @@ git diff --check
 - 14 项前端样式 / Help / 全局脚本命名合约、改动 JS 的 `node --check`、`node scripts/smoke_load.cjs poison` 与 `git diff --check` 通过。UI-only 改动未运行游戏逻辑或全量单元测试。
 - `tests/game_assets.browser.cjs` 仍在第 50 行既有首页脚本白名单断言失败：断言只允许 `shared.js`，而基线首页已有 `shared_help.js` 和 `shared_effects.js`。不为本次游戏 UI 修改该无关断言，Poison 自己的真实浏览器懒加载检查通过。
 - 本次紧凑布局与交互按 DEV_GUIDE 验证；不宣称全项目或完整规范验收通过。Poison 原有英文单页 Help 尚未迁移到共享双语 / 页签组件，保留为既有缺口。本次未检查实体 iOS / Android / Windows 字体，也未进行真实多客户端房间、断线重连、存档恢复或全游戏端到端回归。
+
+
+## 2026-12-06 Help 布局统一
+
+为原先未分 Tab 的 Help 增加双语三句基本规则，并按原有完整规则标题拆分章节；通过独立 `_help.js` 注册到共享 Help，保留原来的 Explain、tooltip 和按需加载依赖。
+
+标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
+
+本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。

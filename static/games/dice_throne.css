@@ -333,6 +333,8 @@
 .dt-rule-section > summary { padding: 12px 0 5px; color: #755930; font-size: 13px; font-weight: 600; cursor: pointer; }
 .dt-legend-item p { margin-bottom: 0; font-size: 12px; }
 .dt-rule-ability { margin: 8px 0; padding: 10px 12px; background: #f5f2e7; border-radius: 7px; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.obg-help-dialog[data-obg-help-game="dice_throne"] :is(.dt-legend > div, .dt-legend > p, .dt-rule-ability, .dt-reference-face) { color: #293039; }
+.obg-help-dialog[data-obg-help-game="dice_throne"] .dt-rule-section > summary { color: #e8c78f; }
 .dice-throne-shell.dt-explaining [data-dt-explain] { outline: 2px dashed #c18e33; outline-offset: 2px; cursor: help; }
 body.dt-needs-action #roomControlsPanel.collapsed, body.dt-needs-action.room-controls-drawer-closed #roomControlsPanel .collapse-btn { border-color: #bb4b3a; box-shadow: inset 0 0 0 1px #bb4b3a, 0 0 0 2px #bb4b3a22; }
 body.dt-needs-action #roomControlsPanel.collapsed .collapse-btn { color: #a83227; border-color: #bb4b3a; }

@@ -6961,7 +6961,7 @@ register_game(
     GameDefinition(
         game_id=DnupGame.game_id,
         name="dnup",
-        name_zh="dnup",
+        name_zh="翻转牌组",
         min_players=DnupGame.min_players,
         max_players=DnupGame.max_players,
         turn_mode="turn",

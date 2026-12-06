@@ -919,9 +919,19 @@ function showTucanoHelp() {
   });
   reference.append(summary, fruits);
   tucanoHelpContent.appendChild(reference);
+  const chineseReference = reference.cloneNode(true);
+  chineseReference.querySelector("summary").textContent = "水果完整计分表";
+  chineseReference.querySelectorAll(".tucano-help-fruits p").forEach((row) => {
+    row.textContent = row.textContent.replace("Most +", "独占最多时每张 +").replace("/card · else -", " 分，否则每张 −").replace("/card", " 分");
+  });
+  const chineseHeading = document.createElement("h3");
+  chineseHeading.textContent = "本局水果参考";
   exitTucanoExplainMode();
   hideTucanoTooltip();
-  window.obgOpenGameHelp("tucano", { en: tucanoHelpContent.innerHTML });
+  window.obgOpenGameHelp("tucano", {
+    en: tucanoHelpContent.innerHTML,
+    references: { zh: chineseHeading.outerHTML + chineseReference.outerHTML }
+  });
 }
 
 function openTucanoModal(modal) {

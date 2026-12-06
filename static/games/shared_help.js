@@ -42,6 +42,15 @@
   };
   const ui = () => UI[lang];
 
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const dialog = event.target.closest?.("dialog.obg-help-dialog[open]");
+    if (!dialog || event.target.closest("#roomControlsLayer")) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    dialog.close();
+  }, true);
+
   /* ------------------------------------------------------------------ *
    * Help dialog
    * ------------------------------------------------------------------ */
@@ -69,7 +78,7 @@
         } else if (node.nodeType === Node.ELEMENT_NODE && node.matches("h2, h3, h4")) {
           section = { label: node.textContent.trim(), html: "" };
           entries.push(section);
-        } else if (node.nodeType === Node.ELEMENT_NODE && node.matches("p") && node.firstElementChild?.matches("strong, b") && node.firstChild === node.firstElementChild) {
+        } else if (node.nodeType === Node.ELEMENT_NODE && node.matches("p") && node.firstElementChild?.matches("strong, b") && node.firstChild === node.firstElementChild && node.firstElementChild.textContent.trim().length <= 40) {
           section = { label: node.firstElementChild.textContent.trim().replace(/[.:：。]$/, ""), html: node.outerHTML };
           entries.push(section);
         } else {
@@ -277,7 +286,16 @@
       const widget = obgCreateHelp({
         ...config,
         tabs: true,
-        html: () => ({ ...config.rules, ...gameHelpSources.get(gameId) })
+        html: () => {
+          const sources = gameHelpSources.get(gameId) || {};
+          const toHTML = (source) => {
+            const content = typeof source === "function" ? source() : source;
+            return content?.outerHTML || content || "";
+          };
+          return Object.fromEntries(["zh", "en"].map((language) => [language,
+            () => toHTML(sources[language] ?? config.rules?.[language]) + toHTML(sources.references?.[language])
+          ]));
+        }
       });
       gameHelpWidgets.set(gameId, widget);
       const panelId = typeof GAME_ASSETS !== "undefined" ? GAME_ASSETS[gameId]?.panel : null;

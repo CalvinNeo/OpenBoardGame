@@ -43,3 +43,12 @@
 - 复用现有 `/api/games` 的 `has_strategic_ai` 与 Select Game 的 🤖 展示，将 Abraca What 和漏标的 Six Nimmt 加入 `game/ai_metadata.py`，并补齐 Isle of Skye、Moshimo Yusha、Spirit Island、Tacta、Turing Machine 已有的内置估值/推断策略。随机、首个合法行动和简单固定阈值 Bot 仍不标记。
 - `tests/test_abraca_what_ai.py` 覆盖组合概率、重复施法条件、策略选择、隐藏牌置换不变性和 2–5 人完整对局；`tests/test_ai_metadata.py` 防止专用策略模块漏标；`tests/game_ai_catalog.browser.cjs` 检查 320/390/1024/1440px 下目录标记、无障碍名称、布局和筛选/选游戏交互，以及真人与 Bot 的联机行动、暗牌隔离和重连。
 - 验证：相关 Python 测试与上述四种宽度的 Chrome 自动化均通过，并人工复核 320px/1440px 截图；未进行 iOS/Windows 真机验证。额外对比 48 局轮换座位的固定种子对局，面对仅按成功概率和固定停手阈值决策的基线 Bot，2/3/4/5 人局各 12 局的胜局份额分别为 10/10/4/6（共享胜利按人数平分）；该小样本仅作策略冒烟检查，不代表可靠胜率。
+
+
+## 2026-12-06 Help 布局统一
+
+为原先未分 Tab 的 Help 增加双语三句基本规则，并按原有完整规则标题拆分章节；通过独立 `_help.js` 注册到共享 Help，保留原来的 Explain、tooltip 和按需加载依赖。
+
+标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
+
+本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。
