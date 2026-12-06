@@ -593,6 +593,20 @@ def dice_count(state: Dict, player_id: str) -> int:
     return max(0, min(count, DICE_COUNT))
 
 
+def dice_breakdown(state: Dict, player_id: str) -> Dict:
+    """Why the next roll is the size it is, so the table can say it out loud."""
+    player = state["players"][player_id]
+    cap = _reserve_cap(state)
+    return {
+        "slots": max(0, cap - len(player["reserve"])),
+        "cap": cap,
+        "goal_cap": len(player["goals"]),
+        "first_turn": state["turn"] == 1,
+        "penalty": int(player.get("dice_penalty", 0)),
+        "count": dice_count(state, player_id),
+    }
+
+
 def _draw_kitten(state: Dict, color: str) -> Optional[str]:
     pile = state["kitten_piles"][color]
     if not pile:
@@ -1477,6 +1491,7 @@ class EntropyCatsGame:
             "last_result": state["last_result"],
             "turn_flags": dict(state["turn_flags"]),
             "dice_count": dice_count(state, _current_player(state)) if _current_player(state) else 0,
+            "dice_breakdown": dice_breakdown(state, _current_player(state)) if _current_player(state) else None,
             "paw_count": len(_paw_cells(state)),
             "paw_limit": PAW_LIMIT,
             "reserve_cap": _reserve_cap(state),
@@ -1560,6 +1575,7 @@ __all__ = [
     "build_item_cards",
     "build_kitten_cards",
     "cell_face",
+    "dice_breakdown",
     "dice_count",
     "goal_dir",
     "goal_level",

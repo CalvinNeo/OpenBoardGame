@@ -6955,7 +6955,9 @@ register_game(
     )
 )
 
+from game.turn_the_tide import TurnTheTideGame, ACTION_SCHEMA as TURN_THE_TIDE_ACTION_SCHEMA, CONFIG_SCHEMA as TURN_THE_TIDE_CONFIG_SCHEMA
 from game.dnup import DnupGame, ACTION_SCHEMA as DNUP_ACTION_SCHEMA, CONFIG_SCHEMA as DNUP_CONFIG_SCHEMA
+from game.isle_of_cats import IsleOfCatsGame, ACTION_SCHEMA as ISLE_OF_CATS_ACTION_SCHEMA, CONFIG_SCHEMA as ISLE_OF_CATS_CONFIG_SCHEMA
 
 register_game(
     GameDefinition(
@@ -6970,5 +6972,37 @@ register_game(
         module=DnupGame,
         serialize=DnupGame.serialize,
         deserialize=DnupGame.deserialize,
+    )
+)
+
+register_game(
+    GameDefinition(
+        game_id=TurnTheTideGame.game_id,
+        name="Turn the Tide",
+        name_zh="洪水警报",
+        min_players=TurnTheTideGame.min_players,
+        max_players=TurnTheTideGame.max_players,
+        turn_mode="simultaneous",
+        action_schema=TURN_THE_TIDE_ACTION_SCHEMA,
+        config_schema=TURN_THE_TIDE_CONFIG_SCHEMA,
+        module=TurnTheTideGame,
+        serialize=TurnTheTideGame.serialize,
+        deserialize=TurnTheTideGame.deserialize,
+    )
+)
+
+register_game(
+    GameDefinition(
+        game_id=IsleOfCatsGame.game_id,
+        name="The Isle of Cats",
+        name_zh="猫岛奇缘",
+        min_players=IsleOfCatsGame.min_players,
+        max_players=IsleOfCatsGame.max_players,
+        turn_mode="turn",
+        action_schema=ISLE_OF_CATS_ACTION_SCHEMA,
+        config_schema=ISLE_OF_CATS_CONFIG_SCHEMA,
+        module=IsleOfCatsGame,
+        serialize=IsleOfCatsGame.serialize,
+        deserialize=IsleOfCatsGame.deserialize,
     )
 )

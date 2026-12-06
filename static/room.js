@@ -1797,6 +1797,9 @@ const GAME_WEIGHT = {
   dadada: 1.10,
   // BGG averageweight for dnup (2026, Space Cowboys / asmodee).
   dnup: 1.33,
+  // BGG averageweight for Turn the Tide (1997, Stefan Dorra).
+  turn_the_tide: 1.52,
+  isle_of_cats: 2.37,
 };
 
 function getGameWeight(gameId) {
@@ -3548,6 +3551,7 @@ function resetRoomState() {
   if (typeof updatePonziSchemeConfigRow === "function") updatePonziSchemeConfigRow();
   if (typeof updateCryptidConfigRow === "function") updateCryptidConfigRow();
   if (typeof updateBoomerangAustraliaConfigUI === "function") updateBoomerangAustraliaConfigUI();
+  if (typeof updateTurnTheTideConfigUI === "function") updateTurnTheTideConfigUI();
   if (typeof updateInAGroveConfigRow === "function") updateInAGroveConfigRow();
   if (typeof updateWordSyncConfigRow === "function") updateWordSyncConfigRow();
   if (typeof updateYahtzeeConfigRow === "function") updateYahtzeeConfigRow();

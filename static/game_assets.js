@@ -1,8 +1,8 @@
 // Game assets are fetched only when entering that game. Keep URLs versioned when assets change.
 const GAME_ASSETS = {
   "cv_life": {
-    "scripts": ["/static/games/cv_life.js?v=2"],
-    "styles": ["/static/games/cv_life.css?v=1"],
+    "scripts": ["/static/games/cv_life.js?v=3"],
+    "styles": ["/static/games/cv_life.css?v=2"],
     "markup": "/static/games/cv_life.html?v=1",
     "panel": "cvLifePanel",
     "panelTitle": "📄 人生履历",
@@ -53,9 +53,9 @@ const GAME_ASSETS = {
     "panel": "coupPanel", "panelTitle": "政变", "header": "showCoupHeaderActions"
   },
   "heat": {
-    "scripts": ["/static/games/heat.js?v=1"],
-    "styles": ["/static/games/heat.css?v=1"],
-    "markup": "/static/games/heat.html?v=1",
+    "scripts": ["/static/games/heat.js?v=4"],
+    "styles": ["/static/games/heat.css?v=4"],
+    "markup": "/static/games/heat.html?v=4",
     "panel": "heatPanel",
     "panelTitle": "🏎️ 热力狂飙 · HEAT",
     "header": "showHeatHeaderActions"
@@ -334,6 +334,14 @@ const GAME_ASSETS = {
     "panel": "dnupPanel",
     "panelTitle": "🔄 dnup",
     "header": "showDnupHeaderActions"
+  },
+  "turn_the_tide": {
+    "scripts": ["/static/games/turn_the_tide.js?v=2"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/turn_the_tide.css?v=5"],
+    "markup": "/static/games/turn_the_tide.html?v=1",
+    "panel": "turnTheTidePanel",
+    "panelTitle": "🌊 洪水警报",
+    "header": "showTurnTheTideHeaderActions"
   },
   "orloj": {
     "scripts": [
@@ -1552,6 +1560,14 @@ const GAME_ASSETS = {
     "panel": "balatroPanel",
     "panelTitle": "🃏 Balatro",
     "header": "showBalatroHeaderActions"
+  },
+  "isle_of_cats": {
+    "scripts": ["/static/games/isle_of_cats.js?v=1"],
+    "styles": ["/static/games/isle_of_cats.css?v=1"],
+    "markup": "/static/games/isle_of_cats.html?v=1",
+    "panel": "isleOfCatsPanel",
+    "panelTitle": "🐈 猫岛奇缘 · The Isle of Cats",
+    "header": "showIsleOfCatsHeaderActions"
   },
   "for_northwood": {
     "scripts": ["/static/games/for_northwood.js?v=3"],

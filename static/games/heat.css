@@ -20,24 +20,34 @@
 .heat-corner-chip.next { border-color: var(--heat-accent); color: var(--heat-accent); background: #fff5f4; }
 .heat-state { margin-left: auto; font-weight: 700; text-align: right; }
 .heat-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: start; }
-.heat-board { background: #2c4a3a; border-radius: 12px; padding: 4px; }
+.heat-board { border-radius: 12px; padding: 4px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); background: repeating-linear-gradient(35deg, rgba(255, 255, 255, .04) 0 3.5%, rgba(255, 255, 255, 0) 3.5% 7%), radial-gradient(ellipse at center, #37644c 0%, #264736 100%); }
 .heat-board svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px); touch-action: manipulation; }
 .heat-board-bg { fill: #2c4a3a; }
-.heat-track { fill: #3d4249; stroke: #f4f6f8; stroke-width: 5; stroke-linejoin: round; }
-.heat-sep { stroke: rgba(255, 255, 255, .55); stroke-width: 2; }
-.heat-raceline { fill: none; stroke: rgba(255, 255, 255, .85); stroke-width: 3; stroke-dasharray: 12 10; }
-.heat-finish { stroke: #fff; stroke-width: 10; }
-.heat-finish-dash { stroke: #111; stroke-width: 10; stroke-dasharray: 10 10; }
-.heat-corner { stroke: #e2483d; stroke-width: 8; }
-.heat-sign { fill: #fff; stroke: #e2483d; stroke-width: 4; }
+.heat-track-shadow { fill: rgba(0, 0, 0, .3); stroke: rgba(0, 0, 0, .3); stroke-width: 10; stroke-linejoin: round; }
+.heat-track { fill: url(#heatAsphalt); stroke: #f4f6f8; stroke-width: 5; stroke-linejoin: round; }
+.heat-brake { fill: rgba(255, 196, 61, .24); stroke: none; pointer-events: none; }
+.heat-sep { stroke: rgba(255, 255, 255, .72); stroke-width: 2.4; }
+.heat-raceline { fill: none; stroke: rgba(255, 255, 255, .9); stroke-width: 3; stroke-dasharray: 12 10; }
+.heat-arrow { fill: none; stroke: rgba(255, 255, 255, .8); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.heat-finish { stroke: #fff; stroke-width: 9; }
+.heat-finish-alt { stroke: #111; stroke-dasharray: 9 9; }
+.heat-corner { stroke: #e2483d; stroke-width: 9; }
+.heat-corner-dash { stroke: #fff; stroke-width: 9; stroke-dasharray: 9 9; }
+.heat-sign { fill: #fff; stroke: #e2483d; stroke-width: 4; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); }
 .heat-sign-text { fill: #1f2933; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+.heat-sign-ring { fill: none; stroke: #ffd166; stroke-width: 4; transform-box: fill-box; transform-origin: center; animation: heat-pulse 1.6s ease-in-out infinite; }
 .heat-sign-warn .heat-sign { fill: #e2483d; }
 .heat-sign-warn .heat-sign-text { fill: #fff; }
-.heat-grid { fill: rgba(255, 255, 255, .7); font-weight: 700; text-anchor: middle; dominant-baseline: central; }
-.heat-ghost { fill: rgba(255, 255, 255, .22); stroke: #fff; stroke-width: 3; stroke-dasharray: 6 5; }
-.heat-car { cursor: pointer; }
+.heat-grid { fill: rgba(255, 255, 255, .75); font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.heat-path { fill: none; stroke: rgba(255, 209, 102, .95); stroke-width: 4; stroke-dasharray: 5 9; stroke-linecap: round; pointer-events: none; }
+.heat-ghost { fill: rgba(255, 209, 102, .25); stroke: #ffd166; stroke-width: 3; stroke-dasharray: 6 5; pointer-events: none; }
+.heat-space { fill: transparent; cursor: pointer; }
+.heat-car { cursor: pointer; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .55)); }
 .heat-car-done { opacity: .55; }
-.heat-car-mine { filter: drop-shadow(0 0 5px rgba(255, 255, 255, .95)); }
+.heat-car-mine { filter: drop-shadow(0 0 4px rgba(255, 255, 255, .95)) drop-shadow(0 2px 2px rgba(0, 0, 0, .55)); }
+.heat-car-pulse { fill: none; stroke: #fff; stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: heat-pulse 1.6s ease-in-out infinite; }
+@keyframes heat-pulse { 0%, 100% { transform: scale(1); opacity: .95; } 50% { transform: scale(1.3); opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .heat-sign-ring, .heat-car-pulse { animation: none; } }
 .heat-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .heat-racers { display: grid; gap: 4px; }
 .heat-racer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--heat-line); border-radius: 8px; background: var(--heat-surface); font-size: 13px; }

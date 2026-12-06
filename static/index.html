@@ -697,6 +697,7 @@
                     <option value="bubble_shooter">Bubble Shooter · 泡泡龙</option>
                     <option value="factory_funner">Factory Funner · 工厂乐翻天 🤖</option>
                     <option value="for_northwood">For Northwood! · 为了北境森林</option>
+                    <option value="isle_of_cats">The Isle of Cats · 猫岛奇缘 🤖</option>
                     <option value="town77">Town 77 · 七彩小镇</option>
                     <option value="sea_salt_paper">Sea Salt &amp; Paper · 海盐折纸</option>
                     <option value="coup">Coup · 政变</option>
@@ -1232,6 +1233,7 @@
                     </div>
                     <div class="hint" data-kronologic-copy="config_hint">原创兼容案件；不包含商业版案件。</div>
                   </div>
+                  <div class="game-config-card hidden" id="turnTheTideConfigBox" aria-hidden="true"></div>
                 </div>
                 <div id="roomActionStatus" class="room-feedback" role="status" aria-live="polite"></div>
                 <div class="room-players-header">
@@ -1292,6 +1294,7 @@
             </div>
             <div class="panel-header-actions" id="balatroHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="forNorthwoodHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="isleOfCatsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="town77HeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="seaSaltPaperHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="coupHeaderActions" style="display: none;"></div>
@@ -1604,6 +1607,7 @@
             <div class="panel-header-actions" id="burgundyHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="semanticGuessHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="dareWordsHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="turnTheTideHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="coltExpressHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="dndStarterSetHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="moshimoYushaHeaderActions" style="display: none;"></div>
@@ -1863,6 +1867,7 @@
             <div id="factoryFunnerPanel" class="hidden"></div>
             <div id="balatroPanel" class="hidden"></div>
             <div id="forNorthwoodPanel" class="hidden"></div>
+            <div id="isleOfCatsPanel" class="hidden"></div>
             <div id="town77Panel" class="hidden"></div>
             <div id="seaSaltPaperPanel" class="hidden"></div>
             <div id="coupPanel" class="hidden"></div>
@@ -1872,6 +1877,7 @@
             <div id="flowerFieldsPanel" class="hidden"></div>
             <div id="harmoniesPanel" class="hidden"></div>
             <div id="castleComboPanel" class="hidden"></div>
+            <div id="turnTheTidePanel" class="hidden"></div>
             <div id="pandemicPanel" class="hidden"></div>
             <div id="cockroachPokerPanel" class="hidden"></div>
             <div id="marrakechPanel" class="hidden"></div>
@@ -1932,7 +1938,7 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=406" defer></script>
+  <script src="/static/game_assets.js?v=416" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
   <script src="/static/games/shared.js?v=app_v54" defer></script>

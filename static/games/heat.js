@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   const GAME_ID = "heat";
-  const TRACKS_URL = "/static/heat/tracks.json?v=1";
+  const TRACKS_URL = "/static/heat/tracks.json?v=2";
   const DEFAULT_LAPS = { usa: 2, france: 2, great_britain: 2, italy: 1 };
   const COLORS = [
     { fill: "#d9483b", stroke: "#ffffff" },
@@ -45,8 +45,8 @@
         id: "corners",
         label: { zh: "弯道与打滑", en: "Corners and spin-outs" },
         html: {
-          zh: "<p>赛道上的红色弯道线旁标有限速数字。本轮只要越过任何一条弯道线，就要用本轮总速度 Speed(🏎️) 与该弯道的限速比较，每超出 1 点支付 1 张 Heat(🔥)。一步越过多个弯道时按先后顺序逐个支付。</p><p>引擎里的 Heat(🔥) 不够支付时就会打滑：付掉引擎里所有的 Heat(🔥)，把车放回造成打滑的那条弯道线之前的第一个空位，挡位降到一挡，并从公共储备拿 1 张 Stress(⚠️) 加入手牌（三挡或四挡时拿 2 张）。</p><p>冲过终点线之后的弯道不再检查限速。Slipstream(💨) 不能用来冲线，也不能在冲线之后使用。</p><p>车不会互相阻挡通行，但如果要停的那一格两个车位都被占，就退到后面第一个有空位的格子。Slipstream(💨) 是移动结束后停在别的车旁边或正后方时，可以再前进 2 格，它不增加速度。</p>",
-          en: "<p>Each red corner line on the track shows a speed limit. If you crossed any corner line this round, compare your total Speed(🏎️) with that limit and pay 1 Heat(🔥) for every point above it. When one move crosses several corners, pay for them in the order you crossed them.</p><p>If the engine does not hold enough Heat(🔥), you spin out: pay all the Heat(🔥) you have, put the car back on the first free space before the corner line that caused it, drop to first gear, and take 1 Stress(⚠️) from the reserve into your hand (2 in third or fourth gear).</p><p>Corners after the finish line are ignored. Slipstream(💨) can never cross the finish line and cannot be used after you have finished.</p><p>Cars never block your way, but if both spots of the space where you would stop are taken, you stop on the first free space behind them. Slipstream(💨) lets you move 2 extra spaces when you end next to or right behind another car, and it does not add to your speed.</p>",
+          zh: "<p>赛道上的红色弯道线旁标有限速数字。本轮只要越过任何一条弯道线，就要用本轮总速度 Speed(🏎️) 与该弯道的限速比较，每超出 1 点支付 1 张 Heat(🔥)。一步越过多个弯道时按先后顺序逐个支付。</p><p>引擎里的 Heat(🔥) 不够支付时就会打滑：付掉引擎里所有的 Heat(🔥)，把车放回造成打滑的那条弯道线之前的第一个空位，挡位降到一挡，并从公共储备拿 1 张 Stress(⚠️) 加入手牌（三挡或四挡时拿 2 张）。</p><p>冲过终点线之后的弯道不再检查限速。Slipstream(💨) 不能用来冲线，也不能在冲线之后使用。</p><p>车不会互相阻挡通行，但如果要停的那一格两个车位都被占，就退到后面第一个有空位的格子。Slipstream(💨) 是移动结束后停在别的车旁边或正后方时，可以再前进 2 格，它不增加速度。</p><p>赛道图上每个弯道线之前的四格标为黄色刹车区，点击任意格子可以查看它离下一个弯道还有几步。</p>",
+          en: "<p>Each red corner line on the track shows a speed limit. If you crossed any corner line this round, compare your total Speed(🏎️) with that limit and pay 1 Heat(🔥) for every point above it. When one move crosses several corners, pay for them in the order you crossed them.</p><p>If the engine does not hold enough Heat(🔥), you spin out: pay all the Heat(🔥) you have, put the car back on the first free space before the corner line that caused it, drop to first gear, and take 1 Stress(⚠️) from the reserve into your hand (2 in third or fourth gear).</p><p>Corners after the finish line are ignored. Slipstream(💨) can never cross the finish line and cannot be used after you have finished.</p><p>Cars never block your way, but if both spots of the space where you would stop are taken, you stop on the first free space behind them. Slipstream(💨) lets you move 2 extra spaces when you end next to or right behind another car, and it does not add to your speed.</p><p>On the track the four spaces before each corner line are tinted as the braking zone, and tapping a space shows how many steps it is from the next corner.</p>",
         },
       },
       {
@@ -85,6 +85,7 @@
     next_round: { zh: "确认看过本轮结算。全员点击后才会开始下一轮。", en: "Acknowledge this round. The next round starts only after every player clicks." },
     confirm_end: { zh: "确认最终排名。所有人确认后，Room Control 才会开放 Play Again。", en: "Confirm the final standings. Room Control enables Play Again only after everyone confirms." },
     dock_toggle: { zh: "收起或展开这块操作区，方便查看赛道。", en: "Collapse or expand this panel so the track stays visible." },
+    board: { zh: "赛道图。白色虚线是赛车线，红色线是弯道线，旁边圆牌是限速(🚦)，弯道线之前的四格是黄色刹车区，格子旗是起终点线。点击任意格子可以查看它离下一个弯道还有几步。", en: "The track. The dashed white line is the race line, red lines are corner lines with their speed limit(🚦) on the round sign, the four spaces before a corner line are the yellow braking zone, and the chequered band is the start and finish line. Tap any space to see how many steps it is from the next corner." },
     log: { zh: "历轮记录：每轮每辆车的速度、前进格数以及是否打滑或完赛。", en: "Round history: each car's speed, spaces moved, spin-outs and finishes." },
   };
 
@@ -353,6 +354,22 @@
       byId("State").textContent = stateText();
     }
 
+    function spaceTip(index) {
+      const count = view.track.space_count;
+      let best = null;
+      let bestDistance = Infinity;
+      view.track.corners.forEach((corner) => {
+        const distance = (corner.after - index + count) % count;
+        if (distance < bestDistance) { bestDistance = distance; best = corner; }
+      });
+      let text = "Space " + (index + 1) + " of " + count;
+      if (best) {
+        text += bestDistance === 0 ? " · last space before 🚦" + best.limit : " · " + (bestDistance + 1) + " steps to cross 🚦" + best.limit;
+        if (bestDistance < 4) text += " · braking zone";
+      }
+      return text;
+    }
+
     function renderBoard() {
       const svg = byId("Board");
       if (!svg) return;
@@ -364,22 +381,44 @@
       const track = view.track;
       const count = track.space_count;
       const [x0, y0, x1, y1] = geo.bounds;
-      const pad = 58;
+      const pad = 62;
       const box = [x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2];
       const scale = (svg.clientWidth || 640) / box[2];
       const carRadius = clamp(9 / scale, 13, 30);
-      const signRadius = clamp(11 / scale, 22, 56);
+      const signRadius = clamp(12 / scale, 24, 58);
       const player = me();
       const plan = currentPlan();
       const preview = plan && !plan.cluttered && plan.ids.length ? previewPlan(player, plan) : null;
-      const parts = [];
-      parts.push('<rect class="heat-board-bg" x="' + box[0] + '" y="' + box[1] + '" width="' + box[2] + '" height="' + box[3] + '" rx="26"/>');
-      parts.push('<path class="heat-track" d="' + geo.spaces.map((space) => pathOf(space.quad)).join(" ") + '"/>');
-      parts.push(geo.spaces.map((space) => '<line class="heat-sep" x1="' + space.line[0][0] + '" y1="' + space.line[0][1] + '" x2="' + space.line[1][0] + '" y2="' + space.line[1][1] + '"/>').join(""));
-      parts.push('<path class="heat-raceline" d="' + geo.racePoints.map((point, index) => (index ? "L" : "M") + point[0].toFixed(1) + "," + point[1].toFixed(1)).join(" ") + 'Z"/>');
-      const finish = geo.spaces[0].line;
+      const next = player && !player.finished ? nextCorner(player) : null;
       const lineAttrs = (line) => 'x1="' + line[0][0] + '" y1="' + line[0][1] + '" x2="' + line[1][0] + '" y2="' + line[1][1] + '"';
-      parts.push('<line class="heat-finish" ' + lineAttrs(finish) + '/><line class="heat-finish-dash" ' + lineAttrs(finish) + "/>");
+      const surface = geo.spaces.map((space) => pathOf(space.quad)).join(" ");
+      const parts = [];
+      // The grass is painted on the container in CSS so it also covers the letterbox area.
+      parts.push('<defs><linearGradient id="heatAsphalt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b515a"/><stop offset="1" stop-color="#393e46"/></linearGradient></defs>');
+      parts.push('<path class="heat-track-shadow" d="' + surface + '" transform="translate(0 7)"/>');
+      parts.push('<path class="heat-track" d="' + surface + '"/>');
+      track.corners.forEach((corner) => {
+        for (let back = 0; back < 4; back += 1) {
+          parts.push('<path class="heat-brake" d="' + pathOf(geo.spaces[(corner.after - back + count) % count].quad) + '"/>');
+        }
+      });
+      parts.push(geo.spaces.map((space) => '<line class="heat-sep" ' + lineAttrs(space.line) + "/>").join(""));
+      parts.push('<path class="heat-raceline" d="' + geo.racePoints.map((point, index) => (index ? "L" : "M") + point[0].toFixed(1) + "," + point[1].toFixed(1)).join(" ") + 'Z"/>');
+      [0, 1].forEach((index) => {
+        const space = geo.spaces[index];
+        const ahead = geo.spaces[(index + 1) % count].center;
+        const angle = Math.atan2(ahead[1] - space.center[1], ahead[0] - space.center[0]) * 180 / Math.PI;
+        const size = carRadius * 0.8;
+        parts.push('<path class="heat-arrow" d="M' + (-size * 0.5).toFixed(1) + "," + (-size).toFixed(1) + " L" + (size * 0.5).toFixed(1) + ",0 L" + (-size * 0.5).toFixed(1) + "," + size.toFixed(1) + '" transform="translate(' + space.center[0].toFixed(1) + "," + space.center[1].toFixed(1) + ") rotate(" + angle.toFixed(1) + ')"/>');
+      });
+      const finish = geo.spaces[0].line;
+      const from = geo.spaces[count - 1].center;
+      const to = geo.spaces[0].center;
+      const run = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+      const ox = ((to[0] - from[0]) / run) * 5;
+      const oy = ((to[1] - from[1]) / run) * 5;
+      const band = (dx, dy, cls) => '<line class="heat-finish ' + cls + '" x1="' + (finish[0][0] + dx).toFixed(1) + '" y1="' + (finish[0][1] + dy).toFixed(1) + '" x2="' + (finish[1][0] + dx).toFixed(1) + '" y2="' + (finish[1][1] + dy).toFixed(1) + '"/>';
+      parts.push(band(-ox, -oy, "") + band(ox, oy, "heat-finish-alt"));
       track.corners.forEach((corner) => {
         const line = geo.spaces[(corner.after + 1) % count].line;
         const mid = [(line[0][0] + line[1][0]) / 2, (line[0][1] + line[1][1]) / 2];
@@ -389,26 +428,40 @@
         const away = Math.hypot(mid[0] + nx * 20 - geo.center[0], mid[1] + ny * 20 - geo.center[1]) >= Math.hypot(mid[0] - nx * 20 - geo.center[0], mid[1] - ny * 20 - geo.center[1]) ? 1 : -1;
         nx *= away;
         ny *= away;
-        const offset = length / 2 + signRadius + 8;
+        const offset = length / 2 + signRadius + 10;
+        const cx = (mid[0] + nx * offset).toFixed(1);
+        const cy = (mid[1] + ny * offset).toFixed(1);
         const warn = preview && preview.spin && preview.path.crossed.includes(corner.limit);
-        parts.push('<line class="heat-corner" ' + lineAttrs(line) + "/>");
-        parts.push('<g class="' + (warn ? "heat-sign-warn" : "heat-sign-ok") + '"><circle class="heat-sign" cx="' + (mid[0] + nx * offset).toFixed(1) + '" cy="' + (mid[1] + ny * offset).toFixed(1) + '" r="' + signRadius.toFixed(1) + '"/><text class="heat-sign-text" x="' + (mid[0] + nx * offset).toFixed(1) + '" y="' + (mid[1] + ny * offset).toFixed(1) + '" font-size="' + (signRadius * 1.15).toFixed(1) + '">' + corner.limit + "</text></g>");
+        parts.push('<line class="heat-corner" ' + lineAttrs(line) + '/><line class="heat-corner-dash" ' + lineAttrs(line) + "/>");
+        parts.push('<g class="' + (warn ? "heat-sign-warn" : "heat-sign-ok") + '">' + (next === corner ? '<circle class="heat-sign-ring" cx="' + cx + '" cy="' + cy + '" r="' + (signRadius * 1.45).toFixed(1) + '"/>' : "") + '<circle class="heat-sign" cx="' + cx + '" cy="' + cy + '" r="' + signRadius.toFixed(1) + '"/><text class="heat-sign-text" x="' + cx + '" y="' + cy + '" font-size="' + (signRadius * 1.15).toFixed(1) + '">' + corner.limit + "</text></g>");
       });
       track.grid.forEach(([space, spot], index) => {
         const center = centroid(geo.spaces[space].spots[spot]);
         parts.push('<text class="heat-grid" x="' + center[0].toFixed(1) + '" y="' + center[1].toFixed(1) + '" font-size="' + (carRadius * 0.9).toFixed(1) + '">' + (index + 1) + "</text>");
       });
-      if (preview && preview.stress === 0 && !preview.path.finished) {
-        const center = centroid(geo.spaces[preview.path.space].spots[0]);
-        parts.push('<circle class="heat-ghost" cx="' + center[0].toFixed(1) + '" cy="' + center[1].toFixed(1) + '" r="' + carRadius.toFixed(1) + '"/>');
+      if (preview && preview.known > 0) {
+        const points = [];
+        const origin = centroid(geo.spaces[player.space].spots[player.spot]);
+        points.push(origin[0].toFixed(1) + "," + origin[1].toFixed(1));
+        const steps = Math.min(preview.known, Math.max(player.to_go, 0));
+        for (let stepIndex = 1; stepIndex <= steps; stepIndex += 1) {
+          const center = geo.spaces[(player.space + stepIndex) % count].center;
+          points.push(center[0].toFixed(1) + "," + center[1].toFixed(1));
+        }
+        if (points.length > 1) parts.push('<polyline class="heat-path" points="' + points.join(" ") + '"/>');
+        if (preview.stress === 0 && !preview.path.finished) {
+          const center = centroid(geo.spaces[preview.path.space].spots[0]);
+          parts.push('<circle class="heat-ghost" cx="' + center[0].toFixed(1) + '" cy="' + center[1].toFixed(1) + '" r="' + carRadius.toFixed(1) + '"/>');
+        }
       }
+      parts.push(geo.spaces.map((space, index) => '<path class="heat-space" d="' + pathOf(space.quad) + '" data-heat-space="' + index + '" data-heat-space-tip="' + escape(spaceTip(index)) + '"/>').join(""));
       view.players.forEach((entry, index) => {
         if (!entry.on_track) return;
         const center = centroid(geo.spaces[entry.space].spots[entry.spot]);
         const mine = entry.player_id === view.you;
         const radius = mine ? carRadius * 1.18 : carRadius;
         const tip = entry.name + " · " + (entry.finished ? "finished" : "lap " + entry.lap + "/" + track.laps) + " · gear " + entry.gear + " · engine 🔥" + entry.engine;
-        parts.push('<g class="heat-car' + (mine ? " heat-car-mine" : "") + (entry.finished ? " heat-car-done" : "") + '" transform="translate(' + center[0].toFixed(1) + "," + center[1].toFixed(1) + ')" data-heat-car="' + escape(entry.player_id) + '" data-heat-tip="' + escape(tip) + '"><circle r="' + (radius * 1.7).toFixed(1) + '" fill="transparent"/>' + shapeMarkup(SHAPES[index % SHAPES.length], radius, COLORS[index % COLORS.length]) + "</g>");
+        parts.push('<g class="heat-car' + (mine ? " heat-car-mine" : "") + (entry.finished ? " heat-car-done" : "") + '" transform="translate(' + center[0].toFixed(1) + "," + center[1].toFixed(1) + ')" data-heat-car="' + escape(entry.player_id) + '" data-heat-tip="' + escape(tip) + '"><circle r="' + (radius * 1.7).toFixed(1) + '" fill="transparent"/>' + (mine ? '<circle class="heat-car-pulse" r="' + (radius * 1.5).toFixed(1) + '"/>' : "") + shapeMarkup(SHAPES[index % SHAPES.length], radius, COLORS[index % COLORS.length]) + "</g>");
       });
       svg.setAttribute("viewBox", box.join(" "));
       svg.innerHTML = parts.join("");
@@ -433,7 +486,7 @@
       byId("Racers").innerHTML = raceOrder().map((player) => {
         const mine = player.player_id === view.you;
         const status = racerStatus(player);
-        const tip = player.name + " · " + (player.finished ? "finished in round " + player.finish_round : "lap " + player.lap + "/" + laps + " · " + player.to_go + " spaces to the finish") + " · gear " + player.gear + " · engine 🔥" + player.engine + " · " + player.hand_count + " cards · deck " + player.deck_count;
+        const tip = player.name + " · " + (player.finished ? "finished in round " + player.finish_round : "lap " + player.lap + "/" + laps + " · " + player.to_go + " spaces to the finish") + " · gear " + player.gear + " · engine 🔥" + player.engine + " · " + player.hand_count + " cards · deck " + player.deck_count + (status.text ? " · " + status.text : "");
         return '<div class="heat-racer' + (mine ? " heat-mine" : "") + '" data-heat-tip="' + escape(tip) + '" tabindex="0">' + marker(player, 14) + '<span class="heat-racer-name">' + escape(player.name) + (mine ? '<span class="heat-you"> (you)</span>' : "") + '</span><span class="heat-racer-meta"><span class="heat-racer-extra">' + (player.finished ? "finished" : "L" + player.lap + "/" + laps) + " · </span>⚙️" + player.gear + " · 🔥" + player.engine + '<span class="heat-racer-extra"> · 🃏' + player.hand_count + '</span></span><span class="heat-racer-status' + (status.done ? " done" : "") + '">' + status.icon + (status.text ? '<span class="heat-status-text"> ' + status.text + "</span>" : "") + "</span></div>";
       }).join("");
     }
@@ -619,7 +672,7 @@
     function showTip(node) {
       hideTip();
       const tip = byId("Tooltip");
-      tip.textContent = node.dataset.heatTip;
+      tip.textContent = node.dataset.heatTip || node.dataset.heatSpaceTip;
       tip.classList.remove("hidden");
       const rect = node.getBoundingClientRect();
       const box = tip.getBoundingClientRect();
@@ -710,6 +763,8 @@
       if (target.closest("[data-heat-dock-toggle]")) { dockCollapsed = !dockCollapsed; renderDock(); explain.refresh(); return; }
       const car = target.closest("[data-heat-car]");
       if (car) { showTip(car); return; }
+      const space = target.closest("[data-heat-space]");
+      if (space) { showTip(space); clearSelection(); return; }
       const tip = target.closest("[data-heat-tip]");
       if (tip && !tip.closest("button")) { showTip(tip); return; }
       if (!target.closest("button, summary, details, a, select, label")) clearSelection();

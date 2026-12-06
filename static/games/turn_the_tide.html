@@ -1,0 +1,23 @@
+<template data-game-target="turnTheTideConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Turn the Tide</div>
+  <label class="ttt-config-label" for="turnTheTideShowHistory"><input id="turnTheTideShowHistory" type="checkbox" /><span>Show every card played this round</span></label>
+  <p class="hint">Hidden by default, as at the table. 3–5 players, one round per player.</p>
+</template>
+<template data-game-target="turnTheTideHeaderActions" data-game-mode="contents">
+  <button id="turnTheTideHelpBtn" type="button">Help</button>
+  <button id="turnTheTideExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="turnTheTidePanel" data-game-mode="contents">
+  <div id="turnTheTideLobby" class="ttt-lobby">
+    <p class="ttt-lobby-tag">KEEP YOUR SHEEP AFLOAT</p>
+    <h3>Turn the Tide</h3>
+    <p>3–5 players · 12 hands per round · one round per player</p>
+    <p>Ready up and use Start in Room Control.</p>
+  </div>
+  <div id="turnTheTideTable" class="ttt-table hidden">
+    <div class="ttt-top"><span id="turnTheTideRound"></span><span id="turnTheTideState" aria-live="polite"></span></div>
+    <div id="turnTheTideResults"></div>
+    <div id="turnTheTideBoard" class="ttt-board" data-ttt-explain="board"></div>
+    <div id="turnTheTideTooltip" class="ttt-tip hidden" role="tooltip"></div>
+  </div>
+</template>

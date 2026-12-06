@@ -190,6 +190,8 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "thats_life": ("filler", "push_your_luck"),
     "cv_life": ("filler", "push_your_luck", "euro"),
     "pandemic": ("cooperative", "euro"),
+    "turn_the_tide": ("filler", "auction"),
+    "isle_of_cats": ("euro", "abstract", "puzzle"),
 }
 
 

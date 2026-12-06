@@ -263,6 +263,14 @@ function renderGameState(data) {
     if (typeof window.renderFarawayGameState === "function") window.renderFarawayGameState(data);
     return;
   }
+  if (gameType === "isle_of_cats") {
+    if (typeof window.renderIsleOfCatsGameState === "function") window.renderIsleOfCatsGameState(data);
+    return;
+  }
+  if (gameType === "turn_the_tide") {
+    if (typeof window.renderTurnTheTideGameState === "function") window.renderTurnTheTideGameState(data);
+    return;
+  }
   if (gameType === "heat") {
     if (typeof window.renderHeatGameState === "function") window.renderHeatGameState(data);
     return;

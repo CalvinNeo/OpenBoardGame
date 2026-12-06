@@ -95,8 +95,8 @@
 
 .cvl-card {
   display: grid;
-  grid-template-rows: auto auto 1fr auto auto;
-  gap: 2px;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 0;
   width: 100%;
   min-width: 0;
   padding: 0;
@@ -111,8 +111,7 @@
 }
 .cvl-card-head {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: flex-start;
   gap: 4px;
   padding: 3px 5px;
   font-size: 11px;
@@ -120,8 +119,9 @@
   line-height: 1.15;
   color: #1f2937;
 }
-.cvl-card-name { min-width: 0; overflow-wrap: anywhere; }
 .cvl-card-type { flex: none; font-size: 12px; }
+.cvl-card-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cvl-card-num { flex: none; font-size: 9px; font-weight: 400; color: rgba(31, 41, 55, 0.62); }
 .cvl-t-health .cvl-card-head { background: #f6b26b; }
 .cvl-t-knowledge .cvl-card-head { background: #c5e08a; }
 .cvl-t-relationship .cvl-card-head { background: #cbb6ec; }
@@ -137,7 +137,15 @@
   gap: 2px;
   min-height: 22px;
   padding: 2px 4px;
-  background: #f5f7fa;
+}
+.cvl-card-cost {
+  justify-content: flex-end;
+  background: #fff1e6;
+  border-bottom: 1px solid #f3d9c0;
+}
+.cvl-card-effect {
+  background: #eaf4ff;
+  border-top: 1px solid #cfe3f7;
 }
 .cvl-card-art {
   display: grid;
@@ -146,7 +154,6 @@
   font-size: 20px;
   background: linear-gradient(180deg, #fbfcfe, #eef2f6);
 }
-.cvl-card-foot { padding: 1px 4px; font-size: 9px; color: #6b7280; text-align: right; }
 .cvl-card-text { font-size: 10px; line-height: 1.2; color: #374151; overflow-wrap: anywhere; }
 .cvl-free { color: #6b7280; }
 .cvl-card.is-selected { outline: 2px solid #2563eb; outline-offset: 1px; }
@@ -155,6 +162,8 @@
 .cvl-card-large .cvl-card-name { font-size: 14px; }
 .cvl-card-large .cvl-card-art { min-height: 48px; font-size: 34px; }
 .cvl-card-large .cvl-card-text { font-size: 12px; }
+.cvl-card-large .cvl-card-num { font-size: 10px; }
+.cvl-card-large .cvl-card-cost, .cvl-card-large .cvl-card-effect { min-height: 26px; }
 
 .cvl-sym {
   position: relative;
@@ -404,6 +413,7 @@
   .cvl-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cvl-card-head { font-size: 10.5px; padding: 2px 4px; }
   .cvl-card-art { min-height: 20px; font-size: 16px; }
+  .cvl-card-cost, .cvl-card-effect { min-height: 19px; padding: 2px 3px; }
   .cvl-sym { min-width: 16px; height: 16px; font-size: 11px; }
   .cvl-stacks { gap: 4px; }
   .cvl-stack > header, .cvl-stack > .cvl-card, .cvl-stack > .cvl-strips, .cvl-stack > .cvl-empty-stack { display: none; }

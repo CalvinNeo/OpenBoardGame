@@ -1,0 +1,54 @@
+<template data-game-target="isleOfCatsHeaderActions" data-game-mode="contents">
+  <button id="isleOfCatsHelpBtn" type="button">Help</button>
+  <button id="isleOfCatsExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="isleOfCatsPanel" data-game-mode="contents">
+  <div id="isleOfCatsLobby" class="ioc-lobby">
+    <div class="ioc-lobby-art" aria-hidden="true">🐈 🏝️ 🐈</div>
+    <h3>The Isle of Cats</h3>
+    <p>Five days to rescue as many cats as you can and fit them all on your boat.</p>
+    <p class="ioc-muted">Ready up, then use Start in Room Control.</p>
+  </div>
+  <div id="isleOfCatsTable" class="hidden">
+    <div class="ioc-status" id="isleOfCatsStatus"></div>
+    <div class="ioc-main">
+      <div class="ioc-left">
+        <section class="ioc-boat-section" aria-label="Your boat">
+          <div class="ioc-caption">
+            <h3>Your boat</h3>
+            <span id="isleOfCatsBoatInfo" data-ioc-explain="boat" tabindex="0"></span>
+          </div>
+          <div class="ioc-boat-wrap" id="isleOfCatsBoatWrap">
+            <div class="ioc-boat" id="isleOfCatsBoat" data-ioc-explain="boat-grid"></div>
+          </div>
+          <div class="ioc-place-bar hidden" id="isleOfCatsPlaceBar"></div>
+        </section>
+        <section class="ioc-cards-section" aria-label="Your cards">
+          <div class="ioc-caption">
+            <h3 id="isleOfCatsCardsTitle">Your cards</h3>
+            <span id="isleOfCatsCardsHint" data-ioc-explain="cards" tabindex="0"></span>
+          </div>
+          <div id="isleOfCatsCards" class="ioc-cards"></div>
+        </section>
+      </div>
+      <section class="ioc-side" aria-label="Island and rivals">
+        <div class="ioc-caption">
+          <h3>The island</h3>
+          <span id="isleOfCatsIslandInfo" data-ioc-explain="island" tabindex="0"></span>
+        </div>
+        <div id="isleOfCatsIsland" class="ioc-island"></div>
+        <div class="ioc-caption">
+          <h3>Rivals</h3>
+          <span id="isleOfCatsRivalInfo" data-ioc-explain="rivals" tabindex="0"></span>
+        </div>
+        <div id="isleOfCatsRivals" class="ioc-rivals"></div>
+      </section>
+    </div>
+    <details class="ioc-log">
+      <summary>Log <span id="isleOfCatsLogCount"></span></summary>
+      <ol id="isleOfCatsLog"></ol>
+    </details>
+  </div>
+  <div id="isleOfCatsOverlay" class="ioc-overlay hidden" role="dialog" aria-modal="true"></div>
+  <div id="isleOfCatsTooltip" class="ioc-tooltip hidden" role="tooltip"></div>
+</template>

@@ -203,8 +203,14 @@ def _refill(state: Dict, player: Dict, generator: random.Random) -> None:
 
 
 def _flip_basic(state: Dict, player: Dict, generator: random.Random, entry: Dict) -> Optional[Dict]:
-    """Resolve a '?' symbol: flip until a Basic card shows up."""
-    while True:
+    """Resolve a '?' symbol: flip until a Basic card shows up.
+
+    Every card in the deck and discard pile is looked at once at most, so a pile
+    without any Basic card ends the flip instead of cycling forever.
+    """
+    budget = len(player["deck"]) + len(player["discard"])
+    while budget > 0:
+        budget -= 1
         if not player["deck"]:
             if not player["discard"]:
                 return None
@@ -216,6 +222,17 @@ def _flip_basic(state: Dict, player: Dict, generator: random.Random, entry: Dict
             return card
         player["discard"].append(card)
         entry["flips"].append(card)
+    return None
+
+
+def _pay_heat(state: Dict, player: Dict, amount: int) -> int:
+    """Pay Heat: the cards leave the engine for the discard pile and cycle back later."""
+    for _ in range(amount):
+        player["discard"].append({"id": state["next_card_id"], "kind": "heat", "value": None})
+        state["next_card_id"] += 1
+    player["engine"] -= amount
+    player["stats"]["heat_paid"] += amount
+    return amount
 
 
 def _gain_stress(state: Dict, player: Dict, amount: int) -> int:
@@ -265,9 +282,7 @@ def _check_corners(state: Dict, player_id: str, entry: Dict) -> None:
         entry["corners"].append(record)
         if excess <= 0:
             continue
-        paid = min(excess, player["engine"])
-        player["engine"] -= paid
-        player["stats"]["heat_paid"] += paid
+        paid = _pay_heat(state, player, min(excess, player["engine"]))
         record["paid"] = paid
         if paid == excess:
             continue
@@ -357,8 +372,7 @@ def _begin_car(state: Dict, player_id: str, generator: random.Random) -> None:
     }
     state["turn"] = entry
     if abs(plan["gear"] - player["gear"]) == 2:
-        player["engine"] -= 1
-        player["stats"]["heat_paid"] += 1
+        _pay_heat(state, player, 1)
         entry["shift_heat"] = 1
     player["gear"] = plan["gear"]
 
@@ -464,8 +478,7 @@ def _apply_react(state: Dict, player_id: str, action: Dict, generator: random.Ra
 
     boosted = bool(action.get("boost")) and options["boost"]
     if boosted:
-        player["engine"] -= 1
-        player["stats"]["heat_paid"] += 1
+        _pay_heat(state, player, 1)
         player["stats"]["boosts"] += 1
         flipped = _flip_basic(state, player, generator, entry)
         value = flipped["value"] if flipped is not None else 0

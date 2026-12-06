@@ -276,6 +276,9 @@ function emitRoomStart() {
   if (currentGameType === "ace_of_spades" && typeof window.getAceOfSpadesConfig === "function") {
     payload.config = window.getAceOfSpadesConfig();
   }
+  if (currentGameType === "turn_the_tide" && typeof window.getTurnTheTideConfig === "function") {
+    payload.config = window.getTurnTheTideConfig();
+  }
   sendRoomRequest("room:start", payload, "Starting game...");
 }
 
@@ -451,6 +454,7 @@ function renderRoomState(state) {
   if (typeof updatePonziSchemeConfigRow === "function") updatePonziSchemeConfigRow();
   if (typeof updateCryptidConfigRow === "function") updateCryptidConfigRow();
   if (typeof updateBoomerangAustraliaConfigUI === "function") updateBoomerangAustraliaConfigUI();
+  if (typeof updateTurnTheTideConfigUI === "function") updateTurnTheTideConfigUI();
   if (typeof updateInAGroveConfigRow === "function") updateInAGroveConfigRow();
   if (typeof updateWordSyncConfigRow === "function") updateWordSyncConfigRow();
   if (typeof updateYahtzeeConfigRow === "function") updateYahtzeeConfigRow();

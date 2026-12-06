@@ -401,11 +401,10 @@
       : `tabindex="0" data-cvl-detail="${card.id}" data-cvl-tip="${esc(tipText)}" data-cvl-explain="${cardKey}"`;
     const icons = types.map((entry) => `<span class="cvl-card-type" tabindex="0" data-cvl-tip="${esc(typeLabel(entry, lang()))}" data-cvl-explain="type_${entry}">${typeIcon(entry)}</span>`).join("");
     return `<${tag} class="${classes.join(" ")}" ${attrs}>
-      <span class="cvl-card-head"><span class="cvl-card-name">${esc(cardName(card))}</span>${icons}</span>
+      <span class="cvl-card-head">${icons}<span class="cvl-card-name">${esc(cardName(card))}</span><span class="cvl-card-num">#${card.id}</span></span>
       <span class="cvl-card-cost" data-cvl-tip="${esc(lang() === "en" ? "Cost row" : "费用行")}" data-cvl-explain="cost">${costHTML(card)}</span>
       <span class="cvl-card-art" aria-hidden="true">${esc(card.emoji || "")}</span>
       <span class="cvl-card-effect" data-cvl-tip="${esc(lang() === "en" ? "Effect row" : "效果行")}" data-cvl-explain="effect">${effectHTML(card)}</span>
-      <span class="cvl-card-foot">#${card.id}</span>
     </${tag}>`;
   }
 

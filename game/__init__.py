@@ -142,8 +142,10 @@ from game.find_diff import FindDiffGame
 from game.factory_funner import FactoryFunnerGame
 from game.for_northwood import ForNorthwoodGame
 from game.dnup import DnupGame
+from game.turn_the_tide import TurnTheTideGame
 from game.bag_of_chips import BagOfChipsGame
 from game.werewolf import WerewolfGame
+from game.isle_of_cats import IsleOfCatsGame
 from game import definitions as _definitions
 
 __all__ = [
@@ -286,6 +288,8 @@ __all__ = [
     "FactoryFunnerGame",
     "ForNorthwoodGame",
     "DnupGame",
+    "TurnTheTideGame",
+    "IsleOfCatsGame",
     "WerewolfGame",
     "GameDefinition",
     "Town77Game",

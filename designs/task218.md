@@ -41,7 +41,8 @@
 ## 数据
 
 - `game/assets/heat/tracks.json`：四条赛道。USA 69 格 2 圈 4 弯，France 60 格 2 圈 5 弯，Great Britain 63 格 2 圈 5 弯，Italy 54 格 1 圈 3 弯。包含每格赛车线一侧、弯道线位置与限速、发车格、格线几何（2000px 参考坐标）。
-- 来源：开源 companion `cchaglund/heat-legends` 的赛道格线标注（`tracks/*.json`）。我逐条对照棋盘扫描图核验了弯道限速牌、圈数、格数、Heat 6 / Stress 3 以及发车格位置。赛车线一侧采用该标注，与规则书“赛道旁白线”的描述一致。
+- 来源：开源 companion `cchaglund/heat-legends` 的赛道格线标注（`tracks/*.json`）。我逐条对照棋盘扫描图核验了弯道限速牌、圈数、格数、Heat 6 / Stress 3 以及发车格位置。
+- 赛车线（Race Line）：规则是“优先停在最靠近赛车线的车位”，棋盘上的赛车线是那条贯穿赛道的虚线。第三方标注里的“赛车线一侧”经目视核对多处有误，已弃用。现在每格的一侧由扫描图实测得出：在格内取多条横截线，找两侧都是柏油的最长白色段（虚线），取支持数最多的一簇，再沿赛道做加权平滑。虚线贴近中线的格子（占多数）一侧判定仍可能与实体版有出入。
 - 几何通过 `/static/heat/tracks.json` 提供给前端（`app.py` 把 `game/assets/heat` 挂载为静态目录）。
 
 ## 机器人
@@ -54,6 +55,7 @@
 
 - 文件：`static/games/heat.html`、`heat.js`、`heat.css`。面板标题“🏎️ 热力狂飙 · HEAT”。
 - 赛道 SVG：由格线几何生成每格四边形与两个车位，绘制分隔线、赛车线（虚线）、弯道线与限速牌、终点线、发车格编号、车辆（颜色加形状）以及规划预览（落点虚影、会打滑的弯道牌变红）。
+- 赛道视觉（2026-12-06 优化）：草地条纹与暗角画在容器上，赛道带投影和柏油渐变，弯道线前四格标为黄色刹车区，弯道线是红白路肩，终点线是双排格子旗，起点后有行驶方向箭头，限速牌带投影，我前方的下一个弯道有金色光圈，车辆带投影、我的车有脉冲光圈。规划时显示行驶路径和落点，点击任意格子提示它离下一个弯道还有几步。
 - 操作区（dock）：规划（挡位、手牌、弃牌模式、预览、提交）、反应（Boost / Adrenaline / Cooldown / Slipstream）、轮末结算与 Next Round、终局排名与确认。手机端为底部面板，可收起。
 - 车手列表（名次、圈数、挡位、引擎 Heat、手牌数、状态）、可折叠的 Race log、悬停与点击提示、Help（四个章节，顶部 tab，中英切换）、Explain。
 - 开局配置（赛道、圈数）放在 Room Control 的 `heatConfigBox`，通过 `window.getHeatConfig()` 随 Start 提交。
@@ -71,13 +73,14 @@
 
 - 实体 iOS / Android 与 Windows 字体未实测。
 - 浏览器验收需要 Playwright 与 Chrome，`HEAT_TRACK` 可切换赛道。
-- 赛道数据来自第三方标注，虽经棋盘扫描图核验，个别格的赛车线判定仍可能与实体版有出入。
+- 赛道格线来自第三方标注，赛车线一侧为图像实测，个别格子仍可能与实体版有出入。
 
 ## 测试与验收
 
-- `tests/test_heat.py`：27 项规则测试，覆盖开局牌组与发车格、换挡与 Heat 支付、规划校验、手牌拥堵、Stress 翻牌、弯道支付、打滑、Boost 与 Cooldown、Adrenaline、Slipstream、阻挡、弃牌限制、结算顺序与轮末暂停、完赛排名、视图隐私、序列化、机器人整局。
+- `tests/test_heat.py`：30 项规则测试，覆盖开局牌组与发车格、换挡与 Heat 支付、规划校验、手牌拥堵、Stress 翻牌、弯道支付、打滑、Boost 与 Cooldown、Adrenaline、Slipstream、阻挡、弃牌限制、结算顺序与轮末暂停、完赛排名、视图隐私、序列化、Heat 牌守恒、机器人整局。
+- 2026-12-06 修复：支付 Heat 时引擎的 Heat 牌此前只减计数、没有进入弃牌堆，引擎因此无法通过牌库循环回充。现在支付的 Heat 牌会进入弃牌堆，并新增守恒测试（引擎加各牌堆的 Heat 牌恒为 7）。翻牌也加了上限，牌库与弃牌堆里没有基础牌时不再死循环。
 - `tests/test_heat_integration.py`：2 项房间集成，覆盖目录条目、动作、隐私、过期重放、机器人完赛。
 - 机器人整局回归：4 赛道 × 1–6 人 × 4 种子共 96 局全部完赛。
 - `tests/heat.browser.cjs`：Chrome 无头浏览器验收，四条赛道各跑一遍，覆盖 320 / 390 / 1024 / 1440 四档宽度。检查项包括无整页与面板横向溢出、无内容裁切、手牌无重叠、棋盘与状态栏 / 车手列表 / 操作区互不遮挡、标题栏 Help 与 Reconnect 同行、Explain 可见、Help 中英切换与 Esc、Explain 点击只解释不触发、悬停与点击提示、点空白与 Esc 取消选牌、弃牌补牌、手机操作区收起、轮末暂停（未点 Next Round 前轮次不变）、与机器人跑完整局、终局确认。截图在 `tmp/heat-acceptance/<track>/`。
 - 前端契约：`tests.test_frontend_style_assets`、`tests.test_help_contract`、`tests.test_frontend_script_names`、`tests.test_game_picker_contract` 共 31 项通过。
-- 2026-12-06 验收记录：上述检查全部通过。`tests.test_game_names` 与 `tests.test_game_tags` 的失败来自并行会话的 `dnup`（缺中文名与标签）和仓库既有的 `marrakech`（缺标签），与 heat 无关，未作无关修复。
+- 2026-12-06 验收记录：上述检查全部通过。Heat 牌修复和赛道 UI 优化之后，四条赛道的浏览器验收与全部规则测试重新跑过。`tests.test_game_names` 与 `tests.test_game_tags` 的失败来自并行会话的 `dnup`（缺中文名与标签）和仓库既有的 `marrakech`（缺标签），与 heat 无关，未作无关修复。

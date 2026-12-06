@@ -642,6 +642,29 @@ function ecResultHtml() {
   return '<div class="ec-result">' + rows + "</div>";
 }
 
+function ecDiceReason() {
+  const info = ecView.dice_breakdown;
+  if (!info) return "";
+  const reasons = [];
+  if (info.slots === 0) {
+    reasons.push("储备 " + info.cap + " 格已经满了，这一步不用投骰子");
+  } else if (info.slots < info.cap) {
+    reasons.push("储备还留着 " + (info.cap - info.slots) + " 张小猫牌，只剩 " + info.slots + " 个空位");
+  } else {
+    reasons.push("储备 " + info.cap + " 格全空");
+  }
+  if (info.goal_cap < info.slots) {
+    reasons.push("手里只剩 " + info.goal_cap + " 张目标牌，骰子数不能超过它");
+  }
+  if (info.first_turn && info.count < info.slots) {
+    reasons.push("全局第一个回合只能投 1 颗");
+  }
+  if (info.penalty > 0) {
+    reasons.push("被法拉第的猫笼扣掉 " + info.penalty + " 颗");
+  }
+  return "（" + reasons.join("；") + "）";
+}
+
 function ecRenderBanner() {
   const host = document.getElementById("ecBanner");
   if (!host || !ecView) return;
@@ -677,7 +700,7 @@ function ecRenderBanner() {
       }
     } else {
       text = ecIsMyTurn()
-        ? "准备流程：投 " + ecView.dice_count + " 颗骰子补小猫牌。"
+        ? "准备流程：投 " + ecView.dice_count + " 颗骰子补小猫牌。" + ecDiceReason()
         : "等待 " + who + " 投骰子。";
       if (ecLegal("roll")) {
         buttons += '<button type="button" class="ec-btn ec-btn-primary" data-ec-roll="1">Roll dice</button>';

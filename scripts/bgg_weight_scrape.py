@@ -15,6 +15,7 @@ from urllib.request import Request, urlopen
 
 GAME_URLS = {
     "castle_combo": "https://boardgamegeek.com/boardgame/416851/castle-combo",
+    "isle_of_cats": "https://boardgamegeek.com/boardgame/281259/the-isle-of-cats",
     "dnup": "https://boardgamegeek.com/boardgame/432456/dnup",
     "heat": "https://boardgamegeek.com/boardgame/366013/heat-pedal-to-the-metal",
     "flower_fields": "https://boardgamegeek.com/boardgame/424577/flower-fields",
@@ -112,6 +113,7 @@ GAME_URLS = {
     "trio": "https://boardgamegeek.com/boardgame/352515/trio",
     "power_grid": "https://boardgamegeek.com/boardgame/2651/power-grid",
     "pandemic": "https://boardgamegeek.com/boardgame/30549/pandemic",
+    "turn_the_tide": "https://boardgamegeek.com/boardgame/1403/turn-the-tide",
     # dnd_starter_set is intentionally omitted: no matching BGG boardgame entry
     # found for Heroes of the Borderlands (2025) as of 2026-10-21.
     # word_decode is intentionally omitted: no BGG entry found as of 2026-10-21.
