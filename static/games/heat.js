@@ -76,7 +76,7 @@
     commit_react: { zh: "确认本次移动：按所选项目执行 Cooldown(❄️)、Boost(🚀)、Adrenaline(⚡) 和 Slipstream(💨)，然后检查弯道。", en: "Confirm this move: resolve the chosen Cooldown(❄️), Boost(🚀), Adrenaline(⚡) and Slipstream(💨), then check the corners." },
     boost: { zh: "Boost(🚀)。支付 1 张 Heat(🔥)，从牌堆顶翻到一张基础牌为止，把它加入速度并前进同样格数。每轮一次。", en: "Boost(🚀). Pay 1 Heat(🔥), flip until a Basic card shows, add it to your speed and move that many spaces. Once per round." },
     adrenaline_move: { zh: "Adrenaline(⚡)。本轮最后移动的车可以多走 1 格，同时速度加 1。", en: "Adrenaline(⚡). The last car to move this round may move 1 extra space and adds 1 to its speed." },
-    cooldown: { zh: "Cooldown(❄️)。把最多这么多数量的 Heat(🔥) 从手牌送回引擎。一挡 3 张，二挡 1 张，Adrenaline(⚡) 再加 1 张。", en: "Cooldown(❄️). Send up to this many Heat(🔥) cards from your hand back to the engine. First gear cools 3, second gear 1, and Adrenaline(⚡) adds 1." },
+    cooldown: { zh: "Cooldown(❄️)。把最多这么多数量的 Heat(🔥) 从手牌送回引擎。一挡 3 张，二挡 1 张，Adrenaline(⚡) 再加 1 张。每次轮到你反应时默认已经选到上限，可以用减号调低。", en: "Cooldown(❄️). Send up to this many Heat(🔥) cards from your hand back to the engine. First gear cools 3, second gear 1, and Adrenaline(⚡) adds 1. Each new React step starts at the maximum, and minus lowers it." },
     cooldown_minus: { zh: "少送回 1 张 Heat(🔥)。", en: "Send back 1 fewer Heat(🔥)." },
     cooldown_plus: { zh: "多送回 1 张 Heat(🔥)。", en: "Send back 1 more Heat(🔥)." },
     slipstream: { zh: "Slipstream(💨)。停在别的车旁边或正后方时，可以再前进 2 格，不增加速度，也不能用来冲线。", en: "Slipstream(💨). When you stop next to or right behind another car, move 2 extra spaces. It adds no speed and cannot cross the finish line." },
@@ -826,7 +826,8 @@
       hideTip();
       byId("ConfigBox").classList.add("hidden");
       byId("ConfigBox").setAttribute("aria-hidden", "true");
-      if (!previous || previous.phase !== view.phase || previous.round !== view.round || previous.pending !== view.pending) resetSelection();
+      const fresh = !previous || previous.phase !== view.phase || previous.round !== view.round || previous.pending !== view.pending;
+      if (fresh) resetSelection();
       const player = me();
       const handIds = new Set((player && player.hand ? player.hand : []).map((card) => card.id));
       selected = selected.filter((id) => handIds.has(id));
@@ -834,7 +835,8 @@
       if (gearChoice && player && Math.abs(gearChoice - player.gear) > 2) gearChoice = null;
       if (view.phase === "react" || view.phase === "slipstream") {
         const options = reactOptions(player);
-        react.cooldown = clamp(react.cooldown, 0, options.cooldownMax);
+        // A new React step starts at the highest Cooldown available; the player can lower it.
+        react.cooldown = fresh ? options.cooldownMax : clamp(react.cooldown, 0, options.cooldownMax);
         if (!options.boost) react.boost = false;
         if (!options.adrenaline) react.adrenaline_move = false;
         if (!options.slipstream) react.slipstream = false;

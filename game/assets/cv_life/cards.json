@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "BGG 图库实拍转录（tmp/cv_transcribe/b*.json、g*.json）+ 规则书附录编号 + BUILD_SPEC.md 人工核对清单；生成脚本 tmp/cv_transcribe/build/build_cards.py",
-  "notes": "费用、效果、胜利点来自 BoardGameGeek 图库实拍与规则书附录；卡牌中文名为本项目自译。编号 4、6 无照片证据（效果为按模式推定），编号 2、3、13、26、56、61、62、63、69 为区间推定，详见 designs/task215.md。"
+  "notes": "费用、效果、胜利点来自 BoardGameGeek 图库实拍与规则书附录；卡牌中文名为本项目自译。童年卡 4、6 没有照片证据（效果为按模式推定，名称为本实现自拟），编号 2、3、13、26、56、61、62、63、69 为区间推定，56、61 的效果为保守推定，详见 designs/task215.md。"
  },
  "decks": {
   "childhood": [
@@ -121,8 +121,8 @@
    "id": 2,
    "deck": "childhood",
    "name": {
-    "en": "Childhood memory",
-    "zh": "童年回忆"
+    "en": "Best student",
+    "zh": "最优学生"
    },
    "emoji": "🎈",
    "types": [
@@ -143,7 +143,7 @@
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "编号为推定：落在童年区间空号 2（1/2/4/6 之一，无编号读数）。标题在照片中不可读，名称为占位；费用/效果来自照片：g02 2906288（灰蓝事件卡，费用行空白，效果行 1 个知识符号）与 g03 2362555（空费用行 + 单个灯泡；该图标题可读为立陶宛语 Geriausias mokinys「最好的学生」，如需正式名称可替换占位名）。"
+   "notes": "编号为推定（童年区间空号 2，无编号读数）。名称与效果来自立陶宛语版实拍 2362555：「Geriausias mokinys」（最优学生），费用行空白，效果行 1 个知识符号。"
   },
   {
    "id": 3,
@@ -177,8 +177,8 @@
    "id": 4,
    "deck": "childhood",
    "name": {
-    "en": "Unverified childhood card #4",
-    "zh": "未核对童年卡 4"
+    "en": "Sports club",
+    "zh": "运动社团"
    },
    "emoji": "❔",
    "types": [
@@ -199,7 +199,7 @@
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "UNVERIFIED：无任何照片证据。按 1/2/3 号童年事件卡（无费用、+1 基础符号）的模式推定为 +1 健康，待实物核对；名称为占位。"
+   "notes": "无照片证据。效果按 1/2/3 号童年事件卡（无费用、+1 基础符号）的模式推定为 +1 健康；名称「运动社团 / Sports club」是本实现自拟的标签，不是核实过的官方卡名，待实物核对。"
   },
   {
    "id": 5,
@@ -231,8 +231,8 @@
    "id": 6,
    "deck": "childhood",
    "name": {
-    "en": "Unverified childhood card #6",
-    "zh": "未核对童年卡 6"
+    "en": "Lucky charm",
+    "zh": "幸运符"
    },
    "emoji": "❔",
    "types": [
@@ -253,7 +253,7 @@
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "UNVERIFIED：无任何照片证据。按 1/2/3 号童年事件卡（无费用、+1 基础符号）的模式推定为 +1 好运，待实物核对；名称为占位。"
+   "notes": "无照片证据。效果按 1/2/3 号童年事件卡（无费用、+1 基础符号）的模式推定为 +1 好运；名称「幸运符 / Lucky charm」是本实现自拟的标签，不是核实过的官方卡名，待实物核对。"
   },
   {
    "id": 7,
@@ -2025,13 +2025,15 @@
    "starting_player": false,
    "effect": null,
    "event": {
-    "tokens": [],
+    "tokens": [
+     "W"
+    ],
     "dice": 0,
     "discount": null,
     "insurance": false,
     "old_age_only": false
    },
-   "notes": "编号为推定：落在壮年区间唯一空号 56（壮年牌堆目前没有别的事件卡）。照片 b07 2574338 只看到标题「Leisure te」（后半被遮，完整标题为推断）、灰色事件标题栏与费用行 1 个好运；效果行与编号被遮挡，event 字段留空待补。"
+   "notes": "编号为推定（壮年区间唯一空号 56）。费用 [L] 来自实拍 2574338；效果行被相邻卡牌遮住，未读到，暂按「打出后获得 1 个万能(🃏)符号」处理，待实物核对。"
   },
   {
    "id": 57,
@@ -2225,7 +2227,9 @@
    "vp": 0,
    "starting_player": false,
    "effect": {
-    "tokens": [],
+    "tokens": [
+     "K"
+    ],
     "dice": 0,
     "throws": 0,
     "reroll_badluck": false,
@@ -2237,7 +2241,7 @@
     "no_more_work": false
    },
    "event": null,
-   "notes": "编号为推定（无编号读数，落在晚年区间空号 61）。仅标题目击（b01 2635847、b01 5404876），费用与效果未读到；费用按同类知识卡保守取 [K,K]，效果留空待实物核对。"
+   "notes": "编号为推定（晚年区间空号 61）。仅标题目击（b01 2635847、b01 5404876），费用与效果未读到；费用按同类知识卡保守取 [K,K]，效果暂按「生效时每回合提供 1 个知识(💡)符号」处理，待实物核对。"
   },
   {
    "id": 62,

@@ -121,6 +121,7 @@
 .ioc-score-card h4 { margin: 0 0 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; }
 .ioc-score-rows { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: 12px; }
 .ioc-score-rows span:nth-child(even) { text-align: right; font-variant-numeric: tabular-nums; }
+.ioc-score-sub { padding-left: 10px; color: var(--ioc-muted); }
 .ioc-score-total { font-weight: 700; border-top: 1px solid var(--ioc-line); padding-top: 4px; margin-top: 4px; }
 .ioc-score-note { font-size: 11px; color: var(--ioc-muted); }
 .ioc-day-rows { display: grid; gap: 6px; font-size: 12px; }

@@ -139,12 +139,12 @@
       en: "A play area: each player may have one set in front of them, and with 2 players everyone has Play Area 1 and Play Area 2."
     },
     set: {
-      zh: "桌面上的一组牌：大号数字是有效点数，也就是这组牌的点数，叠在一起的张数就是它的大小。右下角的小数字是每张牌翻回来会变成的点数。",
-      en: "A set on the table: the large number is the active value, which is the value of the set, and the number of stacked cards is its size. The small number in the corner is what each card becomes when it comes back."
+      zh: "桌面上的一组牌：大号数字是有效点数，也就是这组牌的点数，叠在一起的张数就是它的大小。每张牌左下角的小数字是它翻回来会变成的点数。",
+      en: "A set on the table: the large number is the active value, which is the value of the set, and the number of stacked cards is its size. The small number in the bottom-left corner of each card is what that card becomes when it comes back."
     },
     hand: {
-      zh: "你的手牌：大号数字是有效点数，右下角的小数字是这张牌被旋转后变成的点数。点选同点数的牌可以组成一组牌。",
-      en: "Your hand: the large number is the active value and the small number in the corner is what the card becomes once it is rotated. Tap cards of one value to build a set."
+      zh: "你的手牌：大号数字是有效点数，左下角的小数字是这张牌被旋转后变成的点数。点选同点数的牌可以组成一组牌。",
+      en: "Your hand: the large number is the active value and the small number in the bottom-left corner is what the card becomes once it is rotated. Tap cards of one value to build a set."
     },
     play: {
       zh: "把选中的牌作为一组牌打到自己面前。这一组必须比桌面上同样大小的牌组点数更高，否则按钮不可用。",
@@ -155,8 +155,8 @@
       en: "Rotate your whole hand 180 degrees so every active and inactive value swaps. This uses your action for the turn."
     },
     add: {
-      zh: "把手里 1 张点数相同的牌加到对手的这组牌上。加完之后这组牌变大，并且必须比桌面上同样大小的牌组更高。",
-      en: "Add one card of the same value from your hand to this opponent set. The set grows and must then be higher than every set of its new size."
+      zh: "把手里 1 张点数相同的牌加到对手的这组牌上。先在手牌里点选你要给出去的那一张，再点 Add 1。加完之后这组牌变大，并且必须比桌面上同样大小的牌组更高。",
+      en: "Add one card of the same value from your hand to this opponent set. Tap the exact card you want to give away in your hand first, then tap Add 1. The set grows and must then be higher than every set of its new size."
     },
     take: {
       zh: "把对手的这整组牌拿回自己手里，每张牌都会旋转 180 度，所以点数会变成右下角的小数字。",
@@ -198,8 +198,8 @@
       en: "Hand size: the cards in other hands stay hidden."
     },
     set: {
-      zh: "牌组：大号数字是点数，叠放张数是大小，右下角小数字是翻回来后的点数。",
-      en: "Set: the large number is its value, the stack size is its size, and the corner number is what each card becomes when it returns."
+      zh: "牌组：大号数字是点数，叠放张数是大小，每张牌左下角的小数字是它翻回来后的点数。",
+      en: "Set: the large number is its value, the stack size is its size, and the small number in each card's bottom-left corner is what that card becomes when it returns."
     }
   };
 
@@ -337,27 +337,58 @@
         }
         if (mask && mask.owner === player.player_id && mask.area === area && set) {
           const overlay = element("div", "dnup-mask");
-          const add = (view.legal_adds || []).find(
-            (entry) => entry.target_player === player.player_id && entry.area === area);
+          const options = maskOptions();
+          const selection = selectedCards();
+          // The player picks the exact card in their hand, so Add 1 only acts on that card.
+          const chosen = selection.length === 1
+            ? options.find((entry) => entry.card === selection[0].id)
+            : null;
           const addButton = element("button", "dnup-btn dnup-btn-primary", "Add 1");
           addButton.type = "button";
           addButton.dataset.dnupMask = "add";
           addButton.dataset.owner = player.player_id;
           addButton.dataset.area = String(area);
+          addButton.dataset.card = chosen ? String(chosen.card) : "";
           addButton.dataset.dnupExplain = "add";
-          addButton.disabled = !add;
+          addButton.disabled = !chosen;
           const takeButton = element("button", "dnup-btn", "Take set");
           takeButton.type = "button";
           takeButton.dataset.dnupMask = "take";
           takeButton.dataset.owner = player.player_id;
           takeButton.dataset.area = String(area);
           takeButton.dataset.dnupExplain = "take";
-          overlay.append(addButton, takeButton);
+          const row = element("div", "dnup-mask-row");
+          row.append(addButton, takeButton);
+          overlay.append(row);
           tile.append(overlay);
         }
         box.append(tile);
       }
     });
+  }
+
+  function maskOptions() {
+    if (!mask || !view) return [];
+    return (view.legal_adds || [])
+      .filter((entry) => entry.target_player === mask.owner && entry.area === mask.area);
+  }
+
+  function addableIds() {
+    return new Set(maskOptions().map((entry) => entry.card));
+  }
+
+  // The mask only holds the two buttons, so the guidance lives next to the hand.
+  function maskHint() {
+    const options = maskOptions();
+    const selection = selectedCards();
+    if (!options.length) return "No card in your hand matches this set. You can take the set instead.";
+    if (selection.length > 1) return "Select one card to add to this set.";
+    if (selection.length === 1) {
+      return options.some((entry) => entry.card === selection[0].id)
+        ? "Add 1 gives this card to the set."
+        : "That card does not match this set.";
+    }
+    return "Select a card in your hand to add to this set.";
   }
 
   function renderHand() {
@@ -370,6 +401,7 @@
       box.append(element("span", "dnup-area-empty", "No cards left"));
       return;
     }
+    const addable = addableIds();
     hand.forEach((card) => {
       const node = cardNode(card);
       node.dataset.id = String(card.id);
@@ -377,6 +409,7 @@
       node.setAttribute("role", "button");
       const isSelected = selected.includes(card.id);
       node.classList.toggle("is-selected", isSelected);
+      node.classList.toggle("is-addable", addable.has(card.id));
       node.setAttribute("aria-pressed", String(isSelected));
       box.append(node);
     });
@@ -496,6 +529,8 @@
       hint = "Waiting for " + playerName(view.current_turn) + "." + (last ? " " + describe(last) : "");
     } else if (pending) {
       hint = "Sending your move…";
+    } else if (mask) {
+      hint = maskHint();
     } else if (!selection.length) {
       hint = "Tap cards of one value to build a set, or tap an opponent's set to add or take it.";
     } else if (!playable) {
@@ -547,13 +582,16 @@
 
   function toggleCard(card) {
     if (!isMyTurn() || pending) return;
+    // With a set mask open, tapping a card that fits that set picks exactly that card.
+    const fitsMask = Boolean(mask) && addableIds().has(card.id);
     if (selected.includes(card.id)) {
       selected = selected.filter((id) => id !== card.id);
+    } else if (fitsMask) {
+      selected = [card.id];
     } else {
       const value = selectedCards()[0]?.value;
       selected = value === undefined || value === card.value ? [...selected, card.id] : [card.id];
     }
-    mask = null;
     renderHand();
     renderTable();
     renderActions();
@@ -670,8 +708,9 @@
         if (can("take")) send({ type: "take", target_player: owner, area });
         return;
       }
+      const cardId = Number(maskButton.dataset.card);
       const add = (view.legal_adds || []).find(
-        (entry) => entry.target_player === owner && entry.area === area);
+        (entry) => entry.card === cardId && entry.target_player === owner && entry.area === area);
       if (add && can("add")) {
         send({ type: "add", card: add.card, target_player: add.target_player, area: add.area });
       }
@@ -683,7 +722,10 @@
     const owner = tile.dataset.owner;
     const area = Number(tile.dataset.area);
     mask = mask && mask.owner === owner && mask.area === area ? null : { owner, area };
+    // The hand highlights the cards that fit the open set, so it must be redrawn too.
+    renderHand();
     renderTable();
+    renderActions();
   });
   byId("Table").addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== " ") return;
@@ -693,7 +735,10 @@
     const owner = tile.dataset.owner;
     const area = Number(tile.dataset.area);
     mask = mask && mask.owner === owner && mask.area === area ? null : { owner, area };
+    // The hand highlights the cards that fit the open set, so it must be redrawn too.
+    renderHand();
     renderTable();
+    renderActions();
   });
   panel.addEventListener("click", (event) => {
     const tipTarget = event.target.closest("[data-dnup-tip]");

@@ -259,6 +259,26 @@
       };
     }
 
+    function placingStillValid(placing) {
+      if (!placing || !view) return false;
+      const pending = view.pending;
+      const legal = (type) => Boolean(view.legal_actions?.includes(type));
+      if (placing.source === "rescue") {
+        const inField = view.fields.left.concat(view.fields.right).includes(placing.tileId);
+        return inField && view.current === view.you && legal("rescue");
+      }
+      if (placing.source === "bag") {
+        return Boolean(pending && pending.player === view.you && pending.kind === "place_tile" && pending.tile === placing.tileId);
+      }
+      if (placing.source === "map") {
+        return Boolean(pending && pending.player === view.you && pending.kind === "map_bonus" && (view.common_pool[placing.extra.shape] || 0) > 0);
+      }
+      if (placing.source === "take") {
+        return Boolean(sel.takes && view.hand.includes(sel.takes.card) && legal("play_card"));
+      }
+      return false;
+    }
+
     function ghostCells() {
       if (!sel.placing) return [];
       const cells = sel.placing.cells;
@@ -425,21 +445,25 @@
       status.textContent = problem ? pick(problem) : (lang() === "en" ? "Tap a square to move the tile, then place it." : "点击船板移动板块，然后确认放置。");
       if (problem) status.classList.add("ioc-place-status-bad");
       bar.appendChild(status);
-      const add = (label, handler, cls) => {
+      const add = (label, handler, cls, key, content) => {
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = label;
         if (cls) button.className = cls;
+        if (key) {
+          button.setAttribute("aria-label", pick(content));
+          describe(button, key, content, true);
+        }
         button.addEventListener("click", handler);
         bar.appendChild(button);
         return button;
       };
-      add("⟲", () => { sel.placing.cells = normalise(rotateCells(sel.placing.cells)); render(); });
-      add("⇋", () => { sel.placing.cells = normalise(flipCells(sel.placing.cells)); render(); });
-      add("←", () => { sel.placing.anchor.col -= 1; render(); });
-      add("↑", () => { sel.placing.anchor.row -= 1; render(); });
-      add("↓", () => { sel.placing.anchor.row += 1; render(); });
-      add("→", () => { sel.placing.anchor.col += 1; render(); });
+      add("⟲", () => { sel.placing.cells = normalise(rotateCells(sel.placing.cells)); render(); }, "", "place_rotate", { zh: "把板块旋转 90°。", en: "Rotate the tile 90°." });
+      add("⇋", () => { sel.placing.cells = normalise(flipCells(sel.placing.cells)); render(); }, "", "place_flip", { zh: "把板块左右翻转。", en: "Flip the tile left to right." });
+      add("←", () => { sel.placing.anchor.col -= 1; render(); }, "", "place_left", { zh: "把板块向左移动一格。", en: "Move the tile one square left." });
+      add("↑", () => { sel.placing.anchor.row -= 1; render(); }, "", "place_up", { zh: "把板块向上移动一格。", en: "Move the tile one square up." });
+      add("↓", () => { sel.placing.anchor.row += 1; render(); }, "", "place_down", { zh: "把板块向下移动一格。", en: "Move the tile one square down." });
+      add("→", () => { sel.placing.anchor.col += 1; render(); }, "", "place_right", { zh: "把板块向右移动一格。", en: "Move the tile one square right." });
       const place = add(lang() === "en" ? "Place" : "放置", confirmPlacement, "ioc-primary");
       place.disabled = Boolean(problem) || inFlight;
       add(lang() === "en" ? "Cancel" : "取消", () => { sel.placing = null; render(); }, "ioc-cancel");
@@ -1132,20 +1156,26 @@
       overlay.classList.remove("hidden");
     }
 
+    function lessonLabel(cardId) {
+      const card = view.cards[cardId];
+      if (!card) return String(cardId);
+      return pick(card.text) || card.name;
+    }
+
     function scoreRows(entry) {
       const rows = [];
       rows.push([lang() === "en" ? "Cat families" : "猫咪家族", entry.family_points]);
       entry.families.forEach((family) => {
-        rows.push(["  " + colourLabel(family.colour) + " ×" + family.size, family.points]);
+        rows.push([colourLabel(family.colour) + " ×" + family.size, family.points, true]);
       });
       rows.push([(lang() === "en" ? "Rare treasures ×" : "稀有宝藏 ×") + entry.rare, entry.rare_points]);
       rows.push([lang() === "en" ? "Private lessons" : "个人课程", entry.lesson_points]);
       entry.lessons.forEach((lesson) => {
-        rows.push(["  " + view.cards[lesson.card].name, lesson.points]);
+        rows.push([lessonLabel(lesson.card), lesson.points, true]);
       });
       rows.push([lang() === "en" ? "Public lessons" : "公共课程", entry.public_points]);
       entry.public_lessons.forEach((lesson) => {
-        rows.push(["  " + view.cards[lesson.card].name, lesson.points]);
+        rows.push([lessonLabel(lesson.card), lesson.points, true]);
       });
       rows.push([(lang() === "en" ? "Visible rats ×" : "可见老鼠 ×") + entry.visible_rats, -entry.rat_penalty]);
       rows.push([(lang() === "en" ? "Unfilled rooms ×" : "未填满房间 ×") + entry.unfilled_rooms.length, -entry.room_penalty]);
@@ -1164,7 +1194,7 @@
       const hide = document.createElement("button");
       hide.type = "button";
       hide.textContent = lang() === "en" ? "View board" : "查看船板";
-      hide.addEventListener("click", () => { overlayCollapsed = true; render(); });
+      hide.addEventListener("click", dockOverlay);
       head.append(title, hide);
       dialog.appendChild(head);
       const note = document.createElement("p");
@@ -1209,7 +1239,7 @@
       const hide = document.createElement("button");
       hide.type = "button";
       hide.textContent = lang() === "en" ? "View board" : "查看船板";
-      hide.addEventListener("click", () => { overlayCollapsed = true; render(); });
+      hide.addEventListener("click", dockOverlay);
       head.append(title, hide);
       dialog.appendChild(head);
       const grid = document.createElement("div");
@@ -1226,9 +1256,10 @@
         card.appendChild(name);
         const rows = document.createElement("div");
         rows.className = "ioc-score-rows";
-        scoreRows(entry).forEach(([label2, value]) => {
+        scoreRows(entry).forEach(([label2, value, sub]) => {
           const left = document.createElement("span");
           left.textContent = label2;
+          if (sub) left.className = "ioc-score-sub";
           const right = document.createElement("span");
           right.textContent = String(value);
           rows.append(left, right);
@@ -1290,6 +1321,17 @@
       return button;
     }
 
+    function appendReopen() {
+      const reopen = reopenButton();
+      if (reopen) byId("Status").appendChild(reopen);
+    }
+
+    function dockOverlay() {
+      overlayCollapsed = true;
+      render();
+      appendReopen();
+    }
+
     // -------------------------------------------------------------- tooltip
 
     function hideTooltip() {
@@ -1342,11 +1384,16 @@
       hideTooltip();
       const previousStep = view?.step;
       view = data.view;
-      if (previousStep !== view.step) resetSelection();
+      if (previousStep !== view.step) {
+        const placing = placingStillValid(sel.placing) ? sel.placing : null;
+        const takes = placing && placing.source === "take" ? sel.takes : null;
+        resetSelection();
+        sel.placing = placing;
+        sel.takes = takes;
+      }
       if (view.phase !== "day_end" && view.phase !== "final_review" && view.phase !== "game_over") overlayCollapsed = false;
       render();
-      const reopen = reopenButton();
-      if (reopen) byId("Status").appendChild(reopen);
+      appendReopen();
     }
 
     byId("HelpBtn").addEventListener("click", () => { explain?.exit(); hideTooltip(); help?.open(); });
@@ -1398,9 +1445,13 @@
     }, true);
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
+        if (document.querySelector("dialog[open]")) return;
         hideTooltip();
         if (sel.choice) { closeOverlay(); return; }
-        if (sel.placing) { sel.placing = null; render(); }
+        if (sel.placing) { sel.placing = null; render(); return; }
+        if (view && !overlayCollapsed && (view.phase === "day_end" || view.phase === "final_review" || view.phase === "game_over")) {
+          dockOverlay();
+        }
         return;
       }
       if (!sel.placing) return;
