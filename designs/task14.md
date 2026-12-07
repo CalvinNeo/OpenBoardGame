@@ -89,3 +89,11 @@
 - 结算时将每张画的出牌者 ID 保存到 `last_result.card_owners`，在清空本轮出牌前生成独立映射，存档重载后仍可回看。该映射不公开当前轮次的出牌归属。
 - Last Round 每张画左下角显示 `Played by 玩家名`，左侧使用该玩家的颜色标记，与画面下方的投票者姓名胶囊分开；零票的画同样显示出牌者，长名字最多两行，可悬停或触摸查看完整姓名和说明，触摸提示 3 秒消失。中英文 Help 与 Explain 同步说明。
 - 旧存档的已结算记录没有保存出牌者时，只能确定讲述者的画，其余显示 `Played by Unknown`，不推测归属；后续结算正常记录。
+
+### 本次验收记录
+
+- 修改文件：`game/ai_dixit.py`、`static/games/aidixit.js`、`static/games/aidixit.css`、`static/games/aidixit.html`、`static/game_assets.js`、`static/index.html`、`tests/test_ai_dixit.py`、`tests/aidixit_ui.browser.cjs`、`designs/task14.md`、`designs/14.1.md`。保留其他本地改动，不修改共享样式或无关游戏。
+- Chrome 检查 320、390、1024、1440px，覆盖五个阶段共 20 组布局；四档 Last Round 截图人工复核，出牌者标签与 Story、票数、Zoom 和投票者列表不重叠，无页面横向溢出。补充中英文长名字、零票画作、旧存档、投票期间身份与票向保密检查。
+- 鼠标悬停与点击提示、390px 触摸提示、连续触摸替换内容、3 秒自动关闭、Explain 与 Escape、Help、原地确认及手牌折叠回归通过。截图与布局报告位于忽略目录 `tmp/aidixit-ui-qa/`。
+- `python3 -m unittest tests.test_ai_dixit tests.test_frontend_style_assets tests.test_help_contract tests.test_frontend_script_names` 运行 29 项检查通过，Help 合约包含 3 个其他游戏的既有子检查跳过；改动 JS 的 `node --check`、`tests/aidixit_ui.browser.cjs` 和 `git diff --check` 通过。
+- 本次涉及的 DEV_GUIDE 布局与交互要求已验证；未实测实体 iOS、Android、Windows，也未运行全项目逻辑测试或部署。保留 `designs/14.1.md` 已记录的轮末自动进入下一轮而不等待全员确认的既有例外，不宣称 DEV_GUIDE 全项验收完成。

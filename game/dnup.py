@@ -23,6 +23,7 @@ import json
 import os
 import random
 import secrets
+import time
 from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
@@ -38,6 +39,7 @@ ROUND_AWARDS: Dict[str, List[int]] = DECK_DATA["round_awards"]
 STAR_CARD_ID = next(card["id"] for card in CARDS if card["star"])
 MIN_PLAYERS = 2
 MAX_PLAYERS = 5
+_POSITION_MEMORY = 60
 
 ACTION_SCHEMA = {
     "type": "object",
@@ -92,6 +94,30 @@ def _area_key(player_id: str, area: int) -> str:
     return "{}:{}".format(player_id, area)
 
 
+def _public_signature(state: Dict) -> str:
+    """What every player can see: the sets on the table and the hand sizes.
+
+    The result is a string so that it survives a save and load as a hashable key.
+    """
+    sets = sorted(
+        "{}:{}:{}".format(entry["owner"], entry["area"],
+                          ",".join("{}-{}".format(card["id"], card["value"]) for card in entry["cards"]))
+        for entry in state["table"].values()
+    )
+    sizes = ",".join(str(len(state["players"][pid]["hand"])) for pid in sorted(state["players"]))
+    return "|".join(sets) + "/" + sizes
+
+
+def _record_position(state: Dict) -> None:
+    """Keep the recent public positions so a bot can notice a game going in circles."""
+    positions = state.get("positions")
+    if positions is None:
+        return  # search copies do not keep this
+    positions.append(_public_signature(state))
+    if len(positions) > _POSITION_MEMORY:
+        del positions[:-_POSITION_MEMORY]
+
+
 def _config(config: Optional[Dict]) -> Dict:
     if config is None:
         config = {}
@@ -115,6 +141,9 @@ def _record(state: Dict, entry: Dict) -> None:
     entry["number"] = state["turn_number"]
     state["history"].append(entry)
     state["history"] = state["history"][-80:]
+    # The bot counts cards from the whole round, so it keeps its own untrimmed copy.
+    if "round_log" in state:
+        state["round_log"].append(entry)
 
 
 def _discard_area(state: Dict, player_id: str, area: int, reason: str) -> bool:
@@ -291,6 +320,7 @@ def _start_round(state: Dict) -> None:
     state["table"] = {}
     state["discard"] = []
     state["history"] = []
+    state["round_log"] = []
     state["turn_number"] = 0
     state["turn_step"] = 0
     state["finish_count"] = 0
@@ -432,6 +462,8 @@ class DnupGame:
             "areas_per_player": _areas_per_player(count),
             "starter": None,
             "starter_order": [],
+            "round_log": [],
+            "positions": [],
         }
         _start_round(state)
         return state
@@ -586,8 +618,10 @@ class DnupGame:
         state["turn_number"] += 1
         if not player["hand"] and not player["finished"]:
             if _finish_player(state, player_id):
+                _record_position(state)
                 return events, None
         _advance_turn(state)
+        _record_position(state)
         return events, None
 
     @staticmethod
@@ -664,82 +698,392 @@ class DnupGame:
 
     @staticmethod
     def deserialize(payload: Dict) -> Dict:
-        return copy.deepcopy(payload)
+        state = copy.deepcopy(payload)
+        state.setdefault("round_log", [])
+        state.setdefault("positions", [])
+        return state
 
 
 # --------------------------------------------------------------------------- #
 # Bot
 # --------------------------------------------------------------------------- #
+#
+# The bot only uses public information: its own hand, the sets on the table, the
+# hand sizes and the tokens.  For every legal move it deals the unseen cards to
+# the opponents in several plausible ways, plays the rest of the round out with a
+# fast greedy policy, and keeps the move with the best average result.
 
-def _hand_quality(hand: List[Dict]) -> float:
-    if not hand:
-        return 0.0
-    groups = Counter(card["value"] for card in hand)
-    return 4.0 * sum(size * size for size in groups.values()) + 3.0 * max(groups.values())
+# Rollouts per move.  48 beat 16 clearly and 64 was no better than 48.
+_BOT_STAGES = (48,)
+_BOT_TIME_BUDGET = 0.6
+_ROLLOUT_LIMIT = 80
+_GAME_WON = 20.0
+_GAME_LOST = -20.0
+_EDGE_WEIGHT = 0.03
+_LATE_WEIGHT = 0.002   # finishing later is worth a little less, so a tie goes to the quick win
+_REPEAT_LIMIT = 2      # a public position may come up twice; a third time is a loop
+_REPEAT_PENALTY = 3.0
+
+_POLICY_WEIGHTS = {
+    "card": 100.0,     # every card left in hand
+    "group": 12.0,     # squared group sizes: a big set leaves in a single turn
+    "best": 10.0,      # the largest group
+    "high": 1.5,       # high cards are rarely blocked or beaten
+    "other": 0.35,     # the same measure on the rotated side of the hand
+    "block": 2.0,      # a set on the table blocks lower sets of its size
+    "risk": 0.8,       # a low set is easy to beat and comes back rotated
+    "add": 4.0,        # adding gives a card away for good
+    "add_beat": 6.0,   # an add that sends another set back
+    "rotate": 6.0,     # rotating costs a whole turn
+    "take": 4.0,       # taking costs a turn and adds cards
+    "finish": 40.0,    # emptying the hand ends the round in your favour
+}
 
 
-def _position_score(state: Dict, player_id: str) -> float:
-    player = state["players"][player_id]
-    hand = player["hand"]
-    if not hand:
-        return 1000.0
-    score = -12.0 * len(hand) + _hand_quality(hand)
-    for pid, other in state["players"].items():
-        if pid != player_id:
-            score += 1.0 * len(other["hand"])
-    for entry in state["table"].values():
-        if entry["owner"] != player_id:
+def _hand_score(counts: Dict[int, int], others: Dict[int, int], total: int) -> float:
+    """How good a hand is: few cards, large groups, high values, on both sides."""
+    weights = _POLICY_WEIGHTS
+    score = -weights["card"] * total
+    for scale, table in ((1.0, counts), (weights["other"], others)):
+        if not table:
             continue
+        score += scale * (
+            weights["group"] * sum(size * size for size in table.values())
+            + weights["best"] * max(table.values())
+            + weights["high"] * sum(value * size for value, size in table.items()) / 10.0
+        )
+    return score
+
+
+def _play_order(hand: List[Dict], ids: List[int]) -> List[Tuple[int, int]]:
+    """Card ids of one value with their other side, weakest other side first."""
+    by_id = {card["id"]: card for card in hand}
+    sides = Counter(other_value(card["id"], card["value"]) for card in hand)
+    order = [(cid, other_value(cid, by_id[cid]["value"])) for cid in ids]
+    order.sort(key=lambda item: (sides[item[1]], item[1], item[0]))
+    return order
+
+
+def _weakest_first(hand: List[Dict], sides: Counter) -> Dict[int, List[Tuple[int, int, int]]]:
+    """Every value in the hand with its cards as (side count, side, id), weakest first."""
+    orders: Dict[int, List[Tuple[int, int, int]]] = {}
+    for card in hand:
+        side = other_value(card["id"], card["value"])
+        orders.setdefault(card["value"], []).append((sides[side], side, card["id"]))
+    for order in orders.values():
+        order.sort()
+    return orders
+
+
+def _drop_card(counts: Dict[int, int], others: Dict[int, int], value: int, side: int) -> None:
+    """Take one card showing this value with that other side out of both tables."""
+    counts[value] -= 1
+    if not counts[value]:
+        del counts[value]
+    others[side] -= 1
+    if not others[side]:
+        del others[side]
+
+
+def _weakest_card(hand: List[Dict], value: int) -> Tuple[int, int]:
+    """The card of this value whose other side is the least useful to keep."""
+    return _play_order(hand, [card["id"] for card in hand if card["value"] == value])[0]
+
+
+def _policy_action(state: Dict, player_id: str) -> Dict:
+    """Greedy move for rollouts: shed cards, keep large groups and high values."""
+    weights = _POLICY_WEIGHTS
+    hand = state["players"][player_id]["hand"]
+    total = len(hand)
+    counts = Counter(card["value"] for card in hand)
+    sides = Counter(other_value(card["id"], card["value"]) for card in hand)
+    orders = _weakest_first(hand, sides)
+    # A new set has to beat the highest set of its size that is already out.
+    highest: Dict[int, int] = {}
+    for entry in state["table"].values():
         size = len(entry["cards"])
         value = entry["cards"][0]["value"]
-        # A low set of many cards is the easiest thing for an opponent to beat.
-        score -= 0.4 * (10 - value) * size
-    return score
+        if value > highest.get(size, 0):
+            highest[size] = value
+    best_action: Optional[Dict] = None
+    best_score: Optional[float] = None
+
+    def offer(action: Dict, score: float) -> None:
+        nonlocal best_action, best_score
+        if best_score is None or score > best_score:
+            best_action, best_score = action, score
+
+    def returned(after: Dict[int, int], after_sides: Dict[int, int], skip: Optional[str],
+                 size: int, value: int) -> int:
+        """Own sets that a new set of this size and value beats; their cards come back rotated."""
+        gained = 0
+        for key, entry in state["table"].items():
+            if key == skip or entry["owner"] != player_id:
+                continue
+            if len(entry["cards"]) != size or entry["cards"][0]["value"] >= value:
+                continue
+            for card in entry["cards"]:
+                side = other_value(card["id"], card["value"])
+                after[side] = after.get(side, 0) + 1
+                after_sides[card["value"]] = after_sides.get(card["value"], 0) + 1
+                gained += 1
+        return gained
+
+    for value, order in orders.items():
+        for size in range(1, len(order) + 1):
+            if value <= highest.get(size, 0):
+                continue
+            after, after_sides = dict(counts), dict(sides)
+            for _, side, _ in order[:size]:
+                _drop_card(after, after_sides, value, side)
+            left = total - size + returned(after, after_sides, None, size, value)
+            score = _hand_score(after, after_sides, left)
+            score += weights["block"] * value
+            score -= weights["risk"] * (10 - value) * (1.0 if size == 1 else 0.5)
+            if not left:
+                score += weights["finish"]
+            offer({"type": "play", "cards": [card_id for _, _, card_id in order[:size]]}, score)
+
+    for key, entry in state["table"].items():
+        owner = entry["owner"]
+        if owner == player_id or state["players"][owner]["finished"]:
+            continue
+        value = entry["cards"][0]["value"]
+        size = len(entry["cards"]) + 1
+        if value in orders and value > highest.get(size, 0):
+            _, side, card_id = orders[value][0]
+            after, after_sides = dict(counts), dict(sides)
+            _drop_card(after, after_sides, value, side)
+            beaten = sum(
+                1 for other_key, other in state["table"].items()
+                if other_key != key and len(other["cards"]) == size
+                and other["cards"][0]["value"] < value
+            )
+            left = total - 1 + returned(after, after_sides, key, size, value)
+            score = _hand_score(after, after_sides, left)
+            score += weights["add"] + weights["add_beat"] * beaten
+            if not left:
+                score += weights["finish"]
+            offer({"type": "add", "card": card_id, "target_player": owner, "area": entry["area"]}, score)
+        after, after_sides = dict(counts), dict(sides)
+        for card in entry["cards"]:
+            side = other_value(card["id"], card["value"])
+            after[side] = after.get(side, 0) + 1
+            after_sides[card["value"]] = after_sides.get(card["value"], 0) + 1
+        score = _hand_score(after, after_sides, total + len(entry["cards"])) - weights["take"]
+        offer({"type": "take", "target_player": owner, "area": entry["area"]}, score)
+
+    if total:
+        offer({"type": "rotate"}, _hand_score(sides, counts, total) - weights["rotate"])
+    return best_action or {"type": "rotate"}
+
+
+def _round_payoff(state: Dict, bot_id: str, finished: bool) -> float:
+    """What the bot gets out of the round that was just played."""
+    me = state["players"][bot_id]
+    target = state["target_tokens"]
+    if finished:
+        if me["tokens"] >= target:
+            return _GAME_WON
+        if any(player["tokens"] >= target for pid, player in state["players"].items() if pid != bot_id):
+            return _GAME_LOST
+        gain = sum(entry["tokens"] for entry in state["round_awards_log"] if entry["player_id"] == bot_id)
+    else:
+        gain = 0.0
+    rivals = [len(player["hand"]) for pid, player in state["players"].items() if pid != bot_id]
+    edge = min(rivals) - len(me["hand"]) if rivals else 0.0
+    return gain + _EDGE_WEIGHT * edge
+
+
+def _rollout(state: Dict, bot_id: str) -> float:
+    """Play the rest of the round with the greedy policy and score it for the bot."""
+    steps = 0
+    finish_step = _ROLLOUT_LIMIT
+    while state["phase"] == "playing" and steps < _ROLLOUT_LIMIT:
+        player_id = state["current_turn"]
+        DnupGame.apply_action(state, player_id, _policy_action(state, player_id))
+        steps += 1
+        if finish_step == _ROLLOUT_LIMIT and not state["players"][bot_id]["hand"]:
+            finish_step = steps
+    payoff = _round_payoff(state, bot_id, state["phase"] != "playing")
+    return payoff - _LATE_WEIGHT * finish_step
+
+
+def _clone_for_search(state: Dict) -> Dict:
+    """Cheap copy of a state for rollouts; the hidden piles and logs are left out."""
+    clone = dict(state)
+    clone["players"] = {
+        pid: {
+            "hand": [dict(card) for card in player["hand"]],
+            "tokens": player["tokens"],
+            "finished": player["finished"],
+            "finish_rank": player["finish_rank"],
+        }
+        for pid, player in state["players"].items()
+    }
+    clone["table"] = {
+        key: {"owner": entry["owner"], "area": entry["area"],
+              "cards": [dict(card) for card in entry["cards"]]}
+        for key, entry in state["table"].items()
+    }
+    clone.pop("positions", None)
+    clone.pop("round_log", None)
+    clone["discard"] = []
+    clone["history"] = []
+    clone["score_history"] = []
+    clone["round_summary"] = None
+    clone["round_awards_log"] = list(state["round_awards_log"])
+    clone["next_round_ready"] = []
+    clone["confirm_ready"] = []
+    clone["rematch_ready"] = []
+    clone["winner_ids"] = []
+    return clone
+
+
+def _known_cards(state: Dict) -> Dict[str, Dict[int, int]]:
+    """Cards in other hands whose active value everyone saw on the table.
+
+    A set that is beaten or taken goes back into a hand rotated, and the table
+    shows which cards those were, so their new value is public knowledge.
+    """
+    history = state.get("round_log") or state["history"]
+    if not history or history[0]["type"] != "round_start" or history[0].get("round") != state["round_number"]:
+        return {}  # the log does not hold the whole round, so nothing can be trusted
+    table: Dict[Tuple[str, int], List[Tuple[int, int]]] = {}
+    known: Dict[str, Dict[int, int]] = {pid: {} for pid in state["turn_order"]}
+    for record in history:
+        kind = record["type"]
+        if kind == "play":
+            table[(record["player_id"], record["area"])] = [
+                (card["id"], card["value"]) for card in record["cards"]]
+            for card in record["cards"]:
+                known[record["player_id"]].pop(card["id"], None)
+        elif kind == "add":
+            card = record["cards"][-1]
+            table.setdefault((record["target_player"], record["area"]), []).append(
+                (card["id"], card["value"]))
+            known[record["player_id"]].pop(card["id"], None)
+        elif kind == "take":
+            table.pop((record["target_player"], record["area"]), None)
+            for card in record["cards"]:
+                known[record["player_id"]][card["id"]] = card["value"]
+        elif kind == "beaten":
+            cards = table.pop((record["player_id"], record["area"]), [])
+            if not record.get("discarded"):
+                for card_id, value in cards:
+                    known[record["player_id"]][card_id] = other_value(card_id, value)
+        elif kind == "discard":
+            table.pop((record["player_id"], record["area"]), None)
+        elif kind == "rotate":
+            hand = known[record["player_id"]]
+            for card_id in list(hand):
+                hand[card_id] = other_value(card_id, hand[card_id])
+    return known
+
+
+def _unseen_cards(state: Dict, bot_id: str, known: Dict[str, Dict[int, int]]) -> List[Tuple[int, Tuple[int, int]]]:
+    """Every card that is in no hand the bot can account for and not on the table."""
+    seen = {card["id"] for card in state["players"][bot_id]["hand"]}
+    for entry in state["table"].values():
+        seen.update(card["id"] for card in entry["cards"])
+    for hand in known.values():
+        seen.update(hand)
+    return [(card["id"], tuple(card["values"]))
+            for card in deck_for(len(state["turn_order"])) if card["id"] not in seen]
+
+
+def _sample_world(state: Dict, bot_id: str, pool: List[Tuple[int, Tuple[int, int]]],
+                  known: Dict[str, Dict[int, int]], rng: random.Random) -> Dict:
+    """Deal the unseen cards to the opponents in one plausible way."""
+    world = _clone_for_search(state)
+    cards = [{"id": card_id, "value": values[rng.randrange(2)]} for card_id, values in pool]
+    rng.shuffle(cards)
+    index = 0
+    for pid in state["turn_order"]:
+        if pid == bot_id:
+            continue
+        size = len(state["players"][pid]["hand"])
+        fixed = [{"id": card_id, "value": value} for card_id, value in known.get(pid, {}).items()]
+        if len(fixed) > size:
+            fixed = []  # the log and the hand disagree; trust the hand
+        world["players"][pid]["hand"] = fixed + cards[index:index + size - len(fixed)]
+        index += size - len(fixed)
+    return world
+
+
+def _bot_candidates(state: Dict, bot_id: str) -> List[Dict]:
+    """Every legal move, with the weakest card chosen whenever a value has a choice."""
+    hand = state["players"][bot_id]["hand"]
+    # Each move carries (cards given away, value) so that equal results favour
+    # the move that sheds more, and an empty hand wins any tie.
+    ranked: List[Tuple[Tuple[int, int], Dict]] = []
+    for play in _legal_plays(state, bot_id):
+        order = _play_order(hand, play["card_ids"])
+        for size in play["sizes"]:
+            ranked.append(((size, play["value"]), {"type": "play", "cards": [cid for cid, _ in order[:size]]}))
+    for add in _legal_adds(state, bot_id):
+        if add["card"] != _weakest_card(hand, add["value"])[0]:
+            continue
+        ranked.append(((1, add["value"]), {
+            "type": "add", "card": add["card"],
+            "target_player": add["target_player"], "area": add["area"],
+        }))
+    for take in _legal_takes(state, bot_id):
+        ranked.append(((0, 0), {
+            "type": "take", "target_player": take["target_player"], "area": take["area"],
+        }))
+    if hand:
+        ranked.append(((0, 0), {"type": "rotate"}))
+    ranked.sort(key=lambda item: item[0], reverse=True)
+    return [action for _, action in ranked]
 
 
 def _bot_choose(state: Dict, bot_id: str) -> Optional[Dict]:
     legal = _available_actions(state, bot_id)
     if not legal:
         return None
-    if "next_round" in legal:
-        return {"type": "next_round"}
-    if "confirm_results" in legal:
-        return {"type": "confirm_results"}
-    if "play_again" in legal:
-        return {"type": "play_again"}
+    for kind in ("next_round", "confirm_results", "play_again"):
+        if kind in legal:
+            return {"type": kind}
 
-    candidates: List[Dict] = []
-    for play in _legal_plays(state, bot_id):
-        for size in play["sizes"]:
-            candidates.append({"type": "play", "cards": play["card_ids"][:size]})
-    for add in _legal_adds(state, bot_id):
-        candidates.append({
-            "type": "add", "card": add["card"],
-            "target_player": add["target_player"], "area": add["area"],
-        })
-    for take in _legal_takes(state, bot_id):
-        candidates.append({
-            "type": "take", "target_player": take["target_player"], "area": take["area"],
-        })
-    if "rotate" in legal:
-        candidates.append({"type": "rotate"})
+    candidates = _bot_candidates(state, bot_id)
+    if not candidates:
+        return None
+    if len(candidates) == 1:
+        return candidates[0]
 
     rng = random.Random("{}:{}:{}".format(state["base_seed"], state["turn_number"], bot_id))
-    best_action = None
-    best_score = None
-    for candidate in candidates:
-        trial = copy.deepcopy(state)
-        _, error = DnupGame.apply_action(trial, bot_id, candidate)
+    known = _known_cards(state)
+    pool = _unseen_cards(state, bot_id, known)
+    # A move that brings back a position the recent play has already seen twice is a loop.
+    seen = Counter(state.get("positions") or [])
+    loops = [0.0] * len(candidates)
+    for index, action in enumerate(candidates):
+        trial = _clone_for_search(state)
+        _, error = DnupGame.apply_action(trial, bot_id, action)
         if error:
             continue
-        score = _position_score(trial, bot_id)
-        if trial["game_over"] and bot_id in trial["winner_ids"]:
-            score += 5000.0
-        elif trial["phase"] in ("round_summary", "game_over"):
-            awards = {entry["player_id"]: entry["tokens"] for entry in trial["round_awards_log"]}
-            score += 400.0 * awards.get(bot_id, 0)
-        score += rng.random() * 0.5
-        if best_score is None or score > best_score:
-            best_score = score
-            best_action = candidate
-    return best_action
+        repeats = seen[_public_signature(trial)]
+        if repeats >= _REPEAT_LIMIT:
+            loops[index] = _REPEAT_PENALTY * (repeats - _REPEAT_LIMIT + 1)
+    totals = [0.0] * len(candidates)
+    counts = [0] * len(candidates)
+    alive = list(range(len(candidates)))
+    deadline = time.perf_counter() + _BOT_TIME_BUDGET
+    for stage in _BOT_STAGES:
+        for _ in range(stage):
+            world = _sample_world(state, bot_id, pool, known, rng)
+            for index in alive:
+                trial = _clone_for_search(world)
+                _, error = DnupGame.apply_action(trial, bot_id, candidates[index])
+                if error:
+                    continue
+                totals[index] += _rollout(trial, bot_id)
+                counts[index] += 1
+            if time.perf_counter() >= deadline:
+                break
+        alive.sort(key=lambda index: totals[index] / max(1, counts[index]) - loops[index], reverse=True)
+        if len(alive) <= 2 or time.perf_counter() >= deadline:
+            break
+        alive = alive[:len(alive) // 2]
+    return candidates[alive[0]]

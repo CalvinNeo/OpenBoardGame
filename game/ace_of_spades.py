@@ -739,6 +739,8 @@ class AceOfSpadesGame:
             return None
         if state["current_turn"] != player_id or not isinstance(action, dict):
             return None
+        if action.get("type") == "hint":
+            return _hint(state, player_id)
         cards, error = _selected_cards(state, player_id, action.get("cards"))
         if error:
             return {"ok": False, "error": error}
@@ -854,6 +856,250 @@ class AceOfSpadesGame:
     @staticmethod
     def deserialize(payload: Dict) -> Dict:
         return copy.deepcopy(payload)
+
+
+# --------------------------------------------------------------------------- #
+# Hint
+# --------------------------------------------------------------------------- #
+
+HINT_BUDGET = 4000
+HINT_TOP = 3
+
+
+def _hint_key(option: Dict) -> Tuple:
+    """Finishing blows first, then damage, then the stronger combination."""
+    return (
+        option["finisher"],
+        option["damage"],
+        COMBO_ORDER.index(option["combo"]),
+        -len(option["bonus_ids"]),
+        -len(option["cards"]),
+    )
+
+
+def _hint_option(state: Dict, cards: List[Dict], used: List[Dict], enemy: Dict) -> Dict:
+    """Evaluate one candidate hand without touching the state."""
+    ctx = build_context(_permanent_cards(state), _penalty(state), used)
+    result = evaluate_hand(cards, ctx)
+    scoring = set(result["scoring"])
+    ace = _ace_of_spades(cards, scoring) is not None
+    joker = any(card.get("joker") and card["id"] in scoring for card in cards)
+    condition = enemy.get("condition")
+    if condition == "ace_of_spades_once":
+        condition_ok = bool(state.get("boss_ace_seen")) or ace
+    elif condition == "ace_of_spades_final":
+        condition_ok = ace or joker
+    elif condition == "ace_of_spades_final_natural":
+        condition_ok = ace
+    else:
+        condition_ok = True
+    life = enemy.get("life", 0)
+    lethal = result["damage"] >= life > 0
+    return {
+        "cards": [card["id"] for card in cards],
+        "labels": [card_label(card) for card in cards],
+        "combo": result["combo"],
+        "damage": result["damage"],
+        "scoring": sorted(scoring),
+        "bonus_ids": [card["id"] for card in used],
+        "ace_scoring": ace,
+        "joker_scoring": joker,
+        "condition_ok": condition_ok,
+        "lethal": lethal,
+        "blocked": lethal and not condition_ok,
+        "finisher": lethal and condition_ok,
+    }
+
+
+def _hint_hands(cards: List[Dict], need: int) -> List[List[Dict]]:
+    hands = []
+    for size in range(min(need, len(cards)), min(5, len(cards)) + 1):
+        hands.extend(list(pick) for pick in itertools.combinations(cards, size))
+    return hands
+
+
+def _hint_best(state: Dict, pool: List[Dict], need: int, enemy: Dict) -> Optional[Dict]:
+    options = [_hint_option(state, hand, [], enemy) for hand in _hint_hands(pool, need)]
+    return max(options, key=_hint_key) if options else None
+
+
+def _hint(state: Dict, player_id: str) -> Dict:
+    """Ranked options for the current position, using only what the player sees.
+
+    Nothing here mutates the state, and the discard pile is only inspected on
+    the difficulties where the player may look at it anyway.
+    """
+    enemy = state["enemy"] or {}
+    cards = _available_cards(state, player_id)
+    need = 1 if state["config"]["difficulty"] == "easy" else 5
+    hands = _hint_hands(cards, need)
+    can_view_discard = state["config"]["difficulty"] in ("easy", "normal")
+    base = {
+        "ok": True,
+        "kind": "hint",
+        "need": need,
+        "hand_count": len(cards),
+        "enemy_life": enemy.get("life", 0),
+        "hands_left": state["hands_left"],
+        "discards_left": state["discards_left"],
+        "deck_count": len(state["deck"]),
+        "discard_count": len(state["discard"]),
+        "can_view_discard": can_view_discard,
+        "best": None,
+        "best_plain": None,
+        "top": [],
+        "gains": [],
+        "condition": None,
+        "keep": [],
+        "drop": [],
+        "extras": {},
+    }
+    if not hands:
+        return base
+
+    hand_bonuses = [
+        card for card in _one_time_cards(state)
+        if (card.get("bonus") or {}).get("timing") == "hand"
+    ]
+    plain_pairs = [(hand, _hint_option(state, hand, [], enemy)) for hand in hands]
+    options = [option for _, option in plain_pairs]
+    if hand_bonuses:
+        if len(hand_bonuses) <= 4:
+            subsets = [
+                list(pick)
+                for size in range(1, len(hand_bonuses) + 1)
+                for pick in itertools.combinations(hand_bonuses, size)
+            ]
+        else:
+            subsets = [[card] for card in hand_bonuses] + [list(hand_bonuses)]
+        if len(hands) * len(subsets) <= HINT_BUDGET:
+            pool = hands
+        else:
+            ranked_plain = sorted(plain_pairs, key=lambda pair: _hint_key(pair[1]), reverse=True)
+            pool = [hand for hand, _ in ranked_plain[:max(8, HINT_BUDGET // len(subsets))]]
+        for used in subsets:
+            options.extend(_hint_option(state, hand, used, enemy) for hand in pool)
+
+    ranked = sorted(options, key=_hint_key, reverse=True)
+    best = ranked[0]
+    best_plain = max((option for _, option in plain_pairs), key=_hint_key)
+    top: List[Dict] = []
+    seen = set()
+    for option in ranked:
+        signature = (tuple(option["cards"]), tuple(option["bonus_ids"]))
+        if signature in seen:
+            continue
+        seen.add(signature)
+        top.append(option)
+        if len(top) >= HINT_TOP:
+            break
+
+    gains = []
+    for card in hand_bonuses:
+        candidates = [option for option in options if option["bonus_ids"] == [card["id"]]]
+        if not candidates:
+            continue
+        best_with = max(candidates, key=_hint_key)
+        gains.append({
+            "id": card["id"],
+            "name": card.get("name"),
+            "damage": best_with["damage"],
+            "gain": best_with["damage"] - best_plain["damage"],
+            "finisher": best_with["finisher"],
+            "option": best_with,
+        })
+    gains.sort(key=lambda entry: (entry["finisher"], entry["gain"]), reverse=True)
+
+    condition = enemy.get("condition")
+    condition_info = None
+    if condition:
+        ace_options = [option for option in options if option["ace_scoring"]]
+        required = ace_options if condition == "ace_of_spades_once" else [
+            option for option in options if option["finisher"]
+        ]
+        condition_info = {
+            "kind": condition,
+            "seen": bool(state.get("boss_ace_seen")),
+            "ace_in_hand": any(
+                not card.get("joker") and card["suit"] == "S" and card["rank"] == ACE
+                for card in cards
+            ),
+            "joker_in_hand": any(card.get("joker") for card in cards),
+            "ace_option": max(ace_options, key=_hint_key) if ace_options else None,
+            "best": max(required, key=_hint_key) if required else None,
+            "finishers": len([option for option in options if option["finisher"]]),
+            "blocked": len([option for option in options if option["blocked"]]),
+        }
+
+    useful = set()
+    for option in top:
+        useful.update(option["cards"])
+    if condition_info:
+        for option in (condition_info["ace_option"], condition_info["best"]):
+            if option:
+                useful.update(option["cards"])
+    counts: Dict[int, int] = {}
+    for option in top:
+        for card_id in option["cards"]:
+            counts[card_id] = counts.get(card_id, 0) + 1
+    keep = [card["id"] for card in cards if card["id"] in useful]
+    drop = sorted(
+        (
+            {"id": card["id"], "label": card_label(card), "rank": card.get("rank") or 0}
+            for card in cards if card["id"] not in useful
+        ),
+        key=lambda entry: (counts.get(entry["id"], 0), entry["rank"]),
+    )
+
+    extras: Dict[str, Dict] = {}
+    one_time = _one_time_cards(state)
+    effects = {(card.get("bonus") or {}).get("effect") for card in one_time}
+    if "joker_to_hand" in effects and not state["joker_in_play"]:
+        option = _hint_best(state, cards + [make_card(JOKER_ID)], need, enemy)
+        if option:
+            extras["joker_to_hand"] = {
+                "damage": option["damage"],
+                "gain": option["damage"] - best_plain["damage"],
+                "finisher": option["finisher"],
+                "option": option,
+            }
+    recover_cards = [
+        card for card in one_time if (card.get("bonus") or {}).get("effect") == "recover"
+    ]
+    if recover_cards and state["discard"] and can_view_discard:
+        if len(state["discard"]) * len(hands) <= HINT_BUDGET:
+            picks = []
+            for card in state["discard"]:
+                option = _hint_best(state, cards + [card], need, enemy)
+                if option:
+                    picks.append({
+                        "id": card["id"],
+                        "label": card_label(card),
+                        "damage": option["damage"],
+                        "gain": option["damage"] - best_plain["damage"],
+                        "finisher": option["finisher"],
+                        "option": option,
+                    })
+            picks.sort(key=lambda entry: (entry["finisher"], entry["gain"]), reverse=True)
+            extras["recover"] = {
+                "limit": max(
+                    int((card.get("bonus") or {}).get("params", {}).get("n", 1))
+                    for card in recover_cards
+                ),
+                "picks": picks[:3],
+            }
+
+    base.update({
+        "best": best,
+        "best_plain": best_plain,
+        "top": top,
+        "gains": gains,
+        "condition": condition_info,
+        "keep": keep,
+        "drop": drop,
+        "extras": extras,
+    })
+    return base
 
 
 # --------------------------------------------------------------------------- #

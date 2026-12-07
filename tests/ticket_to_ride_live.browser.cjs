@@ -96,6 +96,12 @@ async function waitRoomIdle(page) {
     assert.equal(await page.locator('#ticketToRideTickets .ttr-ticket.is-offer').count(), mapId === 'europe' ? 4 : 3);
     assert.equal(await page.evaluate(() => currentRoomState.game_config.map), mapId);
     assert.equal(await page.locator('#ticketToRideConfigBox').isVisible(), false);
+    await page.locator('#ticketToRideHintBtn').click();
+    await page.waitForSelector('#ticketToRideHintDialog[open]');
+    assert.equal(await page.locator('#ticketToRideHintBody .ttr-hint-item').getAttribute('data-hint-type'), 'keep_tickets');
+    const revisionBeforeHint = await page.evaluate(() => currentTicketToRideView.revision);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => currentTicketToRideView.revision), revisionBeforeHint, 'Hint never submits an action');
     await waitRoomIdle(page);
     await page.locator('#ticketToRideTickets .ttr-choice-row button').click();
     // Wait for the server to confirm the draft, otherwise the loop below can act
@@ -155,12 +161,24 @@ async function waitRoomIdle(page) {
         // Centre the route first: the collapsed Room Control docks a bar over the
         // top of the screen, so anything parked at the top is not clickable.
         const point = await page.evaluate(id => {
-          const g = document.querySelector(`#ticketToRideMap .ttr-route[data-route="${id}"]`);
-          g.scrollIntoView({block: 'center', inline: 'center'});
-          const b = g.getBoundingClientRect();
-          return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+          const group = document.querySelector(`#ticketToRideMap .ttr-route[data-route="${id}"]`);
+          group.scrollIntoView({block: 'center', inline: 'center'});
+          const line = group.querySelector('.ttr-route-hit');
+          const matrix = line.getScreenCTM();
+          for (const fraction of [0.5, 0.25, 0.75, 0.125, 0.875]) {
+            const candidate = new DOMPoint(
+              line.x1.baseVal.value + (line.x2.baseVal.value - line.x1.baseVal.value) * fraction,
+              line.y1.baseVal.value + (line.y2.baseVal.value - line.y1.baseVal.value) * fraction,
+            ).matrixTransform(matrix);
+            const target = document.elementFromPoint(candidate.x, candidate.y);
+            if (candidate.y > 40 && candidate.y < innerHeight - 20
+                && target?.closest('[data-route]')?.dataset.route === id) {
+              return { x: candidate.x, y: candidate.y };
+            }
+          }
+          return null;
         }, route);
-        assert.ok(point.y > 40 && point.y < 980, 'the route is clear of the room chrome');
+        assert.ok(point, 'the route has an exposed hit target clear of crossing routes and room chrome');
         await page.mouse.click(point.x, point.y);
         // A fresh snapshot can land between the read and the click and take the
         // turn away, so treat a missing panel as "retry on the next pass".
@@ -203,6 +221,10 @@ async function waitRoomIdle(page) {
     await page.waitForFunction(() => window.currentTicketToRideView?.game_over && roomSessionReady);
     assert.equal(await page.evaluate(() => currentTicketToRideView.map_id), mapId);
     assert.equal(await page.locator('#ticketToRideConfigBox').isVisible(), false);
+    await page.locator('#ticketToRideHintBtn').click();
+    await page.waitForSelector('#ticketToRideHintDialog[open]');
+    assert.equal(await page.locator('#ticketToRideHintBody .ttr-hint-item').count(), 0);
+    await page.keyboard.press('Escape');
     console.log(`ticket_to_ride ${mapId} live game finished in ${steps} human turns`);
   } finally {
     await browser.close();

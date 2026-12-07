@@ -102,11 +102,13 @@ const SKULL_KING_HELP_CONFIG = {
         zh: "<p>点选手牌再按 Play Card 出牌，打出虎女(🐯)时要另外选择海盗(⚔️)或逃跑(🏳️)。点击面板空白处或按 Esc 可以取消选牌。</p>"
           + "<p>灰色的牌当前不能打出，通常是因为还没轮到你，或者你必须跟首引花色。</p>"
           + "<p>每墩结束后桌面会保留下来，全员点 Next Trick 才继续。最后一墩结束直接展示本轮计分，全员点 Next Round 才发下一轮的牌。</p>"
-          + "<p>断线的真人不会被自动确认，重连之后可以继续。终局展示全部轮次的基础分、奖励分和总分，所有玩家点 Confirm Results 后才完成对局。结果会一直保留在界面上。</p>",
+          + "<p>断线的真人不会被自动确认，重连之后可以继续。终局展示全部轮次的基础分、奖励分和总分，所有玩家点 Confirm Results 后才完成对局。结果会一直保留在界面上。</p>"
+          + "<p>Help 左侧的 Hint 按当前局势排列可行选择，并说明理由，只使用你的手牌与公开信息。建议不保证结果，也不会替你叫墩、出牌或确认。</p>",
         en: "<p>Select a card in your hand and press Play Card. Playing the Tigress (🐯) also asks you to choose Pirate (⚔️) or Escape (🏳️). Clicking empty space on the panel or pressing Esc clears the selection.</p>"
           + "<p>A greyed out card cannot be played right now, usually because it is not your turn or because you must follow the led suit.</p>"
           + "<p>The table stays visible after each trick and play resumes only once everyone presses Next Trick. The last trick leads straight into the round scores, and the next round is dealt only after everyone presses Next Round.</p>"
           + "<p>Disconnected humans are never confirmed automatically and simply continue after reconnecting. Final standings break down base points, bonuses and totals across the voyage. Everyone presses Confirm Results to finish, and the results stay on screen afterwards.</p>"
+          + "<p>Hint, to the left of Help, ranks your current choices and explains the reasons using only your hand and public information. Advice is not a guarantee and never submits a bid, card or confirmation for you.</p>"
       }
     }
   ]
@@ -207,10 +209,11 @@ function initSkullKingHelpExplain() {
     explanations: SKULL_KING_EXPLAIN,
     button: document.getElementById("skullKingExplainBtn"),
     root: () => document.getElementById("skullKingPanel"),
-    bypass: ["#skullKingHelpBtn", "#skullKingExplainBtn"]
+    bypass: ["#skullKingHelpBtn", "#skullKingExplainBtn", "#skullKingHintBtn", "#skullKingHintDialog"]
   });
   document.getElementById("skullKingHelpBtn")?.addEventListener("click", () => {
     skullKingExplainWidget?.exit();
+    document.getElementById("skullKingHintDialog")?.close();
     skullKingHelpWidget.open();
   });
   document.getElementById("skullKingExplainBtn")?.addEventListener("click", () => skullKingExplainWidget?.toggle());
@@ -261,6 +264,43 @@ if (document.readyState === "loading") {
     }
     function name(pid) { return view?.ghost?.player_id === pid ? "Graybeard 👻" : view?.players.find(p => p.player_id === pid)?.name || pid || "—"; }
     function own() { return view?.players.find(p => p.player_id === view.you); }
+    function renderHint() {
+        const language = typeof window.obgHelpLang === "function" ? window.obgHelpLang() : "zh";
+        const model = window.getSkullKingHints(view, language);
+        const body = byId("HintBody"), scroll = body.scrollTop;
+        body.lang = language === "en" ? "en" : "zh-CN";
+        body.replaceChildren(el("p", "skull-king-hint-summary", model.summary));
+        if (!socket.connected || pending) body.append(el("p", "skull-king-hint-notice", language === "en" ?
+            !socket.connected ? "Disconnected. Advice uses the last received state. Reconnect before acting." : "Your action is being confirmed. Advice refreshes when the new state arrives." :
+            !socket.connected ? "连接已断开，建议基于最后收到的状态，请重连后再行动。" : "行动正在确认，收到新状态后会自动更新建议。"));
+        const list = el("ol", "skull-king-hint-list");
+        model.items.forEach(item => {
+            const row = el("li", "skull-king-hint-item");
+            row.dataset.hintType = item.action?.type || "observe";
+            const content = el("div", "skull-king-hint-content");
+            content.append(el("h3", "", item.title));
+            item.reasons.forEach(reason => content.append(el("p", "", reason)));
+            row.append(el("span", "skull-king-hint-priority", item.priority), content);
+            list.append(row);
+        });
+        body.append(list);
+        model.notes.forEach(note => body.append(el("p", "skull-king-hint-note", note)));
+        body.scrollTop = scroll;
+        byId("HintDialog").querySelectorAll("[data-sk-hint-lang]").forEach(button => {
+            button.setAttribute("aria-pressed", String(button.dataset.skHintLang === language));
+        });
+    }
+    function closeHint() {
+        if (byId("HintDialog").open) byId("HintDialog").close();
+        byId("HintBtn").setAttribute("aria-expanded", "false");
+    }
+    function openHint() {
+        skullKingExplainWidget?.exit(); skullKingHelpWidget?.close(); hideTip();
+        renderHint();
+        if (!byId("HintDialog").open) byId("HintDialog").showModal();
+        byId("HintBody").scrollTop = 0;
+        byId("HintBtn").setAttribute("aria-expanded", "true");
+    }
     function can(kind) { return !!(!pending && socket.connected && view?.legal_actions.includes(kind)); }
     function cardInfo(card) { return card.kind === "number" ? suits[card.suit] : specials[card.kind]; }
     function cardLabel(card, mode) {
@@ -483,6 +523,7 @@ if (document.readyState === "loading") {
         text("Next", view.ready.includes(view.you) ? "Ready ✓" : view.phase === "final_review" ? "Confirm Results" : view.phase === "trick_review" ? "Next Trick" : "Next Round");
         byId("Next").disabled = !can(view.phase === "final_review" ? "confirm_results" : view.phase === "trick_review" ? "next_trick" : "next_round");
         renderPlayers(); renderTrick(); renderBids(); renderHand(); renderScores(); renderHistory();
+        if (byId("HintDialog").open) renderHint();
     }
     function dispatch(kind, fields = {}) {
         if (!can(kind)) return;
@@ -518,6 +559,23 @@ if (document.readyState === "loading") {
     byId("Escape").addEventListener("click", () => play("escape"));
     byId("Cancel").addEventListener("click", deselect);
     byId("Next").addEventListener("click", () => dispatch(view?.phase === "final_review" ? "confirm_results" : view?.phase === "trick_review" ? "next_trick" : "next_round"));
+    byId("HintBtn").addEventListener("click", openHint);
+    byId("HintClose").addEventListener("click", closeHint);
+    byId("HintDialog").addEventListener("cancel", event => { event.preventDefault(); closeHint(); });
+    byId("HintDialog").addEventListener("close", () => byId("HintBtn").setAttribute("aria-expanded", "false"));
+    byId("HintDialog").addEventListener("keydown", event => {
+        if (event.key !== "Tab" || !event.target.closest(".skull-king-hint-heading, .skull-king-hint-body")) return;
+        const controls = [...byId("HintDialog").querySelectorAll(".skull-king-hint-controls button:not(:disabled), #skullKingHintBody")];
+        const index = controls.indexOf(document.activeElement);
+        const next = index < 0 ? 0 : (index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length;
+        event.preventDefault(); controls[next].focus();
+    });
+    byId("HintDialog").addEventListener("click", event => {
+        if (event.target === byId("HintDialog")) closeHint();
+        const button = event.target.closest("[data-sk-hint-lang]");
+        if (button && typeof window.obgHelpSetLang === "function") window.obgHelpSetLang(button.dataset.skHintLang);
+    });
+    document.addEventListener("obg:help-lang", () => { if (byId("HintDialog").open) renderHint(); });
 
     function hideTip() { clearTimeout(tipTimer); tooltip.classList.add("hidden"); }
     function showTip(target, autoHide = false) {
@@ -529,7 +587,7 @@ if (document.readyState === "loading") {
         if (autoHide) tipTimer = setTimeout(hideTip, 3000);
     }
     document.addEventListener("keydown", event => {
-        if (panel.classList.contains("hidden") || event.key !== "Escape") return;
+        if (panel.classList.contains("hidden") || event.key !== "Escape" || byId("HintDialog").open) return;
         hideTip(); deselect();
     }, true);
     document.addEventListener("click", event => {
@@ -547,6 +605,7 @@ if (document.readyState === "loading") {
     document.addEventListener("scroll", hideTip, true); window.addEventListener("resize", () => { hideTip(); positionSelection(); }); window.addEventListener("blur", hideTip);
 
     function clearState() {
+        closeHint();
         view = null; selectedCard = null; selectedBid = null; pending = false; renderSignature = null;
         byId("Hand").inert = false;
         byId("Hand").parentElement.classList.remove("is-empty");
@@ -557,6 +616,7 @@ if (document.readyState === "loading") {
         document.body.classList.remove("skull-king-needs-action");
         clearTimeout(pendingTimer); hideTip();
         ["Hand", "Players", "TrickCards", "Bids", "ScoreRows", "History", "ScoreHistory"].forEach(s => byId(s).replaceChildren());
+        byId("HintBody").replaceChildren();
         ["BidBox", "Review", "RoundSummary", "TrickResult", "Selection"].forEach(s => byId(s).classList.add("hidden"));
         ["ConfirmBid", "Next", "Play", "Pirate", "Escape"].forEach(s => { byId(s).disabled = true; });
         text("Phase", "ALL ABOARD"); text("CrewCount", "");

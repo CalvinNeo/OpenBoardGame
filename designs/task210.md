@@ -68,6 +68,7 @@
   - 状态：`deck` / `discard` / `shared` / `players[pid].hand` / `enemy_deck` / `enemy` / `one_time` / `permanent` / `trapped` 等。
   - 动作：`play_hand`（`cards`、`bonuses`）、`discard_draw`（`cards`）、`renew_deck`、`use_bonus`（`bonus`、`cards`、`discard_bonus`）、`next_duel`。
   - `preview_action`：只读预览，供前端显示当前选牌的最佳牌型与伤害，不修改状态。
+  - `preview_action` 收到 `{"type": "hint"}` 时返回只读提示：枚举当前可用牌的所有合法手牌（含手牌奖励的组合，评估次数上限 `HINT_BUDGET = 4000`，超出时只在最强的若干组合上试奖励），给出最强一手、不用奖励的最强一手、前三选项、每个手牌奖励的伤害增益、首领条件下的可斩杀与被挡下选项、建议保留与建议弃掉的牌，以及小丑牌到手和从弃牌堆回收的增益。它不修改状态，不读取牌堆内容，困难与噩梦难度也不读取弃牌堆。
 - `app.py` 新增通用 `game:preview` 事件，仅在模块实现 `preview_action` 时回传结果。
 - 没有为本作开发 AI：单人游戏不需要 bot，合作模式由两名真人轮流行动，`bot_move` 返回 `None`，Select Game 不标 🤖。
 
@@ -78,13 +79,17 @@
 - 手机端（宽度小于 600px）压缩为一屏：脚本按视口实测高度写入 CSS 变量 --aos-height，手牌区占满剩余高度，牌面按可用高度与宽度取小值缩放，行数由 --aos-rows 决定。
 - 交互：点牌选择，选中的牌显示红框与 ✓ 标记；手牌区底部常驻操作条提供 Discard and Draw（🔄）与 Play Hand（🔫），选牌后可用，再点已选的牌或点击周围空白取消选择；一次性奖励点一下加入当前这手牌或立即使用（需要选牌时弹出选择框）。
 - Help / Explain 使用共享模块 `shared_help.js` 的 `obgCreateHelp` / `obgCreateExplain`，弹窗支持 Esc 关闭。
+- Hint 按钮（`aceOfSpadesHintBtn`）放在问号左边，弹窗复用 `obg-help-dialog` 样式，支持中英切换与 Esc 关闭。内容分四段：现在可以做什么、当前局势、优先级（每条都带理由）、说明。
+  - 优先级规则：有斩杀先斩杀；首领条件没满足时先解锁条件或留住 ♠️A；无代价的奖励（+子弹、+装填）先用；最强一手达标就出牌，不达标而还有装填就弃牌换牌，牌堆空了就先重整，没有装填只能出牌；能提高伤害的手牌奖励单独提示。
+  - 条目里的按钮只选中建议的牌或要弃的牌，并点亮建议的手牌奖励，不会替玩家出牌。
+  - 提示通过既有的 `game:preview` 事件请求（`request_id` 以 `hint-` 开头），对局状态变化时如果弹窗还开着会自动重新计算。
 - 开局配置只有难度，放在 Room Control 的游戏配置卡（`aceOfSpadesConfigBox`）。
 
 ## 测试
 
-- `tests/test_ace_of_spades.py`：42 项，覆盖配置、开局、牌型伤害表、额外伤害、顺子边界、小丑牌、恶徒免疫与禁用、一次性与永久奖励、首领条件、单人与合作流程、弃牌堆可见性、预览不修改状态、序列化。
+- `tests/test_ace_of_spades.py`：50 项，覆盖配置、开局、牌型伤害表、额外伤害、顺子边界、小丑牌、恶徒免疫与禁用、一次性与永久奖励、首领条件、单人与合作流程、弃牌堆可见性、预览不修改状态、序列化、Hint（不修改状态、与预览一致、斩杀、奖励增益、首领条件、难度、保留与弃牌划分、困难难度不看弃牌堆、只对当前行动者）。
 - 前端合约：`tests.test_frontend_style_assets`、`tests.test_help_contract`、`tests.test_frontend_script_names`、`tests.test_game_dev_order`、`tests.test_ai_metadata`。
-- `tests/ace_of_spades.browser.cjs`：用真实公开视图夹具在本地静态服务器上跑浏览器验收（320 / 390 / 1024 / 1440 四种宽度 × 8 个视图，折叠日志展开与收起各查一次，并检查选牌、确认条、奖励、弹窗、Help、Explain、Esc、提示自动消失）。
+- `tests/ace_of_spades.browser.cjs`：用真实公开视图夹具在本地静态服务器上跑浏览器验收（320 / 390 / 1024 / 1440 四种宽度 × 8 个视图，折叠日志展开与收起各查一次，并检查选牌、确认条、奖励、弹窗、Help、Explain、Esc、提示自动消失，以及 Hint 按钮位置、弹窗四段内容、中英切换、点建议按钮选中牌、非自己回合与结算阶段的提示）。
 - `tests/ace_of_spades.e2e.cjs`：对运行中的服务器做端到端冒烟（建房、开局、`game:preview`、打出一手牌）。
 - 浏览器验收结论见最终回复中的 UI 验收记录。
 

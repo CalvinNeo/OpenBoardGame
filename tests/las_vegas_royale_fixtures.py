@@ -2,6 +2,7 @@
 import copy
 import json
 import random
+from unittest.mock import patch
 
 from game.las_vegas import LasVegasGame as Game
 from game import las_vegas_royale as royale
@@ -78,6 +79,40 @@ def views():
     royale._move(crowded, royale._pieces(crowded, "p4", "supply")[0], "nice:6", 6)
     crowded["players"]["p0"]["banknotes"] = [40000] * 8 + [60000] * 4
     result["crowded"] = Game.get_public_view(crowded, "p0")
+    sample = Game.init_game({"edition": "royale"}, players)
+    sample.update(current_turn="p0", start_player="p0", tiles=[royale._new_tile("power_play", 1)])
+    royale._move(sample, royale._pieces(sample, "p0")[0], "casino:1", 1)
+    sample["tiles"][0]["owner"] = "p0"
+    result["power_ready"] = Game.get_public_view(sample, "p0")
+    Game.apply_action(sample, "p0", {"type": "royale_power", "round": 1, "turn": 1})
+    result["power"] = Game.get_public_view(sample, "p0")
+    sample["pending"] = None
+    royale._ask(sample, "manipulate", "p0", 1, royale._manipulate_options(sample, "p0"))
+    result["manipulate"] = Game.get_public_view(sample, "p0")
+    sample = Game.init_game({"edition": "royale"}, players)
+    sample.update(current_turn="p0", start_player="p0", tiles=[royale._new_tile("prime_time", 1)])
+    royale._move(sample, royale._pieces(sample, "p0")[0], "casino:1", 1)
+    for die in royale._pieces(sample, "p1")[:2]:
+        royale._move(sample, die, "casino:2", 2)
+    with patch.object(royale.random, "randint", return_value=2):
+        royale._begin_settlement(sample)
+        royale._drain(sample)
+    result["prime_time"] = Game.get_public_view(sample, "p0")
+    sample = Game.init_game({"edition": "royale"}, players)
+    sample.update(current_turn="p0", start_player="p0", tiles=[royale._new_tile("my_choice", 1),
+                  royale._new_tile("pay_day", 2), royale._new_tile("high_five", 3)])
+    royale._move(sample, royale._pieces(sample, "p0")[0], "casino:1", 1)
+    with patch.object(royale.random, "randint", side_effect=[4, 6]):
+        royale._activate(sample, 1, "p0", [], [])
+    for number, key in ((4, "activate_other"), (6, "golden")):
+        choice = copy.deepcopy(sample)
+        Game.apply_action(choice, "p0", {"type": "royale_choose", "round": 1, "turn": 1,
+                                        "decision": choice["pending"]["id"], "option": str(number)})
+        result[key] = Game.get_public_view(choice, "p0")
+    sample = copy.deepcopy(state)
+    for die in royale._pieces(sample, "p0"):
+        die["face"] = 6
+    result["free_pass"] = Game.get_public_view(sample, "p0")
     income = Game.init_game({"edition": "royale"}, players)
     income.update(current_turn="p0", start_player="p0", tiles=[
         royale._new_tile("pay_day", 1), royale._new_tile("bad_luck", 2),

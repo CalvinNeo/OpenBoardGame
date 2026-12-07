@@ -105,12 +105,14 @@
 - 地图支持加号、减号、Fit、1:1、滚轮和双指缩放。手机端默认以可读的缩放居中到当前行动者。
 - 难度（瘟疫牌数量）在 Room 的配置卡里选择，开局后隐藏。
 - Help 与 Explain 使用共享模块，中英可切换。
+- Hint 按钮(💡)在问号左边。它按当前局势列出你现在可以做的事，按优先级排序并说明理由，下方附局势要点（爆发与感染率、下一张瘟疫牌的时间、感染弃牌堆里的高危城市）。关闭面板后最优先的一条留在提示条里。点击带 Show 的条目可以跳到对应城市、事件牌或回顾面板。
+- 提示由后端的 §PandemicGame.get_hint§ 计算并随视图下发，只使用公开信息（洗乱牌堆顺序不会改变提示）。不是自己回合时，提示条显示当前行动者的前两条建议，以及自己手里值得打出的事件牌。
 
 ## 测试与验收记录
 
 ### 运行过的检查
 
-- `python -m unittest tests.test_pandemic`：55 项通过。
+- `python -m unittest tests.test_pandemic`：63 项通过，其中 8 项是提示测试。
 - `python -m unittest tests.test_frontend_style_assets tests.test_help_contract tests.test_game_dev_order tests.test_ai_metadata tests.test_game_updated_at tests.test_game_catalog tests.test_game_picker_contract`：pandemic 相关项通过。
 - `node --check`：pandemic.js、pandemic_world.js、shared.js、room.js、app.js、game_assets.js、tests/pandemic.browser.cjs。
 - `node scripts/smoke_load.cjs pandemic`：LOAD_OK。
@@ -120,13 +122,14 @@
 
 - 真实流程：两人建房与加入、Room 配置卡选择难度并随 Start 发送、乘车、End Turn、回合回顾、双方 Next Round、缩放按钮、Help 与 Escape、Explain 模式点击不触发原功能。
 - 固定局面：开局、4 人中局、回合回顾、弃牌、预测排列、胜利结算、失败结算。
+- Hint：按钮位于问号左边，面板列出带理由的排序建议和局势要点，可收起为提示条并可隐藏，点击条目跳到对应城市并打开城市菜单。
 - 宽度 320、390、1024、1440：检查元素不超出视口、容器无横向溢出、关键容器内子元素不重叠、Help 与 Reconnect 同一行、页面无横向滚动。手机端页面高度与视口一致，无整页滚动。
 - 截图人工查看：桌面与手机端的开局、中局、城市菜单、结算面板。
 
 ### 未检查或例外
 
 - 实体 iOS / Android 设备、Windows 字体、Safari 与 Firefox 未实测。
-- 浏览器验收使用默认中文，英文界面只做了代码路径检查，没有逐张看截图。
+- 浏览器验收使用默认中文，英文界面（含 Hint 的英文文案）只做了代码路径检查，没有逐张看截图。
 - 双指缩放、拖动平移、刷新重连、机器人在浏览器中的表现未在自动化里覆盖。
 - 没有通过界面完整打到终局，终局面板使用固定局面验证。
 - 仓库既有问题：`tests.test_game_tags` 因 marrakech 缺少标签映射而失败，`tests.test_help_contract` 中并行开发的 cv_life 有一项失败，均与本游戏无关，未作修改。

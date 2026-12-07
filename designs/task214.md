@@ -59,3 +59,23 @@
 - 共享逻辑改动已运行 `python3 -m unittest`：5460 项、15 项失败。失败分别为 Ark Nova 集成 5 项、地图产物 1 项，Bomb Busters 第 45 任务与组合数 4 项，Marrakech 缺标签 1 项，Halli Galli 翻牌/铃铛 4 项。均不涉及 Harmonies，本任务不修改这些无关实现。新增并发确认和隐私等用例在最终 150 项专项回归中另行复验。
 - `tests/game_assets.browser.cjs` 未通过其首页白名单断言：它只允许 `shared.js`，而当前首页在本任务前已加载 `shared_help.js`、`shared_effects.js`。未放宽无关共享测试。Harmonies 专项实际验证首页不请求本游戏资源、空面板、进入房间按需加载、刷新重连及切换游戏。
 - 本游戏所涉 DEV_GUIDE 布局、交互、文档、资源和本地验收要求已落实，无新增 UI 例外。由于上述共享检查未全绿，不宣称全仓库所有验收通过。未实测实体 iOS/Android、Windows 字体与安全区，未部署线上服务，也未覆盖其他游戏完整端到端流程。
+
+## 2026-12-07 Hint 设计
+
+- 在游戏标题栏 Help 问号左侧增加 `Hint`，窄屏继续压缩游戏标题，Hint、Help 与 Reconnect 保持同行。建议放在独立对话框内，不在主板增加长规则或行动区。支持中英文、Close、Escape 与点击遮罩关闭，关闭后恢复入口焦点。
+- `getHarmoniesHints(view, language)` 是独立、确定性的只读评估器，只使用当前玩家收到的公开视图及本人私有自然之灵候选，不读取袋子、牌库顺序、种子或其他玩家的私选。模拟复制自己的地图，不改变原始状态，也不发送游戏行动。
+- 先说明当前阶段与全部合法行动，再展示最多五条按优先级排列的具体建议及理由。覆盖大厅、旁观、他人回合、自然之灵必选、取板块、放板块、领取动物卡、安置动物、单人轮换、结束回合、轮末及终局确认。等待时使用玩家姓名，不把尚未轮到的行动当作可执行行动。
+- 排序结合当前地形与已激活自然之灵的净增分、动物累计分的实际增量、栖息地图案与精确堆叠高度、卡位释放、空格和最后一轮时机。动物建议提示永久锁定落点的代价，允许支持格共享。A/B 地图分别使用列／行说明具体格位。
+- 对市场每组三枚板块做连续贪心试放，给出一条可行的顺序与试算收益。领卡参考可达图案及至少还需的板块数，终局避免推荐超过剩余板块预算的卡。单人轮换明确新卡未知，且轮换后本回合不能再领卡。排序属于启发式建议，不保证最优或未来抽取。
+- 打开期间收到新状态时更新建议，语言偏好与 Help 共用。断线或行动等待响应时显示提醒。打开 Hint 退出 Explain、关闭 Help；对话框内按键不旋转或取消背后的本地放置选择，切房或切换游戏时关闭并清理缓存。
+- 本次仅扩展基础盒前端提示，不增加 DLC，不修改服务端规则、机器人、存档格式或依赖。
+
+## 2026-12-07 Hint 修改与验收记录
+
+- 修改文件：`static/games/harmonies_hints.js`、`static/games/harmonies.js`、`static/games/harmonies.html`、`static/games/harmonies.css`、`static/game_assets.js`、`static/index.html`、`tests/harmonies_hints.cjs`、`tests/harmonies.browser.cjs`、本文件。保留工作区其他任务的暂存和未暂存改动，未修改根部 README，未创建分支或提交。
+- 资源继续按需加载，提示评估器作为主脚本的前置依赖。评估器版本 1、主脚本和 CSS 版本 3、模板版本 2，同步首页资源清单版本并保留其他任务的版本更新。未增加首页预加载游戏资源或修改公共样式。
+- macOS Chrome 无头浏览器检查 320、390、1024、1440px，手机使用触摸上下文。自动检查 Hint 位于 Help 左侧且标题操作同行、对话框边界、无整页横向滚动、正文可滚动。四档中英文行动建议截图及窄屏等待、自然之灵截图已人工复核，标题栏固定、理由清晰，无新增重叠或溢出。截图位于忽略目录 `tmp/harmonies-ui/hint-*.png`。
+- Hint 浏览器回归覆盖大厅、A/B 地图、他人回合、轮末、终局及私选自然之灵，中英文切换、Close、Escape、滚动、`aria-expanded`、打开期间状态刷新、从 Explain 打开，以及查看建议不发送行动。原有两人真实 Socket.IO 建房至换手、刷新重连和轮末屏障，以及单人完整对局、确认终局、Play Again 和切换 Cabo 流程全部通过。既有放置、旋转、触摸、Help 和 Explain 回归通过，无页面 JavaScript 异常。
+- `node --test tests/harmonies_hints.cjs`：13 项全部通过，覆盖阶段、合法行动、动物实际增分、卡位、自然之灵、堆叠与锁定、三枚连续模拟、田野合并损失、两种地图、终局时机、单人轮换、只读隐私、双语排序与性能。
+- `python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract`：16 项检查完成，2 项按既有条件跳过，无失败。`tests/harmonies.browser.cjs`、相关 JavaScript 的 `node --check`、`node scripts/smoke_load.cjs harmonies`、`git diff --check` 与暂存补丁空白检查通过。
+- 本次为前端提示改动，未重复运行后端游戏逻辑或全仓库测试，不将旧记录中的共享测试失败视为本轮已修复。本次所涉 DEV_GUIDE 布局、交互、按需资源、设计记录和桌面／手机本地验收要求通过，无新增 UI 例外。未实测实体 iOS/Android、Windows 字体与安全区，未部署线上，也不宣称全仓库验收通过。

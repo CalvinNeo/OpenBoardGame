@@ -28,6 +28,7 @@
   let helpWidget = null, explainWidget = null;
   let mapBox = {x: 0, y: 0, w: MAP_W, h: MAP_H}, drag = null, mapKey = "";
   let bounds = null, focusMode = false;
+  let hintView = null, hintLanguage = "", hintModel = null;
 
   // Help and Explain both come from static/games/shared_help.js so the bilingual
   // toggle, the section tabs and the explain-mode plumbing stay identical across
@@ -245,6 +246,52 @@
     return SEATS[Math.max(0, index) % SEATS.length];
   }
   function can(kind) { return Boolean(view?.legal_actions.includes(kind)) && !pending && socket.connected; }
+
+  function closeHint() {
+    if (byId("HintDialog").open) byId("HintDialog").close();
+    byId("HintBtn").setAttribute("aria-expanded", "false");
+  }
+  function renderHint() {
+    const language = typeof window.obgHelpLang === "function" ? window.obgHelpLang() : "zh";
+    if (view !== hintView || language !== hintLanguage || !hintModel) {
+      hintModel = window.getTicketToRideHints(view, language);
+      hintView = view;
+      hintLanguage = language;
+    }
+    const body = byId("HintBody");
+    const scroll = body.scrollTop;
+    body.replaceChildren(node("p", "ttr-hint-summary", hintModel.summary));
+    if (!socket.connected || pending) body.append(node("p", "ttr-hint-notice", language === "en"
+      ? (!socket.connected ? "Disconnected. Advice uses the last received state. Reconnect before acting." : "Your action is being confirmed. Advice refreshes when the new state arrives.")
+      : (!socket.connected ? "连接已断开，建议基于最后收到的状态，请重连后再行动。" : "行动正在确认，收到新状态后会自动更新建议。")));
+    const list = node("ol", "ttr-hint-list");
+    hintModel.items.forEach(item => {
+      const row = node("li", "ttr-hint-item");
+      row.dataset.hintType = item.action.type;
+      row.append(node("span", "ttr-hint-priority", String(item.priority)));
+      const content = node("div", "ttr-hint-content");
+      content.append(node("h3", "", item.title));
+      item.reasons.forEach(reason => content.append(node("p", "", reason)));
+      row.append(content);
+      list.append(row);
+    });
+    body.append(list);
+    hintModel.notes.forEach(note => body.append(node("p", "ttr-hint-note", note)));
+    body.scrollTop = scroll;
+    byId("HintDialog").querySelectorAll("[data-ttr-hint-lang]").forEach(control => {
+      control.setAttribute("aria-pressed", String(control.dataset.ttrHintLang === language));
+    });
+  }
+  function openHint() {
+    explainWidget?.exit();
+    helpWidget?.close();
+    hideTip();
+    renderHint();
+    const dialog = byId("HintDialog");
+    if (!dialog.open) dialog.showModal();
+    byId("HintBody").scrollTop = 0;
+    byId("HintBtn").setAttribute("aria-expanded", "true");
+  }
   function colorLabel(color) {
     const meta = META[color];
     return meta ? `${meta.label}（${meta.emoji}）` : color;
@@ -965,6 +1012,7 @@
     const scroll = log.scrollTop;
     log.replaceChildren(...[...view.log].reverse().map(row => node("li", "", `T${row.round} · ${row.text}`)));
     log.scrollTop = scroll;
+    if (byId("HintDialog").open) renderHint();
   }
 
   // ---------------------------------------------------------------- tooltips
@@ -1078,6 +1126,12 @@
   document.addEventListener("keydown", event => {
     if (panel.classList.contains("hidden")) return;
     if (event.key === "Escape") {
+      if (byId("HintDialog").open) {
+        event.preventDefault();
+        event.stopPropagation();
+        closeHint();
+        return;
+      }
       hideTip();
       if (selectedRoute || selectedCity || stationMode) selectRoute(null);
     }
@@ -1095,6 +1149,9 @@
 
   // ------------------------------------------------------------------ socket
   function clearState() {
+    closeHint();
+    hintView = null;
+    hintModel = null;
     view = null;
     window.currentTicketToRideView = null;
     signature = "";
@@ -1171,6 +1228,7 @@
     const config = byId("ConfigBox");
     config.classList.toggle("hidden", !lobby);
     config.setAttribute("aria-hidden", String(!lobby));
+    if (!matching || activeRoom !== room.room_id) closeHint();
     if (!matching) { activeRoom = null; return; }
     if (activeRoom !== room.room_id || !lobby) {
       byId("MapChoice").value = room.game_config?.map || "north_america";
@@ -1189,17 +1247,28 @@
       explanations: TICKET_TO_RIDE_EXPLAIN,
       button: byId("ExplainBtn"),
       root: () => panel,
-      bypass: ["#ticketToRideHelpBtn", "#ticketToRideExplainBtn"],
+      bypass: ["#ticketToRideHelpBtn", "#ticketToRideExplainBtn", "#ticketToRideHintBtn", "#ticketToRideHintDialog"],
     });
     byId("HelpBtn").addEventListener("click", () => {
+      closeHint();
       explainWidget?.exit();
       helpWidget.open();
     });
-    byId("ExplainBtn").addEventListener("click", () => explainWidget?.toggle());
+    byId("ExplainBtn").addEventListener("click", () => { closeHint(); explainWidget?.toggle(); });
   }
 
   function sync() {
     initTicketToRideHelpExplain();
+    byId("HintBtn").addEventListener("click", openHint);
+    byId("HintClose").addEventListener("click", closeHint);
+    byId("HintDialog").addEventListener("cancel", event => { event.preventDefault(); closeHint(); });
+    byId("HintDialog").addEventListener("close", () => byId("HintBtn").setAttribute("aria-expanded", String(byId("HintDialog").open)));
+    byId("HintDialog").addEventListener("click", event => {
+      if (event.target === byId("HintDialog")) closeHint();
+      const language = event.target.closest("[data-ttr-hint-lang]")?.dataset.ttrHintLang;
+      if (language && typeof window.obgHelpSetLang === "function") window.obgHelpSetLang(language);
+    });
+    document.addEventListener("obg:help-lang", () => { if (byId("HintDialog").open) renderHint(); });
     socket.on("system:error", releasePending);
     socket.on("room:state", syncRoom);
     socket.on("disconnect", () => {

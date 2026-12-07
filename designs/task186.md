@@ -110,3 +110,25 @@
 - 公共按需加载浏览器脚本 `tests/game_assets.browser.cjs` 在首页脚本列表断言失败：测试只期望 `shared.js`，而当前首页也加载既有的 `shared_help.js`／`shared_effects.js`，尚未进入游戏资源检查。本游戏脚本的实际按需加载已由自己的浏览器回归覆盖，未修改不属于本需求的公共测试预期。
 - 全量 `python3 -m unittest` 实跑 5671 项，耗时 830.923 秒，18 项失败：`ark_nova_integration` 5、`ark_nova_maps` 1、`bomb_busters_missions` 4、`cv_life` 1、`entropy_cats` 1、`game_tags` 1（Marrakech 缺标签）、`halli_galli` 4、`heat_integration` 1（Heat 配置种子公开）。均不在铁路环游测试中，本次未修改对应模块。工作区存在其他任务的并发改动，该结果不作为干净基线比较，不宣称全量通过。日志保存在忽略目录 `tmp/ticket-to-ride-europe/full-unit.log`。
 - 验收范围及例外：本机 Python 3.9、Chrome 桌面与移动触摸模拟通过，未检查 Python 3.11 或 iOS／Android／Windows 真机；RC 收起时 Explain 继续按公共规范移入 Dock。本次相关 DEV_GUIDE 布局与交互已检查，但全项目测试和公共按需加载回归未全通过，不能宣称 DEV_GUIDE 全面验收完成。
+
+## 局势 Hint（2026-12-07）
+
+### 行为与优先级
+
+- 游戏标题栏新增文字按钮 `Hint`，紧邻问号 Help 的左侧。窄屏优先压缩游戏名称，Reconnect、Hint、Help 保持同行；Explain 继续遵循 Room Control 的 Dock 行为。
+- 提示为只读弹窗，按照当前阶段列出可执行选择、编号优先级及理由，不直接提交行动。支持中文／英文、键盘打开、Close、Escape、点击遮罩关闭及焦点返回。语言与 Help 共用，打开时收到新局面会刷新建议并保留正文滚动位置。
+- 开局及局中选票枚举合法保留组合，考虑票面收益、可用连线、共用线路、剩余车厢及终局风险。抽牌阶段只建议合法的后续抽牌，第二张不会推荐明牌万能牌；行动阶段比较兑现车票、关键线路、补充手牌、抽取新票及欧洲建站。
+- 铺路建议展示支付、车厢和线路分，评估车票从扣分变加分的净改善、目标路径及公开抢线压力，并提醒触发最后一轮的风险。欧洲轮渡计入强制万能牌，隧道说明基础支付后的追加余量，翻牌后仅比较合法追加与放弃。
+- 车站建议枚举每站借一条相邻对手线路的一致方案，扣除失去的 4 分未用车站奖励，再与铺路、抽牌比较。净改善较小的建站不会仅因能完成车票而压过收益更高的铺路；无即时帮助时说明保留车站的理由。
+- 只使用本人手牌／车票和公开地图，不读取对手私有数据、牌堆顺序或种子。等待、旁观、终局不列可执行行动；断线或等待行动确认时标明建议的状态限制。明确说明这是启发式排序，不保证最优，也不会替玩家操作。
+- 新增纯函数脚本 `ticket_to_ride_hints.js`，只导出游戏前缀函数，置于主脚本之前按需加载。弹窗仍位于游戏模板，样式限定本游戏；同步更新资源清单及首页清单缓存版本，不改服务端规则或 Bot。
+
+### 验收记录
+
+- 修改文件：`static/games/ticket_to_ride_hints.js`、`static/games/ticket_to_ride.js`、`static/games/ticket_to_ride.html`、`static/games/ticket_to_ride.css`、`static/game_assets.js`、`static/index.html`、`tests/ticket_to_ride_hints.cjs`、`tests/ticket_to_ride.browser.cjs`、`tests/ticket_to_ride_live.browser.cjs`、本文件。保留其他任务的并发修改，不改公共样式、README 或游戏规则。
+- `node --test tests/ticket_to_ride_hints.cjs`：23 项通过，覆盖优先级与得失分、动作合法性、手牌及线路缺口、选票、最后一轮、轮渡、隧道、车站一致借线、双语、只读与隐私。真实规则生成的所有浏览器夹具中，每条 Hint 动作另交给服务端 `apply_action` 校验通过。
+- `tests/ticket_to_ride.browser.cjs` 通过：320／390／1024／1440px 检查两图各阶段、标题栏和 Hint 弹窗无横向溢出或新增板块重叠；另检查 390×420 矮视口的正文内部滚动、标题固定。截图位于忽略目录 `tmp/ticket-to-ride-ui/`，已人工复核。
+- 交互覆盖 Hint 懒加载顺序、中文／英文切换、打开时局势更新、反复 Escape／重开、Enter、遮罩关闭、焦点返回、切游戏关闭、Explain 退出、断线提示／重连、触摸打开／关闭且不发动作；Escape 只关闭 Hint，不取消底层隧道决策。保留并通过原有 Help／Explain、支付、车站和地图 Fit／缩放／触摸拖动回归。
+- 真实服务端完整对局 `tests/ticket_to_ride_live.browser.cjs`：北美 57 次、欧洲 62 次真人操作后结算，涵盖开局 Hint、选票、两 Bot 对局、终局及刷新重连后的 Hint；无页面异常或 `system:error`。对局脚本改为在实际可命中的线路线上取点击位置，避免交叉线路中心落点导致的测试停滞。
+- `python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract tests.test_frontend_script_names`：17 项检查，成功，跳过 2 项。相关 5 份 JS／CJS 的 `node --check`、两份游戏脚本的 `smoke_load.cjs` 及 `git diff --check` 通过。UI-only 未重跑全量 Python 游戏逻辑测试。
+- DEV_GUIDE 验收范围：本次相关布局、非游戏 UI 英文、Hint 位置、Help／Explain、Escape、按需加载及触摸交互要求已检查，无新增设计例外。环境为 Python 3.9、系统 Chrome 与移动触摸模拟，未实测 Python 3.11、实体 iOS／Android／Windows 或其他浏览器，不宣称全平台或全项目全面验收完成。

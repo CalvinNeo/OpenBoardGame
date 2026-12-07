@@ -414,12 +414,13 @@
             const selected = selectedSegment === index;
             const disabled = !available("place") || !view.legal_segments.includes(index);
             const total = result ? info(`${view.clock.metric === "difference" ? `Δ ${result.value} · Σ ${result.sum}` : `Σ ${result.sum}`} ${result.passed ? "✓" : "✕"}`, `${explanations.metric[1]} ${result.passed ? "通过(✓)" : "未通过(✕)"}`, "metric", 'data-tt-total="true"')
-                : `<span class="take-time-count">${cards.length} ${cards.length === 1 ? "card" : "cards"}</span>`;
+                : "";
+            const count = result ? "" : `<span class="take-time-count">${cards.length} ${cards.length === 1 ? "card" : "cards"}</span>`;
             const passed = result?.checks.filter(check => check.passed) || [];
             const failed = result?.checks.filter(check => !check.passed) || [];
             const checks = result ? `<div class="take-time-checks">${failed.map(check => `<span class="fail">✕ ${esc(check.label)}</span>`).join("")}${passed.length ? `<details><summary data-tt-explain="checks">✓ ${passed.length} passed checks</summary>${passed.map(check => `<span class="pass">✓ ${esc(check.label)}</span>`).join("")}</details>` : ""}</div>` : "";
             return `<div class="take-time-sector take-time-sector-${index} ${selected ? "selected" : ""} ${result ? result.passed ? "passed" : "failed" : ""}">
-                <div class="take-time-sector-heading">${button(`<strong>${index === start ? "🧭" : ""} ${index + 1}</strong><small>${order === 1 ? "START" : `↻ ${order}`}</small>`, "sector", `sector_${index}`, disabled, `data-segment="${index}" aria-pressed="${selected}" aria-label="Select segment ${index + 1}, ${cards.length} cards"`)}</div>
+                <div class="take-time-sector-heading">${button(`<strong>${index === start ? "🧭" : ""} ${index + 1}</strong><span class="take-time-sector-meta"><small>${order === 1 ? "START" : `↻ ${order}`}</small>${count}</span>`, "sector", `sector_${index}`, disabled, `data-segment="${index}" aria-pressed="${selected}" aria-label="Select segment ${index + 1}, ${cards.length} cards"`)}</div>
                 <span class="take-time-sector-rules">${info(labels.length ? labels.map(esc).join(" · ") : "至少一张", segmentDescription(index), `sector_${index}`)}</span>
                 <span class="take-time-pile">${cards.map(card => cardHTML(card, true)).join("") || '<span class="take-time-empty">＋</span>'}</span>
                 ${total}${checks}

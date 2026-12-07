@@ -479,5 +479,108 @@ class ViewTests(unittest.TestCase):
         self.assertIsNone(aos.AceOfSpadesGame.bot_move(solo(), "p1"))
 
 
+class HintTests(unittest.TestCase):
+    def hint(self, state, player="p1"):
+        return aos.AceOfSpadesGame.preview_action(state, player, {"type": "hint"})
+
+    def boss_state(self, difficulty):
+        state = solo({"difficulty": difficulty, "seed": "b"})
+        state["enemy_deck"] = state["enemy_deck"][-1:]
+        state["enemy"] = None
+        aos._start_duel(state, new_scene=False)
+        state["enemy"]["life"] = 1
+        return state
+
+    def test_hint_does_not_mutate_and_matches_the_preview(self):
+        state = solo()
+        snapshot = copy.deepcopy(state)
+        hint = self.hint(state)
+        self.assertEqual(state, snapshot)
+        self.assertEqual(hint["kind"], "hint")
+        self.assertEqual(hint["need"], 5)
+        best = hint["best"]
+        self.assertEqual(len(best["cards"]), 5)
+        preview = aos.AceOfSpadesGame.preview_action(
+            state, "p1", {"type": "play_hand", "cards": best["cards"], "bonuses": best["bonus_ids"]}
+        )
+        self.assertEqual(preview["damage"], best["damage"])
+        self.assertEqual(preview["combo"], best["combo"])
+
+    def test_hint_finds_the_lethal_hand(self):
+        state = solo()
+        state["enemy"]["life"] = 1
+        hint = self.hint(state)
+        self.assertTrue(hint["best"]["lethal"])
+        self.assertTrue(hint["best"]["finisher"])
+        self.assertFalse(hint["best"]["blocked"])
+
+    def test_hint_uses_a_hand_bonus_when_it_helps(self):
+        state = solo()
+        state["one_time"] = ["coyote"]
+        hand = [card("H", 2), card("H", 4), card("H", 7), card("H", 11), card("D", 5),
+                card("C", 9), card("S", 13), card("D", 10)]
+        set_hand(state, "p1", hand)
+        hint = self.hint(state)
+        self.assertEqual(hint["best_plain"]["combo"], "high_card")
+        self.assertEqual(hint["best"]["combo"], "flush")
+        self.assertEqual(hint["best"]["bonus_ids"], ["coyote"])
+        self.assertEqual(len(hint["gains"]), 1)
+        self.assertEqual(hint["gains"][0]["id"], "coyote")
+        self.assertEqual(hint["gains"][0]["gain"], hint["best"]["damage"] - hint["best_plain"]["damage"])
+        self.assertGreater(hint["gains"][0]["gain"], 0)
+
+    def test_hint_respects_the_boss_condition(self):
+        state = self.boss_state("normal")
+        hand = [card("S", 5), card("H", 5), card("D", 2), card("C", 9), card("S", 12),
+                card("H", 3), card("D", 4), card("C", 6)]
+        set_hand(state, "p1", hand)
+        hint = self.hint(state)
+        self.assertEqual(hint["condition"]["kind"], "ace_of_spades_once")
+        self.assertFalse(hint["condition"]["seen"])
+        self.assertFalse(hint["condition"]["ace_in_hand"])
+        self.assertIsNone(hint["condition"]["best"])
+        self.assertTrue(hint["best"]["blocked"])
+        self.assertFalse(hint["best"]["finisher"])
+        ace = [card("S", 14), card("H", 5), card("D", 2), card("C", 9), card("S", 12),
+               card("H", 3), card("D", 4), card("C", 6)]
+        set_hand(state, "p1", ace)
+        hint = self.hint(state)
+        self.assertTrue(hint["condition"]["ace_in_hand"])
+        self.assertIsNotNone(hint["condition"]["best"])
+        self.assertTrue(hint["condition"]["best"]["ace_scoring"])
+        self.assertTrue(hint["best"]["finisher"])
+
+    def test_hint_need_follows_the_difficulty(self):
+        self.assertEqual(self.hint(solo({"difficulty": "easy", "seed": "t"}))["need"], 1)
+        self.assertEqual(self.hint(solo())["need"], 5)
+
+    def test_hint_keep_and_drop_partition_the_hand(self):
+        state = solo()
+        hint = self.hint(state)
+        hand = ids(state["players"]["p1"]["hand"])
+        keep = hint["keep"]
+        drop = [entry["id"] for entry in hint["drop"]]
+        self.assertEqual(sorted(keep + drop), sorted(hand))
+        self.assertFalse(set(keep) & set(drop))
+        self.assertTrue(set(hint["best"]["cards"]) <= set(keep))
+
+    def test_hint_hides_the_discard_pile_on_hard(self):
+        hard = solo({"difficulty": "hard", "seed": "t"})
+        hard["one_time"] = ["outlaw"]
+        hard["discard"] = [card("S", 14), card("H", 14)]
+        hint = self.hint(hard)
+        self.assertFalse(hint["can_view_discard"])
+        self.assertNotIn("recover", hint["extras"])
+        normal = solo({"difficulty": "normal", "seed": "t"})
+        normal["one_time"] = ["outlaw"]
+        normal["discard"] = [card("S", 14), card("H", 14)]
+        self.assertIn("recover", self.hint(normal)["extras"])
+
+    def test_hint_is_only_for_the_current_player(self):
+        state = coop()
+        self.assertIsNone(self.hint(state, "p2"))
+        self.assertEqual(self.hint(state, "p1")["kind"], "hint")
+
+
 if __name__ == "__main__":
     unittest.main()

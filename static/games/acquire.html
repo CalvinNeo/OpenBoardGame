@@ -47,14 +47,27 @@
   <dialog id="acquireDecisionDialog" class="acquire-decision-modal" aria-labelledby="acquireDecisionTitle">
     <div class="acquire-dialog-header">
       <h2 id="acquireDecisionTitle">Merger</h2>
+      <button id="acquireDecisionHintBtn" type="button" aria-haspopup="dialog" aria-controls="acquireHintDialog" aria-expanded="false">Hint</button>
       <button id="acquireDecisionExplainBtn" type="button" aria-label="Explain" aria-pressed="false">Explain</button>
       <button id="acquireDockBtn" type="button" data-acquire-explain="dock">View board</button>
     </div>
     <div id="acquireDecisionBody" class="acquire-dialog-body"></div>
     <div id="acquireDecisionFooter" class="acquire-dialog-footer"></div>
   </dialog>
+  <dialog id="acquireHintDialog" class="acquire-hint-modal" aria-labelledby="acquireHintTitle">
+    <header class="acquire-hint-header">
+      <h2 id="acquireHintTitle">Hint</h2>
+      <div class="acquire-hint-controls" role="group" aria-label="Hint controls">
+        <button type="button" data-acquire-hint-lang="zh" aria-pressed="true">中</button>
+        <button type="button" data-acquire-hint-lang="en" aria-pressed="false">EN</button>
+        <button id="acquireHintCloseBtn" type="button" autofocus>Close</button>
+      </div>
+    </header>
+    <div id="acquireHintBody" class="acquire-hint-body" aria-live="polite"></div>
+  </dialog>
 </template>
 <template data-game-target="acquireHeaderActions" data-game-mode="contents">
+  <button id="acquireHintBtn" class="acquire-header-btn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-controls="acquireHintDialog" aria-expanded="false">Hint</button>
   <button id="acquireHelpBtn" class="acquire-header-btn" type="button" aria-label="Help">Help</button>
   <button id="acquireExplainBtn" class="acquire-header-btn" type="button" aria-label="Explain" aria-pressed="false">Explain</button>
 </template>

@@ -71,8 +71,8 @@
       { id: "roles", label: { zh: "角色", en: "Roles" }, html: { zh: rolesHelp(true) + "<p>角色由系统随机分配，每局每人一个。</p>", en: rolesHelp(false) + "<p>Roles are assigned at random, one per player.</p>" } },
       { id: "events", label: { zh: "事件牌", en: "Events" }, html: { zh: eventsHelp(true), en: eventsHelp(false) } },
       { id: "icons", label: { zh: "图标与操作", en: "Icons" }, html: {
-        zh: "<p>疾病颜色是蓝色(🟦)、黄色(🟨)、黑色(⬛)和红色(🟥)。城市圆点的颜色表示它属于哪种疾病，圆点右上方的方块数量就是感染程度。研究站画在城市左侧，棋子画在城市名称下方，棋子的颜色和形状对应角色与座位。</p><p>顶部状态条显示当前行动者和剩余行动、爆发计数、感染率、玩家牌堆与感染牌堆的剩余张数，以及各颜色方块的库存。玩家牌堆少于 2 张时抽牌即失败。</p><p>地图可以缩放：加号和减号放大缩小，Fit 显示全图，1:1 按原始大小显示。手机端可以拖动或双指缩放。点击空白处或按 Escape 关闭城市菜单。Explain 模式下点击带虚线的元素可以查看说明。</p>",
-        en: "<p>The disease colors are Blue(🟦), Yellow(🟨), Black(⬛) and Red(🟥). A city's dot shows its disease color, and the small squares to its upper right are its cubes. Research stations sit to the left of a city and pawns sit under its name, with color and shape showing role and seat.</p><p>The status bar shows whose turn it is and the actions left, the outbreak count, the infection rate, the player and infection deck sizes, and each cube supply. Drawing with fewer than 2 player cards left loses the game.</p><p>The map zooms with plus and minus, Fit shows the whole board and 1:1 shows it at native size. On phones you can drag or pinch. Tap empty space or press Escape to close the city menu. In Explain mode, tap a dashed element to read what it does.</p>"
+        zh: "<p>疾病颜色是蓝色(🟦)、黄色(🟨)、黑色(⬛)和红色(🟥)。城市圆点的颜色表示它属于哪种疾病，圆点右上方的方块数量就是感染程度。研究站画在城市左侧，棋子画在城市名称下方，棋子的颜色和形状对应角色与座位。</p><p>顶部状态条显示当前行动者和剩余行动、爆发计数、感染率、玩家牌堆与感染牌堆的剩余张数，以及各颜色方块的库存。玩家牌堆少于 2 张时抽牌即失败。</p><p>地图可以缩放：加号和减号放大缩小，Fit 显示全图、1:1 按原始大小显示。手机端可以拖动或双指缩放。点击空白处或按 Escape 关闭城市菜单。Explain 模式下点击带虚线的元素可以查看说明。</p><p>Hint 按钮(💡)在问号左边。它按当前局势列出你现在可以做的事，按优先级排序并说明理由。关闭面板后最优先的一条会留在提示条里，点击带 Show 的条目可以直接跳到对应城市。</p>",
+        en: "<p>The disease colors are Blue(🟦), Yellow(🟨), Black(⬛) and Red(🟥). A city's dot shows its disease color, and the small squares to its upper right are its cubes. Research stations sit to the left of a city and pawns sit under its name, with color and shape showing role and seat.</p><p>The status bar shows whose turn it is and the actions left, the outbreak count, the infection rate, the player and infection deck sizes, and each cube supply. Drawing with fewer than 2 player cards left loses the game.</p><p>The map zooms with plus and minus, Fit shows the whole board and 1:1 shows it at native size. On phones you can drag or pinch. Tap empty space or press Escape to close the city menu. In Explain mode, tap a dashed element to read what it does.</p><p>The Hint button(💡) sits left of the question mark. It lists what you can do now, ranked by priority with the reason for each suggestion. After you close the panel the top item stays in the hint bar, and tapping an item marked Show jumps to that city.</p>"
       } }
     ]
   };
@@ -115,7 +115,9 @@
     event_airlift: { zh: "把所选棋子空运到这座城市。", en: "Airlift the chosen pawn to this city." },
     event_grant: { zh: "免费在这座城市建造研究站。", en: "Build a research station in this city for free." },
     station_source: { zh: "六座研究站都已用完，选择把哪一座搬过来。", en: "All six research stations are placed, so choose which one to move here." },
-    discard: { zh: "手牌超过 7 张，必须弃掉多余的牌。", en: "Your hand exceeds 7 cards, so discard the extra ones." }
+    discard: { zh: "手牌超过 7 张，必须弃掉多余的牌。", en: "Your hand exceeds 7 cards, so discard the extra ones." },
+    hint: { zh: "Hint 按当前局势列出你现在可以做的事，按优先级排序并说明理由。关闭面板后，最优先的一条会留在提示条里。点击带 Show 的条目可以直接跳到对应城市、事件牌或回顾面板。提示只使用公开信息。", en: "Hint lists what you can do now, ranked by priority with the reason for each suggestion. After closing the panel the top item stays in the hint bar. Tap an item marked Show to jump to that city, Event card or review panel. Hints use public information only." },
+    hint_item: { zh: "一条建议：序号和颜色表示优先级，标题是要做的事，下面是理由。", en: "One suggestion: the number and color show its priority, the title is what to do and the text below is why." }
   };
 
   function init() {
@@ -141,6 +143,8 @@
     let dockTab = "hand";
     let dockCollapsed = false;
     let logOpen = false;
+    let hintVisible = false;
+    let configDirty = false;
     let cameraTouched = false;
     let drag = null;
     let pinch = null;
@@ -589,8 +593,8 @@
         }
       }
     }
-    function renderHint() {
-      const hint = byId("Hint");
+    function renderBanner() {
+      const hint = byId("Banner");
       let text = "";
       if (eventMode) {
         text = eventMode.card === "airlift"
@@ -780,6 +784,69 @@
       if (reviewKey !== key) { reviewKey = key; openReview(); }
     }
 
+    function hintItemsHTML(items) {
+      return items.map((item) => {
+        const city = item.target === "city" ? item.city : "";
+        const card = item.target === "event" ? item.action?.card || "" : "";
+        const jump = Boolean(city || card || item.target === "review");
+        const attrs = jump ? " data-pd-hint=\"" + item.target + "\" data-city=\"" + esc(city) + "\" data-card=\"" + esc(card) + "\" role=\"button\" tabindex=\"0\"" : "";
+        return "<div class=\"pd-hint-item pd-" + item.level + "\"" + attrs + " data-pd-explain=\"hint_item\"><span class=\"pd-hint-rank\">" + item.rank + "</span><div class=\"pd-hint-text\"><strong>" + esc(L(item.title)) + "</strong><p>" + esc(L(item.reason)) + "</p></div>" + (jump ? "<span class=\"pd-hint-go\">Show</span>" : "") + "</div>";
+      }).join("");
+    }
+    function renderHintDialog() {
+      const hint = view?.hint;
+      if (!hint) return;
+      const body = byId("HintBody");
+      const scroll = body.scrollTop;
+      let html = "<p class=\"pd-hint-head\">" + esc(L(hint.headline)) + "</p>";
+      if (hint.items.length) html += "<div class=\"pd-hint-list\">" + hintItemsHTML(hint.items) + "</div>";
+      else if (hint.kind === "waiting") html += "<p class=\"pd-muted\">" + (lang === "en" ? "You have no Event card to play right now." : "你现在没有可以打出的事件牌。") + "</p>";
+      if (hint.team.length) html += "<p class=\"pd-hint-sub\">" + (lang === "en" ? "What the active player should consider" : "当前行动者可以做的事") + "</p><div class=\"pd-hint-list\">" + hintItemsHTML(hint.team) + "</div>";
+      if (hint.notes.length) html += "<p class=\"pd-hint-sub\">" + (lang === "en" ? "Situation" : "当前局势") + "</p><ul class=\"pd-hint-notes\">" + hint.notes.map((note) => "<li>" + esc(L(note)) + "</li>").join("") + "</ul>";
+      body.innerHTML = html;
+      body.scrollTop = scroll;
+    }
+    function openHint() {
+      if (!view) return;
+      hintVisible = true;
+      renderHint();
+      renderHintDialog();
+      const dialog = byId("Hint");
+      if (!dialog.open) { hideTip(); const scroll = window.scrollY; dialog.showModal(); window.scrollTo(0, scroll); }
+    }
+    function showHintExplanation() {
+      if (!view) return;
+      hintVisible = false;
+      renderHint();
+      byId("HintBody").innerHTML = "<p>" + esc(L(explanations.hint)) + "</p>";
+      byId("Hint").showModal();
+    }
+    function onHintItem(node) {
+      const kind = node.dataset.pdHint;
+      const city = node.dataset.city;
+      const card = node.dataset.card;
+      byId("Hint").close();
+      if (kind === "city" && CITY[city]) { selectedCity = city; highlightCity = null; centerOn(city); render(); return; }
+      if (kind === "event" && EVENT[card] && view.legal.events[card]) { openEventDialog(card, false); return; }
+      if (kind === "review") openReview();
+    }
+    function renderHint() {
+      const dock = byId("HintDock");
+      const dialog = byId("Hint");
+      const hint = view?.hint;
+      if (!hint || !hintVisible) {
+        dock.classList.add("hidden");
+        dock.innerHTML = "";
+        if (dialog.open) dialog.close();
+        return;
+      }
+      const top = hint.items[0];
+      dock.classList.remove("hidden");
+      dock.innerHTML = "<span aria-hidden=\"true\">💡</span><span class=\"pd-hint-summary\"><strong>" + esc(L(hint.headline)) + "</strong>" + (top ? "<small>" + esc(L(top.title)) + "</small>" : "") + "</span>"
+        + "<button type=\"button\" data-pd-hint-open data-pd-explain=\"hint\">" + (lang === "en" ? "Details" : "详情") + "</button><button type=\"button\" data-pd-hint-hide aria-label=\"Hide hint\">×</button>";
+      if (dialog.open) renderHintDialog();
+    }
+
     function render() {
       if (!view) return;
       byId("Lobby").classList.add("hidden");
@@ -789,12 +856,13 @@
       renderStatus();
       renderMap();
       renderMenu();
-      renderHint();
+      renderBanner();
       renderHand();
       renderTeam();
       renderLog();
       renderDock();
       renderReview();
+      renderHint();
       if (view.legal.forecast && view.legal.forecast.player === view.you && forecastKey !== view.step) {
         forecastKey = view.step;
         openEventDialog("forecast", true);
@@ -834,10 +902,12 @@
       reviewKey = null;
       forecastKey = null;
       cameraTouched = false;
+      hintVisible = false;
       clearTimeout(requestTimer);
       hideTip();
       byId("Review").close();
       byId("Event").close();
+      byId("Hint").close();
       help.close();
       explain.exit();
       byId("Lobby").classList.remove("hidden");
@@ -847,9 +917,13 @@
       const lobby = room?.game_type === GAME_ID && room.status === "lobby";
       byId("ConfigBox").classList.toggle("hidden", !lobby);
       byId("ConfigBox").setAttribute("aria-hidden", String(!lobby));
-      if (room?.game_type !== GAME_ID) { help.close(); explain.exit(); hideTip(); byId("Review").close(); byId("Event").close(); return; }
+      if (room?.game_type !== GAME_ID) { configDirty = false; help.close(); explain.exit(); hideTip(); byId("Review").close(); byId("Event").close(); byId("Hint").close(); return; }
       if (room.room_id !== activeRoom || room.status === "lobby") {
-        if (room.room_id !== activeRoom) byId("Epidemics").value = String(room.game_config?.epidemics || 5);
+        // A late room state must not overwrite a difficulty the player already picked for this room.
+        if (room.room_id !== activeRoom) {
+          if (!configDirty) byId("Epidemics").value = String(room.game_config?.epidemics || 5);
+          configDirty = false;
+        }
         resetState();
         activeRoom = room.room_id;
       }
@@ -866,6 +940,7 @@
       if (eventDraft && !arranging && !next.legal.events[eventDraft.card]) closeEventDialog();
       activeRoom = data.room_id;
       view = next;
+      configDirty = false;
       busy = false;
       clearTimeout(requestTimer);
       hideTip();
@@ -938,6 +1013,11 @@
       const reviewConfirm = target.closest("[data-pd-review-confirm]");
       if (reviewConfirm && !reviewConfirm.disabled) { send({ type: reviewConfirm.dataset.pdReviewConfirm }); return; }
       if (target.closest("#pandemicReviewClose")) { dockReview(); return; }
+      if (target.closest("[data-pd-hint-open]")) { openHint(); return; }
+      if (target.closest("#pandemicHintClose")) { byId("Hint").close(); return; }
+      if (target.closest("[data-pd-hint-hide]")) { hintVisible = false; renderHint(); return; }
+      const hintItem = target.closest("[data-pd-hint]");
+      if (hintItem) { onHintItem(hintItem); return; }
       if (target.closest("#pandemicEventClose")) { closeEventDialog(); return; }
       if (target.closest("[data-pd-event-cancel]")) { eventMode = null; render(); return; }
       if (target.closest("[data-pd-pin]")) { menuPinned = !menuPinned; renderMenu(); return; }
@@ -976,8 +1056,16 @@
     window.addEventListener("scroll", hideTip, true);
     window.addEventListener("resize", () => { hideTip(); if (view) { syncHeight(); applyCamera(); } });
     byId("Review").addEventListener("cancel", (event) => { event.preventDefault(); dockReview(); });
+    byId("Epidemics").addEventListener("change", () => { configDirty = true; });
     byId("HelpBtn").addEventListener("click", () => help.open());
     byId("ExplainBtn").addEventListener("click", () => explain.toggle());
+    byId("HintBtn").addEventListener("click", () => {
+      if (document.body.classList.contains("obg-explaining")) { explain.exit(); showHintExplanation(); return; }
+      openHint();
+    });
+    byId("Hint").addEventListener("keydown", (event) => {
+      if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-pd-hint]")) { event.preventDefault(); onHintItem(event.target); }
+    });
 
     window.showPandemicHeaderActions = (visible) => {
       byId("HeaderActions").style.display = visible ? "flex" : "none";
@@ -989,6 +1077,7 @@
         hideTip();
         byId("Review").close();
         byId("Event").close();
+        byId("Hint").close();
       }
     };
     window.getPandemicConfig = () => ({ epidemics: Number(byId("Epidemics").value) });

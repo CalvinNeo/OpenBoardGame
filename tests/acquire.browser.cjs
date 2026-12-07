@@ -73,6 +73,10 @@ save('survivor_waiting', 'person1')
 state = copy.deepcopy(initial)
 state['pending'] = {'type': 'merge', 'tile': '3B', 'triggering_player_id': 'person0', 'chains': ['worldwide', 'sackson', 'festival'], 'chain_sizes': {'worldwide': 2, 'sackson': 2, 'festival': 5}, 'acquirer': 'festival', 'choice': 'defunct', 'options': ['worldwide', 'sackson'], 'defunct_remaining': ['worldwide', 'sackson'], 'current_defunct': None, 'dispose_index': 0, 'dispose_order': []}
 save('defunct_tie')
+state['pending']['absorbed_tiles'] = ['3B']
+state['chains']['sackson']['active'] = True
+state['chains']['sackson']['size'] = 2
+save('defunct_tie')
 state = copy.deepcopy(initial)
 state['board'] = {str(column) + row: 'worldwide' for row in 'AB' for column in range(1, 7)}
 state['board'].update({str(column) + row: 'festival' for row in 'DE' for column in range(1, 7)})
@@ -96,7 +100,8 @@ save('crowded')
 state = copy.deepcopy(merger)
 state['player_meta']['person0']['name'] = 'AlexandertheGreatWithAnExtremelyLongUnbrokenName'
 save('long_merger')
-print(json.dumps({'views': views, 'merger': merger}))
+from game.acquire_ai import build_hints
+print(json.dumps({'views': views, 'merger': merger, 'hints': {key: {'ok': True, 'kind': 'hint', **build_hints(view)} for key, view in views.items()}}))
 `], { encoding: 'utf8' }));
 const views = fixtures.views;
 
@@ -109,7 +114,33 @@ async function render(page, key) {
     setRoomControlsCollapsed(true);
     window.acquireQAActions = [];
     sendAction = action => acquireQAActions.push(action);
+    window.acquireQAHintModel = null;
   }, views[key]);
+  await page.evaluate(model => { window.acquireQAHintModel = model; }, fixtures.hints[key]);
+}
+
+async function mockHints(page) {
+  await page.evaluate(() => {
+    const originalEmit = socket.emit.bind(socket);
+    window.acquireQAHintRequests = [];
+    window.acquireQAHintReplies = [];
+    socket.emit = (event, data, ...rest) => {
+      if (event !== 'game:preview' || data?.action?.type !== 'hint') return originalEmit(event, data, ...rest);
+      const preview = window.acquireQAHintModel;
+      acquireQAHintRequests.push(data);
+      const reply = () => socket.listeners('game:preview').forEach(listener => listener({ room_id: data.room_id, request_id: data.request_id, preview }));
+      if (window.acquireQAHoldHints) acquireQAHintReplies.push(reply);
+      else queueMicrotask(reply);
+      return socket;
+    };
+    currentRoomState = { room_id: 'acquire-hint-fixture', game_type: 'acquire', status: 'in_game' };
+  });
+}
+
+async function hint(page, key, trigger = '#acquireHintBtn') {
+  await render(page, key);
+  await page.locator(trigger).click();
+  await page.waitForFunction(() => !document.getElementById('acquireHintBody').textContent.match(/Evaluating|正在评估/));
 }
 
 async function bounds(page, label) {
@@ -125,7 +156,7 @@ async function bounds(page, label) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${label}: page overflow`);
   const header = await page.evaluate(() => {
     const shell = document.querySelector('.game-panel[data-game-theme="acquire"]');
-    const nodes = [shell.querySelector('.game-panel-title h2'), document.getElementById('acquireHelpBtn'), document.getElementById('gameReconnectBtn')];
+    const nodes = [shell.querySelector('.game-panel-title h2'), document.getElementById('acquireHintBtn'), document.getElementById('acquireHelpBtn'), document.getElementById('gameReconnectBtn')];
     const boxes = nodes.map(node => node.getBoundingClientRect());
     return {
       title: nodes[0].textContent,
@@ -136,6 +167,7 @@ async function bounds(page, label) {
   assert.equal(header.title, 'Acquire');
   assert.equal(header.sameRow, true, `${label}: Help and Reconnect share the title row`);
   assert.equal(header.separate, true, `${label}: header does not overlap`);
+  assert.equal(await page.evaluate(() => document.getElementById('acquireHintBtn').nextElementSibling.id), 'acquireHelpBtn', 'Hint is immediately left of Help');
   const overlap = await page.evaluate(() => {
     const pairs = [['#acquireBoard', '.acquire-hand-area'], ['.acquire-hand-area', '.acquire-market'], ['#acquireChains', '#acquirePortfolios']];
     return pairs.filter(([first, second]) => {
@@ -194,6 +226,7 @@ async function swipe(page, locator) {
     assert.equal(await page.evaluate(() => ensureGameAssets('acquire').then(() => false, () => true)), true, 'Failed lazy script can be retried');
     await page.evaluate(() => ensureGameAssets('acquire'));
     assert.equal(await page.locator('#acquireDecisionDialog').count(), 1, 'Retry does not duplicate interface');
+    await mockHints(page);
 
     for (const width of [320, 390, 1024, 1440]) {
       await page.setViewportSize({ width, height: width < 500 ? 900 : 1000 });
@@ -233,6 +266,31 @@ async function swipe(page, locator) {
       await page.screenshot({ path: `${output}/help-${width}.png`, fullPage: true });
       await page.keyboard.press('Escape');
       assert.equal(await help.count(), 0);
+      for (const key of ['normal', 'buy', 'low_cash', 'founding', 'survivor_tie', 'defunct_tie', 'merger', 'next_holder', 'merger_waiting', 'spectator', 'game_over']) {
+        const trigger = ['founding', 'survivor_tie', 'defunct_tie', 'merger', 'next_holder'].includes(key) ? '#acquireDecisionHintBtn' : '#acquireHintBtn';
+        await hint(page, key, trigger);
+        await bounds(page, `${width}px ${key} Hint`);
+        const hintDialog = page.locator('#acquireHintDialog');
+        await hintDialog.locator('[data-acquire-hint-lang="en"]').click();
+        const items = page.locator('.acquire-hint-item');
+        assert.equal(await items.count(), fixtures.hints[key].items.length, `${key} has prioritized choices`);
+        if (await items.count()) {
+          assert.equal(await items.first().locator('.acquire-hint-priority').textContent(), '1');
+          assert.ok(await items.first().locator('p').count(), 'Advice includes reasons');
+        }
+        const headerTop = await hintDialog.locator('.acquire-hint-header').evaluate(node => node.getBoundingClientRect().top);
+        await page.locator('#acquireHintBody').evaluate(node => { node.scrollTop = 10000; });
+        assert.equal(await hintDialog.locator('.acquire-hint-header').evaluate(node => node.getBoundingClientRect().top), headerTop, 'Hint header remains fixed');
+        await hintDialog.locator('[data-acquire-hint-lang="zh"]').click();
+        await bounds(page, `${width}px ${key} Chinese Hint`);
+        assert.equal((await actions(page)).length, 0, 'Reading Hint never plays');
+        if (['normal', 'merger'].includes(key)) {
+          await page.locator('#acquireHintBody').evaluate(node => { node.scrollTop = 0; });
+          await page.screenshot({ path: `${output}/hint-${key}-${width}.png`, fullPage: true });
+        }
+        await page.keyboard.press('Escape');
+        assert.equal(await hintDialog.isVisible(), false);
+      }
     }
 
     await page.setViewportSize({ width: 1440, height: 1000 });
@@ -381,6 +439,47 @@ print(json.dumps({'error': error, 'worldwide': state['players']['person0']['stoc
     await page.mouse.move(0, 0);
     assert.equal(await page.locator('#acquireTooltip').isVisible(), false);
 
+    await render(page, 'normal');
+    await page.locator('#acquireBoard [data-acquire-tile="3B"]').click();
+    await page.locator('#acquireHintBtn').click();
+    await page.locator('#acquireHintCloseBtn').click();
+    assert.equal(await page.locator('#acquireTileConfirm').isVisible(), true, 'Hint preserves selected tile');
+    await page.keyboard.press('Escape');
+    await render(page, 'merger');
+    await page.locator('[data-allocation-preset="exchange"]').click();
+    const allocationBeforeHint = await allocation(page);
+    await page.locator('#acquireDecisionHintBtn').click();
+    await page.keyboard.press('Escape');
+    assert.deepEqual(await allocation(page), allocationBeforeHint, 'Hint preserves draft merger allocation');
+    await page.keyboard.press('Escape');
+
+    await render(page, 'normal');
+    await page.evaluate(() => { window.acquireQAHoldHints = true; });
+    await page.locator('#acquireHintBtn').click();
+    await page.evaluate(({ next, model }) => {
+      window.acquireQAHintModel = model;
+      renderAcquireGameState({ view: next });
+      acquireQAHintReplies.shift()();
+    }, { next: views.low_cash, model: fixtures.hints.low_cash });
+    assert.match(await page.locator('#acquireHintBody').textContent(), /正在评估|Evaluating/, 'Late old-position reply is ignored');
+    await page.evaluate(() => { acquireQAHintReplies.shift()(); window.acquireQAHoldHints = false; });
+    assert.match(await page.locator('.acquire-hint-item h3').first().textContent(), /跳过买股|Skip buying/, 'Hint updates to new position');
+    await page.locator('#acquireHintCloseBtn').click();
+    assert.equal(await page.locator('#acquireHintBtn').getAttribute('aria-expanded'), 'false');
+    await render(page, 'normal');
+    await page.evaluate(() => { acquireQAHintModel = { ok: false, error: 'QA temporary hint error' }; });
+    await page.locator('#acquireHintBtn').click();
+    assert.match(await page.locator('#acquireHintBody').textContent(), /QA temporary hint error/);
+    await page.evaluate(model => { acquireQAHintModel = model; }, fixtures.hints.normal);
+    await page.locator('#acquireHintRetryBtn').click();
+    assert.ok(await page.locator('.acquire-hint-item').count(), 'Retry restores recommendations');
+    await page.keyboard.press('Escape');
+    await page.locator('#acquireExplainBtn').click();
+    await page.locator('#acquireHintBtn').click();
+    assert.equal(await page.locator('body').evaluate(node => node.classList.contains('obg-explaining')), false, 'Hint exits Explain');
+    assert.equal((await actions(page)).length, 0);
+    await page.keyboard.press('Escape');
+
     const touchContext = await browser.newContext({ viewport: { width: 390, height: 900 }, hasTouch: true, isMobile: true });
     const touch = await touchContext.newPage();
     touch.on('pageerror', error => errors.push(error.message));
@@ -388,6 +487,7 @@ print(json.dumps({'error': error, 'worldwide': state['players']['person0']['stoc
     await touch.goto(base);
     await touch.waitForFunction(() => typeof socket !== 'undefined' && socket.connected);
     await touch.evaluate(() => ensureGameAssets('acquire'));
+    await mockHints(touch);
     await render(touch, 'normal');
     await touch.locator('#acquireCash').tap();
     assert.equal(await touch.locator('#acquireTooltip').isVisible(), true);
@@ -429,6 +529,14 @@ print(json.dumps({'error': error, 'worldwide': state['players']['person0']['stoc
     await render(touch, 'merger');
     await bounds(touch, '320px touch merger');
     await touch.screenshot({ path: `${output}/merger-touch-320.png`, fullPage: true });
+    await touch.locator('#acquireDecisionHintBtn').tap();
+    await touch.waitForFunction(() => document.querySelectorAll('.acquire-hint-item').length > 0);
+    await bounds(touch, '320px touch merger Hint');
+    await swipe(touch, touch.locator('.acquire-hint-item').first());
+    assert.equal((await actions(touch)).length, 0, 'Scrolling Hint never acts');
+    await touch.locator('#acquireHintCloseBtn').tap();
+    assert.equal(await touch.locator('#acquireDecisionDialog').isVisible(), true, 'Closing Hint returns to merger');
+    await touch.keyboard.press('Escape');
 
     await render(page, 'normal');
     await page.locator('#acquireExplainBtn').click();
@@ -436,8 +544,11 @@ print(json.dumps({'error': error, 'worldwide': state['players']['person0']['stoc
     await page.evaluate(() => { currentGameType = 'cabo'; showAcquireHeaderActions(false); });
     assert.equal(await page.locator('#acquireDecisionDialog').isVisible(), false, 'Changing games closes dialogs');
     assert.equal(await page.locator('.obg-explain-dialog[open]').count(), 0, 'Changing games closes Acquire explanations');
+    await hint(page, 'normal');
+    await page.evaluate(() => { currentGameType = 'cabo'; showAcquireHeaderActions(false); });
+    assert.equal(await page.locator('#acquireHintDialog').isVisible(), false, 'Changing games closes Hint');
     assert.deepEqual(errors, [], 'No browser errors');
-    console.log(`Acquire UI passed: four widths, stock allocation and server payload, active/waiting/spectator, bilingual Help, safe Explain, touch and tooltips. Screenshots: ${output}`);
+    console.log(`Acquire UI passed: four widths, ranked bilingual Hint with stale-response and retry handling, stock allocation, Help, safe Explain, touch and tooltips. Screenshots: ${output}`);
   } finally {
     await browser.close();
   }

@@ -1,4 +1,5 @@
 <template data-game-target="harmoniesHeaderActions" data-game-mode="contents">
+  <button id="harmoniesHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="harmoniesHintDialog">Hint</button>
   <button id="harmoniesHelpBtn" type="button">Help</button>
   <button id="harmoniesExplainBtn" type="button" aria-pressed="false">Explain</button>
 </template>
@@ -45,4 +46,12 @@
     <details class="harmonies-journal"><summary>Game log</summary><ol id="harmoniesLog"></ol></details>
   </div>
   <div id="harmoniesTooltip" class="harmonies-tooltip hidden" role="tooltip"></div>
+  <dialog id="harmoniesHintDialog" class="obg-help-dialog obg-help-compact harmonies-hint-dialog" aria-labelledby="harmoniesHintTitle">
+    <div class="obg-help-head">
+      <strong id="harmoniesHintTitle" class="obg-help-title">Hint</strong>
+      <div class="obg-help-lang" role="group" aria-label="Language"><button type="button" data-harmonies-hint-lang="zh">中</button><button type="button" data-harmonies-hint-lang="en">英</button></div>
+      <button id="harmoniesHintClose" class="obg-help-close" type="button">Close</button>
+    </div>
+    <div id="harmoniesHintBody" class="obg-help-content harmonies-hint-body" aria-live="polite"></div>
+  </dialog>
 </template>

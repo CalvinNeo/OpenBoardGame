@@ -9,19 +9,21 @@ const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'build', 'ace-of-spades-ui');
 fs.mkdirSync(output, { recursive: true });
-const views = JSON.parse(execFileSync(process.env.PYTHON || 'python3', ['-c', `
+const payload = JSON.parse(execFileSync(process.env.PYTHON || 'python3', ['-c', `
 import copy, json, sys
 sys.path.insert(0, '.')
 from game import ace_of_spades as aos
 Game = aos.AceOfSpadesGame
 players = [{'player_id': 'p1', 'name': 'Calvin', 'seat': 0}, {'player_id': 'p2', 'name': 'Zack', 'seat': 1}]
 views = {}
+hints = {}
 
 def solo():
     return Game.init_game({'difficulty': 'normal', 'seed': 7}, players[:1])
 
 def save(key, state, viewer='p1'):
     views[key] = Game.get_public_view(state, viewer)
+    hints[key] = Game.preview_action(state, viewer, {'type': 'hint'})
 
 state = solo()
 state['enemy_deck'] = state['enemy_deck'][2:]
@@ -74,8 +76,10 @@ save('waiting', coop, viewer='p2')
 hard = Game.init_game({'difficulty': 'hard', 'seed': 7}, players[:1])
 hard['discard'] = [aos.make_card(i) for i in range(3)]
 save('hard', hard)
-print(json.dumps(views))
+print(json.dumps({'views': views, 'hints': hints}))
 `], { cwd: root, encoding: 'utf8' }));
+const views = payload.views;
+const hints = payload.hints;
 
 const server = http.createServer((request, response) => {
     const url = new URL(request.url, 'http://localhost');
@@ -210,7 +214,16 @@ async function explain(page, selector) {
             for (const key of Object.keys(views)) {
                 await render(desktop, key);
                 await bounds(desktop, `${width}px ${key}`);
-                await desktop.evaluate(() => document.querySelectorAll('#aceOfSpadesPanel details').forEach(node => { node.open = true; }));
+                const header = await desktop.evaluate(() => {
+                const box = document.getElementById('aceOfSpadesHeaderActions').getBoundingClientRect();
+                const hint = document.getElementById('aceOfSpadesHintBtn').getBoundingClientRect();
+                const help = document.getElementById('aceOfSpadesHelpBtn').getBoundingClientRect();
+                return { left: box.left, right: box.right, width: innerWidth, hintLeft: hint.left, helpLeft: help.left, overflow: document.documentElement.scrollWidth > innerWidth + 1 };
+            });
+            assert.ok(header.left >= 0 && header.right <= header.width + 1 && !header.overflow, width + 'px header actions overflow');
+            assert.ok(header.hintLeft < header.helpLeft, width + 'px Hint is not left of Help');
+
+            await desktop.evaluate(() => document.querySelectorAll('#aceOfSpadesPanel details').forEach(node => { node.open = true; }));
                 await bounds(desktop, `${width}px ${key}, details open`);
             }
             await render(desktop, 'playing');
@@ -345,6 +358,47 @@ async function explain(page, selector) {
         await mobile.locator('[data-ace-of-spades-explain="hands"]').tap();
         assert.match(await mobile.locator('#aceOfSpadesTooltip').textContent(), /Hands|子弹/);
         await mobile.waitForFunction(() => document.getElementById('aceOfSpadesTooltip').classList.contains('hidden'), null, { timeout: 5000 });
+
+        // Hint: the button sits left of Help, ranks the options and can select the suggested cards.
+        await render(mobile, 'playing');
+        const hintBox = await mobile.locator('#aceOfSpadesHintBtn').boundingBox();
+        const helpBox = await mobile.locator('#aceOfSpadesHelpBtn').boundingBox();
+        assert.ok(hintBox && helpBox && hintBox.x < helpBox.x, 'Hint is not left of Help');
+        assert.ok(hintBox.x >= 0 && hintBox.x + hintBox.width <= 390 + 1, 'Hint button overflows the phone width');
+        await mobile.locator('#aceOfSpadesHintBtn').tap();
+        await mobile.locator('.ace-of-spades-hint-dialog[open]').waitFor();
+        assert.equal(await mobile.locator('.ace-of-spades-hint-dialog .obg-help-body').getAttribute('lang'), 'zh-CN');
+        await feedPreview(mobile, hints.playing);
+        await mobile.locator('.ace-of-spades-hint-dialog .obg-help-body ol li').first().waitFor();
+        const hintText = await mobile.locator('.ace-of-spades-hint-dialog .obg-help-body').textContent();
+        assert.match(hintText, /现在可以做什么/);
+        assert.match(hintText, /当前局势/);
+        assert.match(hintText, /优先级/);
+        assert.match(hintText, /理由|伤害|生命/);
+        await mobile.locator('.ace-of-spades-hint-dialog [data-obg-help-lang="en"]').tap();
+        assert.equal(await mobile.locator('.ace-of-spades-hint-dialog .obg-help-body').getAttribute('lang'), 'en');
+        assert.match(await mobile.locator('.ace-of-spades-hint-dialog .obg-help-body').textContent(), /Priorities/);
+        await mobile.screenshot({ path: path.join(output, 'mobile-hint.png') });
+        const hintSelect = mobile.locator('.ace-of-spades-hint-dialog [data-aos-hint-cards]').first();
+        assert.ok(await hintSelect.count() >= 1, 'no selectable suggestion in the hint');
+        await hintSelect.tap();
+        assert.equal(await mobile.locator('.ace-of-spades-hint-dialog').isVisible(), false);
+        assert.ok(await selectedCards(mobile).count() > 0, 'the hint selection did nothing');
+        assert.deepEqual(await actions(mobile), []);
+
+        await render(mobile, 'waiting');
+        await mobile.locator('#aceOfSpadesHintBtn').tap();
+        await mobile.locator('.ace-of-spades-hint-dialog[open]').waitFor();
+        assert.match(await mobile.locator('.ace-of-spades-hint-dialog .obg-help-body').textContent(), /turn|轮到/);
+        await mobile.keyboard.press('Escape');
+        assert.equal(await mobile.locator('.ace-of-spades-hint-dialog').isVisible(), false);
+
+        await render(mobile, 'summary');
+        await mobile.locator('#aceOfSpadesHintBtn').tap();
+        await mobile.locator('.ace-of-spades-hint-dialog[open]').waitFor();
+        assert.match(await mobile.locator('.ace-of-spades-hint-dialog .obg-help-body').textContent(), /Next Duel/);
+        await mobile.locator('.ace-of-spades-hint-dialog .obg-help-close').tap();
+        assert.equal(await mobile.locator('.ace-of-spades-hint-dialog').isVisible(), false);
 
         assert.deepEqual(errors, [], 'page errors');
         console.log('PASS interactions: selection, overlay, bonuses, dialogs, Help, Explain, Escape');

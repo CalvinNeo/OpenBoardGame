@@ -426,8 +426,137 @@ class CastleComboTests(unittest.TestCase):
                     self.assertTrue(all(len(player["board"]) == 9 for player in state["players"].values()))
                     self.assertTrue(all(len({entry["x"] for entry in player["board"]}) == len({entry["y"] for entry in player["board"]}) == 3 for player in state["players"].values()))
 
+    def hint(self, actor: Optional[str] = None) -> Dict:
+        before = copy.deepcopy(self.state)
+        result = CastleComboGame.preview_action(self.state, actor or self.actor, {"type": "hint", "step": self.state["step"]})
+        self.assertEqual(self.state, before)
+        self.assertEqual((result["kind"], result["step"], result["stage"]), ("hint", self.state["step"], self.state["stage"]))
+        for entry in [result["summary"], *result["notes"], *[item["title"] for item in result["items"]],
+                      *[reason for item in result["items"] for reason in item["reasons"]]]:
+            self.assertTrue(entry["zh"])
+            self.assertTrue(entry["en"])
+        return result
+
+    def test_hint_is_read_only_and_recommends_legal_actions(self) -> None:
+        result = self.hint()
+        self.assertGreaterEqual(len(result["items"]), 2)
+        for item in result["items"]:
+            trial = copy.deepcopy(self.state)
+            action = {**item["action"], "step": trial["step"]}
+            self.assertIsNone(CastleComboGame.apply_action(trial, self.actor, action)[1], action)
+            self.assertTrue(item["reasons"])
+        self.assertTrue(any('不保证' in note["zh"] for note in result["notes"]))
+
+    def test_hint_rejects_stale_and_malformed_requests(self) -> None:
+        before = copy.deepcopy(self.state)
+        for action in ({"type": "hint"}, {"type": "recruit", "step": 0}, {"type": "hint", "step": True},
+                       {"type": "hint", "step": 0.0}, {"type": "hint", "step": 0, "extra": 1}):
+            self.assertIsNone(CastleComboGame.preview_action(self.state, self.actor, action))
+        stale = CastleComboGame.preview_action(self.state, self.actor, {"type": "hint", "step": 99})
+        self.assertTrue(stale["stale"])
+        self.assertEqual(stale["step"], self.state["step"])
+        self.assertNotIn("items", stale)
+        self.assertEqual(before, self.state)
+
+    def test_hint_never_uses_private_decks_or_face_down_identities(self) -> None:
+        self.state["players"][self.actor]["board"] = [board_entry(102, face_down=True)]
+        expected = self.hint()
+        for deck in self.state["decks"].values():
+            deck.reverse()
+        self.state["shuffle_seed"] += 100
+        self.state["config"]["seed"] += 30
+        self.state["removed"]["village"] = [121, 122]
+        self.state["players"][self.actor]["board"][0]["id"] = 36
+        self.assertEqual(self.hint(), expected)
+
+    def test_hint_resource_shortage_uses_free_face_down_and_no_key(self) -> None:
+        self.state["players"][self.actor].update(gold=0, keys=0)
+        self.state["markets"]["village"] = [121, 124, 125]
+        result = self.hint()
+        self.assertEqual(len(result["items"]), 1)
+        self.assertTrue(result["items"][0]["action"]["face_down"])
+        self.assertIn('6💰', result["items"][0]["reasons"][0]["zh"])
+        self.assertTrue(any('没有钥匙' in note["zh"] for note in result["notes"]))
+
+    def test_hint_respects_used_key_and_closed_market(self) -> None:
+        self.state["key_used"] = True
+        result = self.hint()
+        self.assertTrue(all(item["action"]["type"] == "recruit" for item in result["items"]))
+        self.state.update(key_used=False, closed=["castle"])
+        self.state["markets"]["castle"] = []
+        result = self.hint()
+        self.assertNotIn("move_messenger", [item["action"]["type"] for item in result["items"]])
+        self.assertIn("refresh", [item["action"]["type"] for item in result["items"]])
+
+    def test_hint_final_recruit_includes_exact_purse_allocation(self) -> None:
+        board = [board_entry(card_id, index % 3, index // 3, face_down=index > 0)
+                 for index, card_id in enumerate([102, 1, 2, 3, 4, 5, 6, 7])]
+        self.state.update(round=9, key_used=True)
+        self.state["players"][self.actor].update(board=board, gold=0, keys=0)
+        self.state["markets"]["village"] = [104, 136, 138]
+        result = self.hint()
+        action = result["items"][0]["action"]
+        self.assertTrue(action["face_down"])
+        trial = copy.deepcopy(self.state)
+        self.assertIsNone(CastleComboGame.apply_action(trial, self.actor, {**action, "step": trial["step"]})[1])
+        _allocate_final_gold(trial)
+        self.assertEqual(trial["summary"][self.actor]["total"], 12)
+        self.assertTrue(any('12⭐' in reason["zh"] and '终局钱袋' in reason["zh"] for reason in result["items"][0]["reasons"]))
+
+    def test_hint_choice_discard_and_purse_priorities(self) -> None:
+        self.recruit(108)
+        result = self.hint()
+        self.assertEqual({item["action"]["choice"] for item in result["items"]}, {0, 1})
+        self.state = make_game()
+        self.recruit(107)
+        result = self.hint()
+        costs = [CARDS[item["action"]["card"]]["cost"] for item in result["items"]]
+        self.assertEqual(costs, sorted(costs, reverse=True))
+        self.assertEqual(costs[0], max(CARDS[card_id]["cost"] for card_id in self.state["pending"]["cards"]))
+        self.state = make_game()
+        self.state["players"][self.actor]["board"] = [board_entry(102), board_entry(103, 1), board_entry(138, 2)]
+        self.recruit(1, 1, 1)
+        result = self.hint()
+        self.assertEqual(set(result["items"][0]["action"]["cards"]), {102, 138})
+        self.assertTrue(any('14' in reason["zh"] and '28⭐' in reason["zh"] for reason in result["items"][0]["reasons"]))
+
+    def test_hint_waiting_spectator_and_confirmation_status(self) -> None:
+        other = next(player_id for player_id in self.state["players"] if player_id != self.actor)
+        waiting = self.hint(other)
+        self.assertIn('还不能招募', waiting["summary"]["zh"])
+        self.assertTrue(all("action" not in item for item in waiting["items"]))
+        spectator = self.hint("spectator")
+        self.assertEqual(spectator["items"], [])
+        self.assertIn('观战', spectator["summary"]["zh"])
+        play_until(self.state, "round_over")
+        result = self.hint()
+        self.assertIn('Next Round', result["items"][0]["title"]["zh"])
+        self.act({"type": "next_round"}, self.actor)
+        self.assertIn('你已确认', self.hint()["items"][0]["title"]["zh"])
+        play_until(self.state, "final_review")
+        self.assertIn('Confirm final scores', self.hint()["items"][0]["title"]["en"])
+        play_until(self.state, "game_over")
+        self.assertIn('Play Again', self.hint()["items"][0]["title"]["en"])
+
 
 class CastleComboRoomTests(unittest.IsolatedAsyncioTestCase):
+    async def test_hint_preview_is_private_and_does_not_advance_room(self) -> None:
+        state = make_game()
+        actor = CastleComboGame.active_player(state)
+        room = app.Room(room_id="castle-hint-room", game_type="castle_combo", status="in_game", game_state=state, state_version=7)
+        before = copy.deepcopy(state)
+        with patch.dict(app.ROOMS, {room.room_id: room}), \
+                patch.dict(app.SESSIONS, {"hint-socket": {"room_id": room.room_id, "player_id": actor}}), \
+                patch.object(app.sio, "emit", new_callable=AsyncMock) as emit:
+            await app.on_game_preview("hint-socket", {"request_id": "hint-request", "action": {"type": "hint", "step": state["step"]}})
+            emit.assert_awaited_once()
+            self.assertEqual(emit.await_args.args[0], "game:preview")
+            payload = emit.await_args.args[1]
+            self.assertEqual((payload["room_id"], payload["request_id"], payload["preview"]["kind"]), (room.room_id, "hint-request", "hint"))
+            self.assertEqual(emit.await_args.kwargs, {"to": "hint-socket"})
+            self.assertEqual(room.state_version, 7)
+            self.assertEqual(state, before)
+
     async def test_start_action_save_reconnect_and_reopen_gate(self) -> None:
         room_id = "castle-combo-regression"
         players = [app.Player(player_id=f"player-{seat}", name=name, seat=seat, ready=True,

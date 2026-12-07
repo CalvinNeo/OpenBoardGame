@@ -75,15 +75,64 @@ uvicorn.Server(uvicorn.Config(server.app, log_level='warning')).run(sockets=[bou
     }
 
     const counts = {};
+    const hintedPhases = new Set();
+    let hintedNonTurnDisposal = false;
+    let hintedWaiting = false;
     let reloadedMerger = false;
     let nonTurnDisposal = false;
     let done = false;
+    async function checkHint(page, status, type) {
+      const before = await (await fetch(`${base}/__acquire_ui_next`)).json();
+      const previousView = await page.evaluate(() => {
+        window.acquireQAHintReply = null;
+        socket.once('game:preview', payload => { window.acquireQAHintReply = payload; });
+        return JSON.stringify(lastGameStatePayload.view);
+      });
+      const decisionOpen = await page.locator('#acquireDecisionDialog').isVisible();
+      const trigger = decisionOpen ? '#acquireDecisionHintBtn' : '#acquireHintBtn';
+      await page.locator(trigger).click();
+      await page.waitForFunction(() => window.acquireQAHintReply?.preview?.ok);
+      const response = await page.evaluate(() => window.acquireQAHintReply);
+      assert.equal(response.room_id, 'acquire-ui-live');
+      assert.match(response.request_id, /^acquire-hint-\d+$/);
+      assert.equal(response.preview.kind, 'hint');
+      assert.equal(response.preview.status, status);
+      if (type) {
+        assert.equal(response.preview.items[0].action.type, type);
+        await page.locator(`.acquire-hint-item[data-hint-type="${type}"]`).first().waitFor();
+      } else if (status === 'waiting') {
+        assert.ok(response.preview.items.every(item => item.action === null));
+        await page.locator('.acquire-hint-item[data-hint-type="observe"]').waitFor();
+      }
+      for (const language of ['en', 'zh']) {
+        await page.locator(`#acquireHintDialog [data-acquire-hint-lang="${language}"]`).click();
+        assert.equal(await page.locator('.acquire-hint-summary').textContent(), response.preview.summary[language]);
+      }
+      assert.equal(await page.evaluate(() => JSON.stringify(lastGameStatePayload.view)), previousView, 'Hint never changes the client position');
+      assert.deepEqual(await (await fetch(`${base}/__acquire_ui_next`)).json(), before, 'Hint never commits an action or advances the room');
+      await page.locator('#acquireHintCloseBtn').click();
+      assert.equal(await page.locator('#acquireHintDialog').isVisible(), false);
+      assert.equal(await page.locator('#acquireDecisionDialog').isVisible(), decisionOpen, 'Hint returns to the same merger decision');
+      assert.equal(await page.locator(trigger).evaluate(node => node === document.activeElement), true, 'Hint restores focus');
+    }
     for (let step = 0; step < 400; step += 1) {
       const next = await (await fetch(`${base}/__acquire_ui_next`)).json();
       if (next.done) { done = true; break; }
       const page = pages[Number(next.actor.split('-').at(-1))];
       const action = next.action;
       counts[action.type] = (counts[action.type] || 0) + 1;
+      const phase = await page.evaluate(() => {
+        const pending = lastGameStatePayload.view.pending;
+        return pending?.current_defunct ? 'disposal' : pending?.type === 'founding' ? 'founding' : pending?.choice || lastGameStatePayload.view.turn_stage;
+      });
+      if (!hintedPhases.has(phase)) {
+        await checkHint(page, 'ready', action.type);
+        hintedPhases.add(phase);
+      }
+      if (!hintedWaiting) {
+        await checkHint(pages.find(candidate => candidate !== page), 'waiting');
+        hintedWaiting = true;
+      }
       if (action.type === 'play_tile') {
         await page.locator(`#acquireBoard [data-acquire-tile="${action.tile}"]`).click();
         const uncommitted = await (await fetch(`${base}/__acquire_ui_next`)).json();
@@ -101,7 +150,12 @@ uvicorn.Server(uvicorn.Config(server.app, log_level='warning')).run(sockets=[bou
           await page.evaluate(() => setRoomControlsCollapsed(true));
           reloadedMerger = true;
           assert.equal(await page.locator('#acquireDecisionDialog').isVisible(), true, 'Lazy reconnect restores the merger decision');
+          await checkHint(page, 'ready', 'dispose_stock');
           await page.screenshot({ path: `${output}/live-merger-reconnect.png`, fullPage: true });
+        }
+        if (turnOwner !== next.actor && !hintedNonTurnDisposal) {
+          await checkHint(page, 'ready', 'dispose_stock');
+          hintedNonTurnDisposal = true;
         }
         if (!await page.locator('#acquireDecisionDialog').isVisible()) await page.locator('#acquireReviewBtn').click();
         await page.locator('#acquireExchangeInput').fill(String(action.trade * 2));
@@ -117,16 +171,20 @@ uvicorn.Server(uvicorn.Config(server.app, log_level='warning')).run(sockets=[bou
     assert.equal(done, true, 'Game completes through the actual UI and Socket.IO');
     assert.equal(reloadedMerger, true, 'Reconnection during a merger is covered');
     assert.equal(nonTurnDisposal, true, 'A shareholder other than the original turn owner acts');
+    assert.equal(hintedNonTurnDisposal, true, 'Non-turn shareholders receive their own legal hints');
+    assert.equal(hintedWaiting, true, 'Waiting players receive observation guidance, not executable moves');
+    for (const phase of ['play_tile', 'buy', 'founding', 'disposal']) assert.ok(hintedPhases.has(phase), `Hint covers ${phase}`);
     for (const type of ['play_tile', 'choose_chain', 'dispose_stock', 'buy_stocks']) assert.ok(counts[type] > 0, `Covered ${type}`);
     for (const page of pages) {
       assert.match(await page.locator('#acquireStatus').textContent(), /Winner/);
       assert.equal(await page.locator('#acquireDecisionDialog').isVisible(), false);
       assert.equal(await page.locator('#acquirePortfolios').evaluate(node => node.open), true, 'Final cash standings are expanded');
+      await checkHint(page, 'finished');
     }
     assert.deepEqual(errors, [], 'No browser errors');
     assert.deepEqual(systemErrors, [], 'No rejected server actions');
-    fs.writeFileSync(`${output}/live-results.json`, JSON.stringify({ counts, reloadedMerger, nonTurnDisposal }, null, 2));
-    console.log('Acquire live UI passed: complete three-player game, all action types, non-turn shareholders and merger reload.', counts);
+    fs.writeFileSync(`${output}/live-results.json`, JSON.stringify({ counts, reloadedMerger, nonTurnDisposal, hintedPhases: [...hintedPhases], hintedNonTurnDisposal, hintedWaiting }, null, 2));
+    console.log('Acquire live UI passed: complete three-player game, real read-only bilingual hints, non-turn shareholders and merger reload.', counts, [...hintedPhases]);
   } catch (error) {
     if (logs) console.error(logs);
     throw error;

@@ -71,3 +71,37 @@
 ### 合规结论与未检查项
 
 本游戏上述布局、交互和开发要求的专项验收通过，未发现 UI 重叠或整页横向滚动。但不能据此声称全仓回归全部通过。明确保留 **Original garden set 而非实体组件精确复刻** 的范围差异，且未包含 Flower Mix 宣传扩展。未实测实体 iOS、Android、Windows 或长时间真人四人对局，未部署线上；四人状态与长名布局由真实浏览器夹具检查，1–4 人完整规则对局由确定性测试覆盖。无需额外模型或商业素材。
+
+## 2026-12-07：局势化 Hint
+
+### 行为与优先级
+
+- 在游戏标题栏的 Help（问号）左侧增加英文 **Hint**，保持 Hint / Help / Reconnect 同行。弹窗使用游戏自身的花园配色，标题栏固定，正文独立滚动，支持中文、英文、Close、Escape 和点击遮罩关闭，不往主棋盘塞长篇建议。
+- 先列出当前阶段允许的行动，再按优先级给出至多三项不同类型的建议，每项包含具体目标、局面相关理由和操作步骤。覆盖未开局、等待回合、发送中、断线、旁观、必须种植、无处可放、可选授粉、季末、终局和已经确认后的等待。
+- 只读取传入的公开视图，枚举当前买得起的圆环/小花田板块的合法摆法，检查边界、已放板块冲突、首次底边和之后边邻接。待放板块直接使用服务端提供的合法位置，不读取牌库、种子或未来随机结果。
+- 使用与规则相同的半格连通图、唯一分区计数、每色最佳花区和完整行列，比较实际总分变化，而非把非最佳花区的原始增长直接算成收益。同时评估覆盖底图后的蜂巢/蛛网净收入、剩余收蜂季数、同色区潜力、行列进度和新板块可选授粉潜力，扣除跳板/买板和储备蜂压力。
+- 授粉建议注明分区数 × 放蜂后蜂数、相对同色最佳区域的实际增分、真实费用和剩余蜂。低储备或差两蜂可解锁有效授粉时提高取蜂优先级，并指出中央/空小花田位的合法来源。可选放蜂无即时增分时优先提示 Skip，第三季不再许诺蜂巢收入；圆环只剩一两块时提示季末风险。
+- 板块建议提供编号、旋转角度和摆法左上角的一基行列坐标，额外授粉收益与即时分数分开。建议属于公开信息启发式，并非保证最优或完整多步搜索，也未读取对手未来决策。不会自动点击、发送游戏行动、消耗回合或改变当前放置预览。
+- 打开 Hint 退出 Explain，并临时收起已有结算窗；新到达的季末/终局结算优先展示，Hint 不确认也不绕过暂停。局面与连接状态更新时刷新已打开的建议。切房、切游戏时关闭弹窗；脚本按需加载，建议模块先于主脚本执行。
+
+### 本次修改文件
+
+- `static/games/flower_fields_hints.js`：纯建议模块，浏览器与 Node 共用入口。
+- `static/games/flower_fields.js`、`static/games/flower_fields.html`、`static/games/flower_fields.css`：Hint 按钮、双语只读弹窗、样式、状态同步及 Help / Explain / 结算协调。
+- `static/game_assets.js`、`static/index.html`：注册依赖并更新相应缓存版本，保留同时存在的其他游戏资源更新。
+- `tests/flower_fields_hints.cjs`、`tests/flower_fields.browser.cjs`：建议准确性与真实浏览器交互回归。
+- 本文件 `designs/task212.md`：设计及本次验收记录。本次不改服务端规则、AI、公共样式或根 README，保留无关本地改动及暂存状态。
+
+### 本次验收
+
+- Chrome 真实浏览器检查 **320、390、1024、1440px**，移动端启用触摸。逐档检查标题栏和双语 Hint / Help，所有建议可滚动阅读，标题固定，无元素重叠、内容横向溢出或整页横向滚动；人工复核四档标题栏与中文弹窗，以及 320/1440px 英文弹窗截图。
+- 检查各阶段建议、优先级与理由、语言切换、Close / Escape / 遮罩、只读性与放置预览保留、Explain 入口互通、切回合/断线实时更新、查看他人花园仍建议自己的行动、新结算优先、切游戏关闭及依赖仅加载一次。完整双人三季、待放板块刷新重连、逐人季末/终局确认和 Play Again 门控回归通过，保留触摸滚动与点击的区别。
+- `PYTHON=tmp/flower-fields/venv/bin/python node --test tests/flower_fields_hints.cjs`：**10 项通过**。实际 Python 公开视图覆盖早期、后期和 1/2/4 人确定性对局抽样，逐条交叉核验推荐摆法、买板费用、取蜂来源、授粉费用、即时总分和收入差；同时验证只读、双语、无隐藏状态访问、非最佳色区零增分与无处可放的兜底提示。
+- `python -m unittest tests.test_frontend_style_assets tests.test_help_contract`：**16 项检查，14 项通过、2 项跳过**，跳过来自既有 Help 合约中默认 Explain attribute 的路径。未修改后端，不运行本次无关的游戏逻辑或全仓规则测试。
+- `PLAYWRIGHT_MODULE=<existing-playwright> PYTHON=tmp/flower-fields/venv/bin/python ROOM_TEST_URL=http://127.0.0.1:8792 node tests/flower_fields.browser.cjs`：上述对局、四档布局与 Hint 专项交互全部通过，无浏览器运行时错误。
+- 相关 JS 的 `node --check`、工作区与暂存区 `git diff --check` 通过。日志为 `tmp/flower-fields/hint-tests.log`、`tmp/flower-fields/hint-contracts.log`、`tmp/flower-fields/hint-browser.log`；截图为 `tmp/flower-fields/hints/hint-{zh,en}-{320,390,1024,1440}.png` 与同目录 `hint-header-<width>.png`，均为忽略的本地产物。
+- 通用 `tests/game_assets.browser.cjs` 仍在旧首页白名单断言处失败：它只允许 `shared.js`，而首页已经加载共享 `shared_help.js` / `shared_effects.js`。日志为 `tmp/flower-fields/hint-lazy-assets.log`。未越界修改该通用检查器，本游戏专项真实浏览器已验证依赖顺序、无预加载、重复进入仅加载一次和跨游戏样式隔离。
+
+### 合规范围与限制
+
+本次 Hint 的布局、交互、按需加载和文档已按 `DEV_GUIDE.md` 的相关要求实现并完成专项验收。由于通用懒加载检查仍存在上述旧断言失败，**不声称全部检查或全仓验收通过**。未实测实体 iOS / Android / Windows、屏幕阅读器或长期真人对局；保留既有 Original garden set 组件差异。无需额外模型、网络推理或商业素材。

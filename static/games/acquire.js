@@ -27,6 +27,13 @@
   let helpWidget = null;
   let explainWidget = null;
   let ownedExplainDialog = null;
+  let hintModel = null;
+  let hintView = null;
+  let hintRequest = null;
+  let hintSequence = 0;
+  let hintTimer = null;
+  let hintError = null;
+  let hintReturnFocus = null;
 
   const self = () => view?.players?.find((player) => player.player_id === view.you);
   const chain = (chainId) => view?.chains?.find((entry) => entry.chain_id === chainId);
@@ -63,8 +70,8 @@
       {
         id: "board", label: { zh: "落子", en: "Tiles" },
         html: {
-          zh: "<h3>选位置，再原地确认</h3><p>棋盘为 12 列、9 行。绿色描边标出你的合法手牌位置，点击棋盘或手牌后，点击手牌区的 Place 确认。点击空白处、Cancel 或 Escape 取消，不会自动落子。</p><ul><li>只接触空格会形成灰色的独立板块。</li><li>仅接触独立板块时，从未启用的公司中选择一家创立，银行有库存时免费得到一股。</li><li>接触一家公司会扩张它，接触多家公司会触发并购，只有上下左右相连才算接触。</li></ul><p>安全公司(🔒)的规模至少为 11，不能被并购。连接两家安全公司的板块是死牌，在所有公司已启用时会要求创立新公司的板块也不能打出。死牌会在正常回合交接补牌时自动替换。没有合法手牌时直接进入买股。</p>",
-          en: "<h3>Select a position, then confirm in place</h3><p>The board has 12 columns and 9 rows. Green outlines mark your legal hand tiles. Select one on the board or rack, then use Place in the rack to confirm. Blank space, Cancel or Escape cancels without playing.</p><ul><li>A tile touching nothing becomes a gray independent tile.</li><li>Touching only independent tiles founds an inactive chain of your choice and awards one free share if available.</li><li>Touching one chain expands it, while touching multiple chains triggers a merger. Only orthogonal neighbors count.</li></ul><p>A Safe chain (🔒) has at least 11 tiles and cannot be acquired. A tile connecting two safe chains is dead, as is a tile that would found a chain when all seven are active. Dead tiles are automatically replaced during normal turn handoff. With no legal tiles, go directly to buying.</p>"
+          zh: "<h3>选位置，再原地确认</h3><p>棋盘为 12 列、9 行。绿色描边标出你的合法手牌位置，点击棋盘或手牌后，点击手牌区的 Place 确认。点击空白处、Cancel 或 Escape 取消，不会自动落子。</p><p>不知道下一步做什么时，点击问号左边的 Hint。它根据当前局面和你的手牌给出最多三个按优先级排列的独立方案，并解释收益、资金与风险，不会替你落子、买股或修改并购分配。并购窗口里也有 Hint。</p><ul><li>只接触空格会形成灰色的独立板块。</li><li>仅接触独立板块时，从未启用的公司中选择一家创立，银行有库存时免费得到一股。</li><li>接触一家公司会扩张它，接触多家公司会触发并购，只有上下左右相连才算接触。</li></ul><p>安全公司(🔒)的规模至少为 11，不能被并购。连接两家安全公司的板块是死牌，在所有公司已启用时会要求创立新公司的板块也不能打出。死牌会在正常回合交接补牌时自动替换。没有合法手牌时直接进入买股。</p>",
+          en: "<h3>Select a position, then confirm in place</h3><p>The board has 12 columns and 9 rows. Green outlines mark your legal hand tiles. Select one on the board or rack, then use Place in the rack to confirm. Blank space, Cancel or Escape cancels without playing.</p><p>Unsure what to do next? Hint, to the left of the question mark, ranks up to three independent alternatives for the current position and your rack, explaining returns, cash and risks. It never places tiles, buys stock or changes your allocation. The merger dialog also has Hint.</p><ul><li>A tile touching nothing becomes a gray independent tile.</li><li>Touching only independent tiles founds an inactive chain of your choice and awards one free share if available.</li><li>Touching one chain expands it, while touching multiple chains triggers a merger. Only orthogonal neighbors count.</li></ul><p>A Safe chain (🔒) has at least 11 tiles and cannot be acquired. A tile connecting two safe chains is dead, as is a tile that would found a chain when all seven are active. Dead tiles are automatically replaced during normal turn handoff. With no legal tiles, go directly to buying.</p>"
         }
       },
       {
@@ -152,7 +159,7 @@
       explanations: ACQUIRE_EXPLANATIONS,
       button: byId("ExplainBtn"),
       root: () => root,
-      bypass: ["#acquireHelpBtn", "#acquireExplainBtn", "#acquireDecisionExplainBtn", ".obg-help-dialog"],
+      bypass: ["#acquireHelpBtn", "#acquireExplainBtn", "#acquireDecisionExplainBtn", "#acquireHintBtn", "#acquireDecisionHintBtn", "#acquireHintDialog", ".obg-help-dialog"],
       onChange: (enabled) => {
         hideTip();
         byId("ExplainBtn").classList.toggle("active", enabled);
@@ -168,12 +175,114 @@
       }
     });
     byId("HelpBtn").addEventListener("click", () => {
+      closeHint();
       explainWidget.exit();
       hideTip();
       helpWidget.open();
     });
-    byId("ExplainBtn").addEventListener("click", () => explainWidget.toggle());
-    byId("DecisionExplainBtn").addEventListener("click", () => explainWidget.toggle());
+    byId("ExplainBtn").addEventListener("click", () => { closeHint(); explainWidget.toggle(); });
+    byId("DecisionExplainBtn").addEventListener("click", () => { closeHint(); explainWidget.toggle(); });
+  }
+
+  function clearHintRequest() {
+    clearTimeout(hintTimer);
+    hintRequest = null;
+  }
+
+  function closeHint() {
+    const wasOpen = byId("HintDialog").open;
+    clearHintRequest();
+    if (wasOpen) byId("HintDialog").close();
+    ["HintBtn", "DecisionHintBtn"].forEach((suffix) => byId(suffix).setAttribute("aria-expanded", "false"));
+    if (wasOpen && hintReturnFocus?.isConnected && active()) hintReturnFocus.focus({ preventScroll: true });
+  }
+
+  function renderHint() {
+    const language = window.obgHelpLang?.() || "zh";
+    const localized = (value) => typeof value === "string" ? value : value?.[language] || value?.en || "";
+    const say = (zh, en) => language === "en" ? en : zh;
+    const body = byId("HintBody");
+    const scroll = body.scrollTop;
+    body.replaceChildren();
+    if (!view) body.appendChild(element("p", "acquire-hint-summary", say("等待开局。游戏开始后，这里会根据你的手牌、持股与当前阶段列出优先建议。", "Waiting to start. Once play begins, advice ranks options for your own tiles, stock and current phase.")));
+    else if (hintError) {
+      body.appendChild(element("p", "acquire-hint-summary", hintError));
+      const retry = element("button", "", "Retry");
+      retry.id = "acquireHintRetryBtn";
+      retry.type = "button";
+      retry.disabled = !connected();
+      retry.addEventListener("click", () => { hintError = null; requestHint(); });
+      body.appendChild(retry);
+    } else if (!hintModel || hintView !== view) body.appendChild(element("p", "acquire-hint-summary", say("正在评估当前局势与合法选择…", "Evaluating the current position and legal options…")));
+    else {
+      body.appendChild(element("p", "acquire-hint-summary", localized(hintModel.summary)));
+      const list = element("ol", "acquire-hint-list");
+      (hintModel.items || []).forEach((item) => {
+        const row = element("li", "acquire-hint-item");
+        row.dataset.hintType = item.action?.type || "observe";
+        row.appendChild(element("span", "acquire-hint-priority", String(item.priority)));
+        const content = element("div", "acquire-hint-content");
+        content.appendChild(element("h3", "", localized(item.title)));
+        item.reasons.forEach((reason) => content.appendChild(element("p", "", localized(reason))));
+        row.appendChild(content);
+        list.appendChild(row);
+      });
+      body.appendChild(list);
+      (hintModel.notes || []).forEach((note) => body.appendChild(element("p", "acquire-hint-note", localized(note))));
+    }
+    if (!connected() || submitting) body.prepend(element("p", "acquire-hint-notice", say(!connected() ? "连接已断开，以下内容可能已过期，请重连后再行动。" : "行动正在确认，收到新局面后建议会自动更新。", !connected() ? "Disconnected. Advice may be out of date. Reconnect before acting." : "Your action is being confirmed. Advice refreshes when the next state arrives.")));
+    byId("HintDialog").querySelectorAll("[data-acquire-hint-lang]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.acquireHintLang === language)));
+    body.scrollTop = scroll;
+  }
+
+  function requestHint() {
+    if (!byId("HintDialog").open) return;
+    if (!view || !connected()) { renderHint(); return; }
+    if (hintView === view && hintModel) { renderHint(); return; }
+    if (hintRequest?.view === view) return;
+    clearHintRequest();
+    const targetRoom = roomId || (typeof currentRoomState !== "undefined" ? currentRoomState?.room_id : null);
+    if (!targetRoom) {
+      hintError = "No active room. Reconnect, then retry Hint.";
+      renderHint();
+      return;
+    }
+    const requestId = `acquire-hint-${++hintSequence}`;
+    hintError = null;
+    hintRequest = { id: requestId, room: targetRoom, view };
+    renderHint();
+    hintTimer = setTimeout(() => {
+      if (hintRequest?.id !== requestId) return;
+      hintRequest = null;
+      hintError = "Hint timed out. Retry after reconnecting. If the server was not restarted after this update, restart it to enable Acquire hints.";
+      renderHint();
+    }, 8000);
+    socket.emit("game:preview", { room_id: targetRoom, request_id: requestId, action: { type: "hint" } });
+  }
+
+  function receiveHint(data) {
+    if (!active() || !byId("HintDialog").open || !hintRequest || data?.room_id !== hintRequest.room || data.request_id !== hintRequest.id || hintRequest.view !== view) return;
+    const requestedView = hintRequest.view;
+    clearHintRequest();
+    if (data.preview?.ok && data.preview.kind === "hint") {
+      hintModel = data.preview;
+      hintView = requestedView;
+      hintError = null;
+    } else hintError = data.preview?.error || "Hint is unavailable. Please retry.";
+    renderHint();
+  }
+
+  function openHint(event) {
+    hintReturnFocus = event?.currentTarget || byId("HintBtn");
+    explainWidget?.exit();
+    helpWidget?.close();
+    ownedExplainDialog?.close();
+    hideTip();
+    hintError = null;
+    if (!byId("HintDialog").open) byId("HintDialog").showModal();
+    ["HintBtn", "DecisionHintBtn"].forEach((suffix) => byId(suffix).setAttribute("aria-expanded", "true"));
+    requestHint();
+    byId("HintBody").scrollTop = 0;
   }
 
   function send(action) {
@@ -606,7 +715,7 @@
     text("ReviewBtn", actorId === view.you ? "Continue" : "Review");
     if (pending.current_defunct) renderDisposal(pending);
     else renderChoices(pending);
-    if (changed && actorId === view.you) openDecision();
+    if (changed && actorId === view.you && !byId("HintDialog").open) openDecision();
   }
 
   function updateControls() {
@@ -622,6 +731,7 @@
     root.querySelectorAll(".acquire-cell button, button.acquire-cell, .acquire-hand-tile").forEach((button) => { button.disabled = !canPlace() || button.dataset.status === "dead"; });
     if (submitting) root.querySelectorAll("#acquireChains button, .acquire-choice-btn").forEach((button) => { button.disabled = true; });
     updateAllocation();
+    if (byId("HintDialog").open) renderHint();
   }
 
   function render() {
@@ -641,6 +751,7 @@
     renderPending();
     updateControls();
     explainWidget?.refresh();
+    if (byId("HintDialog").open) requestHint();
   }
 
   function hideTip() {
@@ -665,6 +776,10 @@
   }
 
   function clearState() {
+    closeHint();
+    hintModel = null;
+    hintView = null;
+    hintError = null;
     view = null;
     buyQueue = [];
     selectedTile = null;
@@ -690,6 +805,9 @@
     if (!sameTurn) buyQueue = [];
     if (view?.turn_stage !== next.turn_stage || view?.current_turn !== next.current_turn || next.pending || next.game_over) selectedTile = null;
     view = next;
+    clearHintRequest();
+    hintModel = null;
+    hintError = null;
     if (view.game_over) byId("Portfolios").open = true;
     if (!self()?.hand_status?.some((entry) => entry.tile === selectedTile && entry.status === "legal")) selectedTile = null;
     submitting = false;
@@ -700,6 +818,7 @@
   window.showAcquireHeaderActions = (show) => {
     byId("HeaderActions").style.display = show ? "flex" : "none";
     if (!show) {
+      closeHint();
       helpWidget?.close();
       explainWidget?.exit();
       ownedExplainDialog?.close();
@@ -711,6 +830,24 @@
   byId("PlayTileBtn").addEventListener("click", () => {
     if (canPlace() && selectedTile) send({ type: "play_tile", tile: selectedTile });
   });
+  byId("HintBtn").addEventListener("click", openHint);
+  byId("DecisionHintBtn").addEventListener("click", openHint);
+  byId("HintCloseBtn").addEventListener("click", closeHint);
+  byId("HintDialog").addEventListener("cancel", (event) => { event.preventDefault(); closeHint(); });
+  byId("HintDialog").addEventListener("close", () => {
+    if (!byId("HintDialog").open) {
+      clearHintRequest();
+      ["HintBtn", "DecisionHintBtn"].forEach((suffix) => byId(suffix).setAttribute("aria-expanded", "false"));
+    }
+  });
+  byId("HintDialog").addEventListener("click", (event) => {
+    const language = event.target.closest("[data-acquire-hint-lang]")?.dataset.acquireHintLang;
+    if (language) { window.obgHelpSetLang?.(language); renderHint(); }
+    if (event.target !== byId("HintDialog")) return;
+    const bounds = event.target.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeHint();
+  });
+  document.addEventListener("obg:help-lang", () => { if (byId("HintDialog").open) renderHint(); });
   byId("CancelTileBtn").addEventListener("click", () => { selectedTile = null; updateSelection(); });
   byId("SubmitBuyBtn").addEventListener("click", () => {
     if (canBuy()) send({ type: "buy_stocks", chain_ids: [...buyQueue], declare_end: false });
@@ -764,7 +901,7 @@
     const target = event.target;
     const tooltipTarget = target.closest("[data-acquire-tip]");
     if (tooltipTarget && !target.closest("button, input, summary") && !tooltipTarget.closest("button")) showTip(tooltipTarget);
-    if (selectedTile && !target.closest("[data-acquire-tile], #acquireTileConfirm, dialog, #acquireHelpBtn, #acquireExplainBtn")) {
+    if (selectedTile && !target.closest("[data-acquire-tile], #acquireTileConfirm, dialog, #acquireHelpBtn, #acquireExplainBtn, #acquireHintBtn")) {
       selectedTile = null;
       updateSelection();
     }
@@ -772,6 +909,7 @@
   document.addEventListener("keydown", (event) => {
     if (!active() || event.key !== "Escape") return;
     hideTip();
+    if (byId("HintDialog").open) return;
     if (explainWidget?.isActive()) return;
     selectedTile = null;
     updateSelection();
@@ -791,8 +929,9 @@
     initializeHelp();
     if (typeof socket !== "undefined") {
       socket.on("room:state", syncRoom);
+      socket.on("game:preview", receiveHint);
       socket.on("system:error", () => { submitting = false; clearTimeout(submitTimer); if (active()) render(); });
-      socket.on("disconnect", () => { submitting = false; clearTimeout(submitTimer); if (active()) { hideTip(); render(); } });
+      socket.on("disconnect", () => { submitting = false; clearTimeout(submitTimer); clearHintRequest(); if (active()) { hideTip(); render(); } });
       socket.on("connect", () => { if (active()) render(); });
     }
     if (typeof currentRoomState !== "undefined") syncRoom(currentRoomState);

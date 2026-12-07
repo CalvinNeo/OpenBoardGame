@@ -11,7 +11,30 @@
   }
 
   .game-panel[data-game-theme="acquire"] .game-panel-title {
+    flex: 1 1 auto;
     min-width: 0;
+  }
+
+  .game-panel[data-game-theme="acquire"] .game-panel-title h2 {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+
+  .game-panel[data-game-theme="acquire"] > .panel-header > .panel-header-actions {
+    flex: 0 0 auto;
+  }
+
+  #acquireHintBtn,
+  #acquireDecisionHintBtn {
+    min-height: 34px;
+    padding: 5px 9px;
+    border: 1px solid #aac2ce;
+    border-radius: 6px;
+    background: #edf7f5;
+    color: #164e63;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
   }
 
   .game-panel[data-game-theme="acquire"] .game-panel-title h2 {
@@ -725,6 +748,134 @@
     pointer-events: none;
   }
 
+  .acquire-hint-modal {
+    width: min(620px, calc(100vw - 20px));
+    max-height: min(86dvh, 760px);
+    padding: 0;
+    border: 1px solid #9db6c3;
+    border-radius: 10px;
+    background: #fbfdff;
+    color: #233e52;
+    box-shadow: 0 20px 70px #142c4540;
+    overflow: hidden;
+    font-size: 13px;
+  }
+
+  .acquire-hint-modal[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .acquire-hint-modal::backdrop {
+    background: rgb(16 35 51 / 42%);
+  }
+
+  .acquire-hint-header,
+  .acquire-hint-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .acquire-hint-header {
+    flex: 0 0 auto;
+    justify-content: space-between;
+    padding: 7px 10px;
+    border-bottom: 1px solid #dce6ed;
+    background: #edf5f8;
+  }
+
+  .acquire-hint-header h2 {
+    min-width: 0;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .acquire-hint-controls {
+    flex: 0 0 auto;
+  }
+
+  #acquirePanel .acquire-hint-controls button,
+  #acquireHintRetryBtn {
+    min-height: 29px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+  #acquirePanel .acquire-hint-controls button[aria-pressed="true"] {
+    border-color: #164e63;
+    background: #164e63;
+    color: #fff;
+  }
+
+  .acquire-hint-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  .acquire-hint-summary {
+    margin: 0 0 12px;
+    font-weight: 600;
+  }
+
+  .acquire-hint-list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .acquire-hint-item {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid #dce6ed;
+  }
+
+  .acquire-hint-priority {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: start;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #dcefe9;
+    color: #17523e;
+    font-weight: 700;
+  }
+
+  .acquire-hint-content h3 {
+    margin: 1px 0 6px;
+    font-size: 13px;
+    color: #164e63;
+  }
+
+  .acquire-hint-content p {
+    margin: 0 0 7px;
+  }
+
+  .acquire-hint-note,
+  .acquire-hint-notice {
+    margin: 12px 0 0;
+    font-size: 11px;
+    color: #617786;
+  }
+
+  .acquire-hint-notice {
+    margin: 0 0 12px;
+    padding: 7px;
+    background: #fff3d8;
+    color: #784a0d;
+    border-radius: 5px;
+  }
+
   #acquirePanel .hidden {
     display: none;
   }
@@ -842,6 +993,17 @@
   }
 
   @media (max-width: 500px) {
+    #acquireHintBtn,
+    #acquireDecisionHintBtn {
+      min-height: 28px;
+      padding: 4px 7px;
+      font-size: 11px;
+    }
+
+    .acquire-hint-body {
+      padding: 10px;
+    }
+
     .acquire-layout {
       gap: 8px;
     }

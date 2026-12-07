@@ -1,4 +1,5 @@
 <template data-game-target="isleOfCatsHeaderActions" data-game-mode="contents">
+  <button id="isleOfCatsHintBtn" type="button" aria-pressed="false">Hint</button>
   <button id="isleOfCatsHelpBtn" type="button">Help</button>
   <button id="isleOfCatsExplainBtn" type="button" aria-pressed="false">Explain</button>
 </template>
@@ -21,6 +22,7 @@
           <div class="ioc-boat-wrap" id="isleOfCatsBoatWrap">
             <div class="ioc-boat" id="isleOfCatsBoat" data-ioc-explain="boat-grid"></div>
           </div>
+          <div class="ioc-legend" id="isleOfCatsLegend"></div>
           <div class="ioc-place-bar hidden" id="isleOfCatsPlaceBar"></div>
         </section>
         <section class="ioc-cards-section" aria-label="Your cards">
@@ -50,5 +52,6 @@
     </details>
   </div>
   <div id="isleOfCatsOverlay" class="ioc-overlay hidden" role="dialog" aria-modal="true"></div>
+  <div id="isleOfCatsHintOverlay" class="ioc-overlay hidden" role="dialog" aria-modal="true"></div>
   <div id="isleOfCatsTooltip" class="ioc-tooltip hidden" role="tooltip"></div>
 </template>

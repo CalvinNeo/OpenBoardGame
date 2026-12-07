@@ -63,6 +63,7 @@
 - 符号用 emoji：健康(➕)、知识(💡)、关系(👥)、金钱(💵)、好运(😊)、厄运(☹️)、万能(🃏)、额外骰子(🎲)、重掷(🔄)、胜利点(✌️)。卡牌分四条不同底色的横带：类型色标题栏（类型图标、名称、编号）、暖色费用带（符号靠右对齐，放在右上）、中性插画带、冷色效果带（单独一行），红色斜杠表示维持费。
 - Help 用 `obgCreateHelp`（中英切换、6 个章节 tab）。Explain 用 `obgCreateExplain`：通用键 26 个，另外在渲染时为每张卡（`card_<id>`）、每个费用符号（`cost_<id>_<n>`）、每个效果元素（`eff_<id>_<n>`）、卡牌类型、牌堆、公共目标、骰子、符号池、标记、能力按钮和牌叠药丸注册专属说明，所以点任意具体元素都会解释它自己的效果。非交互图标另提供悬停 / 聚焦 / 触屏 3 秒提示。
 - 轮末展示本轮小结并等全员 Next Round；终局展示逐项得分表并等全员 Confirm 后才允许 Play Again。
+- 标题栏动作顺序：Hint(💡) → Help(?) → Explain(🔍)。Hint 的实现见文末「2026-12-07 Hint 按钮」。
 
 ## AI 设计
 
@@ -127,3 +128,29 @@ Select Game 中标记 🤖（已加入 `STRATEGIC_AI_GAME_IDS`）。
 - Chrome 桌面 / 触屏上下文覆盖 320、390、1024、1440px：检查掷骰、购牌、保险确认、社会援助、对手 / 观战视图、轮末与终局。无页面横向滚动、内容越界或相邻控件重叠，Help 与 Reconnect 保持同行。四档截图人工复核，位于忽略目录 `tmp/cv-review/browser/`。
 - 心理治疗的可选 / 已使用 / 无卡三种状态、保险确认负载、援助 Skip、已购 / 已打出卡牌、轮末 / 终局等待按钮、Help 中英与全部章节、Explain 含禁用按钮、Escape、鼠标提示、触屏提示替换及三秒自动消失通过，浏览器无 JavaScript 异常。
 - 本次相关 DEV_GUIDE 布局、交互、懒加载和验收条目已检查，无新增商业素材或布局例外。未实测实体 iOS / Android、Windows 字体、其余游戏与全项目套件，不宣称全项目或所有设备完整验收。原有「数据存疑与推定」仍待实物核对，本次不凭推测修改卡牌数据。
+
+## 2026-12-07 Hint 按钮
+
+DEV_GUIDE「通用的交互」要求 Hint 放在 Help 左边，并提示当前可以做什么、结合局势给出优先级和理由。
+
+- 入口：`cv_life.html` 的 `cvLifeHeaderActions` 在 `cvLifeHelpBtn` 之前新增 `#cvLifeHintBtn`（💡 图标，尺寸与 Help / Explain 一致：桌面 36px，≤900px 28px）。Explain 的 bypass 列表加入该按钮，Explain 模式下点它会退出 Explain 并直接打开提示。
+- 实现全部在 `static/games/cv_life.js`，只用公开视图和自己的手牌 / 秘密目标，不读取别人的隐藏信息。`buildHint(view)` 按阶段给出结论：
+  - 童年轮抽：按估值排 2 张候选，说明套装边际分、一次性效果与起始玩家标记。
+  - 掷骰：未掷时提示先 Roll 并给出 2 张最值得瞄准的牌轨卡；已掷时若已有付得起的卡就提示 Done，否则逐颗判断哪些骰子对目标无用、建议重掷；已出现 2 个好运骰时提醒再掷 1 个好运可免费拿牌。
+  - 购牌：按估值列出最多 2 张可买（或可用 3 个好运免费拿）的卡，理由含费用、套装边际分、生效效果、折扣、目标契合与放置建议（压在哪张牌下面）；买不起时先建议能补齐缺口的手牌、符号转换能力或好运，再提示 End Turn。
+  - 不幸：先看能否打保险抵消，否则按估值从低到高列出要弃的生效卡。
+  - 社会援助：按估值给出免费拿哪张牌及放置建议。
+  - 轮末 / 终局：提示 Next Round / Confirm，并说明牌堆剩余与结束条件。
+  - 额外提醒：付不起维持费的生效卡会失去；厄运达到 3 个时结束回合要弃卡。
+  - 不是自己的回合 / 观战：只说明现在轮到谁、可以先看什么。
+- 估值：`cardWorth` = 套装边际分（按当前张数查表）× 1.2 + 工作基础分 + 财产分 + 标记 / 骰子 / 重掷 / 折扣 / 转换 / 借用 / 多算一张等效果价值 × 剩余回合折算 + 目标契合奖励；事件卡按一次性价值折算。目标契合按单个目标算增量，只有真正加分的目标才会写进理由。
+- 展示：`renderHint()` 渲染成模态 `<dialog class="cvl-hint-dialog">`（标题、Close、Esc 关闭、点遮罩关闭），条目带「优先 / 其次 / 可选」标签和逐条理由；对局状态变化时若面板开着会即时刷新；离开对局时自动关闭。
+- Help 的「操作」章节补充了 Hint 的说明。
+
+### 验证
+
+- `node --check static/games/cv_life.js`、`node scripts/smoke_load.cjs cv_life` 通过；`python3 -m unittest tests.test_cv_life tests.test_help_contract tests.test_frontend_style_assets tests.test_game_dev_order` 68 项通过（2 项为其他游戏已有的跳过）。
+- `tmp/cv_ui/check_hint.cjs`（playwright-core + 本机 Chrome）：7 个真实阶段（draft / roll / buy / misfortune / social / round_end / game_over）加 4 个合成局面（已掷待重掷、不是自己的回合、观战、牌轨都买不起）× 320 / 390 / 1024 / 1440 四档宽度共 44 组，全部满足：面板打开、Esc 可关、完整落在视口内、面板 / 内容 / 页面横向溢出为 0、Hint 按钮在 Help 左侧且尺寸一致、无 JS 报错。这一步查出并修掉了不幸阶段把卡牌对象当 id 二次查询、导致面板打不开的缺陷。
+- 同一轮回归：`check_ui.cjs`（28 组，无溢出 / 裁剪 / 报错）、`check_interactions.cjs`（20 步真实点击，动作负载正确）、`check_explain.cjs`、`check_card_overflow.cjs`、`check_all_card_boxes.cjs`、`check_played.cjs` 全部通过。
+- 版本：`cv_life.js?v=6`、`cv_life.css?v=4`、`cv_life.html?v=2`，`static/index.html` 的 `game_assets.js?v=444`。
+- 未检查：实体 iOS / Android、Windows 字体、真实多房间对局中的 Hint 端到端流程。

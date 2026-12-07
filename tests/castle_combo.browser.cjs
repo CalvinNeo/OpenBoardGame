@@ -15,18 +15,25 @@ from game.castle_combo import CastleComboGame as Game, CARDS, public_card, _allo
 state = make_game()
 actor = Game.active_player(state)
 result = {'initial': Game.get_public_view(state, actor)}
+result['hints'] = {'initial': Game.preview_action(state, actor, {'type': 'hint', 'step': state['step']})}
+other = next(player_id for player_id in state['players'] if player_id != actor)
+result['waiting'] = Game.get_public_view(state, other)
+result['hints']['waiting'] = Game.preview_action(state, other, {'type': 'hint', 'step': state['step']})
 state['players'][actor]['board'] = [board_entry(102)]
 result['one_card'] = Game.get_public_view(state, actor)
 state['players'][actor]['board'] = [board_entry(102), board_entry(103, 1), board_entry(138, 2), board_entry(1, 1, 1)]
 state['effects'] = [{'type': 'PutGoldOnCard', 'cards_limit': 2}]
 _resolve_effects(state)
 result['purses'] = Game.get_public_view(state, actor)
+result['hints']['purses'] = Game.preview_action(state, actor, {'type': 'hint', 'step': state['step']})
 state = make_game()
 actor = Game.active_player(state)
 state.update(stage='choose_effect', pending={'effect': CARDS[108]['effects'][0]}, step=81)
 result['choice'] = Game.get_public_view(state, actor)
+result['hints']['choice'] = Game.preview_action(state, actor, {'type': 'hint', 'step': state['step']})
 state.update(stage='discard', pending={'effect': {'type': 'DiscardFromRiver', 'river': 'castle', 'token': 'gold'}, 'cards': list(state['markets']['castle'])}, step=82)
 result['discard'] = Game.get_public_view(state, actor)
+result['hints']['discard'] = Game.preview_action(state, actor, {'type': 'hint', 'step': state['step']})
 state = make_game(5)
 actor = Game.active_player(state)
 card_groups = [[32, 8, 100, 104, 102, 121, 136, 133, 31],
@@ -42,10 +49,13 @@ result['five_players'] = Game.get_public_view(state, actor)
 state.update(stage='final_review', index=5)
 _allocate_final_gold(state)
 result['final_review'] = Game.get_public_view(state, actor)
+result['hints']['final_review'] = Game.preview_action(state, actor, {'type': 'hint', 'step': state['step']})
 result['spectator'] = Game.get_public_view(state, 'spectator')
+result['hints']['spectator'] = Game.preview_action(state, 'spectator', {'type': 'hint', 'step': state['step']})
 state = make_game()
 play_until(state, 'round_over')
 result['round_review'] = Game.get_public_view(state, Game.active_player(make_game()))
+result['hints']['round_review'] = Game.preview_action(state, Game.active_player(make_game()), {'type': 'hint', 'step': state['step']})
 result['all_cards'] = [public_card(card_id) for card_id in CARDS]
 print(json.dumps(result))
 `], { encoding: 'utf8' }));
@@ -67,7 +77,7 @@ async function layout(page, label) {
       if (node.clientWidth && node.scrollWidth > node.clientWidth + 2
           && !['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowX)) bad.push(`overflow: ${node.className} ${node.scrollWidth}/${node.clientWidth}`);
     }
-    for (const selector of ['.cc-layout', '.cc-card', '.cc-card-top', '.cc-shields', '.cc-resources', '.cc-market-cards', '.cc-board', '.cc-players', '.cc-board-heading', '.cc-market-tools', '.cc-review > header', '.cc-review > footer', '.cc-score-row']) {
+    for (const selector of ['.cc-layout', '.cc-card', '.cc-card-top', '.cc-shields', '.cc-resources', '.cc-market-cards', '.cc-board', '.cc-players', '.cc-board-heading', '.cc-market-tools', '.cc-review > header', '.cc-review > footer', '.cc-score-row', '.cc-hint > header', '.cc-hint-controls']) {
       for (const container of document.querySelectorAll(selector)) {
         if (!visible(container)) continue;
         const boxes = [...container.children].filter(visible).map(node => node.getBoundingClientRect());
@@ -81,6 +91,8 @@ async function layout(page, label) {
     }
     const header = ['gameReconnectBtn', 'castleComboHelpBtn'].map(id => document.getElementById(id).getBoundingClientRect());
     if (Math.abs(header[0].top + header[0].height / 2 - header[1].top - header[1].height / 2) > 3) bad.push('Help/Reconnect not on one line');
+    const hint = document.getElementById('castleComboHintBtn').getBoundingClientRect();
+    if (hint.right > header[1].left + 1 || Math.abs(hint.top + hint.height / 2 - header[1].top - header[1].height / 2) > 3) bad.push('Hint is not immediately left of Help');
     return { scroll: document.documentElement.scrollWidth > innerWidth, bad };
   });
   if (issues.scroll || issues.bad.length) await page.screenshot({ path: `${output}/failure-${label}.png`, fullPage: true });
@@ -89,6 +101,16 @@ async function layout(page, label) {
 
 async function show(page, fixture) {
   await page.evaluate(view => renderCastleComboGameState({ room_id: currentRoomState.room_id, game_type: 'castle_combo', view }), fixture);
+}
+
+async function lastHintRequest(page) {
+  return page.evaluate(() => castleComboCaptured.filter(entry => entry.event === 'game:preview').at(-1).payload);
+}
+
+async function deliverHint(page, request, preview, room) {
+  await page.evaluate(data => socket.listeners('game:preview').forEach(listener => listener({
+    room_id: data.room || currentRoomState.room_id, request_id: data.request.request_id, preview: data.preview
+  })), { request, preview, room });
 }
 
 async function startRoom(browser, errors) {
@@ -106,6 +128,10 @@ async function startRoom(browser, errors) {
   assert.equal(await host.page.locator('script[src*="castle_combo.js"]').count(), 0);
   await host.page.evaluate(name => socket.emit('room:create', { name, game_type: 'castle_combo' }), host.name);
   await host.page.waitForFunction(() => roomSessionReady && isGameAssetsLoaded('castle_combo'));
+  await host.page.evaluate(() => { closeSettingsModal(); setRoomControlsCollapsed(true); });
+  await host.page.locator('#castleComboHintBtn').click();
+  assert.match(await host.page.locator('#castleComboHintBody').innerText(), /Start/);
+  await host.page.keyboard.press('Escape');
   const roomId = await host.page.evaluate(() => currentRoomState.room_id);
   const guest = await client(1440, 'Benedict of the Green Valley');
   await guest.page.evaluate(data => socket.emit('room:join', data), { room_id: roomId, name: guest.name });
@@ -128,6 +154,19 @@ async function startRoom(browser, errors) {
     const { host, guest } = await startRoom(browser, errors);
     const page = host.page;
     const guestPage = guest.page;
+    const beforeHint = await page.evaluate(() => JSON.stringify(lastGameStatePayload));
+    const messenger = await page.evaluate(() => lastGameStatePayload.view.messenger);
+    await page.locator(`[data-cc-location="${messenger}"] [data-cc-card]`).first().click();
+    await page.locator('[data-cc-slot="0,0"]').click();
+    await page.locator('#castleComboHintBtn').click();
+    await page.locator('#castleComboHint .cc-hint-item').first().waitFor();
+    assert.equal(await page.evaluate(() => JSON.stringify(lastGameStatePayload)), beforeHint, 'Hint does not advance or change the game');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('[data-cc-preview]').count(), 1, 'Closing Hint preserves the local placement preview');
+    await page.keyboard.press('Escape');
+    await guestPage.locator('#castleComboHintBtn').click();
+    await guestPage.locator('#castleComboHint .cc-hint-item').first().waitFor();
+    assert.match(await guestPage.locator('.cc-hint-summary').innerText(), /还不能招募|cannot recruit/);
     for (let turn = 0; turn < 2; turn += 1) {
       const view = await page.evaluate(() => lastGameStatePayload.view);
       const client = view.active_player === view.you ? page : guestPage;
@@ -139,6 +178,13 @@ async function startRoom(browser, errors) {
       assert.equal(await client.evaluate(() => lastGameStatePayload.view.step), view.step, 'Selection spends no resources');
       await client.locator('[data-cc-preview] [data-cc-commit]').click();
       for (const target of [page, guestPage]) await target.waitForFunction(step => lastGameStatePayload.view.step > step, view.step);
+      if (turn === 0) {
+        await guestPage.waitForFunction(() => {
+          const text = document.querySelector('.cc-hint-summary')?.textContent || '';
+          return text.includes('阵列') || text.includes('characters');
+        });
+        await guestPage.keyboard.press('Escape');
+      }
     }
     for (const target of [page, guestPage]) assert.equal(await target.locator('#castleComboReview').isVisible(), true);
     assert.equal(await page.evaluate(() => lastGameStatePayload.view.stage), 'round_over');
@@ -200,7 +246,64 @@ async function startRoom(browser, errors) {
       await page.screenshot({ path: `${output}/help-${width}.png`, fullPage: true });
       await page.keyboard.press('Escape');
       assert.equal(await help.isVisible(), false);
+      for (const fixture of ['initial', 'choice', 'purses', 'discard', 'waiting', 'round_review', 'final_review', 'spectator']) {
+        await show(page, fixtures[fixture]);
+        if (await page.locator('#castleComboReview').isVisible()) await page.keyboard.press('Escape');
+        await page.locator('#castleComboHintBtn').click();
+        const request = await lastHintRequest(page);
+        await deliverHint(page, request, fixtures.hints[fixture]);
+        for (const language of ['zh', 'en']) {
+          await page.locator(`[data-cc-hint-lang="${language}"]`).click();
+          assert.match(await page.locator('.cc-hint-summary').innerText(), new RegExp(language === 'zh' ? '[\\u4e00-\\u9fff]' : '[A-Za-z]'));
+          await layout(page, `hint-${fixture}-${language}-${width}`);
+          if (fixture === 'initial' && language === 'zh') await page.screenshot({ path: `${output}/hint-${width}.png`, fullPage: true });
+        }
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('#castleComboHint').isVisible(), false);
+      }
     }
+
+    await show(page, fixtures.initial);
+    await page.locator('#castleComboHintBtn').click();
+    const oldHint = await lastHintRequest(page);
+    await show(page, { ...fixtures.initial, step: 501 });
+    const newHint = await lastHintRequest(page);
+    assert.notEqual(oldHint.request_id, newHint.request_id);
+    await deliverHint(page, oldHint, fixtures.hints.initial);
+    assert.equal(await page.locator('.cc-hint-summary').count(), 0, 'Late advice from an old decision is ignored');
+    await deliverHint(page, newHint, { ...fixtures.hints.initial, step: 501 }, 'a-different-room');
+    assert.equal(await page.locator('.cc-hint-summary').count(), 0, 'Advice from another room is ignored');
+    await deliverHint(page, newHint, { ...fixtures.hints.initial, step: 501 });
+    assert.equal(await page.locator('.cc-hint-summary').count(), 1);
+    await page.keyboard.press('Escape');
+    await page.locator('#castleComboHintBtn').click();
+    const staleRequest = await lastHintRequest(page);
+    await deliverHint(page, staleRequest, { kind: 'hint', step: 502, stale: true, stage: 'recruit' });
+    await page.locator('[data-cc-hint-retry]').click();
+    const retryRequest = await lastHintRequest(page);
+    assert.notEqual(retryRequest.request_id, staleRequest.request_id);
+    await deliverHint(page, retryRequest, { ...fixtures.hints.initial, step: 501 });
+    assert.equal(await page.locator('.cc-hint-summary').count(), 1);
+    await page.locator('#castleComboHintClose').click();
+    await page.locator('#castleComboHintBtn').click();
+    const cancelledRequest = await lastHintRequest(page);
+    await page.keyboard.press('Escape');
+    await deliverHint(page, cancelledRequest, { ...fixtures.hints.initial, step: 501 });
+    assert.equal(await page.locator('#castleComboHint').isVisible(), false, 'A response cannot reopen a closed Hint');
+    await page.locator('#castleComboExplainBtn').click();
+    await page.locator('#castleComboHintBtn').click();
+    await deliverHint(page, await lastHintRequest(page), { ...fixtures.hints.initial, step: 501 });
+    assert.equal(await page.locator('#castleComboHint').isVisible(), true, 'Hint remains accessible from Explain mode');
+    await page.evaluate(() => showCastleComboHeaderActions(false));
+    assert.equal(await page.locator('#castleComboHint').isVisible(), false, 'Hiding the game closes Hint');
+    await page.evaluate(() => showCastleComboHeaderActions(true));
+    await page.locator('#castleComboHintBtn').click();
+    const resetRequest = await lastHintRequest(page);
+    await page.evaluate(() => clearCastleComboState());
+    await deliverHint(page, resetRequest, { ...fixtures.hints.initial, step: 501 });
+    assert.equal(await page.locator('#castleComboHint').isVisible(), false, 'Reset discards pending advice');
+    await show(page, fixtures.initial);
+    await page.evaluate(() => { castleComboCaptured.length = 0; });
 
     await page.setViewportSize({ width: 320, height: 844 });
     for (const place of ['castle', 'village']) {
@@ -233,6 +336,22 @@ async function startRoom(browser, errors) {
     await page.screenshot({ path: `${output}/final-short-320.png`, fullPage: true });
     await page.keyboard.press('Escape');
     await show(page, fixtures.initial);
+    await page.locator('#castleComboHintBtn').click();
+    await deliverHint(page, await lastHintRequest(page), fixtures.hints.initial);
+    for (const language of ['zh', 'en']) {
+      await page.locator(`[data-cc-hint-lang="${language}"]`).click();
+      const headerBefore = await page.locator('#castleComboHint > header').boundingBox();
+      await page.locator('#castleComboHintBody').evaluate(node => { node.scrollTop = node.scrollHeight; });
+      assert.deepEqual(await page.locator('#castleComboHint > header').boundingBox(), headerBefore, 'Hint controls stay fixed while advice scrolls');
+      assert.equal(await page.locator('#castleComboHintClose').evaluate(node => {
+        const box = node.getBoundingClientRect();
+        return box.top >= 0 && box.bottom <= innerHeight;
+      }), true, 'Short screens keep Close reachable');
+      await layout(page, `hint-short-${language}-320`);
+    }
+    await page.screenshot({ path: `${output}/hint-short-320.png`, fullPage: true });
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => { castleComboCaptured.length = 0; });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('[data-cc-market="castle"]').click();
     assert.equal(await page.locator('[data-cc-key="move_messenger"]').isEnabled(), true);
@@ -391,7 +510,7 @@ async function startRoom(browser, errors) {
     assert.equal(await page.locator('#castleComboReview').isVisible(), false, 'Play Again clears old results');
     assert.equal(await page.locator('script[src*="castle_combo.js"]').count(), 1, 'Lazy scripts load once');
     assert.deepEqual(errors, []);
-    console.log('Castle Combo: live 2-client nine-round game/reconnect/all-player confirmation/Play Again; 320/390/1024/1440 layouts, all 78 card faces, expanded details, bilingual Help, disabled Explain, frame, recruit/key/choice/discard/purse, three-second tips and actual touch-scroll checks passed.');
+    console.log('Castle Combo: live read-only Hint, selection preservation, turn refresh, stale/foreign/late response handling, bilingual ranked advice for every phase, Hint/Help/Reconnect header at 320/390/1024/1440px, plus nine-round game/reconnect/confirmation/Play Again, all 78 card faces, Help/Explain, frame, abilities, tips and touch-scroll checks passed.');
   } finally {
     await browser.close();
   }

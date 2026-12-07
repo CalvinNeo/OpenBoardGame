@@ -4,6 +4,7 @@
 
 const ecPanel = document.getElementById("entropyCatsPanel");
 const ecHeader = document.getElementById("entropyCatsHeaderActions");
+const ecHintButton = document.getElementById("entropyCatsHintBtn");
 const ecHelpButton = document.getElementById("entropyCatsHelpBtn");
 const ecExplainButton = document.getElementById("entropyCatsExplainBtn");
 
@@ -670,6 +671,300 @@ function ecDiceReason() {
   return "（" + reasons.join("；") + "）";
 }
 
+const EC_PAW_OFFSET = { 0: [0, 1], 1: [-1, 0], 2: [0, -1], 3: [1, 0] };
+
+let ecHintDialog = null;
+
+function ecMe() {
+  return (ecView.players || []).find((entry) => entry.player_id === ecView.you) || null;
+}
+
+function ecFaceMap() {
+  const map = {};
+  (ecView.board || []).forEach((entry) => {
+    map[ecKey(entry.x, entry.y)] = entry;
+  });
+  return map;
+}
+
+function ecCatsAt(map, key) {
+  const entry = map[key];
+  if (!entry || entry.kind !== "cat") return null;
+  return entry.cats || [];
+}
+
+function ecGoalDirs(info) {
+  if (ecView.bidirectional) return [0, 1, 2, 3];
+  return [info.dir, (info.dir + 2) % 4];
+}
+
+function ecDirAllowed(dir) {
+  if (ecView.direction === null || ecView.direction === undefined) return true;
+  if (ecView.bidirectional) return true;
+  return dir % 2 === ecView.direction % 2;
+}
+
+function ecGoalFits(map, info, dir, ax, ay) {
+  const off = EC_PAW_OFFSET[dir];
+  const first = ecCatsAt(map, ecKey(ax, ay));
+  const second = ecCatsAt(map, ecKey(ax + off[0], ay + off[1]));
+  if (!first || !second) return false;
+  const total = first.concat(second).slice().sort();
+  const want = info.cats.slice().sort();
+  return total.length === want.length && total.every((color, index) => color === want[index]);
+}
+
+function ecPawCount(map) {
+  return Object.keys(map).filter((key) => map[key].kind === "paw").length;
+}
+
+/* Every reserve card and cell that would immediately unlock a goal card. */
+function ecEnablingPlacements() {
+  const me = ecMe();
+  if (!me) return [];
+  const base = ecFaceMap();
+  const goals = me.goals || [];
+  const reserve = me.reserve || [];
+  const found = [];
+  (ecView.legal_kitten_cells || []).forEach((cell) => {
+    const key = ecKey(cell[0], cell[1]);
+    reserve.forEach((card) => {
+      const next = Object.assign({}, base);
+      next[key] = { x: cell[0], y: cell[1], kind: "cat", cats: [card.split("-")[1]] };
+      if (!(ecView.turn_flags || {}).no_paw_rule && ecPawCount(next) > 0) return;
+      goals.forEach((goalId) => {
+        const info = ecView.catalog.goals[goalId];
+        ecGoalDirs(info).forEach((dir) => {
+          if (!ecDirAllowed(dir)) return;
+          const anchors = [
+            [cell[0], cell[1]],
+            [cell[0] + 1, cell[1]],
+            [cell[0] - 1, cell[1]],
+            [cell[0], cell[1] + 1],
+            [cell[0], cell[1] - 1],
+          ];
+          for (const anchor of anchors) {
+            if (ecGoalFits(next, info, dir, anchor[0], anchor[1])) {
+              found.push({ card, cell, goalId, dir });
+              return;
+            }
+          }
+        });
+      });
+    });
+  });
+  return found;
+}
+
+function ecSituation() {
+  const me = ecMe();
+  const bits = ["第 " + ecView.turn + " 回合"];
+  bits.push(ecView.direction === null || ecView.direction === undefined
+    ? "方向未定"
+    : (ecView.direction % 2 === 0 ? "全场竖放" : "全场横放"));
+  bits.push("场上脚印 " + (ecView.paw_count || 0) + "/" + ecView.paw_limit);
+  if (me) {
+    bits.push("你还有 " + (me.goals || []).length + " 张目标牌（" + me.goal_cats + " 只猫）");
+    bits.push("储备 " + (me.reserve || []).length + "/" + ecView.reserve_cap);
+  }
+  const others = (ecView.players || []).filter((entry) => entry.player_id !== ecView.you && !entry.finished);
+  if (others.length && me) {
+    const leader = others.reduce((a, b) => (a.goal_count <= b.goal_count ? a : b));
+    if (leader.goal_count < me.goal_count) {
+      bits.push(leader.name + " 领先，只剩 " + leader.goal_count + " 张");
+    }
+  }
+  return bits.join(" · ");
+}
+
+/* Ordered best first. Each entry says what to do, why it matters right now, and how. */
+function ecBuildHints() {
+  const hints = [];
+  if (!ecView) return hints;
+  const me = ecMe();
+  const stage = ecView.stage;
+  const flags = ecView.turn_flags || {};
+
+  if (stage === "game_over") {
+    hints.push({
+      what: "本局已结束",
+      why: "按 Play again 可以用同样的座位和玩法重新洗牌开局。",
+      how: "",
+    });
+    return hints;
+  }
+  if (stage === "result") {
+    hints.push({
+      what: "按 Continue 继续",
+      why: "每个回合结束都会暂停结算，所有人确认之后才会轮到下一位。",
+      how: "",
+    });
+    return hints;
+  }
+  if (!ecIsMyTurn()) {
+    const current = (ecView.players || []).find((entry) => entry.player_id === ecView.current_player);
+    hints.push({
+      what: "现在不是你的回合，等待 " + (current ? current.name : "其他玩家"),
+      why: "轮到你时手牌和棋盘才会响应。",
+      how: "",
+    });
+    (ecView.legal_items || []).forEach((entry) => {
+      const info = ecView.catalog.items[entry.card];
+      if (info.kind !== "instant") return;
+      hints.push({
+        what: "可以打出 " + info.name_zh + "（即时生效卡）",
+        why: info.text_zh,
+        how: "点手牌区的这张道具牌。",
+      });
+    });
+    return hints;
+  }
+  if (stage === "prep") {
+    hints.push({
+      what: "投 " + ecView.dice_count + " 颗骰子",
+      why: ecDiceReason().replace(/^[（(]|[）)]$/g, "") || "按储备空位补小猫牌。",
+      how: "按提示条上的 Roll dice。",
+    });
+    return hints;
+  }
+  if (stage === "cleanup") {
+    hints.push({
+      what: "盖掉多出来的脚印",
+      why: "场上脚印超过 " + ecView.paw_limit + " 个，回合结束前必须投骰子拿小猫牌盖到只剩 " + ecView.paw_limit + " 个。",
+      how: "点棋盘上亮起来的脚印格，再按 Confirm。",
+    });
+    return hints;
+  }
+
+  const placements = ecView.legal_goal_placements || [];
+  const reserve = (me && me.reserve) || [];
+  const goals = (me && me.goals) || [];
+  const legalCells = ecView.legal_kitten_cells || [];
+
+  if (ecView.nest && ecView.nest.player === ecView.you) {
+    hints.push({
+      what: "必须先在 " + ecView.nest.cell + " 放一张小猫牌",
+      why: "上一位玩家放了马太的猫窝，规则要求你先在这里放小猫。",
+      how: "点储备里的小猫牌，再点亮起来的那个格子。",
+    });
+  }
+
+  if (placements.length) {
+    const byCard = {};
+    placements.forEach((entry) => {
+      (byCard[entry.card] = byCard[entry.card] || []).push(entry);
+    });
+    Object.keys(byCard).forEach((card) => {
+      const info = ecView.catalog.goals[card];
+      const first = byCard[card][0];
+      hints.push({
+        what: "打出 " + info.level + " 猫目标牌",
+        why: "目标牌是唯一能推进胜利的方式，每打出一张就离打完更近一步。",
+        how: "点这张目标牌，再点棋盘上亮起来的 " + first.cells[0].join(",") + " 和 " + first.cells[1].join(",") + "。",
+      });
+    });
+  }
+
+  const enabling = ecEnablingPlacements();
+  const seen = {};
+  enabling.forEach((entry) => {
+    const info = ecView.catalog.goals[entry.goalId];
+    const id = entry.card + "@" + entry.cell.join(",") + ">" + entry.goalId;
+    if (seen[id]) return;
+    seen[id] = true;
+    hints.push({
+      what: "把" + (entry.card.split("-")[1] === "black" ? "黑猫" : "橘猫") + "放到 " + entry.cell.join(","),
+      why: "放下去之后就能凑出 " + info.level + " 猫目标牌需要的猫，这是打目标牌的前置。",
+      how: "点储备里的这张小猫牌，再点 " + entry.cell.join(",") + "。",
+    });
+  });
+
+  const pawCount = ecView.paw_count || 0;
+  if (pawCount > 0 && !placements.length && !flags.no_paw_rule) {
+    const pawTargets = legalCells.filter((cell) => {
+      const entry = (ecView.board || []).find((item) => item.x === cell[0] && item.y === cell[1]);
+      return entry && entry.kind === "paw";
+    });
+    hints.push({
+      what: pawTargets.length ? "先用小猫牌盖住脚印" : "场上有脚印，但这一回合盖不了",
+      why: "场无脚印原则：场上还有 " + pawCount + " 个脚印，下一张目标牌就放不下去。",
+      how: pawTargets.length
+        ? "点储备里的小猫牌，再点亮起来的脚印格 " + pawTargets.map((cell) => cell.join(",")).join(" / ") + "。"
+        : "储备里没有小猫牌，或者脚印格旁边没有猫，只能先结束回合。",
+    });
+  }
+
+  if (reserve.length && legalCells.length && !enabling.length) {
+    hints.push({
+      what: "把储备里的小猫牌放出去",
+      why: "版图越大越容易凑出目标牌。而且储备里留牌会让下回合少投骰子，所以尽量放完。",
+      how: "点储备里的小猫牌，再点棋盘上亮起来的格子。",
+    });
+  }
+
+  const blocked = goals.filter((card) => !ecDirAllowed(ecView.catalog.goals[card].dir));
+  const swaps = ecView.legal_swaps || [];
+  if (swaps.length && (blocked.length || !placements.length)) {
+    const preferred = blocked.length ? blocked[0] : goals[0];
+    const option = swaps.find((entry) => entry.card === preferred) || swaps[0];
+    hints.push({
+      what: "更换目标牌（" + (option.mode === "same" ? "同级换同级" : "降一级换两张") + "）",
+      why: blocked.length
+        ? "手牌里有 " + blocked.length + " 张牌的轴向和全场方向对不上，永远放不下去，先换掉。"
+        : "手里的目标牌现在都凑不出来，换一张可能更快。",
+      how: "点这张目标牌，再按手牌下方的 " + (option.mode === "same" ? "换同级" : "换低一级 ×2") + "。",
+    });
+  }
+
+  (ecView.legal_items || []).forEach((entry) => {
+    const info = ecView.catalog.items[entry.card];
+    hints.push({
+      what: "打出 " + info.name_zh,
+      why: info.text_zh,
+      how: "点手牌区的这张道具牌。",
+    });
+  });
+
+  hints.push({
+    what: "结束回合",
+    why: reserve.length
+      ? "储备里还留着 " + reserve.length + " 张小猫牌，下回合只能投 "
+        + Math.max(0, ecView.reserve_cap - reserve.length) + " 颗骰子，能放就先放。"
+      : "没有更好的行动了。",
+    how: "按提示条上的 End turn。",
+  });
+  return hints;
+}
+
+function ecOpenHint() {
+  if (!ecView) return;
+  if (!ecHintDialog) {
+    ecHintDialog = document.createElement("dialog");
+    ecHintDialog.className = "ec-hint-dialog";
+    ecHintDialog.innerHTML = '<div class="ec-hint-head">'
+      + '<span class="ec-hint-title">Hint</span>'
+      + '<button type="button" class="ec-hint-close" data-ec-hintclose="1">Close</button>'
+      + "</div>"
+      + '<div class="ec-hint-body" id="ecHintBody"></div>';
+    document.body.appendChild(ecHintDialog);
+    ecHintDialog.addEventListener("click", (event) => {
+      if (event.target.closest("[data-ec-hintclose]")) ecHintDialog.close();
+    });
+  }
+  const body = ecHintDialog.querySelector("#ecHintBody");
+  const hints = ecBuildHints().slice(0, 7);
+  body.innerHTML = '<div class="ec-hint-situation">' + ecEsc(ecSituation()) + "</div>"
+    + hints.map((hint, index) => '<div class="ec-hint-item' + (index === 0 ? " ec-hint-top" : "") + '">'
+      + '<span class="ec-hint-rank">' + (index + 1) + "</span>"
+      + '<span class="ec-hint-text">'
+      + '<span class="ec-hint-what">' + ecEsc(hint.what) + "</span>"
+      + (hint.why ? '<span class="ec-hint-why">' + ecEsc(hint.why) + "</span>" : "")
+      + (hint.how ? '<span class="ec-hint-how">' + ecEsc(hint.how) + "</span>" : "")
+      + "</span></div>").join("");
+  if (typeof ecHintDialog.showModal === "function") ecHintDialog.showModal();
+  else ecHintDialog.setAttribute("open", "open");
+}
+
 function ecRenderBanner() {
   const host = document.getElementById("ecBanner");
   if (!host || !ecView) return;
@@ -1069,6 +1364,9 @@ function initEntropyCatsHelpExplain() {
   });
 }
 
+ecHintButton?.addEventListener("click", () => {
+  ecOpenHint();
+});
 ecHelpButton?.addEventListener("click", () => {
   initEntropyCatsHelpExplain();
   ecHelpWidget?.open();

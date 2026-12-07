@@ -64,11 +64,11 @@ ROOM_CELLS: Dict[str, List[Tuple[int, int]]] = {
 ROOMS: Dict[str, Dict[str, str]] = {
     "captain_stern": {
         "name": "Captain's Room", "name_zh": "船长室", "icon": "🦜",
-        "location": "Stern", "location_zh": "船尾", "css": "#e3c44a",
+        "location": "Stern", "location_zh": "船尾", "css": "#f2e39a",
     },
     "bedroom_port": {
         "name": "Bedroom", "name_zh": "卧室", "icon": "🌙",
-        "location": "Port", "location_zh": "左舷", "css": "#7fb0e0",
+        "location": "Port", "location_zh": "左舷", "css": "#c9dff4",
     },
     "dining": {
         "name": "Dining Room", "name_zh": "餐厅", "icon": "🍎",
@@ -76,19 +76,19 @@ ROOMS: Dict[str, Dict[str, str]] = {
     },
     "bedroom_starboard": {
         "name": "Bedroom", "name_zh": "卧室", "icon": "🌙",
-        "location": "Starboard", "location_zh": "右舷", "css": "#8ed08a",
+        "location": "Starboard", "location_zh": "右舷", "css": "#cfe8c8",
     },
     "deck": {
         "name": "Deck", "name_zh": "甲板", "icon": "",
-        "location": "Amidships", "location_zh": "船中", "css": "#d9644f",
+        "location": "Amidships", "location_zh": "船中", "css": "#f5cfc6",
     },
     "storage": {
         "name": "Storage Room", "name_zh": "储藏室", "icon": "🌾",
-        "location": "Fore", "location_zh": "船首", "css": "#e09a48",
+        "location": "Fore", "location_zh": "船首", "css": "#f7dcb4",
     },
     "captain_bow": {
         "name": "Captain's Room", "name_zh": "船长室", "icon": "🦜",
-        "location": "Bow", "location_zh": "船头", "css": "#d76fd2",
+        "location": "Bow", "location_zh": "船头", "css": "#ecc9ea",
     },
 }
 

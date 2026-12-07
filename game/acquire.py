@@ -745,6 +745,14 @@ class AcquireGame:
         return choose_action(AcquireGame.get_public_view(state, player_id))
 
     @staticmethod
+    def preview_action(state: Dict, player_id: str, action: Dict) -> Dict:
+        from game.acquire_ai import build_hints
+
+        if action.get("type") != "hint":
+            return {"ok": False, "error": "unsupported preview"}
+        return {"ok": True, "kind": "hint", **build_hints(AcquireGame.get_public_view(state, player_id))}
+
+    @staticmethod
     def get_public_view(state: Dict, viewer_id: str) -> Dict:
         board_rows: List[List[Dict]] = []
         for row in BOARD_ROWS:

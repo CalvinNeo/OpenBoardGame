@@ -17,6 +17,8 @@
     let gesture = null;
     let suppressClick = false;
     let zoomed = false;
+    let portrait = null;
+    let lastLayout = { mode: "row", cell: 30 };
     let sel = { draft: [], buy: [], declare: [], placing: null, takes: null, choice: null };
 
     const MARKERS = [
@@ -256,6 +258,7 @@
         anchor: { col: 10, row: 4 },
         source: source,
         extra: extra || null,
+        fresh: true,
       };
     }
 
@@ -353,10 +356,66 @@
       status.append(day, phase, order, fish, baskets);
     }
 
+    const HALF_COLS = 11;
+    const SHORT_PLACE = { "船尾": "尾", "左舷": "左", "船中": "中", "右舷": "右", "船首": "首", "船头": "头" };
+    const STACK_QUERY = "(max-width: 720px)";
+    const RAT_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+      + '<g fill="#3b434b"><ellipse cx="10.5" cy="14.5" rx="7.2" ry="5.2"/><circle cx="17.2" cy="13" r="4"/><circle cx="14.6" cy="8.6" r="2.7"/><circle cx="19.4" cy="9.6" r="2.2"/></g>'
+      + '<path d="M3.6 15.4C1.6 15.4.6 13.8 1 11.6" stroke="#3b434b" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="18.6" cy="12.4" r=".95" fill="#fff"/></svg>';
+    const MAP_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+      + '<path d="M2.5 6.2 8.8 4l6.4 2.2L21.5 4v13.8l-6.3 2.2-6.4-2.2-6.3 2.2z" fill="currentColor" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>'
+      + '<path d="M8.8 4v13.8M15.2 6.2V20" stroke="rgba(0,0,0,.35)" stroke-width="1.1"/>'
+      + '<path d="M10.4 10.6l3.2 3.2M13.6 10.6l-3.2 3.2" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>';
+
+    function markNode(markup) {
+      const node = document.createElement("span");
+      node.className = "ioc-cell-mark";
+      node.innerHTML = markup;
+      return node;
+    }
+
+    function boatLayout() {
+      const wrap = byId("BoatWrap");
+      const inner = Math.max(120, (wrap ? wrap.clientWidth : 320) - 12);
+      const narrow = typeof window.matchMedia === "function" && window.matchMedia(STACK_QUERY).matches;
+      if (!narrow) {
+        const fit = Math.floor(inner / 22);
+        return { mode: "row", cell: zoomed ? Math.max(40, fit + 6) : Math.max(16, Math.min(44, fit)) };
+      }
+      const usePortrait = portrait === null ? window.innerWidth <= 560 : portrait;
+      if (usePortrait) return { mode: "portrait", cell: Math.max(22, Math.min(40, Math.floor(inner / 9))) };
+      return { mode: "split", cell: Math.max(20, Math.min(34, Math.floor(inner / HALF_COLS))) };
+    }
+
+    function nudge(dx, dy) {
+      if (!sel.placing) return;
+      if (lastLayout.mode === "portrait") {
+        sel.placing.anchor.row += dx;
+        sel.placing.anchor.col -= dy;
+      } else {
+        sel.placing.anchor.col += dx;
+        sel.placing.anchor.row += dy;
+      }
+      render();
+    }
+
+    function revealGhost() {
+      if (!sel.placing || lastLayout.mode !== "portrait") return;
+      const key = sel.placing.anchor.col + "," + sel.placing.anchor.row;
+      const cell = document.querySelector('#isleOfCatsBoat [data-ioc-cell="' + key + '"]');
+      if (cell) cell.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+
     function renderBoat() {
       const boat = byId("Boat");
       boat.replaceChildren();
+      const layout = boatLayout();
+      lastLayout = layout;
+      boat.style.setProperty("--ioc-cell", layout.cell + "px");
       boat.classList.toggle("ioc-boat-zoomed", zoomed);
+      boat.classList.toggle("ioc-boat-stacked", layout.mode === "split");
+      boat.classList.toggle("ioc-boat-portrait", layout.mode === "portrait");
       const mine = me();
       const ghost = sel.placing ? ghostCells() : [];
       const ghostKeys = new Map(ghost.map(([col, row]) => [col + "," + row, true]));
@@ -371,19 +430,36 @@
       const firsts = roomFirst();
       const rats = ratKeys();
       const maps = mapColors();
+      const roomAt = new Map(hull().map(([col, row, room]) => [col + "," + row, room]));
+      const tileAt = (col, row) => mine.boat[col + "," + row] || null;
+      const sides = [[1, 0, "Right"], [-1, 0, "Left"], [0, 1, "Bottom"], [0, -1, "Top"]];
+      const halves = [0, 1].map((index) => {
+        const half = document.createElement("div");
+        half.className = "ioc-boat-half";
+        half.dataset.half = String(index);
+        half.dataset.label = lang() === "en"
+          ? (index === 0 ? "Left half of the boat" : "Right half of the boat")
+          : (index === 0 ? "左半船板（船尾一侧）" : "右半船板（船头一侧）");
+        return half;
+      });
       for (const [col, row, room] of hull()) {
         const key = col + "," + row;
         const cell = document.createElement("div");
         cell.className = "ioc-cell";
         cell.dataset.iocCell = key;
+        cell.style.setProperty("--c", String(col));
+        cell.style.setProperty("--hc", String(col % HALF_COLS));
+        cell.style.setProperty("--r", String(row));
+        cell.style.setProperty("--pc", String(row));
+        cell.style.setProperty("--pr", String(view.board.cols - 1 - col));
         const tileId = mine.boat[key];
         if (tileId && view.tiles[tileId]) {
           const tile = view.tiles[tileId];
           cell.classList.add("ioc-cell-tile");
           cell.style.background = tileColor(tile);
-          const right = mine.boat[(col + 1) + "," + row];
-          const down = mine.boat[col + "," + (row + 1)];
-          if (right !== tileId || down !== tileId) cell.classList.add("ioc-cell-tile-edge");
+          sides.forEach(([dx, dy, side]) => {
+            if (tileAt(col + dx, row + dy) !== tileId) cell.style["border" + side] = "2px solid rgba(0, 0, 0, .45)";
+          });
           const first = firstCell[tileId];
           if (first && first[0] === col && first[1] === row) {
             cell.textContent = tileEmoji(tile);
@@ -392,26 +468,39 @@
         } else {
           cell.classList.add("ioc-cell-room");
           cell.style.background = view.board.rooms[room].css;
+          sides.forEach(([dx, dy, side]) => {
+            const neighbour = roomAt.get((col + dx) + "," + (row + dy));
+            if (neighbour === undefined) cell.style["border" + side] = "2px solid rgba(0, 0, 0, .42)";
+            else if (neighbour !== room) cell.style["border" + side] = "2px solid rgba(0, 0, 0, .26)";
+          });
           const first = firsts[room];
           if (first && first[0] === col && first[1] === row && view.board.rooms[room].icon) {
             cell.textContent = view.board.rooms[room].icon;
             cell.classList.add("ioc-cell-room-icon");
           }
-          if (rats.has(key)) {
-            cell.textContent = "🐀";
-            cell.classList.add("ioc-cell-rat");
-          }
           const mapColour = maps.get(key);
           if (mapColour) {
-            cell.textContent = "🗺";
             cell.style.color = view.board.colours[mapColour].css;
             cell.classList.add("ioc-cell-map");
+            cell.appendChild(markNode(MAP_MARK));
+            describe(cell, "map_" + mapColour, {
+              zh: "藏宝图（" + view.board.colours[mapColour].name_zh + "）：用同色猫咪覆盖它，立即获得 1 块普通宝藏并必须马上放置。每张地图只触发一次。",
+              en: "Treasure map (" + view.board.colours[mapColour].name + "): cover it with a cat of the same colour to take one common treasure that must be placed at once. Each map triggers once.",
+            }, true);
+          } else if (rats.has(key)) {
+            cell.classList.add("ioc-cell-rat");
+            cell.appendChild(markNode(RAT_MARK));
+            describe(cell, "rat", {
+              zh: "老鼠：终局时每只仍然可见的老鼠扣 1 分，用板块盖住它就不扣分。",
+              en: "Rat: every rat still visible at the end costs 1 point. Cover it with a tile to avoid the penalty.",
+            }, true);
           }
           if (ghostKeys.has(key)) cell.classList.add(problem ? "ioc-cell-ghost-bad" : "ioc-cell-ghost-ok");
           if (sel.placing) cell.classList.add("ioc-cell-selectable");
         }
-        boat.appendChild(cell);
+        halves[col >= HALF_COLS ? 1 : 0].appendChild(cell);
       }
+      boat.append(halves[0], halves[1]);
       byId("BoatInfo").textContent = (lang() === "en" ? "Rooms " : "房间 ") + view.board.room_order.length
         + " · " + (lang() === "en" ? "Rats " : "老鼠 ") + view.board.rats.length
         + " · " + (lang() === "en" ? "Maps " : "藏宝图 ") + view.board.maps.length;
@@ -422,11 +511,49 @@
         zoomButton.id = "isleOfCatsZoomBtn";
         zoomButton.className = "ioc-chip";
         zoomButton.style.marginLeft = "6px";
-        zoomButton.addEventListener("click", () => { zoomed = !zoomed; render(); });
+        zoomButton.addEventListener("click", () => {
+          if (lastLayout.mode === "portrait") { portrait = false; render(); return; }
+          if (lastLayout.mode === "split") { portrait = true; render(); return; }
+          zoomed = !zoomed;
+          render();
+        });
         byId("BoatInfo").after(zoomButton);
       }
-      zoomButton.textContent = zoomed ? (lang() === "en" ? "Fit" : "适应") : (lang() === "en" ? "Zoom" : "放大");
-      zoomButton.setAttribute("aria-pressed", zoomed ? "true" : "false");
+      if (layout.mode === "portrait") {
+        zoomButton.textContent = lang() === "en" ? "Landscape" : "横版";
+        zoomButton.setAttribute("aria-pressed", "true");
+      } else if (layout.mode === "split") {
+        zoomButton.textContent = lang() === "en" ? "Portrait" : "竖版";
+        zoomButton.setAttribute("aria-pressed", "false");
+      } else {
+        zoomButton.textContent = zoomed ? (lang() === "en" ? "Fit" : "适应") : (lang() === "en" ? "Zoom" : "放大");
+        zoomButton.setAttribute("aria-pressed", zoomed ? "true" : "false");
+      }
+    }
+
+    function renderLegend() {
+      const legend = byId("Legend");
+      if (!legend) return;
+      legend.replaceChildren();
+      (view.board.room_order || []).forEach((roomId) => {
+        const room = view.board.rooms[roomId];
+        if (!room) return;
+        const item = document.createElement("span");
+        item.className = "ioc-legend-item";
+        const swatch = document.createElement("span");
+        swatch.className = "ioc-legend-swatch";
+        swatch.style.background = room.css;
+        const label = document.createElement("span");
+        const name = lang() === "en" ? room.name : room.name_zh;
+        const place = lang() === "en" ? room.location : (SHORT_PLACE[room.location_zh] || room.location_zh);
+        label.textContent = (room.icon ? room.icon + " " : "") + name + (place ? " · " + place : "");
+        item.append(swatch, label);
+        describe(item, "room_" + roomId, {
+          zh: room.name_zh + "（" + room.location_zh + "）。终局时这个房间没有被板块完全填满要扣 5 分。",
+          en: room.name + " (" + room.location + "). A room that is not completely filled costs 5 points at the end.",
+        }, true);
+        legend.appendChild(item);
+      });
     }
 
     function renderPlaceBar() {
@@ -460,13 +587,17 @@
       };
       add("⟲", () => { sel.placing.cells = normalise(rotateCells(sel.placing.cells)); render(); }, "", "place_rotate", { zh: "把板块旋转 90°。", en: "Rotate the tile 90°." });
       add("⇋", () => { sel.placing.cells = normalise(flipCells(sel.placing.cells)); render(); }, "", "place_flip", { zh: "把板块左右翻转。", en: "Flip the tile left to right." });
-      add("←", () => { sel.placing.anchor.col -= 1; render(); }, "", "place_left", { zh: "把板块向左移动一格。", en: "Move the tile one square left." });
-      add("↑", () => { sel.placing.anchor.row -= 1; render(); }, "", "place_up", { zh: "把板块向上移动一格。", en: "Move the tile one square up." });
-      add("↓", () => { sel.placing.anchor.row += 1; render(); }, "", "place_down", { zh: "把板块向下移动一格。", en: "Move the tile one square down." });
-      add("→", () => { sel.placing.anchor.col += 1; render(); }, "", "place_right", { zh: "把板块向右移动一格。", en: "Move the tile one square right." });
+      add("←", () => nudge(-1, 0), "", "place_left", { zh: "把板块向左移动一格。", en: "Move the tile one square left." });
+      add("↑", () => nudge(0, -1), "", "place_up", { zh: "把板块向上移动一格。", en: "Move the tile one square up." });
+      add("↓", () => nudge(0, 1), "", "place_down", { zh: "把板块向下移动一格。", en: "Move the tile one square down." });
+      add("→", () => nudge(1, 0), "", "place_right", { zh: "把板块向右移动一格。", en: "Move the tile one square right." });
       const place = add(lang() === "en" ? "Place" : "放置", confirmPlacement, "ioc-primary");
       place.disabled = Boolean(problem) || inFlight;
       add(lang() === "en" ? "Cancel" : "取消", () => { sel.placing = null; render(); }, "ioc-cancel");
+      if (sel.placing.fresh) {
+        sel.placing.fresh = false;
+        revealGhost();
+      }
     }
 
     function renderIsland() {
@@ -615,7 +746,6 @@
         }
         const rats = ratKeys();
         const maps = mapColors();
-        const firsts = roomFirst();
         for (const [col, row, room] of hull()) {
           const key = col + "," + row;
           const cell = document.createElement("div");
@@ -626,9 +756,12 @@
             cell.style.background = tileColor(view.tiles[tileId]);
           } else {
             cell.style.background = view.board.rooms[room].css;
-            if (rats.has(key)) cell.textContent = "🐀";
-            else if (maps.has(key)) cell.textContent = "🗺";
-            else if (firsts[room] && firsts[room][0] === col && firsts[room][1] === row) cell.textContent = view.board.rooms[room].icon;
+            const mapColour = maps.get(key);
+            if (rats.has(key)) cell.appendChild(markNode(RAT_MARK));
+            else if (mapColour) {
+              cell.style.color = view.board.colours[mapColour].css;
+              cell.appendChild(markNode(MAP_MARK));
+            }
           }
           boat.appendChild(cell);
         }
@@ -876,12 +1009,14 @@
       }
       renderStatus();
       renderBoat();
+      renderLegend();
       renderPlaceBar();
       renderIsland();
       renderRivals();
       renderCards();
       renderLog();
       renderOverlay();
+      renderHint();
       panel.querySelectorAll("[" + ATTRIBUTE + "][tabindex]").forEach((node) => { node.dataset.iocTip = node.getAttribute(ATTRIBUTE); });
     }
 
@@ -1332,6 +1467,423 @@
       appendReopen();
     }
 
+    // ------------------------------------------------------------------ hints
+    let hintOpen = false;
+    let roomCellsCache = null;
+
+    const HINT_LEVELS = {
+      first: { zh: "优先", en: "Do first" },
+      next: { zh: "建议", en: "Recommended" },
+      optional: { zh: "可选", en: "Optional" },
+      watch: { zh: "注意", en: "Watch out" },
+    };
+
+    function sentence(text) {
+      const trimmed = String(text || "").trim().replace(/[。.]$/, "");
+      return trimmed ? trimmed + "。" : "";
+    }
+
+    function familyPoints(size) {
+      if (size < 3) return 0;
+      const table = view.board.family_scores || {};
+      if (table[String(size)]) return table[String(size)];
+      return 40 + 5 * (size - 10);
+    }
+
+    function roomCells() {
+      if (!roomCellsCache || roomCellsCache.view !== view) {
+        const map = {};
+        hull().forEach(([col, row, room]) => {
+          if (!map[room]) map[room] = [];
+          map[room].push([col, row]);
+        });
+        roomCellsCache = { view: view, map: map };
+      }
+      return roomCellsCache.map;
+    }
+
+    function evaluateBoat(boat) {
+      const unique = [...new Set(Object.keys(boat).map((key) => boat[key]))];
+      const neighbours = {};
+      unique.forEach((tileId) => { neighbours[tileId] = new Set(); });
+      Object.keys(boat).forEach((key) => {
+        const [col, row] = key.split(",").map(Number);
+        const tileId = boat[key];
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+          const other = boat[(col + dx) + "," + (row + dy)];
+          if (other && other !== tileId) neighbours[tileId].add(other);
+        });
+      });
+      const colourOf = {};
+      let rare = 0;
+      unique.forEach((tileId) => {
+        const tile = view.tiles[tileId];
+        if (!tile) return;
+        if (tile.kind === "rare") rare += 1;
+        if (tile.kind === "cat" || tile.kind === "oshax") colourOf[tileId] = tile.colour;
+      });
+      const seen = new Set();
+      const families = {};
+      let familyTotal = 0;
+      Object.keys(colourOf).forEach((tileId) => {
+        if (seen.has(tileId)) return;
+        const colour = colourOf[tileId];
+        const stack = [tileId];
+        seen.add(tileId);
+        let size = 0;
+        while (stack.length) {
+          const current = stack.pop();
+          size += 1;
+          neighbours[current].forEach((other) => {
+            if (seen.has(other) || colourOf[other] !== colour) return;
+            seen.add(other);
+            stack.push(other);
+          });
+        }
+        families[colour] = Math.max(families[colour] || 0, size);
+        familyTotal += familyPoints(size);
+      });
+      let rats = 0;
+      view.board.rats.forEach(([col, row]) => { if (!boat[col + "," + row]) rats += 1; });
+      const cells = roomCells();
+      const unfilled = [];
+      (view.board.room_order || []).forEach((roomId) => {
+        const missing = (cells[roomId] || []).filter(([col, row]) => !boat[col + "," + row]).length;
+        if (missing) unfilled.push({ roomId: roomId, missing: missing });
+      });
+      return {
+        families: families,
+        familyTotal: familyTotal,
+        rare: rare,
+        rats: rats,
+        unfilled: unfilled,
+        total: familyTotal + 3 * rare - rats - 5 * unfilled.length,
+      };
+    }
+
+    function orientations(cells) {
+      const seen = new Set();
+      const result = [];
+      let current = normalise(cells);
+      for (let flip = 0; flip < 2; flip += 1) {
+        let rotated = current;
+        for (let turn = 0; turn < 4; turn += 1) {
+          const key = rotated.map((cell) => cell.join(",")).sort().join("|");
+          if (!seen.has(key)) { seen.add(key); result.push(rotated); }
+          rotated = normalise(rotateCells(rotated));
+        }
+        current = normalise(flipCells(current));
+      }
+      return result;
+    }
+
+    function withTile(boat, tile, cells) {
+      const next = Object.assign({}, boat);
+      cells.forEach(([col, row]) => { next[col + "," + row] = tile.id; });
+      return next;
+    }
+
+    function bestPlacement(tile) {
+      const boat = me().boat;
+      const before = evaluateBoat(boat);
+      const anchors = hull();
+      let best = null;
+      orientations(tile.cells.map((cell) => [cell[0], cell[1]])).forEach((shape) => {
+        anchors.forEach(([col, row]) => {
+          const cells = shape.map(([x, y]) => [col + x, row + y]);
+          if (placementProblem(cells)) return;
+          const after = evaluateBoat(withTile(boat, tile, cells));
+          const gain = after.total - before.total;
+          if (!best || gain > best.gain) best = { tile: tile, cells: cells, gain: gain, before: before, after: after };
+        });
+      });
+      return best;
+    }
+
+    function placementReason(option) {
+      const parts = [];
+      const before = option.before;
+      const after = option.after;
+      const colour = option.tile.colour;
+      if (colour && after.familyTotal > before.familyTotal) {
+        const size = after.families[colour] || 0;
+        const grown = before.families[colour] || 0;
+        const points = after.familyTotal - before.familyTotal;
+        parts.push(size >= 3 && grown < 3
+          ? "新凑成 " + size + " 只" + colourLabel(colour) + "家族（+" + points + " 分）"
+          : "把" + colourLabel(colour) + "家族扩到 " + size + " 只（+" + points + " 分）");
+      }
+      if (after.rare > before.rare) parts.push("稀有宝藏 +" + 3 * (after.rare - before.rare) + " 分");
+      if (after.rats < before.rats) parts.push("盖住 " + (before.rats - after.rats) + " 只老鼠（少扣 " + (before.rats - after.rats) + " 分）");
+      if (after.unfilled.length < before.unfilled.length) {
+        parts.push("填满 " + (before.unfilled.length - after.unfilled.length) + " 个房间（每个少扣 5 分）");
+      }
+      const maps = mapColors();
+      option.cells.forEach(([col, row]) => {
+        const mapColour = maps.get(col + "," + row);
+        if (mapColour && colour && mapColour === colour) parts.push("覆盖同色藏宝图，立即得 1 块普通宝藏");
+      });
+      if (!parts.length) parts.push("放得下但暂时不加分，留着鱼可以救更多猫");
+      return sentence(parts.join("，"));
+    }
+
+    function basketValue(card) {
+      return (card.baskets || []).reduce((total, basket) => total + (basket.type === "broken" ? basket.count / 2 : basket.count), 0);
+    }
+
+    function scoreCard(cardId) {
+      const card = view.cards[cardId];
+      const fish = me().fish;
+      const text = sentence(pick(card.text));
+      let value = 0;
+      let reason = "";
+      if (card.kind === "rescue") {
+        const baskets = basketValue(card);
+        value = 3 * baskets + 0.4 * (card.speed || 0) - 0.3 * card.cost;
+        reason = "给出 " + baskets + " 个篮子和速度 " + (card.speed || 0) + "，本轮能多救猫，也能更早行动。";
+      } else if (card.kind === "lesson" || card.kind === "public_lesson") {
+        value = 4 - 0.2 * card.cost;
+        reason = "终局得分条件：" + text;
+      } else if (card.kind === "treasure" || card.kind === "oshax") {
+        value = 3 - 0.2 * card.cost;
+        reason = "稀有发现阶段打出：" + text;
+      } else {
+        value = 2.5 - 0.2 * card.cost;
+        reason = "随时可以打出：" + text;
+      }
+      if (card.cost > fish) {
+        value -= 5;
+        reason += "不过它要 " + card.cost + " 🐟，你现在只有 " + fish + " 🐟，买不起。";
+      }
+      return {
+        id: cardId,
+        name: card.name,
+        kind: card.kind,
+        label: pick(KIND_LABELS[card.kind]) || "",
+        cost: card.cost,
+        value: value,
+        reason: reason,
+      };
+    }
+
+    function freeBaskets(player) {
+      return player.permanent_baskets - player.baskets_used + player.regular_baskets + Math.floor(player.broken_baskets / 2);
+    }
+
+    function buildHints() {
+      const items = [];
+      const tips = [];
+      const add = (level, title, reason) => { if (title) items.push({ level: level, title: title, reason: reason || "" }); };
+      const mine = me();
+      const fish = mine.fish;
+      const baskets = freeBaskets(mine);
+      const now = evaluateBoat(mine.boat);
+      const phase = view.phase;
+      const myTurn = view.current === view.you && !view.passed.includes(view.you);
+      const pending = view.pending && view.pending.player === view.you ? view.pending : null;
+
+      if (pending && pending.kind === "map_bonus") {
+        let best = null;
+        Object.keys(view.board.common_shapes).forEach((shape) => {
+          if (!((view.common_pool[shape] || 0) > 0)) return;
+          const tile = { id: "map_" + shape, kind: "common", colour: null, cells: view.board.common_shapes[shape] };
+          const found = bestPlacement(tile);
+          if (found && (!best || found.gain > best.gain)) best = Object.assign({ shape: shape }, found);
+        });
+        if (best && best.gain > 0) add("first", "取一块普通宝藏放到船上", placementReason(best));
+        else add("next", "点「跳过」", "普通宝藏本身不加分，现在拿也盖不住老鼠或填不满房间。");
+      } else if (pending && pending.kind === "place_tile") {
+        const tile = view.tiles[pending.tile];
+        const best = tile ? bestPlacement(tile) : null;
+        if (best) add("first", "把抽到的板块放到船上", placementReason(best));
+        else add("first", "点「放回盒子」", "这块板块放不下，放回盒子不会扣分。");
+      } else if (phase === "explore_draft" && can("draft_pick")) {
+        const scored = view.draft.my_hand.map(scoreCard).sort((a, b) => b.value - a.value);
+        scored.slice(0, 2).forEach((card) => add("first", "保留" + card.label + "「" + card.name + "」", card.reason));
+        scored.slice(2, 4).forEach((card) => add("optional", "也可以保留" + card.label + "「" + card.name + "」", card.reason));
+        if (!scored.some((card) => card.kind === "rescue")) {
+          add("watch", "这手牌没有救援卡", "没有篮子就救不了猫，之后看到救援卡要优先留。");
+        }
+      } else if (phase === "explore_buy" && can("buy_cards")) {
+        const reserve = Math.min(baskets, 2) * 3;
+        let budget = fish - reserve;
+        const affordable = view.draft.my_picks.map(scoreCard).filter((card) => card.cost <= fish).sort((a, b) => b.value - a.value);
+        const chosen = [];
+        affordable.forEach((card) => {
+          if (chosen.length < 3 && card.cost <= budget) { chosen.push(card); budget -= card.cost; }
+        });
+        if (chosen.length) {
+          chosen.forEach((card, index) => add(index === 0 ? "first" : "next", "购买" + card.label + "「" + card.name + "」（" + card.cost + " 🐟）", card.reason));
+        } else {
+          add("next", "这一轮可以不买牌", "留鱼给营救：每只猫要 3–5 🐟，你现在有 " + fish + " 🐟。");
+        }
+        view.draft.my_picks.map(scoreCard).filter((card) => !chosen.includes(card)).forEach((card) => {
+          add("optional", "放弃" + card.label + "「" + card.name + "」", card.reason);
+        });
+      } else if (phase === "lessons") {
+        const entry = (view.public_lessons || []).find((item) => item.owner === view.you && item.needs_colour && !item.colour);
+        if (entry) {
+          const counts = {};
+          Object.keys(mine.boat).forEach((key) => {
+            const tile = view.tiles[mine.boat[key]];
+            if (tile && tile.kind === "cat") counts[tile.colour] = (counts[tile.colour] || 0) + 1;
+          });
+          const best = Object.keys(view.board.colours).map((colour) => ({ colour: colour, count: counts[colour] || 0 }))
+            .sort((a, b) => b.count - a.count)[0];
+          add("first", "给公共课程选" + colourLabel(best.colour), "你在" + colourLabel(best.colour) + "上最多（" + best.count + " 只），最可能满足这张课的条件：" + sentence(pick(view.cards[entry.card].text)));
+        } else {
+          add("next", "课程阶段不用操作", "课程卡会自动打出，等其他人选完颜色就进入营救。");
+        }
+      } else if (phase === "rescue_declare" && myTurn && can("declare_rescue")) {
+        const cats = view.fields.left.length + view.fields.right.length;
+        const affordable = Math.min(Math.floor(fish / 3), cats);
+        const need = Math.max(0, affordable - baskets);
+        const rescueCards = view.hand.filter((id) => view.cards[id].kind === "rescue").map(scoreCard).sort((a, b) => b.value - a.value);
+        const declare = rescueCards.slice(0, need);
+        if (declare.length) {
+          declare.forEach((card, index) => add(index === 0 ? "first" : "next", "声明" + card.label + "「" + card.name + "」", card.reason + "本轮最多救 " + affordable + " 只猫，还差 " + need + " 个篮子。"));
+        } else {
+          add("next", "可以不声明救援卡", "你现有 " + baskets + " 个篮子，够救 " + Math.min(baskets, affordable) + " 只猫。");
+        }
+        add("watch", "声明的牌本轮结束都会弃置", "没用到的也会弃，所以只声明够用的数量；速度高的牌能让你先行动。");
+      } else if (phase === "rescue" && myTurn) {
+        if (sel.placing) {
+          const problem = placementProblem(ghostCells());
+          if (problem) add("watch", "当前位置放不下", sentence(pick(problem)) + "点船板换位置，或用旋转、翻转再试。");
+          else add("first", "点「放置」确认", "预览位置合法。也可以点船板换个位置再确认。");
+        } else {
+          const options = [];
+          [["left", 3], ["right", 5]].forEach(([side, cost]) => {
+            if (fish < cost || baskets < 1) return;
+            view.fields[side].forEach((tileId) => {
+              const tile = view.tiles[tileId];
+              const best = tile ? bestPlacement(tile) : null;
+              if (best) options.push({ side: side, cost: cost, tile: tile, best: best });
+            });
+          });
+          options.sort((a, b) => (b.best.gain - a.best.gain) || (a.cost - b.cost));
+          options.slice(0, 3).forEach((option, index) => {
+            add(index === 0 ? "first" : "next",
+              "营救" + (option.side === "left" ? "左侧" : "右侧") + "区域的" + colourLabel(option.tile.colour) + "猫（" + option.cost + " 🐟，" + option.tile.cells.length + " 格）",
+              placementReason(option.best));
+          });
+          if (!options.length) {
+            const why = baskets < 1 ? "你没有可用篮子。" : fish < 3 ? "你只有 " + fish + " 🐟，不够救猫。" : "场上没有能放下的猫。";
+            add("first", "点「放弃」结束本轮营救", why + "把鱼留到下一天。");
+          } else {
+            add("optional", "救够就点「放弃」", "每次行动只能救 " + view.turn_allowed + " 只，轮到你时再救；把鱼留给后面几天。");
+          }
+        }
+      } else if (phase === "rare_finds" && myTurn) {
+        const playable = view.hand.filter((id) => ["treasure", "oshax"].includes(view.cards[id].kind));
+        if (playable.length) {
+          playable.forEach((cardId) => {
+            const card = view.cards[cardId];
+            add("next", "打出" + pick(KIND_LABELS[card.kind]) + "「" + card.name + "」", sentence(pick(card.text)) + "稀有宝藏每块 3 分，普通宝藏不加分但能盖老鼠、填房间。");
+          });
+          add("optional", "或者点「放弃」", "没有值得拿的宝藏就放弃。");
+        } else {
+          add("first", "点「放弃」", "你手里没有宝藏卡或奥沙克斯卡。");
+        }
+      } else if (phase === "day_end") {
+        add("first", "点「下一天」", "全员确认后才进入下一天；没被救走的猫会离开游戏。");
+      } else if (phase === "final_review" || phase === "game_over") {
+        add("first", "点「确认」", "全员确认后进入终局计分。");
+      } else {
+        add("next", "等待其他玩家", "现在没有需要你操作的行动。");
+      }
+
+      if (can("play_anytime")) {
+        view.hand.filter((id) => view.cards[id].kind === "anytime").slice(0, 2).forEach((cardId) => {
+          add("optional", "打出即时卡「" + view.cards[cardId].name + "」", sentence(pick(view.cards[cardId].text)));
+        });
+      }
+
+      const largest = Math.max(0, ...Object.values(now.families));
+      if (largest > 0 && largest < 3) tips.push("同色猫连成 3 只以上才有家族分，放置时优先贴着同色猫。");
+      if (now.rats >= 3) tips.push("还有 " + now.rats + " 只老鼠可见，每只扣 1 分，放置时尽量盖住。");
+      const nearly = now.unfilled.filter((room) => room.missing <= 2);
+      if (nearly.length) {
+        const room = view.board.rooms[nearly[0].roomId];
+        tips.push("「" + (lang() === "en" ? room.name : room.name_zh) + "」只差 " + nearly[0].missing + " 格就填满，填满可以少扣 5 分。");
+      }
+      if (view.day < 5 && fish >= 15) tips.push("鱼留太多会浪费，每 3–5 条鱼就能救 1 只猫。");
+      return { now: now, items: items, tips: tips };
+    }
+
+    function hintSummary(now) {
+      const mine = me();
+      const lines = [];
+      lines.push("第 " + view.day + " 天 / 共 5 天 · " + pick(PHASES[view.phase]));
+      lines.push("你有 🐟 " + mine.fish + "，可用篮子 " + freeBaskets(mine) + " 个（永久 " + (mine.permanent_baskets - mine.baskets_used) + "/" + mine.permanent_baskets + "）");
+      const familyText = Object.keys(now.families).map((colour) => colourLabel(colour) + " " + now.families[colour]).join("、") || "还没有猫";
+      lines.push("船上：" + familyText + "；可见老鼠 " + now.rats + " 只；未填满房间 " + now.unfilled.length + " 个；稀有宝藏 " + now.rare + " 块");
+      lines.push("按当前船面估算 " + now.total + " 分（家族 " + now.familyTotal + " + 稀有宝藏 " + 3 * now.rare + " − 老鼠 " + now.rats + " − 房间 " + 5 * now.unfilled.length + "）");
+      return lines;
+    }
+
+    function renderHint() {
+      const overlay = byId("HintOverlay");
+      if (!overlay) return;
+      const button = byId("HintBtn");
+      if (button) button.setAttribute("aria-pressed", hintOpen ? "true" : "false");
+      if (!hintOpen || !view) {
+        overlay.classList.add("hidden");
+        overlay.replaceChildren();
+        return;
+      }
+      const data = buildHints();
+      const dialog = document.createElement("div");
+      dialog.className = "ioc-dialog ioc-hint";
+      const head = document.createElement("div");
+      head.className = "ioc-dialog-head";
+      const title = document.createElement("h3");
+      title.textContent = lang() === "en" ? "Hint" : "提示";
+      const close = document.createElement("button");
+      close.type = "button";
+      close.textContent = lang() === "en" ? "Close" : "关闭";
+      close.addEventListener("click", () => { hintOpen = false; renderHint(); });
+      head.append(title, close);
+      const summary = document.createElement("ul");
+      summary.className = "ioc-hint-summary";
+      hintSummary(data.now).forEach((line) => {
+        const item = document.createElement("li");
+        item.textContent = line;
+        summary.appendChild(item);
+      });
+      const list = document.createElement("ol");
+      list.className = "ioc-hint-list";
+      data.items.forEach((entry) => {
+        const item = document.createElement("li");
+        item.className = "ioc-hint-item ioc-hint-" + entry.level;
+        const chip = document.createElement("span");
+        chip.className = "ioc-hint-level";
+        chip.textContent = (HINT_LEVELS[entry.level] || HINT_LEVELS.optional)[lang()];
+        const heading = document.createElement("strong");
+        heading.textContent = entry.title;
+        item.append(chip, heading);
+        if (entry.reason) {
+          const reason = document.createElement("p");
+          reason.textContent = entry.reason;
+          item.appendChild(reason);
+        }
+        list.appendChild(item);
+      });
+      dialog.append(head, summary, list);
+      if (data.tips.length) {
+        const tips = document.createElement("ul");
+        tips.className = "ioc-hint-tips";
+        data.tips.forEach((line) => {
+          const item = document.createElement("li");
+          item.textContent = line;
+          tips.appendChild(item);
+        });
+        dialog.appendChild(tips);
+      }
+      overlay.replaceChildren(dialog);
+      overlay.classList.remove("hidden");
+    }
+
     // -------------------------------------------------------------- tooltip
 
     function hideTooltip() {
@@ -1396,7 +1948,19 @@
       appendReopen();
     }
 
-    byId("HelpBtn").addEventListener("click", () => { explain?.exit(); hideTooltip(); help?.open(); });
+    byId("HintBtn").addEventListener("click", () => {
+      hintOpen = !hintOpen;
+      explain?.exit();
+      help?.close();
+      hideTooltip();
+      renderHint();
+    });
+    byId("HintOverlay").addEventListener("click", (event) => {
+      if (event.target !== byId("HintOverlay")) return;
+      hintOpen = false;
+      renderHint();
+    });
+    byId("HelpBtn").addEventListener("click", () => { hintOpen = false; renderHint(); explain?.exit(); hideTooltip(); help?.open(); });
     byId("ExplainBtn").addEventListener("click", () => { hideTooltip(); explain?.toggle(); });
     byId("Boat").addEventListener("click", (event) => {
       const cell = event.target.closest("[data-ioc-cell]");
@@ -1447,6 +2011,7 @@
       if (event.key === "Escape") {
         if (document.querySelector("dialog[open]")) return;
         hideTooltip();
+        if (hintOpen) { hintOpen = false; renderHint(); return; }
         if (sel.choice) { closeOverlay(); return; }
         if (sel.placing) { sel.placing = null; render(); return; }
         if (view && !overlayCollapsed && (view.phase === "day_end" || view.phase === "final_review" || view.phase === "game_over")) {
@@ -1457,10 +2022,8 @@
       if (!sel.placing) return;
       const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
       if (moves[event.key]) {
-        sel.placing.anchor.col += moves[event.key][0];
-        sel.placing.anchor.row += moves[event.key][1];
         event.preventDefault();
-        render();
+        nudge(moves[event.key][0], moves[event.key][1]);
       } else if (event.key === "r" || event.key === "R") {
         sel.placing.cells = normalise(rotateCells(sel.placing.cells));
         render();
@@ -1472,6 +2035,7 @@
       }
     });
     window.addEventListener("scroll", hideTooltip, true);
+    window.addEventListener("resize", () => { if (view) { renderBoat(); renderLegend(); } });
     socket.on("room:state", syncRoom);
     socket.on("system:error", () => {
       if (!inFlight) return;
@@ -1485,6 +2049,8 @@
       if (!show) {
         explain?.exit();
         help?.close();
+        hintOpen = false;
+        renderHint();
         hideTooltip();
         overlayCollapsed = false;
         resetSelection();

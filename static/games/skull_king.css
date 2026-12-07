@@ -7,6 +7,7 @@
 .game-panel[data-game-theme="skull_king"] .game-panel-title h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .game-panel[data-game-theme="skull_king"] #gameReconnectBtn, #skullKingHeaderActions { flex-shrink: 0; }
 #skullKingHeaderActions { flex-wrap: nowrap; }
+#skullKingHintBtn { min-height: 36px; padding: 0 10px; font-size: 12px; white-space: nowrap; }
 .skull-king-panel *, .skull-king-dialog *, .skull-king-config * { box-sizing: border-box; min-width: 0; }
 .skull-king-panel h2, .skull-king-panel h3, .skull-king-panel p { margin: 0; }
 .skull-king-panel h3 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
@@ -147,6 +148,26 @@ body.skull-king-needs-action #roomControlsPanel.collapsed, body.skull-king-needs
 .skull-king-rule-example { padding: 10px; background: #eaf0ec; border-left: 3px solid #679083; border-radius: 4px; }
 .skull-king-config { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .skull-king-config select { max-width: 100%; flex: 1 1 180px; }
+.skull-king-hint-dialog { --sk-ink: #193c46; --sk-ocean: #103e49; width: min(640px, calc(100vw - 20px)); max-height: 85dvh; padding: 0; border: 1px solid #91a9a2; border-radius: 12px; color: var(--sk-ink); background: #fffdf6; overflow: hidden; box-sizing: border-box; font-size: 14px; }
+.skull-king-hint-heading, .skull-king-hint-heading *, .skull-king-hint-body, .skull-king-hint-body * { box-sizing: border-box; min-width: 0; }
+.skull-king-hint-dialog[open] { display: flex; flex-direction: column; }
+.skull-king-hint-dialog::backdrop { background: #0e253b9e; }
+.skull-king-hint-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #d5dfd7; flex-shrink: 0; }
+.skull-king-hint-heading h2 { margin: 0; font-size: 18px; }
+.skull-king-hint-controls { display: flex; flex-wrap: nowrap; gap: 5px; flex-shrink: 0; }
+.skull-king-hint-controls button { min-height: 34px; padding: 5px 9px; border: 1px solid #becfc8; border-radius: 8px; color: var(--sk-ink); background: #fff; white-space: nowrap; font-size: 12px; font-family: inherit; }
+.skull-king-hint-controls button[aria-pressed="true"] { background: var(--sk-ocean); color: #fff; border-color: var(--sk-ocean); }
+.skull-king-hint-controls button:focus-visible, .skull-king-hint-body:focus-visible { outline: 3px solid #d18a24; outline-offset: -3px; }
+.skull-king-hint-body { padding: 14px; overflow-y: auto; overscroll-behavior: contain; line-height: 1.65; overflow-wrap: anywhere; }
+.skull-king-hint-summary { margin: 0; font-size: 14px; font-weight: 650; }
+.skull-king-hint-list { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 10px; }
+.skull-king-hint-item { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 9px; padding: 12px 0; border-top: 1px solid #dbe3db; }
+.skull-king-hint-item:first-child { padding: 12px; border: 1px solid #d6bc80; border-radius: 8px; background: #fbf2da; }
+.skull-king-hint-priority { display: grid; place-content: center; align-self: start; width: 26px; height: 26px; border-radius: 50%; background: var(--sk-ocean); color: white; font-size: 12px; font-weight: 750; }
+.skull-king-hint-content h3 { margin: 2px 0 7px; font-size: 14px; text-transform: none; letter-spacing: 0; }
+.skull-king-hint-content p { margin: 6px 0 0; font-size: 13px; }
+.skull-king-hint-note { margin: 9px 0 0; color: #506961; font-size: 12px; }
+.skull-king-hint-notice { margin: 10px 0 0; padding: 8px; border-left: 3px solid #ac761d; background: #fbefcd; font-size: 13px; }
 @media (min-width: 901px) and (max-width: 1200px) {
   .skull-king-trick-cards { grid-template-columns: repeat(var(--sk-mobile-seats, 4), minmax(0, 1fr)); }
   .skull-king-panel .skull-king-table .sk-back { min-height: 104px; height: 104px; }
@@ -164,6 +185,7 @@ body.skull-king-needs-action #roomControlsPanel.collapsed, body.skull-king-needs
   .skull-king-bids button:enabled:hover { border-color: #467a73; }
 }
 @media (max-width: 520px) {
+  #skullKingHintBtn { min-height: 28px; padding: 0 7px; }
   .skull-king-statusbar { padding: 9px 10px; margin-bottom: 12px; gap: 8px; }
   .skull-king-status-copy { flex-basis: 100%; }
   #skullKingStatus { font-size: 13px; }

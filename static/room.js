@@ -1799,6 +1799,7 @@ const GAME_WEIGHT = {
   dnup: 1.33,
   // BGG averageweight for Turn the Tide (1997, Stefan Dorra).
   turn_the_tide: 1.52,
+  ctrl: 1.64,
   // BGG averageweight could not be fetched: boardgamegeek.com is behind a
   // Cloudflare challenge from this machine. See designs/task222.md.
   sky_team: null,

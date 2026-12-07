@@ -130,4 +130,5 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "witchs_brew",
     "wriggle_roulette",
     "yahtzee",
+    "ctrl",
 })

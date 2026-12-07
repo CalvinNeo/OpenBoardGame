@@ -65,3 +65,30 @@
 - 公共 `tests/game_assets.browser.cjs` 在首页基线断言失败：它只允许 `shared.js`，现有首页还有 `shared_help.js` 和 `shared_effects.js`。本游戏浏览器回归单独通过空挂载点、懒加载和仅执行一次检查。旧 `scripts/smoke_load.cjs castle_combo` 没加载共享 Help 工厂而失败；以真实浏览器结果为准，不通过删掉必要依赖掩盖问题。
 - 未运行 iOS Safari、Windows 或实体触摸设备，未做机器人胜率/最优性评测；不包含扩展。全员暂停是项目 DEV_GUIDE 要求，基础版等价的钱袋分配自动执行，上文与 Help 均明确说明。
 - **DEV_GUIDE 合规声明**：本游戏适用的布局、Help/Explain、交互、资源加载、隐私、轮末与终局验收已通过。鉴于共享测试仍有上述失败与未覆盖平台，不宣称全仓零例外或所有检查全绿。
+
+## 2026-12-07 Hint：当前行动与优先级
+
+### 功能与实现
+
+- 在问号 Help 左侧加入 Hint，与 Help、Reconnect 同行；窄屏优先压缩游戏标题。建议放在独立原生弹窗中，不给主板增加长篇规则。弹窗支持中英文、Close、Escape，标题与语言按钮固定，正文独立滚动。
+- 通过既有只读 `game:preview` 钩子生成当前状态建议，不新增共享房间协议、不提交游戏行动、不改变本地选牌和落点。状态步数、房间、请求编号共同防止过期响应覆盖新建议；轮到自己时自动更新，关闭、切换游戏或清理状态后忽略迟到响应，失败可 Retry。
+- 招募阶段比较当前市场和合法钥匙移动后的可见市场，返回前三个候选及刷新备选。建议具体说明角色、正背面、落点、折后费用、预计金币与钥匙、现有组合分变化、钱袋空间、未来折扣和给予对手的资源；移动信使会计入一把钥匙的成本，并说明本回合不能再刷新。
+- 优先级复用已有机器人评估，综合现有阵列组合、购买力、剩余钱袋容量、钥匙价值和剩余招募次数。最后一次招募改按包含终局钱袋分配的分数排序，金币仅用于同分破平。未满阵列的位置计分明确标为预览，不承诺未来得分或全局最优。
+- 二选一阶段比较公开效果；弃牌阶段优先印刷费用高、即时收益多的牌；填钱袋阶段优先剩余容量最大的合法组合。等待、旁观、大厅、轮末、最终确认和结束状态分别说明可做的事，不给无行动权玩家可执行的招募建议。
+- 分析只复制公开市场、阵列和资源，并抹去背面牌身份，不读取牌库、洗牌种子或未来牌序。后续能力按较优可见选择估算；刷新牌未知，明确说明不能保证变好。提示仅供参考，不会代玩家执行。
+
+### 修改文件
+
+- `game/castle_combo.py`：只读建议生成、评估与现有购买候选枚举复用，保持既有机器人选择顺序。
+- `static/games/castle_combo.html`、`static/games/castle_combo.js`、`static/games/castle_combo.css`：Hint 入口、弹窗、局势更新、响应隔离及窄屏布局。
+- `static/game_assets.js`、`static/index.html`：本游戏 JS/CSS/HTML 版本由 2 更新到 3，同步首页资源清单版本，不修改共享加载器行为。
+- `tests/test_castle_combo.py`、`tests/castle_combo.browser.cjs`、本文件：逻辑、房间私有响应、浏览器回归及验收记录。保留并行工作区已有暂存与未暂存改动，不修改 README，不创建提交或分支。
+
+### 验收记录
+
+- 真实 Chrome headless 检查 320、390、1024、1440px 及 320×568 短视窗，目视复核四档 Hint 和短屏滚动截图。Hint 紧邻问号左侧，Help/Reconnect 不换行，无新增重叠、溢出或页面横向滚动；短屏正文滚到末尾时标题、语言切换和 Close 仍可见。
+- 浏览器覆盖中英文、全部决策阶段、等待转为自己回合自动更新、只读请求、关闭保留选牌和落点、Explain 中打开、Retry、过期/异房间/迟到响应、隐藏及清理状态后关闭 Hint。双客户端九轮完整对局、轮末重连、全员确认、Play Again、78 张牌、Help/Explain 与触摸滚动原有回归仍通过。浏览器准备流程先关闭手机设置抽屉，避免抽屉的 inert 正常阻挡游戏按钮。
+- `python3 -m unittest tests.test_castle_combo tests.test_frontend_style_assets tests.test_help_contract`：运行 53 项，51 项通过、2 项按既有条件跳过，其中本游戏 37 项全部通过。覆盖合法建议、状态只读、严格请求验证、隐藏信息独立性、钥匙及关闭市场约束、末次钱袋计分、各阶段排序和仅向请求者发送预览。
+- `PLAYWRIGHT_MODULE=/Users/minimax/.cache/obg-playwright/node_modules/playwright-core ROOM_TEST_URL=http://127.0.0.1:8797 node tests/castle_combo.browser.cjs`：通过。独立测试服务器使用 `tmp/castle-combo/hint/data`，日志与截图仅在忽略目录 `tmp/castle-combo/`，不修改实际 `.data`。
+- `node --check static/games/castle_combo.js`、`node --check tests/castle_combo.browser.cjs`、`node --check static/game_assets.js`、`git diff --check` 和 `git diff --cached --check`：通过。本次不改共享行为，不运行全仓游戏逻辑测试；既有通用懒加载脚本的基线限制见前文，本游戏回归验证其按需加载和脚本仅执行一次。
+- **DEV_GUIDE 合规声明**：本次改动适用的布局、Hint、Help/Explain、交互、只读与隐私、资源版本和验收记录要求均已检查通过，无新增规则或 UI 例外。未实测实体 iOS/Android、Safari 或 Windows，未进行提示最优性/胜率评测，不宣称所有平台或全仓检查均已完成。

@@ -354,7 +354,184 @@ class AcquireAiTests(unittest.TestCase):
         self.assertTrue({"play_tile", "choose_chain", "dispose_stock", "buy_stocks"} <= action_types)
 
 
+class AcquireHintTests(unittest.TestCase):
+    def assert_hints(self, state: dict, player_id: str = "p0") -> dict:
+        before = copy.deepcopy(state)
+        result = AcquireGame.preview_action(state, player_id, {"type": "hint"})
+        self.assertEqual(result, AcquireGame.preview_action(state, player_id, {"type": "hint"}))
+        self.assertEqual(state, before)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["kind"], "hint")
+        self.assertIn("zh", result["summary"])
+        self.assertIn("en", result["summary"])
+        self.assertLessEqual(len(result["items"]), 3)
+        for priority, item in enumerate(result["items"], 1):
+            self.assertEqual(item["priority"], priority)
+            self.assertTrue(item["title"]["zh"])
+            self.assertTrue(item["title"]["en"])
+            self.assertTrue(item["reasons"])
+            for reason in item["reasons"]:
+                self.assertTrue(reason["zh"])
+                self.assertTrue(reason["en"])
+            if item["action"]:
+                Draft7Validator(ACQUIRE_ACTION_SCHEMA).validate(item["action"])
+                _, error = AcquireGame.apply_action(copy.deepcopy(state), player_id, item["action"])
+                self.assertIsNone(error, (item["action"], error))
+        if result["status"] == "ready":
+            self.assertTrue(result["items"])
+            self.assertEqual(result["items"][0]["action"], AcquireGame.bot_move(state, player_id))
+        return result
+
+    def test_ranks_founding_tile_with_concrete_reason(self):
+        state = make_state()
+        state["board"] = {"1A": "orphan"}
+        state["players"]["p0"]["hand"] = ["12I", "1B"]
+        result = self.assert_hints(state)
+        self.assertEqual(result["items"][0]["action"], {"type": "play_tile", "tile": "1B"})
+        self.assertIn("free share", result["items"][0]["reasons"][0]["en"])
+
+    def test_expansion_reason_includes_price_holdings_and_rival(self):
+        state = make_state()
+        set_chain(state, "worldwide", ["1A", "1B"], (5, 2, 0))
+        state["players"]["p0"]["hand"] = ["1C"]
+        result = self.assert_hints(state)
+        reason = result["items"][0]["reasons"][0]["en"]
+        self.assertIn("$200", reason)
+        self.assertIn("$300", reason)
+        self.assertIn("own 5", reason)
+        self.assertIn("rival holds 2", reason)
+
+    def test_dead_tiles_are_not_recommended(self):
+        state = make_state()
+        set_chain(state, "worldwide", [f"{column}A" for column in range(1, 12)])
+        set_chain(state, "festival", [f"{column}C" for column in range(1, 12)])
+        state["players"]["p0"]["hand"] = ["1B", "12I"]
+        result = self.assert_hints(state)
+        self.assertEqual([item["action"]["tile"] for item in result["items"]], ["12I"])
+
+    def test_merger_tile_explains_bonus_and_inventory(self):
+        state = make_state()
+        set_chain(state, "worldwide", ["5D", "5E"], (6, 0, 0))
+        set_chain(state, "festival", ["7D", "7E", "8E"], (0, 2, 1))
+        state["players"]["p0"]["hand"] = ["6D"]
+        result = self.assert_hints(state)
+        self.assertIn("$3,000", result["items"][0]["reasons"][1]["en"])
+        self.assertIn("22 shares", result["items"][0]["reasons"][1]["en"])
+
+    def test_founding_and_survivor_choice_are_ranked(self):
+        state = make_state()
+        state["board"] = {"1A": "orphan"}
+        state["players"]["p0"]["hand"] = ["1B"]
+        AcquireGame.apply_action(state, "p0", {"type": "play_tile", "tile": "1B"})
+        self.assert_hints(state)
+        state = make_state()
+        set_chain(state, "worldwide", ["5D", "5E"], (6, 0, 0))
+        set_chain(state, "festival", ["7D", "7E"], (0, 2, 1))
+        state["players"]["p0"]["hand"] = ["6D"]
+        AcquireGame.apply_action(state, "p0", {"type": "play_tile", "tile": "6D"})
+        self.assertEqual(state["pending"]["choice"], "acquirer")
+        self.assert_hints(state)
+
+    def test_disposal_uses_old_share_units_and_preserves_holdings(self):
+        state = merger_state((7, 2, 0))
+        result = self.assert_hints(state)
+        for item in result["items"]:
+            action = item["action"]
+            self.assertEqual(action["trade"] * 2 + action["sell"] + action["hold"], 7)
+            self.assertIn(f"Exchange {action['trade'] * 2} old", item["title"]["en"])
+            self.assertIn("already paid", item["reasons"][0]["en"])
+
+    def test_non_turn_shareholder_and_limited_bank(self):
+        state = merger_state((0, 7, 0), (23, 0, 0))
+        self.assertEqual(state["pending"]["current_defunct"], "worldwide")
+        result = self.assert_hints(state, "p1")
+        self.assertEqual(result["status"], "ready")
+        self.assertTrue(all(item["action"]["trade"] <= 2 for item in result["items"]))
+
+    def test_buying_checks_supply_cash_and_share_limit(self):
+        state = make_state()
+        set_chain(state, "worldwide", ["1A", "1B"], (1, 22, 0))
+        set_chain(state, "festival", ["5A", "5B"], (2, 0, 0))
+        state["turn_stage"] = "buy"
+        state["players"]["p0"]["money"] = 700
+        result = self.assert_hints(state)
+        for item in result["items"]:
+            picks = item["action"]["chain_ids"]
+            self.assertLessEqual(len(picks), 3)
+            self.assertLessEqual(picks.count("worldwide"), 2)
+            self.assertLessEqual(sum(200 if chain_id == "worldwide" else 300 for chain_id in picks), 700)
+            self.assertIn("cash", item["reasons"][0]["en"])
+
+    def test_low_cash_recommends_skipping(self):
+        state = make_state()
+        set_chain(state, "worldwide", ["1A", "1B"])
+        state["turn_stage"] = "buy"
+        state["players"]["p0"]["money"] = 100
+        result = self.assert_hints(state)
+        self.assertEqual(result["items"][0]["action"]["chain_ids"], [])
+        self.assertIn("$100", result["items"][0]["reasons"][0]["en"])
+
+    def test_end_game_uses_exact_settlement_and_does_not_end_while_losing(self):
+        state = make_state()
+        set_chain(state, "worldwide", [f"{column}A" for column in range(1, 13)], (8, 1, 1))
+        state["turn_stage"] = "buy"
+        result = self.assert_hints(state)
+        self.assertTrue(result["items"][0]["action"]["declare_end"])
+        self.assertIn("Exact settlement", result["items"][0]["reasons"][-1]["en"])
+        state["players"]["p1"]["money"] = 100000
+        result = self.assert_hints(state)
+        self.assertFalse(any(item["action"]["declare_end"] for item in result["items"]))
+
+    def test_waiting_spectator_and_finished_have_no_moves(self):
+        state = merger_state((1, 2, 0))
+        result = self.assert_hints(state, "p1")
+        self.assertEqual(result["status"], "waiting")
+        self.assertTrue(all(item["action"] is None for item in result["items"]))
+        result = self.assert_hints(state, "spectator")
+        self.assertEqual(result["status"], "spectator")
+        self.assertEqual(result["items"], [])
+        state["game_over"] = True
+        state["winner"] = ["p0"]
+        result = self.assert_hints(state)
+        self.assertEqual(result["status"], "finished")
+        self.assertEqual(result["items"], [])
+
+    def test_hints_do_not_read_other_hands_draws_or_seed(self):
+        state = make_state()
+        state["board"] = {"1A": "orphan"}
+        state["players"]["p0"]["hand"] = ["1B", "12I"]
+        expected = self.assert_hints(state)
+        state["players"]["p1"]["hand"] = ["5C", "9A", "11I"]
+        state["draw_pile"] = ["8A", "7H", "4G"]
+        state["seed"] = 999
+        self.assertEqual(self.assert_hints(state), expected)
+
+    def test_unsupported_preview_does_not_run_game_action(self):
+        state = make_state()
+        before = copy.deepcopy(state)
+        self.assertFalse(AcquireGame.preview_action(state, "p0", {"type": "play_tile", "tile": "7I"})["ok"])
+        self.assertEqual(state, before)
+
+
 class AcquireAiRoomTests(unittest.IsolatedAsyncioTestCase):
+    async def test_hint_preview_is_private_read_only_and_does_not_run_bots(self):
+        state = merger_state((0, 7, 0))
+        room = app.Room("acquire-hint-test", game_type="acquire", status="in_game", game_state=state)
+        before = copy.deepcopy(state)
+        with patch.object(app, "ROOMS", {room.room_id: room}), patch.object(app, "SESSIONS", {"viewer-sid": {"room_id": room.room_id, "player_id": "p1"}}), \
+                patch.object(app.sio, "emit", AsyncMock()) as emit, patch.object(app, "_maybe_run_bots", AsyncMock()) as bots, \
+                patch.object(app, "_save_room_state") as save:
+            await app.on_game_preview("viewer-sid", {"request_id": "hint-private", "action": {"type": "hint"}})
+        self.assertEqual(state, before)
+        bots.assert_not_awaited()
+        save.assert_not_called()
+        emit.assert_awaited_once()
+        self.assertEqual(emit.await_args.args[0], "game:preview")
+        self.assertEqual(emit.await_args.kwargs["to"], "viewer-sid")
+        payload = emit.await_args.args[1]
+        self.assertEqual(payload["request_id"], "hint-private")
+        self.assertEqual(payload["preview"]["status"], "ready")
+
     async def test_catalog_marks_acquire_as_strategic_ai(self):
         catalog = {entry["game_id"]: entry for entry in await app.api_list_games()}
         self.assertTrue(catalog["acquire"]["has_strategic_ai"])

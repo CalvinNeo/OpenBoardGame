@@ -123,3 +123,28 @@
 标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
 
 本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。
+
+## 2026-12-07 局势 Hint
+
+### 入口与交互
+
+- 在标题栏问号（Help）左侧增加 `Hint`，按钮随游戏模板懒加载。手机压缩游戏标题，不换行、不挤掉 Reconnect。沿用本游戏对话框与配色，顶部紧凑显示中／英／Close，正文独立滚动，默认展示前三项建议，其余合法选择可展开。
+- Hint 先说明当前可以做什么，再给出优先级和局势理由。覆盖大厅、待服务器确认、自己掷骰／放置、Royale 小游戏、其他人行动、旁观、轮末及终局。状态推送时自动刷新；不提交动作、不改选骰、不泄露秘密；Escape、Close、背景关闭与回焦可用，离开游戏自动关闭。
+- Help 补充 Hint 功能说明。Hint 是独立于规则与 Explain 的只读建议入口，点击会退出 Explain，不误发游戏动作。语言偏好与既有 Help 同步，提示内容按中英文切换。
+
+### 局势与优先级
+
+- 新增独立、纯前端 `las_vegas_hints.js`，只接收当前玩家既有公开视图与自己的合法信息，不请求服务器私密状态、未来牌库或其他人的私有金额，不改变机器人策略、游戏规则及存档格式。既有 AI 目录已经包含 `las_vegas`，无需更改标记。
+- 与主板共用赌场排名函数，按每个参与者的正数计数平手取消、剩余排名和单张面额计算，白骰／灰骰分开，大骰计两点。提示明确列出投骰前后本人奖金预览、自己／白骰数量、骰子投入成本、对手剩余骰子的追平风险及对手奖金变化，不把整个奖池当成单人收入。
+- 只列出现阶段合法的点数与动作，排除未掷出、封锁和不可执行的选择。Roll 阶段只提供“如果掷出”的关注点，不把未来骰面当作已知。Power Play 与 Roll、付费／免费 Pass 进行比较，说明筹码 $10,000 成本。
+- Royale 同时考虑可见的 Pay Day 即时收入、High Five 是否可领取 $100,000 标记、Bad Luck 实际风险、Jackpot 中奖概率、灰骰／奖金格及独立 Double Down 赌局的机会成本。Fifty Fifty 用两骰 36 种组合与下一档奖金比较立即领取。Prime Time 比较加 0／1／2 枚骰子，避免额外骰制造平手。Nice Dice 不将奖励与损失的赌场奖金重复计算，My Choice 没有剩余骰子时不虚构金格收益。
+- 秘密 Lucky Punch 猜测和 Black Box 选盒明确无法从公开盘面推断，所有未知选择同优先级，不根据标记数量猜金额。分盒者仅利用本人可见标记，按限制对手最多能拿走的金额排序；藏标记按条件奖励排序，明确对方猜法未知。所有排序标注为启发式，不保证未来收益或最优解。
+
+### 验收记录
+
+- 修改文件：`static/games/las_vegas_hints.js`、`static/games/las_vegas.js`、`static/games/las_vegas.html`、`static/las_vegas.css`、`static/game_assets.js`、`static/index.html`、`tests/las_vegas_hints.cjs`、`tests/las_vegas_royale.browser.cjs`、`tests/las_vegas_royale_fixtures.py`、本文件。共享文件仅更改本游戏头部空挂载点、资源依赖与缓存版本，保留工作区其他游戏及已有暂存改动，不提交或部署。
+- `PYTHON=python3 node tests/las_vegas_hints.cjs`：18 项聚焦检查，含 1,024 组独立排名对照、白骰抵消、大骰、赌场单张面额／投入成本、封锁、High Five、Bad Luck、Fifty Fifty 精确概率、Prime Time、Nice Dice、Double Down、灰骰、Power Play、秘密信息、只读／确定性与合法性；另遍历 43 个真实公开视图的中英文输出。
+- `python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract tests.test_frontend_script_names`：17 项，15 项通过、2 项按既有迁移条件跳过。相关新旧 JS 与浏览器脚本 `node --check`、两份游戏脚本 `node scripts/smoke_load.cjs`、`git diff --check` 通过。纯前端变更不运行游戏规则或全量测试。
+- Chrome 回归通过 320／390／600／768／1024／1440px × 43 状态，258 组布局与 516 次中英文 Hint 内容检查；覆盖全部 17 类 Royale 决策、基础版／白骰、轮末及旁观。检查 Hint 左于问号、标题与 Reconnect 同行、排序与理由、余项展开、状态实时更新、发送中等待、Escape／Close／背景／回焦、键盘、Explain 退出、保留原选择及零额外动作。
+- Chrome 触屏上下文在 320／390px 检查 Hint 打开、62 项秘密分盒建议展开、正文手势滚动、关闭及不误发动作，既有 Help／Explain／轮末与提示回归继续通过。目视核对 320／390／1024／1440px Hint 和主板截图，无新增重叠或页面横向滚动，截图位于忽略目录 `build/las-vegas-royale-qa/hint-*.png`。
+- 本次相关 DEV_GUIDE 布局与交互验收项通过，无新增例外。未检查实体 iOS／Android、Safari／Windows 字体及真实多人服务器全流程；浏览器使用真实游戏公开视图与动作捕获，不宣称跨平台真机或全项目验收完成。

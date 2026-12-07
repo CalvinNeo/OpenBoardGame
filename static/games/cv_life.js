@@ -5,6 +5,7 @@
   const header = document.getElementById("cvLifeHeaderActions");
   const helpButton = document.getElementById("cvLifeHelpBtn");
   const explainButton = document.getElementById("cvLifeExplainBtn");
+  const hintButton = document.getElementById("cvLifeHintBtn");
   if (!panel || !header || !helpButton || !explainButton) return;
 
   const SYMBOLS = { H: "➕", K: "💡", R: "👥", M: "💵", L: "😊", B: "☹️", W: "🃏" };
@@ -190,8 +191,8 @@
         id: "controls",
         label: { zh: "操作", en: "Controls" },
         html: {
-          zh: "<p>点选牌轨或手牌会弹出确认面板，在面板里选类型和位置后确认，点面板外侧或按 Esc 取消。掷骰阶段点选骰子再按 Reroll。点任意卡牌可以查看完整说明。</p><p>Explain 之后点选高亮元素查看说明。带说明的图标可以悬停、聚焦或触屏点击查看提示，触屏提示三秒后消失。</p>",
-          en: "<p>Tapping a track or hand card opens a confirmation panel where you choose the type and position, and tapping outside it or pressing Esc cancels. In the roll phase tap dice and press Reroll. Tap any card to read its full text.</p><p>In Explain mode tap any highlighted element for a description. Icons with a tip can be hovered, focused or tapped, and a tip on a touch screen disappears after three seconds.</p>",
+          zh: "<p>点选牌轨或手牌会弹出确认面板，在面板里选类型和位置后确认，点面板外侧或按 Esc 取消。掷骰阶段点选骰子再按 Reroll。点任意卡牌可以查看完整说明。</p><p>Explain 之后点选高亮元素查看说明。带说明的图标可以悬停、聚焦或触屏点击查看提示，触屏提示三秒后消失。</p><p>Hint 按钮(💡)在问号左边：它按当前局势列出你现在可以做的事，按优先级排序并说明理由。提示只用公开信息和你的手牌，不会泄露别人的秘密目标。</p>",
+          en: "<p>Tapping a track or hand card opens a confirmation panel where you choose the type and position, and tapping outside it or pressing Esc cancels. In the roll phase tap dice and press Reroll. Tap any card to read its full text.</p><p>In Explain mode tap any highlighted element for a description. Icons with a tip can be hovered, focused or tapped, and a tip on a touch screen disappears after three seconds.</p><p>The Hint button (💡) sits left of the question mark: it lists what you can do now, ranked by priority with the reason for each suggestion. Hints use public information and your own hand only, and never reveal another player's secret goal.</p>",
         },
       },
     ],
@@ -768,6 +769,424 @@
     </div></div>`;
   }
 
+  const SET_SCORE = [0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55];
+  const SYMBOL_WORTH = { H: 1, K: 1, R: 1, M: 1.15, L: 0.5, B: -1, W: 1.2 };
+  const FLEX = ["health", "knowledge", "relationship"];
+
+  function stackCounts(player) {
+    const counts = {};
+    STACKS.forEach((kind) => { counts[kind] = (player.stacks[kind] || []).length; });
+    return counts;
+  }
+
+  function tokenWorth(card) {
+    const effect = card.effect || {};
+    const event = card.event || {};
+    const tokens = effect.tokens || event.tokens || [];
+    let worth = tokens.reduce((sum, symbol) => sum + (SYMBOL_WORTH[symbol] || 0), 0);
+    worth += 0.9 * (effect.dice || 0) + 0.6 * (effect.throws || 0);
+    if (effect.reroll_badluck) worth += 0.8;
+    if (effect.discount) worth += 1.4;
+    if (effect.convert && effect.convert.length) worth += 0.9;
+    if (effect.neighbor_work) worth += 0.7;
+    if (effect.double) worth += 1.5;
+    if (effect.upkeep && effect.upkeep.length) worth -= 0.8 * effect.upkeep.length;
+    if (event.insurance) worth += 0.6;
+    if (event.dice) worth += 0.8;
+    if (event.discount) worth += 0.9;
+    return worth;
+  }
+
+  function goalWorth(view, player, card) {
+    const counts = stackCounts(player);
+    const types = card.types.filter((type) => STACKS.includes(type));
+    const goals = (view.public_goals || []).map((goal) => ({ goal, own: false }));
+    if (view.goal && view.goals[view.goal]) goals.push({ goal: view.goals[view.goal], own: true });
+    let bonus = 0;
+    goals.forEach(({ goal }) => {
+      const kind = goal.kind;
+      if (kind === "collector" && types.includes("possession")) bonus += 1.2;
+      else if (kind === "hard_worker" && types.includes("work")) bonus += 2;
+      else if (kind === "renaissance_man" && types.length) {
+        const lowest = Math.min(...STACKS.map((stack) => counts[stack]));
+        bonus += types.some((type) => counts[type] === lowest) ? 1.5 : 0.4;
+      } else if (kind === "sound_mind" && types.some((type) => type === "knowledge" || type === "health")) bonus += 1;
+      else if (kind === "activist" && types.some((type) => type === "relationship" || type === "health")) bonus += 1;
+      else if (kind === "successful_person" && types.some((type) => type === "possession" || type === "work")) bonus += 1;
+      else if (kind === "life_of_the_party" && types.some((type) => type === "relationship" || type === "knowledge")) bonus += 1;
+      else if (kind === "jack_of_all_trades") bonus += 0.4 * ((card.effect?.tokens || []).length);
+    });
+    return bonus;
+  }
+
+  function cardWorth(view, player, card) {
+    if (card.types[0] === "event") return 0.6 * tokenWorth(card) + 0.3;
+    const counts = stackCounts(player);
+    const cardsLeft = view.decks.early + view.decks.middle + view.decks.old + view.track.filter(Boolean).length;
+    const turns = Math.max(1, Math.floor(cardsLeft / Math.max(1, view.players.length)));
+    let worth = 0;
+    if (card.types.includes("possession")) worth += (card.vp || 0) * 1.2;
+    FLEX.forEach((kind) => {
+      if (!card.types.includes(kind)) return;
+      const have = counts[kind];
+      worth += (SET_SCORE[Math.min(have + 1, 10)] - SET_SCORE[Math.min(have, 10)]) * 1.2;
+    });
+    if (card.types.includes("work")) worth += 1;
+    worth += tokenWorth(card) * Math.min(turns, 5) * 0.55;
+    return worth + goalWorth(view, player, card);
+  }
+
+  function costText(card, language) {
+    const parts = (card.cost || []).map((symbol) => SYMBOLS[symbol]);
+    let body = parts.join("");
+    if (card.cost_text) body += (body ? " " : "") + pick(card.cost_text, language);
+    return body || (language === "zh" ? "免费" : "free");
+  }
+
+  function missingSymbols(pool, need) {
+    const short = [];
+    Object.keys(need || {}).forEach((symbol) => {
+      const gap = (need[symbol] || 0) - (pool[symbol] || 0);
+      if (gap > 0) short.push(`${SYMBOLS[symbol]}×${gap}`);
+    });
+    return short;
+  }
+
+  function cardReasons(view, player, card) {
+    const en = lang() === "en";
+    const out = [];
+    const effect = card.effect || {};
+    if (card.types[0] === "event") {
+      out.push(en ? card.text_en : card.text_zh);
+      return out;
+    }
+    const counts = stackCounts(player);
+    if (card.vp) out.push(en ? `Scores ${card.vp} points at the end.` : `终局直接 ${card.vp} 分。`);
+    FLEX.forEach((kind) => {
+      if (!card.types.includes(kind)) return;
+      const have = counts[kind];
+      const gain = SET_SCORE[Math.min(have + 1, 10)] - SET_SCORE[Math.min(have, 10)];
+      if (gain > 0) {
+        out.push(en ? `${typeNameOf(kind, "en")} set goes from ${have} to ${have + 1} cards, worth +${gain} points.`
+          : `${typeNameOf(kind, "zh")}从 ${have} 张变 ${have + 1} 张，套装分 +${gain}。`);
+      }
+    });
+    const tokens = effect.tokens || [];
+    if (tokens.length) {
+      out.push(en ? `While active it adds ${tokens.map((symbol) => symLabel(symbol, "en")).join(" ")} each turn.`
+        : `生效时每回合提供 ${tokens.map((symbol) => symLabel(symbol, "zh")).join(" ")}。`);
+    }
+    if (effect.dice) out.push(en ? `One more die each turn.` : `每回合多掷 ${effect.dice} 颗骰子。`);
+    if (effect.throws) out.push(en ? "One extra throw each turn." : "每回合多一次掷骰机会。");
+    if (effect.reroll_badluck) out.push(en ? "Lets you reroll bad luck dice once per turn." : "每回合可以重掷一次厄运骰。");
+    if (effect.discount) {
+      const value = effect.discount;
+      const label = TYPES[value] ? typeLabel(value, lang()) : symLabel(value, lang());
+      out.push(en ? `Makes costs with ${label} one symbol cheaper.` : `买含${label}的卡少付 1 个符号。`);
+    }
+    if (effect.convert && effect.convert.length) {
+      const entry = effect.convert[0];
+      out.push(en ? `Turns ${listLabels(entry.from, "en")} into ${listLabels(entry.to, "en")}.`
+        : `可以把${listLabels(entry.from, "zh")}换成${listLabels(entry.to, "zh")}。`);
+    }
+    if (effect.double) out.push(en ? `Counts as one extra ${typeNameOf(effect.double, "en")} card at scoring.` : `计分时多算 1 张${typeNameOf(effect.double, "zh")}卡。`);
+    if (effect.neighbor_work) out.push(en ? "Borrows one symbol from a neighbour's work card." : "可以借邻居工作卡上的 1 个符号。");
+    if (effect.upkeep && effect.upkeep.length) {
+      out.push(en ? `Costs ${effect.upkeep.map((symbol) => symLabel(symbol, "en")).join(" ")} every turn while active.`
+        : `生效时每回合要付 ${effect.upkeep.map((symbol) => symLabel(symbol, "zh")).join(" ")}。`);
+    }
+    const goals = (view.public_goals || []).map((goal) => ({ goal, own: false }));
+    if (view.goal && view.goals[view.goal]) goals.push({ goal: view.goals[view.goal], own: true });
+    const blank = { types: [], effect: {} };
+    goals.forEach(({ goal, own }) => {
+      const gain = goalBonusFor(goal, player, card) - goalBonusFor(goal, player, blank);
+      if (gain < 0.5) return;
+      const label = own ? (en ? "your life goal" : "你的人生目标") : (en ? "public goal" : "公共目标");
+      out.push(en ? `Fits ${label} "${nameOf(goal, "en")}".` : `契合${label}「${nameOf(goal, "zh")}」。`);
+    });
+    return out;
+  }
+
+  function goalBonusFor(goal, player, card) {
+    const counts = stackCounts(player);
+    const types = card.types.filter((type) => STACKS.includes(type));
+    const kind = goal.kind;
+    if (kind === "collector") return types.includes("possession") ? 1.2 : 0;
+    if (kind === "hard_worker") return types.includes("work") ? 2 : 0;
+    if (kind === "renaissance_man") {
+      if (!types.length) return 0;
+      const lowest = Math.min(...STACKS.map((stack) => counts[stack]));
+      return types.some((type) => counts[type] === lowest) ? 1.5 : 0.4;
+    }
+    if (kind === "sound_mind") return types.some((type) => type === "knowledge" || type === "health") ? 1 : 0;
+    if (kind === "activist") return types.some((type) => type === "relationship" || type === "health") ? 1 : 0;
+    if (kind === "successful_person") return types.some((type) => type === "possession" || type === "work") ? 1 : 0;
+    if (kind === "life_of_the_party") return types.some((type) => type === "relationship" || type === "knowledge") ? 1 : 0;
+    if (kind === "jack_of_all_trades") return 0.4 * ((card.effect?.tokens || []).length);
+    return 0;
+  }
+
+  function placementAdvice(player, card, kind) {
+    const en = lang() === "en";
+    const stack = player.stacks[kind] || [];
+    if (!FLEX.includes(kind) || !stack.length) return "";
+    const top = cardById(stack[stack.length - 1]);
+    if (!top) return "";
+    const topEffect = top.effect || {};
+    if (topEffect.double && !(card.effect || {}).double) {
+      return en ? `Put it under "${nameOf(top, "en")}" so that card stays active and keeps its scoring bonus.`
+        : `压在「${nameOf(top, "zh")}」下面，让它继续生效并保留计分加成。`;
+    }
+    if (tokenWorth(top) > tokenWorth(card) + 0.2) {
+      return en ? `Put it under "${nameOf(top, "en")}" to keep the stronger effect active.`
+        : `压在「${nameOf(top, "zh")}」下面，保留更强的效果。`;
+    }
+    return en ? "Put it on top so its effect is active." : "放在最上面，让它的效果生效。";
+  }
+
+  function poolCountsOf(turn) {
+    const counts = {};
+    (turn?.pool || []).forEach((item) => { counts[item.sym] = (counts[item.sym] || 0) + 1; });
+    return counts;
+  }
+
+  function upkeepNotes(view, player, turn, planned) {
+    const en = lang() === "en";
+    const notes = [];
+    const pool = poolCountsOf(turn);
+    (planned || []).forEach((symbol) => { pool[symbol] = Math.max(0, (pool[symbol] || 0) - 1); });
+    STACKS.forEach((kind) => {
+      const stack = player.stacks[kind] || [];
+      const top = stack.length ? cardById(stack[stack.length - 1]) : null;
+      const upkeep = top?.effect?.upkeep || [];
+      upkeep.forEach((symbol) => {
+        if ((pool[symbol] || 0) < 1) {
+          notes.push(en ? `"${nameOf(top, "en")}" needs one ${symLabel(symbol, "en")} for upkeep this turn and you cannot pay it, so it will be lost.`
+            : `「${nameOf(top, "zh")}」这回合要付 1 个${symLabel(symbol, "zh")}维持费，你付不起，会失去这张卡。`);
+        }
+      });
+    });
+    return notes;
+  }
+
+  function buildHint(view) {
+    const en = lang() === "en";
+    const player = me();
+    const hint = { summary: "", items: [], notes: [] };
+    if (!player) {
+      hint.summary = en ? "You are spectating, so there is nothing for you to do." : "你在观战，现在没有可以做的事。";
+      return hint;
+    }
+    const phase = view.phase;
+    const turn = view.turn;
+    const mine = view.current_turn === view.you;
+    const item = (rank, text, why) => hint.items.push({ rank, text, why: (Array.isArray(why) ? why : [why]).filter(Boolean) });
+
+    if (phase === "draft") {
+      const options = (player.draft_options || []).map((cardId) => ({ card: cardById(cardId), worth: cardWorth(view, player, cardById(cardId)) }))
+        .sort((a, b) => b.worth - a.worth);
+      hint.summary = en ? "Keep one childhood card; the other cards pass to your left." : "从童年卡里留 1 张，其余传给左手边。";
+      options.slice(0, 2).forEach((option, index) => {
+        const card = option.card;
+        const why = cardReasons(view, player, card);
+        if (card.starting_player) why.push(en ? "It makes you the starting player." : "它让你成为起始玩家。");
+        item(index === 0 ? "first" : "next", en ? `Keep "${nameOf(card, "en")}"` : `留「${nameOf(card, "zh")}」`, why);
+      });
+      return hint;
+    }
+    if (phase === "round_end") {
+      hint.summary = en ? "The round is over. Everyone has to confirm before the next round starts." : "本轮结束，所有人确认后才进入下一轮。";
+      const ready = view.ready.includes(view.you);
+      item("first", ready ? (en ? "Wait for the others to confirm." : "等其他人确认。") : (en ? "Press Next Round." : "点 Next Round。"),
+        en ? `Decks left: early ${view.decks.early}, middle ${view.decks.middle}, old ${view.decks.old}. The game ends when the old age deck holds fewer cards than there are players.`
+          : `牌堆剩余：青年 ${view.decks.early}、壮年 ${view.decks.middle}、晚年 ${view.decks.old}。晚年牌堆少于玩家人数时游戏结束。`);
+      return hint;
+    }
+    if (phase === "game_over") {
+      hint.summary = en ? "The game is over. Check the score table, then confirm." : "对局结束，查看得分表后确认。";
+      const ready = view.ready.includes(view.you);
+      item("first", ready ? (en ? "Wait for the others to confirm." : "等其他人确认。") : (en ? "Press Confirm." : "点 Confirm。"),
+        en ? "After everyone confirms you can use Play Again in Room Control." : "全员确认后可以在 Room Control 里 Play Again。");
+      return hint;
+    }
+    if (phase === "social") {
+      const actor = view.social?.queue?.[0];
+      if (actor !== view.you) {
+        hint.summary = en ? `${playerName(actor)} is taking social assistance.` : `${playerName(actor)} 正在领取社会援助。`;
+        return hint;
+      }
+      hint.summary = en ? "Social assistance: take one track card for free." : "社会援助：免费从牌轨拿 1 张牌。";
+      const options = (view.social_slots || []).filter((slot) => !slot.blocked).map((slot) => ({ slot, card: cardById(slot.card), worth: cardWorth(view, player, cardById(slot.card)) }))
+        .sort((a, b) => b.worth - a.worth);
+      options.slice(0, 2).forEach((option, index) => {
+        const card = option.card;
+        const why = cardReasons(view, player, card);
+        const place = option.slot.kinds.length === 1 ? placementAdvice(player, card, option.slot.kinds[0]) : "";
+        if (place) why.push(place);
+        item(index === 0 ? "first" : "next", en ? `Take "${nameOf(card, "en")}" for free` : `免费拿「${nameOf(card, "zh")}」`, why);
+      });
+      if (!options.length) item("first", en ? "Press Skip." : "点跳过。", en ? "No card on the track can be taken." : "牌轨上没有可以拿的牌。");
+      return hint;
+    }
+    if (!mine) {
+      hint.summary = en ? `${playerName(view.current_turn)} is acting. You can look at the track and the public goals while you wait.`
+        : `现在轮到 ${playerName(view.current_turn)}，你可以先看牌轨和公共目标，想好下回合要买什么。`;
+      return hint;
+    }
+    if (phase === "misfortune") {
+      hint.summary = en ? "Misfortune: every three bad luck symbols cost you one active card." : "不幸：每 3 个厄运要弃掉 1 张生效卡。";
+      const stacks = STACKS.filter((kind) => (player.stacks[kind] || []).length)
+        .map((kind) => ({ kind, card: cardById(player.stacks[kind][player.stacks[kind].length - 1]) }))
+        .filter((entry) => entry.card)
+        .map((entry) => ({ ...entry, worth: cardWorth(view, player, entry.card) }))
+        .sort((a, b) => a.worth - b.worth);
+      const insurance = (turn.hand_info || []).find((entry) => entry.playable && (cardById(entry.card)?.event || {}).insurance);
+      if (insurance) {
+        const insuranceCard = cardById(insurance.card);
+        item("first", en ? `Play "${nameOf(insuranceCard, "en")}"` : `打出「${nameOf(insuranceCard, "zh")}」`,
+          en ? "It cancels this misfortune, so you keep every card." : "它抵消这次不幸，一张卡都不用弃。");
+      }
+      stacks.slice(0, 2).forEach((entry, index) => {
+        const why = [en ? `It is the weakest active card in your CV: ${entry.card.text_en}` : `它是你履历里最弱的生效卡：${entry.card.text_zh}`];
+        if (entry.card.vp) why.push(en ? `You also lose its ${entry.card.vp} points.` : `同时会失去它的 ${entry.card.vp} 分。`);
+        item(insurance ? "next" : (index === 0 ? "first" : "next"), en ? `Discard "${nameOf(entry.card, "en")}" (${typeNameOf(entry.kind, "en")})` : `弃掉「${nameOf(entry.card, "zh")}」（${typeNameOf(entry.kind, "zh")}）`, why);
+      });
+      return hint;
+    }
+    if (phase === "roll") {
+      const pool = poolCountsOf(turn);
+      const targets = (turn.slots || []).filter((slot) => !slot.blocked).map((slot) => ({ slot, card: cardById(slot.card), worth: cardWorth(view, player, cardById(slot.card)) }))
+        .sort((a, b) => b.worth - a.worth);
+      if (!turn.rolled) {
+        hint.summary = en ? "Your turn: roll the dice first." : "轮到你了，先掷骰。";
+        item("first", en ? "Press Roll." : "点 Roll 掷骰。", en ? "You roll four dice and may reroll twice. Bad luck dice are frozen." : "掷 4 颗骰子，最多重掷 2 次；厄运骰会被冻结。");
+        targets.slice(0, 2).forEach((target) => {
+          item("next", en ? `Aim for "${nameOf(target.card, "en")}" (${costText(target.card, "en")})` : `瞄准「${nameOf(target.card, "zh")}」（${costText(target.card, "zh")}）`,
+            en ? `It is one of the most valuable cards on the track right now: ${cardReasons(view, player, target.card)[0] || ""}` : `它是现在牌轨上最值的卡之一：${cardReasons(view, player, target.card)[0] || ""}`);
+        });
+        return hint;
+      }
+      const ready = targets.filter((target) => target.slot.affordable || target.slot.luck);
+      const luckDice = (turn.dice || []).filter((die) => die.sym === "L").length;
+      if (ready.length) {
+        hint.summary = en ? "You can already pay for a card, so stop rolling." : "已经有付得起的卡了，不用再掷。";
+        item("first", en ? "Press Done and buy." : "点 Done 进入购牌。", ready.slice(0, 2).map((target) => en ? `"${nameOf(target.card, "en")}" is affordable.` : `「${nameOf(target.card, "zh")}」已经付得起。`));
+        return hint;
+      }
+      if (turn.throws_left > 0) {
+        const wanted = {};
+        targets.slice(0, 2).forEach((target) => { Object.keys(target.slot.need || {}).forEach((symbol) => { wanted[symbol] = (wanted[symbol] || 0) + (target.slot.need[symbol] || 0); }); });
+        const keep = {};
+        const reroll = [];
+        (turn.dice || []).forEach((die, index) => {
+          if (die.frozen) { keep[die.sym] = (keep[die.sym] || 0) + 1; return; }
+          if (wanted[die.sym] && (keep[die.sym] || 0) < wanted[die.sym]) { keep[die.sym] = (keep[die.sym] || 0) + 1; return; }
+          if (die.sym === "L" && luckDice >= 2) { keep.L = (keep.L || 0) + 1; return; }
+          reroll.push(index);
+        });
+        hint.summary = en ? `You have ${turn.throws_left} reroll(s) left.` : `还可以重掷 ${turn.throws_left} 次。`;
+        if (reroll.length) {
+          item("first", en ? `Select dice ${reroll.map((index) => index + 1).join(", ")} and press Reroll.` : `点选第 ${reroll.map((index) => index + 1).join("、")} 颗骰子再按 Reroll。`,
+            en ? `They do not help with ${targets.slice(0, 2).map((target) => `"${nameOf(target.card, "en")}"`).join(" or ")}, which are your best targets.`
+              : `它们对${targets.slice(0, 2).map((target) => `「${nameOf(target.card, "zh")}」`).join("或")}没有帮助，而这两张是你最值得买的。`);
+        } else {
+          item("first", en ? "Press Done." : "点 Done。", en ? "Every die already helps with your targets." : "每颗骰子都已经对目标卡有用。");
+        }
+        if (luckDice >= 2) hint.notes.push(en ? "Two good luck dice are showing: one more good luck takes any card for free." : "已经有 2 个好运骰：再掷出 1 个好运就能免费拿任意一张牌。");
+        return hint;
+      }
+      hint.summary = en ? "No rerolls left." : "重掷次数用完了。";
+      item("first", en ? "Press Done and see what you can buy." : "点 Done，看看能买什么。", en ? "Unused symbols are lost at the end of the turn." : "没用掉的符号回合结束就作废。");
+      return hint;
+    }
+    if (phase === "buy") {
+      const pool = poolCountsOf(turn);
+      const left = 2 - (turn.bought || []).length;
+      const options = (turn.slots || []).filter((slot) => !slot.blocked && (slot.affordable || slot.luck))
+        .map((slot) => ({ slot, card: cardById(slot.card), worth: cardWorth(view, player, cardById(slot.card)) }))
+        .sort((a, b) => b.worth - a.worth);
+      const planned = [];
+      if (left > 0 && options.length) {
+        hint.summary = en ? `You may buy up to ${left} more card(s).` : `本回合还可以买 ${left} 张。`;
+        options.slice(0, left).forEach((option, index) => {
+          const card = option.card;
+          const useLuck = option.slot.luck && !option.slot.affordable;
+          const why = cardReasons(view, player, card);
+          why.unshift(useLuck ? (en ? "Three good luck symbols take it for free." : "用 3 个好运免费拿。")
+            : (en ? `Cost ${costText(card, "en")}, which your pool covers.` : `费用 ${costText(card, "zh")}，你的符号池付得起。`));
+          const place = option.slot.kinds.length === 1 ? placementAdvice(player, card, option.slot.kinds[0]) : "";
+          if (place) why.push(place);
+          if (option.slot.kinds.length > 1) why.push(en ? "It is a two-colour card: pick the stack when you buy it." : "这是双色卡，买的时候要选归入哪一叠。");
+          const verb = useLuck ? (en ? "Take " : "免费拿") : (en ? "Buy " : "买");
+          item(index === 0 ? "first" : "next", verb + (en ? `"${nameOf(card, "en")}"` : `「${nameOf(card, "zh")}」`), why);
+          (card.cost || []).forEach((symbol) => planned.push(symbol));
+        });
+      } else {
+        hint.summary = left > 0 ? (en ? "Nothing on the track is affordable right now." : "现在牌轨上没有付得起的牌。") : (en ? "You already bought two cards this turn." : "本回合已经买满 2 张。");
+        const targets = (turn.slots || []).filter((slot) => !slot.blocked).map((slot) => ({ slot, card: cardById(slot.card), worth: cardWorth(view, player, cardById(slot.card)) })).sort((a, b) => b.worth - a.worth);
+        const target = targets[0];
+        if (target && left > 0) {
+          const short = missingSymbols(pool, target.slot.need);
+          const playable = (turn.hand_info || []).filter((entry) => entry.playable).map((entry) => cardById(entry.card)).filter(Boolean);
+          const helpful = playable.map((card) => {
+            const event = card.event || {};
+            let gain = 0;
+            (event.tokens || []).forEach((symbol) => { if (short.some((text) => text.startsWith(SYMBOLS[symbol]))) gain += 1; });
+            if (event.discount && (target.slot.need || {})[event.discount]) gain += 1;
+            return { card, gain };
+          }).filter((entry) => entry.gain > 0).sort((a, b) => b.gain - a.gain);
+          if (helpful.length) {
+            item("first", en ? `Play "${nameOf(helpful[0].card, "en")}"` : `打出「${nameOf(helpful[0].card, "zh")}」`,
+              en ? `It supplies what "${nameOf(target.card, "en")}" is missing (${short.join(" ")}).` : `它正好补上「${nameOf(target.card, "zh")}」缺的 ${short.join(" ")}。`);
+          }
+          const ability = (turn.abilities || []).find((entry) => entry.kind === "convert" && !entry.used && entry.options.some((option) => short.some((text) => text.startsWith(SYMBOLS[option.to])) && (pool[option.from] || 0) > 0));
+          if (ability) {
+            const option = ability.options.find((candidate) => short.some((text) => text.startsWith(SYMBOLS[candidate.to])) && (pool[candidate.from] || 0) > 0);
+            item("next", en ? `Use "${nameOf(cardById(ability.card), "en")}" to turn ${symLabel(option.from, "en")} into ${symLabel(option.to, "en")}` : `用「${nameOf(cardById(ability.card), "zh")}」把${symLabel(option.from, "zh")}换成${symLabel(option.to, "zh")}`,
+              en ? `That makes "${nameOf(target.card, "en")}" affordable.` : `这样「${nameOf(target.card, "zh")}」就付得起了。`);
+          }
+          if (target.slot.luck) item("next", en ? `Use your three good luck symbols on "${nameOf(target.card, "en")}"` : `用 3 个好运免费拿「${nameOf(target.card, "zh")}」`, en ? "Three good luck symbols replace the whole symbol cost." : "3 个好运可以代替整行符号费用。");
+        }
+        item("option", en ? "Press End Turn." : "点 End Turn 结束回合。", en ? "Unused symbols do not carry over, and the track refills for the next player." : "没用掉的符号不会留到下回合，牌轨会补满给下一位。");
+      }
+      hint.notes.push(...upkeepNotes(view, player, turn, planned));
+      if ((turn.bad_luck || 0) >= 3) {
+        const insurance = (turn.hand_info || []).some((entry) => (cardById(entry.card)?.event || {}).insurance);
+        hint.notes.push(en ? `You hold ${turn.bad_luck} bad luck symbols, so ending the turn costs you one active card${insurance ? " unless you play Life Insurance" : ""}.`
+          : `你有 ${turn.bad_luck} 个厄运，结束回合要弃 1 张生效卡${insurance ? "（除非打出人寿保险）" : ""}。`);
+      }
+      return hint;
+    }
+    return hint;
+  }
+
+  let hintDialog = null;
+  function renderHint() {
+    if (!hintDialog || !view) return;
+    const hint = buildHint(view);
+    const en = lang() === "en";
+    const rankLabel = { first: en ? "Do first" : "优先", next: en ? "Then" : "其次", option: en ? "Optional" : "可选" };
+    hintDialog.querySelector(".cvl-hint-title").textContent = en ? "Hint" : "提示";
+    hintDialog.querySelector(".cvl-hint-close").textContent = en ? "Close" : "关闭";
+    hintDialog.querySelector(".cvl-hint-body").innerHTML = `<p class="cvl-hint-summary">${esc(hint.summary)}</p>`
+      + (hint.items.length ? `<ol class="cvl-hint-list">${hint.items.map((entry) => `<li class="cvl-hint-item cvl-hint-${entry.rank}"><span class="cvl-hint-rank">${esc(rankLabel[entry.rank] || "")}</span><div><strong>${esc(entry.text)}</strong>${entry.why.map((line) => `<p>${esc(line)}</p>`).join("")}</div></li>`).join("")}</ol>` : "")
+      + hint.notes.map((line) => `<p class="cvl-hint-note">${esc(line)}</p>`).join("");
+  }
+
+  function openHint() {
+    if (!view) return;
+    if (!hintDialog) {
+      hintDialog = document.createElement("dialog");
+      hintDialog.className = "cvl-hint-dialog";
+      hintDialog.innerHTML = '<div class="cvl-hint-head"><strong class="cvl-hint-title"></strong><button type="button" class="cvl-hint-close"></button></div><div class="cvl-hint-body"></div>';
+      document.body.append(hintDialog);
+      hintDialog.querySelector(".cvl-hint-close").addEventListener("click", () => hintDialog.close());
+      hintDialog.addEventListener("click", (event) => { if (event.target === hintDialog) hintDialog.close(); });
+    }
+    renderHint();
+    if (!hintDialog.open) hintDialog.showModal();
+  }
+
   function render() {
     if (!view) return;
     const en = lang() === "en";
@@ -784,6 +1203,7 @@
     </div>`;
     const logBox = panel.querySelector(".cvl-log-box");
     if (logBox) logBox.open = Boolean(logOpen);
+    if (hintDialog?.open) renderHint();
     const log = panel.querySelector(".cvl-log");
     if (log) log.scrollTop = logScroll;
   }
@@ -980,10 +1400,11 @@
       explanations: explanations,
       button: explainButton,
       root: () => panel,
-      bypass: ["#cvLifeHelpBtn", "#cvLifeExplainBtn", ".cvl-tooltip"],
+      bypass: ["#cvLifeHelpBtn", "#cvLifeExplainBtn", "#cvLifeHintBtn", ".cvl-tooltip"],
     });
     helpButton.addEventListener("click", () => { cvLifeExplainWidget?.exit(); cvLifeHelpWidget.open(); });
     explainButton.addEventListener("click", () => cvLifeExplainWidget?.toggle());
+    hintButton?.addEventListener("click", () => { cvLifeExplainWidget?.exit(); hideTip(); openHint(); });
   }
 
   window.renderCvLifeGameState = (data) => {
@@ -1009,6 +1430,7 @@
       clearTimeout(pendingTimer);
       cvLifeExplainWidget?.exit();
       hideTip();
+      if (hintDialog?.open) hintDialog.close();
       panel.innerHTML = "";
     }
   };

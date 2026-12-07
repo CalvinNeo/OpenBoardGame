@@ -2,11 +2,12 @@
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
 const base = process.env.ROOM_TEST_URL || 'http://127.0.0.1:8766';
 const output = 'tmp/ticket-to-ride-ui';
 fs.mkdirSync(output, { recursive: true });
-const views = JSON.parse(execFileSync(process.env.PYTHON || 'python3', ['-c', `
+const fixtures = JSON.parse(execFileSync(process.env.PYTHON || 'python3', ['-c', `
 import copy, json
 from game.ticket_to_ride import TicketToRideGame as Game, score_game
 from game.ticket_to_ride_data import CARD_COLORS, LOCOMOTIVE
@@ -15,8 +16,10 @@ def roster(names):
     return [{'player_id': 'p' + str(i), 'name': n, 'seat': i, 'is_bot': False} for i, n in enumerate(names)]
 
 views = {}
+states = {}
 def save(key, state, viewer='p0'):
     views[key] = Game.get_public_view(state, viewer)
+    states[key] = copy.deepcopy(state)
 
 def finish_setup(state):
     for pid in list(state['seat_order']):
@@ -95,6 +98,13 @@ five['current_turn'] = five['seat_order'][0]
 five['players'][five['current_turn']]['hand'] = dict(hand)
 save('five_players', five)
 
+late = copy.deepcopy(rich)
+late['last_round'] = True
+late['phase'] = 'final_round'
+late['final_turns'] = list(late['seat_order'])
+save('final_round', late)
+save('spectator', rich, 'spectator')
+
 europe = Game.init_game({'seed': 'europe-ui', 'map': 'europe'},
                        roster(['Alex', 'Beatrice', 'Celine', 'Dominic']))
 save('europe_setup', europe)
@@ -110,6 +120,10 @@ _, error = Game.apply_action(tunnel, 'p0', {'type': 'claim_route',
     'route': 'paris--zurich--0', 'cards': {'red': 3}})
 assert error is None, error
 save('europe_tunnel', tunnel)
+unaffordable = copy.deepcopy(tunnel)
+unaffordable['players']['p0']['hand'] = dict.fromkeys(list(CARD_COLORS) + [LOCOMOTIVE], 0)
+unaffordable['players']['p0']['hand']['red'] = 3
+save('europe_tunnel_unaffordable', unaffordable)
 _, error = Game.apply_action(tunnel, 'p0', {'type': 'resolve_tunnel', 'cards': {'red': 2}})
 assert error is None, error
 save('europe_tunnel_resolved', tunnel)
@@ -121,8 +135,35 @@ assert error is None, error
 save('europe_station', station)
 score_game(station)
 save('europe_over', station)
-print(json.dumps(views))
+
+blocked = copy.deepcopy(europe)
+blocked['players']['p0']['tickets'] = ['london--berlin']
+blocked['players']['p0']['routes'] = ['amsterdam--london--0', 'frankfurt--essen--0', 'berlin--essen--0']
+blocked['claimed'] = {route: 'p0' for route in blocked['players']['p0']['routes']}
+blocked['claimed']['amsterdam--frankfurt--0'] = 'p1'
+blocked['players']['p1']['routes'] = ['amsterdam--frankfurt--0']
+save('europe_station_needed', blocked)
+print(json.dumps({'views': views, 'states': states}))
 `], { encoding: 'utf8' }));
+const views = fixtures.views;
+const hintSandbox = { window: {} };
+vm.runInNewContext(fs.readFileSync('static/games/ticket_to_ride_hints.js', 'utf8'), hintSandbox);
+const recommendations = Object.entries(views).map(([key, view]) => {
+  const before = JSON.stringify(view);
+  const hints = hintSandbox.window.getTicketToRideHints(view, 'en');
+  assert.equal(JSON.stringify(view), before, `Hints preserve the ${key} view`);
+  for (const item of hints.items) assert.ok(view.legal_actions.includes(item.action.type), `${key}: legal hint`);
+  return { state: fixtures.states[key], player: view.you, actions: hints.items.map(item => item.action) };
+});
+execFileSync(process.env.PYTHON || 'python3', ['-c', `
+import copy, json, sys
+from game.ticket_to_ride import TicketToRideGame as Game
+for fixture in json.load(sys.stdin):
+    for action in fixture['actions']:
+        _, error = Game.apply_action(copy.deepcopy(fixture['state']), fixture['player'], action)
+        assert error is None, (action, error)
+print('All hinted actions pass server validation')
+`], { input: JSON.stringify(recommendations), encoding: 'utf8' });
 
 async function render(page, key) {
   await page.evaluate(view => {
@@ -184,15 +225,16 @@ async function bounds(page, label) {
       const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
       if (overlapX > 1 && overlapY > 1) issues.push(`${firstSelector} overlaps ${secondSelector}`);
     }
-    // Only Reconnect and Help share the panel header: a collapsed Room Control
+    // Reconnect, Hint and Help share the panel header: a collapsed Room Control
     // docks the game's Explain button into its own bar by design.
-    const header = ['#gameReconnectBtn', '#ticketToRideHelpBtn']
+    const header = ['#gameReconnectBtn', '#ticketToRideHintBtn', '#ticketToRideHelpBtn']
       .map(selector => document.querySelector(selector))
       .filter(Boolean)
       .map(node => node.getBoundingClientRect());
     for (let i = 1; i < header.length; i++) {
       if (Math.abs(header[0].top - header[i].top) > 10) issues.push('header buttons wrap');
     }
+    if (header.length === 3 && header[1].right > header[2].left) issues.push('Hint is not left of Help');
     return issues;
   });
   assert.deepEqual(issues, [], label);
@@ -211,13 +253,111 @@ async function bounds(page, label) {
     assert.equal(await page.locator('#ticketToRidePanel').evaluate(node => node.children.length), 0);
     assert.equal(await page.locator('#ticketToRideHeaderActions').evaluate(node => node.children.length), 0);
     assert.equal(await page.locator('script[src*="games/ticket_to_ride.js"]').count(), 0);
+    assert.equal(await page.locator('script[src*="games/ticket_to_ride_hints.js"]').count(), 0);
     await page.evaluate(() => ensureGameAssets('ticket_to_ride'));
     await page.waitForFunction(() => isGameAssetsLoaded('ticket_to_ride'));
     assert.equal(await page.locator('script[src*="games/ticket_to_ride.js"]').count(), 1);
+    assert.equal(await page.locator('script[src*="games/ticket_to_ride_hints.js"]').count(), 1);
+    assert.equal(await page.locator('#ticketToRideHintBtn + #ticketToRideHelpBtn').count(), 1);
     await page.evaluate(() => {
       window.ticketToRideTestActions = [];
       sendAction = action => ticketToRideTestActions.push(action);
     });
+    await page.evaluate(() => {
+      currentGameType = 'ticket_to_ride';
+      setGamePanelVisibility('ticket_to_ride');
+      setRoomControlsCollapsed(true);
+    });
+    await clickClear(page, '#ticketToRideHintBtn');
+    assert.equal(await page.locator('#ticketToRideHintBody .ttr-hint-item').count(), 0);
+    await page.locator('#ticketToRideHintClose').click();
+
+    for (const width of [320, 390, 1024, 1440]) {
+      await page.setViewportSize({ width, height: width < 500 ? 844 : 1000 });
+      await page.evaluate(() => obgHelpSetLang('zh'));
+      for (const key of ['setup', 'claim', 'drawing', 'waiting', 'europe_setup', 'europe_turn', 'europe_tunnel',
+        'europe_tunnel_unaffordable', 'europe_station_needed', 'final_round', 'over', 'spectator']) {
+        await render(page, key);
+        const before = await page.evaluate(() => JSON.stringify(currentTicketToRideView));
+        const actionCount = await page.evaluate(() => ticketToRideTestActions.length);
+        await clickClear(page, '#ticketToRideHintBtn');
+        await page.waitForSelector('#ticketToRideHintDialog[open]');
+        assert.equal(await page.locator('#ticketToRideHintBtn').getAttribute('aria-expanded'), 'true');
+        await bounds(page, `${width}px ${key} Hint`);
+        const items = await page.locator('#ticketToRideHintBody .ttr-hint-item').evaluateAll(nodes => nodes.map(node => ({
+          type: node.dataset.hintType,
+          priority: node.querySelector('.ttr-hint-priority').textContent,
+          reasons: node.querySelectorAll('.ttr-hint-content p').length,
+        })));
+        for (const [index, item] of items.entries()) {
+          assert.ok(views[key].legal_actions.includes(item.type), `${key}: no unavailable hint`);
+          assert.equal(item.priority, String(index + 1));
+          assert.ok(item.reasons > 0);
+        }
+        if (['waiting', 'over', 'spectator'].includes(key)) assert.equal(items.length, 0);
+        if (key === 'europe_station_needed') assert.ok(items.some(item => item.type === 'build_station'));
+        if (key === 'europe_tunnel_unaffordable') assert.deepEqual(items.map(item => item.type), ['abandon_tunnel']);
+        if (key === 'claim' || key === 'europe_station_needed') {
+          await page.screenshot({ path: `${output}/hint-${key}-${width}.png`, fullPage: true });
+        }
+        assert.equal(await page.evaluate(() => JSON.stringify(currentTicketToRideView)), before);
+        assert.equal(await page.evaluate(() => ticketToRideTestActions.length), actionCount);
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('#ticketToRideHintDialog[open]', { state: 'detached' });
+        assert.equal(await page.locator('#ticketToRideHintBtn').getAttribute('aria-expanded'), 'false');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'ticketToRideHintBtn');
+      }
+    }
+
+    await render(page, 'claim');
+    await clickClear(page, '#ticketToRideHintBtn');
+    await page.locator('#ticketToRideHintDialog [data-ttr-hint-lang="en"]').click();
+    assert.match(await page.locator('#ticketToRideHintBody').innerText(), /It is your turn/);
+    await page.locator('#ticketToRideHintDialog [data-ttr-hint-lang="zh"]').click();
+    assert.match(await page.locator('#ticketToRideHintBody').innerText(), /轮到你/);
+    await render(page, 'waiting');
+    assert.equal(await page.locator('#ticketToRideHintDialog').evaluate(dialog => dialog.open), true);
+    assert.equal(await page.locator('#ticketToRideHintBody .ttr-hint-item').count(), 0);
+    await render(page, 'europe_tunnel_unaffordable');
+    assert.equal(await page.locator('#ticketToRideHintBody .ttr-hint-item').getAttribute('data-hint-type'), 'abandon_tunnel');
+    await page.locator('#ticketToRideHintClose').click();
+    await page.locator('#ticketToRideHintBtn').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#ticketToRideHintDialog[open]');
+    await page.mouse.click(2, 2);
+    assert.equal(await page.locator('#ticketToRideHintDialog').evaluate(dialog => dialog.open), false);
+    await clickClear(page, '#ticketToRideHintBtn');
+    await page.evaluate(() => showTicketToRideHeaderActions(false));
+    assert.equal(await page.locator('#ticketToRideHintDialog').evaluate(dialog => dialog.open), false);
+    await render(page, 'claim');
+    await clickClear(page, '#ticketToRideExplainBtn');
+    assert.equal(await page.evaluate(() => document.body.classList.contains('obg-explaining')), true);
+    await clickClear(page, '#ticketToRideHintBtn');
+    assert.equal(await page.evaluate(() => document.body.classList.contains('obg-explaining')), false);
+    await page.locator('#ticketToRideHintClose').click();
+    await clickClear(page, '#ticketToRideHintBtn');
+    await page.evaluate(() => socket.disconnect());
+    await page.waitForFunction(() => !socket.connected);
+    assert.match(await page.locator('#ticketToRideHintBody .ttr-hint-notice').innerText(), /断开/);
+    await page.locator('#ticketToRideHintClose').click();
+    await page.evaluate(() => socket.connect());
+    await page.waitForFunction(() => socket.connected);
+    await render(page, 'europe_tunnel');
+    await clickClear(page, '#ticketToRideHintBtn');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#ticketToRideRouteOverlay').isVisible(), true,
+      'closing Hint does not dismiss the tunnel payment');
+    await page.setViewportSize({ width: 390, height: 420 });
+    await render(page, 'europe_station_needed');
+    await clickClear(page, '#ticketToRideHintBtn');
+    const hintBody = page.locator('#ticketToRideHintBody');
+    assert.ok(await hintBody.evaluate(element => element.scrollHeight > element.clientHeight), 'long hints scroll internally');
+    const headingTop = await page.locator('.ttr-hint-heading').evaluate(element => element.getBoundingClientRect().top);
+    await hintBody.evaluate(element => { element.scrollTop = element.scrollHeight; });
+    assert.equal(await page.locator('.ttr-hint-heading').evaluate(element => element.getBoundingClientRect().top), headingTop);
+    await page.screenshot({ path: `${output}/hint-short-390.png`, fullPage: true });
+    await page.keyboard.press('Escape');
+    await render(page, 'claim');
 
     for (const width of [320, 390, 1024, 1440]) {
       await page.setViewportSize({ width, height: width < 500 ? 844 : 1000 });
@@ -447,8 +587,28 @@ async function bounds(page, label) {
     // Touch drag on the map must not scroll the page or select a route.
     await page.setViewportSize({ width: 390, height: 844 });
     await render(page, 'claim');
-    const mapBox = await page.locator('#ticketToRideMap').boundingBox();
     const session = await page.context().newCDPSession(page);
+    const hintBeforeTouch = await page.evaluate(() => ({
+      revision: currentTicketToRideView.revision,
+      actions: ticketToRideTestActions.length,
+    }));
+    const hintTarget = await page.locator('#ticketToRideHintBtn').boundingBox();
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{
+      x: hintTarget.x + hintTarget.width / 2, y: hintTarget.y + hintTarget.height / 2,
+    }] });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForSelector('#ticketToRideHintDialog[open]');
+    const closeTarget = await page.locator('#ticketToRideHintClose').boundingBox();
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{
+      x: closeTarget.x + closeTarget.width / 2, y: closeTarget.y + closeTarget.height / 2,
+    }] });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForFunction(() => !document.getElementById('ticketToRideHintDialog').open);
+    assert.deepEqual(await page.evaluate(() => ({
+      revision: currentTicketToRideView.revision,
+      actions: ticketToRideTestActions.length,
+    })), hintBeforeTouch, 'touching Hint and Close never plays an action');
+    const mapBox = await page.locator('#ticketToRideMap').boundingBox();
     const startY = mapBox.y + mapBox.height / 2;
     await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: mapBox.x + mapBox.width / 2, y: startY }] });
     for (const distance of [20, 45, 70, 95]) {

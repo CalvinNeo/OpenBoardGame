@@ -4,6 +4,7 @@
     const panel = document.getElementById("lasVegasPanel");
     const content = document.getElementById("lasVegasContent");
     const header = document.getElementById("lasVegasHeaderActions");
+    const hintButton = document.getElementById("lasVegasHintBtn");
     const helpButton = document.getElementById("lasVegasHelpBtn");
     const explainButton = document.getElementById("lasVegasExplainBtn");
     const dialog = document.getElementById("lasVegasDialog");
@@ -12,7 +13,7 @@
     const setup = document.getElementById("lasVegasConfigBox");
     const neutralCheckbox = document.getElementById("lasVegasNeutralDice");
     const editionSelect = document.getElementById("lasVegasEdition");
-    if (!panel || !content || !header || !helpButton || !explainButton || !dialog) return;
+    if (!panel || !content || !header || !hintButton || !helpButton || !explainButton || !dialog) return;
 
     const explanations = {
         edition: "Classic 是 2012 基础版：4 轮、8 小骰。Royale 是豪华版：3 轮、7 小骰加 1 大骰、筹码，以及每轮随机分配到 1–3 号赌场的三块小游戏板。",
@@ -139,13 +140,42 @@
 
     function openDialog(title, html) {
         hideTip();
-        dialog.classList.remove("lv-dialog-help");
+        dialog.classList.remove("lv-dialog-help", "lv-dialog-hint");
+        hintButton.setAttribute("aria-expanded", "false");
         dialog.querySelector(".lv-dialog-heading .lv-help-languages")?.remove();
         if (!dialog.open) returnFocus = document.activeElement;
         document.getElementById("lasVegasDialogTitle").textContent = title;
         document.getElementById("lasVegasDialogBody").innerHTML = html;
         if (!dialog.open) dialog.showModal();
         closeButton.focus();
+    }
+
+    function renderHint() {
+        const hint = window.lasVegasHintTools.build(view, {language: helpLanguage, pending});
+        const english = helpLanguage === "en";
+        const item = advice => `<li class="lv-hint-item" data-lv-hint-priority="${advice.priority}" data-lv-hint-action="${esc(advice.action?.type || "")}" data-lv-hint-face="${advice.action?.face || ""}"><h3><span>${english ? "Priority" : "优先级"} ${advice.priority}</span>${esc(advice.title)}</h3><ul>${advice.reasons.map(reason => `<li>${esc(reason)}</li>`).join("")}</ul></li>`;
+        const body = document.getElementById("lasVegasDialogBody");
+        const scroll = body.scrollTop;
+        const expanded = body.querySelector(".lv-hint-more")?.open;
+        body.innerHTML = `<p class="lv-hint-summary">${esc(hint.summary)}</p><ol class="lv-hint-list">${hint.items.slice(0, 3).map(item).join("")}</ol>${hint.items.length > 3 ? `<details class="lv-hint-more" ${expanded ? "open" : ""}><summary>${english ? "Other legal choices" : "其他合法选择"} (${hint.items.length - 3})</summary><ol class="lv-hint-list">${hint.items.slice(3).map(item).join("")}</ol></details>` : ""}<p class="lv-hint-caveat">${esc(hint.caveat)}</p>`;
+        body.lang = helpLanguage === "en" ? "en" : "zh-CN";
+        body.scrollTop = scroll;
+    }
+
+    function openHint() {
+        setExplain(false);
+        helpLanguage = typeof obgHelpLang === "function" ? obgHelpLang() : helpLanguage;
+        openDialog("Hint", "");
+        dialog.classList.add("lv-dialog-hint");
+        document.getElementById("lasVegasDialogBody").scrollTop = 0;
+        const languages = document.createElement("div");
+        languages.className = "lv-help-languages";
+        languages.setAttribute("role", "group");
+        languages.setAttribute("aria-label", "Language");
+        languages.innerHTML = ["zh", "en"].map(language => `<button type="button" data-lv-hint-language="${language}" aria-pressed="${language === helpLanguage}">${language === "zh" ? "中" : "英"}</button>`).join("");
+        dialog.querySelector(".lv-dialog-heading").insertBefore(languages, closeButton);
+        hintButton.setAttribute("aria-expanded", "true");
+        renderHint();
     }
 
     function helpRulesZh() {
@@ -198,6 +228,7 @@
                 text("先 Roll Dice，再点选赌场左上角的彩色骰子，最后在赌场内 Place Dice 确认。×N 表示本次实体骰数，大骰另标两点实力。点击空白或按 Esc 取消尚未提交的选择。小游戏在对应赌场内完成，秘密选择只向操作者展示。长姓名以颜色和前缀显示，悬停或轻点可看全名。", "Use Roll Dice, select a colored die at its casino and confirm there with Place Dice. ×N shows physical dice to place, while Biggy is marked with strength two. Click empty space or press Esc to cancel an unsubmitted selection. Resolve bonus choices inside their casino. Secret choices are visible only to their actor. Long names retain their color and prefix. Hover or tap to read the full name."),
                 text(royale() ? "轮末按玩家列出赌场(🎰)奖金、小游戏奖励(🎁)、罚金(💸)及 Pass 的筹码(💰)消耗，同一来源多次收支合并。合计为本轮净增，不含开轮发放的 2 枚筹码。旧存档缺少的来源标为未细分收支。自己的条目有浅色背景。" : "轮末按玩家列出每个获奖赌场(🎰)及奖金(💵)，没有获奖也会明确显示。合计为本轮收入，自己的条目有浅色背景。", royale() ? "Round payouts list each player's casino (🎰) winnings, bonus rewards (🎁), fines (💸) and chips (💰) spent on Pass. Repeated payments from one source are grouped. Their sum is the net change, excluding the two chips granted at round start. Missing details in older saves are marked as unitemized. Your row has a light background." : "Round payouts list each player's winning casinos (🎰) and banknotes (💵), or explicitly show no winnings. Their sum is the round income. Your row has a light background."),
                 text("Help 可切换中英文与章节。Explain 后点选虚线元素查看解释，禁用按钮也支持，查看后自动退出，也可按 Esc 退出。悬停或聚焦信息显示说明，手机轻点提示在 3 秒后关闭，滑动不会触发解释。Esc 或点击弹窗外侧关闭弹窗。Activity 可展开并独立滚动。", "Help provides language and chapter switches. Explain highlights described elements, including disabled buttons, and exits after an explanation or Esc. Hover or focus information for a tooltip. Phone taps show it for three seconds and scrolling never opens an explanation. Esc or the backdrop closes dialogs. Expand Activity to read its independently scrollable public log."),
+                text("Hint 位于问号左侧，按当前合法行动列出优先级和理由，比较奖金、平手风险、骰子成本和小游戏。建议只用你可见的信息，不会自动行动。未揭晓的秘密不能推断，排名也不是保证收益。", "Hint sits to the left of Help. It ranks current legal actions with reasons about payouts, tie risk, dice cost and bonus games. Advice uses only information visible to you and never acts automatically. Unrevealed secrets cannot be inferred, and rankings are not guaranteed winnings."),
                 ...(royale() ? [text("线上边界：若只掷出封锁点数，可免费跳过并保留骰子。小游戏奖金不受实体钞票数量限制。罚金找零保留为现金，不会变成可用于 Pass 的筹码。", "Digital conventions: if every rolled die matches the closed casino, a free pass preserves those dice. Bonus awards are not limited by physical note supply. Fine change remains cash and never becomes spendable pass chips.")] : [])
             ])}
         };
@@ -213,13 +244,7 @@
         const counts = {...casino.dice};
         counts[view.you] = (counts[view.you] || 0) + (royale() ? sum(view.roll_pieces.filter(d => d.face === selected).map(d => d.big ? 2 : 1)) : view.roll.own.filter(face => face === selected).length);
         const neutral = casino.neutral_dice + view.roll.neutral.filter(face => face === selected).length;
-        const participants = Object.entries(counts).filter(([, count]) => count > 0);
-        if (neutral > 0) participants.push(["__neutral__", neutral]);
-        if (casino.gray_dice > 0) participants.push(["__gray__", casino.gray_dice]);
-        const ties = participants.filter(([, count]) => participants.filter(([, other]) => count === other).length > 1).map(([id]) => id);
-        const ranked = participants.filter(([id]) => !ties.includes(id)).sort((a, b) => b[1] - a[1]);
-        const notes = casino.banknotes.slice().sort((a, b) => b - a);
-        return {...casino, dice: counts, neutral_dice: neutral, tied_players: ties, payouts: ranked.slice(0, notes.length).map(([id, count], index) => ({player_id: id, dice: count, amount: notes[index]}))};
+        return window.lasVegasHintTools.rankCasino(casino, counts, neutral);
     }
 
     function renderCasino(original) {
@@ -383,6 +408,7 @@
             <div class="lv-status" role="status" aria-live="polite"><span>${esc(statusText())}</span>${info(view.phase === "round_end" || view.game_over || view.payouts_complete ? "Payouts" : "Preview", "payout")}${renderControls()}</div>
             ${renderPlayers()}${renderFinal()}${renderReview()}<section class="lv-board" aria-label="Casinos"><div class="lv-casinos">${view.casinos.map(renderCasino).join("")}</div></section><div class="lv-auxiliary">${renderWallet()}<details class="lv-log-box" ${logOpen ? "open" : ""}><summary data-lv-explain="log">Activity <small>${view.log.length}</small></summary><div class="lv-log">${view.log.slice().reverse().map(entry => `<p>${typeof entry === "string" ? esc(entry) : `${entry.round ? `<small>${info(`R${entry.round}`, "round", `R 表示 Round：这条记录发生在第 ${entry.round} 轮。整场共 ${view.total_rounds} 轮。`)}</small>` : ""}<span>${esc(entry.text || entry.message || "")}</span>`}</p>`).join("") || '<p class="lv-muted">No activity yet.</p>'}</div></details></div></div>`;
         content.querySelector(".lv-log").scrollTop = scroll;
+        if (dialog.open && dialog.classList.contains("lv-dialog-hint")) renderHint();
     }
 
     function submit(action) {
@@ -447,7 +473,7 @@
 
     document.addEventListener("pointerdown", event => {
         suppressUntil = 0;
-        if (!explaining || event.target.closest("#lasVegasHelpBtn, #lasVegasExplainBtn, #lasVegasDialog")) return;
+        if (!explaining || event.target.closest("#lasVegasHintBtn, #lasVegasHelpBtn, #lasVegasExplainBtn, #lasVegasDialog")) return;
         if (!event.isPrimary || event.button !== 0) return;
         explainGesture = {id: event.pointerId, x: event.clientX, y: event.clientY, moved: false};
         event.stopPropagation();
@@ -467,7 +493,7 @@
         if (performance.now() < suppressUntil) {
             suppressUntil = 0; event.preventDefault(); event.stopImmediatePropagation(); return;
         }
-        if (!explaining || event.target.closest("#lasVegasHelpBtn, #lasVegasExplainBtn, #lasVegasDialog")) return;
+        if (!explaining || event.target.closest("#lasVegasHintBtn, #lasVegasHelpBtn, #lasVegasExplainBtn, #lasVegasDialog")) return;
         explainAt(event);
     }, true);
     document.addEventListener("click", event => {
@@ -491,10 +517,19 @@
         setExplain(false); hideTip();
         if (!dialog.open && selected !== null && !pending) { selected = null; render(); }
     });
+    hintButton.addEventListener("click", openHint);
     helpButton.addEventListener("click", openHelp);
     explainButton.addEventListener("click", () => setExplain(!explaining));
     closeButton.addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", event => {
+        const hintLanguage = event.target.closest("[data-lv-hint-language]");
+        if (hintLanguage) {
+            helpLanguage = hintLanguage.dataset.lvHintLanguage;
+            if (typeof obgHelpSetLang === "function") obgHelpSetLang(helpLanguage);
+            dialog.querySelectorAll("[data-lv-hint-language]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.lvHintLanguage === helpLanguage)));
+            renderHint();
+            return;
+        }
         const language = event.target.closest("[data-lv-language]");
         const tab = event.target.closest("[data-lv-help-tab]");
         if (language || tab) {
@@ -511,7 +546,11 @@
         const rect = dialog.getBoundingClientRect();
         if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
     });
-    dialog.addEventListener("close", () => { if (returnFocus?.isConnected) returnFocus.focus({preventScroll: true}); });
+    dialog.addEventListener("close", () => {
+        hintButton.setAttribute("aria-expanded", "false");
+        document.getElementById("lasVegasDialogBody").removeAttribute("lang");
+        if (returnFocus?.isConnected) returnFocus.focus({preventScroll: true});
+    });
     window.addEventListener("resize", hideTip);
     window.addEventListener("blur", hideTip);
     document.addEventListener("scroll", hideTip, true);
@@ -536,6 +575,7 @@
         if (lobby) {
             view = null; selected = null; signature = null; content.innerHTML = "";
             pending = false; clearTimeout(pendingTimer);
+            if (dialog.open && dialog.classList.contains("lv-dialog-hint")) renderHint();
         }
         const nextConfigSignature = JSON.stringify([state.room_id, state.game_config?.edition, !!state.game_config?.neutral_dice]);
         if (configSignature !== nextConfigSignature) {

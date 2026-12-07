@@ -18,6 +18,43 @@ async function checkLayout(page, label) {
     return element.scrollWidth > element.clientWidth + 2 && !/auto|scroll/.test(getComputedStyle(element).overflowX);
   }).map(element => element.className || element.tagName));
   assert.deepEqual(overflow, [], `${label}: content overflow`);
+  const compact = await page.locator('#takeTimePanel').evaluate(panel => {
+    const selection = panel.querySelector('.take-time-selection, .take-time-hand-status');
+    const heading = panel.querySelector('.take-time-action-box > h3');
+    if (panel.clientWidth > 480 || !selection || !heading) return null;
+    const title = heading.getBoundingClientRect();
+    const status = selection.getBoundingClientRect();
+    const hand = panel.querySelector('.take-time-action-box').getBoundingClientRect();
+    const board = panel.querySelector('.take-time-board-area').getBoundingClientRect();
+    return {
+      captionSameRow: title.top < status.bottom && status.top < title.bottom && title.right <= status.left,
+      boardBeforeHand: board.bottom <= hand.top,
+      countInHeading: [...panel.querySelectorAll('.take-time-count')].every(count => count.closest('.take-time-sector-heading')),
+      usableCards: [...panel.querySelectorAll('.take-time-card')].every(card => card.clientWidth >= 44 && card.clientHeight >= 60),
+      usableSegments: [...panel.querySelectorAll('.take-time-sector')].every(segment => segment.clientHeight >= 44)
+    };
+  });
+  if (compact) assert.deepEqual(compact, { captionSameRow: true, boardBeforeHand: true, countInHeading: true, usableCards: true, usableSegments: true }, `${label}: compact mobile layout`);
+}
+
+async function checkCompactPlacement(page) {
+  const cardId = await page.locator('.take-time-card:not(:disabled)').first().getAttribute('data-card');
+  const segment = page.locator('[data-tt-action="sector"]:not(:disabled)').first();
+  const segmentId = await segment.getAttribute('data-segment');
+  await page.locator(`[data-card="${cardId}"]`).tap();
+  await page.locator(`[data-segment="${segmentId}"][data-tt-action="sector"]`).tap();
+  assert.equal(await page.locator('.take-time-card.selected').count(), 1);
+  assert.equal(await page.locator('.take-time-sector.selected').count(), 1);
+  assert.equal(await page.locator('[data-tt-action="down"]').isEnabled(), true);
+  await checkLayout(page, 'mobile selected card and segment');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.take-time-card.selected, .take-time-sector.selected').count(), 0);
+  assert.equal(await page.locator('[data-tt-action="down"]').isDisabled(), true);
+  await page.locator(`[data-card="${cardId}"]`).tap();
+  await page.locator(`[data-segment="${segmentId}"][data-tt-action="sector"]`).tap();
+  await page.locator('[data-tt-action="down"]').tap();
+  await page.waitForFunction(() => lastGameStatePayload.view.placed_count === 1);
+  assert.equal(await page.locator('.take-time-card.selected, .take-time-sector.selected').count(), 0);
 }
 
 async function checkHelpLayout(page, label) {
@@ -168,6 +205,13 @@ async function checkLevelHelpCatalog(page, other) {
     await page.waitForFunction(() => lastGameStatePayload.view.clock.id === 'official_10_4');
     for (const participant of [page, other]) await participant.locator('[data-tt-action="ready"]').click();
     await page.waitForFunction(() => lastGameStatePayload.view.phase === 'placement');
+    for (const width of [320, 390, 1024, 1440]) {
+      await page.setViewportSize({ width, height: width < 400 ? 844 : 1000 });
+      await checkLayout(page, `placement ${width}`);
+      await page.screenshot({ path: `${output}/placement-${width}.png`, fullPage: true });
+    }
+    await checkCompactPlacement(other);
+    await page.waitForFunction(() => lastGameStatePayload.view.placed_count === 1);
     await page.locator('#takeTimeClocksBtn').click();
     assert.equal(await page.locator('#takeTimeDialog [data-tt-clock]:not(:disabled)').count(), 0);
     await page.keyboard.press('Escape');
@@ -176,7 +220,7 @@ async function checkLevelHelpCatalog(page, other) {
     await page.locator('.obg-help-content').evaluate(content => { content.scrollTop = 160; });
     const helpScroll = await page.locator('.obg-help-content').evaluate(content => content.scrollTop);
     const aliceId = await page.evaluate(() => playerId);
-    for (let turn = 0; turn < 12; turn += 1) {
+    for (let turn = 1; turn < 12; turn += 1) {
       const current = await page.evaluate(() => lastGameStatePayload.view.current_turn);
       const participant = !current || current === aliceId ? page : other;
       await participant.waitForFunction(() => lastGameStatePayload.view.legal_actions.includes('place'));
@@ -210,6 +254,10 @@ async function checkLevelHelpCatalog(page, other) {
         for (const [name, view] of Object.entries(fixtures)) {
           await page.evaluate(({ name, view }) => renderTakeTimeGameState({ room_id: 'layout', state_version: name, view }), { name, view });
           await checkLayout(page, `${width} ${name}`);
+          if (width < 400 && name === 'awakening_1-placement') {
+            const coreHeight = await page.locator('#takeTimePanel').evaluate(panel => panel.querySelector('.take-time-action-box').getBoundingClientRect().bottom - panel.getBoundingClientRect().top);
+            assert.ok(coreHeight < 610, `${width}: clock and hand stay compact (${coreHeight}px)`);
+          }
         }
       }
       await page.locator('#takeTimeHelpBtn').click();
@@ -230,6 +278,7 @@ async function checkLevelHelpCatalog(page, other) {
     await page.evaluate(() => clearTakeTimeState());
     assert.equal(await page.locator('[data-obg-help-game="take_time"]').evaluate(dialog => dialog.open), false);
     await page.locator('#takeTimeHelpBtn').click();
+    await page.locator('[data-obg-help-tab="current_level"]').click();
     assert.match(await page.locator('.obg-help-body').innerText(), /Choose a clock in Levels first/);
     await page.keyboard.press('Escape');
     assert.deepEqual(errors, []);

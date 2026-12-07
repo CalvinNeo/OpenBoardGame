@@ -7020,3 +7020,12 @@ register_game(GameDefinition(
     action_schema=SKY_TEAM_ACTION_SCHEMA, config_schema=SKY_TEAM_CONFIG_SCHEMA,
     module=SkyTeamGame, serialize=SkyTeamGame.serialize, deserialize=SkyTeamGame.deserialize,
 ))
+
+from game.ctrl import CtrlGame, ACTION_SCHEMA as CTRL_ACTION_SCHEMA, CONFIG_SCHEMA as CTRL_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=CtrlGame.game_id, name="Ctrl", name_zh="卡卡立方",
+    min_players=CtrlGame.min_players, max_players=CtrlGame.max_players, turn_mode="turn",
+    action_schema=CTRL_ACTION_SCHEMA, config_schema=CTRL_CONFIG_SCHEMA,
+    module=CtrlGame, serialize=CtrlGame.serialize, deserialize=CtrlGame.deserialize,
+))

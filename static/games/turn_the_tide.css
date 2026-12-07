@@ -21,6 +21,8 @@
 }
 #turnTheTideHeaderActions { display: flex; flex-wrap: nowrap; gap: 5px; }
 #turnTheTideHeaderActions button { white-space: nowrap; }
+#turnTheTideHintBtn { min-height: 36px; padding: 0 10px; font-size: 12px; font-weight: 700; }
+.ttt-hint-note { font-size: 12px; opacity: .82; }
 .ttt-config-label { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .ttt-config-label input { width: 16px; height: 16px; margin: 0; flex: 0 0 auto; }
 

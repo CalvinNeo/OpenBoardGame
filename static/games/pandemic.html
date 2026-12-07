@@ -1,4 +1,5 @@
 <template data-game-target="pandemicHeaderActions" data-game-mode="contents">
+  <button id="pandemicHintBtn" type="button">Hint</button>
   <button id="pandemicHelpBtn" type="button">Help</button>
   <button id="pandemicExplainBtn" type="button" aria-pressed="false">Explain</button>
 </template>
@@ -21,6 +22,7 @@
   </div>
   <div id="pandemicTable" class="pd-table hidden">
     <div id="pandemicStatus" class="pd-status" role="status" aria-live="polite"></div>
+    <div id="pandemicHintDock" class="pd-hint-dock hidden"></div>
     <div id="pandemicMapWrap" class="pd-mapwrap">
       <svg id="pandemicMap" class="pd-map" viewBox="0 0 1000 387" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map with 48 connected cities"></svg>
       <div class="pd-map-tools" role="group" aria-label="Map zoom">
@@ -29,7 +31,7 @@
         <button id="pandemicFit" type="button" data-pd-explain="fit">Fit</button>
         <button id="pandemicOrigin" type="button" data-pd-explain="origin">1:1</button>
       </div>
-      <div id="pandemicHint" class="pd-hint hidden"></div>
+      <div id="pandemicBanner" class="pd-hint hidden"></div>
       <div id="pandemicMenu" class="pd-menu hidden" role="dialog" aria-label="City actions"></div>
     </div>
     <div id="pandemicReviewDock" class="pd-review-dock hidden"></div>
@@ -54,6 +56,13 @@
     </div>
     <div id="pandemicReviewBody" class="pd-dialog-body"></div>
     <div id="pandemicReviewActions" class="pd-dialog-actions"></div>
+  </dialog>
+  <dialog id="pandemicHint" class="pd-dialog" aria-label="Hint">
+    <div class="pd-dialog-head">
+      <strong id="pandemicHintTitle">💡 Hint · 提示</strong>
+      <button id="pandemicHintClose" type="button">View board · 查看版图</button>
+    </div>
+    <div id="pandemicHintBody" class="pd-dialog-body"></div>
   </dialog>
   <dialog id="pandemicEvent" class="pd-dialog" aria-label="Event card">
     <div class="pd-dialog-head">

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 
 const base = process.env.ROOM_TEST_URL || 'http://127.0.0.1:8792';
-const output = 'tmp/flower-fields/browser';
+const output = 'tmp/flower-fields/hints';
 const fixtures = JSON.parse(execFileSync(process.env.PYTHON || 'python3', ['-c', `
 import copy, json
 from unittest.mock import patch
@@ -17,6 +17,9 @@ with patch("game.flower_fields.random.getrandbits", return_value=23):
 state["turn"] = 0
 actor = members[0]["player_id"]
 result = {"turn": Game.get_public_view(state, actor)}
+state["turn"] = 1
+result["waiting"] = Game.get_public_view(state, actor)
+state["turn"] = 0
 def act(kind, **fields):
     error = Game.apply_action(state, actor, {"type": kind, "revision": state["revision"], **fields})[1]
     assert not error, error
@@ -41,6 +44,9 @@ result["poor"] = Game.get_public_view(state, actor)
 state["players"][actor]["reserve"] = 8
 _finish_season(state)
 result["season_review"] = Game.get_public_view(state, actor)
+state["ready"] = [actor]
+result["confirmed"] = Game.get_public_view(state, actor)
+state["ready"] = []
 result["spectator"] = Game.get_public_view(state, "watcher")
 state["season"] = 3
 _finish_season(state)
@@ -61,7 +67,7 @@ print(json.dumps(result))
 async function layout(page, label) {
   const issues = await page.evaluate(() => {
     const bad = [];
-    for (const node of document.querySelectorAll('#flowerFieldsPanel *, dialog[open] *')) {
+    for (const node of document.querySelectorAll('#flowerFieldsPanel *, .game-panel[data-game-theme="flower_fields"] > .panel-header *, dialog[open] *')) {
       if (node instanceof SVGElement || node.closest('svg')) continue;
       const box = node.getBoundingClientRect();
       if (!box.width || !box.height || node.closest('.hidden, dialog:not([open])')) continue;
@@ -70,7 +76,7 @@ async function layout(page, label) {
       if (box.left < -1 || box.right > innerWidth + 1) bad.push(`viewport: ${node.id || node.className}`);
       if (node.clientWidth && node.scrollWidth > node.clientWidth + 2 && !['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowX)) bad.push(`overflow: ${node.id || node.className}`);
     }
-    for (const selector of ['.flower-fields-layout', '.flower-fields-player-tabs', '.flower-fields-market', '.flower-fields-small-market', '.flower-fields-tile-top', '.flower-fields-tile-bottom', '.flower-fields-controls', '.flower-fields-inline', '.flower-fields-score-strip', '.flower-fields-review-colors', '.flower-fields-review header', '.flower-fields-review footer', '.obg-help-head']) {
+    for (const selector of ['.flower-fields-layout', '.flower-fields-player-tabs', '.flower-fields-market', '.flower-fields-small-market', '.flower-fields-tile-top', '.flower-fields-tile-bottom', '.flower-fields-controls', '.flower-fields-inline', '.flower-fields-score-strip', '.flower-fields-review-colors', '.flower-fields-review header', '.flower-fields-review footer', '.flower-fields-hint header', '.flower-fields-hint-buttons', '#flowerFieldsHeaderActions', '.obg-help-head']) {
       for (const container of document.querySelectorAll(selector)) {
         const boxes = [...container.children].map(node => node.getBoundingClientRect()).filter(box => box.width && box.height);
         for (let first = 0; first < boxes.length; first += 1) {
@@ -81,8 +87,9 @@ async function layout(page, label) {
         }
       }
     }
-    const header = ['gameReconnectBtn', 'flowerFieldsHelpBtn'].map(id => document.getElementById(id).getBoundingClientRect());
-    if (Math.abs(header[0].top + header[0].height / 2 - header[1].top - header[1].height / 2) > 3) bad.push('Help/Reconnect wrapping');
+    const header = ['gameReconnectBtn', 'flowerFieldsHelpBtn', 'flowerFieldsHintBtn'].map(id => document.getElementById(id).getBoundingClientRect());
+    if (header.some(box => Math.abs(header[0].top + header[0].height / 2 - box.top - box.height / 2) > 3)) bad.push('Hint/Help/Reconnect wrapping');
+    if (header[2].right > header[1].left) bad.push('Hint must be left of Help');
     return { scroll: document.documentElement.scrollWidth > innerWidth, bad };
   });
   if (issues.scroll || issues.bad.length) await page.screenshot({ path: `${output}/failure-${label}.png`, fullPage: true });
@@ -114,6 +121,13 @@ async function place(page, view) {
     await page.evaluate(() => socket.emit('room:create', { name: 'Garden host', game_type: 'flower_fields' }));
     await page.waitForFunction(() => roomSessionReady && isGameAssetsLoaded('flower_fields'));
     assert.equal(await page.locator('script[src*="/flower_fields.js"]').count(), 1);
+    assert.deepEqual(await page.locator('script[src*="/flower_fields"]').evaluateAll(nodes => nodes.map(node => new URL(node.src).pathname)), ['/static/games/flower_fields_hints.js', '/static/games/flower_fields.js'], 'Hint helper loads once, before its caller');
+    await page.evaluate(() => setRoomControlsCollapsed(true));
+    await page.locator('#flowerFieldsHintBtn').click();
+    await page.locator('[data-flower-fields-hint-lang="en"]').click();
+    assert.match(await page.locator('#flowerFieldsHintBody').innerText(), /Ready up in Room Control/);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#flowerFieldsHintBtn').getAttribute('aria-expanded'), 'false');
     await layout(page, 'lobby-390');
     const room = await page.evaluate(() => roomId);
     const guestContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -234,6 +248,29 @@ async function place(page, view) {
       });
       assert.equal(await page.locator('#flowerFieldsExplainBtn').count(), 1);
       assert.equal(await page.locator('#flowerFieldsExplainBtn').isVisible(), true, 'Collapsed Room Control keeps the real Explain button');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await layout(page, `hint-header-${width}`);
+      await page.screenshot({ path: `${output}/hint-header-${width}.png` });
+      const beforeHint = await page.evaluate(() => ({ actions: window.flowerFieldsTestEmits.length, view: JSON.stringify(lastGameStatePayload.view) }));
+      await page.locator('#flowerFieldsHintBtn').click();
+      assert.equal(await page.locator('#flowerFieldsHintBtn').getAttribute('aria-expanded'), 'true');
+      for (const language of ['zh', 'en']) {
+        await page.locator(`[data-flower-fields-hint-lang="${language}"]`).click();
+        const recommendations = page.locator('[data-flower-fields-hint-kind]');
+        assert.ok(await recommendations.count() >= 1 && await recommendations.count() <= 3);
+        assert.match(await page.locator('.flower-fields-hint-available').innerText(), language === 'zh' ? /当前可做/ : /Available/);
+        assert.match(await recommendations.first().innerText(), /Priority 1/i);
+        assert.ok((await recommendations.first().locator('p').first().innerText()).length > 20, 'Provides a situational reason');
+        await page.locator('#flowerFieldsHintBody').evaluate(node => { node.scrollTop = 0; });
+        await layout(page, `hint-${language}-${width}`);
+        await page.locator('#flowerFieldsHintDialog').screenshot({ path: `${output}/hint-${language}-${width}.png` });
+      }
+      const hintHead = await page.locator('.flower-fields-hint header').boundingBox();
+      await page.locator('#flowerFieldsHintBody').evaluate(node => { node.scrollTop = node.scrollHeight; });
+      assert.equal((await page.locator('.flower-fields-hint header').boundingBox()).y, hintHead.y, 'Hint heading stays fixed while scrolling');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#flowerFieldsHintDialog').isVisible(), false);
+      assert.deepEqual(await page.evaluate(() => ({ actions: window.flowerFieldsTestEmits.length, view: JSON.stringify(lastGameStatePayload.view) })), beforeHint, 'Opening, translating and closing Hint is read-only');
       await page.locator('#flowerFieldsHelpBtn').click();
       const helpHead = await page.locator('.obg-help-head').boundingBox();
       const helpTabs = await page.locator('.obg-help-tabs').boundingBox();
@@ -252,10 +289,57 @@ async function place(page, view) {
       await page.locator('[data-obg-help-game="flower_fields"]').screenshot({ path: `${output}/help-${width}.png` });
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('[data-obg-help-game="flower_fields"]').isVisible(), false);
-      console.log(`PASS ${width}px layouts, review docking, Chinese/English Help`);
+      console.log(`PASS ${width}px layouts, Hint/Help/Reconnect heading, Chinese/English Hint and Help, fixed dialog headings, read-only advice`);
     }
 
     await page.setViewportSize({ width: 390, height: 844 });
+    const hintActions = await page.evaluate(() => window.flowerFieldsTestEmits.length);
+    for (const [state, kind] of [['turn', null], ['poor', null], ['place', 'place'], ['bonus', null], ['waiting', 'waiting'], ['spectator', 'watch'], ['discard', 'discard'], ['season_review', 'review'], ['confirmed', 'review'], ['final_review', 'review'], ['game_over', 'review']]) {
+      await render(state);
+      if (await page.locator('#flowerFieldsReview').isVisible()) await page.keyboard.press('Escape');
+      await page.locator('#flowerFieldsHintBtn').click();
+      await page.locator('[data-flower-fields-hint-lang="en"]').click();
+      if (kind) assert.equal(await page.locator('[data-flower-fields-hint-kind]').first().getAttribute('data-flower-fields-hint-kind'), kind, state);
+      if (state === 'confirmed') assert.equal(await page.locator('[data-flower-fields-hint-kind]').nth(1).getAttribute('data-flower-fields-hint-kind'), 'waiting');
+      if (state === 'final_review') assert.equal(await page.locator('[data-flower-fields-hint-kind]').nth(1).getAttribute('data-flower-fields-hint-kind'), 'confirm_end');
+      if (state === 'game_over') assert.match(await page.locator('#flowerFieldsHintBody').innerText(), /Play Again/);
+      await layout(page, `hint-state-${state}`);
+      await page.locator('[data-flower-fields-hint-close]').click();
+    }
+    await render('place');
+    const hintPosition = fixtures.place.placements[0];
+    await page.locator(`[data-flower-fields-cell="${hintPosition.x},${hintPosition.y}"]`).click();
+    const previewBeforeHint = await page.getByRole('button', { name: 'Place', exact: true }).getAttribute('data-flower-fields-action');
+    await page.locator('#flowerFieldsHintBtn').click();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.getByRole('button', { name: 'Place', exact: true }).getAttribute('data-flower-fields-action'), previewBeforeHint, 'Escape closes only Hint and preserves the pending placement');
+    await page.locator('#flowerFieldsHintBtn').click();
+    await page.mouse.click(2, 2);
+    assert.equal(await page.locator('#flowerFieldsHintDialog').isVisible(), false, 'Backdrop closes Hint');
+    assert.equal(await page.getByRole('button', { name: 'Place', exact: true }).getAttribute('data-flower-fields-action'), previewBeforeHint, 'Backdrop preserves placement');
+    await page.locator('#flowerFieldsExplainBtn').click();
+    await page.locator('#flowerFieldsHintBtn').click();
+    assert.equal(await page.locator('#flowerFieldsHintDialog').isVisible(), true, 'Hint remains available in Explain mode');
+    assert.equal(await page.locator('body').evaluate(node => node.classList.contains('obg-explaining')), false, 'Hint exits Explain mode');
+    await render('waiting');
+    assert.equal(await page.locator('[data-flower-fields-hint-kind="waiting"]').count(), 1, 'Open Hint refreshes when the turn changes');
+    await render('season_review');
+    assert.equal(await page.locator('#flowerFieldsHintDialog').isVisible(), false, 'A new round review takes precedence over Hint');
+    assert.equal(await page.locator('#flowerFieldsReview').isVisible(), true, 'Hint never bypasses the required round pause');
+    await page.keyboard.press('Escape');
+    await render('planted');
+    await page.locator('[data-flower-fields-player]').nth(1).click();
+    await page.locator('#flowerFieldsHintBtn').click();
+    assert.match(await page.locator('.flower-fields-hint-context').innerText(), /Alexandria/, 'Advice is for your garden, not the selected opponent');
+    await page.evaluate(() => socket.disconnect());
+    await page.waitForFunction(() => document.querySelector('[data-flower-fields-hint-kind="reconnect"]'));
+    assert.equal(await page.locator('#flowerFieldsHintDialog').isVisible(), true, 'Disconnect updates the open advice');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => socket.connect());
+    await page.waitForFunction(() => socket.connected && roomSessionReady);
+    assert.equal(await page.evaluate(() => window.flowerFieldsTestEmits.length), hintActions, 'Hint interactions never send a game action');
+    console.log('PASS phase-aware Hint, preview preservation, Escape/Close/backdrop, Explain bypass, live turn/disconnect updates, required reviews and own-garden advice');
+
     await render('place');
     await page.locator('[data-flower-fields-cell="3,4"]').click();
     const previewAction = async () => JSON.parse(await page.getByRole('button', { name: 'Place', exact: true }).getAttribute('data-flower-fields-action'));
@@ -346,11 +430,14 @@ async function place(page, view) {
 
     const cssBefore = await page.locator('.flower-fields-player-tab').first().evaluate(node => getComputedStyle(node).backgroundColor);
     const scriptCount = await page.locator('script[src*="/flower_fields.js"]').count();
+    await page.locator('#flowerFieldsHintBtn').click();
     await page.evaluate(async () => {
       await ensureGameAssets('factory_funner');
       showFlowerFieldsHeaderActions(false);
     });
     assert.equal(await page.locator('#flowerFieldsExplainBtn').isVisible(), false, 'Leaving hides the game header and docked Explain');
+    assert.equal(await page.locator('#flowerFieldsHintBtn').isVisible(), false, 'Leaving hides Hint');
+    assert.equal(await page.locator('#flowerFieldsHintDialog').isVisible(), false, 'Leaving closes Hint');
     await page.evaluate(() => {
       showFlowerFieldsHeaderActions(true);
       syncRoomControlsExplainButton();
@@ -360,6 +447,7 @@ async function place(page, view) {
     assert.equal(await page.locator('script[src*="/flower_fields.js"]').count(), scriptCount);
     await page.evaluate(() => ensureGameAssets('flower_fields'));
     assert.equal(await page.locator('script[src*="/flower_fields.js"]').count(), 1, 'Lazy reload never executes the script twice');
+    assert.equal(await page.locator('script[src*="/flower_fields_hints.js"]').count(), 1, 'Lazy reload never executes the hint helper twice');
     assert.deepEqual(errors, []);
     console.log('PASS centered placement, disabled/dynamic Explain, split bees, pollination, garden tabs, tooltips, touch-scroll separation, RC docking and cross-game lazy reload');
   } finally {

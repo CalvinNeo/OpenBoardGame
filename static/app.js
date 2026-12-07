@@ -247,6 +247,10 @@ function renderGameState(data) {
     // room:state starts the load and replays the latest game:state once ready.
     return;
   }
+  if (gameType === "ctrl") {
+    if (typeof window.renderCtrlGameState === "function") window.renderCtrlGameState(data);
+    return;
+  }
   if (gameType === "flower_fields") {
     if (typeof window.renderFlowerFieldsGameState === "function") window.renderFlowerFieldsGameState(data);
     return;

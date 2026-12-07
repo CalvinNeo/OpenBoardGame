@@ -62,6 +62,12 @@
     let requestTimer = null;
     let tooltipTimer = null;
     let reviewKey = null;
+    let hintData = null;
+    let hintRequest = null;
+    let hintSerial = 0;
+    let hintTimer = null;
+    let hintError = false;
+    let hintLanguage = typeof window.obgHelpLang === "function" ? window.obgHelpLang() : "zh";
     let press = null;
     let moved = false;
     const explanations = {
@@ -78,7 +84,7 @@
     };
     const help = window.obgCreateHelp(HELP);
     const explain = window.obgCreateExplain({ gameId: GAME_ID, attribute: "data-cc-explain", explanations: explanations,
-      root: () => panel, button: byId("ExplainBtn"), bypass: ["#castleComboHelpBtn", "#castleComboExplainBtn", "#castleComboReviewClose"] });
+      root: () => panel, button: byId("ExplainBtn"), bypass: ["#castleComboHintBtn", "#castleComboHelpBtn", "#castleComboExplainBtn", "#castleComboReviewClose", "#castleComboHint"] });
     const me = () => view?.players.find((player) => player.player_id === view.you);
     const member = (playerId) => view?.players.find((player) => player.player_id === playerId);
     const playerName = (playerId) => member(playerId)?.name || "Spectator";
@@ -86,6 +92,61 @@
     const shieldIcon = (key) => view?.shields[key]?.icon || "";
     const tipAttrs = (text) => `data-cc-tip="${escape(text)}" tabindex="0"`;
     const placeIcon = (place) => place === "castle" ? "🏰" : "🏘️";
+
+    function closeHint() {
+      clearTimeout(hintTimer);
+      hintRequest = null;
+      byId("Hint").close();
+    }
+
+    function renderHint() {
+      const body = byId("HintBody");
+      const chinese = hintLanguage === "zh";
+      const local = (text) => text?.[hintLanguage] || text?.en || "";
+      byId("Hint").querySelectorAll("[data-cc-hint-lang]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.ccHintLang === hintLanguage)));
+      if (!view) {
+        body.innerHTML = `<p>${chinese ? "先在 Room Control 准备，至少两人加入后按 Start。开局后这里会按当前局势给出排序建议。" : "Ready up in Room Control and use Start with at least two players. Ranked, position-specific advice appears once the game starts."}</p>`;
+        return;
+      }
+      if (hintRequest) {
+        body.innerHTML = `<p>${chinese ? "正在分析当前可见的市场与阵列…" : "Analyzing the visible markets and tableaus…"}</p>`;
+        return;
+      }
+      if (hintError || !hintData) {
+        body.innerHTML = `<p>${chinese ? "暂时无法获取当前建议，请确认连接后重试。" : "Current advice is unavailable. Check your connection and retry."}</p><button type="button" data-cc-hint-retry>Retry</button>`;
+        return;
+      }
+      body.innerHTML = `<p class="cc-hint-summary">${escape(local(hintData.summary))}</p><ol class="cc-hint-list">${hintData.items.map((item) => `<li class="cc-hint-item"><strong>${escape(local(item.title))}</strong>${item.reasons.map((reason) => `<p>${escape(local(reason))}</p>`).join("")}</li>`).join("")}</ol>${hintData.notes.map((note) => `<p class="cc-hint-note">${escape(local(note))}</p>`).join("")}`;
+    }
+
+    function requestHint() {
+      clearTimeout(hintTimer);
+      hintData = null;
+      hintError = false;
+      hintRequest = null;
+      if (!view) { renderHint(); return; }
+      if (typeof roomSessionReady !== "undefined" && !roomSessionReady) { hintError = true; renderHint(); return; }
+      const request = { id: `castle-combo-hint-${++hintSerial}`, step: view.step, room: activeRoom };
+      hintRequest = request;
+      renderHint();
+      socket.emit("game:preview", { request_id: request.id, action: { type: "hint", step: request.step } });
+      hintTimer = setTimeout(() => {
+        if (hintRequest !== request) return;
+        hintRequest = null;
+        hintError = true;
+        renderHint();
+      }, 8000);
+    }
+
+    function openHint() {
+      help.close();
+      explain.exit();
+      hideTip();
+      const scroll = window.scrollY;
+      if (!byId("Hint").open) byId("Hint").showModal();
+      window.scrollTo(0, scroll);
+      requestHint();
+    }
 
     function conditionFormula(condition) {
       const kind = condition.type;
@@ -285,6 +346,7 @@
 
     function openReview() {
       if (!byId("Review").open) {
+        closeHint();
         hideTip();
         const scroll = window.scrollY;
         byId("Review").showModal();
@@ -363,6 +425,7 @@
       if (typeof currentRoomState !== "undefined" && currentRoomState?.room_id && currentRoomState.room_id !== data.room_id) return;
       const different = !view || activeRoom !== data.room_id || view.you !== data.view.you;
       const next = data.view;
+      const hintChanged = different || view.step !== next.step || JSON.stringify(view.ready) !== JSON.stringify(next.ready);
       if (different || view.step !== next.step) clearSelection();
       if (different) { frame = null; boardPlayer = next.you; reviewKey = null; }
       if (different || view.messenger !== next.messenger || next.stage === "discard") marketTab = next.pending?.effect?.river || next.messenger;
@@ -372,6 +435,7 @@
       clearTimeout(requestTimer);
       hideTip();
       render();
+      if (byId("Hint").open && hintChanged) requestHint();
     }
 
     function resetState() {
@@ -381,6 +445,8 @@
       boardPlayer = null;
       busy = false;
       reviewKey = null;
+      closeHint();
+      hintData = null;
       clearSelection();
       clearTimeout(requestTimer);
       hideTip();
@@ -454,20 +520,50 @@
     panel.addEventListener("pointerover", (event) => { const node = event.target.closest("[data-cc-tip]"); if (event.pointerType === "mouse" && node && !node.closest("button")) showTip(node); });
     panel.addEventListener("pointerout", (event) => { if (event.target.closest("[data-cc-tip]")) hideTip(); });
     panel.addEventListener("focusin", (event) => { if (event.target.matches("[data-cc-tip]")) showTip(event.target); });
-    document.addEventListener("keydown", (event) => { if (event.key === "Escape") { hideTip(); if (view) { clearSelection(); render(); } } });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") { hideTip(); if (byId("Hint").open) return; if (view) { clearSelection(); render(); } } });
     window.addEventListener("scroll", hideTip, true);
     window.addEventListener("resize", hideTip);
     byId("Review").addEventListener("cancel", (event) => { event.preventDefault(); dockReview(); });
     byId("ReviewClose").addEventListener("click", dockReview);
-    byId("HelpBtn").addEventListener("click", () => help.open());
+    byId("HintBtn").addEventListener("click", openHint);
+    byId("HintClose").addEventListener("click", closeHint);
+    byId("Hint").addEventListener("cancel", (event) => { event.preventDefault(); closeHint(); });
+    byId("Hint").addEventListener("click", (event) => {
+      if (event.target === byId("Hint")) { closeHint(); return; }
+      const language = event.target.closest("[data-cc-hint-lang]");
+      if (language) {
+        hintLanguage = language.dataset.ccHintLang;
+        if (typeof window.obgHelpSetLang === "function") window.obgHelpSetLang(hintLanguage);
+        renderHint(); return;
+      }
+      if (event.target.closest("[data-cc-hint-retry]")) requestHint();
+    });
+    byId("HelpBtn").addEventListener("click", () => { closeHint(); help.open(); });
     byId("ExplainBtn").addEventListener("click", () => explain.toggle());
     window.showCastleComboHeaderActions = (visible) => {
       byId("HeaderActions").style.display = visible ? "flex" : "none";
-      if (!visible) { help.close(); explain.exit(); hideTip(); byId("Review").close(); }
+      if (!visible) { closeHint(); help.close(); explain.exit(); hideTip(); byId("Review").close(); }
     };
     window.clearCastleComboState = resetState;
     window.renderCastleComboGameState = renderState;
     socket.on("room:state", syncRoom);
+    document.addEventListener("obg:help-lang", () => {
+      hintLanguage = window.obgHelpLang();
+      if (byId("Hint").open) renderHint();
+    });
+    socket.on("game:preview", (data) => {
+      if (!byId("Hint").open || !hintRequest || data.room_id !== activeRoom || data.request_id !== hintRequest.id) return;
+      if (hintRequest.room !== activeRoom || hintRequest.step !== view?.step) return;
+      clearTimeout(hintTimer);
+      hintRequest = null;
+      if (data.preview?.kind !== "hint" || data.preview.stale || data.preview.step !== view.step || data.preview.stage !== view.stage) {
+        hintError = true;
+      } else {
+        hintError = false;
+        hintData = data.preview;
+      }
+      renderHint();
+    });
     socket.on("system:error", () => { if (busy) { busy = false; clearTimeout(requestTimer); render(); } });
     if (typeof currentRoomState !== "undefined") syncRoom(currentRoomState);
     if (typeof lastGameStatePayload !== "undefined" && typeof currentRoomState !== "undefined" && currentRoomState?.status !== "lobby" && lastGameStatePayload?.room_id === currentRoomState?.room_id) renderState(lastGameStatePayload);

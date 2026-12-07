@@ -1,41 +1,41 @@
 // Game assets are fetched only when entering that game. Keep URLs versioned when assets change.
 const GAME_ASSETS = {
   "cv_life": {
-    "scripts": ["/static/games/cv_life.js?v=5"],
-    "styles": ["/static/games/cv_life.css?v=3"],
-    "markup": "/static/games/cv_life.html?v=1",
+    "scripts": ["/static/games/cv_life.js?v=6"],
+    "styles": ["/static/games/cv_life.css?v=4"],
+    "markup": "/static/games/cv_life.html?v=2",
     "panel": "cvLifePanel",
     "panelTitle": "📄 人生履历",
     "header": "showCvLifeHeaderActions"
   },
   "flower_fields": {
-    "scripts": ["/static/games/flower_fields.js?v=2"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/flower_fields.css?v=2"],
-    "markup": "/static/games/flower_fields.html?v=2",
+    "scripts": ["/static/games/flower_fields_hints.js?v=2", "/static/games/flower_fields.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/flower_fields.css?v=3"],
+    "markup": "/static/games/flower_fields.html?v=3",
     "panel": "flowerFieldsPanel",
     "panelTitle": "🌼 花田筑梦",
     "header": "showFlowerFieldsHeaderActions"
   },
   "castle_combo": {
-    "scripts": ["/static/games/castle_combo.js?v=2"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/castle_combo.css?v=2"],
-    "markup": "/static/games/castle_combo.html?v=2",
+    "scripts": ["/static/games/castle_combo.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/castle_combo.css?v=3"],
+    "markup": "/static/games/castle_combo.html?v=3",
     "panel": "castleComboPanel",
     "panelTitle": "🏰 城堡嘉年华",
     "header": "showCastleComboHeaderActions"
   },
   "pandemic": {
-    "scripts": ["/static/games/pandemic_world.js?v=1", "/static/games/pandemic.js?v=2"],
-    "styles": ["/static/games/pandemic.css?v=2"],
-    "markup": "/static/games/pandemic.html?v=2",
+    "scripts": ["/static/games/pandemic_world.js?v=1", "/static/games/pandemic.js?v=4"],
+    "styles": ["/static/games/pandemic.css?v=4"],
+    "markup": "/static/games/pandemic.html?v=4",
     "panel": "pandemicPanel",
     "panelTitle": "🦠 瘟疫危机",
     "header": "showPandemicHeaderActions"
   },
   "ace_of_spades": {
-    "scripts": ["/static/games/ace_of_spades.js?v=3"],
-    "styles": ["/static/games/ace_of_spades.css?v=3"],
-    "markup": "/static/games/ace_of_spades.html?v=3",
+    "scripts": ["/static/games/ace_of_spades.js?v=4"],
+    "styles": ["/static/games/ace_of_spades.css?v=4"],
+    "markup": "/static/games/ace_of_spades.html?v=4",
     "panel": "aceOfSpadesPanel",
     "panelTitle": "♠️ 黑桃大牌客",
     "header": "showAceOfSpadesHeaderActions"
@@ -251,9 +251,9 @@ const GAME_ASSETS = {
   },
   "skull_king": {
     "panelTitle": "💀 Skull King",
-    "scripts": ["/static/games/skull_king.js?v=4"],
-    "styles": ["/static/games/skull_king.css?v=4"],
-    "markup": "/static/games/skull_king.html?v=4",
+    "scripts": ["/static/games/skull_king_hints.js?v=1", "/static/games/skull_king.js?v=5"],
+    "styles": ["/static/games/skull_king.css?v=5"],
+    "markup": "/static/games/skull_king.html?v=5",
     "panel": "skullKingPanel",
     "header": "showSkullKingHeaderActions"
   },
@@ -286,9 +286,9 @@ const GAME_ASSETS = {
     "header": "showPowerGridHeaderActions"
   },
   "ticket_to_ride": {
-    "scripts": ["/static/games/ticket_to_ride.js?v=14"],
-    "styles": ["/static/games/ticket_to_ride.css?v=11"],
-    "markup": "/static/games/ticket_to_ride.html?v=6",
+    "scripts": ["/static/games/ticket_to_ride_hints.js?v=1", "/static/games/ticket_to_ride.js?v=15"],
+    "styles": ["/static/games/ticket_to_ride.css?v=12"],
+    "markup": "/static/games/ticket_to_ride.html?v=7",
     "panel": "ticketToRidePanel",
     "panelTitle": "🚂 铁路环游",
     "header": "showTicketToRideHeaderActions"
@@ -336,12 +336,20 @@ const GAME_ASSETS = {
     "header": "showDnupHeaderActions"
   },
   "turn_the_tide": {
-    "scripts": ["/static/games/turn_the_tide.js?v=2"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/turn_the_tide.css?v=5"],
-    "markup": "/static/games/turn_the_tide.html?v=1",
+    "scripts": ["/static/games/turn_the_tide.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/turn_the_tide.css?v=6"],
+    "markup": "/static/games/turn_the_tide.html?v=2",
     "panel": "turnTheTidePanel",
     "panelTitle": "🌊 洪水警报",
     "header": "showTurnTheTideHeaderActions"
+  },
+  "ctrl": {
+    "scripts": ["/static/vendor/three.min.js?v=1", "/static/games/ctrl.js?v=2"],
+    "styles": ["/static/games/ctrl.css?v=2"],
+    "markup": "/static/games/ctrl.html?v=2",
+    "panel": "ctrlPanel",
+    "panelTitle": "🎲 卡卡立方 · Ctrl",
+    "header": "showCtrlHeaderActions"
   },
   "orloj": {
     "scripts": [
@@ -391,12 +399,13 @@ const GAME_ASSETS = {
   },
   "las_vegas": {
     "scripts": [
-      "/static/games/las_vegas.js?v=10"
+      "/static/games/las_vegas_hints.js?v=1",
+      "/static/games/las_vegas.js?v=11"
     ],
     "styles": [
-      "/static/las_vegas.css?v=8"
+      "/static/las_vegas.css?v=9"
     ],
-    "markup": "/static/games/las_vegas.html?v=5",
+    "markup": "/static/games/las_vegas.html?v=6",
     "panel": "lasVegasPanel",
     "panelTitle": "🎲 拉斯维加斯",
     "header": "showLasVegasHeaderActions"
@@ -805,14 +814,14 @@ const GAME_ASSETS = {
   },
   "acquire": {
     "scripts": [
-      "/static/games/acquire.js?v=app_v2"
+      "/static/games/acquire.js?v=app_v3"
     ],
     "styles": [],
     "panel": "acquirePanel",
     "panelTitle": "Acquire",
     "header": "showAcquireHeaderActions",
-    "markup": "/static/games/acquire.html?v=2",
-    "styleFragments": "/static/games/acquire.css?v=2"
+    "markup": "/static/games/acquire.html?v=3",
+    "styleFragments": "/static/games/acquire.css?v=3"
   },
   "abraca_what": {
     "scripts": [
@@ -958,9 +967,9 @@ const GAME_ASSETS = {
     "styleFragments": "/static/games/turing_machine.css?v=2"
   },
   "harmonies": {
-    "scripts": ["/static/games/harmonies.js?v=2"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/harmonies.css?v=2"],
-    "markup": "/static/games/harmonies.html?v=1",
+    "scripts": ["/static/games/harmonies_hints.js?v=1", "/static/games/harmonies.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/harmonies.css?v=3"],
+    "markup": "/static/games/harmonies.html?v=2",
     "panel": "harmoniesPanel",
     "panelTitle": "自然和弦 · Harmonies",
     "header": "showHarmoniesHeaderActions"
@@ -1183,10 +1192,10 @@ const GAME_ASSETS = {
   },
   "take_time": {
     "scripts": [
-      "/static/games/take_time.js?v=5"
+      "/static/games/take_time.js?v=6"
     ],
     "styles": [
-      "/static/take_time.css?v=5"
+      "/static/take_time.css?v=6"
     ],
     "panel": "takeTimePanel",
     "panelTitle": "⏳ 时序谜局",
@@ -1564,9 +1573,9 @@ const GAME_ASSETS = {
     "header": "showBalatroHeaderActions"
   },
   "isle_of_cats": {
-    "scripts": ["/static/games/isle_of_cats.js?v=5"],
-    "styles": ["/static/games/isle_of_cats.css?v=2"],
-    "markup": "/static/games/isle_of_cats.html?v=1",
+    "scripts": ["/static/games/isle_of_cats.js?v=11"],
+    "styles": ["/static/games/isle_of_cats.css?v=7"],
+    "markup": "/static/games/isle_of_cats.html?v=2",
     "panel": "isleOfCatsPanel",
     "panelTitle": "🐈 猫岛奇缘 · The Isle of Cats",
     "header": "showIsleOfCatsHeaderActions"

@@ -147,6 +147,7 @@ from game.bag_of_chips import BagOfChipsGame
 from game.werewolf import WerewolfGame
 from game.isle_of_cats import IsleOfCatsGame
 from game.sky_team import SkyTeamGame
+from game.ctrl import CtrlGame
 from game import definitions as _definitions
 
 __all__ = [
@@ -292,6 +293,7 @@ __all__ = [
     "TurnTheTideGame",
     "IsleOfCatsGame",
     "SkyTeamGame",
+    "CtrlGame",
     "WerewolfGame",
     "GameDefinition",
     "Town77Game",

@@ -92,3 +92,25 @@ Help 集中完整规则、特殊牌、计分例子、2 人模式和实现范围�
 - `python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract` 的 13 项测试通过，本次全量 Help 合约不再出现上一轮记录的断言阻断。游戏脚本和浏览器回归的 `node --check`、`node scripts/smoke_load.cjs skull_king`、`git diff --check` 通过。纯 UI 改动不运行游戏逻辑或全项目测试。
 - 通用资源浏览器回归仍在 `tests/game_assets.browser.cjs:50` 被既有首页脚本白名单阻断：断言只允许 `shared.js`，首页已有 `shared_help.js` 与 `shared_effects.js`。未修改无关断言，通用资源失败重试和跨游戏样式顺序未完成本轮验证；骷髅王独立回归已验证自身按需加载与首状态恢复。
 - 本次已检查的布局与交互符合 `DEV_GUIDE.md`，没有新增游戏特例；因上述公共验收缺口，**不宣称全项验收完成**。未实测实体 iOS／Android／Windows、其他浏览器、全部游戏流程或 AI 强度。
+
+## 2026-12-07 按局势排序的 Hint
+
+### 功能与范围
+
+- 在 Help 问号左侧加入文字 Hint，桌面与手机均与 Help、Reconnect 保持同行，空间不足时优先压缩游戏标题。通过现有 `skullKingDialog` 挂载点按需插入独立提示弹窗，避免游戏面板样式影响被 RC 临时挂入弹窗的共享控件。
+- Hint 只读本人手牌、服务端下发的合法行动／合法牌、公开叫墩、当前墩面与公开得分。最多给出三项有序建议，每项同时说明当前目标、出牌理由与风险；不会选牌、锁定叫墩、出牌或代替玩家确认。
+- 叫墩阶段结合人数、王牌和角色牌估计可赢墩数，给出优先值与相邻备选，说明准确得分、偏差罚分及零叫风险。锁定后只提示等待，不推断其他玩家尚未公开的叫墩。
+- 出牌阶段先排除不合法手牌，再按还缺／已达／超过叫墩目标排序。需争墩时优先较小的当前领先牌，目标已达时优先趁仍落后卸掉较强牌；首引使用牌力估计，明确区分当前领先与最终获胜。若每墩都必须赢或准确目标已不可达，会说明原因与止损方向。
+- 提示覆盖跟色、虎女的 Pirate／Escape 身份、全逃跑首张获胜、美人鱼与骷髅王反杀、相同角色先出者胜、当前奖励的条件兑现，以及后续公开仍缺墩的玩家。未知暗牌始终被标为不确定，不把暂时领先或低牌当作必胜／必输。
+- 等待、旁观、逐墩／逐轮／终局确认和已结束状态各有对应提示；已确认者只等待，终局复盘使用全航程基础分与奖励分。断线或行动确认期间展示状态提醒，收到新状态自动更新，保持提示正文滚动位置。
+- 中英文沿用 Help 语言偏好，切换语言不改变选择。弹窗支持 Close、点击遮罩、Escape、Tab／Shift+Tab、焦点恢复；关闭 Hint 不会取消底层已选手牌或叫墩。离房／切换游戏时关闭弹窗并清空内容。规则、后端、房间机器人策略及 AI 标记均不变。
+
+### 验收记录
+
+- 修改文件：`static/games/skull_king.html`、`static/games/skull_king.css`、`static/games/skull_king.js`、新增 `static/games/skull_king_hints.js`、`static/game_assets.js`、`static/index.html`、`tests/skull_king.browser.cjs`、新增 `tests/skull_king_hints.cjs`、本文件。Hint 依赖先于主脚本加载，更新游戏资源与首页清单缓存版本，保留其他游戏、共享文件及既有暂存状态中的并行修改。未引入商业素材、模型或新依赖。
+- `node --test tests/skull_king_hints.cjs` 的 14 项测试通过：叫墩估计与零叫风险、合法牌过滤、需争墩／目标已达／超过目标／目标不可达、虎女双身份、Graybeard、确认阶段、终局累计、双语、输入不变及隐藏信息访问保护。客户端公开墩面胜负判定与服务端 `resolve_trick` 对照 33,306 组组合一致，涵盖王牌、逃跑、相同角色及美人鱼／海盗／骷髅王组合。
+- `tests/skull_king.browser.cjs` 通过真实双会话＋服务端 Bot 的完整一轮、下一轮与重连，覆盖 Hint 懒加载、按钮位置、叫墩锁定前后、各阶段实时更新、断线／请求确认提醒、双语、保留选牌／叫墩、Escape／Close／遮罩、双向键盘焦点循环、触摸打开、正文滚动保持及切换游戏清理。原有虎女、全员确认、Help／Explain、三秒提示和触摸滑动不误选回归保持通过；静态指标触屏检查改用 Playwright 的稳定定位 `tap()`，避免滑动结束后旧坐标误点。
+- Chrome／Playwright 检查 320、390、1024、1440px：游戏标题栏、叫墩与出牌 Hint、中英文、长姓名和各结算阶段，无本游戏内容溢出或页面横向滚动，Hint／Help／Reconnect 同行。四档 Hint 截图及手机／桌面标题栏截图已目视复核，截图保存在忽略目录 `build/skull-king-ui/`。
+- `python3 -m unittest -v tests.test_frontend_style_assets tests.test_help_contract` 运行 16 项、通过 14 项、跳过 2 项；跳过原因是现有猫岛与 Sky Team 使用默认 Explain 属性，与本次修改无关。相关四个 JS／测试文件及资源清单的 `node --check`、两个游戏脚本的 stub smoke、暂存与未暂存差异的 `git diff --check` 通过。未修改后端规则，未运行全量游戏逻辑测试。
+- 通用 `tests/game_assets.browser.cjs:50` 仍被既有首页脚本白名单阻断：只允许 `shared.js`，实际还有 `shared_help.js` 与 `shared_effects.js`。因此未完成通用资源失败重试和跨游戏 CSS 顺序复核；本游戏依赖顺序、懒加载与重连状态已由专项浏览器回归验证。Hint 布局检查只覆盖提示标题栏与正文，不把共享 RC 的 portal 当成本游戏内容；没有修改共享 RC 的既有 28px 折叠栏布局。
+- 本次已检查的布局与交互符合 `DEV_GUIDE.md`，无新增游戏特例；由于公共资源回归阻断和上述合约跳过，**不宣称全项验收完成**。未实测实体 iOS／Android／Windows、其他浏览器、所有游戏流程或建议策略胜率，Hint 明示为可解释启发式而非保证最优行动。

@@ -13,6 +13,10 @@
 }
 .game-panel[data-game-theme="las_vegas"] > .panel-header { flex-wrap: nowrap; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; }
 .game-panel[data-game-theme="las_vegas"] > .panel-header h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-panel[data-game-theme="las_vegas"] .game-panel-title { min-width: 0; flex: 1 1 0; flex-wrap: nowrap; gap: 5px; }
+.game-panel[data-game-theme="las_vegas"] .game-panel-title h2 { flex: 1 1 0; }
+.game-panel[data-game-theme="las_vegas"] .game-reconnect-btn { flex: 0 0 auto; }
+#lasVegasHintBtn { min-height: 32px; font-size: .76rem; }
 .game-panel[data-game-theme="las_vegas"] > .panel-header .panel-header-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
 .game-panel[data-game-theme="las_vegas"] > .panel-header button { color: var(--lv-ink); background: #172e35; border-color: var(--lv-line); white-space: nowrap; padding-inline: 8px; }
 .game-panel[data-game-theme="las_vegas"] > .panel-header button[aria-pressed="true"] { border-color: var(--lv-gold); background: #3d392b; }
@@ -174,6 +178,22 @@
 .lv-dialog-help .lv-help-tabs { gap: 4px; max-height: 76px; overflow-y: auto; }
 .lv-dialog-help .lv-help-tabs button { min-height: 28px; padding: 3px 8px; line-height: 20px; }
 .lv-dialog-help #lasVegasHelpSection { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px 14px; }
+.lv-dialog.lv-dialog-hint[open] { display: flex; flex-direction: column; overflow: hidden; }
+.lv-dialog-hint .lv-dialog-heading { flex: 0 0 auto; gap: 5px; padding: 4px 8px; }
+.lv-dialog-hint .lv-dialog-heading h2 { flex: 1 1 auto; font-size: 1rem; }
+.lv-dialog-hint .lv-dialog-heading button { min-height: 30px; padding: 4px 8px; line-height: 20px; }
+.lv-dialog-hint .lv-help-languages { flex-wrap: nowrap; gap: 4px; margin: 0; }
+.lv-dialog-hint .lv-dialog-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 12px 12px; }
+.lv-hint-summary { color: var(--lv-mint, #86d9bd); }
+.lv-hint-list { list-style: none; margin: 0; padding: 0; }
+.lv-hint-item { padding: 7px 0; border-bottom: 1px solid #3c5057; }
+.lv-hint-item h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; margin: 0 0 4px; font-size: .88rem; line-height: 1.5; }
+.lv-hint-item h3 > span { flex: 0 0 auto; color: #b5c9cc; font-size: .72rem; }
+.lv-hint-item ul { margin: 0; padding-left: 18px; }
+.lv-hint-item li { margin: 3px 0; }
+.lv-hint-more { padding-top: 8px; }
+.lv-hint-more > summary { cursor: pointer; color: #edca79; }
+.lv-hint-caveat { color: #b5c9cc; font-size: .76rem; }
 @media (max-width: 560px) {
     .lv-dialog-help #lasVegasHelpSection { font-size: 15px; }
 }

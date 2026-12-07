@@ -1,0 +1,47 @@
+<template data-game-target="ctrlHeaderActions" data-game-mode="contents">
+  <button id="ctrlHelpBtn" type="button">Help</button>
+  <button id="ctrlExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="ctrlPanel" data-game-mode="contents">
+  <div id="ctrlLobby" class="ctrl-lobby">
+    <p>A BLACK CUBE. FOUR COLOURS. FIVE WAYS TO LOOK.</p>
+    <h3>Ctrl · 卡卡立方</h3>
+    <p>2–4 players · Ready up and use Start in Room Control.</p>
+  </div>
+  <div id="ctrlTable" class="ctrl-table hidden">
+    <div class="ctrl-top">
+      <span id="ctrlRound"></span>
+      <span id="ctrlState" aria-live="polite" data-ctrl-explain="turn" tabindex="0"></span>
+    </div>
+    <div id="ctrlPlayers" class="ctrl-players"></div>
+    <p class="ctrl-legend">Numbers on each colour: blocks left · faces seen</p>
+    <div id="ctrlStage" class="ctrl-stage" data-ctrl-explain="board">
+      <canvas id="ctrlCanvas" class="ctrl-canvas" tabindex="0" aria-label="Battlefield. Drag to rotate, pinch or scroll to zoom, tap a glowing space to select it."></canvas>
+      <div id="ctrlLabels" class="ctrl-labels" aria-hidden="true"></div>
+      <div id="ctrlHint" class="ctrl-hint" data-ctrl-explain="hint"></div>
+      <div id="ctrlView" class="ctrl-view" data-ctrl-explain="view">
+        <button type="button" data-ctrl-view="left" aria-label="Rotate left">⟲</button>
+        <button type="button" data-ctrl-view="right" aria-label="Rotate right">⟳</button>
+        <button type="button" data-ctrl-view="reset" aria-label="Reset view">⌂</button>
+      </div>
+      <div id="ctrlDock" class="ctrl-dock hidden"></div>
+      <div id="ctrlConfirm" class="ctrl-confirm hidden"></div>
+      <div id="ctrlFallback" class="ctrl-fallback hidden">This game needs WebGL. Please open it in a current browser.</div>
+    </div>
+    <details class="ctrl-log"><summary>Table log</summary><div id="ctrlHistory"></div></details>
+  </div>
+  <dialog id="ctrlChoose" class="ctrl-dialog" aria-labelledby="ctrlChooseTitle">
+    <header><h3 id="ctrlChooseTitle">Choose your scoring colour</h3></header>
+    <div id="ctrlChooseBody" class="ctrl-choose-grid"></div>
+    <footer>
+      <span id="ctrlChooseNote">Your opponent will not see this until the end.</span>
+      <button type="button" class="primary" data-ctrl-choose-confirm data-ctrl-explain="choose_color">Confirm</button>
+    </footer>
+  </dialog>
+  <dialog id="ctrlReview" class="ctrl-dialog" aria-labelledby="ctrlReviewTitle">
+    <header><h3 id="ctrlReviewTitle"></h3><button type="button" data-ctrl-review-close data-ctrl-explain="review">View board</button></header>
+    <div id="ctrlReviewBody" class="ctrl-review-body"></div>
+    <footer id="ctrlReviewActions"></footer>
+  </dialog>
+  <div id="ctrlTooltip" class="ctrl-tip hidden" role="tooltip"></div>
+</template>
