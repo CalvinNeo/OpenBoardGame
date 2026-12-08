@@ -6,8 +6,6 @@
   const phaseLabel = document.getElementById("burgundyPhase");
   const helpButton = document.getElementById("burgundyHelpBtn");
   const hintButton = document.getElementById("burgundyHintBtn");
-  const hintDialog = document.getElementById("burgundyHintDialog");
-  const hintBody = document.getElementById("burgundyHintBody");
   const explainButton = document.getElementById("burgundyExplainBtn");
   const tooltip = document.getElementById("burgundyTooltip");
   const dice = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
@@ -58,7 +56,6 @@
   let tooltipTimer = null;
   let gesture = null;
   let suppressClickUntil = 0;
-  let hintLanguage = window.obgHelpLang?.() || "en";
   const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[character]));
   const attr = (key, value) => ` data-${key}="${esc(value)}"`;
   const player = id => view?.players.find(entry => entry.player_id === id);
@@ -70,8 +67,15 @@
   const explain = window.obgCreateExplain({
     gameId: "castles_of_burgundy", attribute: "data-burgundy-explain", explanations: explanations,
     root: () => panel, button: explainButton,
-    bypass: ["#burgundyHintBtn", "#burgundyHintDialog", "#burgundyHelpBtn", "#burgundyExplainBtn", ".obg-help-dialog"]
+    bypass: ["#burgundyHintBtn", ".obg-hint-dialog", "#burgundyHelpBtn", "#burgundyExplainBtn", ".obg-help-dialog"]
   });
+  const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+    gameId: "castles_of_burgundy",
+    button: hintButton,
+    className: "burgundy-hint-dialog",
+    onOpen: () => { explain.exit(); help.close(); hideTip(); },
+    render: (language) => hintMarkup(language),
+  }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
   function tip(label, description, className = "") {
     return `<span class="${className}" data-burgundy-tip="${esc(description)}" tabindex="0">${label}</span>`;
   }
@@ -221,39 +225,15 @@
     if (log) log.scrollTop = logScroll;
     if (focused) [...content.querySelectorAll("[data-focus-key]")].find(element => element.dataset.focusKey === focused)?.focus({preventScroll: true});
     explain.refresh();
-    if (hintDialog.open) renderHint();
+    hintWidget.refresh();
   }
-  function renderHint() {
-    const previousScroll = hintBody.scrollTop;
-    const hints = window.getBurgundyHints(view, hintLanguage);
-    const text = (zh, en) => hintLanguage === "zh" ? zh : en;
+  function hintMarkup(language) {
+    const hints = window.getBurgundyHints(view, language);
+    const text = (zh, en) => language === "zh" ? zh : en;
     const priorities = [text("优先考虑", "First choice"), text("其次考虑", "Next choice"), text("备选行动", "Alternative")];
-    hintBody.innerHTML = `<p class="burgundy-hint-summary" role="status">${esc(hints.summary)}</p>${hints.available.length ? `<p class="burgundy-hint-available"><strong>${text("现在可以", "Available now")}</strong> · ${hints.available.map(esc).join(" · ")}</p>` : ""}<ol class="burgundy-hint-list">${hints.items.map((item, index) => `<li><span class="burgundy-hint-priority">${index + 1} · ${priorities[Math.min(index, 2)]}</span><h3>${esc(item.title)}</h3><ul>${item.reasons.map(reason => `<li>${esc(reason)}</li>`).join("")}</ul></li>`).join("")}</ol>${hints.notes.map(note => `<p class="burgundy-hint-note">${esc(note)}</p>`).join("")}`;
-    hintBody.scrollTop = previousScroll;
-    hintBody.lang = hintLanguage === "zh" ? "zh-CN" : "en";
-    hintDialog.querySelectorAll("[data-burgundy-hint-lang]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.burgundyHintLang === hintLanguage)));
+    return `<p class="burgundy-hint-summary" role="status">${esc(hints.summary)}</p>${hints.available.length ? `<p class="burgundy-hint-available"><strong>${text("现在可以", "Available now")}</strong> · ${hints.available.map(esc).join(" · ")}</p>` : ""}<ol class="burgundy-hint-list">${hints.items.map((item, index) => `<li><span class="burgundy-hint-priority">${priorities[Math.min(index, 2)]}</span><h3>${esc(item.title)}</h3><ul>${[item.reasons[0], item.cost].filter(Boolean).map(reason => `<li>${esc(reason)}</li>`).join("")}</ul></li>`).join("")}</ol>${hints.notes.map(note => `<p class="burgundy-hint-note">${esc(note)}</p>`).join("")}`;
   }
-  hintButton.addEventListener("click", () => {
-    explain.exit(); help.close(); hideTip();
-    renderHint();
-    hintBody.scrollTop = 0;
-    if (!hintDialog.open) hintDialog.showModal();
-    hintButton.setAttribute("aria-expanded", "true");
-    document.getElementById("burgundyHintCloseBtn").focus();
-  });
-  hintDialog.addEventListener("click", event => {
-    if (event.target.closest("#burgundyHintCloseBtn")) hintDialog.close();
-    const languageButton = event.target.closest("[data-burgundy-hint-lang]");
-    if (languageButton) { hintLanguage = languageButton.dataset.burgundyHintLang; renderHint(); }
-    if (event.target === hintDialog) {
-      const bounds = hintDialog.getBoundingClientRect();
-      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) hintDialog.close();
-    }
-  });
-  hintDialog.addEventListener("close", () => {
-    hintButton.setAttribute("aria-expanded", "false");
-    if (hintButton.getClientRects().length) hintButton.focus({preventScroll: true});
-  });
+  hintButton.addEventListener("click", () => hintWidget.open());
   function submit(option) {
     if (!option) return;
     sendAction(option.action);
@@ -269,7 +249,7 @@
   });
   explainButton.addEventListener("click", () => { hideTip(); explain.toggle(); });
   panel.addEventListener("click", event => {
-    if (event.target.closest("#burgundyHintDialog")) return;
+    if (event.target.closest(".obg-hint-dialog")) return;
     if (performance.now() < suppressClickUntil) { event.preventDefault(); return; }
     const target = event.target.closest("button[data-burgundy]");
     if (!target) {
@@ -367,8 +347,8 @@
   };
   window.showBurgundyHeaderActions = visible => {
     document.getElementById("burgundyHeaderActions").style.display = visible ? "flex" : "none";
-    if (!visible) { explain.exit(); help.close(); hintDialog.close(); hideTip(); }
+    if (!visible) { explain.exit(); help.close(); hintWidget.close(); hideTip(); }
   };
-  window.clearBurgundyState = () => { view = null; ui = {}; explain.exit(); help.close(); hintDialog.close(); hideTip(); content.replaceChildren(); phaseLabel.replaceChildren(); };
+  window.clearBurgundyState = () => { view = null; ui = {}; explain.exit(); help.close(); hintWidget.close(); hideTip(); content.replaceChildren(); phaseLabel.replaceChildren(); };
   if (typeof currentRoomState !== "undefined" && currentRoomState?.game_type === "castles_of_burgundy" && typeof lastGameStatePayload !== "undefined" && lastGameStatePayload) window.renderBurgundyGameState(lastGameStatePayload);
 })();

@@ -78,37 +78,26 @@
     };
     const help = window.obgCreateHelp(HELP);
     const explain = window.obgCreateExplain({ gameId: GAME_ID, attribute: "data-flower-fields-explain", explanations: explanations,
-      root: () => panel, button: byId("ExplainBtn"), bypass: ["#flowerFieldsHelpBtn", "#flowerFieldsExplainBtn", "#flowerFieldsHintBtn", "#flowerFieldsHintDialog", "[data-flower-fields-dock]", "[data-flower-fields-review-open]"] });
+      root: () => panel, button: byId("ExplainBtn"), bypass: ["#flowerFieldsHelpBtn", "#flowerFieldsExplainBtn", "#flowerFieldsHintBtn", ".obg-hint-dialog", "[data-flower-fields-dock]", "[data-flower-fields-review-open]"] });
     const me = () => view?.players.find((player) => player.player_id === view.you);
     const name = (playerId) => view?.players.find((player) => player.player_id === playerId)?.name || "Automa";
     const can = (kind) => !busy && Boolean(view?.legal_actions?.includes(kind));
     const tip = (text) => `data-flower-fields-tip="${escape(text)}" tabindex="0"`;
     const actionButton = (text, kind, fields = {}, enabled = can(kind), extra = "") => `<button type="button" ${extra} data-flower-fields-action="${escape(JSON.stringify({ type: kind, ...fields }))}" data-flower-fields-explain="${kind}" ${enabled ? "" : "disabled"}>${escape(text)}</button>`;
     const cancelButton = () => '<button type="button" data-flower-fields-cancel data-flower-fields-explain="cancel">Cancel</button>';
-    function closeHint() {
-      if (byId("HintDialog").open) byId("HintDialog").close();
-      byId("HintBtn").setAttribute("aria-expanded", "false");
-    }
-    function renderHint() {
-      const language = window.obgHelpLang?.() === "zh" ? "zh" : "en";
-      const connected = !roomId || (socket.connected && (typeof roomSessionReady === "undefined" || roomSessionReady));
-      const key = `${roomId}:${view?.version}:${busy}:${connected}:${language}`;
-      if (!hintCache || hintCache.key !== key) hintCache = { key, report: window.flowerFieldsHints.build(view, language, { connected, busy }) };
-      const report = hintCache.report;
-      const scroll = byId("HintBody").scrollTop;
-      byId("HintBody").innerHTML = `<p class="flower-fields-hint-context">${escape(report.context)}</p>${report.available.length ? `<p class="flower-fields-hint-available"><b>${language === "zh" ? "当前可做：" : "Available: "}</b>${report.available.map(escape).join(" · ")}</p>` : ""}<ol class="flower-fields-hint-list">${report.recommendations.map((entry, index) => `<li data-flower-fields-hint-kind="${escape(entry.kind)}"><div class="flower-fields-hint-rank">Priority ${index + 1}</div><h4>${escape(entry.title)}</h4><p>${escape(entry.why)}</p><p class="flower-fields-hint-next">${escape(entry.next)}</p></li>`).join("")}</ol><p class="flower-fields-hint-note">${escape(report.note)}</p>`;
-      byId("HintDialog").querySelectorAll("[data-flower-fields-hint-lang]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.flowerFieldsHintLang === language)));
-      byId("HintBody").scrollTop = scroll;
-    }
-    function openHint() {
-      explain.exit();
-      help.close();
-      hideTip();
-      if (byId("Review").open) byId("Review").close();
-      renderHint();
-      if (!byId("HintDialog").open) byId("HintDialog").showModal();
-      byId("HintBtn").setAttribute("aria-expanded", "true");
-    }
+    const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+      gameId: GAME_ID,
+      button: byId("HintBtn"),
+      onOpen: () => { explain.exit(); help.close(); hideTip(); if (byId("Review").open) byId("Review").close(); },
+      render: (lang) => {
+        const language = lang === "zh" ? "zh" : "en";
+        const connected = !roomId || (socket.connected && (typeof roomSessionReady === "undefined" || roomSessionReady));
+        const key = `${roomId}:${view?.version}:${busy}:${connected}:${language}`;
+        if (!hintCache || hintCache.key !== key) hintCache = { key, report: window.flowerFieldsHints.build(view, language, { connected, busy }) };
+        const report = hintCache.report;
+        return `<p class="flower-fields-hint-context">${escape(report.context)}</p>${report.available.length ? `<p class="flower-fields-hint-available"><b>${language === "zh" ? "当前可做：" : "Available: "}</b>${report.available.map(escape).join(" · ")}</p>` : ""}<ol class="flower-fields-hint-list">${report.recommendations.map((entry, index) => `<li data-flower-fields-hint-kind="${escape(entry.kind)}"><div class="flower-fields-hint-rank">${index + 1}</div><h4>${escape(entry.title)}</h4><p>${escape(entry.why)}</p><p class="flower-fields-hint-next">${escape(entry.next)}</p></li>`).join("")}</ol><p class="flower-fields-hint-note">${escape(report.note)}</p>`;
+      },
+    }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
     function send(action) {
       if (!can(action.type) || (typeof roomSessionReady !== "undefined" && !roomSessionReady)) return;
       busy = true;
@@ -305,7 +294,7 @@
       byId("ReviewActions").innerHTML = `<span>${view.ready.length} / ${view.players.length} confirmed${view.game_over ? " · Play Again in Room Control" : ""}</span>${actionButton(final ? "Confirm result" : "Next Round", final ? "confirm_end" : "next_round", {}, can(final ? "confirm_end" : "next_round"), 'class="flower-fields-primary"')}`;
       byId("ReviewDock").innerHTML = `<div class="flower-fields-review-dock"><span>${view.game_over ? "Final results confirmed" : `${final ? "Final" : "Season"} review · ${view.ready.length}/${view.players.length} confirmed`}</span><button type="button" data-flower-fields-review-open>Review results</button></div>`;
       const key = `${roomId}:${view.season}`;
-      if (reviewKey !== key) { reviewKey = key; closeHint(); if (!dialog.open) dialog.showModal(); }
+      if (reviewKey !== key) { reviewKey = key; hintWidget.close(); if (!dialog.open) dialog.showModal(); }
     }
     function render() {
       if (!view) return;
@@ -321,7 +310,7 @@
       renderReview();
       byId("Journal").innerHTML = view.journal.slice(-60).map((entry) => `<p><b>${escape(name(entry.player_id))}</b> · ${escape(entry.text)}</p>`).join("") || "No flowers planted yet.";
       explain.refresh();
-      if (byId("HintDialog").open) renderHint();
+      hintWidget.refresh();
     }
     function hideTip() { clearTimeout(tipTimer); byId("Tooltip").classList.add("hidden"); }
     function showTip(node) {
@@ -377,7 +366,7 @@
         clearTimeout(requestTimer);
         if (byId("Review").open) byId("Review").close();
         help.close();
-        closeHint();
+        hintWidget.close();
         hintCache = null;
         explain.exit();
         byId("Lobby").classList.remove("hidden");
@@ -443,25 +432,17 @@
       if (event.target.matches("[data-flower-fields-zone]") && ["Enter", " "].includes(event.key)) { event.preventDefault(); event.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
     });
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && byId("HintDialog").open) return;
+      if (event.key === "Escape" && hintWidget.isOpen()) return;
       if (event.key === "Escape") { hideTip(); if (view && (preview || selection || sources.length)) { resetSelection(); render(); } return; }
       if (!view || panel.classList.contains("hidden") || document.querySelector("dialog[open]") || document.body.classList.contains("obg-explaining") || event.target.matches("input, textarea, select")) return;
       const changes = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], r: [0, 0, 1], R: [0, 0, -1] };
       if (changes[event.key] && can("place")) { event.preventDefault(); changePreview(...changes[event.key]); }
     });
     byId("Review").addEventListener("cancel", (event) => { event.preventDefault(); byId("Review").close(); });
-    byId("HintBtn").addEventListener("click", openHint);
-    byId("HintDialog").addEventListener("cancel", (event) => { event.preventDefault(); closeHint(); });
-    byId("HintDialog").addEventListener("close", () => byId("HintBtn").setAttribute("aria-expanded", String(byId("HintDialog").open)));
-    byId("HintDialog").addEventListener("click", (event) => {
-      if (event.target === byId("HintDialog") || event.target.closest("[data-flower-fields-hint-close]")) closeHint();
-      const language = event.target.closest("[data-flower-fields-hint-lang]");
-      if (language) { window.obgHelpSetLang(language.dataset.flowerFieldsHintLang); renderHint(); }
-    });
-    document.addEventListener("obg:help-lang", () => { if (byId("HintDialog").open) renderHint(); });
-    socket.on("disconnect", () => { if (byId("HintDialog").open) renderHint(); });
-    byId("HelpBtn").addEventListener("click", () => { closeHint(); help.open(); });
-    byId("ExplainBtn").addEventListener("click", () => { closeHint(); explain.toggle(); });
+    byId("HintBtn").addEventListener("click", () => hintWidget.open());
+    socket.on("disconnect", () => hintWidget.refresh());
+    byId("HelpBtn").addEventListener("click", () => { hintWidget.close(); help.open(); });
+    byId("ExplainBtn").addEventListener("click", () => { hintWidget.close(); explain.toggle(); });
     window.addEventListener("resize", hideTip);
     window.addEventListener("scroll", hideTip, true);
     window.showFlowerFieldsHeaderActions = (visible) => {
@@ -472,7 +453,7 @@
       byId("HelpBtn").classList.toggle("hidden", !visible);
       byId("HintBtn").classList.toggle("hidden", !visible);
       byId("ExplainBtn").classList.toggle("hidden", !visible);
-      if (!visible) { closeHint(); help.close(); explain.exit(); hideTip(); if (byId("Review").open) byId("Review").close(); }
+      if (!visible) { hintWidget.close(); help.close(); explain.exit(); hideTip(); if (byId("Review").open) byId("Review").close(); }
     };
     window.renderFlowerFieldsGameState = renderState;
     socket.on("room:state", syncRoom);

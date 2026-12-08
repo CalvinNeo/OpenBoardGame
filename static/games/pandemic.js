@@ -43,8 +43,8 @@
     title: { zh: "瘟疫危机 · Pandemic", en: "Pandemic" },
     basic: {
       win: {
-        zh: "小队共同研发出四种疾病的解药即一起获胜。爆发达到 8 次、某种颜色的方块用完，或该抽牌时玩家牌堆不足 2 张，则全员失败。",
-        en: "The team wins together by discovering cures for all four diseases, and loses together if 8 outbreaks happen, a cube supply runs out, or fewer than 2 player cards remain when a draw is due."
+        zh: "小队必须在爆发(☣)达到 8 次、放不出所需的疾病方块或抽不满两张玩家牌之前，研发出四种解药(💊)才能获胜。",
+        en: "Discover all four cures (💊) to win together before the eighth outbreak (☣) or the first time you cannot place a required disease cube or draw two player cards."
       },
       turn: {
         zh: "每回合做 4 个行动，然后抽 2 张玩家牌，最后按感染率翻开感染牌。",
@@ -70,9 +70,13 @@
       } },
       { id: "roles", label: { zh: "角色", en: "Roles" }, html: { zh: rolesHelp(true) + "<p>角色由系统随机分配，每局每人一个。</p>", en: rolesHelp(false) + "<p>Roles are assigned at random, one per player.</p>" } },
       { id: "events", label: { zh: "事件牌", en: "Events" }, html: { zh: eventsHelp(true), en: eventsHelp(false) } },
-      { id: "icons", label: { zh: "图标与操作", en: "Icons" }, html: {
-        zh: "<p>疾病颜色是蓝色(🟦)、黄色(🟨)、黑色(⬛)和红色(🟥)。城市圆点的颜色表示它属于哪种疾病，圆点右上方的方块数量就是感染程度。研究站画在城市左侧，棋子画在城市名称下方，棋子的颜色和形状对应角色与座位。</p><p>顶部状态条显示当前行动者和剩余行动、爆发计数、感染率、玩家牌堆与感染牌堆的剩余张数，以及各颜色方块的库存。玩家牌堆少于 2 张时抽牌即失败。</p><p>地图可以缩放：加号和减号放大缩小，Fit 显示全图、1:1 按原始大小显示。手机端可以拖动或双指缩放。点击空白处或按 Escape 关闭城市菜单。Explain 模式下点击带虚线的元素可以查看说明。</p><p>Hint 按钮(💡)在问号左边。它按当前局势列出你现在可以做的事，按优先级排序并说明理由。关闭面板后最优先的一条会留在提示条里，点击带 Show 的条目可以直接跳到对应城市。</p>",
-        en: "<p>The disease colors are Blue(🟦), Yellow(🟨), Black(⬛) and Red(🟥). A city's dot shows its disease color, and the small squares to its upper right are its cubes. Research stations sit to the left of a city and pawns sit under its name, with color and shape showing role and seat.</p><p>The status bar shows whose turn it is and the actions left, the outbreak count, the infection rate, the player and infection deck sizes, and each cube supply. Drawing with fewer than 2 player cards left loses the game.</p><p>The map zooms with plus and minus, Fit shows the whole board and 1:1 shows it at native size. On phones you can drag or pinch. Tap empty space or press Escape to close the city menu. In Explain mode, tap a dashed element to read what it does.</p><p>The Hint button(💡) sits left of the question mark. It lists what you can do now, ranked by priority with the reason for each suggestion. After you close the panel the top item stays in the hint bar, and tapping an item marked Show jumps to that city.</p>"
+      { id: "stations", label: { zh: "研究站", en: "Stations" }, html: {
+        zh: "<p>研究站(🏥)是研发解药的地点。只有站在研究站上，才能弃掉 5 张同色城市牌研发解药(💊)。任意两座研究站之间可以乘穿梭航班，花 1 个行动直接飞过去，所以研究站也是快速移动的枢纽。</p><p>建造研究站要弃掉所在城市的城市牌，花 1 个行动。运营专家不用弃牌。版图上最多同时有 6 座，全部用完后，再建站时要从版图上搬一座过来。开局时亚特兰大已经有 1 座，另外几座放在起手牌对应的城市。</p><p>政府拨款(⚡)可以免费在任意城市建一座。研究站不会被感染或爆发影响，也没有其他行动能移除它。地图上城市左侧的小屋就是研究站，顶部状态条显示已放置的数量。</p>",
+        en: "<p>A research station(🏥) is where cures are discovered. Only while standing on a research station can you discard 5 same-color City cards to discover a cure(💊). Any two stations are joined by Shuttle Flights for 1 action, so stations are also travel hubs.</p><p>Build a station by discarding the City card of your current city for 1 action. The Operations Expert builds without discarding a card. At most 6 stations stand on the board at once, and once all 6 are placed, building means moving an existing station. Atlanta starts with one station and the other starting stations sit in cities shown on the dealt cards.</p><p>Government Grant(⚡) builds a station in any city for free. Stations are never affected by infection or outbreaks, and no other action removes them. The small house to the left of a city is its station, and the status bar shows how many are placed.</p>"
+      } },
+      { id: "icons", label: { zh: "读懂地图", en: "Reading the map" }, html: {
+        zh: "<ul><li>城市圆点表示感染牌会在这座城放哪种疾病方块：蓝色(🟦)、黄色(🟨)、黑色(⬛)或红色(🟥)。</li><li>圆点右上方的小方块表示城里已有的感染。城市已有三个同色方块时，再添一个就会爆发(☣)。</li><li>研究站(🏥)在城市圆点左侧，棋子在城市名称下方。用棋子的颜色和形状分辨各角色。</li></ul>",
+        en: "<ul><li>A city dot tells you which disease its infection card adds: blue (🟦), yellow (🟨), black (⬛), or red (🟥).</li><li>The small squares above and to the right of the dot show the cubes already in the city. Adding a cube when three of that color are already there causes an outbreak (☣).</li><li>Research stations (🏥) sit to the left of city dots, and pawns sit below city names. Use pawn colors and shapes to tell the roles apart.</li></ul>"
       } }
     ]
   };
@@ -97,15 +101,17 @@
     team: { zh: "小队成员、角色、所在城市和手牌。", en: "Team members with their role, location and hand." },
     log: { zh: "按时间顺序记录的行动、抽牌和感染。", en: "A chronological record of actions, draws and infections." },
     move_drive: { zh: "乘车或渡船移动到与所在城市相连的城市，花费 1 个行动。", en: "Drive or ferry to a connected city for 1 action." },
-    move_shuttle: { zh: "穿梭航班：从一座研究站飞到另一座研究站，花费 1 个行动。", en: "Shuttle Flight: fly from one research station to another for 1 action." },
+    move_shuttle: { zh: "穿梭航班：从一座研究站飞到另一座研究站，花费 1 个行动，不受城市距离限制。起点和终点都必须有研究站(🏥)。", en: "Shuttle Flight: fly from one research station to another for 1 action, regardless of distance. Both the origin and the destination must have a research station(🏥)." },
     move_direct: { zh: "直飞：弃掉目的地城市牌，飞到该城市，花费 1 个行动。", en: "Direct Flight: discard the destination's City card and fly there for 1 action." },
     move_charter: { zh: "包机：弃掉所在城市的城市牌，飞到任意城市，花费 1 个行动。", en: "Charter Flight: discard the City card of your current city and fly to any city for 1 action." },
     move_join: { zh: "调度员专属：把任意棋子移动到有其他棋子的城市，花费 1 个行动。", en: "Dispatcher only: move any pawn to a city that contains another pawn for 1 action." },
     move_ops: { zh: "运营专家专属：每回合一次，在研究站弃掉任意一张城市牌，飞到任意城市。", en: "Operations Expert only: once per turn, discard any City card at a research station to fly to any city." },
     treat: { zh: "治疗疾病：移除所在城市的方块。括号里是这次会移除的数量。", en: "Treat Disease: remove cubes from your city. The number in brackets is how many this removes." },
-    build: { zh: "建造研究站。研究站用于研发解药和穿梭航班。", en: "Build a Research Station. Stations are needed to discover cures and to take Shuttle Flights." },
+    build: { zh: "建造研究站(🏥)：弃掉所在城市的城市牌，花费 1 个行动，运营专家不用弃牌。研究站用于研发解药和穿梭航班。6 座都用完时，这里会让你选择从哪座城市搬过来。", en: "Build a Research Station(🏥): discard the City card of your current city for 1 action, or nothing as the Operations Expert. Stations are needed to discover cures and to take Shuttle Flights. When all 6 are placed, this asks which city to move one from." },
+    station: { zh: "研究站(🏥)。只有站在研究站上才能研发解药，任意两座研究站之间可以乘穿梭航班，花费 1 个行动。建造要弃掉所在城市的城市牌，运营专家不用弃牌。最多同时有 6 座，全部用完后再建站要搬一座过来。", en: "A research station(🏥). Cures can only be discovered while standing on a station, and any two stations are joined by a Shuttle Flight for 1 action. Building one discards the City card of your current city, except for the Operations Expert. At most 6 stations exist, so once all are placed a new one means moving an existing station." },
+    stations: { zh: "版图上已放置的研究站(🏥)数量，上限 6 座。全部用完后再建站，要从版图上搬一座过来。", en: "Research stations(🏥) placed on the board, out of 6. Once all are placed, building another means moving an existing one." },
     share: { zh: "分享知识：与同城的队友交换一张城市牌。", en: "Share Knowledge: exchange a City card with a teammate in the same city." },
-    cure: { zh: "研发解药：在研究站弃掉 5 张同色城市牌，科学家只需 4 张。", en: "Discover a Cure: discard 5 same-color City cards at a research station, or 4 for the Scientist." },
+    cure: { zh: "研发解药：站在研究站(🏥)上，弃掉 5 张同色城市牌，科学家只需 4 张。第 4 种解药研发成功即获胜。", en: "Discover a Cure: while standing on a research station(🏥), discard 5 same-color City cards, or 4 for the Scientist. The fourth cure wins the game." },
     contingency: { zh: "应急规划师专属：从玩家弃牌堆取一张事件牌存到角色卡上。", en: "Contingency Planner only: take an Event card from the Player Discard Pile onto your role card." },
     pawn_select: { zh: "调度员可以选择要移动谁的棋子。再次点击取消，回到自己的棋子。", en: "The Dispatcher can choose whose pawn to move. Tap again to go back to your own pawn." },
     pick_confirm: { zh: "确认所选的牌并发送行动。", en: "Confirm the selected cards and send the action." },
@@ -113,7 +119,7 @@
     event_play: { zh: "打出这张事件牌。", en: "Play this Event card." },
     event_forecast: { zh: "按当前顺序把 6 张牌放回感染牌堆顶。最上面的牌最先被翻开。", en: "Put the 6 cards back on top of the Infection Deck in this order. The top card is flipped first." },
     event_airlift: { zh: "把所选棋子空运到这座城市。", en: "Airlift the chosen pawn to this city." },
-    event_grant: { zh: "免费在这座城市建造研究站。", en: "Build a research station in this city for free." },
+    event_grant: { zh: "政府拨款：免费在所选城市建造一座研究站(🏥)。6 座都用完时改为搬一座过来。", en: "Government Grant: build a research station(🏥) in the chosen city for free. When all 6 are placed, move one here instead." },
     station_source: { zh: "六座研究站都已用完，选择把哪一座搬过来。", en: "All six research stations are placed, so choose which one to move here." },
     discard: { zh: "手牌超过 7 张，必须弃掉多余的牌。", en: "Your hand exceeds 7 cards, so discard the extra ones." },
     hint: { zh: "Hint 按当前局势列出你现在可以做的事，按优先级排序并说明理由。关闭面板后，最优先的一条会留在提示条里。点击带 Show 的条目可以直接跳到对应城市、事件牌或回顾面板。提示只使用公开信息。", en: "Hint lists what you can do now, ranked by priority with the reason for each suggestion. After closing the panel the top item stays in the hint bar. Tap an item marked Show to jump to that city, Event card or review panel. Hints use public information only." },
@@ -144,6 +150,7 @@
     let dockCollapsed = false;
     let logOpen = false;
     let hintVisible = false;
+    let hintExplaining = false;
     let configDirty = false;
     let cameraTouched = false;
     let drag = null;
@@ -159,7 +166,7 @@
     const explain = sharedHelp ? window.obgCreateExplain({
       gameId: GAME_ID, attribute: "data-pd-explain", explanations: explanations,
       root: () => panel, button: byId("ExplainBtn"),
-      bypass: ["#pandemicHelpBtn", "#pandemicExplainBtn", "#pandemicReviewClose", "#pandemicEventClose"]
+      bypass: ["#pandemicHelpBtn", "#pandemicHintBtn", "#pandemicExplainBtn", "#pandemicReviewClose", "#pandemicEventClose", ".obg-hint-dialog"]
     }) : { enter() {}, exit() {}, toggle() {}, isActive: () => false, refresh() {} };
 
     const me = () => view?.players.find((player) => player.player_id === view.you);
@@ -309,8 +316,11 @@
       for (const station of view.stations) {
         const city = CITY[station];
         if (!city) continue;
-        pieces.append(svgEl("path", { class: "pd-station", d: "M" + (city.x - 17) + "," + (city.y - 1) + " l5,-5 l5,5 v7 h-10 z" }));
-        pieces.append(svgEl("path", { class: "pd-station-cross", d: "M" + (city.x - 12) + "," + (city.y - 1) + " v5 M" + (city.x - 14.5) + "," + (city.y + 1.5) + " h5" }));
+        const group = svgEl("g", { class: "pd-station-g", "data-pd-explain": "station" });
+        group.append(svgEl("rect", { class: "pd-station-hit", x: city.x - 20, y: city.y - 10, width: 16, height: 20 }));
+        group.append(svgEl("path", { class: "pd-station", d: "M" + (city.x - 17) + "," + (city.y - 1) + " l5,-5 l5,5 v7 h-10 z" }));
+        group.append(svgEl("path", { class: "pd-station-cross", d: "M" + (city.x - 12) + "," + (city.y - 1) + " v5 M" + (city.x - 14.5) + "," + (city.y + 1.5) + " h5" }));
+        pieces.append(group);
       }
       for (const city of WORLD.cities) {
         const count = view.cubes[city.id] || 0;
@@ -425,7 +435,7 @@
       let html = "<div class=\"pd-menu-head\"><span class=\"pd-swatch\" style=\"background:" + hex(city.color) + "\"></span><strong>" + esc(cityName(selectedCity)) + "</strong><small>" + esc(cityOther(selectedCity)) + "</small>"
         + "<span class=\"pd-menu-tools\"><button type=\"button\" data-pd-pin aria-pressed=\"" + menuPinned + "\" aria-label=\"Pin menu\" title=\"Pin\">📌</button><button type=\"button\" data-pd-close aria-label=\"Close menu\" title=\"Close\">×</button></span></div>";
       html += "<div class=\"pd-menu-info\">" + (cubes ? "<span class=\"pd-swatch\" style=\"background:" + hex(city.color) + "\"></span> ×" + cubes : (lang === "en" ? "No cubes" : "无方块"))
-        + (view.stations.includes(selectedCity) ? " · 🏥" : "") + (here.length ? " · " + here.map((player) => esc(player.name)).join(", ") : "") + "</div>";
+        + (view.stations.includes(selectedCity) ? " · <span data-pd-explain=\"station\">🏥</span>" : "") + (here.length ? " · " + here.map((player) => esc(player.name)).join(", ") : "") + "</div>";
       actions.forEach((action, index) => {
         menuActions.set(String(index), action);
         html += "<button type=\"button\" class=\"pd-menu-action" + (action.explain === "treat" || action.explain === "cure" ? " pd-primary" : "") + "\" data-pd-action=\"" + index + "\" data-pd-explain=\"" + action.explain + "\"" + (action.disabled ? " disabled" : "") + ">" + action.label + "</button>";
@@ -623,6 +633,7 @@
         const state = view.eradicated[color] ? " pd-eradicated" : view.cures[color] ? " pd-cured" : "";
         return "<span class=\"pd-swatch" + state + "\" style=\"background:" + hex(color) + "\"></span>" + (view.eradicated[color] ? "✗" : view.cures[color] ? "✓" : "") + "<small>" + view.supply[color] + "</small>";
       }).join(" ") + "</span>";
+      html += "<span class=\"pd-chip\" data-pd-explain=\"stations\" data-pd-tip=\"" + (lang === "en" ? "Research stations placed, out of 6." : "已放置的研究站数量，上限 6 座。") + "\">🏥 <strong>" + (view.max_stations - view.station_supply) + "</strong>/" + view.max_stations + "</span>";
       html += "<span class=\"pd-chip\" data-pd-explain=\"decks\" data-pd-tip=\"" + (lang === "en" ? "Player deck and infection deck sizes." : "玩家牌堆与感染牌堆剩余张数。") + "\">🃏 <strong>" + view.player_deck_count + "</strong> · 🦠 <strong>" + view.infection_deck_count + "</strong></span>";
       if (view.quiet_night) html += "<span class=\"pd-chip\" data-pd-tip=\"" + (lang === "en" ? "The next infection step will be skipped." : "下一次感染阶段将被跳过。") + "\">🌙</span>";
       if (mine && view.phase === "actions" && view.legal_actions.includes("end_turn")) {
@@ -784,67 +795,74 @@
       if (reviewKey !== key) { reviewKey = key; openReview(); }
     }
 
-    function hintItemsHTML(items) {
+    // The shared Hint dialog renders for the language it passes in, not for the board language.
+    const hintText = (value, language) => (typeof value === "string" ? value : value?.[language] ?? value?.zh ?? value?.en ?? "");
+    function hintItemsHTML(items, language) {
       return items.map((item) => {
         const city = item.target === "city" ? item.city : "";
         const card = item.target === "event" ? item.action?.card || "" : "";
         const jump = Boolean(city || card || item.target === "review");
         const attrs = jump ? " data-pd-hint=\"" + item.target + "\" data-city=\"" + esc(city) + "\" data-card=\"" + esc(card) + "\" role=\"button\" tabindex=\"0\"" : "";
-        return "<div class=\"pd-hint-item pd-" + item.level + "\"" + attrs + " data-pd-explain=\"hint_item\"><span class=\"pd-hint-rank\">" + item.rank + "</span><div class=\"pd-hint-text\"><strong>" + esc(L(item.title)) + "</strong><p>" + esc(L(item.reason)) + "</p></div>" + (jump ? "<span class=\"pd-hint-go\">Show</span>" : "") + "</div>";
+        return "<div class=\"pd-hint-item pd-" + item.level + "\"" + attrs + " data-pd-explain=\"hint_item\"><span class=\"pd-hint-rank\">" + item.rank + "</span><div class=\"pd-hint-text\"><strong>" + esc(hintText(item.title, language)) + "</strong><p>" + esc(hintText(item.reason, language)) + "</p></div>" + (jump ? "<span class=\"pd-hint-go\">Show</span>" : "") + "</div>";
       }).join("");
     }
-    function renderHintDialog() {
+    function hintBodyHTML(language) {
+      const en = language === "en";
+      // Opened from Explain mode: the dialog explains what Hint does instead of listing advice.
+      if (hintExplaining) return "<p>" + esc(hintText(explanations.hint, language)) + "</p>";
       const hint = view?.hint;
-      if (!hint) return;
-      const body = byId("HintBody");
-      const scroll = body.scrollTop;
-      let html = "<p class=\"pd-hint-head\">" + esc(L(hint.headline)) + "</p>";
-      if (hint.items.length) html += "<div class=\"pd-hint-list\">" + hintItemsHTML(hint.items) + "</div>";
-      else if (hint.kind === "waiting") html += "<p class=\"pd-muted\">" + (lang === "en" ? "You have no Event card to play right now." : "你现在没有可以打出的事件牌。") + "</p>";
-      if (hint.team.length) html += "<p class=\"pd-hint-sub\">" + (lang === "en" ? "What the active player should consider" : "当前行动者可以做的事") + "</p><div class=\"pd-hint-list\">" + hintItemsHTML(hint.team) + "</div>";
-      if (hint.notes.length) html += "<p class=\"pd-hint-sub\">" + (lang === "en" ? "Situation" : "当前局势") + "</p><ul class=\"pd-hint-notes\">" + hint.notes.map((note) => "<li>" + esc(L(note)) + "</li>").join("") + "</ul>";
-      body.innerHTML = html;
-      body.scrollTop = scroll;
+      if (!hint) return "";
+      let html = "<p class=\"pd-hint-head\">" + esc(hintText(hint.headline, language)) + "</p>";
+      if (hint.items.length) html += "<div class=\"pd-hint-list\">" + hintItemsHTML(hint.items, language) + "</div>";
+      else if (hint.kind === "waiting") html += "<p class=\"pd-muted\">" + (en ? "You have no Event card to play right now." : "你现在没有可以打出的事件牌。") + "</p>";
+      if (hint.team.length) html += "<p class=\"pd-hint-sub\">" + (en ? "What the active player should consider" : "当前行动者可以做的事") + "</p><div class=\"pd-hint-list\">" + hintItemsHTML(hint.team, language) + "</div>";
+      if (hint.notes.length) html += "<p class=\"pd-hint-sub\">" + (en ? "Situation" : "当前局势") + "</p><ul class=\"pd-hint-notes\">" + hint.notes.slice(0, 3).map((note) => "<li>" + esc(hintText(note, language)) + "</li>").join("") + "</ul>";
+      return html;
     }
+    // Shared Hint dialog (designs/task226.md): the dock bar stays game-specific.
+    const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+      gameId: GAME_ID,
+      button: byId("HintBtn"),
+      onOpen: () => { explain.exit(); help.close(); hideTip(); renderHint(); },
+      onClick: (event) => { const node = event.target.closest("[data-pd-hint]"); if (node) onHintItem(node); },
+      onClose: () => { hintExplaining = false; },
+      render: (language) => hintBodyHTML(language),
+    }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
     function openHint() {
       if (!view) return;
       hintVisible = true;
-      renderHint();
-      renderHintDialog();
-      const dialog = byId("Hint");
-      if (!dialog.open) { hideTip(); const scroll = window.scrollY; dialog.showModal(); window.scrollTo(0, scroll); }
+      hintExplaining = false;
+      hintWidget.open();
     }
     function showHintExplanation() {
       if (!view) return;
       hintVisible = false;
-      renderHint();
-      byId("HintBody").innerHTML = "<p>" + esc(L(explanations.hint)) + "</p>";
-      byId("Hint").showModal();
+      hintExplaining = true;
+      hintWidget.open();
     }
     function onHintItem(node) {
       const kind = node.dataset.pdHint;
       const city = node.dataset.city;
       const card = node.dataset.card;
-      byId("Hint").close();
+      hintWidget.close();
       if (kind === "city" && CITY[city]) { selectedCity = city; highlightCity = null; centerOn(city); render(); return; }
       if (kind === "event" && EVENT[card] && view.legal.events[card]) { openEventDialog(card, false); return; }
       if (kind === "review") openReview();
     }
     function renderHint() {
       const dock = byId("HintDock");
-      const dialog = byId("Hint");
       const hint = view?.hint;
       if (!hint || !hintVisible) {
         dock.classList.add("hidden");
         dock.innerHTML = "";
-        if (dialog.open) dialog.close();
+        hintWidget.close();
         return;
       }
       const top = hint.items[0];
       dock.classList.remove("hidden");
       dock.innerHTML = "<span aria-hidden=\"true\">💡</span><span class=\"pd-hint-summary\"><strong>" + esc(L(hint.headline)) + "</strong>" + (top ? "<small>" + esc(L(top.title)) + "</small>" : "") + "</span>"
         + "<button type=\"button\" data-pd-hint-open data-pd-explain=\"hint\">" + (lang === "en" ? "Details" : "详情") + "</button><button type=\"button\" data-pd-hint-hide aria-label=\"Hide hint\">×</button>";
-      if (dialog.open) renderHintDialog();
+      hintWidget.refresh();
     }
 
     function render() {
@@ -907,7 +925,7 @@
       hideTip();
       byId("Review").close();
       byId("Event").close();
-      byId("Hint").close();
+      hintWidget.close();
       help.close();
       explain.exit();
       byId("Lobby").classList.remove("hidden");
@@ -917,7 +935,7 @@
       const lobby = room?.game_type === GAME_ID && room.status === "lobby";
       byId("ConfigBox").classList.toggle("hidden", !lobby);
       byId("ConfigBox").setAttribute("aria-hidden", String(!lobby));
-      if (room?.game_type !== GAME_ID) { configDirty = false; help.close(); explain.exit(); hideTip(); byId("Review").close(); byId("Event").close(); byId("Hint").close(); return; }
+      if (room?.game_type !== GAME_ID) { configDirty = false; help.close(); explain.exit(); hideTip(); byId("Review").close(); byId("Event").close(); hintWidget.close(); return; }
       if (room.room_id !== activeRoom || room.status === "lobby") {
         // A late room state must not overwrite a difficulty the player already picked for this room.
         if (room.room_id !== activeRoom) {
@@ -1014,7 +1032,6 @@
       if (reviewConfirm && !reviewConfirm.disabled) { send({ type: reviewConfirm.dataset.pdReviewConfirm }); return; }
       if (target.closest("#pandemicReviewClose")) { dockReview(); return; }
       if (target.closest("[data-pd-hint-open]")) { openHint(); return; }
-      if (target.closest("#pandemicHintClose")) { byId("Hint").close(); return; }
       if (target.closest("[data-pd-hint-hide]")) { hintVisible = false; renderHint(); return; }
       const hintItem = target.closest("[data-pd-hint]");
       if (hintItem) { onHintItem(hintItem); return; }
@@ -1063,8 +1080,10 @@
       if (document.body.classList.contains("obg-explaining")) { explain.exit(); showHintExplanation(); return; }
       openHint();
     });
-    byId("Hint").addEventListener("keydown", (event) => {
-      if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-pd-hint]")) { event.preventDefault(); onHintItem(event.target); }
+    document.addEventListener("keydown", (event) => {
+      if ((event.key !== "Enter" && event.key !== " ") || !event.target.matches?.(".obg-hint-dialog [data-pd-hint]")) return;
+      event.preventDefault();
+      onHintItem(event.target);
     });
 
     window.showPandemicHeaderActions = (visible) => {
@@ -1077,7 +1096,7 @@
         hideTip();
         byId("Review").close();
         byId("Event").close();
-        byId("Hint").close();
+        hintWidget.close();
       }
     };
     window.getPandemicConfig = () => ({ epidemics: Number(byId("Epidemics").value) });

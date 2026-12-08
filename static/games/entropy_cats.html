@@ -1,77 +1,71 @@
 <template data-game-target="entropyCatsPanel" data-game-mode="contents">
-  <div class="ec-status">
-    <span class="ec-chip" id="ecMode" data-ec-explain="mode">—</span>
-    <span class="ec-chip" id="ecDirection" data-ec-explain="direction">—</span>
-    <span class="ec-chip" id="ecTurn" data-ec-explain="turn">—</span>
-    <span class="ec-chip" id="ecPaws" data-ec-explain="paws">—</span>
+  <div class="ec-toolbar">
+    <div class="ec-status">
+      <span class="ec-turn" id="ecTurn" data-ec-explain="turn">—</span>
+      <span class="ec-chip" id="ecDirection" data-ec-explain="direction">—</span>
+      <span class="ec-chip" id="ecPaws" data-ec-explain="paws">—</span>
+    </div>
+    <div id="ecTurnActions" class="ec-btn-row"></div>
   </div>
-
-  <div id="ecBanner" class="ec-banner" data-ec-explain="banner"></div>
+  <div id="ecBanner" class="ec-banner" aria-live="polite" data-ec-explain="banner"></div>
+  <div id="ecResults" hidden></div>
 
   <div class="ec-columns">
-    <div class="ec-block ec-board-block" id="ecBoardBlock">
+    <section class="ec-board-block" id="ecBoardBlock" aria-label="Cat universe">
       <div class="ec-block-head">
         <span class="ec-block-title" data-ec-explain="board">Cat universe</span>
         <span class="ec-block-note" id="ecBoardNote"></span>
+        <div id="ecZoom" class="ec-btn-row ec-zoom" hidden>
+          <button type="button" class="ec-btn" data-ec-zoom="out" data-ec-explain="zoom" aria-label="Zoom out">−</button>
+          <button type="button" class="ec-btn" data-ec-zoom="in" data-ec-explain="zoom" aria-label="Zoom in">+</button>
+          <button type="button" class="ec-btn" data-ec-zoom="fit" data-ec-explain="zoom">Fit</button>
+          <button type="button" class="ec-btn" data-ec-zoom="origin" data-ec-explain="zoom">Origin</button>
+        </div>
       </div>
       <div class="ec-board-wrap" id="ecBoardWrap">
-        <div id="ecBoard" class="ec-board" data-ec-explain="cells"></div>
+        <div id="ecBoardViewport" class="ec-board-viewport" role="region" aria-label="Board cells">
+          <div id="ecBoard" class="ec-board" data-ec-explain="cells"></div>
+        </div>
         <div id="ecBoardMask" class="ec-mask" hidden>
           <div class="ec-mask-panel" id="ecBoardMaskPanel"></div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="ec-block ec-hand-block" id="ecHandBlock">
-      <div class="ec-block-head">
-        <span class="ec-block-title" data-ec-explain="hand">Your hand</span>
-        <span class="ec-block-note" id="ecHandNote"></span>
+    <section class="ec-hand" id="ecHand" aria-label="Your hand">
+      <div class="ec-hand-box ec-box-reserve" data-ec-explain="reserve">
+        <div class="ec-hand-head">
+          <span class="ec-block-title">🐱 Reserve</span>
+          <span class="ec-hand-count" id="ecReserveCount"></span>
+        </div>
+        <div class="ec-hand-group" id="ecReserve"></div>
       </div>
-      <div class="ec-hand" id="ecHand">
-        <div class="ec-hand-box ec-box-goals" data-ec-explain="goals">
-          <div class="ec-hand-head">
-            <span class="ec-hand-title">🎯 Goal cards</span>
-            <span class="ec-hand-count" id="ecGoalsCount"></span>
-          </div>
-          <div class="ec-hand-group" id="ecGoals"></div>
+      <div class="ec-hand-box" data-ec-explain="goals">
+        <div class="ec-hand-head">
+          <span class="ec-block-title">🎯 Goals</span>
+          <span class="ec-hand-count" id="ecGoalsCount"></span>
         </div>
-        <div class="ec-hand-box ec-box-reserve" data-ec-explain="reserve">
-          <div class="ec-hand-head">
-            <span class="ec-hand-title">🐱 Reserve</span>
-            <span class="ec-hand-count" id="ecReserveCount"></span>
-          </div>
-          <div class="ec-hand-group" id="ecReserve"></div>
+        <div class="ec-hand-group" id="ecGoals" data-empty="No goal cards left"></div>
+      </div>
+      <div id="ecItemsBox" class="ec-hand-box" data-ec-explain="items" hidden>
+        <div class="ec-hand-head">
+          <span class="ec-block-title">🃏 Items</span>
         </div>
-        <div class="ec-hand-box ec-box-items" data-ec-explain="items">
-          <div class="ec-hand-head">
-            <span class="ec-hand-title">🃏 Item cards</span>
-            <span class="ec-hand-count" id="ecItemsCount"></span>
-          </div>
-          <div class="ec-hand-group" id="ecItems"></div>
-        </div>
+        <div class="ec-hand-group" id="ecItems"></div>
       </div>
       <div id="ecPick" class="ec-pick" hidden></div>
-    </div>
-
-    <div class="ec-block ec-players-block">
-      <div class="ec-block-head">
-        <span class="ec-block-title" data-ec-explain="players">Players</span>
-        <span class="ec-block-note" id="ecPlayersNote"></span>
-      </div>
-      <div id="ecPlayers" class="ec-players"></div>
-    </div>
-
-    <div class="ec-block ec-piles-block">
-      <div class="ec-block-head">
-        <span class="ec-block-title" data-ec-explain="piles">Piles</span>
-        <span class="ec-block-note" id="ecPilesNote"></span>
-      </div>
-      <div id="ecPiles" class="ec-piles"></div>
-    </div>
+    </section>
   </div>
 
-  <details class="ec-logbox" data-ec-explain="log">
-    <summary>Log</summary>
-    <div id="ecLog" class="ec-log"></div>
-  </details>
+  <div id="ecPlayers" class="ec-players" data-ec-explain="players" aria-label="Players"></div>
+
+  <div class="ec-extras">
+    <button type="button" class="ec-btn" data-ec-extra="ecPiles" data-ec-explain="piles" aria-controls="ecPiles" aria-expanded="false">Piles</button>
+    <button type="button" class="ec-btn" data-ec-extra="ecLog" data-ec-explain="log" aria-controls="ecLog" aria-expanded="false">Log</button>
+    <span class="ec-mode" id="ecMode" data-ec-explain="mode"></span>
+  </div>
+  <div id="ecPiles" class="ec-piles" hidden></div>
+  <div id="ecLog" class="ec-log" hidden></div>
+
+  <div id="ecTooltip" class="ec-tooltip" role="status" hidden></div>
 </template>

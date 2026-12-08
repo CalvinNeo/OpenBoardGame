@@ -98,3 +98,12 @@
 - 扩展《僵尸的召唤》（Call of the Zombie）。
 - 成就系统。
 - BGG 权重：直接抓取 BGG 返回 403，`static/room.js` 的 `GAME_WEIGHT.ace_of_spades` 暂用二手站点公布的 2.2，URL 已加入 `scripts/bgg_weight_scrape.py` 便于以后刷新。
+
+## Hint 迁移到共享对话框（2026-12-09）
+
+- 删除脚本自建的对话框、中 / 英语言按钮与 `obgHelpSetLang` 调用，改用 `shared_help.js` 的 `obgCreateHint`（`hintWidget`，`className: "ace-of-spades-hint-dialog"`）。`render(lang)` 把 `lang` 显式传给 `hintNowSection / hintSituationSection / hintPriorityList / hintPrioritiesSection / hintNotesSection` 以及 `hintCombo / hintBonusName`（新增 `pickLang(value, language)`），提示内容不再读全局 `lang()`。
+- 打开时请求服务端 Hint（`requestHintData()`）放进 `onOpen`，条目里的"选中这几张 / 选中要弃的牌"按钮放进 `onClick`（先关对话框再 `applyHintSelection`）；对局状态变化且对话框仍开着时 `requestHintData()` + `hintWidget.refresh()`，服务端返回后 `onHint` 调用 `hintWidget.refresh()`；`clearState()` 改为 `hintWidget.close()`。
+- 该游戏的 Hint CSS 只有正文样式（`.ace-of-spades-hint-dialog …`），原样保留；模板与 CSS 没有改动，Explain 的 bypass 里没有被删除的对话框 id。
+- 修改文件：`static/games/ace_of_spades.js`。`static/game_assets.js` 中 `ace_of_spades` 的 `scripts` 需要升级 `?v=`。
+- 验收：`node --check static/games/ace_of_spades.js` 通过；`node tmp/hint_check.cjs ace_of_spades 1` 42/42；另用临时 CDP 脚本确认真实开局后四段内容齐全、点条目按钮后对话框关闭并选中建议的牌。`tests/ace_of_spades.browser.cjs` 与 `tests/ace_of_spades.e2e.cjs` 用的 `.ace-of-spades-hint-dialog`、`.obg-help-body`、`[data-obg-help-lang]`、`.obg-help-close`、`[data-aos-hint-cards]` 选择器仍然有效，未改动；本机没有 Playwright，未运行这两个浏览器测试。
+- 未验证：后端 `tests/test_ace_of_spades.py` 未运行（纯前端改动）；实体设备与其他浏览器未实测。

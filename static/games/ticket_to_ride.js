@@ -28,7 +28,7 @@
   let helpWidget = null, explainWidget = null;
   let mapBox = {x: 0, y: 0, w: MAP_W, h: MAP_H}, drag = null, mapKey = "";
   let bounds = null, focusMode = false;
-  let hintView = null, hintLanguage = "", hintModel = null;
+  let hintCache = null;
 
   // Help and Explain both come from static/games/shared_help.js so the bilingual
   // toggle, the section tabs and the explain-mode plumbing stay identical across
@@ -247,51 +247,27 @@
   }
   function can(kind) { return Boolean(view?.legal_actions.includes(kind)) && !pending && socket.connected; }
 
-  function closeHint() {
-    if (byId("HintDialog").open) byId("HintDialog").close();
-    byId("HintBtn").setAttribute("aria-expanded", "false");
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
   }
-  function renderHint() {
-    const language = typeof window.obgHelpLang === "function" ? window.obgHelpLang() : "zh";
-    if (view !== hintView || language !== hintLanguage || !hintModel) {
-      hintModel = window.getTicketToRideHints(view, language);
-      hintView = view;
-      hintLanguage = language;
-    }
-    const body = byId("HintBody");
-    const scroll = body.scrollTop;
-    body.replaceChildren(node("p", "ttr-hint-summary", hintModel.summary));
-    if (!socket.connected || pending) body.append(node("p", "ttr-hint-notice", language === "en"
-      ? (!socket.connected ? "Disconnected. Advice uses the last received state. Reconnect before acting." : "Your action is being confirmed. Advice refreshes when the new state arrives.")
-      : (!socket.connected ? "连接已断开，建议基于最后收到的状态，请重连后再行动。" : "行动正在确认，收到新状态后会自动更新建议。")));
-    const list = node("ol", "ttr-hint-list");
-    hintModel.items.forEach(item => {
-      const row = node("li", "ttr-hint-item");
-      row.dataset.hintType = item.action.type;
-      row.append(node("span", "ttr-hint-priority", String(item.priority)));
-      const content = node("div", "ttr-hint-content");
-      content.append(node("h3", "", item.title));
-      item.reasons.forEach(reason => content.append(node("p", "", reason)));
-      row.append(content);
-      list.append(row);
-    });
-    body.append(list);
-    hintModel.notes.forEach(note => body.append(node("p", "ttr-hint-note", note)));
-    body.scrollTop = scroll;
-    byId("HintDialog").querySelectorAll("[data-ttr-hint-lang]").forEach(control => {
-      control.setAttribute("aria-pressed", String(control.dataset.ttrHintLang === language));
-    });
-  }
-  function openHint() {
-    explainWidget?.exit();
-    helpWidget?.close();
-    hideTip();
-    renderHint();
-    const dialog = byId("HintDialog");
-    if (!dialog.open) dialog.showModal();
-    byId("HintBody").scrollTop = 0;
-    byId("HintBtn").setAttribute("aria-expanded", "true");
-  }
+  const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+    gameId: GAME,
+    button: byId("HintBtn"),
+    onOpen: () => { explainWidget?.exit(); helpWidget?.close(); hideTip(); },
+    render: (lang) => {
+      const language = lang === "en" ? "en" : "zh";
+      if (!hintCache || hintCache.view !== view || hintCache.language !== language) {
+        hintCache = { view, language, model: window.getTicketToRideHints(view, language) };
+      }
+      const model = hintCache.model;
+      const notice = !socket.connected || pending
+        ? `<p class="ttr-hint-notice">${escapeHtml(language === "en"
+          ? (!socket.connected ? "Disconnected. Advice may be out of date. Reconnect first." : "Your move is being confirmed. Advice refreshes shortly.")
+          : (!socket.connected ? "连接已断开，建议可能已过期，请先重连。" : "行动确认中，建议稍后自动更新。"))}</p>`
+        : "";
+      return `<p class="ttr-hint-summary">${escapeHtml(model.summary)}</p>${notice}<ol class="ttr-hint-list">${model.items.map(item => `<li class="ttr-hint-item" data-hint-type="${escapeHtml(item.action.type)}"><span class="ttr-hint-priority">${escapeHtml(String(item.priority))}</span><div class="ttr-hint-content"><h3>${escapeHtml(item.title)}</h3>${item.reasons.map(reason => `<p>${escapeHtml(reason)}</p>`).join("")}</div></li>`).join("")}</ol>${model.notes.map(note => `<p class="ttr-hint-note">${escapeHtml(note)}</p>`).join("")}`;
+    },
+  }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
   function colorLabel(color) {
     const meta = META[color];
     return meta ? `${meta.label}（${meta.emoji}）` : color;
@@ -1012,7 +988,7 @@
     const scroll = log.scrollTop;
     log.replaceChildren(...[...view.log].reverse().map(row => node("li", "", `T${row.round} · ${row.text}`)));
     log.scrollTop = scroll;
-    if (byId("HintDialog").open) renderHint();
+    hintWidget.refresh();
   }
 
   // ---------------------------------------------------------------- tooltips
@@ -1126,10 +1102,10 @@
   document.addEventListener("keydown", event => {
     if (panel.classList.contains("hidden")) return;
     if (event.key === "Escape") {
-      if (byId("HintDialog").open) {
+      if (hintWidget.isOpen()) {
         event.preventDefault();
         event.stopPropagation();
-        closeHint();
+        hintWidget.close();
         return;
       }
       hideTip();
@@ -1149,9 +1125,8 @@
 
   // ------------------------------------------------------------------ socket
   function clearState() {
-    closeHint();
-    hintView = null;
-    hintModel = null;
+    hintWidget.close();
+    hintCache = null;
     view = null;
     window.currentTicketToRideView = null;
     signature = "";
@@ -1228,7 +1203,7 @@
     const config = byId("ConfigBox");
     config.classList.toggle("hidden", !lobby);
     config.setAttribute("aria-hidden", String(!lobby));
-    if (!matching || activeRoom !== room.room_id) closeHint();
+    if (!matching || activeRoom !== room.room_id) hintWidget.close();
     if (!matching) { activeRoom = null; return; }
     if (activeRoom !== room.room_id || !lobby) {
       byId("MapChoice").value = room.game_config?.map || "north_america";
@@ -1247,28 +1222,19 @@
       explanations: TICKET_TO_RIDE_EXPLAIN,
       button: byId("ExplainBtn"),
       root: () => panel,
-      bypass: ["#ticketToRideHelpBtn", "#ticketToRideExplainBtn", "#ticketToRideHintBtn", "#ticketToRideHintDialog"],
+      bypass: ["#ticketToRideHelpBtn", "#ticketToRideExplainBtn", "#ticketToRideHintBtn", ".obg-hint-dialog"],
     });
     byId("HelpBtn").addEventListener("click", () => {
-      closeHint();
+      hintWidget.close();
       explainWidget?.exit();
       helpWidget.open();
     });
-    byId("ExplainBtn").addEventListener("click", () => { closeHint(); explainWidget?.toggle(); });
+    byId("ExplainBtn").addEventListener("click", () => { hintWidget.close(); explainWidget?.toggle(); });
   }
 
   function sync() {
     initTicketToRideHelpExplain();
-    byId("HintBtn").addEventListener("click", openHint);
-    byId("HintClose").addEventListener("click", closeHint);
-    byId("HintDialog").addEventListener("cancel", event => { event.preventDefault(); closeHint(); });
-    byId("HintDialog").addEventListener("close", () => byId("HintBtn").setAttribute("aria-expanded", String(byId("HintDialog").open)));
-    byId("HintDialog").addEventListener("click", event => {
-      if (event.target === byId("HintDialog")) closeHint();
-      const language = event.target.closest("[data-ttr-hint-lang]")?.dataset.ttrHintLang;
-      if (language && typeof window.obgHelpSetLang === "function") window.obgHelpSetLang(language);
-    });
-    document.addEventListener("obg:help-lang", () => { if (byId("HintDialog").open) renderHint(); });
+    byId("HintBtn").addEventListener("click", () => hintWidget.open());
     socket.on("system:error", releasePending);
     socket.on("room:state", syncRoom);
     socket.on("disconnect", () => {

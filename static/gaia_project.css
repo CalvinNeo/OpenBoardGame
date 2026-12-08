@@ -200,6 +200,7 @@
 .gaia-map-dialog-options { display:grid; gap:7px; margin-top:9px; }
 .gaia-map-dialog-options .gaia-option { margin:0; }
 .gaia-hint-actions { margin:8px 0 0; padding-left:20px; }
+.obg-hint-dialog .gaia-muted { color:#b9c6d8; font-size:12px; }
 .gaia-hint-actions li { margin:7px 0; }
 .gaia-options { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
 .gaia-option { display:flex; flex-direction:column; align-items:flex-start; gap:5px; width:100%; text-align:left; margin-bottom:5px; }

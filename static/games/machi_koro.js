@@ -56,10 +56,6 @@
         key: { zh: "围绕常见骰点与连锁收益发展城市，同时留意餐厅收费和地标竞速。", en: "Build a reliable income engine around likely dice totals while watching restaurant fees and the landmark race." }
       },
       sections: [
-        { id: "hints", label: { zh: "局势提示", en: "Hints" }, html: {
-          zh: "<p>Hint 在问号左边，结合金币(💰)、地标(★)、城市设施和市场，排列当前合法行动的优先级并说明理由。默认显示前三项，其余可展开。建议随局势更新，不会自动操作，不读取未公开牌库，也不预测骰点。估值仅为启发式参考，复杂连锁需要结合卡面判断。</p>",
-          en: "<p>Hint sits left of Help. It ranks your current legal actions using coins (💰), landmarks (★), establishments and the market, explaining each priority. The top three appear first and other choices can be expanded. Advice updates with the position, never acts automatically, and cannot read the hidden deck or predict dice. Estimates are heuristic, so check card effects for complex chains.</p>"
-        } },
         { id: "flow", label: { zh: "回合与图标", en: "Flow & icons" }, html: {
           zh: "<p>每人以三金币、一张麦田和一张面包店开局。火车站建成后可以选择一骰或两骰。多人按顺时针轮流，每轮结束等待所有人点击 Next Round。</p><p>先支付红色餐饮设施，再处理蓝色与绿色设施，最后处理紫色重要设施。同阶段多张设施由当前玩家选择顺序。红色收费按逆时针座次支付，余额不足只付现有金额，不会欠债，也不会用之后获得的收入补付。</p><p>农作物(🌾)、畜牧(🐄)、商店(🍞)、餐饮(☕)、资源(⚙)、工厂(🏭)、市场(🍎)、船只(⚓)、公司(▤)和重要设施(🏢)代表设施类别。颜色同时以文字标示。购物中心只为商店和餐饮每张额外增加一金币。</p>",
           en: "<p>Start with three coins, a Wheat Field and a Bakery. A built Train Station lets you roll one or two dice. Play clockwise and review each complete round before everyone selects Next Round.</p><p>Resolve red restaurant charges first, then blue and green establishments, then purple Majors. Choose the order of your simultaneous effects. Pay restaurant owners counter-clockwise. Never go below zero, and never repay missed charges with income received later.</p><p>Grain (🌾), animal (🐄), shop (🍞), restaurant (☕), resource (⚙), factory (🏭), market (🍎), boat (⚓), company (▤), and Major (🏢) identify categories. Colors also have text labels. Shopping Mall adds one coin per shop or restaurant card.</p>"
@@ -76,37 +72,21 @@
     };
     const help = typeof window.obgCreateHelp === "function" ? window.obgCreateHelp(MACHI_KORO_HELP) : { open() {}, close() {} };
     const explain = typeof window.obgCreateExplain === "function" ? window.obgCreateExplain({ gameId: GAME_ID, attribute: "data-machi-koro-explain", explanations: explanations,
-      root: () => panel, button: byId("ExplainBtn"), bypass: ["#machiKoroHintBtn", "#machiKoroHintDialog", "#machiKoroHelpBtn", "#machiKoroExplainBtn"] }) : { exit() {}, toggle() {}, refresh() {}, isActive: () => false };
+      root: () => panel, button: byId("ExplainBtn"), bypass: ["#machiKoroHintBtn", ".obg-hint-dialog", "#machiKoroHelpBtn", "#machiKoroExplainBtn"] }) : { exit() {}, toggle() {}, refresh() {}, isActive: () => false };
     const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
     const own = () => view?.players.find((player) => player.player_id === view.you);
     const can = (type) => Boolean(view?.legal_actions.includes(type) && !inFlight);
-    function closeHint() {
-      if (byId("HintDialog").open) byId("HintDialog").close();
-      byId("HintBtn").setAttribute("aria-expanded", "false");
-    }
-    function renderHint() {
-      if (!byId("HintDialog").open) return;
-      const english = window.obgHelpLang() === "en";
-      const hint = window.getMachiKoroHints(view, english ? "en" : "zh");
-      const body = byId("HintBody");
-      const scroll = body.scrollTop;
-      const expanded = body.querySelector("details")?.open;
-      const item = advice => `<li value="${advice.priority}" data-mk-hint-action="${escapeHtml(advice.action.type)}"><h3>${english ? "Priority" : "优先级"} ${advice.priority} · ${escapeHtml(advice.title)}</h3>${advice.reasons.map(reason => `<p>${escapeHtml(reason)}</p>`).join("")}</li>`;
-      body.innerHTML = `<p class="mk-hint-summary">${escapeHtml(hint.summary)}</p>${hint.situation ? `<p class="mk-hint-situation">${escapeHtml(hint.situation)}</p>` : ""}${inFlight ? `<p class="mk-hint-note">${english ? "Waiting for the server. Advice refreshes when the new state arrives." : "正在等待服务器确认，新状态到达后建议会更新。"}</p>` : ""}<ol class="mk-hint-list">${hint.items.slice(0, 3).map(item).join("")}</ol>${hint.items.length > 3 ? `<details class="mk-hint-more" ${expanded ? "open" : ""}><summary>${english ? "Other legal choices" : "其他合法选择"} (${hint.items.length - 3})</summary><ol class="mk-hint-list">${hint.items.slice(3).map(item).join("")}</ol></details>` : ""}${hint.notes.map(note => `<p class="mk-hint-note">${escapeHtml(note)}</p>`).join("")}`;
-      body.lang = english ? "en" : "zh-CN";
-      body.scrollTop = scroll;
-      byId("HintDialog").querySelectorAll("[data-mk-hint-lang]").forEach(node => {
-        const active = node.dataset.mkHintLang === (english ? "en" : "zh");
-        node.setAttribute("aria-pressed", String(active));
-        node.classList.toggle("is-active", active);
-      });
-    }
-    function openHint() {
-      explain.exit(); help.close(); hideTooltip();
-      if (!byId("HintDialog").open) byId("HintDialog").showModal();
-      byId("HintBtn").setAttribute("aria-expanded", "true");
-      renderHint();
-    }
+    const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+      gameId: GAME_ID,
+      button: byId("HintBtn"),
+      onOpen: () => { explain.exit(); help.close(); hideTooltip(); },
+      render: (language) => {
+        const english = language === "en";
+        const hint = window.getMachiKoroHints(view, english ? "en" : "zh");
+        const item = advice => `<li value="${advice.priority}" data-mk-hint-action="${escapeHtml(advice.action.type)}"><h3>${escapeHtml(advice.title)}</h3>${advice.reasons.map(reason => `<p>${escapeHtml(reason)}</p>`).join("")}</li>`;
+        return `<p class="mk-hint-summary">${escapeHtml(hint.summary)}</p>${hint.situation ? `<p class="mk-hint-situation">${escapeHtml(hint.situation)}</p>` : ""}${inFlight ? `<p class="mk-hint-note">${english ? "Waiting for the server. Advice refreshes when the new state arrives." : "正在等待服务器确认，新状态到达后建议会更新。"}</p>` : ""}<ol class="mk-hint-list">${hint.items.slice(0, 3).map(item).join("")}</ol>${hint.items.length > 3 ? `<details class="mk-hint-more"><summary>${english ? "Other legal choices" : "其他合法选择"} (${hint.items.length - 3})</summary><ol class="mk-hint-list">${hint.items.slice(3).map(item).join("")}</ol></details>` : ""}${hint.notes.map(note => `<p class="mk-hint-note">${escapeHtml(note)}</p>`).join("")}`;
+      },
+    }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
     const playerName = (playerId) => view?.players.find((player) => player.player_id === playerId)?.name || "Spectator";
     const describeCard = (cardId) => {
       const card = view.catalog[cardId];
@@ -366,7 +346,7 @@
       renderLandmarks(); renderCards(); renderChoices(); renderCity();
       byId("Log").innerHTML = [...view.history].reverse().map((entry) => `<li>Turn ${entry.turn} · ${escapeHtml(entry.message)}</li>`).join("");
       explain.refresh();
-      renderHint();
+      hintWidget.refresh();
     }
     const filterOptions = [["all", "All"], ["affordable", "Affordable"], ["blue", "Blue"], ["green", "Green"], ["red", "Red"], ["purple", "Purple"]];
     filterOptions.forEach(([value, label]) => {
@@ -381,30 +361,15 @@
       });
       byId("Filters").append(node);
     });
-    byId("HintBtn").addEventListener("click", openHint);
-    byId("HintClose").addEventListener("click", closeHint);
-    byId("HintDialog").addEventListener("cancel", event => { event.preventDefault(); closeHint(); });
-    byId("HintDialog").addEventListener("close", () => {
-      byId("HintBtn").setAttribute("aria-expanded", "false");
-      if (byId("HintBtn").checkVisibility()) byId("HintBtn").focus({ preventScroll: true });
-    });
-    byId("HintDialog").addEventListener("click", event => {
-      const language = event.target.closest("[data-mk-hint-lang]");
-      if (language) window.obgHelpSetLang(language.dataset.mkHintLang);
-      if (event.target === byId("HintDialog")) {
-        const bounds = byId("HintDialog").getBoundingClientRect();
-        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeHint();
-      }
-    });
-    document.addEventListener("obg:help-lang", renderHint);
-    byId("HelpBtn").addEventListener("click", () => { closeHint(); explain.exit(); hideTooltip(); help.open(); });
-    byId("ExplainBtn").addEventListener("click", () => { closeHint(); hideTooltip(); explain.toggle(); });
+    byId("HintBtn").addEventListener("click", () => hintWidget.open());
+    byId("HelpBtn").addEventListener("click", () => { hintWidget.close(); explain.exit(); hideTooltip(); help.open(); });
+    byId("ExplainBtn").addEventListener("click", () => { hintWidget.close(); hideTooltip(); explain.toggle(); });
     panel.addEventListener("pointerdown", (event) => { gesture = { id: event.pointerId, x: event.clientX, y: event.clientY }; suppressClick = false; });
     panel.addEventListener("pointermove", (event) => { if (gesture?.id === event.pointerId && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 10) suppressClick = true; });
     document.addEventListener("pointerup", () => { gesture = null; });
     document.addEventListener("pointercancel", () => { gesture = null; suppressClick = true; });
     panel.addEventListener("click", (event) => {
-      if (event.target.closest("#machiKoroHintDialog")) return;
+      if (event.target.closest(".obg-hint-dialog")) return;
       if (suppressClick) { event.preventDefault(); event.stopImmediatePropagation(); suppressClick = false; return; }
       if (explain.isActive()) return;
       const passive = event.target.closest("[data-mk-tip]");
@@ -415,17 +380,17 @@
     panel.addEventListener("pointerout", hideTooltip);
     panel.addEventListener("focusin", (event) => showTooltip(event.target.closest("[data-mk-tip]")));
     window.addEventListener("scroll", hideTooltip, true);
-    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !byId("HintDialog").open) { selected = null; hideTooltip(); if (view) { renderCards(); renderLandmarks(); } } });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !hintWidget.isOpen()) { selected = null; hideTooltip(); if (view) { renderCards(); renderLandmarks(); } } });
     function syncRoom(room) {
       const lobby = room?.game_type === GAME_ID && room.status === "lobby";
       byId("ConfigBox").classList.toggle("hidden", !lobby);
       byId("ConfigBox").setAttribute("aria-hidden", String(!lobby));
-      if (room?.game_type !== GAME_ID) { view = null; closeHint(); explain.exit(); help.close(); hideTooltip(); return; }
-      if (activeRoom !== room.room_id) { view = null; closeHint(); }
+      if (room?.game_type !== GAME_ID) { view = null; hintWidget.close(); explain.exit(); help.close(); hideTooltip(); return; }
+      if (activeRoom !== room.room_id) { view = null; hintWidget.close(); }
       if (lobby) {
         activeRoom = room.room_id;
         view = null; selected = null; inFlight = false;
-        renderHint();
+        hintWidget.refresh();
         clearTimeout(requestTimer);
         byId("Lobby").classList.remove("hidden");
         byId("Table").classList.add("hidden");
@@ -444,7 +409,7 @@
     window.getMachiKoroConfig = () => ({ edition: byId("Edition").value, market: byId("Market").value });
     window.renderMachiKoroGameState = (data) => {
       if (data?.game_type !== GAME_ID || !data.view || (typeof currentRoomState !== "undefined" && currentRoomState?.room_id && currentRoomState.room_id !== data.room_id)) return;
-      if (activeRoom !== data.room_id) closeHint();
+      if (activeRoom !== data.room_id) hintWidget.close();
       activeRoom = data.room_id;
       byId("ConfigBox").classList.add("hidden");
       byId("ConfigBox").setAttribute("aria-hidden", "true");
@@ -458,7 +423,7 @@
     };
     window.showMachiKoroHeaderActions = (show) => {
       byId("HeaderActions").style.display = show ? "flex" : "none";
-      if (!show) { view = null; closeHint(); byId("ConfigBox").classList.add("hidden"); byId("ConfigBox").setAttribute("aria-hidden", "true"); explain.exit(); help.close(); hideTooltip(); }
+      if (!show) { view = null; hintWidget.close(); byId("ConfigBox").classList.add("hidden"); byId("ConfigBox").setAttribute("aria-hidden", "true"); explain.exit(); help.close(); hideTooltip(); }
     };
     socket.on("room:state", syncRoom);
     socket.on("system:info", (data) => {

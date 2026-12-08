@@ -136,3 +136,22 @@
   独立 8803 端口测试服务未影响现有服务；本次仅前端改动，未运行后端游戏逻辑或全量 Python。
 - 本次相关 DEV_GUIDE 布局与交互验收通过，无新增例外。未实测实体 iOS／Android／Windows、
   原生字体／安全区，不将历史全局测试阻碍或本次未覆盖项目描述为全项目完全验收。
+
+## 2026-12-09：Hint 改用共享组件并补齐中文
+
+- Hint 改用 `static/games/shared_help.js` 的 `window.obgCreateHint`（设计见 `designs/task226.md`）。
+  删除 `cockroach_poker.html` 里的 `<dialog id="cockroachPokerHintDialog">` 与 Hint 按钮上失效的 `aria-controls`；
+  脚本不再自己开关对话框、处理遮罩、Escape、Tab 焦点循环和 `aria-expanded`，关闭时也不再手动清空建议 DOM。
+- `cockroach_poker_hints.js` 的 `build(view, context, lang)` 增加 `lang`（默认 `en`），为全部提示文案补齐中文；
+  动物名取 `creatures.json` 的 `en` / `zh`。文案按「一句做什么 + 至多一句为什么」精简，
+  去掉 heuristic／estimate 等内部说法与规则复述；评分、排序与动作不变。
+  同分时的排序键改为与语言无关的英文标题，保证中英两种语言列出同样的三项建议。
+- `render(lang)` 只按传入语言生成；打开 Hint 会退出 Explain、关闭 Help 并隐藏 tooltip；
+  `render()` 调用 `hintWidget.refresh()`，换房／换身份与隐藏页头时 `hintWidget.close()`；
+  Explain 的 bypass 里 `#cockroachPokerHintDialog` 改为 `.obg-hint-dialog`，Escape 判断改为 `hintWidget.isOpen()`。
+- CSS 删除只服务旧外壳的规则（宽度／最大高度／边框／圆角／背景／遮罩／标题栏／滚动容器），保留 `.cp-hint-*` 正文样式。
+- 验收：`node --check` 通过；`tests/cockroach_poker_hints.cjs` 21 项通过（新增中英双语完整性检查）;
+  `node tmp/hint_check.cjs cockroach_poker 2` 46/46 通过。
+- 未确认：`tests/cockroach_poker.browser.cjs` 已改为共享对话框选择器（`dialog.obg-hint-dialog`、`.cp-hint-summary`、
+  `.obg-help-close`），其中 Shift+Tab 落在 Close 上的断言依赖原生模态对话框的焦点顺序，本次未重跑该脚本验证；
+  未实测实体 iOS／Android／Windows 设备。

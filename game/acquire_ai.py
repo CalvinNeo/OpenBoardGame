@@ -384,18 +384,6 @@ def _hint_candidates(view: Dict, position: Dict) -> List[Dict]:
     return [entry[1] for entry in ranked[:3]]
 
 
-def _hint_stock_reason(position: Dict, trial: Dict, player_id: str, chain_id: str) -> Dict[str, str]:
-    name = position["chains"][chain_id]["name"]
-    before = position["players"][player_id]["stocks"][chain_id]
-    after = trial["players"][player_id]["stocks"][chain_id]
-    previous_bonus = _hint_bonus(position, player_id, chain_id)
-    next_bonus = _hint_bonus(trial, player_id, chain_id)
-    return _hint_text(
-        f"{name} 持股从 {before} 变为 {after}。按其余股东目前持股、若此刻结算，你的股东奖金从 ${previous_bonus:,} 变为 ${next_bonus:,}，后续交易仍可能改变排名。",
-        f"Your {name} holding changes from {before} to {after}. If settled with other holdings unchanged, your shareholder bonus changes from ${previous_bonus:,} to ${next_bonus:,}. Later trades can change the standings.",
-    )
-
-
 def _hint_details(view: Dict, position: Dict, action: Dict) -> Tuple[Dict, List[Dict]]:
     player_id = view["you"]
     player = position["players"][player_id]
@@ -404,7 +392,7 @@ def _hint_details(view: Dict, position: Dict, action: Dict) -> Tuple[Dict, List[
     reasons = []
     if action["type"] == "end_turn":
         title = _hint_text("结束并结算" if action["declare_end"] else "结束回合", "End and score" if action["declare_end"] else "End turn")
-        reasons.append(_hint_text("当前回合的操作已完成，下一步是结束回合；是否主动终局仍取决于允许条件与完整清算后的排名。", "Your turn's operations are complete. Finish the turn, with any optional ending based on eligibility and fully settled standings."))
+        reasons.append(_hint_text("这一步没有别的操作了。", "There is nothing else to do this turn."))
         return title, reasons
     if action["type"] == "play_tile":
         tile = action["tile"]
@@ -417,8 +405,7 @@ def _hint_details(view: Dict, position: Dict, action: Dict) -> Tuple[Dict, List[
             acquirer = max(survivors, key=lambda chain_id: _score(_project_merger(position, merger, chain_id), player_id))
             names = ", ".join(f"{chains[chain_id]['name']} ({chains[chain_id]['size']})" for chain_id in neighbors)
             bonus = sum(_hint_bonus(position, player_id, chain_id) for chain_id in neighbors if chain_id != acquirer)
-            reasons.append(_hint_text(f"连接 {names}。{'最大规模并列，之后可选择 ' if len(survivors) > 1 else '存续公司为 '}{chains[acquirer]['name']}。", f"Connects {names}. {('The largest chains tie, so you can then choose ' if len(survivors) > 1 else 'The survivor is ')}{chains[acquirer]['name']}."))
-            reasons.append(_hint_text(f"若 {chains[acquirer]['name']} 存续，按当前持股，被收购公司的奖金合计给你 ${bonus:,}，之后还可卖股、2:1 换股或保留。存续公司银行现有 {chains[acquirer]['available_shares']} 股，换股机会取决于股东顺序。", f"If {chains[acquirer]['name']} survives, current acquired-chain holdings pay you ${bonus:,} in bonuses before you sell, exchange 2:1 or keep shares. The survivor bank has {chains[acquirer]['available_shares']} shares, so exchange opportunities depend on shareholder order."))
+            reasons.append(_hint_text(f"连接 {names}，{chains[acquirer]['name']} 存续；按现在的持股你可拿 ${bonus:,} 奖金，它的银行还有 {chains[acquirer]['available_shares']} 股。", f"Connects {names} with {chains[acquirer]['name']} surviving: ${bonus:,} in bonuses at current holdings, and its bank has {chains[acquirer]['available_shares']} shares."))
             return _hint_text(f"放置 {tile} · 触发并购", f"Place {tile} · Trigger merger"), reasons
         if neighbors:
             chain_id = neighbors[0]
@@ -426,18 +413,21 @@ def _hint_details(view: Dict, position: Dict, action: Dict) -> Tuple[Dict, List[
             after = entry["size"] + size
             old_price, new_price = _chain_price(position, chain_id), _price_for_tier_size(entry["tier"], after)
             rival = max(other["stocks"][chain_id] for other_id, other in position["players"].items() if other_id != player_id)
-            reasons.append(_hint_text(f"{entry['name']} 从 {entry['size']} 扩张到 {after} 块，每股从 ${old_price:,} 变为 ${new_price:,}。你持有 {player['stocks'][chain_id]} 股，持股最多的对手有 {rival} 股，也会从涨价受益。", f"{entry['name']} grows from {entry['size']} to {after} tiles, changing its price from ${old_price:,} to ${new_price:,}. You own {player['stocks'][chain_id]} shares and the largest rival holds {rival}, so opponents also benefit from growth."))
-            if entry["size"] < 11 <= after:
-                reasons.append(_hint_text("本次扩张达到安全公司(🔒)门槛，此后不能被收购，可以保护投资，但也关闭了靠它被并购套现的机会。", "This reaches the Safe chain (🔒) threshold. It protects the investment from acquisition but removes future acquisition cash-out opportunities for this chain."))
+            safe_zh = "此后它不能再被收购。" if entry["size"] < 11 <= after else ""
+            safe_en = " It can no longer be acquired." if entry["size"] < 11 <= after else ""
+            reasons.append(_hint_text(f"{entry['name']} 长到 {after} 块，每股 ${old_price:,} → ${new_price:,}；你持 {player['stocks'][chain_id]} 股，最强的对手持 {rival} 股。{safe_zh}", f"{entry['name']} grows to {after} tiles, ${old_price:,} → ${new_price:,} per share; you own {player['stocks'][chain_id]} and the top rival holds {rival}.{safe_en}"))
             return _hint_text(f"放置 {tile} · 扩张 {entry['name']}", f"Place {tile} · Expand {entry['name']}"), reasons
         if summary["orphan_cluster"]:
             options = [chain_id for chain_id in CHAIN_IDS if not chains[chain_id]["active"]]
             best = max(options, key=lambda chain_id: _score(_founded_position(position, player_id, [tile] + summary["orphan_cluster"], chain_id), player_id))
             free = int(chains[best]["available_shares"] > 0)
-            reasons.append(_hint_text(f"连成 {size} 块，可创立未启用的公司。优先考虑 {chains[best]['name']}，已有 {player['stocks'][best]} 股，创立后可再得 {free} 股免费股；公司选择会在落子后单独确认。", f"Forms a {size}-tile cluster and lets you found an inactive chain. Consider {chains[best]['name']}: you already hold {player['stocks'][best]} shares and founding grants {free} free share. The company is chosen separately after placement."))
+            reasons.append(_hint_text(f"连成 {size} 块，创立 {chains[best]['name']} 可再得 {free} 股免费股（你已有 {player['stocks'][best]} 股）。", f"Forms a {size}-tile cluster, and founding {chains[best]['name']} gives you {free} free share on top of your {player['stocks'][best]}."))
             return _hint_text(f"放置 {tile} · 创立公司", f"Place {tile} · Found a chain"), reasons
         followups = [entry for entry in player["hand"] if entry != tile and entry in _adjacent_tiles(tile)]
-        reasons.append(_hint_text("当前位置不接触公司，暂不抬高对手股票价值。" + (f"你还持有相邻的 {', '.join(followups)}，有机会在之后连成新公司，但对手可能改变局面。" if followups else "这是保留扩张与并购选择的过渡落子，并不会立即获得免费股票。"), "This position touches no chain and does not immediately raise opponents' stock value. " + (f"Your adjacent tiles {', '.join(followups)} could later found a chain, although opponents may change the board." if followups else "It is a setup move that keeps future growth and merger options open, not an immediate free share.")))
+        reasons.append(_hint_text(
+            "这块不接触公司，不抬高对手股价。" + (f"你手里的 {', '.join(followups)} 之后可能和它连成新公司。" if followups else ""),
+            "It touches no chain, so it does not raise opponents' stock prices." + (f" Your {', '.join(followups)} could later join it to found a chain." if followups else ""),
+        ))
         return _hint_text(f"放置 {tile} · 布局独立板块", f"Place {tile} · Set up an independent tile"), reasons
     if action["type"] == "choose_chain":
         chain_id = action["chain_id"]
@@ -445,46 +435,38 @@ def _hint_details(view: Dict, position: Dict, action: Dict) -> Tuple[Dict, List[
         if pending["type"] == "founding":
             trial = _founded_position(position, player_id, pending["cluster_tiles"], chain_id)
             free = trial["players"][player_id]["stocks"][chain_id] - player["stocks"][chain_id]
-            reasons.append(_hint_text(f"创立后规模 {trial['chains'][chain_id]['size']}，股价 ${_chain_price(trial, chain_id):,}，你获得 {free} 股免费股，已有的 {player['stocks'][chain_id]} 股也重新有效。", f"Founding creates size {trial['chains'][chain_id]['size']} at ${_chain_price(trial, chain_id):,} per share, grants {free} free share, and reactivates your {player['stocks'][chain_id]} retained shares."))
-            reasons.append(_hint_stock_reason(position, trial, player_id, chain_id))
+            reasons.append(_hint_text(f"规模 {trial['chains'][chain_id]['size']}，每股 ${_chain_price(trial, chain_id):,}；你得 {free} 股免费股，已有的 {player['stocks'][chain_id]} 股重新有效。", f"Size {trial['chains'][chain_id]['size']} at ${_chain_price(trial, chain_id):,} per share: {free} free share, and your {player['stocks'][chain_id]} retained shares count again."))
             return _hint_text(f"创立 {entry['name']}", f"Found {entry['name']}"), reasons
         acquirer = chain_id if pending.get("choice") == "acquirer" else pending["acquirer"]
         defuncts = [other for other in pending["chains"] if other != acquirer] if pending.get("choice") == "acquirer" else [chain_id]
         bonus = sum(_hint_bonus(position, player_id, other) for other in defuncts)
         holdings = sum(player["stocks"][other] for other in defuncts)
-        reasons.append(_hint_text(f"本次被收购公司的当前持股合计 {holdings} 股，按当前股东排名可获奖金 ${bonus:,}。{chains[acquirer]['name']} 将存续，你已有 {player['stocks'][acquirer]} 股，银行还有 {chains[acquirer]['available_shares']} 股可供换入。", f"You hold {holdings} shares across the chains being resolved, with ${bonus:,} in bonuses at current standings. {chains[acquirer]['name']} survives: you own {player['stocks'][acquirer]} shares and its bank has {chains[acquirer]['available_shares']} available for exchange."))
-        reasons.append(_hint_text("这个排序同时比较奖金、你的存续股权和最强对手的收益。多重并购先处理哪家公司，会改变有限存续股被换走的顺序。", "The ranking weighs bonuses, your survivor stake and the strongest rival's benefit. In multiple acquisitions, resolution order changes who can use the limited survivor supply first."))
+        reasons.append(_hint_text(f"你持有的 {holdings} 股可拿 ${bonus:,} 奖金；{chains[acquirer]['name']} 存续，你已有 {player['stocks'][acquirer]} 股，银行还有 {chains[acquirer]['available_shares']} 股。", f"Your {holdings} shares pay ${bonus:,} in bonuses; {chains[acquirer]['name']} survives, you own {player['stocks'][acquirer]} and its bank has {chains[acquirer]['available_shares']} shares."))
         return _hint_text(f"{'保留' if pending.get('choice') == 'acquirer' else '优先结算'} {entry['name']}", f"{'Keep' if pending.get('choice') == 'acquirer' else 'Resolve first:'} {entry['name']}"), reasons
     if action["type"] == "dispose_stock":
         defunct, acquirer = pending["current_defunct"], pending["acquirer"]
         price = _price_for_tier_size(chains[defunct]["tier"], pending["chain_sizes"][defunct])
         old_shares = action["trade"] * 2
         proceeds = action["sell"] * price
-        reasons.append(_hint_text(f"送出 {old_shares} 股 {chains[defunct]['name']} 换入 {action['trade']} 股 {chains[acquirer]['name']}；另卖 {action['sell']} 股得 ${proceeds:,}，保留 {action['hold']} 股。现金变为 ${player['money'] + proceeds:,}，奖金已在分配前到账，不会再次计入。", f"Give {old_shares} {chains[defunct]['name']} shares to receive {action['trade']} {chains[acquirer]['name']} shares, sell {action['sell']} for ${proceeds:,}, and keep {action['hold']}. Cash becomes ${player['money'] + proceeds:,}. Bonuses were already paid and are not counted again."))
-        projected = _merged_position(position, pending, acquirer)
-        trial = _financial_copy(projected)
-        _apply_disposal(trial, player_id, defunct, acquirer, price, action)
-        reasons.append(_hint_stock_reason(projected, trial, player_id, acquirer))
-        reasons.append(_hint_text(f"最多能换入 {min(player['stocks'][defunct] // 2, chains[acquirer]['available_shares'])} 股新股。保留旧股只在公司重新创立后可能恢复价值，终局未启用公司的股票价值为零；卖股则为后续投资留现金。", f"At most {min(player['stocks'][defunct] // 2, chains[acquirer]['available_shares'])} new shares can be received. Kept stock may regain value only if the chain is re-founded and is worthless at the end if inactive. Selling preserves cash for later investment."))
+        reasons.append(_hint_text(f"送 {old_shares} 股 {chains[defunct]['name']} 换 {action['trade']} 股 {chains[acquirer]['name']}，卖 {action['sell']} 股得 ${proceeds:,}，留 {action['hold']} 股；奖金已到账。", f"Give {old_shares} {chains[defunct]['name']} shares for {action['trade']} {chains[acquirer]['name']}, sell {action['sell']} for ${proceeds:,} and keep {action['hold']}; bonuses are already paid."))
         return _hint_text(f"换出 {old_shares} · 卖出 {action['sell']} · 保留 {action['hold']}", f"Exchange {old_shares} old · Sell {action['sell']} · Keep {action['hold']}"), reasons
     picks = tuple(action.get("chain_ids", []))
     trial = _hint_buy_position(position, player_id, picks)
     cost = player["money"] - trial["players"][player_id]["money"]
     selection = ", ".join(f"{chains[chain_id]['name']} ×{quantity}" for chain_id, quantity in Counter(picks).items())
+    cash = trial["players"][player_id]["money"]
     title = _hint_text(f"买入 {selection}" if picks else "跳过买股，保留现金", f"Buy {selection}" if picks else "Skip buying and keep cash")
-    reasons.append(_hint_text(f"本次共 {len(picks)}/3 股，花费 ${cost:,}，剩余现金 ${trial['players'][player_id]['money']:,}。" + ("结束回合才会实际购买。" if picks else "此备选保留现金，不必为了买满三股而花钱，应与其他推荐的股权收益比较。"), f"Buy {len(picks)}/3 shares for ${cost:,}, leaving ${trial['players'][player_id]['money']:,} cash. " + ("Purchases are committed only when ending the turn." if picks else "This alternative preserves cash. Do not spend just to fill the limit, and compare it with the equity gains of other options.")))
-    for chain_id in Counter(picks):
-        reasons.append(_hint_stock_reason(position, trial, player_id, chain_id))
+    reasons = [_hint_text(f"花 ${cost:,}，剩 ${cash:,} 现金。", f"Costs ${cost:,}, leaving ${cash:,} cash.")]
     if action.get("declare_end"):
         values = _equities(trial)
         rival = max(value for other_id, value in values.items() if other_id != player_id)
         margin = int(values[player_id] - rival)
         title = _hint_text(f"{'买入 ' + selection + '，然后' if picks else ''}结束并结算", f"{'Buy ' + selection + ', then end' if picks else 'End and score'}")
-        reasons.append(_hint_text(f"按当前全部持股精确结算：你为 ${int(values[player_id]):,}，最强对手 ${int(rival):,}，{'并列获胜' if margin == 0 else '领先 $' + format(margin, ',')}。现在结束可锁定这一结果，继续玩则有变数。", f"Exact settlement of current holdings gives you ${int(values[player_id]):,} versus the strongest rival's ${int(rival):,}, {'a shared win' if margin == 0 else 'a lead of $' + format(margin, ',')}. Ending locks this result, while continued play can change it."))
+        reasons = [_hint_text(f"按现在的持股结算：你 ${int(values[player_id]):,}，最强对手 ${int(rival):,}，{'并列获胜' if margin == 0 else '领先 $' + format(margin, ',')}；还剩 ${cash:,} 现金。", f"Exact settlement of current holdings: you ${int(values[player_id]):,} against the strongest rival's ${int(rival):,}, {'a shared win' if margin == 0 else 'a lead of $' + format(margin, ',')}, with ${cash:,} cash left.")]
     elif view["can_end_game"]:
         values = _equities(trial)
         margin = int(values[player_id] - max(value for other_id, value in values.items() if other_id != player_id))
-        reasons.append(_hint_text(f"此方案若立即终局，你与最强对手的差额为 ${margin:,}。这是继续游戏的备选，仍可争取扩张、股东奖金或并购，终局按钮可用不代表必须结束。", f"Ending immediately after this plan leaves a ${margin:,} margin against the strongest rival. This is an alternative that continues play for growth, bonuses or mergers. An available ending is optional, not mandatory."))
+        reasons = [_hint_text(f"花 ${cost:,}，剩 ${cash:,} 现金；若立刻终局你领先最强对手 ${margin:,}。", f"Costs ${cost:,}, leaving ${cash:,} cash; ending now would put you ${margin:,} ahead of the strongest rival.")]
     return title, reasons
 
 
@@ -496,32 +478,29 @@ def build_hints(view: Dict) -> Dict:
     model = {"status": "waiting", "items": [], "notes": [], "actor_id": actor}
     if view["game_over"]:
         winners = ", ".join(players[winner]["name"] for winner in view["winner"] if winner in players)
-        model.update(status="finished", summary=_hint_text(f"游戏已结束，获胜者：{winners}。现在可查看各玩家的最终现金，不再有可执行的落子或交易。", f"Game over. Winner(s): {winners}. Review final cash standings. No tile or stock action remains."))
+        model.update(status="finished", summary=_hint_text(f"游戏已结束，获胜者：{winners}。", f"Game over. Winner(s): {winners}."))
         return model
     if player_id not in players:
-        model.update(status="spectator", summary=_hint_text("你正在旁观，可以查看公开棋盘、现金和持股，但没有可操作的私人手牌或股东决策。", "You are spectating. Inspect the public board, cash and stock holdings, but you have no private rack or shareholder decision."))
+        model.update(status="spectator", summary=_hint_text("你正在旁观。", "You are spectating."))
         return model
     if actor != player_id:
         actor_name = players.get(actor, {}).get("name", actor or "—")
-        model["summary"] = _hint_text(f"现在等待 {actor_name} 决策，你暂时不能落子、买股或代替对方处理股票。", f"Wait for {actor_name}'s decision. You cannot place, buy or allocate another player's stock now.")
+        model["summary"] = _hint_text(f"等 {actor_name} 决定，你现在不能落子或买股。", f"Wait for {actor_name}. You cannot place or buy now.")
         if pending.get("current_defunct"):
             defunct = pending["current_defunct"]
             holding = players[player_id]["stocks"].get(defunct, 0)
             remaining = (pending.get("dispose_order") or [])[pending.get("dispose_index", 0):]
             upcoming = player_id in remaining
-            reason = _hint_text(f"你仍有 {holding} 股被收购公司股票。轮到你时，能换入的新股库存可能已被前面的股东减少，届时再决定换股、出售或保留。", f"You hold {holding} acquired-chain shares and still have an allocation ahead. Earlier shareholders may reduce survivor supply, so decide only when your step becomes active.") if upcoming else _hint_text(f"你目前保留 {holding} 股旧股，但本公司已经没有你的待决分配步骤。观察并购完成，等待你的回合或下一家公司。", f"You currently retain {holding} old shares, but have no remaining allocation step for this chain. Watch the merger and wait for your own turn or the next chain.")
-            model["items"] = [{"priority": 1, "action": None, "title": _hint_text("先观察并购与银行库存", "Watch the merger and bank supply"), "reasons": [reason]}]
+            reason = _hint_text(f"你还有 {holding} 股被收购公司的股票，轮到你时新股可能已被换走。", f"You hold {holding} acquired-chain shares; by your turn the new shares may be gone.") if upcoming else _hint_text(f"你留着 {holding} 股旧股，但这家公司已经没有你的分配步骤。", f"You keep {holding} old shares, but this chain has no allocation step left for you.")
+            model["items"] = [{"priority": 1, "action": None, "title": _hint_text("先看并购和银行库存", "Watch the merger and bank supply"), "reasons": [reason]}]
         else:
-            model["items"] = [{"priority": 1, "action": None, "title": _hint_text("先检查自己的股东排名", "Review your shareholder standings"), "reasons": [_hint_text(f"你有现金(💵) ${players[player_id]['money']:,}。利用公开的 Portfolios 比较自己与对手的持股，等到自己回合再决定，避免把别人的决策当成可执行建议。", f"You have Cash (💵) ${players[player_id]['money']:,}. Compare public portfolios with your own holdings while waiting, but defer decisions until your turn.")]}]
+            model["items"] = [{"priority": 1, "action": None, "title": _hint_text("先看自己的股东排名", "Check your shareholder standings"), "reasons": [_hint_text(f"你有现金(💵) ${players[player_id]['money']:,}，轮到你再决定。", f"You have Cash (💵) ${players[player_id]['money']:,}; decide on your own turn.")]}]
         return model
     position = _position(view)
     phase = _hint_text("处理被收购股票", "allocate acquired stock") if pending.get("current_defunct") else _hint_text("选择公司", "choose a company") if pending else _hint_text("放置一块合法手牌", "place one legal tile") if view["turn_stage"] == "play_tile" else _hint_text("购买零至三股并结束回合", "buy zero to three shares and end your turn")
-    model.update(status="ready", summary=_hint_text(f"当前可以{phase['zh']}。现金(💵) ${players[player_id]['money']:,}，以下方案按当前局势排序，每项都是独立备选，不是依次执行。", f"You can {phase['en']} now. Cash (💵): ${players[player_id]['money']:,}. Options are ranked for this position and are alternatives, not a sequence."))
+    model.update(status="ready", summary=_hint_text(f"现在可以{phase['zh']}。现金(💵) ${players[player_id]['money']:,}。", f"You can {phase['en']} now. Cash (💵): ${players[player_id]['money']:,}."))
     for priority, action in enumerate(_hint_candidates(view, position), 1):
         title, reasons = _hint_details(view, position, action)
         model["items"].append({"priority": priority, "action": action, "title": title, "reasons": reasons})
-    model["notes"] = [
-        _hint_text("优先级沿用本游戏战略 AI 的启发式评估，权衡相对最强对手的资产、股东奖金、可见扩张机会与现金储备，并非必胜或最优保证。", "Priorities use this game's strategic-AI heuristics, weighing assets relative to the strongest rival, shareholder bonuses, visible growth and cash reserves. They are not a guarantee of optimal play or victory."),
-        _hint_text("只使用公开局面和你自己的手牌，不读取对手手牌或未来抽牌。未提交的买股与分配不会视为已执行，Hint 不会自动行动。", "Only the public position and your own tiles are used, never opponents' hidden racks or future draws. Unsubmitted plans are not treated as completed, and Hint never plays for you."),
-    ]
+    model["notes"] = [_hint_text("只根据公开局面和你自己的手牌给建议，不会替你行动。", "Advice uses the public board and your own tiles only, and never plays for you.")]
     return model

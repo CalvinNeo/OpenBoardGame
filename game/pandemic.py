@@ -658,6 +658,7 @@ class PandemicGame:
             "max_outbreaks": MAX_OUTBREAKS, "hand_limit": HAND_LIMIT, "quiet_night": state["quiet_night"],
             "ops_flight_used": state["ops_flight_used"], "cubes": dict(state["cubes"]),
             "stations": list(state["stations"]), "station_supply": MAX_STATIONS - len(state["stations"]),
+            "max_stations": MAX_STATIONS,
             "cures": dict(state["cures"]), "eradicated": dict(state["eradicated"]), "supply": dict(state["supply"]),
             "player_deck_count": len(state["player_deck"]), "infection_deck_count": len(state["infection_deck"]),
             "player_discard": list(state["player_discard"]), "infection_discard": list(state["infection_discard"]),
@@ -1210,16 +1211,16 @@ def _epidemic_eta(state: Dict) -> Optional[int]:
 
 def _hint_notes(state: Dict) -> List[Dict[str, str]]:
     cures = sum(state["cures"].values())
-    notes = [_t(f"爆发 {state['outbreaks']}/{MAX_OUTBREAKS}，感染率 {_infection_rate(state)}，已研发解药 {cures}/4。",
-                f"Outbreaks {state['outbreaks']}/{MAX_OUTBREAKS}, infection rate {_infection_rate(state)}, cures {cures}/4.")]
+    notes = [_t(f"爆发 {state['outbreaks']}/{MAX_OUTBREAKS} · 感染率 {_infection_rate(state)} · 解药 {cures}/4。",
+                f"Outbreaks {state['outbreaks']}/{MAX_OUTBREAKS} · infection rate {_infection_rate(state)} · cures {cures}/4.")]
     eta = _epidemic_eta(state)
     if eta is not None:
-        notes.append(_t(f"玩家牌堆还有 {len(state['player_deck'])} 张，下一张瘟疫牌最迟约 {eta} 个回合后出现。",
-                        f"The player deck holds {len(state['player_deck'])} cards, so the next Epidemic card is due within about {eta} turn(s)."))
+        notes.append(_t(f"下一张瘟疫牌最迟约 {eta} 个回合后出现。",
+                        f"The next Epidemic card is due within about {eta} turn(s)."))
     hot = [city for city in state["infection_discard"] if state["cubes"][city] >= 2]
     if hot:
-        notes.append(_t("感染弃牌堆里有高危城市：" + "、".join(_name(city, True) for city in hot[:4]) + "。下次瘟疫后它们会重新被翻出。",
-                        "Dangerous cities in the infection discard pile: " + ", ".join(_name(city) for city in hot[:4]) + ". They return after the next epidemic."))
+        notes.append(_t("瘟疫后会重新感染：" + "、".join(_name(city, True) for city in hot[:4]) + "。",
+                        "These return after the next epidemic: " + ", ".join(_name(city) for city in hot[:4]) + "."))
     return notes
 
 
@@ -1241,20 +1242,17 @@ def _threat_reason(state: Dict, city_id: str) -> Dict[str, str]:
     color = CITIES[city_id]["color"]
     in_discard = city_id in state["infection_discard"]
     if cubes >= 3:
-        zh = f"{_name(city_id, True)}已有 3 个{_color_name(color, True)}方块，再感染一次就会爆发，并向 {len(NEIGHBORS[city_id])} 座相连城市扩散。"
-        en = f"{_name(city_id)} already holds 3 {_color_name(color)} cubes. One more infection causes an outbreak that spreads to {len(NEIGHBORS[city_id])} connected cities."
-        if in_discard:
-            zh += "它也在感染弃牌堆里，下次瘟疫后很可能被翻出。"
-            en += " It is also in the infection discard pile, so it is likely to be drawn after the next epidemic."
+        zh = f"{_name(city_id, True)}已有 3 个方块，再感染就爆发。"
+        en = f"{_name(city_id)} has 3 cubes, so one more infection outbreaks."
     elif in_discard and cubes >= 2:
-        zh = f"{_name(city_id, True)}有 {cubes} 个方块且在感染弃牌堆里，下次瘟疫后会被重新翻出。"
-        en = f"{_name(city_id)} has {cubes} cubes and sits in the infection discard pile, so it returns after the next epidemic."
+        zh = f"{_name(city_id, True)}有 {cubes} 个方块，瘟疫后会重新感染。"
+        en = f"{_name(city_id)} has {cubes} cubes and returns after the next epidemic."
     elif state["cures"][color]:
-        zh = f"{_color_name(color, True)}已治愈，治疗会一次清空{_name(city_id, True)}的 {cubes} 个方块。"
-        en = f"{_color_name(color)} is cured, so treating clears all {cubes} cubes in {_name(city_id)}."
+        zh = f"{_color_name(color, True)}已治愈，治疗一次就能清空。"
+        en = f"{_color_name(color)} is cured, so one Treat clears it."
     else:
-        zh = f"{_name(city_id, True)}有 {cubes} 个方块，暂时不会爆发。"
-        en = f"{_name(city_id)} has {cubes} cubes and cannot outbreak yet."
+        zh = f"{_name(city_id, True)}只有 {cubes} 个方块，暂时不会爆发。"
+        en = f"{_name(city_id)} has only {cubes} cubes and cannot outbreak yet."
     return _t(zh, en)
 
 
@@ -1279,11 +1277,12 @@ def _hint_event_items(state: Dict, player_id: str) -> List[Dict]:
     if "one_quiet_night" in events and not state["quiet_night"]:
         urgent = state["outbreaks"] >= 4 or state["epidemics"] >= 4
         rate = _infection_rate(state)
-        zh = f"跳过下一次感染阶段，也就是少翻 {rate} 张感染牌。"
-        en = f"It skips the next infection step, which would flip {rate} cards."
         if state["outbreaks"] >= 4:
-            zh += f"爆发计数已到 {state['outbreaks']}/{MAX_OUTBREAKS}。"
-            en += f" The outbreak count is already {state['outbreaks']}/{MAX_OUTBREAKS}."
+            zh = f"爆发已到 {state['outbreaks']}/{MAX_OUTBREAKS}，跳过感染能少翻 {rate} 张牌。"
+            en = f"Outbreaks are at {state['outbreaks']}/{MAX_OUTBREAKS}, and skipping infection flips {rate} fewer cards."
+        else:
+            zh = f"跳过下一次感染阶段，少翻 {rate} 张牌。"
+            en = f"It skips the next infection step, flipping {rate} fewer cards."
         items.append(_hint_item(22.0 if urgent else 9.0, _t("打出宁静一夜", "Play One Quiet Night"), _t(zh, en),
                                 target="event", action={"type": "event", "card": "one_quiet_night"}))
     if "resilient_population" in events:
@@ -1293,11 +1292,11 @@ def _hint_event_items(state: Dict, player_id: str) -> List[Dict]:
             if cubes >= 2:
                 items.append(_hint_item(18.0 + 6.0 * cubes,
                                         _t(f"打出韧性人群，把{_name(worst, True)}移出游戏", f"Play Resilient Population and remove {_name(worst)} from the game"),
-                                        _t(f"{_name(worst, True)}有 {cubes} 个方块。移出后它不会再被翻出。", f"{_name(worst)} has {cubes} cubes. Once removed it can never be drawn again."),
+                                        _t(f"{_name(worst, True)}有 {cubes} 个方块，移出后不会再被翻出。", f"{_name(worst)} has {cubes} cubes and would never be drawn again."),
                                         city=worst, target="event", action={"type": "event", "card": "resilient_population", "infection_card": worst}))
             else:
                 items.append(_hint_item(4.0, _t("韧性人群可以先留着", "Hold Resilient Population for now"),
-                                        _t("感染弃牌堆里没有 2 个方块以上的城市。", "No city in the infection discard pile has 2 or more cubes."),
+                                        _t("现在没有值得移出的城市。", "No city is worth removing right now."),
                                         target="event", action={"type": "event", "card": "resilient_population"}))
     if "airlift" in events:
         medics = [pid for pid, other in state["players"].items() if other["role"] == "medic"]
@@ -1310,7 +1309,7 @@ def _hint_event_items(state: Dict, player_id: str) -> List[Dict]:
                                     city=target_city, target="event", action={"type": "event", "card": "airlift", "pawn": pawn, "city": target_city}))
         else:
             items.append(_hint_item(4.0, _t("空运可以先留着", "Hold Airlift for now"),
-                                    _t("现在没有需要紧急空运的 3 方块城市。", "No city with 3 cubes needs an emergency flight right now."),
+                                    _t("现在没有需要紧急空运的城市。", "No city needs an emergency flight right now."),
                                     target="event", action={"type": "event", "card": "airlift"}))
     if "government_grant" in events:
         counts = Counter(CITIES[card]["color"] for card in _city_cards(player))
@@ -1320,7 +1319,7 @@ def _hint_event_items(state: Dict, player_id: str) -> List[Dict]:
         if ready and near >= 2 and location not in state["stations"]:
             color = ready[0]
             items.append(_hint_item(45.0, _t(f"打出政府拨款，在{_name(location, True)}建研究站", f"Play Government Grant to build a station in {_name(location)}"),
-                                    _t(f"你已集齐 {counts[color]} 张{_color_name(color, True)}城市牌，建站后可以立刻研发解药。", f"You hold {counts[color]} {_color_name(color)} City cards, so a station here lets you discover the cure at once."),
+                                    _t(f"你已集齐 {counts[color]} 张{_color_name(color, True)}牌，建站后就能研发解药。", f"You hold {counts[color]} {_color_name(color)} cards, so a station here lets you discover the cure."),
                                     city=location, target="event", action=_with_station_source(state, {"type": "event", "card": "government_grant", "city": location})))
         else:
             items.append(_hint_item(5.0, _t("政府拨款可以先留着", "Hold Government Grant for now"),
@@ -1348,8 +1347,8 @@ def _hint_actions(state: Dict, player_id: str) -> List[Dict]:
     for color, amount in cures.items():
         cards = [card for card in _city_cards(player) if CITIES[card]["color"] == color][:amount]
         items.append(_hint_item(100.0, _t(f"立刻研发{_color_name(color, True)}解药", f"Discover the {_color_name(color)} cure now"),
-                                _t(f"你手里有 {len(cards)} 张{_color_name(color, True)}城市牌，又正站在{_name(location, True)}的研究站上。解药是获胜的唯一途径，治愈后治疗该颜色一次就能清空。",
-                                   f"You hold {len(cards)} {_color_name(color)} City cards and stand on the research station in {_name(location)}. Cures are the only way to win, and a cured color is cleared in one Treat."),
+                                _t(f"你正站在{_name(location, True)}的研究站上，手里集齐了 {len(cards)} 张{_color_name(color, True)}牌。",
+                                   f"You stand on the station in {_name(location)} and hold {len(cards)} {_color_name(color)} cards."),
                                 city=location, target="hand", action={"type": "cure", "cards": cards}))
     ready = [color for color, amount in counts.items() if amount >= need and not state["cures"][color] and color not in cures]
     if ready:
@@ -1359,16 +1358,16 @@ def _hint_actions(state: Dict, player_id: str) -> List[Dict]:
         nearest = min(stations, key=lambda station: (DISTANCE[location][station], station)) if stations else None
         steps = DISTANCE[location][nearest] if nearest else None
         if build and (steps is None or steps > 1):
-            items.append(_hint_item(85.0, _t(f"在{_name(location, True)}建造研究站，然后研发{_color_name(color, True)}解药", f"Build a research station in {_name(location)} and discover the {_color_name(color)} cure"),
-                                    _t(f"你已集齐 {counts[color]} 张{_color_name(color, True)}城市牌，足够研发解药。手里有{_name(location, True)}的城市牌，建站只要 1 个行动。",
-                                       f"You already hold {counts[color]} {_color_name(color)} City cards, enough for the cure. You hold the {_name(location)} card, so building costs 1 action."),
+            items.append(_hint_item(85.0, _t(f"在{_name(location, True)}建站并研发{_color_name(color, True)}解药", f"Build a station in {_name(location)} and discover the {_color_name(color)} cure"),
+                                    _t(f"你已集齐 {counts[color]} 张{_color_name(color, True)}牌，建站只要 1 个行动。",
+                                       f"You already hold {counts[color]} {_color_name(color)} cards, and building here costs 1 action."),
                                     city=location, target="city", action=_with_station_source(state, {"type": "build", "city": location})))
         elif nearest:
             next_step = _move_label(_bot_travel(state, player_id, options, nearest, urgent=True))
             items.append(_hint_item(90.0 - 10.0 * steps,
-                                    _t(f"带着 {counts[color]} 张{_color_name(color, True)}牌去{_name(nearest, True)}的研究站", f"Take your {counts[color]} {_color_name(color)} cards to the research station in {_name(nearest)}"),
-                                    _t(f"你已集齐 {counts[color]} 张{_color_name(color, True)}城市牌。最近的研究站在{_name(nearest, True)}，{steps} 步之外，到站后即可研发解药。" + (f"下一步：{next_step['zh']}。" if next_step else ""),
-                                       f"You already hold {counts[color]} {_color_name(color)} City cards. The nearest station is in {_name(nearest)}, {steps} move(s) away." + (f" Next: {next_step['en']}." if next_step else "")),
+                                    _t(f"带{_color_name(color, True)}牌去{_name(nearest, True)}的研究站", f"Take your {_color_name(color)} cards to the station in {_name(nearest)}"),
+                                    _t(f"你已集齐 {counts[color]} 张{_color_name(color, True)}牌，最近的研究站还有 {steps} 步。",
+                                       f"You already hold {counts[color]} {_color_name(color)} cards, and the nearest station is {steps} move(s) away."),
                                     city=nearest, target="city"))
     for color, amount in _treat_options(state, player).items():
         cubes = state["cubes"][location]
@@ -1379,8 +1378,8 @@ def _hint_actions(state: Dict, player_id: str) -> List[Dict]:
             score = max(score, 14.0)
         reason = _threat_reason(state, location)
         if player["role"] == "medic" and cubes > 1:
-            reason = _t(reason["zh"] + "医务兵一次就能清空。", reason["en"] + " As the Medic you clear them all at once.")
-        items.append(_hint_item(score, _t(f"在{_name(location, True)}治疗{_color_name(color, True)}（移除 {amount} 个方块）", f"Treat {_color_name(color)} in {_name(location)} (removes {amount} cube(s))"),
+            reason = _t("医务兵一次就能清空这里的方块。", "As the Medic you clear these cubes in one Treat.")
+        items.append(_hint_item(score, _t(f"在{_name(location, True)}治疗{_color_name(color, True)}", f"Treat {_color_name(color)} in {_name(location)}"),
                                 reason, city=location, target="city", action={"type": "treat", "color": color}))
     for option in _share_options(state, player_id):
         color = CITIES[option["card"]]["color"]
@@ -1397,8 +1396,8 @@ def _hint_actions(state: Dict, player_id: str) -> List[Dict]:
         title = _t((f"把{_name(option['card'], True)}交给" if give else f"从队友手里拿到{_name(option['card'], True)}，对方是") + _player_name(state, other),
                    (f"Give {_name(option['card'])} to " if give else f"Take {_name(option['card'])} from ") + _player_name(state, other))
         items.append(_hint_item((32.0 if matched else 26.0) + (6.0 if color == focus else 0.0), title,
-                                _t(f"{_player_name(state, other)}已有 {have}/{receiver_need} 张{_color_name(color, True)}城市牌，这张牌让它更接近解药。",
-                                   f"{_player_name(state, other)} already holds {have} of {receiver_need} {_color_name(color)} City cards, so this brings a cure closer."),
+                                _t(f"这张牌让{_player_name(state, other)}凑齐{_color_name(color, True)}解药牌。",
+                                   f"This card completes the {_color_name(color)} set for {_player_name(state, other)}."),
                                 city=location, target="city", action={"type": "share", **option}))
     for plan in plans:
         if player_id not in (plan["giver"], plan["receiver"]) or plan["city"] == location:
@@ -1413,8 +1412,8 @@ def _hint_actions(state: Dict, player_id: str) -> List[Dict]:
         next_step = _move_label(_bot_travel(state, player_id, options, plan["city"], urgent=True))
         items.append(_hint_item((36.0 if plan["color"] == focus else 24.0) / (steps + 1),
                                 _t(f"去{_name(plan['city'], True)}与{_player_name(state, partner)}会合，交换{_color_name(plan['color'], True)}牌", f"Meet {_player_name(state, partner)} in {_name(plan['city'])} to exchange {_color_name(plan['color'])} cards"),
-                                _t(f"{_player_name(state, plan['receiver'])}已有 {have}/{receiver_need} 张{_color_name(plan['color'], True)}牌，缺的在{holder}手里。在{_name(plan['city'], True)}会合就能分享，你离那里 {steps} 步，{_player_name(state, partner)} {partner_steps} 步。" + (f"下一步：{next_step['zh']}。" if next_step else ""),
-                                   f"{_player_name(state, plan['receiver'])} already holds {have} of {receiver_need} {_color_name(plan['color'])} cards and {holder} has the missing one. Sharing needs both of you in {_name(plan['city'])}: you are {steps} move(s) away and {_player_name(state, partner)} {partner_steps}." + (f" Next: {next_step['en']}." if next_step else "")),
+                                _t(f"{_player_name(state, plan['receiver'])}缺的那张{_color_name(plan['color'], True)}牌在{holder}手里。",
+                                   f"{_player_name(state, plan['receiver'])} needs the {_color_name(plan['color'])} card {holder} holds."),
                                 city=plan["city"], target="city"))
     for color, amount in counts.items():
         if state["cures"][color] or amount >= need or amount < need - 2:
@@ -1422,8 +1421,8 @@ def _hint_actions(state: Dict, player_id: str) -> List[Dict]:
         if any(plan["receiver"] == player_id and plan["color"] == color for plan in plans):
             continue
         items.append(_hint_item(14.0 if color == focus else 10.0,
-                                _t(f"继续收集{_color_name(color, True)}城市牌（已有 {amount}/{need}）", f"Keep collecting {_color_name(color)} City cards ({amount} of {need} so far)"),
-                                _t(f"还差 {need - amount} 张。抽牌时留下这个颜色，也可以让队友在同城交给你。", f"You need {need - amount} more. Keep this color when you draw, or ask a teammate to hand one over in the same city."),
+                                _t(f"继续收集{_color_name(color, True)}城市牌", f"Keep collecting {_color_name(color)} City cards"),
+                                _t(f"还差 {need - amount} 张才能研发解药。", f"You need {need - amount} more for the cure."),
                                 target="hand"))
     far = sorted((city for city in threats if city != location and threats[city] >= 4.0),
                  key=lambda city: (-threats[city] / (DISTANCE[location][city] + 1), city))[:3]
@@ -1432,14 +1431,13 @@ def _hint_actions(state: Dict, player_id: str) -> List[Dict]:
         next_step = _move_label(_bot_travel(state, player_id, options, city_id))
         reason = _threat_reason(state, city_id)
         items.append(_hint_item(threats[city_id] / (steps + 1),
-                                _t(f"前往{_name(city_id, True)}，处理那里的 {state['cubes'][city_id]} 个方块", f"Go to {_name(city_id)} and deal with its {state['cubes'][city_id]} cube(s)"),
-                                _t(reason["zh"] + f"从{_name(location, True)}过去要 {steps} 步。" + (f"下一步：{next_step['zh']}。" if next_step else ""),
-                                   reason["en"] + f" It is {steps} move(s) from {_name(location)}." + (f" Next: {next_step['en']}." if next_step else "")),
+                                _t(f"前往{_name(city_id, True)}处理方块", f"Go to {_name(city_id)} and treat its cubes"),
+                                reason,
                                 city=city_id, target="city"))
     build = _build_options(state, player)
     if build and not ready:
         items.append(_hint_item(6.0, _t(f"在{_name(location, True)}建造研究站", f"Build a research station in {_name(location)}"),
-                                _t("研究站用来研发解药和乘穿梭航班。手里有这座城市的牌。", "Stations are needed for cures and Shuttle Flights. You hold this city's card."),
+                                _t("研究站用来研发解药和乘穿梭航班。", "Stations are needed for cures and Shuttle Flights."),
                                 city=location, target="city", action={"type": "build", "city": location}))
     for card in _contingency_options(state, player):
         items.append(_hint_item(12.0, _t(f"把{EVENTS[card]['name_zh']}存到角色卡上", f"Store {EVENTS[card]['name']} on your role card"),
@@ -1447,7 +1445,7 @@ def _hint_actions(state: Dict, player_id: str) -> List[Dict]:
                                 target="hand", action={"type": "contingency", "card": card}))
     items.extend(_hint_event_items(state, player_id))
     items.append(_hint_item(0.0, _t("结束回合", "End the turn"),
-                            _t("以上都不值得做时，结束回合可以抽 2 张牌。牌是研发解药的原料。", "If none of the above is worth an action, ending the turn draws 2 cards, which is how cures are built."),
+                            _t("结束回合可以抽 2 张牌。", "Ending the turn draws 2 cards."),
                             target="end_turn", action={"type": "end_turn"}))
     return _rank(items)
 
@@ -1463,13 +1461,13 @@ def _hint(state: Dict, viewer_id: str) -> Dict:
         if phase == "game_over":
             headline = _t("对局已结束。", "The game is over.")
         else:
-            headline = _t("小队获胜！请确认结果。" if result["won"] else "小队失败。请确认结果。", "The team wins! Confirm the result." if result["won"] else "The team loses. Confirm the result.")
+            headline = _t("小队获胜，请确认结果。" if result["won"] else "小队失败，请确认结果。", "The team wins. Confirm the result." if result["won"] else "The team loses. Confirm the result.")
         items = [] if phase == "game_over" else [_hint_item(10.0, _t("确认结果", "Confirm the result"), _t("所有玩家确认后才能重新开始。", "Play Again becomes available after every player confirms."), target="review")]
         return {"kind": "over", "headline": headline, "items": _rank(items), "team": [], "notes": notes}
     if phase == "review":
         confirmed = viewer_id in state["ready"]
         items = [_hint_item(10.0, _t("已确认，等待其他玩家" if confirmed else "点击 Next Round 继续", "Already confirmed" if confirmed else "Click Next Round to continue"),
-                            _t("所有玩家确认后才进入下一回合。趁现在查看版图。", "The next turn starts after every player confirms. Use the pause to study the board."), target="review")]
+                            _t("所有玩家确认后才进入下一回合。", "The next turn starts after every player confirms."), target="review")]
         return {"kind": "review", "headline": _t(f"第 {state['review']['turn']} 回合结束。", f"Turn {state['review']['turn']} is complete."), "items": _rank(items), "team": [], "notes": notes}
     pending = state["pending"]
     if pending and pending["type"] == "forecast":
@@ -1496,19 +1494,19 @@ def _hint(state: Dict, viewer_id: str) -> Dict:
                 title = _t(f"弃掉{EVENTS[card]['name_zh']}", f"Discard {EVENTS[card]['name']}")
             else:
                 color = CITIES[card]["color"]
-                reason = _t(f"你手里有 {counts[color]} 张{_color_name(color, True)}牌，这一张对解药的贡献最小。", f"You hold {counts[color]} {_color_name(color)} cards, and this one contributes least to a cure.")
+                reason = _t(f"这张{_color_name(color, True)}牌对解药帮助最小。", f"This {_color_name(color)} card helps a cure the least.")
                 if state["cures"][color]:
-                    reason = _t(f"{_color_name(color, True)}已治愈，这张牌不再有用。", f"{_color_name(color)} is already cured, so this card is no longer useful.")
+                    reason = _t(f"{_color_name(color, True)}已治愈，这张牌没用了。", f"{_color_name(color)} is already cured, so this card is useless now.")
                 title = _t(f"弃掉{_name(card, True)}", f"Discard {_name(card)}")
             items.append(_hint_item(10.0, title, reason, city=card if card in CITIES else None, target="hand", action={"type": "discard", "cards": [card]}))
-        return {"kind": "pending", "headline": _t(f"手牌超过 {HAND_LIMIT} 张，需要弃掉 {len(cards)} 张。", f"Your hand exceeds {HAND_LIMIT} cards, so discard {len(cards)}."), "items": _rank(items), "team": [], "notes": notes}
+        return {"kind": "pending", "headline": _t(f"手牌超过 {HAND_LIMIT} 张，要弃掉 {len(cards)} 张。", f"Your hand exceeds {HAND_LIMIT} cards, so discard {len(cards)}."), "items": _rank(items), "team": [], "notes": notes}
     active_id = _turn_player(state)
     if viewer_id == active_id:
         items = _hint_actions(state, viewer_id)
         top = items[0]["title"] if items else _t("结束回合", "End the turn")
-        headline = _t(f"轮到你，还剩 {state['actions_left']} 个行动。最优先：{top['zh']}。", f"It is your turn with {state['actions_left']} action(s) left. Top priority: {top['en']}.")
+        headline = _t(f"轮到你，还剩 {state['actions_left']} 个行动。", f"It is your turn with {state['actions_left']} action(s) left.")
         return {"kind": "actions", "headline": headline, "items": items, "team": [], "notes": notes}
     team = _hint_actions(state, active_id)[:2]
     return {"kind": "waiting",
-            "headline": _t(f"现在是{_player_name(state, active_id)}的回合，还剩 {state['actions_left']} 个行动。", f"It is {_player_name(state, active_id)}'s turn with {state['actions_left']} action(s) left."),
+            "headline": _t(f"现在是{_player_name(state, active_id)}的回合。", f"It is {_player_name(state, active_id)}'s turn."),
             "items": _rank(_hint_event_items(state, viewer_id)), "team": team, "notes": notes}

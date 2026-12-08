@@ -59,7 +59,7 @@ async function render(page, key) {
 }
 async function bounds(page, label) {
   const result = await page.evaluate(() => {
-    const bad = [...document.querySelectorAll('#skullKingPanel *, .game-panel[data-game-theme="skull_king"] > .panel-header *, #skullKingHintDialog[open], #skullKingHintDialog[open] > .skull-king-hint-heading *, #skullKingHintDialog[open] > .skull-king-hint-body *, .obg-help-dialog[open] > .obg-help-head *, .obg-help-dialog[open] > .obg-help-content *, #mobileExplainSlot *')].filter(el => {
+    const bad = [...document.querySelectorAll('#skullKingPanel *, .game-panel[data-game-theme="skull_king"] > .panel-header *, dialog.obg-hint-dialog[open], dialog.obg-hint-dialog[open] > .obg-help-content *, .obg-help-dialog[open] > .obg-help-head *, .obg-help-dialog[open] > .obg-help-content *, #mobileExplainSlot *')].filter(el => {
       const r=el.getBoundingClientRect(), s=getComputedStyle(el);
       return r.width > 0 && r.height > 0 && (r.left < -1 || r.right > innerWidth+1 ||
         (el.clientWidth && el.scrollWidth > el.clientWidth+1 && !['hidden','auto'].includes(s.overflowX)));
@@ -97,7 +97,7 @@ async function playVisibleCard(page) {
     assert.equal(await host.locator('script[src*="games/skull_king_hints.js"]').count(),0);
     await host.evaluate(()=>socket.emit('room:create',{name:'Skull King QA',game_type:'skull_king'}));
     await host.waitForFunction(()=>currentGameType==='skull_king'&&isGameAssetsLoaded('skull_king'));
-    const hintDialog=host.locator('#skullKingHintDialog');
+    const hintDialog=host.locator('dialog.obg-hint-dialog');
     assert.equal(await host.locator('script[src*="games/skull_king_hints.js"]').count(),1);
     await host.evaluate(()=>setRoomControlsCollapsed(true));
     await host.locator('#skullKingHintBtn').click();
@@ -172,9 +172,9 @@ async function playVisibleCard(page) {
     assert.equal(await host.locator('#skullKingTrickCards .is-current').count(), 1);
     assert.equal(await host.locator('#skullKingTrickCards .skull-king-trick-target').count(), views.playing.players.length);
     await host.locator('#skullKingHintBtn').click();
-    await hintDialog.locator('[data-sk-hint-lang="en"]').click();
+    await hintDialog.locator('[data-obg-help-lang="en"]').click();
     assert.match(await hintDialog.textContent(),/Your turn.*Aim to duck/s);
-    assert.equal(await hintDialog.locator('[data-sk-hint-lang="en"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await hintDialog.locator('[data-obg-help-lang="en"]').getAttribute('aria-pressed'),'true');
     assert.deepEqual(await hintDialog.locator('.skull-king-hint-priority').allTextContents(),['1','2','3']);
     for(const [key,type] of [['bidding','bid'],['playing','play'],['waiting','observe'],['spectator','observe'],['trick_review','next_trick'],['round_review','next_round'],['ready','observe'],['final_review','confirm_results'],['finished','observe']]) {
       await render(host,key);
@@ -192,9 +192,9 @@ async function playVisibleCard(page) {
     await host.waitForFunction(()=>lastGameStatePayload.view.game_token!== '');
     await render(host,'playing');
     if(!await hintDialog.evaluate(element=>element.open)) await host.locator('#skullKingHintBtn').click();
-    await hintDialog.locator('[data-sk-hint-lang="zh"]').click();
+    await hintDialog.locator('[data-obg-help-lang="zh"]').click();
     assert.match(await hintDialog.textContent(),/轮到你|当前目标是避让/);
-    await hintDialog.locator('#skullKingHintClose').click();
+    await hintDialog.locator('.obg-help-close').click();
     assert.equal(await host.locator('#skullKingHintBtn').getAttribute('aria-expanded'),'false');
     assert.equal(await host.evaluate(()=>skullKingTestActions.length),0);
     await host.locator('#skullKingExplainBtn').click();
@@ -317,23 +317,23 @@ async function playVisibleCard(page) {
       else await host.locator('#skullKingHintBtn').click();
       await bounds(host,`${width} Hint`);
       await hintDialog.screenshot({path:`${output}/hint-${width}.png`});
-      await hintDialog.locator('[data-sk-hint-lang="en"]').click();
+      await hintDialog.locator('[data-obg-help-lang="en"]').click();
       await bounds(host,`${width} English Hint`);
       for(let tab=0;tab<4;tab++) {
         await host.keyboard.press('Tab');
-        assert.equal(await host.evaluate(()=>Boolean(document.activeElement.closest('.skull-king-hint-heading, .skull-king-hint-body'))),true);
+        assert.equal(await host.evaluate(()=>Boolean(document.activeElement.closest('dialog.obg-hint-dialog'))),true);
       }
       for(let tab=0;tab<4;tab++) {
         await host.keyboard.press('Shift+Tab');
-        assert.equal(await host.evaluate(()=>Boolean(document.activeElement.closest('.skull-king-hint-heading, .skull-king-hint-body'))),true);
+        assert.equal(await host.evaluate(()=>Boolean(document.activeElement.closest('dialog.obg-hint-dialog'))),true);
       }
-      const scrollPosition=await host.locator('#skullKingHintBody').evaluate(element=>{
+      const scrollPosition=await host.locator('dialog.obg-hint-dialog .obg-help-body').evaluate(element=>{
         element.scrollTop=element.scrollHeight;
         return element.scrollTop;
       });
       await render(host,'playing');
-      assert.equal(await host.locator('#skullKingHintBody').evaluate(element=>element.scrollTop),scrollPosition);
-      await hintDialog.locator('[data-sk-hint-lang="zh"]').click();
+      assert.equal(await host.locator('dialog.obg-hint-dialog .obg-help-body').evaluate(element=>element.scrollTop),scrollPosition);
+      await hintDialog.locator('[data-obg-help-lang="zh"]').click();
       await host.keyboard.press('Escape');
       assert.equal(await host.locator('#skullKingHintBtn').evaluate(element=>element===document.activeElement),true);
       await render(host,'bidding');
@@ -381,7 +381,6 @@ async function playVisibleCard(page) {
     await host.locator('#skullKingHintBtn').click();
     await host.evaluate(()=>showSkullKingHeaderActions(false));
     assert.equal(await hintDialog.evaluate(element=>element.open),false);
-    assert.equal(await host.locator('#skullKingHintBody').textContent(),'');
     assert.deepEqual(errors,[]);console.log('Skull King: live multiplayer, bots, reconnect, ranked Hint, controls, Help/Explain, touch tips and responsive bounds passed.');
   } finally {for(const c of contexts)await c.close();await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

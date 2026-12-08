@@ -9,6 +9,7 @@ described in designs/task225.md and are not implemented.
 import copy
 import json
 import random
+import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -19,6 +20,7 @@ CATALOG = json.loads((Path(__file__).parent / "assets/dead_mans_draw/cards.json"
 SUIT_IDS: List[str] = [suit["id"] for suit in CATALOG["suits"]]
 SUITS: Dict[str, Dict] = {suit["id"]: suit for suit in CATALOG["suits"]}
 CARDS: Dict[int, Dict] = {card["id"]: card for card in CATALOG["cards"]}
+BUST_ACK_TIMEOUT = 3.0
 LOWEST_CARD: Dict[str, int] = {
     suit: min(card["id"] for card in CATALOG["cards"] if card["suit"] == suit) for suit in SUIT_IDS
 }
@@ -28,7 +30,7 @@ ACTION_SCHEMA = {
     "type": "object",
     "properties": {
         "type": {"enum": ["draw", "bank", "oracle_play", "oracle_bank", "map_pick", "hook_pick",
-                          "sword_pick", "cannon_pick", "confirm_end"]},
+                          "sword_pick", "cannon_pick", "ack_bust", "confirm_end"]},
         "step": {"type": "integer"},
         "card": {"type": "integer"},
         "suit": {"enum": SUIT_IDS},
@@ -154,10 +156,44 @@ def _end_turn(state: Dict) -> None:
     state["phase"] = "draw"
 
 
+def _bust_notice_view(state: Dict, viewer_id: str) -> Optional[Dict]:
+    notice = _open_bust_notice(state)
+    if notice is None:
+        return None
+    return {
+        "id": notice["id"],
+        "player": notice["player"],
+        "card": notice["card"],
+        "source": notice["source"],
+        "river": list(notice["river"]),
+        "duplicate": notice["duplicate"],
+        "kept": list(notice["kept"]),
+        "lost": list(notice["lost"]),
+        "acks": list(notice["acks"]),
+        "acked": viewer_id in notice["acks"],
+        "is_buster": viewer_id == notice["player"],
+    }
+
+
+def _open_bust_notice(state: Dict) -> Optional[Dict]:
+    """The bust dialog stays until the buster acknowledges it and then either
+    every other player acknowledges or the timeout expires."""
+    notice = state.get("bust_notice")
+    if not notice:
+        return None
+    if notice["player"] in notice["acks"]:
+        if len(set(notice["acks"])) >= len(state["players"]):
+            return None
+        if notice["acked_at"] is not None and time.time() - notice["acked_at"] >= BUST_ACK_TIMEOUT:
+            return None
+    return notice
+
+
 def _bust(state: Dict, player_id: str, card_id: int, source: str) -> None:
     """Protected cards are banked, everything else sinks into the Discard Pile."""
     bank = state["players"][player_id]["bank"]
     kept, lost = [], []
+    river = [entry["card"] for entry in state["river"]]
     for entry in state["river"]:
         (kept if entry["protected"] else lost).append(entry["card"])
     for card in kept:
@@ -168,6 +204,18 @@ def _bust(state: Dict, player_id: str, card_id: int, source: str) -> None:
     state["kraken_needed"] = 0
     state["oracle_card"] = None
     state["map_options"] = []
+    state["bust_notice"] = {
+        "id": state["step"],
+        "player": player_id,
+        "card": card_id,
+        "source": source,
+        "river": river,
+        "duplicate": next((card for card in river if _suit(card) == _suit(card_id)), None),
+        "kept": kept,
+        "lost": lost + [card_id],
+        "acks": [],
+        "acked_at": None,
+    }
     _log(state, {"kind": "bust", "player": player_id, "card": card_id, "source": source,
                  "kept": kept, "lost": lost + [card_id]})
     _end_turn(state)
@@ -274,6 +322,11 @@ def _apply(state: Dict, player_id: str, action: Dict) -> None:
         state["discard"].append(card_id)
         _log(state, {"kind": "cannon", "player": player_id, "target": action["target"], "card": card_id})
         state["phase"] = "decide"
+    elif kind == "ack_bust":
+        notice = state["bust_notice"]
+        notice["acks"].append(player_id)
+        if player_id == notice["player"]:
+            notice["acked_at"] = time.time()
     elif kind == "confirm_end":
         state["ready"].append(player_id)
         if len(state["ready"]) == len(state["players"]):
@@ -320,6 +373,7 @@ class DeadMansDrawGame:
             "summary": None,
             "winners": [],
             "game_over": False,
+            "bust_notice": None,
             "step": 0,
             "random_state": generator.getstate(),
         }
@@ -329,6 +383,9 @@ class DeadMansDrawGame:
     def get_legal_actions(state: Dict, player_id: str) -> List[str]:
         if player_id not in state["players"]:
             return []
+        notice = _open_bust_notice(state)
+        if notice is not None:
+            return [] if player_id in notice["acks"] else ["ack_bust"]
         phase = state["phase"]
         if phase == "final_review":
             return [] if player_id in state["ready"] else ["confirm_end"]
@@ -391,6 +448,8 @@ class DeadMansDrawGame:
             return [], "Choose a Suit Stack you do not own"
         if kind == "cannon_pick" and {"target": action.get("target"), "suit": action.get("suit")} not in _cannon_targets(state, player_id):
             return [], "Choose an opponent Suit Stack"
+        if kind != "ack_bust" and state.get("bust_notice") is not None:
+            state["bust_notice"] = None
         _apply(state, player_id, action)
         state["step"] += 1
         return [], None
@@ -411,6 +470,7 @@ class DeadMansDrawGame:
             river=[dict(entry) for entry in state["river"]],
             oracle_pending=state["phase"] == "oracle",
             oracle_card=state["oracle_card"] if viewer_id == state["active_player"] else None,
+            bust_notice=_bust_notice_view(state, viewer_id),
             players=[
                 {
                     **meta,

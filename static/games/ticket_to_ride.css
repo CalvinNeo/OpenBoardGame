@@ -34,21 +34,8 @@
   --ttr-ink:#1f3347; --ttr-muted:#5f7285; --ttr-line:#d3dbe3; --ttr-paper:#fbfaf5;
   --ttr-deep:#1d4e6b; --ttr-accent:#c8792a;
 }
-.ttr-hint-dialog {
-  box-sizing:border-box; width:min(620px,calc(100vw - 20px)); max-width:none;
-  max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); padding:0;
-  border:1px solid #b9c6d1; border-radius:12px; background:#fbfaf5; color:#1f3347;
-  overflow:hidden; font-family:"Work Sans",Arial,sans-serif;
-}
-.ttr-hint-dialog[open] { display:flex; flex-direction:column; }
-.ttr-hint-dialog::backdrop { background:rgba(15,28,40,.42); }
-.ttr-hint-heading { display:flex; flex:none; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-bottom:1px solid #d3dbe3; }
-.ttr-hint-heading h2 { margin:0; font-size:15px; }
-.ttr-hint-controls { display:flex; align-items:center; gap:4px; }
-.ttr-hint-controls button { padding:4px 8px; border:1px solid #b9c6d1; border-radius:6px; background:#fffef9; color:#1f3347; font:inherit; font-size:12px; white-space:nowrap; cursor:pointer; }
-.ttr-hint-controls button[aria-pressed="true"] { border-color:#1d4e6b; background:#e4eef4; }
-.ttr-hint-body { min-height:0; overflow:auto; overscroll-behavior:contain; padding:10px 12px; font-size:13px; line-height:1.5; }
-.ttr-hint-body * { box-sizing:border-box; min-width:0; overflow-wrap:anywhere; }
+.obg-hint-dialog .obg-help-body { font-size:13px; line-height:1.5; }
+.obg-hint-dialog .obg-help-body * { box-sizing:border-box; min-width:0; overflow-wrap:anywhere; }
 .ttr-hint-summary { margin:0 0 10px; font-weight:650; }
 .ttr-hint-list { display:grid; gap:12px; list-style:none; margin:0; padding:0; }
 .ttr-hint-item { display:grid; grid-template-columns:24px minmax(0,1fr); align-items:start; gap:8px; }
@@ -58,7 +45,7 @@
 .ttr-hint-content p { margin:3px 0 0; color:#52677a; font-size:12px; }
 .ttr-hint-note { margin:10px 0 0; color:#5f7285; font-size:11px; }
 .ttr-hint-notice { padding:6px 8px; border-left:3px solid #c8792a; background:#fff0d9; }
-.ttr-hint-controls button:focus-visible, #ticketToRideHintBtn:focus-visible { outline:3px solid #e0a12c; outline-offset:2px; }
+#ticketToRideHintBtn:focus-visible { outline:3px solid #e0a12c; outline-offset:2px; }
 
 /* heading + stats */
 .ttr-heading, .ttr-section-heading { display:flex; align-items:center; gap:8px; }
@@ -232,7 +219,7 @@ body.ttr-map-focus { overflow:hidden; }
   padding-top:52px;
   display:flex; flex-direction:column; overflow:hidden;
 }
-.ticket-to-ride-panel[data-ttr-focus="map"] > *:not(.ttr-board):not(.ttr-hint-dialog) { display:none; }
+.ticket-to-ride-panel[data-ttr-focus="map"] > *:not(.ttr-board) { display:none; }
 .ticket-to-ride-panel[data-ttr-focus="map"] .ttr-board { display:block; flex:1; min-height:0; }
 .ticket-to-ride-panel[data-ttr-focus="map"] .ttr-workstation,
 .ticket-to-ride-panel[data-ttr-focus="map"] .ttr-route-list { display:none; }

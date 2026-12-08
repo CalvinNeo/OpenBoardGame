@@ -1,5 +1,5 @@
 <template data-game-target="gamblersGameHeaderActions" data-game-mode="contents">
-  <button id="gamblersGameHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="gamblersGameHintDialog">Hint</button>
+  <button id="gamblersGameHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false">Hint</button>
   <button id="gamblersGameHelpBtn" type="button">Help</button>
   <button id="gamblersGameExplainBtn" type="button" aria-pressed="false">Explain</button>
 </template>
@@ -35,12 +35,4 @@
     <details class="gg-log" data-gg-explain="log" data-gg-tip="log"><summary>Log</summary><ol id="gamblersGameLog"></ol></details>
   </div>
   <div id="gamblersGameTooltip" class="gg-tooltip hidden" role="tooltip"></div>
-  <dialog id="gamblersGameHintDialog" class="obg-help-dialog obg-help-compact gg-hint-dialog" aria-labelledby="gamblersGameHintTitle">
-    <div class="obg-help-head">
-      <strong id="gamblersGameHintTitle" class="obg-help-title">Hint</strong>
-      <div class="obg-help-lang" role="group" aria-label="Language"><button type="button" data-gg-hint-lang="zh">中</button><button type="button" data-gg-hint-lang="en">英</button></div>
-      <button id="gamblersGameHintClose" class="obg-help-close" type="button">Close</button>
-    </div>
-    <div id="gamblersGameHintBody" class="obg-help-content gg-hint-body" aria-live="polite"></div>
-  </dialog>
 </template>

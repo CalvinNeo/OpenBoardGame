@@ -132,3 +132,25 @@
 - 真实服务端完整对局 `tests/ticket_to_ride_live.browser.cjs`：北美 57 次、欧洲 62 次真人操作后结算，涵盖开局 Hint、选票、两 Bot 对局、终局及刷新重连后的 Hint；无页面异常或 `system:error`。对局脚本改为在实际可命中的线路线上取点击位置，避免交叉线路中心落点导致的测试停滞。
 - `python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract tests.test_frontend_script_names`：17 项检查，成功，跳过 2 项。相关 5 份 JS／CJS 的 `node --check`、两份游戏脚本的 `smoke_load.cjs` 及 `git diff --check` 通过。UI-only 未重跑全量 Python 游戏逻辑测试。
 - DEV_GUIDE 验收范围：本次相关布局、非游戏 UI 英文、Hint 位置、Help／Explain、Escape、按需加载及触摸交互要求已检查，无新增设计例外。环境为 Python 3.9、系统 Chrome 与移动触摸模拟，未实测 Python 3.11、实体 iOS／Android／Windows 或其他浏览器，不宣称全平台或全项目全面验收完成。
+
+## 局势 Hint：迁移到共享对话框（2026-12-09）
+
+### 改动
+
+- Hint 改用 `window.obgCreateHint`（设计见 `designs/task226.md`）。删除 `ticket_to_ride.html` 里的 `<dialog id="ticketToRideHintDialog">` 与 `data-ttr-hint-lang` 按钮，Hint 按钮上失效的 `aria-controls` 已移除；脚本不再创建或关闭对话框、切换语言、处理 Escape、遮罩和 `aria-expanded`，删除只用于重绘 Hint 的 `obg:help-lang` 监听。
+- `onOpen` 退出 Explain、关闭 Help、隐藏 tooltip；`render(lang)` 把 `lang` 传给 `getTicketToRideHints(view, lang)`，原 `hintView`／`hintLanguage`／`hintModel` 三个模块级状态合并为一个按视图与语言缓存的 `hintCache`；局面变化时调用 `refresh()`。
+- Explain 的 bypass 选择器里 `#ticketToRideHintDialog` 改为 `.obg-hint-dialog`；`ticket_to_ride.css` 删除 `.ttr-hint-dialog`、`.ttr-hint-heading`、`.ttr-hint-controls`、`.ttr-hint-body` 外壳样式与全屏地图选择器里的 `.ttr-hint-dialog` 例外，正文排版改挂在 `.obg-hint-dialog .obg-help-body` 下，`.ttr-hint-*` 正文样式保持不变。
+
+### 验证
+
+- `node tmp/hint_check.cjs ticket_to_ride 2`：42/42 通过（320／390／1024／1440px）。
+- `node --test tests/ticket_to_ride_hints.cjs`：23 项通过。
+- `tests/ticket_to_ride.browser.cjs`（选择器已同步到共享对话框）：通过。
+- `tests/ticket_to_ride_live.browser.cjs`：本次未运行。
+
+## 局势 Hint：文案精简（2026-12-09）
+
+- 按 `tmp/hint_concise_brief.md` 只改文案：每条建议一句“现在做什么”加至多一句理由（每项只保留一条理由），去掉“heuristic”等内部措辞、规则复述和叠加数字，局势摘要不超过三短行；中英分别改写，不改建议逻辑、顺序、显示的数据结构和 HTML／CSS。
+- 共享对话框在 `close` 事件里才复位 `aria-expanded` 并归还焦点，`tests/ticket_to_ride.browser.cjs` 先等 `close` 再做原有严格断言，没有放宽。
+- 文案变短后，390×420 视口下建议不再超出正文，`long hints scroll internally` 断言失去前提；测试改为在断言前给正文加一段占位高度，继续严格检查“正文内部滚动、标题不动”。
+- 修改文件：`static/games/ticket_to_ride_hints.js`、`static/games/ticket_to_ride.js`、`tests/ticket_to_ride_hints.cjs`、`tests/ticket_to_ride.browser.cjs`、本文件。

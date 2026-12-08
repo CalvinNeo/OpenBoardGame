@@ -501,8 +501,7 @@
     const section = rules.sections.find(entry => entry[0] === helpSection) || rules.sections[0];
     const paragraphs = entries => entries.map(([title, body]) => `<h3>${esc(title)}</h3><p>${esc(body)}</p>`).join('');
     let content = paragraphs(section[english ? 4 : 3]);
-    if (helpSection === 'start') {
-      content += `<h3>${english ? 'In-place confirmation and controls' : '原地确认与控制'}</h3><p>${esc(english ? rules.categories.actions : explainText.actions)}</p><p>${esc(english ? rules.categories.faction : explainText.faction)}</p>`;
+    if (helpSection === 'round') {
       content += `<h3>${english ? 'Resource legend' : '资源图例'}</h3><div class="gaia-help-legend">${['credits','ore','knowledge','qic','power','charge','tokens','vp','gaiaformers','brain','green_federation','gray_federation'].map(key => `<div><strong>${esc((english ? rules.hints : hintDefinitions)[key][0])} (${token(key)})</strong><p>${esc((english ? rules.hints : hintDefinitions)[key][1])}</p></div>`).join('')}</div>`;
     }
     if (helpSection === 'public') {
@@ -966,48 +965,74 @@
     modal.classList.add('gaia-map-action-dialog');
     modal.addEventListener('click',handleModalSelection);
   }
-  function renderGaiaHint() {
-    if (!view) return '<p>当前还没有可以提示的 Gaia Project 局面。</p>';
+  function renderGaiaHint(english = false) {
+    if (!view) return english ? '<p>Nothing to hint at yet.</p>' : '<p>还没有可以提示的局面。</p>';
     const p = me();
-    if (!p) return '<p>你正在旁观这局游戏。可以查看 Galaxy、Research & Tech 和 Players。</p>';
-    if (view.game_over) return '<p>本局已经结束。请查看上方的最终分数和两个终局目标。</p>';
-    if (view.phase === 'round_end') {
-      return `<p>第 ${view.round} 轮已经结束。在状态栏下方的回顾区查看得分并点击 <b>Next Round</b>，当前进度为 ${view.ready.length} / ${view.players.length}。</p>`;
-    }
-    if (view.phase === 'income') return '<p>在状态栏下方的收入区选择下一项充能或新增能量，普通资源已自动计入余额。</p>';
-    if (view.phase === 'booster') {
-      const count = activeOptions().filter(o => o.action.type === 'choose_booster').length;
-      return `<p>现在是首轮推进器选择。按座次逆序从市场中选择一张推进器；当前可选 ${count} 张。点击推进器卡片即可查看收入和特殊行动。</p>`;
-    }
-    if (view.phase === 'faction' && view.current_turn === view.you) return '<p>点击 Galaxy 的 Choose faction 打开选族弹框，查看母星、资源和能力后确认。</p>';
-    if (view.phase === 'placement' && view.current_turn === view.you) return '<p>在 Galaxy 点击高亮母星，按引导放置起始矿场或行星学院。</p>';
+    if (!p) return english ? '<p>You are watching. You can look at Galaxy, Research & Tech and Players.</p>' : '<p>你在旁观。可以查看 Galaxy、Research & Tech 和 Players。</p>';
+    if (view.game_over) return english ? '<p>The game is over. Check the final scores and the two final objectives.</p>' : '<p>本局已结束。请查看最终分数和两个终局目标。</p>';
+    if (view.phase === 'round_end') return english
+      ? '<p>This round is over. Check the scores below the status bar, then click <b>Next Round</b>.</p>'
+      : '<p>这一轮结束了。看完状态栏下方的得分，点 <b>Next Round</b>。</p>';
+    if (view.phase === 'income') return english
+      ? '<p>Below the status bar, choose your charge or new power token.</p>'
+      : '<p>在状态栏下方选择充能或新增能量。</p>';
+    if (view.phase === 'booster') return english
+      ? '<p>Click a booster card to see its income and special action, then confirm.</p>'
+      : '<p>点击一张推进器卡片，查看收入和特殊行动后确认。</p>';
+    if (view.phase === 'faction' && view.current_turn === view.you) return english
+      ? '<p>Click <b>Choose faction</b> on Galaxy, pick a faction and confirm.</p>'
+      : '<p>点击 Galaxy 的 <b>Choose faction</b>，选好种族后确认。</p>';
+    if (view.phase === 'placement' && view.current_turn === view.you) return english
+      ? '<p>On Galaxy, click the highlighted home planet and place your starting building.</p>'
+      : '<p>在 Galaxy 点击高亮的母星，放下起始建筑。</p>';
     if (view.current_turn !== view.you) {
-      return `<p>现在轮到 <b>${esc(player(view.current_turn)?.name || '另一位玩家')}</b>。你可以先查看 Galaxy、Research & Tech 或 Players，等对方完成 ${esc(phaseNames[view.phase] || '当前阶段')}。</p>`;
+      return english
+        ? `<p>It is <b>${esc(player(view.current_turn)?.name || 'another player')}</b>'s turn. You can look at Galaxy, Research & Tech or Players.</p>`
+        : `<p>现在轮到 <b>${esc(player(view.current_turn)?.name || '另一位玩家')}</b>。你可以先看 Galaxy、Research & Tech 或 Players。</p>`;
     }
     const options = activeOptions();
     const pending = view.pending[0];
     if (pending) {
-      const pendingText = {leech:'在状态面板下方决定是否接受被动充能', tech:'选择一块科技', track:'选择一条研究轨道', lost:'放置失落星球'}[pending.kind] || '完成当前待处理选择';
-      return `<p>请先${pendingText}。完成后才能继续当前回合。</p>`;
+      const pendingText = english
+        ? ({leech:'decide below the status panel whether to accept the charge', tech:'choose a technology', track:'choose a research track', lost:'place the Lost Planet'}[pending.kind] || 'finish the pending choice')
+        : ({leech:'在状态面板下方决定是否接受充能', tech:'选择一块科技', track:'选择一条研究轨道', lost:'放置失落星球'}[pending.kind] || '完成当前待处理的选择');
+      return english ? `<p>First ${pendingText}.</p>` : `<p>请先${pendingText}。</p>`;
     }
     const groups = [];
-    const mapCount = options.filter(o => o.category === 'map').length;
-    if (mapCount) groups.push(`<li><b>主行动：</b>点击 Galaxy 中带高亮边框的星球，选择建造矿场、升级建筑或盖亚行动。</li>`);
-    const names = {power:'Power / QIC', free:'Free Actions', special:'特殊行动', technology:'Technology', research:'Research', decision:'待处理决定', income:'领取收入', faction:'选择种族', next:'进入下一阶段'};
+    if (options.some(o => o.category === 'map')) groups.push(english
+      ? '<li><b>Main action:</b> click a highlighted planet on Galaxy, then pick your action.</li>'
+      : '<li><b>主行动：</b>点击 Galaxy 上高亮的星球，再选择行动。</li>');
+    const names = english
+      ? {power:'Power / QIC', free:'Free Actions', special:'Special actions', technology:'Technology', research:'Research', decision:'Pending decision', income:'Collect income', faction:'Choose faction', next:'Next phase'}
+      : {power:'Power / QIC', free:'Free Actions', special:'特殊行动', technology:'Technology', research:'Research', decision:'待处理决定', income:'领取收入', faction:'选择种族', next:'进入下一阶段'};
     [...new Set(options.map(o => o.category).filter(category => category !== 'map' && category !== 'pass'))].forEach(category => {
       const count = options.filter(o => o.category === category).length;
-      const location = category === 'research'
-        ? '请打开 Research & Tech 页签处理'
-        : category === 'technology'
-          ? '在 Research & Tech 页签选择科技并查看详情'
-          : category === 'next' && view.main_done ? '请点击 End Turn，手机在 Log 右边，桌面在状态面板内' : '可在 Actions 页签处理';
-      groups.push(`<li><b>${names[category] || category}：</b>当前有 ${count} 个可选项，${location}。</li>`);
+      const inResearch = category === 'research' || category === 'technology';
+      const location = english
+        ? (inResearch ? 'in the Research & Tech tab' : category === 'next' && view.main_done ? 'click End Turn' : 'in the Actions tab')
+        : (inResearch ? '在 Research & Tech 页签' : category === 'next' && view.main_done ? '点击 End Turn' : '在 Actions 页签');
+      groups.push(english
+        ? `<li><b>${names[category] || category}:</b> ${count} option${count === 1 ? '' : 's'} ${location}.</li>`
+        : `<li><b>${names[category] || category}：</b>${count} 个选项，${location}。</li>`);
     });
-    if (options.some(o => o.category === 'pass')) groups.push(`<li><b>Pass：</b>点击 End Turn 旁的 Pass，选择下一轮推进器并确认后放弃本轮。</li>`);
-    if (view.can_federate) groups.push('<li><b>联邦：</b>可以在 Actions 页签点击 Form Federation，然后回到 Galaxy 选择建筑和连接格。</li>');
-    if (!groups.length) groups.push('<li>当前没有可执行的选项，请等待房间状态更新。</li>');
-    return `<p>你现在可以做这些事：</p><ul class="gaia-hint-actions">${groups.join('')}</ul>${view.main_done ? '<p class="gaia-muted">主行动已经完成。仍可进行 Free Actions，之后选择 End Turn 结束本回合。</p>' : ''}`;
+    if (options.some(o => o.category === 'pass')) groups.push(english
+      ? '<li><b>Pass:</b> click Pass next to End Turn and confirm a booster, to give up this round.</li>'
+      : '<li><b>Pass：</b>点击 End Turn 旁的 Pass 并确认推进器，放弃本轮。</li>');
+    if (view.can_federate) groups.push(english
+      ? '<li><b>Federation:</b> click Form Federation in the Actions tab, then pick buildings and hexes on Galaxy.</li>'
+      : '<li><b>联邦：</b>在 Actions 页签点 Form Federation，再回 Galaxy 选建筑和连接格。</li>');
+    if (!groups.length) groups.push(english
+      ? '<li>Nothing to do right now. Wait for the game to update.</li>'
+      : '<li>现在没有可执行的选项，等局面更新。</li>');
+    return `<p>${english ? 'You can do these things now:' : '你现在可以做这些事：'}</p><ul class="gaia-hint-actions">${groups.join('')}</ul>${view.main_done ? (english ? '<p class="gaia-muted">Your main action is done. You can still take Free Actions, or click End Turn.</p>' : '<p class="gaia-muted">主行动已完成。可以继续做 Free Actions，或点 End Turn 结束回合。</p>') : ''}`;
   }
+  const hintWidget = typeof window.obgCreateHint === 'function' ? window.obgCreateHint({
+    gameId: 'gaia_project',
+    button: hintButton,
+    className: 'gaia-hint-dialog',
+    onOpen: () => { setExplain(false); hideHint(); closeModal(); },
+    render: language => renderGaiaHint(language === 'en'),
+  }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
   function render() {
     if (!view || !panel) return;
     finishMapDrag();
@@ -1410,6 +1435,7 @@
   }, true);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
+      if (hintWidget.isOpen()) return;
       if (hintPopup) { hideHint(); return; }
       if (modal) { closeModal(); return; }
       if (explainMode) { setExplain(false); return; }
@@ -1449,11 +1475,11 @@
     }
   });
   help?.addEventListener('click', showHelp);
-  hintButton?.addEventListener('click', () => openModal('Hint · 当前可做什么', renderGaiaHint()));
+  hintButton?.addEventListener('click', () => hintWidget.open());
   explainButton?.addEventListener('click', () => { closeModal(); setExplain(!explainMode); });
   window.showGaiaProjectHeaderActions = show => {
     if (header) header.style.display = show ? 'flex' : 'none';
-    if (!show) { finishMapDrag(); hideHint(); setExplain(false); closeModal(); }
+    if (!show) { finishMapDrag(); hideHint(); setExplain(false); closeModal(); hintWidget.close(); }
   };
   window.clearGaiaProjectState = () => {
     factionSelected = null;
@@ -1461,7 +1487,7 @@
     finishMapDrag(); hideHint(); hintGesture = null; consumedHintTap = null;
     legendOpen = false;
     publicAction = null;
-    view=null; selectedHex=null; selectedOption=null; boosterSelected=null; boosterDocked=false; boosterScrollTop=0; passDialogOpen=false; passDocked=false; passSelected=null; passScrollTop=0; boosterFocusPending=false; boosterSwipe=null; suppressBoosterClickUntil=0; viewKey=''; federationMode=false; federationHexes.clear(); activeTab='galaxy'; mapZoom=1; mapCenter=null; setExplain(false); closeModal(); if (panel) panel.innerHTML='';
+    view=null; selectedHex=null; selectedOption=null; boosterSelected=null; boosterDocked=false; boosterScrollTop=0; passDialogOpen=false; passDocked=false; passSelected=null; passScrollTop=0; boosterFocusPending=false; boosterSwipe=null; suppressBoosterClickUntil=0; viewKey=''; federationMode=false; federationHexes.clear(); activeTab='galaxy'; mapZoom=1; mapCenter=null; setExplain(false); closeModal(); hintWidget.close(); if (panel) panel.innerHTML='';
   };
   window.renderGaiaProjectGameState = data => {
     const next = data.view;
@@ -1470,7 +1496,7 @@
     const researchDecision = next.current_turn === next.you && ['tech','track'].includes(next.pending[0]?.kind);
     if (researchDecision && (!view || view.pending[0]?.kind !== next.pending[0]?.kind || view.current_turn !== next.current_turn)) activeTab = 'research';
     const key = `${data.room_id}|${data.state_version ?? ''}|${next.round}|${next.phase}|${next.current_turn}|${JSON.stringify(next.pending)}|${next.log.length}|${next.main_done}`;
-    if (key !== viewKey) { publicAction=null; selectedOption=null; federationMode=false; federationHexes.clear(); closeModal(); }
+    if (key !== viewKey) { publicAction=null; selectedOption=null; federationMode=false; federationHexes.clear(); closeModal(); hintWidget.close(); }
     const sameBoosterTurn = view && view.you === next.you && view.phase === 'booster' && next.phase === 'booster' && view.current_turn === next.current_turn && next.current_turn === next.you && viewKey.split('|')[0] === String(data.room_id);
     if (!sameBoosterTurn) { boosterSelected=null; boosterDocked=false; boosterScrollTop=0; }
     const samePassTurn = view && view.you === next.you && view.phase === 'action' && next.phase === 'action' && view.current_turn === next.current_turn && next.current_turn === next.you && viewKey.split('|')[0] === String(data.room_id);

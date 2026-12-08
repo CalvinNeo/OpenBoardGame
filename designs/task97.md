@@ -97,3 +97,12 @@
 - 浏览器回归通过：四档双语 Hint、排序及费用理由、状态实时刷新、Esc／Close 和焦点恢复、保留原确认选择、Explain 退出、游戏切换关闭、查看提示不提交动作；同时复验真实建房／机器人开局／拿取／刷新重连、仓储换骰与免费放置、就地确认、满仓替换、船只取货、四人／终局、轮末暂停、旁观、地图内外滚页和滑动不误选、Help／Explain 与触屏提示。
 - 检查通过：`node --test tests/castles_of_burgundy_hints.cjs`（9 项）；主脚本、Hint helper 和两个测试脚本的 `node --check`；`python3 -m unittest -v tests.test_frontend_style_assets tests.test_help_contract tests.test_frontend_script_names`（17 项，2 个既有 Explain 属性子项跳过）；`PLAYWRIGHT_MODULE=<playwright module> node tests/castles_of_burgundy_ui.browser.cjs`；`git diff --check`。本机 Python 3.9 的 urllib3／LibreSSL 提示为已有环境警告，未影响检查结果。
 - 本次涉及的 `DEV_GUIDE.md` 布局与交互验收通过，无新增例外。未实测 iOS／Android／Windows 实体设备、其他浏览器及完整真人对局，不宣称这些范围通过。此次为前端建议与展示变更，未运行游戏规则或全量逻辑测试，未改变机器人策略。
+
+## Hint 迁移到共享对话框（2026-12-09）
+
+- 删除模板里的 `<dialog id="burgundyHintDialog">`（含 `data-burgundy-hint-lang` 语言按钮与 Close）以及脚本里的 `hintLanguage` 状态、开关 / 遮罩 / 语言 / 焦点代码，改用 `shared_help.js` 的 `obgCreateHint`（`hintWidget`，`className: "burgundy-hint-dialog"`）。`render(lang)` 把 `lang` 传给 `getBurgundyHints(view, lang)` 与标题文案；滚动位置、Escape、遮罩、焦点归还与 `aria-expanded` 由共享组件负责，状态变化调用 `hintWidget.refresh()`，切换游戏 / 隐藏页头时 `hintWidget.close()`。
+- Explain 的 bypass 与面板点击守卫里的 `#burgundyHintDialog` 改为 `.obg-hint-dialog`；Hint 按钮去掉 `aria-controls`，保留 `data-burgundy-explain="hint"`。
+- CSS：删除只服务旧外壳的规则（宽度 / 最大高度 / 边框 / 圆角 / 阴影 / 遮罩 / `> header` / `h2` / `.burgundy-hint-tools` 及其按钮），保留全部正文样式，并把原先挂在 `#burgundyPanel` 下的规则改挂到 `.burgundy-hint-dialog`（对话框现在挂在 `document.body`）。为保持原有正文配色可读，对话框只保留浅色背景，文字颜色写在 `.obg-help-body` 上，标题栏沿用共享深色样式。
+- 修改文件：`static/games/castles_of_burgundy.js`、`static/games/castles_of_burgundy.html`、`static/castles_of_burgundy.css`、`tests/castles_of_burgundy_ui.browser.cjs`。`static/game_assets.js` 中 `castles_of_burgundy` 的 `scripts`、`styles`、`markup` 需要升级 `?v=`。
+- 验收：`node --check` 通过；`node --test tests/castles_of_burgundy_hints.cjs` 9/9；`node tmp/hint_check_local.cjs castles_of_burgundy 2` 42/42，并目视复核 1024px 截图（正文浅底深字、标题栏深色、Hint 标题可读）。官方 `tmp/hint_check.cjs` 对本游戏不可用（`static/index.html` 内联的 `entropyCatsHintBtn` 在 DOM 顺序上早于 `burgundyHintBtn`，脚本取到隐藏按钮后超时），临时副本只改了按钮选择。
+- 未验证：`tests/castles_of_burgundy_ui.browser.cjs` 已按共享对话框更新选择器（`dialog.obg-hint-dialog`、`.obg-help-body`、`[data-obg-help-lang]`、`.obg-help-close`），并把旧的"语言按钮悬停配色"断言换成 `aria-pressed` 断言，但本机没有 Playwright，未运行；后端测试未运行。

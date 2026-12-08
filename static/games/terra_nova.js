@@ -795,38 +795,104 @@
     if (view) { renderMap(); renderActions(); }
   }
 
-  function incomeTrackHTML(kind, title, coins, power, slots) {
+  const REDUCED_TOWN_THRESHOLD_EN = "You can found a town (🏘️) with a total building strength of 6, but still need at least four buildings.";
+  const FACTION_HELP_EN = {
+    djinn: ["Score 4 extra points (⭐) each time you found a town (🏘️).", "Once per round, build a house (🏠) for free on any empty lake (💧), even out of reach.", REDUCED_TOWN_THRESHOLD_EN],
+    merfolk: ["You may found a town (🏘️) across a single river space (〰).", "When you build this palace, advance shipping (⛵) one level for free.", "Once per round, upgrade a house (🏠) to a trading post (🏪) for free."],
+    golems: ["When you pass, score 2 points (⭐) with one or two trading posts (🏪), 3 with three posts, or 4 with four posts.", "Terraforming that normally takes two spades (⛏️) takes only one.", REDUCED_TOWN_THRESHOLD_EN],
+    ifrits: ["Pay 1 less power (🟣) for each power action. This does not apply to power conversions.", "When you build this palace, terraform any vacant land space on the map edge and build a house (🏠) there for free, even out of reach. This does not count as using a spade (⛏️).", "When you pass, score 1 point (⭐) for each separate settlement with a building on the map edge."],
+    goblins: ["Gain 2 power (🟣) for every spade (⛏️) you use, including free spades.", "Gain 6 power (🟣) when you build this palace.", REDUCED_TOWN_THRESHOLD_EN],
+    inventors: ["Whenever another faction builds a house (🏠), gain 2 power (🟣) in a two-player game or 1 power with three or four players.", "You may spend 6 power (🟣) to terraform a vacant space in reach and build a trading post (🏪) there for free. This counts as a trading post upgrade, not as using spades (⛏️).", "Score 2 points (⭐) whenever you build a house (🏠)."],
+    fairies: ["Gain 2 extra power (🟣) as income each round.", "Once per round, pay 2 power (🟣) for a terraforming action with one free spade (⛏️). A house (🏠) still costs 4 coins (💰).", REDUCED_TOWN_THRESHOLD_EN],
+    druids: ["Whenever power conversions are allowed, you can spend 3 power (🟣) for 2 points (⭐) as often as you can afford it.", "When you pass, gain 2 power (🟣) per separate settlement.", "Score 3 points (⭐) each time you upgrade a house (🏠) to a trading post (🏪)."],
+    sun_worshippers: ["Place a third starting house (🏠) after everyone has placed their first two.", "Once per round, terraform an empty space directly adjacent to your buildings on the same landmass for free. You may build a house (🏠) there at the usual cost. This does not count as using a spade (⛏️).", REDUCED_TOWN_THRESHOLD_EN],
+    felines: ["Whenever another faction upgrades a building, gain 2 coins (💰) in a two-player game or 1 coin with three or four players.", "Upgrading to a trading post (🏪) costs 5 coins (💰) next to an opponent or 7 otherwise.", "When you pass, score 1 point (⭐) for each of your buildings that does not border a river (〰)."],
+  };
+
+  function incomeTrackHTML(kind, title, coins, power, slots, chinese) {
     const cells = (values) => Array.from({ length: slots }, (_, index) => `<td>${escape(values[index] ?? 0)}</td>`).join("");
-    return `<table class="tn-income-table" data-tn-income="${escape(kind)}"><caption>${escape(title)}</caption><thead><tr><th>槽位</th>${Array.from({ length: slots }, (_, index) => `<th>${index + 1}</th>`).join("")}</tr></thead><tbody><tr data-resource="coins"><th>金币(💰)</th>${cells(coins)}</tr><tr data-resource="power"><th>魔力(🟣)</th>${cells(power)}</tr></tbody></table>`;
+    return `<table class="tn-income-table" data-tn-income="${escape(kind)}"><caption>${escape(title)}</caption><thead><tr><th>${chinese ? "槽位" : "Slot"}</th>${Array.from({ length: slots }, (_, index) => `<th>${index + 1}</th>`).join("")}</tr></thead><tbody><tr data-resource="coins"><th>${chinese ? "金币(💰)" : "Coins (💰)"}</th>${cells(coins)}</tr><tr data-resource="power"><th>${chinese ? "魔力(🟣)" : "Power (🟣)"}</th>${cells(power)}</tr></tbody></table>`;
   }
 
-  function factionHelpHTML(id, def) {
-    const house = incomeTrackHTML("house", "房屋(🏠)收入 · 第 1–8 槽", def.house_income || [], def.house_power_income || [], 8);
+  function factionHelpHTML(id, def, chinese) {
+    const terrainId = factionTerrain(id);
+    const terrain = TERRAIN[terrainId] || TERRAIN.forest;
+    const terrainNames = { lake: "Lake", forest: "Forest", wasteland: "Wasteland", desert: "Desert", swamp: "Swamp" };
+    const house = incomeTrackHTML("house", chinese ? "房屋(🏠)收入 · 第 1–8 槽" : "House (🏠) income · Slots 1–8", def.house_income || [], def.house_power_income || [], 8, chinese);
     const trade = def.trading_post_income || [];
-    const trading = incomeTrackHTML("trading_post", "贸易站(🏪)收入 · 第 1–4 槽", trade.map((entry) => entry.coins || 0), trade.map((entry) => entry.power || 0), 4);
+    const trading = incomeTrackHTML("trading_post", chinese ? "贸易站(🏪)收入 · 第 1–4 槽" : "Trading post (🏪) income · Slots 1–4", trade.map((entry) => entry.coins || 0), trade.map((entry) => entry.power || 0), 4, chinese);
     const leftIncome = def.palace_left_income || {};
-    return `<div class="tn-help-card" data-tn-help-faction="${escape(id)}"><strong>${escape(FACTION_ICONS[id] || "🌿")} ${escape(nameOf(def, id))} · ${escape((TERRAIN[factionTerrain(id)] || TERRAIN.forest).label)}(${escape((TERRAIN[factionTerrain(id)] || TERRAIN.forest).emoji)})</strong><p>${escape(factionAbility(def, "ability") || factionAbility(def, "base_ability") || def.description || "")}</p><p>左宫殿(🏰)：${escape(factionAbility(def, "left_ability") || factionAbility(def, "palace_left") || factionAbility(def, "palace_left_ability") || factionAbility(def, "left_palace") || "参见种族面板")}</p><p>右宫殿(🏰)：${escape(factionAbility(def, "right_ability") || factionAbility(def, "palace_right") || factionAbility(def, "palace_right_ability") || factionAbility(def, "right_palace") || "参见种族面板")}</p><p>初始金币(💰) ${escape(def.starting_coins ?? 0)} · 初始房屋(🏠) ${escape(def.starting_houses ?? 0)}。</p><p>固定收入：金币(💰) ${escape(def.income_coins ?? 0)} / 魔力(🟣) ${escape(def.income_power ?? 0)}。左宫殿收入：金币(💰) ${escape(leftIncome.coins ?? 0)} / 魔力(🟣) ${escape(leftIncome.power ?? 0)}。</p>${house}${trading}</div>`;
+    const [ability, left, right] = chinese
+      ? [factionAbility(def, "ability") || factionAbility(def, "base_ability") || def.description,
+        ["left_ability", "palace_left", "palace_left_ability", "left_palace"].map((key) => factionAbility(def, key)).find(Boolean) || "参见种族面板",
+        ["right_ability", "palace_right", "palace_right_ability", "right_palace"].map((key) => factionAbility(def, key)).find(Boolean) || "参见种族面板"]
+      : FACTION_HELP_EN[id] || [];
+    const name = chinese ? nameOf(def, id) : def.name_en || id;
+    const lines = chinese
+      ? [ability, `左宫殿(🏰)：${left}`, `右宫殿(🏰)：${right}`,
+        `初始金币(💰) ${def.starting_coins ?? 0} · 初始房屋(🏠) ${def.starting_houses ?? 0}。`,
+        `固定收入：金币(💰) ${def.income_coins ?? 0} / 魔力(🟣) ${def.income_power ?? 0}。左宫殿收入：金币(💰) ${leftIncome.coins ?? 0} / 魔力(🟣) ${leftIncome.power ?? 0}。`]
+      : [ability, left && `Left palace (🏰): ${left}`, right && `Right palace (🏰): ${right}`,
+        `Start with ${def.starting_coins ?? 0} coins (💰) and place ${def.starting_houses ?? 0} starting houses (🏠).`,
+        `Base income: ${def.income_coins ?? 0} coins (💰) and ${def.income_power ?? 0} power (🟣). Left palace income: ${leftIncome.coins ?? 0} coins (💰) and ${leftIncome.power ?? 0} power (🟣).`];
+    return `<div class="tn-help-card" data-tn-help-faction="${escape(id)}"><strong>${escape(name)} (${escape(FACTION_ICONS[id] || "🌿")}) · ${escape(chinese ? terrain.label : terrainNames[terrainId] || "Forest")} (${escape(terrain.emoji)})</strong>${lines.filter(Boolean).map((line) => `<p>${escape(line)}</p>`).join("")}${house}${trading}</div>`;
+  }
+
+  function bonusHelpHTML(chinese) {
+    const names = { A: "Expansion", B: "Harvest", C: "Voyage", D: "Prosperity", E: "Palaces", F: "Trade", G: "Homesteads", H: "Shipping" };
+    const events = {
+      palace: ["每座宫殿(🏰)", "palace (🏰)"], trading_post: ["每座贸易站(🏪)", "trading post (🏪)"],
+      house: ["每座房屋(🏠)", "house (🏠)"], sailing: ["每级航运(⛵)", "level of shipping (⛵)"],
+    };
+    return Object.entries(directory("bonus_tiles")).map(([id, def]) => {
+      const lines = [];
+      if (def.income) lines.push(chinese
+        ? `收入为 ${def.income.coins || 0} 金币(💰)与 ${def.income.power || 0} 魔力(🟣)。`
+        : `Gain ${def.income.coins || 0} coins (💰) and ${def.income.power || 0} power (🟣) as income.`);
+      if (def.special === "spade") lines.push(chinese
+        ? "每轮可用一次免费铲(⛏️)，但建房屋(🏠)仍要付费。"
+        : "Use one free spade (⛏️) per round, but pay the usual cost to build a house (🏠).");
+      if (def.sailing_bonus) lines.push(chinese
+        ? `本轮航运(⛵)范围 +${def.sailing_bonus}，但不升航运轨道，也不计入终局连通区域。`
+        : `Add ${def.sailing_bonus} to your shipping (⛵) range for this round, without advancing the track or extending your network for final scoring.`);
+      const event = events[def.pass_event];
+      if (event) lines.push(chinese
+        ? `退出时，${event[0]}得 ${def.pass_points} 分(⭐)。`
+        : `When you pass, score ${def.pass_points} points (⭐) per ${event[1]}.`);
+      return `<div class="tn-help-card"><strong>${escape(id)} · ${escape(chinese ? nameOf(def, id) : names[id] || id)} (🎁)</strong>${lines.map((line) => `<p>${escape(line)}</p>`).join("")}</div>`;
+    }).join("");
+  }
+
+  function townRewardsHelpHTML(chinese) {
+    const names = { coins: "Wealthy Town", power: "Power Town", points: "Glory Town", sailing: "Port Town" };
+    return Object.entries(directory("town_tiles")).map(([id, def]) => {
+      const rewards = [chinese ? `获得 ${def.score} 分(⭐)。` : `Score ${def.score} victory points (⭐).`];
+      if (def.coins) rewards.push(chinese ? `获得 ${def.coins} 金币(💰)。` : `Gain ${def.coins} coins (💰).`);
+      if (def.power) rewards.push(chinese ? `获得 ${def.power} 魔力(🟣)。` : `Gain ${def.power} power (🟣).`);
+      if (def.sailing) rewards.push(chinese
+        ? `航运(⛵)未满级时提升 ${def.sailing} 级，并获得新等级的分数。`
+        : `If you are below the shipping (⛵) limit, advance ${def.sailing} level and score the points for the new level.`);
+      return `<div class="tn-help-card"><strong>${escape(chinese ? nameOf(def, id) : names[id] || id)} (🏘️)</strong>${rewards.map((line) => `<p>${escape(line)}</p>`).join("")}</div>`;
+    }).join("");
   }
 
   function helpHTML() {
-    const factionCards = Object.entries(directory("factions")).map(([id, def]) => factionHelpHTML(id, def)).join("");
-    const bonusCards = Object.entries(directory("bonus_tiles")).map(([id, def]) => `<div class="tn-help-card"><strong>🎁 ${escape(nameOf(def, id))}</strong>${escape(bonusDescription(def))}</div>`).join("");
-    const townCards = Object.entries(directory("town_tiles")).map(([id, def]) => `<div class="tn-help-card"><strong>🏘️ ${escape(nameOf(def, id))}</strong>${escape(townDescription(def))}</div>`).join("");
+    const factionCards = Object.entries(directory("factions")).map(([id, def]) => factionHelpHTML(id, def, true)).join("");
+    const bonusCards = bonusHelpHTML(true);
+    const townCards = townRewardsHelpHTML(true);
     const sailingRewards = list(directory("sailing_points")).slice(1).map((points, index) => `${index + 1} 级得 ${points} 分`).join("，");
-    return `<h4>开拓自己的神秘小地</h4><p>2–4 位玩家扮演不同种族，在五轮中改造地形、发展建筑、创立城镇，争取最多分数(⭐)。地图、资源、种族能力与五轮计分片公开可见。</p>
+    return `<h4>准备与五轮流程</h4><p>本作使用 2–4 人基础版主地图，十个种族可选，不含双人背面地图、变体或扩展。地图、资源、种族能力和五张计分片都是公开信息。</p>
+      <ol><li>依次选择不同颜色的种族。分数(⭐)和航运(⛵)从 0 开始，将 8 枚魔力(🟣)按 2、2、4 分放在 I、II、III 碗。随机公开五张计分片，并放置比玩家数多三片的奖励片(🎁)。</li><li>每人先按顺序、再按逆序各放一座房屋(🏠)。拜日族此时放第三座，之后所有人逆序选择奖励片。</li><li>每轮先领收入，再由尚未退出的玩家轮流做一次主要行动，直到所有人退出。退出时换奖励片，第一个退出的人下轮先手。</li><li>本轮结束后，玩家仍可兑换魔力。所有人确认 Next Round 后进入下一轮，第五轮确认后进行终局计分。</li></ol>
       <h4>标记速查</h4><p>金币(💰)、魔力(🟣)、分数(⭐)、航运(⛵)、铲子(⛏️)、桥梁(🌉)、房屋(🏠)、贸易站(🏪)、左/右宫殿(🏰)、城镇(🏘️)和奖励片(🎁)。魔力的三碗按 I → II → III 排列，只有 III 碗中的魔力可以支付。地图的淡虚线是可供规划的预设桥位，实线表示已建桥梁。</p>
-      <h4>准备与五轮流程</h4><ol><li>依次选择种族；同种颜色只能选一个种族。初始分数(⭐)为 0、航运(⛵)为 0，每人 8 枚魔力(🟣)按 I / II / III 碗分配为 2 / 2 / 4。随机公开五张计分片，奖励片池为玩家人数加三片。先按顺序、再按逆序各放置一座初始房屋(🏠)；拜日族随后放第三座，再逆序选择奖励片(🎁)。</li><li>每轮先获得建筑、奖励片及种族提供的金币(💰)与魔力(🟣)收入。</li><li>从起始玩家开始，尚未退出的玩家依次执行一次主要行动；行动次数不限，直到所有人退出。主要行动后可继续兑换魔力，再点击 End Turn。</li><li>退出时结算奖励片和种族的退出分数，并选择可用的新奖励片。第一个退出的人下轮先手；第五轮仍换片并领取片上累积金币。</li><li>本轮结束后保留局面，可先完成额外兑换；所有玩家点击 Next Round 后进入下一轮，第五轮确认后终局计分。</li></ol>
-      <h4>地形与可达性</h4><p>地形环依次为湖泊(💧) → 森林(🌲) → 荒地(🌋) → 沙漠(☀️) → 沼泽(🌑) → 湖泊(💧)；河流(〰)不能建造。每个种族只在自己的原生地形建造。沿地形环的较短方向改造，通常需要 0、1 或 2 铲子(⛏️)，每铲支付 6 金币(💰)。一次改造行动可以同时建一座房屋(🏠)。免费一铲行动可按每铲 6 金币补足差额；免费两铲行动不得补钱购买更多铲子。两铲可分配给多个合法地格，但其中最多建一座房屋；所有目标都必须在本次行动开始时已经可达，不能用本次新建的房屋延伸范围。可以先改造两格，再选择其中一格付 4 金币建屋，或直接完成改造。</p><p>地块必须与你的建筑直接相邻、通过桥梁(🌉)连接，或通过航运(⛵)可达。航运等级决定可跨越的连续河流格数。邻居优惠、邻接魔力和城镇使用直接相邻／桥梁连接；最终连通区域还可以利用永久航运等级，远航奖励片的临时 +1 范围不计入终局。</p>
-      <h4>主要行动与建筑</h4><p>选择改造/建造、升级、提升航运(⛵)、造桥(🌉)、公共魔力行动(🟣)、种族/奖励片的特殊行动，或退出。界面显示完整合法选择及费用，选中后 Confirm 执行。End Turn、完成改造与 Next Round 直接执行；退出需选择下一片奖励片后确认。</p><table class="tn-help-table"><thead><tr><th>建筑</th><th>基础金币费用(💰)</th><th>力量</th></tr></thead><tbody><tr><td>房屋(🏠)</td><td>4；另外支付地形改造费</td><td>1</td></tr><tr><td>贸易站(🏪)</td><td>房屋升级：邻接对手 7，否则 10</td><td>2</td></tr><tr><td>宫殿(🏰)</td><td>贸易站升级：14</td><td>3</td></tr></tbody></table><p>提升一级航运(⛵)花费 8 金币并获得轨道分数(⭐)：${escape(sailingRewards)}；造桥(🌉)花费 10 金币，必须选地图预设的桥位且至少一端有自己的建筑。每人有 8 座房屋、4 座贸易站、左右宫殿各 1 座和 3 座桥。种族能力可能改变费用。旧建筑升级后回到供应，新建筑从供应取出。收入依据当前已建出的建筑计算，升级后相应收入也会改变。</p>
-      <h4>建筑收入</h4><p>每个种族的房屋、贸易站及左宫殿收入可能不同，下方种族卡分别列出完整金币(💰)与魔力(🟣)收入轨。已建 N 座房屋时累加其房屋轨第 1–N 槽，贸易站同理；再加种族固定收入、已建左宫殿收入和当前奖励片收入。升级后旧建筑回到供应，对应已揭开的收入槽会重新被盖住。右宫殿提供能力，不提供常规收入。</p>
-      <h4>魔力(🟣)与金币(💰)</h4><p>魔力分 I、II、III 三碗。获得魔力时先将 I 碗移到 II，I 碗清空后才从 II 移到 III；每移动一枚消耗一点获得的魔力。支付时将 III 碗的魔力返回 I。没有可移动的魔力时，多余获得值丢弃。相邻玩家建造或升级时，你的每座相邻建筑获得 1 点魔力，与建筑力量无关，无需支付分数。III 碗魔力可按 1:1 兑换金币，兑换不占主要行动；可在主要行动前、结算后和轮末确认前兑换。</p><p>公共魔力行动：3 或 4 魔力建桥(🌉)；4 魔力提升航运(⛵)；4 魔力获得 7 金币(💰)；4 魔力获得一铲(⛏️)；6 魔力获得两铲(⛏️)。每个格每轮只能由一位玩家使用一次，个人特殊行动的每轮次数单独记录，下一轮恢复。</p>
-      <h4>城镇(🏘️)</h4><p>直接相邻或桥梁相连的建筑群，通常至少四座建筑、总力量至少七即可建立城镇；部分种族可以改变要求。满足条件立即选择一片自己尚未使用的城镇奖励。既有城镇中的建筑不能重复用于成立另一个城镇。城镇奖励可能提供分数(⭐)、金币(💰)、魔力(🟣)或航运(⛵)。</p>
-      <h4>奖励片(🎁)与计分</h4><p>奖励片提供收入、特殊行动、航运或退出计分，具体效果见下方。本轮完成计分片指定的行动时立即获得对应奖励；退出奖励则在你退出时计算。没人领取的奖励片会累积金币，下次领取者一并获得。</p>
-      <h4>终局</h4><p>五轮结束后，III 碗剩余魔力每枚换 1 金币(💰)，每 3 金币换 1 分(⭐)，不足 3 枚的余数不计分。按每位玩家最大连通区域的建筑数排名，第 1–4 名依次得 12、8、4、0 分。排名并列时平分覆盖名次的奖励，向下取整。最终界面列出过程分、资源分、区域分和总分。最高总分获胜，并列最高分共同获胜。</p>
-      ${factionCards ? `<h4>十个种族及宫殿能力</h4><div class="tn-help-grid">${factionCards}</div>` : ""}
-      ${bonusCards ? `<h4>奖励片完整效果</h4><div class="tn-help-grid">${bonusCards}</div>` : ""}
-      ${townCards ? `<h4>城镇奖励</h4><div class="tn-help-grid">${townCards}</div>` : ""}
-      <h4>版本与界面操作</h4><p>本局使用基础版主地图与十个种族；未包含背面双人地图、变体或扩展。地图支持拖动、双指缩放和 + / −；Reset 恢复全图。点击地图格或卡片后 Confirm 执行，Cancel、Esc 或点击空白取消选择。Explain 模式中点击虚线标记区域查看说明，原操作会被屏蔽；禁用按钮也能解释。图标可悬停或点击查看短提示，手机提示三秒后消失。Help、Explain 对话框支持 Close、Esc 或点击遮罩关闭。</p>`;
+      <h4>地形与可达性</h4><p>地形环从湖泊(💧)依次经过森林(🌲)、荒地(🌋)、沙漠(☀️)和沼泽(🌑)，再回到湖泊。你只能在种族的原生地形建造，河流(〰)不可建造。沿地形环的较短路径改造，一般需要 0、1 或 2 把铲子(⛏️)，每把花 6 金币(💰)。同一次改造最多建一座房屋(🏠)，也可以不建。</p>
+      <ul><li>用一把免费铲时，可以每把 6 金币补足。用两把免费铲时不能再花钱加铲，但可以把两把铲用在不同地格上。</li><li>目标地格必须在行动开始时就可达：直接相邻、通过桥梁(🌉)连接，或在航运(⛵)可跨越的连续河流格数内。不能靠本次新建的房屋继续延伸。</li><li>邻居优惠、邻接魔力和城镇只认直接相邻或桥梁连接，不计航运。</li></ul>
+      <h4>主要行动与建筑</h4><p>你的主行动可以是改造与建造、升级、航运(⛵)、建桥(🌉)、公共魔力行动(🟣)、种族或奖励片的特殊行动，也可以退出本轮。</p><table class="tn-help-table"><thead><tr><th>建筑</th><th>基础费用(💰)</th><th>力量</th></tr></thead><tbody><tr><td>房屋(🏠)</td><td>4，改造费另计</td><td>1</td></tr><tr><td>贸易站(🏪)</td><td>升级房屋：邻接对手 7，否则 10</td><td>2</td></tr><tr><td>宫殿(🏰)</td><td>升级贸易站：14</td><td>3</td></tr></tbody></table><ul><li>提升一级航运(⛵)花 8 金币，并获得新等级的分数(⭐)：${escape(sailingRewards)}。</li><li>造桥(🌉)花 10 金币，必须用地图上的预设桥位，且至少一端有自己的建筑。</li></ul><p>每人有 8 座房屋、4 座贸易站、左右宫殿各 1 座和 3 座桥。种族能力可改变费用，升级后旧建筑回到自己的供应。</p>
+      <h4>魔力(🟣)与金币(💰)</h4><p>获得魔力时先将标记从 I 碗移到 II 碗，I 碗空了才从 II 碗移到 III 碗。每点魔力移动一枚标记，没有可移的标记时，多余魔力作废。只可花费 III 碗的魔力，花掉的标记返回 I 碗。</p><p>对手建造或升级时，你的每座相邻建筑让你获得 1 魔力，与建筑力量无关，也不用扣分。你可在主行动前后和轮末确认前把 III 碗的魔力按 1:1 换成金币，不占用主行动。</p>
+      <p>公共魔力行动及费用：</p><ul><li>建桥(🌉)：使用 3 魔力或 4 魔力的公共格。</li><li>提升一级航运(⛵)：4 魔力。</li><li>拿 7 金币(💰)：4 魔力。</li><li>获得一把铲子(⛏️)：4 魔力。</li><li>获得两把铲子(⛏️)：6 魔力。</li></ul><p>每个公共格每轮只能用一次，由先使用的玩家取得。每人的特殊行动另算次数，下一轮恢复。</p>
+      <h4>计分与终局</h4><p>当你完成计分片指定的行动时，立即获得当轮分数(⭐)。五轮后，III 碗剩余魔力每枚换 1 金币(💰)，每 3 金币换 1 分，不足 3 金币不计。最大连通区域按建筑数量排名，第 1–4 名依次得 12、8、4、0 分。终局连通可使用永久航运(⛵)，不计奖励片增加的临时航程。并列者平分覆盖的名次奖励，向下取整。最高总分获胜，并列第一共享胜利。</p>
+      <h4>城镇与奖励(🏘️)</h4><p>至少四座直接相邻或以桥梁相连、总力量至少为七的建筑通常可以建立城镇，部分种族的条件不同。建立城镇时立即领取一个自己还未用过的奖励。已属于某个城镇的建筑不能再计入另一座。</p><div class="tn-help-grid">${townCards}</div>
+      <h4>奖励片(🎁)</h4><p>当前奖励片可提供收入、特殊行动、航运或退出分数。退出时先结算旧片及种族的退出分数，再从供应里选一片新的，拿走片上累积的金币(💰)。没人领的片在轮末累积金币，第五轮退出也照常换片。</p><div class="tn-help-grid">${bonusCards}</div>
+      <h4>种族、宫殿与收入</h4><p>每轮收入来自种族固定收入、当前奖励片以及你已建的建筑。若已建三座房屋(🏠)，就加总房屋轨前三格，贸易站(🏪)同理。左宫殿(🏰)建成后增加固定收入，右宫殿提供能力但不提供常规收入。建筑升级并回到供应时，会重新盖住对应的收入槽。</p><div class="tn-help-grid">${factionCards}</div>`;
   }
 
   function ensureModal() {
@@ -937,10 +1003,10 @@
 
   if (helpBtn) helpBtn.addEventListener("click", () => {
     setExplainMode(false);
-    const reference = `<h3>Live faction, income and reward reference</h3><p>Exact current-edition descriptions are shown in their original Chinese. Each faction includes both income tracks, starting resources and palace effects.</p>`
-      + Object.entries(directory("factions")).map(([id, def]) => factionHelpHTML(id, def)).join("")
-      + `<h3>Bonus tiles</h3>` + Object.values(directory("bonus_tiles")).map(def => `<p>${escape(nameOf(def))}: ${escape(bonusDescription(def))}</p>`).join("")
-      + `<h3>Town rewards</h3>` + Object.values(directory("town_tiles")).map(def => `<p>${escape(nameOf(def))}: ${escape(townDescription(def))}</p>`).join("");
+    const factions = Object.entries(directory("factions")).map(([id, def]) => factionHelpHTML(id, def, false)).join("");
+    const reference = `<h3>Towns and rewards (🏘️)</h3><p>Found a town as soon as at least four buildings with at least seven total strength are directly adjacent or linked by bridges (🌉). Some factions change these requirements. Pick one reward you have not used. Buildings already in a town cannot form another.</p><div class="tn-help-grid">${townRewardsHelpHTML(false)}</div>
+      <h3>Bonus tiles (🎁)</h3><p>Your tile can provide income, a special action, shipping range or points for passing. When you pass, score your old tile and faction's pass effects before choosing a new tile and taking the coins (💰) on it. Unclaimed tiles gain coins at the end of each round, and you still change tiles when you pass in round five.</p><div class="tn-help-grid">${bonusHelpHTML(false)}</div>
+      <h3>Factions, palaces and income</h3><p>Each round, collect your base income, your current bonus tile income and the exposed slots on your building tracks. If you have built three houses (🏠), add the first three slots. Trading posts (🏪) work the same way. When you upgrade a building, it returns to your supply and covers its slot again. The left palace (🏰) adds income once built. The right palace provides an ability but no regular income.</p><div class="tn-help-grid">${factions}</div>`;
     window.obgOpenGameHelp("terra_nova", { zh: helpHTML(), references: { en: reference } });
   });
   if (explainBtn) explainBtn.addEventListener("click", () => setExplainMode(!explainMode));

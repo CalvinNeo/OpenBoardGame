@@ -79,6 +79,27 @@ if (guandanCascadeSelect) {
   guandanCascadeSelect.value = guandanHandLayout;
 }
 
+const guandanHintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+  gameId: "guandan",
+  button: guandanHintBtn,
+  className: "guandan-hint-dialog",
+  onOpen: () => { exitGuandanExplainMode(); },
+  render: (language) => guandanHintDialogHtml(language === "en"),
+  onClick: (event) => {
+    const pick = event.target.closest?.("[data-guandan-hint-option]");
+    if (!pick) {
+      return;
+    }
+    const options = getGuandanHintOptions(currentGuandanView);
+    const cards = options[Number(pick.dataset.guandanHintOption)];
+    if (!cards) {
+      return;
+    }
+    applyGuandanSelection(cards);
+    guandanHintWidget.close();
+  },
+}) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
+
 function renderGuandanCheckpointOptions() {
   if (!guandanNnCheckpointSelect) {
     return;
@@ -389,6 +410,59 @@ function getGuandanHintOptions(view) {
   });
 }
 
+function guandanEscapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+}
+
+function guandanHintCardLabels(cardIds) {
+  const view = currentGuandanView;
+  const you = Array.isArray(view && view.players)
+    ? view.players.find((player) => player.player_id === view.you)
+    : null;
+  const byId = new Map((you && Array.isArray(you.hand) ? you.hand : []).map((card) => [card.id, card]));
+  return (cardIds || []).map((id) => {
+    const card = byId.get(id);
+    return card && card.label ? card.label : String(id);
+  });
+}
+
+function guandanHintIdleText(view, english) {
+  if (!view) {
+    return english ? "No game yet." : "还没有牌局。";
+  }
+  const legal = Array.isArray(view.legal_actions) ? view.legal_actions : [];
+  if (view.current_turn !== view.you) {
+    const current = Array.isArray(view.players)
+      ? view.players.find((player) => player.player_id === view.current_turn)
+      : null;
+    const name = current ? current.name || current.player_id : view.current_turn;
+    return english ? `It is ${name}'s turn.` : `现在轮到 ${name}。`;
+  }
+  if (legal.includes("pass")) {
+    return english ? "Nothing to play. You can pass." : "没有可出的牌型，可以 Pass。";
+  }
+  return english ? "Nothing to play right now." : "现在没有可出的牌型。";
+}
+
+function guandanHintDialogHtml(english) {
+  const view = currentGuandanView;
+  const options = getGuandanHintOptions(view);
+  if (!options.length) {
+    return `<p class="guandan-hint-empty">${guandanEscapeHtml(guandanHintIdleText(view, english))}</p>`;
+  }
+  const summary = english
+    ? `${options.length} combo${options.length === 1 ? "" : "s"} you can play.`
+    : `有 ${options.length} 个可出的牌型。`;
+  const note = english
+    ? "Select only picks these cards in your hand; it never plays them. A pile is taken whole or not at all."
+    : "点“选择”只会在手牌里选中这些牌，不会出牌。牌堆只能整堆选中或不选。";
+  const items = options.map((cards, index) => {
+    const labels = guandanHintCardLabels(cards).map((label) => guandanEscapeHtml(label)).join(" ");
+    return `<li class="guandan-hint-item"><div class="guandan-hint-head"><span class="guandan-hint-cards">${labels}</span></div><button type="button" class="guandan-hint-select" data-guandan-hint-option="${index}">${english ? "Select" : "选择"}</button></li>`;
+  }).join("");
+  return `<p class="guandan-hint-summary">${guandanEscapeHtml(summary)}</p><ol class="guandan-hint-list">${items}</ol><p class="guandan-hint-note">${guandanEscapeHtml(note)}</p>`;
+}
+
 function updateGuandanButtons() {
   if (!currentGuandanView) {
     [
@@ -411,7 +485,6 @@ function updateGuandanButtons() {
     return;
   }
   const legal = Array.isArray(currentGuandanView.legal_actions) ? currentGuandanView.legal_actions : [];
-  const hintOptions = getGuandanHintOptions(currentGuandanView);
   const sfCandidates = Array.isArray(currentGuandanView.sf_candidates)
     ? currentGuandanView.sf_candidates
     : [];
@@ -422,7 +495,7 @@ function updateGuandanButtons() {
     guandanPassBtn.disabled = !legal.includes("pass");
   }
   if (guandanHintBtn) {
-    guandanHintBtn.disabled = !hintOptions.length;
+    guandanHintBtn.disabled = false;
   }
   if (guandanCascadeSelect) {
     guandanCascadeSelect.disabled = false;
@@ -1117,6 +1190,7 @@ function renderGuandanGameState(data) {
   renderGuandanPlayers(view);
   updateGuandanSelected();
   updateGuandanButtons();
+  guandanHintWidget.refresh();
 }
 
 const GUANDAN_HELP_TEXT = `
@@ -1153,7 +1227,7 @@ const GUANDAN_HELP_TEXT = `
 </ul>
 
 <h3>Hand Organization</h3>
-<p><strong>Pile (≡)</strong> groups selected cards. <strong>Hint (💡)</strong> cycles through playable combos while keeping each pile intact: it selects all cards in a pile or none. Hint is disabled when no such combo is available. Return cards from a pile to your hand to allow hints that use them separately.</p>
+<p><strong>Pile (≡)</strong> groups selected cards. <strong>Hint (💡)</strong> opens a dialog that lists the playable combos for the current trick while keeping each pile intact: a pile is selected in full or not at all, so combos that would split a pile are not listed. Select only chooses those cards in your hand and never plays them. When no such combo is available the dialog explains why. Return cards from a pile to your hand to allow hints that use them separately.</p>
 
 <h3>Bot Thinking</h3>
 <p>Choose bot thinking times when creating a room, or adjust them in the lobby before starting. Times are in seconds.</p>
@@ -1180,7 +1254,7 @@ const GUANDAN_BUTTON_EXPLANATIONS = {
   },
   guandanHintBtn: {
     name: "Hint",
-    description: "Auto-select the next playable combo based on the current trick, selecting each pile in full or not at all. Disabled when no such combo is available.",
+    description: "Open the Hint dialog, which lists the playable combos for the current trick. Select chooses those cards in your hand, taking each pile in full or not at all, and never plays them.",
     cost: "Assist",
     costType: "free",
   },
@@ -1225,6 +1299,9 @@ const GUANDAN_BUTTON_EXPLANATIONS = {
 function showGuandanHeaderActions(show) {
   if (guandanHeaderActions) {
     guandanHeaderActions.style.display = show ? "flex" : "none";
+  }
+  if (!show) {
+    guandanHintWidget?.close();
   }
 }
 
@@ -1984,19 +2061,7 @@ if (guandanPassBtn) {
 }
 
 if (guandanHintBtn) {
-  guandanHintBtn.addEventListener("click", () => {
-    if (!currentGuandanView) return;
-    const options = getGuandanHintOptions(currentGuandanView);
-    if (!options.length) return;
-    const optionKeys = options.map((cards) => guandanOptionKey(cards));
-    const selectedKey = guandanSelected.length ? guandanOptionKey(guandanSelected) : "";
-    let idx = -1;
-    if (selectedKey) {
-      idx = optionKeys.indexOf(selectedKey);
-    }
-    const nextCards = options[(idx + 1) % options.length];
-    applyGuandanSelection(nextCards || []);
-  });
+  guandanHintBtn.addEventListener("click", () => guandanHintWidget.open());
 }
 
 if (guandanCascadeSelect) {

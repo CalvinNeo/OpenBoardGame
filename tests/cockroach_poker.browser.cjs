@@ -56,11 +56,11 @@ async function hint(page, label) {
     selected: [...document.querySelectorAll('#cockroachPokerPanel [aria-pressed="true"]')].map(node => node.getAttribute('aria-label') || node.textContent)
   }));
   await page.locator('#cockroachPokerHintBtn').click();
-  const dialog = page.locator('#cockroachPokerHintDialog');
+  const dialog = page.locator('dialog.obg-hint-dialog');
   await dialog.waitFor({ state: 'visible' });
-  assert.ok((await dialog.locator('#cockroachPokerHintSummary').innerText()).length > 10);
+  assert.ok((await dialog.locator('.cp-hint-summary').innerText()).length > 10);
   assert.ok(await dialog.locator('li').count() > 0);
-  assert.match(await dialog.innerText(), /Hints never select or play for you/);
+  assert.match(await dialog.innerText(), /never play for you|不会替你出牌/);
   if (label) await layout(page, `hint-${label}`);
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'hidden' });
@@ -100,12 +100,12 @@ async function hint(page, label) {
     await first.locator('#cockroachPokerLobby').waitFor({ state: 'visible' });
     await hint(first);
     await first.locator('#cockroachPokerHintBtn').click();
-    const liveHint = first.locator('#cockroachPokerHintDialog');
+    const liveHint = first.locator('dialog.obg-hint-dialog');
     await first.keyboard.press('Tab');
-    assert.equal(await first.evaluate(() => document.getElementById('cockroachPokerHintDialog').contains(document.activeElement)), true);
+    assert.equal(await first.evaluate(() => document.querySelector('dialog.obg-hint-dialog').contains(document.activeElement)), true);
     await first.keyboard.press('Shift+Tab');
-    assert.equal(await first.evaluate(() => document.activeElement.id), 'cockroachPokerHintCloseBtn');
-    await first.locator('#cockroachPokerHintCloseBtn').click();
+    assert.equal(await first.evaluate(() => document.activeElement.classList.contains('obg-help-close')), true);
+    await first.locator('dialog.obg-hint-dialog .obg-help-close').click();
     await liveHint.waitFor({ state: 'hidden' });
     await first.locator('#cockroachPokerHintBtn').click();
     await first.mouse.click(2, 2);
@@ -192,7 +192,7 @@ async function hint(page, label) {
       payload.view.players.find(player => player.player_id === payload.view.pending.receiver).name = 'Updated receiver';
       renderCockroachPokerGameState(payload);
     }, pendingUpdate);
-    assert.match(await actor.locator('#cockroachPokerHintSummary').innerText(), /Updated receiver/);
+    assert.match(await actor.locator('dialog.obg-hint-dialog .cp-hint-summary').innerText(), /Updated receiver/);
     await actor.keyboard.press('Escape');
     await actor.evaluate(payload => renderCockroachPokerGameState(payload), pendingUpdate);
     await receiver.locator('#cockroachPokerDecisions button').filter({ hasText: 'Peek & pass' }).click();
@@ -308,7 +308,7 @@ async function hint(page, label) {
     await first.evaluate(() => showCockroachPokerHeaderActions(false));
     assert.equal(await first.locator('#cockroachPokerHand button').count(), 0);
     assert.equal(await first.locator('#cockroachPokerPlayers article').count(), 0);
-    assert.equal(await first.locator('#cockroachPokerHintList li').count(), 0);
+    assert.equal(await first.locator('.cp-hint-list li').count(), 0);
 
     const solo = await client('Bluff tester');
     await solo.evaluate(() => {
@@ -372,8 +372,8 @@ async function hint(page, label) {
     assert.equal(await solo.locator('#cockroachPokerHand button').count(), 0);
     assert.equal(await solo.locator('#cockroachPokerHeaderActions').isHidden(), true);
     assert.equal(await solo.locator('dialog.obg-explain-dialog[open]').count(), 0);
-    assert.equal(await solo.locator('#cockroachPokerHintDialog').isVisible(), false);
-    assert.equal(await solo.locator('#cockroachPokerHintList li').count(), 0);
+    assert.equal(await solo.locator('dialog.obg-hint-dialog').isVisible(), false);
+    assert.equal(await solo.locator('.cp-hint-list li').count(), 0);
     assert.deepEqual(errors, []);
     console.log('Cockroach Poker: lazy assets, three clients, private peek/reconnect, pass/judge, six-player/spectator layouts, review gate, bilingual Help/Explain, tooltips, scrolling, full bot game/final confirmation/Play Again/switching and four widths passed.');
   } finally {

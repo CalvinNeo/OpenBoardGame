@@ -1,5 +1,5 @@
 <template data-game-target="flowerFieldsHeaderActions" data-game-mode="contents">
-  <button id="flowerFieldsHintBtn" type="button" aria-controls="flowerFieldsHintDialog" aria-expanded="false" title="Hint">Hint</button>
+  <button id="flowerFieldsHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false" title="Hint">Hint</button>
   <button id="flowerFieldsHelpBtn" type="button">Help</button>
   <button id="flowerFieldsExplainBtn" type="button" aria-pressed="false">Explain</button>
 </template>
@@ -40,10 +40,6 @@
     <header><h3 id="flowerFieldsReviewTitle"></h3><button type="button" data-flower-fields-dock>View board</button></header>
     <div id="flowerFieldsReviewBody" class="flower-fields-review-body"></div>
     <footer id="flowerFieldsReviewActions"></footer>
-  </dialog>
-  <dialog id="flowerFieldsHintDialog" class="flower-fields-hint" aria-labelledby="flowerFieldsHintTitle">
-    <header><h3 id="flowerFieldsHintTitle">Hint</h3><div class="flower-fields-hint-buttons"><button type="button" data-flower-fields-hint-lang="zh" aria-label="Chinese hints">中</button><button type="button" data-flower-fields-hint-lang="en" aria-label="English hints">EN</button><button type="button" data-flower-fields-hint-close>Close</button></div></header>
-    <div id="flowerFieldsHintBody" class="flower-fields-hint-body" aria-live="polite"></div>
   </dialog>
   <div id="flowerFieldsTooltip" class="flower-fields-tooltip hidden" role="tooltip"></div>
 </template>

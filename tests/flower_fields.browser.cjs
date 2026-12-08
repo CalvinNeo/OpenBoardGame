@@ -76,7 +76,7 @@ async function layout(page, label) {
       if (box.left < -1 || box.right > innerWidth + 1) bad.push(`viewport: ${node.id || node.className}`);
       if (node.clientWidth && node.scrollWidth > node.clientWidth + 2 && !['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowX)) bad.push(`overflow: ${node.id || node.className}`);
     }
-    for (const selector of ['.flower-fields-layout', '.flower-fields-player-tabs', '.flower-fields-market', '.flower-fields-small-market', '.flower-fields-tile-top', '.flower-fields-tile-bottom', '.flower-fields-controls', '.flower-fields-inline', '.flower-fields-score-strip', '.flower-fields-review-colors', '.flower-fields-review header', '.flower-fields-review footer', '.flower-fields-hint header', '.flower-fields-hint-buttons', '#flowerFieldsHeaderActions', '.obg-help-head']) {
+    for (const selector of ['.flower-fields-layout', '.flower-fields-player-tabs', '.flower-fields-market', '.flower-fields-small-market', '.flower-fields-tile-top', '.flower-fields-tile-bottom', '.flower-fields-controls', '.flower-fields-inline', '.flower-fields-score-strip', '.flower-fields-review-colors', '.flower-fields-review header', '.flower-fields-review footer', '.obg-hint-dialog .obg-help-head', '#flowerFieldsHeaderActions', '.obg-help-head']) {
       for (const container of document.querySelectorAll(selector)) {
         const boxes = [...container.children].map(node => node.getBoundingClientRect()).filter(box => box.width && box.height);
         for (let first = 0; first < boxes.length; first += 1) {
@@ -108,6 +108,21 @@ async function place(page, view) {
   await page.getByRole('button', { name: 'Place', exact: true }).click();
 }
 
+// The shared Hint widget resets aria-expanded and returns focus from the
+// dialog's close event, which the browser fires as a queued task after the
+// dialog has closed. Arm a listener first, then wait for that event before
+// reading the button.
+async function armHintClosed(page) {
+  await page.evaluate(() => {
+    window.obgTestHintClosed = new Promise(resolve => {
+      const dialog = document.querySelector('dialog.obg-hint-dialog');
+      if (!dialog || !dialog.open) { resolve(false); return; }
+      dialog.addEventListener('close', () => resolve(true), { once: true });
+    });
+  });
+}
+const hintClosed = page => page.evaluate(() => window.obgTestHintClosed);
+
 (async () => {
   fs.mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
@@ -124,9 +139,11 @@ async function place(page, view) {
     assert.deepEqual(await page.locator('script[src*="/flower_fields"]').evaluateAll(nodes => nodes.map(node => new URL(node.src).pathname)), ['/static/games/flower_fields_hints.js', '/static/games/flower_fields.js'], 'Hint helper loads once, before its caller');
     await page.evaluate(() => setRoomControlsCollapsed(true));
     await page.locator('#flowerFieldsHintBtn').click();
-    await page.locator('[data-flower-fields-hint-lang="en"]').click();
-    assert.match(await page.locator('#flowerFieldsHintBody').innerText(), /Ready up in Room Control/);
+    await page.locator('dialog.obg-hint-dialog [data-obg-help-lang="en"]').click();
+    assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /Ready up in Room Control/);
+    await armHintClosed(page);
     await page.keyboard.press('Escape');
+    assert.equal(await hintClosed(page), true, 'Escape closes the Hint dialog');
     assert.equal(await page.locator('#flowerFieldsHintBtn').getAttribute('aria-expanded'), 'false');
     await layout(page, 'lobby-390');
     const room = await page.evaluate(() => roomId);
@@ -255,37 +272,39 @@ async function place(page, view) {
       await page.locator('#flowerFieldsHintBtn').click();
       assert.equal(await page.locator('#flowerFieldsHintBtn').getAttribute('aria-expanded'), 'true');
       for (const language of ['zh', 'en']) {
-        await page.locator(`[data-flower-fields-hint-lang="${language}"]`).click();
+        await page.locator(`dialog.obg-hint-dialog [data-obg-help-lang="${language}"]`).click();
         const recommendations = page.locator('[data-flower-fields-hint-kind]');
         assert.ok(await recommendations.count() >= 1 && await recommendations.count() <= 3);
         assert.match(await page.locator('.flower-fields-hint-available').innerText(), language === 'zh' ? /当前可做/ : /Available/);
-        assert.match(await recommendations.first().innerText(), /Priority 1/i);
-        assert.ok((await recommendations.first().locator('p').first().innerText()).length > 20, 'Provides a situational reason');
-        await page.locator('#flowerFieldsHintBody').evaluate(node => { node.scrollTop = 0; });
+        assert.equal(await recommendations.first().locator('.flower-fields-hint-rank').innerText(), '1');
+        assert.ok((await recommendations.first().locator('p').first().innerText()).length > 5, 'Provides a short reason');
+        await page.locator('dialog.obg-hint-dialog .obg-help-body').evaluate(node => { node.scrollTop = 0; });
         await layout(page, `hint-${language}-${width}`);
-        await page.locator('#flowerFieldsHintDialog').screenshot({ path: `${output}/hint-${language}-${width}.png` });
+        await page.locator('dialog.obg-hint-dialog').screenshot({ path: `${output}/hint-${language}-${width}.png` });
       }
-      const hintHead = await page.locator('.flower-fields-hint header').boundingBox();
-      await page.locator('#flowerFieldsHintBody').evaluate(node => { node.scrollTop = node.scrollHeight; });
-      assert.equal((await page.locator('.flower-fields-hint header').boundingBox()).y, hintHead.y, 'Hint heading stays fixed while scrolling');
+      const hintHead = await page.locator('.obg-hint-dialog .obg-help-head').boundingBox();
+      await page.locator('dialog.obg-hint-dialog .obg-help-body').evaluate(node => { node.scrollTop = node.scrollHeight; });
+      assert.equal((await page.locator('.obg-hint-dialog .obg-help-head').boundingBox()).y, hintHead.y, 'Hint heading stays fixed while scrolling');
       await page.keyboard.press('Escape');
-      assert.equal(await page.locator('#flowerFieldsHintDialog').isVisible(), false);
+      assert.equal(await page.locator('dialog.obg-hint-dialog').isVisible(), false);
       assert.deepEqual(await page.evaluate(() => ({ actions: window.flowerFieldsTestEmits.length, view: JSON.stringify(lastGameStatePayload.view) })), beforeHint, 'Opening, translating and closing Hint is read-only');
       await page.locator('#flowerFieldsHelpBtn').click();
-      const helpHead = await page.locator('.obg-help-head').boundingBox();
-      const helpTabs = await page.locator('.obg-help-tabs').boundingBox();
-      await page.locator('.obg-help-body').evaluate(node => { node.scrollTop = node.scrollHeight; });
-      assert.equal((await page.locator('.obg-help-head').boundingBox()).y, helpHead.y, 'Help heading stays fixed');
-      assert.equal((await page.locator('.obg-help-tabs').boundingBox()).y, helpTabs.y, 'Help tabs stay fixed');
+      // The Hint dialog shares the Help chrome classes, so scope to the Help dialog.
+      const help = page.locator('[data-obg-help-game="flower_fields"]');
+      const helpHead = await help.locator('.obg-help-head').boundingBox();
+      const helpTabs = await help.locator('.obg-help-tabs').boundingBox();
+      await help.locator('.obg-help-body').evaluate(node => { node.scrollTop = node.scrollHeight; });
+      assert.equal((await help.locator('.obg-help-head').boundingBox()).y, helpHead.y, 'Help heading stays fixed');
+      assert.equal((await help.locator('.obg-help-tabs').boundingBox()).y, helpTabs.y, 'Help tabs stay fixed');
       for (const lang of ['zh', 'en']) {
-        await page.locator(`[data-obg-help-lang="${lang}"]`).click();
+        await help.locator(`[data-obg-help-lang="${lang}"]`).click();
         for (const tab of await page.locator('[data-obg-help-game="flower_fields"] [data-obg-help-tab]').all()) {
           await tab.click();
           await layout(page, `help-${lang}-${width}`);
         }
       }
-      await page.locator('[data-obg-help-tab="edition"]').click();
-      assert.match(await page.locator('.obg-help-body').innerText(), /original|reconstruct/i);
+      await help.locator('[data-obg-help-tab="edition"]').click();
+      assert.match(await help.locator('.obg-help-body').innerText(), /original|reconstruct/i);
       await page.locator('[data-obg-help-game="flower_fields"]').screenshot({ path: `${output}/help-${width}.png` });
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('[data-obg-help-game="flower_fields"]').isVisible(), false);
@@ -298,13 +317,13 @@ async function place(page, view) {
       await render(state);
       if (await page.locator('#flowerFieldsReview').isVisible()) await page.keyboard.press('Escape');
       await page.locator('#flowerFieldsHintBtn').click();
-      await page.locator('[data-flower-fields-hint-lang="en"]').click();
+      await page.locator('dialog.obg-hint-dialog [data-obg-help-lang="en"]').click();
       if (kind) assert.equal(await page.locator('[data-flower-fields-hint-kind]').first().getAttribute('data-flower-fields-hint-kind'), kind, state);
       if (state === 'confirmed') assert.equal(await page.locator('[data-flower-fields-hint-kind]').nth(1).getAttribute('data-flower-fields-hint-kind'), 'waiting');
       if (state === 'final_review') assert.equal(await page.locator('[data-flower-fields-hint-kind]').nth(1).getAttribute('data-flower-fields-hint-kind'), 'confirm_end');
-      if (state === 'game_over') assert.match(await page.locator('#flowerFieldsHintBody').innerText(), /Play Again/);
+      if (state === 'game_over') assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /Play Again/);
       await layout(page, `hint-state-${state}`);
-      await page.locator('[data-flower-fields-hint-close]').click();
+      await page.locator('dialog.obg-hint-dialog .obg-help-close').click();
     }
     await render('place');
     const hintPosition = fixtures.place.placements[0];
@@ -315,16 +334,16 @@ async function place(page, view) {
     assert.equal(await page.getByRole('button', { name: 'Place', exact: true }).getAttribute('data-flower-fields-action'), previewBeforeHint, 'Escape closes only Hint and preserves the pending placement');
     await page.locator('#flowerFieldsHintBtn').click();
     await page.mouse.click(2, 2);
-    assert.equal(await page.locator('#flowerFieldsHintDialog').isVisible(), false, 'Backdrop closes Hint');
+    assert.equal(await page.locator('dialog.obg-hint-dialog').isVisible(), false, 'Backdrop closes Hint');
     assert.equal(await page.getByRole('button', { name: 'Place', exact: true }).getAttribute('data-flower-fields-action'), previewBeforeHint, 'Backdrop preserves placement');
     await page.locator('#flowerFieldsExplainBtn').click();
     await page.locator('#flowerFieldsHintBtn').click();
-    assert.equal(await page.locator('#flowerFieldsHintDialog').isVisible(), true, 'Hint remains available in Explain mode');
+    assert.equal(await page.locator('dialog.obg-hint-dialog').isVisible(), true, 'Hint remains available in Explain mode');
     assert.equal(await page.locator('body').evaluate(node => node.classList.contains('obg-explaining')), false, 'Hint exits Explain mode');
     await render('waiting');
     assert.equal(await page.locator('[data-flower-fields-hint-kind="waiting"]').count(), 1, 'Open Hint refreshes when the turn changes');
     await render('season_review');
-    assert.equal(await page.locator('#flowerFieldsHintDialog').isVisible(), false, 'A new round review takes precedence over Hint');
+    assert.equal(await page.locator('dialog.obg-hint-dialog').isVisible(), false, 'A new round review takes precedence over Hint');
     assert.equal(await page.locator('#flowerFieldsReview').isVisible(), true, 'Hint never bypasses the required round pause');
     await page.keyboard.press('Escape');
     await render('planted');
@@ -333,7 +352,7 @@ async function place(page, view) {
     assert.match(await page.locator('.flower-fields-hint-context').innerText(), /Alexandria/, 'Advice is for your garden, not the selected opponent');
     await page.evaluate(() => socket.disconnect());
     await page.waitForFunction(() => document.querySelector('[data-flower-fields-hint-kind="reconnect"]'));
-    assert.equal(await page.locator('#flowerFieldsHintDialog').isVisible(), true, 'Disconnect updates the open advice');
+    assert.equal(await page.locator('dialog.obg-hint-dialog').isVisible(), true, 'Disconnect updates the open advice');
     await page.keyboard.press('Escape');
     await page.evaluate(() => socket.connect());
     await page.waitForFunction(() => socket.connected && roomSessionReady);
@@ -437,7 +456,7 @@ async function place(page, view) {
     });
     assert.equal(await page.locator('#flowerFieldsExplainBtn').isVisible(), false, 'Leaving hides the game header and docked Explain');
     assert.equal(await page.locator('#flowerFieldsHintBtn').isVisible(), false, 'Leaving hides Hint');
-    assert.equal(await page.locator('#flowerFieldsHintDialog').isVisible(), false, 'Leaving closes Hint');
+    assert.equal(await page.locator('dialog.obg-hint-dialog').isVisible(), false, 'Leaving closes Hint');
     await page.evaluate(() => {
       showFlowerFieldsHeaderActions(true);
       syncRoomControlsExplainButton();

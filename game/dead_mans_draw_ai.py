@@ -35,6 +35,7 @@ def _clone(state: Dict) -> Dict:
     clone["map_options"] = state["map_options"][:]
     clone["ready"] = state["ready"][:]
     clone["log"] = []
+    clone["bust_notice"] = None
     return clone
 
 
@@ -280,6 +281,8 @@ def choose_action(state: Dict, bot_id: str) -> Optional[Dict]:
     if not legal:
         return None
     step = state["step"]
+    if legal == ["ack_bust"]:
+        return {"type": "ack_bust", "step": step}
     if state["phase"] == "final_review":
         return {"type": "confirm_end", "step": step}
     candidates = _candidates(state, bot_id)

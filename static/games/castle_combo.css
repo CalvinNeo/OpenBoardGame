@@ -134,16 +134,8 @@ button.cc-card { cursor: pointer; }
 .cc-score-row strong { white-space: nowrap; }
 .cc-waiting { margin: 0 0 10px; line-height: 1.6; color: #67735e; }
 .cc-tooltip { position: fixed; z-index: 99999; max-width: min(320px,calc(100vw - 20px)); padding: 9px 11px; background: #233e35f5; color: #fffcee; border-radius: 7px; box-shadow: 0 4px 18px #17291e2b; pointer-events: none; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
-.cc-hint { width: min(640px, calc(100% - 20px)); max-height: min(88dvh, 800px); padding: 0; border: 1px solid #a6af98; border-radius: 12px; background: #faf7ed; color: #30463d; }
-.cc-hint[open] { display: flex; flex-direction: column; }
-.cc-hint::backdrop { background: #14272394; }
-.cc-hint > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; background: #efeddf; flex-shrink: 0; }
-.cc-hint h3 { margin: 0; font-size: 16px; min-width: 0; }
-.cc-hint-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-.cc-hint-controls button { min-height: 32px; padding: 5px 8px; font-size: 12px; }
-.cc-hint-controls button[aria-pressed="true"] { background: #35594a; color: #fffdf1; }
-.cc-hint-body { padding: 10px 12px; overflow-y: auto; min-height: 0; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
-.cc-hint-body > p { margin: 0 0 10px; }
+.obg-hint-dialog .obg-help-body { font-size: 13px; line-height: 1.55; }
+.obg-hint-dialog .obg-help-body > p { margin: 0 0 10px; }
 .cc-hint-list { display: grid; gap: 12px; padding: 0; margin: 0 0 12px; list-style: none; counter-reset: cc-hint-rank; }
 .cc-hint-item { min-width: 0; padding-top: 10px; border-top: 1px solid #d4cfbb; }
 .cc-hint-item::before { counter-increment: cc-hint-rank; content: counter(cc-hint-rank); display: inline-flex; align-items: center; justify-content: center; width: 23px; height: 23px; margin-right: 6px; border-radius: 50%; background: #e4e8d8; font-size: 12px; font-weight: 800; }
@@ -151,7 +143,7 @@ button.cc-card { cursor: pointer; }
 .cc-hint-item strong { font-size: 13px; }
 .cc-hint-item p { margin: 5px 0 0; color: #586b57; }
 .cc-hint-note { color: #7c755f; font-size: 11px; }
-.cc-hint-body button { min-height: 34px; padding: 6px 10px; }
+.obg-hint-dialog .obg-help-body button { min-height: 34px; padding: 6px 10px; }
 @media (max-width: 960px) {
   .cc-layout { grid-template-columns: minmax(0,1fr); gap: 9px; }
   .cc-market-row:not(.cc-market-visible) { display: none; }

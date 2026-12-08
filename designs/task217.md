@@ -104,7 +104,8 @@
 - 需要选牌的操作（研发解药、运营专家航班、弃牌）在手牌区原地选牌并确认。
 - 地图支持加号、减号、Fit、1:1、滚轮和双指缩放。手机端默认以可读的缩放居中到当前行动者。
 - 难度（瘟疫牌数量）在 Room 的配置卡里选择，开局后隐藏。
-- Help 与 Explain 使用共享模块，中英可切换。
+- Help 与 Explain 使用共享模块，中英可切换。Help 有专门的「研究站」章节，讲清用途、建造方式、6 座上限与搬站、政府拨款。
+- Explain 覆盖研究站相关元素：地图上的研究站图标、顶部状态条的研究站数量，以及建站、穿梭航班、研发解药、政府拨款和搬站选择。
 - Hint 按钮(💡)在问号左边。它按当前局势列出你现在可以做的事，按优先级排序并说明理由，下方附局势要点（爆发与感染率、下一张瘟疫牌的时间、感染弃牌堆里的高危城市）。关闭面板后最优先的一条留在提示条里。点击带 Show 的条目可以跳到对应城市、事件牌或回顾面板。
 - 提示由后端的 §PandemicGame.get_hint§ 计算并随视图下发，只使用公开信息（洗乱牌堆顺序不会改变提示）。不是自己回合时，提示条显示当前行动者的前两条建议，以及自己手里值得打出的事件牌。
 
@@ -133,6 +134,16 @@
 - 双指缩放、拖动平移、刷新重连、机器人在浏览器中的表现未在自动化里覆盖。
 - 没有通过界面完整打到终局，终局面板使用固定局面验证。
 - 仓库既有问题：`tests.test_game_tags` 因 marrakech 缺少标签映射而失败，`tests.test_help_contract` 中并行开发的 cv_life 有一项失败，均与本游戏无关，未作修改。
+
+## 已知限制
+
+## 2026-12-09 Hint 迁移到共享对话框
+
+- Hint 改用 `window.obgCreateHint`（`hintWidget`），提示条 `#pandemicHintDock` 保持不变。删除 `pandemic.html` 的 `<dialog id="pandemicHint">` 以及脚本里的 `renderHintDialog()` / `openHint()` / `showHintExplanation()` / 对话框 keydown；`#pandemicHintClose`（“View board · 查看版图”）只做关闭，已随对话框一起删除，共享组件的 Close 承担同样作用。
+- `render(lang)` 用 `lang` 参数渲染（`hintText(value, lang)`），Explain 模式下打开时用 `hintExplaining` 模式位显示 Hint 的说明文字；条目的 Show 跳转移到 `onClick`，键盘 Enter / Space 改为 document 级监听 `.obg-hint-dialog [data-pd-hint]`；`onOpen` 退出 Explain、关闭 Help、隐藏 tooltip 并刷新提示条；状态变化时 `renderHint()` 调用 `refresh()`。Explain 的 bypass 增加 `.obg-hint-dialog`。
+- 提示文案在 `game/pandemic.py` 按简短直白重写（只改措辞，不改评分、排序与动作）：每条建议 = 一句要做什么 + 最多一句理由，局势要点最多 3 条。
+- 验证：`python3 -m unittest tests.test_pandemic` 63 项通过（含 8 项提示测试）；`node --check static/games/pandemic.js` 通过；`node tmp/hint_check.cjs pandemic 2` 42/42 通过。
+- 未检查：浏览器验收时服务器仍加载改写前的 `game/pandemic.py`，42/42 只验证了共享对话框迁移，新文案仅由单元测试覆盖，重启服务器后需重跑；Explain 模式下点 Hint 按钮的路径被 Explain 的捕获阶段拦截，`hintExplaining` 模式位可能不可达；`tests/pandemic.browser.cjs` 已改为新选择器并重跑通过（Help 正文定位器排除 `.obg-hint-dialog`）；实体 iOS / Android、Windows 字体未实测。`static/game_assets.js` 的 pandemic 脚本 / 样式 / 模板版本需中枢统一升级。
 
 ## 已知限制
 

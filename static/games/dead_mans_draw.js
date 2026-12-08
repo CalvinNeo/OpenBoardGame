@@ -133,6 +133,10 @@
     log: {
       zh: "日志记录每个回合的翻牌、收牌、爆炸和大炮，帮你回忆刚才发生了什么。",
       en: "The log records every flip, bank, bust and Cannon so you can reconstruct what just happened."
+    },
+    bust: {
+      zh: "爆炸弹窗展示这次是怎么炸的：甲板区原有的牌、导致爆炸的那张牌，以及沉入弃牌堆和被船锚保住的牌。只有炸掉的人点过之后，弹窗才会在其他人都点过或 3 秒后关闭。",
+      en: "The bust dialog shows how the turn exploded: the cards already in the Play Area, the card that caused the bust, and what sank or stayed protected by an Anchor. It closes only after the player who busted acknowledges it, and then once everyone else acknowledges or 3 seconds pass."
     }
   };
 
@@ -142,7 +146,6 @@
     const panel = byId("Panel");
     if (!panel || panel.dataset.initialized) return;
     panel.dataset.initialized = "true";
-    const hintDialog = byId("HintDialog");
     let view = null;
     let activeRoom = null;
     let selection = null;
@@ -151,6 +154,10 @@
     let tooltipTimer = null;
     let press = null;
     let moved = false;
+    let bustDismissedId = null;
+    let bustTimer = null;
+    let bustTimerId = null;
+    let bustSuppressed = false;
     const help = window.obgCreateHelp(HELP);
     const explain = window.obgCreateExplain({
       gameId: GAME_ID,
@@ -158,8 +165,23 @@
       explanations: explanations,
       root: () => panel,
       button: byId("ExplainBtn"),
-      bypass: ["#" + PREFIX + "HelpBtn", "#" + PREFIX + "ExplainBtn", "#" + PREFIX + "HintBtn", "#" + PREFIX + "HintDialog"]
+      bypass: ["#" + PREFIX + "HelpBtn", "#" + PREFIX + "ExplainBtn", "#" + PREFIX + "HintBtn", ".obg-hint-dialog"]
     });
+    // Shared Hint dialog (shared_help.js): chrome, language switch, Escape,
+    // backdrop, focus return and aria-expanded all belong to the widget.
+    const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+      gameId: GAME_ID,
+      button: byId("HintBtn"),
+      className: "dmd-hint-dialog",
+      onOpen: () => { explain.exit(); help.close(); hideTip(); },
+      render: (lang) => {
+        const advice = window.deadMansDrawHintTools.build(view, { inFlight: busy }, lang);
+        return '<p class="dmd-hint-summary">' + escape(advice.summary) + "</p>"
+          + '<ol class="dmd-hint-list">' + advice.items.map((suggestion) =>
+            "<li><strong>" + escape(suggestion.title) + "</strong><span>" + escape(suggestion.reason) + "</span></li>").join("") + "</ol>"
+          + '<p class="dmd-hint-caveat">' + escape(advice.caveat) + "</p>";
+      }
+    }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
 
     function me() {
       return view ? view.players.find((player) => player.player_id === view.you) : null;
@@ -402,41 +424,6 @@
       return who + " acted";
     }
 
-    function renderHint() {
-      if (!hintDialog.open) return;
-      const advice = window.deadMansDrawHintTools.build(view, { inFlight: busy });
-      const list = byId("HintList");
-      byId("HintSummary").textContent = advice.summary;
-      list.replaceChildren();
-      advice.items.forEach((suggestion) => {
-        const row = document.createElement("li");
-        const title = document.createElement("strong");
-        title.textContent = suggestion.title;
-        const reason = document.createElement("span");
-        reason.textContent = suggestion.reason;
-        row.append(title, reason);
-        list.append(row);
-      });
-      byId("HintCaveat").textContent = advice.caveat;
-    }
-
-    function openHint() {
-      explain.exit();
-      help.close();
-      hideTip();
-      if (!hintDialog.open) hintDialog.showModal();
-      byId("HintBtn").setAttribute("aria-expanded", "true");
-      renderHint();
-      byId("HintCloseBtn").focus();
-    }
-
-    function closeHint(restoreFocus) {
-      if (!hintDialog.open) return;
-      hintDialog.close();
-      byId("HintBtn").setAttribute("aria-expanded", "false");
-      if (restoreFocus !== false) byId("HintBtn").focus();
-    }
-
     function hideTip() {
       clearTimeout(tooltipTimer);
       byId("Tooltip").classList.add("hidden");
@@ -479,6 +466,57 @@
       send(action);
     }
 
+    function closeBustDialog() {
+      clearTimeout(bustTimer);
+      bustTimer = null;
+      bustTimerId = null;
+      const dialog = byId("BustDialog");
+      if (dialog.open) dialog.close();
+    }
+
+    function syncBustDialog() {
+      const dialog = byId("BustDialog");
+      const notice = view.bust_notice;
+      if (!notice || notice.id === bustDismissedId || bustSuppressed) {
+        closeBustDialog();
+        return;
+      }
+      if (bustTimerId !== notice.id) {
+        clearTimeout(bustTimer);
+        bustTimer = null;
+        bustTimerId = notice.id;
+      }
+      const card = cardOf(notice.card);
+      const duplicate = notice.duplicate == null ? null : cardOf(notice.duplicate);
+      const source = { deck: "the draw pile", map: "a Map pick", hook: "a Hook", sword: "a Sword steal", oracle: "the Oracle peek" }[notice.source] || notice.source;
+      byId("BustTitle").textContent = nameOf(notice.player) + " busted";
+      byId("BustDetail").textContent = duplicate
+        ? card.name + " " + card.value + " came from " + source + " while " + duplicate.name + " " + duplicate.value + " was already in the Play Area, and two cards of one suit bust the turn."
+        : card.name + " " + card.value + " came from " + source + " and repeated a suit already in the Play Area.";
+      const river = notice.river.map((id) => (id === notice.duplicate
+        ? '<span class="dmd-bust-dup">' + cardHTML(id, {}) + "</span>"
+        : cardHTML(id, {}))).join("");
+      byId("BustCards").innerHTML = river + '<span class="dmd-bust-plus">+</span><span class="dmd-bust-card">' + cardHTML(notice.card, {}) + "</span>";
+      const kept = notice.kept.length ? " " + notice.kept.length + " Anchor-protected card(s) were still banked." : "";
+      byId("BustOutcome").textContent = notice.lost.length + " card(s) sank into the discard pile." + kept;
+      const button = byId("BustAckBtn");
+      button.disabled = notice.acked;
+      button.textContent = notice.acked ? "Acknowledged" : "OK";
+      const busterAcked = notice.acks.includes(notice.player);
+      byId("BustStatus").textContent = notice.is_buster
+        ? (notice.acked ? "Waiting for everyone else or 3 seconds." : "You busted, so this closes only after you acknowledge it.")
+        : (busterAcked ? "Waiting for everyone else or 3 seconds." : nameOf(notice.player) + " must acknowledge first.");
+      if (!dialog.open) dialog.showModal();
+      if (busterAcked && !bustTimer) {
+        bustTimer = setTimeout(() => {
+          bustDismissedId = notice.id;
+          bustTimer = null;
+          if (dialog.open) dialog.close();
+          render();
+        }, 3000);
+      }
+    }
+
     function render() {
       if (!view) return;
       byId("Lobby").classList.add("hidden");
@@ -497,8 +535,9 @@
       byId("DiscardBox").open = discardOpen;
       const dock = document.getElementById("roomControlsPanel");
       if (dock) dock.classList.toggle("dmd-turn", Boolean((view.legal_actions || []).length) && !view.game_over);
+      syncBustDialog();
       explain.refresh();
-      renderHint();
+      hintWidget.refresh();
     }
 
     function renderState(data) {
@@ -518,13 +557,16 @@
         view = null;
         selection = null;
         busy = false;
+        bustDismissedId = null;
+        bustSuppressed = false;
+        closeBustDialog();
         const dock = document.getElementById("roomControlsPanel");
         if (dock) dock.classList.remove("dmd-turn");
         clearTimeout(requestTimer);
         hideTip();
         help.close();
         explain.exit();
-        closeHint(false);
+        hintWidget.close();
         byId("Lobby").classList.remove("hidden");
         byId("Table").classList.add("hidden");
       }
@@ -559,26 +601,44 @@
     panel.addEventListener("pointerout", (event) => { if (event.target.closest("[data-dmd-tip]")) hideTip(); });
     panel.addEventListener("focusin", (event) => { if (event.target.matches("[data-dmd-tip]")) showTip(event.target); });
     document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || hintWidget.isOpen()) return;
       hideTip();
+      // The bust dialog only closes through its own rules, and Chrome fires a
+      // non-cancelable cancel event for Escape, so block the key itself.
+      const bustDialog = byId("BustDialog");
+      if (bustDialog.open && view && view.bust_notice && view.bust_notice.id !== bustDismissedId) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       if (selection) { selection = null; render(); }
-    });
+    }, true);
     window.addEventListener("scroll", hideTip, true);
     window.addEventListener("resize", hideTip);
-    hintDialog.addEventListener("close", () => byId("HintBtn").setAttribute("aria-expanded", "false"));
-    byId("HintBtn").addEventListener("click", openHint);
-    byId("HintCloseBtn").addEventListener("click", () => closeHint());
-    byId("HelpBtn").addEventListener("click", () => { closeHint(false); explain.exit(); hideTip(); help.open(); });
-    byId("ExplainBtn").addEventListener("click", () => { closeHint(false); hideTip(); explain.toggle(); });
+    byId("BustDialog").addEventListener("cancel", (event) => event.preventDefault());
+    byId("BustDialog").addEventListener("close", () => {
+      if (bustSuppressed || !view || !view.bust_notice || view.bust_notice.id === bustDismissedId) return;
+      const dialog = byId("BustDialog");
+      if (!dialog.open) dialog.showModal();
+    });
+    byId("BustAckBtn").addEventListener("click", () => send({ type: "ack_bust" }));
+    byId("HintBtn").addEventListener("click", () => hintWidget.open());
+    byId("HelpBtn").addEventListener("click", () => { hintWidget.close(); explain.exit(); hideTip(); help.open(); });
+    byId("ExplainBtn").addEventListener("click", () => { hintWidget.close(); hideTip(); explain.toggle(); });
     window.showDeadMansDrawHeaderActions = (visible) => {
       byId("HeaderActions").style.display = visible ? "flex" : "none";
       if (!visible) {
         help.close();
         explain.exit();
         hideTip();
-        closeHint(false);
+        hintWidget.close();
+        bustSuppressed = true;
+        closeBustDialog();
         const dock = document.getElementById("roomControlsPanel");
         if (dock) dock.classList.remove("dmd-turn");
+      } else if (view) {
+        bustSuppressed = false;
+        syncBustDialog();
       }
     };
     window.renderDeadMansDrawGameState = renderState;

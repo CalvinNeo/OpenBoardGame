@@ -240,6 +240,21 @@ async function bounds(page, label) {
   assert.deepEqual(issues, [], label);
 }
 
+// The shared Hint widget resets aria-expanded and returns focus from the
+// dialog's close event, which the browser fires as a queued task after the
+// dialog has closed. Arm a listener first, then wait for that event before
+// reading the button.
+async function armHintClosed(page) {
+  await page.evaluate(() => {
+    window.obgTestHintClosed = new Promise(resolve => {
+      const dialog = document.querySelector('dialog.obg-hint-dialog');
+      if (!dialog || !dialog.open) { resolve(false); return; }
+      dialog.addEventListener('close', () => resolve(true), { once: true });
+    });
+  });
+}
+const hintClosed = page => page.evaluate(() => window.obgTestHintClosed);
+
 (async () => {
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', headless: true });
   const errors = [];
@@ -269,8 +284,8 @@ async function bounds(page, label) {
       setRoomControlsCollapsed(true);
     });
     await clickClear(page, '#ticketToRideHintBtn');
-    assert.equal(await page.locator('#ticketToRideHintBody .ttr-hint-item').count(), 0);
-    await page.locator('#ticketToRideHintClose').click();
+    assert.equal(await page.locator('dialog.obg-hint-dialog .obg-help-body .ttr-hint-item').count(), 0);
+    await page.locator('dialog.obg-hint-dialog .obg-help-close').click();
 
     for (const width of [320, 390, 1024, 1440]) {
       await page.setViewportSize({ width, height: width < 500 ? 844 : 1000 });
@@ -281,10 +296,10 @@ async function bounds(page, label) {
         const before = await page.evaluate(() => JSON.stringify(currentTicketToRideView));
         const actionCount = await page.evaluate(() => ticketToRideTestActions.length);
         await clickClear(page, '#ticketToRideHintBtn');
-        await page.waitForSelector('#ticketToRideHintDialog[open]');
+        await page.waitForSelector('dialog.obg-hint-dialog[open]');
         assert.equal(await page.locator('#ticketToRideHintBtn').getAttribute('aria-expanded'), 'true');
         await bounds(page, `${width}px ${key} Hint`);
-        const items = await page.locator('#ticketToRideHintBody .ttr-hint-item').evaluateAll(nodes => nodes.map(node => ({
+        const items = await page.locator('dialog.obg-hint-dialog .obg-help-body .ttr-hint-item').evaluateAll(nodes => nodes.map(node => ({
           type: node.dataset.hintType,
           priority: node.querySelector('.ttr-hint-priority').textContent,
           reasons: node.querySelectorAll('.ttr-hint-content p').length,
@@ -302,8 +317,10 @@ async function bounds(page, label) {
         }
         assert.equal(await page.evaluate(() => JSON.stringify(currentTicketToRideView)), before);
         assert.equal(await page.evaluate(() => ticketToRideTestActions.length), actionCount);
+        await armHintClosed(page);
         await page.keyboard.press('Escape');
-        await page.waitForSelector('#ticketToRideHintDialog[open]', { state: 'detached' });
+        await page.waitForSelector('dialog.obg-hint-dialog[open]', { state: 'detached' });
+        assert.equal(await hintClosed(page), true, 'Escape closes the Hint dialog');
         assert.equal(await page.locator('#ticketToRideHintBtn').getAttribute('aria-expanded'), 'false');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'ticketToRideHintBtn');
       }
@@ -311,35 +328,35 @@ async function bounds(page, label) {
 
     await render(page, 'claim');
     await clickClear(page, '#ticketToRideHintBtn');
-    await page.locator('#ticketToRideHintDialog [data-ttr-hint-lang="en"]').click();
-    assert.match(await page.locator('#ticketToRideHintBody').innerText(), /It is your turn/);
-    await page.locator('#ticketToRideHintDialog [data-ttr-hint-lang="zh"]').click();
-    assert.match(await page.locator('#ticketToRideHintBody').innerText(), /轮到你/);
+    await page.locator('dialog.obg-hint-dialog [data-obg-help-lang="en"]').click();
+    assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /It is your turn/);
+    await page.locator('dialog.obg-hint-dialog [data-obg-help-lang="zh"]').click();
+    assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /轮到你/);
     await render(page, 'waiting');
-    assert.equal(await page.locator('#ticketToRideHintDialog').evaluate(dialog => dialog.open), true);
-    assert.equal(await page.locator('#ticketToRideHintBody .ttr-hint-item').count(), 0);
+    assert.equal(await page.locator('dialog.obg-hint-dialog').evaluate(dialog => dialog.open), true);
+    assert.equal(await page.locator('dialog.obg-hint-dialog .obg-help-body .ttr-hint-item').count(), 0);
     await render(page, 'europe_tunnel_unaffordable');
-    assert.equal(await page.locator('#ticketToRideHintBody .ttr-hint-item').getAttribute('data-hint-type'), 'abandon_tunnel');
-    await page.locator('#ticketToRideHintClose').click();
+    assert.equal(await page.locator('dialog.obg-hint-dialog .obg-help-body .ttr-hint-item').getAttribute('data-hint-type'), 'abandon_tunnel');
+    await page.locator('dialog.obg-hint-dialog .obg-help-close').click();
     await page.locator('#ticketToRideHintBtn').focus();
     await page.keyboard.press('Enter');
-    await page.waitForSelector('#ticketToRideHintDialog[open]');
+    await page.waitForSelector('dialog.obg-hint-dialog[open]');
     await page.mouse.click(2, 2);
-    assert.equal(await page.locator('#ticketToRideHintDialog').evaluate(dialog => dialog.open), false);
+    assert.equal(await page.locator('dialog.obg-hint-dialog').evaluate(dialog => dialog.open), false);
     await clickClear(page, '#ticketToRideHintBtn');
     await page.evaluate(() => showTicketToRideHeaderActions(false));
-    assert.equal(await page.locator('#ticketToRideHintDialog').evaluate(dialog => dialog.open), false);
+    assert.equal(await page.locator('dialog.obg-hint-dialog').evaluate(dialog => dialog.open), false);
     await render(page, 'claim');
     await clickClear(page, '#ticketToRideExplainBtn');
     assert.equal(await page.evaluate(() => document.body.classList.contains('obg-explaining')), true);
     await clickClear(page, '#ticketToRideHintBtn');
     assert.equal(await page.evaluate(() => document.body.classList.contains('obg-explaining')), false);
-    await page.locator('#ticketToRideHintClose').click();
+    await page.locator('dialog.obg-hint-dialog .obg-help-close').click();
     await clickClear(page, '#ticketToRideHintBtn');
     await page.evaluate(() => socket.disconnect());
     await page.waitForFunction(() => !socket.connected);
-    assert.match(await page.locator('#ticketToRideHintBody .ttr-hint-notice').innerText(), /断开/);
-    await page.locator('#ticketToRideHintClose').click();
+    assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body .ttr-hint-notice').innerText(), /断开/);
+    await page.locator('dialog.obg-hint-dialog .obg-help-close').click();
     await page.evaluate(() => socket.connect());
     await page.waitForFunction(() => socket.connected);
     await render(page, 'europe_tunnel');
@@ -350,11 +367,17 @@ async function bounds(page, label) {
     await page.setViewportSize({ width: 390, height: 420 });
     await render(page, 'europe_station_needed');
     await clickClear(page, '#ticketToRideHintBtn');
-    const hintBody = page.locator('#ticketToRideHintBody');
+    const hintBody = page.locator('dialog.obg-hint-dialog .obg-help-body');
+    // The advice is short now, so pad the body to keep checking that long hints scroll inside the dialog.
+    await hintBody.evaluate(element => {
+      const filler = document.createElement('div');
+      filler.style.height = '480px';
+      element.appendChild(filler);
+    });
     assert.ok(await hintBody.evaluate(element => element.scrollHeight > element.clientHeight), 'long hints scroll internally');
-    const headingTop = await page.locator('.ttr-hint-heading').evaluate(element => element.getBoundingClientRect().top);
+    const headingTop = await page.locator('dialog.obg-hint-dialog .obg-help-head').evaluate(element => element.getBoundingClientRect().top);
     await hintBody.evaluate(element => { element.scrollTop = element.scrollHeight; });
-    assert.equal(await page.locator('.ttr-hint-heading').evaluate(element => element.getBoundingClientRect().top), headingTop);
+    assert.equal(await page.locator('dialog.obg-hint-dialog .obg-help-head').evaluate(element => element.getBoundingClientRect().top), headingTop);
     await page.screenshot({ path: `${output}/hint-short-390.png`, fullPage: true });
     await page.keyboard.press('Escape');
     await render(page, 'claim');
@@ -597,13 +620,13 @@ async function bounds(page, label) {
       x: hintTarget.x + hintTarget.width / 2, y: hintTarget.y + hintTarget.height / 2,
     }] });
     await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await page.waitForSelector('#ticketToRideHintDialog[open]');
-    const closeTarget = await page.locator('#ticketToRideHintClose').boundingBox();
+    await page.waitForSelector('dialog.obg-hint-dialog[open]');
+    const closeTarget = await page.locator('dialog.obg-hint-dialog .obg-help-close').boundingBox();
     await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{
       x: closeTarget.x + closeTarget.width / 2, y: closeTarget.y + closeTarget.height / 2,
     }] });
     await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await page.waitForFunction(() => !document.getElementById('ticketToRideHintDialog').open);
+    await page.waitForFunction(() => !document.querySelector('dialog.obg-hint-dialog')?.open);
     assert.deepEqual(await page.evaluate(() => ({
       revision: currentTicketToRideView.revision,
       actions: ticketToRideTestActions.length,

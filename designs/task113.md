@@ -148,3 +148,12 @@
 - Chrome 回归通过 320／390／600／768／1024／1440px × 43 状态，258 组布局与 516 次中英文 Hint 内容检查；覆盖全部 17 类 Royale 决策、基础版／白骰、轮末及旁观。检查 Hint 左于问号、标题与 Reconnect 同行、排序与理由、余项展开、状态实时更新、发送中等待、Escape／Close／背景／回焦、键盘、Explain 退出、保留原选择及零额外动作。
 - Chrome 触屏上下文在 320／390px 检查 Hint 打开、62 项秘密分盒建议展开、正文手势滚动、关闭及不误发动作，既有 Help／Explain／轮末与提示回归继续通过。目视核对 320／390／1024／1440px Hint 和主板截图，无新增重叠或页面横向滚动，截图位于忽略目录 `build/las-vegas-royale-qa/hint-*.png`。
 - 本次相关 DEV_GUIDE 布局与交互验收项通过，无新增例外。未检查实体 iOS／Android、Safari／Windows 字体及真实多人服务器全流程；浏览器使用真实游戏公开视图与动作捕获，不宣称跨平台真机或全项目验收完成。
+
+## 2026-12-08 Hint 迁移到共享组件
+
+- Hint 改用共享 `window.obgCreateHint`（`gameId: "las_vegas"`，按钮 `#lasVegasHintBtn`），不再复用 Help 的 `lasVegasDialog`。Help 弹窗及其 `data-lv-language` 中／英按钮、章节切换与遮罩关闭保持原样，只删除 Hint 专用的语言注入、点击分支和 `aria-expanded` 维护；`las_vegas.html` 的 Hint 按钮去掉 `aria-controls`，`static/las_vegas.css` 删除只服务 Hint 外壳的 `.lv-dialog-hint*` 规则，`.lv-hint-*` 内容样式全部保留。
+- `render(language)` 调用 `window.lasVegasHintTools.build(view, {language, pending})`，保留 `.lv-hint-*` 类名、`data-lv-hint-*` 属性与 `<details class="lv-hint-more">` 展开区。打开 Hint 会退出 Explain、隐藏提示并关闭已打开的 Help；`render()` 与大厅同步调用 `hintWidget.refresh()`；文档点击清除选择与 Explain bypass 改用 `.obg-hint-dialog`，Escape 用 `hintWidget.isOpen()`。
+- 文案按“一眼能懂”重写：每条建议一句行动加一句理由，去掉条目里的“优先级 N”、内部估值标签和规则复述，中英文各自自然表达；建议顺序、显示的数据与计算逻辑未改。`tests/las_vegas_hints.cjs` 的断言未改即通过。
+- `.lv-hint-item h3 > span` 规则因标题里的优先级标签已删除而不再命中，按“保留内容样式”的要求未删除。
+- 验收：两个脚本 `node --check` 通过；`node tests/las_vegas_hints.cjs` 18 项 Hint 检查通过；`node tmp/hint_check.cjs las_vegas 2` 42 项全部通过。`tests/las_vegas_royale.browser.cjs` 已按共享弹窗更新选择器但未运行；未运行 Python 测试，未实测实体 iOS／Android 与 Safari／Windows 字体。
+- `static/game_assets.js` 中本游戏 scripts / styles / markup 的 `?v=` 由中央任务统一提升。

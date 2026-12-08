@@ -1,5 +1,5 @@
 <template data-game-target="deadMansDrawHeaderActions" data-game-mode="contents">
-  <button id="deadMansDrawHintBtn" type="button" aria-haspopup="dialog" aria-controls="deadMansDrawHintDialog" aria-expanded="false">Hint</button>
+  <button id="deadMansDrawHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false">Hint</button>
   <button id="deadMansDrawHelpBtn" type="button">Help</button>
   <button id="deadMansDrawExplainBtn" type="button" aria-pressed="false">Explain</button>
 </template>
@@ -32,12 +32,13 @@
     <details class="dmd-log"><summary>Log</summary><ol id="deadMansDrawLog"></ol></details>
   </div>
   <div id="deadMansDrawTooltip" class="dmd-tip hidden" role="tooltip"></div>
-  <dialog id="deadMansDrawHintDialog" class="dmd-hint-dialog" aria-labelledby="deadMansDrawHintTitle" aria-describedby="deadMansDrawHintSummary">
-    <div class="dmd-hint-header"><h3 id="deadMansDrawHintTitle">Hint</h3><button id="deadMansDrawHintCloseBtn" type="button" autofocus>Close</button></div>
-    <div class="dmd-hint-body">
-      <p id="deadMansDrawHintSummary" class="dmd-hint-summary"></p>
-      <ol id="deadMansDrawHintList" class="dmd-hint-list"></ol>
-      <p id="deadMansDrawHintCaveat" class="dmd-hint-caveat"></p>
+  <dialog id="deadMansDrawBustDialog" class="dmd-bust-dialog" aria-labelledby="deadMansDrawBustTitle" aria-describedby="deadMansDrawBustDetail" data-dmd-explain="bust">
+    <div class="dmd-bust-head"><h3 id="deadMansDrawBustTitle">Bust</h3></div>
+    <div class="dmd-bust-body">
+      <p id="deadMansDrawBustDetail"></p>
+      <div id="deadMansDrawBustCards" class="dmd-bust-cards"></div>
+      <p id="deadMansDrawBustOutcome"></p>
     </div>
+    <div class="dmd-bust-foot"><span id="deadMansDrawBustStatus"></span><button id="deadMansDrawBustAckBtn" type="button">OK</button></div>
   </dialog>
 </template>

@@ -373,12 +373,11 @@
       </section>`;
     }
 
-    let hintDialog = null;
-    let hintReturnFocus = null;
-
-    function hintLang() {
-      return typeof window.obgHelpLang === "function" && window.obgHelpLang() === "en" ? "en" : "zh";
-    }
+    const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+      gameId: GAME_ID,
+      button: byId("HintBtn"),
+      render: (language) => hintContent(language),
+    }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
 
     function hintRng(seed) {
       let state = seed >>> 0;
@@ -462,11 +461,11 @@
       return `<section class="obg-help-section"><h3>${escape(title)}</h3>${body}</section>`;
     }
 
-    function hintContent() {
-      const zh = hintLang() !== "en";
+    function hintContent(language) {
+      const zh = language !== "en";
       const text = (zhText, enText) => (zh ? zhText : enText);
       if (!view) {
-        return hintSection(text("现在可以做什么", "What you can do now"), `<p>${text("游戏还没有开始。准备好之后在 Room Control 里点 Start。", "The game has not started yet. Ready up and use Start in Room Control.")}</p>`);
+        return hintSection(text("现在可以做什么", "What you can do now"), `<p>${text("游戏还没开始。准备好之后在 Room Control 里点 Start。", "The game has not started yet. Ready up, then press Start in Room Control.")}</p>`);
       }
       const player = me();
       const stage = view.stage;
@@ -482,45 +481,48 @@
 
       let action;
       if (stage === "game_over") {
-        action = text("本局已经结束。可以在 Room Control 里点 Play Again 再来一局。", "The game is over. Use Play Again in Room Control.");
+        action = text("本局已经结束，可以在 Room Control 里点 Play Again。", "The game is over. Press Play Again in Room Control.");
       } else if (stage === "final_review") {
-        action = text("点 Confirm final scores 确认最终得分。所有玩家都确认之后，Room Control 才会出现 Play Again。", "Click Confirm final scores. Play Again appears in Room Control only after every player confirms.");
+        action = text("点 Confirm final scores 确认最终得分。", "Press Confirm final scores to confirm the final scores.");
       } else if (stage === "round_over") {
-        action = text("点 Next Round 确认本轮结算。所有玩家都确认之后，手牌传给左手边的玩家并开始下一轮。", "Click Next Round to confirm the round. Once everyone confirms, hands pass to the left and the next round starts.");
+        action = text("点 Next Round 确认本轮结算。", "Press Next Round to confirm this round.");
       } else if (!player) {
-        action = text("你正在观战，不能出牌。", "You are watching this table and cannot play.");
+        action = text("你在观战，不能出牌。", "You are watching and cannot play.");
       } else if (player.eliminated) {
-        action = text("你已经被淘汰，本轮不能再出牌，本轮记 -1 分。下一轮你会拿到右手边玩家传过来的手牌。", "You are eliminated for this round and score -1. Next round you receive the hand passed from your right.");
+        action = text("你本轮已被淘汰，下一轮会拿到新的手牌。", "You are out for this round and get a new hand next round.");
       } else if (player.submitted) {
-        action = text("你已经放好了一张天气牌，现在等其他人放牌。全部人放好后会同时亮牌，结果会显示在每位玩家那一行。", "You have placed a card. Wait for the others, and when everyone is ready the cards are revealed in each player's row.");
+        action = text("你的牌已经放好，等其他人放牌。", "Your card is down. Wait for the others.");
       } else {
-        action = text(`出一张天气牌（你还有 ${player.hand.length} 张）。所有人放好后会同时亮牌：数字最大的拿走水位 ${low}，第二大的拿走水位 ${high}，其他人什么都不拿。然后面前水位最高的人翻掉一个救生圈。`, `Play one weather card (you hold ${player.hand.length}). All cards are revealed together: the highest takes tide ${low}, the second highest takes tide ${high} and everyone else takes nothing. Then whoever shows the highest tide level turns one ring.`);
+        action = text(`打出一张天气牌，手里还有 ${player.hand.length} 张。`, `Play one weather card. You hold ${player.hand.length}.`);
       }
       blocks.push(hintSection(text("现在可以做什么", "What you can do now"), `<p>${escape(action)}</p>`));
 
       const items = [];
+      const playing = stage === "playing" && !!player && !player.eliminated;
       if (player) {
-        items.push(text(`你：救生圈 ${player.preservers}/${player.max_preservers}，当前水位 ${myLevel ? myLevel : "无"}，总分 ${player.score}。`, `You: ${player.preservers} of ${player.max_preservers} rings, tide level ${myLevel || "none"}, total score ${player.score}.`));
-      }
-      if (stage === "playing" && player && !player.eliminated) {
+        const rings = text(`救生圈 ${player.preservers}/${player.max_preservers}`, `${player.preservers} of ${player.max_preservers} rings`);
         if (myLevel && myLevel === top) {
-          items.push(text(`你的水位 ${myLevel} 是全场最高。这回合结束后如果还是最高，你就要翻掉一个救生圈。`, `Your tide level ${myLevel} is the highest at the table. If it is still the highest after this hand you turn a ring.`));
+          items.push(text(`你：${rings}，水位 ${myLevel} 全场最高${playing ? "，这回合结束还是最高就要翻一个救生圈" : ""}。`, `You: ${rings}, tide level ${myLevel} is the highest${playing ? ", and staying there costs a ring" : ""}.`));
         } else if (myLevel) {
-          items.push(text(`你的水位 ${myLevel} 不是全场最高，暂时安全。`, `Your tide level ${myLevel} is not the highest, so you are safe for now.`));
+          items.push(text(`你：${rings}，水位 ${myLevel}，不是全场最高。`, `You: ${rings}, tide level ${myLevel}, not the highest.`));
         } else {
-          items.push(text("你面前还没有水位牌。", "You have no tide card in front of you."));
+          items.push(text(`你：${rings}，还没有水位牌。`, `You: ${rings} and no tide card yet.`));
         }
+      }
+      if (playing) {
+        const others = [];
         active.forEach((member) => {
           if (member.player_id === view.you) return;
           const level = levelOf(member);
           if (level && level === top) {
-            items.push(text(`${member.name} 的水位 ${level} 也是全场最高（剩 ${member.preservers} 个救生圈）。`, `${member.name} is also at the highest level ${level} (${member.preservers} rings left).`));
+            others.push(text(`${member.name} 的水位 ${level} 也是全场最高，剩 ${member.preservers} 个救生圈。`, `${member.name} is also highest at ${level}, with ${member.preservers} rings left.`));
           } else if (member.preservers === 0) {
-            items.push(text(`${member.name} 已经没有救生圈，再输一次就会被淘汰。`, `${member.name} has no rings left and is eliminated on the next loss.`));
+            others.push(text(`${member.name} 没有救生圈了，再输一次就淘汰。`, `${member.name} has no rings left and is out on the next loss.`));
           }
         });
+        items.push(...others.slice(0, 1));
         if (finalHand) {
-          items.push(text("这是本轮最后一个小回合，结束后面前水位最低的人额外得 1 分。", "This is the last hand of the round, and the lowest tide level scores 1 extra point."));
+          items.push(text("这是本轮最后一手，结束时最低水位多 1 分。", "Last hand of the round: the lowest tide level scores 1 extra point."));
         }
       }
       const row = player && view.round_result ? view.round_result[view.you] : null;
@@ -531,7 +533,7 @@
         items.push(text(`本轮你得到 ${row.points} 分（${reason}），总分 ${row.total}。`, `This round you scored ${row.points} (${reason}), total ${row.total}.`));
       }
       if (items.length) {
-        blocks.push(hintSection(text("当前局势", "Where you stand"), `<ul>${items.map((item) => `<li>${escape(item)}</li>`).join("")}</ul>`));
+        blocks.push(hintSection(text("当前局势", "Where you stand"), `<ul>${items.slice(0, 3).map((item) => `<li>${escape(item)}</li>`).join("")}</ul>`));
       }
 
       if (canPlay) {
@@ -539,42 +541,42 @@
         const inDanger = myLevel > 0 && myLevel === top;
         if (inDanger) {
           priorities.push({
-            title: text(`先脱身：抢到比 ${top} 低的水位牌`, `Get out of danger first: take a tide card below ${top}`),
-            why: text(`只要这回合结束后你的水位还是全场最高，就要翻掉一个救生圈。打出较大的牌去抢水位 ${low}，你的水位就会变成 ${low}。`, `If your level is still the highest after this hand you turn a ring. Play a stronger card to win tide ${low} and drop to ${low}.`)
-              + (low === high ? text(` 两张水位牌都是 ${low}，抢到后如果它仍是全场最高，你还是要翻。`, ` Both tide cards are ${low}, so you still turn a ring if that stays the highest.`) : ""),
+            title: text(`先脱身：抢到水位 ${low}`, `Get out of danger: win tide ${low}`),
+            why: low === high
+              ? text(`两张水位牌都是 ${low}，抢到后可能还是全场最高。`, `Both tide cards are ${low}, so you may still end up the highest.`)
+              : text("这回合结束还是全场最高，就要翻掉一个救生圈。", "Ending this hand as the highest costs you a ring."),
           });
         } else {
           priorities.push({
-            title: text(`别当第二高：不要拿走水位 ${high}`, `Do not finish second: keep away from tide ${high}`),
-            why: text(`第二大的牌一定会拿走较高的水位牌 ${high}。`, `The second highest card always takes the higher tide card ${high}. `)
-              + (high > myLevel
-                ? text(`你的水位会变成 ${high}，很可能变成全场最高。`, `Your level would become ${high}, likely the highest at the table.`)
-                : text(`它不比你的水位 ${myLevel} 高，拿到也不会让你变成最高。`, `It is not above your level ${myLevel}, so taking it would not make you the highest.`))
-              + text(" 把大牌留到被逼成全场最高时再用。", " Keep your strong cards for the hands where you are forced to act."),
+            title: text(`别当第二高：远离水位 ${high}`, `Do not finish second: stay away from tide ${high}`),
+            why: high > myLevel
+              ? text(`拿到它你的水位变成 ${high}，很可能成为全场最高。`, `Taking it puts you at ${high}, likely the highest at the table.`)
+              : text(`它不比你的水位 ${myLevel} 高，拿到也不会变成最高。`, `It is not above your level ${myLevel}, so it cannot make you the highest.`),
           });
         }
         if (player.preservers <= 1) {
           priorities.push({
             title: text("保住救生圈", "Protect your rings"),
             why: player.preservers === 0
-              ? text("你现在没有救生圈，再翻一次就被淘汰，本轮记 -1 分。这一回合的翻圈风险要压到最低。", "You have no rings left, so one more loss eliminates you and scores -1 this round. Keep the risk of turning a ring as low as possible.")
-              : text("只剩 1 个救生圈，再翻掉就进入最后一次机会。每个救生圈在轮末值 1 分。", "Only one ring is left, and losing it leaves you on your last chance. Every ring is worth 1 point when the round ends."),
+              ? text("你没有救生圈了，再翻一次就被淘汰。", "You have no rings left, so one more loss eliminates you.")
+              : text("只剩 1 个救生圈，再翻掉就只剩最后一次机会。", "Only one ring is left, and losing it leaves you on your last chance."),
           });
         }
         if (low < myLevel || (myLevel === 0 && low <= 6)) {
           priorities.push({
-            title: text(`可选：抢到水位 ${low}，把水位压到 ${low}`, `Optional: win tide ${low} and drop to ${low}`),
-            why: text(`这回合数字最大的人拿走 ${low}。`, `The highest card this hand takes ${low}. `)
-              + (finalHand ? text("本轮结束时最低水位还能多得 1 分。", "The lowest level also scores 1 extra point when the round ends.") : text("水位越低，以后越不容易变成全场最高。", "A lower level makes it harder to become the highest later.")),
+            title: text(`可选：抢到水位 ${low}`, `Optional: win tide ${low}`),
+            why: finalHand
+              ? text(`这回合最大的人拿走 ${low}，轮末最低水位多 1 分。`, `The highest card takes ${low}, and the lowest tide scores 1 extra point at the end of the round.`)
+              : text(`这回合最大的人拿走 ${low}，水位越低越不容易变成最高。`, `The highest card takes ${low}, and a lower tide keeps you away from the top.`),
           });
         }
         if (finalHand) {
           const othersLow = Math.min.apply(null, active.filter((member) => member.player_id !== view.you).map(levelOf));
           priorities.push({
-            title: text("争取轮末的最低水位 +1", "Go for the lowest tide level at the end of the round"),
+            title: text("争取轮末的最低水位", "Go for the lowest tide level at the end of the round"),
             why: myLevel <= othersLow
-              ? text(`你现在就是全场最低（${myLevel ? myLevel : "无水位牌"}），别让新拿的牌高过其他人的最低水位 ${othersLow}。`, `You already hold the lowest level (${myLevel || "no tide card"}), so do not take a card above the lowest other level ${othersLow}.`)
-              : text(`你现在是 ${myLevel}，需要把水位降到比 ${othersLow} 更低才能拿到这 1 分。`, `You are at ${myLevel} and need to get below ${othersLow} to earn that point.`),
+              ? text(`你现在就是全场最低，别拿比 ${othersLow} 更高的牌。`, `You already hold the lowest level, so do not take a card above ${othersLow}.`)
+              : text(`你现在是 ${myLevel}，要降到比 ${othersLow} 更低才能多拿 1 分。`, `You are at ${myLevel} and need to get below ${othersLow} to earn that extra point.`),
           });
         }
         blocks.push(hintSection(text("优先级", "Priorities"), `<ol>${priorities.map((item) => `<li><strong>${escape(item.title)}</strong><br>${escape(item.why)}</li>`).join("")}</ol>`));
@@ -585,72 +587,26 @@
           const percent = (value) => Math.round(value * 100);
           let why;
           if (best.wins >= best.out && best.wins >= best.seconds) {
-            why = text(`按估算它有 ${percent(best.wins)}% 的机会抢到水位 ${low}，你的水位会变成 ${low}。`, `It wins tide ${low} in about ${percent(best.wins)}% of sampled deals, which puts you at ${low}.`);
+            why = text(`它最可能抢到水位 ${low}。`, `It is the most likely to win tide ${low}.`);
           } else if (best.out >= best.seconds) {
-            why = text(`按估算它有 ${percent(best.out)}% 的机会不拿任何水位牌，水位保持不变，大牌可以留到以后。`, `It takes no tide card in about ${percent(best.out)}% of sampled deals, so your level stays and your strong cards are saved.`);
+            why = text("它最可能不拿任何水位牌。", "It is the most likely to take no tide card.");
           } else {
-            why = text(`按估算它有 ${percent(best.seconds)}% 的机会成为第二高并拿走水位 ${high}。`, `It finishes second in about ${percent(best.seconds)}% of sampled deals and takes tide ${high}.`);
+            why = text(`它最可能成为第二高，拿走水位 ${high}。`, `It is the most likely to finish second and take tide ${high}.`);
           }
-          const risk = text(`翻掉救生圈的风险约 ${percent(best.loss)}%。`, `Risk of turning a ring: about ${percent(best.loss)}%.`);
-          const lines = [`<p><strong>${escape(text(`建议打出 ${best.card.value}。`, `Play ${best.card.value}.`))}</strong> ${escape(why)} ${escape(risk)}</p>`];
+          const risk = text(`翻掉救生圈的风险约 ${percent(best.loss)}%。`, `Risk of losing a ring: about ${percent(best.loss)}%.`);
+          const lines = [`<p><strong>${escape(text(`打出 ${best.card.value}。`, `Play ${best.card.value}.`))}</strong> ${escape(why)} ${escape(risk)}</p>`];
           if (ranked.length > 1) {
-            lines.push(`<p>${escape(text(`备选 ${ranked[1].card.value}（风险约 ${percent(ranked[1].loss)}%）。`, `Alternative: ${ranked[1].card.value} (risk about ${percent(ranked[1].loss)}%).`))}</p>`);
+            lines.push(`<p>${escape(text(`备选 ${ranked[1].card.value}，风险约 ${percent(ranked[1].loss)}%。`, `Alternative: ${ranked[1].card.value}, risk about ${percent(ranked[1].loss)}%.`))}</p>`);
           }
           if (ranked.length > 2) {
             const worst = ranked[ranked.length - 1];
-            lines.push(`<p>${escape(text(`最危险的是 ${worst.card.value}（风险约 ${percent(worst.loss)}%）。`, `Riskiest: ${worst.card.value} (risk about ${percent(worst.loss)}%).`))}</p>`);
+            lines.push(`<p>${escape(text(`最危险的是 ${worst.card.value}，风险约 ${percent(worst.loss)}%。`, `Riskiest: ${worst.card.value}, risk about ${percent(worst.loss)}%.`))}</p>`);
           }
-          lines.push(`<p class="${CLASS}-hint-note">${escape(text("估算只用当前看得到的信息（你的手牌、上一小回合亮过的牌、每个人的水位和剩余手牌数），对其他人的手牌随机发 40 次。", "The estimate uses only what is visible now (your hand, the cards revealed in the previous hand, every tide level and remaining hand size) and deals the other hands at random 40 times."))}</p>`);
+          lines.push(`<p class="${CLASS}-hint-note">${escape(text("风险只按你现在看得到的牌来算。", "The risk is worked out from the cards you can see."))}</p>`);
           blocks.push(hintSection(text("建议出的牌", "Suggested card"), lines.join("")));
         }
       }
       return blocks.join("");
-    }
-
-    function renderHint() {
-      if (!hintDialog) return;
-      const language = hintLang();
-      hintDialog.querySelector(".obg-help-body").innerHTML = hintContent();
-      hintDialog.querySelector(".obg-help-body").lang = language === "zh" ? "zh-CN" : "en";
-      hintDialog.querySelectorAll("[data-obg-help-lang]").forEach((button) => {
-        const on = button.dataset.obgHelpLang === language;
-        button.classList.toggle("is-active", on);
-        button.setAttribute("aria-pressed", String(on));
-      });
-    }
-
-    function openHint() {
-      hintReturnFocus = document.activeElement;
-      if (!hintDialog) {
-        hintDialog = document.createElement("dialog");
-        hintDialog.className = "obg-help-dialog obg-help-compact " + CLASS + "-hint-dialog";
-        hintDialog.innerHTML = '<div class="obg-help-head"><strong class="obg-help-title">Hint</strong>'
-          + '<div class="obg-help-lang" role="group" aria-label="Language"><button type="button" data-obg-help-lang="zh">中</button><button type="button" data-obg-help-lang="en">英</button></div>'
-          + '<button type="button" class="obg-help-close">Close</button></div>'
-          + '<div class="obg-help-content"><div class="obg-help-body"></div></div>';
-        hintDialog.addEventListener("click", (event) => {
-          if (event.target.closest(".obg-help-close")) { hintDialog.close(); return; }
-          const language = event.target.closest("[data-obg-help-lang]");
-          if (language && typeof window.obgHelpSetLang === "function") {
-            window.obgHelpSetLang(language.dataset.obgHelpLang);
-            renderHint();
-            return;
-          }
-          if (event.target === hintDialog) {
-            const bounds = hintDialog.getBoundingClientRect();
-            if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) hintDialog.close();
-          }
-        });
-        hintDialog.addEventListener("close", () => { if (hintReturnFocus && hintReturnFocus.isConnected) hintReturnFocus.focus(); });
-        document.body.appendChild(hintDialog);
-        document.addEventListener("obg:help-lang", () => { if (hintDialog && hintDialog.open) renderHint(); });
-      }
-      renderHint();
-      if (!hintDialog.open) hintDialog.showModal();
-    }
-
-    function closeHint() {
-      if (hintDialog && hintDialog.open) hintDialog.close();
     }
 
     function placeOverlay() {
@@ -681,7 +637,7 @@
       byId("Board").classList.toggle("is-review", view.stage !== "playing");
       placeOverlay();
       explain.refresh();
-      if (hintDialog && hintDialog.open) renderHint();
+      hintWidget.refresh();
     }
 
     function renderState(data) {
@@ -713,7 +669,7 @@
         hideTip();
         help.close();
         explain.exit();
-        closeHint();
+        hintWidget.close();
         byId("Lobby").classList.remove("hidden");
         byId("Table").classList.add("hidden");
       }
@@ -754,12 +710,12 @@
     window.addEventListener("scroll", hideTip, true);
     window.addEventListener("resize", () => { hideTip(); placeOverlay(); });
 
-    byId("HintBtn").addEventListener("click", () => openHint());
+    byId("HintBtn").addEventListener("click", () => hintWidget.open());
     byId("HelpBtn").addEventListener("click", () => help.open());
     byId("ExplainBtn").addEventListener("click", () => explain.toggle());
     window.showTurnTheTideHeaderActions = (visible) => {
       byId("HeaderActions").style.display = visible ? "flex" : "none";
-      if (!visible) { help.close(); explain.exit(); hideTip(); closeHint(); }
+      if (!visible) { help.close(); explain.exit(); hideTip(); hintWidget.close(); }
     };
     window.getTurnTheTideConfig = () => ({ show_history: !!(document.getElementById("turnTheTideShowHistory") || {}).checked });
     window.updateTurnTheTideConfigUI = () => {

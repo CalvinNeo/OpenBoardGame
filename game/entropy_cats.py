@@ -423,8 +423,8 @@ def legal_kitten_cells(state: Dict, player_id: Optional[str] = None) -> List[str
             continue
         cells.append(key)
     nest = state.get("nest")
-    if nest and (player_id or _current_player(state)) == nest["player"]:
-        cells = [key for key in cells if key == nest["cell"]]
+    if nest and (player_id or _current_player(state)) == nest["player"] and nest["cell"] in cells:
+        return [nest["cell"]]
     return cells
 
 
@@ -518,10 +518,10 @@ def legal_swaps(state: Dict, player_id: Optional[str] = None) -> List[Dict]:
 
 
 def legal_cover_cells(state: Dict) -> List[str]:
-    """Paw prints a cleanup roll could cover. The caller owns the stage check."""
-    if len(_paw_cells(state)) <= PAW_LIMIT:
+    """Cleanup can cover any paw print, even one isolated by a covering item."""
+    cells = _paw_cells(state)
+    if len(cells) <= PAW_LIMIT:
         return []
-    cells = [key for key in _paw_cells(state) if _has_cat_neighbour(state, key)]
     return sorted(cells, key=lambda key: (_coords(key)[1], _coords(key)[0]))
 
 
@@ -605,6 +605,8 @@ def legal_items(state: Dict, player_id: str) -> List[Dict]:
             entry["targets"]["mine"] = list(player["goals"])
             if not player["goals"]:
                 continue
+        if needs.get("color"):
+            entry["targets"]["colors"] = list(COLORS)
         if needs.get("goal"):
             entry["targets"]["goals"] = legal_goal_placements(state, player_id, for_item=True)
             if not entry["targets"]["goals"]:
@@ -688,21 +690,29 @@ def _reset_turn(state: Dict) -> None:
     state["last_roll"] = []
 
 
-def _start_turn(state: Dict) -> None:
+def _next_turn_index(state: Dict, *, include_current: bool = True) -> Optional[int]:
     order = state["turn_order"]
-    for _ in range(len(order)):
-        state["turn_index"] = (state["turn_index"] + 1) % len(order)
-        state["turn"] += 1
-        candidate = order[state["turn_index"]]
+    for offset in range(1, len(order) + int(include_current)):
+        index = (state["turn_index"] + offset) % len(order)
+        candidate = order[index]
         if state["players"][candidate]["finished"]:
             continue
         if state["final_round"] and candidate not in state["final_pending"]:
             continue
-        _reset_turn(state)
-        state["stage"] = STAGE_PREP
-        state["continue_ready"] = []
+        return index
+    return None
+
+
+def _start_turn(state: Dict) -> None:
+    index = _next_turn_index(state)
+    if index is None:
+        _finalize(state)
         return
-    _finalize(state)
+    state["turn_index"] = index
+    state["turn"] += 1
+    _reset_turn(state)
+    state["stage"] = STAGE_PREP
+    state["continue_ready"] = []
 
 
 def _finish_turn(state: Dict, player_id: str) -> None:
@@ -729,7 +739,11 @@ def _finish_turn(state: Dict, player_id: str) -> None:
         return
     if state["final_round"]:
         pending = state["final_pending"]
-        if player_id in pending:
+        triggered_here = any(
+            entry["turn"] == state["turn"] and state["players"][entry["owner"]]["finish_order"] == 1
+            for entry in state["placed"]
+        )
+        if player_id in pending and not triggered_here:
             pending.remove(player_id)
         if not pending:
             _finalize(state)
@@ -774,6 +788,8 @@ def _check_finish(state: Dict, player_id: str) -> None:
             if pid != player_id and not state["players"][pid]["finished"]
         ]
         _log(state, "其余玩家各获得最后一个补偿回合。")
+    elif player_id in state["final_pending"]:
+        state["final_pending"].remove(player_id)
 
 
 # --- Action application --------------------------------------------------
@@ -953,7 +969,7 @@ def _apply_item(state: Dict, player_id: str, action: Dict) -> Optional[str]:
         cells = entry["targets"].get("cells", [])
         if not target_cell or [target_cell[0], target_cell[1]] not in cells:
             return "that cell cannot be targeted"
-    if needs.get("color") and color not in COLORS:
+    if needs.get("color") and color not in entry["targets"]["colors"]:
         return "that colour is not available"
     if needs.get("goal"):
         placements = entry["targets"].get("goals", [])
@@ -976,13 +992,8 @@ def _apply_item(state: Dict, player_id: str, action: Dict) -> Optional[str]:
     if kind == "matthew_nest":
         key = _key(target_cell[0], target_cell[1])
         _place_on_board(state, key, card_id, "nest")
-        order = state["turn_order"]
-        following = None
-        for offset in range(1, len(order)):
-            candidate = order[(state["turn_index"] + offset) % len(order)]
-            if not state["players"][candidate]["finished"]:
-                following = candidate
-                break
+        index = _next_turn_index(state, include_current=False)
+        following = state["turn_order"][index] if index is not None else None
         state["nest"] = {"cell": key, "player": following} if following else None
         state["turn_flags"]["produced"] = True
         _log(state, f"{_name(state, player_id)} 放下了马太的猫窝，下一名玩家必须先在这里放小猫。")
@@ -1040,8 +1051,9 @@ def _apply_item(state: Dict, player_id: str, action: Dict) -> Optional[str]:
         return None
     if kind == "lomonosov_pad":
         key = _key(target_cell[0], target_cell[1])
+        if cell_face(state, key)["kind"] != "paw":
+            state["turn_flags"]["produced"] = True
         _place_on_board(state, key, card_id, "paws")
-        state["turn_flags"]["produced"] = True
         _log(state, f"{_name(state, player_id)} 用罗蒙诺索夫的抓板盖住了 {key}，那里变成脚印。")
         return None
     if kind == "mendel_can":
@@ -1114,11 +1126,10 @@ def _apply_cover_paw(state: Dict, player_id: str, action: Dict) -> Optional[str]
 def _apply_end_turn(state: Dict, player_id: str) -> Optional[str]:
     if _must_cover_nest(state, player_id):
         return "place a kitten on the nest first"
-    if state["stage"] == STAGE_ACTION:
-        if len(_paw_cells(state)) > PAW_LIMIT and legal_cover_cells(state):
-            state["stage"] = STAGE_CLEANUP
-            _log(state, f"场上脚印超过 {PAW_LIMIT} 个，必须先投骰子盖掉多出来的脚印。")
-            return None
+    if state["stage"] == STAGE_ACTION and legal_cover_cells(state):
+        state["stage"] = STAGE_CLEANUP
+        _log(state, f"场上脚印超过 {PAW_LIMIT} 个，必须先投骰子盖掉多出来的脚印。")
+        return None
     if state["stage"] not in (STAGE_ACTION, STAGE_CLEANUP):
         return "you cannot end the turn right now"
     if state["stage"] == STAGE_CLEANUP and legal_cover_cells(state):
@@ -1608,13 +1619,13 @@ class EntropyCatsGame:
             "ranking": list(state["ranking"]),
             "legal_actions": EntropyCatsGame.get_legal_actions(state, viewer_id),
             "legal_kitten_cells": [list(_coords(key)) for key in legal_kitten_cells(state, viewer_id)]
-            if _current_player(state) == viewer_id else [],
+            if state["stage"] == STAGE_ACTION and _current_player(state) == viewer_id else [],
             "nest": dict(state["nest"]) if state.get("nest") else None,
             "legal_goal_placements": legal_goal_placements(state, viewer_id)
             if _current_player(state) == viewer_id else [],
             "legal_swaps": legal_swaps(state, viewer_id) if _current_player(state) == viewer_id else [],
             "legal_cover_cells": [list(_coords(key)) for key in legal_cover_cells(state)]
-            if _current_player(state) == viewer_id else [],
+            if state["stage"] == STAGE_CLEANUP and _current_player(state) == viewer_id else [],
             "legal_items": legal_items(state, viewer_id),
             "catalog": CATALOG,
             "log": list(state["log"]),

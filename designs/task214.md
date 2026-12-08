@@ -79,3 +79,11 @@
 - `node --test tests/harmonies_hints.cjs`：13 项全部通过，覆盖阶段、合法行动、动物实际增分、卡位、自然之灵、堆叠与锁定、三枚连续模拟、田野合并损失、两种地图、终局时机、单人轮换、只读隐私、双语排序与性能。
 - `python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract`：16 项检查完成，2 项按既有条件跳过，无失败。`tests/harmonies.browser.cjs`、相关 JavaScript 的 `node --check`、`node scripts/smoke_load.cjs harmonies`、`git diff --check` 与暂存补丁空白检查通过。
 - 本次为前端提示改动，未重复运行后端游戏逻辑或全仓库测试，不将旧记录中的共享测试失败视为本轮已修复。本次所涉 DEV_GUIDE 布局、交互、按需资源、设计记录和桌面／手机本地验收要求通过，无新增 UI 例外。未实测实体 iOS/Android、Windows 字体与安全区，未部署线上，也不宣称全仓库验收通过。
+
+## 2026-12-08 Hint 迁移到共享组件
+
+- Hint 改用共享 `window.obgCreateHint`（`gameId: "harmonies"`，`className: "harmonies-hint-dialog"` 保留原有宽度）。删除 `harmonies.html` 的 `harmoniesHintDialog` 弹窗与 Hint 按钮的 `aria-controls`，以及 `harmonies.js` 里的开关、关闭、语言按钮、`hintView` / `hintLanguage` / `hintModel` 状态和只用于重绘 Hint 的语言监听；`.harmonies-hint-dialog .obg-help-body` 继续承载正文样式。
+- `render(language)` 用传入语言构建内容，不读取第二份语言来源。打开 Hint 会退出 Explain、关闭 Help 并隐藏提示；`render()` 调用 `hintWidget.refresh()`，换房 / 隐藏表头时 `hintWidget.close()`；bypass 用 `.obg-hint-dialog`，按键守卫用 `hintWidget.isOpen()`。
+- 文案按“一眼能懂”重写：局势摘要改为两行短句，理由改为一个短句，去掉“启发式”等内部标签和规则复述，中英文各自自然表达；建议顺序、显示的数据与评估逻辑未改。`tests/harmonies_hints.cjs` 的 11 处文案断言随之更新。
+- 验收：两个脚本 `node --check` 通过；`node tests/harmonies_hints.cjs` 13 项通过；`node tmp/hint_check.cjs harmonies 2` 42 项全部通过（期间一次运行因外部 Google Fonts 请求被中断为 41/42，随后 3 次重跑均 42/42）。`tests/harmonies.browser.cjs` 已按共享弹窗更新选择器但未运行；未运行 Python 测试，未实测实体 iOS/Android 与 Windows 字体。
+- `static/game_assets.js` 中本游戏 scripts / styles / markup 的 `?v=` 由中央任务统一提升。

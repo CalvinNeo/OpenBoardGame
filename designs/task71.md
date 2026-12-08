@@ -250,3 +250,26 @@
 - `python3 -m unittest tests.test_acquire_game tests.test_acquire_ai tests.test_frontend_style_assets tests.test_help_contract`：66 项执行，64 项通过，2 项因其他游戏使用默认 Explain 属性按现有合约跳过。包含 13 项 Hint 单元测试及私密只读房间预览测试，检查动作合法、确定性、不修改状态、资金／库存／股份守恒及隐藏信息隔离。
 - 游戏脚本、资源清单和两个浏览器测试脚本的 `node --check`、`node scripts/smoke_load.cjs acquire`、`git diff --check` 与暂存区差异检查通过。截图与临时存档只写忽略目录 `tmp/acquire-ui-qa/`，测试服务独立运行，不影响现有房间。
 - 本次 Hint 范围内的 DEV_GUIDE 布局与交互验收通过，无新增例外。未检查实体 iOS／Android／Windows、全部随机局面及全项目测试，仍保留上一节的既有终局清算明细和全员确认缺口，因此不宣称整个 Acquire 已满足全部要求。
+
+## 十一、共享 Hint 对话框（2026-12-09）
+
+### 改动
+
+- Hint 改用 `static/games/shared_help.js` 的 `window.obgCreateHint`（设计见 `designs/task226.md`）。删除 `static/games/acquire.html` 里的 `<dialog id="acquireHintDialog">` 与 `data-acquire-hint-lang` 按钮，脚本不再自己创建或关闭对话框、切换语言，也不再处理 Escape、遮罩点击和 `aria-expanded`，并删除只用于重绘 Hint 的 `obg:help-lang` 监听与本地 `hintReturnFocus`。
+- 顶栏 `#acquireHintBtn` 与并购窗口 `#acquireDecisionHintBtn` 一起交给组件（`buttons: [...]`），组件同步 `aria-expanded` 并在关闭后归还焦点；两个按钮上失效的 `aria-controls` 已移除。
+- `onOpen` 退出 Explain、关闭 Help 与已打开的 Explain 对话框、隐藏 tooltip、清空错误并请求服务端 Hint；`render(lang)` 只按传入语言生成正文（`hintBodyHtml`）；服务端回复、超时与局面变化时调用 `refresh()`；正文里的 Retry 按钮改由 `onClick` 处理，关闭时 `onClose` 取消在途请求。
+- 本地等待、断线、提交中提示和三种失败文案（无房间、超时、不可用）补齐中英双语；服务端返回的 `preview.error` 仍是英文原文，两种语言都按原文显示。
+- Explain 的 bypass 选择器里 `#acquireHintDialog` 改为 `.obg-hint-dialog`；`acquire.css` 删除对话框外壳样式（`.acquire-hint-modal`、`.acquire-hint-header`、`.acquire-hint-controls`、`.acquire-hint-body`），保留 `.acquire-hint-*` 正文样式与 `#acquireHintRetryBtn`。
+
+### 验证
+
+- `node tmp/hint_check.cjs acquire 2`：42/42 通过（320／390／1024／1440px）。
+- `tests/acquire.browser.cjs`（选择器已同步到共享对话框）：通过。
+- `tests/acquire.e2e.cjs`：本次未运行。
+
+## 十二、Hint 文案精简（2026-12-09）
+
+- 按 `tmp/hint_concise_brief.md` 只改文案：每条建议一句“现在做什么”加至多一句理由（理由列表仍只含一条），去掉“启发式／不保证最优”等内部措辞、规则复述和叠加数字，局势摘要不超过三短行；中英分别改写，不改建议逻辑、顺序、显示的数据结构和 HTML／CSS。
+- 保留本游戏测试断言的数字与事实（`$200`／`$300`、`own 5`／`rival holds 2`、`$3,000`／`22 shares`、`already paid`、`Exact settlement`、`cash`、`$100`、`free share`），并删除不再使用的 `_hint_stock_reason`。服务端返回的 `preview.error` 仍是英文原文，两种语言都按原文显示。
+- 共享对话框在 `close` 事件里才复位 `aria-expanded` 并归还焦点（浏览器把 `close` 作为排队任务触发），断言会读到旧值；`tests/acquire.browser.cjs` 在关闭前先挂 `close` 监听并等它触发，再做原有严格断言，没有放宽。
+- 修改文件：`game/acquire_ai.py`、`static/games/acquire.js`、`tests/test_acquire_ai.py`、本文件。服务端文案须重启 Python 进程才生效。

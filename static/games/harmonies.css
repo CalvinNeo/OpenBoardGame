@@ -11,9 +11,9 @@ body:has(#harmoniesPanel:not(.hidden)) .game-panel { background:linear-gradient(
 .harmonies-hint-dialog .obg-help-head { flex-wrap:nowrap; }
 .harmonies-hint-dialog .obg-help-title { flex:1 1 auto; min-width:0; }
 .harmonies-hint-dialog .obg-help-lang,.harmonies-hint-dialog .obg-help-close { flex:0 0 auto; }
-.harmonies-hint-dialog .harmonies-hint-body { min-height:0; overflow-y:auto; overflow-wrap:anywhere; padding:12px 16px; }
-.harmonies-hint-body p { margin:5px 0; line-height:1.6; }
-.harmonies-hint-body h3 { font-size:14px; margin:15px 0 8px; }
+.harmonies-hint-dialog .obg-help-body { min-height:0; overflow-y:auto; overflow-wrap:anywhere; padding:12px 16px; }
+.harmonies-hint-dialog .obg-help-body p { margin:5px 0; line-height:1.6; }
+.harmonies-hint-dialog .obg-help-body h3 { font-size:14px; margin:15px 0 8px; }
 .harmonies-hint-summary { font-weight:650; }
 .harmonies-hint-situation,.harmonies-hint-available { font-size:12px; color:#c2d2c0; }
 .harmonies-hint-notice { border-left:3px solid #d4ad62; padding:6px 9px; background:#d4ad621a; }

@@ -733,8 +733,9 @@ async function checkFreeActionColumns(page, width) {
     await page.waitForSelector('#gaiaInlineHint');
     assert.match(await page.locator('#gaiaInlineHint').textContent(), /信用点 · 黄色圆片/);
     await page.locator('#gaiaProjectHintBtn').click();
-    assert.equal(await page.locator('.gaia-modal').count(), 1);
-    assert.match(await page.locator('.gaia-dialog-body').textContent(), /主行动|Free Actions|Pass/);
+    await page.waitForSelector('dialog.obg-hint-dialog[open]');
+    assert.equal(await page.locator('.gaia-modal').count(), 0);
+    assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').textContent(), /主行动|Free Actions|Pass/);
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => gaiaTestActions.length), 0);
     for (const width of [320, 390, 1024, 1440]) {

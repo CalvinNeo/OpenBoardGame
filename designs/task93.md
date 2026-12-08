@@ -241,3 +241,12 @@ python -m unittest tests.test_game_dev_order tests.test_game_names tests.test_ga
 标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
 
 本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。
+
+## 10. Hint 迁移到共享对话框（2026-12-09）
+
+- Hint 改由 `window.obgCreateHint`（`static/games/shared_help.js`）渲染：删除 `#emeraldSkullsHintModal` 模板、`#emeraldSkullsHintContent`、`#emeraldSkullsHintCloseBtn` 以及脚本中开关、遮罩、Esc、Tab 焦点循环和 `aria-expanded` 的处理。标题、中／英切换、Close、Esc、背景点击、焦点返回与 `<details>` 展开状态由共享组件负责。
+- `emerald_skulls_hints.js` 的 `build(view, { pending, lang })` 增加 `lang`（默认 `zh`）：摘要、标题、理由、注意事项和楼层名称全部双语，`render(lang)` 只按传入语言生成。中文措辞保持原样；英文沿用 Help / Explain 中既有的英文术语（Lower jaw / Upper jaw / Nose / Eyes / Gem、Chicken Out、Press Your Luck、Pick a Nose 等）。
+- 下注牌说明 `bet.description` 服务端只有英文，中英文提示都直接使用该字段。
+- 状态变化调用 `hintWidget.refresh()`，清空状态或隐藏顶栏时 `hintWidget.close()`；Explain 模式的点击拦截改为放行 `.obg-hint-dialog`。
+- CSS：删除只服务于旧弹窗外壳的 `.emerald-skulls-hint-dialog`，提示内容样式改为共享深色对话框的配色。
+- 未验证：`tests/emerald_skulls.browser.cjs` 已按共享对话框更新并通过 `node --check`，但本机没有 Playwright，未实际运行；`node tests/emerald_skulls_hints.cjs` 9 组通过，`node tmp/hint_check.cjs emerald_skulls` 42/42 通过。`static/game_assets.js` 中本游戏的 scripts（`emerald_skulls_hints.js`、`emerald_skulls.js`）/ styles / markup 版本号需由中心统一 bump。

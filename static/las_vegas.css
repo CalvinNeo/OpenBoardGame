@@ -178,12 +178,6 @@
 .lv-dialog-help .lv-help-tabs { gap: 4px; max-height: 76px; overflow-y: auto; }
 .lv-dialog-help .lv-help-tabs button { min-height: 28px; padding: 3px 8px; line-height: 20px; }
 .lv-dialog-help #lasVegasHelpSection { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px 14px; }
-.lv-dialog.lv-dialog-hint[open] { display: flex; flex-direction: column; overflow: hidden; }
-.lv-dialog-hint .lv-dialog-heading { flex: 0 0 auto; gap: 5px; padding: 4px 8px; }
-.lv-dialog-hint .lv-dialog-heading h2 { flex: 1 1 auto; font-size: 1rem; }
-.lv-dialog-hint .lv-dialog-heading button { min-height: 30px; padding: 4px 8px; line-height: 20px; }
-.lv-dialog-hint .lv-help-languages { flex-wrap: nowrap; gap: 4px; margin: 0; }
-.lv-dialog-hint .lv-dialog-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 12px 12px; }
 .lv-hint-summary { color: var(--lv-mint, #86d9bd); }
 .lv-hint-list { list-style: none; margin: 0; padding: 0; }
 .lv-hint-item { padding: 7px 0; border-bottom: 1px solid #3c5057; }

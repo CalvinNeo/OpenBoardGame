@@ -199,6 +199,7 @@ const SKULL_KING_EXPLAIN = {
 
 let skullKingHelpWidget = null;
 let skullKingExplainWidget = null;
+let skullKingHintWidget = null;
 
 function initSkullKingHelpExplain() {
   if (skullKingHelpWidget || typeof window.obgCreateHelp !== "function") return;
@@ -209,11 +210,11 @@ function initSkullKingHelpExplain() {
     explanations: SKULL_KING_EXPLAIN,
     button: document.getElementById("skullKingExplainBtn"),
     root: () => document.getElementById("skullKingPanel"),
-    bypass: ["#skullKingHelpBtn", "#skullKingExplainBtn", "#skullKingHintBtn", "#skullKingHintDialog"]
+    bypass: ["#skullKingHelpBtn", "#skullKingExplainBtn", "#skullKingHintBtn", ".obg-hint-dialog"]
   });
   document.getElementById("skullKingHelpBtn")?.addEventListener("click", () => {
     skullKingExplainWidget?.exit();
-    document.getElementById("skullKingHintDialog")?.close();
+    skullKingHintWidget?.close();
     skullKingHelpWidget.open();
   });
   document.getElementById("skullKingExplainBtn")?.addEventListener("click", () => skullKingExplainWidget?.toggle());
@@ -264,43 +265,35 @@ if (document.readyState === "loading") {
     }
     function name(pid) { return view?.ghost?.player_id === pid ? "Graybeard 👻" : view?.players.find(p => p.player_id === pid)?.name || pid || "—"; }
     function own() { return view?.players.find(p => p.player_id === view.you); }
-    function renderHint() {
-        const language = typeof window.obgHelpLang === "function" ? window.obgHelpLang() : "zh";
+    function escapeHint(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[character]));
+    }
+    function hintMarkup(language) {
         const model = window.getSkullKingHints(view, language);
-        const body = byId("HintBody"), scroll = body.scrollTop;
-        body.lang = language === "en" ? "en" : "zh-CN";
-        body.replaceChildren(el("p", "skull-king-hint-summary", model.summary));
-        if (!socket.connected || pending) body.append(el("p", "skull-king-hint-notice", language === "en" ?
-            !socket.connected ? "Disconnected. Advice uses the last received state. Reconnect before acting." : "Your action is being confirmed. Advice refreshes when the new state arrives." :
-            !socket.connected ? "连接已断开，建议基于最后收到的状态，请重连后再行动。" : "行动正在确认，收到新状态后会自动更新建议。"));
-        const list = el("ol", "skull-king-hint-list");
-        model.items.forEach(item => {
-            const row = el("li", "skull-king-hint-item");
-            row.dataset.hintType = item.action?.type || "observe";
-            const content = el("div", "skull-king-hint-content");
-            content.append(el("h3", "", item.title));
-            item.reasons.forEach(reason => content.append(el("p", "", reason)));
-            row.append(el("span", "skull-king-hint-priority", item.priority), content);
-            list.append(row);
-        });
-        body.append(list);
-        model.notes.forEach(note => body.append(el("p", "skull-king-hint-note", note)));
-        body.scrollTop = scroll;
-        byId("HintDialog").querySelectorAll("[data-sk-hint-lang]").forEach(button => {
-            button.setAttribute("aria-pressed", String(button.dataset.skHintLang === language));
-        });
+        const english = language === "en";
+        const notice = !socket.connected
+            ? (english ? "Disconnected. Advice uses the last received state. Reconnect before acting." : "连接已断开，建议基于最后收到的状态，请重连后再行动。")
+            : pending
+                ? (english ? "Your action is being confirmed. Advice refreshes when the new state arrives." : "行动正在确认，收到新状态后会自动更新建议。")
+                : "";
+        const items = model.items.map(item =>
+            '<li class="skull-king-hint-item" data-hint-type="' + escapeHint(item.action?.type || "observe") + '">'
+            + '<span class="skull-king-hint-priority">' + escapeHint(item.priority) + "</span>"
+            + '<div class="skull-king-hint-content"><h3>' + escapeHint(item.title) + "</h3>"
+            + item.reasons.map(reason => "<p>" + escapeHint(reason) + "</p>").join("")
+            + "</div></li>").join("");
+        return '<p class="skull-king-hint-summary">' + escapeHint(model.summary) + "</p>"
+            + (notice ? '<p class="skull-king-hint-notice">' + escapeHint(notice) + "</p>" : "")
+            + '<ol class="skull-king-hint-list">' + items + "</ol>"
+            + model.notes.map(note => '<p class="skull-king-hint-note">' + escapeHint(note) + "</p>").join("");
     }
-    function closeHint() {
-        if (byId("HintDialog").open) byId("HintDialog").close();
-        byId("HintBtn").setAttribute("aria-expanded", "false");
-    }
-    function openHint() {
-        skullKingExplainWidget?.exit(); skullKingHelpWidget?.close(); hideTip();
-        renderHint();
-        if (!byId("HintDialog").open) byId("HintDialog").showModal();
-        byId("HintBody").scrollTop = 0;
-        byId("HintBtn").setAttribute("aria-expanded", "true");
-    }
+    skullKingHintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+        gameId: "skull_king",
+        button: byId("HintBtn"),
+        className: "skull-king-hint-dialog",
+        onOpen: () => { skullKingExplainWidget?.exit(); skullKingHelpWidget?.close(); hideTip(); },
+        render: (language) => hintMarkup(language),
+    }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
     function can(kind) { return !!(!pending && socket.connected && view?.legal_actions.includes(kind)); }
     function cardInfo(card) { return card.kind === "number" ? suits[card.suit] : specials[card.kind]; }
     function cardLabel(card, mode) {
@@ -523,7 +516,7 @@ if (document.readyState === "loading") {
         text("Next", view.ready.includes(view.you) ? "Ready ✓" : view.phase === "final_review" ? "Confirm Results" : view.phase === "trick_review" ? "Next Trick" : "Next Round");
         byId("Next").disabled = !can(view.phase === "final_review" ? "confirm_results" : view.phase === "trick_review" ? "next_trick" : "next_round");
         renderPlayers(); renderTrick(); renderBids(); renderHand(); renderScores(); renderHistory();
-        if (byId("HintDialog").open) renderHint();
+        skullKingHintWidget.refresh();
     }
     function dispatch(kind, fields = {}) {
         if (!can(kind)) return;
@@ -559,23 +552,7 @@ if (document.readyState === "loading") {
     byId("Escape").addEventListener("click", () => play("escape"));
     byId("Cancel").addEventListener("click", deselect);
     byId("Next").addEventListener("click", () => dispatch(view?.phase === "final_review" ? "confirm_results" : view?.phase === "trick_review" ? "next_trick" : "next_round"));
-    byId("HintBtn").addEventListener("click", openHint);
-    byId("HintClose").addEventListener("click", closeHint);
-    byId("HintDialog").addEventListener("cancel", event => { event.preventDefault(); closeHint(); });
-    byId("HintDialog").addEventListener("close", () => byId("HintBtn").setAttribute("aria-expanded", "false"));
-    byId("HintDialog").addEventListener("keydown", event => {
-        if (event.key !== "Tab" || !event.target.closest(".skull-king-hint-heading, .skull-king-hint-body")) return;
-        const controls = [...byId("HintDialog").querySelectorAll(".skull-king-hint-controls button:not(:disabled), #skullKingHintBody")];
-        const index = controls.indexOf(document.activeElement);
-        const next = index < 0 ? 0 : (index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length;
-        event.preventDefault(); controls[next].focus();
-    });
-    byId("HintDialog").addEventListener("click", event => {
-        if (event.target === byId("HintDialog")) closeHint();
-        const button = event.target.closest("[data-sk-hint-lang]");
-        if (button && typeof window.obgHelpSetLang === "function") window.obgHelpSetLang(button.dataset.skHintLang);
-    });
-    document.addEventListener("obg:help-lang", () => { if (byId("HintDialog").open) renderHint(); });
+    byId("HintBtn").addEventListener("click", () => skullKingHintWidget.open());
 
     function hideTip() { clearTimeout(tipTimer); tooltip.classList.add("hidden"); }
     function showTip(target, autoHide = false) {
@@ -587,7 +564,7 @@ if (document.readyState === "loading") {
         if (autoHide) tipTimer = setTimeout(hideTip, 3000);
     }
     document.addEventListener("keydown", event => {
-        if (panel.classList.contains("hidden") || event.key !== "Escape" || byId("HintDialog").open) return;
+        if (panel.classList.contains("hidden") || event.key !== "Escape" || skullKingHintWidget.isOpen()) return;
         hideTip(); deselect();
     }, true);
     document.addEventListener("click", event => {
@@ -605,7 +582,7 @@ if (document.readyState === "loading") {
     document.addEventListener("scroll", hideTip, true); window.addEventListener("resize", () => { hideTip(); positionSelection(); }); window.addEventListener("blur", hideTip);
 
     function clearState() {
-        closeHint();
+        skullKingHintWidget.close();
         view = null; selectedCard = null; selectedBid = null; pending = false; renderSignature = null;
         byId("Hand").inert = false;
         byId("Hand").parentElement.classList.remove("is-empty");
@@ -616,7 +593,6 @@ if (document.readyState === "loading") {
         document.body.classList.remove("skull-king-needs-action");
         clearTimeout(pendingTimer); hideTip();
         ["Hand", "Players", "TrickCards", "Bids", "ScoreRows", "History", "ScoreHistory"].forEach(s => byId(s).replaceChildren());
-        byId("HintBody").replaceChildren();
         ["BidBox", "Review", "RoundSummary", "TrickResult", "Selection"].forEach(s => byId(s).classList.add("hidden"));
         ["ConfirmBid", "Next", "Play", "Pirate", "Escape"].forEach(s => { byId(s).disabled = true; });
         text("Phase", "ALL ABOARD"); text("CrewCount", "");

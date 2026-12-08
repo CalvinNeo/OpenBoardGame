@@ -151,10 +151,10 @@
     const percent = (value) => Math.round(value * 100) + "%";
     const result = {
       status: "lobby",
-      summary: text("开局后，Hint 会按局势排列当前合法行动。", "Once the game starts, Hint ranks your current legal actions."),
+      summary: text("开始后，这里会列出你现在最该做的事。", "Once the game starts, Hint lists what to do now."),
       situation: "",
       items: [],
-      notes: [text("仅使用公开局势与牌组构成，不读取牌堆顺序，也不会替你行动。估值是启发式参考。", "Uses only public state and the known deck list, never the deck order, and never acts for you. Estimates are heuristic.")]
+      notes: [text("只看你能看到的信息，不会替你行动。", "Uses only what you can see and never acts for you.")]
     };
     if (!view) return result;
     const self = view.players.find((player) => player.player_id === view.you);
@@ -172,8 +172,8 @@
     const active = view.players.find((player) => player.player_id === view.current_turn);
     const colorLine = COLORS.map((color) => `${NAMES[lang][color]} ${view.counts[color]}/${view.thresholds[color]}`).join(" · ");
     result.situation = text(
-      `第 ${view.round} 轮，市场 ${view.market.length} 张，底池 ♥${view.pot}。${colorLine}。你的钱 💰${self.money}，赌注 ♥${self.bets}。`,
-      `Round ${view.round}, market ${view.market.length} cards, pot ♥${view.pot}. ${colorLine}. Your money 💰${self.money}, bets ♥${self.bets}.`
+      `第 ${view.round} 轮 · 市场 ${view.market.length} 张 · 底池 ♥${view.pot}\n${colorLine}\n你的钱 💰${self.money} · 赌注 ♥${self.bets}`,
+      `Round ${view.round} · market ${view.market.length} cards · pot ♥${view.pot}\n${colorLine}\nYour money 💰${self.money} · bets ♥${self.bets}`
     );
     const add = (score, action, title, reasons) => result.items.push({ score, action, title, reasons });
 
@@ -194,19 +194,18 @@
       result.summary = text(`现在由 ${active ? active.name : "其他玩家"} 行动。`, `${active ? active.name : "Another player"} is acting.`);
     } else {
       result.status = "action";
-      result.summary = text("当前可做的事按建议优先级排列。", "Your available actions, in recommended priority order.");
+      result.summary = text("现在可以做这些，按建议顺序排列。", "Here is what you can do now, best first.");
       const estimateResult = estimate(view, self);
-      const baseIncome = Math.floor((view.market.length + estimateResult.swanCount) / Math.max(1, estimateResult.remaining));
       if (legal.has("sell")) {
         add(estimateResult.sellValue, { type: "sell" }, text("抛售股票", "Sell"), [
-          text(`翻 ${estimateResult.swanCount} 张黑天鹅事件进市场，失败概率 ${percent(estimateResult.pFailSell)}。成功可得 💰${estimateResult.incomeSell}（初始收益 ${baseIncome} + 底仓收益 ${estimateResult.baseBonus}）×${estimateResult.multiplier}。`,
-            `Flip ${estimateResult.swanCount} black swan card(s) into the market, ${percent(estimateResult.pFailSell)} chance of failing. Success pays 💰${estimateResult.incomeSell} (base ${baseIncome} + base-card bonus ${estimateResult.baseBonus}) ×${estimateResult.multiplier}.`)
+          text(`现在撤退可得 💰${estimateResult.incomeSell}，崩盘风险 ${percent(estimateResult.pFailSell)}。`,
+            `Retire now for 💰${estimateResult.incomeSell}, with a ${percent(estimateResult.pFailSell)} risk of crashing.`)
         ]);
       }
       if (legal.has("buy")) {
         add(estimateResult.buyValue, { type: "buy" }, text("增持股票", "Buy more"), [
-          text(`摸 1 张进市场后直接失败 ${percent(estimateResult.pFailBuy)}，被底仓救回并撤退 ${percent(estimateResult.pRetireBuy)}，安全继续 ${percent(estimateResult.pContinueBuy)}。继续持有能让市场变大，但崩盘风险随之上升。`,
-            `After drawing one card you fail outright ${percent(estimateResult.pFailBuy)}, are rescued by your base card and retire ${percent(estimateResult.pRetireBuy)}, or stay safe ${percent(estimateResult.pContinueBuy)}. Holding grows the market and the payout, but the crash risk rises too.`)
+          text(`再摸一张：崩盘概率 ${percent(estimateResult.pFailBuy)}，否则市场继续变大。`,
+            `Draw one more card: ${percent(estimateResult.pFailBuy)} risk of crashing, otherwise the market grows.`)
         ]);
       }
       if (legal.has("double")) {
@@ -214,12 +213,11 @@
           if (self.bets < extra) return;
           const scaled = estimateResult.buyValue + estimateResult.pContinueBuy * 0.75 * estimateResult.incomeNext * extra - estimateResult.pFailBuy * 3 * extra;
           add(scaled, { type: "double", extra }, text(`加倍押注 +${extra} ♥ 并增持`, `Double +${extra} ♥ and buy`), [
-            text(`本轮收益倍数变为 ×${1 + extra}，但失败会多丢 ${extra} 枚赌注标记，且这一手必须是增持。`,
-              `Your round multiplier becomes ×${1 + extra}, but a failure loses ${extra} more bet token(s) and this turn must be a buy.`)
+            text(`本轮收益变成 ×${1 + extra}，但崩盘要多丢 ${extra} 枚赌注。`,
+              `Your payout becomes ×${1 + extra}, but a crash costs ${extra} more bet token${extra === 1 ? "" : "s"}.`)
           ]);
         });
       }
-      result.notes.push(text("加倍押注每轮只能选一次。", "You can double only once per round."));
     }
     result.items.sort((first, second) => second.score - first.score);
     result.items.forEach((item, index) => { item.priority = index + 1; });

@@ -748,73 +748,10 @@
     pointer-events: none;
   }
 
-  .acquire-hint-modal {
-    width: min(620px, calc(100vw - 20px));
-    max-height: min(86dvh, 760px);
-    padding: 0;
-    border: 1px solid #9db6c3;
-    border-radius: 10px;
-    background: #fbfdff;
-    color: #233e52;
-    box-shadow: 0 20px 70px #142c4540;
-    overflow: hidden;
-    font-size: 13px;
-  }
-
-  .acquire-hint-modal[open] {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .acquire-hint-modal::backdrop {
-    background: rgb(16 35 51 / 42%);
-  }
-
-  .acquire-hint-header,
-  .acquire-hint-controls {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-
-  .acquire-hint-header {
-    flex: 0 0 auto;
-    justify-content: space-between;
-    padding: 7px 10px;
-    border-bottom: 1px solid #dce6ed;
-    background: #edf5f8;
-  }
-
-  .acquire-hint-header h2 {
-    min-width: 0;
-    margin: 0;
-    font-size: 14px;
-  }
-
-  .acquire-hint-controls {
-    flex: 0 0 auto;
-  }
-
-  #acquirePanel .acquire-hint-controls button,
   #acquireHintRetryBtn {
     min-height: 29px;
     padding: 4px 8px;
     font-size: 12px;
-  }
-
-  #acquirePanel .acquire-hint-controls button[aria-pressed="true"] {
-    border-color: #164e63;
-    background: #164e63;
-    color: #fff;
-  }
-
-  .acquire-hint-body {
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 12px;
-    line-height: 1.55;
-    overflow-wrap: anywhere;
   }
 
   .acquire-hint-summary {
@@ -998,10 +935,6 @@
       min-height: 28px;
       padding: 4px 7px;
       font-size: 11px;
-    }
-
-    .acquire-hint-body {
-      padding: 10px;
     }
 
     .acquire-layout {

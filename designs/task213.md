@@ -92,3 +92,22 @@
 - `PLAYWRIGHT_MODULE=/Users/minimax/.cache/obg-playwright/node_modules/playwright-core ROOM_TEST_URL=http://127.0.0.1:8797 node tests/castle_combo.browser.cjs`：通过。独立测试服务器使用 `tmp/castle-combo/hint/data`，日志与截图仅在忽略目录 `tmp/castle-combo/`，不修改实际 `.data`。
 - `node --check static/games/castle_combo.js`、`node --check tests/castle_combo.browser.cjs`、`node --check static/game_assets.js`、`git diff --check` 和 `git diff --cached --check`：通过。本次不改共享行为，不运行全仓游戏逻辑测试；既有通用懒加载脚本的基线限制见前文，本游戏回归验证其按需加载和脚本仅执行一次。
 - **DEV_GUIDE 合规声明**：本次改动适用的布局、Hint、Help/Explain、交互、只读与隐私、资源版本和验收记录要求均已检查通过，无新增规则或 UI 例外。未实测实体 iOS/Android、Safari 或 Windows，未进行提示最优性/胜率评测，不宣称所有平台或全仓检查均已完成。
+
+## 2026-12-09 Hint：迁移到共享对话框
+
+### 改动
+
+- Hint 改用 `window.obgCreateHint`（设计见 `designs/task226.md`）。删除 `castle_combo.html` 里的 `<dialog id="castleComboHint">` 与 `data-cc-hint-lang` 按钮；脚本不再创建或关闭对话框、切换语言、处理 Escape、遮罩和 `aria-expanded`，删除只用于重绘 Hint 的 `obg:help-lang` 监听与本地 `hintLanguage`。
+- `onOpen` 关闭 Help、退出 Explain、隐藏 tooltip 并请求服务端建议；`render(lang)` 只按传入语言渲染；建议到达、超时与局面变化时调用 `refresh()`；Retry 按钮改由 `onClick` 处理，关闭时 `onClose` 取消在途请求。
+- Explain 的 bypass 选择器里 `#castleComboHint` 改为 `.obg-hint-dialog`；`castle_combo.css` 删除 `.cc-hint`、`.cc-hint-controls`、`.cc-hint-body` 等外壳样式，正文排版改挂在 `.obg-hint-dialog .obg-help-body` 下，`.cc-hint-summary`／`.cc-hint-list`／`.cc-hint-item`／`.cc-hint-note` 保持不变。
+
+### 验证
+
+- `node tmp/hint_check.cjs castle_combo 2`：42/42 通过（320／390／1024／1440px）。
+- `tests/castle_combo.browser.cjs`（选择器已同步到共享对话框）：通过。
+
+## 2026-12-09 Hint：文案精简
+
+- 按 `tmp/hint_concise_brief.md` 只改文案：每条建议一句“现在做什么”加至多一句理由（`_hint_reasons` 只返回一句得分说明，招募项把支付方式并入同一句），去掉内部标签、规则复述和叠加数字，局势摘要不超过三短行；中英分别改写，不改建议逻辑、顺序、显示的数据结构和 HTML／CSS。
+- 保留本游戏测试断言的数字与措辞（`6💰`、`12⭐` 与终局钱袋、`14`／`28⭐`、“不保证”、“没有钥匙”、“还不能招募”、“观战”）。
+- 修改文件：`game/castle_combo.py`、`static/games/castle_combo.js`、本文件。服务端文案须重启 Python 进程才生效；本次验证使用的服务是 00:58 重新启动的进程（无 `--reload`），已提供新的服务端文案。

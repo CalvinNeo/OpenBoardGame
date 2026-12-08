@@ -145,16 +145,17 @@
   .game-panel[data-game-theme="isle_of_cats"] #isleOfCatsHintBtn { height: 28px; min-height: 28px; padding: 0 8px; }
 }
 
-.ioc-hint-summary { margin: 0 0 10px; padding-left: 18px; font-size: 12px; color: var(--ioc-muted); }
+/* Hint content lives in the shared dark Hint dialog, so it uses dialog colours. */
+.ioc-hint-summary { margin: 0 0 10px; padding-left: 18px; font-size: 12px; color: #b8c6d8; }
 .ioc-hint-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.ioc-hint-item { border: 1px solid var(--ioc-line); border-left-width: 4px; border-radius: 10px; padding: 8px 10px; background: #fbfdfe; }
-.ioc-hint-item p { margin: 4px 0 0; font-size: 12px; color: #33414d; }
+.ioc-hint-item { border: 1px solid #2a3446; border-left-width: 4px; border-radius: 10px; padding: 8px 10px; background: #182131; color: #e8edf6; }
+.ioc-hint-item p { margin: 4px 0 0; font-size: 12px; color: #cfd9ea; }
 .ioc-hint-level { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #e8eef2; color: #37505f; }
-.ioc-hint-first { border-left-color: #1f6f8b; }
-.ioc-hint-next { border-left-color: #3f7fd0; }
+.ioc-hint-first { border-left-color: #3d9fc2; }
+.ioc-hint-next { border-left-color: #4f8fe0; }
 .ioc-hint-optional { border-left-color: #8a96a2; }
-.ioc-hint-watch { border-left-color: #b9772c; }
-.ioc-hint-tips { margin: 10px 0 0; padding-left: 18px; font-size: 12px; color: #7a5a1e; }
+.ioc-hint-watch { border-left-color: #d08b3a; }
+.ioc-hint-tips { margin: 10px 0 0; padding-left: 18px; font-size: 12px; color: #e3c17a; }
 
 .ioc-tooltip { position: fixed; z-index: 60; max-width: min(300px, 90vw); padding: 6px 9px; border-radius: 8px; background: #1d2730; color: #fff; font-size: 11px; line-height: 1.35; pointer-events: none; }
 

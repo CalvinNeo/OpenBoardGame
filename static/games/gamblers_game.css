@@ -104,13 +104,13 @@ button.gg-card { cursor: pointer; }
 .gg-tooltip { position: fixed; z-index: 60; max-width: min(260px, 92vw); padding: 6px 9px; border-radius: 8px; background: #1f2a33; color: #fff; font-size: 12px; line-height: 1.35; pointer-events: none; }
 
 .gg-hint-dialog { max-width: min(520px, 94vw); }
-.gg-hint-body { font-size: 13px; line-height: 1.45; }
+.gg-hint-dialog .obg-help-body { font-size: 13px; line-height: 1.45; }
 .gg-hint-summary { margin: 0 0 6px; font-weight: 700; }
-.gg-hint-situation { margin: 0 0 8px; color: var(--gg-muted); }
+.gg-hint-situation { margin: 0 0 8px; color: #a9b6c4; }
 .gg-hint-list { margin: 0 0 8px; padding-left: 20px; }
 .gg-hint-list h3 { margin: 6px 0 2px; font-size: 13px; }
 .gg-hint-list p { margin: 0 0 4px; }
-.gg-hint-note { margin: 0 0 4px; color: var(--gg-muted); font-size: 12px; }
+.gg-hint-note { margin: 0 0 4px; color: #a9b6c4; font-size: 12px; }
 .gg-hint-more summary { cursor: pointer; font-weight: 700; }
 
 @media (max-width: 420px) {

@@ -205,27 +205,33 @@ const reviewTipCases = [
       });
       assert(header.before && header.sameLine, `Hint must sit immediately left of Help at ${width}px`);
       await page.locator('#emeraldSkullsHintBtn').click();
-      await page.locator('#emeraldSkullsHintModal').waitFor({ state: 'visible' });
+      await page.locator('dialog.obg-hint-dialog[open]').waitFor({ state: 'visible' });
       assert.equal(await page.locator('#emeraldSkullsHintBtn').getAttribute('aria-expanded'), 'true');
       for (const key of ['buy', 'waiting', 'bets', 'bet_once', 'bet_passed', 'next_bets', 'roll', 'press', 'choose_emerald_skull', 'review_rewards', 'over']) {
         await render(page, key);
-        assert.match(await page.locator('#emeraldSkullsHintContent').textContent(), /Priority 1.*仅使用你可见的盘面/s);
+        assert.match(await page.locator('dialog.obg-hint-dialog[open] .obg-help-body').textContent(), /优先级 1.*仅使用你可见的盘面/s);
         await bounds(page, `${width}px Hint ${key}`);
       }
       await render(page, 'roll');
-      await page.locator('#emeraldSkullsHintContent details').evaluate(element => { element.open = true; });
+      await page.locator('dialog.obg-hint-dialog[open] .obg-help-body details').evaluate(element => { element.open = true; });
       await bounds(page, `${width}px expanded Hint`);
-      await page.locator('#emeraldSkullsHintContent details').evaluate(element => { element.open = false; });
+      await page.locator('dialog.obg-hint-dialog[open] .obg-help-body details').evaluate(element => { element.open = false; });
+      await page.locator('dialog.obg-hint-dialog[open] [data-obg-help-lang="en"]').click();
+      assert.match(await page.locator('dialog.obg-hint-dialog[open] .obg-help-body').textContent(), /Priority 1.*Only the board you can see/s);
+      assert.equal(await page.locator('dialog.obg-hint-dialog[open] .obg-help-body').getAttribute('lang'), 'en');
+      await page.locator('dialog.obg-hint-dialog[open] [data-obg-help-lang="zh"]').click();
+      assert.match(await page.locator('dialog.obg-hint-dialog[open] .obg-help-body').textContent(), /优先级 1.*仅使用你可见的盘面/s);
       await page.screenshot({ path: `${output}/hint-${width}.png` });
       await page.keyboard.press('Escape');
-      assert.equal(await page.locator('#emeraldSkullsHintModal').isVisible(), false);
+      assert.equal(await page.locator('dialog.obg-hint-dialog[open]').count(), 0);
       assert.equal(await page.locator('#emeraldSkullsHintBtn').evaluate(element => element === document.activeElement), true);
       await page.locator('#emeraldSkullsHintBtn').click();
-      await page.keyboard.press('Tab');
-      assert.equal(await page.locator('#emeraldSkullsHintContent summary').evaluate(element => element === document.activeElement), true);
-      await page.keyboard.press('Tab');
-      assert.equal(await page.locator('#emeraldSkullsHintCloseBtn').evaluate(element => element === document.activeElement), true);
-      await page.locator('#emeraldSkullsHintCloseBtn').click();
+      await page.locator('dialog.obg-hint-dialog[open]').waitFor({ state: 'visible' });
+      for (let step = 0; step < 6; step += 1) {
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => !!document.activeElement?.closest('dialog.obg-hint-dialog')), true, 'Tab keeps focus inside the hint dialog');
+      }
+      await page.locator('dialog.obg-hint-dialog[open] .obg-help-close').click();
       assert.equal(await page.locator('#emeraldSkullsHintBtn').getAttribute('aria-expanded'), 'false');
     }
     await render(page, 'roll');
@@ -233,7 +239,7 @@ const reviewTipCases = [
     await page.locator('#emeraldSkullsHintBtn').click();
     assert.equal(await page.locator('#emeraldSkullsExplainBtn').getAttribute('aria-pressed'), 'false');
     await page.evaluate(() => setGamePanelVisibility('cabo'));
-    assert.equal(await page.locator('#emeraldSkullsHintModal').isVisible(), false, 'Switching games closes stale hints');
+    assert.equal(await page.locator('dialog.obg-hint-dialog[open]').count(), 0, 'Switching games closes stale hints');
     assert.equal(await page.locator('#emeraldSkullsHintBtn').isVisible(), false);
     assert.equal(await page.evaluate(() => emeraldSkullsQAActions.length), 0, 'Hint never submits an action');
     console.log('PASS Hint: four widths, 44 phase updates, ranked advice, button order, keyboard, Explain and game switching');
@@ -381,9 +387,10 @@ const reviewTipCases = [
       await mobile.setViewportSize({ width, height: 852 });
       await render(mobile, 'bets');
       await mobile.locator('#emeraldSkullsHintBtn').tap();
-      assert.match(await mobile.locator('#emeraldSkullsHintContent').textContent(), /160 次模拟/);
+      await mobile.locator('dialog.obg-hint-dialog[open]').waitFor({ state: 'visible' });
+      assert.match(await mobile.locator('dialog.obg-hint-dialog[open] .obg-help-body').textContent(), /160 次模拟/);
       await bounds(mobile, `${width}px touch Hint`);
-      await mobile.locator('#emeraldSkullsHintCloseBtn').tap();
+      await mobile.locator('dialog.obg-hint-dialog[open] .obg-help-close').tap();
       assert.equal(await mobile.evaluate(() => emeraldSkullsQAActions.length), 0);
     }
     await render(mobile, 'roll');

@@ -415,8 +415,8 @@ class AcquireHintTests(unittest.TestCase):
         set_chain(state, "festival", ["7D", "7E", "8E"], (0, 2, 1))
         state["players"]["p0"]["hand"] = ["6D"]
         result = self.assert_hints(state)
-        self.assertIn("$3,000", result["items"][0]["reasons"][1]["en"])
-        self.assertIn("22 shares", result["items"][0]["reasons"][1]["en"])
+        self.assertIn("$3,000", result["items"][0]["reasons"][0]["en"])
+        self.assertIn("22 shares", result["items"][0]["reasons"][0]["en"])
 
     def test_founding_and_survivor_choice_are_ranked(self):
         state = make_state()

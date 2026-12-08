@@ -111,10 +111,10 @@ async function layout(page, label, screenshot = false) {
     assert.equal(await page.locator('#harmoniesConfigBox').isVisible(), true);
     await page.evaluate(() => setRoomControlsCollapsed(true));
     await page.locator('#harmoniesHintBtn').click();
-    await page.locator('#harmoniesHintDialog [data-harmonies-hint-lang="en"]').click();
-    assert.match(await page.locator('#harmoniesHintBody').innerText(), /Ready up and start/);
+    await page.locator('dialog.obg-hint-dialog [data-obg-help-lang="en"]').click();
+    assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /Start the game/);
     await page.keyboard.press('Escape');
-    assert.equal(await page.locator('#harmoniesHintDialog').isVisible(), false);
+    assert.equal(await page.locator('dialog.obg-hint-dialog').isVisible(), false);
     await page.evaluate(() => setRoomControlsCollapsed(false));
     for (const width of [320, 390, 1024, 1440]) {
       await page.setViewportSize({ width, height: 920 });
@@ -214,23 +214,23 @@ async function layout(page, label, screenshot = false) {
         await render(fixtures[state]);
         await layout(page, `${state}-${width}`, ['A', 'B', 'A_final', 'spirit'].includes(state));
         await page.locator('#harmoniesHintBtn').click();
-        const hintDialog = page.locator('#harmoniesHintDialog');
+        const hintDialog = page.locator('dialog.obg-hint-dialog');
         assert.equal(await hintDialog.isVisible(), true);
         assert.equal(await page.locator('#harmoniesHintBtn').getAttribute('aria-expanded'), 'true');
         const capturedBefore = await page.evaluate(() => harmoniesCaptured.length);
         for (const language of ['en', 'zh']) {
-          await hintDialog.locator(`[data-harmonies-hint-lang="${language}"]`).click();
+          await hintDialog.locator(`[data-obg-help-lang="${language}"]`).click();
           await layout(page, `hint-${state}-${language}-${width}`, ['A', 'A_waiting', 'spirit'].includes(state));
-          const content = await page.locator('#harmoniesHintBody').innerText();
-          assert.match(content, language === 'en' ? /Advice uses only/ : /建议只使用/);
+          const content = await hintDialog.locator('.obg-help-body').innerText();
+          assert.match(content, language === 'en' ? /Uses only what you have received/ : /只看你已经收到的信息/);
           const items = await hintDialog.locator('[data-harmonies-hint-type]').count();
           assert.equal(items > 0, state !== 'A_waiting');
           if (state === 'A_waiting') assert.match(content, /Bob/);
           if (state === 'spirit') assert.equal(await hintDialog.locator('[data-harmonies-hint-type="choose_spirit"]').count(), 2);
-          const canScroll = await page.locator('#harmoniesHintBody').evaluate(node => node.scrollHeight > node.clientHeight);
+          const canScroll = await hintDialog.locator('.obg-help-body').evaluate(node => node.scrollHeight > node.clientHeight);
           if (canScroll) {
-            await page.locator('#harmoniesHintBody').evaluate(node => { node.scrollTop = 100; });
-            assert.ok(await page.locator('#harmoniesHintBody').evaluate(node => node.scrollTop > 0));
+            await hintDialog.locator('.obg-help-body').evaluate(node => { node.scrollTop = 100; });
+            assert.ok(await hintDialog.locator('.obg-help-body').evaluate(node => node.scrollTop > 0));
           }
         }
         assert.equal(await page.evaluate(() => harmoniesCaptured.length), capturedBefore, 'Hints never execute moves');
@@ -275,17 +275,17 @@ async function layout(page, label, screenshot = false) {
     await page.setViewportSize({ width: 390, height: 920 });
     await render(fixtures.A);
     await page.locator('#harmoniesHintBtn').click();
-    await page.locator('#harmoniesHintDialog [data-harmonies-hint-lang="en"]').click();
-    assert.match(await page.locator('#harmoniesHintBody').innerText(), /Suggested priorities/);
+    await page.locator('dialog.obg-hint-dialog [data-obg-help-lang="en"]').click();
+    assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /What to do now/);
     await render(fixtures.A_waiting);
-    assert.match(await page.locator('#harmoniesHintBody').innerText(), /It is Bob/);
-    assert.equal(await page.locator('#harmoniesHintDialog [data-harmonies-hint-type]').count(), 0);
-    await page.locator('#harmoniesHintClose').click();
+    assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /It is Bob/);
+    assert.equal(await page.locator('dialog.obg-hint-dialog [data-harmonies-hint-type]').count(), 0);
+    await page.locator('dialog.obg-hint-dialog .obg-help-close').click();
     await render(fixtures.A);
     if (!(await page.locator('#harmoniesExplainBtn').isVisible())) await page.evaluate(() => setRoomControlsCollapsed(true));
     await page.locator('#harmoniesExplainBtn').click({ force: true });
     await page.locator('#harmoniesHintBtn').click();
-    assert.equal(await page.locator('#harmoniesHintDialog').isVisible(), true);
+    assert.equal(await page.locator('dialog.obg-hint-dialog').isVisible(), true);
     assert.equal(await page.evaluate(() => document.body.classList.contains('obg-explaining')), false);
     await page.keyboard.press('Escape');
     await page.evaluate(() => { window.harmoniesCaptured = []; });

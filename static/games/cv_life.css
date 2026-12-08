@@ -493,64 +493,31 @@
   font-size: 18px;
   line-height: 1;
 }
-.cvl-hint-dialog::backdrop { background: rgba(17, 24, 39, 0.35); }
-.cvl-hint-dialog {
-  width: min(420px, calc(100vw - 16px));
-  max-height: calc(100vh - 32px);
-  padding: 0;
-  border: 1px solid #c9d1db;
-  border-radius: 12px;
-  color: #1f2937;
-}
-.cvl-hint-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  border-bottom: 1px solid #e5e7eb;
-}
-.cvl-hint-title { font-size: 14px; }
-.cvl-hint-close {
-  padding: 4px 10px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  background: #fff;
-  font: inherit;
-  font-size: 12px;
-}
-.cvl-hint-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  overflow: auto;
-  font-size: 13px;
-  line-height: 1.45;
-}
-.cvl-hint-summary { margin: 0; font-weight: 700; }
-.cvl-hint-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.cvl-hint-item { display: flex; align-items: flex-start; gap: 8px; }
-.cvl-hint-item strong { display: block; }
-.cvl-hint-item p { margin: 2px 0 0; color: #4b5563; font-size: 12px; }
-.cvl-hint-rank {
+/* Hint body inside the shared Hint dialog (designs/task226.md). The dialog shell,
+   title, language switch and Close come from static/style.css. */
+.obg-hint-dialog .cvl-hint-summary { margin: 0 0 8px; font-weight: 700; }
+.obg-hint-dialog .cvl-hint-list { display: flex; flex-direction: column; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
+.obg-hint-dialog .cvl-hint-item { display: flex; align-items: flex-start; gap: 8px; }
+.obg-hint-dialog .cvl-hint-item strong { display: block; }
+.obg-hint-dialog .cvl-hint-item p { margin: 2px 0 0; color: #c5d0e0; font-size: 12px; }
+.obg-hint-dialog .cvl-hint-rank {
   flex: none;
   min-width: 44px;
   padding: 1px 6px;
   border-radius: 999px;
-  background: #eef2f6;
-  color: #374151;
+  background: #243044;
+  color: #cfd9ea;
   font-size: 11px;
   text-align: center;
 }
-.cvl-hint-first .cvl-hint-rank { background: #1f6feb; color: #fff; }
-.cvl-hint-next .cvl-hint-rank { background: #dbeafe; color: #1e3a8a; }
-.cvl-hint-note {
-  margin: 0;
+.obg-hint-dialog .cvl-hint-first .cvl-hint-rank { background: #2f6fd0; color: #fff; }
+.obg-hint-dialog .cvl-hint-next .cvl-hint-rank { background: #1f3a63; color: #cfe0ff; }
+.obg-hint-dialog .cvl-hint-note {
+  margin: 0 0 6px;
   padding: 6px 8px;
   border-radius: 8px;
-  background: #fff7ed;
-  color: #9a3412;
+  background: #3a2a17;
+  color: #f6c98b;
   font-size: 12px;
 }
 @media (max-width: 900px) {

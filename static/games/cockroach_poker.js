@@ -16,7 +16,6 @@
     let tooltipTimer = null;
     let gesture = null;
     let suppressClick = false;
-    const hintDialog = byId("HintDialog");
     const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
     const explanations = {
       collection: { zh: "收集区是公开的罚牌，不是手牌。三至六人时，首先收集四张同类动物的人输，其余玩家共同获胜。双人时门槛改为五张。红色表示再收一张该动物就会输。", en: "These face-up cards are penalties, not your hand. With 3–6 players, the first player to collect four of one creature loses and everyone else wins. Two players use five instead. Red means one more of that creature would lose." },
@@ -57,8 +56,26 @@
     const explain = window.obgCreateExplain({
       gameId: "cockroach_poker", attribute: "data-cockroach-explain", explanations: explanations,
       button: byId("ExplainBtn"), root: () => panel,
-      bypass: ["#cockroachPokerHelpBtn", "#cockroachPokerExplainBtn", "#cockroachPokerHintBtn", "#cockroachPokerHintDialog"]
+      bypass: ["#cockroachPokerHelpBtn", "#cockroachPokerExplainBtn", "#cockroachPokerHintBtn", ".obg-hint-dialog"]
     });
+    // Shared Hint dialog (shared_help.js): chrome, language switch, Escape,
+    // backdrop, focus return, scroll position and aria-expanded belong to the widget.
+    const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+      gameId: "cockroach_poker",
+      button: byId("HintBtn"),
+      className: "cp-hint-dialog",
+      onOpen: () => { explain.exit(); help.close(); hideTooltip(); },
+      render: (lang) => {
+        const advice = window.cockroachPokerHintTools.build(view, {
+          card: selectedCard, claim: selectedClaim, target: selectedTarget, inFlight
+        }, lang);
+        return '<p class="cp-hint-summary">' + esc(advice.summary) + "</p>"
+          + '<ol class="cp-hint-list">' + advice.items.map((suggestion, index) =>
+            '<li data-cp-hint-action="' + esc(suggestion.action?.type || "wait") + '"><h4>'
+            + (index + 1) + ". " + esc(suggestion.title) + "</h4><p>" + esc(suggestion.reason) + "</p></li>").join("") + "</ol>"
+          + '<p class="cp-hint-caveat">' + esc(advice.caveat) + "</p>";
+      }
+    }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
     const can = (type) => Boolean(view?.legal_actions.includes(type) && !inFlight);
     const creature = (kind) => view.creatures.find((entry) => entry.id === kind);
     const name = (playerId) => view.players.find((player) => player.player_id === playerId)?.name || "Guest";
@@ -98,45 +115,6 @@
       selectedCard = null;
       selectedClaim = null;
       selectedTarget = null;
-    }
-    function renderHint() {
-      if (!hintDialog.open) return;
-      const advice = window.cockroachPokerHintTools.build(view, {
-        card: selectedCard, claim: selectedClaim, target: selectedTarget, inFlight
-      });
-      const scrollTop = byId("HintList").parentElement.scrollTop;
-      byId("HintSummary").textContent = advice.summary;
-      byId("HintList").replaceChildren();
-      advice.items.forEach((suggestion, index) => {
-        const row = document.createElement("li");
-        row.dataset.cpHintAction = suggestion.action?.type || "wait";
-        const title = document.createElement("h4");
-        title.textContent = `${index + 1}. ${suggestion.title}`;
-        const reason = document.createElement("p");
-        reason.textContent = suggestion.reason;
-        row.append(title, reason);
-        byId("HintList").appendChild(row);
-      });
-      byId("HintCaveat").textContent = advice.caveat;
-      byId("HintList").parentElement.scrollTop = scrollTop;
-    }
-    function closeHint(restoreFocus = true) {
-      if (!hintDialog.open) return;
-      hintDialog.close();
-      byId("HintSummary").textContent = "";
-      byId("HintList").replaceChildren();
-      byId("HintCaveat").textContent = "";
-      byId("HintBtn").setAttribute("aria-expanded", "false");
-      if (restoreFocus && byId("HintBtn").getClientRects().length) byId("HintBtn").focus();
-    }
-    function openHint() {
-      explain.exit();
-      help.close();
-      hideTooltip();
-      if (!hintDialog.open) hintDialog.showModal();
-      byId("HintBtn").setAttribute("aria-expanded", "true");
-      renderHint();
-      byId("HintCloseBtn").focus();
     }
     function send(type, fields = {}) {
       if (!can(type)) return;
@@ -331,14 +309,14 @@
         node.textContent = `#${result.round} · ${name(result.sender)} claimed ${label(result.claim)} · ${name(result.receiver)} called ${result.believe ? "true" : "false"} · ${label(result.card.kind)} → ${name(result.collector)}`;
         byId("Log").appendChild(node);
       });
-      renderHint();
+      hintWidget.refresh();
       explain.refresh?.();
     }
     function renderState(data) {
       if (data?.game_type !== "cockroach_poker" || !data.view) return;
       if (typeof currentRoomState !== "undefined" && currentRoomState?.room_id && currentRoomState.room_id !== data.room_id) return;
       const changed = activeRoom !== data.room_id || view?.you !== data.view.you || view?.revision !== data.view.revision;
-      if (activeRoom !== data.room_id || (view && view.you !== data.view.you)) closeHint(false);
+      if (activeRoom !== data.room_id || (view && view.you !== data.view.you)) hintWidget.close();
       activeRoom = data.room_id;
       view = data.view;
       inFlight = false;
@@ -348,10 +326,7 @@
       render();
     }
     function reset() {
-      closeHint(false);
-      byId("HintSummary").textContent = "";
-      byId("HintList").replaceChildren();
-      byId("HintCaveat").textContent = "";
+      hintWidget.close();
       if (view || activeRoom) document.querySelectorAll("dialog.obg-explain-dialog[open]").forEach((dialog) => dialog.close());
       view = null;
       activeRoom = null;
@@ -368,21 +343,9 @@
     function syncRoom(room) {
       if (!room || room.game_type !== "cockroach_poker" || room.status === "lobby" || (activeRoom && activeRoom !== room.room_id)) reset();
     }
-    byId("HintBtn").addEventListener("click", openHint);
-    byId("HintCloseBtn").addEventListener("click", () => closeHint());
-    hintDialog.addEventListener("click", (event) => {
-      const box = hintDialog.getBoundingClientRect();
-      if (event.target === hintDialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) closeHint();
-    });
-    hintDialog.addEventListener("cancel", (event) => { event.preventDefault(); closeHint(); });
-    hintDialog.addEventListener("close", () => byId("HintBtn").setAttribute("aria-expanded", "false"));
-    hintDialog.addEventListener("keydown", (event) => {
-      if (event.key !== "Tab") return;
-      event.preventDefault();
-      byId("HintCloseBtn").focus();
-    });
-    byId("HelpBtn").addEventListener("click", () => { closeHint(false); explain.exit(); hideTooltip(); help.open(); });
-    byId("ExplainBtn").addEventListener("click", () => { closeHint(false); hideTooltip(); explain.toggle(); });
+    byId("HintBtn").addEventListener("click", () => hintWidget.open());
+    byId("HelpBtn").addEventListener("click", () => { hintWidget.close(); explain.exit(); hideTooltip(); help.open(); });
+    byId("ExplainBtn").addEventListener("click", () => { hintWidget.close(); hideTooltip(); explain.toggle(); });
     byId("SendBtn").addEventListener("click", () => send(view.phase === "pass" ? "pass" : "offer", {
       ...(view.phase === "offer" ? { card: selectedCard } : {}), target: selectedTarget, claim: selectedClaim
     }));
@@ -426,12 +389,7 @@
       if (node) showTooltip(node);
     });
     document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      if (hintDialog.open) {
-        event.preventDefault();
-        closeHint();
-        return;
-      }
+      if (event.key !== "Escape" || hintWidget.isOpen()) return;
       hideTooltip();
       clearSelection();
       if (view) { renderHand(); renderComposer(); }

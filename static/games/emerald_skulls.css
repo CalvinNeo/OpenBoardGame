@@ -58,13 +58,7 @@
   color: #eaf7ef;
 }
 
-.emerald-skulls-hint-dialog {
-  display: flex;
-  flex-direction: column;
-  color: #153d2e;
-  background: #f0faf4;
-}
-
+/* Hint content lives in the shared dark Hint dialog, so it uses dialog colours. */
 .emerald-skulls-hint-list {
   list-style: none;
   margin: 10px 0;
@@ -73,7 +67,7 @@
 
 .emerald-skulls-hint-list > li {
   padding: 10px 0;
-  border-top: 1px solid #b3d6c0;
+  border-top: 1px solid #2f4a3f;
 }
 
 .emerald-skulls-hint-list h3 {
@@ -92,8 +86,8 @@
 
 .emerald-skulls-hint-caveat {
   padding-top: 10px;
-  border-top: 1px solid #b3d6c0;
-  color: #466353;
+  border-top: 1px solid #2f4a3f;
+  color: #9fb8aa;
 }
 
 .emerald-skulls-game-panel .game-reconnect-btn {

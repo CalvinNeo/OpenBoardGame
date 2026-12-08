@@ -13,8 +13,6 @@ let scoutOpeningFlip = null
 let scoutOpeningRound = null
 let scoutSummaryKey = ""
 let scoutHintOverride = ""
-let scoutHintCycleKey = ""
-let scoutHintCycleIndex = -1
 
 const scoutGamePanel = document.getElementById("scoutPanel")
 const scoutHeaderActions = document.getElementById("scoutHeaderActions")
@@ -71,8 +69,8 @@ const SCOUT_HELP_CONFIG = {
     {
       id: "score", label: { zh: "计分与界面", en: "Scoring & interface" },
       html: {
-        zh: "<p>有人出完手牌，或自己的台面牌组无人压过并轮回自己时，本轮结束。俘获牌（🎭）每张加一分，挖角分（⭐）每点加一分，两人局则按剩余挖角标记（🎟️）加分，其他玩家每张剩余手牌（✋）扣一分。本轮获胜者免除手牌扣分。总分（Σ）最高者获胜。</p><p>点击手牌选择连续范围，点击相邻牌可扩大范围，点击不相邻的牌重新开始选择。点击牌区空白可取消。Hint 依次选择合法演出，不会代替你出牌。</p><p>玩家上的 You、Turn、Start 分别标记自己、当前行动者和起始玩家。Explain 可解释卡牌、禁用按钮和区域，点击一次解释后退出，Escape 也可退出。非交互图标可悬停或轻触查看提示。</p>",
-        en: "<p>A round ends when someone empties their hand or their unbeaten stage returns to them. Each captured card (🎭) and Scout point (⭐) scores one. In a duel, remaining Scout tokens (🎟️) replace Scout points. Remaining hand cards (✋) cost one point each, except for the round winner. The highest total score (Σ) wins.</p><p>Click a hand card to start a range, adjacent cards to extend it, or a non-adjacent card to restart. Click blank space to cancel. Hint cycles through legal Shows without playing them.</p><p>You, Turn and Start mark your seat, the current player and the starting player. Explain works on cards, regions and disabled buttons. It exits after one explanation or Escape. Hover or tap non-interactive symbols for a short tooltip.</p>"
+        zh: "<p>有人出完手牌，或自己的台面牌组无人压过并轮回自己时，本轮结束。俘获牌（🎭）每张加一分，挖角分（⭐）每点加一分，两人局则按剩余挖角标记（🎟️）加分，其他玩家每张剩余手牌（✋）扣一分。本轮获胜者免除手牌扣分。总分（Σ）最高者获胜。</p><p>点击手牌选择连续范围，点击相邻牌可扩大范围，点击不相邻的牌重新开始选择。点击牌区空白可取消。Hint 打开提示弹框，按推荐顺序列出当前合法的演出并说明理由；点“选择”只在手牌中选中这些牌，不会代替你出牌。</p><p>玩家上的 You、Turn、Start 分别标记自己、当前行动者和起始玩家。Explain 可解释卡牌、禁用按钮和区域，点击一次解释后退出，Escape 也可退出。非交互图标可悬停或轻触查看提示。</p>",
+        en: "<p>A round ends when someone empties their hand or their unbeaten stage returns to them. Each captured card (🎭) and Scout point (⭐) scores one. In a duel, remaining Scout tokens (🎟️) replace Scout points. Remaining hand cards (✋) cost one point each, except for the round winner. The highest total score (Σ) wins.</p><p>Click a hand card to start a range, adjacent cards to extend it, or a non-adjacent card to restart. Click blank space to cancel. Hint opens a dialog that lists your legal Shows best first with a short reason. Select only marks those cards in your hand and never plays them.</p><p>You, Turn and Start mark your seat, the current player and the starting player. Explain works on cards, regions and disabled buttons. It exits after one explanation or Escape. Hover or tap non-interactive symbols for a short tooltip.</p>"
       }
     }
   ]
@@ -86,7 +84,7 @@ const SCOUT_EXPLANATIONS = {
   players: "Total score (Σ) counts completed rounds. Hand (✋) is cards remaining. Captures (🎭) and Scout points (⭐) score this round. Scout tokens (🎟️) are the duel resource. Special token (🎪) means Scout + Show is available. Turn and Start label the current and starting players.",
   readyKeepBtn: "Keep the dealt order and all current face-up values. From round two, press Next Round after choosing your orientation.",
   readyFlipBtn: "Reverse the entire hand and flip every card to its other value. From round two, press Next Round to confirm this orientation.",
-  hintBtn: "Cycle through legal Shows without playing anything. Hint does not suggest Scout moves. It is disabled when it is not your turn or no Show can beat the stage.",
+  hintBtn: "Open the Hint dialog, which lists your legal Shows best first with a short reason. Select only marks those cards in your hand and never plays them. Hint does not suggest Scout moves; when no Show can beat the stage it explains why.",
   showBtn: "Show the selected adjacent cards. The selection must form a single, equal-number set, or run and beat the stage. More cards win first, then sets over runs, then higher values.",
   scoutBtn: "Confirm taking the chosen stage edge card, with the chosen face, at the selected hand position. Choose both a card face and an insertion position first.",
   scoutShowBtn: "Spend your once-per-round special token (🎪) to Scout and keep the turn. Then Show from your updated hand or use Finish Turn. This special is not available in a duel.",
@@ -114,6 +112,7 @@ function showScoutHeaderActions(show) {
   if (!show) {
     scoutExplainWidget?.exit()
     scoutHelpWidget?.close()
+    scoutHintWidget?.close()
     scoutHideTooltip()
   }
 }
@@ -127,7 +126,7 @@ function initScoutHelpExplain() {
     explanations: SCOUT_EXPLANATIONS,
     button: scoutExplainBtn,
     root: () => scoutGamePanel,
-    bypass: ["#scoutHelpBtn", "#scoutExplainBtn"],
+    bypass: ["#scoutHintBtn", ".obg-hint-dialog", "#scoutHelpBtn", "#scoutExplainBtn"],
     onChange: (active) => { scoutExplainMode = active; scoutHideTooltip() }
   })
   scoutHelpBtn?.addEventListener("click", () => { scoutExplainWidget.exit(); scoutHelpWidget.open() })
@@ -158,13 +157,27 @@ function scoutAddTip(node, text) {
   node.tabIndex = 0
 }
 
+const scoutHintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+  gameId: "scout",
+  button: scoutHintBtn,
+  className: "scout-hint-dialog",
+  onOpen: () => { scoutExplainWidget?.exit(); scoutHelpWidget?.close(); scoutHideTooltip() },
+  render: (language) => scoutHintDialogHtml(language === "en"),
+  onClick: (event) => {
+    const pick = event.target.closest?.("[data-scout-hint-move]")
+    if (!pick) {
+      return
+    }
+    applyScoutHintMove(Number(pick.dataset.scoutHintMove))
+    scoutHintWidget.close()
+  },
+}) : { open() {}, close() {}, refresh() {}, isOpen: () => false }
+
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initScoutHelpExplain)
 else initScoutHelpExplain()
 
 function resetScoutHintState() {
   scoutHintOverride = ""
-  scoutHintCycleKey = ""
-  scoutHintCycleIndex = -1
 }
 
 function clearScoutSelection() {
@@ -280,6 +293,108 @@ function scoutSortedShowMoves(cards, activeSet) {
 
 function scoutBestShowMove(cards, activeSet) {
   return scoutSortedShowMoves(cards, activeSet)[0] || null
+}
+
+function scoutEscapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character])
+}
+
+function scoutComboName(combo, english) {
+  if (!combo) {
+    return "-"
+  }
+  const values = Array.isArray(combo.values) ? combo.values.join("-") : String(combo.rank_value ?? "")
+  if (combo.combo_type === "single") {
+    return english ? `Single ${values}` : `单张 ${values}`
+  }
+  if (combo.combo_type === "set") {
+    return english ? `Set ${values}` : `同数字牌组 ${values}`
+  }
+  return english ? `Run ${values}` : `顺子 ${values}`
+}
+
+// Same legal Shows the old Hint cycling walked through, in the same best-first order.
+function scoutHintMoves(view) {
+  if (!view || !scoutHasLegalAction("show")) {
+    return []
+  }
+  return scoutSortedShowMoves(view.your_hand || [], view.active_set)
+}
+
+function scoutHintReason(move, view, english) {
+  if (move.remainingCount === 0) {
+    return english ? "It empties your hand." : "这样就出完手牌了。"
+  }
+  const active = view.active_set
+  if (!active) {
+    return english ? "The stage is empty." : "台面是空的。"
+  }
+  if (move.combo.length > active.length) {
+    return english ? "It has more cards than the stage." : "张数比台面多。"
+  }
+  if (move.combo.combo_type !== active.combo_type) {
+    return english ? "A set beats a run of the same length." : "同张数时，牌组压过顺子。"
+  }
+  return english ? "It is higher than the stage." : "数值比台面高。"
+}
+
+function scoutHintIdleText(view, english) {
+  if (!view) {
+    return english ? "No game yet." : "还没有开局。"
+  }
+  if (view.game_over) {
+    return english ? "The game is over." : "本局已结束。"
+  }
+  if (view.phase === "choose_orientation") {
+    return english ? "Pick Keep Order or Flip Whole Hand first." : "先选 Keep Order 或 Flip Whole Hand。"
+  }
+  if (scoutIsPendingScoutShow(view)) {
+    return english ? "Show from your hand, or tap Finish Turn." : "从手牌演出，或点 Finish Turn。"
+  }
+  if (view.current_turn !== view.you) {
+    const name = scoutPlayerName(view, view.current_turn)
+    return english ? `Waiting for ${name}.` : `等 ${name} 行动。`
+  }
+  return english
+    ? "No Show in your hand beats the stage. Try a Scout."
+    : "手牌里没有能压过台面的牌，可以先挖角。"
+}
+
+function scoutHintDialogHtml(english) {
+  const view = currentScoutView
+  const moves = scoutHintMoves(view)
+  if (!moves.length) {
+    return `<p class="scout-hint-empty">${scoutEscapeHtml(scoutHintIdleText(view, english))}</p>`
+  }
+  const summary = english
+    ? `${moves.length} Show${moves.length === 1 ? "" : "s"} you can play now, strongest first.`
+    : `现在有 ${moves.length} 个可出的演出，强的排在前面。`
+  const note = english
+    ? "Select only marks the cards. Tap Show Selected to play."
+    : "“选择”只标记手牌，出牌请点 Show Selected。"
+  const items = moves.map((move, index) => {
+    const span = move.start === move.end
+      ? (english ? `Card ${move.start + 1}` : `第 ${move.start + 1} 张`)
+      : (english ? `Cards ${move.start + 1}–${move.end + 1}` : `第 ${move.start + 1}–${move.end + 1} 张`)
+    return `<li class="scout-hint-item"><div class="scout-hint-head"><strong>${scoutEscapeHtml(scoutComboName(move.combo, english))}</strong><span class="scout-hint-cards">${scoutEscapeHtml(span)}</span></div><ul class="scout-hint-why"><li>${scoutEscapeHtml(scoutHintReason(move, view, english))}</li></ul><button type="button" class="scout-hint-select" data-scout-hint-move="${index}">${english ? "Select" : "选择"}</button></li>`
+  }).join("")
+  return `<p class="scout-hint-summary">${scoutEscapeHtml(summary)}</p><ol class="scout-hint-list">${items}</ol><p class="scout-hint-note">${scoutEscapeHtml(note)}</p>`
+}
+
+// Same code path the old Hint cycling used: mark the Show in the hand, never play it.
+function applyScoutHintMove(index) {
+  const view = currentScoutView
+  const moves = scoutHintMoves(view)
+  const move = moves[index]
+  if (!view || !move) {
+    return
+  }
+  scoutTakeSide = null
+  scoutInsertIndex = null
+  scoutRangeAnchor = move.start
+  scoutRangeFocus = move.end
+  scoutHintOverride = `Hint ${index + 1}/${moves.length}: try ${scoutComboLabel(move.combo)} from cards ${move.start + 1}-${move.end + 1}.`
+  renderScoutGameState({ view, events: [] })
 }
 
 function scoutHintKeyForView(view) {
@@ -970,7 +1085,7 @@ function renderScoutPlayers(view) {
 function updateScoutButtons(view) {
   const planningScout = !!scoutTakeSide
   if (scoutHintBtn) {
-    scoutHintBtn.disabled = !(view && scoutHasLegalAction("show") && scoutBestShowMove(view.your_hand || [], view.active_set))
+    scoutHintBtn.disabled = !view
   }
   if (scoutShowBtn) {
     scoutShowBtn.classList.toggle("hidden", planningScout)
@@ -1080,6 +1195,7 @@ function renderScoutGameState(data) {
   document.getElementById("scoutHandCount").textContent = String((view.your_hand || []).length)
   document.getElementById("scoutPreviewSection").classList.toggle("hidden", !scoutTakeSide || !Number.isInteger(scoutInsertIndex))
   scoutExplainWidget?.refresh()
+  scoutHintWidget.refresh()
   if (focusKey) {
     const focusTarget = Array.from(scoutGamePanel.querySelectorAll("[data-scout-focus]")).find((node) => node.dataset.scoutFocus === focusKey)
     focusTarget?.focus({ preventScroll: true })
@@ -1134,29 +1250,7 @@ if (scoutShowBtn) {
 }
 
 if (scoutHintBtn) {
-  scoutHintBtn.addEventListener("click", () => {
-    if (!currentScoutView || !scoutHasLegalAction("show")) {
-      return
-    }
-    const moves = scoutSortedShowMoves(currentScoutView.your_hand || [], currentScoutView.active_set)
-    if (!moves.length) {
-      return
-    }
-    const hintKey = scoutHintKeyForView(currentScoutView)
-    if (hintKey !== scoutHintCycleKey) {
-      scoutHintCycleKey = hintKey
-      scoutHintCycleIndex = 0
-    } else {
-      scoutHintCycleIndex = (scoutHintCycleIndex + 1 + moves.length) % moves.length
-    }
-    const move = moves[scoutHintCycleIndex]
-    scoutTakeSide = null
-    scoutInsertIndex = null
-    scoutRangeAnchor = move.start
-    scoutRangeFocus = move.end
-    scoutHintOverride = `Hint ${scoutHintCycleIndex + 1}/${moves.length}: try ${scoutComboLabel(move.combo)} from cards ${move.start + 1}-${move.end + 1}.`
-    renderScoutGameState({ view: currentScoutView, events: [] })
-  })
+  scoutHintBtn.addEventListener("click", () => scoutHintWidget.open())
 }
 
 if (scoutScoutBtn) {

@@ -2,7 +2,6 @@
   "use strict";
   const panel = document.getElementById("gamblerGamblePanel");
   const header = document.getElementById("gamblerGambleHeaderActions");
-  const dialog = document.getElementById("gamblerGambleDialog");
   const tooltip = document.getElementById("gamblerGambleTooltip");
   const byId = suffix => document.getElementById(`gamblerGamble${suffix}`);
   let view = null;
@@ -13,8 +12,6 @@
   let renderSignature = null;
   let helpWidget = null;
   let explainWidget = null;
-  let hintLang = "zh";
-  let focusBeforeDialog = null;
 
   const SEAT_SHAPES = ["●", "■", "▲", "◆"];
 
@@ -70,10 +67,6 @@
     log: {
       zh: "Activity · 记录：公开的行动记录，暗出的运势牌在开牌前不会显示数值。",
       en: "Activity: the public log. A face-down luck card shows no value until the reveal."
-    },
-    dialog_close: {
-      zh: "关闭当前弹窗并回到牌桌。",
-      en: "Close the current dialog and return to the table."
     },
     card_luck: {
       zh: "Luck card(🍀) · 运势牌：点选后可以打出。打出后本轮不能再换牌，轮末收回。",
@@ -215,11 +208,11 @@
       explanations: GAMBLER_GAMBLE_EXPLAIN,
       button: byId("ExplainBtn"),
       root: () => panel,
-      bypass: ["#gamblerGambleHelpBtn", "#gamblerGambleHintBtn", "#gamblerGambleExplainBtn", "#gamblerGambleDialogClose"]
+      bypass: ["#gamblerGambleHelpBtn", "#gamblerGambleHintBtn", "#gamblerGambleExplainBtn", ".obg-hint-dialog"]
     });
     byId("HelpBtn")?.addEventListener("click", () => { explainWidget?.exit(); helpWidget.open(); });
     byId("ExplainBtn")?.addEventListener("click", () => explainWidget?.toggle());
-    byId("HintBtn")?.addEventListener("click", openHint);
+    byId("HintBtn")?.addEventListener("click", () => hintWidget.open());
   }
 
   function el(tag, className, text) {
@@ -273,7 +266,7 @@
   }
   function hideTip() { clearTimeout(tipTimer); tooltip.classList.add("hidden"); }
   function showTip(target, autoHide) {
-    if (!target || explainWidget?.isActive() || helpWidget?.isOpen() || dialog.open) return;
+    if (!target || explainWidget?.isActive() || helpWidget?.isOpen() || hintWidget.isOpen()) return;
     clearTimeout(tipTimer);
     tooltip.textContent = target.dataset.ggTip;
     tooltip.classList.remove("hidden");
@@ -697,7 +690,8 @@
 
   function percent(value) { return `${Math.round(value * 100)}%`; }
 
-  function buildHints(english) {
+  function buildHints(language) {
+    const english = language === "en";
     const items = [];
     const own = player(view.you);
     const visibleBase = view.players.reduce((sum, row) => sum + (row.player_id === view.you || row.played == null ? 0 : row.played), 0);
@@ -709,13 +703,10 @@
       options.forEach((option, index) => {
         items.push({
           priority: index + 1,
-          title: english ? `Draft gambler ${option.action.number}` : `选 ${option.action.number} 号赌徒牌`,
-          reasons: [
-            english
-              ? `Normal income ${option.row.income} and gamble income ${option.row.instant_win_on_gamble_win ? "instant win" : option.row.gamble_income}, and it costs ${option.row.cost}.`
-              : `普通收入 ${option.row.income}，豪赌收入 ${option.row.instant_win_on_gamble_win ? "立即获胜" : option.row.gamble_income}，招募费 ${option.row.cost}。`,
-            english ? "You must take two different numbers from 1, 2 and 3." : "必须从 1、2、3 号里选两张不同号码。"
-          ]
+          title: english ? `Take gambler ${option.action.number}` : `选 ${option.action.number} 号赌徒牌`,
+          reasons: [english
+            ? `It costs ${option.row.cost} 💰 and pays ${option.row.income} per win${option.row.instant_win_on_gamble_win ? ", or wins the game at once in gamble mode" : `, or ${option.row.gamble_income} in gamble mode`}.`
+            : `花 ${option.row.cost} 💰，中奖得 ${option.row.income}${option.row.instant_win_on_gamble_win ? "，豪赌模式中奖直接获胜" : `，豪赌模式得 ${option.row.gamble_income}`}。`]
         });
       });
       return items;
@@ -729,14 +720,9 @@
         items.push({
           priority: index + 1,
           title: english ? `Play luck card ${option.action.value}` : `打出运势牌 ${option.action.value}`,
-          reasons: [
-            english
-              ? `About ${percent(option.score.hit)} of the hidden combinations land on a number you hold.`
-              : `暗牌组合里约 ${percent(option.score.hit)} 会落在你持有的号码上。`,
-            english
-              ? `About ${percent(option.score.bust)} leave nobody holding the total, which costs the chip leader half their chips.`
-              : `约 ${percent(option.score.bust)} 会无人中奖，筹码最多的人要付一半筹码。`
-          ]
+          reasons: [english
+            ? `${percent(option.score.hit)} of the hidden cards land on a number you hold, ${percent(option.score.bust)} leave nobody winning.`
+            : `暗牌里约 ${percent(option.score.hit)} 落在你的号码上，约 ${percent(option.score.bust)} 无人中奖。`]
         });
       });
       return items;
@@ -752,14 +738,9 @@
         items.push({
           priority: index + 1,
           title: label,
-          reasons: [
-            english
-              ? `About ${percent(option.score.hit)} of the hidden combinations land on a number you hold.`
-              : `暗牌组合里约 ${percent(option.score.hit)} 会落在你持有的号码上。`,
-            option.delta === 0
-              ? (english ? "Placing no chip keeps your money." : "不放筹码可以保住自己的钱。")
-              : (english ? "The chip goes to the public stack and cannot be taken back." : "筹码付给公共堆，不能收回。")
-          ]
+          reasons: [english
+            ? `${percent(option.score.hit)} of the hidden cards land on a number you hold${option.delta === 0 ? ", and you keep your chip" : ", but the chip is spent for good"}.`
+            : `暗牌里约 ${percent(option.score.hit)} 落在你的号码上${option.delta === 0 ? "，而且不用花钱" : "，但筹码付出去就拿不回"}。`]
         });
       });
       return items;
@@ -768,10 +749,7 @@
       items.push({
         priority: 1,
         title: english ? "Confirm the round" : "确认本轮结算",
-        reasons: [
-          english ? "Recruiting starts only after every player confirms." : "所有玩家确认后才进入招募阶段。",
-          english ? "Bots confirm on their own and a disconnected player must reconnect first." : "机器人会自动确认，断线的玩家需要先重连。"
-        ]
+        reasons: [english ? "Recruiting starts once everyone has confirmed." : "所有人确认后才开始招募。"]
       });
       return items;
     }
@@ -786,8 +764,8 @@
             ? `Recruit gambler ${action.number} for ${row.cost} 💰`
             : `花 ${row.cost} 💰 招募 ${action.number} 号赌徒牌`,
             why: english
-              ? `Normal income ${row.income}, gamble income ${row.instant_win_on_gamble_win ? "instant win" : row.gamble_income}${row.bonus_luck == null ? "" : `, bonus luck card ${row.bonus_luck}`}.`
-              : `普通收入 ${row.income}，豪赌收入 ${row.instant_win_on_gamble_win ? "立即获胜" : row.gamble_income}${row.bonus_luck == null ? "" : `，附赠运势牌 ${row.bonus_luck}`}。` };
+              ? `It pays ${row.income} per win${row.instant_win_on_gamble_win ? ", or wins the game at once in gamble mode" : `, or ${row.gamble_income} in gamble mode`}${row.bonus_luck == null ? "" : `, and comes with a ${row.bonus_luck} luck card`}.`
+              : `中奖得 ${row.income}${row.instant_win_on_gamble_win ? "，豪赌模式中奖直接获胜" : `，豪赌模式得 ${row.gamble_income}`}${row.bonus_luck == null ? "" : `，另送一张 ${row.bonus_luck} 运势牌`}。` };
         }
         if (action.type === "flip") {
           const card = (own?.gamblers || []).find(item => item.id === action.card_id);
@@ -795,11 +773,11 @@
           const score = !row ? 0 : row.instant_win_on_gamble_win ? 12 : row.flip_on_normal_win ? row.gamble_income - 1 : 0.6 * (row.gamble_income - row.income);
           return { action, score, text: english ? `Flip gambler ${card?.number} to gamble mode` : `把 ${card?.number} 号赌徒牌翻到豪赌模式`,
             why: english
-              ? `It pays ${row?.instant_win_on_gamble_win ? "an instant win" : row?.gamble_income} instead of ${row?.income || "a flip"} when it wins.`
-              : `中奖时从 ${row?.income || "翻面"} 变成 ${row?.instant_win_on_gamble_win ? "立即获胜" : row?.gamble_income}。` };
+              ? `After the flip it pays ${row?.instant_win_on_gamble_win ? "an instant win" : row?.gamble_income} when it wins.`
+              : `翻面后中奖得 ${row?.instant_win_on_gamble_win ? "直接获胜" : row?.gamble_income}。` };
         }
         return { action, score: 0, text: english ? "Pass this round" : "本轮跳过",
-          why: english ? "Passing keeps your chips and changes nothing." : "跳过不损失筹码，也不会改变牌面。" };
+          why: english ? "You keep your chips and nothing changes." : "不花钱，牌面也不变。" };
       }).sort((left, right) => right.score - left.score);
       options.slice(0, 4).forEach((option, index) => {
         items.push({ priority: index + 1, title: option.text, reasons: [option.why] });
@@ -809,46 +787,35 @@
     items.push({
       priority: 1,
       title: english ? "Game over" : "本局结束",
-      reasons: [english ? "Use the room controls to play again." : "用房间控制再来一局。"]
+      reasons: [english ? "Use Play Again in Room Control." : "在 Room Control 里选择 Play Again。"]
     });
     return items;
   }
 
-  function renderHint() {
-    const body = byId("DialogBody");
-    const scroll = body.scrollTop;
-    body.replaceChildren();
-    const english = hintLang === "en";
-    dialog.querySelectorAll("[data-gg-lang]").forEach(button => {
-      button.setAttribute("aria-pressed", String(button.dataset.ggLang === hintLang));
-    });
-    if (!view) {
-      body.append(el("p", "gg-empty", english ? "The game has not started yet." : "游戏还没有开始。"));
-      return;
-    }
-    const list = el("ol", "gg-hint-list");
-    for (const item of buildHints(english)) {
-      const node = el("li", "gg-hint-item");
-      node.dataset.ggHintPriority = String(item.priority);
-      node.append(el("h3", "", `${english ? "Priority" : "优先级"} ${item.priority} · ${item.title}`));
-      const reasons = el("ul", "");
-      for (const reason of item.reasons) reasons.append(el("li", "", reason));
-      node.append(reasons);
-      list.append(node);
-    }
-    body.append(list);
-    body.scrollTop = scroll;
-  }
-
-  function openHint() {
-    explainWidget?.exit();
-    hintLang = typeof window.obgHelpLang === "function" ? window.obgHelpLang() : hintLang;
-    focusBeforeDialog = document.activeElement;
-    byId("DialogTitle").textContent = "Hint";
-    renderHint();
-    if (!dialog.open) dialog.showModal();
-    byId("HintBtn")?.setAttribute("aria-expanded", "true");
-  }
+  const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+    gameId: "gambler_gamble",
+    button: byId("HintBtn"),
+    onOpen: () => { explainWidget?.exit(); hideTip(); },
+    render: (language) => {
+      const container = el("div", "");
+      if (!view) {
+        container.append(el("p", "", language === "en" ? "The game has not started yet." : "游戏还没有开始。"));
+        return container.innerHTML;
+      }
+      const list = el("ol", "gg-hint-list");
+      for (const item of buildHints(language)) {
+        const node = el("li", "gg-hint-item");
+        node.dataset.ggHintPriority = String(item.priority);
+        node.append(el("h3", "", item.title));
+        const reasons = el("ul", "");
+        for (const reason of item.reasons) reasons.append(el("li", "", reason));
+        node.append(reasons);
+        list.append(node);
+      }
+      container.append(list);
+      return container.innerHTML;
+    },
+  }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
 
   function clearSelection() {
     if (!selection) return;
@@ -902,28 +869,11 @@
   window.addEventListener("resize", hideTip);
   window.addEventListener("blur", hideTip);
 
-  dialog.addEventListener("click", event => {
-    const language = event.target.closest("[data-gg-lang]");
-    if (language) {
-      hintLang = language.dataset.ggLang;
-      if (typeof window.obgHelpSetLang === "function") window.obgHelpSetLang(hintLang);
-      renderHint();
-      return;
-    }
-    const rect = dialog.getBoundingClientRect();
-    if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right
-      || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close();
-  });
-  byId("DialogClose").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("close", () => {
-    byId("HintBtn")?.setAttribute("aria-expanded", "false");
-    if (focusBeforeDialog?.isConnected) focusBeforeDialog.focus();
-  });
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape" || panel.classList.contains("hidden")) return;
     explainWidget?.exit();
     hideTip();
-    if (!dialog.open) clearSelection();
+    if (!hintWidget.isOpen()) clearSelection();
   }, true);
 
   function clearState() {
@@ -934,7 +884,7 @@
     clearTimeout(pendingTimer);
     explainWidget?.exit();
     hideTip();
-    if (dialog.open) dialog.close();
+    hintWidget.close();
     ["Played", "Hand", "OwnGamblers", "Market", "Players", "Log", "Actions", "Result"].forEach(suffix => byId(suffix).replaceChildren());
     byId("Result").classList.add("hidden");
     byId("Status").textContent = "Waiting to start";
@@ -962,7 +912,7 @@
     renderSignature = signature;
     view = data.view;
     render();
-    if (dialog.open) renderHint();
+    hintWidget.refresh();
   };
   window.clearGamblerGambleState = clearState;
   window.showGamblerGambleHeaderActions = visible => {

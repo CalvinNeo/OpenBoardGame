@@ -1,5 +1,5 @@
 <template data-game-target="ticketToRideHeaderActions" data-game-mode="contents">
-  <button id="ticketToRideHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-controls="ticketToRideHintDialog" aria-expanded="false">Hint</button>
+  <button id="ticketToRideHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false">Hint</button>
   <button id="ticketToRideHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
   <button id="ticketToRideExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
 </template>
@@ -77,15 +77,4 @@
   </section>
   <details class="ttr-log"><summary>Activity log</summary><ol id="ticketToRideLog"></ol></details>
   <div id="ticketToRideTooltip" class="ttr-tooltip hidden" role="tooltip"></div>
-  <dialog id="ticketToRideHintDialog" class="ttr-hint-dialog" aria-labelledby="ticketToRideHintTitle">
-    <header class="ttr-hint-heading">
-      <h2 id="ticketToRideHintTitle">Hint</h2>
-      <div class="ttr-hint-controls" role="group" aria-label="Hint controls">
-        <button type="button" data-ttr-hint-lang="zh" aria-pressed="true">中文</button>
-        <button type="button" data-ttr-hint-lang="en" aria-pressed="false">EN</button>
-        <button id="ticketToRideHintClose" type="button" autofocus>Close</button>
-      </div>
-    </header>
-    <div id="ticketToRideHintBody" class="ttr-hint-body" aria-live="polite"></div>
-  </dialog>
 </template>

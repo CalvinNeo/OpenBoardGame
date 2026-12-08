@@ -4090,6 +4090,70 @@ button[id$="ExplainBtn"]::after {
   overflow-wrap: anywhere;
 }
 
+/* Shared Hint dialog (designs/task226.md). :where() keeps the specificity at
+   element level so a game's own hint styles always win over these defaults. */
+
+:where(.obg-hint-dialog .obg-help-body) > :first-child {
+  margin-top: 0;
+}
+
+:where(.obg-hint-dialog .obg-help-body) > :last-child {
+  margin-bottom: 0;
+}
+
+:where(.obg-hint-dialog .obg-help-body) p {
+  margin: 0 0 8px;
+}
+
+:where(.obg-hint-dialog .obg-help-body) ul,
+:where(.obg-hint-dialog .obg-help-body) ol {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+
+:where(.obg-hint-dialog .obg-help-body) li {
+  margin-bottom: 4px;
+}
+
+:where(.obg-hint-dialog .obg-help-body) h2,
+:where(.obg-hint-dialog .obg-help-body) h3,
+:where(.obg-hint-dialog .obg-help-body) h4 {
+  margin: 12px 0 6px;
+  font-size: 14px;
+  color: #8fb6ef;
+}
+
+:where(.obg-hint-dialog .obg-help-body) button {
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid #3a4761;
+  border-radius: 6px;
+  background: #1f2a3c;
+  color: #cfd9ea;
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+:where(.obg-hint-dialog .obg-help-body) button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:where(.obg-hint-dialog .obg-help-body) details {
+  margin: 0 0 8px;
+}
+
+:where(.obg-hint-dialog .obg-help-body) summary {
+  cursor: pointer;
+  color: #8fb6ef;
+}
+
+:where(.obg-hint-dialog .obg-help-body) [role="button"] {
+  cursor: pointer;
+}
+
 /* Tabs wrap onto extra rows so more are visible at once; anything past the
    cap scrolls instead of eating the whole dialog. */
 .obg-help-tabs {

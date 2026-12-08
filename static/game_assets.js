@@ -25,9 +25,9 @@ const GAME_ASSETS = {
     "header": "showCastleComboHeaderActions"
   },
   "pandemic": {
-    "scripts": ["/static/games/pandemic_world.js?v=1", "/static/games/pandemic.js?v=4"],
-    "styles": ["/static/games/pandemic.css?v=4"],
-    "markup": "/static/games/pandemic.html?v=4",
+    "scripts": ["/static/games/pandemic_world.js?v=1", "/static/games/pandemic.js?v=6"],
+    "styles": ["/static/games/pandemic.css?v=5"],
+    "markup": "/static/games/pandemic.html?v=5",
     "panel": "pandemicPanel",
     "panelTitle": "🦠 瘟疫危机",
     "header": "showPandemicHeaderActions"
@@ -59,7 +59,7 @@ const GAME_ASSETS = {
     "panel": "coupPanel", "panelTitle": "政变", "header": "showCoupHeaderActions"
   },
   "heat": {
-    "scripts": ["/static/games/heat.js?v=13"],
+    "scripts": ["/static/games/heat.js?v=14"],
     "styles": ["/static/games/heat.css?v=11"],
     "markup": "/static/games/heat.html?v=11",
     "panel": "heatPanel",
@@ -282,8 +282,8 @@ const GAME_ASSETS = {
   },
   "power_grid": {
     "scripts": [
-      "/static/games/power_grid_help.js?v=1",
-      "/static/games/power_grid.js?v=7"
+      "/static/games/power_grid_help.js?v=2",
+      "/static/games/power_grid.js?v=8"
     ],
     "styles": ["/static/games/power_grid.css?v=7"],
     "markup": "/static/games/power_grid.html?v=4",
@@ -318,7 +318,7 @@ const GAME_ASSETS = {
   "dice_throne": {
     "scripts": [
       "/static/games/dice_throne_help.js?v=1",
-      "/static/games/dice_throne.js?v=14"
+      "/static/games/dice_throne.js?v=15"
     ],
     "styles": ["/static/games/dice_throne.css?v=13"],
     "markup": "/static/games/dice_throne.html?v=6",
@@ -1164,7 +1164,7 @@ const GAME_ASSETS = {
     "scripts": [
       "/static/games/emerald_skulls_help.js?v=2",
       "/static/games/emerald_skulls_hints.js?v=1",
-      "/static/games/emerald_skulls.js?v=app_v10"
+      "/static/games/emerald_skulls.js?v=app_v11"
     ],
     "styles": [],
     "panel": "emeraldSkullsPanel",
@@ -1303,9 +1303,9 @@ const GAME_ASSETS = {
   },
   "terra_nova": {
     "scripts": [
-      "/static/games/terra_nova_help.js?v=1",
+      "/static/games/terra_nova_help.js?v=2",
       "/static/games/terra_nova_rules.js?v=1",
-      "/static/games/terra_nova.js?v=4"
+      "/static/games/terra_nova.js?v=5"
     ],
     "styles": [
       "/static/games/terra_nova.css?v=5"
@@ -1423,8 +1423,8 @@ const GAME_ASSETS = {
   "gaia_project": {
     "markup": "/static/games/gaia_project.html?v=2",
     "scripts": [
-      "/static/games/gaia_project_help.js?v=6",
-      "/static/games/gaia_project.js?v=gaia_v30"
+      "/static/games/gaia_project_help.js?v=7",
+      "/static/games/gaia_project.js?v=gaia_v31"
     ],
     "styles": [
       "/static/gaia_project.css?v=gaia_v27"
@@ -1509,9 +1509,9 @@ const GAME_ASSETS = {
     "header": "showTrioHeaderActions"
   },
   "entropy_cats": {
-    "scripts": ["/static/games/entropy_cats.js?v=2"],
-    "styles": ["/static/games/entropy_cats.css?v=2"],
-    "markup": "/static/games/entropy_cats.html?v=1",
+    "scripts": ["/static/games/entropy_cats.js?v=3"],
+    "styles": ["/static/games/entropy_cats.css?v=3"],
+    "markup": "/static/games/entropy_cats.html?v=2",
     "panel": "entropyCatsPanel",
     "panelTitle": "🐈 熵增猫",
     "header": "showEntropyCatsHeaderActions"
@@ -1557,9 +1557,9 @@ const GAME_ASSETS = {
     "header": "showThatsLifeHeaderActions"
   },
   "machi_koro": {
-    "scripts": ["/static/games/machi_koro_hints.js?v=1", "/static/games/machi_koro.js?v=5"],
-    "styles": ["/static/games/machi_koro.css?v=4"],
-    "markup": "/static/games/machi_koro.html?v=4",
+    "scripts": ["/static/games/machi_koro_hints.js?v=1", "/static/games/machi_koro.js?v=7"],
+    "styles": ["/static/games/machi_koro.css?v=5"],
+    "markup": "/static/games/machi_koro.html?v=5",
     "panel": "machiKoroPanel",
     "panelTitle": "🎲 骰子街",
     "header": "showMachiKoroHeaderActions"

@@ -1,6 +1,6 @@
 /* Shared Help & Explain widgets for every game.
  * Contract: designs/task40.md, rollout plan: designs/task185.md
- * Exposes window.obgCreateHelp / window.obgCreateExplain / window.obgHelpLang.
+ * Exposes window.obgCreateHelp / window.obgCreateHint / window.obgCreateExplain / window.obgHelpLang.
  */
 (function () {
   "use strict";
@@ -274,6 +274,119 @@
     return { open, close, isOpen: () => !!dialog?.open, element: () => dialog };
   }
 
+  // ---- Hint dialog ----
+
+  // One shared Hint dialog for every game: same chrome as Help (title, 中 / 英
+  // switch, Close), language shared with Help, content supplied per game.
+  // config: { gameId, button | buttons, title, render(lang) -> html,
+  //           onOpen, onClick(event, dialog), onClose, className }
+  function obgCreateHint(config) {
+    const gameId = config.gameId;
+    if (!gameId) throw new Error("obgCreateHint requires gameId");
+    if (typeof config.render !== "function") throw new Error("obgCreateHint requires render");
+
+    let dialog = null;
+    let returnFocus = null;
+    const buttons = () => [].concat(config.button || config.buttons || []).filter(Boolean);
+
+    function syncButtons(open) {
+      buttons().forEach((button) => button.setAttribute("aria-expanded", String(open)));
+    }
+
+    // keepScroll keeps the reading position and expanded <details> when the
+    // hint is refreshed in place (new state, language switch).
+    function render(keepScroll) {
+      if (!dialog) return;
+      const body = dialog.querySelector(".obg-help-body");
+      const scrollTop = keepScroll ? body.scrollTop : 0;
+      const openDetails = keepScroll
+        ? Array.from(body.querySelectorAll("details")).map((node, index) => (node.open ? index : -1)).filter((index) => index >= 0)
+        : [];
+
+      dialog.querySelector(".obg-help-title").textContent = pick(config.title) || "Hint";
+      dialog.querySelector(".obg-help-close").textContent = "Close";
+      dialog.querySelectorAll("[data-obg-help-lang]").forEach((button) => {
+        const on = button.dataset.obgHelpLang === lang;
+        button.classList.toggle("is-active", on);
+        button.setAttribute("aria-pressed", String(on));
+      });
+
+      body.innerHTML = config.render(lang) || "";
+      body.lang = lang === "zh" ? "zh-CN" : "en";
+      body.querySelectorAll("details").forEach((node, index) => {
+        if (openDetails.includes(index)) node.open = true;
+      });
+      body.scrollTop = scrollTop;
+    }
+
+    function build() {
+      dialog = document.createElement("dialog");
+      // obg-help-compact is a no-op unless the game loads compact_help.css.
+      dialog.className = "obg-help-dialog obg-help-compact obg-hint-dialog"
+        + (config.className ? " " + config.className : "");
+      dialog.dataset.obgHintGame = gameId;
+      dialog.setAttribute("aria-label", "Hint");
+      dialog.innerHTML =
+        '<div class="obg-help-head">'
+        + '<strong class="obg-help-title"></strong>'
+        + '<div class="obg-help-lang" role="group" aria-label="Language">'
+        + '<button type="button" data-obg-help-lang="zh">中</button>'
+        + '<button type="button" data-obg-help-lang="en">英</button>'
+        + "</div>"
+        + '<button type="button" class="obg-help-close"></button>'
+        + "</div>"
+        + '<div class="obg-help-content"><div class="obg-help-body" aria-live="polite"></div></div>';
+
+      dialog.addEventListener("click", (event) => {
+        if (event.target.closest(".obg-help-close")) {
+          dialog.close();
+          return;
+        }
+        const langButton = event.target.closest("[data-obg-help-lang]");
+        if (langButton) {
+          // The obg:help-lang listener below repaints this and every other widget.
+          setLang(langButton.dataset.obgHelpLang);
+          return;
+        }
+        config.onClick?.(event, dialog);
+        if (event.target === dialog) {
+          const bounds = dialog.getBoundingClientRect();
+          if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+        }
+      });
+      dialog.addEventListener("close", () => {
+        config.onClose?.();
+        syncButtons(false);
+        if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+      });
+      document.body.appendChild(dialog);
+    }
+
+    function open() {
+      returnFocus = document.activeElement;
+      config.onOpen?.();
+      if (!dialog) build();
+      render(false);
+      if (!dialog.open) dialog.showModal();
+      syncButtons(true);
+    }
+
+    function close() {
+      if (dialog?.open) dialog.close();
+    }
+
+    // Call after the game state changes so an open hint shows current advice.
+    function refresh() {
+      if (dialog?.open) render(true);
+    }
+
+    document.addEventListener("obg:help-lang", () => {
+      if (dialog?.open) render(true);
+    });
+
+    return { open, close, isOpen: () => !!dialog?.open, refresh, element: () => dialog, lang: () => lang };
+  }
+
   function obgRegisterGameHelp(config) {
     gameHelpConfigs.set(config.gameId, config);
   }
@@ -509,6 +622,7 @@
   }
 
   window.obgCreateHelp = obgCreateHelp;
+  window.obgCreateHint = obgCreateHint;
   window.obgRegisterGameHelp = obgRegisterGameHelp;
   window.obgOpenGameHelp = obgOpenGameHelp;
   window.obgCreateExplain = obgCreateExplain;

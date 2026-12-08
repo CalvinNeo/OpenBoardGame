@@ -3,13 +3,6 @@
 #machiKoroHeaderActions { flex-wrap: nowrap; }
 #machiKoroHeaderActions button { white-space: nowrap; }
 #machiKoroHintBtn { min-height: 36px; padding: 6px 10px; font-size: 12px; }
-.mk-hint-dialog { width: min(640px, calc(100vw - 16px)); max-height: calc(100dvh - 24px); padding: 0; color: #e7edf3; }
-.mk-hint-dialog, .mk-hint-dialog * { box-sizing: border-box; }
-.mk-hint-dialog .obg-help-head { flex-wrap: nowrap; }
-.mk-hint-dialog .obg-help-title { flex: 1 1 auto; min-width: 0; }
-.mk-hint-dialog .obg-help-lang, .mk-hint-dialog .obg-help-close { flex: 0 0 auto; }
-.mk-hint-dialog .mk-hint-body { min-height: 0; overflow-y: auto; overflow-wrap: anywhere; padding: 12px 16px; }
-.mk-hint-body p { margin: 5px 0; line-height: 1.6; }
 .mk-hint-summary { font-weight: 650; }
 .mk-hint-situation { font-size: 12px; color: #c5d7cf; }
 .mk-hint-list { margin: 10px 0; padding-left: 25px; }

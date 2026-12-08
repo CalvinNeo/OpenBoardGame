@@ -113,15 +113,6 @@
 .flower-fields-review footer > span { overflow-wrap: anywhere; }
 .flower-fields-review-dock { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; background: #e8eedf; border-radius: 6px; margin-bottom: 10px; font: 11px system-ui, sans-serif; }
 .flower-fields-tooltip { position: fixed; z-index: 12020; max-width: min(280px, calc(100vw - 24px)); padding: 9px 11px; border-radius: 7px; background: #223f34; color: #fff9e7; box-shadow: 0 3px 14px #172e3430; font: 12px/1.5 system-ui, sans-serif; pointer-events: none; overflow-wrap: anywhere; box-sizing: border-box; }
-.flower-fields-hint { box-sizing: border-box; width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid #a4b295; border-radius: 10px; color: #244c3e; background: #fcfaf3; font: 13px/1.6 system-ui, sans-serif; overflow: hidden; }
-.flower-fields-hint[open] { display: flex; flex-direction: column; }
-.flower-fields-hint::backdrop { background: #142d2499; }
-.flower-fields-hint header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #dce1cf; flex: 0 0 auto; }
-.flower-fields-hint h3 { font: 500 20px Georgia, serif; margin: 0; }
-.flower-fields-hint-buttons { display: flex; gap: 4px; flex: 0 0 auto; }
-#flowerFieldsPanel .flower-fields-hint-buttons button { padding: 4px 8px; min-height: 30px; }
-.flower-fields-hint-buttons [aria-pressed="true"] { background: #326b51; color: #fff; border-color: #326b51; }
-.flower-fields-hint-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px 14px; overflow-wrap: anywhere; }
 .flower-fields-hint-context { margin: 0 0 8px; font-weight: 600; }
 .flower-fields-hint-available { margin: 0 0 10px; color: #617254; font-size: 12px; }
 .flower-fields-hint-list { list-style: none; padding: 0; margin: 0; }

@@ -418,34 +418,9 @@ def _hint_reasons(before: Dict, after: Dict, player_id: str) -> List[Dict]:
     score = _hint_score(after, player_id)
     difference = score["total"] - previous["total"]
     final = len(player["board"]) == 9
-    reasons = [_hint_text(
-        f'能力按可见选项结算后约有 {player["gold"]} 金币(💰)、{player["keys"]} 钥匙(🔑)。',
-        f'After resolving visible ability options: about {player["gold"]} gold(💰) and {player["keys"]} keys(🔑).')]
-    reasons.append(_hint_text(
-        f'{"含终局钱袋分配的总分" if final else "现有组合的最佳可行框位预览"}为 {score["total"]}⭐（变化 {difference:+}）。'
-        + (f'钱袋外剩余 {score["gold"]}💰用于破平。' if final else '未满阵列的位置分仍可能变化，不是保证终局得分。'),
-        f'{"Total including final purse allocation" if final else "Best feasible frame preview of current patterns"}: {score["total"]}⭐ ({difference:+}). '
-        + (f'{score["gold"]}💰 remains outside purses for ties.' if final else 'Positions may still change. This is not a guaranteed final score.')))
-    remaining = 9 - len(player["board"])
-    reduction = discounts(player)
-    previous_reduction = discounts(before["players"][player_id])
-    if reduction != previous_reduction:
-        reasons.append(_hint_text(
-            f'新折扣之后为城堡 −{reduction["castle"]}💰、村庄 −{reduction["village"]}💰，还有 {remaining} 次招募可利用；当前这次购买不享受新牌自己的折扣。',
-            f'Discounts become Castle −{reduction["castle"]}💰 and Village −{reduction["village"]}💰 for {remaining} later recruits. The new card cannot discount its own purchase.'))
-    capacity = sum(max(0, purse_capacity(entry) - entry["purse"]) for entry in player["board"])
-    if capacity and not final:
-        reasons.append(_hint_text(
-            f'目前钱袋还可放 {capacity}💰，终局最多可用现有金币补入 {min(player["gold"], capacity)} 枚，每枚基础价值 2⭐，因此保留金币也有价值。',
-            f'Purses still have room for {capacity}💰. Up to {min(player["gold"], capacity)} of your current gold can fill them at game end for 2⭐ each in base purse points, so saved gold matters too.'))
-    donated_keys = sum(after["players"][opponent]["keys"] - before["players"][opponent]["keys"]
-                       for opponent in before["players"] if opponent != player_id)
-    donated_gold = sum(after["players"][opponent]["gold"] - before["players"][opponent]["gold"]
-                       for opponent in before["players"] if opponent != player_id)
-    if donated_keys or donated_gold:
-        reasons.append(_hint_text(f'代价是对手合计也得到 {donated_gold}💰、{donated_keys}🔑，需要权衡这会帮助对手。',
-                                  f'Opponents also receive {donated_gold}💰 and {donated_keys}🔑 in total, so weigh the benefit to them.'))
-    return reasons
+    return [_hint_text(
+        f'{"含终局钱袋分配的总分" if final else "最佳框位预览"} {score["total"]}⭐（变化 {difference:+}）。',
+        f'{"Total with final purse coins" if final else "Best frame preview"}: {score["total"]}⭐ ({difference:+}).')]
 
 
 def _build_hint(state: Dict, player_id: str) -> Dict:
@@ -453,9 +428,8 @@ def _build_hint(state: Dict, player_id: str) -> Dict:
     player = state["players"].get(player_id)
     names = {meta["player_id"]: meta["name"] for meta in state["player_meta"]}
     if not player:
-        result["summary"] = _hint_text('你正在观战，没有可以提交的行动。', 'You are spectating and cannot submit an action.')
-        result["notes"].append(_hint_text('可以查看市场、阵列和计分明细，不替当前玩家推荐或执行行动。',
-                                          'Inspect markets, tableaus and scores without choosing or acting for another player.'))
+        result["summary"] = _hint_text('你正在观战。', 'You are spectating.')
+        result["notes"].append(_hint_text('你只能看，不能替别人行动。', 'You can look, but not act for another player.'))
         return result
     if state["stage"] in ("round_over", "final_review", "game_over"):
         waiting = [names[member] for member in state["turn_order"] if member not in state["ready"]]
@@ -468,21 +442,23 @@ def _build_hint(state: Dict, player_id: str) -> Dict:
         else:
             title = _hint_text('查看结算后按 ' + ('Next Round。' if state["stage"] == "round_over" else 'Confirm final scores。'),
                                 'Review the results, then press ' + ('Next Round.' if state["stage"] == "round_over" else 'Confirm final scores.'))
-        reasons = [_hint_text('全员确认才会继续。' + ('等待：' + '、'.join(waiting) if waiting else '所有人均已确认。'),
-                              'Everyone must confirm to continue. ' + ('Waiting: ' + ', '.join(waiting) if waiting else 'Everyone has confirmed.'))]
+        waiting_zh = ('还等 ' + '、'.join(waiting) + ' 确认。') if waiting else '全员已确认。'
+        waiting_en = ('Waiting for ' + ', '.join(waiting) + '.') if waiting else 'Everyone has confirmed.'
         if state["summary"]:
             score = state["summary"][player_id]
-            reasons.append(_hint_text(f'你的总分 {score["total"]}⭐ = 角色 {score["card_points"]} + 钥匙 {score["keys"]}，钱袋外 {score["gold"]}💰只破平。',
-                                      f'Your {score["total"]}⭐ = {score["card_points"]} character points + {score["keys"]} keys. Outside gold {score["gold"]}💰 only breaks ties.'))
+            reasons = [_hint_text(f'你的总分 {score["total"]}⭐（角色 {score["card_points"]} + 钥匙 {score["keys"]}）；{waiting_zh}',
+                                  f'Your total is {score["total"]}⭐ ({score["card_points"]} character points + {score["keys"]} keys). {waiting_en}')]
+        else:
+            reasons = [_hint_text(waiting_zh, waiting_en)]
         result["items"].append({"title": title, "reasons": reasons})
         return result
     if CastleComboGame.active_player(state) != player_id:
         actor = names[CastleComboGame.active_player(state)]
         result["summary"] = _hint_text(f'现在轮到 {actor}，你还不能招募或花钥匙。', f'It is {actor}\'s turn. You cannot recruit or spend a key yet.')
-        result["items"].append({"title": _hint_text('先观察市场与自己的组合，等行动权交接后重新获取 Hint。',
-                                                  'Inspect the markets and your patterns, then reopen Hint when your turn starts.'),
-                                 "reasons": [_hint_text(f'你有 {player["gold"]}💰、{player["keys"]}🔑，折扣为城堡 −{discounts(player)["castle"]}、村庄 −{discounts(player)["village"]}。市场和信使仍可能被改变。',
-                                                        f'You hold {player["gold"]}💰 and {player["keys"]}🔑, with Castle −{discounts(player)["castle"]} and Village −{discounts(player)["village"]} discounts. Markets and messenger may change.') ]})
+        result["items"].append({"title": _hint_text(f'等 {actor} 行动，轮到你再看 Hint。',
+                                                  f'Wait for {actor}, then open Hint again.'),
+                                 "reasons": [_hint_text(f'你有 {player["gold"]}💰、{player["keys"]}🔑。',
+                                                        f'You hold {player["gold"]}💰 and {player["keys"]}🔑.')]})
         return result
     public = {"players": copy.deepcopy(state["players"]), "turn_order": list(state["turn_order"]),
               "markets": copy.deepcopy(state["markets"])}
@@ -516,19 +492,9 @@ def _build_hint(state: Dict, player_id: str) -> Dict:
                                    + f'{"背面放置" if action["face_down"] else "正面招募"}「{card["name_zh"]}」。',
                                    (f'Spend 1🔑 to move to {english_location}, then ' if moving else '')
                                    + f'{"take" if action["face_down"] else "recruit"} {card["name"]} {"face down" if action["face_down"] else "face up"}.')
-                reasons = [_hint_text('免费得到 6💰、2🔑，但这张牌不提供盾徽、能力或角色分。' if action["face_down"] else
-                                      f'支付 {price}💰（印刷费用 {card["cost"]}，现有折扣 {discounts(player)[place]}）。{public_card(card["id"])["ability_zh"]}。',
-                                      'Gain 6💰 and 2🔑 for free, but this card contributes no shields, ability or character points.' if action["face_down"] else
-                                      f'Pay {price}💰 (printed cost {card["cost"]}, existing discount {discounts(player)[place]}). {public_card(card["id"])["ability"]}.')]
-                reasons.extend(_hint_reasons(public, after, player_id))
-                if not action["face_down"]:
-                    reasons.append(_hint_text(public_card(card["id"])["scoring_zh"], public_card(card["id"])["scoring_text"]))
-                reasons.append(_hint_text(f'建议落点：相对首牌横向 {action["x"]:+}、纵向 {action["y"]:+}（向右/向下为正）。'
-                                          + ('只剩这次招募，优先比较结算分而非后续折扣。' if len(player["board"]) == 8 else '该落点兼顾现有行列组合和后续扩展。'),
-                                          f'Suggested space relative to your first card: horizontal {action["x"]:+}, vertical {action["y"]:+} (right/down positive). '
-                                          + ('This is your last recruit, so final points matter more than future discounts.' if len(player["board"]) == 8 else 'The placement balances current row/column patterns with later expansion.')))
-                if moving:
-                    reasons.append(_hint_text('这会用掉本回合唯一的钥匙操作，之后不能再刷新。', 'This uses your only key action this turn, so you cannot refresh afterward.'))
+                pay = _hint_text('免费得到 6💰、2🔑', 'Gain 6💰 and 2🔑 for free') if action["face_down"] else _hint_text(f'付 {price}💰', f'Pay {price}💰')
+                score_reason = _hint_reasons(public, after, player_id)[0]
+                reasons = [_hint_text(f'{pay["zh"]}；{score_reason["zh"]}', f'{pay["en"]}; {score_reason["en"]}')]
                 recommendation = {"title": title, "reasons": reasons, "action": {"type": "move_messenger"} if moving else action}
                 best[key] = (value, recommendation)
             ranked.extend(best.values())
@@ -537,10 +503,10 @@ def _build_hint(state: Dict, player_id: str) -> Dict:
         if "refresh" in CastleComboGame.get_legal_actions(state, player_id):
             affordable = sum(CARDS[card_id]["cost"] <= player["gold"] + discounts(player)[state["messenger"]]
                              for card_id in state["markets"][state["messenger"]])
-            result["items"].append({"title": _hint_text('备选：花 1🔑刷新信使当前市场。', 'Fallback: spend 1🔑 to refresh the messenger\'s market.'),
+            result["items"].append({"title": _hint_text('备选：花 1🔑刷新当前市场。', 'Fallback: spend 1🔑 to refresh this market.'),
                                      "action": {"type": "refresh"}, "reasons": [_hint_text(
-                                         f'当前市场有 {affordable} 张正面付得起的牌。刷新会放弃一把钥匙的分数，且新牌未知，不能保证更好。查看另一个 Tab 不会移动信使。',
-                                         f'{affordable} face-up cards here are affordable. Refreshing costs a scoring key and reveals unknown cards, so improvement is not guaranteed. Viewing another tab does not move the messenger.')]})
+                                         f'这里有 {affordable} 张付得起的牌，刷新后新牌未知。',
+                                         f'{affordable} face-up cards here are affordable, but the new cards are unknown.')]})
         elif state["key_used"]:
             result["notes"].append(_hint_text('本回合已使用钥匙，不能再移动信使或刷新。', 'You already used a key this turn and cannot move the messenger or refresh again.'))
         elif not player["keys"]:
@@ -563,10 +529,8 @@ def _build_hint(state: Dict, player_id: str) -> Dict:
             ranked.append((card["cost"], {"title": _hint_text(f'弃掉「{card["name_zh"]}」，获得 {card["cost"]}{token}。',
                                                                             f'Discard {card["name"]} for {card["cost"]}{token}.'),
                                           "action": {"type": "discard", "card": card_id},
-                                          "reasons": [_hint_text('收益按印刷费用而非折后价格计算，因此费用越高立即收益越大。同费用不声称有严格优劣。',
-                                                                 'The reward uses printed cost, not discounted price, so a higher cost gives more resources. Equal-cost options are tied.'),
-                                                      _hint_text('这是能力指定的' + ('城堡(🏰)' if effect["river"] == "castle" else '村庄(🏘️)') + '市场，不受信使所在地限制。',
-                                                                 'This ability targets the ' + effect["river"] + ' market regardless of the messenger\'s location.')]}))
+                                          "reasons": [_hint_text('收益按印刷费用计算，费用越高拿得越多。',
+                                                                 'The reward uses printed cost, so a higher cost gives more.')]}))
     elif state["stage"] == "fill_purses":
         eligible = [entry for entry in public["players"][player_id]["board"] if entry["id"] in state["pending"]["cards"]]
         for selected in combinations(eligible, state["pending"]["count"]):
@@ -579,18 +543,13 @@ def _build_hint(state: Dict, player_id: str) -> Dict:
             ranked.append((gain, {"title": _hint_text('填满：' + '、'.join(CARDS[entry["id"]]["name_zh"] for entry in selected),
                                                       'Fill: ' + ', '.join(CARDS[entry["id"]]["name"] for entry in selected)),
                                   "action": {"type": "fill_purses", "cards": selected_ids},
-                                  "reasons": [_hint_text(f'从供应得到 {gain} 枚钱袋金币，不消耗手头金币，基础钱袋增加 {gain * 2}⭐。优先填剩余空间最大的组合。',
-                                                         f'Store {gain} gold from the supply without spending your own gold, adding {gain * 2}⭐ in base purse points. Larger empty capacities come first.'),
-                                              _hint_text('终局仍可把剩余金币放入其他钱袋，银行家还会按全部储存金币额外计分。',
-                                                         'Remaining gold can still fill other purses at game end. The Banker additionally scores all stored gold.')]}))
+                                  "reasons": [_hint_text(f'从供应得到 {gain} 枚钱袋金币，基础钱袋增加 {gain * 2}⭐。',
+                                                         f'Store {gain} gold from the supply, adding {gain * 2}⭐ in base purse points.')]}))
     if ranked and state["stage"] != "recruit":
         ranked.sort(key=lambda candidate: candidate[0], reverse=True)
         result["items"] = [candidate[1] for candidate in ranked[:3]]
-    result["notes"].append(_hint_text('仅使用公开市场与阵列的启发式建议，不看未来牌序。能力后续二选一按较优可见选项估计，不保证最优，也不会自动执行。',
-                                      'Heuristic advice uses only public markets and tableaus, never future deck order. Follow-up choices assume the better visible option. It is not guaranteed optimal and never executes an action.'))
-    if state["stage"] in ("recruit", "choose_effect"):
-        result["notes"].append(_hint_text('优先级综合当前组合分、金币购买力、钱袋容量、钥匙成本与剩余回合折扣，并非只按即时分数排序。',
-                                          'Priority balances current pattern points, purchasing power, purse capacity, key cost and remaining discount opportunities, not just immediate points.'))
+    result["notes"].append(_hint_text('只根据公开市场和阵列给建议，不保证最优，也不会替你行动。',
+                                      'Advice uses only the public markets and tableaus; it is not guaranteed to be the best move and never plays for you.'))
     return result
 
 

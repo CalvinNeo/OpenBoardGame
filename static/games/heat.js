@@ -112,7 +112,6 @@
     let boardError = "";
     let geo = null;
     let dockCollapsed = false;
-    let hintDialog = null;
     let press = null;
     let moved = false;
 
@@ -710,32 +709,17 @@
       return { now: tr("比赛已结束。", "The race is over."), items: [{ rank: tr("提示", "Note"), kind: "alt", title: tr("用 Room Control 的 Play Again 再来一局", "Use Play Again in Room Control"), why: [tr("也可以换一条赛道或圈数。", "You can also pick another track or lap count.")] }] };
     }
 
-    function renderHint() {
-      const title = hintDialog.querySelector(".obg-help-title");
-      title.textContent = tr("提示", "Hint");
-      hintDialog.querySelector(".obg-help-close").textContent = tr("关闭", "Close");
-      const body = hintDialog.querySelector(".obg-help-body");
-      const data = buildHints();
-      if (!data) { body.innerHTML = '<p class="heat-hint-now">' + escape(tr("暂时没有可提示的内容。", "No hint is available right now.")) + "</p>"; return; }
-      body.innerHTML = '<p class="heat-hint-now">' + escape(data.now) + '</p><ol class="heat-hint-list">' + data.items.map((item) => '<li class="' + item.kind + '"><div class="heat-hint-head"><span class="heat-hint-rank">' + escape(item.rank) + "</span><span>" + escape(item.title) + "</span>" + (item.cards ? '<span class="heat-hint-cards">' + item.cards.map(miniCard).join("") + "</span>" : "") + '</div><ul class="heat-hint-why">' + item.why.map((line) => "<li>" + escape(line) + "</li>").join("") + "</ul></li>").join("") + "</ol>";
-    }
-
-    function openHint() {
-      if (!view) return;
-      if (!hintDialog) {
-        hintDialog = document.createElement("dialog");
-        hintDialog.className = "obg-help-dialog heat-hint-dialog";
-        hintDialog.innerHTML = '<div class="obg-help-head"><strong class="obg-help-title"></strong><button type="button" class="obg-help-close"></button></div><div class="obg-help-content"><div class="obg-help-body"></div></div>';
-        hintDialog.addEventListener("click", (event) => {
-          if (event.target === hintDialog || event.target.closest(".obg-help-close")) hintDialog.close();
-        });
-        document.body.appendChild(hintDialog);
-      }
-      renderHint();
-      if (!hintDialog.open) hintDialog.showModal();
-    }
-
-    document.addEventListener("obg:help-lang", () => { if (hintDialog && hintDialog.open) renderHint(); });
+    const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+      gameId: GAME_ID,
+      button: byId("HintBtn"),
+      onOpen: () => { explain.exit(); help.close(); hideTip(); },
+      render: () => {
+        if (!view) return "";
+        const data = buildHints();
+        if (!data) return '<p class="heat-hint-now">' + escape(tr("暂时没有可提示的内容。", "No hint is available right now.")) + "</p>";
+        return '<p class="heat-hint-now">' + escape(data.now) + '</p><ol class="heat-hint-list">' + data.items.map((item) => '<li class="' + item.kind + '"><div class="heat-hint-head"><span class="heat-hint-rank">' + escape(item.rank) + "</span><span>" + escape(item.title) + "</span>" + (item.cards ? '<span class="heat-hint-cards">' + item.cards.map(miniCard).join("") + "</span>" : "") + '</div><ul class="heat-hint-why">' + item.why.map((line) => "<li>" + escape(line) + "</li>").join("") + "</ul></li>").join("") + "</ol>";
+      },
+    }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
 
     function stateText() {
       const total = view.players.length;
@@ -1081,7 +1065,7 @@
       renderDock();
       renderLog();
       explain.refresh();
-      if (hintDialog && hintDialog.open) renderHint();
+      hintWidget.refresh();
     }
 
     function hideTip() {
@@ -1281,12 +1265,12 @@
         byId("ConfigBox").setAttribute("aria-hidden", "true");
         explain.exit();
         help.close();
-        if (hintDialog && hintDialog.open) hintDialog.close();
+        hintWidget.close();
         hideTip();
       }
     };
     window.renderHeatGameState = renderState;
-    byId("HintBtn").addEventListener("click", openHint);
+    byId("HintBtn").addEventListener("click", () => hintWidget.open());
     byId("HelpBtn").addEventListener("click", () => help.open());
     byId("ExplainBtn").addEventListener("click", () => explain.toggle());
     socket.on("room:state", syncRoom);

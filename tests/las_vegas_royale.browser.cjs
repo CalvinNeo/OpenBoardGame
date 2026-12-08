@@ -34,33 +34,34 @@ async function render(page, key) {
 async function lastAction(page) { return page.evaluate(() => vegasActions.at(-1)); }
 async function checkHint(page, key, width) {
     const before = await page.evaluate(() => vegasActions.length);
+    const hintDialog = page.locator('dialog.obg-hint-dialog');
     await page.locator('#lasVegasHintBtn').click();
     assert.equal(await page.locator('#lasVegasHintBtn').getAttribute('aria-expanded'), 'true');
-    assert.equal(await page.locator('#lasVegasDialogTitle').innerText(), 'Hint');
+    assert.equal(await hintDialog.locator('.obg-help-title').innerText(), 'Hint');
     for (const language of ['en', 'zh']) {
-        await page.locator(`[data-lv-hint-language="${language}"]`).click();
-        assert.ok((await page.locator('.lv-hint-summary').innerText()).length > 10, `${key} summary`);
-        assert.ok(await page.locator('.lv-hint-item:visible').count() > 0, `${key} priorities`);
-        assert.ok((await page.locator('.lv-hint-caveat').innerText()).length > 30, `${key} limitations`);
-        const detail = page.locator('.lv-hint-more');
+        await hintDialog.locator(`[data-obg-help-lang="${language}"]`).click();
+        assert.ok((await hintDialog.locator('.lv-hint-summary').innerText()).length > 10, `${key} summary`);
+        assert.ok(await hintDialog.locator('.lv-hint-item:visible').count() > 0, `${key} priorities`);
+        assert.ok((await hintDialog.locator('.lv-hint-caveat').innerText()).length > 30, `${key} limitations`);
+        const detail = hintDialog.locator('.lv-hint-more');
         if (await detail.count()) await detail.locator('summary').click();
-        const issues = await page.locator('#lasVegasDialog').evaluate(dialog => [...dialog.querySelectorAll('*')].filter(node => {
+        const issues = await hintDialog.evaluate(dialog => [...dialog.querySelectorAll('*')].filter(node => {
             const box = node.getBoundingClientRect();
             return !node.closest('.room-controls-layer') && node.checkVisibility() && box.width && (box.left < -1 || box.right > innerWidth + 1 || node.scrollWidth > node.clientWidth + 1);
         }).map(node => `${node.className}: ${node.textContent.slice(0, 30)}`));
         assert.deepEqual(issues, [], `${width}px ${key} Hint ${language}`);
-        const header = await page.locator('.lv-dialog-heading').boundingBox();
-        await page.locator('#lasVegasDialogBody').evaluate(node => { node.scrollTop = node.scrollHeight; });
-        assert.equal((await page.locator('.lv-dialog-heading').boundingBox()).y, header.y, `${key} Hint header stays fixed`);
+        const header = await hintDialog.locator('.obg-help-head').boundingBox();
+        await hintDialog.locator('.obg-help-body').evaluate(node => { node.scrollTop = node.scrollHeight; });
+        assert.equal((await hintDialog.locator('.obg-help-head').boundingBox()).y, header.y, `${key} Hint header stays fixed`);
         if (await detail.count()) await detail.locator('summary').click();
     }
-    await page.locator('#lasVegasDialogBody').evaluate(node => { node.scrollTop = 0; });
+    await hintDialog.locator('.obg-help-body').evaluate(node => { node.scrollTop = 0; });
     if ([320, 390, 1024, 1440].includes(width) && ['playing', 'fifty_fifty'].includes(key)) {
         await page.screenshot({path: path.join(output, `hint-${key}-${width}.png`), fullPage: true});
     }
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => !document.getElementById('lasVegasDialog').open && document.getElementById('lasVegasHintBtn').getAttribute('aria-expanded') === 'false');
-    assert.equal(await page.locator('#lasVegasDialog').evaluate(node => node.open), false);
+    await page.waitForFunction(() => !document.querySelector('dialog.obg-hint-dialog[open]') && document.getElementById('lasVegasHintBtn').getAttribute('aria-expanded') === 'false');
+    assert.equal(await hintDialog.evaluate(node => node.open), false);
     assert.equal(await page.locator('#lasVegasHintBtn').getAttribute('aria-expanded'), 'false');
     assert.equal(await page.locator('#lasVegasHintBtn').evaluate(node => node === document.activeElement), true);
     assert.equal(await page.evaluate(() => vegasActions.length), before, `${key} Hint never sends actions`);
@@ -118,7 +119,7 @@ async function checkEarnings(page, key) {
         await page.locator('#lasVegasEdition').selectOption('royale');
         assert.equal(await page.locator('#lasVegasHintBtn').count(), 1);
         await page.locator('#lasVegasHintBtn').click();
-        assert.match(await page.locator('.lv-hint-summary').innerText(), /还未开局/);
+        assert.match(await page.locator('dialog.obg-hint-dialog .lv-hint-summary').innerText(), /还未开局/);
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('#roomPanel #lasVegasEdition').count(), 1);
         assert.equal(await page.locator('#lasVegasPanel select').count(), 0);
@@ -251,12 +252,12 @@ async function checkEarnings(page, key) {
         await render(page, 'playing');
         await page.locator('.lv-roll-group[data-lv-face="1"]').click();
         await page.locator('#lasVegasHintBtn').click();
-        const oldSummary = await page.locator('.lv-hint-summary').innerText();
+        const oldSummary = await page.locator('dialog.obg-hint-dialog .lv-hint-summary').innerText();
         await render(page, 'fifty_fifty');
-        assert.equal(await page.locator('#lasVegasDialog').evaluate(node => node.open), true);
-        assert.notEqual(await page.locator('.lv-hint-summary').innerText(), oldSummary);
-        assert.match(await page.locator('.lv-hint-summary').innerText(), /Fifty Fifty/);
-        await page.locator('#lasVegasDialogClose').click();
+        assert.equal(await page.locator('dialog.obg-hint-dialog').evaluate(node => node.open), true);
+        assert.notEqual(await page.locator('dialog.obg-hint-dialog .lv-hint-summary').innerText(), oldSummary);
+        assert.match(await page.locator('dialog.obg-hint-dialog .lv-hint-summary').innerText(), /Fifty Fifty/);
+        await page.locator('dialog.obg-hint-dialog .obg-help-close').click();
         await render(page, 'playing');
         await page.locator('.lv-roll-group[data-lv-face="1"]').click();
         await page.locator('#lasVegasHintBtn').click();
@@ -265,21 +266,21 @@ async function checkEarnings(page, key) {
         await page.locator('#lasVegasExplainBtn').click();
         await page.locator('#lasVegasHintBtn').click();
         assert.equal(await page.locator('#lasVegasExplainBtn').getAttribute('aria-pressed'), 'false');
-        assert.equal(await page.locator('#lasVegasDialogTitle').innerText(), 'Hint');
+        assert.equal(await page.locator('dialog.obg-hint-dialog .obg-help-title').innerText(), 'Hint');
         await page.keyboard.press('Escape');
         await page.locator('#lasVegasHintBtn').focus();
         await page.keyboard.press('Enter');
-        assert.equal(await page.locator('#lasVegasDialog').evaluate(node => node.open), true, 'keyboard opens Hint');
+        assert.equal(await page.locator('dialog.obg-hint-dialog').evaluate(node => node.open), true, 'keyboard opens Hint');
         await page.mouse.click(2, 2);
-        assert.equal(await page.locator('#lasVegasDialog').evaluate(node => node.open), false, 'Hint backdrop closes');
+        assert.equal(await page.locator('dialog.obg-hint-dialog').evaluate(node => node.open), false, 'Hint backdrop closes');
         await page.locator('#lasVegasHintBtn').click();
         await page.evaluate(() => showLasVegasHeaderActions(false));
-        assert.equal(await page.locator('#lasVegasDialog').evaluate(node => node.open), false, 'leaving closes Hint');
+        assert.equal(await page.locator('dialog.obg-hint-dialog').evaluate(node => node.open), false, 'leaving closes Hint');
         await render(page, 'playing');
         const beforePending = await page.evaluate(() => vegasActions.length);
         await page.locator('[data-lv-action="royale_pass"]').click();
         await page.locator('#lasVegasHintBtn').click();
-        assert.match(await page.locator('.lv-hint-summary').innerText(), /服务器确认/);
+        assert.match(await page.locator('dialog.obg-hint-dialog .lv-hint-summary').innerText(), /服务器确认/);
         assert.equal(await page.evaluate(() => vegasActions.length), beforePending + 1);
         await page.keyboard.press('Escape');
         await render(page, 'income_breakdown');
@@ -371,16 +372,16 @@ async function checkEarnings(page, key) {
             await touchPage.setViewportSize({width, height: 844});
             await render(touchPage, 'black_split');
             await touchPage.locator('#lasVegasHintBtn').tap();
-            assert.equal(await touchPage.locator('.lv-dialog-hint').isVisible(), true);
+            assert.equal(await touchPage.locator('dialog.obg-hint-dialog').isVisible(), true);
             const touchBefore = await touchPage.evaluate(() => vegasActions.length);
-            await touchPage.locator('.lv-hint-more > summary').tap();
+            await touchPage.locator('dialog.obg-hint-dialog .lv-hint-more > summary').tap();
             const session = await mobile.newCDPSession(touchPage);
-            const area = await touchPage.locator('#lasVegasDialogBody').boundingBox();
+            const area = await touchPage.locator('dialog.obg-hint-dialog .obg-help-body').boundingBox();
             await session.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: area.x + area.width / 2, y: area.y + area.height - 35}]});
             await session.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: area.x + area.width / 2, y: area.y + 35}]});
             await session.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
             assert.equal(await touchPage.evaluate(() => vegasActions.length), touchBefore, 'scrolling Hint never acts');
-            await touchPage.locator('#lasVegasDialogClose').tap();
+            await touchPage.locator('dialog.obg-hint-dialog .obg-help-close').tap();
             await touchPage.waitForFunction(() => document.getElementById('lasVegasHintBtn').getAttribute('aria-expanded') === 'false');
             assert.equal(await touchPage.locator('#lasVegasHintBtn').getAttribute('aria-expanded'), 'false');
             await render(touchPage, 'income_breakdown');

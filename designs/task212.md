@@ -105,3 +105,26 @@
 ### 合规范围与限制
 
 本次 Hint 的布局、交互、按需加载和文档已按 `DEV_GUIDE.md` 的相关要求实现并完成专项验收。由于通用懒加载检查仍存在上述旧断言失败，**不声称全部检查或全仓验收通过**。未实测实体 iOS / Android / Windows、屏幕阅读器或长期真人对局；保留既有 Original garden set 组件差异。无需额外模型、网络推理或商业素材。
+
+## 2026-12-09：Hint 迁移到共享对话框
+
+### 改动
+
+- Hint 改用 `window.obgCreateHint`（设计见 `designs/task226.md`）。删除 `flower_fields.html` 里的 `<dialog id="flowerFieldsHintDialog">` 与 `data-flower-fields-hint-lang` 按钮，Hint 按钮上失效的 `aria-controls` 改为 `aria-haspopup="dialog"`；脚本不再创建或关闭对话框、切换语言、处理 Escape、遮罩和 `aria-expanded`，删除只用于重绘 Hint 的 `obg:help-lang` 监听。
+- `onOpen` 退出 Explain、关闭 Help、隐藏 tooltip 并临时收起结算窗；`render(lang)` 把 `lang` 传给 `flowerFieldsHints.build(view, lang, …)`（缓存键含语言）；局面、断线状态变化时调用 `refresh()`，新结算到达时 `close()`。
+- 建议序号原本中英都显示英文 `Priority N`，现按语言显示 `优先级 N` / `Priority N`；其余文案沿用建议模块已有的双语内容。
+- Explain 的 bypass 选择器里 `#flowerFieldsHintDialog` 改为 `.obg-hint-dialog`；`flower_fields.css` 删除 `.flower-fields-hint`、`.flower-fields-hint-buttons`、`.flower-fields-hint-body` 等外壳样式，保留 `.flower-fields-hint-*` 正文样式。
+
+### 验证
+
+- `node tmp/hint_check.cjs flower_fields 2`：42/42 通过（320／390／1024／1440px）。
+- `node --test tests/flower_fields_hints.cjs`：10 项通过。
+- `tests/flower_fields.browser.cjs`（选择器与序号断言已同步到共享对话框）：通过。
+
+## 2026-12-09：Hint 文案精简
+
+- 按 `tmp/hint_concise_brief.md` 只改文案：每条建议一句“现在做什么”加至多一句理由（理由仍只一条），去掉“启发式／不保证最优”等内部措辞、规则复述和叠加数字，局势摘要不超过三短行；中英分别改写，不改建议逻辑、顺序、显示的数据结构和 HTML／CSS。
+- 序号徽标只显示数字，不再显示“优先级 N／Priority N”。
+- 浏览器回归曾失败：精简时删掉了局势摘要里的玩家名，而名字是显示的数据（测试用它确认建议针对自己的花园）。已恢复为 `Season 1/3 · <名字> · 5 bees · 1 point`／`第 1/3 季 · <名字> · 储备 5 蜂 · 1 分`，并顺手修正单复数。
+- 共享对话框在 `close` 事件里才复位 `aria-expanded` 并归还焦点，`tests/flower_fields.browser.cjs` 先等 `close` 再做原有严格断言，没有放宽；Help 相关的未限定选择器已限定到 `[data-obg-help-game="flower_fields"]`。
+- 修改文件：`static/games/flower_fields_hints.js`、`static/games/flower_fields.js`、`tests/flower_fields_hints.cjs`、`tests/flower_fields.browser.cjs`、本文件。

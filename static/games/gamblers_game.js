@@ -547,41 +547,26 @@
     renderFinal();
     renderLog();
     explain.refresh();
-    renderHint();
+    hintWidget.refresh();
   }
 
-  function renderHint() {
-    const dialog = byId("HintDialog");
-    if (!dialog || !dialog.open) return;
-    const hint = typeof window.getGamblersGameHints === "function" ? window.getGamblersGameHints(view, lang()) : null;
-    if (!hint) return;
-    const body = byId("HintBody");
-    const scroll = body.scrollTop;
-    const expanded = body.querySelector("details")?.open;
-    const item = (advice) => `<li value="${advice.priority}"><h3>${text("优先级", "Priority")} ${advice.priority} · ${escapeHtml(advice.title)}</h3>${advice.reasons.map((reason) => `<p>${escapeHtml(reason)}</p>`).join("")}</li>`;
-    body.innerHTML = `<p class="gg-hint-summary">${escapeHtml(hint.summary)}</p>${hint.situation ? `<p class="gg-hint-situation">${escapeHtml(hint.situation)}</p>` : ""}`
-      + `<ol class="gg-hint-list">${hint.items.slice(0, 3).map(item).join("")}</ol>`
-      + (hint.items.length > 3 ? `<details class="gg-hint-more" ${expanded ? "open" : ""}><summary>${text("其他合法选择", "Other legal choices")} (${hint.items.length - 3})</summary><ol class="gg-hint-list">${hint.items.slice(3).map(item).join("")}</ol></details>` : "")
-      + hint.notes.map((note) => `<p class="gg-hint-note">${escapeHtml(note)}</p>`).join("");
-    body.lang = lang() === "en" ? "en" : "zh-CN";
-    body.scrollTop = scroll;
-  }
-
-  function openHint() {
-    explain.exit();
-    help.close();
-    hideTooltip();
-    const dialog = byId("HintDialog");
-    if (!dialog.open) dialog.showModal();
-    byId("HintBtn").setAttribute("aria-expanded", "true");
-    renderHint();
-  }
-
-  function closeHint() {
-    const dialog = byId("HintDialog");
-    if (dialog && dialog.open) dialog.close();
-    byId("HintBtn")?.setAttribute("aria-expanded", "false");
-  }
+  const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+    gameId: GAME_ID,
+    button: byId("HintBtn"),
+    className: "gg-hint-dialog",
+    onOpen: () => { explain.exit(); help.close(); hideTooltip(); },
+    render: (language) => {
+      const english = language === "en";
+      const hint = typeof window.getGamblersGameHints === "function" ? window.getGamblersGameHints(view, language) : null;
+      if (!hint) return "";
+      const item = (advice) => `<li value="${advice.priority}"><h3>${escapeHtml(advice.title)}</h3>${advice.reasons.map((reason) => `<p>${escapeHtml(reason)}</p>`).join("")}</li>`;
+      const situation = hint.situation ? `<p class="gg-hint-situation">${escapeHtml(hint.situation).replace(/\n/g, "<br>")}</p>` : "";
+      return `<p class="gg-hint-summary">${escapeHtml(hint.summary)}</p>${situation}`
+        + `<ol class="gg-hint-list">${hint.items.slice(0, 3).map(item).join("")}</ol>`
+        + (hint.items.length > 3 ? `<details class="gg-hint-more"><summary>${english ? "Other legal choices" : "其他合法选择"} (${hint.items.length - 3})</summary><ol class="gg-hint-list">${hint.items.slice(3).map(item).join("")}</ol></details>` : "")
+        + hint.notes.map((note) => `<p class="gg-hint-note">${escapeHtml(note)}</p>`).join("");
+    },
+  }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
 
   function init() {
     const panel = byId("Panel");
@@ -595,31 +580,19 @@
         explanations: explanations,
         button: byId("ExplainBtn"),
         root: () => panel,
-        bypass: ["#gamblersGameHintBtn", "#gamblersGameHintDialog", "#gamblersGameHelpBtn", "#gamblersGameExplainBtn"]
+        bypass: ["#gamblersGameHintBtn", ".obg-hint-dialog", "#gamblersGameHelpBtn", "#gamblersGameExplainBtn"]
       });
     }
-    byId("HintBtn")?.addEventListener("click", openHint);
-    byId("HintClose")?.addEventListener("click", closeHint);
-    byId("HintDialog")?.addEventListener("cancel", (event) => { event.preventDefault(); closeHint(); });
-    byId("HintDialog")?.addEventListener("close", () => byId("HintBtn")?.setAttribute("aria-expanded", "false"));
-    byId("HintDialog")?.addEventListener("click", (event) => {
-      const language = event.target.closest("[data-gg-hint-lang]");
-      if (language && typeof window.obgHelpSetLang === "function") window.obgHelpSetLang(language.dataset.ggHintLang);
-      if (event.target === byId("HintDialog")) {
-        const bounds = byId("HintDialog").getBoundingClientRect();
-        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeHint();
-      }
-    });
-    document.addEventListener("obg:help-lang", renderHint);
-    byId("HelpBtn")?.addEventListener("click", () => { closeHint(); explain.exit(); hideTooltip(); help.open(); });
-    byId("ExplainBtn")?.addEventListener("click", () => { closeHint(); hideTooltip(); explain.toggle(); });
+    byId("HintBtn")?.addEventListener("click", () => hintWidget.open());
+    byId("HelpBtn")?.addEventListener("click", () => { hintWidget.close(); explain.exit(); hideTooltip(); help.open(); });
+    byId("ExplainBtn")?.addEventListener("click", () => { hintWidget.close(); hideTooltip(); explain.toggle(); });
 
     panel.addEventListener("pointerdown", (event) => { gesture = { id: event.pointerId, x: event.clientX, y: event.clientY }; suppressClick = false; });
     panel.addEventListener("pointermove", (event) => { if (gesture && gesture.id === event.pointerId && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 10) suppressClick = true; });
     document.addEventListener("pointerup", () => { gesture = null; });
     document.addEventListener("pointercancel", () => { gesture = null; suppressClick = true; });
     panel.addEventListener("click", (event) => {
-      if (event.target.closest("#gamblersGameHintDialog")) return;
+      if (event.target.closest(".obg-hint-dialog")) return;
       if (suppressClick) { event.preventDefault(); event.stopImmediatePropagation(); suppressClick = false; return; }
       if (explain.isActive()) return;
       const passive = event.target.closest("[data-gg-tip]");
@@ -632,7 +605,7 @@
     window.addEventListener("scroll", hideTooltip, true);
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
-      if (byId("HintDialog")?.open) { closeHint(); return; }
+      if (hintWidget.isOpen()) return;
       hideTooltip();
       if (selection.length) { selection = []; renderMarket(); renderActions(); }
     });
@@ -641,7 +614,7 @@
     window.renderGamblersGameState = (data) => {
       if (data?.game_type !== GAME_ID || !data.view) return;
       if (typeof currentRoomState !== "undefined" && currentRoomState?.room_id && data.room_id && currentRoomState.room_id !== data.room_id) return;
-      if (activeRoom !== data.room_id) closeHint();
+      if (activeRoom !== data.room_id) hintWidget.close();
       activeRoom = data.room_id;
       clearTimeout(requestTimer);
       inFlight = false;
@@ -658,7 +631,7 @@
         view = null;
         selection = [];
         doubleOpen = false;
-        closeHint();
+        hintWidget.close();
         explain.exit();
         help.close();
         hideTooltip();
@@ -675,7 +648,7 @@
           selection = [];
           inFlight = false;
           clearTimeout(requestTimer);
-          closeHint();
+          hintWidget.close();
           byId("Lobby")?.classList.remove("hidden");
           byId("Table")?.classList.add("hidden");
         }

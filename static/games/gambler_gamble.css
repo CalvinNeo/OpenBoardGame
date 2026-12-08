@@ -69,9 +69,9 @@
     min-width: 0;
     font-variant-numeric: tabular-nums;
 }
-.gambler-gamble-panel *, .gg-dialog * { box-sizing: border-box; min-width: 0; }
-.gambler-gamble-panel h3, .gg-dialog h2, .gg-dialog h3 { margin: 0; font-size: 13px; font-weight: 600; }
-.gambler-gamble-panel button, .gg-dialog button {
+.gambler-gamble-panel * { box-sizing: border-box; min-width: 0; }
+.gambler-gamble-panel h3 { margin: 0; font-size: 13px; font-weight: 600; }
+.gambler-gamble-panel button {
     margin: 0;
     min-height: 44px;
     padding: 8px 12px;
@@ -86,7 +86,7 @@
     touch-action: manipulation;
 }
 .gambler-gamble-panel button:disabled { opacity: .5; cursor: default; }
-.gambler-gamble-panel :focus-visible, .gg-dialog :focus-visible { outline: 3px solid #3f8f68; outline-offset: 2px; }
+.gambler-gamble-panel :focus-visible { outline: 3px solid #3f8f68; outline-offset: 2px; }
 .gg-statusbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
 .gg-status { flex: 1; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 .gambler-gamble-panel.is-your-turn .gg-status { color: var(--gg-red); }
@@ -224,26 +224,9 @@
     overflow-wrap: anywhere;
     pointer-events: none;
 }
-.gg-dialog {
-    width: min(560px, calc(100vw - 24px));
-    max-height: calc(100dvh - 32px);
-    padding: 16px;
-    color: #23301f;
-    background: #fdfcf6;
-    border: 1px solid #d5dac6;
-    border-radius: 14px;
-    overflow-y: auto;
-}
-.gg-dialog::backdrop { background: #18251ed0; }
-.gg-dialog-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.gg-dialog-head h2 { flex: 1; font-size: 16px; }
-.gg-dialog-lang { display: flex; gap: 4px; }
-.gg-dialog-lang button { min-height: 34px; padding: 4px 9px; }
-.gg-dialog-lang button[aria-pressed="true"] { background: #23301f; color: #fff; }
-.gg-dialog-head > button { min-height: 34px; padding: 4px 10px; }
 .gg-hint-list { margin: 0; padding: 0 0 0 18px; display: grid; gap: 8px; }
 .gg-hint-item h3 { font-size: 13px; margin-bottom: 2px; }
-.gg-hint-item ul { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.5; color: #3d4a38; }
+.gg-hint-item ul { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.5; color: #b9c6d6; }
 @container gambler-gamble (max-width: 560px) {
     .gambler-gamble-panel { gap: 8px; }
     .gg-row-label { flex-basis: 72px; font-size: 10px; }
@@ -266,7 +249,6 @@
 }
 @media (max-width: 480px) {
     .game-panel[data-game-theme="gambler_gamble"] { padding: 10px; }
-    .gg-dialog { padding: 14px; }
 }
 @media (hover: hover) {
     .gg-card.is-selectable:hover { border-color: var(--gg-green); }

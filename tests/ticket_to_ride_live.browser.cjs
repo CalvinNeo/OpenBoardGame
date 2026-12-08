@@ -97,8 +97,8 @@ async function waitRoomIdle(page) {
     assert.equal(await page.evaluate(() => currentRoomState.game_config.map), mapId);
     assert.equal(await page.locator('#ticketToRideConfigBox').isVisible(), false);
     await page.locator('#ticketToRideHintBtn').click();
-    await page.waitForSelector('#ticketToRideHintDialog[open]');
-    assert.equal(await page.locator('#ticketToRideHintBody .ttr-hint-item').getAttribute('data-hint-type'), 'keep_tickets');
+    await page.waitForSelector('dialog.obg-hint-dialog[open]');
+    assert.equal(await page.locator('dialog.obg-hint-dialog .ttr-hint-item').getAttribute('data-hint-type'), 'keep_tickets');
     const revisionBeforeHint = await page.evaluate(() => currentTicketToRideView.revision);
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => currentTicketToRideView.revision), revisionBeforeHint, 'Hint never submits an action');
@@ -222,8 +222,8 @@ async function waitRoomIdle(page) {
     assert.equal(await page.evaluate(() => currentTicketToRideView.map_id), mapId);
     assert.equal(await page.locator('#ticketToRideConfigBox').isVisible(), false);
     await page.locator('#ticketToRideHintBtn').click();
-    await page.waitForSelector('#ticketToRideHintDialog[open]');
-    assert.equal(await page.locator('#ticketToRideHintBody .ttr-hint-item').count(), 0);
+    await page.waitForSelector('dialog.obg-hint-dialog[open]');
+    assert.equal(await page.locator('dialog.obg-hint-dialog .ttr-hint-item').count(), 0);
     await page.keyboard.press('Escape');
     console.log(`ticket_to_ride ${mapId} live game finished in ${steps} human turns`);
   } finally {

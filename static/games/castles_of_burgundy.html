@@ -1,5 +1,5 @@
 <template data-game-target="burgundyHeaderActions" data-game-mode="contents">
-  <button id="burgundyHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-controls="burgundyHintDialog" aria-expanded="false" data-burgundy-explain="hint">Hint</button>
+  <button id="burgundyHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false" data-burgundy-explain="hint">Hint</button>
   <button id="burgundyHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
   <button id="burgundyExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
 </template>
@@ -7,8 +7,4 @@
   <div id="burgundyPhase" data-burgundy-explain="phase"></div>
   <div id="burgundyContent"></div>
   <div id="burgundyTooltip" class="burgundy-tooltip" role="tooltip" hidden></div>
-  <dialog id="burgundyHintDialog" class="burgundy-hint-dialog" aria-labelledby="burgundyHintTitle">
-    <header><h2 id="burgundyHintTitle">Hint</h2><div class="burgundy-hint-tools"><button type="button" data-burgundy-hint-lang="zh">中文</button><button type="button" data-burgundy-hint-lang="en">EN</button><button id="burgundyHintCloseBtn" type="button">Close</button></div></header>
-    <div id="burgundyHintBody" class="burgundy-hint-body"></div>
-  </dialog>
 </template>

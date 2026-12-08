@@ -433,6 +433,52 @@ body.guandan-explain-mode button.has-explanation:hover {
   outline-style: solid;
 }
 
+.obg-hint-dialog .guandan-hint-summary {
+  font-weight: 650;
+}
+
+.obg-hint-dialog .guandan-hint-list {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.obg-hint-dialog .guandan-hint-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #2f3a4d;
+  border-radius: 8px;
+}
+
+.obg-hint-dialog .guandan-hint-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.obg-hint-dialog .guandan-hint-cards {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.obg-hint-dialog .guandan-hint-select {
+  min-height: 34px;
+  padding: 6px 14px;
+}
+
+.obg-hint-dialog .guandan-hint-note {
+  font-size: 12px;
+  color: #b9c6d8;
+}
+
 .guandan-help-modal {
   max-width: 700px;
 }
@@ -1255,7 +1301,7 @@ body.guandan-explain-mode button.has-explanation:hover {
 
   #guandanPanel .guandan-hand-tools {
     display: grid;
-    grid-template-columns: auto auto minmax(70px, 1fr);
+    grid-template-columns: auto minmax(70px, 1fr);
     gap: 3px;
   }
 

@@ -77,7 +77,7 @@ async function layout(page, label) {
       if (node.clientWidth && node.scrollWidth > node.clientWidth + 2
           && !['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowX)) bad.push(`overflow: ${node.className} ${node.scrollWidth}/${node.clientWidth}`);
     }
-    for (const selector of ['.cc-layout', '.cc-card', '.cc-card-top', '.cc-shields', '.cc-resources', '.cc-market-cards', '.cc-board', '.cc-players', '.cc-board-heading', '.cc-market-tools', '.cc-review > header', '.cc-review > footer', '.cc-score-row', '.cc-hint > header', '.cc-hint-controls']) {
+    for (const selector of ['.cc-layout', '.cc-card', '.cc-card-top', '.cc-shields', '.cc-resources', '.cc-market-cards', '.cc-board', '.cc-players', '.cc-board-heading', '.cc-market-tools', '.cc-review > header', '.cc-review > footer', '.cc-score-row', '.obg-help-head']) {
       for (const container of document.querySelectorAll(selector)) {
         if (!visible(container)) continue;
         const boxes = [...container.children].filter(visible).map(node => node.getBoundingClientRect());
@@ -130,7 +130,7 @@ async function startRoom(browser, errors) {
   await host.page.waitForFunction(() => roomSessionReady && isGameAssetsLoaded('castle_combo'));
   await host.page.evaluate(() => { closeSettingsModal(); setRoomControlsCollapsed(true); });
   await host.page.locator('#castleComboHintBtn').click();
-  assert.match(await host.page.locator('#castleComboHintBody').innerText(), /Start/);
+  assert.match(await host.page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /Start/);
   await host.page.keyboard.press('Escape');
   const roomId = await host.page.evaluate(() => currentRoomState.room_id);
   const guest = await client(1440, 'Benedict of the Green Valley');
@@ -159,13 +159,13 @@ async function startRoom(browser, errors) {
     await page.locator(`[data-cc-location="${messenger}"] [data-cc-card]`).first().click();
     await page.locator('[data-cc-slot="0,0"]').click();
     await page.locator('#castleComboHintBtn').click();
-    await page.locator('#castleComboHint .cc-hint-item').first().waitFor();
+    await page.locator('dialog.obg-hint-dialog .cc-hint-item').first().waitFor();
     assert.equal(await page.evaluate(() => JSON.stringify(lastGameStatePayload)), beforeHint, 'Hint does not advance or change the game');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('[data-cc-preview]').count(), 1, 'Closing Hint preserves the local placement preview');
     await page.keyboard.press('Escape');
     await guestPage.locator('#castleComboHintBtn').click();
-    await guestPage.locator('#castleComboHint .cc-hint-item').first().waitFor();
+    await guestPage.locator('dialog.obg-hint-dialog .cc-hint-item').first().waitFor();
     assert.match(await guestPage.locator('.cc-hint-summary').innerText(), /还不能招募|cannot recruit/);
     for (let turn = 0; turn < 2; turn += 1) {
       const view = await page.evaluate(() => lastGameStatePayload.view);
@@ -253,13 +253,13 @@ async function startRoom(browser, errors) {
         const request = await lastHintRequest(page);
         await deliverHint(page, request, fixtures.hints[fixture]);
         for (const language of ['zh', 'en']) {
-          await page.locator(`[data-cc-hint-lang="${language}"]`).click();
+          await page.locator(`dialog.obg-hint-dialog [data-obg-help-lang="${language}"]`).click();
           assert.match(await page.locator('.cc-hint-summary').innerText(), new RegExp(language === 'zh' ? '[\\u4e00-\\u9fff]' : '[A-Za-z]'));
           await layout(page, `hint-${fixture}-${language}-${width}`);
           if (fixture === 'initial' && language === 'zh') await page.screenshot({ path: `${output}/hint-${width}.png`, fullPage: true });
         }
         await page.keyboard.press('Escape');
-        assert.equal(await page.locator('#castleComboHint').isVisible(), false);
+        assert.equal(await page.locator('dialog.obg-hint-dialog').isVisible(), false);
       }
     }
 
@@ -284,24 +284,24 @@ async function startRoom(browser, errors) {
     assert.notEqual(retryRequest.request_id, staleRequest.request_id);
     await deliverHint(page, retryRequest, { ...fixtures.hints.initial, step: 501 });
     assert.equal(await page.locator('.cc-hint-summary').count(), 1);
-    await page.locator('#castleComboHintClose').click();
+    await page.locator('dialog.obg-hint-dialog .obg-help-close').click();
     await page.locator('#castleComboHintBtn').click();
     const cancelledRequest = await lastHintRequest(page);
     await page.keyboard.press('Escape');
     await deliverHint(page, cancelledRequest, { ...fixtures.hints.initial, step: 501 });
-    assert.equal(await page.locator('#castleComboHint').isVisible(), false, 'A response cannot reopen a closed Hint');
+    assert.equal(await page.locator('dialog.obg-hint-dialog').isVisible(), false, 'A response cannot reopen a closed Hint');
     await page.locator('#castleComboExplainBtn').click();
     await page.locator('#castleComboHintBtn').click();
     await deliverHint(page, await lastHintRequest(page), { ...fixtures.hints.initial, step: 501 });
-    assert.equal(await page.locator('#castleComboHint').isVisible(), true, 'Hint remains accessible from Explain mode');
+    assert.equal(await page.locator('dialog.obg-hint-dialog').isVisible(), true, 'Hint remains accessible from Explain mode');
     await page.evaluate(() => showCastleComboHeaderActions(false));
-    assert.equal(await page.locator('#castleComboHint').isVisible(), false, 'Hiding the game closes Hint');
+    assert.equal(await page.locator('dialog.obg-hint-dialog').isVisible(), false, 'Hiding the game closes Hint');
     await page.evaluate(() => showCastleComboHeaderActions(true));
     await page.locator('#castleComboHintBtn').click();
     const resetRequest = await lastHintRequest(page);
     await page.evaluate(() => clearCastleComboState());
     await deliverHint(page, resetRequest, { ...fixtures.hints.initial, step: 501 });
-    assert.equal(await page.locator('#castleComboHint').isVisible(), false, 'Reset discards pending advice');
+    assert.equal(await page.locator('dialog.obg-hint-dialog').isVisible(), false, 'Reset discards pending advice');
     await show(page, fixtures.initial);
     await page.evaluate(() => { castleComboCaptured.length = 0; });
 
@@ -339,11 +339,11 @@ async function startRoom(browser, errors) {
     await page.locator('#castleComboHintBtn').click();
     await deliverHint(page, await lastHintRequest(page), fixtures.hints.initial);
     for (const language of ['zh', 'en']) {
-      await page.locator(`[data-cc-hint-lang="${language}"]`).click();
-      const headerBefore = await page.locator('#castleComboHint > header').boundingBox();
-      await page.locator('#castleComboHintBody').evaluate(node => { node.scrollTop = node.scrollHeight; });
-      assert.deepEqual(await page.locator('#castleComboHint > header').boundingBox(), headerBefore, 'Hint controls stay fixed while advice scrolls');
-      assert.equal(await page.locator('#castleComboHintClose').evaluate(node => {
+      await page.locator(`dialog.obg-hint-dialog [data-obg-help-lang="${language}"]`).click();
+      const headerBefore = await page.locator('dialog.obg-hint-dialog .obg-help-head').boundingBox();
+      await page.locator('dialog.obg-hint-dialog .obg-help-body').evaluate(node => { node.scrollTop = node.scrollHeight; });
+      assert.deepEqual(await page.locator('dialog.obg-hint-dialog .obg-help-head').boundingBox(), headerBefore, 'Hint controls stay fixed while advice scrolls');
+      assert.equal(await page.locator('dialog.obg-hint-dialog .obg-help-close').evaluate(node => {
         const box = node.getBoundingClientRect();
         return box.top >= 0 && box.bottom <= innerHeight;
       }), true, 'Short screens keep Close reachable');

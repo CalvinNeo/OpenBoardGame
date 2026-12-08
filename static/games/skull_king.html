@@ -3,7 +3,7 @@
   <div class="skull-king-config"><label for="skullKingSchedule">Voyage</label><select id="skullKingSchedule"><option value="standard">Standard · 10 rounds</option><option value="quick">Quick · 5 rounds × 5 cards</option></select></div>
 </template>
 <template data-game-target="skullKingHeaderActions" data-game-mode="contents">
-  <button id="skullKingHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-controls="skullKingHintDialog" aria-expanded="false">Hint</button>
+  <button id="skullKingHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false">Hint</button>
   <button id="skullKingHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
   <button id="skullKingExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
 </template>
@@ -29,10 +29,4 @@
   </div>
   <div class="skull-king-history"><details><summary>Trick history</summary><ol id="skullKingHistory"></ol></details><details><summary>Score history</summary><div id="skullKingScoreHistory"></div></details></div>
   <div id="skullKingTooltip" class="skull-king-tooltip hidden" role="tooltip"></div>
-</template>
-<template data-game-target="skullKingDialog" data-game-mode="replace">
-  <dialog id="skullKingHintDialog" class="skull-king-hint-dialog" aria-labelledby="skullKingHintTitle">
-    <header class="skull-king-hint-heading"><h2 id="skullKingHintTitle">Hint</h2><div class="skull-king-hint-controls" role="group" aria-label="Hint controls"><button type="button" data-sk-hint-lang="zh" aria-pressed="true">中文</button><button type="button" data-sk-hint-lang="en" aria-pressed="false">EN</button><button id="skullKingHintClose" type="button" autofocus>Close</button></div></header>
-    <div id="skullKingHintBody" class="skull-king-hint-body" tabindex="0" aria-live="polite"></div>
-  </dialog>
 </template>

@@ -140,7 +140,7 @@ async function mockHints(page) {
 async function hint(page, key, trigger = '#acquireHintBtn') {
   await render(page, key);
   await page.locator(trigger).click();
-  await page.waitForFunction(() => !document.getElementById('acquireHintBody').textContent.match(/Evaluating|正在评估/));
+  await page.waitForFunction(() => !document.querySelector('dialog.obg-hint-dialog .obg-help-body').textContent.match(/Evaluating|正在评估/));
 }
 
 async function bounds(page, label) {
@@ -207,6 +207,21 @@ async function swipe(page, locator) {
   await session.detach();
 }
 
+// The shared Hint widget resets aria-expanded and returns focus from the
+// dialog's close event, which the browser fires as a queued task after the
+// dialog has closed. Arm a listener first, then wait for that event before
+// reading the button.
+async function armHintClosed(page) {
+  await page.evaluate(() => {
+    window.obgTestHintClosed = new Promise(resolve => {
+      const dialog = document.querySelector('dialog.obg-hint-dialog');
+      if (!dialog || !dialog.open) { resolve(false); return; }
+      dialog.addEventListener('close', () => resolve(true), { once: true });
+    });
+  });
+}
+const hintClosed = page => page.evaluate(() => window.obgTestHintClosed);
+
 (async () => {
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', headless: true });
   const errors = [];
@@ -270,22 +285,22 @@ async function swipe(page, locator) {
         const trigger = ['founding', 'survivor_tie', 'defunct_tie', 'merger', 'next_holder'].includes(key) ? '#acquireDecisionHintBtn' : '#acquireHintBtn';
         await hint(page, key, trigger);
         await bounds(page, `${width}px ${key} Hint`);
-        const hintDialog = page.locator('#acquireHintDialog');
-        await hintDialog.locator('[data-acquire-hint-lang="en"]').click();
+        const hintDialog = page.locator('dialog.obg-hint-dialog');
+        await hintDialog.locator('[data-obg-help-lang="en"]').click();
         const items = page.locator('.acquire-hint-item');
         assert.equal(await items.count(), fixtures.hints[key].items.length, `${key} has prioritized choices`);
         if (await items.count()) {
           assert.equal(await items.first().locator('.acquire-hint-priority').textContent(), '1');
           assert.ok(await items.first().locator('p').count(), 'Advice includes reasons');
         }
-        const headerTop = await hintDialog.locator('.acquire-hint-header').evaluate(node => node.getBoundingClientRect().top);
-        await page.locator('#acquireHintBody').evaluate(node => { node.scrollTop = 10000; });
-        assert.equal(await hintDialog.locator('.acquire-hint-header').evaluate(node => node.getBoundingClientRect().top), headerTop, 'Hint header remains fixed');
-        await hintDialog.locator('[data-acquire-hint-lang="zh"]').click();
+        const headerTop = await hintDialog.locator('.obg-help-head').evaluate(node => node.getBoundingClientRect().top);
+        await page.locator('dialog.obg-hint-dialog .obg-help-body').evaluate(node => { node.scrollTop = 10000; });
+        assert.equal(await hintDialog.locator('.obg-help-head').evaluate(node => node.getBoundingClientRect().top), headerTop, 'Hint header remains fixed');
+        await hintDialog.locator('[data-obg-help-lang="zh"]').click();
         await bounds(page, `${width}px ${key} Chinese Hint`);
         assert.equal((await actions(page)).length, 0, 'Reading Hint never plays');
         if (['normal', 'merger'].includes(key)) {
-          await page.locator('#acquireHintBody').evaluate(node => { node.scrollTop = 0; });
+          await page.locator('dialog.obg-hint-dialog .obg-help-body').evaluate(node => { node.scrollTop = 0; });
           await page.screenshot({ path: `${output}/hint-${key}-${width}.png`, fullPage: true });
         }
         await page.keyboard.press('Escape');
@@ -395,7 +410,7 @@ print(json.dumps({'error': error, 'worldwide': state['players']['person0']['stoc
     await render(page, 'buy');
     await page.evaluate(() => localStorage.setItem('obgHelpLang', 'en'));
     await page.locator('#acquireHelpBtn').click();
-    await page.locator('[data-obg-help-lang="en"]').click();
+    await page.locator('[data-obg-help-game="acquire"][open] [data-obg-help-lang="en"]').click();
     await page.keyboard.press('Escape');
     await page.locator('#acquireExplainBtn').click();
     const inactive = page.locator('[data-chain-id="sackson"] [data-acquire-buy="plus"]');
@@ -442,7 +457,7 @@ print(json.dumps({'error': error, 'worldwide': state['players']['person0']['stoc
     await render(page, 'normal');
     await page.locator('#acquireBoard [data-acquire-tile="3B"]').click();
     await page.locator('#acquireHintBtn').click();
-    await page.locator('#acquireHintCloseBtn').click();
+    await page.locator('dialog.obg-hint-dialog .obg-help-close').click();
     assert.equal(await page.locator('#acquireTileConfirm').isVisible(), true, 'Hint preserves selected tile');
     await page.keyboard.press('Escape');
     await render(page, 'merger');
@@ -461,15 +476,17 @@ print(json.dumps({'error': error, 'worldwide': state['players']['person0']['stoc
       renderAcquireGameState({ view: next });
       acquireQAHintReplies.shift()();
     }, { next: views.low_cash, model: fixtures.hints.low_cash });
-    assert.match(await page.locator('#acquireHintBody').textContent(), /正在评估|Evaluating/, 'Late old-position reply is ignored');
+    assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').textContent(), /正在评估|Evaluating/, 'Late old-position reply is ignored');
     await page.evaluate(() => { acquireQAHintReplies.shift()(); window.acquireQAHoldHints = false; });
     assert.match(await page.locator('.acquire-hint-item h3').first().textContent(), /跳过买股|Skip buying/, 'Hint updates to new position');
-    await page.locator('#acquireHintCloseBtn').click();
+    await armHintClosed(page);
+    await page.locator('dialog.obg-hint-dialog .obg-help-close').click();
+    assert.equal(await hintClosed(page), true, 'Close closes the Hint dialog');
     assert.equal(await page.locator('#acquireHintBtn').getAttribute('aria-expanded'), 'false');
     await render(page, 'normal');
     await page.evaluate(() => { acquireQAHintModel = { ok: false, error: 'QA temporary hint error' }; });
     await page.locator('#acquireHintBtn').click();
-    assert.match(await page.locator('#acquireHintBody').textContent(), /QA temporary hint error/);
+    assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').textContent(), /QA temporary hint error/);
     await page.evaluate(model => { acquireQAHintModel = model; }, fixtures.hints.normal);
     await page.locator('#acquireHintRetryBtn').click();
     assert.ok(await page.locator('.acquire-hint-item').count(), 'Retry restores recommendations');
@@ -534,7 +551,7 @@ print(json.dumps({'error': error, 'worldwide': state['players']['person0']['stoc
     await bounds(touch, '320px touch merger Hint');
     await swipe(touch, touch.locator('.acquire-hint-item').first());
     assert.equal((await actions(touch)).length, 0, 'Scrolling Hint never acts');
-    await touch.locator('#acquireHintCloseBtn').tap();
+    await touch.locator('dialog.obg-hint-dialog .obg-help-close').tap();
     assert.equal(await touch.locator('#acquireDecisionDialog').isVisible(), true, 'Closing Hint returns to merger');
     await touch.keyboard.press('Escape');
 
@@ -546,7 +563,7 @@ print(json.dumps({'error': error, 'worldwide': state['players']['person0']['stoc
     assert.equal(await page.locator('.obg-explain-dialog[open]').count(), 0, 'Changing games closes Acquire explanations');
     await hint(page, 'normal');
     await page.evaluate(() => { currentGameType = 'cabo'; showAcquireHeaderActions(false); });
-    assert.equal(await page.locator('#acquireHintDialog').isVisible(), false, 'Changing games closes Hint');
+    assert.equal(await page.locator('dialog.obg-hint-dialog').isVisible(), false, 'Changing games closes Hint');
     assert.deepEqual(errors, [], 'No browser errors');
     console.log(`Acquire UI passed: four widths, ranked bilingual Hint with stale-response and retry handling, stock allocation, Help, safe Explain, touch and tooltips. Screenshots: ${output}`);
   } finally {

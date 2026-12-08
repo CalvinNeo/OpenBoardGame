@@ -55,6 +55,11 @@ const widths = [320, 390, 1024, 1440];
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('#terraNovaModal').isVisible(), false);
     }
+    const helpDialog = page => page.locator('dialog[data-obg-help-game="terra_nova"]');
+    async function closeHelp(page) {
+        await page.keyboard.press('Escape');
+        await helpDialog(page).waitFor({state: 'hidden'});
+    }
     async function confirm(page, width, method) {
         await layout(page, width, 'choice');
         const list = page.locator('#terraNovaActions');
@@ -176,10 +181,26 @@ const widths = [320, 390, 1024, 1440];
         await host.waitForFunction(() => roomSessionReady && isGameAssetsLoaded('terra_nova'));
         await host.evaluate(() => setRoomControlsCollapsed(true));
         await host.locator('#terraNovaHelpBtn').click();
-        assert.equal(await host.locator('[data-tn-help-faction]').count(), 10, 'Lobby Help contains all ten factions before a game state exists');
-        assert.match(await host.locator('#terraNovaModalBody').textContent(), /1 级得 2 分.*2 级得 3 分.*3 级得 4 分/);
-        await closeModal(host);
-        completed.push('lobby Help contains complete faction and sailing rules');
+        const lobbyHelp = helpDialog(host);
+        await lobbyHelp.getByRole('tab', {name: '主要行动与建筑', exact: true}).click();
+        assert.match(await lobbyHelp.locator('.obg-help-body').textContent(), /1 级得 2 分.*2 级得 3 分.*3 级得 4 分/);
+        await lobbyHelp.getByRole('tab', {name: '种族、宫殿与收入', exact: true}).click();
+        assert.equal(await lobbyHelp.locator('[data-tn-help-faction]').count(), 10, 'Lobby Help shows all ten factions without a live state');
+        await lobbyHelp.locator('[data-obg-help-lang="en"]').click();
+        for (const [name, count, effect] of [
+            ['Towns and rewards (🏘️)', 4, /advance 1 level and score/],
+            ['Bonus tiles (🎁)', 8, /per level of shipping/],
+            ['Factions, palaces and income', 10, /Once per round, build a house.*any empty lake/],
+        ]) {
+            await lobbyHelp.getByRole('tab', {name, exact: true}).click();
+            assert.equal(await lobbyHelp.locator('.tn-help-card').count(), count, name);
+            const text = await lobbyHelp.locator('.obg-help-body').textContent();
+            assert.match(text, effect);
+            assert.doesNotMatch(text, /\p{Script=Han}/u, `${name} must not fall back to Chinese`);
+        }
+        await lobbyHelp.locator('[data-obg-help-lang="zh"]').click();
+        await closeHelp(host);
+        completed.push('bilingual lobby Help with ten factions, bonus tiles, town rewards and sailing');
         const room = await host.evaluate(() => roomId);
         for (let i = 1; i < 4; i++) {
             await pages[i].evaluate(({room, i}) => socket.emit('room:join', {room_id: room, name: `Explorer${i}LongName0123456789`}), {room, i});
@@ -196,12 +217,14 @@ const widths = [320, 390, 1024, 1440];
         completed.push('real four-player room, lazy loading, initial state and lobby rule-data consistency');
         const first = await actor();
         await first.locator('#terraNovaHelpBtn').click();
-        assert.equal(await first.locator('#terraNovaModal').isVisible(), true);
-        const help = await first.locator('#terraNovaModalBody').textContent();
-        for (const text of ['金币(💰)', '魔力(🟣)', '城镇', '终局', '十个种族', '奖励片完整效果']) assert.ok(help.includes(text), text);
+        const help = helpDialog(first);
+        await help.locator('[data-obg-help-lang="en"]').click();
+        await help.getByRole('tab', {name: 'Factions, palaces and income', exact: true}).click();
+        assert.equal(await help.locator('[data-tn-help-faction]').count(), Object.keys(publicView.factions).length);
+        assert.equal(await help.locator('.tn-income-table').count(), 2 * Object.keys(publicView.factions).length);
         for (const width of widths) {
             await first.setViewportSize({width, height: 900});
-            const spill = await first.locator('#terraNovaModalBody').evaluate(node => {
+            const spill = await help.locator('.obg-help-body').evaluate(node => {
                 const bounds = node.getBoundingClientRect();
                 return [...node.querySelectorAll('*')].filter(child => {
                     const r = child.getBoundingClientRect();
@@ -209,9 +232,9 @@ const widths = [320, 390, 1024, 1440];
                 }).map(child => ({tag: child.tagName, class: child.className}));
             });
             assert.deepEqual(spill, [], `Help including income tables fits at ${width}`);
-            await first.locator('#terraNovaModal').screenshot({path: `${output}/help-${width}.png`});
+            await help.screenshot({path: `${output}/help-${width}.png`});
         }
-        await closeModal(first);
+        await closeHelp(first);
         for (const [index, width] of widths.entries()) await confirm(first, width, ['blank', 'escape', 'button', 'button'][index]);
         completed.push('320/390/1024/1440 layout, Help, in-place confirmation, cancel and list position');
         // First faction selection creates disabled cards for the next player.
@@ -358,8 +381,10 @@ const widths = [320, 390, 1024, 1440];
         assert.equal(await host.evaluate(() => document.body.classList.contains('terra-nova-needs-action')), false);
         await host.evaluate(() => setRoomControlsCollapsed(true));
         await host.locator('#terraNovaHelpBtn').click();
-        assert.equal(await host.locator('[data-tn-help-faction]').count(), 10);
-        await closeModal(host);
+        await helpDialog(host).locator('[data-obg-help-lang="zh"]').click();
+        await helpDialog(host).getByRole('tab', {name: '种族、宫殿与收入', exact: true}).click();
+        assert.equal(await helpDialog(host).locator('[data-tn-help-faction]').count(), 10);
+        await closeHelp(host);
         completed.push('touch scrolling in Explain, pinch/cancel/keyboard recovery, Ready alert reset, leave/re-enter clears stale state');
         assert.deepEqual(errors, []);
         fs.writeFileSync(`${output}/result.json`, JSON.stringify({ok: true, widths, completed, errors}, null, 2));

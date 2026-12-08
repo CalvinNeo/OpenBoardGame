@@ -140,8 +140,7 @@
 
     function openDialog(title, html) {
         hideTip();
-        dialog.classList.remove("lv-dialog-help", "lv-dialog-hint");
-        hintButton.setAttribute("aria-expanded", "false");
+        dialog.classList.remove("lv-dialog-help");
         dialog.querySelector(".lv-dialog-heading .lv-help-languages")?.remove();
         if (!dialog.open) returnFocus = document.activeElement;
         document.getElementById("lasVegasDialogTitle").textContent = title;
@@ -150,33 +149,17 @@
         closeButton.focus();
     }
 
-    function renderHint() {
-        const hint = window.lasVegasHintTools.build(view, {language: helpLanguage, pending});
-        const english = helpLanguage === "en";
-        const item = advice => `<li class="lv-hint-item" data-lv-hint-priority="${advice.priority}" data-lv-hint-action="${esc(advice.action?.type || "")}" data-lv-hint-face="${advice.action?.face || ""}"><h3><span>${english ? "Priority" : "优先级"} ${advice.priority}</span>${esc(advice.title)}</h3><ul>${advice.reasons.map(reason => `<li>${esc(reason)}</li>`).join("")}</ul></li>`;
-        const body = document.getElementById("lasVegasDialogBody");
-        const scroll = body.scrollTop;
-        const expanded = body.querySelector(".lv-hint-more")?.open;
-        body.innerHTML = `<p class="lv-hint-summary">${esc(hint.summary)}</p><ol class="lv-hint-list">${hint.items.slice(0, 3).map(item).join("")}</ol>${hint.items.length > 3 ? `<details class="lv-hint-more" ${expanded ? "open" : ""}><summary>${english ? "Other legal choices" : "其他合法选择"} (${hint.items.length - 3})</summary><ol class="lv-hint-list">${hint.items.slice(3).map(item).join("")}</ol></details>` : ""}<p class="lv-hint-caveat">${esc(hint.caveat)}</p>`;
-        body.lang = helpLanguage === "en" ? "en" : "zh-CN";
-        body.scrollTop = scroll;
-    }
-
-    function openHint() {
-        setExplain(false);
-        helpLanguage = typeof obgHelpLang === "function" ? obgHelpLang() : helpLanguage;
-        openDialog("Hint", "");
-        dialog.classList.add("lv-dialog-hint");
-        document.getElementById("lasVegasDialogBody").scrollTop = 0;
-        const languages = document.createElement("div");
-        languages.className = "lv-help-languages";
-        languages.setAttribute("role", "group");
-        languages.setAttribute("aria-label", "Language");
-        languages.innerHTML = ["zh", "en"].map(language => `<button type="button" data-lv-hint-language="${language}" aria-pressed="${language === helpLanguage}">${language === "zh" ? "中" : "英"}</button>`).join("");
-        dialog.querySelector(".lv-dialog-heading").insertBefore(languages, closeButton);
-        hintButton.setAttribute("aria-expanded", "true");
-        renderHint();
-    }
+    const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+        gameId: "las_vegas",
+        button: hintButton,
+        onOpen: () => { setExplain(false); hideTip(); if (dialog.open) dialog.close(); },
+        render: (language) => {
+            const english = language === "en";
+            const hint = window.lasVegasHintTools.build(view, {language, pending});
+            const item = advice => `<li class="lv-hint-item" data-lv-hint-priority="${advice.priority}" data-lv-hint-action="${esc(advice.action?.type || "")}" data-lv-hint-face="${advice.action?.face || ""}"><h3>${esc(advice.title)}</h3><ul>${advice.reasons.map(reason => `<li>${esc(reason)}</li>`).join("")}</ul></li>`;
+            return `<p class="lv-hint-summary">${esc(hint.summary)}</p><ol class="lv-hint-list">${hint.items.slice(0, 3).map(item).join("")}</ol>${hint.items.length > 3 ? `<details class="lv-hint-more"><summary>${english ? "Other legal choices" : "其他合法选择"} (${hint.items.length - 3})</summary><ol class="lv-hint-list">${hint.items.slice(3).map(item).join("")}</ol></details>` : ""}<p class="lv-hint-caveat">${esc(hint.caveat)}</p>`;
+        },
+    }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
 
     function helpRulesZh() {
         if (royale()) {
@@ -408,7 +391,7 @@
             <div class="lv-status" role="status" aria-live="polite"><span>${esc(statusText())}</span>${info(view.phase === "round_end" || view.game_over || view.payouts_complete ? "Payouts" : "Preview", "payout")}${renderControls()}</div>
             ${renderPlayers()}${renderFinal()}${renderReview()}<section class="lv-board" aria-label="Casinos"><div class="lv-casinos">${view.casinos.map(renderCasino).join("")}</div></section><div class="lv-auxiliary">${renderWallet()}<details class="lv-log-box" ${logOpen ? "open" : ""}><summary data-lv-explain="log">Activity <small>${view.log.length}</small></summary><div class="lv-log">${view.log.slice().reverse().map(entry => `<p>${typeof entry === "string" ? esc(entry) : `${entry.round ? `<small>${info(`R${entry.round}`, "round", `R 表示 Round：这条记录发生在第 ${entry.round} 轮。整场共 ${view.total_rounds} 轮。`)}</small>` : ""}<span>${esc(entry.text || entry.message || "")}</span>`}</p>`).join("") || '<p class="lv-muted">No activity yet.</p>'}</div></details></div></div>`;
         content.querySelector(".lv-log").scrollTop = scroll;
-        if (dialog.open && dialog.classList.contains("lv-dialog-hint")) renderHint();
+        hintWidget.refresh();
     }
 
     function submit(action) {
@@ -473,7 +456,7 @@
 
     document.addEventListener("pointerdown", event => {
         suppressUntil = 0;
-        if (!explaining || event.target.closest("#lasVegasHintBtn, #lasVegasHelpBtn, #lasVegasExplainBtn, #lasVegasDialog")) return;
+        if (!explaining || event.target.closest("#lasVegasHintBtn, #lasVegasHelpBtn, #lasVegasExplainBtn, #lasVegasDialog, .obg-hint-dialog")) return;
         if (!event.isPrimary || event.button !== 0) return;
         explainGesture = {id: event.pointerId, x: event.clientX, y: event.clientY, moved: false};
         event.stopPropagation();
@@ -493,12 +476,12 @@
         if (performance.now() < suppressUntil) {
             suppressUntil = 0; event.preventDefault(); event.stopImmediatePropagation(); return;
         }
-        if (!explaining || event.target.closest("#lasVegasHintBtn, #lasVegasHelpBtn, #lasVegasExplainBtn, #lasVegasDialog")) return;
+        if (!explaining || event.target.closest("#lasVegasHintBtn, #lasVegasHelpBtn, #lasVegasExplainBtn, #lasVegasDialog, .obg-hint-dialog")) return;
         explainAt(event);
     }, true);
     document.addEventListener("click", event => {
         if (!view || selected === null || pending || explaining || dialog.open || !panel.getClientRects().length) return;
-        if (event.target.closest("button, input, select, a, label, summary, [data-lv-tip], #lasVegasDialog")) return;
+        if (event.target.closest("button, input, select, a, label, summary, [data-lv-tip], #lasVegasDialog, .obg-hint-dialog")) return;
         selected = null; hideTip(); render();
     });
     panel.addEventListener("pointerover", event => { if (event.pointerType === "mouse") showTip(event.target.closest("[data-lv-tip]")); });
@@ -514,22 +497,15 @@
     });
     document.addEventListener("keydown", event => {
         if (event.key !== "Escape" || !panel.getClientRects().length) return;
+        if (hintWidget.isOpen()) return;
         setExplain(false); hideTip();
         if (!dialog.open && selected !== null && !pending) { selected = null; render(); }
     });
-    hintButton.addEventListener("click", openHint);
+    hintButton.addEventListener("click", () => hintWidget.open());
     helpButton.addEventListener("click", openHelp);
     explainButton.addEventListener("click", () => setExplain(!explaining));
     closeButton.addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", event => {
-        const hintLanguage = event.target.closest("[data-lv-hint-language]");
-        if (hintLanguage) {
-            helpLanguage = hintLanguage.dataset.lvHintLanguage;
-            if (typeof obgHelpSetLang === "function") obgHelpSetLang(helpLanguage);
-            dialog.querySelectorAll("[data-lv-hint-language]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.lvHintLanguage === helpLanguage)));
-            renderHint();
-            return;
-        }
         const language = event.target.closest("[data-lv-language]");
         const tab = event.target.closest("[data-lv-help-tab]");
         if (language || tab) {
@@ -547,7 +523,6 @@
         if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
     });
     dialog.addEventListener("close", () => {
-        hintButton.setAttribute("aria-expanded", "false");
         document.getElementById("lasVegasDialogBody").removeAttribute("lang");
         if (returnFocus?.isConnected) returnFocus.focus({preventScroll: true});
     });
@@ -575,7 +550,7 @@
         if (lobby) {
             view = null; selected = null; signature = null; content.innerHTML = "";
             pending = false; clearTimeout(pendingTimer);
-            if (dialog.open && dialog.classList.contains("lv-dialog-hint")) renderHint();
+            hintWidget.refresh();
         }
         const nextConfigSignature = JSON.stringify([state.room_id, state.game_config?.edition, !!state.game_config?.neutral_dice]);
         if (configSignature !== nextConfigSignature) {

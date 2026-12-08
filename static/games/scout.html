@@ -1,3 +1,8 @@
+<template data-game-target="scoutHeaderActions" data-game-mode="contents">
+  <button id="scoutHintBtn" class="scout-header-btn" type="button" data-scout-explain="hintBtn">Hint</button>
+  <button id="scoutHelpBtn" class="scout-header-btn" type="button">Help</button>
+  <button id="scoutExplainBtn" class="scout-header-btn" type="button" aria-pressed="false">Explain</button>
+</template>
 <template data-game-target="scoutPanel" data-game-mode="contents">
   <div class="scout-status" data-scout-explain="status">
     <div class="scout-status-round"><span class="scout-eyebrow">ROUND</span><strong id="scoutRound">-</strong></div>
@@ -21,7 +26,7 @@
         <div id="scoutActiveSet" class="scout-active-set" data-scout-explain="activeSet"></div>
       </section>
       <section id="scoutHandSection" class="scout-hand-section">
-        <div class="scout-section-heading"><h3>🎴 Your hand <span id="scoutHandCount" class="scout-count"></span></h3><button id="scoutHintBtn" class="scout-quiet-btn" type="button" data-scout-explain="hintBtn">Hint</button></div>
+        <div class="scout-section-heading"><h3>🎴 Your hand <span id="scoutHandCount" class="scout-count"></span></h3></div>
         <p id="scoutHint" class="scout-hint" role="status" aria-live="polite"></p>
         <div id="scoutHand" class="scout-hand-shell" data-scout-explain="yourHand"></div>
         <div class="scout-hand-footer">

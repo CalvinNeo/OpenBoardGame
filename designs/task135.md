@@ -114,3 +114,12 @@ Help 集中完整规则、特殊牌、计分例子、2 人模式和实现范围�
 - `python3 -m unittest -v tests.test_frontend_style_assets tests.test_help_contract` 运行 16 项、通过 14 项、跳过 2 项；跳过原因是现有猫岛与 Sky Team 使用默认 Explain 属性，与本次修改无关。相关四个 JS／测试文件及资源清单的 `node --check`、两个游戏脚本的 stub smoke、暂存与未暂存差异的 `git diff --check` 通过。未修改后端规则，未运行全量游戏逻辑测试。
 - 通用 `tests/game_assets.browser.cjs:50` 仍被既有首页脚本白名单阻断：只允许 `shared.js`，实际还有 `shared_help.js` 与 `shared_effects.js`。因此未完成通用资源失败重试和跨游戏 CSS 顺序复核；本游戏依赖顺序、懒加载与重连状态已由专项浏览器回归验证。Hint 布局检查只覆盖提示标题栏与正文，不把共享 RC 的 portal 当成本游戏内容；没有修改共享 RC 的既有 28px 折叠栏布局。
 - 本次已检查的布局与交互符合 `DEV_GUIDE.md`，无新增游戏特例；由于公共资源回归阻断和上述合约跳过，**不宣称全项验收完成**。未实测实体 iOS／Android／Windows、其他浏览器、所有游戏流程或建议策略胜率，Hint 明示为可解释启发式而非保证最优行动。
+
+## 2026-12-09 Hint 迁移到共享对话框
+
+- 删除 `skullKingDialog` 模板里的 `<dialog id="skullKingHintDialog">`（含 `data-sk-hint-lang` 语言按钮、Close、标题栏）以及脚本里的 `openHint / closeHint / renderHint`、cancel / close / click / Tab 焦点循环监听和只重绘 Hint 的 `obg:help-lang` 监听，改用 `shared_help.js` 的 `obgCreateHint`（`skullKingHintWidget`，`className: "skull-king-hint-dialog"`）。`render(lang)` 把 `lang` 传给 `getSkullKingHints(view, lang)` 并返回 HTML 字符串（原 DOM 构建改为字符串 + `escapeHint`），条目仍带 `data-hint-type`、`.skull-king-hint-priority`、`.skull-king-hint-notice` 等类名。
+- 打开时的清理（退出 Explain、关闭 Help、隐藏 tooltip）放进 `onOpen`；状态变化调用 `refresh()`；`clearState()`、切换游戏与 Help 按钮改为 `close()`；Escape 判断改为 `isOpen()`；Explain 的 bypass 里 `#skullKingHintDialog` 改为 `.obg-hint-dialog`。焦点循环、遮罩、Escape、焦点归还与 `aria-expanded` 由共享组件 / 原生 `<dialog>` 负责。
+- CSS：删除旧外壳规则（宽度 / 最大高度 / 边框 / 圆角 / 遮罩 / `.skull-king-hint-heading` / `.skull-king-hint-controls` 及其按钮 / `.skull-king-hint-body`），保留全部正文样式；对话框只保留浅色背景与字号，文字颜色写在 `.obg-help-body` 上，标题栏沿用共享深色样式。
+- 修改文件：`static/games/skull_king.js`、`static/games/skull_king.html`、`static/games/skull_king.css`、`tests/skull_king.browser.cjs`。`static/game_assets.js` 中 `skull_king` 的 `scripts`（`skull_king.js`）、`styles`、`markup` 需要升级 `?v=`。
+- 验收：`node --check` 通过；`node --test tests/skull_king_hints.cjs` 14/14；`node tmp/hint_check.cjs skull_king 2` 42/42，并目视复核 320 / 390px 截图。
+- 未验证：`tests/skull_king.browser.cjs` 已按共享对话框更新选择器（`dialog.obg-hint-dialog`、`.obg-help-body`、`[data-obg-help-lang]`、`.obg-help-close`），并删掉"切换游戏后正文清空"这一条不再成立的断言，但本机没有 Playwright，未运行；后端测试未运行。

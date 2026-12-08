@@ -213,54 +213,83 @@
       content.append(node);
       return node;
     }
-    section("The duel", `Choose two different heroes from ${Object.keys(heroes).length} champions across Season One Rerolled and Season Two: ${Object.keys(heroes).map(heroName).join(", ")}. Use the Season filters to browse heroes; the selection list scrolls inside its panel. Start at 50 ${named("health")}, 2 ${named("cp")} and 4 ${named("card")}. Reduce your opponent to 0 Health (❤️) to win. Final results remain visible.`);
-    section("This digital edition", nextEditionText());
-    section("1 · Main I", "Play or sell Cards (🃏), then Start rolling. Select a card to reveal its in-place Play / Sell / Cancel overlay. Selling gains 1 Combat Point (⚡). Main (🧭) cards are used in a main phase; Roll (🎲) cards modify rolled dice; Instant (✨) cards can be used when their listed timing permits. Hover an unavailable card or its Play button to see the reason. On a phone, tap the card or muted Play button for a three-second tooltip; each new tap replaces the previous tip. If a target, die, value or status is still required, Play explains the missing choice. Hero decks and discards are separate, and only your own hand is visible.");
-    section("2 · Roll → attack", "Roll five Dice (🎲), up to three attempts. Tap a die to Keep (🔒) or release it; Roll again shows how many unlocked dice will reroll. All kept? Release a die or confirm, without spending another attempt. Each die independently rolls one of six equally likely numbers, so a reroll can repeat its previous number or symbol. Several numbered faces share a symbol; check the numbers or open a hero's dice reference. Rerolled dice animate even when the result repeats; kept dice stay still. Confirm the roll, choose a matching ability, then confirm on its overlay. Abilities have no Combat Points (⚡) cost. Skip attack advances without attacking. Abilities and Hand share one panel; switch tabs to consult either without scrolling the page.");
-    section("3 · Defense", "Normal Damage (🗡️) allows the defender to use the hero's Defense (🛡️), or Pass. After Defend, the dice tray shows the actual defense Dice (🎲), final Damage (🗡️) taken, damage blocked by the roll, and any Healing (💚), Combat Points (⚡), status gains or total return damage. This result stays through Main II and round review until the next turn, including after reconnect. Pass does not roll defense dice. Each hero's defensive dice and effects are listed below. Undefendable damage skips the defensive roll; Ultimate (👑) damage also ignores prevention. The defender acknowledges these attacks with Pass. Roll (🎲) and Instant (✨) cards follow the available action window, with no cards allowed after an Ultimate is confirmed. Status tokens resolve as described in the glossary. The attack and defensive roll remain in the public battle log.");
-    section("4 · Main II → review", "Play or sell cards, then Finish turn. Both players confirm Next Round after reviewing the turn; Bots confirm automatically. The other hero then takes the next turn, receiving 1 Combat Point (⚡) and drawing 1 Card (🃏), except for the opening turn. Health (❤️) is capped at 50 and CP at 15. This digital edition limits the hand to 6 cards on draw, and reshuffles only that hero's own discard pile when its deck runs out.");
-    const legend = section("Symbols & colors", "The same symbols, names and colors are used on the board, in tooltips and in Explain.");
+    section("The duel", "Choose different heroes and start with 50 health (❤️), 2 combat points (⚡) and 4 cards (🃏). Reduce your opponent to 0 health to win.");
+    const cards = section("Cards (🃏)", "Play cards in their allowed timing window. Each hero uses a separate deck, and only the number of cards in the opponent's hand is public.");
+    const timings = el("ul");
+    for (const timing of ["Play Main (🧭) cards in either main phase.", "Play Roll (🎲) cards during an eligible dice roll.", "Play Instant (✨) cards when their listed timing permits."]) {
+      timings.append(el("li", "", timing));
+    }
+    cards.append(timings);
+    section("1 · Main I", "Play cards by paying their cost in combat points (⚡), or sell cards to gain 1 combat point each. Then begin the offensive roll.");
+    section("2 · Roll and attack", "Roll five dice (🎲) with up to three attempts. Keep (🔒) the dice you need and reroll the rest. If they are all kept, release at least one to roll again or confirm the current result. Multiple sides of a die can share a symbol, so a reroll can bring back the same symbol. Confirm the roll and choose a matching ability for no combat point cost, or skip the attack.");
+    section("3 · Defense (🛡️)", "Against normal damage (🗡️), the defender can use their hero's defense roll or pass without rolling. Undefendable attacks skip the defense roll, and ultimate attacks (👑) also ignore prevention. Neither player can play cards after an ultimate is confirmed. The defense result shows damage blocked and taken, plus any healing (💚), return damage, resources or status effects it caused. The public battle log keeps the details after reconnection.");
+    section("4 · Main II and review", "You can still play or sell cards before ending your turn. Both players review the results and confirm Next Round before play passes to the other hero. Bots confirm automatically. At the start of your turn, gain 1 combat point (⚡) and draw 1 card (🃏), except on the opening turn. You can hold at most 50 health (❤️), 15 combat points and 6 cards. If your deck runs out, reshuffle your own discard pile.");
+    const legend = section("Symbols & colors", "Dice (🎲) show the symbols used to activate each hero's abilities. The remaining markers show resources, card timing and damage types.");
     const grid = el("div", "dt-legend");
-    Object.keys(terms).forEach(key => {
+    const statuses = view?.status_catalog || {};
+    Object.keys(terms).filter(key => !Object.hasOwn(statuses, key)).forEach(key => {
       const item = el("div", "dt-legend-item");
       item.append(token(key, named(key)), el("p", "", namedText(terms[key][2])));
       grid.append(item);
     });
     legend.append(grid);
-    content.append(heroHelpReference(false));
-    section("Controls", "Click a hero's name on either player panel or in the hero picker to see all six numbered Dice (🎲) faces, Defense (🛡️), and every ability's pattern and effect. Repeated dice symbols stay visible; current Upgrade (⬆️) bonuses appear beside the base effects. Close or Esc returns to the board. On phones, status tokens show symbols and counts; tap for their names and effects. The current phase remains in the phase strip, and Battle log contains the detailed activity. Abilities and Hand use the remaining screen height and scroll inside their panel; short screens can still scroll the page. Help opens these rules. Explain lets you inspect a die, resource, status, card, ability or disabled control without taking an action. It blocks other controls until you inspect a target or press Esc. Hover a static icon on desktop or tap it on a phone for a three-second tooltip; the latest tap replaces the previous tip. Click empty space or Cancel to deselect a card. Scrolling preserves the selection. Esc closes the dialog or cancels the selection. Battle log retains recent public actions, including defensive rolls after reconnect; opponent card identities are never shown.");
+    section("This digital edition", "This simplified edition includes all sixteen Season One Rerolled and Season Two heroes. It resolves status effects and companions automatically, and uses shorter decks, simplified upgrades and fewer response windows than the tabletop game.");
     return content;
   }
   function heroHelpReference(chinese) {
     const content = el("div", "dt-hero-help-reference");
-    if (chinese) content.append(el("h3", "", "本局英雄与状态参考"), el("p", "", nextEditionText()));
+    content.append(el("h3", "", chinese ? "英雄技能" : "Hero abilities"));
+    content.append(el("p", "", chinese
+      ? "每位英雄的六个骰面、被动技能、防御和进攻技能各不相同。升级后的效果以局内技能面板为准。"
+      : "Each hero has six die faces, a defense roll and an attack list. For upgraded effects, use the hero's current ability card on the board."));
     for (const [id, hero] of Object.entries(heroes)) {
       const details = el("details", "dt-rule-section");
       details.append(el("summary", "", chinese ? `${hero.name_zh || hero.name} (${hero.icon}) · 能力参考` : `${heroName(id)} · ability reference`));
-      details.append(el("p", "", `${hero.name_zh || hero.name} · ${hero.subtitle}`));
-      if (hero.passive) details.append(el("p", "", namedText(hero.passive)));
+      if (chinese) details.append(el("p", "", `${hero.name_zh || hero.name} · ${hero.subtitle}`));
+      if (hero.passive) {
+        const passive = el("p", "", namedText(hero.passive));
+        passive.lang = "zh-CN";
+        details.append(passive);
+      }
       details.append(heroFaceReference(hero));
       const defense = hero.defense;
-      if (defense) details.append(el("p", "", `${chinese ? "防御" : "Defense"} (🛡️) · ${defense.name}: ${namedText(defense.description || "")} (${defense.dice} 🎲)`));
+      if (defense) {
+        const title = chinese ? defense.name : defense.name.split(" · ")[0];
+        const row = el("p", "", `${chinese ? "防御" : "Defense"} (🛡️) · ${title} · ${defense.dice} ${chinese ? "枚骰子" : "dice"} (🎲): `);
+        const effect = el("span", "", namedText(defense.description || ""));
+        effect.lang = "zh-CN";
+        row.append(effect);
+        details.append(row);
+      }
       const ids = (hero.abilities || []).map(ability => ability.id);
       ids.forEach(key => {
         const ability = abilityCatalog[key];
         const entry = el("div", "dt-rule-ability");
-        entry.append(el("strong", "", ability.name), el("p", "", `${chinese ? "骰面条件" : "Pattern"}: ${conditionText(key)}`), richText(el("p"), ability.description));
+        const effect = richText(el("p"), ability.description);
+        effect.lang = "zh-CN";
+        entry.append(el("strong", "", chinese ? ability.name : ability.name.split(" · ")[0]), el("p", "", `${chinese ? "骰面条件" : "Pattern"}: ${conditionText(key)}`), effect);
         details.append(entry);
       });
       content.append(details);
     }
-    if (chinese) {
-      content.append(el("h3", "", "状态标记完整效果"));
-      Object.values(view?.status_catalog || {}).forEach(status => {
-        content.append(el("p", "", `${status.name_zh || status.name} (${status.icon}) · 上限 ${status.limit}：${status.description}`));
-      });
+    const statuses = Object.values(view?.status_catalog || {});
+    if (statuses.length) {
+      content.append(el("h3", "", chinese ? "状态标记完整效果" : "Status effects"));
+      const effects = el("ul");
+      for (const status of statuses) {
+        const name = chinese ? status.name_zh || status.name : status.name;
+        const row = el("li", "", `${name} (${status.icon}) · ${chinese ? "上限" : "Limit"} ${status.limit}: `);
+        const effect = el("span", "", status.description);
+        effect.lang = "zh-CN";
+        row.append(effect);
+        effects.append(row);
+      }
+      content.append(effects);
+    }
+    if (chinese && view?.edition_note) {
+      content.append(el("h3", "", "数字版规则差异"), el("p", "", view.edition_note));
     }
     return content;
-  }
-  function nextEditionText() {
-    return view?.edition_note || "A playable digital adaptation of the Season One Rerolled and Season Two rosters. Status spending and companions are automated, and upgrade effects use the values shown here. The displayed descriptions specify this edition's behavior; full printed card-by-card parity is not claimed.";
   }
   function heroFaceName(hero, key) {
     return `${hero.symbol_names?.[key] || termFor(key)[0]} (${hero.symbol_icons?.[key] || termFor(key)[1]})`;
@@ -977,7 +1006,7 @@
   });
   $("HelpBtn").addEventListener("click", () => {
     setExplain(false);
-    window.obgOpenGameHelp("dice_throne", { en: helpContent(), references: { zh: heroHelpReference(true) } });
+    window.obgOpenGameHelp("dice_throne", { en: helpContent(), references: { zh: heroHelpReference(true), en: heroHelpReference(false) } });
   });
   $("ExplainBtn").addEventListener("click", () => setExplain(!explainMode));
   $("DialogClose").addEventListener("click", () => $("Dialog").close());

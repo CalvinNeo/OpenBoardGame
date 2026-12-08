@@ -60,9 +60,6 @@
     let gesture = null;
     let suppressClick = false;
     let signature = null;
-    let hintView = null;
-    let hintLanguage = null;
-    let hintModel = null;
     const explanations = {
       supply: { zh: "剩余板块数量和动物牌库张数。只显示数量，不公开袋内或牌库的未来顺序。市场在回合结束补充。", en: "Counts of tokens in the bag and Animal cards in the deck, never their future order. Refill the market at turn end." },
       landscape: { zh: "地图的空格能放任意颜色。树木和山峰最多三层，建筑恰好两层。动物或自然之灵方块会永久锁住落点。A 面计最佳河流，B 面计所有岛。", en: "Any color fits an empty space. Trees and mountains reach three tokens, buildings exactly two. Animal or Spirit cubes permanently block stacking. Side A scores the best river, side B all islands." },
@@ -78,71 +75,58 @@
     };
     const help = window.obgCreateHelp(HELP);
     const explain = window.obgCreateExplain({ gameId: GAME_ID, attribute: "data-harmonies-explain", explanations: explanations,
-      root: () => panel, button: byId("ExplainBtn"), bypass: ["#harmoniesHintBtn", "#harmoniesHintDialog", "#harmoniesHelpBtn", "#harmoniesExplainBtn", "#harmoniesHabitatDockClose"] });
+      root: () => panel, button: byId("ExplainBtn"), bypass: ["#harmoniesHintBtn", ".obg-hint-dialog", "#harmoniesHelpBtn", "#harmoniesExplainBtn", "#harmoniesHabitatDockClose"] });
     const can = (kind) => Boolean(view?.legal_actions.includes(kind) && !inFlight);
     const cardName = (card) => local(card.zh, card.name);
     const playerById = (identity) => view?.players.find((player) => player.player_id === identity);
     const inspected = () => playerById(boardPlayer) || playerById(view?.you) || view?.players[0];
 
-    function closeHint() {
-      if (byId("HintDialog").open) byId("HintDialog").close();
-      byId("HintBtn").setAttribute("aria-expanded", "false");
-    }
-    function renderHint() {
-      const language = window.obgHelpLang?.() || "zh";
-      if (!hintModel || hintView !== view || hintLanguage !== language) {
-        hintModel = window.getHarmoniesHints(view, language);
-        hintView = view;
-        hintLanguage = language;
-      }
-      const body = byId("HintBody");
-      const scroll = body.scrollTop;
-      const paragraph = (content, className = "") => {
-        const node = document.createElement("p");
-        node.className = className;
-        node.textContent = content;
-        return node;
-      };
-      body.lang = language === "en" ? "en" : "zh-CN";
-      body.replaceChildren(paragraph(hintModel.summary, "harmonies-hint-summary"));
-      if (!socket.connected || inFlight) body.append(paragraph(local(
-        !socket.connected ? "连接已断开，建议基于最后收到的状态，请重连后再行动。" : "行动正在确认，收到最新状态后会自动更新建议。",
-        !socket.connected ? "Disconnected. Advice uses the last received state. Reconnect before acting." : "Your action is being confirmed. Advice refreshes when the new state arrives."), "harmonies-hint-notice"));
-      if (hintModel.situation) body.append(paragraph(hintModel.situation, "harmonies-hint-situation"));
-      if (hintModel.available.length) body.append(paragraph(local("现在可以做：", "Available now: ") + hintModel.available.join(" · "), "harmonies-hint-available"));
-      if (hintModel.items.length) {
-        const heading = document.createElement("h3");
-        heading.textContent = local("建议优先级", "Suggested priorities");
-        body.append(heading);
-        const list = document.createElement("ol");
-        list.className = "harmonies-hint-list";
-        for (const item of hintModel.items) {
-          const row = document.createElement("li");
-          row.dataset.harmoniesHintType = item.action.type;
-          const title = document.createElement("h4");
-          title.textContent = item.title;
-          row.append(title, ...item.reasons.map(reason => paragraph(reason)));
-          list.append(row);
+    const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+      gameId: GAME_ID,
+      button: byId("HintBtn"),
+      className: "harmonies-hint-dialog",
+      onOpen: () => { explain.exit(); help.close(); hideTip(); },
+      render: (language) => {
+        const english = language === "en";
+        const hintModel = window.getHarmoniesHints(view, language);
+        const paragraph = (content, className = "") => {
+          const node = document.createElement("p");
+          node.className = className;
+          node.textContent = content;
+          return node;
+        };
+        const container = document.createElement("div");
+        container.append(paragraph(hintModel.summary, "harmonies-hint-summary"));
+        if (!socket.connected || inFlight) container.append(paragraph(english
+          ? (!socket.connected ? "Disconnected. Advice uses the last received state. Reconnect before acting." : "Your action is being confirmed. Advice refreshes when the new state arrives.")
+          : (!socket.connected ? "连接已断开，建议基于最后收到的状态，请重连后再行动。" : "行动正在确认，收到最新状态后会自动更新建议。"), "harmonies-hint-notice"));
+        if (hintModel.situation) {
+          const situation = document.createElement("p");
+          situation.className = "harmonies-hint-situation";
+          situation.innerHTML = escape(hintModel.situation).replace(/\n/g, "<br>");
+          container.append(situation);
         }
-        body.append(list);
-      }
-      body.append(...hintModel.notes.map(note => paragraph(note, "harmonies-hint-note")));
-      byId("HintDialog").querySelectorAll("[data-harmonies-hint-lang]").forEach(control => {
-        const active = control.dataset.harmoniesHintLang === language;
-        control.setAttribute("aria-pressed", String(active));
-        control.classList.toggle("is-active", active);
-      });
-      body.scrollTop = scroll;
-    }
-    function openHint() {
-      explain.exit();
-      help.close();
-      hideTip();
-      renderHint();
-      if (!byId("HintDialog").open) byId("HintDialog").showModal();
-      byId("HintBody").scrollTop = 0;
-      byId("HintBtn").setAttribute("aria-expanded", "true");
-    }
+        if (hintModel.available.length) container.append(paragraph((english ? "Available now: " : "现在可以做：") + hintModel.available.join(" · "), "harmonies-hint-available"));
+        if (hintModel.items.length) {
+          const heading = document.createElement("h3");
+          heading.textContent = english ? "What to do now" : "现在该做什么";
+          container.append(heading);
+          const list = document.createElement("ol");
+          list.className = "harmonies-hint-list";
+          for (const item of hintModel.items) {
+            const row = document.createElement("li");
+            row.dataset.harmoniesHintType = item.action.type;
+            const title = document.createElement("h4");
+            title.textContent = item.title;
+            row.append(title, ...item.reasons.map(reason => paragraph(reason)));
+            list.append(row);
+          }
+          container.append(list);
+        }
+        container.append(...hintModel.notes.map(note => paragraph(note, "harmonies-hint-note")));
+        return container.innerHTML;
+      },
+    }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
 
     function describe(node, key, text, tip = false) {
       if (text) explanations[key] = text;
@@ -646,7 +630,7 @@
       }));
       if (typeof updateRoomControlsTurnIndicator === "function") updateRoomControlsTurnIndicator();
       explain.refresh();
-      if (byId("HintDialog").open) renderHint();
+      hintWidget.refresh();
     }
 
     function renderState(data) {
@@ -691,8 +675,7 @@
         dock(false);
         help.close();
         explain.exit();
-        closeHint();
-        hintModel = null;
+        hintWidget.close();
         document.body.classList.remove("harmonies-turn-attention");
         byId("Lobby").classList.remove("hidden");
         byId("Table").classList.add("hidden");
@@ -712,23 +695,8 @@
       clearTimeout(tooltipTimer);
       tooltipTimer = setTimeout(hideTip, 3000);
     }
-    byId("HintBtn").addEventListener("click", openHint);
-    byId("HintClose").addEventListener("click", closeHint);
-    byId("HintDialog").addEventListener("cancel", event => { event.preventDefault(); closeHint(); });
-    byId("HintDialog").addEventListener("close", () => {
-      const open = byId("HintDialog").open;
-      byId("HintBtn").setAttribute("aria-expanded", String(open));
-      if (!open && byId("HintBtn").checkVisibility()) byId("HintBtn").focus({ preventScroll: true });
-    });
-    byId("HintDialog").addEventListener("click", event => {
-      const language = event.target.closest("[data-harmonies-hint-lang]");
-      if (language) { window.obgHelpSetLang(language.dataset.harmoniesHintLang); return; }
-      if (event.target === byId("HintDialog")) {
-        const bounds = byId("HintDialog").getBoundingClientRect();
-        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeHint();
-      }
-    });
-    byId("HelpBtn").addEventListener("click", () => { closeHint(); explain.exit(); hideTip(); help.open(); });
+    byId("HintBtn").addEventListener("click", () => hintWidget.open());
+    byId("HelpBtn").addEventListener("click", () => { hintWidget.close(); explain.exit(); hideTip(); help.open(); });
     byId("ExplainBtn").addEventListener("click", () => { hideTip(); explain.toggle(); });
     byId("EndTurnBtn").addEventListener("click", () => send({ type: "end_turn" }));
     byId("HabitatDockBtn").addEventListener("click", () => dock(!panel.querySelector(".harmonies-habitats").classList.contains("is-docked")));
@@ -763,7 +731,7 @@
     }, true);
     document.addEventListener("keydown", (event) => {
       if (currentGameType !== GAME_ID) return;
-      if (byId("HintDialog").open) return;
+      if (hintWidget.isOpen()) return;
       if (event.key === "Escape") { clearSelection(); hideTip(); dock(false); if (view) render(); }
       if (event.target.closest?.("input, select, textarea, dialog") || explain.isActive()) return;
       if (event.key.toLowerCase() === "r" && selected?.card) {
@@ -771,7 +739,7 @@
         rotateHabitat(event.shiftKey ? -1 : 1);
       }
     });
-    document.addEventListener("obg:help-lang", () => { if (view) render(); else if (byId("HintDialog").open) renderHint(); });
+    document.addEventListener("obg:help-lang", () => { if (view) render(); });
     window.addEventListener("scroll", hideTip, true);
     socket.on("room:state", syncRoom);
     socket.on("system:error", () => { if (inFlight) { inFlight = false; clearTimeout(requestTimer); render(); } });
@@ -787,8 +755,7 @@
         dock(false);
         help.close();
         explain.exit();
-        closeHint();
-        hintModel = null;
+        hintWidget.close();
         document.body.classList.remove("harmonies-turn-attention");
       }
     };

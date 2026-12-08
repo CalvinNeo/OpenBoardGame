@@ -154,3 +154,11 @@ DEV_GUIDE「通用的交互」要求 Hint 放在 Help 左边，并提示当前�
 - 同一轮回归：`check_ui.cjs`（28 组，无溢出 / 裁剪 / 报错）、`check_interactions.cjs`（20 步真实点击，动作负载正确）、`check_explain.cjs`、`check_card_overflow.cjs`、`check_all_card_boxes.cjs`、`check_played.cjs` 全部通过。
 - 版本：`cv_life.js?v=6`、`cv_life.css?v=4`、`cv_life.html?v=2`，`static/index.html` 的 `game_assets.js?v=444`。
 - 未检查：实体 iOS / Android、Windows 字体、真实多房间对局中的 Hint 端到端流程。
+
+## 2026-12-09 Hint 迁移到共享对话框
+
+- Hint 改用 `window.obgCreateHint`（设计见 `designs/task226.md`）。删除脚本里创建的 `<dialog class="cvl-hint-dialog">`、`renderHint()` / `openHint()`、标题与 Close 文案、遮罩点击与 `aria-expanded` 处理；`cv_life.css` 删除 `.cvl-hint-dialog`、`.cvl-hint-head`、`.cvl-hint-title`、`.cvl-hint-close`、`.cvl-hint-body` 外壳样式，正文样式改挂在 `.obg-hint-dialog` 下并适配深色对话框。
+- `onOpen` 退出 Explain、隐藏 tooltip；`render(lang)` 把 `lang` 传给 `buildHint(view, lang)`，并继续传给 `cardReasons` / `placementAdvice` / `upkeepNotes`；状态变化时调用 `refresh()`，离开对局时 `close()`。Explain 的 bypass 增加 `.obg-hint-dialog`。
+- 文案按简短直白重写：每条建议 = 一句要做什么 + 最多一句理由（`item()` 只保留第一条理由），放置建议并入「要做什么」，局势提醒最多 3 行。评分、排序与用到的数据不变。
+- 验证：`node --check static/games/cv_life.js` 通过；`node tmp/hint_check.cjs cv_life 2` 42/42 通过（320 / 390 / 1024 / 1440）。
+- 未检查：实体 iOS / Android、Windows 字体；Hint 在真实多房间对局中的端到端流程。`static/game_assets.js` 的 cv_life 脚本与样式版本需由中枢统一升级。

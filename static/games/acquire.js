@@ -33,7 +33,6 @@
   let hintSequence = 0;
   let hintTimer = null;
   let hintError = null;
-  let hintReturnFocus = null;
 
   const self = () => view?.players?.find((player) => player.player_id === view.you);
   const chain = (chainId) => view?.chains?.find((entry) => entry.chain_id === chainId);
@@ -159,7 +158,7 @@
       explanations: ACQUIRE_EXPLANATIONS,
       button: byId("ExplainBtn"),
       root: () => root,
-      bypass: ["#acquireHelpBtn", "#acquireExplainBtn", "#acquireDecisionExplainBtn", "#acquireHintBtn", "#acquireDecisionHintBtn", "#acquireHintDialog", ".obg-help-dialog"],
+      bypass: ["#acquireHelpBtn", "#acquireExplainBtn", "#acquireDecisionExplainBtn", "#acquireHintBtn", "#acquireDecisionHintBtn", ".obg-hint-dialog", ".obg-help-dialog"],
       onChange: (enabled) => {
         hideTip();
         byId("ExplainBtn").classList.toggle("active", enabled);
@@ -190,100 +189,91 @@
   }
 
   function closeHint() {
-    const wasOpen = byId("HintDialog").open;
     clearHintRequest();
-    if (wasOpen) byId("HintDialog").close();
-    ["HintBtn", "DecisionHintBtn"].forEach((suffix) => byId(suffix).setAttribute("aria-expanded", "false"));
-    if (wasOpen && hintReturnFocus?.isConnected && active()) hintReturnFocus.focus({ preventScroll: true });
+    hintWidget.close();
   }
 
-  function renderHint() {
-    const language = window.obgHelpLang?.() || "zh";
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
+  }
+
+  // Server advice arrives as { zh, en } pairs; local notices and failures are
+  // paired here so render(lang) only ever reads the language it was asked for.
+  const HINT_ERRORS = {
+    room: { zh: "没有可用的房间，请重连后重试。", en: "No active room. Reconnect and retry." },
+    timeout: { zh: "Hint 超时，请重连后重试；若更新后没重启服务器，请先重启。", en: "Hint timed out. Reconnect and retry; restart the server if it was not restarted after this update." },
+    unavailable: { zh: "暂时拿不到提示，请重试。", en: "Hint is unavailable. Please retry." }
+  };
+
+  function hintBodyHtml(lang) {
+    const language = lang === "en" ? "en" : "zh";
     const localized = (value) => typeof value === "string" ? value : value?.[language] || value?.en || "";
     const say = (zh, en) => language === "en" ? en : zh;
-    const body = byId("HintBody");
-    const scroll = body.scrollTop;
-    body.replaceChildren();
-    if (!view) body.appendChild(element("p", "acquire-hint-summary", say("等待开局。游戏开始后，这里会根据你的手牌、持股与当前阶段列出优先建议。", "Waiting to start. Once play begins, advice ranks options for your own tiles, stock and current phase.")));
-    else if (hintError) {
-      body.appendChild(element("p", "acquire-hint-summary", hintError));
-      const retry = element("button", "", "Retry");
-      retry.id = "acquireHintRetryBtn";
-      retry.type = "button";
-      retry.disabled = !connected();
-      retry.addEventListener("click", () => { hintError = null; requestHint(); });
-      body.appendChild(retry);
-    } else if (!hintModel || hintView !== view) body.appendChild(element("p", "acquire-hint-summary", say("正在评估当前局势与合法选择…", "Evaluating the current position and legal options…")));
-    else {
-      body.appendChild(element("p", "acquire-hint-summary", localized(hintModel.summary)));
-      const list = element("ol", "acquire-hint-list");
-      (hintModel.items || []).forEach((item) => {
-        const row = element("li", "acquire-hint-item");
-        row.dataset.hintType = item.action?.type || "observe";
-        row.appendChild(element("span", "acquire-hint-priority", String(item.priority)));
-        const content = element("div", "acquire-hint-content");
-        content.appendChild(element("h3", "", localized(item.title)));
-        item.reasons.forEach((reason) => content.appendChild(element("p", "", localized(reason))));
-        row.appendChild(content);
-        list.appendChild(row);
-      });
-      body.appendChild(list);
-      (hintModel.notes || []).forEach((note) => body.appendChild(element("p", "acquire-hint-note", localized(note))));
-    }
-    if (!connected() || submitting) body.prepend(element("p", "acquire-hint-notice", say(!connected() ? "连接已断开，以下内容可能已过期，请重连后再行动。" : "行动正在确认，收到新局面后建议会自动更新。", !connected() ? "Disconnected. Advice may be out of date. Reconnect before acting." : "Your action is being confirmed. Advice refreshes when the next state arrives.")));
-    byId("HintDialog").querySelectorAll("[data-acquire-hint-lang]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.acquireHintLang === language)));
-    body.scrollTop = scroll;
+    const notice = !connected() || submitting
+      ? `<p class="acquire-hint-notice">${escapeHtml(say(!connected() ? "连接已断开，建议可能已过期，请先重连。" : "行动确认中，建议稍后自动更新。", !connected() ? "Disconnected. Advice may be out of date. Reconnect first." : "Your move is being confirmed. Advice refreshes shortly."))}</p>`
+      : "";
+    if (!view) return `${notice}<p class="acquire-hint-summary">${escapeHtml(say("游戏开始后这里才会给建议。", "Advice appears once the game starts."))}</p>`;
+    if (hintError) return `${notice}<p class="acquire-hint-summary">${escapeHtml(localized(hintError))}</p><button type="button" id="acquireHintRetryBtn"${connected() ? "" : " disabled"}>Retry</button>`;
+    if (!hintModel || hintView !== view) return `${notice}<p class="acquire-hint-summary">${escapeHtml(say("正在评估当前局面…", "Evaluating the position…"))}</p>`;
+    const items = (hintModel.items || []).map((item) => `<li class="acquire-hint-item" data-hint-type="${escapeHtml(item.action?.type || "observe")}"><span class="acquire-hint-priority">${escapeHtml(String(item.priority))}</span><div class="acquire-hint-content"><h3>${escapeHtml(localized(item.title))}</h3>${item.reasons.map((reason) => `<p>${escapeHtml(localized(reason))}</p>`).join("")}</div></li>`).join("");
+    return `${notice}<p class="acquire-hint-summary">${escapeHtml(localized(hintModel.summary))}</p><ol class="acquire-hint-list">${items}</ol>${(hintModel.notes || []).map((note) => `<p class="acquire-hint-note">${escapeHtml(localized(note))}</p>`).join("")}`;
   }
 
   function requestHint() {
-    if (!byId("HintDialog").open) return;
-    if (!view || !connected()) { renderHint(); return; }
-    if (hintView === view && hintModel) { renderHint(); return; }
+    if (!view || !connected()) { hintWidget.refresh(); return; }
+    if (hintView === view && hintModel) { hintWidget.refresh(); return; }
     if (hintRequest?.view === view) return;
     clearHintRequest();
     const targetRoom = roomId || (typeof currentRoomState !== "undefined" ? currentRoomState?.room_id : null);
     if (!targetRoom) {
-      hintError = "No active room. Reconnect, then retry Hint.";
-      renderHint();
+      hintError = HINT_ERRORS.room;
+      hintWidget.refresh();
       return;
     }
     const requestId = `acquire-hint-${++hintSequence}`;
     hintError = null;
     hintRequest = { id: requestId, room: targetRoom, view };
-    renderHint();
+    hintWidget.refresh();
     hintTimer = setTimeout(() => {
       if (hintRequest?.id !== requestId) return;
       hintRequest = null;
-      hintError = "Hint timed out. Retry after reconnecting. If the server was not restarted after this update, restart it to enable Acquire hints.";
-      renderHint();
+      hintError = HINT_ERRORS.timeout;
+      hintWidget.refresh();
     }, 8000);
     socket.emit("game:preview", { room_id: targetRoom, request_id: requestId, action: { type: "hint" } });
   }
 
   function receiveHint(data) {
-    if (!active() || !byId("HintDialog").open || !hintRequest || data?.room_id !== hintRequest.room || data.request_id !== hintRequest.id || hintRequest.view !== view) return;
+    if (!active() || !hintWidget.isOpen() || !hintRequest || data?.room_id !== hintRequest.room || data.request_id !== hintRequest.id || hintRequest.view !== view) return;
     const requestedView = hintRequest.view;
     clearHintRequest();
     if (data.preview?.ok && data.preview.kind === "hint") {
       hintModel = data.preview;
       hintView = requestedView;
       hintError = null;
-    } else hintError = data.preview?.error || "Hint is unavailable. Please retry.";
-    renderHint();
+    } else hintError = data.preview?.error || HINT_ERRORS.unavailable;
+    hintWidget.refresh();
   }
 
-  function openHint(event) {
-    hintReturnFocus = event?.currentTarget || byId("HintBtn");
-    explainWidget?.exit();
-    helpWidget?.close();
-    ownedExplainDialog?.close();
-    hideTip();
-    hintError = null;
-    if (!byId("HintDialog").open) byId("HintDialog").showModal();
-    ["HintBtn", "DecisionHintBtn"].forEach((suffix) => byId(suffix).setAttribute("aria-expanded", "true"));
-    requestHint();
-    byId("HintBody").scrollTop = 0;
-  }
+  const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+    gameId: "acquire",
+    buttons: [byId("HintBtn"), byId("DecisionHintBtn")],
+    onOpen: () => {
+      explainWidget?.exit();
+      helpWidget?.close();
+      ownedExplainDialog?.close();
+      hideTip();
+      hintError = null;
+      requestHint();
+    },
+    render: (lang) => hintBodyHtml(lang),
+    onClick: (event) => {
+      if (!event.target.closest("#acquireHintRetryBtn")) return;
+      hintError = null;
+      requestHint();
+    },
+    onClose: () => clearHintRequest()
+  }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
 
   function send(action) {
     if (submitting || !connected() || !active() || view?.game_over) return;
@@ -715,7 +705,7 @@
     text("ReviewBtn", actorId === view.you ? "Continue" : "Review");
     if (pending.current_defunct) renderDisposal(pending);
     else renderChoices(pending);
-    if (changed && actorId === view.you && !byId("HintDialog").open) openDecision();
+    if (changed && actorId === view.you && !hintWidget.isOpen()) openDecision();
   }
 
   function updateControls() {
@@ -731,7 +721,7 @@
     root.querySelectorAll(".acquire-cell button, button.acquire-cell, .acquire-hand-tile").forEach((button) => { button.disabled = !canPlace() || button.dataset.status === "dead"; });
     if (submitting) root.querySelectorAll("#acquireChains button, .acquire-choice-btn").forEach((button) => { button.disabled = true; });
     updateAllocation();
-    if (byId("HintDialog").open) renderHint();
+    hintWidget.refresh();
   }
 
   function render() {
@@ -751,7 +741,7 @@
     renderPending();
     updateControls();
     explainWidget?.refresh();
-    if (byId("HintDialog").open) requestHint();
+    if (hintWidget.isOpen()) requestHint();
   }
 
   function hideTip() {
@@ -830,24 +820,8 @@
   byId("PlayTileBtn").addEventListener("click", () => {
     if (canPlace() && selectedTile) send({ type: "play_tile", tile: selectedTile });
   });
-  byId("HintBtn").addEventListener("click", openHint);
-  byId("DecisionHintBtn").addEventListener("click", openHint);
-  byId("HintCloseBtn").addEventListener("click", closeHint);
-  byId("HintDialog").addEventListener("cancel", (event) => { event.preventDefault(); closeHint(); });
-  byId("HintDialog").addEventListener("close", () => {
-    if (!byId("HintDialog").open) {
-      clearHintRequest();
-      ["HintBtn", "DecisionHintBtn"].forEach((suffix) => byId(suffix).setAttribute("aria-expanded", "false"));
-    }
-  });
-  byId("HintDialog").addEventListener("click", (event) => {
-    const language = event.target.closest("[data-acquire-hint-lang]")?.dataset.acquireHintLang;
-    if (language) { window.obgHelpSetLang?.(language); renderHint(); }
-    if (event.target !== byId("HintDialog")) return;
-    const bounds = event.target.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeHint();
-  });
-  document.addEventListener("obg:help-lang", () => { if (byId("HintDialog").open) renderHint(); });
+  byId("HintBtn").addEventListener("click", () => hintWidget.open());
+  byId("DecisionHintBtn").addEventListener("click", () => hintWidget.open());
   byId("CancelTileBtn").addEventListener("click", () => { selectedTile = null; updateSelection(); });
   byId("SubmitBuyBtn").addEventListener("click", () => {
     if (canBuy()) send({ type: "buy_stocks", chain_ids: [...buyQueue], declare_end: false });
@@ -909,7 +883,7 @@
   document.addEventListener("keydown", (event) => {
     if (!active() || event.key !== "Escape") return;
     hideTip();
-    if (byId("HintDialog").open) return;
+    if (hintWidget.isOpen()) return;
     if (explainWidget?.isActive()) return;
     selectedTile = null;
     updateSelection();

@@ -14,8 +14,6 @@
   let emeraldSkullsModalFocus = null;
   let emeraldSkullsSuppressClick = false;
   let emeraldSkullsPreviousTitle = null;
-  let emeraldSkullsHintView = null;
-  let emeraldSkullsHintPending = null;
   const emeraldSkullsSelectedDice = new Set();
 
   const emeraldSkullsPanel = document.getElementById("emeraldSkullsPanel");
@@ -25,9 +23,6 @@
   const emeraldSkullsPlayerSummary = document.getElementById("emeraldSkullsPlayerSummary");
   const emeraldSkullsHeaderActions = document.getElementById("emeraldSkullsHeaderActions");
   const emeraldSkullsHintBtn = document.getElementById("emeraldSkullsHintBtn");
-  const emeraldSkullsHintModal = document.getElementById("emeraldSkullsHintModal");
-  const emeraldSkullsHintContent = document.getElementById("emeraldSkullsHintContent");
-  const emeraldSkullsHintCloseBtn = document.getElementById("emeraldSkullsHintCloseBtn");
   const emeraldSkullsHelpBtn = document.getElementById("emeraldSkullsHelpBtn");
   const emeraldSkullsExplainBtn = document.getElementById("emeraldSkullsExplainBtn");
   const emeraldSkullsHelpModal = document.getElementById("emeraldSkullsHelpModal");
@@ -221,63 +216,70 @@
     <div class="emerald-skulls-rules">
       <p class="emerald-skulls-scope-note"><strong>Edition.</strong> This table implements the 2–6 player standard-bet game. Solitary opposition cards, advanced bets, and the 7–8 player expansion are not included.</p>
       <h3>Goal</h3>
-      <p>Collect the most <strong>⚙️ gears</strong>. Players rotate as the <strong>tumbler</strong>; everyone else races to bet on the result. The game ends immediately when a payout empties the central gear pot.</p>
-      <h3>At a glance</h3>
-      <p><strong>Gears (⚙️)</strong> are your score and dice budget. <strong>Reroll cubes (🟩)</strong> rescue rolls. <strong>Bet markers (🎟️)</strong> lock wagers. Dice show <strong>⚀ 1 · ⚁ 2 · ⚂ 3 · ⚃ 4 · ⚄ 5</strong>; <strong>skull (💀)</strong> is wild. Hover over or tap a display-only symbol for a short tip. Use Explain to learn about buttons. Tap empty space to deselect dice; press Esc to close a dialog or leave Explain.</p>
+      <p>Players take turns as the tumbler while everyone else bets on the result. The game ends as soon as a payout empties the central pot of gears (⚙️).</p>
+      <h3>Resources</h3>
+      <ul>
+        <li>Gears (⚙️) are both your score and the money you spend to buy dice.</li>
+        <li>Reroll cubes (🟩) give you another chance to place dice.</li>
+        <li>Each bet marker (🎟️) locks in one wager.</li>
+      </ul>
       <h3>Your turn as tumbler</h3>
       <ol>
-        <li><strong>Buy Dice:</strong> take 3 for free, or pay 1 / 3 / 6 / 10 ⚙️ for 4 / 5 / 6 / 7 dice.</li>
-        <li><strong>Allow Bets:</strong> while the dice are in your hand, give gamblers a fair chance to place markers.</li>
+        <li><strong>Buy dice (🎲):</strong> take 3 for free, or pay 1, 3, 6 or 10 gears (⚙️) for 4, 5, 6 or 7 dice respectively.</li>
+        <li><strong>Wait for bets:</strong> other players must place their bets or pass before you roll.</li>
         <li><strong>Roll:</strong> roll every die in hand. Place one or more matching dice on exactly one legal skull level, or use a reroll action.</li>
         <li><strong>Check:</strong> a gem or an empty hand ends the turn. Otherwise Chicken Out safely or press your luck and roll again.</li>
       </ol>
       <h3>Placement</h3>
-      <p>Levels match faces 1–5; <strong>💀 is wild</strong>. Later placements must be on the current <strong>floor (↑)</strong> or higher. Teeth (🦷) and nose (👃) have no practical limit, eyes (👁️) hold 2 dice, and the gem (💎) holds 1.</p>
+      <p>Levels 1–5 match die faces 1 (⚀), 2 (⚁), 3 (⚂), 4 (⚃) and 5 (⚄). A skull (💀) is wild. You must place dice at or above the current floor (↑).</p>
+      <ul><li>Lower jaw and upper jaw (🦷) and nose (👃) can each hold all the dice in play.</li><li>Eyes (👁️) hold up to two dice.</li><li>The gem (💎) holds one die.</li></ul>
       <div class="emerald-skulls-rule-grid">
-        <article><strong>${EMERALD_SKULLS_RESULTS.bust_out}</strong><span>No legal placement; tumbler earns nothing.</span></article>
-        <article><strong>${EMERALD_SKULLS_RESULTS.chicken_out}</strong><span>Stop with dice still in hand.</span></article>
-        <article><strong>${EMERALD_SKULLS_RESULTS.gem_out}</strong><span>Reach level 5 with dice left.</span></article>
-        <article><strong>${EMERALD_SKULLS_RESULTS.run_out}</strong><span>Place every die without reaching the gem.</span></article>
-        <article><strong>${EMERALD_SKULLS_RESULTS.double_out}</strong><span>Reach the gem and place every die.</span></article>
+        <article><strong>Bust Out (💥)</strong><span>You cannot place any dice and earn nothing.</span></article>
+        <article><strong>Chicken Out (🐔)</strong><span>You stop with dice still in hand.</span></article>
+        <article><strong>Gem Out (💎)</strong><span>You reach level 5 with dice still in hand.</span></article>
+        <article><strong>Run Out (🏃)</strong><span>You place every die without reaching the gem.</span></article>
+        <article><strong>Double Out (✨)</strong><span>You reach the gem and place every die.</span></article>
       </div>
       <h3>Tumbler payout</h3>
       <table>
         <thead><tr><th>Level</th><th>Chicken / Gem</th><th>Run / Double</th></tr></thead>
         <tbody>
-          <tr><td>💎 Gem</td><td>3 ⚙️</td><td>5 ⚙️</td></tr>
-          <tr><td>👁️ Eyes</td><td>2 ⚙️</td><td>5 ⚙️</td></tr>
-          <tr><td>👃 Nose</td><td>1 🟩</td><td>1 🟩</td></tr>
-          <tr><td>🦷 Upper jaw</td><td>1 ⚙️</td><td>2 ⚙️</td></tr>
-          <tr><td>🦷 Lower jaw</td><td>1 ⚙️</td><td>1 ⚙️</td></tr>
+          <tr><td>Gem (💎)</td><td>3 gears (⚙️)</td><td>5 gears (⚙️)</td></tr>
+          <tr><td>Eyes (👁️)</td><td>2 gears (⚙️)</td><td>5 gears (⚙️)</td></tr>
+          <tr><td>Nose (👃)</td><td>1 reroll cube (🟩)</td><td>1 reroll cube (🟩)</td></tr>
+          <tr><td>Upper jaw (🦷)</td><td>1 gear (⚙️)</td><td>2 gears (⚙️)</td></tr>
+          <tr><td>Lower jaw (🦷)</td><td>1 gear (⚙️)</td><td>1 gear (⚙️)</td></tr>
         </tbody>
       </table>
-      <p>Wild 💀 dice score normally only after Gem Out or Double Out. They are ignored after Chicken Out or Run Out.</p>
+      <p>Wild skulls (💀) score normally only after Gem Out or Double Out. They do not score after Chicken Out or Run Out.</p>
       <h3>Reroll actions</h3>
       <ul>
-        <li><strong>🟩 Spend Reroll:</strong> add an unused die if available, then reroll the full hand.</li>
-        <li><strong>👃 Pick a Nose:</strong> retrieve one ordinary 3 from the nose. You may do this twice, but your placement floor remains level 3.</li>
+        <li><strong>Spend a reroll cube (🟩):</strong> add an unused die if available, then reroll every die in your hand.</li>
+        <li><strong>Pick a Nose (👃):</strong> retrieve one ordinary 3 from the nose. You may do this twice, but your placement floor remains at level 3.</li>
       </ul>
       <h3>Jackpots</h3>
       <ul>
-        <li><strong>疯狂纳迦什 · Mad Nargash (💀💎):</strong> Gem Out using only 💀 dice — 5 ⚙️ per placed die.</li>
-        <li><strong>狰狞笑容 · Grim Grin (🦷):</strong> Run Out using only teeth — 3 ⚙️ per ordinary 1/2 die; wilds pay nothing.</li>
-        <li><strong>翡翠骷髅 · Emerald Skull (💚💀):</strong> Double Out with 3 teeth, 1 nose, 2 eyes, and 1 gem — 30 ⚙️.</li>
+        <li><strong>Mad Nargash (💀💎):</strong> Finish with Gem Out or Double Out using only wild skulls (💀). Each placed die pays 5 gears (⚙️).</li>
+        <li><strong>Grim Grin (🦷):</strong> Run Out with all dice in the jaws. Each ordinary 1 or 2 pays 3 gears (⚙️), but wild skulls do not pay.</li>
+        <li><strong>Emerald Skull (💚💀):</strong> A Double Out that fills three teeth, one nose, two eyes and one gem pays 30 gears (⚙️).</li>
       </ul>
-      <h3>Bets and game end</h3>
+      <h3>Betting</h3>
+      <p>Everyone except the tumbler has two bet markers (🎟️) to use during the turn. You can bet on both sides of one card, but cannot place both markers on the same side or move a marker after placing it. Earlier bets take the higher-paying slots on the left.</p>
+      <p>Before each roll, every bettor must use both markers or choose to pass on the roll. There is no time limit, and passing does not stop you from using any remaining markers before a later roll, reroll or Pick a Nose.</p>
+      <h3>Eight standard bets</h3>
       <ul>
-        <li><strong>挖鼻爆仓 · Pick n' Bust (👃💥):</strong> ${EMERALD_SKULLS_BET_DESCRIPTIONS.pick_bust.detail}</li>
-        <li><strong>疯狂纳迦什 · Mad Nargash (💀💎):</strong> ${EMERALD_SKULLS_BET_DESCRIPTIONS.mad_nargash.detail}</li>
-        <li><strong>狰狞笑容 · Grim Grin (🦷):</strong> ${EMERALD_SKULLS_BET_DESCRIPTIONS.grim_grin.detail}</li>
-        <li><strong>翡翠骷髅 · Emerald Skull (💚💀):</strong> ${EMERALD_SKULLS_BET_DESCRIPTIONS.emerald_skull.detail}</li>
-        <li><strong>爆仓怂鸡 · Busted Fowl (💥🐔):</strong> ${EMERALD_SKULLS_BET_DESCRIPTIONS.busted_fowl.detail}</li>
-        <li><strong>最终宝石 · Final Jewel (💎):</strong> ${EMERALD_SKULLS_BET_DESCRIPTIONS.final_jewel.detail}</li>
-        <li><strong>两手空空 · Empty Hands (🏃):</strong> ${EMERALD_SKULLS_BET_DESCRIPTIONS.empty_hands.detail}</li>
-        <li><strong>空手闪耀 · Empty n' Shiny (✨):</strong> ${EMERALD_SKULLS_BET_DESCRIPTIONS.empty_shiny.detail}</li>
+        <li><strong>Pick n' Bust (👃💥):</strong> The tumbler uses Pick a Nose at least once, then has to Bust Out. Choosing to stop does not count.</li>
+        <li><strong>Mad Nargash (💀💎):</strong> The tumbler reaches the gem with only wild skulls (💀) on the board. Gem Out and Double Out both count.</li>
+        <li><strong>Grim Grin (🦷):</strong> The tumbler places every die in the two jaw levels, including any wild skulls.</li>
+        <li><strong>Emerald Skull (💚💀):</strong> The tumbler gets Double Out with seven dice on the board: three across the jaws, one in the nose, two in the eyes and one in the gem.</li>
+        <li><strong>Busted Fowl (💥🐔):</strong> The tumbler either Busts Out or chooses to Chicken Out.</li>
+        <li><strong>Final Jewel (💎):</strong> The tumbler puts a die, including a wild skull, in the gem. Gem Out and Double Out both count.</li>
+        <li><strong>Empty Hands (🏃):</strong> The tumbler places every die. Run Out and Double Out both count.</li>
+        <li><strong>Empty n' Shiny (✨):</strong> The tumbler gets Double Out by placing the last die in the gem. A full skull is not required.</li>
       </ul>
-      <p>每位押注者每回合有两枚押注标记（🎟️），可在同次或不同次掷骰前押在不同位置，同一张牌的左右两侧也可以各押一枚，但同一个下注位置每人只能放一枚；当前掷骰玩家不能下注。下注后不能移动或撤回。奖励格从左到右对应下注先后，越早下注，押中后获得的齿轮（⚙️）越多。下注牌名称与出局结果名称不同：最终宝石 · Final Jewel（💎）押宝石出局 · Gem Out，两手空空 · Empty Hands（🏃）押空手出局 · Run Out，空手闪耀 · Empty n' Shiny（✨）押双重出局 · Double Out。Double Out 也同时满足 Final Jewel 和 Empty Hands。先结算掷骰玩家，再按第 1–4 张牌、每张先左后右的顺序结算押注。中央齿轮池耗尽即停止支付并结束游戏，齿轮最多者获胜；平手依次比较重掷方块（🟩）数量、最近担任掷骰玩家的顺序。</p>
-      <h3>Playing with AI</h3>
-      <p>每次掷骰前，所有押注者必须用完两枚标记（🎟️），或明确点击“不下注 / 不再下注”。只押一枚后仍需决定另一枚是否保留。没有下注倒计时；跳过只影响本次掷骰，之后继续掷骰、重掷或挖鼻时，仍可使用剩余标记。</p>
-      <p>Add a Bot (🤖) in the room before starting. AI players buy dice, place dice, manage rerolls, choose payouts and bet using the public board. AI tumblers wait for every gambler to finish betting or explicitly pass, with no timeout. Turns pause for every human to confirm Next Turn; bots confirm automatically.</p>
+      <h3>Payout order and game end</h3>
+      <p>Pay the tumbler first, then settle wager cards 1 to 4, left side before right side on each card. When the pot runs out, stop paying. The player with the most gears (⚙️) wins, with ties broken by the most reroll cubes (🟩), then by who was tumbler most recently.</p>
+      <p>If the pot is not empty, review the result together before passing the dice to the next tumbler. Bots confirm the review automatically.</p>
     </div>`;
 
   function emeraldSkullsSetModal(modal, visible, returnFocus = null) {
@@ -289,7 +291,6 @@
     }
     modal.classList.toggle("hidden", !visible);
     modal.setAttribute("aria-hidden", visible ? "false" : "true");
-    if (modal === emeraldSkullsHintModal) emeraldSkullsHintBtn?.setAttribute("aria-expanded", String(visible));
     if (visible) {
       const close = modal.querySelector("button");
       if (close) close.focus();
@@ -300,60 +301,42 @@
     }
   }
 
-  function emeraldSkullsRenderHint() {
-    if (!emeraldSkullsHintContent || !emeraldSkullsHintModal || emeraldSkullsHintModal.classList.contains("hidden")) return;
-    if (emeraldSkullsHintView === emeraldSkullsView && emeraldSkullsHintPending === emeraldSkullsPending) return;
-    emeraldSkullsHintView = emeraldSkullsView;
-    emeraldSkullsHintPending = emeraldSkullsPending;
-    const advice = window.emeraldSkullsHintTools.build(emeraldSkullsView, { pending: emeraldSkullsPending });
-    const expanded = emeraldSkullsHintContent.querySelector("details")?.open;
-    emeraldSkullsHintContent.replaceChildren();
-    const summary = document.createElement("p");
-    summary.className = "emerald-skulls-hint-summary";
-    summary.textContent = advice.summary;
-    emeraldSkullsHintContent.appendChild(summary);
-    let list = document.createElement("ol");
-    list.className = "emerald-skulls-hint-list";
-    emeraldSkullsHintContent.appendChild(list);
-    advice.items.forEach((item, index) => {
-      if (index === 3) {
-        const more = document.createElement("details");
-        more.open = Boolean(expanded);
-        const heading = document.createElement("summary");
-        heading.textContent = `Other legal choices (${advice.items.length - 3})`;
-        more.appendChild(heading);
-        list = document.createElement("ol");
-        list.className = "emerald-skulls-hint-list";
-        list.start = 4;
-        more.appendChild(list);
-        emeraldSkullsHintContent.appendChild(more);
-      }
-      const row = document.createElement("li");
-      row.dataset.emeraldSkullsHintAction = item.action?.type || "wait";
-      const title = document.createElement("h3");
-      title.textContent = `Priority ${item.priority} · ${item.title}`;
-      row.appendChild(title);
-      item.reasons.forEach(reason => {
-        const paragraph = document.createElement("p");
-        paragraph.textContent = reason;
-        row.appendChild(paragraph);
-      });
-      list.appendChild(row);
-    });
-    const caveat = document.createElement("p");
-    caveat.className = "emerald-skulls-hint-caveat";
-    caveat.textContent = advice.caveat;
-    emeraldSkullsHintContent.appendChild(caveat);
+  // The shared Hint dialog supplies the chrome; this only builds the body.
+  function emeraldSkullsHintHtml(language) {
+    const en = language === "en";
+    const advice = window.emeraldSkullsHintTools.build(emeraldSkullsView, { pending: emeraldSkullsPending, lang: language });
+    const escape = value => String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+    const row = item =>
+      '<li data-emerald-skulls-hint-action="' + escape(item.action?.type || "wait") + '">'
+      + "<h3>" + escape((en ? "Priority " : "优先级 ") + item.priority + " · " + item.title) + "</h3>"
+      + item.reasons.map(reason => "<p>" + escape(reason) + "</p>").join("")
+      + "</li>";
+    const parts = ['<p class="emerald-skulls-hint-summary">' + escape(advice.summary) + "</p>"];
+    parts.push('<ol class="emerald-skulls-hint-list">' + advice.items.slice(0, 3).map(row).join("") + "</ol>");
+    if (advice.items.length > 3) {
+      parts.push(
+        "<details><summary>"
+        + escape((en ? "Other legal choices (" : "其他合法选择（") + (advice.items.length - 3) + (en ? ")" : "）"))
+        + '</summary><ol class="emerald-skulls-hint-list" start="4">'
+        + advice.items.slice(3).map(row).join("")
+        + "</ol></details>"
+      );
+    }
+    parts.push('<p class="emerald-skulls-hint-caveat">' + escape(advice.caveat) + "</p>");
+    return parts.join("");
   }
 
-  function emeraldSkullsOpenHint() {
-    emeraldSkullsSetModal(emeraldSkullsHelpModal, false);
-    emeraldSkullsSetModal(emeraldSkullsExplainModal, false);
-    emeraldSkullsHintView = null;
-    emeraldSkullsHintPending = null;
-    emeraldSkullsSetModal(emeraldSkullsHintModal, true);
-    emeraldSkullsRenderHint();
-  }
+  const emeraldSkullsHintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+    gameId: "emerald_skulls",
+    button: emeraldSkullsHintBtn,
+    onOpen: () => {
+      emeraldSkullsSetModal(emeraldSkullsHelpModal, false);
+      emeraldSkullsSetModal(emeraldSkullsExplainModal, false);
+      emeraldSkullsSetExplainMode(false);
+      emeraldSkullsHideTip();
+    },
+    render: language => emeraldSkullsHintHtml(language === "en" ? "en" : "zh"),
+  }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
 
   function emeraldSkullsSetTip(element, text) {
     if (!element) return;
@@ -992,7 +975,7 @@
     emeraldSkullsRenderPayout(view);
     emeraldSkullsRenderResult(view);
     emeraldSkullsRefreshExplainTargets();
-    emeraldSkullsRenderHint();
+    emeraldSkullsHintWidget.refresh();
   }
 
   function emeraldSkullsRenderGameState(data) {
@@ -1067,9 +1050,7 @@
   }
 
   function emeraldSkullsClearState() {
-    if (emeraldSkullsHintModal && !emeraldSkullsHintModal.classList.contains("hidden")) emeraldSkullsSetModal(emeraldSkullsHintModal, false);
-    emeraldSkullsHintView = null;
-    emeraldSkullsHintPending = null;
+    emeraldSkullsHintWidget.close();
     emeraldSkullsView = null;
     emeraldSkullsSelectedDice.clear();
     emeraldSkullsPending = false;
@@ -1097,7 +1078,7 @@
       emeraldSkullsGamePanel.classList.toggle("emerald-skulls-game-panel", show);
     }
     if (!show) {
-      if (emeraldSkullsHintModal && !emeraldSkullsHintModal.classList.contains("hidden")) emeraldSkullsSetModal(emeraldSkullsHintModal, false);
+      emeraldSkullsHintWidget.close();
       emeraldSkullsMobileContext = "";
       emeraldSkullsSelectedDice.clear();
       emeraldSkullsSetExplainMode(false);
@@ -1178,17 +1159,16 @@
       });
     });
   }
-  if (emeraldSkullsHintBtn) emeraldSkullsHintBtn.addEventListener("click", emeraldSkullsOpenHint);
-  if (emeraldSkullsHintCloseBtn) emeraldSkullsHintCloseBtn.addEventListener("click", () => emeraldSkullsSetModal(emeraldSkullsHintModal, false, emeraldSkullsHintBtn));
-  if (emeraldSkullsHelpBtn) emeraldSkullsHelpBtn.addEventListener("click", () => { emeraldSkullsSetModal(emeraldSkullsHintModal, false); emeraldSkullsSetExplainMode(false); window.obgOpenGameHelp("emerald_skulls", { en: EMERALD_SKULLS_HELP_HTML }); });
+  if (emeraldSkullsHintBtn) emeraldSkullsHintBtn.addEventListener("click", () => emeraldSkullsHintWidget.open());
+  if (emeraldSkullsHelpBtn) emeraldSkullsHelpBtn.addEventListener("click", () => { emeraldSkullsHintWidget.close(); emeraldSkullsSetExplainMode(false); window.obgOpenGameHelp("emerald_skulls", { en: EMERALD_SKULLS_HELP_HTML }); });
   if (emeraldSkullsExplainBtn) emeraldSkullsExplainBtn.addEventListener("click", () => emeraldSkullsSetExplainMode(!emeraldSkullsExplainMode));
   if (emeraldSkullsHelpCloseBtn) emeraldSkullsHelpCloseBtn.addEventListener("click", () => emeraldSkullsSetModal(emeraldSkullsHelpModal, false, emeraldSkullsHelpBtn));
   if (emeraldSkullsExplainCloseBtn) emeraldSkullsExplainCloseBtn.addEventListener("click", () => emeraldSkullsSetModal(emeraldSkullsExplainModal, false));
 
-  [emeraldSkullsHintModal, emeraldSkullsHelpModal, emeraldSkullsExplainModal].forEach((modal) => {
+  [emeraldSkullsHelpModal, emeraldSkullsExplainModal].forEach((modal) => {
     if (!modal) return;
     modal.addEventListener("click", (event) => {
-      if (event.target === modal) emeraldSkullsSetModal(modal, false, modal === emeraldSkullsHintModal ? emeraldSkullsHintBtn : modal === emeraldSkullsHelpModal ? emeraldSkullsHelpBtn : null);
+      if (event.target === modal) emeraldSkullsSetModal(modal, false, modal === emeraldSkullsHelpModal ? emeraldSkullsHelpBtn : null);
     });
   });
 
@@ -1202,8 +1182,9 @@
         return;
       }
       if (!emeraldSkullsExplainMode || typeof currentGameType === "undefined" || currentGameType !== "emerald_skulls") return;
+      if (event.target.closest(".obg-hint-dialog")) return;
       const button = event.target.closest("button");
-      if ([emeraldSkullsHintBtn, emeraldSkullsHintCloseBtn, emeraldSkullsHelpBtn, emeraldSkullsExplainBtn, emeraldSkullsHelpCloseBtn, emeraldSkullsExplainCloseBtn].includes(button)) return;
+      if ([emeraldSkullsHintBtn, emeraldSkullsHelpBtn, emeraldSkullsExplainBtn, emeraldSkullsHelpCloseBtn, emeraldSkullsExplainCloseBtn].includes(button)) return;
       const target = button ? (button.matches("[data-emerald-skulls-explain]") ? button : null) : event.target.closest("[data-emerald-skulls-explain]");
       if (!button && (!target || !emeraldSkullsPanel || !emeraldSkullsPanel.contains(target))) return;
       event.preventDefault();
@@ -1249,7 +1230,7 @@
   document.addEventListener("keydown", (event) => {
     emeraldSkullsTouchInput = false;
     emeraldSkullsSuppressClick = false;
-    const modal = [emeraldSkullsHintModal, emeraldSkullsHelpModal, emeraldSkullsExplainModal].find((element) => element && !element.classList.contains("hidden"));
+    const modal = [emeraldSkullsHelpModal, emeraldSkullsExplainModal].find((element) => element && !element.classList.contains("hidden"));
     if (modal && event.key === "Tab") {
       const controls = [...modal.querySelectorAll("button, a[href], summary, [tabindex='0']")].filter((element) => !element.disabled && element.getClientRects().length);
       const first = controls[0];
@@ -1265,7 +1246,7 @@
     if (event.key !== "Escape") return;
     emeraldSkullsHideTip();
     if (modal) {
-      emeraldSkullsSetModal(modal, false, modal === emeraldSkullsHintModal ? emeraldSkullsHintBtn : modal === emeraldSkullsHelpModal ? emeraldSkullsHelpBtn : emeraldSkullsExplainBtn);
+      emeraldSkullsSetModal(modal, false, modal === emeraldSkullsHelpModal ? emeraldSkullsHelpBtn : emeraldSkullsExplainBtn);
       return;
     }
     if (emeraldSkullsExplainMode) emeraldSkullsSetExplainMode(false);

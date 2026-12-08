@@ -744,7 +744,7 @@
 
   function clearState() {
     view = null; pending = false; renderSignature = null;
-    closeHint();
+    hintWidget.close();
     selected = new Set(); handBonuses = new Set(); preview = null;
     clearTimeout(pendingTimer); clearTimeout(previewTimer);
     explainWidget?.exit(); hideTip();
@@ -789,7 +789,7 @@
     renderSignature = signature;
     view = data.view;
     render();
-    if (hintDialog?.open) { requestHintData(); renderHint(); }
+    if (hintWidget.isOpen()) { requestHintData(); hintWidget.refresh(); }
   };
   window.clearAceOfSpadesState = clearState;
   window.showAceOfSpadesHeaderActions = visible => {
@@ -818,8 +818,6 @@
   }
 
   // ---- Hint ---------------------------------------------------------------
-  let hintDialog = null;
-  let hintReturnFocus = null;
   let hintSeq = 0;
   let hintData = null;
   let hintWaiting = false;
@@ -830,10 +828,15 @@
   }
   function hintLabel(label) { return label === "Joker" ? "🃏" : prettyLabel(label); }
   function hintCards(option) { return option.labels.map(hintLabel).join(" "); }
-  function hintCombo(option) { return pick(COMBO_LABEL[option.combo]) + " · " + option.damage; }
-  function hintBonusName(id) {
+  function pickLang(value, language) {
+    if (value == null) return "";
+    if (typeof value === "string") return value;
+    return value[language] ?? value.zh ?? value.en ?? "";
+  }
+  function hintCombo(option, language) { return pickLang(COMBO_LABEL[option.combo], language) + " · " + option.damage; }
+  function hintBonusName(id, language) {
     const entry = (view?.one_time || []).find(item => item.id === id);
-    return "⚡ " + (entry ? pick(entry.name) : id);
+    return "⚡ " + (entry ? pickLang(entry.name, language) : id);
   }
   function hintSection(title, body) {
     return '<section class="obg-help-section"><h3>' + escapeHtml(title) + "</h3>" + body + "</section>";
@@ -862,88 +865,75 @@
     }).filter(Boolean).join(" ");
   }
 
-  function hintNowSection() {
-    const zh = lang() === "zh";
+  function hintNowSection(language) {
+    const zh = language === "zh";
+    const pick = value => pickLang(value, language);
     let action;
     if (!view) {
-      action = zh ? "游戏还没有开始。在 Room Control 里点 Start。" : "The game has not started yet. Use Start in Room Control.";
+      action = zh ? "游戏还没开始。在 Room Control 里点 Start。" : "The game has not started yet. Press Start in Room Control.";
     } else if (view.phase === "game_over") {
       action = view.won
-        ? (zh ? "你已经击败 Lord Overkill，本局结束。可以在 Room Control 里用 Reopen 再来一局。" : "You defeated Lord Overkill and the run is over. Use Reopen in Room Control to play again.")
-        : (zh ? "子弹用尽，本局结束。可以在 Room Control 里用 Reopen 再来一局。" : "You ran out of Hands and the run is over. Use Reopen in Room Control to play again.");
+        ? (zh ? "你已击败 Lord Overkill，本局结束。可以在 Room Control 里点 Reopen 再来一局。" : "You beat Lord Overkill and the run is over. Press Reopen in Room Control to play again.")
+        : (zh ? "子弹用尽，本局结束。可以在 Room Control 里点 Reopen 再来一局。" : "You ran out of Hands and the run is over. Press Reopen in Room Control to play again.");
     } else if (view.phase === "summary") {
       action = view.next_duel_ready.includes(view.you)
-        ? (zh ? "你已经确认了结果，等其他玩家确认后开始下一场对决。" : "You confirmed the result. The next duel starts once the others confirm.")
-        : (zh ? "点 Next Duel 确认上一场的结果，然后开始下一场对决。" : "Tap Next Duel to confirm the result of the last duel and start the next one.");
+        ? (zh ? "你已确认结果，等其他人确认后开始下一场。" : "You confirmed the result. The next duel starts once the others confirm.")
+        : (zh ? "点 Next Duel 确认结果，开始下一场对决。" : "Press Next Duel to confirm the result and start the next duel.");
     } else if (view.current_turn !== view.you) {
       action = zh
-        ? "现在轮到 " + playerName(view.current_turn) + " 行动。你可以先看局势，轮到你再出牌。"
-        : "It is " + playerName(view.current_turn) + "'s turn. Read the table and play when it is your turn.";
+        ? "现在轮到 " + playerName(view.current_turn) + "，轮到你再出牌。"
+        : "It is " + playerName(view.current_turn) + "'s turn. Play when it is yours.";
     } else {
       const easy = view.config.difficulty === "easy";
       const parts = [zh
-        ? "打出一手牌：选 " + (easy ? "1 到 5" : "5") + " 张，消耗 1 发子弹（🔫 还剩 " + view.hands_left + "）。"
-        : "Play a hand: pick " + (easy ? "1 to 5" : "5") + " cards and spend 1 Hand (🔫 " + view.hands_left + " left)."];
+        ? "轮到你：选 " + (easy ? "1 到 5" : "5") + " 张打出一手牌（🔫 还剩 " + view.hands_left + "）。"
+        : "Your turn: pick " + (easy ? "1 to 5" : "5") + " cards and play a hand (🔫 " + view.hands_left + " left)."];
       if (view.legal_actions.includes("discard_draw")) {
         parts.push(zh
-          ? "弃牌重抽：弃掉最多 " + discardLimit() + " 张并补满手牌，消耗 1 次装填（🔄 还剩 " + view.discards_left + "）。"
-          : "Discard & Draw: throw up to " + discardLimit() + " cards, draw back up and spend 1 Discard (🔄 " + view.discards_left + " left).");
+          ? "也可以用装填换牌（🔄 还剩 " + view.discards_left + "）。"
+          : "You can also spend a Discard to swap cards (🔄 " + view.discards_left + " left).");
       }
       if (view.legal_actions.includes("renew_deck")) {
-        parts.push(zh
-          ? "重整牌堆 ♻️：把弃牌堆洗回牌堆，消耗 1 次装填。"
-          : "Renew deck ♻️: shuffle the discard pile back into the deck and spend 1 Discard.");
+        parts.push(zh ? "牌堆已空，可以重整 ♻️。" : "The deck is empty, so you can renew it ♻️.");
       }
       const usable = (view.one_time || []).filter(bonus => bonus.timing === "hand" || bonus.usable);
       if (usable.length) {
         parts.push(zh
-          ? "一次性奖励 ⚡：" + usable.map(bonus => pick(bonus.name)).join("、") + "。"
-          : "One-time bonuses ⚡: " + usable.map(bonus => pick(bonus.name)).join(", ") + ".");
+          ? "可用奖励 ⚡：" + usable.map(bonus => pick(bonus.name)).join("、") + "。"
+          : "Bonuses ready ⚡: " + usable.map(bonus => pick(bonus.name)).join(", ") + ".");
       }
       action = parts.join(" ");
     }
     return hintSection(zh ? "现在可以做什么" : "What you can do now", "<p>" + escapeHtml(action) + "</p>");
   }
 
-  function hintSituationSection() {
-    const zh = lang() === "zh";
+  function hintSituationSection(language) {
+    const zh = language === "zh";
+    const pick = value => pickLang(value, language);
     if (!view || !view.enemy) return "";
     const enemy = view.enemy;
     const needPerHand = view.hands_left > 0 ? Math.ceil(enemy.life / view.hands_left) : enemy.life;
     const items = [];
     items.push(zh
-      ? "敌人：" + pick(enemy.name) + "，生命 " + enemy.life + " / " + enemy.max_life + (enemy.penalty ? "，惩罚：" + pick(enemy.penalty) : "") + "。"
-      : "Enemy: " + pick(enemy.name) + ", life " + enemy.life + " / " + enemy.max_life + (enemy.penalty ? ", penalty: " + pick(enemy.penalty) : "") + ".");
+      ? "敌人：" + pick(enemy.name) + "，生命 " + enemy.life + " / " + enemy.max_life + (enemy.penalty ? "，惩罚：" + pick(enemy.penalty) : "") + (enemy.condition ? "。首领条件 ♠️：" + pick(enemy.condition) : "") + "。"
+      : "Enemy: " + pick(enemy.name) + ", life " + enemy.life + " / " + enemy.max_life + (enemy.penalty ? ", penalty: " + pick(enemy.penalty) : "") + (enemy.condition ? ". Boss condition ♠️: " + pick(enemy.condition) : "") + ".");
     items.push(zh
-      ? "子弹 🔫 " + view.hands_left + "，装填 🔄 " + view.discards_left + "：平均每手要打 " + needPerHand + " 伤害才能打完。"
-      : "Hands 🔫 " + view.hands_left + ", Discards 🔄 " + view.discards_left + ": you need about " + needPerHand + " damage per hand to finish it.");
+      ? "子弹 🔫 " + view.hands_left + "，装填 🔄 " + view.discards_left + "，每手要打 " + needPerHand + " 伤害" + (view.deck_count ? "" : "，牌堆已空") + "。"
+      : "Hands 🔫 " + view.hands_left + ", Discards 🔄 " + view.discards_left + ", so each hand needs " + needPerHand + " damage" + (view.deck_count ? "" : " and the deck is empty") + ".");
     if (hintWaiting) {
-      items.push(zh ? "正在计算你手里能打出的最强牌型…" : "Working out the best hands in your cards…");
+      items.push(zh ? "正在计算你手里最强的牌型…" : "Working out the best hand in your cards…");
     } else if (hintData?.best) {
       const best = hintData.best;
       items.push(zh
-        ? "现在最强的一手：" + hintCombo(best) + "（" + hintCards(best) + "）" + (best.bonus_ids.length ? "，要先点亮 " + best.bonus_ids.map(hintBonusName).join(" + ") : "") + (best.finisher ? "，可以直接击败敌人。" : best.blocked ? "，但首领条件还没满足。" : "。")
-        : "Best hand right now: " + hintCombo(best) + " (" + hintCards(best) + ")" + (best.bonus_ids.length ? ", after adding " + best.bonus_ids.map(hintBonusName).join(" + ") : "") + (best.finisher ? ", which defeats the enemy." : best.blocked ? ", but the boss condition is not met." : "."));
-      if (best.bonus_ids.length && hintData.best_plain) {
-        items.push(zh
-          ? "不用奖励的话，最强只有 " + hintCombo(hintData.best_plain) + "。"
-          : "Without a bonus the best hand is only " + hintCombo(hintData.best_plain) + ".");
-      }
-    }
-    items.push(zh
-      ? "牌堆 🂠 " + view.deck_count + " 张，弃牌堆 🗑 " + view.discard_count + " 张" + (view.can_view_discard ? "（可以点开查看）。" : "（这个难度不能查看）。")
-      : "Deck 🂠 " + view.deck_count + " cards, discard pile 🗑 " + view.discard_count + (view.can_view_discard ? " (you may inspect it)." : " (hidden on this difficulty)."));
-    if (enemy.condition) items.push(zh ? "首领条件 ♠️：" + pick(enemy.condition) : "Boss condition ♠️: " + pick(enemy.condition));
-    if (enemy.bonus) {
-      items.push(zh
-        ? "击败后的奖励：" + (enemy.bonus_timing === "permanent" ? "♾️ " : "⚡ ") + pick(enemy.bonus)
-        : "Reward for defeating it: " + (enemy.bonus_timing === "permanent" ? "♾️ " : "⚡ ") + pick(enemy.bonus));
+        ? "最强一手：" + hintCombo(best, language) + "（" + hintCards(best) + "）" + (best.bonus_ids.length ? "，先点亮 " + best.bonus_ids.map(id => hintBonusName(id, language)).join(" + ") : "") + (best.finisher ? "，可以直接击败敌人。" : best.blocked ? "，但首领条件还没满足。" : "。")
+        : "Best hand: " + hintCombo(best, language) + " (" + hintCards(best) + ")" + (best.bonus_ids.length ? ", after adding " + best.bonus_ids.map(id => hintBonusName(id, language)).join(" + ") : "") + (best.finisher ? ", which defeats the enemy." : best.blocked ? ", but the boss condition is not met." : "."));
     }
     return hintSection(zh ? "当前局势" : "Where you stand", "<ul>" + items.map(item => "<li>" + escapeHtml(item) + "</li>").join("") + "</ul>");
   }
 
-  function hintPriorityList() {
-    const zh = lang() === "zh";
+  function hintPriorityList(language) {
+    const zh = language === "zh";
+    const pick = value => pickLang(value, language);
     const list = [];
     const enemy = view.enemy;
     const life = enemy.life;
@@ -957,14 +947,16 @@
     const instant = (view.one_time || []).filter(bonus => bonus.timing === "instant" && bonus.usable);
     const playLabel = zh ? "选中这几张" : "Select these cards";
     const discardLabel = zh ? "选中要弃的牌" : "Select the discards";
+    const comboText = option => hintCombo(option, language) + (zh ? "（" + hintCards(option) + "）" : " (" + hintCards(option) + ")");
+    const bonusList = option => option.bonus_ids.map(id => hintBonusName(id, language)).join(" + ");
     if (!best) return list;
 
     if (best.finisher) {
       list.push({
         title: zh ? "打出这一手，直接击败 " + pick(enemy.name) : "Play this hand and defeat " + pick(enemy.name),
         why: zh
-          ? hintCombo(best) + "（" + hintCards(best) + "）" + (best.bonus_ids.length ? "，先点亮 " + best.bonus_ids.map(hintBonusName).join(" + ") : "") + "，伤害已经盖过它的 " + life + " 点生命，剩下的 " + hands + " 发子弹不用再花。"
-          : hintCombo(best) + " (" + hintCards(best) + ")" + (best.bonus_ids.length ? " after adding " + best.bonus_ids.map(hintBonusName).join(" + ") : "") + " already covers its " + life + " life, so the other " + hands + " Hands stay unspent.",
+          ? comboText(best) + (best.bonus_ids.length ? "，先点亮 " + bonusList(best) : "") + "，伤害足够击败它。"
+          : comboText(best) + (best.bonus_ids.length ? " after adding " + bonusList(best) : "") + " deals enough to defeat it.",
         cards: best.cards,
         bonuses: best.bonus_ids,
         button: playLabel
@@ -973,7 +965,7 @@
       if (spare.length) {
         list.push({
           title: zh ? "把 " + spare.map(bonus => "⚡ " + pick(bonus.name)).join("、") + " 留到下一场" : "Keep " + spare.map(bonus => "⚡ " + pick(bonus.name)).join(", ") + " for the next duel",
-          why: zh ? "这一手已经能击败敌人，对决立刻结束，现在用掉它们就浪费了。" : "This hand already defeats the enemy and the duel ends at once, so using them now would waste them."
+          why: zh ? "这一手已经能击败敌人，现在用掉就浪费了。" : "This hand already wins the duel, so using them now would waste them."
         });
       }
       return list;
@@ -982,10 +974,10 @@
     if (condition && condition.kind === "ace_of_spades_once" && !condition.seen) {
       if (condition.best) {
         list.push({
-          title: zh ? "先打出含 ♠️A 的牌型，解锁首领条件" : "Play a combination with ♠️A first to unlock the boss",
+          title: zh ? "先打出含 ♠️A 的一手，解锁首领" : "Play a hand with ♠️A first to unlock the boss",
           why: zh
-            ? "条件没满足之前，够击败他的伤害会被挡下（只结算到生命 1）。这一手含 ♠️A，" + hintCombo(condition.best) + "（" + hintCards(condition.best) + "），打完之后他就可以被击败。"
-            : "Until the condition is met, damage that would defeat him is blocked and only lands down to 1 life. This hand contains ♠️A and deals " + hintCombo(condition.best) + " (" + hintCards(condition.best) + "), after which he can be defeated.",
+            ? "打出含 ♠️A 的 " + comboText(condition.best) + "，他就能被击败。"
+            : "Play " + comboText(condition.best) + " with ♠️A and he can be defeated.",
           cards: condition.best.cards,
           bonuses: condition.best.bonus_ids,
           button: playLabel
@@ -995,8 +987,8 @@
         list.push({
           title: zh ? "用装填换牌去找 ♠️A" : "Spend a Discard to dig for ♠️A",
           why: zh
-            ? "首领条件要求至少有一手牌的牌型里含 ♠️A，你手里现在没有；条件没满足之前他不会被击败。"
-            : "The boss only falls after one of your combinations contains ♠️A, and you do not hold it right now.",
+            ? "首领条件要求有一手含 ♠️A，你手里现在没有。"
+            : "The boss needs one of your hands to contain ♠️A, and you do not have it.",
           cards: dropIds,
           bonuses: [],
           button: discards > 0 && dropIds.length ? discardLabel : ""
@@ -1004,20 +996,21 @@
       }
     } else if (condition && condition.kind !== "ace_of_spades_once") {
       const natural = condition.kind === "ace_of_spades_final_natural";
+      const finisher = natural ? (zh ? "真正的 ♠️A" : "the real ♠️A") : (zh ? " ♠️A（小丑牌可以代替）" : "♠️A (the Joker may stand in)");
       if (condition.ace_option) {
         list.push({
-          title: zh ? "把生命压到 " + condition.ace_option.damage + " 以下，再用含 ♠️A 的那手收尾" : "Bring his life to " + condition.ace_option.damage + " or less, then finish with the ♠️A hand",
+          title: zh ? "把生命压到 " + condition.ace_option.damage + " 以下，留着 ♠️A 收尾" : "Bring his life to " + condition.ace_option.damage + " or less and keep ♠️A for the finish",
           why: zh
-            ? "击败他的最后一手，牌型里必须有" + (natural ? "真正的 ♠️A" : " ♠️A（小丑牌可以代替）") + "。含 ♠️A 的最强一手是 " + hintCombo(condition.ace_option) + "，所以先把生命打到这个数以下，并且不要把 ♠️A 弃掉。"
-            : "The hand that defeats him must contain " + (natural ? "the real ♠️A" : "♠️A (the Joker may stand in)") + ". Your best ♠️A hand deals " + hintCombo(condition.ace_option) + ", so bring his life below that first and never discard ♠️A."
+            ? "最后一手必须含" + finisher + "，含 ♠️A 的最强一手是 " + hintCombo(condition.ace_option, language) + "。"
+            : "The finishing hand must contain " + finisher + ", and your best ♠️A hand is " + hintCombo(condition.ace_option, language) + "."
         });
       } else {
         const dropIds = hintDropCards();
         list.push({
           title: zh ? "现在手里没有能收尾的 ♠️A" : "You hold no ♠️A to finish him with",
           why: zh
-            ? "最后一手必须含" + (natural ? "真正的 ♠️A" : " ♠️A 或小丑牌") + "，而你现在没有；用装填换牌去找，同时把生命压低。"
-            : "The finishing hand needs " + (natural ? "the real ♠️A" : "♠️A or the Joker") + " and you have neither, so spend Discards to dig for it while you keep his life low.",
+            ? "最后一手必须含" + finisher + "，用装填换牌去找。"
+            : "The finishing hand needs " + finisher + ", so spend Discards to find it.",
           cards: dropIds,
           bonuses: [],
           button: discards > 0 && dropIds.length ? discardLabel : ""
@@ -1035,29 +1028,29 @@
         free.push({
           title: zh ? "先用 ⚡ " + name + "：子弹 +" + n : "Use ⚡ " + name + " first: Hands +" + n,
           why: zh
-            ? "使用它没有任何代价。子弹从 " + hands + " 变成 " + (hands + n) + "，每手需要的伤害从 " + needPerHand + " 降到 " + Math.ceil(life / (hands + n)) + "。"
-            : "It costs nothing. Your Hands go from " + hands + " to " + (hands + n) + ", so the damage you need per hand drops from " + needPerHand + " to " + Math.ceil(life / (hands + n)) + "."
+            ? "不用代价，每手需要的伤害从 " + needPerHand + " 降到 " + Math.ceil(life / (hands + n)) + "。"
+            : "It is free, and the damage you need per hand drops from " + needPerHand + " to " + Math.ceil(life / (hands + n)) + "."
         });
       } else if (bonus.effect === "recharge_plus" && discards === 0) {
         free.push({
           title: zh ? "先用 ⚡ " + name + "：装填 +" + n : "Use ⚡ " + name + " first: Discards +" + n,
           why: zh
-            ? "你现在没有装填，弃不了牌；多 " + n + " 次装填就能换牌去找更大的牌型。"
-            : "You have no Discards left, so you cannot dig. " + n + " more Discard lets you swap cards for a bigger hand."
+            ? "你现在没有装填，多 " + n + " 次就能换牌。"
+            : "You have no Discards, so " + n + " more lets you swap cards."
         });
       } else if (bonus.effect === "draw") {
         (needMore ? free : optional).push({
           title: zh ? "可以先用 ⚡ " + name + "：多抽 " + n + " 张" : "You can use ⚡ " + name + " first: draw " + n + " more",
           why: zh
-            ? "多拿 " + n + " 张牌只会多出牌型可选，不会让现在的牌变差。"
-            : "Extra cards only add options, they never make the hand you hold worse."
+            ? "多拿牌只会多出牌型可选。"
+            : "Extra cards only add options."
         });
       } else if (bonus.effect === "joker_to_hand" && extras.joker_to_hand) {
         const joker = extras.joker_to_hand;
         (needMore || joker.finisher ? free : optional).push({
           title: zh ? "可以先用 ⚡ " + name + "：小丑牌到手" : "You can use ⚡ " + name + " first: take the Joker",
           why: zh
-            ? "小丑牌是万能牌，最强一手从 " + (plain ? plain.damage : 0) + " 伤害变成 " + joker.damage + " 伤害" + (joker.finisher ? "，而且可以直接击败敌人。" : "。")
+            ? "小丑牌是万能牌，最强一手从 " + (plain ? plain.damage : 0) + " 变成 " + joker.damage + " 伤害" + (joker.finisher ? "，还能直接击败敌人。" : "。")
             : "The Joker is wild, so your best hand goes from " + (plain ? plain.damage : 0) + " to " + joker.damage + " damage" + (joker.finisher ? " and defeats the enemy." : ".")
         });
       } else if (bonus.effect === "recover" && extras.recover?.picks?.length) {
@@ -1065,15 +1058,15 @@
         (needMore || top.finisher ? free : optional).push({
           title: zh ? "用 ⚡ " + name + " 从弃牌堆拿回 " + hintLabel(top.label) : "Use ⚡ " + name + " to take " + hintLabel(top.label) + " back from the discard pile",
           why: zh
-            ? "拿回它之后最强一手是 " + top.damage + " 伤害（现在是 " + (plain ? plain.damage : 0) + "）" + (top.finisher ? "，而且可以直接击败敌人。" : "。")
-            : "With it back your best hand deals " + top.damage + " damage (now " + (plain ? plain.damage : 0) + ")" + (top.finisher ? " and defeats the enemy." : ".")
+            ? "拿回后最强一手是 " + top.damage + " 伤害" + (top.finisher ? "，还能直接击败敌人。" : "。")
+            : "With it back your best hand deals " + top.damage + " damage" + (top.finisher ? " and defeats the enemy." : ".")
         });
       } else if (bonus.effect === "joker_to_deck") {
         optional.push({
           title: zh ? "可选：⚡ " + name + " 把小丑牌洗进牌堆" : "Optional: ⚡ " + name + " shuffles the Joker into the deck",
           why: zh
-            ? "它要先弃掉你另一张一次性奖励，而且小丑牌不一定马上抽到；只有另一张奖励已经没用时才值得。"
-            : "It discards another one-time bonus and the Joker may not show up soon, so only use it when the other bonus is dead weight."
+            ? "它要先弃掉你另一张奖励，而且小丑牌不一定马上抽到。"
+            : "It costs you another bonus, and the Joker may not show up soon."
         });
       }
     }
@@ -1081,21 +1074,25 @@
 
     if (best.damage >= needPerHand) {
       list.push({
-        title: zh ? "打出最强的一手：" + hintCombo(best) : "Play your best hand: " + hintCombo(best),
+        title: zh ? "打出最强的一手：" + hintCombo(best, language) : "Play your best hand: " + hintCombo(best, language),
         why: zh
-          ? "敌人还有 " + life + " 点生命、你只剩 " + hands + " 发子弹，平均每手要 " + needPerHand + " 伤害，这一手已经达标。" + (best.bonus_ids.length ? "出牌前先点亮 " + best.bonus_ids.map(hintBonusName).join(" + ") + "。" : "")
-          : "The enemy has " + life + " life and you have " + hands + " Hands, so you need " + needPerHand + " damage per hand and this one reaches it." + (best.bonus_ids.length ? " Add " + best.bonus_ids.map(hintBonusName).join(" + ") + " before you play." : ""),
+          ? "每手需要 " + needPerHand + " 伤害，这一手已经达标" + (best.bonus_ids.length ? "，出牌前先点亮 " + bonusList(best) : "") + "。"
+          : "You need " + needPerHand + " damage per hand and this one reaches it" + (best.bonus_ids.length ? "; add " + bonusList(best) + " first" : "") + ".",
         cards: best.cards,
         bonuses: best.bonus_ids,
         button: playLabel
       });
     } else if (discards > 0 && view.deck_count > 0) {
       const dropIds = hintDropCards();
+      const dropText = dropIds.length
+        ? (zh ? "：弃掉 " + dropIds.length + " 张（" + hintDropLabels(dropIds) + "）" : ": throw " + dropIds.length + " cards (" + hintDropLabels(dropIds) + ")")
+        : "";
+      const keepLabels = hintKeepLabels();
       list.push({
-        title: zh ? "先弃牌换牌，别急着出牌" : "Discard and draw instead of playing now",
+        title: zh ? "先弃牌换牌" + dropText : "Discard and draw" + dropText,
         why: zh
-          ? "最强的一手只有 " + best.damage + " 伤害，而每手需要 " + needPerHand + "，照这样打不赢。弃掉不在牌型里的 " + dropIds.length + " 张（" + hintDropLabels(dropIds) + "），留下 " + hintKeepLabels() + "，再抽新的来凑更大的牌型。"
-          : "Your best hand deals only " + best.damage + " while you need " + needPerHand + " per hand, so playing now loses. Throw the " + dropIds.length + " cards outside your combination (" + hintDropLabels(dropIds) + "), keep " + hintKeepLabels() + " and draw for something bigger.",
+          ? "每手需要 " + needPerHand + " 伤害，现在最强只有 " + best.damage + (keepLabels ? "，留下 " + keepLabels + " 再抽。" : "。")
+          : "You need " + needPerHand + " damage per hand and your best is only " + best.damage + (keepLabels ? ", so keep " + keepLabels + " and draw." : "."),
         cards: dropIds,
         bonuses: [],
         button: dropIds.length ? discardLabel : ""
@@ -1104,15 +1101,15 @@
       list.push({
         title: zh ? "先重整牌堆 ♻️" : "Renew the deck ♻️ first",
         why: zh
-          ? "牌堆已经抽空，弃牌也补不到新牌；重整之后才有牌可抽。"
-          : "The deck is empty, so discarding would not draw anything. Renew it first."
+          ? "牌堆已经抽空，重整之后才有牌可抽。"
+          : "The deck is empty, so renew it before you can draw."
       });
     } else {
       list.push({
         title: zh ? "只能打出最强的一手" : "Play your best hand, there is no other option",
         why: zh
-          ? "已经没有装填，换不了牌。打出 " + best.damage + " 伤害，把生命压到 " + Math.max(0, life - best.damage) + "。"
-          : "You have no Discards left, so play: " + best.damage + " damage brings it down to " + Math.max(0, life - best.damage) + " life.",
+          ? "没有装填换不了牌，这一手把生命压到 " + Math.max(0, life - best.damage) + "。"
+          : "You have no Discards left, so play it: his life drops to " + Math.max(0, life - best.damage) + ".",
         cards: best.cards,
         bonuses: best.bonus_ids,
         button: playLabel
@@ -1122,33 +1119,33 @@
     list.push(...optional);
 
     for (const entry of hintData.gains || []) {
-      const name = hintBonusName(entry.id);
+      const name = hintBonusName(entry.id, language);
       if (entry.gain <= 0) {
         list.push({
           title: zh ? name + " 现在用不上" : name + " does nothing right now",
           why: zh
-            ? "加上它最强的一手还是 " + entry.damage + " 伤害，留到它能放大牌型时再用。"
-            : "Adding it still gives only " + entry.damage + " damage, so save it for a hand it can improve."
+            ? "加上它最强一手还是 " + entry.damage + " 伤害。"
+            : "Adding it still leaves your best hand at " + entry.damage + " damage."
         });
       } else if (!best.bonus_ids.includes(entry.id)) {
         list.push({
           title: zh ? "可选：点亮 " + name + "，这一手多 " + entry.gain + " 伤害" : "Optional: add " + name + " for +" + entry.gain + " damage",
           why: zh
-            ? "这一手从 " + (plain ? plain.damage : 0) + " 变成 " + entry.damage + " 伤害。它用掉就没了，只在能省下一手牌时才值得。"
-            : "It turns this hand from " + (plain ? plain.damage : 0) + " into " + entry.damage + " damage. It is gone once used, so spend it when it saves a Hand."
+            ? "这一手变成 " + entry.damage + " 伤害，但用掉就没了。"
+            : "It lifts this hand to " + entry.damage + " damage, but it is gone once used."
         });
       }
     }
     return list;
   }
 
-  function hintPrioritiesSection() {
-    const zh = lang() === "zh";
+  function hintPrioritiesSection(language) {
+    const zh = language === "zh";
     if (!view || view.phase !== "playing" || view.current_turn !== view.you || !view.enemy) return "";
     if (hintWaiting) {
       return hintSection(zh ? "优先级" : "Priorities", "<p>" + escapeHtml(zh ? "正在计算…" : "Calculating…") + "</p>");
     }
-    const list = hintPriorityList();
+    const list = hintPriorityList(language);
     if (!list.length) {
       return hintSection(zh ? "优先级" : "Priorities", "<p>" + escapeHtml(zh ? "现在没有可以建议的行动。" : "No suggestion right now.") + "</p>");
     }
@@ -1159,32 +1156,36 @@
     return hintSection(zh ? "优先级" : "Priorities", "<ol>" + rows.join("") + "</ol>");
   }
 
-  function hintNotesSection() {
-    const zh = lang() === "zh";
+  function hintNotesSection(language) {
+    const zh = language === "zh";
     const notes = [zh
-      ? "提示只用你现在看得到的信息：你的手牌、公共牌、敌人和计数盘。它不会偷看牌堆，也不会替你出牌。"
-      : "Hints use only what you can see: your hand, the shared cards, the enemy and the dials. They never peek at the deck and never play for you."];
+      ? "提示只用你看得到的牌，不会替你出牌。"
+      : "Hints use only the cards you can see and never play for you."];
     if (view && !view.can_view_discard) {
-      notes.push(zh ? "这个难度不能查看弃牌堆，所以提示也不会用它。" : "The discard pile is hidden on this difficulty, so hints do not use it either.");
+      notes.push(zh ? "这个难度看不到弃牌堆，提示也不会用它。" : "The discard pile is hidden here, so hints do not use it either.");
     }
     return hintSection(zh ? "说明" : "Notes", "<ul>" + notes.map(note => "<li>" + escapeHtml(note) + "</li>").join("") + "</ul>");
   }
 
-  function hintContent() {
-    return hintNowSection() + hintSituationSection() + hintPrioritiesSection() + hintNotesSection();
+  function hintContent(language) {
+    return hintNowSection(language) + hintSituationSection(language) + hintPrioritiesSection(language) + hintNotesSection(language);
   }
 
-  function renderHint() {
-    if (!hintDialog) return;
-    const language = lang();
-    hintDialog.querySelector(".obg-help-body").innerHTML = hintContent();
-    hintDialog.querySelector(".obg-help-body").lang = language === "zh" ? "zh-CN" : "en";
-    hintDialog.querySelectorAll("[data-obg-help-lang]").forEach(button => {
-      const on = button.dataset.obgHelpLang === language;
-      button.classList.toggle("is-active", on);
-      button.setAttribute("aria-pressed", String(on));
-    });
-  }
+  const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+    gameId: "ace_of_spades",
+    button: byId("HintBtn"),
+    className: "ace-of-spades-hint-dialog",
+    onOpen: () => { explainWidget?.exit(); hideTip(); requestHintData(); },
+    render: (language) => hintContent(language),
+    onClick: (event, dialog) => {
+      const choose = event.target.closest("[data-aos-hint-cards]");
+      if (!choose) return;
+      const ids = (choose.dataset.aosHintCards || "").split(",").filter(Boolean).map(Number);
+      const bonusIds = (choose.dataset.aosHintBonuses || "").split(",").filter(Boolean);
+      dialog.close();
+      applyHintSelection(ids, bonusIds);
+    },
+  }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
 
   function requestHintData() {
     hintSeq += 1;
@@ -1200,7 +1201,7 @@
     if (data.request_id !== "hint-" + hintSeq) return;
     hintWaiting = false;
     hintData = data.preview && data.preview.kind === "hint" ? data.preview : null;
-    if (hintDialog?.open) renderHint();
+    hintWidget.refresh();
   }
 
   function applyHintSelection(cardIds, bonusIds) {
@@ -1215,48 +1216,7 @@
     requestPreview();
   }
 
-  function openHint() {
-    hintReturnFocus = document.activeElement;
-    if (!hintDialog) {
-      hintDialog = document.createElement("dialog");
-      hintDialog.className = "obg-help-dialog obg-help-compact ace-of-spades-hint-dialog";
-      hintDialog.innerHTML = '<div class="obg-help-head"><strong class="obg-help-title">Hint</strong>'
-        + '<div class="obg-help-lang" role="group" aria-label="Language"><button type="button" data-obg-help-lang="zh">中</button><button type="button" data-obg-help-lang="en">英</button></div>'
-        + '<button type="button" class="obg-help-close">Close</button></div>'
-        + '<div class="obg-help-content"><div class="obg-help-body"></div></div>';
-      hintDialog.addEventListener("click", event => {
-        if (event.target.closest(".obg-help-close")) { hintDialog.close(); return; }
-        const language = event.target.closest("[data-obg-help-lang]");
-        if (language && typeof window.obgHelpSetLang === "function") {
-          window.obgHelpSetLang(language.dataset.obgHelpLang);
-          renderHint();
-          return;
-        }
-        const choose = event.target.closest("[data-aos-hint-cards]");
-        if (choose) {
-          const ids = (choose.dataset.aosHintCards || "").split(",").filter(Boolean).map(Number);
-          const bonusIds = (choose.dataset.aosHintBonuses || "").split(",").filter(Boolean);
-          hintDialog.close();
-          applyHintSelection(ids, bonusIds);
-          return;
-        }
-        if (event.target === hintDialog) {
-          const box = hintDialog.getBoundingClientRect();
-          if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) hintDialog.close();
-        }
-      });
-      hintDialog.addEventListener("close", () => { if (hintReturnFocus?.isConnected) hintReturnFocus.focus(); });
-      document.body.appendChild(hintDialog);
-      document.addEventListener("obg:help-lang", () => { if (hintDialog.open) renderHint(); });
-    }
-    requestHintData();
-    renderHint();
-    if (!hintDialog.open) hintDialog.showModal();
-  }
-
-  function closeHint() { if (hintDialog?.open) hintDialog.close(); }
-
-  byId("HintBtn")?.addEventListener("click", () => { explainWidget?.exit(); hideTip(); openHint(); });
+  byId("HintBtn")?.addEventListener("click", () => hintWidget.open());
 
   initHelpExplain();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sync, { once: true });

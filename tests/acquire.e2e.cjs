@@ -105,13 +105,13 @@ uvicorn.Server(uvicorn.Config(server.app, log_level='warning')).run(sockets=[bou
         await page.locator('.acquire-hint-item[data-hint-type="observe"]').waitFor();
       }
       for (const language of ['en', 'zh']) {
-        await page.locator(`#acquireHintDialog [data-acquire-hint-lang="${language}"]`).click();
+        await page.locator(`dialog.obg-hint-dialog [data-obg-help-lang="${language}"]`).click();
         assert.equal(await page.locator('.acquire-hint-summary').textContent(), response.preview.summary[language]);
       }
       assert.equal(await page.evaluate(() => JSON.stringify(lastGameStatePayload.view)), previousView, 'Hint never changes the client position');
       assert.deepEqual(await (await fetch(`${base}/__acquire_ui_next`)).json(), before, 'Hint never commits an action or advances the room');
-      await page.locator('#acquireHintCloseBtn').click();
-      assert.equal(await page.locator('#acquireHintDialog').isVisible(), false);
+      await page.locator('dialog.obg-hint-dialog .obg-help-close').click();
+      assert.equal(await page.locator('dialog.obg-hint-dialog').isVisible(), false);
       assert.equal(await page.locator('#acquireDecisionDialog').isVisible(), decisionOpen, 'Hint returns to the same merger decision');
       assert.equal(await page.locator(trigger).evaluate(node => node === document.activeElement), true, 'Hint restores focus');
     }
