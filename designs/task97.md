@@ -85,3 +85,15 @@
 - 修改文件：`static/games/castles_of_burgundy.js`、`static/castles_of_burgundy.css`、`static/game_assets.js`、`static/index.html`、`tests/castles_of_burgundy_ui.browser.cjs`、`tests/castles_of_burgundy_ui_fixtures.py` 及本设计文档；同步更新资源版本。
 - 验收：320px、390px、1024px、1440px 截图复核无溢出或重叠，六种图例文字颜色各不相同且色块与对应领地底色完全一致。浏览器回归新增零工人、首颗骰子不可用／第二颗骰子可放的实际合法动作视图，验证自动切骰和提交 die=1，以及无工人、无相邻格、骰子用完提示与无骰奖励放置；原有交互回归继续通过。
 - 检查：JS 语法、前端样式资源／Help／脚本命名契约（14 项）、浏览器回归、`git diff --check`。本次涉及的 `DEV_GUIDE.md` 验收通过；未实测真机 iOS / Windows 和其他浏览器，纯 UI 修改未运行游戏逻辑测试。
+
+## 局势 Hint 与验收（2026-12-08）
+
+- 在问号 Help 左侧增加 Hint，手机优先压缩游戏标题，保持 Reconnect、Hint 与 Help 同行。使用懒加载模板中的原生对话框，紧凑标题栏固定显示中文／EN／Close，建议正文独立滚动，不挤占常驻棋盘空间。继续保留领地完整自适应，不引入缩放或平移。
+- 独立 `getBurgundyHints(view, language)` 只读取当前玩家的公开视图与服务端 `view.options`，比较两颗骰子及精确工人费用，再按行动类别各显示一个较优的合法选择。提示只解释，不提交动作、不修改原视图，也不改变玩家未确认的选择。
+- 排序综合区域大小与阶段完成奖励、颜色竞速、牧场重复计分、剩余矿山收入、城堡／建筑连锁、知识与终局收益、货物与船序、工人与银币费用、满仓腾位或弃置损失。明确区分拿取后的潜在建设收益和立即计分，提醒待处理奖励会改变后续选择，最后一轮降低无法再建设的拿取／购买优先级。附公开局面启发式免责声明，不承诺全局最优。
+- 对话框随收到的新局面刷新。等待他人、旁观、轮末未确认／已确认、终局分别解释当前能做什么，不编造操作。支持中英文切换、Close、Esc 和点击遮罩关闭，关闭恢复 Hint 焦点。打开时退出 Explain 并关闭 Help，切换游戏时清理弹窗。双语 Help 同步说明 Hint 的位置、用途与边界。
+- 修改文件：`static/games/castles_of_burgundy_hints.js`、`static/games/castles_of_burgundy.js`、`static/games/castles_of_burgundy.html`、`static/castles_of_burgundy.css`、`static/game_assets.js`、`static/index.html`、`tests/castles_of_burgundy_hints.cjs`、`tests/castles_of_burgundy_ui.browser.cjs` 及本文件。依赖脚本在主脚本前注册，同步更新游戏资源和首页清单版本；未修改规则、公共 CSS 或其他游戏，保留已有并行改动。
+- Chrome 桌面／触摸模拟覆盖 320、390、1024、1440px，逐档复核 `tmp/burgundy-ui/hint-<width>.png`。Hint 位于问号左侧且不换行，弹窗在视口内、语言按钮悬停保持对比度、内容可滚动，无新增文本重叠或页面横向溢出。
+- 浏览器回归通过：四档双语 Hint、排序及费用理由、状态实时刷新、Esc／Close 和焦点恢复、保留原确认选择、Explain 退出、游戏切换关闭、查看提示不提交动作；同时复验真实建房／机器人开局／拿取／刷新重连、仓储换骰与免费放置、就地确认、满仓替换、船只取货、四人／终局、轮末暂停、旁观、地图内外滚页和滑动不误选、Help／Explain 与触屏提示。
+- 检查通过：`node --test tests/castles_of_burgundy_hints.cjs`（9 项）；主脚本、Hint helper 和两个测试脚本的 `node --check`；`python3 -m unittest -v tests.test_frontend_style_assets tests.test_help_contract tests.test_frontend_script_names`（17 项，2 个既有 Explain 属性子项跳过）；`PLAYWRIGHT_MODULE=<playwright module> node tests/castles_of_burgundy_ui.browser.cjs`；`git diff --check`。本机 Python 3.9 的 urllib3／LibreSSL 提示为已有环境警告，未影响检查结果。
+- 本次涉及的 `DEV_GUIDE.md` 布局与交互验收通过，无新增例外。未实测 iOS／Android／Windows 实体设备、其他浏览器及完整真人对局，不宣称这些范围通过。此次为前端建议与展示变更，未运行游戏规则或全量逻辑测试，未改变机器人策略。

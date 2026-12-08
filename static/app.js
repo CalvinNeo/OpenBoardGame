@@ -251,12 +251,20 @@ function renderGameState(data) {
     if (typeof window.renderCtrlGameState === "function") window.renderCtrlGameState(data);
     return;
   }
+  if (gameType === "gamblers_game") {
+    if (typeof window.renderGamblersGameState === "function") window.renderGamblersGameState(data);
+    return;
+  }
   if (gameType === "flower_fields") {
     if (typeof window.renderFlowerFieldsGameState === "function") window.renderFlowerFieldsGameState(data);
     return;
   }
   if (gameType === "sea_salt_paper") {
     if (typeof window.renderSeaSaltPaperGameState === "function") window.renderSeaSaltPaperGameState(data);
+    return;
+  }
+  if (gameType === "dead_mans_draw") {
+    if (typeof window.renderDeadMansDrawGameState === "function") window.renderDeadMansDrawGameState(data);
     return;
   }
   if (gameType === "coup") {
@@ -413,6 +421,10 @@ function renderGameState(data) {
   }
   if (gameType === "no_thanks") {
     if (typeof renderNoThanksGameState === "function") renderNoThanksGameState(data);
+    return;
+  }
+  if (gameType === "gambler_gamble") {
+    if (typeof window.renderGamblerGambleGameState === "function") window.renderGamblerGambleGameState(data);
     return;
   }
   if (gameType === "dnup") {

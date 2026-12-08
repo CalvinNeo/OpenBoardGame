@@ -700,6 +700,7 @@
                     <option value="isle_of_cats">The Isle of Cats · 猫岛奇缘 🤖</option>
                     <option value="town77">Town 77 · 七彩小镇</option>
                     <option value="sea_salt_paper">Sea Salt &amp; Paper · 海盐折纸</option>
+                    <option value="dead_mans_draw">Dead Man's Draw · 亡者神抽 🤖</option>
                     <option value="coup">Coup · 政变</option>
                     <option value="faraway">Faraway · 遥远之地</option>
                     <option value="flower_fields">Flower Fields · 花田筑梦 🤖</option>
@@ -1249,6 +1250,7 @@
               <button id="rebelExplainBtn" type="button" aria-label="Explain" aria-pressed="false">Explain</button>
             </div>
             <div class="panel-header-actions" id="flip7HeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="gamblersGameHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="coyoteHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="kobayakawaHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="incanGoldHeaderActions" style="display: none;"></div>
@@ -1278,6 +1280,7 @@
             <div class="panel-header-actions" id="isleOfCatsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="town77HeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="seaSaltPaperHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="deadMansDrawHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="coupHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="farawayHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="heatHeaderActions" style="display: none;"></div>
@@ -1600,6 +1603,7 @@
               <button id="tucanoHelpBtn" type="button" aria-controls="tucanoHelpModal">Help</button>
               <button id="tucanoExplainBtn" type="button" aria-controls="tucanoExplainModal" aria-pressed="false">Explain</button>
             </div>
+            <div class="panel-header-actions" id="gamblerGambleHeaderActions" style="display: none;"></div>
           </div>
           <div class="panel-body">
             <div id="gameAssetsStatus" class="game-assets-status room-feedback hidden" role="status" aria-live="polite" aria-busy="false">
@@ -1614,6 +1618,9 @@
             <div id="guandanPanel" class="hidden"></div>
 
             <div id="flip7Panel" class="hidden"></div>
+
+            <div id="gamblersGamePanel" class="hidden"></div>
+            <div id="gamblerGamblePanel" class="hidden gambler-gamble-panel"></div>
 
             <div id="hotStreakPanel" class="hidden hot-streak-root"></div>
 
@@ -1851,6 +1858,7 @@
             <div id="isleOfCatsPanel" class="hidden"></div>
             <div id="town77Panel" class="hidden"></div>
             <div id="seaSaltPaperPanel" class="hidden"></div>
+            <div id="deadMansDrawPanel" class="hidden"></div>
             <div id="coupPanel" class="hidden"></div>
             <div id="farawayPanel" class="hidden"></div>
             <div id="heatPanel" class="hidden"></div>
@@ -1888,6 +1896,7 @@
 
             <template id="hotStreakExplainModal"></template>
 
+            <template id="emeraldSkullsHintModal"></template>
             <template id="emeraldSkullsHelpModal"></template>
 
             <template id="emeraldSkullsExplainModal"></template>
@@ -1922,7 +1931,7 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=456" defer></script>
+  <script src="/static/game_assets.js?v=470" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
   <script src="/static/games/shared.js?v=app_v56" defer></script>
@@ -1953,6 +1962,7 @@
   <template id="nightNinjaDialog"></template>
   <template id="explodingKittensDialog"></template>
   <template id="noThanksDialog"></template>
+  <template id="gamblerGambleDialog"></template>
   <template id="aceOfSpadesDialog"></template>
   <template id="diceThroneDialog"></template>
   <template id="challengersDialog"></template>
@@ -1966,7 +1976,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v86" defer></script>
-  <script src="/static/room.js?v=app_v136" defer></script>
+  <script src="/static/app.js?v=app_v87" defer></script>
+  <script src="/static/room.js?v=app_v137" defer></script>
 </body>
 </html>

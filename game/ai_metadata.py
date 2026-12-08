@@ -122,6 +122,7 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "trekking_history",
     "trio",
     "entropy_cats",
+    "dead_mans_draw",
     "isle_of_cats",
     "tucano",
     "turn_the_tide",
@@ -131,4 +132,6 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "wriggle_roulette",
     "yahtzee",
     "ctrl",
+    "gamblers_game",
+    "gambler_gamble",
 })

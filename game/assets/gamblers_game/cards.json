@@ -1,0 +1,399 @@
+{
+  "game": "赌狗的游戏 / A Gambler's Game",
+  "publisher": "墨鱼工作室 (MOYO GAMES STUDIO)",
+  "players": "2-5",
+  "volatility": {
+    "red": {
+      "low": 5,
+      "high": 7
+    },
+    "blue": {
+      "low": 6,
+      "high": 8
+    },
+    "green": {
+      "low": 7,
+      "high": 9
+    },
+    "yellow": {
+      "low": 8,
+      "high": 10
+    }
+  },
+  "deck_verified": false,
+  "deck_note": "波动卡数值已由官方规则书与官方讲解视频逐张核对。48 张股票卡的贴纸构成在公开资料中没有列出，当前牌组是按已确认的约束推定的临时版本：同色卡存在 1/2/3 枚贴纸，卡牌最多 4 枚贴纸，存在双色与三色混搭卡，部分卡带翻转符号。用户提供实际卡牌清单后应整体替换 cards。",
+  "cards": [
+    {
+      "id": "s01",
+      "stickers": {
+        "red": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s02",
+      "stickers": {
+        "red": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s03",
+      "stickers": {
+        "red": 2
+      },
+      "flip": null
+    },
+    {
+      "id": "s04",
+      "stickers": {
+        "red": 3
+      },
+      "flip": "red"
+    },
+    {
+      "id": "s05",
+      "stickers": {
+        "red": 3
+      },
+      "flip": null
+    },
+    {
+      "id": "s06",
+      "stickers": {
+        "red": 4
+      },
+      "flip": null
+    },
+    {
+      "id": "s07",
+      "stickers": {
+        "blue": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s08",
+      "stickers": {
+        "blue": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s09",
+      "stickers": {
+        "blue": 2
+      },
+      "flip": null
+    },
+    {
+      "id": "s10",
+      "stickers": {
+        "blue": 3
+      },
+      "flip": "blue"
+    },
+    {
+      "id": "s11",
+      "stickers": {
+        "blue": 3
+      },
+      "flip": null
+    },
+    {
+      "id": "s12",
+      "stickers": {
+        "blue": 4
+      },
+      "flip": null
+    },
+    {
+      "id": "s13",
+      "stickers": {
+        "green": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s14",
+      "stickers": {
+        "green": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s15",
+      "stickers": {
+        "green": 2
+      },
+      "flip": null
+    },
+    {
+      "id": "s16",
+      "stickers": {
+        "green": 3
+      },
+      "flip": "green"
+    },
+    {
+      "id": "s17",
+      "stickers": {
+        "green": 3
+      },
+      "flip": null
+    },
+    {
+      "id": "s18",
+      "stickers": {
+        "green": 4
+      },
+      "flip": null
+    },
+    {
+      "id": "s19",
+      "stickers": {
+        "yellow": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s20",
+      "stickers": {
+        "yellow": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s21",
+      "stickers": {
+        "yellow": 2
+      },
+      "flip": null
+    },
+    {
+      "id": "s22",
+      "stickers": {
+        "yellow": 3
+      },
+      "flip": "yellow"
+    },
+    {
+      "id": "s23",
+      "stickers": {
+        "yellow": 3
+      },
+      "flip": null
+    },
+    {
+      "id": "s24",
+      "stickers": {
+        "yellow": 4
+      },
+      "flip": null
+    },
+    {
+      "id": "s25",
+      "stickers": {
+        "red": 1,
+        "blue": 1
+      },
+      "flip": "red"
+    },
+    {
+      "id": "s26",
+      "stickers": {
+        "red": 1,
+        "blue": 1
+      },
+      "flip": "blue"
+    },
+    {
+      "id": "s27",
+      "stickers": {
+        "red": 1,
+        "green": 1
+      },
+      "flip": "green"
+    },
+    {
+      "id": "s28",
+      "stickers": {
+        "red": 1,
+        "green": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s29",
+      "stickers": {
+        "red": 1,
+        "yellow": 1
+      },
+      "flip": "yellow"
+    },
+    {
+      "id": "s30",
+      "stickers": {
+        "red": 1,
+        "yellow": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s31",
+      "stickers": {
+        "blue": 1,
+        "green": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s32",
+      "stickers": {
+        "blue": 1,
+        "green": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s33",
+      "stickers": {
+        "blue": 1,
+        "yellow": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s34",
+      "stickers": {
+        "blue": 1,
+        "yellow": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s35",
+      "stickers": {
+        "green": 1,
+        "yellow": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s36",
+      "stickers": {
+        "green": 1,
+        "yellow": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s37",
+      "stickers": {
+        "red": 1,
+        "blue": 1,
+        "green": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s38",
+      "stickers": {
+        "blue": 1,
+        "green": 1,
+        "yellow": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s39",
+      "stickers": {
+        "green": 1,
+        "yellow": 1,
+        "red": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s40",
+      "stickers": {
+        "yellow": 1,
+        "red": 1,
+        "blue": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s41",
+      "stickers": {
+        "red": 1,
+        "blue": 1,
+        "green": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s42",
+      "stickers": {
+        "blue": 1,
+        "green": 1,
+        "yellow": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s43",
+      "stickers": {
+        "green": 1,
+        "yellow": 1,
+        "red": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s44",
+      "stickers": {
+        "yellow": 1,
+        "red": 1,
+        "blue": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s45",
+      "stickers": {
+        "red": 1,
+        "blue": 1,
+        "green": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s46",
+      "stickers": {
+        "blue": 1,
+        "green": 1,
+        "yellow": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s47",
+      "stickers": {
+        "green": 1,
+        "yellow": 1,
+        "red": 1
+      },
+      "flip": null
+    },
+    {
+      "id": "s48",
+      "stickers": {
+        "yellow": 1,
+        "red": 1,
+        "blue": 1
+      },
+      "flip": null
+    }
+  ]
+}

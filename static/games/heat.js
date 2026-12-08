@@ -85,6 +85,7 @@
     confirm_end: { zh: "确认最终排名。所有人确认后，Room Control 才会开放 Play Again。", en: "Confirm the final standings. Room Control enables Play Again only after everyone confirms." },
     dock_toggle: { zh: "收起或展开这块操作区，方便查看赛道。", en: "Collapse or expand this panel so the track stays visible." },
     board: { zh: "赛道图。路边较粗的白色实线是赛车线，同格时靠近它的车更靠前。中央虚线只分隔两个车位。红色线是弯道线，旁边圆牌是限速(🚦)，弯道线前四格是黄色刹车区，格子旗是起终点线。点击格子可查看到下一个弯道的距离。", en: "The thick solid white line along the track edge is the race line. The car closer to it leads within a space. The dashed center line only divides the spots. Red corner lines carry speed limits(🚦), yellow spaces mark braking zones, and the chequered band is the finish. Tap a space for its distance to the next corner." },
+    hint: { zh: "根据当前局面给出建议：现在可以做什么、优先做哪一步，以及这样做的理由。", en: "Advice for the current situation: what you can do now, which step comes first, and why." },
     log: { zh: "历轮记录：每轮每辆车的速度、前进格数以及是否打滑或完赛。", en: "Round history: each car's speed, spaces moved, spin-outs and finishes." },
   };
 
@@ -111,6 +112,7 @@
     let boardError = "";
     let geo = null;
     let dockCollapsed = false;
+    let hintDialog = null;
     let press = null;
     let moved = false;
 
@@ -121,7 +123,7 @@
       explanations: HEAT_EXPLAIN,
       button: byId("ExplainBtn"),
       root: () => panel,
-      bypass: ["#heatHelpBtn", "#heatExplainBtn"],
+      bypass: ["#heatHelpBtn", "#heatExplainBtn", "#heatHintBtn"],
     });
 
     const me = () => (view ? view.players.find((player) => player.player_id === view.you) : null);
@@ -326,6 +328,414 @@
       });
       return best;
     }
+
+    const tr = (zh, en) => (typeof window.obgHelpLang === "function" && window.obgHelpLang() === "en" ? en : zh);
+    const fmt = (value) => (Number.isInteger(value) ? String(value) : value.toFixed(1));
+    const REACT_STEPS = ["cooldown", "adrenaline_cooldown", "boost", "adrenaline_move"];
+
+    function projectedHeat(player, crossed, steps, speed) {
+      const count = view.track.space_count;
+      const cornerAfter = new Map(view.track.corners.map((corner) => [corner.after, corner.limit]));
+      const limits = (crossed || []).map((corner) => corner.limit);
+      let space = player.space;
+      let left = player.to_go;
+      for (let i = 0; i < steps; i += 1) {
+        const before = space;
+        space = (space + 1) % count;
+        left -= 1;
+        if (left > 0 && cornerAfter.has(before)) limits.push(cornerAfter.get(before));
+      }
+      return limits.reduce((sum, limit) => sum + Math.max(0, speed - limit), 0);
+    }
+
+    function combinations(list, size) {
+      const out = [];
+      const walk = (start, picked) => {
+        if (picked.length === size) { out.push(picked.slice()); return; }
+        for (let i = start; i < list.length; i += 1) { picked.push(list[i]); walk(i + 1, picked); picked.pop(); }
+      };
+      walk(0, []);
+      return out;
+    }
+
+    function scorePlan(player, gear, cards) {
+      const shift = Math.abs(gear - player.gear) === 2 ? 1 : 0;
+      const engine = player.engine - shift;
+      const heatInHand = player.hand.filter((card) => card.kind === "heat").length;
+      if (player.hand.filter((card) => card.kind !== "heat").length < gear) {
+        // A cluttered hand never moves: only the forced drop to first gear and any shift Heat count.
+        return { gear, cards, cluttered: true, base: 0, stress: 0, expected: 0, path: { crossed: [], finished: false }, need: 0, needWorst: 0, engine, spin: false, risk: false, shift, cooldown: 0, gain: 0, score: -50 - shift };
+      }
+      let base = 0;
+      let stress = 0;
+      cards.forEach((card) => { if (card.kind === "stress") stress += 1; else if (card.kind !== "heat") base += card.value; });
+      const expected = base + 2.5 * stress;
+      const worst = base + 4 * stress;
+      const path = simulate(player, Math.floor(expected));
+      const owed = (speed) => path.crossed.reduce((sum, limit) => sum + Math.max(0, speed - limit), 0);
+      const need = owed(expected);
+      const needWorst = owed(worst);
+      const spin = need > engine;
+      const risk = !spin && stress > 0 && needWorst > engine;
+      const cap = { 1: 3, 2: 1, 3: 0, 4: 0 }[gear] || 0;
+      const cooldown = Math.min(cap, heatInHand);
+      const gain = Math.min(Math.floor(expected), Math.max(player.to_go, 0));
+      const score = gain - 1.3 * (need + shift) - (spin ? 7 : 0) - (risk ? 2 : 0) + 0.5 * cooldown - 0.05 * base;
+      return { gear, cards, cluttered: false, base, stress, expected, path, need, needWorst, engine, spin, risk, shift, cooldown, gain, score };
+    }
+
+    function planReasons(option, player) {
+      if (option.cluttered) {
+        const clogged = [tr("手牌拥堵：可出的牌不够 " + option.gear + " 张，车不移动，挡位降到 1，然后补牌", "Cluttered hand: fewer playable cards than gear " + option.gear + ", so the car does not move, drops to 1st gear and refills")];
+        if (option.shift) clogged.push(tr("跨两挡换挡仍然要先付 🔥1", "Shifting two gears still costs 🔥1 first"));
+        return clogged;
+      }
+      const why = [];
+      const speedText = option.stress
+        ? tr("速度 " + option.base + "，每张 Stress(⚠️) 再随机加 1 到 4", "speed " + option.base + ", plus 1 to 4 for each Stress(⚠️)")
+        : tr("速度 " + option.base, "speed " + option.base);
+      if (option.path.finished) why.push(tr("预计冲过终点线（" + speedText + "）", "expected to cross the finish line (" + speedText + ")"));
+      else if (option.stress) why.push(tr("预计前进 " + option.gain + " 格（" + speedText + "）", "moves about " + option.gain + " spaces (" + speedText + ")"));
+      else why.push(tr("前进 " + option.gain + " 格（" + speedText + "）", "moves " + option.gain + " spaces (" + speedText + ")"));
+      if (option.path.crossed.length) {
+        const limits = option.path.crossed.map((limit) => "🚦" + limit).join(" ");
+        if (option.spin) why.push(tr("越过 " + limits + " 需要 🔥" + fmt(option.need) + "，引擎只有 🔥" + option.engine + "，会打滑", "crosses " + limits + " and needs 🔥" + fmt(option.need) + " while the engine holds 🔥" + option.engine + ", so it spins out"));
+        else if (option.need) why.push(tr("越过 " + limits + " 支付 🔥" + fmt(option.need) + "，引擎还剩 🔥" + fmt(option.engine - option.need), "crosses " + limits + " and pays 🔥" + fmt(option.need) + ", leaving 🔥" + fmt(option.engine - option.need) + " in the engine"));
+        else why.push(tr("越过 " + limits + " 时速度在限速内，不用付 Heat", "crosses " + limits + " within the limit, so no Heat is paid"));
+      }
+      if (option.risk) why.push(tr("Stress 翻出 4 时需要 🔥" + fmt(option.needWorst) + "，有打滑风险", "a Stress flip of 4 would need 🔥" + fmt(option.needWorst) + ", so there is a spin-out risk"));
+      if (option.shift) why.push(tr("跨两挡换挡先付 🔥1", "shifting two gears costs 🔥1 first"));
+      else if (option.gear === player.gear) why.push(tr("保持当前挡位", "stays in the current gear"));
+      else if (option.gear > player.gear) why.push(tr("升一挡免费", "one gear up is free"));
+      else why.push(tr("降一挡免费", "one gear down is free"));
+      if (option.cooldown) why.push(tr("这个挡位可以把 " + option.cooldown + " 张 Heat(🔥) 送回引擎", "this gear can send " + option.cooldown + " Heat(🔥) back to the engine"));
+      return why;
+    }
+
+    function planHints(player) {
+      const playable = player.hand.filter((card) => card.kind !== "heat");
+      const heat = player.hand.filter((card) => card.kind === "heat");
+      const options = [];
+      [1, 2, 3, 4].forEach((gear) => {
+        const diff = Math.abs(gear - player.gear);
+        if (diff > 2 || (diff === 2 && player.engine < 1)) return;
+        if (playable.length < gear) { options.push(scorePlan(player, gear, playable.concat(heat.slice(0, gear - playable.length)))); return; }
+        combinations(playable, gear).forEach((combo) => options.push(scorePlan(player, gear, combo)));
+      });
+      options.sort((a, b) => b.score - a.score);
+      const items = [];
+      if (options.every((option) => option.cluttered)) {
+        items.push({
+          rank: tr("唯一选择", "Only option"),
+          kind: "best",
+          title: tr("保持 " + player.gear + " 挡，打出全部 " + playable.length + " 张可出的牌", "Stay in gear " + player.gear + " and play all " + playable.length + " playable card" + (playable.length === 1 ? "" : "s")),
+          cards: playable.concat(heat.slice(0, Math.max(0, player.gear - playable.length))),
+          why: [
+            tr("可出的牌不够任何挡位：车不移动，挡位降到 1，然后补满 7 张", "Too few playable cards for any gear: the car does not move, drops to 1st gear and refills to 7"),
+            tr("不换挡就不用付换挡的 Heat", "Staying in gear avoids paying Heat to shift"),
+          ],
+        });
+        if (heat.length) items.push({ rank: tr("局势", "Situation"), kind: "alt", title: tr("手牌里有 " + heat.length + " 张 Heat(🔥)", heat.length + " Heat(🔥) cards in hand"), why: [tr("Heat 不能打出也不能弃掉，只有 Cooldown(❄️) 能送回引擎；降到 1 挡后下轮最多能送回 3 张", "Heat can neither be played nor discarded. Only Cooldown(❄️) returns it to the engine, and in 1st gear up to 3 return next round")] });
+        return items;
+      }
+      const labels = [[tr("首选", "Best"), "best"], [tr("备选", "Alternative"), "alt"], [tr("再备选", "Second choice"), "alt"]];
+      // One option per gear, so the alternatives really differ.
+      const perGear = [];
+      const seenGears = new Set();
+      options.forEach((option) => { if (!seenGears.has(option.gear)) { seenGears.add(option.gear); perGear.push(option); } });
+      const top = perGear.slice(0, 3);
+      top.forEach((option, index) => {
+        const bad = option.spin || option.cluttered;
+        items.push({
+          rank: bad ? tr("不建议", "Avoid") : labels[index][0],
+          kind: bad ? "avoid" : labels[index][1],
+          title: tr("挡位 " + option.gear + "，打出 " + option.cards.length + " 张牌", "Gear " + option.gear + ", play " + option.cards.length + " card" + (option.cards.length === 1 ? "" : "s")),
+          cards: option.cards,
+          why: planReasons(option, player),
+        });
+      });
+      if (top[0] && top[0].spin) items.push({ rank: tr("提醒", "Note"), kind: "alt", title: tr("每个挡位都会打滑", "Every gear spins out"), why: [tr("打滑会把车放回弯道线之前、挡位降到 1 并多拿 Stress(⚠️)；选引擎 Heat 最多的方案损失最小", "A spin-out puts the car back before the corner line, drops it to 1st gear and adds Stress(⚠️), so keep the plan that leaves the most engine Heat")] });
+      const trap = options.find((option) => option.spin);
+      if (trap && !top.includes(trap)) items.push({ rank: tr("不建议", "Avoid"), kind: "avoid", title: tr("挡位 " + trap.gear + "，打出 " + trap.cards.length + " 张牌", "Gear " + trap.gear + ", play " + trap.cards.length + " card" + (trap.cards.length === 1 ? "" : "s")), cards: trap.cards, why: planReasons(trap, player) });
+      const corner = nextCorner(player);
+      if (corner) {
+        const steps = ((corner.after - player.space + view.track.space_count) % view.track.space_count) + 1;
+        items.push({ rank: tr("局势", "Situation"), kind: "alt", title: tr("前方 " + steps + " 步是 🚦" + corner.limit + " 弯道", "The 🚦" + corner.limit + " corner is " + steps + " steps ahead"), why: [tr("引擎现在有 🔥" + player.engine + "，超速 1 点就要付 1 张", "The engine holds 🔥" + player.engine + ", and every point over the limit costs 1")] });
+      }
+      const stressInHand = playable.filter((card) => card.kind === "stress").length;
+      if (stressInHand >= 2) items.push({ rank: tr("提醒", "Note"), kind: "alt", title: tr("手牌里有 " + stressInHand + " 张 Stress(⚠️)", stressInHand + " Stress(⚠️) cards in hand"), why: [tr("它们不能弃掉，只能打出；低挡位时翻出的随机速度影响较小", "They cannot be discarded, only played, and a low gear keeps the random flip small")] });
+      return items;
+    }
+
+    function discardHints(player) {
+      const hand = player.hand || [];
+      const low = hand.filter((card) => (card.kind === "basic" || card.kind === "upgrade") && card.value <= 1);
+      const heat = hand.filter((card) => card.kind === "heat").length;
+      const stress = hand.filter((card) => card.kind === "stress").length;
+      const items = [];
+      if (low.length) {
+        items.push({
+          rank: tr("首选", "Best"),
+          kind: "best",
+          title: tr("弃掉 " + low.map(face).join("、") + "，然后补牌", "Discard " + low.map(face).join(", ") + ", then draw"),
+          cards: low,
+          why: [
+            tr("补牌后手牌回到 7 张；牌堆里低数值牌变少，洗牌前更容易抽到快牌", "You draw back up to 7, and with fewer low cards in the deck you draw faster cards until the reshuffle"),
+            tr("这是本轮唯一一次弃牌机会，补到的牌本轮不能再弃", "This is the only discard decision this turn, and freshly drawn cards cannot be discarded this round"),
+          ],
+        });
+      } else {
+        items.push({ rank: tr("首选", "Best"), kind: "best", title: tr("不弃牌，直接补牌", "Keep the hand and draw"), why: [tr("手里没有 0 或 1 这类拖慢速度的牌", "Your hand has no 0 or 1 cards that slow you down")] });
+      }
+      if (heat >= 2) items.push({ rank: tr("局势", "Situation"), kind: "alt", title: tr("手牌里有 " + heat + " 张 Heat(🔥)", heat + " Heat(🔥) cards in hand"), why: [tr("Heat 不能弃；下轮用 1 挡或 2 挡的 Cooldown(❄️) 送回引擎，否则会卡住高挡位", "Heat cannot be discarded. Use Cooldown(❄️) in 1st or 2nd gear next round, or it blocks the higher gears")] });
+      if (stress) items.push({ rank: tr("提醒", "Note"), kind: "alt", title: tr("手牌里有 " + stress + " 张 Stress(⚠️)", stress + " Stress(⚠️) in hand"), why: [tr("Stress 不能弃，只能打出；低挡位时随机翻出的速度影响更小", "Stress cannot be discarded, only played, and a low gear keeps the random flip small")] });
+      if (player.deck_count <= 2 && player.discard_count > 0) items.push({ rank: tr("提醒", "Note"), kind: "alt", title: tr("牌堆只剩 " + player.deck_count + " 张", "Only " + player.deck_count + " card" + (player.deck_count === 1 ? "" : "s") + " left in the deck"), why: [tr("弃牌堆马上要洗回来，弃掉的牌很快会再抽到", "The discard pile is about to be shuffled back, so discarded cards return soon")] });
+      return items;
+    }
+
+    function reactStepName(step, options) {
+      if (step === "cooldown") return tr("Cooldown(❄️) " + options.cooldownMax + " 张", "Cooldown(❄️) " + options.cooldownMax);
+      if (step === "adrenaline_cooldown") return tr("Adrenaline(⚡) 冷却 1 张", "Adrenaline(⚡) cool 1");
+      if (step === "boost") return tr("Boost(🚀)", "Boost(🚀)");
+      return tr("Adrenaline(⚡) +1 格", "Adrenaline(⚡) +1 space");
+    }
+
+    // Outcome of applying reaction effects in "order". Boost flips 1 to 4, so every
+    // possible flip is evaluated. Returns null when the order is impossible.
+    function simulateReactions(player, order, options) {
+      const turn = view.turn || {};
+      const count = view.track.space_count;
+      const cornerAfter = new Map(view.track.corners.map((corner) => [corner.after, corner.limit]));
+      // Corners crossed earlier this turn keep steps = Infinity: a spin-out there gives back every space.
+      const baseLimits = (turn.crossed || []).map((corner) => ({ limit: corner.limit, steps: Infinity }));
+      const run = (boostValue) => {
+        let speed = turn.speed || 0;
+        let engine = player.engine;
+        let heat = options.heatInHand;
+        let space = player.space;
+        let left = player.to_go;
+        let gained = 0;
+        let returned = 0;
+        let paid = 0;
+        const limits = baseLimits.slice();
+        const move = (steps) => {
+          for (let i = 0; i < steps; i += 1) {
+            const before = space;
+            space = (space + 1) % count;
+            left -= 1;
+            gained += 1;
+            if (left > 0 && cornerAfter.has(before)) limits.push({ limit: cornerAfter.get(before), steps: gained });
+          }
+        };
+        for (const step of order) {
+          if (step === "cooldown") {
+            const amount = Math.min(options.cooldownMax, heat);
+            if (amount < 1) return null;
+            heat -= amount;
+            engine += amount;
+            returned += amount;
+          } else if (step === "adrenaline_cooldown") {
+            if (heat < 1) return null;
+            heat -= 1;
+            engine += 1;
+            returned += 1;
+          } else if (step === "boost") {
+            if (engine < 1) return null;
+            engine -= 1;
+            paid += 1;
+            speed += boostValue;
+            move(boostValue);
+          } else {
+            speed += 1;
+            move(1);
+          }
+        }
+        let spin = false;
+        for (const crossed of limits) {
+          const excess = speed - crossed.limit;
+          if (excess <= 0) continue;
+          if (engine < excess) {
+            // The car is put back before the line that caused the spin-out, so only the
+            // spaces gained before that line survive.
+            paid += engine;
+            spin = true;
+            gained = Number.isFinite(crossed.steps) ? crossed.steps - 1 : 0;
+            break;
+          }
+          engine -= excess;
+          paid += excess;
+        }
+        return { gained, paid, returned, spin, engine };
+      };
+      const runs = (order.includes("boost") ? [1, 2, 3, 4] : [0]).map(run);
+      if (runs.some((result) => !result)) return null;
+      const spins = runs.filter((result) => result.spin).length;
+      const mean = (key) => runs.reduce((sum, result) => sum + result[key], 0) / runs.length;
+      const score = mean("gained") - 1.3 * mean("paid") + 0.5 * mean("returned") - 7 * (spins / runs.length) - (spins ? 5 : 0) - (mean("engine") <= 1 ? 1 : 0);
+      return { order, spins, gain: mean("gained"), paid: mean("paid"), returned: mean("returned"), engineMin: Math.min(...runs.map((result) => result.engine)), score };
+    }
+
+    // Best sequence of the available effects, or the empty sequence when none pays off.
+    function bestReaction(player, options, available) {
+      let best = null;
+      const walk = (picked, rest) => {
+        rest.forEach((step, index) => {
+          const order = picked.concat(step);
+          const result = simulateReactions(player, order, options);
+          if (result && (!best || result.score > best.score + 0.001)) best = result;
+          walk(order, rest.filter((_, position) => position !== index));
+        });
+      };
+      walk([], available);
+      // Only recommend an order that beats doing nothing: a negative score can still
+      // be the best choice when ending the reaction now would spin out.
+      const idle = simulateReactions(player, [], options);
+      if (!best || best.score <= idle.score + 0.001) return idle;
+      return best;
+    }
+
+    function reactHints(player) {
+      const turn = view.turn || {};
+      const options = reactOptions(player);
+      const crossed = turn.crossed || [];
+      const speed = turn.speed || 0;
+      const items = [];
+      if (view.phase === "slipstream") {
+        const owed = projectedHeat(player, crossed, 2, speed);
+        items.push(owed > player.engine
+          ? { rank: tr("不建议", "Avoid"), kind: "avoid", title: tr("接受 Slipstream(💨)", "Take the Slipstream(💨)"), why: [tr("会把车带过弯道线，按当前速度要付 🔥" + owed + "，引擎只有 🔥" + player.engine + "，会打滑", "It carries the car past a corner line, where the current speed needs 🔥" + owed + " but the engine holds 🔥" + player.engine + ", so it spins out")] }
+          : { rank: tr("首选", "Best"), kind: "best", title: tr("接受 Slipstream(💨)", "Take the Slipstream(💨)"), why: [tr("白走 2 格，不增加速度", "2 free spaces with no speed added"), owed ? tr("会越过弯道线，需要付 🔥" + owed, "It crosses a corner line and costs 🔥" + owed) : tr("不会越过需要付 Heat 的弯道线", "It does not cross a corner line that costs Heat")] });
+        return items;
+      }
+      const available = REACT_STEPS.filter((step) => (step === "cooldown" ? options.cooldownMax > 0
+        : step === "adrenaline_cooldown" ? options.adrenalineCooldown
+        : step === "boost" ? options.boost : options.adrenaline));
+      // Boost becomes available once a Cooldown refills an empty engine, so it stays a candidate.
+      const candidates = available.includes("boost") || !(options.cooldownMax > 0 || options.adrenalineCooldown) ? available : available.concat("boost");
+      const best = bestReaction(player, options, candidates);
+      const owedNow = crossed.reduce((sum, corner) => sum + Math.max(0, speed - corner.limit), 0);
+      if (!best.order.length) {
+        items.push({ rank: tr("首选", "Best"), kind: "best", title: tr("点 Finish reacting", "Click Finish reacting"), why: [tr("剩下的效果要么会打滑，要么付的 Heat 比多走的格数更值", "Every remaining effect either spins out or costs more Heat than the spaces are worth")] });
+      } else {
+        const first = best.order[0];
+        const why = [];
+        const idle = simulateReactions(player, [], options);
+        if (idle && idle.spins && !best.spins) why.push(tr("现在直接结束反应会打滑，先把引擎的 Heat 补上才能付清弯道", "Ending the reaction now spins out, so refill the engine first to pay the corner"));
+        if (first === "cooldown" || first === "adrenaline_cooldown") {
+          const amount = first === "cooldown" ? options.cooldownMax : 1;
+          why.push(tr("手牌里有 " + options.heatInHand + " 张 Heat(🔥)，引擎 🔥" + player.engine + "；送回 " + amount + " 张后引擎 🔥" + (player.engine + amount) + "，手牌也少占 " + amount + " 张", "The hand holds " + options.heatInHand + " Heat(🔥) and the engine 🔥" + player.engine + ". Returning " + amount + " leaves 🔥" + (player.engine + amount) + " in the engine and frees " + amount + " hand slot" + (amount === 1 ? "" : "s")));
+        } else if (first === "boost") {
+          why.push(tr("付 🔥1 翻牌，平均多走 2.5 格", "Pay 🔥1 to flip for 2.5 spaces on average"));
+        } else {
+          why.push(tr("多走 1 格且速度加 1，不花 Heat", "1 extra space and 1 more speed for free"));
+        }
+        const leftover = available.filter((step) => !best.order.includes(step)).length + (best.order.includes("boost") || best.engineMin < 1 ? 0 : 1);
+        const tail = leftover ? tr(" → 点 Finish reacting", " → click Finish reacting") : tr(" → 反应自动结束", " → the reaction ends automatically");
+        why.push(tr("整套顺序：" + best.order.map((step) => reactStepName(step, options)).join(" → ") + tail, "Full order: " + best.order.map((step) => reactStepName(step, options)).join(" → ") + tail));
+        const reversed = simulateReactions(player, best.order.slice().reverse(), options);
+        if (reversed && reversed.score < best.score - 0.01) {
+          why.push(reversed.spins
+            ? tr("顺序不能反：反过来的顺序会打滑", "Keep this order: reversing it spins out")
+            : tr("顺序不能反：反过来的顺序更差（多付 Heat 或少走格）", "Keep this order: reversing it pays more Heat or moves less"));
+        }
+        if (best.spins) why.push(tr("注意：翻出 4 时仍会打滑", "Careful: a flip of 4 still spins out"));
+        items.push({ rank: tr("首选", "Best"), kind: best.spins ? "alt" : "best", title: tr("先 " + reactStepName(first, options), "First: " + reactStepName(first, options)), why });
+      }
+      available.forEach((step) => {
+        if (best.order.includes(step)) return;
+        const solo = simulateReactions(player, [step], options);
+        if (!solo) return;
+        if (solo.spins) {
+          items.push({ rank: tr("不建议", "Avoid"), kind: "avoid", title: reactStepName(step, options), why: [tr("现在用它会打滑：引擎只有 🔥" + player.engine + "，付不起它越过的弯道线", "Using it now spins out: the engine holds 🔥" + player.engine + ", which cannot cover the corner lines it crosses")] });
+        } else {
+          items.push({ rank: tr("可选", "Optional"), kind: "alt", title: reactStepName(step, options), why: [tr("单独用是安全的：多走 " + fmt(solo.gain) + " 格、付 🔥" + fmt(solo.paid) + "，但按当前局面不划算", "Safe on its own: " + fmt(solo.gain) + " more spaces for 🔥" + fmt(solo.paid) + ", but it does not pay off in this position")] });
+        }
+      });
+      const limits = crossed.map((corner) => "🚦" + corner.limit).join(" ");
+      items.push({
+        rank: tr("局势", "Situation"),
+        kind: "alt",
+        title: limits ? tr("本轮已越过 " + limits + "，速度 " + speed, "This turn already crossed " + limits + " at speed " + speed) : tr("本轮还没越过弯道线，速度 " + speed, "No corner line crossed yet this turn, speed " + speed),
+        why: [owedNow > player.engine
+          ? tr("检查弯道要付 🔥" + owedNow + "，引擎只有 🔥" + player.engine + "，现在结束反应就会打滑", "Checking corners costs 🔥" + owedNow + " while the engine holds 🔥" + player.engine + ", so ending the reaction now spins out")
+          : owedNow ? tr("检查弯道要付 🔥" + owedNow + "，引擎 🔥" + player.engine + " 付得起", "Checking corners costs 🔥" + owedNow + ", which the engine's 🔥" + player.engine + " can pay")
+            : tr("检查弯道不用付 Heat", "Checking corners costs no Heat")],
+      });
+      return items;
+    }
+
+    function buildHints() {
+      const player = me();
+      if (!view || !player) return null;
+      const phase = view.phase;
+      const waiting = () => ({
+        now: tr(nameOf(view.pending) + " 正在做决定。", nameOf(view.pending) + " is deciding."),
+        items: [{ rank: tr("等待", "Wait"), kind: "alt", title: tr("看他们翻出的牌和位置变化", "Watch their revealed cards and movement"), why: [tr("轮到你时再点 Hint 会给出针对你的建议。", "Hint gives advice for your own decision when your turn comes.")] }],
+      });
+      if (phase === "plan") {
+        if (!player.on_track) {
+          return { now: tr("你已经完赛，现在没有需要决定的事。", "You have finished, so there is nothing to decide right now."), items: [{ rank: tr("等待", "Wait"), kind: "alt", title: tr("看其余车手跑完", "Watch the remaining drivers finish"), why: [tr("所有车完赛后才会公布最终排名。", "The final standings appear once every car has finished.")] }] };
+        }
+        if (player.submitted) {
+          const left = view.players.filter((driver) => driver.on_track).length - view.submitted.length;
+          return { now: tr("你的计划已锁定，现在没有需要决定的事。", "Your plan is locked, so there is nothing to decide right now."), items: [{ rank: tr("等待", "Wait"), kind: "alt", title: tr("等其余 " + left + " 位车手提交", "Wait for the other " + left + " driver" + (left === 1 ? "" : "s")), why: [tr("可以先看赛道、对手的挡位和引擎 Heat。", "Use the time to check the track and the other cars' gears and engine Heat.")] }] };
+        }
+        return { now: tr("现在要决定：换到几挡、打哪几张牌。", "Decide now: which gear to shift to and which cards to play."), items: planHints(player) };
+      }
+      if (phase === "react" || phase === "slipstream") {
+        if (view.pending !== view.you) return waiting();
+        return {
+          now: phase === "slipstream"
+            ? tr("你的车停在别的车旁边或正后方，现在决定要不要再前进 2 格。", "Your car stopped next to or right behind another car. Decide whether to move 2 more spaces.")
+            : tr("你的车已经移动，现在决定要不要用额外动作：每次一个，可以看完结果再决定下一个。", "Your car has moved. Decide whether to use an extra action, one at a time, seeing each result before the next."),
+          items: reactHints(player),
+        };
+      }
+      if (phase === "discard") {
+        if (view.pending !== view.you) return waiting();
+        return { now: tr("现在决定：补牌前要不要弃掉不需要的牌。", "Decide now: whether to discard unwanted cards before drawing."), items: discardHints(player) };
+      }
+      if (phase === "round_over") {
+        const corner = nextCorner(player);
+        const items = [{ rank: tr("首选", "Best"), kind: "best", title: tr("点 Next Round", "Click Next Round"), why: [tr("全员确认后才会开始下一轮；先看一下本轮每辆车的结算。", "The next round starts only after everyone confirms. Check this round's results first.")] }];
+        if (!player.on_track) {
+          items.push({ rank: tr("局势", "Situation"), kind: "alt", title: tr("你已经完赛，名次已确定", "You have finished and your place is fixed"), why: [tr("其余车手跑完后会公布最终排名。", "The final standings appear once the remaining drivers finish.")] });
+        } else if (corner) {
+          const steps = ((corner.after - player.space + view.track.space_count) % view.track.space_count) + 1;
+          items.push({ rank: tr("局势", "Situation"), kind: "alt", title: tr("下一轮前方 " + steps + " 步是 🚦" + corner.limit + " 弯道", "Next round the 🚦" + corner.limit + " corner is " + steps + " steps ahead"), why: [tr("引擎有 🔥" + player.engine + "，手牌 " + player.hand_count + " 张。", "The engine holds 🔥" + player.engine + " and the hand has " + player.hand_count + " cards.")] });
+        }
+        return { now: tr("本轮已结算并暂停。", "This round is resolved and paused."), items };
+      }
+      if (phase === "final_review") return { now: tr("比赛结束，等待确认最终排名。", "The race is over and the final standings await confirmation."), items: [{ rank: tr("首选", "Best"), kind: "best", title: tr("点确认结果", "Confirm the results"), why: [tr("所有人确认后，Room Control 才会开放 Play Again。", "Room Control enables Play Again only after everyone confirms.")] }] };
+      return { now: tr("比赛已结束。", "The race is over."), items: [{ rank: tr("提示", "Note"), kind: "alt", title: tr("用 Room Control 的 Play Again 再来一局", "Use Play Again in Room Control"), why: [tr("也可以换一条赛道或圈数。", "You can also pick another track or lap count.")] }] };
+    }
+
+    function renderHint() {
+      const title = hintDialog.querySelector(".obg-help-title");
+      title.textContent = tr("提示", "Hint");
+      hintDialog.querySelector(".obg-help-close").textContent = tr("关闭", "Close");
+      const body = hintDialog.querySelector(".obg-help-body");
+      const data = buildHints();
+      if (!data) { body.innerHTML = '<p class="heat-hint-now">' + escape(tr("暂时没有可提示的内容。", "No hint is available right now.")) + "</p>"; return; }
+      body.innerHTML = '<p class="heat-hint-now">' + escape(data.now) + '</p><ol class="heat-hint-list">' + data.items.map((item) => '<li class="' + item.kind + '"><div class="heat-hint-head"><span class="heat-hint-rank">' + escape(item.rank) + "</span><span>" + escape(item.title) + "</span>" + (item.cards ? '<span class="heat-hint-cards">' + item.cards.map(miniCard).join("") + "</span>" : "") + '</div><ul class="heat-hint-why">' + item.why.map((line) => "<li>" + escape(line) + "</li>").join("") + "</ul></li>").join("") + "</ol>";
+    }
+
+    function openHint() {
+      if (!view) return;
+      if (!hintDialog) {
+        hintDialog = document.createElement("dialog");
+        hintDialog.className = "obg-help-dialog heat-hint-dialog";
+        hintDialog.innerHTML = '<div class="obg-help-head"><strong class="obg-help-title"></strong><button type="button" class="obg-help-close"></button></div><div class="obg-help-content"><div class="obg-help-body"></div></div>';
+        hintDialog.addEventListener("click", (event) => {
+          if (event.target === hintDialog || event.target.closest(".obg-help-close")) hintDialog.close();
+        });
+        document.body.appendChild(hintDialog);
+      }
+      renderHint();
+      if (!hintDialog.open) hintDialog.showModal();
+    }
+
+    document.addEventListener("obg:help-lang", () => { if (hintDialog && hintDialog.open) renderHint(); });
 
     function stateText() {
       const total = view.players.length;
@@ -671,6 +1081,7 @@
       renderDock();
       renderLog();
       explain.refresh();
+      if (hintDialog && hintDialog.open) renderHint();
     }
 
     function hideTip() {
@@ -863,15 +1274,19 @@
     window.getHeatConfig = () => ({ track: byId("Track").value, laps: Number(byId("Laps").value) });
     window.showHeatHeaderActions = (visible) => {
       byId("HeaderActions").style.display = visible ? "flex" : "none";
+      const gamePanel = panel.closest(".game-panel");
+      if (gamePanel) gamePanel.classList.toggle("heat-game", !!visible);
       if (!visible) {
         byId("ConfigBox").classList.add("hidden");
         byId("ConfigBox").setAttribute("aria-hidden", "true");
         explain.exit();
         help.close();
+        if (hintDialog && hintDialog.open) hintDialog.close();
         hideTip();
       }
     };
     window.renderHeatGameState = renderState;
+    byId("HintBtn").addEventListener("click", openHint);
     byId("HelpBtn").addEventListener("click", () => help.open());
     byId("ExplainBtn").addEventListener("click", () => explain.toggle());
     socket.on("room:state", syncRoom);

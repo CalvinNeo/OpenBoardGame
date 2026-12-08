@@ -122,6 +122,25 @@
 .heat-log-body { max-height: 30vh; overflow: auto; }
 .heat-log-round { font-weight: 700; margin: 6px 0 2px; }
 .heat-log-entry { color: var(--heat-muted); margin: 0 0 2px; }
+/* Hint adds a third header button, so the title bar must never wrap: the game
+   name is compressed with an ellipsis instead (DEV_GUIDE). */
+.game-panel.heat-game > .panel-header { flex-wrap: nowrap; }
+.game-panel.heat-game > .panel-header > .panel-header-actions { flex: none; flex-wrap: nowrap; }
+.game-panel.heat-game .game-panel-title { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+.game-panel.heat-game .game-panel-title h2 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-panel.heat-game #gameReconnectBtn { flex: none; }
+#heatHintBtn { height: 36px; min-height: 36px; padding: 0 10px; font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.heat-hint-now { margin: 0 0 10px; font-weight: 700; }
+.heat-hint-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.heat-hint-list > li { padding: 6px 10px; border: 1px solid #2a3446; border-left: 4px solid #e2483d; border-radius: 8px; background: #182131; }
+.heat-hint-list > li.alt { border-left-color: #7c8aa0; }
+.heat-hint-list > li.avoid { border-left-color: #6b7280; }
+.heat-hint-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+.heat-hint-rank { padding: 1px 7px; border-radius: 999px; background: #e2483d; color: #fff; font-size: 11px; }
+.heat-hint-list > li.alt .heat-hint-rank { background: #5d6b7a; }
+.heat-hint-list > li.avoid .heat-hint-rank { background: #6b7280; }
+.heat-hint-cards { display: inline-flex; gap: 2px; }
+.heat-hint-why { margin: 4px 0 0; padding-left: 16px; font-size: 13px; color: #cfd9ea; }
 .heat-tip { position: fixed; z-index: 60; max-width: min(280px, 80vw); background: #1f2933; color: #fff; padding: 6px 8px; border-radius: 6px; font-size: 12px; pointer-events: none; box-shadow: 0 4px 12px rgba(0, 0, 0, .25); }
 @media (max-width: 899px) {
   .heat-layout { grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -142,6 +161,7 @@
   .heat-hand { padding-top: 6px; }
   #heatTable { padding-bottom: var(--heat-dock-h, 0px); }
   .heat-log { padding: 2px 8px; }
+  #heatHintBtn { height: 28px; min-height: 28px; padding: 0 8px; }
 }
 @media (max-width: 380px) {
   .heat-card-kind { display: none; }

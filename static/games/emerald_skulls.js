@@ -14,6 +14,8 @@
   let emeraldSkullsModalFocus = null;
   let emeraldSkullsSuppressClick = false;
   let emeraldSkullsPreviousTitle = null;
+  let emeraldSkullsHintView = null;
+  let emeraldSkullsHintPending = null;
   const emeraldSkullsSelectedDice = new Set();
 
   const emeraldSkullsPanel = document.getElementById("emeraldSkullsPanel");
@@ -22,6 +24,10 @@
   const emeraldSkullsPlayerSection = document.getElementById("emeraldSkullsPlayerSection");
   const emeraldSkullsPlayerSummary = document.getElementById("emeraldSkullsPlayerSummary");
   const emeraldSkullsHeaderActions = document.getElementById("emeraldSkullsHeaderActions");
+  const emeraldSkullsHintBtn = document.getElementById("emeraldSkullsHintBtn");
+  const emeraldSkullsHintModal = document.getElementById("emeraldSkullsHintModal");
+  const emeraldSkullsHintContent = document.getElementById("emeraldSkullsHintContent");
+  const emeraldSkullsHintCloseBtn = document.getElementById("emeraldSkullsHintCloseBtn");
   const emeraldSkullsHelpBtn = document.getElementById("emeraldSkullsHelpBtn");
   const emeraldSkullsExplainBtn = document.getElementById("emeraldSkullsExplainBtn");
   const emeraldSkullsHelpModal = document.getElementById("emeraldSkullsHelpModal");
@@ -283,14 +289,70 @@
     }
     modal.classList.toggle("hidden", !visible);
     modal.setAttribute("aria-hidden", visible ? "false" : "true");
+    if (modal === emeraldSkullsHintModal) emeraldSkullsHintBtn?.setAttribute("aria-expanded", String(visible));
     if (visible) {
       const close = modal.querySelector("button");
-      if (close) window.setTimeout(() => close.focus(), 0);
+      if (close) close.focus();
     } else if (returnFocus || emeraldSkullsModalFocus) {
       const target = returnFocus || emeraldSkullsModalFocus;
       if (target.isConnected) target.focus();
       emeraldSkullsModalFocus = null;
     }
+  }
+
+  function emeraldSkullsRenderHint() {
+    if (!emeraldSkullsHintContent || !emeraldSkullsHintModal || emeraldSkullsHintModal.classList.contains("hidden")) return;
+    if (emeraldSkullsHintView === emeraldSkullsView && emeraldSkullsHintPending === emeraldSkullsPending) return;
+    emeraldSkullsHintView = emeraldSkullsView;
+    emeraldSkullsHintPending = emeraldSkullsPending;
+    const advice = window.emeraldSkullsHintTools.build(emeraldSkullsView, { pending: emeraldSkullsPending });
+    const expanded = emeraldSkullsHintContent.querySelector("details")?.open;
+    emeraldSkullsHintContent.replaceChildren();
+    const summary = document.createElement("p");
+    summary.className = "emerald-skulls-hint-summary";
+    summary.textContent = advice.summary;
+    emeraldSkullsHintContent.appendChild(summary);
+    let list = document.createElement("ol");
+    list.className = "emerald-skulls-hint-list";
+    emeraldSkullsHintContent.appendChild(list);
+    advice.items.forEach((item, index) => {
+      if (index === 3) {
+        const more = document.createElement("details");
+        more.open = Boolean(expanded);
+        const heading = document.createElement("summary");
+        heading.textContent = `Other legal choices (${advice.items.length - 3})`;
+        more.appendChild(heading);
+        list = document.createElement("ol");
+        list.className = "emerald-skulls-hint-list";
+        list.start = 4;
+        more.appendChild(list);
+        emeraldSkullsHintContent.appendChild(more);
+      }
+      const row = document.createElement("li");
+      row.dataset.emeraldSkullsHintAction = item.action?.type || "wait";
+      const title = document.createElement("h3");
+      title.textContent = `Priority ${item.priority} · ${item.title}`;
+      row.appendChild(title);
+      item.reasons.forEach(reason => {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = reason;
+        row.appendChild(paragraph);
+      });
+      list.appendChild(row);
+    });
+    const caveat = document.createElement("p");
+    caveat.className = "emerald-skulls-hint-caveat";
+    caveat.textContent = advice.caveat;
+    emeraldSkullsHintContent.appendChild(caveat);
+  }
+
+  function emeraldSkullsOpenHint() {
+    emeraldSkullsSetModal(emeraldSkullsHelpModal, false);
+    emeraldSkullsSetModal(emeraldSkullsExplainModal, false);
+    emeraldSkullsHintView = null;
+    emeraldSkullsHintPending = null;
+    emeraldSkullsSetModal(emeraldSkullsHintModal, true);
+    emeraldSkullsRenderHint();
   }
 
   function emeraldSkullsSetTip(element, text) {
@@ -930,6 +992,7 @@
     emeraldSkullsRenderPayout(view);
     emeraldSkullsRenderResult(view);
     emeraldSkullsRefreshExplainTargets();
+    emeraldSkullsRenderHint();
   }
 
   function emeraldSkullsRenderGameState(data) {
@@ -1004,6 +1067,9 @@
   }
 
   function emeraldSkullsClearState() {
+    if (emeraldSkullsHintModal && !emeraldSkullsHintModal.classList.contains("hidden")) emeraldSkullsSetModal(emeraldSkullsHintModal, false);
+    emeraldSkullsHintView = null;
+    emeraldSkullsHintPending = null;
     emeraldSkullsView = null;
     emeraldSkullsSelectedDice.clear();
     emeraldSkullsPending = false;
@@ -1031,6 +1097,7 @@
       emeraldSkullsGamePanel.classList.toggle("emerald-skulls-game-panel", show);
     }
     if (!show) {
+      if (emeraldSkullsHintModal && !emeraldSkullsHintModal.classList.contains("hidden")) emeraldSkullsSetModal(emeraldSkullsHintModal, false);
       emeraldSkullsMobileContext = "";
       emeraldSkullsSelectedDice.clear();
       emeraldSkullsSetExplainMode(false);
@@ -1111,15 +1178,17 @@
       });
     });
   }
-  if (emeraldSkullsHelpBtn) emeraldSkullsHelpBtn.addEventListener("click", () => { emeraldSkullsSetExplainMode(false); window.obgOpenGameHelp("emerald_skulls", { en: EMERALD_SKULLS_HELP_HTML }); });
+  if (emeraldSkullsHintBtn) emeraldSkullsHintBtn.addEventListener("click", emeraldSkullsOpenHint);
+  if (emeraldSkullsHintCloseBtn) emeraldSkullsHintCloseBtn.addEventListener("click", () => emeraldSkullsSetModal(emeraldSkullsHintModal, false, emeraldSkullsHintBtn));
+  if (emeraldSkullsHelpBtn) emeraldSkullsHelpBtn.addEventListener("click", () => { emeraldSkullsSetModal(emeraldSkullsHintModal, false); emeraldSkullsSetExplainMode(false); window.obgOpenGameHelp("emerald_skulls", { en: EMERALD_SKULLS_HELP_HTML }); });
   if (emeraldSkullsExplainBtn) emeraldSkullsExplainBtn.addEventListener("click", () => emeraldSkullsSetExplainMode(!emeraldSkullsExplainMode));
   if (emeraldSkullsHelpCloseBtn) emeraldSkullsHelpCloseBtn.addEventListener("click", () => emeraldSkullsSetModal(emeraldSkullsHelpModal, false, emeraldSkullsHelpBtn));
   if (emeraldSkullsExplainCloseBtn) emeraldSkullsExplainCloseBtn.addEventListener("click", () => emeraldSkullsSetModal(emeraldSkullsExplainModal, false));
 
-  [emeraldSkullsHelpModal, emeraldSkullsExplainModal].forEach((modal) => {
+  [emeraldSkullsHintModal, emeraldSkullsHelpModal, emeraldSkullsExplainModal].forEach((modal) => {
     if (!modal) return;
     modal.addEventListener("click", (event) => {
-      if (event.target === modal) emeraldSkullsSetModal(modal, false, modal === emeraldSkullsHelpModal ? emeraldSkullsHelpBtn : null);
+      if (event.target === modal) emeraldSkullsSetModal(modal, false, modal === emeraldSkullsHintModal ? emeraldSkullsHintBtn : modal === emeraldSkullsHelpModal ? emeraldSkullsHelpBtn : null);
     });
   });
 
@@ -1134,7 +1203,7 @@
       }
       if (!emeraldSkullsExplainMode || typeof currentGameType === "undefined" || currentGameType !== "emerald_skulls") return;
       const button = event.target.closest("button");
-      if ([emeraldSkullsHelpBtn, emeraldSkullsExplainBtn, emeraldSkullsHelpCloseBtn, emeraldSkullsExplainCloseBtn].includes(button)) return;
+      if ([emeraldSkullsHintBtn, emeraldSkullsHintCloseBtn, emeraldSkullsHelpBtn, emeraldSkullsExplainBtn, emeraldSkullsHelpCloseBtn, emeraldSkullsExplainCloseBtn].includes(button)) return;
       const target = button ? (button.matches("[data-emerald-skulls-explain]") ? button : null) : event.target.closest("[data-emerald-skulls-explain]");
       if (!button && (!target || !emeraldSkullsPanel || !emeraldSkullsPanel.contains(target))) return;
       event.preventDefault();
@@ -1180,9 +1249,9 @@
   document.addEventListener("keydown", (event) => {
     emeraldSkullsTouchInput = false;
     emeraldSkullsSuppressClick = false;
-    const modal = [emeraldSkullsHelpModal, emeraldSkullsExplainModal].find((element) => element && !element.classList.contains("hidden"));
+    const modal = [emeraldSkullsHintModal, emeraldSkullsHelpModal, emeraldSkullsExplainModal].find((element) => element && !element.classList.contains("hidden"));
     if (modal && event.key === "Tab") {
-      const controls = [...modal.querySelectorAll("button, a[href], [tabindex='0']")].filter((element) => !element.disabled);
+      const controls = [...modal.querySelectorAll("button, a[href], summary, [tabindex='0']")].filter((element) => !element.disabled && element.getClientRects().length);
       const first = controls[0];
       const last = controls[controls.length - 1];
       if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
@@ -1196,7 +1265,7 @@
     if (event.key !== "Escape") return;
     emeraldSkullsHideTip();
     if (modal) {
-      emeraldSkullsSetModal(modal, false, modal === emeraldSkullsHelpModal ? emeraldSkullsHelpBtn : emeraldSkullsExplainBtn);
+      emeraldSkullsSetModal(modal, false, modal === emeraldSkullsHintModal ? emeraldSkullsHintBtn : modal === emeraldSkullsHelpModal ? emeraldSkullsHelpBtn : emeraldSkullsExplainBtn);
       return;
     }
     if (emeraldSkullsExplainMode) emeraldSkullsSetExplainMode(false);

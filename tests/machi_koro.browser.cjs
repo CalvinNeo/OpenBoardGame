@@ -35,6 +35,11 @@ const output = 'tmp/machi_koro/qa';
     await page.evaluate(() => socket.emit('room:create', { name: 'Mayor One', game_type: 'machi_koro', config: { seed: 17 } }));
     await page.waitForFunction(() => roomSessionReady && isGameAssetsLoaded('machi_koro'));
     assert.equal(await page.locator('#machiKoroEdition').inputValue(), 'all');
+    await page.locator('#roomControlsCollapseBtn').click();
+    await page.locator('#machiKoroHintBtn').click();
+    assert.match(await page.locator('#machiKoroHintBody').innerText(), /开局|Start/);
+    await page.keyboard.press('Escape');
+    await page.locator('#roomControlsToggleBtn').click();
     assert.equal(await page.locator('#roomPanel #machiKoroEdition').count(), 1);
     assert.equal(await page.locator('#machiKoroPanel select').count(), 0);
     await page.locator('#machiKoroMarket').selectOption('all');
@@ -87,6 +92,39 @@ const output = 'tmp/machi_koro/qa';
         console.log(`Compact ${width}px: roll ${layout.diceHeight}px, landmarks ${layout.landmarkHeight}px, card ${layout.cardHeight}px.`);
       }
       await page.screenshot({ path: `${output}/machi-koro-${width}.png`, fullPage: true });
+      const beforeHint = await page.evaluate(() => JSON.stringify(lastGameStatePayload));
+      await page.locator('#machiKoroHintBtn').click();
+      await page.locator('#machiKoroHintDialog[open]').waitFor();
+      assert.equal(await page.locator('#machiKoroHintBtn').getAttribute('aria-expanded'), 'true');
+      assert.equal(await page.locator('[data-mk-hint-action="roll"]').count(), 1);
+      await page.locator('[data-mk-hint-lang="en"]').click();
+      assert.match(await page.locator('#machiKoroHintBody').innerText(), /Priority 1.*Roll 1/);
+      const hintLayout = await page.evaluate(() => {
+        const dialog = document.getElementById('machiKoroHintDialog');
+        const bounds = dialog.getBoundingClientRect();
+        const hint = document.getElementById('machiKoroHintBtn').getBoundingClientRect();
+        const help = document.getElementById('machiKoroHelpBtn').getBoundingClientRect();
+        const buttons = [...dialog.querySelectorAll('.obg-help-head button')].map(button => button.getBoundingClientRect());
+        return { inside: bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight,
+          overflow: dialog.scrollWidth > dialog.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth + 1,
+          headerAligned: hint.right < help.left && Math.abs(hint.top + hint.height / 2 - help.top - help.height / 2) < 1,
+          buttonsInside: buttons.every(button => button.left >= bounds.left && button.right <= bounds.right),
+          headerRow: buttons.every(button => Math.abs(button.top - buttons[0].top) < 1),
+          bounds: bounds.toJSON(), hint: hint.toJSON(), help: help.toJSON(), buttons: buttons.map(button => button.toJSON()) };
+      });
+      await page.screenshot({ path: `${output}/hint-layout-${width}.png`, fullPage: true });
+      assert(hintLayout.inside && !hintLayout.overflow && hintLayout.headerAligned && hintLayout.buttonsInside && hintLayout.headerRow, `Hint layout at ${width}: ${JSON.stringify(hintLayout)}`);
+      await page.locator('[data-mk-hint-lang="zh"]').click();
+      assert.match(await page.locator('#machiKoroHintBody').innerText(), /优先级/);
+      await page.screenshot({ path: `${output}/hint-roll-${width}.png`, fullPage: true });
+      await page.keyboard.press('Tab');
+      assert(await page.evaluate(() => document.getElementById('machiKoroHintDialog').contains(document.activeElement)), 'Focus stays inside Hint');
+      await page.keyboard.press('Escape');
+      await page.locator('#machiKoroHintDialog').waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => document.getElementById('machiKoroHintBtn').getAttribute('aria-expanded') === 'false');
+      await page.waitForFunction(() => document.activeElement.id === 'machiKoroHintBtn');
+      assert.equal(await page.locator('#machiKoroHintBtn').getAttribute('aria-expanded'), 'false');
+      assert.equal(await page.evaluate(() => JSON.stringify(lastGameStatePayload)), beforeHint, 'Hint must never send a game action');
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('#machiKoroHelpBtn').click();
@@ -99,6 +137,10 @@ const output = 'tmp/machi_koro/qa';
     assert(await page.locator('.obg-help-dialog[open]').innerText().then(text => text.includes('豪华街')));
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.obg-help-dialog[open]').count(), 0);
+    await page.locator('#machiKoroExplainBtn').click();
+    await page.locator('#machiKoroHintBtn').click();
+    assert.equal(await page.locator('#machiKoroExplainBtn').getAttribute('aria-pressed'), 'false');
+    await page.locator('#machiKoroHintClose').click();
     await page.locator('#machiKoroExplainBtn').click();
     const disabled = page.locator('[data-mk-landmark="airport"]');
     const disabledBounds = await disabled.boundingBox();
@@ -175,6 +217,47 @@ const output = 'tmp/machi_koro/qa';
       await page.screenshot({ path: `${output}/trade-${width}.png`, fullPage: true });
     }
     await page.evaluate(payload => renderMachiKoroGameState(payload), snapshot);
+    await page.evaluate(payload => {
+      payload.view.phase = 'build';
+      payload.view.current_turn = payload.view.you;
+      payload.view.legal_actions = ['buy', 'build', 'pass'];
+      payload.view.players.find(player => player.player_id === payload.view.you).coins = 100;
+      renderMachiKoroGameState(payload);
+    }, structuredClone(snapshot));
+    await page.locator('#machiKoroHintBtn').click();
+    assert(await page.locator('[data-mk-hint-action="buy"]').count() > 0);
+    await page.locator('#machiKoroHintDialog .mk-hint-more > summary').click();
+    for (const width of [320, 390, 1024, 1440]) {
+      await page.setViewportSize({ width, height: width < 500 ? 844 : 1000 });
+      assert(await page.locator('#machiKoroHintBody').evaluate(element => element.scrollHeight > element.clientHeight && element.scrollWidth <= element.clientWidth + 1));
+      await page.locator('#machiKoroHintBody').evaluate(element => { element.scrollTop = 150; });
+      const scroll = await page.locator('#machiKoroHintBody').evaluate(element => element.scrollTop);
+      await page.evaluate(payload => {
+        payload.view.phase = 'build';
+        payload.view.current_turn = payload.view.you;
+        payload.view.legal_actions = ['buy', 'build', 'pass'];
+        payload.view.players.find(player => player.player_id === payload.view.you).coins = 100;
+        renderMachiKoroGameState(payload);
+      }, structuredClone(snapshot));
+      assert.equal(await page.locator('#machiKoroHintDialog .mk-hint-more').getAttribute('open'), '');
+      assert.equal(await page.locator('#machiKoroHintBody').evaluate(element => element.scrollTop), scroll, 'Hint refresh preserves scroll');
+      await page.locator('#machiKoroHintBody').evaluate(element => { element.scrollTop = 0; });
+      await page.screenshot({ path: `${output}/hint-build-${width}.png`, fullPage: true });
+    }
+    await page.locator('#machiKoroHintClose').click();
+    await page.locator('[data-mk-card="wheat_field"]').click();
+    await page.locator('#machiKoroHintBtn').click();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.mk-confirm').count(), 1, 'Closing Hint must not cancel a pending board selection');
+    await page.keyboard.press('Escape');
+    await page.locator('#machiKoroHintBtn').click();
+    await page.evaluate(payload => {
+      payload.view.current_turn = payload.view.players.find(player => player.player_id !== payload.view.you).player_id;
+      payload.view.legal_actions = [];
+      renderMachiKoroGameState(payload);
+    }, structuredClone(snapshot));
+    assert.equal(await page.locator('#machiKoroHintBody [data-mk-hint-action]').count(), 0, 'New state removes stale advice');
+    await page.locator('#machiKoroHintClose').click();
     await page.evaluate(payload => {
       payload.view.phase = 'build';
       payload.view.current_turn = payload.view.you;
@@ -283,8 +366,21 @@ const output = 'tmp/machi_koro/qa';
     await botPage.waitForFunction(() => lastGameStatePayload.view.ready.length === 1);
     await botPage.locator('#machiKoroSummary button').click();
     await botPage.waitForFunction(() => lastGameStatePayload.view.round_number === 2);
+    await page.locator('#machiKoroHintBtn').click();
+    await page.evaluate(() => showMachiKoroHeaderActions(false));
+    assert(await page.locator('#machiKoroHintDialog').isHidden(), 'Switching game closes Hint');
+    await page.evaluate(payload => { showMachiKoroHeaderActions(true); renderMachiKoroGameState(payload); }, snapshot);
+    await page.locator('#machiKoroHintBtn').click();
+    await page.mouse.click(1, 1);
+    await page.locator('#machiKoroHintDialog').waitFor({ state: 'hidden' });
+    await page.locator('#machiKoroHintBtn').click();
+    await page.evaluate(() => {
+      const room = { ...currentRoomState, room_id: 'hint-other-room', status: 'in_game' };
+      socket.listeners('room:state').forEach(listener => listener(room));
+    });
+    assert(await page.locator('#machiKoroHintDialog').isHidden(), 'Switching room closes stale Hint');
     assert.deepEqual(errors, []);
-    console.log('Machi Koro browser QA passed: 320/390/1024/1440, compact roll/reroll/harbor/invest toolbars, mobile card/landmark heights, five-city layout, Help languages/tabs/Escape, disabled Explain, tooltip timeout, buy/cancel, two-player round pause, reload/reconnect, city inspection, trade selectors, touch scrolling without selection, preserved scroll, local landmark confirmation, blank cancellation, bot turns, ten-type variable market.');
+    console.log('Machi Koro browser QA passed: 320/390/1024/1440, Hint position/languages/priorities/no actions/focus/Escape/backdrop/live refresh/scroll preservation/game and room switches, compact toolbars, mobile heights, five-city layout, Help/Explain, tooltips, buy/cancel, round pause, reload/reconnect, trade selectors, touch scrolling, bot turns and variable market.');
   } finally {
     await Promise.all(contexts.map(context => context.close()));
     await browser.close();

@@ -5,6 +5,9 @@
   const content = document.getElementById("burgundyContent");
   const phaseLabel = document.getElementById("burgundyPhase");
   const helpButton = document.getElementById("burgundyHelpBtn");
+  const hintButton = document.getElementById("burgundyHintBtn");
+  const hintDialog = document.getElementById("burgundyHintDialog");
+  const hintBody = document.getElementById("burgundyHintBody");
   const explainButton = document.getElementById("burgundyExplainBtn");
   const tooltip = document.getElementById("burgundyTooltip");
   const dice = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
@@ -33,8 +36,8 @@
     },
     sections: [
       {id: "controls", label: {zh: "行动与操作", en: "Turns & controls"}, html: {
-        zh: `<p>先选一颗未使用的骰子(🎲)，再直接点击货站板块、仓储板块或自己的货物。拿取和放置板块是两次独立行动，各消耗一颗骰子。选择仓储板块后点击高亮的领地格。如果当前骰子无法放置但另一颗可以，点选板块会自动改用另一颗骰子。板块下方会提示没有剩余骰子、缺工人或没有相邻同色空格等限制。确认区就在所选目标旁，列出所需工人(👷)与银币(🪙)，点击 Confirm 才提交。点击空白或按 Esc 取消未提交的选择。</p><p>货站与领地格需要匹配骰点。每名工人调整一点，1 与 6 相邻，系统按最小费用计算。取得工人行动消耗所选骰子并获得两名工人。仓储有三格，满时必须明确选一块旧板块丢弃。出售一种货物(🟫🟥🟧🟩🟦🟪)的全部货物，获得一枚银币，每件得玩家人数那么多的分数(⭐)。</p><p>黑市购买每回合一次，不使用骰子，花两枚银币。知识 6 允许购买编号货站板块，先打开货站内的 Buy 开关。两颗骰子用完仍可购买，再点 End Turn。即时奖励必须先处理，可跳过的建筑奖励会显示 Skip Bonus。每轮结束暂停，所有玩家点 Next Round 才继续。</p><p>手机通过 Estate / Depots 切换。领地自动适配可用宽度，始终完整显示。可直接在领地上滑动页面，不会误选格子。</p>`,
-        en: `<p>Select an unused die (🎲), then click a depot tile, a stored tile or your own goods. Taking and placing a tile are separate actions, each spending a die. After choosing a stored tile, click a highlighted estate hex. If only the other unused die can place it, selecting the tile switches to that die. A label on an unavailable tile explains whether you need dice, workers or an adjacent matching hex. The confirmation beside your target shows the worker (👷) and silverling (🪙) cost. Only Confirm submits it. Click blank space or press Esc to cancel an unsubmitted choice.</p><p>Match the die to a depot or estate hex. Each worker adjusts it by one step, with 1 adjacent to 6, and the server calculates the minimum cost. Gain Workers spends the selected die for two workers. Storage holds three tiles, so choose an old tile to discard when full. Sell every goods tile of one type (🟫🟥🟧🟩🟦🟪) for one silverling and points (⭐) per tile equal to the player count.</p><p>Buy once per turn for two silverlings without a die. Knowledge 6 also permits numbered depots using their Buy toggle. You may buy after using both dice, before End Turn. Resolve immediate bonuses first, or use Skip Bonus when offered. Every round pauses until all players select Next Round.</p><p>On phones, switch Estate / Depots. The complete estate automatically fits the available width. Swipe over the estate to scroll the page without selecting a hex.</p>`}},
+        zh: `<p>先选一颗未使用的骰子(🎲)，再直接点击货站板块、仓储板块或自己的货物。拿取和放置板块是两次独立行动，各消耗一颗骰子。选择仓储板块后点击高亮的领地格。如果当前骰子无法放置但另一颗可以，点选板块会自动改用另一颗骰子。板块下方会提示没有剩余骰子、缺工人或没有相邻同色空格等限制。确认区就在所选目标旁，列出所需工人(👷)与银币(🪙)，点击 Confirm 才提交。点击空白或按 Esc 取消未提交的选择。</p><p>货站与领地格需要匹配骰点。每名工人调整一点，1 与 6 相邻，系统按最小费用计算。取得工人行动消耗所选骰子并获得两名工人。仓储有三格，满时必须明确选一块旧板块丢弃。出售一种货物(🟫🟥🟧🟩🟦🟪)的全部货物，获得一枚银币，每件得玩家人数那么多的分数(⭐)。</p><p>黑市购买每回合一次，不使用骰子，花两枚银币。知识 6 允许购买编号货站板块，先打开货站内的 Buy 开关。两颗骰子用完仍可购买，再点 End Turn。即时奖励必须先处理，可跳过的建筑奖励会显示 Skip Bonus。每轮结束暂停，所有玩家点 Next Round 才继续。</p><p>点击问号左侧的 Hint，可按优先级查看当前合法行动及收益、费用和取舍。建议会随局面更新，可切换中英文，但不会代你执行行动，也不保证最优策略。</p><p>手机通过 Estate / Depots 切换。领地自动适配可用宽度，始终完整显示。可直接在领地上滑动页面，不会误选格子。</p>`,
+        en: `<p>Select an unused die (🎲), then click a depot tile, a stored tile or your own goods. Taking and placing a tile are separate actions, each spending a die. After choosing a stored tile, click a highlighted estate hex. If only the other unused die can place it, selecting the tile switches to that die. A label on an unavailable tile explains whether you need dice, workers or an adjacent matching hex. The confirmation beside your target shows the worker (👷) and silverling (🪙) cost. Only Confirm submits it. Click blank space or press Esc to cancel an unsubmitted choice.</p><p>Match the die to a depot or estate hex. Each worker adjusts it by one step, with 1 adjacent to 6, and the server calculates the minimum cost. Gain Workers spends the selected die for two workers. Storage holds three tiles, so choose an old tile to discard when full. Sell every goods tile of one type (🟫🟥🟧🟩🟦🟪) for one silverling and points (⭐) per tile equal to the player count.</p><p>Buy once per turn for two silverlings without a die. Knowledge 6 also permits numbered depots using their Buy toggle. You may buy after using both dice, before End Turn. Resolve immediate bonuses first, or use Skip Bonus when offered. Every round pauses until all players select Next Round.</p><p>Choose Hint to the left of Help for ranked legal actions, their benefits, costs and trade-offs. Advice updates with the position and supports Chinese and English. It never plays for you and does not guarantee optimal strategy.</p><p>On phones, switch Estate / Depots. The complete estate automatically fits the available width. Swipe over the estate to scroll the page without selecting a hex.</p>`}},
       {id: "tiles", label: {zh: "板块效果", en: "Tile effects"}, html: {
         zh: `<p>板块必须放在同色空格并邻接已建板块。领地底色表示板块类型，图例文字使用同色系深色并带相同底色色块，城堡为绿、船只为蓝、矿山为灰、知识为黄、城市为棕、牧场为浅绿。同一城市(🏘️)不能有重复建筑，知识 1 例外。城堡(🏰)提供一个任意骰值的额外行动。船只(⛵)推进下轮顺序并从一个货站取货，同位置后来者优先。货物最多存三种，同种数量不限。矿山(⛏️)在每个阶段末生产一枚银币(🪙)。知识(📜)提供永久能力或终局奖励。</p><p>牧场(🐑)放置动物时，计入本板块及同一牧场已有同类动物，牛(🐄)、羊(🐑)、猪(🐖)、鸡(🐔)分开计算。</p><p>仓库(🏚️)免费卖一种货物，木工坊(🪚)免费拿建筑，教堂(⛪)免费拿城堡、矿山或知识，市场(🏪)免费拿船只或动物，市政厅(🏛️)免费放仓储板块。旅馆(🏡)给四名工人(👷)，银行(🏦)给两枚银币(🪙)，瞭望塔(🗼)给四分(⭐)。免费拿取只限编号货站。连锁效果逐步处理。</p>`,
         en: `<p>Place on a matching empty hex adjacent to your built estate. Estate colours identify tile types, and the legend pairs matching swatches with darker text in the same hue: green castles, blue ships, grey mines, yellow knowledge, brown cities and light-green pastures. A city (🏘️) cannot repeat a building unless you have knowledge 1. A castle (🏰) grants an extra action with any die value. A ship (⛵) advances next round's order and collects goods from a depot, with later arrivals taking priority on tied positions. Store up to three goods types, with unlimited tiles of each. A mine (⛏️) produces one silverling (🪙) at every phase end. Knowledge (📜) grants a permanent ability or end-game bonus.</p><p>A pasture (🐑) scores the new tile plus matching animals already in that pasture. Cows (🐄), sheep (🐑), pigs (🐖) and chickens (🐔) score separately.</p><p>A warehouse (🏚️) sells one goods type, a workshop (🪚) takes a building, a church (⛪) takes a castle, mine or knowledge tile, a market (🏪) takes a ship or animal, and a city hall (🏛️) places a stored tile, all without a die. A boarding house (🏡) grants four workers (👷), a bank (🏦) grants two silverlings (🪙), and a watchtower (🗼) grants four points (⭐). Free tile-taking uses numbered depots only. Resolve chained effects one step at a time.</p>`}},
@@ -45,6 +48,7 @@
     ]
   };
   const explanations = {
+    hint: "Hint ranks currently legal actions using the public position, explaining benefits, costs and trade-offs without playing for you.",
     phase: "Five phases A–E, each with five rounds. Completing a region earlier earns a larger phase bonus.",
     estate: "Estate 1: match the tile colour and hex number, adjacent to a built tile. The complete estate automatically fits the available width."
   };
@@ -54,6 +58,7 @@
   let tooltipTimer = null;
   let gesture = null;
   let suppressClickUntil = 0;
+  let hintLanguage = window.obgHelpLang?.() || "en";
   const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[character]));
   const attr = (key, value) => ` data-${key}="${esc(value)}"`;
   const player = id => view?.players.find(entry => entry.player_id === id);
@@ -65,7 +70,7 @@
   const explain = window.obgCreateExplain({
     gameId: "castles_of_burgundy", attribute: "data-burgundy-explain", explanations: explanations,
     root: () => panel, button: explainButton,
-    bypass: ["#burgundyHelpBtn", "#burgundyExplainBtn", ".obg-help-dialog"]
+    bypass: ["#burgundyHintBtn", "#burgundyHintDialog", "#burgundyHelpBtn", "#burgundyExplainBtn", ".obg-help-dialog"]
   });
   function tip(label, description, className = "") {
     return `<span class="${className}" data-burgundy-tip="${esc(description)}" tabindex="0">${label}</span>`;
@@ -216,7 +221,39 @@
     if (log) log.scrollTop = logScroll;
     if (focused) [...content.querySelectorAll("[data-focus-key]")].find(element => element.dataset.focusKey === focused)?.focus({preventScroll: true});
     explain.refresh();
+    if (hintDialog.open) renderHint();
   }
+  function renderHint() {
+    const previousScroll = hintBody.scrollTop;
+    const hints = window.getBurgundyHints(view, hintLanguage);
+    const text = (zh, en) => hintLanguage === "zh" ? zh : en;
+    const priorities = [text("优先考虑", "First choice"), text("其次考虑", "Next choice"), text("备选行动", "Alternative")];
+    hintBody.innerHTML = `<p class="burgundy-hint-summary" role="status">${esc(hints.summary)}</p>${hints.available.length ? `<p class="burgundy-hint-available"><strong>${text("现在可以", "Available now")}</strong> · ${hints.available.map(esc).join(" · ")}</p>` : ""}<ol class="burgundy-hint-list">${hints.items.map((item, index) => `<li><span class="burgundy-hint-priority">${index + 1} · ${priorities[Math.min(index, 2)]}</span><h3>${esc(item.title)}</h3><ul>${item.reasons.map(reason => `<li>${esc(reason)}</li>`).join("")}</ul></li>`).join("")}</ol>${hints.notes.map(note => `<p class="burgundy-hint-note">${esc(note)}</p>`).join("")}`;
+    hintBody.scrollTop = previousScroll;
+    hintBody.lang = hintLanguage === "zh" ? "zh-CN" : "en";
+    hintDialog.querySelectorAll("[data-burgundy-hint-lang]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.burgundyHintLang === hintLanguage)));
+  }
+  hintButton.addEventListener("click", () => {
+    explain.exit(); help.close(); hideTip();
+    renderHint();
+    hintBody.scrollTop = 0;
+    if (!hintDialog.open) hintDialog.showModal();
+    hintButton.setAttribute("aria-expanded", "true");
+    document.getElementById("burgundyHintCloseBtn").focus();
+  });
+  hintDialog.addEventListener("click", event => {
+    if (event.target.closest("#burgundyHintCloseBtn")) hintDialog.close();
+    const languageButton = event.target.closest("[data-burgundy-hint-lang]");
+    if (languageButton) { hintLanguage = languageButton.dataset.burgundyHintLang; renderHint(); }
+    if (event.target === hintDialog) {
+      const bounds = hintDialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) hintDialog.close();
+    }
+  });
+  hintDialog.addEventListener("close", () => {
+    hintButton.setAttribute("aria-expanded", "false");
+    if (hintButton.getClientRects().length) hintButton.focus({preventScroll: true});
+  });
   function submit(option) {
     if (!option) return;
     sendAction(option.action);
@@ -232,6 +269,7 @@
   });
   explainButton.addEventListener("click", () => { hideTip(); explain.toggle(); });
   panel.addEventListener("click", event => {
+    if (event.target.closest("#burgundyHintDialog")) return;
     if (performance.now() < suppressClickUntil) { event.preventDefault(); return; }
     const target = event.target.closest("button[data-burgundy]");
     if (!target) {
@@ -329,8 +367,8 @@
   };
   window.showBurgundyHeaderActions = visible => {
     document.getElementById("burgundyHeaderActions").style.display = visible ? "flex" : "none";
-    if (!visible) { explain.exit(); help.close(); hideTip(); }
+    if (!visible) { explain.exit(); help.close(); hintDialog.close(); hideTip(); }
   };
-  window.clearBurgundyState = () => { view = null; ui = {}; explain.exit(); help.close(); hideTip(); content.replaceChildren(); phaseLabel.replaceChildren(); };
+  window.clearBurgundyState = () => { view = null; ui = {}; explain.exit(); help.close(); hintDialog.close(); hideTip(); content.replaceChildren(); phaseLabel.replaceChildren(); };
   if (typeof currentRoomState !== "undefined" && currentRoomState?.game_type === "castles_of_burgundy" && typeof lastGameStatePayload !== "undefined" && lastGameStatePayload) window.renderBurgundyGameState(lastGameStatePayload);
 })();

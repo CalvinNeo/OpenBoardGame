@@ -46,6 +46,12 @@ const GAME_ASSETS = {
     "markup": "/static/games/sea_salt_paper.html?v=4",
     "panel": "seaSaltPaperPanel", "panelTitle": "海盐折纸", "header": "showSeaSaltPaperHeaderActions"
   },
+  "dead_mans_draw": {
+    "scripts": ["/static/games/dead_mans_draw_hints.js?v=1", "/static/games/dead_mans_draw.js?v=1"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/dead_mans_draw.css?v=1"],
+    "markup": "/static/games/dead_mans_draw.html?v=1",
+    "panel": "deadMansDrawPanel", "panelTitle": "亡者神抽", "header": "showDeadMansDrawHeaderActions"
+  },
   "coup": {
     "scripts": ["/static/games/coup.js?v=3"],
     "styles": ["/static/games/compact_help.css?v=1", "/static/games/coup.css?v=2"],
@@ -53,9 +59,9 @@ const GAME_ASSETS = {
     "panel": "coupPanel", "panelTitle": "政变", "header": "showCoupHeaderActions"
   },
   "heat": {
-    "scripts": ["/static/games/heat.js?v=6"],
-    "styles": ["/static/games/heat.css?v=6"],
-    "markup": "/static/games/heat.html?v=6",
+    "scripts": ["/static/games/heat.js?v=13"],
+    "styles": ["/static/games/heat.css?v=11"],
+    "markup": "/static/games/heat.html?v=11",
     "panel": "heatPanel",
     "panelTitle": "🏎️ 热力狂飙 · HEAT",
     "header": "showHeatHeaderActions"
@@ -105,9 +111,9 @@ const GAME_ASSETS = {
     "header": "showModernArtHeaderActions"
   },
   "cockroach_poker": {
-    "scripts": ["/static/games/cockroach_poker.js?v=1"],
-    "styles": ["/static/games/cockroach_poker.css?v=1"],
-    "markup": "/static/games/cockroach_poker.html?v=1",
+    "scripts": ["/static/games/cockroach_poker_hints.js?v=1", "/static/games/cockroach_poker.js?v=2"],
+    "styles": ["/static/games/cockroach_poker.css?v=2"],
+    "markup": "/static/games/cockroach_poker.html?v=2",
     "panel": "cockroachPokerPanel",
     "panelTitle": "Cockroach Poker · 德国蟑螂",
     "header": "showCockroachPokerHeaderActions"
@@ -1157,13 +1163,14 @@ const GAME_ASSETS = {
   "emerald_skulls": {
     "scripts": [
       "/static/games/emerald_skulls_help.js?v=2",
-      "/static/games/emerald_skulls.js?v=app_v9"
+      "/static/games/emerald_skulls_hints.js?v=1",
+      "/static/games/emerald_skulls.js?v=app_v10"
     ],
     "styles": [],
     "panel": "emeraldSkullsPanel",
     "header": "showEmeraldSkullsHeaderActions",
-    "markup": "/static/games/emerald_skulls.html?v=2",
-    "styleFragments": "/static/games/emerald_skulls.css?v=2"
+    "markup": "/static/games/emerald_skulls.html?v=3",
+    "styleFragments": "/static/games/emerald_skulls.css?v=3"
   },
   "wriggle_roulette": {
     "scripts": [
@@ -1428,12 +1435,13 @@ const GAME_ASSETS = {
   },
   "castles_of_burgundy": {
     "scripts": [
-      "/static/games/castles_of_burgundy.js?v=6"
+      "/static/games/castles_of_burgundy_hints.js?v=1",
+      "/static/games/castles_of_burgundy.js?v=7"
     ],
     "styles": [
-      "/static/castles_of_burgundy.css?v=6"
+      "/static/castles_of_burgundy.css?v=7"
     ],
-    "markup": "/static/games/castles_of_burgundy.html?v=1",
+    "markup": "/static/games/castles_of_burgundy.html?v=2",
     "panel": "burgundyPanel",
     "panelTitle": "🏰 勃艮第城堡",
     "header": "showBurgundyHeaderActions"
@@ -1549,9 +1557,9 @@ const GAME_ASSETS = {
     "header": "showThatsLifeHeaderActions"
   },
   "machi_koro": {
-    "scripts": ["/static/games/machi_koro.js?v=4"],
-    "styles": ["/static/games/machi_koro.css?v=3"],
-    "markup": "/static/games/machi_koro.html?v=3",
+    "scripts": ["/static/games/machi_koro_hints.js?v=1", "/static/games/machi_koro.js?v=5"],
+    "styles": ["/static/games/machi_koro.css?v=4"],
+    "markup": "/static/games/machi_koro.html?v=4",
     "panel": "machiKoroPanel",
     "panelTitle": "🎲 骰子街",
     "header": "showMachiKoroHeaderActions"
@@ -1595,6 +1603,22 @@ const GAME_ASSETS = {
     "panel": "skyTeamPanel",
     "panelTitle": "✈️ 天合小队 · Sky Team",
     "header": "showSkyTeamHeaderActions"
+  },
+  "gamblers_game": {
+    "scripts": ["/static/games/gamblers_game_hints.js?v=1", "/static/games/gamblers_game.js?v=1"],
+    "styles": ["/static/games/gamblers_game.css?v=1"],
+    "markup": "/static/games/gamblers_game.html?v=1",
+    "panel": "gamblersGamePanel",
+    "panelTitle": "🎰 赌狗的游戏",
+    "header": "showGamblersGameHeaderActions"
+  },
+  "gambler_gamble": {
+    "scripts": ["/static/games/gambler_gamble.js?v=1"],
+    "styles": ["/static/games/gambler_gamble.css?v=1"],
+    "markup": "/static/games/gambler_gamble.html?v=1",
+    "panel": "gamblerGamblePanel",
+    "panelTitle": "🎲 豪赌之夜",
+    "header": "showGamblerGambleHeaderActions"
   }
 };
 

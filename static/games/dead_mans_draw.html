@@ -1,0 +1,43 @@
+<template data-game-target="deadMansDrawHeaderActions" data-game-mode="contents">
+  <button id="deadMansDrawHintBtn" type="button" aria-haspopup="dialog" aria-controls="deadMansDrawHintDialog" aria-expanded="false">Hint</button>
+  <button id="deadMansDrawHelpBtn" type="button">Help</button>
+  <button id="deadMansDrawExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="deadMansDrawPanel" data-game-mode="contents">
+  <div id="deadMansDrawLobby" class="dmd-lobby">
+    <div class="dmd-lobby-art" aria-hidden="true">⚓ 💣 🧠 🐙</div>
+    <h3>Dead Man's Draw</h3>
+    <p>Greed sinks the haul. Bank it before the deck bites back.</p>
+    <p class="dmd-muted">2–4 players · Base rules · Ready, then Start in Room Control.</p>
+  </div>
+  <div id="deadMansDrawTable" class="hidden">
+    <div class="dmd-top"><span id="deadMansDrawTurn"></span><span id="deadMansDrawState" role="status" aria-live="polite"></span></div>
+    <section id="deadMansDrawRiverSection" class="dmd-board" aria-label="Play Area" data-dmd-explain="river">
+      <h3 class="dmd-caption">Play Area <span id="deadMansDrawRiverInfo"></span></h3>
+      <div id="deadMansDrawRiver" class="dmd-river"></div>
+      <div id="deadMansDrawPrompt" class="dmd-prompt"></div>
+    </section>
+    <section id="deadMansDrawPiles" class="dmd-piles" aria-label="Draw pile and discard pile">
+      <div class="dmd-pile" id="deadMansDrawDeck" data-dmd-explain="deck"></div>
+      <details class="dmd-pile dmd-discard" id="deadMansDrawDiscardBox" data-dmd-explain="discard">
+        <summary>Discard pile <span id="deadMansDrawDiscardCount"></span></summary>
+        <div id="deadMansDrawDiscard" class="dmd-discard-cards"></div>
+      </details>
+    </section>
+    <section id="deadMansDrawBanks" class="dmd-banks" aria-label="Banks" data-dmd-explain="bank">
+      <h3 class="dmd-caption">Banks <span>Only the top card of each suit scores</span></h3>
+      <div id="deadMansDrawPlayers" class="dmd-players"></div>
+    </section>
+    <section id="deadMansDrawResults" class="dmd-results hidden" aria-label="Final results" data-dmd-explain="final"></section>
+    <details class="dmd-log"><summary>Log</summary><ol id="deadMansDrawLog"></ol></details>
+  </div>
+  <div id="deadMansDrawTooltip" class="dmd-tip hidden" role="tooltip"></div>
+  <dialog id="deadMansDrawHintDialog" class="dmd-hint-dialog" aria-labelledby="deadMansDrawHintTitle" aria-describedby="deadMansDrawHintSummary">
+    <div class="dmd-hint-header"><h3 id="deadMansDrawHintTitle">Hint</h3><button id="deadMansDrawHintCloseBtn" type="button" autofocus>Close</button></div>
+    <div class="dmd-hint-body">
+      <p id="deadMansDrawHintSummary" class="dmd-hint-summary"></p>
+      <ol id="deadMansDrawHintList" class="dmd-hint-list"></ol>
+      <p id="deadMansDrawHintCaveat" class="dmd-hint-caveat"></p>
+    </div>
+  </dialog>
+</template>

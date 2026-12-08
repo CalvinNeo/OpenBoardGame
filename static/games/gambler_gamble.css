@@ -1,0 +1,277 @@
+.game-panel[data-game-theme="gambler_gamble"] {
+    --gg-ink: #23301f;
+    --gg-muted: #5f6b5a;
+    --gg-paper: #fdfcf6;
+    --gg-line: #d9dccb;
+    --gg-green: #1f6f4a;
+    --gg-red: #a8322a;
+    --gg-gold: #b9831f;
+    container: gambler-gamble / inline-size;
+    background: #f5f6ee;
+    border-color: #d5dac6;
+    border-radius: 14px;
+    color: var(--gg-ink);
+}
+.game-panel[data-game-theme="gambler_gamble"] > .panel-header {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-bottom: 0;
+    padding-bottom: 10px;
+}
+.game-panel[data-game-theme="gambler_gamble"] .game-panel-title {
+    flex: 1;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-width: 0;
+}
+.game-panel[data-game-theme="gambler_gamble"] .game-panel-title h2 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--gg-green);
+}
+.game-panel[data-game-theme="gambler_gamble"] #gameReconnectBtn,
+.game-panel[data-game-theme="gambler_gamble"] #gamblerGambleHeaderActions {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+#gamblerGambleExplainBtn[aria-pressed="true"] { background: #23301f; color: #fff; }
+.game-panel[data-game-theme="gambler_gamble"] #gamblerGambleHintBtn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    overflow: hidden;
+    font-size: 0;
+    line-height: 1;
+    white-space: nowrap;
+}
+.game-panel[data-game-theme="gambler_gamble"] #gamblerGambleHintBtn::before {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    content: "💡";
+    font-size: 16px;
+    line-height: 1;
+}
+#roomControlsPanel.collapsed.gambler-gamble-turn { border-color: #a8322a; box-shadow: 0 0 0 2px #a8322a33; }
+.gambler-gamble-panel {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+}
+.gambler-gamble-panel *, .gg-dialog * { box-sizing: border-box; min-width: 0; }
+.gambler-gamble-panel h3, .gg-dialog h2, .gg-dialog h3 { margin: 0; font-size: 13px; font-weight: 600; }
+.gambler-gamble-panel button, .gg-dialog button {
+    margin: 0;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--gg-line, #d5dac6);
+    border-radius: 9px;
+    background: var(--gg-paper, #fdfcf6);
+    color: var(--gg-ink, #23301f);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.35;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.gambler-gamble-panel button:disabled { opacity: .5; cursor: default; }
+.gambler-gamble-panel :focus-visible, .gg-dialog :focus-visible { outline: 3px solid #3f8f68; outline-offset: 2px; }
+.gg-statusbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+.gg-status { flex: 1; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.gambler-gamble-panel.is-your-turn .gg-status { color: var(--gg-red); }
+.gg-round { flex-shrink: 0; font-size: 11px; color: var(--gg-muted); }
+.gg-section-head { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.gg-section-head h3 { margin-right: auto; }
+.gg-note { font-size: 11px; color: var(--gg-muted); overflow-wrap: anywhere; }
+.gg-chip-tag { font-size: 12px; padding: 2px 7px; border-radius: 999px; background: #e8ecdc; white-space: nowrap; }
+.gg-center, .gg-you, .gg-market, .gg-players { min-width: 0; }
+.gg-played { display: flex; flex-wrap: wrap; gap: 8px; }
+.gg-played-slot { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 62px; }
+.gg-played-name { font-size: 10px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; max-width: 100%; }
+.gg-total { margin-top: 6px; font-size: 12px; color: var(--gg-muted); }
+.gg-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.gg-row-label { flex: 0 0 74px; font-size: 11px; color: var(--gg-muted); }
+.gg-cards { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.gg-empty { font-size: 11px; color: var(--gg-muted); }
+.gg-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2px;
+    width: 56px;
+    min-height: 72px;
+    padding: 5px 6px;
+    border: 1px solid var(--gg-line);
+    border-radius: 8px;
+    background: var(--gg-paper);
+    font-size: 11px;
+    line-height: 1.25;
+    overflow: hidden;
+}
+.gg-card-wrap { display: contents; }
+.gg-luck-card { align-items: center; justify-content: center; gap: 0; width: 52px; min-height: 60px; }
+.gg-luck-card .gg-card-top { font-size: 11px; }
+.gg-luck-card .gg-card-value { font-size: 22px; font-weight: 600; line-height: 1.1; }
+.gg-luck-card.is-negative { background: #fdeaea; border-color: #e3b3ae; color: #8c2219; }
+.gg-luck-card.is-zero { background: #eef0e8; color: #3d4a38; }
+.gg-luck-card.is-positive { background: #e6f4e8; border-color: #b6d7bd; color: #14532d; }
+.gg-luck-card.is-hidden { background: repeating-linear-gradient(135deg, #2f4f3f, #2f4f3f 5px, #3b6350 5px, #3b6350 10px); color: #fff; border-color: #24402f; }
+.gg-luck-card.is-hidden .gg-card-value { font-size: 18px; }
+.gg-luck-card.is-empty { color: var(--gg-muted); background: #f2f3ea; border-style: dashed; }
+.gg-gambler-card { width: 52px; min-height: 60px; }
+.gg-gambler-card.is-gamble { background: #2b1d1a; border-color: #b9831f; color: #ffe9b8; }
+.gg-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 3px; }
+.gg-card-number { font-size: 17px; font-weight: 700; line-height: 1; }
+.gg-card-mode, .gg-card-stock { font-size: 10px; }
+.gg-card-body { display: flex; flex-direction: column; gap: 1px; }
+.gg-card-line { font-size: 11px; white-space: nowrap; }
+.gg-card-dim { opacity: .62; }
+.gg-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 3px; font-size: 10px; }
+.gg-market-card { width: 100%; min-height: 84px; }
+.gg-market-card.is-sold-out { opacity: .45; }
+.gg-card.is-selectable { cursor: pointer; border-color: #7fa98c; }
+.gg-card.is-selected { border-color: var(--gg-green); box-shadow: 0 0 0 2px #1f6f4a55; }
+.gg-mask {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px;
+    background: #23301fb8;
+}
+.gg-mask button {
+    min-height: 30px;
+    padding: 2px 4px;
+    font-size: 11px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+.gg-mask-buy { background: #1f6f4a; color: #fff; border-color: #1f6f4a; }
+.gg-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.gg-actions:empty { display: none; }
+.gg-action-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; flex: 1 1 92px; min-height: 52px; }
+.gg-action-btn strong { font-size: 14px; }
+.gg-action-btn span { font-size: 11px; font-weight: 400; color: var(--gg-muted); }
+.gg-confirm-row { display: flex; width: 100%; }
+#gamblerGambleContinue { background: var(--gg-green); color: #fff; border-color: var(--gg-green); }
+#gamblerGambleContinue span { color: #e4f3ea; }
+.gg-result {
+    margin-top: 6px;
+    padding: 8px 10px;
+    border-left: 3px solid var(--gg-green);
+    background: #e9f1e4;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.gg-result p { margin: 0 0 3px; overflow-wrap: anywhere; }
+.gg-result-head { font-weight: 600; }
+.gg-result-line.is-bad { color: #8c2219; }
+.gg-result-line.is-win { font-weight: 600; color: var(--gg-green); }
+.gg-market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; }
+.gg-players-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+.gg-player { padding: 8px 9px; border: 1px solid var(--gg-line); border-left-width: 4px; border-radius: 8px; background: var(--gg-paper); }
+.gg-player.is-current { box-shadow: inset 0 0 0 1px #bd4c3b; }
+.gg-player.is-winner { background: #eaf3e6; }
+.gg-player-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.gg-player-name { font-size: 13px; overflow-wrap: anywhere; }
+.gg-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; flex: 0 0 auto; }
+.gg-badges span { font-size: 10px; padding: 1px 5px; border-radius: 4px; background: #e8ecdc; }
+.gg-badges .gg-turn-badge { background: #fbe6df; color: #8c2219; }
+.gg-player-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 12px; }
+.gg-player-gamblers { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.gg-mini { display: inline-flex; align-items: center; gap: 1px; min-width: 24px; justify-content: center; padding: 2px 4px; border: 1px solid var(--gg-line); border-radius: 5px; background: #fff; font-size: 12px; font-weight: 600; }
+.gg-mini.is-gamble { background: #2b1d1a; border-color: #b9831f; color: #ffe9b8; }
+.gg-seat-0 { border-left-color: #b45309; }
+.gg-seat-1 { border-left-color: #1d4ed8; }
+.gg-seat-2 { border-left-color: #15803d; }
+.gg-seat-3 { border-left-color: #a21caf; }
+.gg-played-slot.gg-seat-0 .gg-played-name { color: #8a3d06; }
+.gg-played-slot.gg-seat-1 .gg-played-name { color: #1e40af; }
+.gg-played-slot.gg-seat-2 .gg-played-name { color: #166534; }
+.gg-played-slot.gg-seat-3 .gg-played-name { color: #86198f; }
+.gg-footer { border-top: 1px solid var(--gg-line); padding-top: 4px; }
+.gg-log-box { font-size: 12px; color: var(--gg-muted); }
+.gg-log-box summary { cursor: pointer; padding: 8px 0; }
+.gg-log { margin: 0 0 8px; padding: 0 6px 0 20px; max-height: 170px; overflow-y: auto; overscroll-behavior: contain; }
+.gg-log li { margin-bottom: 5px; overflow-wrap: anywhere; line-height: 1.45; }
+.gambler-gamble-panel [data-gambler-gamble-explain].obg-has-explanation { outline: 2px dashed #ad5b21; outline-offset: 2px; cursor: help; }
+.gg-tooltip {
+    position: fixed;
+    z-index: 20000;
+    max-width: min(280px, calc(100vw - 24px));
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #23301f;
+    color: #fdfcf6;
+    font-size: 12px;
+    line-height: 1.5;
+    box-shadow: 0 5px 20px #0003;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+}
+.gg-dialog {
+    width: min(560px, calc(100vw - 24px));
+    max-height: calc(100dvh - 32px);
+    padding: 16px;
+    color: #23301f;
+    background: #fdfcf6;
+    border: 1px solid #d5dac6;
+    border-radius: 14px;
+    overflow-y: auto;
+}
+.gg-dialog::backdrop { background: #18251ed0; }
+.gg-dialog-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.gg-dialog-head h2 { flex: 1; font-size: 16px; }
+.gg-dialog-lang { display: flex; gap: 4px; }
+.gg-dialog-lang button { min-height: 34px; padding: 4px 9px; }
+.gg-dialog-lang button[aria-pressed="true"] { background: #23301f; color: #fff; }
+.gg-dialog-head > button { min-height: 34px; padding: 4px 10px; }
+.gg-hint-list { margin: 0; padding: 0 0 0 18px; display: grid; gap: 8px; }
+.gg-hint-item h3 { font-size: 13px; margin-bottom: 2px; }
+.gg-hint-item ul { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.5; color: #3d4a38; }
+@container gambler-gamble (max-width: 560px) {
+    .gambler-gamble-panel { gap: 8px; }
+    .gg-row-label { flex-basis: 72px; font-size: 10px; }
+    .gg-market-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    .gg-card { min-height: 68px; padding: 4px 5px; }
+    .gg-market-card { min-height: 80px; }
+    .gg-card-number { font-size: 15px; }
+    .gg-card-line { font-size: 10px; }
+    .gg-played-slot { width: 56px; }
+}
+@media (max-width: 900px) {
+    .game-panel[data-game-theme="gambler_gamble"] #gamblerGambleHintBtn {
+        width: 28px;
+        min-width: 28px;
+        height: 28px;
+        min-height: 28px;
+        padding: 0;
+    }
+    .game-panel[data-game-theme="gambler_gamble"] #gamblerGambleHintBtn::before { font-size: 13px; }
+}
+@media (max-width: 480px) {
+    .game-panel[data-game-theme="gambler_gamble"] { padding: 10px; }
+    .gg-dialog { padding: 14px; }
+}
+@media (hover: hover) {
+    .gg-card.is-selectable:hover { border-color: var(--gg-green); }
+    .gg-action-btn:hover:not(:disabled) { background: #eef3e6; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .gambler-gamble-panel * { transition: none !important; }
+}

@@ -41,6 +41,7 @@ from game.cheaty_mages import (
     CONFIG_SCHEMA as CHEATY_MAGES_CONFIG_SCHEMA,
 )
 from game.sea_salt_paper import SeaSaltPaperGame, ACTION_SCHEMA as SEA_SALT_PAPER_ACTION_SCHEMA, CONFIG_SCHEMA as SEA_SALT_PAPER_CONFIG_SCHEMA
+from game.dead_mans_draw import DeadMansDrawGame, ACTION_SCHEMA as DEAD_MANS_DRAW_ACTION_SCHEMA, CONFIG_SCHEMA as DEAD_MANS_DRAW_CONFIG_SCHEMA
 from game.coup import CoupGame, ACTION_SCHEMA as COUP_ACTION_SCHEMA, CONFIG_SCHEMA as COUP_CONFIG_SCHEMA
 from game.faraway import FarawayGame, ACTION_SCHEMA as FARAWAY_ACTION_SCHEMA, CONFIG_SCHEMA as FARAWAY_CONFIG_SCHEMA
 from game.kingdomino import KingdominoGame, ACTION_SCHEMA as KINGDOMINO_ACTION_SCHEMA, CONFIG_SCHEMA as KINGDOMINO_CONFIG_SCHEMA
@@ -87,6 +88,13 @@ register_game(GameDefinition(
     min_players=KingdominoGame.min_players, max_players=KingdominoGame.max_players, turn_mode="turn",
     action_schema=KINGDOMINO_ACTION_SCHEMA, config_schema=KINGDOMINO_CONFIG_SCHEMA,
     module=KingdominoGame, serialize=KingdominoGame.serialize, deserialize=KingdominoGame.deserialize,
+))
+
+register_game(GameDefinition(
+    game_id=DeadMansDrawGame.game_id, name="Dead Man's Draw", name_zh="亡者神抽",
+    min_players=DeadMansDrawGame.min_players, max_players=DeadMansDrawGame.max_players, turn_mode="turn",
+    action_schema=DEAD_MANS_DRAW_ACTION_SCHEMA, config_schema=DEAD_MANS_DRAW_CONFIG_SCHEMA,
+    module=DeadMansDrawGame, serialize=DeadMansDrawGame.serialize, deserialize=DeadMansDrawGame.deserialize,
 ))
 from game.challengers import ChallengersGame, ACTION_SCHEMA as CHALLENGERS_ACTION_SCHEMA, CONFIG_SCHEMA as CHALLENGERS_CONFIG_SCHEMA
 from game.dune_imperium import DuneImperiumGame, ACTION_SCHEMA as DUNE_IMPERIUM_ACTION_SCHEMA, CONFIG_SCHEMA as DUNE_IMPERIUM_CONFIG_SCHEMA
@@ -7028,4 +7036,22 @@ register_game(GameDefinition(
     min_players=CtrlGame.min_players, max_players=CtrlGame.max_players, turn_mode="turn",
     action_schema=CTRL_ACTION_SCHEMA, config_schema=CTRL_CONFIG_SCHEMA,
     module=CtrlGame, serialize=CtrlGame.serialize, deserialize=CtrlGame.deserialize,
+))
+
+from game.gamblers_game import GamblersGame, ACTION_SCHEMA as GAMBLERS_GAME_ACTION_SCHEMA, CONFIG_SCHEMA as GAMBLERS_GAME_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=GamblersGame.game_id, name="A Gambler's Game", name_zh="赌狗的游戏",
+    min_players=GamblersGame.min_players, max_players=GamblersGame.max_players, turn_mode="turn",
+    action_schema=GAMBLERS_GAME_ACTION_SCHEMA, config_schema=GAMBLERS_GAME_CONFIG_SCHEMA,
+    module=GamblersGame, serialize=GamblersGame.serialize, deserialize=GamblersGame.deserialize,
+))
+
+from game.gambler_gamble import GamblerGambleGame, ACTION_SCHEMA as GAMBLER_GAMBLE_ACTION_SCHEMA, CONFIG_SCHEMA as GAMBLER_GAMBLE_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=GamblerGambleGame.game_id, name="Gambler × Gamble!!", name_zh="豪赌之夜",
+    min_players=GamblerGambleGame.min_players, max_players=GamblerGambleGame.max_players, turn_mode="turn",
+    action_schema=GAMBLER_GAMBLE_ACTION_SCHEMA, config_schema=GAMBLER_GAMBLE_CONFIG_SCHEMA,
+    module=GamblerGambleGame, serialize=GamblerGambleGame.serialize, deserialize=GamblerGambleGame.deserialize,
 ))

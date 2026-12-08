@@ -1,4 +1,5 @@
 <template data-game-target="cockroachPokerHeaderActions" data-game-mode="contents">
+  <button id="cockroachPokerHintBtn" type="button" title="Rank available choices and explain their priorities" aria-haspopup="dialog" aria-controls="cockroachPokerHintDialog" aria-expanded="false">Hint</button>
   <button id="cockroachPokerHelpBtn" type="button">Help</button>
   <button id="cockroachPokerExplainBtn" type="button" aria-pressed="false">Explain</button>
 </template>
@@ -34,4 +35,12 @@
     <details class="cp-history"><summary>History</summary><ol id="cockroachPokerLog"></ol></details>
   </div>
   <div id="cockroachPokerTooltip" class="cp-tooltip hidden" role="tooltip"></div>
+  <dialog id="cockroachPokerHintDialog" class="cp-hint-dialog" aria-labelledby="cockroachPokerHintTitle" aria-describedby="cockroachPokerHintSummary">
+    <div class="cp-hint-header"><h3 id="cockroachPokerHintTitle">Hint</h3><button id="cockroachPokerHintCloseBtn" type="button" autofocus>Close</button></div>
+    <div class="cp-hint-body">
+      <p id="cockroachPokerHintSummary" class="cp-hint-summary"></p>
+      <ol id="cockroachPokerHintList" class="cp-hint-list"></ol>
+      <p id="cockroachPokerHintCaveat" class="cp-hint-caveat"></p>
+    </div>
+  </dialog>
 </template>

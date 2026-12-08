@@ -4,6 +4,8 @@
 .game-panel[data-game-theme="cockroach_poker"] .game-panel-title h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .game-panel[data-game-theme="cockroach_poker"] #gameReconnectBtn { flex: 0 0 auto; }
 .game-panel[data-game-theme="cockroach_poker"] > .panel-header > .panel-header-actions { flex: 0 0 auto; flex-wrap: nowrap; }
+#cockroachPokerHintBtn { min-height: 36px; padding: 5px 10px; border: 1px solid #a99c71; border-radius: 7px; background: #354035; color: #edc77d; font-size: 13px; white-space: nowrap; cursor: pointer; }
+#cockroachPokerHintBtn:focus-visible { outline: 2px solid #edc77d; outline-offset: 2px; }
 #cockroachPokerPanel { --cp-gold: #edc77d; --cp-ink: #eee7d7; color: var(--cp-ink); min-width: 0; }
 #cockroachPokerPanel * { box-sizing: border-box; }
 #cockroachPokerPanel button { min-height: 40px; min-width: 0; white-space: normal; overflow-wrap: anywhere; border: 1px solid #6b685c; border-radius: 9px; background: #29352f; color: var(--cp-ink); padding: 8px 10px; font: inherit; cursor: pointer; touch-action: manipulation; }
@@ -63,7 +65,22 @@
 #cockroachPokerFinal > button { margin-top: 12px; }
 .cp-final-row { padding: 8px 0; border-bottom: 1px solid #465445; font-size: 12px; }
 .cp-tooltip { position: fixed; z-index: 20000; max-width: min(290px, calc(100vw - 20px)); padding: 10px 12px; background: #19251f; border: 1px solid #b5a471; color: #f0e7ce; border-radius: 8px; box-shadow: 0 6px 25px #0006; font-size: 13px; pointer-events: none; overflow-wrap: anywhere; }
+.cp-hint-dialog { width: min(680px, calc(100vw - 20px)); max-width: calc(100vw - 20px); max-height: min(82dvh, 740px); padding: 0; border: 1px solid #a99c71; border-radius: 12px; background: #1c2c24; color: #eee7d7; box-shadow: 0 18px 70px #0008; overflow: hidden; }
+.cp-hint-dialog[open] { display: flex; flex-direction: column; }
+.cp-hint-dialog::backdrop { background: #0008; }
+.cp-hint-dialog * { box-sizing: border-box; min-width: 0; overflow-wrap: anywhere; }
+.cp-hint-header { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #535e50; }
+.cp-hint-header h3 { margin: 0; font-size: 16px; color: #edc77d; }
+#cockroachPokerPanel .cp-hint-header button { min-height: 32px; padding: 5px 10px; font-size: 13px; }
+.cp-hint-body { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 16px 14px; font-size: 14px; line-height: 1.55; }
+.cp-hint-summary { color: #edc77d; }
+.cp-hint-list { padding: 0; list-style: none; margin: 0; }
+.cp-hint-list li { padding: 12px 0; border-top: 1px solid #465445; }
+.cp-hint-list h4 { margin: 0 0 6px; font-size: 14px; }
+.cp-hint-list p { margin: 0; color: #d0d2c5; }
+.cp-hint-caveat { margin: 12px 0 0; font-size: 12px; color: #aebba9; }
 @media (max-width: 650px) {
+  #cockroachPokerHintBtn { min-height: 28px; padding: 3px 7px; font-size: 12px; }
   .cp-players { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .cp-player { padding: 7px 5px; }
   .cp-player-heading { font-size: 12px; gap: 4px; }

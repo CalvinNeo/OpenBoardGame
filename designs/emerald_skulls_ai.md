@@ -49,6 +49,58 @@ Desktop hover and keyboard focus show tips; touch tips replace the previous tip
 and disappear after three seconds. Help contains the full rules. Explain blocks
 game actions and supports disabled controls; dialogs support Esc and keep focus.
 
+## Hint advice (2026-12-08)
+
+`static/games/emerald_skulls_hints.js` adds a read-only advisor using the viewer's
+public state only. The Hint button sits immediately left of the Help question
+mark. Its modal lists the top three choices with priorities and concrete reasons;
+other legal choices are expandable. State updates refresh an open modal, pending
+actions show a wait message, and switching games or clearing state closes it.
+
+Changed files: `static/games/emerald_skulls_hints.js`,
+`static/games/emerald_skulls.js`, `static/games/emerald_skulls.html`,
+`static/games/emerald_skulls.css`, `static/game_assets.js`, `static/index.html`,
+`tests/emerald_skulls_hints.cjs`, `tests/emerald_skulls.browser.cjs`,
+`designs/task93.md` and this existing AI/interface document. Other games' local
+changes are preserved. New script, markup and CSS versions are registered in the
+lazy asset manifest, with a matching homepage manifest version bump.
+
+- Placement advice enumerates face-count combinations within the floor and
+  capacities, including deliberate partial placement and skull wilds. It names
+  the dice by their current tray positions, not hidden or future rolls.
+- Action and purchase ranking uses 40 seeded rollouts with a 24-step cap.
+  Costs are subtracted for purchases; payouts are capped by the pot; saved cubes
+  receive diminishing estimated future value. Nose picks retain the current
+  floor, remove an ordinary nose die, and respect the two-pick limit. Cube rerolls
+  add a supply die only below the seven-die limit.
+- Betting uses 160 seeded rollouts of a heuristic tumbler, observes available
+  sides and stack positions, and discounts payments by tumbler and prior winning
+  marker payouts in card/side order. Reserving a marker has a heuristic value of
+  0.35, so negligible current returns can rank below passing. Later new bets and
+  individual human decisions are not modeled; no future RNG state is accessed.
+- The single-next-roll chance of no legal placement is calculated from open
+  levels, the placement floor and hand size. It explicitly excludes subsequent
+  rescue actions. Monte Carlo scores include cube value and are not guaranteed
+  gears or exact optimal-play expectations.
+- All five endings, three jackpots and eight bet predicates are cross-checked
+  against the Python implementation. This client advisor does not change the
+  existing Python bot, authoritative actions, scoring or save format.
+
+Validation: `node tests/emerald_skulls_hints.cjs` covers deterministic read-only
+output, legal and available actions, affordability, placement capacities and
+wilds, same-side exclusions after reopening, both rescues and limits, exact
+single-roll risk, low-pot payouts, waiting, pending, spectators and review/rematch.
+The existing `tests/emerald_skulls.browser.cjs` checks Hint at 320, 390, 1024 and
+1440px across 44 state updates, plus expanded alternatives, real touch opening,
+no emitted actions, focus, Esc, Explain-to-Hint and game switching. Four-width
+screenshots in `tmp/emerald-skulls-ui/hint-*.png` were visually inspected without
+overflow or overlap. All existing 140 phase/width checks and live Socket.IO
+regressions pass. JS syntax and stub initialization pass. Frontend style/Help
+contracts report 16 checks, two skipped under their existing conditions.
+`git diff --check` passes. This change meets the affected DEV_GUIDE layout and
+interaction requirements; no full legacy-game compliance audit, physical-device
+test, Safari/Firefox test or whole-repository logic suite was performed.
+
 ## Validation
 
 ```sh

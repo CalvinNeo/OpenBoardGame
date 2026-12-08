@@ -14,6 +14,7 @@ from typing import Dict, Optional
 from urllib.request import Request, urlopen
 
 GAME_URLS = {
+    "gambler_gamble": "https://boardgamegeek.com/boardgame/436522/gambler-gamble",
     "ctrl": "https://boardgamegeek.com/boardgame/304679/ctrl",
     "castle_combo": "https://boardgamegeek.com/boardgame/416851/castle-combo",
     "sky_team": "https://boardgamegeek.com/boardgame/373106/sky-team",
@@ -22,6 +23,7 @@ GAME_URLS = {
     "heat": "https://boardgamegeek.com/boardgame/366013/heat-pedal-to-the-metal",
     "flower_fields": "https://boardgamegeek.com/boardgame/424577/flower-fields",
     "sea_salt_paper": "https://boardgamegeek.com/boardgame/367220/sea-salt-and-paper",
+    "dead_mans_draw": "https://boardgamegeek.com/boardgame/149155/dead-mans-draw",
     "ace_of_spades": "https://boardgamegeek.com/boardgame/429861/ace-of-spades",
     "coup": "https://boardgamegeek.com/boardgame/131357/coup",
     "faraway": "https://boardgamegeek.com/boardgame/385761/faraway",

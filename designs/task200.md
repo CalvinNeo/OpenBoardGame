@@ -122,3 +122,23 @@
 - `tests/machi_koro.browser.cjs` 完整回归通过：实际开局与掷骰、购买确认／取消、轮末暂停、重连、Bot、双语 Help / Explain / Escape、触摸滚动和四档局内布局。
 - 前端样式与 Help 契约共 13 项、相关 `node --check`、`node scripts/smoke_load.cjs machi_koro`、`git diff --check` 通过。本次纯 UI 不运行游戏逻辑或全量套件。
 - 本次涉及的 DEV_GUIDE 布局与交互验收通过，无新增 UI 例外；截图在忽略目录 `tmp/game-setup-location/`。未实测实体 iOS / Android、Windows 字体；不宣称已完成跨平台真机全部验收。
+
+## 2026-12-08 当前局势 Hint
+
+### 交互与实现
+
+- 在问号 Help 左侧增加 Hint，不新增常驻行动面板，不改变 Roll 在 Landmarks 右侧的紧凑布局。弹窗提供当前局势、前三项优先行动及理由，其余合法选择折叠显示，支持中英切换、Close、Escape、遮罩关闭、键盘焦点限制和关闭后回到入口。
+- 新增纯前端 `getMachiKoroHints`，只读取当前查看者收到的公开状态、合法行动、市场库存、可结算实例和服务端选择列表。不读取牌库顺序或随机种子，不请求模型，不发送游戏行动，不改变 Bot 策略。
+- 覆盖一骰/两骰、广播塔重掷/保留、港口加二/不加、收益顺序、设施及地标建造、机场存钱、科技投资，以及电视台、商务中心、拆迁、搬家、装修公司和展览馆的扩展选择。未轮到自己、旁观、大厅、轮末已确认和游戏结束时不编造可行动项。
+- 建造最后一座地标的即时胜利优先级最高。设施按当前组合、开销和各玩家可掷骰数估算收益，兼顾对手红色收费、地标领先压力、机场和现金缺口。掷骰比较点数分布和港口选择，游乐园额外回合作启发式加权。目标选择考虑实际可收金币、重建成本、交换前后组合、装修自损及展览馆的消耗。
+- 建造期的每轮收益采用各玩家可选骰数中的乐观估值，不保证对手照此掷骰。复杂收益顺序、连锁及间接价值只作近似，弹窗明确提示估值局限，不预测未来骰点或隐藏牌。装修牌本次仅复业；搬家奖励已在进入赠送选择前发放，理由不会再次计入奖励。贷款、机场存钱均明确占用本回合，不暗示还能立即购买地标。
+- 弹窗打开时随新状态刷新，保留展开状态和滚动位置。切换房间或游戏关闭旧提示，避免残留局势；查看 Hint 或切换语言、关闭弹窗不会触发购买或取消主板已选项目。Help 新增双语 Hint 说明，Explain 与 Hint 可切换且不会误执行行动。
+
+### 修改与验收
+
+- 修改文件：`static/games/machi_koro_hints.js`（新增）、`static/games/machi_koro.js`、`static/games/machi_koro.html`、`static/games/machi_koro.css`、`static/game_assets.js`、`static/index.html`、`tests/machi_koro_hints.cjs`（新增）、`tests/machi_koro.browser.cjs` 和本文件。保留工作区其他游戏及共享资源清单中已有的并行修改。
+- 资源清单按顺序加载提示脚本 `v=1`、主脚本 `v=5`，CSS/模板为 `v=4`，首页清单版本在工作区已有版本之上递增。未修改共享加载器逻辑、共享 CSS、服务端规则或根 README。
+- `node --test tests/machi_koro_hints.cjs` 11 项通过，涵盖四版本合法性、不修改输入、等待与旁观、轮末确认、骰数策略、红牌/装修、重掷、港口、最后地标、机场、扩展选择、投资及无效组合不优先于存钱。
+- `tests/machi_koro.browser.cjs` 真实 Chrome 回归通过。320/390/1024/1440px 检查 Hint 位置与标题同行、弹窗边界、长建议内部滚动、语言、焦点、Escape、遮罩、展开/滚动保留、实时刷新、切房/切游戏及不发送行动，并保留实际掷骰、购买确认/取消、轮末暂停、重连、Bot、Help/Explain、触摸滚动等原有验收。人工复核四档截图，无新增重叠、横向溢出或主板高度浪费；截图在忽略目录 `tmp/machi_koro/qa/`。
+- `tests.test_frontend_style_assets` 与 `tests.test_help_contract` 运行 16 项，结果 OK，包含两个其他游戏使用默认 Explain 属性的既有子项跳过。相关 JS 的 `node --check`、`node scripts/smoke_load.cjs machi_koro` 及 `git diff --check` 通过。
+- 本次所涉及 DEV_GUIDE 布局与交互验收通过，无新增 UI 例外。未实测实体 iOS/Android 和 Windows 字体，未运行全项目/游戏规则测试；本次为前端提示功能，不宣称跨平台真机或全仓库完全验收。测试夹具读取 Python 公共视图时产生既有系统 Python LibreSSL 警告，不影响测试结果。

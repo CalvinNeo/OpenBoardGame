@@ -560,7 +560,7 @@ def _bot_score(state: Dict, player_id: str, gear: int, combo: Tuple[Dict, ...], 
     worst = base + 4 * stress
     progress, heat, spun = _projected_progress(
         track, player["space"], player["to_go"], int(expected), expected, engine)
-    score = progress - 1.3 * heat
+    score = progress - 1.3 * (heat + shift_heat)
     if spun:
         score -= 7.0
     elif stress:

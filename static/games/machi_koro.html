@@ -1,4 +1,5 @@
 <template data-game-target="machiKoroHeaderActions" data-game-mode="contents">
+  <button id="machiKoroHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="machiKoroHintDialog">Hint</button>
   <button id="machiKoroHelpBtn" type="button">Help</button>
   <button id="machiKoroExplainBtn" type="button" aria-pressed="false">Explain</button>
 </template>
@@ -33,4 +34,12 @@
     <details class="mk-log"><summary>History</summary><ol id="machiKoroLog"></ol></details>
   </div>
   <div id="machiKoroTooltip" class="mk-tooltip hidden" role="status"></div>
+  <dialog id="machiKoroHintDialog" class="obg-help-dialog obg-help-compact mk-hint-dialog" aria-labelledby="machiKoroHintTitle">
+    <div class="obg-help-head">
+      <strong id="machiKoroHintTitle" class="obg-help-title">Hint</strong>
+      <div class="obg-help-lang" role="group" aria-label="Language"><button type="button" data-mk-hint-lang="zh">中</button><button type="button" data-mk-hint-lang="en">英</button></div>
+      <button id="machiKoroHintClose" class="obg-help-close" type="button">Close</button>
+    </div>
+    <div id="machiKoroHintBody" class="obg-help-content mk-hint-body" aria-live="polite"></div>
+  </dialog>
 </template>

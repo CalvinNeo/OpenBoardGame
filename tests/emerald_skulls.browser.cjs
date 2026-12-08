@@ -193,6 +193,50 @@ const reviewTipCases = [
       window.emeraldSkullsQAActions = [];
       sendAction = action => window.emeraldSkullsQAActions.push(action);
     });
+    for (const width of [320, 390, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await render(page, 'roll');
+      await page.locator('#emeraldSkullsHintBtn').scrollIntoViewIfNeeded();
+      const header = await page.evaluate(() => {
+        const hint = document.getElementById('emeraldSkullsHintBtn').getBoundingClientRect();
+        const help = document.getElementById('emeraldSkullsHelpBtn').getBoundingClientRect();
+        const reconnect = document.getElementById('gameReconnectBtn');
+        return { before: hint.right <= help.left, sameLine: Math.abs(hint.top - help.top) < 8, helpText: document.getElementById('emeraldSkullsHelpBtn').textContent, reconnect: reconnect ? getComputedStyle(reconnect).whiteSpace : '' };
+      });
+      assert(header.before && header.sameLine, `Hint must sit immediately left of Help at ${width}px`);
+      await page.locator('#emeraldSkullsHintBtn').click();
+      await page.locator('#emeraldSkullsHintModal').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('#emeraldSkullsHintBtn').getAttribute('aria-expanded'), 'true');
+      for (const key of ['buy', 'waiting', 'bets', 'bet_once', 'bet_passed', 'next_bets', 'roll', 'press', 'choose_emerald_skull', 'review_rewards', 'over']) {
+        await render(page, key);
+        assert.match(await page.locator('#emeraldSkullsHintContent').textContent(), /Priority 1.*仅使用你可见的盘面/s);
+        await bounds(page, `${width}px Hint ${key}`);
+      }
+      await render(page, 'roll');
+      await page.locator('#emeraldSkullsHintContent details').evaluate(element => { element.open = true; });
+      await bounds(page, `${width}px expanded Hint`);
+      await page.locator('#emeraldSkullsHintContent details').evaluate(element => { element.open = false; });
+      await page.screenshot({ path: `${output}/hint-${width}.png` });
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#emeraldSkullsHintModal').isVisible(), false);
+      assert.equal(await page.locator('#emeraldSkullsHintBtn').evaluate(element => element === document.activeElement), true);
+      await page.locator('#emeraldSkullsHintBtn').click();
+      await page.keyboard.press('Tab');
+      assert.equal(await page.locator('#emeraldSkullsHintContent summary').evaluate(element => element === document.activeElement), true);
+      await page.keyboard.press('Tab');
+      assert.equal(await page.locator('#emeraldSkullsHintCloseBtn').evaluate(element => element === document.activeElement), true);
+      await page.locator('#emeraldSkullsHintCloseBtn').click();
+      assert.equal(await page.locator('#emeraldSkullsHintBtn').getAttribute('aria-expanded'), 'false');
+    }
+    await render(page, 'roll');
+    await page.locator('#emeraldSkullsExplainBtn').click();
+    await page.locator('#emeraldSkullsHintBtn').click();
+    assert.equal(await page.locator('#emeraldSkullsExplainBtn').getAttribute('aria-pressed'), 'false');
+    await page.evaluate(() => setGamePanelVisibility('cabo'));
+    assert.equal(await page.locator('#emeraldSkullsHintModal').isVisible(), false, 'Switching games closes stale hints');
+    assert.equal(await page.locator('#emeraldSkullsHintBtn').isVisible(), false);
+    assert.equal(await page.evaluate(() => emeraldSkullsQAActions.length), 0, 'Hint never submits an action');
+    console.log('PASS Hint: four widths, 44 phase updates, ranked advice, button order, keyboard, Explain and game switching');
     for (const width of [320, 360, 390, 393, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
       for (const key of ['buy', 'waiting', 'roll', 'bets', 'bet_once', 'bet_passed', 'next_bets', 'press', 'review', 'review_rewards', 'review_confirmed', 'review_exhausted', 'full', 'over', 'choose_mad_nargash', 'review_mad_nargash', 'choose_grim_grin', 'review_grim_grin', 'choose_emerald_skull', 'review_emerald_skull']) {
@@ -248,12 +292,10 @@ const reviewTipCases = [
     assert.deepEqual(await page.evaluate(() => emeraldSkullsQAActions.pop()), { type: 'place_dice', level: 1, die_ids: ['die-1', 'die-3'] });
     await render(page, 'roll');
     await page.locator('#emeraldSkullsHelpBtn').click();
-    await page.locator('#emeraldSkullsHelpModal').waitFor({ state: 'visible' });
+    await page.locator('.obg-help-dialog').waitFor({ state: 'visible' });
     await bounds(page, 'Help dialog');
-    await page.keyboard.press('Tab');
-    assert.equal(await page.locator('#emeraldSkullsHelpCloseBtn').evaluate(el => el === document.activeElement), true);
     await page.keyboard.press('Escape');
-    assert.equal(await page.locator('#emeraldSkullsHelpModal').isVisible(), false);
+    assert.equal(await page.locator('.obg-help-dialog').isVisible(), false);
     await page.locator('#emeraldSkullsExplainBtn').click();
     assert.equal(await page.locator('#emeraldSkullsRerollBtn').isDisabled(), true);
     await pointClick(page, page.locator('#emeraldSkullsRerollBtn'));
@@ -335,6 +377,15 @@ const reviewTipCases = [
     await mobile.evaluate(() => ensureGameAssets('emerald_skulls'));
     await mobile.waitForFunction(() => typeof renderEmeraldSkullsGameState === 'function');
     await mobile.evaluate(() => { window.emeraldSkullsQAActions = []; sendAction = action => emeraldSkullsQAActions.push(action); });
+    for (const width of [320, 390]) {
+      await mobile.setViewportSize({ width, height: 852 });
+      await render(mobile, 'bets');
+      await mobile.locator('#emeraldSkullsHintBtn').tap();
+      assert.match(await mobile.locator('#emeraldSkullsHintContent').textContent(), /160 次模拟/);
+      await bounds(mobile, `${width}px touch Hint`);
+      await mobile.locator('#emeraldSkullsHintCloseBtn').tap();
+      assert.equal(await mobile.evaluate(() => emeraldSkullsQAActions.length), 0);
+    }
     await render(mobile, 'roll');
     assert.equal(await mobile.locator('#emeraldSkullsTable').isVisible(), true);
     assert.equal(await mobile.locator('#emeraldSkullsPlayerSection').evaluate(el => el.open), false);

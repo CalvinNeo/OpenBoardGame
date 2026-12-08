@@ -58,8 +58,18 @@
 - 赛道 SVG：由格线几何生成每格四边形与两个车位，绘制分隔线、边缘赛车线（实线）、中央车位分隔虚线、弯道线与限速牌、终点线、发车格编号、车辆（颜色加形状）以及规划预览（落点虚影、会打滑的弯道牌变红）。
 - 赛道视觉（2026-12-06 优化）：草地条纹与暗角画在容器上，赛道带投影和柏油渐变，弯道线前四格标为黄色刹车区，弯道线是红白路肩，终点线是双排格子旗，起点后有行驶方向箭头，限速牌带投影，我前方的下一个弯道有金色光圈，车辆带投影、我的车有脉冲光圈。规划时显示行驶路径和落点，点击任意格子提示它离下一个弯道还有几步。
 - 操作区（dock）：规划（挡位、手牌、预览、提交）、逐个反应（Boost / Adrenaline 移动 / 挡位冷却 / Adrenaline 额外冷却）、Slipstream、独立弃牌与补牌、轮末结算与 Next Round、终局排名与确认。手机端底部面板可收起，并按实际面板与车手列表高度限制棋盘高度，避免相互遮挡。冷却数量默认选到上限，点击 Cool 后才执行。
-- 车手列表（名次、圈数、挡位、引擎 Heat、手牌数、状态）、可折叠的 Race log、悬停与点击提示、Help（四个章节，顶部 tab，中英切换）、Explain。
+- 车手列表（名次、圈数、挡位、引擎 Heat、手牌数、状态）、可折叠的 Race log、悬停与点击提示、Help（四个章节，顶部 tab，中英切换）、Explain、Hint。
 - 开局配置（赛道、圈数）放在 Room Control 的 `heatConfigBox`，通过 `window.getHeatConfig()` 随 Start 提交。
+
+### Hint（标题栏 Hint 按钮）
+
+- 位置：标题栏 `heatHeaderActions` 里 Help（渲染成“?”）按钮的左边，文案 Hint。弹窗复用共享 `.obg-help-dialog` 样式，语言跟随 `obgHelpLang()`，Esc 或点关闭退出；弹窗打开期间局面变化会就地刷新。标题栏在 HEAT 面板下强制 Help / Reconnect 同行，游戏名超长时省略（用 `.game-panel.heat-game` 限定范围，不影响其他游戏）。
+- 结构：先一句“现在可以做什么”，再列带优先级的条目（首选 / 备选 / 再备选 / 建议 / 可选 / 不建议 / 局势 / 提醒 / 等待 / 唯一选择），每条都给出理由；建议出牌时同时显示牌面。
+- 规划阶段（`plan`）：枚举可达挡位 × 可出牌组合，按“预计前进格数 − 1.3 ×（弯道 Heat + 换挡 Heat）− 打滑惩罚（期望值与 Stress 最坏情况）+ Cooldown 价值 − 保留高牌偏好”打分。每个挡位只保留一个最佳方案，再取前三名作为首选 / 备选 / 再备选，避免备选互相重复。会打滑或手牌拥堵的方案标为“不建议”，全部方案都会打滑时额外提醒；另给出前方弯道距离、引擎 Heat 与 Stress 提醒。手牌拥堵（可出的牌不够任何挡位）时只给出“唯一选择”。
+- 反应阶段（`react`）：对当前可用效果（挡位 Cooldown、Adrenaline 冷却、Boost、Adrenaline 移动）枚举所有顺序，模拟每种 Boost 翻牌结果（1–4）下的前进格数、弯道 Heat 与是否打滑，并考虑“先冷却再 Boost”带来的引擎 Heat 与手牌 Heat 变化（空引擎时 Boost 仍作为候选），选出最优顺序。评分 = 前进格数 − 1.3 × 支付的 Heat（含 Boost 的 1 张）+ 0.5 × 送回引擎的 Heat − 打滑惩罚；打滑时只保留弯道线之前的格数。只有明显优于“直接结束反应”时才推荐，否则建议点 Finish reacting。首选条目给出“现在先点哪个”和整套顺序（末尾注明反应是自动结束还是需要手动点 Finish reacting），顺序影响结果时说明不能反；未入选的效果给出单独结论（安全但不值 / 会打滑）；最后给出本轮已越过弯道与检查弯道要付的 Heat。
+- Slipstream（`slipstream`）：按当前速度计算前进 2 格后越过的弯道 Heat，判断引擎是否付得起。
+- 弃牌阶段（`discard`）：建议弃掉 0 / 1 这类拖慢速度的牌，并说明这是本轮唯一一次弃牌机会；提示手牌里的 Heat 只能靠 Cooldown 送回、Stress 不可弃，以及牌堆即将洗回弃牌堆。
+- 其余阶段：已提交计划、他人决策、已完赛、轮末暂停、终局确认、比赛结束都给出对应的“等待 / 点 Next Round / 确认结果”提示。
 
 ## 接线
 
@@ -83,7 +93,8 @@
 - 2026-12-06 修复：支付 Heat 时引擎的 Heat 牌此前只减计数、没有进入弃牌堆，引擎因此无法通过牌库循环回充。现在支付的 Heat 牌会进入弃牌堆，并保留守恒测试（引擎加各牌堆的 Heat 牌恒为 7）。后续规则核验撤销了错误的翻牌次数上限，改为判断是否确实不存在基础牌。
 - `tests/test_heat_integration.py`：3 项房间集成，覆盖目录条目、动作、隐私、过期重放、机器人完赛，以及空引擎冷却→Boost→补牌前弃牌的真实房间决策链。
 - 机器人整局回归：4 赛道 × 1–6 人 × 4 种子共 96 局全部完赛。
-- `tests/heat.browser.cjs`：Chrome 无头浏览器验收，四条赛道各跑一遍，覆盖 320 / 390 / 1024 / 1440 四档宽度。检查项包括无整页与面板横向溢出、无内容裁切、手牌无重叠、棋盘与状态栏 / 车手列表 / 操作区互不遮挡、标题栏 Help 与 Reconnect 同行、Explain 可见、Help 中英切换与 Esc、Explain 点击只解释不触发、悬停与点击提示、点空白与 Esc 取消选牌、弃牌补牌、手机操作区收起、轮末暂停（未点 Next Round 前轮次不变）、与机器人跑完整局、终局确认。截图在 `tmp/heat-acceptance/<track>/`。
+- `tests/heat_hints.cjs`：16 项 Hint 逻辑测试。直接从 `static/games/heat.js` 抽取提示函数在 Node 里运行，覆盖会打滑的方案被标为不建议、跨两挡换挡的 Heat 计入打滑判断、手牌拥堵、已完赛与已提交、反应阶段先冷却避免打滑、安全 Boost、空引擎冷却后解锁 Boost、全部效果都会打滑时建议结束反应、服务端 `react_options`、Slipstream 判定、弃牌建议、轮末与终局，以及提示不修改局面。
+- `tests/heat.browser.cjs`：Chrome 无头浏览器验收，四条赛道各跑一遍，覆盖 320 / 390 / 1024 / 1440 四档宽度。Hint 在规划、反应、弃牌、轮末四个阶段检查条目、理由、首选与弹窗适配（1440 / 390 / 320）。检查项包括无整页与面板横向溢出、无内容裁切、手牌无重叠、棋盘与状态栏 / 车手列表 / 操作区互不遮挡、标题栏 Help 与 Reconnect 同行、Explain 可见、Help 中英切换与 Esc、Explain 点击只解释不触发、悬停与点击提示、点空白与 Esc 取消选牌、弃牌补牌、手机操作区收起、轮末暂停（未点 Next Round 前轮次不变）、与机器人跑完整局、终局确认。截图在 `tmp/heat-acceptance/<track>/`。
 - 前端契约：`tests.test_frontend_style_assets`、`tests.test_help_contract`、`tests.test_frontend_script_names`、`tests.test_game_picker_contract` 共 31 项通过。
 - 2026-12-06 验收记录：上述检查全部通过。Heat 牌修复和赛道 UI 优化之后，四条赛道的浏览器验收与全部规则测试重新跑过。`tests.test_game_names` 与 `tests.test_game_tags` 的失败来自并行会话的 `dnup`（缺中文名与标签）和仓库既有的 `marrakech`（缺标签），与 heat 无关，未作无关修复。
 
@@ -97,3 +108,12 @@
 - 浏览器验收：四条赛道分别在 Chrome 桌面与触屏模拟中跑完一场自定义单圈比赛；规划、反应和弃牌均检查 320 / 390 / 1024 / 1440px。检查 Help / Reconnect 同行、Help 中英切换与 Esc、Explain 不触发动作、悬停和点击说明、选牌及弃牌取消、手机操作区收起、轮末等待 Next Round 和终局确认；额外校验赛道切换恢复正确默认圈数。无页面横向溢出、手牌重叠或棋盘被操作区遮挡。截图与日志保存在忽略目录 `tmp/heat-rule-audit/`。
 - 其他检查：`node --check static/games/heat.js`、`node --check tests/heat.browser.cjs`、`node scripts/smoke_load.cjs heat`、`git diff --check`、`git diff --cached --check`。
 - `DEV_GUIDE.md` 验收门槛在上述宽度与交互范围内通过；实体 iOS / Android、Windows 字体及其他浏览器未实测，不宣称全平台完全验证。旧比赛继续保留原赛道、圈数与既有结果；修正后的发车格和默认圈数适用于新比赛。
+
+### 2026-12-07 Hint 按钮验收（本次）
+
+- 本次修改文件：`static/games/heat.js`、`static/games/heat.css`、`static/games/heat.html`、`static/game_assets.js`、`static/index.html`、`tests/heat.browser.cjs`、`tests/heat_hints.cjs`（新增）、`designs/task218.md`。`game/heat.py` 只保留一行机器人评分修正：跨两挡换挡支付的 Heat 计入规划评分，与 Hint 的评分口径一致。
+- Hint 内容：标题栏问号左边新增 Hint；规划、反应、Slipstream、弃牌、轮末、终局各阶段都给出“现在可以做什么”、带优先级的条目和每条理由，详见上文 Hint 小节。
+- 自动化检查：`python3 -m unittest tests.test_heat tests.test_heat_integration tests.test_frontend_style_assets tests.test_help_contract tests.test_frontend_script_names tests.test_game_picker_contract` 共 80 项通过（2 项因其他游戏的条件跳过）；`node tests/heat_hints.cjs` 16 项通过；`node --check static/games/heat.js`、`node --check tests/heat.browser.cjs`、`node scripts/smoke_load.cjs heat`、`git diff --check` 通过。
+- 浏览器验收：四条赛道各跑一场单圈比赛（Chrome 无头，桌面加触屏模拟），规划、反应、弃牌、轮末都检查 Hint 的条目、理由与首选；Hint 弹窗在 1440 / 390 / 320 下不溢出。四条赛道全部 `HEAT_BROWSER_OK`，截图与日志在忽略目录 `tmp/heat-acceptance/<track>/`。
+- 机器人整局统计（每条赛道 6 个种子、3 个机器人）：Italy 1 圈 7–9 轮、3 圈 22–24 轮；USA 1 圈 10–11 轮、2 圈 19–21 轮；France 18–20 轮；Great Britain 16–17 轮；手牌拥堵每局 0–2 次。轮数与赛道长度成比例，“Italy 变慢”的疑问来自圈数口径不同（1 圈与 3 圈），不是回归。
+- 未实测：实体 iOS / Android、Windows 字体与其他浏览器。

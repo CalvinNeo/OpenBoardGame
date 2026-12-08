@@ -1,0 +1,70 @@
+<template data-game-target="gamblerGambleHeaderActions" data-game-mode="contents">
+  <button id="gamblerGambleHintBtn" type="button" aria-label="Hint" title="Hint" aria-expanded="false">Hint</button>
+  <button id="gamblerGambleHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
+  <button id="gamblerGambleExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="gamblerGamblePanel" data-game-mode="contents">
+  <div class="gg-statusbar">
+    <span id="gamblerGambleStatus" class="gg-status" role="status" aria-live="polite" tabindex="0" data-gambler-gamble-explain="status">Waiting to start</span>
+    <span id="gamblerGambleRound" class="gg-round" tabindex="0" data-gg-tip="Round: the current round number. The dealer card (🎩) passes to the left every round." data-gambler-gamble-explain="round">Round —</span>
+  </div>
+  <section class="gg-center" aria-label="Table">
+    <div class="gg-section-head">
+      <h3>Table</h3>
+      <span id="gamblerGambleDealer" class="gg-chip-tag" tabindex="0" data-gg-tip="Dealer (🎩): the starting player plays a luck card face up and may raise one chip (💰)." data-gambler-gamble-explain="dealer">🎩 —</span>
+      <span id="gamblerGamblePool" class="gg-chip-tag" tabindex="0" data-gg-tip="Risk pool (🎰): chips paid by the chip leader when nobody wins. It is split once it holds at least the player count." data-gambler-gamble-explain="pool">🎰 0</span>
+    </div>
+    <div id="gamblerGamblePlayed" class="gg-played" data-gambler-gamble-explain="played"></div>
+    <div id="gamblerGambleTotal" class="gg-total" tabindex="0" data-gg-tip="Total: every luck card (🍀) plus the dealer raise. Before the reveal only the visible cards are counted." data-gambler-gamble-explain="total">Total —</div>
+    <div id="gamblerGambleResult" class="gg-result hidden" role="status" data-gambler-gamble-explain="result"></div>
+  </section>
+  <section class="gg-you" aria-label="Your position">
+    <div class="gg-section-head">
+      <h3 id="gamblerGambleYouTitle">You</h3>
+      <span id="gamblerGambleChips" class="gg-chip-tag" tabindex="0" data-gg-tip="Chips (💰): your money. Recruiting costs chips and the target is 20." data-gambler-gamble-explain="chips">💰 —</span>
+    </div>
+    <div class="gg-row">
+      <span class="gg-row-label" tabindex="0" data-gg-tip="Your luck cards (🍀). Play one each round and take it back at the end." data-gambler-gamble-explain="hand">Luck 🍀</span>
+      <div id="gamblerGambleHand" class="gg-cards"></div>
+    </div>
+    <div class="gg-row">
+      <span class="gg-row-label" tabindex="0" data-gg-tip="Your gambler cards (🎲). The number is the winning number and 🔥 marks gamble mode." data-gambler-gamble-explain="own_gamblers">Gamblers 🎲</span>
+      <div id="gamblerGambleOwnGamblers" class="gg-cards"></div>
+    </div>
+  </section>
+  <div id="gamblerGambleActions" class="gg-actions"></div>
+  <section class="gg-market" aria-label="Market">
+    <div class="gg-section-head">
+      <h3>Market</h3>
+      <span id="gamblerGambleMarketNote" class="gg-note" tabindex="0" data-gg-tip="Market (🎲): gambler cards sorted by number. Sold out numbers never restock." data-gambler-gamble-explain="market">Pick two gamblers from 1, 2 and 3</span>
+    </div>
+    <div id="gamblerGambleMarket" class="gg-market-grid"></div>
+  </section>
+  <section class="gg-players" aria-label="Players">
+    <div class="gg-section-head">
+      <h3>Players</h3>
+      <span id="gamblerGamblePlayersNote" class="gg-note" tabindex="0" data-gg-tip="Players: chips (💰) and gambler cards (🎲) are public, luck cards (🍀) show only a count." data-gambler-gamble-explain="players">Chips and gamblers are public</span>
+    </div>
+    <div id="gamblerGamblePlayers" class="gg-players-grid"></div>
+  </section>
+  <footer class="gg-footer">
+    <details id="gamblerGambleLogBox" class="gg-log-box" data-gg-tip="Activity: the public log. A face-down luck card shows no value until the reveal." data-gambler-gamble-explain="log">
+      <summary>Activity <span id="gamblerGambleLogCount"></span></summary>
+      <ol id="gamblerGambleLog" class="gg-log"></ol>
+    </details>
+  </footer>
+  <div id="gamblerGambleTooltip" class="gg-tooltip hidden" role="tooltip"></div>
+</template>
+<template data-game-target="gamblerGambleDialog" data-game-mode="replace">
+  <dialog id="gamblerGambleDialog" class="gg-dialog" aria-labelledby="gamblerGambleDialogTitle">
+    <div class="gg-dialog-head">
+      <h2 id="gamblerGambleDialogTitle">Hint</h2>
+      <div class="gg-dialog-lang" role="group" aria-label="Language">
+        <button type="button" data-gg-lang="zh" aria-pressed="false">中</button>
+        <button type="button" data-gg-lang="en" aria-pressed="false">英</button>
+      </div>
+      <button id="gamblerGambleDialogClose" type="button" data-gambler-gamble-explain="dialog_close">Close</button>
+    </div>
+    <div id="gamblerGambleDialogBody" class="gg-dialog-body"></div>
+  </dialog>
+</template>

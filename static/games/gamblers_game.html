@@ -1,0 +1,46 @@
+<template data-game-target="gamblersGameHeaderActions" data-game-mode="contents">
+  <button id="gamblersGameHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="gamblersGameHintDialog">Hint</button>
+  <button id="gamblersGameHelpBtn" type="button">Help</button>
+  <button id="gamblersGameExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="gamblersGamePanel" data-game-mode="contents">
+  <div id="gamblersGameLobby" class="gg-lobby">
+    <h3>赌狗的游戏 · A Gambler's Game</h3>
+    <p>Four stocks, one market, and a crash that is always coming.</p>
+    <p class="gg-muted">2–5 players · Ready up, then Start in Room Control.</p>
+  </div>
+  <div id="gamblersGameTable" class="gg-table hidden">
+    <div class="gg-status">
+      <span id="gamblersGameRound" data-gg-explain="round" data-gg-tip="round" tabindex="0"></span>
+      <span id="gamblersGamePot" data-gg-explain="pot" data-gg-tip="pot" tabindex="0"></span>
+      <span id="gamblersGameDeck" data-gg-explain="deck" data-gg-tip="deck" tabindex="0"></span>
+      <span id="gamblersGameSwans" data-gg-explain="swans" data-gg-tip="swans" tabindex="0"></span>
+      <span id="gamblersGameDiscard" data-gg-explain="discard" data-gg-tip="discard" tabindex="0"></span>
+    </div>
+    <p id="gamblersGameTurn" class="gg-turn" role="status" aria-live="polite" data-gg-explain="turn" data-gg-tip="turn" tabindex="0"></p>
+    <div class="gg-board">
+      <div class="gg-market-col">
+        <div class="gg-caption"><h3>Market</h3><span id="gamblersGameMarketState" data-gg-explain="market" data-gg-tip="market" tabindex="0"></span></div>
+        <div id="gamblersGameVolatility" class="gg-volatility" data-gg-explain="volatility" data-gg-tip="volatility"></div>
+        <div id="gamblersGameMarket" class="gg-market" data-gg-explain="market" data-gg-tip="market"></div>
+        <div id="gamblersGameActions" class="gg-actions"></div>
+      </div>
+      <div class="gg-players-col">
+        <div class="gg-caption"><h3>Players</h3></div>
+        <div id="gamblersGamePlayers" class="gg-players" data-gg-explain="players" data-gg-tip="players"></div>
+      </div>
+    </div>
+    <div id="gamblersGameSummary" class="gg-summary hidden" data-gg-explain="summary" data-gg-tip="summary"></div>
+    <div id="gamblersGameFinal" class="gg-final hidden" data-gg-explain="final" data-gg-tip="final"></div>
+    <details class="gg-log" data-gg-explain="log" data-gg-tip="log"><summary>Log</summary><ol id="gamblersGameLog"></ol></details>
+  </div>
+  <div id="gamblersGameTooltip" class="gg-tooltip hidden" role="tooltip"></div>
+  <dialog id="gamblersGameHintDialog" class="obg-help-dialog obg-help-compact gg-hint-dialog" aria-labelledby="gamblersGameHintTitle">
+    <div class="obg-help-head">
+      <strong id="gamblersGameHintTitle" class="obg-help-title">Hint</strong>
+      <div class="obg-help-lang" role="group" aria-label="Language"><button type="button" data-gg-hint-lang="zh">中</button><button type="button" data-gg-hint-lang="en">英</button></div>
+      <button id="gamblersGameHintClose" class="obg-help-close" type="button">Close</button>
+    </div>
+    <div id="gamblersGameHintBody" class="obg-help-content gg-hint-body" aria-live="polite"></div>
+  </dialog>
+</template>

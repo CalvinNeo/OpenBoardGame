@@ -5,6 +5,7 @@ from game.flower_fields import FlowerFieldsGame
 from game.castle_combo import CastleComboGame
 from game.cv_life import CvLifeGame
 from game.pandemic import PandemicGame
+from game.dead_mans_draw import DeadMansDrawGame
 from game.codenames import CodenamesGame
 from game.thats_life import ThatsLifeGame
 from game.marrakech import MarrakechGame
@@ -71,6 +72,8 @@ from game.flip7 import Flip7Game
 from game.forest_shuffle import ForestShuffleGame
 from game.gold_rush import GoldRushGame
 from game.gizmos import GizmosGame
+from game.gamblers_game import GamblersGame
+from game.gambler_gamble import GamblerGambleGame
 from game.guandan import GuandanGame
 from game.halli_galli import HalliGalliGame
 from game.hanabi import HanabiGame
@@ -295,8 +298,11 @@ __all__ = [
     "SkyTeamGame",
     "CtrlGame",
     "WerewolfGame",
+    "GamblersGame",
+    "GamblerGambleGame",
     "GameDefinition",
     "Town77Game",
+    "DeadMansDrawGame",
     "HarmoniesGame",
     "HeatGame",
     "PandemicGame",

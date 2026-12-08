@@ -1,0 +1,184 @@
+{
+  "game_id": "gambler_gamble",
+  "name": "Gambler × Gamble!!",
+  "name_zh": "豪赌之夜",
+  "edition": "2024 remake (cosaic / Group SNE)",
+  "unverified": true,
+  "notes": "designs/task224.md 是唯一规格。赌徒牌的号码、普通收入、豪赌收入、招募费、附赠运势牌与 0/4/8 的特殊标记读自官方组件图与实拍照片（已确证）；下面的张数分布、运势牌分布、筹码面额张数与三条线上规则默认值属于 designs/task224.md『仍未确证』章节的默认数据，尚未被任何官方来源证实。",
+  "unverified_fields": [
+    "gamblers[].count —— 1/2/3/5/6/7/9 号各几张未确证（40 张扣除 0、4、8 号后剩 37 张；4 号与 8 号各 1 张已确证，0 号至少 2 张）。",
+    "luck[].count —— 20 张运势牌各数值张数未确证。",
+    "chips[].count —— 32 枚筹码里白 1 与红 5 各多少枚未确证。",
+    "rules.risk_pool_threshold —— 两支视频说『达到或超过玩家人数』，一支说『正好等于』，按达到或超过实现。",
+    "rules.recruit_can_pass —— 两支视频明确说可以跳过，一支未提及，按可以跳过实现。",
+    "rules.luck_one_per_value —— 2016 原版有『每名玩家每种数值最多一张』，重制版是否保留未确证，按保留实现。",
+    "rules.public_chips_unlimited —— 实体只有 32 枚筹码，线上公共堆按无限供应实现。"
+  ],
+  "not_implemented": [
+    "三人局的 Bot 牌堆变体（泰文视频提到用 -1、0、1、2、3 各一张的 Bot 牌堆）未实现。"
+  ],
+  "gamblers": [
+    {
+      "number": 0,
+      "count": 2,
+      "income": 0,
+      "gamble_income": 10,
+      "cost": 0,
+      "bonus_luck": -1,
+      "flip_on_normal_win": true,
+      "instant_win_on_gamble_win": false,
+      "requires_zero_chips": true
+    },
+    {
+      "number": 1,
+      "count": 6,
+      "income": 3,
+      "gamble_income": 8,
+      "cost": 1,
+      "bonus_luck": null,
+      "flip_on_normal_win": false,
+      "instant_win_on_gamble_win": false,
+      "requires_zero_chips": false
+    },
+    {
+      "number": 2,
+      "count": 6,
+      "income": 2,
+      "gamble_income": 7,
+      "cost": 1,
+      "bonus_luck": null,
+      "flip_on_normal_win": false,
+      "instant_win_on_gamble_win": false,
+      "requires_zero_chips": false
+    },
+    {
+      "number": 3,
+      "count": 6,
+      "income": 2,
+      "gamble_income": 6,
+      "cost": 1,
+      "bonus_luck": null,
+      "flip_on_normal_win": false,
+      "instant_win_on_gamble_win": false,
+      "requires_zero_chips": false
+    },
+    {
+      "number": 4,
+      "count": 1,
+      "income": 0,
+      "gamble_income": 0,
+      "cost": 10,
+      "bonus_luck": null,
+      "flip_on_normal_win": true,
+      "instant_win_on_gamble_win": true,
+      "requires_zero_chips": false
+    },
+    {
+      "number": 5,
+      "count": 5,
+      "income": 3,
+      "gamble_income": 6,
+      "cost": 2,
+      "bonus_luck": 2,
+      "flip_on_normal_win": false,
+      "instant_win_on_gamble_win": false,
+      "requires_zero_chips": false
+    },
+    {
+      "number": 6,
+      "count": 5,
+      "income": 4,
+      "gamble_income": 7,
+      "cost": 2,
+      "bonus_luck": 2,
+      "flip_on_normal_win": false,
+      "instant_win_on_gamble_win": false,
+      "requires_zero_chips": false
+    },
+    {
+      "number": 7,
+      "count": 5,
+      "income": 5,
+      "gamble_income": 8,
+      "cost": 2,
+      "bonus_luck": 2,
+      "flip_on_normal_win": false,
+      "instant_win_on_gamble_win": false,
+      "requires_zero_chips": false
+    },
+    {
+      "number": 8,
+      "count": 1,
+      "income": 0,
+      "gamble_income": 0,
+      "cost": 10,
+      "bonus_luck": 3,
+      "flip_on_normal_win": true,
+      "instant_win_on_gamble_win": true,
+      "requires_zero_chips": false
+    },
+    {
+      "number": 9,
+      "count": 3,
+      "income": 6,
+      "gamble_income": 10,
+      "cost": 3,
+      "bonus_luck": 3,
+      "flip_on_normal_win": false,
+      "instant_win_on_gamble_win": false,
+      "requires_zero_chips": false
+    }
+  ],
+  "luck": [
+    {
+      "value": -1,
+      "count": 4
+    },
+    {
+      "value": 0,
+      "count": 4
+    },
+    {
+      "value": 1,
+      "count": 4
+    },
+    {
+      "value": 2,
+      "count": 4
+    },
+    {
+      "value": 3,
+      "count": 4
+    }
+  ],
+  "chips": [
+    {
+      "value": 1,
+      "count": 20,
+      "color": "white"
+    },
+    {
+      "value": 5,
+      "count": 12,
+      "color": "red"
+    }
+  ],
+  "rules": {
+    "starting_chips": 3,
+    "starting_luck": [
+      0,
+      1
+    ],
+    "draft_numbers": [
+      1,
+      2,
+      3
+    ],
+    "draft_picks": 2,
+    "win_chips": 20,
+    "luck_one_per_value": true,
+    "risk_pool_threshold": "at_least_player_count",
+    "recruit_can_pass": true,
+    "public_chips_unlimited": true
+  }
+}

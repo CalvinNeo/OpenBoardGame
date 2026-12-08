@@ -1633,6 +1633,7 @@ const GAME_WEIGHT = {
   balatro: null,
   ace_of_spades: 2.2,
   sea_salt_paper: 1.50,
+  dead_mans_draw: 1.32,
   coup: 1.41,
   faraway: 1.95,
   kingdomino: 1.24,
@@ -1804,6 +1805,10 @@ const GAME_WEIGHT = {
   // Cloudflare challenge from this machine. See designs/task222.md.
   sky_team: null,
   isle_of_cats: 2.37,
+  // 国产原创桌游，BGG 无收录，没有 averageweight 可抓。
+  gamblers_game: null,
+  // BGG averageweight for Gambler x Gamble!! (2024 remake).
+  gambler_gamble: 2.00,
 };
 
 function getGameWeight(gameId) {
@@ -2938,7 +2943,7 @@ function updateReopenButton() {
   }
   const showButton =
     currentRoomState && (currentRoomState.status === "in_game" || currentRoomState.status === "game_over")
-    && (!["sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies"].includes(currentRoomState.game_type)
+    && (!["sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "dead_mans_draw"].includes(currentRoomState.game_type)
       || currentRoomState.status === "game_over");
   reopenBtn.classList.toggle("hidden", !showButton);
   reopenBtn.setAttribute("aria-hidden", (!showButton).toString());

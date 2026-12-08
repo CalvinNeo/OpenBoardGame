@@ -1,0 +1,92 @@
+#deadMansDrawPanel { --dmd-ink:#1c2a38; --dmd-sea:#0e5a6d; --dmd-sea-soft:#e4f1f3; --dmd-gold:#b98623; --dmd-sand:#f7f1e4; --dmd-line:#d9d2c2; color:var(--dmd-ink); min-width:0; }
+#deadMansDrawHeaderActions { display:flex; flex-wrap:nowrap; gap:5px; }
+#deadMansDrawHeaderActions button { white-space:nowrap; }
+/* Draw attention on the collapsed Room Control dock while a move is waiting. */
+#roomControlsPanel.collapsed.dmd-turn { border-color:#c2443c; box-shadow:0 0 0 2px rgba(194,68,60,.2); }
+.dmd-lobby { padding:40px 12px; text-align:center; background:linear-gradient(140deg,var(--dmd-sea-soft),var(--dmd-sand)); }
+.dmd-lobby h3 { font-size:clamp(24px,5vw,40px); color:var(--dmd-sea); margin:8px 0; letter-spacing:.03em; }
+.dmd-lobby p { font-size:13px; margin:6px 0; }
+.dmd-lobby-art { font-size:30px; letter-spacing:.2em; }
+.dmd-muted { color:#5b6b78; font-size:12px; }
+.dmd-top { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:8px 0; color:var(--dmd-sea); font-size:12px; font-weight:750; letter-spacing:.04em; }
+.dmd-caption { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:11px; font-weight:750; letter-spacing:.06em; text-transform:uppercase; color:#5b6b78; margin:10px 0 6px; }
+.dmd-caption span { font-weight:500; letter-spacing:0; text-transform:none; color:#6d7b86; }
+.dmd-board { background:var(--dmd-sand); border:1px solid var(--dmd-line); border-radius:12px; padding:10px; }
+.dmd-river { display:grid; grid-template-columns:repeat(auto-fill,minmax(56px,1fr)); gap:6px; align-items:stretch; min-height:76px; }
+.dmd-empty { grid-column:1/-1; display:flex; align-items:center; justify-content:center; text-align:center; font-size:12px; color:#6d7b86; border:1px dashed var(--dmd-line); border-radius:9px; padding:12px; }
+.dmd-card { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:0; padding:6px 4px 5px; border:1px solid var(--dmd-line); border-top:4px solid var(--suit-color,var(--dmd-sea)); border-radius:9px; background:#fff; box-shadow:0 2px 6px #1c2a3814; }
+.dmd-card-value { position:absolute; top:3px; left:5px; font-size:13px; font-weight:800; }
+.dmd-card-icon { font-size:22px; line-height:1.1; margin-top:8px; }
+.dmd-card-icon svg { width:1em; height:1em; vertical-align:-0.14em; }
+.dmd-card-name { font-size:9px; line-height:1.1; color:#5b6b78; text-align:center; overflow-wrap:anywhere; }
+.dmd-card[data-protected="true"] { border-color:var(--dmd-gold); box-shadow:0 0 0 2px #b9862333; }
+.dmd-card-flag { position:absolute; top:2px; right:4px; font-size:11px; }
+.dmd-card.is-selectable { cursor:pointer; }
+.dmd-card.is-selected { outline:3px solid var(--dmd-sea); outline-offset:1px; }
+button.dmd-card { font:inherit; color:inherit; width:100%; }
+.dmd-prompt { margin-top:9px; display:flex; flex-direction:column; gap:7px; font-size:12px; }
+.dmd-prompt-line { color:#3d4c59; overflow-wrap:anywhere; }
+.dmd-actions { display:flex; flex-wrap:wrap; gap:7px; }
+.dmd-actions button, .dmd-confirm button { min-height:38px; padding:6px 12px; font-size:13px; border-radius:8px; border:1px solid var(--dmd-line); background:#fff; color:var(--dmd-ink); cursor:pointer; }
+.dmd-actions .dmd-primary, .dmd-confirm .dmd-primary { background:var(--dmd-sea); border-color:var(--dmd-sea); color:#fff; font-weight:700; }
+.dmd-actions button:disabled { opacity:.55; cursor:default; }
+.dmd-choice { position:relative; }
+.dmd-options { display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:6px; }
+.dmd-peek { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.dmd-peek .dmd-card { width:72px; }
+.dmd-piles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-top:10px; }
+.dmd-pile { border:1px solid var(--dmd-line); border-radius:10px; padding:8px 10px; background:#fff; font-size:12px; min-width:0; }
+.dmd-pile strong { font-size:20px; color:var(--dmd-sea); }
+.dmd-pile small { display:block; color:#6d7b86; font-size:11px; }
+.dmd-discard summary { cursor:pointer; font-weight:700; }
+.dmd-discard-cards { display:flex; flex-wrap:wrap; gap:4px; margin-top:7px; max-height:150px; overflow:auto; }
+.dmd-chip { display:inline-flex; align-items:center; gap:3px; padding:3px 6px; border:1px solid var(--dmd-line); border-radius:999px; background:#fff; font-size:12px; line-height:1.2; }
+.dmd-chip b { font-weight:800; }
+.dmd-chip small { color:#6d7b86; font-size:10px; }
+.dmd-chip svg { width:1em; height:1em; vertical-align:-0.14em; }
+.dmd-chip.is-selectable { cursor:pointer; border-color:var(--dmd-sea); }
+.dmd-chip.is-selected { outline:2px solid var(--dmd-sea); outline-offset:1px; background:var(--dmd-sea-soft); }
+.dmd-chip.is-empty { opacity:.4; border-style:dashed; }
+button.dmd-chip { font:inherit; color:inherit; }
+.dmd-players { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
+.dmd-player { position:relative; border:1px solid var(--dmd-line); border-top:3px solid var(--seat-color,var(--dmd-sea)); border-radius:10px; padding:8px; background:#fff; min-width:0; }
+.dmd-player.is-active { box-shadow:0 0 0 2px #0e5a6d33; }
+.dmd-player h4 { margin:0 0 4px; display:flex; flex-wrap:wrap; align-items:center; gap:5px; font-size:13px; overflow-wrap:anywhere; }
+.dmd-player h4 strong { min-width:0; overflow-wrap:anywhere; }
+.dmd-seat { font-size:11px; }
+.dmd-player p { margin:2px 0 6px; font-size:12px; color:#3d4c59; }
+.dmd-stacks { display:flex; flex-wrap:wrap; gap:4px; }
+.dmd-confirm { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; padding:8px; text-align:center; background:#ffffffeb; border-radius:10px; font-size:12px; }
+.dmd-confirm div { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+.dmd-results { margin-top:12px; border:1px solid var(--dmd-line); border-top:3px solid var(--dmd-gold); border-radius:12px; padding:10px; background:var(--dmd-sand); }
+.dmd-results h3 { margin:0 0 8px; font-size:16px; overflow-wrap:anywhere; }
+.dmd-result-row { border-top:1px solid var(--dmd-line); padding:7px 0; font-size:12px; }
+.dmd-result-row.is-winner { background:#fff8e6; border-radius:8px; padding:7px 8px; }
+.dmd-result-row p { margin:3px 0; }
+.dmd-result-row .dmd-stacks { margin-top:4px; }
+.dmd-log { margin:10px 0; font-size:12px; }
+.dmd-log ol { margin:6px 0 0; padding-left:18px; max-height:170px; overflow:auto; }
+.dmd-log li { margin:2px 0; overflow-wrap:anywhere; }
+.dmd-tip { position:fixed; z-index:10020; max-width:min(300px,calc(100vw - 24px)); padding:9px 12px; background:#1c2a38; color:#fff; border-radius:7px; font-size:12px; pointer-events:none; box-shadow:0 5px 20px #0002; }
+.dmd-hint-dialog { width:min(520px,calc(100vw - 24px)); border:1px solid var(--dmd-line); border-radius:12px; padding:0; color:var(--dmd-ink); }
+.dmd-hint-dialog::backdrop { background:#0b16204d; }
+.dmd-hint-header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-bottom:1px solid var(--dmd-line); }
+.dmd-hint-header h3 { margin:0; font-size:15px; }
+.dmd-hint-body { padding:10px 12px 12px; max-height:min(62dvh,420px); overflow:auto; font-size:12px; }
+.dmd-hint-summary { margin:0 0 8px; font-weight:700; }
+.dmd-hint-list { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:7px; }
+.dmd-hint-list li strong { display:block; }
+.dmd-hint-caveat { margin:10px 0 0; color:#5b6b78; font-size:11px; }
+#deadMansDrawPanel button:focus-visible, #deadMansDrawPanel .dmd-card:focus-visible, #deadMansDrawPanel .dmd-chip:focus-visible { outline:3px solid var(--dmd-gold); outline-offset:2px; }
+@media (max-width:420px) {
+  .dmd-river { grid-template-columns:repeat(auto-fill,minmax(52px,1fr)); gap:5px; }
+  .dmd-card-name { display:none; }
+  .dmd-card-icon { font-size:20px; }
+  .dmd-board { padding:8px; }
+  .dmd-players { grid-template-columns:1fr; }
+}
+@media (min-width:900px) {
+  .dmd-river { grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); }
+  .dmd-card-icon { font-size:26px; }
+  .dmd-card-name { font-size:10px; }
+}

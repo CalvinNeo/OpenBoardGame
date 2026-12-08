@@ -49,6 +49,29 @@ async function action(page, type, fields = {}) {
   }), { type, fields });
 }
 
+async function hint(page, label) {
+  await page.evaluate(() => setRoomControlsCollapsed(true));
+  const before = await page.evaluate(() => ({
+    revision: lastGameStatePayload?.view?.revision,
+    selected: [...document.querySelectorAll('#cockroachPokerPanel [aria-pressed="true"]')].map(node => node.getAttribute('aria-label') || node.textContent)
+  }));
+  await page.locator('#cockroachPokerHintBtn').click();
+  const dialog = page.locator('#cockroachPokerHintDialog');
+  await dialog.waitFor({ state: 'visible' });
+  assert.ok((await dialog.locator('#cockroachPokerHintSummary').innerText()).length > 10);
+  assert.ok(await dialog.locator('li').count() > 0);
+  assert.match(await dialog.innerText(), /Hints never select or play for you/);
+  if (label) await layout(page, `hint-${label}`);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  assert.equal(await page.locator('#cockroachPokerHintBtn').getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'cockroachPokerHintBtn');
+  assert.deepEqual(await page.evaluate(() => ({
+    revision: lastGameStatePayload?.view?.revision,
+    selected: [...document.querySelectorAll('#cockroachPokerPanel [aria-pressed="true"]')].map(node => node.getAttribute('aria-label') || node.textContent)
+  })), before);
+}
+
 (async () => {
   fs.mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
@@ -75,6 +98,18 @@ async function action(page, type, fields = {}) {
     await first.evaluate(() => socket.emit('room:create', { name: cpTestName, game_type: 'cockroach_poker' }));
     await first.waitForFunction(() => roomSessionReady && currentGameType === 'cockroach_poker' && isGameAssetsLoaded('cockroach_poker'));
     await first.locator('#cockroachPokerLobby').waitFor({ state: 'visible' });
+    await hint(first);
+    await first.locator('#cockroachPokerHintBtn').click();
+    const liveHint = first.locator('#cockroachPokerHintDialog');
+    await first.keyboard.press('Tab');
+    assert.equal(await first.evaluate(() => document.getElementById('cockroachPokerHintDialog').contains(document.activeElement)), true);
+    await first.keyboard.press('Shift+Tab');
+    assert.equal(await first.evaluate(() => document.activeElement.id), 'cockroachPokerHintCloseBtn');
+    await first.locator('#cockroachPokerHintCloseBtn').click();
+    await liveHint.waitFor({ state: 'hidden' });
+    await first.locator('#cockroachPokerHintBtn').click();
+    await first.mouse.click(2, 2);
+    await liveHint.waitFor({ state: 'hidden' });
     const room = await first.evaluate(() => roomId);
     const second = await client('Bob');
     const third = await client('Carol');
@@ -84,6 +119,7 @@ async function action(page, type, fields = {}) {
     }
     for (const page of pages) await page.evaluate(() => socket.emit('room:ready', { ready: true }));
     await first.waitForFunction(() => !document.getElementById('startBtn').disabled);
+    await first.evaluate(() => setRoomControlsCollapsed(false));
     await first.locator('#startBtn').click();
     for (const page of pages) await waitPhase(page, 'offer');
     const ids = await Promise.all(pages.map(page => page.evaluate(() => lastGameStatePayload.view.you)));
@@ -95,6 +131,10 @@ async function action(page, type, fields = {}) {
     const finalId = ids[pages.indexOf(finalReceiver)];
     for (const page of pages) await page.evaluate(() => setRoomControlsCollapsed(true));
     const liveOffer = await actor.evaluate(() => structuredClone(lastGameStatePayload));
+    await actor.locator('#cockroachPokerExplainBtn').click();
+    assert.equal(await actor.locator('#cockroachPokerExplainBtn').getAttribute('aria-pressed'), 'true');
+    await hint(actor);
+    assert.equal(await actor.locator('#cockroachPokerExplainBtn').getAttribute('aria-pressed'), 'false');
     const sixPlayer = structuredClone(liveOffer);
     for (let index = 3; index < 6; index += 1) {
       sixPlayer.view.players.push({ ...structuredClone(sixPlayer.view.players[0]),
@@ -116,11 +156,19 @@ async function action(page, type, fields = {}) {
     await actor.evaluate(payload => renderCockroachPokerGameState(payload), spectator);
     assert.equal(await actor.locator('#cockroachPokerHand button').count(), 0);
     assert.equal(await actor.locator('#cockroachPokerDecisions button').count(), 0);
+    await hint(actor, 'spectator');
     await actor.evaluate(payload => renderCockroachPokerGameState(payload), liveOffer);
     for (const width of widths) {
       await actor.setViewportSize({ width, height: 900 });
       await actor.locator('#cockroachPokerHand button').first().click();
       await layout(actor, `offer-${width}`);
+      const header = await actor.evaluate(() => {
+        const hint = document.getElementById('cockroachPokerHintBtn').getBoundingClientRect();
+        const help = document.getElementById('cockroachPokerHelpBtn').getBoundingClientRect();
+        return { left: hint.right <= help.left, sameLine: Math.abs(hint.top + hint.height / 2 - help.top - help.height / 2) < 3 };
+      });
+      assert.deepEqual(header, { left: true, sameLine: true });
+      await hint(actor, `offer-${width}`);
       await actor.keyboard.press('Escape');
       assert.equal(await actor.locator('#cockroachPokerHand [aria-pressed="true"]').count(), 0);
     }
@@ -130,11 +178,23 @@ async function action(page, type, fields = {}) {
     const receiverName = await receiver.evaluate(() => lastGameStatePayload.view.players.find(player => player.is_you).name);
     await actor.locator('#cockroachPokerTargets button').filter({ hasText: receiverName }).click();
     assert.equal(await actor.locator('#cockroachPokerSendBtn').isEnabled(), true);
+    await hint(actor, 'selection');
     await actor.locator('#cockroachPokerSendBtn').click();
     await waitPhase(receiver, 'receive');
     assert.equal(await receiver.evaluate(() => lastGameStatePayload.view.pending.card), null);
     assert.equal(await receiver.locator('.cp-secret').count(), 0);
     assert.equal(await finalReceiver.evaluate(() => lastGameStatePayload.view.pending.card), null);
+    await hint(receiver, 'receive-hidden');
+    await hint(actor, 'waiting');
+    const pendingUpdate = await actor.evaluate(() => structuredClone(lastGameStatePayload));
+    await actor.locator('#cockroachPokerHintBtn').click();
+    await actor.evaluate(payload => {
+      payload.view.players.find(player => player.player_id === payload.view.pending.receiver).name = 'Updated receiver';
+      renderCockroachPokerGameState(payload);
+    }, pendingUpdate);
+    assert.match(await actor.locator('#cockroachPokerHintSummary').innerText(), /Updated receiver/);
+    await actor.keyboard.press('Escape');
+    await actor.evaluate(payload => renderCockroachPokerGameState(payload), pendingUpdate);
     await receiver.locator('#cockroachPokerDecisions button').filter({ hasText: 'Peek & pass' }).click();
     await waitPhase(receiver, 'pass');
     assert.ok(await receiver.evaluate(() => lastGameStatePayload.view.pending.card));
@@ -143,6 +203,7 @@ async function action(page, type, fields = {}) {
     for (const width of widths) {
       await receiver.setViewportSize({ width, height: 900 });
       await layout(receiver, `peek-${width}`);
+      await hint(receiver, `peek-${width}`);
     }
     await receiver.reload();
     await receiver.waitForFunction(() => roomSessionReady && isGameAssetsLoaded('cockroach_poker') && lastGameStatePayload?.view?.phase === 'pass');
@@ -154,17 +215,20 @@ async function action(page, type, fields = {}) {
     for (const width of widths) {
       await finalReceiver.setViewportSize({ width, height: 900 });
       await layout(finalReceiver, `receive-${width}`);
+      await hint(finalReceiver, `judge-${width}`);
     }
     await finalReceiver.locator('#cockroachPokerDecisions button').filter({ hasText: 'True', exact: true }).click();
     for (const page of pages) await waitPhase(page, 'review');
     assert.equal(await first.evaluate(() => lastGameStatePayload.view.last_result.collector), receiverId);
     const review = await first.evaluate(() => structuredClone(lastGameStatePayload));
+    await hint(first, 'review');
     for (const width of widths) {
       await first.setViewportSize({ width, height: 900 });
       await layout(first, `review-${width}`);
     }
     await action(first, 'continue');
     await second.waitForFunction(() => lastGameStatePayload.view.ready.length === 1);
+    await hint(first, 'review-confirmed');
     await action(second, 'continue');
     await third.waitForFunction(() => lastGameStatePayload.view.ready.length === 2);
     assert.equal(await third.evaluate(() => lastGameStatePayload.view.phase), 'review');
@@ -221,6 +285,7 @@ async function action(page, type, fields = {}) {
       await first.setViewportSize({ width, height: 900 });
       await first.evaluate(payload => renderCockroachPokerGameState(payload), final);
       await layout(first, `final-${width}`);
+      await hint(first, `final-${width}`);
     }
     await first.setViewportSize({ width: 390, height: 900 });
     await first.locator('.cp-count').first().tap();
@@ -243,8 +308,15 @@ async function action(page, type, fields = {}) {
     await first.evaluate(() => showCockroachPokerHeaderActions(false));
     assert.equal(await first.locator('#cockroachPokerHand button').count(), 0);
     assert.equal(await first.locator('#cockroachPokerPlayers article').count(), 0);
+    assert.equal(await first.locator('#cockroachPokerHintList li').count(), 0);
 
     const solo = await client('Bluff tester');
+    await solo.evaluate(() => {
+      window.cockroachPokerTestBotActions = 0;
+      socket.on('game:state', data => {
+        window.cockroachPokerTestBotActions += (data.events || []).filter(event => event.type === 'bot:action').length;
+      });
+    });
     await solo.evaluate(() => socket.emit('room:create', { name: cpTestName, game_type: 'cockroach_poker' }));
     await solo.waitForFunction(() => roomSessionReady && isGameAssetsLoaded('cockroach_poker'));
     await solo.evaluate(() => socket.emit('room:add_bot', { name: 'Poker face' }));
@@ -255,8 +327,6 @@ async function action(page, type, fields = {}) {
     await solo.waitForFunction(() => lastGameStatePayload?.game_type === 'cockroach_poker');
     const soloRoom = await solo.evaluate(() => roomId);
     let confirmedFinal = false;
-    let judgments = 0;
-    let botOffers = 0;
     for (let index = 0; index < 350; index += 1) {
       await solo.waitForFunction(() => lastGameStatePayload?.view?.game_over || lastGameStatePayload?.view?.legal_actions.length > 0);
       const current = await solo.evaluate(() => structuredClone(lastGameStatePayload.view));
@@ -268,8 +338,6 @@ async function action(page, type, fields = {}) {
         await solo.locator('#cockroachPokerTargets button').first().click();
         await solo.locator('#cockroachPokerSendBtn').click();
       } else if (current.legal_actions.includes('judge')) {
-        judgments += 1;
-        botOffers += 1;
         assert.equal(current.pending.card, null);
         assert.deepEqual(current.legal_actions, ['judge']);
         await solo.locator('#cockroachPokerDecisions button').filter({ hasText: 'True', exact: true }).click();
@@ -285,10 +353,11 @@ async function action(page, type, fields = {}) {
       await solo.waitForFunction(revision => lastGameStatePayload.view.revision > revision, current.revision);
     }
     assert.ok(confirmedFinal);
-    assert.ok(judgments > 0 && botOffers > 0);
+    assert.ok(await solo.evaluate(() => window.cockroachPokerTestBotActions > 0));
     await solo.waitForFunction(() => currentRoomState.status === 'game_over');
     assert.equal(await solo.locator('#cockroachPokerFinal .cp-final-row').count(), 2);
     await solo.evaluate(() => setRoomControlsCollapsed(true));
+    await hint(solo, 'game-over');
     await solo.locator('#cockroachPokerFinal button').filter({ hasText: 'Play Again' }).click();
     await solo.waitForFunction(() => currentRoomState.status === 'in_game' && !lastGameStatePayload.view.game_over);
     assert.equal(await solo.evaluate(() => roomId), soloRoom);
@@ -296,11 +365,15 @@ async function action(page, type, fields = {}) {
     await solo.locator('#cockroachPokerExplainBtn').click();
     await solo.locator('#cockroachPokerLimit').click();
     await solo.locator('dialog.obg-explain-dialog[open]').waitFor({ state: 'visible' });
+    await solo.keyboard.press('Escape');
+    await solo.locator('#cockroachPokerHintBtn').click();
     await solo.evaluate(() => socket.emit('room:create', { name: 'Switch identity', game_type: 'cabo' }));
     await solo.waitForFunction(() => currentGameType === 'cabo' && isGameAssetsLoaded('cabo'));
     assert.equal(await solo.locator('#cockroachPokerHand button').count(), 0);
     assert.equal(await solo.locator('#cockroachPokerHeaderActions').isHidden(), true);
     assert.equal(await solo.locator('dialog.obg-explain-dialog[open]').count(), 0);
+    assert.equal(await solo.locator('#cockroachPokerHintDialog').isVisible(), false);
+    assert.equal(await solo.locator('#cockroachPokerHintList li').count(), 0);
     assert.deepEqual(errors, []);
     console.log('Cockroach Poker: lazy assets, three clients, private peek/reconnect, pass/judge, six-player/spectator layouts, review gate, bilingual Help/Explain, tooltips, scrolling, full bot game/final confirmation/Play Again/switching and four widths passed.');
   } finally {

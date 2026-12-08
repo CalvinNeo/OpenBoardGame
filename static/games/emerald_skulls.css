@@ -43,6 +43,59 @@
   letter-spacing: 0.02em;
 }
 
+#emeraldSkullsHeaderActions {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+#emeraldSkullsHintBtn {
+  padding: 5px 9px;
+  white-space: nowrap;
+  border: 1px solid #32664f;
+  border-radius: 8px;
+  background: #12382e;
+  color: #eaf7ef;
+}
+
+.emerald-skulls-hint-dialog {
+  display: flex;
+  flex-direction: column;
+  color: #153d2e;
+  background: #f0faf4;
+}
+
+.emerald-skulls-hint-list {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+}
+
+.emerald-skulls-hint-list > li {
+  padding: 10px 0;
+  border-top: 1px solid #b3d6c0;
+}
+
+.emerald-skulls-hint-list h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.emerald-skulls-hint-list p,
+.emerald-skulls-hint-summary,
+.emerald-skulls-hint-caveat {
+  margin: 5px 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.emerald-skulls-hint-caveat {
+  padding-top: 10px;
+  border-top: 1px solid #b3d6c0;
+  color: #466353;
+}
+
 .emerald-skulls-game-panel .game-reconnect-btn {
   border-color: #32664f;
   background: #0d2c24;
@@ -1215,10 +1268,17 @@ body.emerald-skulls-explain-mode button[data-emerald-skulls-explain].has-explana
 @media (max-width: 520px) {
   .emerald-skulls-game-panel .game-panel-title {
     gap: 6px;
+    min-width: 0;
+    flex: 1 1 0;
+    flex-wrap: nowrap;
   }
 
   .emerald-skulls-game-panel .game-panel-title h2 {
     font-size: 18px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .emerald-skulls-meta strong {

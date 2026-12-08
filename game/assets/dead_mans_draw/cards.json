@@ -1,0 +1,447 @@
+{
+  "source": "Mayday Games rulebook (base game): 60 loot cards, ten suits, six cards each, values 2-7 except Mermaid 4-9.",
+  "suits": [
+    {
+      "id": "anchor",
+      "name": "Anchor",
+      "name_zh": "船锚",
+      "icon": "⚓",
+      "values": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "cannon",
+      "name": "Cannon",
+      "name_zh": "大炮",
+      "icon": "💣",
+      "values": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "chest",
+      "name": "Chest",
+      "name_zh": "宝箱",
+      "icon": "🧰",
+      "values": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "hook",
+      "name": "Hook",
+      "name_zh": "钩子",
+      "icon": "🪝",
+      "values": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "key",
+      "name": "Key",
+      "name_zh": "钥匙",
+      "icon": "🗝️",
+      "values": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "kraken",
+      "name": "Kraken",
+      "name_zh": "海怪",
+      "icon": "🐙",
+      "values": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "map",
+      "name": "Map",
+      "name_zh": "藏宝图",
+      "icon": "🗺️",
+      "values": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "mermaid",
+      "name": "Mermaid",
+      "name_zh": "美人鱼",
+      "icon": "🧜",
+      "values": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "id": "oracle",
+      "name": "Oracle",
+      "name_zh": "水晶球",
+      "icon": "🔮",
+      "values": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "sword",
+      "name": "Sword",
+      "name_zh": "利剑",
+      "icon": "⚔️",
+      "values": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": 0,
+      "suit": "anchor",
+      "value": 2
+    },
+    {
+      "id": 1,
+      "suit": "anchor",
+      "value": 3
+    },
+    {
+      "id": 2,
+      "suit": "anchor",
+      "value": 4
+    },
+    {
+      "id": 3,
+      "suit": "anchor",
+      "value": 5
+    },
+    {
+      "id": 4,
+      "suit": "anchor",
+      "value": 6
+    },
+    {
+      "id": 5,
+      "suit": "anchor",
+      "value": 7
+    },
+    {
+      "id": 6,
+      "suit": "cannon",
+      "value": 2
+    },
+    {
+      "id": 7,
+      "suit": "cannon",
+      "value": 3
+    },
+    {
+      "id": 8,
+      "suit": "cannon",
+      "value": 4
+    },
+    {
+      "id": 9,
+      "suit": "cannon",
+      "value": 5
+    },
+    {
+      "id": 10,
+      "suit": "cannon",
+      "value": 6
+    },
+    {
+      "id": 11,
+      "suit": "cannon",
+      "value": 7
+    },
+    {
+      "id": 12,
+      "suit": "chest",
+      "value": 2
+    },
+    {
+      "id": 13,
+      "suit": "chest",
+      "value": 3
+    },
+    {
+      "id": 14,
+      "suit": "chest",
+      "value": 4
+    },
+    {
+      "id": 15,
+      "suit": "chest",
+      "value": 5
+    },
+    {
+      "id": 16,
+      "suit": "chest",
+      "value": 6
+    },
+    {
+      "id": 17,
+      "suit": "chest",
+      "value": 7
+    },
+    {
+      "id": 18,
+      "suit": "hook",
+      "value": 2
+    },
+    {
+      "id": 19,
+      "suit": "hook",
+      "value": 3
+    },
+    {
+      "id": 20,
+      "suit": "hook",
+      "value": 4
+    },
+    {
+      "id": 21,
+      "suit": "hook",
+      "value": 5
+    },
+    {
+      "id": 22,
+      "suit": "hook",
+      "value": 6
+    },
+    {
+      "id": 23,
+      "suit": "hook",
+      "value": 7
+    },
+    {
+      "id": 24,
+      "suit": "key",
+      "value": 2
+    },
+    {
+      "id": 25,
+      "suit": "key",
+      "value": 3
+    },
+    {
+      "id": 26,
+      "suit": "key",
+      "value": 4
+    },
+    {
+      "id": 27,
+      "suit": "key",
+      "value": 5
+    },
+    {
+      "id": 28,
+      "suit": "key",
+      "value": 6
+    },
+    {
+      "id": 29,
+      "suit": "key",
+      "value": 7
+    },
+    {
+      "id": 30,
+      "suit": "kraken",
+      "value": 2
+    },
+    {
+      "id": 31,
+      "suit": "kraken",
+      "value": 3
+    },
+    {
+      "id": 32,
+      "suit": "kraken",
+      "value": 4
+    },
+    {
+      "id": 33,
+      "suit": "kraken",
+      "value": 5
+    },
+    {
+      "id": 34,
+      "suit": "kraken",
+      "value": 6
+    },
+    {
+      "id": 35,
+      "suit": "kraken",
+      "value": 7
+    },
+    {
+      "id": 36,
+      "suit": "map",
+      "value": 2
+    },
+    {
+      "id": 37,
+      "suit": "map",
+      "value": 3
+    },
+    {
+      "id": 38,
+      "suit": "map",
+      "value": 4
+    },
+    {
+      "id": 39,
+      "suit": "map",
+      "value": 5
+    },
+    {
+      "id": 40,
+      "suit": "map",
+      "value": 6
+    },
+    {
+      "id": 41,
+      "suit": "map",
+      "value": 7
+    },
+    {
+      "id": 42,
+      "suit": "mermaid",
+      "value": 4
+    },
+    {
+      "id": 43,
+      "suit": "mermaid",
+      "value": 5
+    },
+    {
+      "id": 44,
+      "suit": "mermaid",
+      "value": 6
+    },
+    {
+      "id": 45,
+      "suit": "mermaid",
+      "value": 7
+    },
+    {
+      "id": 46,
+      "suit": "mermaid",
+      "value": 8
+    },
+    {
+      "id": 47,
+      "suit": "mermaid",
+      "value": 9
+    },
+    {
+      "id": 48,
+      "suit": "oracle",
+      "value": 2
+    },
+    {
+      "id": 49,
+      "suit": "oracle",
+      "value": 3
+    },
+    {
+      "id": 50,
+      "suit": "oracle",
+      "value": 4
+    },
+    {
+      "id": 51,
+      "suit": "oracle",
+      "value": 5
+    },
+    {
+      "id": 52,
+      "suit": "oracle",
+      "value": 6
+    },
+    {
+      "id": 53,
+      "suit": "oracle",
+      "value": 7
+    },
+    {
+      "id": 54,
+      "suit": "sword",
+      "value": 2
+    },
+    {
+      "id": 55,
+      "suit": "sword",
+      "value": 3
+    },
+    {
+      "id": 56,
+      "suit": "sword",
+      "value": 4
+    },
+    {
+      "id": 57,
+      "suit": "sword",
+      "value": 5
+    },
+    {
+      "id": 58,
+      "suit": "sword",
+      "value": 6
+    },
+    {
+      "id": 59,
+      "suit": "sword",
+      "value": 7
+    }
+  ]
+}
