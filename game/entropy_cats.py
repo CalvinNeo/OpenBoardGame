@@ -47,9 +47,7 @@ INITIAL_ITEMS = int(DATA["rules"]["initial_items"])
 DICE_FACES = tuple(DATA["dice"]["faces"])
 DICE_COUNT = int(DATA["dice"]["count"])
 
-# A goal card is a 1x2 domino. Its printed corner triangle points at the half
-# that carries the paw prints, so the paw cell is always the cat cell plus this
-# offset. designs/task216.md §2.3 records the evidence for the mapping.
+# Paw-half offsets from the cat half after rotation, in board coordinates.
 PAW_OFFSET: Dict[int, Tuple[int, int]] = {0: (0, 1), 1: (-1, 0), 2: (0, -1), 3: (1, 0)}
 DIR_NAMES = {0: "up", 1: "right", 2: "down", 3: "left"}
 NEIGHBOURS = ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -444,19 +442,13 @@ def _must_cover_nest(state: Dict, player_id: str) -> bool:
     )
 
 
-def _allowed_dirs(state: Dict, card_dir: int) -> List[int]:
-    """A goal card may face either way along its own axis, and both axes in the variant."""
-    if state["config"]["bidirectional"]:
-        return [0, 1, 2, 3]
-    return [card_dir, (card_dir + 2) % 4]
-
-
-def _direction_ok(state: Dict, direction: int) -> bool:
-    """The table direction fixes the axis, not which way the card faces."""
+def _allowed_goal_dirs(state: Dict) -> Tuple[int, ...]:
+    """Rotation is free, but the first placement fixes the table's axis."""
     current = state["direction"]
     if current is None or state["config"]["bidirectional"]:
-        return True
-    return direction % 2 == current % 2
+        return tuple(PAW_OFFSET)
+    axis = current % 2
+    return axis, axis + 2
 
 
 def legal_goal_placements(state: Dict, player_id: Optional[str] = None, for_item: bool = False) -> List[Dict]:
@@ -473,23 +465,20 @@ def legal_goal_placements(state: Dict, player_id: Optional[str] = None, for_item
     if _must_cover_nest(state, owner):
         return []
     hand = state["players"][owner]["goals"]
+    directions = _allowed_goal_dirs(state)
+    cats = {
+        key: face["cats"] for key in sorted(state["board"], key=lambda key: (_coords(key)[1], _coords(key)[0]))
+        if (face := cell_face(state, key))["kind"] == "cat"
+    }
     placements: List[Dict] = []
     for card_id in hand:
-        wanted = list(goal_pattern(card_id))
-        for direction in _allowed_dirs(state, goal_dir(card_id)):
-            if not _direction_ok(state, direction):
-                continue
+        wanted = sorted(goal_pattern(card_id))
+        for direction in directions:
             dx, dy = PAW_OFFSET[direction]
-            for key in _candidate_cells(state):
-                face_a = cell_face(state, key)
-                if face_a["kind"] != "cat":
-                    continue
+            for key, first in cats.items():
                 x, y = _coords(key)
-                other = _key(x + dx, y + dy)
-                face_b = cell_face(state, other)
-                if face_b["kind"] != "cat":
-                    continue
-                if sorted(face_a["cats"] + face_b["cats"]) != sorted(wanted):
+                second = cats.get(_key(x + dx, y + dy))
+                if second is None or sorted(first + second) != wanted:
                     continue
                 placements.append({
                     "card": card_id,
@@ -873,8 +862,8 @@ def _apply_place_goal(state: Dict, player_id: str, action: Dict) -> Optional[str
     direction = action["dir"]
     if card_id not in player["goals"]:
         return "that goal card is not in your hand"
-    if direction not in _allowed_dirs(state, goal_dir(card_id)):
-        return "that goal card cannot face this direction"
+    if direction not in _allowed_goal_dirs(state):
+        return "that placement does not match the table axis"
     anchor = _key(action["cell"][0], action["cell"][1])
     matches = [
         entry for entry in legal_goal_placements(state, player_id)
@@ -1254,8 +1243,7 @@ def _reset_for_rematch(state: Dict) -> None:
 
 # --- Bot -----------------------------------------------------------------
 # A placement planner rather than a random mover: it lays goal cards the moment
-# the board allows it, seeds the board with kittens that complete a card it
-# holds, and swaps out a card whose printed direction can never be played.
+# the board allows it and seeds the board with kittens that complete a card it holds.
 
 def _bot_best_kitten(state: Dict, bot_id: str) -> Optional[Tuple[str, str]]:
     """The reserve card and cell that best set up a goal card the bot holds."""
@@ -1263,12 +1251,13 @@ def _bot_best_kitten(state: Dict, bot_id: str) -> Optional[Tuple[str, str]]:
     cells = legal_kitten_cells(state)
     if not player["reserve"] or not cells:
         return None
+    offsets = [PAW_OFFSET[direction] for direction in _allowed_goal_dirs(state)]
     best: Optional[Tuple[int, str, str]] = None
     for card_id in player["reserve"]:
         for key in cells:
             score = 0
             x, y = _coords(key)
-            for dx, dy in NEIGHBOURS:
+            for dx, dy in offsets:
                 face = cell_face(state, _key(x + dx, y + dy))
                 if face["kind"] != "cat":
                     continue
@@ -1319,10 +1308,6 @@ def _bot_choose_action(state: Dict, bot_id: str) -> Optional[Dict]:
         return {"type": "place_kitten", "turn": turn, "card": pick[0], "cell": [x, y]}
     swaps = legal_swaps(state, bot_id)
     if swaps:
-        direction = state["direction"]
-        for entry in swaps:
-            if direction is not None and direction_axis(goal_dir(entry["card"])) != direction_axis(direction) and entry["mode"] == "same":
-                return {"type": "swap_goal", "turn": turn, "card": entry["card"], "mode": "same"}
         return {"type": "swap_goal", "turn": turn, "card": swaps[0]["card"], "mode": swaps[0]["mode"]}
     for entry in legal_items(state, bot_id):
         kind = entry["type"]

@@ -450,13 +450,15 @@ function guandanHintDialogHtml(english) {
   if (!options.length) {
     return `<p class="guandan-hint-empty">${guandanEscapeHtml(guandanHintIdleText(view, english))}</p>`;
   }
+  const LIMIT = 12;
+  const shown = options.slice(0, LIMIT);
   const summary = english
-    ? `${options.length} combo${options.length === 1 ? "" : "s"} you can play.`
-    : `有 ${options.length} 个可出的牌型。`;
+    ? `${options.length} combo${options.length === 1 ? "" : "s"} you can play${options.length > LIMIT ? ", showing the first " + LIMIT : ""}.`
+    : `有 ${options.length} 个可出的牌型${options.length > LIMIT ? "，先列出前 " + LIMIT + " 个" : ""}。`;
   const note = english
     ? "Select only picks these cards in your hand; it never plays them. A pile is taken whole or not at all."
     : "点“选择”只会在手牌里选中这些牌，不会出牌。牌堆只能整堆选中或不选。";
-  const items = options.map((cards, index) => {
+  const items = shown.map((cards, index) => {
     const labels = guandanHintCardLabels(cards).map((label) => guandanEscapeHtml(label)).join(" ");
     return `<li class="guandan-hint-item"><div class="guandan-hint-head"><span class="guandan-hint-cards">${labels}</span></div><button type="button" class="guandan-hint-select" data-guandan-hint-option="${index}">${english ? "Select" : "选择"}</button></li>`;
   }).join("");

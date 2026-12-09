@@ -123,3 +123,10 @@ Help 集中完整规则、特殊牌、计分例子、2 人模式和实现范围�
 - 修改文件：`static/games/skull_king.js`、`static/games/skull_king.html`、`static/games/skull_king.css`、`tests/skull_king.browser.cjs`。`static/game_assets.js` 中 `skull_king` 的 `scripts`（`skull_king.js`）、`styles`、`markup` 需要升级 `?v=`。
 - 验收：`node --check` 通过；`node --test tests/skull_king_hints.cjs` 14/14；`node tmp/hint_check.cjs skull_king 2` 42/42，并目视复核 320 / 390px 截图。
 - 未验证：`tests/skull_king.browser.cjs` 已按共享对话框更新选择器（`dialog.obg-hint-dialog`、`.obg-help-body`、`[data-obg-help-lang]`、`.obg-help-close`），并删掉"切换游戏后正文清空"这一条不再成立的断言，但本机没有 Playwright，未运行；后端测试未运行。
+
+## 2026-12-09 Hint 文案精简
+
+- 按 `tmp/hint_concise_brief.md` 只改文案：每条建议＝一句"现在做什么"＋一句"为什么"。叫墩标题去掉"· 优先考虑 / · 备选"标签，只留叫墩数；理由改成"这手牌大约能赢 N 墩：海盗旗 X 张，能争墩的角色牌 Y 张。"加一句得分风险，不再出现"粗估 / 估计 / 启发式"。
+- 目标状态（还差几墩 / 已够墩 / 已多赢）从每条建议移到摘要，不再重复三遍；每条建议只留"当前牌面领先或落后 + 还剩几位"和一句取舍理由，特殊牌（虎女声明、全逃跑、美人鱼与骷髅王、墩上奖励）保留为短句。说明行去掉"启发式"，保留"不保证结果"和"Hint 不会替你锁定"。建议顺序、合法牌过滤、胜负判定和 HTML / CSS 结构都没有改。
+- 修改文件：`static/games/skull_king_hints.js`、`tests/skull_king_hints.cjs`（更新断言文案）。`static/game_assets.js` 中 `skull_king` 的 `scripts`（`skull_king_hints.js`）需要升级 `?v=`。
+- 验收：`node --check` 通过；`node tests/skull_king_hints.cjs` 14/14；`node tmp/hint_check.cjs skull_king 2` 46/46。`tests/skull_king.browser.cjs` 仍断言 1/2/3 序号、"Your turn … Aim to duck"、轮到你 / 已锁定 / 尚未开局，本机没有 Playwright，未运行。

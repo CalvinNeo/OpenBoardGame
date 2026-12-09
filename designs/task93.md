@@ -250,3 +250,10 @@ python -m unittest tests.test_game_dev_order tests.test_game_names tests.test_ga
 - 状态变化调用 `hintWidget.refresh()`，清空状态或隐藏顶栏时 `hintWidget.close()`；Explain 模式的点击拦截改为放行 `.obg-hint-dialog`。
 - CSS：删除只服务于旧弹窗外壳的 `.emerald-skulls-hint-dialog`，提示内容样式改为共享深色对话框的配色。
 - 未验证：`tests/emerald_skulls.browser.cjs` 已按共享对话框更新并通过 `node --check`，但本机没有 Playwright，未实际运行；`node tests/emerald_skulls_hints.cjs` 9 组通过，`node tmp/hint_check.cjs emerald_skulls` 42/42 通过。`static/game_assets.js` 中本游戏的 scripts（`emerald_skulls_hints.js`、`emerald_skulls.js`）/ styles / markup 版本号需由中心统一 bump。
+
+## 11. Hint 措辞精简（2026-12-09）
+
+- 只改 `static/games/emerald_skulls_hints.js` 与 `static/games/emerald_skulls.js` 的提示文字，不改模拟、评分、排序与 HTML/CSS 结构。
+- 每条建议改为「一个动作句 + 一句理由」：`reasons` 压到 1 条；删除标题里的「优先级 N ·」前缀、`模拟收益指标约 X`、押注命中率的模拟表述，以及注意事项里的 `启发式 / 不保证收益` 说法。
+- 放置建议把要选的第几颗骰子写进标题，理由只留结果（直接达成出局与应得）或后果（下限不能回低层）；押注理由只留位置与赔率。
+- 测试：`node tests/emerald_skulls_hints.cjs` 9 组通过，`node --check` 通过，`node tmp/hint_check.cjs emerald_skulls 2` 46/46 通过。`tests/emerald_skulls.browser.cjs` 的三处提示文字断言已按新措辞更新，但本机无 Playwright，未实际运行。

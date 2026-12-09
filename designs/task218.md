@@ -117,3 +117,10 @@
 - 浏览器验收：四条赛道各跑一场单圈比赛（Chrome 无头，桌面加触屏模拟），规划、反应、弃牌、轮末都检查 Hint 的条目、理由与首选；Hint 弹窗在 1440 / 390 / 320 下不溢出。四条赛道全部 `HEAT_BROWSER_OK`，截图与日志在忽略目录 `tmp/heat-acceptance/<track>/`。
 - 机器人整局统计（每条赛道 6 个种子、3 个机器人）：Italy 1 圈 7–9 轮、3 圈 22–24 轮；USA 1 圈 10–11 轮、2 圈 19–21 轮；France 18–20 轮；Great Britain 16–17 轮；手牌拥堵每局 0–2 次。轮数与赛道长度成比例，“Italy 变慢”的疑问来自圈数口径不同（1 圈与 3 圈），不是回归。
 - 未实测：实体 iOS / Android、Windows 字体与其他浏览器。
+
+## 2026-12-09 Hint 措辞精简
+
+- 只改 `static/games/heat.js` 中 Hint 的文字（`planReasons` / `planHints` / `discardHints` / `reactHints` / `buildHints`），不改评分、排序、卡牌数据、等级标签与 HTML/CSS 结构。
+- 每条建议改为「一个动作句 + 一句理由」：`why` 从最多 5 行压到 1 行；反应阶段的完整顺序与收尾动作移到标题，理由只留最关键的一条（会打滑 / 顺序不能反 / 该动作的收益）。
+- `now` 改成一句短句或短问句；删除换挡费用、冷却、规则复述等次要说明。
+- 测试：`node tests/heat_hints.cjs` 16 项通过，`node --check` 通过，`node tmp/hint_check.cjs heat 2` 46/46 通过。`tests/heat.browser.cjs` 仍等待 `dialog.heat-hint-dialog`（共享对话框迁移前遗留，本次未重写），其中一处标题断言已按新措辞放宽。

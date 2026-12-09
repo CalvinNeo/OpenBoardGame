@@ -163,15 +163,15 @@
     const items = [];
     const add = (title, reasons, action = null, value = 0) => items.push({ title, reasons, action, value });
     const caveat = en
-      ? "Only the board you can see is used. The ranking is a heuristic from a limited number of simulations: it does not guarantee a payout and never performs an action for you. Bet estimates ignore bets placed later, and the actual tumbler may choose a different strategy."
-      : "仅使用你可见的盘面。优先级为有限次模拟的启发式建议，不保证收益，也不会自动执行操作。押注估计未计入之后新加入的押注，实际掷骰者也可能选择不同策略。";
+      ? "Advice uses only the board you can see, and never acts for you."
+      : "建议只看你能看到的盘面，不会替你操作。";
     if (!view) {
       return {
         summary: en ? "Waiting for the game state" : "等待游戏状态",
         items: [{
           priority: 1,
           title: en ? "Waiting for the room to sync" : "等待房间同步",
-          reasons: [en ? "The current legal actions can only be analysed once the board arrives." : "收到盘面后才能分析当前合法行动。"],
+          reasons: [en ? "Advice appears once the board arrives." : "盘面到了才会给建议。"],
           action: null,
         }],
         caveat,
@@ -185,32 +185,32 @@
     const bank = score(position, "chicken_out", pot);
     const risk = `${number(bustRisk(position) * 100)}%`;
     const summary = en
-      ? `Turn ${view.turn_number} · ${active?.name || "the tumbler"} · gear pot ${pot} ⚙️ · floor now level ${position.floor}`
-      : `第 ${view.turn_number} 回合 · ${active?.name || "掷骰者"} · 齿轮池 ${pot} ⚙️ · 当前下限 ${position.floor} 层`;
-    if (pending) add(en ? "Waiting for the action to be confirmed" : "等待操作确认", [en
-      ? "Your last action was submitted, so wait for the server to sync and do not act twice."
-      : "上一个操作已提交，先等服务器同步，避免重复行动。"]);
+      ? `${active?.name || "The tumbler"} is rolling · gear pot ${pot} ⚙️ · floor at level ${position.floor}`
+      : `${active?.name || "掷骰者"}在掷骰 · 齿轮池 ${pot} ⚙️ · 下限 ${position.floor} 层`;
+    if (pending) add(en ? "Wait for the action to be confirmed" : "等待操作确认", [en
+      ? "Your last action is in, so do not act twice."
+      : "上一个操作已提交，别重复行动。"]);
     else if (!me) add(en ? "Look at the current board" : "查看当前盘面", [en
-      ? "You are not a player in this game, so you cannot bet or handle the dice. You can watch the tumbler's placement floor, the dice in hand and the locked bets."
-      : "你不是本局玩家，不能下注或操作骰子。可观察掷骰者的放置下限、手中骰子及已锁定押注。"]);
-    else if (legal.has("play_again")) add(en ? "Check the final scores, then confirm Play Again" : "查看最终得分，再确认 Play Again", [en
-      ? `You have ${me.gears} ⚙️ and ${me.reroll_cubes} 🟩. Confirming only means you are willing to play again; the game restarts once every player has confirmed.`
-      : `你有 ${me.gears} ⚙️ 和 ${me.reroll_cubes} 🟩。确认只表示愿意再来一局，所有玩家确认后才会重开。`], { type: "play_again" });
-    else if (legal.has("next_turn")) add(en ? "Review the result, then click Next Turn" : "先查看结算，再点击 Next Turn", [en
-      ? `This turn you ${view.you === view.active_player_id ? "were the tumbler" : `locked ${(me.bets || []).length} bet(s)`}. Check the paid and owed amounts and the gear pot left in the result; the turn passes on once every player has confirmed.`
-      : `本回合你${view.you === view.active_player_id ? "是掷骰者" : `锁定了 ${(me.bets || []).length} 注`}。核对结算中的实得 / 应得和齿轮池余量，所有玩家确认后才换人。`], { type: "next_turn" });
+      ? "You are not a player here, so you cannot bet or handle the dice."
+      : "你不是本局玩家，不能下注或操作骰子。"]);
+    else if (legal.has("play_again")) add(en ? "Confirm Play Again" : "确认 Play Again", [en
+      ? "The game restarts once every player has confirmed."
+      : "所有玩家确认后才会重开。"], { type: "play_again" });
+    else if (legal.has("next_turn")) add(en ? "Check the result, then click Next Turn" : "先看结算，再点 Next Turn", [en
+      ? "Check what was paid and what is left in the gear pot."
+      : "核对实得和齿轮池余量。"], { type: "next_turn" });
     else if (!legal.size) {
       if (view.phase === "await_roll" && view.you === view.active_player_id) {
         const names = (view.pending_bettors || []).map(playerId => view.players.find(player => player.player_id === playerId)?.name || (en ? "a bettor" : "押注者"));
         add(en ? "Waiting for the bettors to decide" : "等待押注者完成决定", [en
-          ? `${names.join(", ") || "The other players"} have not used up their markers or chosen to pass. You cannot roll yet and there is no timeout.`
-          : `${names.join("、") || "其他玩家"}尚未用完标记或选择不下注。当前不能掷骰，也没有超时跳过。`]);
-      } else if (view.phase === "await_roll") add(en ? "Keep your decision and wait for the roll" : "保留当前决定，等待掷骰", [en
-        ? `You have ${me.bet_markers_left} marker(s) (🎟️) left. You passed this time or there was no free spot, and existing bets cannot be withdrawn. If you still have markers, you can bet another spot when betting reopens.`
-        : `你剩余 ${me.bet_markers_left} 枚标记（🎟️）。本次已跳过或已无可押位置，现有押注不能撤回。若仍有标记，之后重新开放下注时可押其他位置。`]);
+          ? `${names.join(", ") || "The other players"} have not finished betting, so you cannot roll yet.`
+          : `${names.join("、") || "其他玩家"}还没下完注，你现在不能掷骰。`]);
+      } else if (view.phase === "await_roll") add(en ? "Wait for the roll" : "等掷骰", [en
+        ? `You still have ${me.bet_markers_left} marker(s) (🎟️) for the next time betting opens.`
+        : `你还有 ${me.bet_markers_left} 枚标记（🎟️），下次开放下注时可以用。`]);
       else add(view.game_over || view.phase === "turn_result" ? (en ? "Waiting for the other players to confirm" : "等待其他玩家确认") : (en ? `Watch ${active?.name || "the tumbler"}` : `观察 ${active?.name || "掷骰者"} 的行动`), [view.game_over || view.phase === "turn_result"
-        ? (en ? "You have already confirmed, so there is no need to click again." : "你已完成确认，不需要重复点击。")
-        : (en ? "There is no legal action for you right now. Watch the current floor and the dice left, and decide the next time betting opens." : "现在没有轮到你的合法行动。留意当前下限与剩余骰子，下一次开放下注时再决定。")]);
+        ? (en ? "You have already confirmed." : "你已经确认过了。")
+        : (en ? "Watch the floor and the dice left, and decide when betting opens again." : "留意下限和剩余骰子，下次开放下注再决定。")]);
     } else if (legal.has("place_bet")) {
       const bets = (view.betting_options || []).filter(bet => bet.available);
       const estimates = Object.fromEntries(bets.map(bet => [bet.bet_id, { paid: 0, wins: 0 }]));
@@ -229,52 +229,33 @@
       }
       for (const bet of bets) {
         const expected = estimates[bet.bet_id].paid / 160;
-        add(en ? `Bet on “${bet.name}”` : `押「${bet.name_zh || bet.name}」`, [
-          en
-            ? `${bet.description}. You would take slot ${bet.stack.length + 1}, which pays ${bet.payouts[bet.stack.length]} ⚙️ if it wins.`
-            : `${bet.description}。当前可占第 ${bet.stack.length + 1} 位，押中应得 ${bet.payouts[bet.stack.length]} ⚙️。`,
-          en
-            ? `About ${number(estimates[bet.bet_id].wins / 1.6)}% of 160 simulations hit it, for an expected ${number(expected)} ⚙️ after the tumbler and earlier winning markers take their share of the gear pot.`
-            : `160 次模拟中命中约 ${number(estimates[bet.bet_id].wins / 1.6)}%，预计实得约 ${number(expected)} ⚙️，已扣除掷骰者及更早中奖标记对齿轮池的占用。`,
-          en
-            ? `You have ${me.bet_markers_left} marker(s) (🎟️) left; each side takes one marker per turn and a bet cannot be withdrawn.`
-            : `你还有 ${me.bet_markers_left} 枚标记（🎟️），同侧每回合只能押一枚，落注不可撤回。`,
-        ], { type: "place_bet", bet_id: bet.bet_id }, expected);
+        add(en ? `Bet on “${bet.name}”` : `押「${bet.name_zh || bet.name}」`, [en
+          ? `Slot ${bet.stack.length + 1} pays ${bet.payouts[bet.stack.length]} ⚙️ if it wins.`
+          : `押中拿 ${bet.payouts[bet.stack.length]} ⚙️，你会占第 ${bet.stack.length + 1} 位。`], { type: "place_bet", bet_id: bet.bet_id }, expected);
       }
-      if (legal.has("pass_bet")) add(en ? "Pass this time and keep your markers" : "本次不再下注，保留标记", en
-        ? ["Passing costs no marker and keeps your existing bets. If the tumbler continues, picks a nose or spends a reroll cube, your remaining markers can be used the next time betting opens.", "When the expected return is low, waiting for more of the board is safer than spending both markers at once."]
-        : ["不下注不消耗标记，已有押注保留。若掷骰者继续、挖鼻或使用重掷方块，剩余标记可在下一次开放时使用。", "当当前押注预计回报很低时，等待更多盘面信息比立即用完两枚标记更稳妥。"], { type: "pass_bet" }, 0.35);
+      if (legal.has("pass_bet")) add(en ? "Pass this time and keep your markers" : "本次不押，保留标记", en
+        ? ["Passing costs no marker, and you can bet the next time betting opens."]
+        : ["不押不花标记，下次开放下注时还能用。"], { type: "pass_bet" }, 0.35);
     } else if (legal.has("buy_dice")) {
       for (const [countText, cost] of Object.entries(costs)) {
         if (cost > me.gears) continue;
         const count = Number(countText);
         const trial = { ...position, hand: count, supply: 7 - count };
         const value = evaluate(trial, { type: "roll" }, pot + cost) - cost;
-        add(en ? `Take ${count} dice${cost ? `, paying ${cost} ⚙️` : " (free)"}` : `取 ${count} 颗骰子${cost ? `，支付 ${cost} ⚙️` : "（免费）"}`, [
-          en
-            ? `You have ${me.gears} ⚙️ and would keep ${me.gears - cost} ⚙️. ${cost ? "The cost comes straight off your score, so do not look only at the gross gain of more dice." : "It costs nothing, so you keep your gear score."}`
-            : `你有 ${me.gears} ⚙️，购买后剩 ${me.gears - cost} ⚙️。${cost ? "买骰成本直接扣除得分，不能只看更多骰子的毛收益。" : "不付成本，可保留齿轮分数。"}`,
-          en
-            ? `Simulated net value is about ${number(value)}, including the value of usable reroll cubes. More dice make a placeable face likelier, but you must place them all for a Run Out.`
-            : `模拟净收益指标约 ${number(value)}，包含可用重掷方块的估值。骰子越多越容易有可放面，但必须全部放完才算 Run Out。`,
-        ], { type: "buy_dice", count }, value);
+        add(en ? `Take ${count} dice${cost ? `, paying ${cost} ⚙️` : " (free)"}` : `取 ${count} 颗骰子${cost ? `，支付 ${cost} ⚙️` : "（免费）"}`, [cost
+          ? (en ? `It costs ${cost} ⚙️, leaving you ${me.gears - cost} ⚙️.` : `花 ${cost} ⚙️，剩 ${me.gears - cost} ⚙️。`)
+          : (en ? "It costs nothing, so your gear score stays." : "不用花钱，齿轮分数不变。")], { type: "buy_dice", count }, value);
       }
     } else if (legal.has("choose_payout")) {
       for (const payout of view.payout_options || []) {
         const bet = (view.betting_options || []).find(option => option.bet_id === payout.option_id);
-        add(en ? (bet ? bet.name : "Standard Payout") : (bet ? `${bet.name_zh} · ${bet.name}` : "标准结算 · Standard Payout"), [
-          en
-            ? `Owed ${payout.gears} ⚙️ + ${payout.reroll_cubes} 🟩, and the pot can actually pay at most ${Math.min(pot, payout.gears)} ⚙️.`
-            : `应得 ${payout.gears} ⚙️ + ${payout.reroll_cubes} 🟩，当前池内实际最多支付 ${Math.min(pot, payout.gears)} ⚙️。`,
-          payout.gears >= pot
-            ? (en ? "This payout empties the gear pot and ends the game at once. Unpaid bets are cancelled and reroll cubes have no future value." : "这笔支付会耗尽齿轮池，立即结束游戏。未支付押注将取消，重掷方块不再有未来使用价值。")
-            : (en ? `The pot keeps ${pot - payout.gears} ⚙️ afterwards, so reroll cubes are still worth having for later rescues.` : `结算后池内还剩 ${pot - payout.gears} ⚙️，因此重掷方块仍有后续救骰价值。`),
-          en ? "A jackpot and the standard payout are alternatives; they cannot be combined." : "大奖与标准结算只能选一种，不能叠加。",
-        ], { type: "choose_payout", option_id: payout.option_id }, utility(payout, position, pot));
+        add(en ? (bet ? bet.name : "Standard Payout") : (bet ? `${bet.name_zh} · ${bet.name}` : "标准结算 · Standard Payout"), [payout.gears >= pot
+          ? (en ? `Owed ${payout.gears} ⚙️ + ${payout.reroll_cubes} 🟩, and this empties the gear pot and ends the game at once.` : `应得 ${payout.gears} ⚙️ + ${payout.reroll_cubes} 🟩，这会清空齿轮池并立即结束游戏。`)
+          : (en ? `Owed ${payout.gears} ⚙️ + ${payout.reroll_cubes} 🟩, and the pot can pay at most ${Math.min(pot, payout.gears)} ⚙️.` : `应得 ${payout.gears} ⚙️ + ${payout.reroll_cubes} 🟩，池内最多付 ${Math.min(pot, payout.gears)} ⚙️。`)], { type: "choose_payout", option_id: payout.option_id }, utility(payout, position, pot));
       }
     } else if (legal.has("roll")) add(en ? "Roll the dice" : "掷骰 · Roll Dice", [en
-      ? `Every bettor has decided, so the ${position.hand} dice in hand can be rolled. The chance of no legal placement is ${risk} (before any reroll rescue).`
-      : `所有押注者已完成决定，手中 ${position.hand} 颗骰子可以掷出。本次没有合法放置的概率为 ${risk}（未计重掷补救）。`], { type: "roll" });
+      ? `Your ${position.hand} dice can be rolled; the chance of no legal placement is ${risk}.`
+      : `手中 ${position.hand} 颗骰子可以掷出，无处可放的概率是 ${risk}。`], { type: "roll" });
     else {
       const rolled = (view.dice || []).filter(die => die.zone === "rolled");
       const moves = legal.has("place_dice") ? placements(position, rolled.map(die => die.face)) : [];
@@ -290,53 +271,47 @@
           const wild = rolled.filter(die => die.face === "skull").slice(0, move.wild);
           action.level = move.level;
           action.die_ids = [...ordinary, ...wild].map(die => die.die_id);
+          const picks = action.die_ids.map(dieId => rolled.findIndex(die => die.die_id === dieId) + 1).join(en ? ", " : "、");
           title = en
-            ? `Place ${move.ordinary + move.wild} dice on ${levelName(move.level)}`
-            : `将 ${move.ordinary + move.wild} 颗骰子放到${levelName(move.level)}`;
-          reasons = [en
-            ? `Pick dice ${action.die_ids.map(dieId => rolled.findIndex(die => die.die_id === dieId) + 1).join(", ")} in the tray (${move.ordinary} ordinary + ${move.wild} skull 💀). You keep ${next.position.hand} in hand afterwards and cannot place below level ${move.level} any more.`
-            : `选择骰盘第 ${action.die_ids.map(dieId => rolled.findIndex(die => die.die_id === dieId) + 1).join("、")} 颗（${move.ordinary} 颗普通骰 + ${move.wild} 颗骷髅骰 💀）。放置后剩 ${next.position.hand} 颗，之后不能放到 ${move.level} 层以下。`];
+            ? `Place dice ${picks} on ${levelName(move.level)}`
+            : `把骰盘第 ${picks} 颗放到${levelName(move.level)}`;
           if (next.result) {
             const payout = score(next.position, next.result, pot);
             const resultName = next.result === "double_out" ? "Double Out" : next.result === "gem_out" ? "Gem Out" : "Run Out";
-            reasons.push(en
-              ? `This placement immediately reaches ${resultName}, and the best payout owes ${payout.gears} ⚙️ + ${payout.reroll_cubes} 🟩 (the pot actually pays at most ${Math.min(pot, payout.gears)} ⚙️).`
-              : `这次放置立即达成 ${next.result === "double_out" ? "双重出局 · Double Out" : next.result === "gem_out" ? "宝石出局 · Gem Out" : "空手出局 · Run Out"}，最佳结算应得 ${payout.gears} ⚙️ + ${payout.reroll_cubes} 🟩（齿轮实付最多 ${Math.min(pot, payout.gears)}）。`);
-          } else reasons.push(en
-            ? `If you roll again, the chance of no legal placement is about ${number(bustRisk(next.position) * 100)}% (before any rescue). Staying on low levels usually leaves more room later, while pushing higher can end the turn sooner with a payout.`
-            : `若之后继续掷骰，没有合法放置的概率约 ${number(bustRisk(next.position) * 100)}%（未计补救）。留在低层通常保留更多后续空间，冲高层则可能更快结束并得分。`);
+            reasons = [en
+              ? `This reaches ${resultName} and pays ${payout.gears} ⚙️ + ${payout.reroll_cubes} 🟩.`
+              : `这样直接达成 ${next.result === "double_out" ? "双重出局 · Double Out" : next.result === "gem_out" ? "宝石出局 · Gem Out" : "空手出局 · Run Out"}，应得 ${payout.gears} ⚙️ + ${payout.reroll_cubes} 🟩。`];
+          } else reasons = [en
+            ? `After this you cannot place below level ${move.level}.`
+            : `之后不能再放到 ${move.level} 层以下。`];
         } else if (move.type === "chicken_out") {
           title = en ? "Chicken Out" : "主动收手 · Chicken Out";
-          reasons = en
-            ? [`You lock in ${Math.min(pot, bank.gears)} ⚙️ + ${bank.reroll_cubes} 🟩 now and take no bust risk. Skull dice (💀) score nothing on a Chicken Out.`, `Rolling the ${position.hand} dice in hand again has a ${risk} chance of no legal placement, and you hold ${position.cubes} reroll cube(s) (🟩).`]
-            : [`现在锁定 ${Math.min(pot, bank.gears)} ⚙️ + ${bank.reroll_cubes} 🟩，不再承担爆掉风险。骷髅骰（💀）在 Chicken Out 中不计分。`, `继续掷 ${position.hand} 颗骰子的单次无处可放概率为 ${risk}，你目前有 ${position.cubes} 个重掷方块（🟩）。`];
+          reasons = [en
+            ? `You bank ${Math.min(pot, bank.gears)} ⚙️ + ${bank.reroll_cubes} 🟩 now, and skull dice (💀) score nothing.`
+            : `现在锁定 ${Math.min(pot, bank.gears)} ⚙️ + ${bank.reroll_cubes} 🟩，骷髅骰不计分。`];
         } else if (move.type === "continue_roll") {
           title = en ? "Press Your Luck" : "继续冒险 · Press Your Luck";
-          reasons = en
-            ? [`You can bank ${Math.min(pot, bank.gears)} ⚙️ + ${bank.reroll_cubes} 🟩 now. Continuing still requires level ${position.floor} or higher, with a ${risk} chance of no legal placement (before any rescue).`, "Continuing can raise the payout or reach a jackpot, but busting loses this turn's earnings. This action reopens betting first and does not roll immediately."]
-            : [`当前可保底 ${Math.min(pot, bank.gears)} ⚙️ + ${bank.reroll_cubes} 🟩。继续后仍须放在 ${position.floor} 层或更高，单次无处可放概率为 ${risk}（未计补救）。`, "继续有机会提高计分或达成大奖，但爆掉会失去本回合掷骰收益。此操作先重新开放下注，不会立即掷骰。"];
+          reasons = [en
+            ? "You can raise the payout or reach a jackpot, but a bust loses this turn's earnings."
+            : "有机会提高得分或达成大奖，但爆掉会失去本回合收益。"];
         } else if (move.type === "spend_reroll_cube") {
           title = en ? "Spend a reroll cube" : "使用重掷方块 · Spend Reroll";
-          reasons = en
-            ? [`It costs 1 🟩 and leaves ${position.cubes - 1}. ${position.supply ? "Unused dice remain, so one more die joins the hand." : "All seven dice are in use, so only the dice in hand are rerolled and no die is added."}`, `The board stays as it is; the next roll uses ${next.position.hand} dice with about a ${number(bustRisk(next.position) * 100)}% chance of no legal placement (before later rescues). Betting reopens first.`]
-            : [`花费 1 个 🟩，剩 ${position.cubes - 1} 个。${position.supply ? "供应中还有骰子，会额外加入一颗。" : "已用完七颗骰子，只重掷手中骰子，不再加骰。"}`, `保留已放盘面，下次掷 ${next.position.hand} 颗，无处可放概率约 ${number(bustRisk(next.position) * 100)}%（未计之后的补救）。先重新开放下注。`];
+          reasons = [position.supply
+            ? (en ? "It costs 1 🟩, and one more die joins your hand." : "花 1 个 🟩，还会再加入一颗骰子。")
+            : (en ? "It costs 1 🟩, and only the dice in hand are rerolled with no die added." : "花 1 个 🟩，只重掷手中的骰子，不再加骰。")];
         } else if (move.type === "pick_nose") {
           title = en ? "Pick a Nose" : "挖鼻重掷 · Pick a Nose";
           action.die_id = (view.dice || []).find(die => die.zone === "board" && die.face === 3 && die.level === 3).die_id;
-          reasons = en
-            ? [`It takes back one ordinary nose die (👃 3) without spending a reroll cube, but you lose the 1 🟩 that die could have paid. You can still pick a nose ${1 - position.picks} more time(s) this turn.`, `The floor stays at level ${next.position.floor}, so you cannot go back down. The next roll uses ${next.position.hand} dice with about a ${number(bustRisk(next.position) * 100)}% chance of no legal placement. Betting reopens first.`]
-            : [`取回一颗普通鼻子骰（👃 3），不花重掷方块，但失去这颗骰子潜在的 1 🟩 结算。用后本回合还可挖鼻 ${1 - position.picks} 次。`, `下限仍为 ${next.position.floor} 层，不能回到低层。下次掷 ${next.position.hand} 颗，无处可放概率约 ${number(bustRisk(next.position) * 100)}%。先重新开放下注。`];
+          reasons = [en
+            ? `You take back a nose die (👃 3) for free, and the floor stays at level ${next.position.floor}.`
+            : `免费取回一颗鼻子骰（👃 3），下限仍为 ${next.position.floor} 层。`];
         } else {
           title = en ? "Accept the bust" : "接受爆掉 · Accept Bust";
           reasons = [en
-            ? "There is no legal placement. Accepting means this turn pays 0; if you still have a rescue left, compare the expected value of a reroll or a nose pick before giving up."
-            : "当前没有合法放置。接受后本回合掷骰收益为 0；若仍有补救资源，可先比较重掷或挖鼻的预期收益，再决定是否放弃。"];
+            ? "There is no legal placement, and accepting pays 0 for this turn."
+            : "现在没有能放的位置，接受后本回合得 0。"];
         }
-        const value = evaluate(position, move, pot);
-        reasons.push(en
-          ? `Simulated value is about ${number(value)} (including the future value of the reroll cubes left); it compares the current choices and is not a guaranteed payout.`
-          : `模拟收益指标约 ${number(value)}（含剩余重掷方块的未来价值），用于比较当前选择，不是保证实得。`);
-        add(title, reasons, action, value);
+        add(title, reasons, action, evaluate(position, move, pot));
       }
     }
     items.sort((first, second) => second.value - first.value);

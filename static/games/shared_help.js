@@ -384,6 +384,16 @@
       if (dialog?.open) render(true);
     });
 
+    // A stale hint must never stay open over another game: close it as soon as the
+    // game panel it belongs to is hidden.
+    const panelId = typeof GAME_ASSETS !== "undefined" ? GAME_ASSETS[gameId]?.panel : null;
+    const panel = panelId && document.getElementById(panelId);
+    if (panel) {
+      new MutationObserver(() => {
+        if (dialog?.open && panel.closest(".hidden, [hidden], [aria-hidden='true']")) close();
+      }).observe(panel, { attributes: true, attributeFilter: ["class", "hidden", "aria-hidden"] });
+    }
+
     return { open, close, isOpen: () => !!dialog?.open, refresh, element: () => dialog, lang: () => lang };
   }
 

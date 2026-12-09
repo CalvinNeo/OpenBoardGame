@@ -209,7 +209,7 @@ const reviewTipCases = [
       assert.equal(await page.locator('#emeraldSkullsHintBtn').getAttribute('aria-expanded'), 'true');
       for (const key of ['buy', 'waiting', 'bets', 'bet_once', 'bet_passed', 'next_bets', 'roll', 'press', 'choose_emerald_skull', 'review_rewards', 'over']) {
         await render(page, key);
-        assert.match(await page.locator('dialog.obg-hint-dialog[open] .obg-help-body').textContent(), /优先级 1.*仅使用你可见的盘面/s);
+        assert.match(await page.locator('dialog.obg-hint-dialog[open] .obg-help-body').textContent(), /齿轮池.*建议只看你能看到的盘面/s);
         await bounds(page, `${width}px Hint ${key}`);
       }
       await render(page, 'roll');
@@ -217,10 +217,10 @@ const reviewTipCases = [
       await bounds(page, `${width}px expanded Hint`);
       await page.locator('dialog.obg-hint-dialog[open] .obg-help-body details').evaluate(element => { element.open = false; });
       await page.locator('dialog.obg-hint-dialog[open] [data-obg-help-lang="en"]').click();
-      assert.match(await page.locator('dialog.obg-hint-dialog[open] .obg-help-body').textContent(), /Priority 1.*Only the board you can see/s);
+      assert.match(await page.locator('dialog.obg-hint-dialog[open] .obg-help-body').textContent(), /gear pot.*Advice uses only the board you can see/s);
       assert.equal(await page.locator('dialog.obg-hint-dialog[open] .obg-help-body').getAttribute('lang'), 'en');
       await page.locator('dialog.obg-hint-dialog[open] [data-obg-help-lang="zh"]').click();
-      assert.match(await page.locator('dialog.obg-hint-dialog[open] .obg-help-body').textContent(), /优先级 1.*仅使用你可见的盘面/s);
+      assert.match(await page.locator('dialog.obg-hint-dialog[open] .obg-help-body').textContent(), /齿轮池.*建议只看你能看到的盘面/s);
       await page.screenshot({ path: `${output}/hint-${width}.png` });
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('dialog.obg-hint-dialog[open]').count(), 0);
@@ -388,7 +388,7 @@ const reviewTipCases = [
       await render(mobile, 'bets');
       await mobile.locator('#emeraldSkullsHintBtn').tap();
       await mobile.locator('dialog.obg-hint-dialog[open]').waitFor({ state: 'visible' });
-      assert.match(await mobile.locator('dialog.obg-hint-dialog[open] .obg-help-body').textContent(), /160 次模拟/);
+      assert.match(await mobile.locator('dialog.obg-hint-dialog[open] .obg-help-body').textContent(), /押中拿/);
       await bounds(mobile, `${width}px touch Hint`);
       await mobile.locator('dialog.obg-hint-dialog[open] .obg-help-close').tap();
       assert.equal(await mobile.evaluate(() => emeraldSkullsQAActions.length), 0);

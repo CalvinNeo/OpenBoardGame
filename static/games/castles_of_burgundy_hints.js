@@ -33,7 +33,7 @@
       const sizePoints = region.length * (region.length + 1) / 2;
       const phasePoints = 12 - view.stage * 2;
       points += sizePoints + phasePoints;
-      reasons.push(text(`完成 ${region.length} 格区域：${sizePoints} 分 + 本阶段奖励 ${phasePoints} 分。`, `Complete this ${region.length}-hex region for ${sizePoints} points plus the phase bonus of ${phasePoints}.`));
+      reasons.push(text(`完成 ${region.length} 格区域，得 ${sizePoints} 分 + 本阶段奖励 ${phasePoints} 分。`, `Complete this ${region.length}-hex region for ${sizePoints} point${sizePoints === 1 ? "" : "s"} plus the phase bonus of ${phasePoints}.`));
     } else {
       value += 3 / (remaining - 1);
       reasons.push(text(`同色区域还差 ${remaining - 1} 格，越早完成奖励越高。`, `This region needs ${remaining - 1} more hexes, and finishing early earns more.`));
@@ -149,7 +149,7 @@
       const points = count * view.players.length;
       const silver = tech(owner, 3) ? 2 : 1;
       value = points + silver * 1.5 + (owner.goods.filter(Boolean).length === 3 ? 2 : 0);
-      title = text(`出售第 ${action.goods} 类全部 ${count} 件货物`, `Sell all ${count} type ${action.goods} goods`);
+      title = text(`出售第 ${action.goods} 类全部 ${count} 件货物`, `Sell all ${count} goods of type ${action.goods}`);
       reasons.push(text(`得 ${points} 分和 ${silver} 枚银币，并腾出一个货物位置。`, `Gain ${points} points and ${silver} silverling${silver > 1 ? "s" : ""}, and free one goods slot.`));
       if (tech(owner, 4)) { value += 1; reasons.push(text("知识 4 再给 1 名工人。", "Knowledge 4 also grants 1 worker.")); }
       const knowledgeGain = (tech(owner, 15) && !owner.sold[action.goods - 1] ? 3 : 0) + (tech(owner, 25) ? count : 0);
@@ -221,7 +221,7 @@
       result.status = "turn";
       const bonus = bonusNames[view.pending?.kind] || view.pending?.kind || "";
       result.summary = view.pending ? text(`先处理${bonus}的即时奖励，再继续普通行动。`, `Resolve the immediate ${bonus} bonus first, then continue.`) :
-        text(`阶段 ${"ABCDE"[view.stage - 1]}，第 ${view.round}/5 轮：还有 ${owner.used.filter(used => !used).length} 颗骰子、${owner.workers} 名工人、${owner.silver} 枚银币。`, `Phase ${"ABCDE"[view.stage - 1]}, round ${view.round}/5: ${owner.used.filter(used => !used).length} dice, ${owner.workers} workers and ${owner.silver} silverlings left.`);
+        text(`阶段 ${"ABCDE"[view.stage - 1]}，第 ${view.round}/5 轮：还有 ${owner.used.filter(used => !used).length} 颗骰子、${owner.workers} 名工人、${owner.silver} 枚银币。`, `Phase ${"ABCDE"[view.stage - 1]}, round ${view.round}/5: ${owner.used.filter(used => !used).length} dice, ${owner.workers} worker${owner.workers === 1 ? "" : "s"} and ${owner.silver} silverling${owner.silver === 1 ? "" : "s"} left.`);
     }
     const labels = {take: text("拿取板块", "Take a tile"), place: text("放置板块", "Place a tile"), sell: text("出售货物", "Sell goods"), buy: text("购买板块", "Buy a tile"), workers: text("取得工人", "Gain workers"), ship_goods: text("船只取货", "Collect ship goods"), skip_bonus: text("跳过奖励", "Skip bonus"), end_turn: text("结束回合", "End turn"), next_round: "Next Round"};
     const candidates = (view.options || []).map(option => evaluateOption({view, owner, text}, option)).filter(Boolean).sort((left, right) => right.score - left.score || left.title.localeCompare(right.title));

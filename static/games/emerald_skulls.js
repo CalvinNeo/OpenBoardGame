@@ -308,7 +308,7 @@
     const escape = value => String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
     const row = item =>
       '<li data-emerald-skulls-hint-action="' + escape(item.action?.type || "wait") + '">'
-      + "<h3>" + escape((en ? "Priority " : "优先级 ") + item.priority + " · " + item.title) + "</h3>"
+      + "<h3>" + escape(item.title) + "</h3>"
       + item.reasons.map(reason => "<p>" + escape(reason) + "</p>").join("")
       + "</li>";
     const parts = ['<p class="emerald-skulls-hint-summary">' + escape(advice.summary) + "</p>"];

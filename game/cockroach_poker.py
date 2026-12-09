@@ -108,28 +108,42 @@ def _truth_probability(view: Dict, receiver: str, sender: str, claim: str) -> fl
 
 
 def _choose_deception(view: Dict, card: Dict, actor: str, targets: List[str]) -> Dict:
-    candidates = []
+    truthful = []
+    bluffs = []
     limit = view["loss_limit"]
     own = next(player for player in view["players"] if player["player_id"] == actor)
     own_cost = _collection_risk(own, card["kind"], limit)
     if view["hand_count"] == 0 or (view["phase"] == "offer" and view["hand_count"] == 1):
         own_cost = 160.0
+    public_counts = Counter()
+    for player in view["players"]:
+        public_counts.update(player["counts"])
+    risk_scale = own_cost
     for target_id in targets:
         target = next(player for player in view["players"] if player["player_id"] == target_id)
         profile = view["profiles"][target_id]
         learned_belief = (profile["believe"] + 2) / (profile["believe"] + profile["doubt"] + 4)
+        harm = _collection_risk(target, card["kind"], limit)
+        if target["hand_count"] == 0:
+            harm = 160.0
+        risk_scale = max(risk_scale, own_cost + harm)
         for claim in KINDS:
+            if claim != card["kind"] and public_counts[claim] >= 8:
+                continue
             pressure = target["counts"][claim] / limit
             acceptance = min(0.87, max(0.13, learned_belief - 0.22 * pressure))
             caught = 1 - acceptance if claim == card["kind"] else acceptance
-            harm = _collection_risk(target, card["kind"], limit)
-            if target["hand_count"] == 0:
-                harm = 160.0
             score = caught * harm - (1 - caught) * own_cost
+            candidates = truthful if claim == card["kind"] else bluffs
             candidates.append((score, {"target": target_id, "claim": claim}))
+    candidates = truthful
+    if bluffs:
+        advantage = max(score for score, _ in bluffs) - max(score for score, _ in truthful)
+        bluff_probability = 0.25 + 0.5 / (1 + math.exp(-advantage / (0.2 * risk_scale)))
+        if random.random() < bluff_probability:
+            candidates = bluffs
     best = max(score for score, _ in candidates)
-    weights = [math.exp((score - best) / 2.5) / (1 if action["claim"] == card["kind"] else 7)
-               for score, action in candidates]
+    weights = [math.exp((score - best) / 2.5) for score, _ in candidates]
     return random.choices([action for _, action in candidates], weights=weights, k=1)[0]
 
 

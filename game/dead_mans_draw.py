@@ -175,6 +175,14 @@ def _bust_notice_view(state: Dict, viewer_id: str) -> Optional[Dict]:
     }
 
 
+def _is_bot(state: Dict, player_id: str) -> bool:
+    return any(meta.get("player_id") == player_id and meta.get("is_bot") for meta in state["player_meta"])
+
+
+def _pending_bot_ack(state: Dict, notice: Dict) -> bool:
+    return any(meta.get("is_bot") and meta["player_id"] not in notice["acks"] for meta in state["player_meta"])
+
+
 def _open_bust_notice(state: Dict) -> Optional[Dict]:
     """The bust dialog stays until the buster acknowledges it and then either
     every other player acknowledges or the timeout expires."""
@@ -324,8 +332,9 @@ def _apply(state: Dict, player_id: str, action: Dict) -> None:
         state["phase"] = "decide"
     elif kind == "ack_bust":
         notice = state["bust_notice"]
-        notice["acks"].append(player_id)
-        if player_id == notice["player"]:
+        if player_id not in notice["acks"]:
+            notice["acks"].append(player_id)
+        if player_id == notice["player"] and notice["acked_at"] is None:
             notice["acked_at"] = time.time()
     elif kind == "confirm_end":
         state["ready"].append(player_id)
@@ -385,7 +394,15 @@ class DeadMansDrawGame:
             return []
         notice = _open_bust_notice(state)
         if notice is not None:
-            return [] if player_id in notice["acks"] else ["ack_bust"]
+            if player_id not in notice["acks"]:
+                return ["ack_bust"]
+            # Once the buster acknowledged and no bot is left to acknowledge,
+            # the only thing still pending is the 3 second timeout. Bots keep a
+            # harmless repeat acknowledgement available so the platform loop
+            # re-checks the timeout instead of stalling on an idle table.
+            if notice["player"] in notice["acks"] and _is_bot(state, player_id) and not _pending_bot_ack(state, notice):
+                return ["ack_bust"]
+            return []
         phase = state["phase"]
         if phase == "final_review":
             return [] if player_id in state["ready"] else ["confirm_end"]
@@ -430,7 +447,16 @@ class DeadMansDrawGame:
         if not isinstance(action, dict) or not Draft7Validator(ACTION_SCHEMA).is_valid(action):
             return [], "Invalid action"
         kind = action["type"]
-        if action["step"] != state["step"] or kind not in DeadMansDrawGame.get_legal_actions(state, player_id):
+        if kind == "ack_bust" and player_id in state["players"] and _open_bust_notice(state) is None:
+            # The dialog already resolved by timeout or by everyone
+            # acknowledging. A late acknowledgement only asks for a fresh view,
+            # so clear the stale notice instead of rejecting the player.
+            state["bust_notice"] = None
+            state["step"] += 1
+            return [], None
+        # Acknowledging the bust dialog is not step locked: other players
+        # acknowledge at the same time and each one advances the step.
+        if (kind != "ack_bust" and action["step"] != state["step"]) or kind not in DeadMansDrawGame.get_legal_actions(state, player_id):
             return [], "This decision is no longer available"
         allowed = {"type", "step"} | {
             "map_pick": {"card"}, "hook_pick": {"suit"},

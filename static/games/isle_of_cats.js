@@ -1611,45 +1611,44 @@
         const size = after.families[colour] || 0;
         const grown = before.families[colour] || 0;
         const points = after.familyTotal - before.familyTotal;
-        parts.push(size >= 3 && grown < 3
+        parts.push({ points: points, text: size >= 3 && grown < 3
           ? (en
-            ? "A new family of " + size + " " + name + " cats (+" + points + " points)"
-            : "新凑成 " + size + " 只" + name + "家族（+" + points + " 分）")
+            ? "Starts a family of " + size + " " + name + " cats, +" + points + " points"
+            : "新凑成 " + size + " 只" + name + "家族，+" + points + " 分")
           : (en
-            ? "Grows your " + name + " family to " + size + " cats (+" + points + " points)"
-            : "把" + name + "家族扩到 " + size + " 只（+" + points + " 分）"));
+            ? "Grows your " + name + " family to " + size + " cats, +" + points + " points"
+            : "把" + name + "家族扩到 " + size + " 只，+" + points + " 分") });
       }
       if (after.rare > before.rare) {
         const gained = 3 * (after.rare - before.rare);
-        parts.push(en ? "Rare treasure +" + gained + " points" : "稀有宝藏 +" + gained + " 分");
+        parts.push({ points: gained, text: en ? "Rare treasure, +" + gained + " points" : "稀有宝藏 +" + gained + " 分" });
       }
       if (after.rats < before.rats) {
         const covered = before.rats - after.rats;
-        parts.push(en
+        parts.push({ points: covered, text: en
           ? "Covers " + covered + " rat(s) and saves " + covered + " point(s)"
-          : "盖住 " + covered + " 只老鼠（少扣 " + covered + " 分）");
+          : "盖住 " + covered + " 只老鼠，少扣 " + covered + " 分" });
       }
       if (after.unfilled.length < before.unfilled.length) {
         const filled = before.unfilled.length - after.unfilled.length;
-        parts.push(en
-          ? "Fills " + filled + " room(s), which saves 5 points each"
-          : "填满 " + filled + " 个房间（每个少扣 5 分）");
+        parts.push({ points: 5 * filled, text: en
+          ? "Fills " + filled + " room(s) and saves 5 points each"
+          : "填满 " + filled + " 个房间，每个少扣 5 分" });
       }
       const maps = mapColors();
       option.cells.forEach(([col, row]) => {
         const mapColour = maps.get(col + "," + row);
         if (mapColour && colour && mapColour === colour) {
-          parts.push(en
-            ? "Covers a matching treasure map, which gives one common treasure at once"
-            : "覆盖同色藏宝图，立即得 1 块普通宝藏");
+          parts.push({ points: 1, text: en
+            ? "Covers a matching treasure map for one common treasure now"
+            : "盖住同色藏宝图，马上得 1 块普通宝藏" });
         }
       });
       if (!parts.length) {
-        parts.push(en
-          ? "It fits but scores nothing yet, so keep your fish to rescue more cats"
-          : "放得下但暂时不加分，留着鱼可以救更多猫");
+        return sentence(en ? "It fits, but scores nothing yet" : "放得下，但暂时不加分", language);
       }
-      return sentence(parts.join(en ? ", " : "，"), language);
+      parts.sort((first, second) => second.points - first.points);
+      return sentence(parts[0].text, language);
     }
 
     function basketValue(card) {
@@ -1667,23 +1666,23 @@
         const baskets = basketValue(card);
         value = 3 * baskets + 0.4 * (card.speed || 0) - 0.3 * card.cost;
         reason = en
-          ? "Gives " + baskets + " basket(s) and speed " + (card.speed || 0) + ", so you can rescue more cats this round and act earlier."
-          : "给出 " + baskets + " 个篮子和速度 " + (card.speed || 0) + "，本轮能多救猫，也能更早行动。";
+          ? baskets + " more basket(s) and speed " + (card.speed || 0) + "."
+          : "多 " + baskets + " 个篮子，速度 " + (card.speed || 0) + "。";
       } else if (card.kind === "lesson" || card.kind === "public_lesson") {
         value = 4 - 0.2 * card.cost;
-        reason = (en ? "End-game scoring condition: " : "终局得分条件：") + text;
+        reason = (en ? "Scores at the end: " : "终局计分：") + text;
       } else if (card.kind === "treasure" || card.kind === "oshax") {
         value = 3 - 0.2 * card.cost;
-        reason = (en ? "Played during rare finds: " : "稀有发现阶段打出：") + text;
+        reason = (en ? "Play during rare finds: " : "稀有发现时打出：") + text;
       } else {
         value = 2.5 - 0.2 * card.cost;
-        reason = (en ? "Can be played any time: " : "随时可以打出：") + text;
+        reason = (en ? "Play any time: " : "随时可以打出：") + text;
       }
       if (card.cost > fish) {
         value -= 5;
-        reason += en
-          ? "It costs " + card.cost + " 🐟 and you only have " + fish + " 🐟, so you cannot afford it."
-          : "不过它要 " + card.cost + " 🐟，你现在只有 " + fish + " 🐟，买不起。";
+        reason = en
+          ? "It costs " + card.cost + " 🐟 and you have " + fish + " 🐟, so you cannot afford it."
+          : "它要 " + card.cost + " 🐟，你只有 " + fish + " 🐟，买不起。";
       }
       return {
         id: cardId,
@@ -1728,8 +1727,8 @@
           add("first", en ? "Take a common treasure and place it on your boat" : "取一块普通宝藏放到船上", placementReason(best, language));
         } else {
           add("next", en ? "Tap Skip" : "点「跳过」", en
-            ? "Common treasures score nothing, and this one would not cover a rat or fill a room right now."
-            : "普通宝藏本身不加分，现在拿也盖不住老鼠或填不满房间。");
+            ? "It would not cover a rat or fill a room."
+            : "拿它既盖不住老鼠，也填不满房间。");
         }
       } else if (pending && pending.kind === "place_tile") {
         const tile = view.tiles[pending.tile];
@@ -1747,8 +1746,8 @@
         scored.slice(2, 4).forEach((card) => add("optional", (en ? "You could also keep the " : "也可以保留") + cardName(card), card.reason));
         if (!scored.some((card) => card.kind === "rescue")) {
           add("watch", en ? "No rescue card in this hand" : "这手牌没有救援卡", en
-            ? "Without baskets you cannot rescue cats, so keep rescue cards first when you see them."
-            : "没有篮子就救不了猫，之后看到救援卡要优先留。");
+            ? "Without baskets you cannot rescue cats."
+            : "没有篮子就救不了猫。");
         }
       } else if (phase === "explore_buy" && can("buy_cards")) {
         const reserve = Math.min(baskets, 2) * 3;
@@ -1764,8 +1763,8 @@
             card.reason));
         } else {
           add("next", en ? "You can skip buying cards this round" : "这一轮可以不买牌", en
-            ? "Keep fish for rescues: every cat costs 3–5 🐟 and you have " + fish + " 🐟."
-            : "留鱼给营救：每只猫要 3–5 🐟，你现在有 " + fish + " 🐟。");
+            ? "Save your fish: each cat costs 3–5 🐟."
+            : "留鱼给营救，每只猫要 3–5 🐟。");
         }
         view.draft.my_picks.map(score).filter((card) => !chosen.includes(card)).forEach((card) => {
           add("optional", (en ? "Pass on the " : "放弃") + cardName(card), card.reason);
@@ -1785,12 +1784,12 @@
           add("first",
             en ? "Pick " + colour + " for the public lesson" : "给公共课程选" + colour,
             en
-              ? "You have the most " + colour + " cats (" + best.count + "), so this lesson is the most likely to score: " + condition
-              : "你在" + colour + "上最多（" + best.count + " 只），最可能满足这张课的条件：" + condition);
+              ? "You have the most " + colour + " cats (" + best.count + "), so you are most likely to score: " + condition
+              : "你的" + colour + "猫最多（" + best.count + " 只），最可能满足：" + condition);
         } else {
           add("next", en ? "Nothing to do in the lesson phase" : "课程阶段不用操作", en
-            ? "Lesson cards are played automatically, and the rescue phase starts once everyone has chosen a colour."
-            : "课程卡会自动打出，等其他人选完颜色就进入营救。");
+            ? "Lesson cards are played automatically."
+            : "课程卡会自动打出。");
         }
       } else if (phase === "rescue_declare" && myTurn && can("declare_rescue")) {
         const cats = view.fields.left.length + view.fields.right.length;
@@ -1801,28 +1800,28 @@
         if (declare.length) {
           declare.forEach((card, index) => add(index === 0 ? "first" : "next",
             (en ? "Declare the " : "声明") + cardName(card),
-            card.reason + (en
+            en
               ? "You can rescue at most " + affordable + " cat(s) this round and still need " + need + " basket(s)."
-              : "本轮最多救 " + affordable + " 只猫，还差 " + need + " 个篮子。")));
+              : "本轮最多救 " + affordable + " 只猫，还差 " + need + " 个篮子。"));
         } else {
           add("next", en ? "You can declare no rescue card" : "可以不声明救援卡", en
             ? "You already have " + baskets + " basket(s), enough to rescue " + Math.min(baskets, affordable) + " cat(s)."
             : "你现有 " + baskets + " 个篮子，够救 " + Math.min(baskets, affordable) + " 只猫。");
         }
         add("watch", en ? "Every declared card is discarded when the round ends" : "声明的牌本轮结束都会弃置", en
-          ? "Unused cards are discarded too, so declare only what you need; higher speed lets you act earlier."
-          : "没用到的也会弃，所以只声明够用的数量；速度高的牌能让你先行动。");
+          ? "Declare only what you need; unused cards are discarded too."
+          : "只声明够用的数量，没用到的也会弃。");
       } else if (phase === "rescue" && myTurn) {
         if (sel.placing) {
           const problem = placementProblem(ghostCells());
           if (problem) {
-            add("watch", en ? "The current spot does not fit" : "当前位置放不下", sentence(pickIn(problem, language), language) + (en
-              ? "Tap the boat for another spot, or rotate or flip the tile and try again."
-              : "点船板换位置，或用旋转、翻转再试。"));
+            add("watch", en ? "The current spot does not fit" : "当前位置放不下", en
+              ? "Tap the boat for another spot, or rotate or flip the tile."
+              : "点船板换个位置，或旋转、翻转板块。");
           } else {
             add("first", en ? "Tap Place to confirm" : "点「放置」确认", en
-              ? "The previewed spot is legal. You can also tap the boat for another spot before confirming."
-              : "预览位置合法。也可以点船板换个位置再确认。");
+              ? "The previewed spot is legal."
+              : "预览位置合法。");
           }
         } else {
           const options = [];
@@ -1844,15 +1843,15 @@
           });
           if (!options.length) {
             const why = baskets < 1
-              ? (en ? "You have no usable basket. " : "你没有可用篮子。")
+              ? (en ? "You have no usable basket." : "你没有可用篮子。")
               : fish < 3
-                ? (en ? "You only have " + fish + " 🐟, not enough to rescue a cat. " : "你只有 " + fish + " 🐟，不够救猫。")
-                : (en ? "No cat on the fields fits your boat. " : "场上没有能放下的猫。");
-            add("first", en ? "Tap Pass to end your rescues this round" : "点「放弃」结束本轮营救", why + (en ? "Keep your fish for the next day." : "把鱼留到下一天。"));
+                ? (en ? "You only have " + fish + " 🐟, not enough to rescue a cat." : "你只有 " + fish + " 🐟，不够救猫。")
+                : (en ? "No cat on the fields fits your boat." : "场上没有能放下的猫。");
+            add("first", en ? "Tap Pass to end your rescues this round" : "点「放弃」结束本轮营救", why);
           } else {
             add("optional", en ? "Tap Pass once you have rescued enough" : "救够就点「放弃」", en
-              ? "Each turn allows " + view.turn_allowed + " rescue(s), so rescue when it is your turn and keep fish for later days."
-              : "每次行动只能救 " + view.turn_allowed + " 只，轮到你时再救；把鱼留给后面几天。");
+              ? "Each turn allows " + view.turn_allowed + " rescue(s), so wait for your turn."
+              : "每次行动只能救 " + view.turn_allowed + " 只，轮到你时再救。");
           }
         }
       } else if (phase === "rare_finds" && myTurn) {
@@ -1864,9 +1863,7 @@
               en
                 ? "Play the " + pickIn(KIND_LABELS[card.kind], language) + " card " + quote(card.name)
                 : "打出" + pickIn(KIND_LABELS[card.kind], language) + "「" + card.name + "」",
-              sentence(pickIn(card.text, language), language) + (en
-                ? "Rare treasures score 3 points each; common treasures score nothing but cover rats and fill rooms."
-                : "稀有宝藏每块 3 分，普通宝藏不加分但能盖老鼠、填房间。"));
+              sentence(pickIn(card.text, language), language));
           });
           add("optional", en ? "Or tap Pass" : "或者点「放弃」", en
             ? "Pass if no treasure is worth taking."
@@ -1878,8 +1875,8 @@
         }
       } else if (phase === "day_end") {
         add("first", en ? "Tap Next day" : "点「下一天」", en
-          ? "The next day starts only after everyone confirms; cats that were not rescued leave the game."
-          : "全员确认后才进入下一天；没被救走的猫会离开游戏。");
+          ? "The next day starts once everyone confirms."
+          : "全员确认后才进入下一天。");
       } else if (phase === "final_review" || phase === "game_over") {
         add("first", en ? "Tap Confirm" : "点「确认」", en
           ? "Final scoring starts once everyone has confirmed."
@@ -1901,25 +1898,25 @@
       const largest = Math.max(0, ...Object.values(now.families));
       if (largest > 0 && largest < 3) {
         tips.push(en
-          ? "Families only score with three or more touching cats of one colour, so place cats next to the same colour."
-          : "同色猫连成 3 只以上才有家族分，放置时优先贴着同色猫。");
+          ? "Place cats next to the same colour; a family needs 3."
+          : "贴着同色猫放，凑够 3 只才有家族分。");
       }
       if (now.rats >= 3) {
         tips.push(en
-          ? "There are still " + now.rats + " visible rats and each costs 1 point, so cover them when you can."
-          : "还有 " + now.rats + " 只老鼠可见，每只扣 1 分，放置时尽量盖住。");
+          ? now.rats + " rats are still visible, and each costs 1 point."
+          : "还有 " + now.rats + " 只老鼠没盖住，每只扣 1 分。");
       }
       const nearly = now.unfilled.filter((room) => room.missing <= 2);
       if (nearly.length) {
         const room = view.board.rooms[nearly[0].roomId];
         const roomName = en ? room.name : room.name_zh;
         tips.push(en
-          ? "“" + roomName + "” is only " + nearly[0].missing + " square(s) away from full, and a full room saves 5 points."
-          : "「" + roomName + "」只差 " + nearly[0].missing + " 格就填满，填满可以少扣 5 分。");
+          ? "“" + roomName + "” is " + nearly[0].missing + " square(s) from full, which saves 5 points."
+          : "「" + roomName + "」只差 " + nearly[0].missing + " 格填满，填满少扣 5 分。");
       }
       if (view.day < 5 && fish >= 15) {
         tips.push(en
-          ? "Hoarded fish go to waste: every 3–5 fish rescues one cat."
+          ? "Fish left over go to waste: every 3–5 fish rescues one cat."
           : "鱼留太多会浪费，每 3–5 条鱼就能救 1 只猫。");
       }
       return { now: now, items: items, tips: tips };
@@ -1933,15 +1930,12 @@
         ? "Day " + view.day + " of 5 · " + pickIn(PHASES[view.phase], language)
         : "第 " + view.day + " 天 / 共 5 天 · " + pickIn(PHASES[view.phase], language));
       lines.push(en
-        ? "You have 🐟 " + mine.fish + " and " + freeBaskets(mine) + " usable basket(s) (permanent " + (mine.permanent_baskets - mine.baskets_used) + "/" + mine.permanent_baskets + ")"
-        : "你有 🐟 " + mine.fish + "，可用篮子 " + freeBaskets(mine) + " 个（永久 " + (mine.permanent_baskets - mine.baskets_used) + "/" + mine.permanent_baskets + "）");
+        ? "You have 🐟 " + mine.fish + " and " + freeBaskets(mine) + " usable basket(s)"
+        : "你有 🐟 " + mine.fish + "，可用篮子 " + freeBaskets(mine) + " 个");
       const familyText = Object.keys(now.families).map((colour) => colourLabel(colour, language) + " " + now.families[colour]).join(en ? ", " : "、") || (en ? "no cats yet" : "还没有猫");
       lines.push(en
-        ? "On the boat: " + familyText + "; visible rats " + now.rats + "; unfilled rooms " + now.unfilled.length + "; rare treasures " + now.rare
-        : "船上：" + familyText + "；可见老鼠 " + now.rats + " 只；未填满房间 " + now.unfilled.length + " 个；稀有宝藏 " + now.rare + " 块");
-      lines.push(en
-        ? "Estimated " + now.total + " points from the current boat (families " + now.familyTotal + " + rare treasures " + 3 * now.rare + " − rats " + now.rats + " − rooms " + 5 * now.unfilled.length + ")"
-        : "按当前船面估算 " + now.total + " 分（家族 " + now.familyTotal + " + 稀有宝藏 " + 3 * now.rare + " − 老鼠 " + now.rats + " − 房间 " + 5 * now.unfilled.length + "）");
+        ? "On the boat: " + familyText + " · rats " + now.rats + " · unfilled rooms " + now.unfilled.length + " · rare treasures " + now.rare
+        : "船上：" + familyText + " · 老鼠 " + now.rats + " · 未填满房间 " + now.unfilled.length + " · 稀有宝藏 " + now.rare);
       return lines;
     }
 

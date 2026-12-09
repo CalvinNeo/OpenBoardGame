@@ -512,6 +512,9 @@
           bustDismissedId = notice.id;
           bustTimer = null;
           if (dialog.open) dialog.close();
+          // The server resolves the dialog on its own timeout but pushes no
+          // state, so ask for a fresh view to get the real actions back.
+          send({ type: "ack_bust" });
           render();
         }, 3000);
       }

@@ -1085,7 +1085,7 @@
     } else if (discards > 0 && view.deck_count > 0) {
       const dropIds = hintDropCards();
       const dropText = dropIds.length
-        ? (zh ? "：弃掉 " + dropIds.length + " 张（" + hintDropLabels(dropIds) + "）" : ": throw " + dropIds.length + " cards (" + hintDropLabels(dropIds) + ")")
+        ? (zh ? "：弃掉 " + dropIds.length + " 张（" + hintDropLabels(dropIds) + "）" : ": throw " + dropIds.length + " card" + (dropIds.length === 1 ? "" : "s") + " (" + hintDropLabels(dropIds) + ")")
         : "";
       const keepLabels = hintKeepLabels();
       list.push({

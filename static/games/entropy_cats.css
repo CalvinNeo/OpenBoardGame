@@ -202,8 +202,13 @@
   cursor: pointer;
 }
 
-.ec-cell.ec-cell-pair.ec-cell-picked {
-  border-color: var(--ec-pick);
+.ec-cell.ec-cell-pair-selected,
+.ec-cell.ec-cell-preview {
+  border: 2px solid var(--ec-pick);
+}
+
+.ec-cell.ec-cell-picked:not(.ec-cell-preview) {
+  background: #e4eefc;
 }
 
 .ec-cats {
@@ -364,9 +369,7 @@
 }
 
 .ec-half.ec-half-paw {
-  flex-direction: column;
   width: 17px;
-  gap: 1px;
   background: var(--ec-paw);
   border-color: #d9cfae;
 }
@@ -383,21 +386,7 @@
 }
 
 .ec-half .ec-paw {
-  font-size: 10px;
-}
-
-.ec-dir {
   font-size: 13px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.ec-dir.ec-dir-match {
-  color: var(--ec-ok);
-}
-
-.ec-dir.ec-dir-blocked {
-  color: #b3261e;
 }
 
 .ec-kitten {
@@ -617,10 +606,77 @@ button.ec-player {
   z-index: 4;
 }
 
-.ec-placement-choices {
-  max-height: 120px;
-  overflow-y: auto;
-  margin-bottom: 6px;
+.ec-placement-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding-block: 5px 1px;
+}
+
+.ec-placement-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ec-placement-instruction {
+  color: #625943;
+  font-size: 11px;
+  text-align: center;
+}
+
+.ec-placement-option {
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid #c8c1b2;
+  border-radius: 7px;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ec-placement-option[aria-pressed="true"] {
+  background: #edf4ff;
+  border-color: var(--ec-pick);
+  box-shadow: 0 0 0 1px var(--ec-pick);
+}
+
+.ec-placement-diagram {
+  --ec-cell: 33px;
+  display: grid;
+  grid-template-columns: repeat(2, var(--ec-cell));
+  gap: 2px;
+}
+
+.ec-placement-diagram.ec-placement-vertical {
+  grid-template-columns: var(--ec-cell);
+}
+
+.ec-placement-tile {
+  display: grid;
+  place-items: center;
+  height: var(--ec-cell);
+  border: 1px solid var(--ec-line);
+  border-radius: 3px;
+}
+
+.ec-placement-tile.ec-placement-origin {
+  box-shadow: inset 0 0 0 2px #82ade8;
+}
+
+.ec-preview-cats {
+  background: #fffdf6;
+}
+
+.ec-placement-tile.ec-preview-paws,
+.ec-cell.ec-preview-paws {
+  background: var(--ec-paw);
 }
 
 .ec-mask-panel {

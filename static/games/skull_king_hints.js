@@ -116,7 +116,7 @@
             const opponents = view.players.length - 1 + Number(Boolean(view.ghost));
             const estimate = estimateBid(view.hand, opponents);
             const best = Math.min(view.cards_dealt, Math.max(0, Math.round(estimate)));
-            model.summary = choose(`先叫墩：${view.hand.length} 张牌，${opponents} 个对手席位。叫准比叫高重要。`, `Bid first: ${view.hand.length} cards, ${opponents} other seats. Being exact matters more than bidding high.`);
+            model.summary = choose(`先叫墩：${view.hand.length} 张牌，${opponents} 个对手席位。叫准比叫高重要。`, `Bid first: ${view.hand.length} card${view.hand.length === 1 ? "" : "s"}, ${opponents} other seats. Being exact matters more than bidding high.`);
             const trumps = view.hand.filter(card => card.suit === "black").length;
             const characters = view.hand.filter(card => card.kind !== "number" && card.kind !== "escape").length;
             [best, best - 1, best + 1].filter(bid => bid >= 0 && bid <= view.cards_dealt).forEach(bid => add(
@@ -125,7 +125,7 @@
                     `这手牌大约能赢 ${estimate.toFixed(1)} 墩：海盗旗 (🏴‍☠️) ${trumps} 张，能争墩的角色牌 ${characters} 张。`,
                     `This hand should win about ${estimate.toFixed(1)} tricks: ${trumps} Trump (🏴‍☠️) cards and ${characters} trick-taking characters.`
                 ), choose(
-                    bid === 0 ? `叫 0 成功得 ${view.cards_dealt * 10} 分，误赢一墩就扣 ${view.cards_dealt * 10} 分。` : `叫准得 ${bid * 20} 分，每差一墩扣 10 分${bid < best ? "；这手牌偏保守，强牌可能躲不掉。" : bid > best ? "；这比手牌更有把握，需要多赢几墩。" : "。"}`,
+                    bid === 0 ? `叫 0 成功得 ${view.cards_dealt * 10} 分，误赢一墩就扣 ${view.cards_dealt * 10} 分。` : `叫准得 ${bid * 20} 分，每差一墩扣 10 分${bid < best ? "；这手牌偏保守，强牌可能躲不掉。" : bid > best ? "；这比手牌更激进，要多赢几墩。" : "。"}`,
                     bid === 0 ? `A zero bid pays ${view.cards_dealt * 10} if you win nothing and costs ${view.cards_dealt * 10} if you take a trick.` : `An exact bid pays ${bid * 20}, and each trick of error costs 10${bid < best ? "; this is the safer side, but strong cards can be hard to shed." : bid > best ? "; this is the bolder side and needs more winners." : "."}`
                 )], {type: "bid", bid}
             ));
@@ -175,7 +175,7 @@
                 need > 0 ? "You lead, so a stronger card seeks control." : "You lead, so a weaker card aims to duck."
             ) : choose(
                 `${winning ? "按当前牌面，这张牌会领先" : `按当前牌面，这张牌落后于 ${name(result.winner_id)}`}。${after ? `还有 ${after} 位没出牌。` : "你是最后一个，本墩没人再回应。"}`,
-                `${winning ? "This card leads the current table" : `This card currently loses to ${name(result.winner_id)}`}. ${after ? `${after} seats still have to play.` : "You play last; nobody can respond in this trick."}`
+                `${winning ? "This card leads the current table" : `This card currently loses to ${name(result.winner_id)}`}. ${after ? `${after} seat${after === 1 ? " still has" : "s still have"} to play.` : "You play last; nobody can respond in this trick."}`
             ));
             if (view.trick.length) reasons.push(choose(
                 need > 0 ? winning ? need >= view.hand.length ? "每一墩都要拿，用强牌保住领先。" : "用较小的领先牌拿下这一墩。" : "现在领先不了，先出弱牌。" : winning ? "这张会赢墩，只在没牌可躲时才出。" : "趁它还落后，先把强牌卸掉。",

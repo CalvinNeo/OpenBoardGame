@@ -107,3 +107,10 @@
 - 修改文件：`static/games/ace_of_spades.js`。`static/game_assets.js` 中 `ace_of_spades` 的 `scripts` 需要升级 `?v=`。
 - 验收：`node --check static/games/ace_of_spades.js` 通过；`node tmp/hint_check.cjs ace_of_spades 1` 42/42；另用临时 CDP 脚本确认真实开局后四段内容齐全、点条目按钮后对话框关闭并选中建议的牌。`tests/ace_of_spades.browser.cjs` 与 `tests/ace_of_spades.e2e.cjs` 用的 `.ace-of-spades-hint-dialog`、`.obg-help-body`、`[data-obg-help-lang]`、`.obg-help-close`、`[data-aos-hint-cards]` 选择器仍然有效，未改动；本机没有 Playwright，未运行这两个浏览器测试。
 - 未验证：后端 `tests/test_ace_of_spades.py` 未运行（纯前端改动）；实体设备与其他浏览器未实测。
+
+## Hint 文案精简（2026-12-09）
+
+- 按 `tmp/hint_concise_brief.md` 只改文案：每条建议＝一句"现在做什么"＋一句"为什么"。"现在可以做什么"不再复述规则，只留当前可做的动作和剩余子弹 / 装填；"当前局势"压到三行（敌人与首领条件、子弹 / 装填与每手所需伤害、最强一手），去掉牌堆与弃牌堆张数、击败奖励和"不用奖励最强只有…"。
+- 优先级文案去掉"平均每手""照这样打不赢"等长句和重复数字：弃牌建议把要弃的牌写进标题，原因只留"每手需要 N 伤害，现在最强只有 M"；说明行缩成一句。建议顺序、伤害与牌型数据、选中按钮和 HTML / CSS 结构都没有改。
+- 修改文件：`static/games/ace_of_spades.js`。`static/game_assets.js` 中 `ace_of_spades` 的 `scripts` 需要升级 `?v=`。
+- 验收：`node --check` 通过；`node tmp/hint_check.cjs ace_of_spades 1` 46/46。`tests/ace_of_spades.browser.cjs` 与 `tests/ace_of_spades.e2e.cjs` 的断言仍匹配（现在可以做什么 / 当前局势 / 优先级、轮到、Next Duel），本机没有 Playwright，未运行。

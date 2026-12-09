@@ -106,3 +106,10 @@
 - 修改文件：`static/games/castles_of_burgundy.js`、`static/games/castles_of_burgundy.html`、`static/castles_of_burgundy.css`、`tests/castles_of_burgundy_ui.browser.cjs`。`static/game_assets.js` 中 `castles_of_burgundy` 的 `scripts`、`styles`、`markup` 需要升级 `?v=`。
 - 验收：`node --check` 通过；`node --test tests/castles_of_burgundy_hints.cjs` 9/9；`node tmp/hint_check_local.cjs castles_of_burgundy 2` 42/42，并目视复核 1024px 截图（正文浅底深字、标题栏深色、Hint 标题可读）。官方 `tmp/hint_check.cjs` 对本游戏不可用（`static/index.html` 内联的 `entropyCatsHintBtn` 在 DOM 顺序上早于 `burgundyHintBtn`，脚本取到隐藏按钮后超时），临时副本只改了按钮选择。
 - 未验证：`tests/castles_of_burgundy_ui.browser.cjs` 已按共享对话框更新选择器（`dialog.obg-hint-dialog`、`.obg-help-body`、`[data-obg-help-lang]`、`.obg-help-close`），并把旧的"语言按钮悬停配色"断言换成 `aria-pressed` 断言，但本机没有 Playwright，未运行；后端测试未运行。
+
+## Hint 文案精简（2026-12-09）
+
+- 按 `tmp/hint_concise_brief.md` 只改文案：每条建议＝一句"现在做什么"＋一句"为什么"。`getBurgundyHints` 仍然计算全部理由并保持顺序，但新增 `cost` 字段，`hintMarkup` 每条只显示"主理由 + 骰子与工人费用"两条；优先级标签去掉序号，只留"优先考虑 / 其次考虑 / 备选行动"（First choice / Next choice / Alternative）。
+- 理由改成短句：去掉"这是后续放置的收益，不是拿取立即计分"这类长前缀、规则复述和"启发式 / 不保证全局最优"的说法，说明行改为"每类行动只显示一个较好的合法选择，不保证最优。"；即时奖励摘要改用板块名（城堡 / 船只 / 市政厅 / 仓库 / 木工坊 / 教堂 / 市场），不再显示内部 kind。排序、评分、行动和 HTML / CSS 结构都没有改。
+- 修改文件：`static/games/castles_of_burgundy_hints.js`、`static/games/castles_of_burgundy.js`（`hintMarkup`）、`tests/castles_of_burgundy_hints.cjs`（更新断言文案）。`static/game_assets.js` 中 `castles_of_burgundy` 的 `scripts`（`castles_of_burgundy_hints.js` 与 `castles_of_burgundy.js`）需要升级 `?v=`。
+- 验收：`node --check` 通过；`node tests/castles_of_burgundy_hints.cjs` 9/9；`node tmp/hint_check.cjs castles_of_burgundy 2` 46/46。`tests/castles_of_burgundy_ui.browser.cjs` 仍断言"优先考虑"和 Available now，本机没有 Playwright，未运行。

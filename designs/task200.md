@@ -142,3 +142,10 @@
 - `tests/machi_koro.browser.cjs` 真实 Chrome 回归通过。320/390/1024/1440px 检查 Hint 位置与标题同行、弹窗边界、长建议内部滚动、语言、焦点、Escape、遮罩、展开/滚动保留、实时刷新、切房/切游戏及不发送行动，并保留实际掷骰、购买确认/取消、轮末暂停、重连、Bot、Help/Explain、触摸滚动等原有验收。人工复核四档截图，无新增重叠、横向溢出或主板高度浪费；截图在忽略目录 `tmp/machi_koro/qa/`。
 - `tests.test_frontend_style_assets` 与 `tests.test_help_contract` 运行 16 项，结果 OK，包含两个其他游戏使用默认 Explain 属性的既有子项跳过。相关 JS 的 `node --check`、`node scripts/smoke_load.cjs machi_koro` 及 `git diff --check` 通过。
 - 本次所涉及 DEV_GUIDE 布局与交互验收通过，无新增 UI 例外。未实测实体 iOS/Android 和 Windows 字体，未运行全项目/游戏规则测试；本次为前端提示功能，不宣称跨平台真机或全仓库完全验收。测试夹具读取 Python 公共视图时产生既有系统 Python LibreSSL 警告，不影响测试结果。
+
+## 2026-12-09 Hint 措辞精简
+
+- 只改 `static/games/machi_koro_hints.js` 与 `static/games/machi_koro.js` 的提示文字，不改评分、排序、显示数据与 HTML/CSS 结构。
+- 每条建议改为「一个动作句 + 一句理由」：删除标题里的「优先级 N ·」前缀、估值数字（如 `估值约 0.45`）、`启发式 / estimate` 等内部说法，以及卡牌效果与规则复述。
+- 局势摘要压到三行：状态一句、💰/★/目标缺口一句、说明一句；原来结尾那条关于估值近似与手动操作的备注已删除。
+- 测试：`node tests/machi_koro_hints.cjs` 11 项通过，`node --check` 通过，`node tmp/hint_check.cjs machi_koro 2` 46/46 通过。`tests/machi_koro.browser.cjs` 的 Hint 选择器已在收尾时统一改为共享对话框（`dialog.obg-hint-dialog`、`.obg-help-body`、`[data-obg-help-lang]`、`.obg-help-close`），脚本本身未重跑（需要 Playwright）。

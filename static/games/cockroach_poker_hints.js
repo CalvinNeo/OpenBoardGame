@@ -175,9 +175,13 @@
           : probability > 0.6
             ? tr("牌数和习惯都偏向真话。", "The count and the history lean toward a true claim.")
             : tr("牌数和习惯都看不出明显偏向。", "The count and the history do not strongly favor either claim.");
-      const consequences = `${pressure(own, pending.claim)} — ${danger(own, pending.claim)}${dot} ${pressure(sender, pending.claim)} — ${danger(sender, pending.claim)}${dot}`
-        + (own.hand_count === 0 ? tr(" 你收任何牌都会空手发起下一轮而输。", " Taking any card would also make you open next with an empty hand and lose.") : "")
-        + (sender.hand_count === 0 ? tr(" 判断正确会让送牌人空手发起下一轮而输。", " A correct judgment would make the sender open next empty-handed and lose.") : "");
+      // Only the stakes that can decide the call are worth a sentence.
+      const stakes = [];
+      if (count(own, pending.claim) + 1 >= limit) stakes.push(tr("你再收一张" + label(pending.claim) + "就输。", "One more " + label(pending.claim) + " would lose for you."));
+      if (count(sender, pending.claim) + 1 >= limit) stakes.push(tr(name(sender.player_id) + " 再收一张" + label(pending.claim) + "就输。", "One more " + label(pending.claim) + " would lose for " + name(sender.player_id) + "."));
+      if (own.hand_count === 0) stakes.push(tr("你收任何牌都会空手发起下一轮而输。", "Taking any card would make you open next empty-handed and lose."));
+      if (sender.hand_count === 0) stakes.push(tr("判断正确会让送牌人空手发起下一轮而输。", "A correct judgment would make the sender open next empty-handed and lose."));
+      const consequences = stakes.join(" ");
       const caution = alternativeThreats.length
         ? tr(`如果声明是假的，${alternativeThreats.join("、")} 反而可能凑齐你的输牌。`, `If the claim is false, ${alternativeThreats.join(", ")} could instead complete your losing set.`)
         : "";
