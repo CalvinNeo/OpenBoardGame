@@ -20,7 +20,6 @@ LAYOUT = json.loads((_ASSETS / "layout.json").read_text(encoding="utf-8"))
 CITY_IDS = tuple(city["id"] for city in BOARD["cities"])
 CITIES = {city["id"]: city for city in BOARD["cities"]}
 COLORS = ("blue", "yellow", "black", "red")
-COLOR_CITIES = {color: tuple(city for city in CITY_IDS if CITIES[city]["color"] == color) for color in COLORS}
 _NEIGHBOR_SETS: Dict[str, set] = {city_id: set() for city_id in CITY_IDS}
 for _first, _second in BOARD["links"]:
     _NEIGHBOR_SETS[_first].add(_second)
@@ -132,15 +131,14 @@ def _finish(state: Dict, won: bool, reason: str) -> None:
 def _check_eradication(state: Dict, color: str) -> None:
     if not state["cures"][color] or state["eradicated"][color]:
         return
-    if any(state["cubes"][city] for city in COLOR_CITIES[color]):
+    if any(cubes.get(color, 0) for cubes in state["cubes"].values()):
         return
     state["eradicated"][color] = True
     _log(state, None, f"{_color_name(color)} disease is eradicated",
          f"{_color_name(color, True)}疾病已被根除")
 
 
-def _protected(state: Dict, city_id: str) -> bool:
-    color = CITIES[city_id]["color"]
+def _protected(state: Dict, city_id: str, color: str) -> bool:
     for player in state["players"].values():
         if player["role"] == "quarantine_specialist" and (
                 city_id == player["location"] or city_id in NEIGHBORS[player["location"]]):
@@ -150,22 +148,26 @@ def _protected(state: Dict, city_id: str) -> bool:
     return False
 
 
-def _place_cube(state: Dict, city_id: str, chain: set) -> None:
-    color = CITIES[city_id]["color"]
-    if state["eradicated"][color] or _protected(state, city_id):
+def _infection_cubes(state: Dict, city_id: str) -> int:
+    return state["cubes"][city_id].get(CITIES[city_id]["color"], 0)
+
+
+def _place_cube(state: Dict, city_id: str, color: str, chain: set) -> None:
+    if state["eradicated"][color] or _protected(state, city_id, color):
         return
-    if state["cubes"][city_id] >= 3:
+    cubes = state["cubes"][city_id]
+    if cubes.get(color, 0) >= 3:
         if city_id in chain:
             return
         chain.add(city_id)
         state["outbreaks"] += 1
-        _log(state, None, f"Outbreak in {_name(city_id)} ({state['outbreaks']}/{MAX_OUTBREAKS})",
-             f"{_name(city_id, True)}爆发（{state['outbreaks']}/{MAX_OUTBREAKS}）")
+        _log(state, None, f"{_color_name(color)} outbreak in {_name(city_id)} ({state['outbreaks']}/{MAX_OUTBREAKS})",
+             f"{_name(city_id, True)}爆发{_color_name(color, True)}疾病（{state['outbreaks']}/{MAX_OUTBREAKS}）")
         if state["outbreaks"] >= MAX_OUTBREAKS:
             _finish(state, False, "outbreaks")
             return
         for neighbor in NEIGHBORS[city_id]:
-            _place_cube(state, neighbor, chain)
+            _place_cube(state, neighbor, color, chain)
             if _over(state):
                 return
         return
@@ -175,24 +177,16 @@ def _place_cube(state: Dict, city_id: str, chain: set) -> None:
         _finish(state, False, "cubes")
         return
     state["supply"][color] -= 1
-    state["cubes"][city_id] += 1
+    cubes[color] = cubes.get(color, 0) + 1
 
 
 def _epidemic_infect(state: Dict, city_id: str) -> None:
     color = CITIES[city_id]["color"]
-    if state["eradicated"][color] or _protected(state, city_id):
-        return
-    existing = state["cubes"][city_id]
-    for _ in range(3 - existing):
-        if state["supply"][color] <= 0:
-            _log(state, None, f"No {_color_name(color)} cubes left in the supply",
-                 f"{_color_name(color, True)}方块供应耗尽")
-            _finish(state, False, "cubes")
+    chain = set()
+    for _ in range(3):
+        _place_cube(state, city_id, color, chain)
+        if _over(state) or chain:
             return
-        state["supply"][color] -= 1
-        state["cubes"][city_id] += 1
-    if existing > 0:
-        _place_cube(state, city_id, set())
 
 
 def _take_infection_card(state: Dict, bottom: bool) -> Optional[str]:
@@ -212,16 +206,15 @@ def _medic_passive(state: Dict) -> None:
         if player["role"] != "medic":
             continue
         city_id = player["location"]
-        color = CITIES[city_id]["color"]
-        if not state["cures"][color] or not state["cubes"][city_id]:
-            continue
-        amount = state["cubes"][city_id]
-        state["cubes"][city_id] = 0
-        state["supply"][color] += amount
-        player["stats"]["treated"] += amount
-        _log(state, player_id, f"Medic clears {amount} {_color_name(color)} cube(s) in {_name(city_id)}",
-             f"医务兵在{_name(city_id, True)}清除了 {amount} 个{_color_name(color, True)}方块")
-        _check_eradication(state, color)
+        for color in COLORS:
+            if not state["cures"][color] or color not in state["cubes"][city_id]:
+                continue
+            amount = state["cubes"][city_id].pop(color)
+            state["supply"][color] += amount
+            player["stats"]["treated"] += amount
+            _log(state, player_id, f"Medic clears {amount} {_color_name(color)} cube(s) in {_name(city_id)}",
+                 f"医务兵在{_name(city_id, True)}清除了 {amount} 个{_color_name(color, True)}方块")
+            _check_eradication(state, color)
 
 
 def _resolve_epidemic(state: Dict) -> None:
@@ -235,20 +228,11 @@ def _resolve_epidemic(state: Dict) -> None:
         if _over(state):
             return
         state["infection_discard"].append(city_id)
-        _log(state, None, f"Epidemic infects {_name(city_id)} with 3 cubes", f"瘟疫使{_name(city_id, True)}感染 3 个方块")
+        _log(state, None, f"Epidemic infection: {_name(city_id)}", f"瘟疫感染：{_name(city_id, True)}")
         state["turn_log"].append({"type": "epidemic", "city": city_id, "outbreaks": state["outbreaks"] - before})
     _shuffle(state, state["infection_discard"])
     state["infection_deck"].extend(state["infection_discard"])
     state["infection_discard"] = []
-    extra = _take_infection_card(state, bottom=True)
-    if extra:
-        before = state["outbreaks"]
-        state["infection_discard"].append(extra)
-        _place_cube(state, extra, set())
-        if _over(state):
-            return
-        _log(state, None, f"Intensify infects {_name(extra)}", f"加剧阶段感染{_name(extra, True)}")
-        state["turn_log"].append({"type": "infect", "city": extra, "outbreaks": state["outbreaks"] - before})
 
 
 def _infect_step(state: Dict) -> None:
@@ -264,7 +248,7 @@ def _infect_step(state: Dict) -> None:
                 break
             before = state["outbreaks"]
             state["infection_discard"].append(city_id)
-            _place_cube(state, city_id, set())
+            _place_cube(state, city_id, CITIES[city_id]["color"], set())
             if _over(state):
                 return
             _log(state, None, f"Infection: {_name(city_id)}", f"感染：{_name(city_id, True)}")
@@ -337,12 +321,8 @@ def _city_cards(player: Dict) -> List[str]:
 
 
 def _treat_options(state: Dict, player: Dict) -> Dict[str, int]:
-    city_id = player["location"]
-    color = CITIES[city_id]["color"]
-    if not state["cubes"][city_id]:
-        return {}
-    amount = state["cubes"][city_id] if state["cures"][color] or player["role"] == "medic" else 1
-    return {color: amount}
+    return {color: count if state["cures"][color] or player["role"] == "medic" else 1
+            for color, count in state["cubes"][player["location"]].items()}
 
 
 def _build_options(state: Dict, player: Dict) -> Optional[Dict]:
@@ -487,7 +467,7 @@ class PandemicGame:
         generator.shuffle(roles)
         state = {
             "game_id": "pandemic", "config": copy.deepcopy(config), "player_meta": copy.deepcopy(players),
-            "turn_order": order, "players": {}, "cubes": {city_id: 0 for city_id in CITY_IDS},
+            "turn_order": order, "players": {}, "cubes": {city_id: {} for city_id in CITY_IDS},
             "stations": [START_CITY], "cures": {color: False for color in COLORS},
             "eradicated": {color: False for color in COLORS}, "supply": {color: CUBE_SUPPLY for color in COLORS},
             "outbreaks": 0, "epidemics": 0, "player_deck": [], "player_discard": [],
@@ -506,8 +486,9 @@ class PandemicGame:
         for index in range(9):
             city_id = infection.pop()
             amount = 3 - index // 3
-            state["cubes"][city_id] = amount
-            state["supply"][CITIES[city_id]["color"]] -= amount
+            color = CITIES[city_id]["color"]
+            state["cubes"][city_id][color] = amount
+            state["supply"][color] -= amount
             state["infection_discard"].append(city_id)
         state["infection_deck"] = infection
         deck = list(CARD_IDS)
@@ -656,7 +637,9 @@ class PandemicGame:
             "actions_left": state["actions_left"], "outbreaks": state["outbreaks"], "epidemics": state["epidemics"],
             "infection_rate": _infection_rate(state), "infection_rate_track": list(INFECTION_RATE),
             "max_outbreaks": MAX_OUTBREAKS, "hand_limit": HAND_LIMIT, "quiet_night": state["quiet_night"],
-            "ops_flight_used": state["ops_flight_used"], "cubes": dict(state["cubes"]),
+            "ops_flight_used": state["ops_flight_used"],
+            "cubes": {city_id: sum(cubes.values()) for city_id, cubes in state["cubes"].items()},
+            "cubes_by_color": copy.deepcopy(state["cubes"]),
             "stations": list(state["stations"]), "station_supply": MAX_STATIONS - len(state["stations"]),
             "max_stations": MAX_STATIONS,
             "cures": dict(state["cures"]), "eradicated": dict(state["eradicated"]), "supply": dict(state["supply"]),
@@ -698,7 +681,7 @@ class PandemicGame:
         if pending and pending["type"] == "forecast":
             if pending["player"] != bot_id:
                 return None
-            cards = sorted(pending["cards"], key=lambda city: (state["cubes"][city], city))
+            cards = sorted(pending["cards"], key=lambda city: (_infection_cubes(state, city), city))
             return {"type": "event", "card": "forecast", "order": cards, "step": step}
         if "discard" in legal:
             return {"type": "discard", "cards": _bot_discards(state, bot_id), "step": step}
@@ -711,7 +694,14 @@ class PandemicGame:
         return {**_bot_turn_action(state, bot_id), "step": step}
 
     serialize = staticmethod(copy.deepcopy)
-    deserialize = staticmethod(copy.deepcopy)
+
+    @staticmethod
+    def deserialize(payload: Dict) -> Dict:
+        state = copy.deepcopy(payload)
+        for city_id, cubes in state["cubes"].items():
+            if isinstance(cubes, int):
+                state["cubes"][city_id] = {CITIES[city_id]["color"]: cubes} if cubes else {}
+        return state
 
 
 def _apply_turn_action(state: Dict, player_id: str, action: Dict) -> Optional[str]:
@@ -785,7 +775,11 @@ def _apply_turn_action(state: Dict, player_id: str, action: Dict) -> Optional[st
             return "There is no such disease in this city"
         amount = options[color]
         city_id = player["location"]
-        state["cubes"][city_id] -= amount
+        cubes = state["cubes"][city_id]
+        if cubes[color] == amount:
+            del cubes[color]
+        else:
+            cubes[color] -= amount
         state["supply"][color] += amount
         player["stats"]["treated"] += amount
         _log(state, player_id, f"Treats {amount} {_color_name(color)} cube(s) in {_name(city_id)}",
@@ -949,19 +943,16 @@ def _legal_details(state: Dict, viewer_id: str) -> Dict:
 
 
 # ------------------------------------------------------------------ bot helpers
+def _disease_threat(state: Dict, city_id: str, color: str) -> float:
+    count = state["cubes"][city_id][color]
+    in_discard = color == CITIES[city_id]["color"] and city_id in state["infection_discard"]
+    score = (0, 1.0, 14.0, 46.0)[count] if in_discard else (0, 0.3, 4.0, 40.0)[count]
+    return score * 0.35 if state["cures"][color] else score
+
+
 def _threats(state: Dict) -> Dict[str, float]:
-    discard = set(state["infection_discard"])
-    threats = {}
-    for city_id, cubes in state["cubes"].items():
-        if not cubes:
-            continue
-        value = {1: 0.3, 2: 4.0, 3: 40.0}[cubes]
-        if city_id in discard:
-            value = {1: 1.0, 2: 14.0, 3: 46.0}[cubes]
-        if state["cures"][CITIES[city_id]["color"]]:
-            value *= 0.35
-        threats[city_id] = value
-    return threats
+    return {city_id: max(_disease_threat(state, city_id, color) for color in cubes)
+            for city_id, cubes in state["cubes"].items() if cubes}
 
 
 def _focus_color(state: Dict) -> Optional[str]:
@@ -1037,10 +1028,10 @@ def _bot_event(state: Dict, bot_id: str) -> Optional[Dict]:
     if "one_quiet_night" in events and not state["quiet_night"] and (state["outbreaks"] >= 4 or state["epidemics"] >= 4):
         return {"type": "event", "card": "one_quiet_night"}
     if "resilient_population" in events and state["infection_discard"]:
-        worst = max(state["infection_discard"], key=lambda city: (state["cubes"][city], city))
-        if state["cubes"][worst] >= 2:
+        worst = max(state["infection_discard"], key=lambda city: (_infection_cubes(state, city), city))
+        if _infection_cubes(state, worst) >= 2:
             return {"type": "event", "card": "resilient_population", "infection_card": worst}
-    if "airlift" in events and hot and state["cubes"][hot[0]] >= 3:
+    if "airlift" in events and hot and max(state["cubes"][hot[0]].values()) >= 3:
         target = hot[0]
         medics = [pid for pid, other in state["players"].items() if other["role"] == "medic"]
         pawn = medics[0] if medics else bot_id
@@ -1061,7 +1052,7 @@ def _bot_event(state: Dict, bot_id: str) -> Optional[Dict]:
 def _with_station_source(state: Dict, action: Dict) -> Dict:
     if len(state["stations"]) < MAX_STATIONS:
         return action
-    source = min(state["stations"], key=lambda city: (state["cubes"][city], city))
+    source = min(state["stations"], key=lambda city: (sum(state["cubes"][city].values()), city))
     return {**action, "source": source}
 
 
@@ -1115,15 +1106,16 @@ def _bot_turn_action(state: Dict, bot_id: str) -> Dict:
                 return _bot_travel(state, bot_id, options, target, urgent=True)
     treat = _treat_options(state, player)
     threats = _threats(state)
-    if treat and (threats.get(location, 0) >= 8.0 or next(iter(treat)) in state["cures"]):
-        return {"type": "treat", "color": next(iter(treat))}
+    treat_color = max(treat, key=lambda color: (_disease_threat(state, location, color), color), default=None)
+    if treat_color and (threats.get(location, 0) >= 8.0 or state["cures"][treat_color]):
+        return {"type": "treat", "color": treat_color}
     weights = _bot_weights(state, bot_id)
     meeting = {plan["city"] for plan in plans if bot_id in (plan["giver"], plan["receiver"])}
     ranked = sorted(weights, key=lambda city: (-weights[city] / (DISTANCE[location][city] + 1), city))
     for target in ranked:
         if target == location:
-            if treat:
-                return {"type": "treat", "color": next(iter(treat))}
+            if treat_color:
+                return {"type": "treat", "color": treat_color}
             continue
         return _bot_travel(state, bot_id, options, target, urgent=target in meeting)
     return {"type": "end_turn"}
@@ -1217,7 +1209,7 @@ def _hint_notes(state: Dict) -> List[Dict[str, str]]:
     if eta is not None:
         notes.append(_t(f"下一张瘟疫牌最迟约 {eta} 个回合后出现。",
                         f"The next Epidemic card is due within about {eta} turn(s)."))
-    hot = [city for city in state["infection_discard"] if state["cubes"][city] >= 2]
+    hot = [city for city in state["infection_discard"] if _infection_cubes(state, city) >= 2]
     if hot:
         notes.append(_t("瘟疫后会重新感染：" + "、".join(_name(city, True) for city in hot[:4]) + "。",
                         "These return after the next epidemic: " + ", ".join(_name(city) for city in hot[:4]) + "."))
@@ -1237,22 +1229,22 @@ def _rank(items: List[Dict]) -> List[Dict]:
     return ranked
 
 
-def _threat_reason(state: Dict, city_id: str) -> Dict[str, str]:
-    cubes = state["cubes"][city_id]
-    color = CITIES[city_id]["color"]
-    in_discard = city_id in state["infection_discard"]
+def _threat_reason(state: Dict, city_id: str, color: str) -> Dict[str, str]:
+    cubes = state["cubes"][city_id][color]
+    label, label_zh = _color_name(color), _color_name(color, True)
+    in_discard = color == CITIES[city_id]["color"] and city_id in state["infection_discard"]
     if cubes >= 3:
-        zh = f"{_name(city_id, True)}已有 3 个方块，再感染就爆发。"
-        en = f"{_name(city_id)} has 3 cubes, so one more infection outbreaks."
+        zh = f"{_name(city_id, True)}已有 3 个{label_zh}方块，再加一个同色方块就会爆发。"
+        en = f"{_name(city_id)} has 3 {label} cubes. Adding another of that color causes an outbreak."
     elif in_discard and cubes >= 2:
-        zh = f"{_name(city_id, True)}有 {cubes} 个方块，瘟疫后会重新感染。"
-        en = f"{_name(city_id)} has {cubes} cubes and returns after the next epidemic."
+        zh = f"{_name(city_id, True)}有 {cubes} 个{label_zh}方块，感染牌会在下次瘟疫后回到牌堆。"
+        en = f"{_name(city_id)} has {cubes} {label} cubes and its card returns after the next epidemic."
     elif state["cures"][color]:
         zh = f"{_color_name(color, True)}已治愈，治疗一次就能清空。"
         en = f"{_color_name(color)} is cured, so one Treat clears it."
     else:
-        zh = f"{_name(city_id, True)}只有 {cubes} 个方块，暂时不会爆发。"
-        en = f"{_name(city_id)} has only {cubes} cubes and cannot outbreak yet."
+        zh = f"{_name(city_id, True)}有 {cubes} 个{label_zh}方块。"
+        en = f"{_name(city_id)} has {cubes} {label} cube(s)."
     return _t(zh, en)
 
 
@@ -1287,8 +1279,8 @@ def _hint_event_items(state: Dict, player_id: str) -> List[Dict]:
                                 target="event", action={"type": "event", "card": "one_quiet_night"}))
     if "resilient_population" in events:
         if state["infection_discard"]:
-            worst = max(state["infection_discard"], key=lambda city: (state["cubes"][city], city))
-            cubes = state["cubes"][worst]
+            worst = max(state["infection_discard"], key=lambda city: (_infection_cubes(state, city), city))
+            cubes = _infection_cubes(state, worst)
             if cubes >= 2:
                 items.append(_hint_item(18.0 + 6.0 * cubes,
                                         _t(f"打出韧性人群，把{_name(worst, True)}移出游戏", f"Play Resilient Population and remove {_name(worst)} from the game"),
@@ -1301,11 +1293,11 @@ def _hint_event_items(state: Dict, player_id: str) -> List[Dict]:
     if "airlift" in events:
         medics = [pid for pid, other in state["players"].items() if other["role"] == "medic"]
         pawn = medics[0] if medics else player_id
-        target_city = next((city for city in hot if state["cubes"][city] >= 3), None)
+        target_city = next((city for city in hot if max(state["cubes"][city].values()) >= 3), None)
         steps = DISTANCE[state["players"][pawn]["location"]][target_city] if target_city else 0
         if target_city and steps >= 3:
             items.append(_hint_item(24.0, _t(f"打出空运，把{_player_name(state, pawn)}送到{_name(target_city, True)}", f"Play Airlift to send {_player_name(state, pawn)} to {_name(target_city)}"),
-                                    _t(f"{_name(target_city, True)}有 3 个方块，而{_player_name(state, pawn)}离它 {steps} 步。", f"{_name(target_city)} has 3 cubes and {_player_name(state, pawn)} is {steps} moves away."),
+                                    _t(f"{_name(target_city, True)}有 3 个同色方块，而{_player_name(state, pawn)}离它 {steps} 步。", f"{_name(target_city)} has 3 cubes of one color and {_player_name(state, pawn)} is {steps} moves away."),
                                     city=target_city, target="event", action={"type": "event", "card": "airlift", "pawn": pawn, "city": target_city}))
         else:
             items.append(_hint_item(4.0, _t("空运可以先留着", "Hold Airlift for now"),
@@ -1370,15 +1362,15 @@ def _hint_actions(state: Dict, player_id: str) -> List[Dict]:
                                        f"You already hold {counts[color]} {_color_name(color)} cards, and the nearest station is {steps} move(s) away."),
                                     city=nearest, target="city"))
     for color, amount in _treat_options(state, player).items():
-        cubes = state["cubes"][location]
+        cubes = state["cubes"][location][color]
         score = {1: 0.6, 2: 8.0, 3: 80.0}[cubes]
-        if location in state["infection_discard"]:
+        if color == CITIES[location]["color"] and location in state["infection_discard"]:
             score = {1: 1.0, 2: 28.0, 3: 92.0}[cubes]
         if state["cures"][color]:
             score = max(score, 14.0)
-        reason = _threat_reason(state, location)
-        if player["role"] == "medic" and cubes > 1:
-            reason = _t("医务兵一次就能清空这里的方块。", "As the Medic you clear these cubes in one Treat.")
+        reason = _threat_reason(state, location, color)
+        if player["role"] == "medic" and amount > 1:
+            reason = _t("医务兵一次就能清空这一颜色的方块。", "As the Medic you clear all cubes of this color in one Treat.")
         items.append(_hint_item(score, _t(f"在{_name(location, True)}治疗{_color_name(color, True)}", f"Treat {_color_name(color)} in {_name(location)}"),
                                 reason, city=location, target="city", action={"type": "treat", "color": color}))
     for option in _share_options(state, player_id):
@@ -1429,7 +1421,8 @@ def _hint_actions(state: Dict, player_id: str) -> List[Dict]:
     for city_id in far:
         steps = DISTANCE[location][city_id]
         next_step = _move_label(_bot_travel(state, player_id, options, city_id))
-        reason = _threat_reason(state, city_id)
+        color = max(state["cubes"][city_id], key=lambda disease: (_disease_threat(state, city_id, disease), disease))
+        reason = _threat_reason(state, city_id, color)
         items.append(_hint_item(threats[city_id] / (steps + 1),
                                 _t(f"前往{_name(city_id, True)}处理方块", f"Go to {_name(city_id)} and treat its cubes"),
                                 reason,
@@ -1473,13 +1466,13 @@ def _hint(state: Dict, viewer_id: str) -> Dict:
     if pending and pending["type"] == "forecast":
         if pending["player"] != viewer_id:
             return {"kind": "waiting", "headline": _t(f"{_player_name(state, pending['player'])}正在排列预测。", f"{_player_name(state, pending['player'])} is arranging Forecast."), "items": [], "team": [], "notes": notes}
-        ordered = sorted(pending["cards"], key=lambda city: (state["cubes"][city], city))
+        ordered = sorted(pending["cards"], key=lambda city: (_infection_cubes(state, city), city))
         items = [_hint_item(10.0, _t(f"把{_name(city, True)}排在前面", f"Put {_name(city)} near the top"),
-                            _t(f"它只有 {state['cubes'][city]} 个方块，先被翻出也安全。", f"It has only {state['cubes'][city]} cube(s), so drawing it early is safe."), city=city, target="city")
+                            _t(f"这张牌的颜色在该城市有 {_infection_cubes(state, city)} 个方块。", f"This city has {_infection_cubes(state, city)} cube(s) matching its card."), city=city, target="city")
                  for city in ordered[:2]]
         items += [_hint_item(20.0, _t(f"把{_name(city, True)}排到后面", f"Move {_name(city)} to the bottom"),
-                             _t(f"它有 {state['cubes'][city]} 个方块，越晚翻出越好。", f"It has {state['cubes'][city]} cubes, so the later it comes up the better."), city=city, target="city")
-                  for city in reversed(ordered[-2:]) if state["cubes"][city] >= 2]
+                             _t(f"这张牌的颜色在该城市有 {_infection_cubes(state, city)} 个方块，越晚翻出越好。", f"This city has {_infection_cubes(state, city)} cubes matching its card, so move it later."), city=city, target="city")
+                  for city in reversed(ordered[-2:]) if _infection_cubes(state, city) >= 2]
         return {"kind": "pending", "headline": _t("请排列预测揭示的感染牌，方块多的排后面。", "Arrange the revealed infection cards and put the dangerous ones last."), "items": _rank(items), "team": [], "notes": notes}
     if phase == "discard":
         if pending["player"] != viewer_id:

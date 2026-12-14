@@ -65,8 +65,8 @@
         en: "<p>Tap a city on the map to see the actions available there. Movement actions are driving or ferrying to a connected city, a Direct Flight(✈️) that discards the destination card, a Charter Flight(🛫) that discards the card of your current city to fly anywhere, and a Shuttle Flight between two research stations.</p><p>Other actions are Treat Disease(🧪) to remove 1 cube, or all cubes of that color once the disease is cured. Build a Research Station by discarding the card of your current city. Share Knowledge(🤝) exchanges a City card with a teammate in the same city. Discover a Cure by discarding 5 same-color City cards at a research station.</p><p>The rules ask you to use all 4 actions. This implementation lets you press End Turn to give up the remaining actions. The Dispatcher may also move other players' pawns.</p>"
       } },
       { id: "infection", label: { zh: "感染与瘟疫", en: "Infection" }, html: {
-        zh: "<p>感染阶段按感染率翻牌，每张牌在城市里放 1 个同色方块。城市已有 3 个方块时再次感染就发生爆发(☣)：爆发计数加 1，并向所有相连城市各放 1 个方块，可能连锁。爆发计数到 8 即失败。</p><p>抽到瘟疫牌时依次执行三步。感染率前进一格。从感染牌堆底抽 1 张牌，在该城市放满 3 个方块，若该城市已有方块则补足到 3 个并立刻爆发。把感染弃牌堆洗好后放回牌堆顶，再从牌堆底抽 1 张牌感染，这就是加剧。</p><p>感染弃牌堆里的城市会在下次瘟疫后重新出现，值得优先处理。感染牌堆抽空时，弃牌堆会被洗成新牌堆。某种疾病被治愈且版图上没有该颜色方块时即被根除，之后该颜色的感染牌不再放方块。</p>",
-        en: "<p>During the infection step you flip as many cards as the infection rate and place 1 cube of the city's color. A city that already has 3 cubes outbreaks(☣) instead: the outbreak marker advances and every connected city receives 1 cube, which can chain. The eighth outbreak loses the game.</p><p>An Epidemic card has three steps. The infection rate advances. The bottom card of the Infection Deck is drawn and that city receives 3 cubes, or just enough to reach 3 followed by an outbreak if it already had cubes. The Infection Discard Pile is shuffled back on top of the deck, and then 1 card from the bottom is drawn and infected, which is Intensify.</p><p>Cities in the Infection Discard Pile will return after the next epidemic, so treat them early. If the Infection Deck runs out, the discard pile is reshuffled into a new deck. A cured disease with no cubes left on the board is eradicated, and its infection cards then place nothing.</p>"
+        zh: "<p>感染阶段按感染率翻牌，每张牌在城市里放 1 个该牌颜色的方块。已有 3 个同色方块时再次放置该色就发生爆发(☣)：爆发计数加 1，所有相连城市各放 1 个爆发颜色的方块，可能跨城连锁。一座城市可以同时有不同颜色的方块。爆发计数到 8 即失败。</p><p>抽到瘟疫牌时，感染率前进一格。然后从感染牌堆底抽 1 张牌，在该城市尝试放 3 个该牌颜色的方块；已有同色方块则补足到 3 个并爆发。最后把感染弃牌堆洗好放回牌堆顶（加剧），不再抽牌。</p><p>感染弃牌堆里的城市会在下次瘟疫后重新出现，值得优先处理。感染牌堆抽空时，弃牌堆会被洗成新牌堆。某种疾病被治愈且全地图没有该颜色方块时即被根除，之后该颜色的感染牌不再放方块。</p>",
+        en: "<p>During the infection step, flip as many cards as the infection rate and place 1 cube matching each card's color. Trying to add a fourth cube of one color causes an outbreak (☣) instead. Each connected city receives one cube of the outbreak color, which can cause a chain reaction. A city may have several colors at once. The eighth outbreak loses the game.</p><p>An Epidemic advances the infection rate, then draws the bottom infection card and tries to add 3 cubes matching that card's color. If any are already present, fill to 3 and outbreak. Finally, Intensify shuffles the infection discard pile onto the top of the deck without drawing another card.</p><p>Cities in the Infection Discard Pile will return after the next epidemic, so treat them early. If the Infection Deck runs out, the discard pile is reshuffled into a new deck. A cured disease with no cubes of its color anywhere on the board is eradicated, and its infection cards then place nothing.</p>"
       } },
       { id: "roles", label: { zh: "角色", en: "Roles" }, html: { zh: rolesHelp(true) + "<p>角色由系统随机分配，每局每人一个。</p>", en: rolesHelp(false) + "<p>Roles are assigned at random, one per player.</p>" } },
       { id: "events", label: { zh: "事件牌", en: "Events" }, html: { zh: eventsHelp(true), en: eventsHelp(false) } },
@@ -106,7 +106,7 @@
     move_charter: { zh: "包机：弃掉所在城市的城市牌，飞到任意城市，花费 1 个行动。", en: "Charter Flight: discard the City card of your current city and fly to any city for 1 action." },
     move_join: { zh: "调度员专属：把任意棋子移动到有其他棋子的城市，花费 1 个行动。", en: "Dispatcher only: move any pawn to a city that contains another pawn for 1 action." },
     move_ops: { zh: "运营专家专属：每回合一次，在研究站弃掉任意一张城市牌，飞到任意城市。", en: "Operations Expert only: once per turn, discard any City card at a research station to fly to any city." },
-    treat: { zh: "治疗疾病：移除所在城市的方块。括号里是这次会移除的数量。", en: "Treat Disease: remove cubes from your city. The number in brackets is how many this removes." },
+    treat: { zh: "治疗疾病：移除所在城市所选颜色的方块。括号里是这次移除的数量。", en: "Treat Disease: remove cubes of the chosen color from your city. The number in brackets is how many this removes." },
     build: { zh: "建造研究站(🏥)：弃掉所在城市的城市牌，花费 1 个行动，运营专家不用弃牌。研究站用于研发解药和穿梭航班。6 座都用完时，这里会让你选择从哪座城市搬过来。", en: "Build a Research Station(🏥): discard the City card of your current city for 1 action, or nothing as the Operations Expert. Stations are needed to discover cures and to take Shuttle Flights. When all 6 are placed, this asks which city to move one from." },
     station: { zh: "研究站(🏥)。只有站在研究站上才能研发解药，任意两座研究站之间可以乘穿梭航班，花费 1 个行动。建造要弃掉所在城市的城市牌，运营专家不用弃牌。最多同时有 6 座，全部用完后再建站要搬一座过来。", en: "A research station(🏥). Cures can only be discovered while standing on a station, and any two stations are joined by a Shuttle Flight for 1 action. Building one discards the City card of your current city, except for the Operations Expert. At most 6 stations exist, so once all are placed a new one means moving an existing station." },
     stations: { zh: "版图上已放置的研究站(🏥)数量，上限 6 座。全部用完后再建站，要从版图上搬一座过来。", en: "Research stations(🏥) placed on the board, out of 6. Once all are placed, building another means moving an existing one." },
@@ -323,10 +323,13 @@
         pieces.append(group);
       }
       for (const city of WORLD.cities) {
-        const count = view.cubes[city.id] || 0;
-        for (let index = 0; index < count; index += 1) {
-          pieces.append(svgEl("rect", { class: "pd-cube", x: city.x + 8 + index * 6.2, y: city.y - 13, width: 5.4, height: 5.4, rx: 1, fill: hex(city.color) }));
-        }
+        const stacks = cityCubeStacks(city.id);
+        stacks.forEach(([color, count], row) => {
+          for (let index = 0; index < count; index += 1) {
+            pieces.append(svgEl("rect", { class: "pd-cube", "data-pd-cube-city": city.id, "data-pd-cube-color": color,
+              x: city.x + 8 + index * 6.2, y: city.y - 13 - row * 6.2, width: 5.4, height: 5.4, rx: 1, fill: hex(color) }));
+          }
+        });
       }
       const byCity = {};
       view.players.forEach((player) => { (byCity[player.location] = byCity[player.location] || []).push(player); });
@@ -363,6 +366,15 @@
     }
 
     // ------------------------------------------------------------------ city menu
+    function cityCubeStacks(cityId) {
+      const cubes = view.cubes_by_color?.[cityId] ?? { [CITY[cityId].color]: view.cubes?.[cityId] || 0 };
+      return COLORS.filter((color) => cubes[color]).map((color) => [color, cubes[color]]);
+    }
+
+    function infectionCubes(cityId) {
+      return cityCubeStacks(cityId).find(([color]) => color === CITY[cityId].color)?.[1] || 0;
+    }
+
     function cityActions(cityId) {
       const actions = [];
       const player = me();
@@ -429,12 +441,13 @@
       menuActions.clear();
       if (!view || !selectedCity || !CITY[selectedCity]) { menu.classList.add("hidden"); menu.innerHTML = ""; return; }
       const city = CITY[selectedCity];
-      const cubes = view.cubes[selectedCity] || 0;
+      const cubes = cityCubeStacks(selectedCity).map(([color, amount]) =>
+        "<span aria-label=\"" + esc(colorName(color)) + "\" class=\"pd-swatch\" style=\"background:" + hex(color) + "\"></span> ×" + amount).join(" · ");
       const here = view.players.filter((player) => player.location === selectedCity);
       const actions = cityActions(selectedCity);
       let html = "<div class=\"pd-menu-head\"><span class=\"pd-swatch\" style=\"background:" + hex(city.color) + "\"></span><strong>" + esc(cityName(selectedCity)) + "</strong><small>" + esc(cityOther(selectedCity)) + "</small>"
         + "<span class=\"pd-menu-tools\"><button type=\"button\" data-pd-pin aria-pressed=\"" + menuPinned + "\" aria-label=\"Pin menu\" title=\"Pin\">📌</button><button type=\"button\" data-pd-close aria-label=\"Close menu\" title=\"Close\">×</button></span></div>";
-      html += "<div class=\"pd-menu-info\">" + (cubes ? "<span class=\"pd-swatch\" style=\"background:" + hex(city.color) + "\"></span> ×" + cubes : (lang === "en" ? "No cubes" : "无方块"))
+      html += "<div class=\"pd-menu-info\">" + (cubes || (lang === "en" ? "No cubes" : "无方块"))
         + (view.stations.includes(selectedCity) ? " · <span data-pd-explain=\"station\">🏥</span>" : "") + (here.length ? " · " + here.map((player) => esc(player.name)).join(", ") : "") + "</div>";
       actions.forEach((action, index) => {
         menuActions.set(String(index), action);
@@ -543,14 +556,14 @@
       const text = "<p>" + esc(lang === "en" ? info.text : info.text_zh) + "</p>";
       if (card === "forecast") {
         body.innerHTML = text + "<div class=\"pd-event-list\">" + eventDraft.order.map((cityId, index) => (
-          "<div class=\"pd-event-row\"><span class=\"pd-swatch\" style=\"background:" + hex(CITY[cityId].color) + "\"></span><span class=\"pd-grow\">" + esc(cityName(cityId)) + " <small>" + (view.cubes[cityId] || 0) + " cubes</small></span>"
+          "<div class=\"pd-event-row\"><span class=\"pd-swatch\" style=\"background:" + hex(CITY[cityId].color) + "\"></span><span class=\"pd-grow\">" + esc(cityName(cityId)) + " <small>" + infectionCubes(cityId) + " × " + esc(colorName(CITY[cityId].color)) + "</small></span>"
           + "<button type=\"button\" data-pd-event=\"up\" data-index=\"" + index + "\" aria-label=\"Move up\"" + (index === 0 ? " disabled" : "") + ">↑</button>"
           + "<button type=\"button\" data-pd-event=\"down\" data-index=\"" + index + "\" aria-label=\"Move down\"" + (index === eventDraft.order.length - 1 ? " disabled" : "") + ">↓</button></div>"
         )).join("") + "</div><p class=\"pd-muted\">" + (lang === "en" ? "The top card is flipped first." : "最上面的牌最先被翻开。") + "</p>";
         actions.innerHTML = "<span class=\"pd-spacer\"></span><button type=\"button\" class=\"pd-primary\" data-pd-event=\"play\" data-pd-explain=\"event_forecast\">" + (lang === "en" ? "Play" : "打出") + "</button>";
       } else if (card === "resilient_population") {
         const rows = view.infection_discard.map((cityId) => (
-          "<button type=\"button\" class=\"pd-event-row" + (eventDraft.infection === cityId ? " pd-picked" : "") + "\" data-pd-event=\"infection\" data-city=\"" + esc(cityId) + "\"><span class=\"pd-swatch\" style=\"background:" + hex(CITY[cityId].color) + "\"></span><span class=\"pd-grow\">" + esc(cityName(cityId)) + "</span><small>" + (view.cubes[cityId] || 0) + " cubes</small></button>"
+          "<button type=\"button\" class=\"pd-event-row" + (eventDraft.infection === cityId ? " pd-picked" : "") + "\" data-pd-event=\"infection\" data-city=\"" + esc(cityId) + "\"><span class=\"pd-swatch\" style=\"background:" + hex(CITY[cityId].color) + "\"></span><span class=\"pd-grow\">" + esc(cityName(cityId)) + "</span><small>" + infectionCubes(cityId) + " × " + esc(colorName(CITY[cityId].color)) + "</small></button>"
         )).join("");
         body.innerHTML = text + "<div class=\"pd-event-list\">" + (rows || "<p class=\"pd-muted\">The infection discard pile is empty.</p>") + "</div>";
         actions.innerHTML = "<span class=\"pd-spacer\"></span><button type=\"button\" class=\"pd-primary\" data-pd-event=\"play\" data-pd-explain=\"event_play\"" + (eventDraft.infection ? "" : " disabled") + ">" + (lang === "en" ? "Play" : "打出") + "</button>";

@@ -310,6 +310,13 @@
   white-space: nowrap;
 }
 
+.ec-reserve-note {
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #625943;
+}
+
 .ec-hand-group {
   display: flex;
   flex-wrap: wrap;
@@ -369,7 +376,9 @@
 }
 
 .ec-half.ec-half-paw {
+  flex-direction: column;
   width: 17px;
+  gap: 1px;
   background: var(--ec-paw);
   border-color: #d9cfae;
 }
@@ -386,7 +395,14 @@
 }
 
 .ec-half .ec-paw {
-  font-size: 13px;
+  font-size: 10px;
+}
+
+.ec-dir {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: #43391f;
 }
 
 .ec-kitten {

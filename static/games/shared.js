@@ -98,6 +98,8 @@ function emitRoomStart() {
   } else if (currentGameType === "gold_rush") {
     const mode = goldRushModeSelect ? goldRushModeSelect.value || "hand" : "hand";
     payload.config = { mode };
+  } else if (currentGameType === "azul_sintra") {
+    payload.config = { board_side: azulSintraSideSelect && azulSintraSideSelect.value === "B" ? "B" : "A" };
   } else if (currentGameType === "challengers" && typeof getChallengersConfig === "function") {
     payload.config = getChallengersConfig();
   } else if (currentGameType === "take_time") {
@@ -395,6 +397,7 @@ function renderRoomState(state) {
     }
     if (typeof clearCarcassonneState === "function") clearCarcassonneState();
     if (typeof clearAzulState === "function") clearAzulState();
+    if (typeof window.clearAzulSintraState === "function") window.clearAzulSintraState();
     if (typeof clearHalliState === "function") clearHalliState();
     if (typeof clearGoldRushState === "function") clearGoldRushState();
     if (typeof clearIncanGoldState === "function") clearIncanGoldState();
@@ -447,6 +450,7 @@ function renderRoomState(state) {
   if (typeof updateAidixitDeckRow === "function") updateAidixitDeckRow();
   if (typeof updateHalliConfigRow === "function") updateHalliConfigRow();
   updateGoldRushConfigRow();
+  if (typeof updateAzulSintraConfigRow === "function") updateAzulSintraConfigRow();
   updateBombBustersConfigRow();
   if (typeof updateTakeTimeConfigRow === "function") updateTakeTimeConfigRow();
   if (typeof updateEternalDecksConfigRow === "function") updateEternalDecksConfigRow();

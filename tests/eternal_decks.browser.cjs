@@ -115,7 +115,7 @@ async function sent(page) { return page.evaluate(() => eternalDecksActions); }
         const desktop = await browser.newPage({viewport: {width: 1280, height: 900}});
         desktop.on('pageerror', error => errors.push(error.message));
         await prepare(desktop);
-        for (const width of [320, 360, 393, 760, 768, 1280]) {
+        for (const width of [320, 360, 390, 393, 760, 768, 1024, 1280, 1440]) {
             await desktop.setViewportSize({width, height: 852});
             for (const key of Object.keys(views)) {
                 await render(desktop, key);
@@ -126,7 +126,7 @@ async function sent(page) { return page.evaluate(() => eternalDecksActions); }
                 }
             }
         }
-        console.log('PASS responsive layouts: 6 widths × 11 phases/fixtures, dock open and closed');
+        console.log('PASS responsive layouts: 9 widths × 11 phases/fixtures, dock open and closed');
 
         const mobile = await browser.newPage({viewport: {width: 393, height: 852}, isMobile: true, hasTouch: true});
         mobile.on('pageerror', error => errors.push(error.message));
@@ -213,6 +213,11 @@ async function sent(page) { return page.evaluate(() => eternalDecksActions); }
         await mobile.setViewportSize({width: 393, height: 852});
         console.log('PASS destination-first play, illegal cards, rotation, discs/return/out-of-turn, give, jewels, river and ability');
 
+        await render(mobile, 'camp_choice');
+        assert.match(await mobile.locator('.eternal-decks-action-box').textContent(), /这一圈余下位置使用营地规则/);
+        await action(mobile, 'camp').filter({hasText: 'Row 2'}).tap();
+        assert.deepEqual(await sent(mobile), [{type: 'camp', row: 1}]);
+
         await render(mobile);
         await mobile.locator('[data-ed-action="eternal"][data-eternal="C1"]').tap();
         const tip = mobile.locator('#eternalDecksDialog .eternal-decks-toast');
@@ -241,19 +246,29 @@ async function sent(page) { return page.evaluate(() => eternalDecksActions); }
         await desktop.screenshot({path: `${output}/desktop-card-tip.png`});
         await desktop.keyboard.press('Escape');
         await desktop.locator('#eternalDecksHelpBtn').click();
-        assert.match(await desktop.locator('#eternalDecksDialogBody').textContent(), /Communication discs/);
+        const help = desktop.locator('dialog[data-obg-help-game="eternal_decks"]');
+        await help.locator('[data-obg-help-lang="en"]').click();
+        await help.getByRole('tab', {name: 'Table talk and discs'}).click();
+        assert.match(await help.locator('.obg-help-body').textContent(), /communication discs/);
+        await help.getByRole('tab', {name: 'Eternals and revival'}).click();
+        assert.match(await help.locator('.obg-help-body').textContent(), /current lap, then that row returns to its original field/);
+        await help.locator('[data-obg-help-lang="zh"]').click();
+        assert.match(await help.locator('.obg-help-body').textContent(), /本圈余下位置使用营地.*清行后恢复原场地/);
         await desktop.keyboard.press('Escape');
+        assert.equal(await help.isVisible(), false);
         await space(desktop, 0).click();
         await desktop.locator('#eternalDecksExplainBtn').click();
         const disabled = desktop.locator('[data-mode="play"]');
         const box = await disabled.boundingBox();
         await desktop.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-        assert.equal(await desktop.locator('#eternalDecksDialog').isVisible(), true);
+        const explain = desktop.locator('dialog.obg-explain-dialog[open]');
+        await explain.waitFor({state: 'visible'});
+        assert.match(await explain.locator('.obg-explain-text').textContent(), /点格子可以选出牌或者放交流圆片/);
         assert.equal((await sent(desktop)).length, 0);
         await desktop.keyboard.press('Escape');
         await desktop.keyboard.press('Escape');
         await desktop.screenshot({path: `${output}/desktop-board.png`});
-        console.log('PASS modal card descriptions, latest-tap tooltip replacement, 3-second dismissal, desktop hover, Help and disabled Explain');
+        console.log('PASS card tooltips, CAMP choice, bilingual Help and disabled Explain');
         assert.deepEqual(errors, [], 'Browser JavaScript errors');
     } finally {
         await browser.close();

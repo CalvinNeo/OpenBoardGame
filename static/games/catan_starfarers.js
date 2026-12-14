@@ -47,6 +47,10 @@
   let pending = false;
   let pendingTimer = null;
   let selectedShipId = null;
+  let buildShipKind = null;
+  let launchNodeId = null;
+  let mapWidth = 0;
+  let planetTipTimer = null;
   let explainMode = false;
   let suppressClickUntil = 0;
   let preferredLanguage = "en";
@@ -74,6 +78,8 @@
   const statusEl = document.getElementById("catanStarfarersStatus");
   const playersEl = document.getElementById("catanStarfarersPlayers");
   const mapEl = document.getElementById("catanStarfarersMap");
+  const mapWrap = document.getElementById("catanStarfarersMapWrap");
+  const launchEl = document.getElementById("catanStarfarersLaunch");
   const mapHintEl = document.getElementById("catanStarfarersMapHint");
   const mapKickerEl = document.getElementById("catanStarfarersMapKicker");
   const mapHeadingEl = document.getElementById("catanStarfarersMapHeading");
@@ -100,13 +106,13 @@
       mothership: ["Mothership", "Two balls set flight speed: Blue 1, Yellow 2, Red 3. Black triggers an encounter and uses base speed 3. Boosters and Scientist abilities add speed."],
       resources: ["Your Hold", "Only you see the exact mix in your hold. Opponents see its total size. Resource cards are conserved between player holds, Earth Reserve, and the public supply."],
       actions: ["Command Console", "Only actions legal in the current phase are enabled. Costs and targets are rechecked by the server when you click."],
-      production: ["Production", "Roll 2d6. Matching Colonies and Spaceports each produce one card. Earth then sends 2 cards at 4–7 VP, 1 at 8–9 VP, and none at 10+ VP."],
+      production: ["Production", "Roll 2d6. Each Colony or Spaceport produces one card for each of its two adjacent planets that matches the roll. Earth then sends 2 cards at 4–7 VP, 1 at 8–9 VP, and none at 10+ VP."],
       tribute: ["A Roll of 7", "Players above their hand limit secretly discard half, the active captain steals one random card, other captains draw one reserve card, then the active captain takes normal reserve aid."],
       trade: ["Trading", "The active captain may open a structured offer, finalize one response, or trade with the public supply. Goods normally trade 2:1; other resources trade 3:1 unless a friendship card improves the rate."],
-      build: ["Build", "Ships launch from one of your Spaceports. Colony Ships carry a Colony; Trade Ships carry a Trade Station. Upgrades improve every ship in your fleet."],
-      ships: ["Ships & Movement", "Each unfinished ship may move up to the displayed speed. Movement is sent one edge at a time so discoveries resolve before the next step."],
+      build: ["Build", "Choose either free intersection next to one of your Spaceports. Each mothership holds at most 6 Boosters(🚀), 6 Cannons(💥), and 5 Freight Pods(📦)."],
+      ships: ["Ships & Movement", "Move one edge at a time. Ships may pass through occupied intersections but cannot stop there or at another player's launch site. A colony ship that waits at a colony site must settle there or leave it on its next turn."],
       encounter: ["Encounter Reader", "The captain on the active player's left privately sees the full encounter. They read the prompt, the active player chooses, then the Reader reveals the server-defined result."],
-      friendship: ["Friendship Card", "Establishing a Trade Station grants one remaining card from that civilization. The player with a strict station majority holds its 2 VP Friendship Marker; ties keep the current holder."],
+      friendship: ["Trade Stations & Friendship", "A trade ship may stop at a docking point only by building a station. You need more Freight Pods(📦) than the total stations already there, including your own. Each outpost has five docks. Building grants one remaining Friendship Card."],
       review: ["Turn Review", "The board pauses after every flight. Every human and Bot seat must confirm before the next captain begins Production."],
       log: ["Flight Log", "The log contains only public outcomes. Hidden card types, unrevealed sectors, future random results, and private encounter branches never appear."],
     },
@@ -117,13 +123,13 @@
       mothership: ["母舰", "两颗球决定飞行速度：蓝球1、黄球2、红球3。黑球触发遭遇并提供3点基础速度；推进器和科学家能力可继续加速。"],
       resources: ["你的货舱", "只有你能看到货舱中的准确资源组合，对手只能看到总数。资源牌始终在玩家货舱、地球后备牌堆和公共供应区之间守恒。"],
       actions: ["指挥台", "只有当前阶段合法的操作会启用。点击后，服务器还会再次核对费用与目标。"],
-      production: ["生产", "掷两颗六面骰。点数匹配的殖民地和空间港各生产1张牌；随后地球按你的分数提供后备牌：4–7分抽2张，8–9分抽1张，10分以上不抽。"],
+      production: ["生产", "掷两颗六面骰。每座殖民地或空间港相邻的两颗行星，点数匹配的各生产1张牌；随后地球按分数提供后备牌：4–7分抽2张，8–9分抽1张，10分以上不抽。"],
       tribute: ["掷出7", "超过手牌上限的玩家秘密弃掉一半手牌；当前舰长随机拿走一张牌，其他舰长各抽一张后备牌，然后当前舰长照常获得地球援助。"],
       trade: ["交易", "当前舰长可以发布结构化交易、接受一份回应，或与公共供应区交易。货物通常按2:1交易，其他资源为3:1；友谊卡可改善比例。"],
-      build: ["建造", "飞船从你的空间港启航。殖民船搭载一座殖民地，贸易船搭载一座贸易站；升级会强化整支舰队。"],
-      ships: ["飞船与移动", "每艘尚未完成行动的飞船最多移动显示的速度。移动按每条边逐步提交，以便在继续前结算新发现。"],
+      build: ["建造", "飞船只能从己方空间港旁的两个空闲交叉点之一发射。每艘母舰最多安装 6 个推进器(🚀)、6 门火炮(💥)和 5 个货舱环(📦)。"],
+      ships: ["飞船与移动", "每次移动一条边。飞船可以经过已占用交叉点，但不能在那里停留，也不能停在他人的发射位。若殖民船在殖民点过夜，下回合必须在那里建殖民地或离开。"],
       encounter: ["遭遇朗读者", "当前玩家左侧的舰长会私下看到完整遭遇。他先读出情境，当前玩家作出选择，再由朗读者揭示服务器定义的结果。"],
-      friendship: ["友谊卡", "建立贸易站后，从该文明剩余卡牌中获得一张。拥有严格多数贸易站的玩家持有价值2分的友谊标记；平手时保持原持有者。"],
+      friendship: ["贸易站与友谊", "贸易船只能以建站结束在停靠点的移动。货舱环(📦)的数量必须大于前哨已有贸易站数，自己的也要算。每座前哨最多 5 站，建站后从该文明剩余友谊卡中选一张。"],
       review: ["回合检查", "每次飞行结束后棋盘会暂停。所有真人和机器人座位都确认后，下一位舰长才开始生产阶段。"],
       log: ["飞行日志", "日志只记录公开结果；隐藏牌型、未揭示星区、未来随机结果以及私密遭遇分支都不会出现。"],
     },
@@ -150,11 +156,11 @@
           <tr><td>📦 Freight Pod</td><td>2 Ore</td></tr>
         </tbody></table>
         <h3>Production and 7</h3>
-        <p>Every Colony or Spaceport on the rolled number produces one matching resource; a Spaceport does not double production. If the supply cannot satisfy an entire resource type, nobody receives that type. On 7, every player above the limit secretly returns half their cards, then the active captain steals one random card.</p>
+        <p>Each Colony or Spaceport gets one resource from each adjacent planet matching the roll. Spaceports do not double production. If the supply cannot satisfy an entire resource type, nobody receives that type. On 7, every player above the limit secretly returns half their cards, then the active captain steals one random card.</p>
         <h3>Exploration</h3>
-        <p>Entering a hidden sector discovers it. Entering an unexplored system reveals its production number. Pirate bases need effective Cannons; ice worlds need physical Freight Pods. Clearing either grants a permanent 1 VP medal.</p>
+        <p>Reaching a hidden sector reveals its kind; reaching an unexplored system reveals its planet numbers. Pirate bases need effective Cannons(💥); ice worlds need physical Freight Pods(📦). Clearing either grants a permanent 1 VP medal.</p>
         <h3>Ships and destinations</h3>
-        <p>A Colony Ship may settle an open, cleared system. A Trade Ship may establish a station at an outpost when your physical Freight count is greater than the stations already there. Ships may pass through occupied nodes, but invalid destination types cannot be used to finish a move.</p>
+        <p>Launch from either free site next to your Spaceport. Your mothership holds up to 6 Boosters(🚀), 6 Cannons(💥), and 5 Freight Pods(📦). Settle an empty colony site only when neither adjacent planet is blocked. A trade ship stopping on a docking point must build a station immediately. It needs more physical Freight Pods than the total number of stations already there, including your own. Each outpost has five docks.</p>
         <h3>Friendship &amp; scoring</h3>
         <p>Friendship cards are permanent public abilities. A civilization's Friendship Marker is worth 2 VP. Colonies are 1 VP, Spaceports 2 VP, Trade Stations 1 VP, permanent medals 1 VP, and each pair of Fame pieces 1 VP.</p>
         <h3>Privacy and digital rulings</h3>
@@ -180,11 +186,11 @@
           <tr><td>📦 货舱环</td><td>2矿石</td></tr>
         </tbody></table>
         <h3>生产与掷出7</h3>
-        <p>掷出的点数与殖民地或空间港所在星球匹配时，各生产1份对应资源；空间港不会让产量翻倍。若供应区无法满足某一种资源的全部需求，则无人获得该资源。掷出7时，超过上限的玩家秘密归还一半手牌，随后当前舰长随机拿走一张牌。</p>
+        <p>每座殖民地或空间港连着两颗行星；每颗点数匹配的行星各生产1份资源，空间港不翻倍。若供应区无法满足某一种资源的全部需求，则无人获得该资源。掷出7时，超过上限的玩家秘密归还一半手牌，随后当前舰长随机拿走一张牌。</p>
         <h3>探索</h3>
         <p>进入隐藏星区会发现它；进入尚未探索的星系会揭示其生产点数。海盗基地需要足够的有效火炮等级，冰封星球需要实体货舱环。清除任一障碍都会获得一枚永久1分勋章。</p>
         <h3>飞船与目的地</h3>
-        <p>殖民船可以在开放且障碍已清除的星系建立殖民地。若你的实体货舱环数量大于哨站中已有贸易站数量，贸易船即可建立贸易站。飞船可以穿过被占据的节点，但不能在不匹配的目的地结束移动。</p>
+        <p>飞船从己方空间港旁的两个空位之一发射。母舰最多安装 6 个推进器(🚀)、6 门火炮(💥)和 5 个货舱环(📦)。只有相邻两颗行星都无障碍的空殖民点才能定居。贸易船停在停靠点必须立即建站，实体货舱环须多于前哨现有总站数，自己的也算；每座前哨最多 5 站。</p>
         <h3>友谊与计分</h3>
         <p>友谊卡提供永久公开能力。每个文明的友谊标记价值2分。殖民地1分、空间港2分、贸易站1分、永久勋章1分，每两枚声望标记计1分。</p>
         <h3>隐私与数字版裁定</h3>
@@ -445,20 +451,100 @@
     return element;
   }
 
-  function nodeCopy(node, sector) {
-    if (node.kind === "home") return { kind: "home", icon: RESOURCE_META[node.resource].emoji.slice(0, 2), number: node.number, label: localized("Home", "家园") };
-    if (!sector) return { kind: node.kind === "space" ? "space" : "void", icon: "·", number: "", label: "" };
-    if (sector.kind === "hidden") return { kind: "hidden", icon: "?", number: "", label: localized("Unknown", "未知") };
-    if (sector.kind === "system") {
-      const resource = RESOURCE_META[sector.resource] || { emoji: "🪐" };
-      const obstacle = sector.obstacle && !sector.obstacle_cleared
-        ? sector.obstacle.kind === "pirate" ? "☠️" : "🧊"
-        : resource.emoji.slice(0, 2);
-      return { kind: "system", icon: obstacle, number: sector.number == null ? "?" : sector.number, label: sector.name };
+  function nodeCopy(node, sector, isLaunch) {
+    if (isLaunch) return { kind: "launch", label: localized("Launch site", "发射位") };
+    if (node.kind === "dock") return { kind: "dock", icon: "🤝", label: sector.name, explain: "friendship" };
+    if (node.kind === "home" || node.kind === "colony_site") {
+      const planets = node.planet_indices.map(index => resourceLabel(sector.planets[index].resource)).join(" / ");
+      return { kind: "colony-site", label: `${localized("Colony site", "殖民点")} · ${planets}`, explain: "production" };
     }
-    if (sector.kind === "outpost") return { kind: "outpost", icon: "🤝", number: "", label: sector.name };
-    if (sector.kind === "empty") return { kind: "empty", icon: "✦", number: "", label: sector.name };
-    return { kind: "void", icon: "·", number: "", label: localized("Void", "虚空") };
+    if (sector?.kind === "hidden") return { kind: "hidden", icon: "?", label: localized("Unknown sector", "未知星区") };
+    return { kind: "space", label: sector?.name || localized("Space intersection", "太空交叉点") };
+  }
+
+  function renderPlanets() {
+    const layer = svgElement("g");
+    const offsets = [[-29, -4], [29, -4], [0, 26]];
+    const systems = [...(view.board.home_systems || []), ...(view.board.sectors || [])];
+    systems.forEach(system => {
+      if (!system.planets) return;
+      system.planets.forEach((planet, index) => {
+        const offset = offsets[index];
+        const x = system.x * 1000 + offset[0];
+        const y = system.y * 650 + offset[1];
+        const number = planet.obstacle?.strength ?? planet.number ?? "?";
+        const obstacle = planet.obstacle?.kind === "pirate" ? "☠" : planet.obstacle ? "❄" : "";
+        const description = planet.obstacle
+          ? `${resourceLabel(planet.resource)} · ${planet.obstacle.kind === "pirate" ? localized("Pirate base", "海盗基地") : localized("Ice planet", "冰冻行星")} ${number}`
+          : `${resourceLabel(planet.resource)} · ${number}`;
+        const group = svgElement("g", {
+          class: "catan-starfarers-planet", role: "img", "aria-label": description,
+          "data-catan-starfarers-explain": "production",
+        });
+        const title = svgElement("title");
+        title.textContent = description;
+        const numberLabel = svgElement("text", { x, y: y + 4 });
+        numberLabel.textContent = `${obstacle}${number}`;
+        group.append(title, svgElement("circle", { cx: x, cy: y, r: 14, fill: RESOURCE_META[planet.resource].color }), numberLabel);
+        group.addEventListener("click", () => {
+          if (!matchMedia("(pointer: coarse)").matches || !mapHintEl) return;
+          window.clearTimeout(planetTipTimer);
+          const original = mapHintEl.dataset.hint;
+          mapHintEl.textContent = description;
+          planetTipTimer = window.setTimeout(() => { mapHintEl.textContent = original; }, 3000);
+        });
+        layer.appendChild(group);
+      });
+    });
+    mapEl.appendChild(layer);
+  }
+
+  function renderLaunchPicker() {
+    if (!launchEl) return;
+    const options = view.launch_options || [];
+    launchEl.classList.toggle("hidden", !buildShipKind);
+    launchEl.replaceChildren();
+    if (!buildShipKind) return;
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", localized("Launch site", "发射位"));
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = localized("Choose a launch site", "选择发射位");
+    select.appendChild(placeholder);
+    options.forEach((option, index) => {
+      const choice = document.createElement("option");
+      choice.value = option.node_id;
+      choice.textContent = `${localized("Site", "发射位")} ${index + 1}`;
+      select.appendChild(choice);
+    });
+    select.value = launchNodeId || "";
+    select.addEventListener("change", () => {
+      launchNodeId = select.value || null;
+      selectLaunchSite();
+      launchEl.querySelector("select")?.focus();
+    });
+    const selected = options.find(option => option.node_id === launchNodeId);
+    const confirm = createButton(localized("Build", "建造"), selected && {
+      type: "build_ship", ship_type: buildShipKind, spaceport_id: selected.spaceport_id, node_id: selected.node_id,
+    }, { disabled: !selected, explain: "build" });
+    confirm.id = "catanStarfarersConfirmLaunch";
+    const cancel = createButton("Cancel", null, { explain: "build" });
+    cancel.addEventListener("click", clearMapSelection);
+    launchEl.append(select, confirm, cancel);
+  }
+
+  function selectLaunchSite() {
+    renderMap();
+    renderLaunchPicker();
+  }
+
+  function clearMapSelection() {
+    selectedShipId = null;
+    buildShipKind = null;
+    launchNodeId = null;
+    renderMap();
+    renderLaunchPicker();
+    renderActions();
   }
 
   function renderMap() {
@@ -466,6 +552,8 @@
     mapEl.innerHTML = "";
     const nodes = new Map((view.board.nodes || []).map((node) => [node.id, node]));
     const sectors = new Map((view.board.sectors || []).map((sector) => [sector.node_id, sector]));
+    const homes = new Map((view.board.home_systems || []).map(system => [system.id, system]));
+    const launchLabels = new Map(buildShipKind ? (view.launch_options || []).map((option, index) => [option.node_id, index + 1]) : []);
     const legalTargets = new Set(selectedShipId && view.legal_move_targets
       ? view.legal_move_targets[selectedShipId] || []
       : []);
@@ -485,40 +573,45 @@
       }));
     });
     mapEl.appendChild(edgeLayer);
+    renderPlanets();
 
     const nodeLayer = svgElement("g");
     (view.board.nodes || []).forEach((node) => {
-      const sector = sectors.get(node.id);
-      const copy = nodeCopy(node, sector);
+      const sector = homes.get(node.home_system) || sectors.get(node.slot_id || node.id);
+      const launchNumber = launchLabels.get(node.id);
+      const copy = nodeCopy(node, sector, launchNumber != null);
+      const isTarget = legalTargets.has(node.id) || launchNumber != null;
       const x = node.x * 1000;
       const y = node.y * 650;
       const group = svgElement("g", {
-        class: `catan-starfarers-node is-${copy.kind}${legalTargets.has(node.id) ? " is-target" : ""}`,
-        role: legalTargets.has(node.id) ? "button" : "img",
-        tabindex: legalTargets.has(node.id) ? "0" : "-1",
-        "aria-label": isChinese()
-          ? `${copy.label || "太空节点"}${copy.number !== "" ? `，点数${copy.number}` : ""}${legalTargets.has(node.id) ? "，合法移动目标" : ""}`
-          : `${copy.label || "Space node"}${copy.number !== "" ? `, number ${copy.number}` : ""}${legalTargets.has(node.id) ? ", legal movement target" : ""}`,
-        "data-catan-starfarers-explain": "map",
+        class: `catan-starfarers-node is-${copy.kind}${isTarget ? " is-target" : ""}${launchNodeId === node.id ? " is-picked" : ""}`,
+        role: isTarget ? "button" : "img",
+        tabindex: isTarget ? "0" : "-1",
+        "aria-label": `${copy.label}${launchNumber ? ` ${launchNumber}` : ""}`,
+        "data-catan-starfarers-node": node.id,
+        "data-catan-starfarers-explain": copy.explain || "map",
       });
-      const radius = copy.kind === "space" ? 8 : copy.kind === "home" ? 24 : 29;
+      const radius = ({ space: 5, "colony-site": 8, dock: 18, hidden: 15, launch: 12 })[copy.kind];
       group.appendChild(svgElement("circle", { cx: x, cy: y, r: radius, class: "catan-starfarers-node-core" }));
-      group.appendChild(svgElement("circle", { cx: x, cy: y, r: 38, class: "catan-starfarers-node-hit" }));
-      if (copy.kind !== "space") {
-        const icon = svgElement("text", { x, y: y + 6 });
-        icon.textContent = copy.icon;
+      const title = svgElement("title");
+      title.textContent = copy.label;
+      group.appendChild(title);
+      if (isTarget) group.appendChild(svgElement("circle", { cx: x, cy: y, r: 19, class: "catan-starfarers-node-hit" }));
+      if (copy.icon || launchNumber) {
+        const icon = svgElement("text", { x, y: y + 5 });
+        icon.textContent = copy.icon || String(launchNumber);
         group.appendChild(icon);
-        if (copy.number !== "") {
-          const number = svgElement("text", { x: x + 25, y: y - 19, class: "catan-starfarers-node-label" });
-          number.textContent = String(copy.number);
-          group.appendChild(number);
-        }
-        const label = svgElement("text", { x, y: y + 43, class: "catan-starfarers-node-label" });
-        label.textContent = String(copy.label || "").slice(0, 18);
-        group.appendChild(label);
       }
-      const move = () => {
+      const move = event => {
+        if (launchNumber) {
+          event.stopPropagation();
+          launchNodeId = node.id;
+          selectLaunchSite();
+          launchEl.querySelector("#catanStarfarersConfirmLaunch")?.focus({ preventScroll: true });
+          return;
+        }
         if (selectedShipId && legalTargets.has(node.id)) {
+          event.stopPropagation();
           dispatch({ type: "move_ship_step", ship_id: selectedShipId, node_id: node.id });
         }
       };
@@ -526,7 +619,7 @@
       group.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
-          move();
+          move(event);
         }
       });
       nodeLayer.appendChild(group);
@@ -540,8 +633,8 @@
       if (!node) return;
       const offset = buildingOffsets.get(building.node_id) || 0;
       buildingOffsets.set(building.node_id, offset + 1);
-      const x = node.x * 1000 - 30 + offset * 13;
-      const y = node.y * 650 + 24;
+      const x = node.x * 1000 + (building.kind === "trade_station" ? (offset - 2) * 12 : 0);
+      const y = node.y * 650 + (building.kind === "trade_station" ? 25 : 0);
       let shape;
       if (building.kind === "spaceport") {
         shape = svgElement("circle", { cx: x, cy: y, r: 9, fill: playerColor(building.player_id), class: "catan-starfarers-building" });
@@ -563,8 +656,8 @@
       if (!node) return;
       const offset = shipOffsets.get(ship.node_id) || 0;
       shipOffsets.set(ship.node_id, offset + 1);
-      const x = node.x * 1000 + 25 + offset * 18;
-      const y = node.y * 650 - 22;
+      const x = node.x * 1000 + offset * 12;
+      const y = node.y * 650 - (legalTargets.has(ship.node_id) || offset ? 16 : 0);
       const group = svgElement("g", {
         class: `catan-starfarers-ship${ship.id === selectedShipId ? " is-selected" : ""}`,
         role: "button",
@@ -575,15 +668,15 @@
         "data-catan-starfarers-explain": "ships",
       });
       group.style.setProperty("--ship-color", playerColor(ship.player_id));
-      group.appendChild(svgElement("circle", { cx: x, cy: y, r: 15 }));
-      const label = svgElement("text", { x, y: y + 5 });
+      group.appendChild(svgElement("circle", { cx: x, cy: y, r: 9 }));
+      const label = svgElement("text", { x, y: y + 4 });
       label.textContent = ship.kind === "colony"
         ? localized("C", "殖")
         : localized("T", "贸");
       group.appendChild(label);
       const select = (event) => {
         if (event) event.stopPropagation();
-        if (ship.player_id !== view.you || view.phase !== "flight") return;
+        if (ship.player_id !== view.you || view.phase !== "flight" || (view.flight?.transiting_ship_id && view.flight.transiting_ship_id !== ship.id)) return;
         selectedShipId = selectedShipId === ship.id ? null : ship.id;
         renderMap();
         renderActions();
@@ -599,18 +692,22 @@
     });
     mapEl.appendChild(pieceLayer);
     if (mapHintEl) {
-      if (selectedShipId) {
+      window.clearTimeout(planetTipTimer);
+      if (buildShipKind) {
+        mapHintEl.textContent = localized("Choose a numbered launch site.", "选择标号的发射位。");
+      } else if (selectedShipId) {
         const remaining = view.flight && view.flight.movement_remaining
           ? Number(view.flight.movement_remaining[selectedShipId] || 0)
           : 0;
         mapHintEl.textContent = isChinese()
-          ? `已选择${selectedShipId} · 剩余${remaining}点移动力 · 请选择发光的相邻节点。`
-          : `${selectedShipId} selected · ${remaining} movement remaining · choose a glowing adjacent node.`;
+          ? `剩余 ${remaining} 点移动力 · 选择高亮节点。`
+          : `${remaining} movement remaining · choose a highlighted node.`;
       } else {
         mapHintEl.textContent = view.phase === "flight"
           ? localized("Select one of your ships to plot its next edge. Click blank space to cancel selection.", "选择自己的一艘飞船规划下一段航线；点击空白处可取消选择。")
           : localized("The map remains fully inspectable while other phases resolve.", "其他阶段结算时仍可完整查看星图。");
       }
+      mapHintEl.dataset.hint = mapHintEl.textContent;
     }
   }
 
@@ -721,7 +818,7 @@
     actionsEl.appendChild(grid);
   }
 
-  function buildCard(label, detail, action, disabled = false) {
+  function buildCard(label, detail, action, disabled = false, selectShip = null) {
     const card = document.createElement("div");
     card.className = "catan-starfarers-build-card";
     card.dataset.catanStarfarersExplain = "build";
@@ -730,6 +827,12 @@
     const small = document.createElement("small");
     small.textContent = detail;
     const button = createButton(localized("Build", "建造"), action, { disabled, explain: "build" });
+    if (selectShip) button.addEventListener("click", () => {
+      buildShipKind = selectShip;
+      launchNodeId = null;
+      selectLaunchSite();
+      launchEl.querySelector("select")?.focus();
+    });
     card.append(strong, small, button);
     return card;
   }
@@ -738,18 +841,16 @@
     addSubheading(localized("Build", "建造"));
     const grid = document.createElement("div");
     grid.className = "catan-starfarers-build-grid";
-    const port = (view.your_spaceports || [])[0];
+    const hasLaunch = (view.launch_options || []).length > 0;
     const colony = (view.your_colonies || [])[0];
     const shipSupply = view.your_supply || {};
     const upgradeSupply = view.upgrade_supply || {};
-    grid.appendChild(buildCard(localized("🚀 Colony Ship", "🚀 殖民船"), formatCost(view.build_costs.colony_ship), {
-      type: "build_ship", ship_type: "colony", spaceport_id: port && port.id,
-    }, !hasAction("build_ship") || !port || !canPay(view.build_costs.colony_ship)
-      || Number(shipSupply.transports || 0) < 1 || Number(shipSupply.colonies || 0) < 1));
-    grid.appendChild(buildCard(localized("🛸 Trade Ship", "🛸 贸易船"), formatCost(view.build_costs.trade_ship), {
-      type: "build_ship", ship_type: "trade", spaceport_id: port && port.id,
-    }, !hasAction("build_ship") || !port || !canPay(view.build_costs.trade_ship)
-      || Number(shipSupply.transports || 0) < 1 || Number(shipSupply.trade_stations || 0) < 1));
+    grid.appendChild(buildCard(localized("🚀 Colony Ship", "🚀 殖民船"), formatCost(view.build_costs.colony_ship), null,
+      !hasLaunch || !canPay(view.build_costs.colony_ship)
+      || Number(shipSupply.transports || 0) < 1 || Number(shipSupply.colonies || 0) < 1, "colony"));
+    grid.appendChild(buildCard(localized("🛸 Trade Ship", "🛸 贸易船"), formatCost(view.build_costs.trade_ship), null,
+      !hasLaunch || !canPay(view.build_costs.trade_ship)
+      || Number(shipSupply.transports || 0) < 1 || Number(shipSupply.trade_stations || 0) < 1, "trade"));
     grid.appendChild(buildCard(localized("🛰️ Spaceport", "🛰️ 空间港"), formatCost(view.build_costs.spaceport), {
       type: "build_spaceport", colony_id: colony && colony.id,
     }, !hasAction("build_spaceport") || !colony || !canPay(view.build_costs.spaceport)
@@ -759,10 +860,12 @@
       ["cannon", localized("💥 Cannon", "💥 火炮")],
       ["freight", localized("📦 Freight", "📦 货舱环")],
     ].forEach(([upgrade, label]) => {
-      grid.appendChild(buildCard(label, formatCost(view.build_costs[upgrade]), {
+      const installed = playerById(view.you)?.upgrades?.[upgrade] || 0;
+      const limit = view.upgrade_limits[upgrade];
+      grid.appendChild(buildCard(label, `${formatCost(view.build_costs[upgrade])} · ${installed}/${limit}`, {
         type: "build_upgrade", upgrade_type: upgrade,
       }, !hasAction("build_upgrade") || !canPay(view.build_costs[upgrade])
-        || Number(upgradeSupply[upgrade] || 0) < 1));
+        || Number(upgradeSupply[upgrade] || 0) < 1 || installed >= limit));
     });
     actionsEl.appendChild(grid);
   }
@@ -959,7 +1062,9 @@
       const remaining = Number(view.flight && view.flight.movement_remaining && view.flight.movement_remaining[ship.id] || 0);
       const finished = Boolean(view.flight && (view.flight.finished_ship_ids || []).includes(ship.id));
       const label = `${ship.kind === "colony" ? localized("🚀 C", "🚀 殖") : localized("🛸 T", "🛸 贸")} · ${finished ? localized("Done", "完成") : (isChinese() ? `移动${remaining}` : `${remaining} move`)}`;
-      const button = createButton(label, null, { disabled: finished, explain: "ships" });
+      const button = createButton(label, null, {
+        disabled: finished || Boolean(view.flight?.transiting_ship_id && view.flight.transiting_ship_id !== ship.id), explain: "ships",
+      });
       button.classList.toggle("is-primary", ship.id === selectedShipId);
       button.addEventListener("click", (event) => {
         event.stopImmediatePropagation();
@@ -982,7 +1087,7 @@
         disabled: !(view.stationable_ship_ids || []).includes(selectedShipId), explain: "friendship",
       }));
       actionGrid.appendChild(createButton(localized("Finish This Ship", "结束该船移动"), { type: "finish_ship_move", ship_id: selectedShipId }, {
-        disabled: !hasAction("finish_ship_move"), explain: "ships",
+        disabled: !(view.finishable_ship_ids || []).includes(selectedShipId), explain: "ships",
       }));
       actionsEl.appendChild(actionGrid);
     }
@@ -1096,10 +1201,14 @@
     pendingTimer = null;
     resetDraftsIfNeeded(view);
     if (view.phase !== "flight") selectedShipId = null;
+    else if (view.flight?.transiting_ship_id) selectedShipId = view.flight.transiting_ship_id;
+    if (view.phase !== "trade_build" || !(view.launch_options || []).length) buildShipKind = null;
+    if (!buildShipKind || !view.launch_options.some(option => option.node_id === launchNodeId)) launchNodeId = null;
     applyStaticCopy();
     renderStatus();
     renderPlayers();
     renderMothership();
+    renderLaunchPicker();
     renderMap();
     renderHand();
     renderActions();
@@ -1124,6 +1233,9 @@
     view = null;
     pending = false;
     selectedShipId = null;
+    buildShipKind = null;
+    launchNodeId = null;
+    setMapWidth(0);
     draftKey = "";
     discardDraft = blankBundle();
     offerGiveDraft = blankBundle();
@@ -1132,6 +1244,10 @@
     setModal(helpModal, false);
     setModal(explainModal, false);
     if (mapEl) mapEl.innerHTML = "";
+    if (launchEl) {
+      launchEl.classList.add("hidden");
+      launchEl.replaceChildren();
+    }
     if (playersEl) playersEl.innerHTML = "";
     if (actionsEl) actionsEl.innerHTML = "";
     if (logEl) logEl.textContent = "No actions yet.";
@@ -1141,7 +1257,7 @@
   if (helpBtn) helpBtn.addEventListener("click", () => {
     applyStaticCopy();
     setExplainMode(false);
-    window.obgOpenGameHelp("catan_starfarers", HELP_HTML);
+    window.obgOpenGameHelp("catan_starfarers");
   });
   if (helpCloseBtn) helpCloseBtn.addEventListener("click", () => setModal(helpModal, false, helpBtn));
   if (explainBtn) explainBtn.addEventListener("click", () => setExplainMode(!explainMode));
@@ -1152,13 +1268,58 @@
       if (event.target === modal) setModal(modal, false);
     });
   });
-  if (mapEl) {
-    mapEl.addEventListener("click", (event) => {
-      if (event.target === mapEl) {
-        selectedShipId = null;
-        renderMap();
-        renderActions();
+  function setMapWidth(width) {
+    if (!mapEl || !mapWrap) return;
+    mapWidth = width;
+    mapEl.style.width = width ? `${width}px` : "";
+    mapEl.style.height = width ? `${width * 0.65}px` : "";
+    mapWrap.classList.toggle("is-zoomed", width > 0);
+    if (!width) mapWrap.scrollTo(0, 0);
+  }
+
+  function zoomMap(direction) {
+    const current = mapWidth || Math.min(mapWrap.clientWidth, mapWrap.clientHeight / 0.65);
+    const target = Math.min(1600, Math.round(current * (direction > 0 ? 1.4 : 1 / 1.4)));
+    setMapWidth(target <= Math.min(mapWrap.clientWidth, mapWrap.clientHeight / 0.65) ? 0 : target);
+  }
+
+  if (mapEl && mapWrap) {
+    let drag = null;
+    let ignoreMapClick = false;
+    document.getElementById("catanStarfarersMapFit")?.addEventListener("click", () => setMapWidth(0));
+    document.getElementById("catanStarfarersMapOrigin")?.addEventListener("click", () => setMapWidth(1000));
+    document.getElementById("catanStarfarersMapZoomOut")?.addEventListener("click", () => zoomMap(-1));
+    document.getElementById("catanStarfarersMapZoomIn")?.addEventListener("click", () => zoomMap(1));
+    mapWrap.addEventListener("pointerdown", event => {
+      ignoreMapClick = false;
+      if (event.pointerType === "mouse" && event.button === 0 && mapWidth > 0 &&
+          (mapWrap.scrollWidth > mapWrap.clientWidth || mapWrap.scrollHeight > mapWrap.clientHeight)) {
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: mapWrap.scrollLeft, top: mapWrap.scrollTop };
       }
+    });
+    window.addEventListener("pointermove", event => {
+      if (!drag || drag.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (ignoreMapClick || Math.hypot(dx, dy) > 5) {
+        if (!ignoreMapClick) mapWrap.setPointerCapture(event.pointerId);
+        ignoreMapClick = true;
+        mapWrap.scrollLeft = drag.left - dx;
+        mapWrap.scrollTop = drag.top - dy;
+        event.preventDefault();
+      }
+    });
+    const releaseMap = event => { if (drag?.id === event.pointerId) drag = null; };
+    window.addEventListener("pointerup", releaseMap);
+    window.addEventListener("pointercancel", releaseMap);
+    mapWrap.addEventListener("click", event => {
+      if (ignoreMapClick) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+    mapEl.addEventListener("click", (event) => {
+      if ((selectedShipId || buildShipKind) && event.target === mapEl && !view.flight?.transiting_ship_id) clearMapSelection();
     });
   }
 
@@ -1206,11 +1367,9 @@
       setModal(helpModal, false, helpBtn);
       return;
     }
-    if (selectedShipId) {
+    if (buildShipKind || (selectedShipId && !view.flight?.transiting_ship_id)) {
       event.preventDefault();
-      selectedShipId = null;
-      renderMap();
-      renderActions();
+      clearMapSelection();
     }
   });
 

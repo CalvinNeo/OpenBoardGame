@@ -25,7 +25,7 @@ const GAME_ASSETS = {
     "header": "showCastleComboHeaderActions"
   },
   "pandemic": {
-    "scripts": ["/static/games/pandemic_world.js?v=1", "/static/games/pandemic.js?v=6"],
+    "scripts": ["/static/games/pandemic_world.js?v=1", "/static/games/pandemic.js?v=7"],
     "styles": ["/static/games/pandemic.css?v=5"],
     "markup": "/static/games/pandemic.html?v=5",
     "panel": "pandemicPanel",
@@ -334,9 +334,9 @@ const GAME_ASSETS = {
     "header": "showNoThanksHeaderActions"
   },
   "dnup": {
-    "scripts": ["/static/games/dnup.js?v=2"],
-    "styles": ["/static/games/dnup.css?v=2"],
-    "markup": "/static/games/dnup.html?v=1",
+    "scripts": ["/static/games/dnup_hints.js?v=1", "/static/games/dnup.js?v=3"],
+    "styles": ["/static/games/dnup.css?v=3"],
+    "markup": "/static/games/dnup.html?v=2",
     "panel": "dnupPanel",
     "panelTitle": "🔄 dnup",
     "header": "showDnupHeaderActions"
@@ -350,9 +350,9 @@ const GAME_ASSETS = {
     "header": "showTurnTheTideHeaderActions"
   },
   "ctrl": {
-    "scripts": ["/static/vendor/three.min.js?v=1", "/static/games/ctrl.js?v=2"],
-    "styles": ["/static/games/ctrl.css?v=2"],
-    "markup": "/static/games/ctrl.html?v=2",
+    "scripts": ["/static/vendor/three.min.js?v=1", "/static/games/ctrl_hints.js?v=2", "/static/games/ctrl.js?v=3"],
+    "styles": ["/static/games/ctrl.css?v=3"],
+    "markup": "/static/games/ctrl.html?v=3",
     "panel": "ctrlPanel",
     "panelTitle": "🎲 卡卡立方 · Ctrl",
     "header": "showCtrlHeaderActions"
@@ -460,6 +460,17 @@ const GAME_ASSETS = {
     "header": "showAzulHeaderActions",
     "markup": "/static/games/azul.html?v=4",
     "styleFragments": "/static/games/azul.css?v=6"
+  },
+  "azul_sintra": {
+    "scripts": [
+      "/static/games/azul_sintra_hints.js?v=1",
+      "/static/games/azul_sintra.js?v=1"
+    ],
+    "styles": ["/static/games/azul_sintra.css?v=1"],
+    "markup": "/static/games/azul_sintra.html?v=1",
+    "panel": "azulSintraPanel",
+    "panelTitle": "💠 花砖物语：琉璃之光",
+    "header": "showAzulSintraHeaderActions"
   },
   "sagrada": {
     "scripts": [
@@ -1036,9 +1047,9 @@ const GAME_ASSETS = {
   },
   "istanbul": {
     "scripts": [
-      "/static/games/istanbul_help.js?v=1",
+      "/static/games/istanbul_help.js?v=2",
       "/static/games/istanbul_hints.js?v=1",
-      "/static/games/istanbul.js?v=4"
+      "/static/games/istanbul.js?v=5"
     ],
     "styles": [
       "/static/istanbul.css?v=2"
@@ -1186,16 +1197,16 @@ const GAME_ASSETS = {
   },
   "catan_starfarers": {
     "scripts": [
-      "/static/games/catan_starfarers_help.js?v=1",
-      "/static/games/catan_starfarers.js?v=app_v7"
+      "/static/games/catan_starfarers_help.js?v=2",
+      "/static/games/catan_starfarers.js?v=app_v8"
     ],
     "styles": [
-      "/static/catan_starfarers.css?v=app_v5"
+      "/static/catan_starfarers.css?v=app_v6"
     ],
     "panel": "catanStarfarersPanel",
     "panelTitle": "🪐 星际卡坦",
     "header": "showCatanStarfarersHeaderActions",
-    "markup": "/static/games/catan_starfarers.html?v=2"
+    "markup": "/static/games/catan_starfarers.html?v=3"
   },
   "take_time": {
     "scripts": [
@@ -1211,7 +1222,7 @@ const GAME_ASSETS = {
   },
   "eternal_decks": {
     "scripts": [
-      "/static/games/eternal_decks.js?v=4_h2"
+      "/static/games/eternal_decks.js?v=4_h3"
     ],
     "styles": [
       "/static/eternal_decks.css?v=4"
@@ -1423,8 +1434,8 @@ const GAME_ASSETS = {
   "gaia_project": {
     "markup": "/static/games/gaia_project.html?v=2",
     "scripts": [
-      "/static/games/gaia_project_help.js?v=7",
-      "/static/games/gaia_project.js?v=gaia_v31"
+      "/static/games/gaia_project_help.js?v=8",
+      "/static/games/gaia_project.js?v=gaia_v32"
     ],
     "styles": [
       "/static/gaia_project.css?v=gaia_v28"
@@ -1509,9 +1520,9 @@ const GAME_ASSETS = {
     "header": "showTrioHeaderActions"
   },
   "entropy_cats": {
-    "scripts": ["/static/games/entropy_cats.js?v=4"],
-    "styles": ["/static/games/entropy_cats.css?v=4"],
-    "markup": "/static/games/entropy_cats.html?v=3",
+    "scripts": ["/static/games/entropy_cats.js?v=5"],
+    "styles": ["/static/games/entropy_cats.css?v=5"],
+    "markup": "/static/games/entropy_cats.html?v=4",
     "panel": "entropyCatsPanel",
     "panelTitle": "🐈 熵增猫",
     "header": "showEntropyCatsHeaderActions"
@@ -1597,9 +1608,9 @@ const GAME_ASSETS = {
     "header": "showForNorthwoodHeaderActions"
   },
   "sky_team": {
-    "scripts": ["/static/games/sky_team.js?v=2"],
-    "styles": ["/static/games/sky_team.css?v=3"],
-    "markup": "/static/games/sky_team.html?v=1",
+    "scripts": ["/static/games/sky_team_hints.js?v=1", "/static/games/sky_team.js?v=3"],
+    "styles": ["/static/games/sky_team.css?v=4"],
+    "markup": "/static/games/sky_team.html?v=2",
     "panel": "skyTeamPanel",
     "panelTitle": "✈️ 天合小队 · Sky Team",
     "header": "showSkyTeamHeaderActions"
@@ -1613,12 +1624,21 @@ const GAME_ASSETS = {
     "header": "showGamblersGameHeaderActions"
   },
   "gambler_gamble": {
+    "loadOnStart": true,
     "scripts": ["/static/games/gambler_gamble.js?v=2"],
     "styles": ["/static/games/gambler_gamble.css?v=2"],
     "markup": "/static/games/gambler_gamble.html?v=2",
     "panel": "gamblerGamblePanel",
     "panelTitle": "🎲 豪赌之夜",
     "header": "showGamblerGambleHeaderActions"
+  },
+  "hanamikoji": {
+    "scripts": ["/static/games/hanamikoji_hints.js?v=3", "/static/games/hanamikoji.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/hanamikoji.css?v=2"],
+    "markup": "/static/games/hanamikoji.html?v=1",
+    "panel": "hanamikojiPanel",
+    "panelTitle": "🌸 花见小路",
+    "header": "showHanamikojiHeaderActions"
   }
 };
 

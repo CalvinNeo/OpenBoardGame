@@ -1,0 +1,51 @@
+[
+  {
+    "id": "flute",
+    "charm": 2,
+    "color": "#7b5ea7",
+    "en": "Flute",
+    "zh": "笛"
+  },
+  {
+    "id": "fan",
+    "charm": 2,
+    "color": "#c8453c",
+    "en": "Fan",
+    "zh": "扇子"
+  },
+  {
+    "id": "scroll",
+    "charm": 2,
+    "color": "#b8860b",
+    "en": "Scroll",
+    "zh": "画轴"
+  },
+  {
+    "id": "strings",
+    "charm": 3,
+    "color": "#d9772b",
+    "en": "Strings",
+    "zh": "琴"
+  },
+  {
+    "id": "umbrella",
+    "charm": 3,
+    "color": "#3b74b8",
+    "en": "Umbrella",
+    "zh": "伞"
+  },
+  {
+    "id": "tea",
+    "charm": 4,
+    "color": "#4f8a5b",
+    "en": "Tea",
+    "zh": "茶碗"
+  },
+  {
+    "id": "flowers",
+    "charm": 5,
+    "color": "#d0609a",
+    "en": "Flowers",
+    "zh": "花"
+  }
+]

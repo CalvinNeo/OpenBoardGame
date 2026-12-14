@@ -74,21 +74,21 @@ const ISTANBUL_HELP_TEXT = `
 <p>💰 里拉是钱；💎 红宝石决定胜负；📦 手推车容量是<strong>每种颜色</strong>货物的上限；👥 是随行助手。🔴 布料、🟢 香料、🟡 水果、🔵 珠宝可以出售或支付。悬停、键盘聚焦或轻点资源徽标可直接查看说明。</p>
 <h3>地图上的人</h3>
 <p>姓名首字代表商人，👥 代表留在该地的助手，👪 代表家族成员。抵达有其他商人的地点，每人支付 2 里拉（喷泉免费）；钱不够则本回合直接结束。助手颜色与主人一致，Explain 后点地点可查看完整名单。</p>
-<p>行动后遇到别人的家族成员，可选 1 张奖励卡或 3 里拉，将其送回警察局；若对方有黄色清真寺板块，对方另获 2 里拉。遇到 🎩 总督可用 2 里拉或 1 张奖励卡换 1 张卡；遇到 🕵️ 走私者可用 2 里拉或 1 件货物换 1 件货物，也可 Skip。</p>
+<p>行动后遇到别人的家族成员，可选 1 张奖励卡或 3 里拉，将其送回警察局。遇到 🎩 总督可用 2 里拉或 1 张奖励卡换 1 张卡；遇到 🕵️ 走私者可用 2 里拉或 1 件货物换 1 件货物，也可 Skip。</p>
 <h3>其他获取宝石的方式</h3>
 <p>苏丹宫殿支付指定货物；宝石商支付里拉，价格会逐次上涨。先将手推车容量升到 5 的玩家获得 1 颗宝石。集齐同一座清真寺的两色板块，且该处仍有宝石时，获得 1 颗。</p>
 <h3>特殊地点与奖励卡</h3>
 <p>喷泉可召回助手（不勾选时全部召回）。黑市先选择 1 件基础货物，再掷骰获取蓝色珠宝。茶馆报 3–12：骰子总和达到所报数就获得该数额里拉，否则只得 2 里拉。警察局可派出自己的家族成员去执行另一个地点的行动，不触发相遇。</p>
-<p>奖励卡是可选操作，点卡后再点 Play Bonus。改变移动的卡要在移动前使用，双倍行动卡要在对应地点行动前使用。红色清真寺能力：付 2 里拉召回 1 名助手；绿色：掷骰后付 2 里拉重掷或加 1；黄色：家族被送回时获 2 里拉；蓝色：获得时增加 1 名助手（总数最多 5）。</p>
+<p>奖励卡是可选操作，点卡后再点 Play Bonus。改变移动的卡要在移动前使用，双倍行动卡要在对应地点行动前使用。</p><p>清真寺每色依次是需持有 2／3／4／5 件对应货物的板块；三人不摆 5，两人不摆 3 和 5。领取时只付 1 件，每人每色限一块。🔴 红色：黑市或茶馆每次掷骰后，免费将一颗骰子改成 4，或重掷两颗一次。🟢 绿色：仓库补满后可付 2 里拉多拿任一颜色的 1 件货物，不超过容量。🟡 黄色：每回合一次，付 2 里拉召回一名在别处的助手。🔵 蓝色：立即获得第 5 名助手。</p>
 <h3>Controls</h3>
 <p>Help 查看规则，Explain 后点控件查看解释（灰色按钮也可以）。ⓘ 只查看说明，不执行行动。点击空白或按 Esc 取消选择；弹窗可用 Close、Esc 或点击背景关闭。手机提示在轻点后显示 3 秒，再次轻点会更新并重新计时。</p>
 `;
 
 const ISTANBUL_PLACES = {
   1: ["车匠", "升级货车", "支付 7 里拉，将每色货物容量增加 1（最多 5）。首位升到 5 的玩家获得 1 颗红宝石。"],
-  2: ["布料仓库", "补满布料", "免费将红色布料补到手推车容量上限。"],
-  3: ["香料仓库", "补满香料", "免费将绿色香料补到手推车容量上限。"],
-  4: ["水果仓库", "补满水果", "免费将黄色水果补到手推车容量上限。"],
+  2: ["布料仓库", "补满布料", "免费将红色布料补到容量上限。绿色清真寺板块可付 2 里拉多拿 1 件未满的货物。"],
+  3: ["香料仓库", "补满香料", "免费将绿色香料补到容量上限。绿色清真寺板块可付 2 里拉多拿 1 件未满的货物。"],
+  4: ["水果仓库", "补满水果", "免费将黄色水果补到容量上限。绿色清真寺板块可付 2 里拉多拿 1 件未满的货物。"],
   5: ["邮局", "领取资源", "免费领取邮局当前一行的钱与货物，然后推进到下一行。"],
   6: ["商队旅馆", "抽二弃一", "抽 2 张奖励卡，再从手牌中选择 1 张弃掉。"],
   7: ["喷泉", "召回助手", "免费召回棋盘上的助手；不选择时召回全部。这里不向其他商人付费。"],
@@ -99,20 +99,20 @@ const ISTANBUL_PLACES = {
   12: ["警察局", "派出家族", "家族成员在警察局时，可派往其他地点并执行该地点行动，无需助手且不触发相遇。"],
   13: ["苏丹宫殿", "货物换宝石", "支付当前要求的货物，换取 1 颗红宝石。下一颗的要求会增加。"],
   14: ["宝石商", "里拉买宝石", "支付当前标价的里拉，购买 1 颗红宝石。下一颗会涨价。"],
-  15: ["小清真寺", "红绿能力", "支付 1 件布料或香料，获得对应的可用板块及能力。集齐两色且宝石池未空时，获得 1 颗红宝石。"],
-  16: ["大清真寺", "黄蓝能力", "支付 1 件水果或珠宝，获得对应的可用板块及能力。集齐两色且宝石池未空时，获得 1 颗红宝石。"],
+  15: ["小清真寺", "红绿能力", "持有达到板块标示数量的布料或香料，付 1 件领取，每色限一次。集齐两色可从这里领取 1 颗红宝石。"],
+  16: ["大清真寺", "黄蓝能力", "持有达到板块标示数量的水果或珠宝，付 1 件领取，每色限一次。集齐两色可从这里领取 1 颗红宝石。"],
 };
 const ISTANBUL_GOOD_NAMES = { red: "布料", green: "香料", yellow: "水果", blue: "珠宝" };
 const ISTANBUL_GOOD_HELP = "货物用于市场出售或支付地点费用，数量单位为件，每种颜色各自受手推车容量限制。";
 
 const ISTANBUL_MOSQUE_ABILITIES = {
   small: [
-    "🔴: return 1 assistant for 2💰",
-    "🟢: reroll or +1 for 2💰 after 🎲",
+    "🔴: set one die to 4 or reroll both for free",
+    "🟢: after a warehouse refill, buy 1 extra good for 2💰",
     "Set bonus: 🔴+🟢 => +💎",
   ],
   great: [
-    "🟡: +2💰 on Police reward",
+    "🟡: recall 1 assistant for 2💰, once per turn",
     "🔵: +1 assistant when taken (<5)",
     "Set bonus: 🟡+🔵 => +💎",
   ],
@@ -685,9 +685,10 @@ function renderIstanbulMosques(view) {
     group.colors.forEach((color) => {
       const tile = document.createElement("span");
       tile.className = "istanbul-mosque-tile";
-      tile.textContent = GOOD_LABELS[color];
-      tile.dataset.istanbulTip = `${GOOD_LABELS[color]} ${ISTANBUL_GOOD_NAMES[color]}清真寺板块：${data[color] ? "可领取，支付 1 件同色货物获得能力" : "已被领取，当前不可用"}。`;
-      if (!data[color]) {
+      const stack = data[color] || [];
+      tile.textContent = `${GOOD_LABELS[color]} ${stack.length ? stack.join(" / ") : "—"}`;
+      tile.dataset.istanbulTip = `${ISTANBUL_GOOD_NAMES[color]}清真寺板块：${stack.length ? `当前需持有 ${stack[0]} 件，只付 1 件；剩余 ${stack.length} 块` : "已领完"}。`;
+      if (!stack.length) {
         tile.classList.add("taken");
       }
       available.appendChild(tile);
@@ -842,6 +843,7 @@ function renderIstanbulActionCenter(view) {
   const pending = view.pending;
   if (pending) {
     renderPendingAction(view, pending);
+    renderIstanbulMosqueRecall(view);
     return;
   }
 
@@ -998,30 +1000,36 @@ function renderPendingAction(view, pending) {
     return;
   }
   if (type === "dice") {
-    istanbulActionHint.textContent = `骰子总和：🎲 ${pending.roll}`;
+    istanbulActionHint.textContent = `🎲 ${pending.dice?.join(" + ") || pending.roll}${pending.dice ? ` = ${pending.roll}` : ""}`;
     const row = document.createElement("div");
     row.className = "istanbul-control-row";
     const acceptBtn = buildButton("Accept", "istanbulDiceAcceptBtn", () => {
       sendAction({ type: "dice_modify", choice: "accept" });
     });
     row.appendChild(acceptBtn);
-    const canModify = canUseGreen(view);
-    const rerollBtn = buildButton(
-      "Reroll (-2 Lira💰)",
-      "istanbulDiceRerollBtn",
-      () => sendAction({ type: "dice_modify", choice: "reroll" }),
-      "secondary",
-      !canModify
-    );
-    const plusBtn = buildButton(
-      "+1 (-2 Lira💰)",
-      "istanbulDicePlusBtn",
-      () => sendAction({ type: "dice_modify", choice: "plus_one" }),
-      "secondary",
-      !canModify
-    );
-    row.appendChild(rerollBtn);
-    row.appendChild(plusBtn);
+    if (pending.dice && ["black_market", "tea_house"].includes(pending.context?.type) && getViewer(view)?.mosque_tiles?.red) {
+      pending.dice.forEach((pip, die) => {
+        const sum = 4 + pending.dice[1 - die];
+        row.append(buildButton(`Die ${die + 1}: ${pip}→4 (${sum})`, `istanbulDiceSetFour${die}`,
+          () => sendAction({ type: "dice_modify", choice: "set_four", die }), "secondary", pip === 4));
+      });
+      row.append(buildButton("Reroll both", "istanbulDiceRerollBtn",
+        () => sendAction({ type: "dice_modify", choice: "reroll" }), "secondary"));
+    }
+    istanbulActionControls.appendChild(row);
+    return;
+  }
+  if (type === "warehouse_bonus") {
+    const viewer = getViewer(view);
+    istanbulActionHint.textContent = "🟢 仓库已补满：可付 2 里拉多拿 1 件货物。";
+    const row = document.createElement("div");
+    row.className = "istanbul-control-row";
+    GOODS.forEach((color) => {
+      row.append(buildButton(`+1 ${GOOD_LABELS[color]}`, `istanbulWarehouseBonus${color}`,
+        () => sendAction({ type: "warehouse_bonus", good: color }), "secondary",
+        viewer.lira < 2 || viewer.goods[color] >= viewer.capacity));
+    });
+    row.append(buildButton("Skip", "istanbulWarehouseBonusSkip", () => sendAction({ type: "warehouse_bonus" }), "ghost"));
     istanbulActionControls.appendChild(row);
     return;
   }
@@ -1065,7 +1073,7 @@ function renderMovementControls(view) {
   if (cannotAct) appendActionNote(`${problem} 请先补充资源或选择其他地点。`);
   istanbulActionControls.append(buildButton(dest ? `Move · ${istanbulPlaceName(dest)}` : mode === "stay" ? "Confirm · 原地行动" : "Move · 先选地点", "istanbulMoveBtn", () => sendAction({type: "move", path: [...istanbulSelections.path]}), "primary", !valid));
   renderBonusPlay(view);
-  renderRedMosqueQuick(view);
+  renderIstanbulMosqueRecall(view);
 }
 
 function renderAssistantControls(view) {
@@ -1083,12 +1091,12 @@ function renderAssistantControls(view) {
   row.className = "istanbul-control-row";
   row.appendChild(buildButton("放下助手 · 执行地点", "istanbulDropBtn", () => sendAction({ type: "assistant", mode: "drop" }), "primary", !canDrop));
   row.appendChild(buildButton("收回助手 · 执行地点", "istanbulPickBtn", () => sendAction({ type: "assistant", mode: "pickup" }), "secondary", !canPick));
-  if (isFountain) {
+  if (isFountain || (!canDrop && !canPick)) {
     row.appendChild(buildButton("Skip", "istanbulSkipBtn", () => sendAction({ type: "assistant", mode: "none" }), "ghost", false));
   }
   istanbulActionControls.appendChild(row);
   renderBonusPlay(view);
-  renderRedMosqueQuick(view);
+  renderIstanbulMosqueRecall(view);
 }
 
 function renderPlaceActionControls(view) {
@@ -1153,7 +1161,7 @@ function renderPlaceActionControls(view) {
   }
 
   renderBonusPlay(view);
-  renderRedMosqueQuick(view);
+  renderIstanbulMosqueRecall(view);
 }
 
 function renderPoliceControls(view) {
@@ -1397,15 +1405,15 @@ function renderMosqueControls(view, placeType, isFamily) {
   const row = document.createElement("div");
   row.className = "istanbul-control-row";
   const options = placeType === "small_mosque" ? ["red", "green"] : ["yellow", "blue"];
-  const availableColors = options.filter(c => view.mosques?.[mosqueKey]?.[c] && viewer?.goods?.[c] > 0 && !viewer?.mosque_tiles?.[c]);
+  const pool = view.mosques?.[mosqueKey];
+  const availableColors = options.filter((color) => canClaimIstanbulMosque(viewer, pool, color));
   if (isFamily && !availableColors.includes(istanbulSelections.mosqueColor)) istanbulSelections.mosqueColor = availableColors[0] || null;
   let anyAvailable = false;
   options.forEach((color) => {
-    const available = view.mosques && view.mosques[mosqueKey] ? view.mosques[mosqueKey][color] : true;
-    const hasGood = viewer && viewer.goods ? viewer.goods[color] > 0 : false;
-    const disabled = !available || !hasGood || Boolean(viewer?.mosque_tiles?.[color]);
+    const threshold = pool?.[color]?.[0];
+    const disabled = !availableColors.includes(color);
     if (!disabled) anyAvailable = true;
-    const btn = buildButton(`领取 ${GOOD_LABELS[color]} ${ISTANBUL_GOOD_NAMES[color]}板块`, `istanbulMosque${color}Btn`, () => {
+    const btn = buildButton(`${GOOD_LABELS[color]} ${ISTANBUL_GOOD_NAMES[color]} · ${threshold ? `持有 ${threshold} / 付 1` : "已领完"}`, `istanbulMosque${color}Btn`, () => {
       istanbulSelections.mosqueColor = color;
       if (!isFamily) {
         sendAction({ type: "location_action", color });
@@ -1418,8 +1426,13 @@ function renderMosqueControls(view, placeType, isFamily) {
   });
   istanbulActionControls.appendChild(row);
   if (!isFamily && !anyAvailable) {
-    appendActionNote("Need 1 matching good and an available mosque tile.");
+    appendActionNote("需持有板块标示数量的同色货物，且尚未拥有该色板块。");
   }
+}
+
+function canClaimIstanbulMosque(player, pool, color) {
+  const threshold = pool?.[color]?.[0];
+  return Boolean(threshold && player?.goods?.[color] >= threshold && !player?.mosque_tiles?.[color]);
 }
 
 function renderBonusPlay(view) {
@@ -1526,19 +1539,17 @@ function bonusPlayableNow(view, card) {
   return true;
 }
 
-function renderRedMosqueQuick(view) {
-  const viewer = getViewer(view);
-  if (!viewer || !viewer.mosque_tiles || !viewer.mosque_tiles.red) return;
-  if (viewer.lira < 2) return;
-  if (!viewer.assistants_on_board.length) return;
+function renderIstanbulMosqueRecall(view) {
+  const positions = view.mosque_recall_choices || [];
+  if (!positions.length) return;
   const title = document.createElement("div");
-  title.textContent = "🔴 Mosque: recall assistant (2 Lira💰)";
+  title.textContent = "🟡 Recall one assistant · 2 Lira💰";
   istanbulActionControls.appendChild(title);
   const row = document.createElement("div");
   row.className = "istanbul-control-row";
-  viewer.assistants_on_board.forEach((pos) => {
+  positions.forEach((pos) => {
     const tile = getTileByPos(view, pos);
-    const btn = buildButton(tile ? tile.name : `Pos ${pos}`, `istanbulRedReturn${pos}`, () => {
+    const btn = buildButton(tile ? tile.name : `Pos ${pos}`, `istanbulYellowReturn${pos}`, () => {
       sendAction({ type: "mosque_return_assistant", assistant_pos: pos });
     }, "ghost");
     row.appendChild(btn);
@@ -1600,11 +1611,6 @@ function movementLimits(mode) {
   if (mode === "long") return { min: 3, max: 4 };
   if (mode === "stay") return { min: 0, max: 0 };
   return { min: 1, max: 2 };
-}
-
-function canUseGreen(view) {
-  const viewer = getViewer(view);
-  return viewer && viewer.mosque_tiles && viewer.mosque_tiles.green && viewer.lira >= 2;
 }
 
 if (istanbulHelpBtn) {
@@ -1702,7 +1708,7 @@ function istanbulActionProblem(view, tile, family = false) {
     if (id === 15 || id === 16) {
         const colors = id === 15 ? ["red", "green"] : ["yellow", "blue"];
         const pool = view.mosques?.[id === 15 ? "small" : "great"] || {};
-        if (!colors.some(c => pool[c] && player.goods[c] > 0 && !player.mosque_tiles[c])) return "没有可领取的板块：需要 1 件对应货物、板块仍可用且你尚未拥有。";
+        if (!colors.some((color) => canClaimIstanbulMosque(player, pool, color))) return "没有可领取的板块：需达到当前货物门槛，且尚未拥有该色。";
     }
     return "";
 }
@@ -1851,14 +1857,16 @@ function istanbulControlExplanation(button, view) {
         istanbulRewardCardBtn: "领取 1 张奖励卡，然后将遇到的家族成员送回警察局。",
         istanbulRewardLiraBtn: "领取 3 里拉，然后将遇到的家族成员送回警察局。",
         istanbulDiceAcceptBtn: "接受这次骰子总和，继续结算。",
-        istanbulDiceRerollBtn: "需拥有绿色清真寺板块，支付 2 里拉重掷骰子。",
-        istanbulDicePlusBtn: "需拥有绿色清真寺板块，支付 2 里拉将骰子总和加 1。",
+        istanbulDiceRerollBtn: "红色清真寺：免费重掷两颗骰子一次，直接采用新点数。",
+        istanbulWarehouseBonusSkip: "不支付里拉，保留已补满的货物并继续。",
         istanbulCaravanDiscardBtn: "弃掉下拉框选中的 1 张奖励卡，完成商队旅馆行动。",
     };
     if (explanations[id]) return explanations[id];
     if (id?.includes("Skip")) return "跳过这次可选交易，不支付费用，继续回合。";
-    if (id?.startsWith("istanbulMosque")) return "清真寺板块：支付对应颜色的 1 件货物，获得尚未拥有且仍可领取的板块。家族行动中先选择，再 Send Family 确认。";
-    if (id?.startsWith("istanbulRedReturn")) return "红色清真寺能力：支付 2 里拉，将这个地点的 1 名自己的助手召回。";
+    if (id?.startsWith("istanbulMosque")) return "清真寺板块：需持有标示数量的同色货物，只付 1 件；每色限领一块。家族行动中先选择，再 Send Family 确认。";
+    if (id?.startsWith("istanbulYellowReturn")) return "黄色清真寺：每回合一次，付 2 里拉，将这个地点的一名助手召回。";
+    if (id?.startsWith("istanbulDiceSetFour")) return "红色清真寺：免费将所选骰子改为 4，保留另一颗并立即结算。";
+    if (id?.startsWith("istanbulWarehouseBonus")) return "绿色清真寺：付 2 里拉额外取得 1 件所选货物，不能超过容量。";
     return `${button.textContent.trim()}：${button.disabled ? "当前条件不足，查看行动区说明或调整选择。" : "选择或确认此操作。"}`;
 }
 

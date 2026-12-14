@@ -132,17 +132,22 @@ def _components(state: Dict, pid: str, final: bool = False) -> List[List[str]]:
                 shores = own & neighbors[town["river"]]
                 for cid in shores:
                     adjacent[cid].update(shores)
+    return _connected_parts(own, adjacent)
+
+
+def _connected_parts(cells: set, adjacent: Dict) -> List[List[str]]:
+    remaining = set(cells)
     components = []
-    while own:
-        first = min(own)
+    while remaining:
+        first = min(remaining)
         component, pending = set(), [first]
         while pending:
             cid = pending.pop()
-            if cid not in own:
+            if cid not in remaining:
                 continue
-            own.remove(cid)
+            remaining.remove(cid)
             component.add(cid)
-            pending.extend(adjacent[cid] & own)
+            pending.extend(adjacent[cid] & remaining)
         components.append(sorted(component))
     return components
 
@@ -189,12 +194,15 @@ def _notify_building(state: Dict, pid: str, cell_id: str, event: str) -> None:
 
 def _build(state: Dict, pid: str, cell_id: str, building: str, setup: bool = False) -> None:
     cell, player = _cell_map(state)[cell_id], state["players"][pid]
-    if cell["building"]:
+    is_new = not cell["building"]
+    if not is_new:
         player["buildings"][cell["building"]] -= 1
     cell["owner"], cell["building"] = pid, building
     player["buildings"][building] += 1
     if setup:
         return
+    if is_new:
+        _extend_town(state, pid, cell)
     event = "palace" if building.startswith("palace_") else building
     _score_event(state, pid, event)
     if event == "house" and player["faction"] == "inventors" and _has_palace(player, "right"):
@@ -253,21 +261,26 @@ def _town_threshold(player: Dict) -> int:
     return 6 if _has_palace(player, "right") and D.FACTIONS[player["faction"]].get("town_threshold_6", False) else 7
 
 
+def _extend_town(state: Dict, pid: str, cell: Dict) -> None:
+    cells = _cell_map(state)
+    neighboring_towns = {cells[cid]["town_id"] for cid in _adjacency(state)[cell["id"]]
+                         if cells[cid]["owner"] == pid and cells[cid]["town_id"]}
+    town = next((town for town in state["towns"] if town["id"] in neighboring_towns), None)
+    if town:
+        cell["town_id"] = town["id"]
+        town["cell_ids"] = sorted([*town["cell_ids"], cell["id"]])
+
+
+def _town_components(state: Dict, pid: str) -> List[List[str]]:
+    unassigned = {cell["id"] for cell in _owned_cells(state, pid) if not cell["town_id"]}
+    return _connected_parts(unassigned, _adjacency(state))
+
+
 def _check_towns(state: Dict, pid: str) -> None:
-    """Existing towns absorb connected new buildings before checking fresh towns."""
     cells = _cell_map(state)
     player = state["players"][pid]
     pending = []
-    for component in _components(state, pid):
-        prior = {cells[cid]["town_id"] for cid in component if cells[cid]["town_id"]}
-        if prior:
-            for cid in component:
-                if not cells[cid]["town_id"]:
-                    cells[cid]["town_id"] = sorted(prior)[0]
-            for town in state["towns"]:
-                if town["id"] in prior:
-                    town["cell_ids"] = sorted(cid for cid in component if cells[cid]["town_id"] == town["id"])
-            continue
+    for component in _town_components(state, pid):
         if len(component) >= 4 and sum(BUILDING_VALUES[cells[cid]["building"]] for cid in component) >= _town_threshold(player):
             pending.append(component)
     state["town_pending"] = pending if len(player["towns"]) < len(D.TOWN_TILES) else []
@@ -442,13 +455,13 @@ def _water_town_options(state: Dict, pid: str) -> List[Dict]:
     player = state["players"][pid]
     if player["faction"] != "merfolk" or len(player["towns"]) == len(D.TOWN_TILES):
         return []
-    cells, neighbors, components = _cell_map(state), _neighbors(state), _components(state, pid)
+    cells, neighbors, components = _cell_map(state), _neighbors(state), _town_components(state, pid)
     options = []
     for river in state["board"]:
         if river["terrain"] != "river" or river.get("town_id"):
             continue
         connected = set().union(*(set(part) for part in components if set(part) & neighbors[river["id"]]))
-        if len(connected) >= 4 and not any(cells[cid]["town_id"] for cid in connected) and sum(BUILDING_VALUES[cells[cid]["building"]] for cid in connected) >= _town_threshold(player):
+        if len(connected) >= 4 and sum(BUILDING_VALUES[cells[cid]["building"]] for cid in connected) >= _town_threshold(player):
             option = _option(state, "found_water_town", f"🏘️ Found river town · {river['id']}", cell_id=river["id"])
             option["cell_ids"] = sorted(connected)
             options.append(option)
@@ -637,7 +650,7 @@ def _perform_action(state: Dict, pid: str, action: Dict) -> None:
     if kind == "found_water_town":
         river = action["cell_id"]
         neighbors = _neighbors(state)[river]
-        parts = _components(state, pid)
+        parts = _town_components(state, pid)
         component = sorted(set().union(*(set(part) for part in parts if set(part) & neighbors)))
         state["town_return_phase"] = state["phase"]
         state["town_pending"], state["water_town_pending"], state["phase"] = [component], river, "town_choice"

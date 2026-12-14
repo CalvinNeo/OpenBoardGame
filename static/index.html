@@ -909,6 +909,16 @@
                       </select>
                     </div>
                   </div>
+                  <div class="game-config-card hidden" id="azulSintraConfigBox" aria-hidden="true">
+                    <div class="game-config-title">Azul: Stained Glass of Sintra</div>
+                    <div class="row" id="azulSintraSideRow">
+                      <label for="azulSintraSideSelect">Palace side</label>
+                      <select id="azulSintraSideSelect">
+                        <option value="A" selected>A - ornaments</option>
+                        <option value="B">B - windows x colour</option>
+                      </select>
+                    </div>
+                  </div>
                   <div class="game-config-card hidden" id="citadelsConfigBox" aria-hidden="true">
                     <div class="game-config-title">Citadels</div>
                     <div class="row">
@@ -1311,6 +1321,7 @@
               <button id="azulHelpBtn" class="azul-header-btn" type="button">Help</button>
               <button id="azulExplainBtn" class="azul-header-btn" type="button">Explain</button>
             </div>
+            <div class="panel-header-actions" id="azulSintraHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="sagradaHeaderActions" style="display: none;">
               <button id="sagradaHelpBtn" type="button">Help</button>
               <button id="sagradaExplainBtn" type="button" aria-pressed="false">Explain</button>
@@ -1591,6 +1602,7 @@
             <div class="panel-header-actions" id="dareWordsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="turnTheTideHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="ctrlHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="hanamikojiHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="skyTeamHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="coltExpressHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="dndStarterSetHeaderActions" style="display: none;"></div>
@@ -1868,6 +1880,7 @@
             <div id="castleComboPanel" class="hidden"></div>
             <div id="turnTheTidePanel" class="hidden"></div>
             <div id="ctrlPanel" class="hidden"></div>
+            <div id="hanamikojiPanel" class="hidden"></div>
 
             <div id="skyTeamPanel" class="hidden"></div>
             <div id="pandemicPanel" class="hidden"></div>
@@ -1883,6 +1896,8 @@
             <div id="carcassonnePanel" class="hidden"></div>
 
             <div id="azulPanel" class="hidden"></div>
+
+            <div id="azulSintraPanel" class="hidden"></div>
 
             <div id="sagradaPanel" class="hidden"></div>
 
@@ -1930,7 +1945,7 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=475" defer></script>
+  <script src="/static/game_assets.js?v=487" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
   <script src="/static/games/shared.js?v=app_v56" defer></script>
@@ -1973,7 +1988,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v87" defer></script>
-  <script src="/static/room.js?v=app_v137" defer></script>
+  <script src="/static/app.js?v=app_v88" defer></script>
+  <script src="/static/room.js?v=app_v138" defer></script>
 </body>
 </html>

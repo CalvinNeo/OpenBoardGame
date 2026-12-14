@@ -72,6 +72,25 @@ class GrandAustriaHotelTests(unittest.TestCase):
         self.assertEqual(sum(state["dice"]), 12)
         self.assertEqual(state["slots"], ["0", "1", "2", "2", "1", "0"])
 
+    def test_guest_market_reshuffles_discards_only_when_needed(self):
+        state = playing()
+        remaining, *discarded = state["guest_deck"][:4]
+        state.update(guest_deck=[remaining], guest_discard=discarded)
+        act(state, "0", "recruit", slot=4)
+        self.assertEqual(state["market"][0], remaining)
+        self.assertEqual(state["guest_discard"], discarded)
+        state["turn"]["recruited"] = False
+        restored = Game.deserialize(json.loads(json.dumps(Game.serialize(state))))
+        for game in (state, restored):
+            act(game, "0", "recruit", slot=4)
+            self.assertCountEqual([game["market"][0], *game["guest_deck"]], discarded)
+            self.assertEqual(game["guest_discard"], [])
+        self.assertEqual(state, restored)
+        state.update(guest_deck=[])
+        state["turn"]["recruited"] = False
+        act(state, "0", "recruit", slot=4)
+        self.assertIsNone(state["market"][0])
+
     def test_die_strength_paid_boost_and_food_ratios(self):
         state = playing()
         state["dice"] = [3, 0, 0, 0, 0, 0]
@@ -264,6 +283,14 @@ class GrandAustriaHotelTests(unittest.TestCase):
         self.assertEqual(reward["changes"], {"money": 1})  # The 20-krone cap applies.
         self.assertEqual(penalty["changes"], {"score": -5})  # Track points are separate.
         self.assertEqual((reward["outcome"], penalty["outcome"]), ("reward", "penalty"))
+
+    def test_emperor_track_positions_eight_and_ten(self):
+        state = playing()
+        state.update(round=3, emperors=["A1", "B2", "C1"])
+        state["players"]["0"]["emperor"] = 8
+        state["players"]["1"]["emperor"] = 10
+        _end_round(state)
+        self.assertEqual([report["track_points"] for report in state["emperor_review"]], [5, 6])
 
     def test_emperor_report_waits_for_choices_and_survives_reconnect(self):
         state = playing()

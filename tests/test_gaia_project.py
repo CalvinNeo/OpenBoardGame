@@ -396,7 +396,16 @@ class GaiaProjectTests(unittest.TestCase):
         self.reject(s, {'type': 'convert', 'conversion': 'power_ore'})
         self.act(s, {'type': 'choose_track', 'track': 'science'})
         self.assertEqual(s['players']['a']['brain'], 1)
-        self.assertEqual(s['players']['a']['power'], [0, 1, 3])
+        self.assertEqual(s['players']['a']['power'], [3, 4, 0])
+
+    def test_research_level_three_adds_tokens_instead_of_charging(self):
+        for track in TRACKS:
+            with self.subTest(track=track):
+                state = position()
+                player = state['players']['a']
+                player['research'][track] = 2
+                self.act(state, {'type': 'research', 'track': track})
+                self.assertEqual(state['players']['a']['power'], [7, 4, 8])
 
     def test_leech_uses_recipient_structure_and_blocks_actor(self):
         s=position();s['board']['2:0']['buildings']['b']='institute'

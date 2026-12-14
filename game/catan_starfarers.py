@@ -16,6 +16,7 @@ from game.catan_starfarers_data import (
     MAP_GRAPH,
     NODE_BY_ID,
     RESOURCE_TYPES,
+    SECTOR_BY_ID,
     SETUP_MODES,
     UPGRADE_TYPES,
 )
@@ -32,11 +33,17 @@ from game.catan_starfarers_i18n import (
 )
 
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 WINNING_VP = 15
 RESOURCE_TOTAL = 20
 FAME_TOTAL = 40
 UPGRADE_TOTALS = {"booster": 24, "cannon": 24, "freight": 20}
+UPGRADE_LIMITS = {"booster": 6, "cannon": 6, "freight": 5}
+OUTPOST_DOCKS = 5
+HOME_SYSTEMS = {system["id"]: system for system in MAP_GRAPH["home_systems"]}
+PLANET_PAIRS = ((0, 1), (1, 2), (2, 0))
+SITE_OFFSETS = ((0, -0.058), (0.041, 0.028), (-0.041, 0.028))
+ROUTE_OFFSETS = ((-0.046, -0.046), (0.046, -0.046), (0, 0.079))
 PLAYER_COLONIES = 9
 PLAYER_TRADE_STATIONS = 7
 PLAYER_TRANSPORTS = 3
@@ -280,8 +287,78 @@ def _effective_upgrade(state: Dict, player_id: str, upgrade: str) -> int:
     return physical
 
 
-def _build_board(state: Dict, setup_mode: str) -> Dict:
+def _upgrade_available(state: Dict, player_id: str, upgrade: str) -> bool:
+    return (state["upgrade_supply"][upgrade] > 0
+            and state["players"][player_id]["upgrades"][upgrade] < UPGRADE_LIMITS[upgrade])
+
+
+def _install_upgrade(state: Dict, player_id: str, upgrade: str) -> None:
+    state["upgrade_supply"][upgrade] -= 1
+    state["players"][player_id]["upgrades"][upgrade] += 1
+
+
+def _colony_site_ids(slot_id: str) -> Tuple[str, ...]:
+    return tuple(f"{slot_id}-colony-{index}" for index in range(3))
+
+
+def _board_topology(sectors: Dict[str, Dict]) -> Dict:
     nodes = {item["id"]: copy.deepcopy(item) for item in MAP_GRAPH["nodes"]}
+    edges = copy.deepcopy(MAP_GRAPH["edges"])
+    centers = {}
+
+    def position(node_id: str, center: Dict, offset: Tuple[float, float], **attributes: object) -> None:
+        nodes[node_id] = {"id": node_id, "x": center["x"] + offset[0], "y": center["y"] + offset[1], **attributes}
+
+    def system_ring(center: Dict, sites: Tuple[str, ...], approaches: Tuple[str, ...], **attrs: str) -> None:
+        for index, (site_id, pair) in enumerate(zip(sites, PLANET_PAIRS)):
+            launch_sites = [approaches[index], approaches[(index + 1) % 3]]
+            position(site_id, center, SITE_OFFSETS[index], kind="home" if "home_system" in attrs else "colony_site",
+                     planet_indices=list(pair), launch_sites=launch_sites, **attrs)
+            edges.extend([site_id, launch_id] for launch_id in launch_sites)
+        for index, approach_id in enumerate(approaches):
+            if approach_id in NODE_BY_ID:
+                nodes[approach_id]["planet_indices"] = [index]
+            else:
+                position(approach_id, center, ROUTE_OFFSETS[index], kind="space", planet_indices=[index], **attrs)
+
+    for home_id, home in HOME_SYSTEMS.items():
+        center = {"x": NODE_BY_ID[f"{home_id}-port"]["x"], "y": 0.90}
+        centers[home_id] = center
+        sites = tuple(f"{home_id}-{suffix}" for suffix in ("port", "b", "a"))
+        approaches = tuple(f"{home_id}-approach-{index}" for index in range(3))
+        system_ring(center, sites, approaches, home_system=home_id)
+        edges.extend([approach, route] for approach, route in zip(approaches, home["routes"]))
+
+    for node_id, template in NODE_BY_ID.items():
+        if template["kind"] != "sector":
+            continue
+        template = {**template, "x": max(0.072, min(0.928, template["x"]))}
+        centers[node_id] = {"x": template["x"], "y": template["y"]}
+        position(node_id, template, ROUTE_OFFSETS[0], kind="sector")
+        sector = sectors.get(node_id)
+        if not sector:
+            continue
+        if sector["kind"] == "system":
+            approaches = (node_id, f"{node_id}-approach-1", f"{node_id}-approach-2")
+            system_ring(template, _colony_site_ids(node_id), approaches, slot_id=node_id)
+        elif sector["kind"] == "outpost":
+            dock_id = f"{node_id}-dock"
+            position(dock_id, template, (0.01, 0), kind="dock", slot_id=node_id)
+            neighbors = [second if first == node_id else first for first, second in MAP_GRAPH["edges"]
+                         if node_id in (first, second)]
+            exit_node = max(neighbors, key=lambda neighbor: (nodes[neighbor]["x"], neighbor))
+            edges.extend(([node_id, dock_id], [dock_id, exit_node]))
+
+    adjacency = {node_id: [] for node_id in nodes}
+    for first, second in edges:
+        adjacency[first].append(second)
+        adjacency[second].append(first)
+    for values in adjacency.values():
+        values.sort()
+    return {"nodes": nodes, "edges": edges, "adjacency": adjacency, "centers": centers}
+
+
+def _build_board(state: Dict, setup_mode: str) -> Dict:
     slots = [item["id"] for item in MAP_GRAPH["nodes"] if item.get("kind") == "sector"]
     contents = [copy.deepcopy(item) for item in MAP_GRAPH["sectors"]]
     sectors: Dict[str, Dict] = {}
@@ -303,18 +380,8 @@ def _build_board(state: Dict, setup_mode: str) -> Dict:
         sector["obstacle_cleared"] = not bool(sector.get("obstacle"))
         sectors[slot_id] = sector
 
-    adjacency = {node_id: [] for node_id in nodes}
-    edges = []
-    for first, second in MAP_GRAPH["edges"]:
-        adjacency[first].append(second)
-        adjacency[second].append(first)
-        edges.append([first, second])
-    for values in adjacency.values():
-        values.sort()
     return {
-        "nodes": nodes,
-        "edges": edges,
-        "adjacency": adjacency,
+        **_board_topology(sectors),
         "sectors": sectors,
         "removed_sector": copy.deepcopy(removed),
         "buildings": [],
@@ -423,7 +490,7 @@ def _initial_state(
             "id": ship_id,
             "player_id": player_id,
             "kind": "colony",
-            "node_id": port_node,
+            "node_id": state["board"]["nodes"][port_node]["launch_sites"][0],
         }
         _draw_reserve(state, player_id, 3)
 
@@ -455,12 +522,26 @@ def _player_ships(state: Dict, player_id: str) -> List[Dict]:
     return [item for item in state["board"]["ships"].values() if item["player_id"] == player_id]
 
 
+def _spaceport_sites(state: Dict, port: Dict) -> List[str]:
+    return state["board"]["nodes"][port["node_id"]]["launch_sites"]
+
+
+def _launch_options(state: Dict, player_id: str) -> List[Dict[str, str]]:
+    occupied = {ship["node_id"] for ship in state["board"]["ships"].values()}
+    opponents = {node_id for port in state["board"]["buildings"]
+                 if port["kind"] == "spaceport" and port["player_id"] != player_id
+                 for node_id in _spaceport_sites(state, port)}
+    return [{"spaceport_id": port["id"], "port_node_id": port["node_id"], "node_id": node_id}
+            for port in _player_buildings(state, player_id, "spaceport")
+            for node_id in _spaceport_sites(state, port) if node_id not in occupied | opponents]
+
+
 def _outpost_station_counts(state: Dict, civilization: str) -> Dict[str, int]:
     result = {player_id: 0 for player_id in state["turn_order"]}
     for building in state["board"]["buildings"]:
         if building["kind"] != "trade_station":
             continue
-        sector = state["board"]["sectors"].get(building["node_id"])
+        sector = _sector_at(state, building["node_id"])
         if sector and sector.get("civilization") == civilization:
             result[building["player_id"]] += 1
     return result
@@ -502,13 +583,11 @@ def _production_sources(state: Dict) -> List[Tuple[Dict, str, int, bool]]:
         if building["kind"] not in {"colony", "spaceport"}:
             continue
         node = state["board"]["nodes"][building["node_id"]]
-        if node.get("kind") == "home":
-            sources.append((building, node["resource"], int(node["number"]), True))
-            continue
-        sector = state["board"]["sectors"].get(building["node_id"])
-        if sector and sector.get("kind") == "system":
-            enabled = bool(sector.get("explored")) and bool(sector.get("obstacle_cleared"))
-            sources.append((building, sector["resource"], int(sector["number"]), enabled))
+        system = HOME_SYSTEMS[node["home_system"]] if "home_system" in node else _sector_at(state, node["id"])
+        for planet_index in node["planet_indices"]:
+            planet = system["planets"][planet_index]
+            enabled = system.get("explored", True) and not _planet_is_blocked(system, planet_index)
+            sources.append((building, planet["resource"], planet["number"], enabled))
     return sources
 
 
@@ -637,9 +716,8 @@ def _apply_encounter_effects(state: Dict, option: Dict) -> None:
             _lose_random_resources(state, player_id, int(effect["count"]))
         elif op == "free_upgrade":
             upgrade = effect["upgrade"]
-            if state["upgrade_supply"][upgrade] > 0:
-                state["upgrade_supply"][upgrade] -= 1
-                state["players"][player_id]["upgrades"][upgrade] += 1
+            if _upgrade_available(state, player_id, upgrade):
+                _install_upgrade(state, player_id, upgrade)
         elif op == "lose_upgrade":
             for upgrade in ("booster", "cannon", "freight"):
                 if state["players"][player_id]["upgrades"][upgrade] > 0:
@@ -648,12 +726,13 @@ def _apply_encounter_effects(state: Dict, option: Dict) -> None:
                     break
         elif op == "lock_ship" and state.get("flight"):
             unfinished = [
-                ship["id"]
+                ship
                 for ship in sorted(_player_ships(state, player_id), key=lambda item: item["id"])
                 if ship["id"] not in state["flight"]["finished_ship_ids"]
             ]
             if unfinished:
-                state["flight"]["finished_ship_ids"].append(unfinished[0])
+                ship = next((item for item in unfinished if not _opponent_launch_site(state, player_id, item["node_id"])), unfinished[0])
+                state["flight"]["finished_ship_ids"].append(ship["id"])
 
 
 def _start_flight(state: Dict, events: List[Dict]) -> None:
@@ -672,6 +751,8 @@ def _start_flight(state: Dict, events: List[Dict]) -> None:
         "speed": speed,
         "movement_remaining": {ship["id"]: speed for ship in ships},
         "finished_ship_ids": [],
+        "departure_sites": {ship["id"]: ship["node_id"] for ship in ships
+                            if state["board"]["nodes"][ship["node_id"]]["kind"] == "colony_site"},
         "revealed_sector_ids": [],
         "cleared_sector_ids": [],
     }
@@ -695,70 +776,114 @@ def _start_flight(state: Dict, events: List[Dict]) -> None:
         state["phase"] = "flight"
 
 
-def _sector_terminal_kind(state: Dict, node_id: str) -> str:
-    node = state["board"]["nodes"].get(node_id, {})
-    if node.get("kind") == "home":
-        return "home"
-    sector = state["board"]["sectors"].get(node_id)
-    if sector:
-        return str(sector.get("kind"))
-    return "space"
+def _sector_at(state: Dict, node_id: str) -> Optional[Dict]:
+    node = state["board"]["nodes"][node_id]
+    return state["board"]["sectors"].get(node.get("slot_id", node_id))
 
 
-def _ship_can_finish_at(state: Dict, ship: Dict) -> bool:
-    kind = _sector_terminal_kind(state, ship["node_id"])
-    if ship["kind"] == "colony" and kind == "outpost":
+def _node_is_public(state: Dict, node: Dict) -> bool:
+    slot_id = node.get("slot_id")
+    return not slot_id or bool(state["board"]["sectors"][slot_id]["revealed"])
+
+
+def _planet_is_blocked(system: Dict, planet_index: int) -> bool:
+    obstacle = system.get("obstacle")
+    return bool(obstacle and not system["obstacle_cleared"] and obstacle["planet"] == planet_index)
+
+
+def _opponent_launch_site(state: Dict, player_id: str, node_id: str) -> bool:
+    return any(port["kind"] == "spaceport" and port["player_id"] != player_id
+               and node_id in _spaceport_sites(state, port) for port in state["board"]["buildings"])
+
+
+def _intersection_occupied(state: Dict, ship: Dict, node_id: str) -> bool:
+    return (any(other["id"] != ship["id"] and other["node_id"] == node_id for other in state["board"]["ships"].values())
+            or any(item["kind"] != "trade_station" for item in _buildings_at(state, node_id)))
+
+
+def _ship_can_finish_at(state: Dict, ship: Dict, node_id: Optional[str] = None) -> bool:
+    node_id = node_id or ship["node_id"]
+    kind = state["board"]["nodes"][node_id]["kind"]
+    if (kind in {"dock", "home"} or _intersection_occupied(state, ship, node_id)
+            or _opponent_launch_site(state, ship["player_id"], node_id)):
         return False
-    if ship["kind"] == "trade" and kind == "system":
-        return False
+    if kind == "colony_site":
+        return (ship["kind"] == "colony"
+                and (state.get("flight") or {}).get("departure_sites", {}).get(ship["id"]) != node_id)
     return True
 
 
-def _known_terminal_is_compatible(state: Dict, ship_kind: str, node_id: str) -> bool:
-    sector = state["board"]["sectors"].get(node_id)
-    if not sector or not sector.get("revealed"):
-        return True
-    if ship_kind == "colony" and sector.get("kind") == "outpost":
+def _settleable(state: Dict, ship: Dict, node_id: Optional[str] = None) -> bool:
+    node_id = node_id or ship["node_id"]
+    node = state["board"]["nodes"][node_id]
+    if ship["kind"] != "colony" or node["kind"] != "colony_site" or _intersection_occupied(state, ship, node_id):
         return False
-    if ship_kind == "trade" and sector.get("kind") == "system":
+    if _opponent_launch_site(state, ship["player_id"], node_id):
         return False
-    return True
+    sector = _sector_at(state, node_id)
+    if not sector or not sector["revealed"] or not sector["explored"]:
+        return False
+    if any(_planet_is_blocked(sector, index) for index in node["planet_indices"]):
+        return False
+    sites = _colony_site_ids(sector["node_id"])
+    count = sum(item["node_id"] in sites for item in state["board"]["buildings"])
+    return count < (2 if len(state["turn_order"]) == 3 else 3)
 
 
-def _settleable(state: Dict, ship: Dict) -> bool:
-    if ship["kind"] != "colony":
+def _stationable(state: Dict, ship: Dict, node_id: Optional[str] = None) -> bool:
+    node_id = node_id or ship["node_id"]
+    if ship["kind"] != "trade" or state["board"]["nodes"][node_id]["kind"] != "dock":
         return False
-    sector = state["board"]["sectors"].get(ship["node_id"])
-    if not sector or sector.get("kind") != "system" or not sector.get("revealed") or not sector.get("explored"):
+    if _intersection_occupied(state, ship, node_id):
         return False
-    if not sector.get("obstacle_cleared"):
+    sector = _sector_at(state, node_id)
+    if not sector or not sector["revealed"]:
         return False
     player_id = ship["player_id"]
-    buildings = _buildings_at(state, ship["node_id"])
-    if any(item["player_id"] == player_id and item["kind"] in {"colony", "spaceport"} for item in buildings):
-        return False
-    capacity = 2 if len(state["turn_order"]) == 3 else 3
-    return sum(item["kind"] in {"colony", "spaceport"} for item in buildings) < capacity
+    stations = sum(item["kind"] == "trade_station" for item in _buildings_at(state, node_id))
+    return stations < OUTPOST_DOCKS and state["players"][player_id]["upgrades"]["freight"] > stations
 
 
-def _stationable(state: Dict, ship: Dict) -> bool:
-    if ship["kind"] != "trade":
-        return False
-    sector = state["board"]["sectors"].get(ship["node_id"])
-    if not sector or sector.get("kind") != "outpost" or not sector.get("revealed"):
-        return False
-    player_id = ship["player_id"]
-    if any(item["player_id"] == player_id and item["kind"] == "trade_station" for item in _buildings_at(state, ship["node_id"])):
-        return False
-    stations = sum(item["kind"] == "trade_station" for item in _buildings_at(state, ship["node_id"]))
-    return int(state["players"][player_id]["upgrades"]["freight"]) > stations
+def _move_targets_for_ship(state: Dict, ship: Dict) -> List[str]:
+    remaining = state["flight"]["movement_remaining"].get(ship["id"], 0)
+    if not _can_act_with_ship(state, ship) or remaining <= 0:
+        return []
+
+    def can_land(node_id: str) -> bool:
+        return (_ship_can_finish_at(state, ship, node_id) or _stationable(state, ship, node_id)
+                or _settleable(state, ship, node_id))
+
+    nodes = state["board"]["nodes"]
+    adjacency = state["board"]["adjacency"]
+    reachable_landings = {node_id for node_id, node in nodes.items() if _node_is_public(state, node) and can_land(node_id)}
+    frontier = set(reachable_landings)
+    for _ in range(remaining - 1):
+        frontier = {neighbor for node_id in frontier for neighbor in adjacency[node_id]
+                    if neighbor not in reachable_landings and _node_is_public(state, nodes[neighbor])}
+        if not frontier:
+            break
+        reachable_landings.update(frontier)
+    return [node_id for node_id in adjacency[ship["node_id"]] if node_id in reachable_landings]
+
+
+def _can_act_with_ship(state: Dict, ship: Dict) -> bool:
+    flight = state["flight"]
+    return (ship["id"] not in flight["finished_ship_ids"]
+            and flight.get("transiting_ship_id") in (None, ship["id"]))
+
+
+def _can_end_flight(state: Dict, player_id: str) -> bool:
+    return all(ship["id"] in state["flight"]["finished_ship_ids"] or _ship_can_finish_at(state, ship)
+               for ship in _player_ships(state, player_id))
 
 
 def _clear_obstacle_if_possible(state: Dict, player_id: str, node_id: str, events: List[Dict]) -> None:
-    sector = state["board"]["sectors"].get(node_id)
+    sector = _sector_at(state, node_id)
     if not sector or sector.get("kind") != "system" or sector.get("obstacle_cleared"):
         return
     obstacle = sector.get("obstacle") or {}
+    if obstacle.get("planet") not in state["board"]["nodes"][node_id].get("planet_indices", []):
+        return
     strength = int(obstacle.get("strength", 999))
     if obstacle.get("kind") == "pirate":
         ready = _effective_upgrade(state, player_id, "cannon") >= strength
@@ -783,7 +908,7 @@ def _clear_obstacle_if_possible(state: Dict, player_id: str, node_id: str, event
 
 
 def _reveal_node(state: Dict, player_id: str, node_id: str, events: List[Dict]) -> None:
-    sector = state["board"]["sectors"].get(node_id)
+    sector = _sector_at(state, node_id)
     if not sector:
         return
     newly_revealed = not bool(sector.get("revealed"))
@@ -806,11 +931,8 @@ def _reveal_node(state: Dict, player_id: str, node_id: str, events: List[Dict]) 
             state,
             events,
             "system_explored",
-            f"{sector['name']} now produces {sector['resource'].title()} on {sector['number']}.",
-            message_zh=(
-                f"{_sector_name(state, sector)}现可在掷出{sector['number']}时"
-                f"生产{_resource_name(state, sector['resource'])}。"
-            ),
+            f"The planet numbers in {sector['name']} were revealed.",
+            message_zh=f"{_sector_name(state, sector)}的行星点数已揭示。",
             player_id=player_id,
             sector_id=sector["id"],
         )
@@ -894,6 +1016,33 @@ def _apply_friendship_card(state: Dict, player_id: str, card_id: str) -> None:
         _gain_fame(state, player_id, int(effect["immediate_fame"]))
     if effect.get("immediate_reserve"):
         _draw_reserve(state, player_id, int(effect["immediate_reserve"]))
+
+
+def _establish_station(state: Dict, ship: Dict, events: List[Dict]) -> None:
+    player_id, node_id = ship["player_id"], ship["node_id"]
+    sector = _sector_at(state, node_id)
+    state["board"]["ships"].pop(ship["id"])
+    state["flight"].pop("transiting_ship_id", None)
+    state["players"][player_id]["supply"]["transports"] += 1
+    state["board"]["buildings"].append({
+        "id": _building_id(player_id, f"station-{state['ship_sequence']}-{len(state['board']['buildings'])}"),
+        "player_id": player_id,
+        "kind": "trade_station",
+        "node_id": node_id,
+    })
+    civilization = sector["civilization"]
+    _update_friendship_marker(state, civilization)
+    state["pending_friendship"] = {"player_id": player_id, "civilization": civilization}
+    state["phase"] = "friendship_choice"
+    _record(
+        state,
+        events,
+        "trade_station_established",
+        f"{_player_name(state, player_id)} established a Trade Station at {sector['name']}.",
+        message_zh=f"{_player_name(state, player_id)}在{_sector_name(state, sector)}建立了一座贸易站。",
+        player_id=player_id,
+        civilization=civilization,
+    )
 
 
 def _apply_action_mutating(state: Dict, player_id: str, action: Dict, events: List[Dict]) -> Optional[str]:
@@ -1086,12 +1235,12 @@ def _apply_action_mutating(state: Dict, player_id: str, action: Dict, events: Li
 
     elif action_type == "build_ship":
         ship_kind = action.get("ship_type")
-        spaceport_id = action.get("spaceport_id")
         if ship_kind not in {"colony", "trade"}:
             return "invalid ship type"
-        port = next((item for item in _player_buildings(state, player_id, "spaceport") if item["id"] == spaceport_id), None)
-        if not port:
-            return "spaceport not found"
+        node_id = action.get("node_id")
+        if not any(option["spaceport_id"] == action.get("spaceport_id") and option["node_id"] == node_id
+                   for option in _launch_options(state, player_id)):
+            return "choose an unoccupied site next to your spaceport"
         cost_key = f"{ship_kind}_ship"
         if not _can_pay(state["players"][player_id]["hand"], BUILD_COSTS[cost_key]):
             return "not enough resources"
@@ -1102,7 +1251,7 @@ def _apply_action_mutating(state: Dict, player_id: str, action: Dict, events: Li
         state["players"][player_id]["supply"]["transports"] -= 1
         state["players"][player_id]["supply"][supply_key] -= 1
         ship_id = _new_ship_id(state, player_id)
-        state["board"]["ships"][ship_id] = {"id": ship_id, "player_id": player_id, "kind": ship_kind, "node_id": port["node_id"]}
+        state["board"]["ships"][ship_id] = {"id": ship_id, "player_id": player_id, "kind": ship_kind, "node_id": node_id}
         state["players"][player_id]["turn_flags"]["build_count"] = int(
             state["players"][player_id]["turn_flags"].get("build_count", 0)
         ) + 1
@@ -1150,11 +1299,10 @@ def _apply_action_mutating(state: Dict, player_id: str, action: Dict, events: Li
             return "invalid upgrade type"
         if not _can_pay(state["players"][player_id]["hand"], BUILD_COSTS[upgrade]):
             return "not enough resources"
-        if state["upgrade_supply"][upgrade] <= 0:
+        if not _upgrade_available(state, player_id, upgrade):
             return "that upgrade is unavailable"
         _return_to_supply(state, player_id, BUILD_COSTS[upgrade])
-        state["upgrade_supply"][upgrade] -= 1
-        state["players"][player_id]["upgrades"][upgrade] += 1
+        _install_upgrade(state, player_id, upgrade)
         state["players"][player_id]["turn_flags"]["build_count"] = int(
             state["players"][player_id]["turn_flags"].get("build_count", 0)
         ) + 1
@@ -1225,49 +1373,38 @@ def _apply_action_mutating(state: Dict, player_id: str, action: Dict, events: Li
         ship = state["board"]["ships"].get(ship_id)
         if not ship or ship["player_id"] != player_id:
             return "ship not found"
-        if ship_id in state["flight"]["finished_ship_ids"]:
-            return "ship has already finished moving"
-        if state["flight"]["movement_remaining"].get(ship_id, 0) <= 0:
-            return "ship has no movement remaining"
-        if node_id not in state["board"]["adjacency"].get(ship["node_id"], []):
-            return "destination is not adjacent"
-        if state["flight"]["movement_remaining"].get(ship_id, 0) == 1 and not _known_terminal_is_compatible(
-            state, ship["kind"], node_id
-        ):
-            return "that ship type cannot end its flight at this destination"
-        was_hidden = bool(
-            state["board"]["sectors"].get(node_id)
-            and not state["board"]["sectors"][node_id].get("revealed")
-        )
+        if node_id not in _move_targets_for_ship(state, ship):
+            return "cannot move to that node with the remaining movement"
         ship["node_id"] = node_id
-        state["flight"]["movement_remaining"][ship_id] -= 1
+        flight = state["flight"]
+        flight["movement_remaining"][ship_id] -= 1
         _reveal_node(state, player_id, node_id, events)
-        if (
-            was_hidden
-            and state["flight"]["movement_remaining"][ship_id] == 0
-            and not _known_terminal_is_compatible(state, ship["kind"], node_id)
-        ):
-            state["flight"]["movement_remaining"][ship_id] = 1
+        if _ship_can_finish_at(state, ship):
+            flight.pop("transiting_ship_id", None)
+        else:
+            flight["transiting_ship_id"] = ship_id
+            if flight["movement_remaining"][ship_id] == 0 and _stationable(state, ship):
+                _establish_station(state, ship, events)
 
     elif action_type == "finish_ship_move":
         ship_id = action.get("ship_id")
         ship = state["board"]["ships"].get(ship_id)
         if not ship or ship["player_id"] != player_id:
             return "ship not found"
-        if not _ship_can_finish_at(state, ship):
+        if not _can_act_with_ship(state, ship) or not _ship_can_finish_at(state, ship):
             return "this ship cannot finish at that destination"
-        if ship_id not in state["flight"]["finished_ship_ids"]:
-            state["flight"]["finished_ship_ids"].append(ship_id)
+        state["flight"]["finished_ship_ids"].append(ship_id)
         if _all_flight_ships_done(state):
             _begin_turn_review(state, events)
 
     elif action_type == "establish_colony":
         ship_id = action.get("ship_id")
         ship = state["board"]["ships"].get(ship_id)
-        if not ship or ship["player_id"] != player_id or not _settleable(state, ship):
+        if not ship or ship["player_id"] != player_id or not _can_act_with_ship(state, ship) or not _settleable(state, ship):
             return "colony cannot be established here"
         node_id = ship["node_id"]
         state["board"]["ships"].pop(ship_id)
+        state["flight"].pop("transiting_ship_id", None)
         state["players"][player_id]["supply"]["transports"] += 1
         state["board"]["buildings"].append({
             "id": _building_id(player_id, f"colony-{state['ship_sequence']}-{len(state['board']['buildings'])}"),
@@ -1275,7 +1412,7 @@ def _apply_action_mutating(state: Dict, player_id: str, action: Dict, events: Li
             "kind": "colony",
             "node_id": node_id,
         })
-        sector = state["board"]["sectors"][node_id]
+        sector = _sector_at(state, node_id)
         _record(
             state,
             events,
@@ -1291,31 +1428,9 @@ def _apply_action_mutating(state: Dict, player_id: str, action: Dict, events: Li
     elif action_type == "establish_trade_station":
         ship_id = action.get("ship_id")
         ship = state["board"]["ships"].get(ship_id)
-        if not ship or ship["player_id"] != player_id or not _stationable(state, ship):
+        if not ship or ship["player_id"] != player_id or not _can_act_with_ship(state, ship) or not _stationable(state, ship):
             return "trade station cannot be established here"
-        node_id = ship["node_id"]
-        sector = state["board"]["sectors"][node_id]
-        state["board"]["ships"].pop(ship_id)
-        state["players"][player_id]["supply"]["transports"] += 1
-        state["board"]["buildings"].append({
-            "id": _building_id(player_id, f"station-{state['ship_sequence']}-{len(state['board']['buildings'])}"),
-            "player_id": player_id,
-            "kind": "trade_station",
-            "node_id": node_id,
-        })
-        civilization = sector["civilization"]
-        _update_friendship_marker(state, civilization)
-        state["pending_friendship"] = {"player_id": player_id, "civilization": civilization}
-        state["phase"] = "friendship_choice"
-        _record(
-            state,
-            events,
-            "trade_station_established",
-            f"{_player_name(state, player_id)} established a Trade Station at {sector['name']}.",
-            message_zh=f"{_player_name(state, player_id)}在{_sector_name(state, sector)}建立了一座贸易站。",
-            player_id=player_id,
-            civilization=civilization,
-        )
+        _establish_station(state, ship, events)
 
     elif action_type == "choose_friendship_card":
         pending = state["pending_friendship"]
@@ -1341,9 +1456,6 @@ def _apply_action_mutating(state: Dict, player_id: str, action: Dict, events: Li
             _begin_turn_review(state, events)
 
     elif action_type == "end_flight":
-        for ship in _player_ships(state, player_id):
-            if ship["id"] not in state["flight"]["finished_ship_ids"] and not _ship_can_finish_at(state, ship):
-                return "a ship must settle, establish a station, or leave its current destination"
         _begin_turn_review(state, events)
 
     elif action_type == "next_turn":
@@ -1374,12 +1486,12 @@ def _apply_action_mutating(state: Dict, player_id: str, action: Dict, events: Li
 
 def _has_build_option(state: Dict, player_id: str, kind: str) -> bool:
     if kind in UPGRADE_TYPES:
-        return state["upgrade_supply"][kind] > 0 and _can_pay(state["players"][player_id]["hand"], BUILD_COSTS[kind])
+        return _upgrade_available(state, player_id, kind) and _can_pay(state["players"][player_id]["hand"], BUILD_COSTS[kind])
     if kind == "spaceport":
         return bool(_player_buildings(state, player_id, "colony")) and state["players"][player_id]["supply"]["shipyards"] > 0 and _can_pay(state["players"][player_id]["hand"], BUILD_COSTS[kind])
     supply_key = "colonies" if kind == "colony_ship" else "trade_stations"
     return (
-        bool(_player_buildings(state, player_id, "spaceport"))
+        bool(_launch_options(state, player_id))
         and state["players"][player_id]["supply"]["transports"] > 0
         and state["players"][player_id]["supply"][supply_key] > 0
         and _can_pay(state["players"][player_id]["hand"], BUILD_COSTS[kind])
@@ -1424,11 +1536,12 @@ def _legal_actions(state: Dict, player_id: str) -> List[str]:
     if phase == "friendship_choice" and state.get("pending_friendship", {}).get("player_id") == player_id:
         return ["choose_friendship_card"]
     if phase == "flight" and player_id == active:
-        actions.append("end_flight")
+        if _can_end_flight(state, player_id):
+            actions.append("end_flight")
         for ship in _player_ships(state, player_id):
-            if ship["id"] in state["flight"]["finished_ship_ids"]:
+            if not _can_act_with_ship(state, ship):
                 continue
-            if state["flight"]["movement_remaining"].get(ship["id"], 0) > 0:
+            if _move_targets_for_ship(state, ship):
                 actions.append("move_ship_step")
             if _ship_can_finish_at(state, ship):
                 actions.append("finish_ship_move")
@@ -1445,8 +1558,9 @@ def _legal_actions(state: Dict, player_id: str) -> List[str]:
 
 
 def _public_sector(state: Dict, sector: Dict) -> Dict:
+    center = state["board"]["centers"][sector["node_id"]]
     if not sector.get("revealed"):
-        return {"node_id": sector["node_id"], "kind": "hidden", "revealed": False, "explored": False}
+        return {"node_id": sector["node_id"], "kind": "hidden", "revealed": False, "explored": False, **center}
     view = {
         "id": sector["id"],
         "node_id": sector["node_id"],
@@ -1454,15 +1568,83 @@ def _public_sector(state: Dict, sector: Dict) -> Dict:
         "name": _sector_name(state, sector),
         "revealed": True,
         "explored": bool(sector.get("explored")),
-        "obstacle_cleared": bool(sector.get("obstacle_cleared")),
+        **center,
     }
     if sector["kind"] == "system":
-        view["resource"] = sector["resource"]
-        view["number"] = sector["number"] if sector.get("explored") else None
-        view["obstacle"] = copy.deepcopy(sector.get("obstacle"))
+        view["planets"] = _public_planets(sector)
     elif sector["kind"] == "outpost":
         view["civilization"] = sector["civilization"]
     return view
+
+
+def _public_planets(system: Dict) -> List[Dict]:
+    obstacle = system.get("obstacle")
+    explored = system.get("explored", True)
+    return [{"resource": planet["resource"],
+             "number": planet["number"] if explored and not _planet_is_blocked(system, index) else None,
+             "obstacle": {"kind": obstacle["kind"], "strength": obstacle["strength"]}
+             if explored and _planet_is_blocked(system, index) else None}
+            for index, planet in enumerate(system["planets"])]
+
+
+def _public_board(state: Dict, sectors: List[Dict]) -> Dict:
+    board = state["board"]
+    nodes = {node_id: dict(node) for node_id, node in board["nodes"].items() if _node_is_public(state, node)}
+    for node in nodes.values():
+        if node["kind"] == "sector" and not board["sectors"].get(node["id"], {}).get("revealed"):
+            node.pop("planet_indices", None)
+    return {
+        "nodes": copy.deepcopy(list(nodes.values())),
+        "edges": [[first, second] for first, second in board["edges"] if first in nodes and second in nodes],
+        "home_systems": [{"id": home_id, "planets": _public_planets(home), **board["centers"][home_id]}
+                         for home_id, home in HOME_SYSTEMS.items()],
+        "sectors": sorted(sectors, key=lambda item: item["node_id"]),
+        "buildings": copy.deepcopy(board["buildings"]),
+        "ships": copy.deepcopy(list(board["ships"].values())),
+    }
+
+
+def _migrate_flat_board(state: Dict) -> None:
+    board = state["board"]
+    for sector in [*board["sectors"].values(), board["removed_sector"]]:
+        if sector["kind"] != "system":
+            continue
+        sector["planets"] = copy.deepcopy(SECTOR_BY_ID[sector["id"]]["planets"])
+        sector["planets"][0].update(resource=sector.pop("resource"), number=sector.pop("number"))
+        if sector.get("obstacle"):
+            sector["obstacle"]["planet"] = 0
+    board.update(_board_topology(board["sectors"]))
+    for building in board["buildings"]:
+        slot_id = building["node_id"]
+        if slot_id not in board["sectors"]:
+            continue
+        if building["kind"] == "trade_station":
+            building["node_id"] = f"{slot_id}-dock"
+        else:
+            occupied = {item["node_id"] for item in board["buildings"]}
+            sites = _colony_site_ids(slot_id)
+            building["node_id"] = next(site_id for site_id in (sites[0], sites[2], sites[1]) if site_id not in occupied)
+    for player in state["players"].values():
+        for upgrade, limit in UPGRADE_LIMITS.items():
+            excess = max(0, player["upgrades"][upgrade] - limit)
+            player["upgrades"][upgrade] -= excess
+            state["upgrade_supply"][upgrade] += excess
+    for ship in board["ships"].values():
+        start = ship["node_id"]
+        candidates = deque([start])
+        visited = {start}
+        while candidates:
+            node_id = candidates.popleft()
+            if _node_is_public(state, board["nodes"][node_id]) and _ship_can_finish_at(state, ship, node_id):
+                ship["node_id"] = node_id
+                break
+            for neighbor in board["adjacency"][node_id]:
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    candidates.append(neighbor)
+        else:
+            raise ValueError("no free intersection for a saved ship")
+    state["schema_version"] = SCHEMA_VERSION
 
 
 def _encounter_view(state: Dict, viewer_id: str) -> Optional[Dict]:
@@ -1506,21 +1688,8 @@ def _encounter_view(state: Dict, viewer_id: str) -> Optional[Dict]:
 def _legal_move_targets(state: Dict, viewer_id: str) -> Dict[str, List[str]]:
     if state.get("phase") != "flight" or viewer_id != state.get("active_player_id"):
         return {}
-    result = {}
-    for ship in _player_ships(state, viewer_id):
-        if ship["id"] in state["flight"]["finished_ship_ids"]:
-            continue
-        remaining = int(state["flight"]["movement_remaining"].get(ship["id"], 0))
-        if remaining > 0:
-            targets = list(state["board"]["adjacency"].get(ship["node_id"], []))
-            if remaining == 1:
-                targets = [
-                    node_id
-                    for node_id in targets
-                    if _known_terminal_is_compatible(state, ship["kind"], node_id)
-                ]
-            result[ship["id"]] = targets
-    return result
+    return {ship["id"]: targets for ship in _player_ships(state, viewer_id)
+            if (targets := _move_targets_for_ship(state, ship))}
 
 
 def _friendship_available_view(state: Dict) -> Dict[str, List[Dict]]:
@@ -1556,10 +1725,11 @@ def _assert_state(state: Dict) -> None:
     if any(card not in RESOURCE_TYPES for card in state.get("reserve_deck", [])):
         raise AssertionError("reserve deck contains an invalid card")
     for upgrade, total in UPGRADE_TOTALS.items():
-        value = int(state["upgrade_supply"].get(upgrade, -1)) + sum(
-            int(state["players"][player_id]["upgrades"].get(upgrade, -1)) for player_id in order
-        )
-        if value != total:
+        installed = [state["players"][pid]["upgrades"].get(upgrade, -1) for pid in order]
+        available = state["upgrade_supply"].get(upgrade, -1)
+        if any(type(amount) is not int or not 0 <= amount <= UPGRADE_LIMITS[upgrade] for amount in installed):
+            raise AssertionError(f"invalid {upgrade} count on a mothership")
+        if type(available) is not int or available < 0 or available + sum(installed) != total:
             raise AssertionError(f"{upgrade} pieces are not conserved")
     fame = int(state.get("fame_supply", -1)) + sum(int(state["players"][player_id]["fame_pieces"]) for player_id in order)
     if fame != FAME_TOTAL:
@@ -1578,19 +1748,19 @@ def _assert_state(state: Dict) -> None:
         raise AssertionError("friendship cards are not conserved")
     board = state.get("board", {})
     node_ids = set(board.get("nodes", {}))
-    if node_ids != {item["id"] for item in MAP_GRAPH["nodes"]}:
-        raise AssertionError("map nodes are incomplete")
-    for first, second in board.get("edges", []):
-        if first not in node_ids or second not in node_ids or first == second:
-            raise AssertionError("map contains an invalid edge")
     all_sector_ids = [sector["id"] for sector in board.get("sectors", {}).values()]
     all_sector_ids.append(board.get("removed_sector", {}).get("id"))
     expected_sectors = {sector["id"] for sector in MAP_GRAPH["sectors"]}
     if len(all_sector_ids) != len(expected_sectors) or set(all_sector_ids) != expected_sectors:
         raise AssertionError("sector tiles are not conserved")
+    if not NODE_BY_ID.keys() <= node_ids:
+        raise AssertionError("map nodes are incomplete")
     for building in board.get("buildings", []):
         if building.get("player_id") not in order or building.get("node_id") not in node_ids:
             raise AssertionError("invalid building")
+        allowed_kinds = {"dock"} if building["kind"] == "trade_station" else {"home", "colony_site"}
+        if board["nodes"][building["node_id"]]["kind"] not in allowed_kinds:
+            raise AssertionError("building is not on the matching site")
     for ship_id, ship in board.get("ships", {}).items():
         if ship_id != ship.get("id") or ship.get("player_id") not in order or ship.get("node_id") not in node_ids:
             raise AssertionError("invalid ship")
@@ -1603,16 +1773,17 @@ def _assert_state(state: Dict) -> None:
         raise AssertionError("friendship phase has no pending card choice")
 
 
-def _shortest_step(state: Dict, start: str, goals: Set[str]) -> Optional[str]:
-    if not goals or start in goals:
+def _shortest_step(state: Dict, start: str, goals: Set[str], first_steps: List[str]) -> Optional[str]:
+    if not goals or not first_steps:
         return None
     queue = deque([start])
     previous = {start: None}
     target = None
     while queue:
         current = queue.popleft()
-        for neighbor in state["board"]["adjacency"].get(current, []):
-            if neighbor in previous:
+        neighbors = first_steps if current == start else state["board"]["adjacency"][current]
+        for neighbor in neighbors:
+            if neighbor in previous or not _node_is_public(state, state["board"]["nodes"][neighbor]):
                 continue
             previous[neighbor] = current
             if neighbor in goals:
@@ -1702,8 +1873,11 @@ class CatanStarfarersGame:
                     "name": _localized(state, "Uncharted Void", "未勘测虚空"),
                     "revealed": True,
                     "explored": True,
+                    **state["board"]["centers"][node["id"]],
                 })
         legal = _legal_actions(state, viewer_id)
+        flight_ships = [ship for ship in _player_ships(state, viewer_id) if _can_act_with_ship(state, ship)
+                        ] if state["phase"] == "flight" and viewer_id == state["active_player_id"] else []
         pending_discard = int(state.get("production", {}).get("pending_discards", {}).get(viewer_id, 0))
         pending_friendship = state.get("pending_friendship")
         pending_friendship_view = None
@@ -1742,18 +1916,13 @@ class CatanStarfarersGame:
                     if player_id != viewer_id and _resource_count(state["players"][player_id]["hand"]) > 0
                 ] if state["phase"] == "seven_steal" and viewer_id == state["active_player_id"] else [],
             },
-            "board": {
-                "nodes": [copy.deepcopy(node) for node in state["board"]["nodes"].values()],
-                "edges": copy.deepcopy(state["board"]["edges"]),
-                "sectors": sorted(sectors, key=lambda item: item["node_id"]),
-                "buildings": copy.deepcopy(state["board"]["buildings"]),
-                "ships": copy.deepcopy(list(state["board"]["ships"].values())),
-            },
+            "board": _public_board(state, sectors),
             "flight": copy.deepcopy(state.get("flight")),
             "legal_move_targets": _legal_move_targets(state, viewer_id),
-            "settleable_ship_ids": [ship["id"] for ship in _player_ships(state, viewer_id) if _settleable(state, ship)],
-            "stationable_ship_ids": [ship["id"] for ship in _player_ships(state, viewer_id) if _stationable(state, ship)],
-            "your_spaceports": copy.deepcopy(_player_buildings(state, viewer_id, "spaceport")),
+            "settleable_ship_ids": [ship["id"] for ship in flight_ships if _settleable(state, ship)],
+            "stationable_ship_ids": [ship["id"] for ship in flight_ships if _stationable(state, ship)],
+            "finishable_ship_ids": [ship["id"] for ship in flight_ships if _ship_can_finish_at(state, ship)],
+            "launch_options": _launch_options(state, viewer_id) if "build_ship" in legal else [],
             "your_colonies": copy.deepcopy(_player_buildings(state, viewer_id, "colony")),
             "trade": copy.deepcopy(state["trade"]),
             "encounter": _encounter_view(state, viewer_id),
@@ -1773,6 +1942,7 @@ class CatanStarfarersGame:
             "winning_vp": WINNING_VP,
             "legal_actions": legal,
             "build_costs": copy.deepcopy(BUILD_COSTS),
+            "upgrade_limits": dict(UPGRADE_LIMITS),
             "bank_rates": {resource: _bank_rate(state, viewer_id, resource) for resource in RESOURCE_TYPES} if own else {},
         }
 
@@ -1818,7 +1988,9 @@ class CatanStarfarersGame:
                         return {"type": "build_upgrade", "upgrade_type": upgrade, "delay_ms": 250}
                 for ship_kind in ("colony", "trade"):
                     if "build_ship" in legal and _has_build_option(state, bot_id, f"{ship_kind}_ship"):
-                        return {"type": "build_ship", "ship_type": ship_kind, "spaceport_id": _player_buildings(state, bot_id, "spaceport")[0]["id"], "delay_ms": 250}
+                        launch = _launch_options(state, bot_id)[0]
+                        return {"type": "build_ship", "ship_type": ship_kind, "spaceport_id": launch["spaceport_id"],
+                                "node_id": launch["node_id"], "delay_ms": 250}
             return {"type": "start_flight", "delay_ms": 250}
         if state["phase"] == "trade_build" and "submit_trade_response" in legal:
             offer = state["trade"]["offer"]
@@ -1827,42 +1999,32 @@ class CatanStarfarersGame:
             return None
         if state["phase"] == "flight" and bot_id == state["active_player_id"]:
             for ship in sorted(_player_ships(state, bot_id), key=lambda item: item["id"]):
-                if ship["id"] in state["flight"]["finished_ship_ids"]:
+                if not _can_act_with_ship(state, ship):
                     continue
                 if _settleable(state, ship):
                     return {"type": "establish_colony", "ship_id": ship["id"], "delay_ms": 250}
                 if _stationable(state, ship):
                     return {"type": "establish_trade_station", "ship_id": ship["id"], "delay_ms": 250}
-                if state["flight"]["movement_remaining"].get(ship["id"], 0) > 0:
+                targets = _move_targets_for_ship(state, ship)
+                if targets:
                     hidden_goals = {
                         node_id
                         for node_id, sector in state["board"]["sectors"].items()
                         if not sector.get("revealed")
                     }
-                    if ship["kind"] == "colony":
-                        goals = {
-                            node_id
-                            for node_id, sector in state["board"]["sectors"].items()
-                            if sector.get("revealed")
-                            and sector.get("kind") == "system"
-                            and sector.get("obstacle_cleared")
-                            and len(_buildings_at(state, node_id)) < (2 if len(state["turn_order"]) == 3 else 3)
-                        } | hidden_goals
-                    else:
-                        goals = {
-                            node_id
-                            for node_id, sector in state["board"]["sectors"].items()
-                            if sector.get("revealed")
-                            and sector.get("kind") == "outpost"
-                            and state["players"][bot_id]["upgrades"]["freight"]
-                            > sum(item["kind"] == "trade_station" for item in _buildings_at(state, node_id))
-                        } | hidden_goals
-                    step = _shortest_step(state, ship["node_id"], goals)
+                    goals = {node_id for node_id, node in state["board"]["nodes"].items()
+                             if _node_is_public(state, node) and (
+                                 _settleable(state, ship, node_id) or _stationable(state, ship, node_id)
+                             )} | hidden_goals
+                    step = _shortest_step(state, ship["node_id"], goals, targets)
+                    if not step and not _ship_can_finish_at(state, ship):
+                        step = next((target for target in targets if _ship_can_finish_at(state, ship, target)), targets[0])
                     if step:
                         return {"type": "move_ship_step", "ship_id": ship["id"], "node_id": step, "delay_ms": 180}
                 if _ship_can_finish_at(state, ship):
                     return {"type": "finish_ship_move", "ship_id": ship["id"], "delay_ms": 150}
-            return {"type": "end_flight", "delay_ms": 150}
+            if "end_flight" in legal:
+                return {"type": "end_flight", "delay_ms": 150}
         if "next_turn" in legal:
             return {"type": "next_turn", "delay_ms": 150}
         if "play_again" in legal:
@@ -1879,8 +2041,13 @@ class CatanStarfarersGame:
             raise ValueError("invalid CATAN: Starfarers save payload")
         state = copy.deepcopy(payload)
         try:
+            if state.get("schema_version") == 1:
+                _migrate_flat_board(state)
             _assert_state(state)
-        except (AssertionError, KeyError, TypeError, ValueError) as exc:
+            board = state["board"]
+            if any(board[key] != expected for key, expected in _board_topology(board["sectors"]).items()):
+                raise ValueError("invalid map topology")
+        except (AssertionError, KeyError, StopIteration, TypeError, ValueError) as exc:
             raise ValueError(f"invalid CATAN: Starfarers save payload: {exc}") from exc
         return state
 

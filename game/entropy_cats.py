@@ -319,6 +319,11 @@ def _log(state: Dict, message: str) -> None:
         del state["log"][: len(state["log"]) - MAX_LOG_ENTRIES]
 
 
+def _log_item(state: Dict, message: str) -> None:
+    state["turn_flags"]["item_message"] = message
+    _log(state, message)
+
+
 def _name(state: Dict, player_id: str) -> str:
     return state["player_meta"].get(player_id, {}).get("name", player_id)
 
@@ -405,21 +410,15 @@ def _paw_cells(state: Dict) -> List[str]:
 
 
 def legal_kitten_cells(state: Dict, player_id: Optional[str] = None) -> List[str]:
-    """Empty, paw and nest cells next to a cat, plus four-cat cells when the coil is on."""
+    """Cells next to a cat, plus either exposed half of a four-cat goal under the coil."""
     flags = state["turn_flags"]
     cells: List[str] = []
     for key in _candidate_cells(state):
         face = cell_face(state, key)
-        if face["kind"] == "cat":
-            if not flags["four_cat_empty"]:
-                continue
-            if face["half"] != "cats" or goal_level(face["card"]) != 4:
-                continue
-        elif face["kind"] not in ("empty", "paw", "nest"):
-            continue
-        if not _has_cat_neighbour(state, key):
-            continue
-        cells.append(key)
+        if flags["four_cat_empty"] and face["card"] in GOAL_CARDS and goal_level(face["card"]) == 4:
+            cells.append(key)
+        elif face["kind"] in ("empty", "paw", "nest") and _has_cat_neighbour(state, key):
+            cells.append(key)
     nest = state.get("nest")
     if nest and (player_id or _current_player(state)) == nest["player"] and nest["cell"] in cells:
         return [nest["cell"]]
@@ -559,26 +558,32 @@ def legal_items(state: Dict, player_id: str) -> List[Dict]:
             continue
         if used and not free:
             continue
-        entry = {"card": card_id, "type": item_type(card_id), "kind": kind, "targets": {}}
-        needs = _item_needs(item_type(card_id))
+        entry = {"card": card_id, "type": item_id, "kind": kind, "targets": {}}
+        needs = _item_needs(item_id)
         if needs.get("cell"):
-            if item_type(card_id) == "matthew_nest":
+            if item_id == "matthew_nest":
                 entry["targets"]["cells"] = [list(_coords(key)) for key in legal_kitten_cells(state, player_id)]
-            elif item_type(card_id) == "occam_razor":
+            elif item_id == "occam_razor":
                 entry["targets"]["cells"] = [
                     list(_coords(key)) for key in sorted(state["board"])
                     if cell_face(state, key)["kind"] == "cat"
                 ]
-            elif item_type(card_id) == "lomonosov_pad":
+            elif item_id == "lomonosov_pad":
                 entry["targets"]["cells"] = [list(_coords(key)) for key in sorted(state["board"])]
-            elif item_type(card_id) == "mendel_can":
-                entry["targets"]["cells"] = [
-                    list(_coords(key)) for key in sorted(state["board"])
-                    if cell_face(state, key)["kind"] == "cat" and cell_face(state, key)["half"] == "kitten"
-                ]
+            elif item_id == "mendel_can":
+                cells_by_color = {color: [] for color in COLORS}
+                for key in sorted(state["board"]):
+                    face = cell_face(state, key)
+                    if face["half"] == "kitten":
+                        other_color = BLACK if face["cats"] == [ORANGE] else ORANGE
+                        cells_by_color[other_color].append(list(_coords(key)))
+                entry["targets"]["cells_by_color"] = {color: cells for color, cells in cells_by_color.items() if cells}
         if needs.get("player"):
             entry["targets"]["players"] = [
-                pid for pid in state["turn_order"] if pid != player_id and not state["players"][pid]["finished"]
+                pid for pid in state["turn_order"]
+                if not state["players"][pid]["finished"]
+                and (pid != player_id or item_id in ("faraday_cage", "hawking_hole"))
+                and (item_id != "hawking_hole" or state["players"][pid]["reserve"])
             ]
         if needs.get("card"):
             zone = "goals" if item_id == "galileo_disc" else "items"
@@ -594,13 +599,11 @@ def legal_items(state: Dict, player_id: str) -> List[Dict]:
             entry["targets"]["mine"] = list(player["goals"])
             if not player["goals"]:
                 continue
-        if needs.get("color"):
-            entry["targets"]["colors"] = list(COLORS)
         if needs.get("goal"):
             entry["targets"]["goals"] = legal_goal_placements(state, player_id, for_item=True)
             if not entry["targets"]["goals"]:
                 continue
-        if needs.get("cell") and not entry["targets"].get("cells"):
+        if needs.get("cell") and not (entry["targets"].get("cells") or entry["targets"].get("cells_by_color")):
             continue
         if needs.get("player") and not entry["targets"]["players"]:
             continue
@@ -611,27 +614,28 @@ def legal_items(state: Dict, player_id: str) -> List[Dict]:
 # --- Dice and the reserve ------------------------------------------------
 
 def dice_count(state: Dict, player_id: str) -> int:
-    player = state["players"][player_id]
-    cap = _reserve_cap(state)
-    count = max(0, cap - len(player["reserve"]))
-    count = min(count, len(player["goals"]))
-    if state["turn"] == 1:
-        count = min(count, 1)
-    count -= int(player.get("dice_penalty", 0))
-    return max(0, min(count, DICE_COUNT))
+    return dice_breakdown(state, player_id)["count"]
 
 
 def dice_breakdown(state: Dict, player_id: str) -> Dict:
     """Why the next roll is the size it is, so the table can say it out loud."""
     player = state["players"][player_id]
     cap = _reserve_cap(state)
+    slots = max(0, cap - len(player["reserve"]))
+    goal_cap = len(player["goals"])
+    first_turn = state["turn"] == 1
+    die_cap = 1 if first_turn else DICE_COUNT
+    before_penalty = min(slots, goal_cap, die_cap)
+    penalty = int(player.get("dice_penalty", 0))
     return {
-        "slots": max(0, cap - len(player["reserve"])),
+        "slots": slots,
         "cap": cap,
-        "goal_cap": len(player["goals"]),
-        "first_turn": state["turn"] == 1,
-        "penalty": int(player.get("dice_penalty", 0)),
-        "count": dice_count(state, player_id),
+        "goal_cap": goal_cap,
+        "first_turn": first_turn,
+        "die_cap": die_cap,
+        "before_penalty": before_penalty,
+        "penalty": penalty,
+        "count": max(0, before_penalty - penalty),
     }
 
 
@@ -644,6 +648,22 @@ def _draw_kitten(state: Dict, color: str) -> Optional[str]:
     if not pile:
         state["deck_out"] = color
     return card_id
+
+
+def _refill_reserve(state: Dict, player_id: str, faces: List[str], source: str) -> List[str]:
+    reserve = state["players"][player_id]["reserve"]
+    drawn: List[str] = []
+    for color in faces:
+        card_id = _draw_kitten(state, color)
+        if card_id is not None:
+            reserve.append(card_id)
+            drawn.append(color)
+        if state["deck_out"] is not None:
+            break
+    state["turn_flags"]["reserve_draw"] = {
+        "player": player_id, "source": source, "requested": len(faces), "drawn": len(drawn),
+    }
+    return drawn
 
 
 def _check_deck_out(state: Dict) -> bool:
@@ -795,21 +815,18 @@ def _apply_roll(state: Dict, player_id: str, action: Dict) -> Optional[str]:
     flags = state["turn_flags"]
     if flags["rolled"]:
         return "you already rolled this turn"
-    count = dice_count(state, player_id)
-    faces = _roll_dice(state, count)
+    dice = dice_breakdown(state, player_id)
+    faces = _roll_dice(state, dice["count"])
     flags["rolled"] = True
-    state["last_roll"] = list(faces)
-    taken: List[str] = []
-    for color in faces:
-        card_id = _draw_kitten(state, color)
-        if card_id is not None:
-            player["reserve"].append(card_id)
-            taken.append(card_id)
-        if _check_deck_out(state):
-            return None
-    player["dice_penalty"] = 0
-    _log(state, f"{_name(state, player_id)} 投出 {len(faces)} 颗骰子，补了 {len(taken)} 张小猫牌。")
-    triple = _triple_color(player["reserve"]) if faces else None
+    if dice["before_penalty"]:
+        player["dice_penalty"] = 0
+    drawn = _refill_reserve(state, player_id, faces, "roll")
+    flags["reserve_draw"]["dice"] = dice
+    state["last_roll"] = drawn
+    _log(state, f"{_name(state, player_id)} 计划补 {len(faces)} 张储备小猫，实际补了 {len(drawn)} 张。")
+    if _check_deck_out(state):
+        return None
+    triple = _triple_color(player["reserve"]) if drawn else None
     if triple:
         flags["triple"] = True
         if ITEMS_ENABLED[state["config"]["mode"]]:
@@ -826,15 +843,12 @@ def _apply_roll(state: Dict, player_id: str, action: Dict) -> Optional[str]:
 
 
 def _apply_take_bonus(state: Dict, player_id: str, action: Dict) -> Optional[str]:
-    player = state["players"][player_id]
     if not state["turn_flags"]["bonus_pending"]:
         return "no bonus is waiting"
-    card_id = _draw_kitten(state, action["color"])
-    if card_id is not None:
-        player["reserve"].append(card_id)
+    state["turn_flags"]["bonus_pending"] = False
+    _refill_reserve(state, player_id, [action["color"]], "take_bonus")
     if _check_deck_out(state):
         return None
-    state["turn_flags"]["bonus_pending"] = False
     _log(state, f"{_name(state, player_id)} 用同色三连的奖励多拿了一张{'橘猫' if action['color'] == ORANGE else '黑猫'}。")
     state["stage"] = STAGE_ACTION
     return None
@@ -917,8 +931,8 @@ def _apply_swap(state: Dict, player_id: str, action: Dict) -> Optional[str]:
     return None
 
 
-def _shielded(state: Dict, target_id: Optional[str]) -> bool:
-    if not target_id:
+def _shielded(state: Dict, player_id: str, target_id: str) -> bool:
+    if target_id == player_id:
         return False
     player = state["players"][target_id]
     if player.get("shield", 0) > 0:
@@ -954,12 +968,12 @@ def _apply_item(state: Dict, player_id: str, action: Dict) -> Optional[str]:
         target_card = state["players"][target_player][zone][choices.index(target_card)]
     if needs.get("own") and own_card not in entry["targets"].get("mine", []):
         return "you do not hold that goal card"
-    if needs.get("cell"):
-        cells = entry["targets"].get("cells", [])
-        if not target_cell or [target_cell[0], target_cell[1]] not in cells:
-            return "that cell cannot be targeted"
-    if needs.get("color") and color not in entry["targets"]["colors"]:
+    if needs.get("color") and color not in entry["targets"]["cells_by_color"]:
         return "that colour is not available"
+    if needs.get("cell"):
+        cells = entry["targets"]["cells_by_color"][color] if needs.get("color") else entry["targets"]["cells"]
+        if target_cell not in cells:
+            return "that cell cannot be targeted"
     if needs.get("goal"):
         placements = entry["targets"].get("goals", [])
         match = [
@@ -985,93 +999,86 @@ def _apply_item(state: Dict, player_id: str, action: Dict) -> Optional[str]:
         following = state["turn_order"][index] if index is not None else None
         state["nest"] = {"cell": key, "player": following} if following else None
         state["turn_flags"]["produced"] = True
-        _log(state, f"{_name(state, player_id)} 放下了马太的猫窝，下一名玩家必须先在这里放小猫。")
+        _log_item(state, f"{_name(state, player_id)} 放下了马太的猫窝，下一名玩家必须先在这里放小猫。")
         return None
     if kind == "murphy_litter":
         player["shield"] = int(player.get("shield", 0)) + 1
-        _log(state, f"{_name(state, player_id)} 摆好了墨菲的猫砂盆。")
+        _log_item(state, f"{_name(state, player_id)} 摆好了墨菲的猫砂盆，挡住别人下一张针对自己的道具牌。")
         return None
     if kind == "newton_wand":
         state["turn_flags"]["no_paw_rule"] = True
-        _log(state, f"{_name(state, player_id)} 挥动牛顿的逗猫棒，本回合放置目标牌不用先盖脚印。")
+        _log_item(state, f"{_name(state, player_id)} 挥动牛顿的逗猫棒，本回合放置目标牌不用先盖脚印。")
         return None
     if kind == "oppenheimer_coil":
         state["turn_flags"]["four_cat_empty"] = True
-        _log(state, f"{_name(state, player_id)} 启动奥本海默的线圈，本回合四猫牌盖住的格子视为空位。")
+        _log_item(state, f"{_name(state, player_id)} 启动奥本海默的线圈，本回合可以把小猫放到四猫牌的两半上。")
         return None
     if kind == "skinner_bowl":
         faces = _roll_dice(state, 1)
-        state["last_roll"] = list(state["last_roll"]) + faces
-        drawn = _draw_kitten(state, faces[0])
-        if drawn is not None:
-            player["reserve"].append(drawn)
-        if _check_deck_out(state):
-            return None
-        _log(state, f"{_name(state, player_id)} 用斯金纳的猫碗补了一张{'橘猫' if faces[0] == ORANGE else '黑猫'}。")
+        drawn = _refill_reserve(state, player_id, faces, kind)
+        state["last_roll"].extend(drawn)
+        _log_item(state, f"{_name(state, player_id)} 用斯金纳的猫碗补了 {len(drawn)} 张储备小猫。")
+        _check_deck_out(state)
         return None
     if kind == "faraday_cage":
-        if _shielded(state, target_player):
-            _log(state, f"{_name(state, target_player)} 的墨菲的猫砂盆挡下了法拉第的猫笼。")
+        if _shielded(state, player_id, target_player):
+            _log_item(state, f"{_name(state, target_player)} 的墨菲的猫砂盆挡下了法拉第的猫笼。")
             return None
         state["players"][target_player]["dice_penalty"] = int(state["players"][target_player].get("dice_penalty", 0)) + 1
-        _log(state, f"{_name(state, player_id)} 让 {_name(state, target_player)} 下次投骰少一颗。")
+        _log_item(state, f"{_name(state, player_id)} 用法拉第的猫笼让 {_name(state, target_player)} 下次补储备时少投一颗骰子。")
         return None
     if kind == "hawking_hole":
-        if _shielded(state, target_player):
-            _log(state, f"{_name(state, target_player)} 的墨菲的猫砂盆挡下了霍金的老鼠洞。")
+        if _shielded(state, player_id, target_player):
+            _log_item(state, f"{_name(state, target_player)} 的墨菲的猫砂盆挡下了霍金的老鼠洞。")
             return None
         victim = state["players"][target_player]
-        count = len(victim["reserve"])
-        victim["reserve"] = []
-        for _ in range(count):
-            faces = _roll_dice(state, 1)
-            drawn = _draw_kitten(state, faces[0])
-            if drawn is not None:
-                victim["reserve"].append(drawn)
-            if _check_deck_out(state):
-                return None
-        _log(state, f"{_name(state, player_id)} 清空了 {_name(state, target_player)} 的储备并重投了 {count} 颗骰子。")
+        faces = _roll_dice(state, len(victim["reserve"]))
+        victim["reserve"].clear()
+        drawn = _refill_reserve(state, target_player, faces, kind)
+        _log_item(state, f"{_name(state, player_id)} 用霍金的老鼠洞替 {_name(state, target_player)} 重抽了 {len(drawn)}/{len(faces)} 张储备小猫。")
+        _check_deck_out(state)
         return None
     if kind == "occam_razor":
         key = _key(target_cell[0], target_cell[1])
         _place_on_board(state, key, card_id, "paws")
         state["turn_flags"]["produced"] = True
-        _log(state, f"{_name(state, player_id)} 用奥卡姆的剃毛刀把 {key} 变成了脚印。")
+        _log_item(state, f"{_name(state, player_id)} 用奥卡姆的剃毛刀把 {key} 变成了脚印。")
         return None
     if kind == "lomonosov_pad":
         key = _key(target_cell[0], target_cell[1])
-        if cell_face(state, key)["kind"] != "paw":
+        already_paw = cell_face(state, key)["kind"] == "paw"
+        if not already_paw:
             state["turn_flags"]["produced"] = True
         _place_on_board(state, key, card_id, "paws")
-        _log(state, f"{_name(state, player_id)} 用罗蒙诺索夫的抓板盖住了 {key}，那里变成脚印。")
+        result = "脚印数不变" if already_paw else "那里变成脚印"
+        _log_item(state, f"{_name(state, player_id)} 用罗蒙诺索夫的抓板盖住了 {key}，{result}。")
         return None
     if kind == "mendel_can":
         key = _key(target_cell[0], target_cell[1])
-        if cell_face(state, key)["cats"] != [color]:
-            state["turn_flags"]["produced"] = True
+        state["turn_flags"]["produced"] = True
         state["board"][key][-1]["tint"] = color
-        _log(state, f"{_name(state, player_id)} 用孟德尔的猫罐头把 {key} 的猫改成了{'橘猫' if color == ORANGE else '黑猫'}。")
+        _log_item(state, f"{_name(state, player_id)} 用孟德尔的猫罐头把 {key} 的猫改成了{'橘猫' if color == ORANGE else '黑猫'}。")
         return None
     if kind == "galileo_disc":
-        if _shielded(state, target_player):
-            _log(state, f"{_name(state, target_player)} 的墨菲的猫砂盆挡下了伽利略的逗猫盘。")
+        if _shielded(state, player_id, target_player):
+            _log_item(state, f"{_name(state, target_player)} 的墨菲的猫砂盆挡下了伽利略的逗猫盘。")
             return None
         other = state["players"][target_player]
         player["goals"].remove(own_card)
         other["goals"].remove(target_card)
         other["goals"].append(own_card)
         player["goals"].append(target_card)
-        _log(state, f"{_name(state, player_id)} 和 {_name(state, target_player)} 互换了一张目标牌。")
+        _log_item(state, f"{_name(state, player_id)} 用伽利略的逗猫盘和 {_name(state, target_player)} 互换了一张目标牌。")
         return None
     if kind == "archimedes_crowbar":
-        if _shielded(state, target_player):
-            _log(state, f"{_name(state, target_player)} 的墨菲的猫砂盆挡下了阿基米德的撬棍。")
+        if _shielded(state, player_id, target_player):
+            _log_item(state, f"{_name(state, target_player)} 的墨菲的猫砂盆挡下了阿基米德的撬棍。")
             return None
         other = state["players"][target_player]
         other["items"].remove(target_card)
         player["items"].append(target_card)
         state["turn_flags"]["free_item"] = target_card
-        _log(state, f"{_name(state, player_id)} 拿走了 {_name(state, target_player)} 的一张道具牌。")
+        _log_item(state, f"{_name(state, player_id)} 用阿基米德的撬棍拿走了 {_name(state, target_player)} 的一张道具牌。")
         return None
     if kind == "tesla_collar":
         direction = placement["dir"]
@@ -1090,7 +1097,7 @@ def _apply_item(state: Dict, player_id: str, action: Dict) -> Optional[str]:
         if state["direction"] is None:
             state["direction"] = direction
         state["turn_flags"]["produced"] = True
-        _log(state, f"{_name(state, player_id)} 用特斯拉的项圈在别人的回合强行打出了一张目标牌。")
+        _log_item(state, f"{_name(state, player_id)} 用特斯拉的项圈在别人的回合强行打出了一张目标牌。")
         _check_finish(state, player_id)
         return None
     return "that item card is not implemented"
@@ -1314,18 +1321,21 @@ def _bot_choose_action(state: Dict, bot_id: str) -> Optional[Dict]:
         targets = entry["targets"]
         if kind in ("newton_wand", "oppenheimer_coil", "murphy_litter", "skinner_bowl"):
             return {"type": "play_item", "turn": turn, "card": entry["card"]}
-        if kind == "mendel_can" and targets.get("cells"):
+        if kind == "mendel_can":
+            color, cells = next(iter(targets["cells_by_color"].items()))
             return {
                 "type": "play_item",
                 "turn": turn,
                 "card": entry["card"],
-                "target_cell": targets["cells"][0],
-                "color": BLACK,
+                "target_cell": cells[0],
+                "color": color,
             }
         if kind in ("occam_razor", "lomonosov_pad") and targets.get("cells"):
             return {"type": "play_item", "turn": turn, "card": entry["card"], "target_cell": targets["cells"][0]}
-        if kind == "faraday_cage" and targets.get("players"):
-            return {"type": "play_item", "turn": turn, "card": entry["card"], "target_player": targets["players"][0]}
+        if kind == "faraday_cage":
+            target = next((pid for pid in targets["players"] if pid != bot_id), None)
+            if target:
+                return {"type": "play_item", "turn": turn, "card": entry["card"], "target_player": target}
     return {"type": "end_turn", "turn": turn}
 
 

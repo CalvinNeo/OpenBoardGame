@@ -15,7 +15,9 @@ from urllib.request import Request, urlopen
 
 GAME_URLS = {
     "gambler_gamble": "https://boardgamegeek.com/boardgame/436522/gambler-gamble",
+    "hanamikoji": "https://boardgamegeek.com/boardgame/158600/hanamikoji",
     "ctrl": "https://boardgamegeek.com/boardgame/304679/ctrl",
+    "azul_sintra": "https://boardgamegeek.com/boardgame/256226/azul-stained-glass-of-sintra",
     "castle_combo": "https://boardgamegeek.com/boardgame/416851/castle-combo",
     "sky_team": "https://boardgamegeek.com/boardgame/373106/sky-team",
     "isle_of_cats": "https://boardgamegeek.com/boardgame/281259/the-isle-of-cats",

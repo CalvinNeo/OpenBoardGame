@@ -728,8 +728,6 @@ def _finish_feast(state: Dict, pid: str) -> None:
     for m in state["mountains"]:
         if m["items"]:
             m["items"].pop(0)
-        if m["items"] == ["silver2"]:
-            m["items"] = []
     state["mountains"] = [m for m in state["mountains"] if m["items"]]
     if state["mountain_deck"]:
         state["mountains"].append(state["mountain_deck"].pop())

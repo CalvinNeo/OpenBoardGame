@@ -1,3 +1,4 @@
+import copy
 import json
 import random
 import time
@@ -6,6 +7,7 @@ from typing import Dict, List, Optional, Tuple
 
 
 GOODS = ["red", "green", "yellow", "blue"]
+MOSQUE_COLORS = {"small": ("red", "green"), "great": ("yellow", "blue")}
 WAREHOUSE_GOODS = {
     2: "red",  # Fabric Warehouse
     3: "green",  # Spice Warehouse
@@ -58,8 +60,16 @@ def _load_json(path: Path) -> Dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _roll_dice() -> List[int]:
+    return [random.randint(1, 6) for _ in range(2)]
+
+
 def _roll_2d6() -> int:
-    return random.randint(1, 6) + random.randint(1, 6)
+    return sum(_roll_dice())
+
+
+def _mosque_thresholds(player_count: int) -> List[int]:
+    return {2: [2, 4], 3: [2, 3, 4]}.get(player_count, [2, 3, 4, 5])
 
 
 def _shuffle(items: List[Dict]) -> List[Dict]:
@@ -315,6 +325,7 @@ def _end_turn(state: Dict) -> None:
     state["movement_mode"] = "normal"
     state["action_repeat"] = None
     state["small_market_wild"] = None
+    state["mosque_recall_used"] = False
     state["pending"] = None
     state["encounters"] = []
 
@@ -431,6 +442,7 @@ class IstanbulGame:
             "movement_mode": "normal",
             "action_repeat": None,
             "small_market_wild": None,
+            "mosque_recall_used": False,
             "bonus_deck": bonus_deck,
             "bonus_discard": [],
             "market_small": small_deck,
@@ -442,10 +454,8 @@ class IstanbulGame:
             "sultan_index": 0,
             "gem_costs": gem_costs,
             "gem_index": 0,
-            "mosques": {
-                "small": {"red": True, "green": True, "rubies": mosque_rubies},
-                "great": {"yellow": True, "blue": True, "rubies": mosque_rubies},
-            },
+            "mosques": {key: {**{color: _mosque_thresholds(player_count) for color in colors}, "rubies": mosque_rubies}
+                        for key, colors in MOSQUE_COLORS.items()},
             "wainwright_ruby": True,
             "npc": npc_positions,
             "encounters": [],
@@ -462,25 +472,15 @@ class IstanbulGame:
     def get_legal_actions(state: Dict, player_id: str) -> List[str]:
         if state.get("game_over"):
             return []
-        if player_id not in state.get("players", {}):
+        if player_id not in state.get("players", {}) or player_id != state.get("current_player"):
             return []
+        recall = ["mosque_return_assistant"] if _recall_choices(state, player_id) else []
         pending = state.get("pending")
         if pending:
-            ptype = pending.get("type")
-            if ptype == "reward":
-                return ["choose_reward"]
-            if ptype == "governor":
-                return ["governor_choice"]
-            if ptype == "smuggler":
-                return ["smuggler_choice"]
-            if ptype == "dice":
-                return ["dice_modify"]
-            if ptype == "caravan_discard":
-                return ["discard_bonus"]
-            return []
-
-        if player_id != state.get("current_player"):
-            return []
+            action = {"reward": "choose_reward", "governor": "governor_choice", "smuggler": "smuggler_choice",
+                      "dice": "dice_modify", "warehouse_bonus": "warehouse_bonus",
+                      "caravan_discard": "discard_bonus"}.get(pending.get("type"))
+            return ([action] if action else []) + recall
 
         actions: List[str] = []
         phase = state.get("phase")
@@ -498,11 +498,7 @@ class IstanbulGame:
                 actions.append("play_bonus")
         elif phase == "encounters":
             pass
-        if phase in ("movement", "assistant", "action"):
-            if state["players"][player_id]["mosque_tiles"].get("red") and state["players"][player_id]["lira"] >= 2:
-                if state["players"][player_id]["assistants_on_board"]:
-                    actions.append("mosque_return_assistant")
-        return actions
+        return actions + recall
 
     @staticmethod
     def apply_action(state: Dict, player_id: str, action: Dict) -> Tuple[List[Dict], Optional[str]]:
@@ -510,9 +506,21 @@ class IstanbulGame:
             return [], "unknown player"
         if state.get("game_over"):
             return [], "game over"
+        if player_id != state.get("current_player"):
+            return [], "not your turn"
 
         action_type = action.get("type")
         events: List[Dict] = []
+        player = state["players"][player_id]
+        if action_type == "mosque_return_assistant":
+            pos = action.get("assistant_pos")
+            if type(pos) is not int or pos not in _recall_choices(state, player_id):
+                return [], "cannot recall this assistant"
+            player["assistants_on_board"].remove(pos)
+            player["assistants_in_stack"] += 1
+            player["lira"] -= 2
+            state["mosque_recall_used"] = True
+            return events, None
 
         pending = state.get("pending")
         if pending:
@@ -526,8 +534,6 @@ class IstanbulGame:
                 if target in state["players"]:
                     police_pos = _tile_by_place(state["board"], 12)["pos"]
                     state["players"][target]["family_pos"] = police_pos
-                    if state["players"][target]["mosque_tiles"].get("yellow"):
-                        state["players"][target]["lira"] += 2
                 if choice == "card":
                     drawn = _draw_bonus(state, 1)
                     state["players"][player_id]["bonus_hand"].extend(drawn)
@@ -560,15 +566,7 @@ class IstanbulGame:
                         state["bonus_discard"].append(card)
                     else:
                         return [], "payment required"
-                    roll = _roll_2d6()
-                    if _can_use_green(state, player_id):
-                        state["pending"] = {
-                            "type": "dice",
-                            "roll": roll,
-                            "context": {"type": "npc_move", "npc": "governor"},
-                        }
-                        return events, None
-                    _move_npc(state, "governor", roll)
+                    _move_npc(state, "governor", _roll_2d6())
                 _advance_encounter(state)
                 return events, None
 
@@ -598,15 +596,7 @@ class IstanbulGame:
                         1,
                         state["players"][player_id]["capacity"],
                     )
-                    roll = _roll_2d6()
-                    if _can_use_green(state, player_id):
-                        state["pending"] = {
-                            "type": "dice",
-                            "roll": roll,
-                            "context": {"type": "npc_move", "npc": "smuggler"},
-                        }
-                        return events, None
-                    _move_npc(state, "smuggler", roll)
+                    _move_npc(state, "smuggler", _roll_2d6())
                 _advance_encounter(state)
                 return events, None
 
@@ -614,24 +604,40 @@ class IstanbulGame:
                 if action_type != "dice_modify":
                     return [], "dice modify required"
                 choice = action.get("choice")
-                roll = int(pending.get("roll", 0))
+                dice = pending.get("dice")
+                context = pending["context"]
+                may_modify = _can_modify_location_roll(player, pending)
                 if choice == "accept":
-                    final_roll = roll
-                elif choice == "reroll":
-                    if not _can_use_green(state, player_id):
-                        return [], "cannot reroll"
-                    state["players"][player_id]["lira"] -= 2
+                    final_roll = pending["roll"]
+                elif choice == "reroll" and may_modify:
                     final_roll = _roll_2d6()
-                elif choice == "plus_one":
-                    if not _can_use_green(state, player_id):
-                        return [], "cannot modify"
-                    state["players"][player_id]["lira"] -= 2
-                    final_roll = min(12, roll + 1)
+                elif choice == "set_four" and may_modify:
+                    die = action.get("die")
+                    if type(die) is not int or die not in (0, 1):
+                        return [], "select one die"
+                    final_roll = 4 + dice[1 - die]
                 else:
                     return [], "invalid dice choice"
-                context = pending.get("context", {})
                 state["pending"] = None
-                _resolve_dice_context(state, player_id, context, final_roll)
+                if context["type"] == "npc_move":
+                    _move_npc(state, context["npc"], final_roll)
+                    _advance_encounter(state)
+                else:
+                    _apply_location_roll(player, context, final_roll)
+                    _enter_encounters(state)
+                return events, None
+
+            if ptype == "warehouse_bonus":
+                if action_type != "warehouse_bonus":
+                    return [], "warehouse bonus choice required"
+                color = action.get("good")
+                if color is not None:
+                    if color not in _warehouse_bonus_options(player):
+                        return [], "cannot buy this good"
+                    player["lira"] -= 2
+                    player["goods"][color] += 1
+                state["pending"] = None
+                _enter_encounters(state)
                 return events, None
 
             if ptype == "caravan_discard":
@@ -648,25 +654,7 @@ class IstanbulGame:
                 _enter_encounters(state)
                 return events, None
 
-        if player_id != state.get("current_player"):
-            return [], "not your turn"
-
         phase = state.get("phase")
-        if action_type == "mosque_return_assistant":
-            if phase not in ("movement", "assistant", "action"):
-                return [], "cannot return assistant now"
-            pdata = state["players"][player_id]
-            if not pdata["mosque_tiles"].get("red"):
-                return [], "red mosque tile required"
-            if pdata["lira"] < 2:
-                return [], "not enough lira"
-            pos = action.get("assistant_pos")
-            if pos not in pdata["assistants_on_board"]:
-                return [], "invalid assistant"
-            pdata["assistants_on_board"].remove(pos)
-            pdata["assistants_in_stack"] += 1
-            pdata["lira"] -= 2
-            return events, None
         if phase == "movement":
             if action_type == "play_bonus":
                 err = _play_bonus(state, player_id, action)
@@ -718,7 +706,7 @@ class IstanbulGame:
             has_here = location in assistants
             can_drop = in_stack > 0 and not has_here
             can_pick = has_here
-            if not can_drop and not can_pick and _tile_by_place(state["board"], 7)["pos"] != location:
+            if not can_drop and not can_pick and not _recall_choices(state, player_id) and _tile_by_place(state["board"], 7)["pos"] != location:
                 _enter_encounters(state)
                 return events, None
             state["phase"] = "assistant"
@@ -751,7 +739,10 @@ class IstanbulGame:
                 state["players"][player_id]["assistants_in_stack"] += 1
             elif mode == "none":
                 if _tile_by_place(state["board"], 7)["pos"] != location:
-                    return [], "cannot skip assistant"
+                    if can_drop or can_pick:
+                        return [], "cannot skip assistant"
+                    _enter_encounters(state)
+                    return events, None
             else:
                 return [], "invalid assistant mode"
             state["phase"] = "action"
@@ -826,7 +817,8 @@ class IstanbulGame:
             "sultan_index": state.get("sultan_index"),
             "gem_costs": list(state["gem_costs"]),
             "gem_index": state.get("gem_index"),
-            "mosques": state["mosques"],
+            "mosques": copy.deepcopy(state["mosques"]),
+            "mosque_recall_choices": _recall_choices(state, viewer_id) if viewer_id == state["current_player"] else [],
             "wainwright_ruby": state.get("wainwright_ruby"),
             "bonus_deck_remaining": len(state["bonus_deck"]),
             "bonus_discard_count": len(state["bonus_discard"]),
@@ -843,10 +835,11 @@ class IstanbulGame:
     def bot_move(state: Dict, bot_id: str) -> Optional[Dict]:
         if state.get("game_over"):
             return None
-        if bot_id not in state.get("players", {}):
+        if bot_id not in state.get("players", {}) or bot_id != state.get("current_player"):
             return None
 
         pending = state.get("pending")
+        player = state["players"][bot_id]
         if pending:
             ptype = pending.get("type")
             if ptype == "reward":
@@ -876,7 +869,10 @@ class IstanbulGame:
                 good = min(GOODS, key=lambda c: player["goods"].get(c, 0))
                 return {"type": "smuggler_choice", "take": True, "good": good, "payment": payment}
             if ptype == "dice":
-                return {"type": "dice_modify", "choice": "accept"}
+                return _bot_dice_choice(state, bot_id, pending)
+            if ptype == "warehouse_bonus":
+                colors = _warehouse_bonus_options(player)
+                return {"type": "warehouse_bonus", "good": min(colors, key=player["goods"].get) if colors else None}
             if ptype == "caravan_discard":
                 hand = state["players"][bot_id].get("bonus_hand", [])
                 if not hand:
@@ -884,11 +880,7 @@ class IstanbulGame:
                 return {"type": "discard_bonus", "card_id": hand[0]["uid"]}
             return None
 
-        if bot_id != state.get("current_player"):
-            return None
-
         phase = state.get("phase")
-        player = state["players"][bot_id]
 
         if phase == "movement":
             min_steps, max_steps = 1, 2
@@ -914,7 +906,10 @@ class IstanbulGame:
             fountain_pos = _tile_by_place(state["board"], 7)["pos"]
             if location == fountain_pos:
                 return {"type": "assistant", "mode": "none"}
-            return None
+            recall = _recall_choices(state, bot_id)
+            if recall:
+                return {"type": "mosque_return_assistant", "assistant_pos": recall[0]}
+            return {"type": "assistant", "mode": "none"}
 
         if phase == "action":
             action = _bot_action_for_place(state, bot_id)
@@ -933,15 +928,60 @@ class IstanbulGame:
 
     @staticmethod
     def deserialize(payload: Dict) -> Dict:
-        return payload
+        state = copy.deepcopy(payload)
+        state.setdefault("mosque_recall_used", False)
+        for key, colors in MOSQUE_COLORS.items():
+            for color in colors:
+                if isinstance(state["mosques"][key][color], bool):
+                    claimed = sum(bool(player["mosque_tiles"][color]) for player in state["players"].values())
+                    state["mosques"][key][color] = _mosque_thresholds(len(state["players"]))[claimed:]
+        return state
 
 
 # Helper functions that depend on state
 
 
-def _can_use_green(state: Dict, player_id: str) -> bool:
-    pdata = state["players"][player_id]
-    return pdata["mosque_tiles"].get("green") and pdata["lira"] >= 2
+def _recall_choices(state: Dict, player_id: str) -> List[int]:
+    player = state["players"][player_id]
+    if (state["game_over"] or state.get("mosque_recall_used") or not player["mosque_tiles"]["yellow"]
+            or player["lira"] < 2):
+        return []
+    return [pos for pos in player["assistants_on_board"] if pos != player["merchant_pos"]]
+
+
+def _mosque_options(state: Dict, player_id: str, key: str) -> List[str]:
+    player, pool = state["players"][player_id], state["mosques"][key]
+    return [color for color in MOSQUE_COLORS[key] if pool[color] and not player["mosque_tiles"][color]
+            and player["goods"][color] >= pool[color][0]]
+
+
+def _take_mosque_tile(state: Dict, player_id: str, key: str, color: str) -> Optional[str]:
+    if color not in _mosque_options(state, player_id, key):
+        return "mosque tile unavailable or goods threshold not met"
+    player, pool = state["players"][player_id], state["mosques"][key]
+    pool[color].pop(0)
+    player["goods"][color] -= 1
+    player["mosque_tiles"][color] = True
+    if pool["rubies"] and all(player["mosque_tiles"][other] for other in MOSQUE_COLORS[key]):
+        pool["rubies"] -= 1
+        player["rubies"] += 1
+    if color == "blue" and _assistant_count(state, player_id) < 5:
+        player["assistants_in_stack"] += 1
+    return None
+
+
+def _warehouse_bonus_options(player: Dict) -> List[str]:
+    if not player["mosque_tiles"]["green"] or player["lira"] < 2:
+        return []
+    return [color for color in GOODS if player["goods"][color] < player["capacity"]]
+
+
+def _fill_warehouse(state: Dict, player_id: str, tile: Dict) -> None:
+    player = state["players"][player_id]
+    good = tile.get("good") or WAREHOUSE_GOODS[tile["place_id"]]
+    player["goods"][good] = player["capacity"]
+    if _warehouse_bonus_options(player):
+        state["pending"] = {"type": "warehouse_bonus"}
 
 
 def _move_npc(state: Dict, npc: str, roll: int) -> None:
@@ -949,7 +989,21 @@ def _move_npc(state: Dict, npc: str, roll: int) -> None:
     state["npc"][npc] = pos
 
 
-def _resolve_dice_context(state: Dict, player_id: str, context: Dict, roll: int) -> None:
+def _start_location_roll(state: Dict, player_id: str, context: Dict) -> None:
+    player = state["players"][player_id]
+    dice = _roll_dice()
+    if player["mosque_tiles"]["red"]:
+        state["pending"] = {"type": "dice", "roll": sum(dice), "dice": dice, "context": context}
+    else:
+        _apply_location_roll(player, context, sum(dice))
+
+
+def _can_modify_location_roll(player: Dict, pending: Dict) -> bool:
+    return (player["mosque_tiles"]["red"] and bool(pending.get("dice"))
+            and pending["context"]["type"] in ("black_market", "tea_house"))
+
+
+def _apply_location_roll(player: Dict, context: Dict, roll: int) -> None:
     ctype = context.get("type")
     if ctype == "black_market":
         blue_gain = 0
@@ -959,23 +1013,33 @@ def _resolve_dice_context(state: Dict, player_id: str, context: Dict, roll: int)
             blue_gain = 2
         elif roll >= 7:
             blue_gain = 1
-        _apply_goods_gain(state["players"][player_id]["goods"], "blue", blue_gain, state["players"][player_id]["capacity"])
-        _enter_encounters(state)
-        return
-    if ctype == "tea_house":
-        target = int(context.get("target", 0))
-        if roll >= target:
-            state["players"][player_id]["lira"] += target
-        else:
-            state["players"][player_id]["lira"] += 2
-        _enter_encounters(state)
-        return
-    if ctype == "npc_move":
-        npc = context.get("npc")
-        if npc in ("governor", "smuggler"):
-            _move_npc(state, npc, roll)
-        _advance_encounter(state)
-        return
+        _apply_goods_gain(player["goods"], "blue", blue_gain, player["capacity"])
+    elif ctype == "tea_house":
+        target = context["target"]
+        player["lira"] += target if roll >= target else 2
+
+
+def _bot_dice_choice(state: Dict, player_id: str, pending: Dict) -> Dict:
+    action = {"type": "dice_modify", "choice": "accept"}
+    if not _can_modify_location_roll(state["players"][player_id], pending):
+        return action
+    dice, context = pending["dice"], pending["context"]
+    low = min(range(2), key=dice.__getitem__)
+    raised = 4 + dice[1 - low]
+    if context["type"] == "tea_house":
+        target = context["target"]
+        if pending["roll"] < target:
+            return {**action, "choice": "set_four", "die": low} if raised >= target else {**action, "choice": "reroll"}
+    elif context["type"] == "black_market":
+        player = state["players"][player_id]
+        room = player["capacity"] - player["goods"]["blue"]
+        current = min(room, max(0, (pending["roll"] - 5) // 2))
+        improved = min(room, max(0, (raised - 5) // 2))
+        if improved > current:
+            return {**action, "choice": "set_four", "die": low}
+        if current == 0 and room:
+            return {**action, "choice": "reroll"}
+    return action
 
 
 def _play_bonus(state: Dict, player_id: str, action: Dict) -> Optional[str]:
@@ -1039,8 +1103,6 @@ def _play_bonus(state: Dict, player_id: str, action: Dict) -> Optional[str]:
         if choice not in ("card", "lira"):
             return "reward choice required"
         state["players"][player_id]["family_pos"] = police_pos
-        if state["players"][player_id]["mosque_tiles"].get("yellow"):
-            state["players"][player_id]["lira"] += 2
         if choice == "card":
             drawn = _draw_bonus(state, 1)
             state["players"][player_id]["bonus_hand"].extend(drawn)
@@ -1083,9 +1145,9 @@ def _handle_location_action(state: Dict, player_id: str, action: Dict) -> Option
         return None
 
     if place_type == "warehouse":
-        good = tile.get("good") or WAREHOUSE_GOODS[tile["place_id"]]
-        state["players"][player_id]["goods"][good] = state["players"][player_id]["capacity"]
-        _enter_encounters(state)
+        _fill_warehouse(state, player_id, tile)
+        if not state["pending"]:
+            _enter_encounters(state)
         return None
 
     if place_type == "post_office":
@@ -1137,30 +1199,18 @@ def _handle_location_action(state: Dict, player_id: str, action: Dict) -> Option
         if good not in ("red", "green", "yellow"):
             return "invalid good"
         _apply_goods_gain(state["players"][player_id]["goods"], good, 1, state["players"][player_id]["capacity"])
-        roll = _roll_2d6()
-        if _can_use_green(state, player_id):
-            state["pending"] = {
-                "type": "dice",
-                "roll": roll,
-                "context": {"type": "black_market"},
-            }
-            return None
-        _resolve_dice_context(state, player_id, {"type": "black_market"}, roll)
+        _start_location_roll(state, player_id, {"type": "black_market"})
+        if not state["pending"]:
+            _enter_encounters(state)
         return None
 
     if place_type == "tea_house":
         target = action.get("target")
         if not isinstance(target, int) or target < 3 or target > 12:
             return "invalid target"
-        roll = _roll_2d6()
-        if _can_use_green(state, player_id):
-            state["pending"] = {
-                "type": "dice",
-                "roll": roll,
-                "context": {"type": "tea_house", "target": target},
-            }
-            return None
-        _resolve_dice_context(state, player_id, {"type": "tea_house", "target": target}, roll)
+        _start_location_roll(state, player_id, {"type": "tea_house", "target": target})
+        if not state["pending"]:
+            _enter_encounters(state)
         return None
 
     if place_type in ("market_large", "market_small"):
@@ -1201,7 +1251,6 @@ def _handle_location_action(state: Dict, player_id: str, action: Dict) -> Option
         dest = action.get("destination")
         if not isinstance(dest, int) or dest < 0 or dest >= len(state["board"]):
             return "invalid destination"
-        state["players"][player_id]["family_pos"] = dest
         # family action uses same rules as location action, without encounters
         target_tile = next((t for t in state["board"] if t["pos"] == dest), None)
         if not target_tile:
@@ -1209,7 +1258,9 @@ def _handle_location_action(state: Dict, player_id: str, action: Dict) -> Option
         err = _handle_family_action(state, player_id, target_tile, action)
         if err:
             return err
-        _enter_encounters(state)
+        state["players"][player_id]["family_pos"] = dest
+        if not state["pending"]:
+            _enter_encounters(state)
         return None
 
     if place_type == "sultan_palace":
@@ -1258,31 +1309,9 @@ def _handle_location_action(state: Dict, player_id: str, action: Dict) -> Option
         return None
 
     if place_type in ("small_mosque", "great_mosque"):
-        color = action.get("color")
-        if place_type == "small_mosque" and color not in ("red", "green"):
-            return "invalid mosque tile"
-        if place_type == "great_mosque" and color not in ("yellow", "blue"):
-            return "invalid mosque tile"
-        if state["players"][player_id]["goods"].get(color, 0) <= 0:
-            return "not enough goods"
-        mosque_key = "small" if place_type == "small_mosque" else "great"
-        if not state["mosques"][mosque_key].get(color):
-            return "tile not available"
-        state["players"][player_id]["goods"][color] -= 1
-        state["mosques"][mosque_key][color] = False
-        state["players"][player_id]["mosque_tiles"][color] = True
-        if mosque_key == "small":
-            if state["players"][player_id]["mosque_tiles"].get("red") and state["players"][player_id]["mosque_tiles"].get("green"):
-                if state["mosques"][mosque_key]["rubies"] > 0:
-                    state["players"][player_id]["rubies"] += 1
-                    state["mosques"][mosque_key]["rubies"] -= 1
-        else:
-            if state["players"][player_id]["mosque_tiles"].get("yellow") and state["players"][player_id]["mosque_tiles"].get("blue"):
-                if state["mosques"][mosque_key]["rubies"] > 0:
-                    state["players"][player_id]["rubies"] += 1
-                    state["mosques"][mosque_key]["rubies"] -= 1
-            if color == "blue" and _assistant_count(state, player_id) < 5:
-                state["players"][player_id]["assistants_in_stack"] += 1
+        error = _take_mosque_tile(state, player_id, place_type.split("_")[0], action.get("color"))
+        if error:
+            return error
         _enter_encounters(state)
         return None
 
@@ -1303,8 +1332,7 @@ def _handle_family_action(state: Dict, player_id: str, tile: Dict, action: Dict)
             state["players"][player_id]["assistants_in_stack"] += 1
         return None
     if place_type == "warehouse":
-        good = tile.get("good") or WAREHOUSE_GOODS[tile["place_id"]]
-        state["players"][player_id]["goods"][good] = state["players"][player_id]["capacity"]
+        _fill_warehouse(state, player_id, tile)
         return None
     if place_type == "post_office":
         rows = state["post_office_rows"]
@@ -1328,25 +1356,13 @@ def _handle_family_action(state: Dict, player_id: str, tile: Dict, action: Dict)
         if good not in ("red", "green", "yellow"):
             return "invalid good"
         _apply_goods_gain(state["players"][player_id]["goods"], good, 1, state["players"][player_id]["capacity"])
-        roll = _roll_2d6()
-        blue_gain = 0
-        if roll >= 11:
-            blue_gain = 3
-        elif roll >= 9:
-            blue_gain = 2
-        elif roll >= 7:
-            blue_gain = 1
-        _apply_goods_gain(state["players"][player_id]["goods"], "blue", blue_gain, state["players"][player_id]["capacity"])
+        _start_location_roll(state, player_id, {"type": "black_market"})
         return None
     if place_type == "tea_house":
         target = action.get("target")
         if not isinstance(target, int) or target < 3 or target > 12:
             return "invalid target"
-        roll = _roll_2d6()
-        if roll >= target:
-            state["players"][player_id]["lira"] += target
-        else:
-            state["players"][player_id]["lira"] += 2
+        _start_location_roll(state, player_id, {"type": "tea_house", "target": target})
         return None
     if place_type in ("market_large", "market_small"):
         deck_key = "market_large" if place_type == "market_large" else "market_small"
@@ -1400,32 +1416,7 @@ def _handle_family_action(state: Dict, player_id: str, tile: Dict, action: Dict)
         state["gem_index"] = idx + 1
         return None
     if place_type in ("small_mosque", "great_mosque"):
-        color = action.get("color")
-        if place_type == "small_mosque" and color not in ("red", "green"):
-            return "invalid mosque tile"
-        if place_type == "great_mosque" and color not in ("yellow", "blue"):
-            return "invalid mosque tile"
-        if state["players"][player_id]["goods"].get(color, 0) <= 0:
-            return "not enough goods"
-        mosque_key = "small" if place_type == "small_mosque" else "great"
-        if not state["mosques"][mosque_key].get(color):
-            return "tile not available"
-        state["players"][player_id]["goods"][color] -= 1
-        state["mosques"][mosque_key][color] = False
-        state["players"][player_id]["mosque_tiles"][color] = True
-        if mosque_key == "small":
-            if state["players"][player_id]["mosque_tiles"].get("red") and state["players"][player_id]["mosque_tiles"].get("green"):
-                if state["mosques"][mosque_key]["rubies"] > 0:
-                    state["players"][player_id]["rubies"] += 1
-                    state["mosques"][mosque_key]["rubies"] -= 1
-        else:
-            if state["players"][player_id]["mosque_tiles"].get("yellow") and state["players"][player_id]["mosque_tiles"].get("blue"):
-                if state["mosques"][mosque_key]["rubies"] > 0:
-                    state["players"][player_id]["rubies"] += 1
-                    state["mosques"][mosque_key]["rubies"] -= 1
-            if color == "blue" and _assistant_count(state, player_id) < 5:
-                state["players"][player_id]["assistants_in_stack"] += 1
-        return None
+        return _take_mosque_tile(state, player_id, place_type.split("_")[0], action.get("color"))
     if place_type == "wainwright":
         if state["players"][player_id]["capacity"] >= 5:
             return "capacity maxed"
@@ -1525,16 +1516,7 @@ def _bot_can_act(state: Dict, player_id: str, tile: Dict) -> bool:
             return False
         return player.get("lira", 0) >= costs[idx]
     if place_type in ("small_mosque", "great_mosque"):
-        mosque_key = "small" if place_type == "small_mosque" else "great"
-        options = ("red", "green") if place_type == "small_mosque" else ("yellow", "blue")
-        for color in options:
-            if (
-                state["mosques"][mosque_key].get(color)
-                and player["goods"].get(color, 0) > 0
-                and not player["mosque_tiles"].get(color)
-            ):
-                return True
-        return False
+        return bool(_mosque_options(state, player_id, place_type.split("_")[0]))
     return place_id in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11)
 
 
@@ -1673,16 +1655,8 @@ def _bot_action_for_place(state: Dict, player_id: str) -> Optional[Dict]:
             return None
         return {"type": "location_action"}
     if place_type in ("small_mosque", "great_mosque"):
-        mosque_key = "small" if place_type == "small_mosque" else "great"
-        options = ("red", "green") if place_type == "small_mosque" else ("yellow", "blue")
-        for color in options:
-            if (
-                state["mosques"][mosque_key].get(color)
-                and player["goods"].get(color, 0) > 0
-                and not player["mosque_tiles"].get(color)
-            ):
-                return {"type": "location_action", "color": color}
-        return None
+        options = _mosque_options(state, player_id, place_type.split("_")[0])
+        return {"type": "location_action", "color": options[0]} if options else None
     return {"type": "location_action"}
 
 

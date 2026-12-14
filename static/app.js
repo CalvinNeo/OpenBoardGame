@@ -3,6 +3,8 @@ const fangNiaoPanel = document.getElementById("fangNiaoPanel");
 const arkNovaPanel = document.getElementById("arkNovaPanel");
 const carcassonnePanel = document.getElementById("carcassonnePanel");
 const azulPanel = document.getElementById("azulPanel");
+const azulSintraConfigBox = document.getElementById("azulSintraConfigBox");
+const azulSintraSideSelect = document.getElementById("azulSintraSideSelect");
 const goldRushConfigBox = document.getElementById("goldRushConfigBox");
 const goldRushModeRow = document.getElementById("goldRushModeRow");
 const goldRushModeSelect = document.getElementById("goldRushModeSelect");
@@ -134,6 +136,14 @@ function updateGoldRushConfigRow() {
   }
 }
 
+function updateAzulSintraConfigRow() {
+  const showRow = currentRoomState && currentGameType === "azul_sintra" && currentRoomState.status === "lobby";
+  if (azulSintraConfigBox) {
+    azulSintraConfigBox.classList.toggle("hidden", !showRow);
+    azulSintraConfigBox.setAttribute("aria-hidden", (!showRow).toString());
+  }
+}
+
 function getWordSyncMode() {
   return wordSyncModeSelect && wordSyncModeSelect.value === "free_for_all" ? "free_for_all" : "team";
 }
@@ -249,6 +259,10 @@ function renderGameState(data) {
   }
   if (gameType === "ctrl") {
     if (typeof window.renderCtrlGameState === "function") window.renderCtrlGameState(data);
+    return;
+  }
+  if (gameType === "hanamikoji") {
+    if (typeof window.renderHanamikojiGameState === "function") window.renderHanamikojiGameState(data);
     return;
   }
   if (gameType === "gamblers_game") {
@@ -877,6 +891,10 @@ function renderGameState(data) {
   }
   if (gameType === "azul") {
     renderAzulGameState(data);
+    return;
+  }
+  if (gameType === "azul_sintra") {
+    if (typeof window.renderAzulSintraGameState === "function") window.renderAzulSintraGameState(data);
     return;
   }
   if (gameType === "sagrada") {

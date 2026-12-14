@@ -651,9 +651,17 @@ def _resolve_choice(state: Dict, pid: str, value) -> None:
                 if effect.get("extra_fear"):
                     _fear(state, effect["extra_fear"])
         elif effect["kind"] == "replace":
-            _destroy(state, effect["land_id"], value, fear=False)
+            lid = effect["land_id"]
+            damage = PIECE_HEALTH[piece["type"]] - piece["health"]
+            land["pieces"].remove(piece)
             replacement = effect.get("replacement") or {"city": "town", "town": "explorer"}[piece["type"]]
-            _add_piece(state, effect["land_id"], replacement)
+            _add_piece(state, lid, replacement)
+            new_piece = land["pieces"][-1]
+            new_piece["health"] -= damage
+            if new_piece["health"] <= 0:
+                _destroy(state, lid, new_piece["id"])
+            else:
+                _check_victory(state)
             continuation["amount"] -= 1
         else:
             continuation["amount"] -= PIECE_HEALTH[piece["type"]] if effect["kind"] == "remove_health" else 1

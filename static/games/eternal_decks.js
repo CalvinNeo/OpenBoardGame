@@ -46,10 +46,10 @@ const ETERNAL_DECKS_HELP_CONFIG = {
       html: {
         zh: "<p>每一行的前三圈分别要填满四张、五张、六张牌，填满之后可以选择唤醒这一行沉睡的一位永恒族。他的八张牌会加入你的牌库底，这一行已经放下的牌全部弃掉。</p>"
           + "<p>永恒族的诅咒立刻对全队生效，只有把对应的宝石(💎)献给他才能解除。点击角色可以查看他的能力、诅咒和公开的牌组构成。</p>"
-          + "<p>第四圈填满七张牌之后这一行关闭。上行会把另一条还没关闭的场地改成营地(⛺)，中行恢复全部三颗共享心(❤️)，下行直接获得一颗星(⭐)。</p>",
+          + "<p>第四圈填满七张牌之后这一行关闭。上行让另一条未关闭行本圈余下位置使用营地(⛺)规则，清行后恢复原场地；中行恢复全部三颗共享心(❤️)，下行直接获得一颗星(⭐)。</p>",
         en: "<p>The first three laps of a row need four, then five, then six cards. Once a lap is full you may awaken one eternal sleeping in that row, whose eight cards go to the bottom of your personal deck while the cards already in the row are discarded.</p>"
           + "<p>The eternal's curse takes effect for the whole team at once, and only offering the matching jewel (💎) lifts it. Click a character to read its ability, its curse and its public deck list.</p>"
-          + "<p>After the fourth lap fills all seven spaces the row closes. The top row turns another open field into a camp (⛺), the middle row restores all three shared hearts (❤️), and the bottom row grants a star (⭐).</p>"
+          + "<p>After the fourth lap fills all seven spaces the row closes. The top row applies the camp (⛺) rule to the rest of another open row’s current lap, then that row returns to its original field. The middle row restores all three shared hearts (❤️), and the bottom row grants a star (⭐).</p>"
       }
     },
     {
@@ -279,7 +279,7 @@ let eternalDecksExplainWidget = null;
     return `<section class="eternal-decks-field ${selectedRow === index ? "is-selected" : ""} ${row.closed ? "is-closed" : ""}">
       <div class="eternal-decks-field-heading"><h3 data-ed-tip="${esc(field.rule)}" tabindex="0">${field.icon} ${field.name}</h3><span>${row.closed ? "✓ Closed" : `Lap ${row.lap}/4 · ${row.cards.length}/${capacity}`}</span></div>
       <div class="eternal-decks-seven">${cells}</div><p class="eternal-decks-field-rule">${esc(field.rule)}</p>
-      <div class="eternal-decks-field-footer"><div class="eternal-decks-sleeping">${row.sleeping.map(eid => button(`${view.eternals[eid].icon} ${view.eternals[eid].name}`, "eternal", "eternal", false, `data-eternal="${eid}"`)).join("")}</div><span data-ed-tip="${["⛺ 营地：第四圈完成后，把另一条未关闭的场地改成营地。", "❤️ 心：第四圈完成后，恢复全部三颗共享心。", "⭐ 星星：第四圈完成后，获得一颗星。"][index]}" tabindex="0">${["⛺", "❤️", "⭐"][index]} Lap 4</span></div></section>`;
+      <div class="eternal-decks-field-footer"><div class="eternal-decks-sleeping">${row.sleeping.map(eid => button(`${view.eternals[eid].icon} ${view.eternals[eid].name}`, "eternal", "eternal", false, `data-eternal="${eid}"`)).join("")}</div><span data-ed-tip="${["⛺ 营地：另一未关闭行本圈剩余位置使用营地规则。", "❤️ 心：第四圈完成后，恢复全部三颗共享心。", "⭐ 星星：第四圈完成后，获得一颗星。"][index]}" tabindex="0">${["⛺", "❤️", "⭐"][index]} Lap 4</span></div></section>`;
   }
 
   function riverHTML() {
@@ -335,7 +335,7 @@ let eternalDecksExplainWidget = null;
     } else if (view.phase === "revival") {
       controls = `<h3>✨ 选择复苏者</h3><p>牌库加入你的牌库底；诅咒立即生效。</p><div class="eternal-decks-choice-grid">${view.rows[view.pending_row].sleeping.map(eid => button(`${view.eternals[eid].icon} ${view.eternals[eid].name}<small>${view.eternals[eid].curse}</small>`, "revive", "eternal", !available("revive"), `data-eternal="${eid}"`)).join("")}</div>`;
     } else if (view.phase === "camp_choice") {
-      controls = `<h3>⛺ 营地奖励</h3><p>把另一条未关闭的场地改成营地。</p>${view.rows.map((row, index) => index && !row.closed ? button(`Row ${index + 1}`, "camp", "field", !available("camp"), `data-row="${index}"`) : "").join("")}`;
+      controls = `<h3>⛺ 营地奖励</h3><p>这一圈余下位置使用营地规则。</p>${view.rows.map((row, index) => index && !row.closed ? button(`Row ${index + 1}`, "camp", "field", !available("camp"), `data-row="${index}"`) : "").join("")}`;
     } else if (view.phase === "discussion") {
       controls = `<h3>👻 公开讨论</h3><p>全员手牌暂时公开。所有人确认后恢复私密。</p>${button(`End Discussion · ${view.discussion_ready.length}/${view.players.length}`, "discussion", "discussion", !available("end_discussion"), 'class="eternal-decks-primary"')}`;
     }

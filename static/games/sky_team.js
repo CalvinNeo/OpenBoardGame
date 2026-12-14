@@ -116,8 +116,28 @@
       explanations: EXPLANATIONS,
       root: () => panel,
       button: byId("ExplainBtn"),
-      bypass: ["#" + PREFIX + "HelpBtn", "#" + PREFIX + "ExplainBtn"],
+      bypass: ["#" + PREFIX + "HelpBtn", "#" + PREFIX + "ExplainBtn", "#" + PREFIX + "HintBtn", ".obg-hint-dialog"],
     });
+    const hint = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+      gameId: GAME_ID,
+      button: byId("HintBtn"),
+      className: "st-hint-dialog",
+      onOpen: () => { explain.exit(); help.close(); hideTip(); },
+      render: (language) => hintMarkup(language),
+    }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
+
+    function hintMarkup(language) {
+      if (typeof window.getSkyTeamHints !== "function") return "";
+      const model = window.getSkyTeamHints(view, language);
+      const items = model.items.map((item) =>
+        '<li class="st-hint-item"><span class="st-hint-priority">' + escape(item.priority) + "</span>"
+        + '<div class="st-hint-content"><h3>' + escape(item.title) + "</h3>"
+        + item.reasons.map((reason) => "<p>" + escape(reason) + "</p>").join("")
+        + "</div></li>").join("");
+      return '<p class="st-hint-summary">' + escape(model.summary) + "</p>"
+        + '<ol class="st-hint-list">' + items + "</ol>"
+        + model.notes.map((note) => '<p class="st-hint-note">' + escape(note) + "</p>").join("");
+    }
 
     function me() { return view ? view.you : null; }
     function role() { return view ? view.your_role : null; }
@@ -520,6 +540,7 @@
       renderLog();
       renderOverlay();
       explain.refresh();
+      hint.refresh();
     }
 
     // ---- interaction ------------------------------------------------------ //
@@ -695,7 +716,7 @@
     };
     window.showSkyTeamHeaderActions = (visible) => {
       byId("HeaderActions").style.display = visible ? "flex" : "none";
-      if (!visible) { help.close(); explain.exit(); hideTip(); }
+      if (!visible) { hint.close(); help.close(); explain.exit(); hideTip(); }
     };
 
     // ---- socket wiring ---------------------------------------------------- //
@@ -742,7 +763,8 @@
       }
     }
 
-    byId("HelpBtn").addEventListener("click", () => help.open());
+    byId("HintBtn").addEventListener("click", () => hint.open());
+    byId("HelpBtn").addEventListener("click", () => { hint.close(); help.open(); });
     byId("ExplainBtn").addEventListener("click", () => explain.toggle());
     window.renderSkyTeamGameState = renderState;
     socket.on("room:state", syncRoom);

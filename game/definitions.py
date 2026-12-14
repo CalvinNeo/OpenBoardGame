@@ -105,6 +105,11 @@ from game.ark_nova import ArkNovaGame
 from game.gaia_project import GaiaProjectGame
 from game.gaia_project_data import ACTION_SCHEMA as GAIA_PROJECT_ACTION_SCHEMA, CONFIG_SCHEMA as GAIA_PROJECT_CONFIG_SCHEMA
 from game.azul import AzulGame
+from game.azul_sintra import (
+    AzulSintraGame,
+    ACTION_SCHEMA as AZUL_SINTRA_ACTION_SCHEMA,
+    CONFIG_SCHEMA as AZUL_SINTRA_CONFIG_SCHEMA,
+)
 from game.sagrada import SagradaGame, ACTION_SCHEMA as SAGRADA_ACTION_SCHEMA, CONFIG_SCHEMA as SAGRADA_CONFIG_SCHEMA
 from game.bohnanza_dice import BohnanzaDiceGame
 from game.bomb_busters import BombBustersGame
@@ -1437,8 +1442,9 @@ CATAN_STARFARERS_ACTION_SCHEMA = {
                 "type": {"const": "build_ship"},
                 "ship_type": {"type": "string", "enum": ["colony", "trade"]},
                 "spaceport_id": {"type": "string", "minLength": 1, "maxLength": 160},
+                "node_id": {"type": "string", "minLength": 1, "maxLength": 80},
             },
-            "required": ["type", "ship_type", "spaceport_id"],
+            "required": ["type", "ship_type", "spaceport_id", "node_id"],
             "additionalProperties": False,
         },
         {
@@ -6211,6 +6217,22 @@ register_game(
 
 register_game(
     GameDefinition(
+        game_id=AzulSintraGame.game_id,
+        name="Azul: Stained Glass of Sintra",
+        name_zh="花砖物语：琉璃之光",
+        min_players=AzulSintraGame.min_players,
+        max_players=AzulSintraGame.max_players,
+        turn_mode="turn",
+        action_schema=AZUL_SINTRA_ACTION_SCHEMA,
+        config_schema=AZUL_SINTRA_CONFIG_SCHEMA,
+        module=AzulSintraGame,
+        serialize=AzulSintraGame.serialize,
+        deserialize=AzulSintraGame.deserialize,
+    )
+)
+
+register_game(
+    GameDefinition(
         game_id=SagradaGame.game_id,
         name="Sagrada",
         name_zh="圣家族大教堂",
@@ -7048,10 +7070,18 @@ register_game(GameDefinition(
 ))
 
 from game.gambler_gamble import GamblerGambleGame, ACTION_SCHEMA as GAMBLER_GAMBLE_ACTION_SCHEMA, CONFIG_SCHEMA as GAMBLER_GAMBLE_CONFIG_SCHEMA
+from game.hanamikoji import HanamikojiGame, ACTION_SCHEMA as HANAMIKOJI_ACTION_SCHEMA, CONFIG_SCHEMA as HANAMIKOJI_CONFIG_SCHEMA
 
 register_game(GameDefinition(
     game_id=GamblerGambleGame.game_id, name="Gambler × Gamble!!", name_zh="豪赌之夜",
     min_players=GamblerGambleGame.min_players, max_players=GamblerGambleGame.max_players, turn_mode="turn",
     action_schema=GAMBLER_GAMBLE_ACTION_SCHEMA, config_schema=GAMBLER_GAMBLE_CONFIG_SCHEMA,
     module=GamblerGambleGame, serialize=GamblerGambleGame.serialize, deserialize=GamblerGambleGame.deserialize,
+))
+
+register_game(GameDefinition(
+    game_id=HanamikojiGame.game_id, name="Hanamikoji", name_zh="花见小路",
+    min_players=HanamikojiGame.min_players, max_players=HanamikojiGame.max_players, turn_mode="turn",
+    action_schema=HANAMIKOJI_ACTION_SCHEMA, config_schema=HANAMIKOJI_CONFIG_SCHEMA,
+    module=HanamikojiGame, serialize=HanamikojiGame.serialize, deserialize=HanamikojiGame.deserialize,
 ))

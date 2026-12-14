@@ -248,7 +248,7 @@ def _research(state: Dict, pid: str, track: str, setup: bool = False) -> None:
     if level == 5:
         _flip_green(p)
     if level == 3:
-        charge_power(p, 3)
+        _gain(state, pid, {'tokens': 3})
     if track == 'terraforming':
         if level in (1, 4):
             _gain(state, pid, {'ore': 2})

@@ -1,0 +1,39 @@
+<template data-game-target="hanamikojiHeaderActions" data-game-mode="contents">
+  <button id="hanamikojiHintBtn" type="button" title="Rank available choices and explain their priorities" aria-haspopup="dialog" aria-expanded="false">Hint</button>
+  <button id="hanamikojiHelpBtn" type="button">Help</button>
+  <button id="hanamikojiExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="hanamikojiPanel" data-game-mode="contents">
+  <div id="hanamikojiLobby" class="hm-lobby">
+    <div class="hm-lobby-art" id="hanamikojiLobbyArt" aria-hidden="true"></div>
+    <h3>Hanamikoji</h3>
+    <p>Seven geishas, four actions, and every offer hands a choice to your rival.</p>
+    <p class="hm-muted">2 players · Standard rules · Ready, then Start in Room Control.</p>
+  </div>
+  <div id="hanamikojiTable" class="hidden">
+    <div class="hm-status">
+      <span id="hanamikojiRound"></span>
+      <span id="hanamikojiTurn"></span>
+      <span id="hanamikojiDeck" data-hanamikoji-explain="deck"></span>
+      <span id="hanamikojiStatus" role="status" aria-live="polite"></span>
+    </div>
+    <section id="hanamikojiOpponent" class="hm-player" aria-label="Your opponent" data-hanamikoji-explain="opponent"></section>
+    <section id="hanamikojiBoard" class="hm-board" aria-label="Geishas and the items played for them" data-hanamikoji-explain="board"></section>
+    <section id="hanamikojiOffer" class="hm-offer hidden" aria-label="Offer on the table" data-hanamikoji-explain="offer"></section>
+    <section id="hanamikojiMine" class="hm-mine" aria-label="Your actions and hand">
+      <div class="hm-mine-head">
+        <span id="hanamikojiMe" class="hm-me"></span>
+        <span id="hanamikojiScore" class="hm-pscore"></span>
+      </div>
+      <div id="hanamikojiActions" class="hm-actions" role="group" aria-label="Your action markers"></div>
+      <div id="hanamikojiHandWrap" class="hm-hand-wrap">
+        <div id="hanamikojiHand" class="hm-hand" data-hanamikoji-explain="hand"></div>
+        <div id="hanamikojiConfirm" class="hm-confirm hidden"></div>
+      </div>
+      <div id="hanamikojiPrivate" class="hm-private" data-hanamikoji-explain="private"></div>
+    </section>
+    <section id="hanamikojiSummary" class="hm-summary hidden" aria-label="Round result" data-hanamikoji-explain="summary"></section>
+    <details class="hm-history"><summary>History</summary><ol id="hanamikojiLog"></ol></details>
+  </div>
+  <div id="hanamikojiTooltip" class="hm-tooltip hidden" role="tooltip"></div>
+</template>

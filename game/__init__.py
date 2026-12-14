@@ -42,6 +42,7 @@ from game.abraca_what import AbracaWhatGame
 from game.age_of_war import AgeOfWarGame
 from game.ark_nova import ArkNovaGame
 from game.azul import AzulGame
+from game.azul_sintra import AzulSintraGame
 from game.sagrada import SagradaGame
 from game.ai_dixit import AiDixitGame
 from game.blokus import BlokusGame
@@ -74,6 +75,7 @@ from game.gold_rush import GoldRushGame
 from game.gizmos import GizmosGame
 from game.gamblers_game import GamblersGame
 from game.gambler_gamble import GamblerGambleGame
+from game.hanamikoji import HanamikojiGame
 from game.guandan import GuandanGame
 from game.halli_galli import HalliGalliGame
 from game.hanabi import HanabiGame
@@ -193,6 +195,7 @@ __all__ = [
     "AgeOfWarGame",
     "ArkNovaGame",
     "AzulGame",
+    "AzulSintraGame",
     "SagradaGame",
     "AiDixitGame",
     "BlokusGame",
@@ -300,6 +303,7 @@ __all__ = [
     "WerewolfGame",
     "GamblersGame",
     "GamblerGambleGame",
+    "HanamikojiGame",
     "GameDefinition",
     "Town77Game",
     "DeadMansDrawGame",

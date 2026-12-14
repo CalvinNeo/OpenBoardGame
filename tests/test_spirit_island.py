@@ -385,6 +385,24 @@ class SpiritIslandTests(unittest.TestCase):
         self.effect(state, "destroy", types=["city"])
         self.assertEqual(state["fear_generated"], 2)
 
+    def test_replacement_keeps_damage_without_intermediate_victory(self):
+        state = self.sandbox()
+        state["lands"]["A8"]["pieces"] = []
+        _add_piece(state, "A4", "city")
+        _pieces(state["lands"]["A4"])[0]["health"] = 2
+        self.effect(state, "replace", types=["city"])
+        self.assertEqual([(piece["type"], piece["health"]) for piece in _pieces(state["lands"]["A4"])], [("town", 1)])
+        self.assertEqual(state["fear_generated"], 0)
+        self.assertFalse(state["game_over"])
+
+    def test_replacement_is_destroyed_by_lethal_carried_damage(self):
+        state = self.sandbox()
+        _add_piece(state, "A4", "city")
+        _pieces(state["lands"]["A4"])[0]["health"] = 1
+        self.effect(state, "replace", types=["city"])
+        self.assertEqual(_pieces(state["lands"]["A4"]), [])
+        self.assertEqual(state["fear_generated"], 1)
+
     def test_exploration_requires_a_building_or_ocean_source(self):
         state = self.sandbox()
         state["lands"]["A8"]["pieces"] = []

@@ -784,8 +784,28 @@
       explanations: explanations,
       root: () => panel,
       button: byId("ExplainBtn"),
-      bypass: ["#ctrlHelpBtn", "#ctrlExplainBtn", "[data-ctrl-review-close]"],
+      bypass: ["#ctrlHelpBtn", "#ctrlExplainBtn", "#ctrlHintBtn", ".obg-hint-dialog", "[data-ctrl-review-close]"],
     });
+    function hintMarkup(language) {
+      if (typeof window.getCtrlHints !== "function") return "";
+      const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
+      const model = window.getCtrlHints(view, language);
+      const items = model.items.map((item) =>
+        '<li class="ctrl-hint-item"><span class="ctrl-hint-priority">' + esc(item.priority) + "</span>"
+        + '<div class="ctrl-hint-content"><h3>' + esc(item.title) + "</h3>"
+        + item.reasons.map((reason) => "<p>" + esc(reason) + "</p>").join("")
+        + "</div></li>").join("");
+      return '<p class="ctrl-hint-summary">' + esc(model.summary) + "</p>"
+        + '<ol class="ctrl-hint-list">' + items + "</ol>"
+        + model.notes.map((note) => '<p class="ctrl-hint-note">' + esc(note) + "</p>").join("");
+    }
+    const hint = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+      gameId: GAME_ID,
+      button: byId("HintBtn"),
+      className: "ctrl-hint-dialog",
+      onOpen: () => { explain.exit(); help.close(); hideTip(); },
+      render: (language) => hintMarkup(language),
+    }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
     const stage = createStage(byId);
     if (!stage) byId("Fallback").classList.remove("hidden");
     // Read-only helper for the browser acceptance script (tests/ctrl.browser.cjs).
@@ -1135,6 +1155,7 @@
       renderReview();
       document.body.classList.toggle("ctrl-needs-action", Boolean(view.legal_actions.length) && !view.game_over);
       explain.refresh();
+      hint.refresh();
     }
 
     function renderState(data) {
@@ -1266,11 +1287,13 @@
     });
     window.addEventListener("scroll", hideTip, true);
     window.addEventListener("resize", hideTip);
-    byId("HelpBtn").addEventListener("click", () => help.open());
+    byId("HintBtn").addEventListener("click", () => hint.open());
+    byId("HelpBtn").addEventListener("click", () => { hint.close(); help.open(); });
     byId("ExplainBtn").addEventListener("click", () => explain.toggle());
     window.showCtrlHeaderActions = (visible) => {
       byId("HeaderActions").style.display = visible ? "flex" : "none";
       if (!visible) {
+        hint.close();
         help.close();
         explain.exit();
         hideTip();

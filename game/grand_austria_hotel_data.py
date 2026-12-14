@@ -7,7 +7,7 @@ from collections import Counter
 
 FOOD = ("strudel", "cake", "wine", "coffee")
 COLORS = ("blue", "yellow", "red")
-EMPEROR_POINTS = (0, 1, 2, 3, 3, 4, 4, 5, 6, 6, 7, 7, 8, 9)
+EMPEROR_POINTS = (0, 1, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8, 9)
 GROUP_REWARDS = {"blue": (0, 2, 5, 9, 15), "red": (0, 1, 3, 6, 10), "yellow": (0, 1, 3, 6, 10)}
 MARKET_COST = (3, 2, 1, 0, 0)
 # Rows run from the ground floor upward, columns from left to right.

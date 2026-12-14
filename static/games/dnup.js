@@ -15,6 +15,7 @@
   let renderSignature = null;
   let dnupHelpWidget = null;
   let dnupExplainWidget = null;
+  let dnupHintWidget = null;
 
   const DNUP_HELP_CONFIG = {
     gameId: "dnup",
@@ -556,6 +557,7 @@
     renderHand();
     renderLog();
     renderActions();
+    dnupHintWidget?.refresh();
   }
 
   function statusText() {
@@ -643,6 +645,7 @@
     renderSignature = null;
     clearTimeout(pendingTimer);
     hideTip();
+    dnupHintWidget?.close();
     dnupExplainWidget?.exit();
     ["Table", "Hand", "Log", "Summary"].forEach((suffix) => byId(suffix).replaceChildren());
     byId("Summary").classList.add("hidden");
@@ -665,9 +668,33 @@
       explanations: DNUP_EXPLAIN,
       button: byId("ExplainBtn"),
       root: () => panel,
-      bypass: ["#dnupHelpBtn", "#dnupExplainBtn"]
+      bypass: ["#dnupHelpBtn", "#dnupExplainBtn", "#dnupHintBtn", ".obg-hint-dialog"]
     });
+    function hintMarkup(language) {
+      if (typeof window.getDnupHints !== "function") return "";
+      const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
+      const model = window.getDnupHints(view, language);
+      const items = model.items.map((item) =>
+        '<li class="dnup-hint-item"><span class="dnup-hint-priority">' + esc(item.priority) + "</span>"
+        + '<div class="dnup-hint-content"><h3>' + esc(item.title) + "</h3>"
+        + item.reasons.map((reason) => "<p>" + esc(reason) + "</p>").join("")
+        + "</div></li>").join("");
+      return '<p class="dnup-hint-summary">' + esc(model.summary) + "</p>"
+        + '<ol class="dnup-hint-list">' + items + "</ol>"
+        + model.notes.map((note) => '<p class="dnup-hint-note">' + esc(note) + "</p>").join("");
+    }
+    if (typeof window.obgCreateHint === "function") {
+      dnupHintWidget = window.obgCreateHint({
+        gameId: "dnup",
+        button: byId("HintBtn"),
+        className: "dnup-hint-dialog",
+        onOpen: () => { dnupExplainWidget?.exit(); dnupHelpWidget?.close(); hideTip(); },
+        render: (language) => hintMarkup(language),
+      });
+    }
+    byId("HintBtn")?.addEventListener("click", () => dnupHintWidget?.open());
     byId("HelpBtn")?.addEventListener("click", () => {
+      dnupHintWidget?.close();
       dnupExplainWidget?.exit();
       dnupHelpWidget.open();
     });

@@ -28,6 +28,7 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "age_of_war",
     "ark_nova",
     "azul",
+    "azul_sintra",
     "blokus",
     "bohnanza_dice",
     "bohnanza",
@@ -134,4 +135,5 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "ctrl",
     "gamblers_game",
     "gambler_gamble",
+    "hanamikoji",
 })

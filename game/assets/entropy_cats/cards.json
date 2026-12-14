@@ -1,5 +1,5 @@
 {
-  "_note": "熵增猫 (Entropy Cats) card data. Provenance for every field is recorded in designs/task215.md §2.",
+  "_note": "熵增猫 (Entropy Cats) card data. Provenance is recorded in designs/task216.md §2.",
   "kitten": {
     "orange": 25,
     "black": 25
@@ -169,8 +169,8 @@
       "name_en": "Oppenheimer's Coil",
       "kind": "turn_effect",
       "copies": 2,
-      "text_zh": "本回合所有四猫目标牌盖住的格子视为空位，可以在上面放小猫牌。",
-      "text_en": "This turn every cell covered by a four-cat goal card counts as empty, so kitten cards may go on it."
+      "text_zh": "本回合可以在露出的四猫目标牌上放小猫，猫半格和脚印半格都能盖。",
+      "text_en": "This turn, kitten cards may cover either exposed half of a four-cat goal card."
     },
     {
       "id": "faraday_cage",
@@ -178,8 +178,8 @@
       "name_en": "Faraday's Cat Cage",
       "kind": "instant",
       "copies": 2,
-      "text_zh": "任意一名玩家下一次投骰数量减 1。",
-      "text_en": "A chosen player's next dice roll loses one die."
+      "text_zh": "选一名玩家。该玩家下一次需要投骰补储备时，少投一颗骰子。",
+      "text_en": "Choose a player. They roll one fewer die the next time they would roll to fill their reserve."
     },
     {
       "id": "archimedes_crowbar",
@@ -196,8 +196,8 @@
       "name_en": "Hawking's Mouse Hole",
       "kind": "instant",
       "copies": 2,
-      "text_zh": "清空任意一名玩家的全部储备小猫，再投骰子补回同样数量。",
-      "text_en": "Clear all of a chosen player's reserve kittens, then roll to refill the same number."
+      "text_zh": "选一名有储备小猫的玩家（可以选自己），清空其储备，再投骰补回同样数量。",
+      "text_en": "Choose anyone with reserve kittens, including yourself. Clear their reserve, then roll to refill the same number."
     },
     {
       "id": "occam_razor",
@@ -232,8 +232,8 @@
       "name_en": "Mendel's Cat Food",
       "kind": "turn_effect",
       "copies": 2,
-      "text_zh": "把场上一张小猫牌的颜色改成黑猫或橘猫。",
-      "text_en": "Change the colour of one kitten card on the board to black or orange."
+      "text_zh": "把场上一张小猫牌换成另一种颜色：黑猫变橘猫，或橘猫变黑猫。",
+      "text_en": "Change one kitten card on the board from black to orange or from orange to black."
     },
     {
       "id": "lomonosov_pad",

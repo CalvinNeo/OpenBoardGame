@@ -1,0 +1,35 @@
+<template data-game-target="azulSintraHeaderActions" data-game-mode="contents">
+  <button id="azulSintraHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false">Hint</button>
+  <button id="azulSintraHelpBtn" type="button">Help</button>
+  <button id="azulSintraExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="azulSintraPanel" data-game-mode="contents">
+  <div class="sintra-root" id="azulSintraRoot">
+    <div class="sintra-status" id="azulSintraStatus" data-azul-sintra-explain="status"></div>
+    <div class="sintra-banner" id="azulSintraBanner" role="status" aria-live="polite" hidden></div>
+    <div class="sintra-layout">
+      <section class="sintra-market" id="azulSintraMarket" data-azul-sintra-explain="market">
+        <h3 class="sintra-heading">Factories</h3>
+        <div class="sintra-factories" id="azulSintraFactories" data-azul-sintra-explain="factories"></div>
+        <h3 class="sintra-heading">Center</h3>
+        <div class="sintra-center" id="azulSintraCenter" data-azul-sintra-explain="center"></div>
+      </section>
+      <section class="sintra-palace" id="azulSintraPalace" data-azul-sintra-explain="palace">
+        <div class="sintra-palace-head">
+          <h3 class="sintra-heading">Your palace</h3>
+          <div class="sintra-reset" id="azulSintraReset" data-azul-sintra-explain="reset"></div>
+        </div>
+        <div class="sintra-confirm" id="azulSintraConfirm" role="group" aria-label="Confirm move" hidden></div>
+        <div class="sintra-palace-grid" id="azulSintraGrid" data-azul-sintra-explain="grid"></div>
+        <div class="sintra-broken" id="azulSintraBroken" data-azul-sintra-explain="broken"></div>
+      </section>
+      <section class="sintra-opponents" id="azulSintraOpponents" data-azul-sintra-explain="opponents"></section>
+      <details class="sintra-log" id="azulSintraLogBox">
+        <summary>Log</summary>
+        <ol id="azulSintraLog"></ol>
+      </details>
+    </div>
+    <div class="sintra-dock" id="azulSintraDock" data-azul-sintra-explain="dock" hidden></div>
+    <div class="sintra-tip" id="azulSintraTip" role="tooltip" hidden></div>
+  </div>
+</template>

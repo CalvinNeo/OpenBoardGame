@@ -844,6 +844,9 @@ def _public_bot_action(game_type: str, action: Dict) -> Dict:
         return {"type": action.get("type")}
     if game_type == "cockroach_poker":
         return {"type": action.get("type")}
+    if game_type == "hanamikoji":
+        # Card ids in a bot action would expose its hand, secret and trade-off cards.
+        return {"type": action.get("type")}
     if game_type == "criminal_dance":
         return {"type": action.get("type")}
     if game_type == "compress":
@@ -1800,7 +1803,7 @@ async def _maybe_run_bots(room: Room) -> None:
                 events = [bot_event] + events
                 room.state_version += 1
                 if state.get("game_over"):
-                    notify_confirmed_end = room.game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "cockroach_poker", "bohnanza", "bag_of_chips", "codenames", "town77", "turn_the_tide", "isle_of_cats", "draw_guess", "dead_mans_draw") and room.status != "game_over"
+                    notify_confirmed_end = room.game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "cockroach_poker", "bohnanza", "bag_of_chips", "codenames", "town77", "turn_the_tide", "isle_of_cats", "draw_guess", "dead_mans_draw", "hanamikoji", "azul_sintra") and room.status != "game_over"
                     room.status = "game_over"
                     if notify_confirmed_end:
                         await _emit_room_state(room)

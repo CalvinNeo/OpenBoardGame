@@ -235,13 +235,49 @@ class DuneImperiumTests(unittest.TestCase):
         s["intrigue_deck"].append(uid)
         piter = give(s, "0", "piter")
         act(s, "0", next(m for m in legal_moves(s, "0") if m.get("card") == piter and m.get("space") == "carthag"))
-        self.assertEqual(len(s["effects"]), 2)
-        act(s, "0", {"type": "resolve", "index": 1})
+        self.assertEqual(len(s["effects"]), 3)
+        card_effect = next(index for index, effect in enumerate(s["effects"]) if effect["origin"]["kind"] == "card")
+        act(s, "0", {"type": "resolve", "index": card_effect})
         self.assertIn({"type": "intrigue", "card": uid}, legal_moves(s, "0"))
         act(s, "0", {"type": "intrigue", "card": uid})
-        act(s, "0", {"type": "resolve", "index": 1})
+        cross_effect = next(index for index, effect in enumerate(s["effects"]) if effect["kind"] == "double_cross")
+        act(s, "0", {"type": "resolve", "index": cross_effect})
         self.assertEqual(s["players"]["0"]["garrison"], 11)
         self.assertEqual(s["players"]["0"]["troops"], 1)
+
+    def test_space_intrigue_can_precede_recruitment_from_the_same_space(self):
+        for space, card in (("carthag", "reconnaissance"), ("conspire", "diplomacy")):
+            with self.subTest(space=space):
+                state = playing()
+                state["players"]["0"].update(garrison=11, troops=0, solari=1, spice=4)
+                state["players"]["1"]["troops"] = 1
+                cross = intrigue(state, "0", "double_cross")
+                state["players"]["0"]["intrigues"].remove(cross)
+                state["intrigue_deck"].append(cross)
+                uid = give(state, "0", card)
+                act(state, "0", next(move for move in legal_moves(state, "0") if move.get("space") == space and move.get("card") == uid))
+                draw = next(index for index, effect in enumerate(state["effects"]) if effect.get("values") == {"intrigue": 1})
+                act(state, "0", {"type": "resolve", "index": draw})
+                self.assertEqual(state["players"]["0"]["garrison"], 11)
+                act(state, "0", {"type": "intrigue", "card": cross})
+                cross_effect = next(index for index, effect in enumerate(state["effects"]) if effect["kind"] == "double_cross")
+                act(state, "0", {"type": "resolve", "index": cross_effect})
+                settle(state)
+                self.assertEqual((state["players"]["0"]["troops"], state["players"]["1"]["troops"]), (1, 0))
+
+    def test_thufir_persuasion_can_be_spent_before_his_intrigue_draw(self):
+        state = playing()
+        player = state["players"]["0"]
+        player["deck"] += player["hand"]
+        player.update(hand=[], persuasion=1)
+        give(state, "0", "thufir")
+        act(state, "0", {"type": "reveal"})
+        self.assertEqual(state["players"]["0"]["persuasion"], 2)
+        purchase = next(move for move in legal_moves(state, "0") if move["type"] == "buy"
+                        and state["cards"][move["card"]] == "arrakis_liaison")
+        self.assertEqual(state["players"]["0"]["intrigues"], [])
+        act(state, "0", purchase)
+        self.assertIn(purchase["card"], state["players"]["0"]["discard"])
 
     def test_reveal_draw_can_wait_for_a_purchase_into_discard(self):
         s = playing()

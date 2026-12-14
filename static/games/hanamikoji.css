@@ -1,0 +1,187 @@
+.game-panel[data-game-theme="hanamikoji"] { background: #f6efe0; color: #2b2520; }
+.game-panel[data-game-theme="hanamikoji"] > .panel-header { flex-wrap: nowrap; align-items: center; }
+.game-panel[data-game-theme="hanamikoji"] .game-panel-title { flex: 1; min-width: 0; flex-wrap: nowrap; }
+.game-panel[data-game-theme="hanamikoji"] .game-panel-title h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: "Hiragino Mincho ProN", "Yu Mincho", "Songti SC", Georgia, serif; }
+.game-panel[data-game-theme="hanamikoji"] #gameReconnectBtn { flex: 0 0 auto; }
+.game-panel[data-game-theme="hanamikoji"] > .panel-header > .panel-header-actions { flex: 0 0 auto; flex-wrap: nowrap; }
+#hanamikojiHintBtn { min-height: 36px; padding: 5px 10px; border: 1px solid #b8860b; border-radius: 7px; background: #fff8e6; color: #6b4a05; font-size: 13px; white-space: nowrap; cursor: pointer; }
+#hanamikojiHintBtn:focus-visible { outline: 2px solid #b8860b; outline-offset: 2px; }
+#hanamikojiPanel { --hm-ink: #2b2520; --hm-paper: #fbf6ea; --hm-line: #cdbfa3; --hm-gold: #b8860b; --hm-me: #2f5d8a; --hm-opp: #b23a48; --hm-muted: #6b6052; color: var(--hm-ink); min-width: 0; max-width: 1500px; margin: 0 auto; }
+#hanamikojiPanel * { box-sizing: border-box; }
+#hanamikojiPanel button { min-height: 40px; min-width: 0; border: 1px solid var(--hm-line); border-radius: 9px; background: var(--hm-paper); color: var(--hm-ink); padding: 6px 10px; font: inherit; cursor: pointer; touch-action: manipulation; }
+#hanamikojiPanel button:focus-visible { outline: 2px solid var(--hm-gold); outline-offset: 2px; }
+#hanamikojiPanel .hm-primary { background: var(--hm-gold); border-color: var(--hm-gold); color: #fff; font-weight: 700; }
+#hanamikojiPanel [aria-disabled="true"] { opacity: .5; cursor: default; }
+#hanamikojiPanel .hidden { display: none; }
+.hm-icon { display: inline-flex; width: 24px; height: 24px; flex: 0 0 auto; color: var(--hm-color, currentColor); }
+.hm-icon svg { width: 100%; height: 100%; display: block; }
+.hm-lobby { text-align: center; padding: 44px 12px; }
+.hm-lobby h3 { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Songti SC", Georgia, serif; font-size: 22px; margin: 8px 0 6px; }
+.hm-lobby-art { display: flex; justify-content: center; gap: 8px; }
+.hm-lobby-art .hm-icon { width: 36px; height: 36px; }
+.hm-muted { color: var(--hm-muted); font-size: 13px; }
+.hm-status { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 2px 0 6px; font-size: 12px; color: var(--hm-muted); }
+#hanamikojiStatus { flex: 1 1 100%; color: var(--hm-ink); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+#hanamikojiStatus.hm-alert { color: #a4262c; }
+.hm-player { display: grid; gap: 5px; padding: 6px 0; border-bottom: 1px solid var(--hm-line); }
+.hm-phead, .hm-mine-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.hm-marker { font-size: 13px; line-height: 1; flex: 0 0 auto; }
+.hm-pname, .hm-me { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.hm-me { font-weight: 700; }
+.hm-pmeta, .hm-pscore { font-size: 11px; color: var(--hm-muted); white-space: nowrap; }
+.hm-pscore { margin-left: auto; }
+.hm-prow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; }
+.hm-ptiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; flex: 1 1 220px; }
+.hm-ptile { font-size: 11px; text-align: center; padding: 3px 2px; border: 1px solid var(--hm-line); border-radius: 5px; background: var(--hm-paper); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-ptile.hm-used { opacity: .45; text-decoration: line-through; }
+.hm-pbacks { display: flex; gap: 4px; align-items: center; }
+.hm-back { width: 20px; height: 28px; border-radius: 3px; border: 1px solid #3a2424; background: repeating-linear-gradient(45deg, #5a3b3b, #5a3b3b 4px, #4a2f2f 4px, #4a2f2f 8px); color: #f3e3c3; font-size: 11px; display: grid; place-items: center; }
+.hm-board { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding: 10px 0 8px; }
+.hm-col { display: grid; gap: 3px; min-width: 0; }
+.hm-side { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 24px; border-radius: 6px; padding: 1px 3px; font-size: 13px; }
+.hm-side-top { background: color-mix(in srgb, var(--hm-opp) 14%, transparent); }
+.hm-side-bottom { background: color-mix(in srgb, var(--hm-me) 14%, transparent); }
+.hm-count { font-weight: 700; min-width: 12px; text-align: center; }
+.hm-pips { display: flex; }
+.hm-pips i { width: 7px; height: 12px; border-radius: 2px; background: var(--hm-color); border: 1px solid rgba(0, 0, 0, .3); margin-left: -3px; }
+.hm-pips i:first-child { margin-left: 0; }
+.hm-geisha { position: relative; display: grid; place-items: center; align-content: center; gap: 3px; padding: 16px 2px 8px; min-height: 82px; border-radius: 9px; border: 2px solid var(--hm-line); background: var(--hm-paper); }
+.hm-geisha .hm-icon { width: 34px; height: 34px; }
+.hm-geisha-name { display: none; font-size: 12px; }
+.hm-charm { position: absolute; top: 3px; left: 6px; font-size: 12px; font-weight: 700; }
+.hm-token { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); font-size: 11px; line-height: 1; padding: 2px 4px; border-radius: 8px; background: #fff; border: 1px solid var(--hm-line); color: var(--hm-muted); }
+.hm-token-none { width: 9px; height: 9px; padding: 0; border-radius: 50%; background: var(--hm-line); border-color: transparent; }
+.hm-favor-top { border-color: var(--hm-opp); }
+.hm-favor-top .hm-token { top: 4px; transform: none; color: var(--hm-opp); border-color: var(--hm-opp); }
+.hm-favor-bottom { border-color: var(--hm-me); }
+.hm-favor-bottom .hm-token { top: auto; bottom: 4px; transform: none; color: var(--hm-me); border-color: var(--hm-me); }
+.hm-offer { display: grid; gap: 6px; padding: 8px; margin: 2px 0 6px; border-radius: 10px; border: 1px solid var(--hm-line); background: color-mix(in srgb, var(--hm-gold) 12%, transparent); }
+.hm-offer-head { font-size: 13px; font-weight: 600; }
+.hm-offer-cards { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: stretch; }
+#hanamikojiPanel .hm-pair { display: flex; gap: 4px; padding: 4px; border-radius: 10px; border: 2px dashed var(--hm-line); background: transparent; min-height: 0; }
+#hanamikojiPanel .hm-pair[aria-pressed="true"] { border-style: solid; border-color: var(--hm-gold); background: #fff; }
+.hm-offer.hm-masked .hm-offer-cards { opacity: .55; }
+.hm-mine { display: grid; gap: 6px; padding: 8px 0; border-top: 1px solid var(--hm-line); }
+.hm-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+#hanamikojiPanel .hm-tile { display: grid; gap: 1px; justify-items: center; align-content: center; min-height: 48px; padding: 5px 2px; }
+#hanamikojiPanel .hm-tile.hm-ready { border-color: var(--hm-gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--hm-gold) 35%, transparent); }
+#hanamikojiPanel .hm-tile.hm-pending { border-color: var(--hm-gold); background: #fff8e6; }
+#hanamikojiPanel .hm-tile.hm-used { text-decoration: line-through; }
+.hm-tile-name { font-size: 13px; font-weight: 700; }
+.hm-tile-need { font-size: 11px; color: var(--hm-muted); }
+.hm-hand-wrap { position: relative; padding: 8px 4px 4px; border-radius: 10px; }
+.hm-hand-wrap.hm-masked { background: rgba(43, 37, 32, .12); outline: 1px dashed var(--hm-gold); }
+.hm-hand { display: flex; flex-wrap: wrap; gap: 6px; min-height: 66px; align-items: center; }
+.hm-card { position: relative; width: 48px; min-height: 64px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 4px 2px; border-radius: 7px; border: 2px solid var(--hm-color); background: var(--hm-paper); color: var(--hm-ink); }
+#hanamikojiPanel button.hm-card { min-height: 64px; }
+.hm-card .hm-icon { width: 28px; height: 28px; }
+.hm-card-name { font-size: 9px; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+#hanamikojiPanel .hm-card[aria-pressed="true"] { transform: translateY(-5px); background: #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, .28); }
+.hm-card-new, .hm-card-pair { position: absolute; top: -7px; right: -5px; font-size: 9px; line-height: 1.3; padding: 0 4px; border-radius: 7px; background: var(--hm-gold); color: #fff; }
+.hm-card-pair { right: auto; left: -5px; background: var(--hm-ink); }
+.hm-confirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin-top: 8px; padding: 7px 8px; border-radius: 9px; background: rgba(43, 37, 32, .9); color: #fbf6ea; font-size: 13px; }
+.hm-confirm-text { flex: 1 1 100%; text-align: center; overflow-wrap: anywhere; }
+#hanamikojiPanel .hm-confirm button { min-height: 36px; padding: 4px 14px; border-color: #f3e3c3; background: transparent; color: inherit; }
+#hanamikojiPanel .hm-confirm .hm-primary { background: var(--hm-gold); border-color: var(--hm-gold); color: #fff; }
+#hanamikojiPanel .hm-confirm [aria-disabled="true"] { opacity: .55; }
+.hm-private { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 11px; color: var(--hm-muted); }
+.hm-private-row { display: flex; align-items: center; gap: 4px; }
+.hm-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px 1px 3px; border-radius: 10px; border: 1px solid var(--hm-color); background: var(--hm-paper); color: var(--hm-ink); font-size: 11px; }
+.hm-chip .hm-icon { width: 16px; height: 16px; }
+.hm-summary { margin-top: 8px; padding: 8px; border-radius: 10px; border: 1px solid var(--hm-line); background: var(--hm-paper); }
+.hm-summary h3 { margin: 0 0 4px; font-size: 17px; font-family: "Hiragino Mincho ProN", "Yu Mincho", "Songti SC", Georgia, serif; }
+.hm-summary p { margin: 4px 0; font-size: 13px; }
+.hm-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0; }
+.hm-table th, .hm-table td { padding: 3px 4px; border-bottom: 1px solid #e6dcc6; text-align: center; }
+.hm-table th:first-child { text-align: left; }
+.hm-table thead th { font-size: 11px; color: var(--hm-muted); font-weight: 600; }
+.hm-table tfoot td, .hm-table tfoot th { font-weight: 700; border-bottom: 0; }
+.hm-row-changed { background: color-mix(in srgb, var(--hm-gold) 18%, transparent); }
+.hm-cell-name { display: inline-flex; align-items: center; gap: 4px; }
+.hm-cell-name .hm-icon { width: 18px; height: 18px; }
+.hm-summary-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 6px; }
+.hm-history { margin-top: 10px; font-size: 12px; color: var(--hm-muted); }
+.hm-history summary { cursor: pointer; padding: 6px 0; }
+.hm-history ol { max-height: 180px; overflow: auto; margin: 6px 0; padding-left: 22px; }
+.hm-history li { padding-bottom: 5px; overflow-wrap: anywhere; }
+.hm-history li.hm-log-mine { color: var(--hm-ink); font-weight: 600; }
+.hm-tooltip { position: fixed; z-index: 20000; max-width: min(290px, calc(100vw - 20px)); padding: 9px 11px; background: #2b2520; border: 1px solid var(--hm-gold); color: #fbf6ea; border-radius: 8px; box-shadow: 0 6px 25px rgba(0, 0, 0, .3); font-size: 13px; pointer-events: none; overflow-wrap: anywhere; }
+.hm-hint-summary { color: var(--hm-ink); font-weight: 600; }
+.hm-hint-list { padding: 0; list-style: none; margin: 0; }
+.hm-hint-list li { padding: 10px 0; border-top: 1px solid var(--hm-line); }
+.hm-hint-list h4 { margin: 0 0 4px; font-size: 14px; }
+.hm-hint-list p { margin: 0; color: #4a4036; }
+.hm-hint-caveat { margin: 10px 0 0; font-size: 12px; color: var(--hm-muted); }
+body.hm-needs-action #roomControlsPanel.collapsed, body.hm-needs-action.room-controls-drawer-closed #roomControlsPanel { border-color: #c8553d; box-shadow: 0 0 0 2px #c8553d55; }
+@media (min-width: 900px) {
+  .hm-geisha { min-height: 132px; padding: 22px 4px 12px; }
+  .hm-geisha .hm-icon { width: 56px; height: 56px; }
+  .hm-geisha-name { display: block; }
+  .hm-charm { font-size: 15px; top: 5px; left: 8px; }
+  .hm-token { font-size: 13px; right: 8px; }
+  .hm-side { min-height: 30px; font-size: 15px; }
+  .hm-pips i { width: 9px; height: 15px; }
+  #hanamikojiPanel button.hm-card, .hm-card { width: 84px; min-height: 108px; }
+  .hm-card .hm-icon { width: 46px; height: 46px; }
+  .hm-card-name { font-size: 12px; }
+  .hm-tile-name { font-size: 15px; }
+  .hm-tile-need { font-size: 12px; }
+  #hanamikojiPanel .hm-tile { min-height: 58px; }
+  .hm-ptile { font-size: 12px; padding: 4px; }
+  .hm-back { width: 26px; height: 36px; }
+  #hanamikojiStatus { font-size: 16px; }
+  .hm-offer-head { font-size: 15px; }
+}
+@media (min-width: 1200px) {
+  .hm-geisha { min-height: 150px; }
+  .hm-geisha .hm-icon { width: 64px; height: 64px; }
+  .hm-charm { font-size: 17px; top: 6px; left: 10px; }
+  .hm-token { font-size: 14px; right: 10px; }
+  .hm-token-none { width: 11px; height: 11px; }
+  .hm-side { min-height: 34px; font-size: 16px; }
+  .hm-pips i { width: 10px; height: 17px; }
+  #hanamikojiPanel button.hm-card, .hm-hand .hm-card { width: 108px; min-height: 136px; }
+  .hm-card .hm-icon { width: 58px; height: 58px; }
+  .hm-card-name { font-size: 13px; }
+  #hanamikojiPanel .hm-tile { min-height: 66px; }
+  .hm-tile-name { font-size: 16px; }
+  .hm-tile-need { font-size: 13px; }
+  #hanamikojiStatus { font-size: 17px; }
+  .hm-confirm-text { flex: 1 1 auto; }
+}
+/* Phones scale with the viewport height so a tall screen is filled instead of
+   leaving the table squeezed into the top half. */
+@media (max-width: 650px) {
+  #hanamikojiHintBtn { min-height: 28px; padding: 3px 7px; font-size: 12px; }
+  .hm-board { gap: clamp(3px, 0.7vw, 6px); padding: clamp(8px, 1.4vh, 14px) 0 clamp(6px, 1.2vh, 12px); }
+  .hm-col { gap: clamp(3px, 0.5vh, 5px); }
+  .hm-geisha { min-height: clamp(62px, 12.5vh, 112px); padding: clamp(14px, 2.4vh, 22px) 1px clamp(5px, 1vh, 10px); }
+  .hm-geisha .hm-icon { width: clamp(24px, 5.2vh, 46px); height: clamp(24px, 5.2vh, 46px); }
+  .hm-charm { font-size: clamp(11px, 1.8vh, 15px); top: 2px; left: 3px; }
+  .hm-token { font-size: clamp(9px, 1.5vh, 13px); right: 2px; padding: 1px 3px; }
+  .hm-token-none { width: clamp(7px, 1.1vh, 10px); height: clamp(7px, 1.1vh, 10px); padding: 0; }
+  .hm-side { min-height: clamp(20px, 3.6vh, 32px); font-size: clamp(12px, 2vh, 16px); gap: 2px; padding: 1px; }
+  .hm-pips i { width: clamp(5px, 0.9vw, 8px); height: clamp(10px, 1.8vh, 16px); margin-left: -2px; }
+  .hm-mine { gap: clamp(6px, 1.2vh, 12px); padding: clamp(8px, 1.4vh, 14px) 0; }
+  .hm-hand { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, 0.9vw, 6px); min-height: 0; align-items: stretch; }
+  #hanamikojiPanel button.hm-card, .hm-hand .hm-card { width: 100%; min-height: clamp(54px, 9.5vh, 86px); }
+  .hm-offer .hm-card { width: clamp(44px, 13vw, 72px); min-height: clamp(58px, 10vh, 90px); }
+  .hm-card .hm-icon { width: clamp(24px, 4.6vh, 42px); height: clamp(24px, 4.6vh, 42px); }
+  .hm-card-name { font-size: clamp(8px, 1.3vh, 11px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  #hanamikojiPanel .hm-tile { min-height: clamp(44px, 7.4vh, 66px); padding: 4px 1px; }
+  .hm-tile-name { font-size: clamp(11px, 1.9vh, 15px); }
+  .hm-tile-need { font-size: clamp(10px, 1.6vh, 13px); }
+  .hm-ptile { font-size: 9px; padding: 3px 1px; }
+  .hm-pname, .hm-me { font-size: 13px; }
+  .hm-pmeta, .hm-pscore { font-size: 10px; }
+  .hm-status { font-size: 11px; gap: 2px 10px; }
+  #hanamikojiStatus { font-size: 13px; }
+  .hm-offer { padding: 6px; }
+  .hm-offer-head { font-size: 12px; }
+  .hm-summary { padding: 6px; }
+  .hm-table { font-size: 11px; }
+  .hm-table th, .hm-table td { padding: 2px 2px; }
+}
+@media (max-width: 359px) {
+  .hm-hand .hm-card-name { display: none; }
+}

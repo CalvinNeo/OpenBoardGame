@@ -262,7 +262,60 @@
   display: block;
   width: 100%;
   height: 100%;
-  touch-action: manipulation;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.catan-starfarers-map-wrap.is-zoomed {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.catan-starfarers-map-wrap.is-zoomed .catan-starfarers-map {
+  max-width: none;
+  touch-action: pan-x pan-y;
+}
+
+.catan-starfarers-map-tools,
+.catan-starfarers-launch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 6px;
+}
+
+.catan-starfarers-map-tools button,
+.catan-starfarers-launch button,
+.catan-starfarers-launch select {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 3px 8px;
+  border: 1px solid var(--cs-line);
+  border-radius: 7px;
+  color: var(--cs-ink);
+  background: var(--cs-panel);
+  font-size: 12px;
+}
+
+.catan-starfarers-launch select {
+  flex: 1 1 100px;
+}
+
+.catan-starfarers-launch button:disabled {
+  opacity: 0.46;
+}
+
+.catan-starfarers-planet circle {
+  stroke: #dff6ff;
+  stroke-width: 1.2px;
+}
+
+.catan-starfarers-planet text {
+  fill: #051322;
+  font: 800 13px system-ui, sans-serif;
+  text-anchor: middle;
+  pointer-events: none;
 }
 
 .catan-starfarers-edge {
@@ -272,7 +325,7 @@
 
 .catan-starfarers-node-hit {
   fill: transparent;
-  cursor: default;
+  cursor: pointer;
 }
 
 .catan-starfarers-node-core {
@@ -283,7 +336,6 @@
 
 .catan-starfarers-node.is-space .catan-starfarers-node-core {
   fill: #162333;
-  r: 8px;
 }
 
 .catan-starfarers-node.is-hidden .catan-starfarers-node-core {
@@ -292,20 +344,14 @@
   stroke-dasharray: 5 4;
 }
 
-.catan-starfarers-node.is-system .catan-starfarers-node-core {
+.catan-starfarers-node.is-colony-site .catan-starfarers-node-core {
   fill: #143d53;
   stroke: #66dcff;
 }
 
-.catan-starfarers-node.is-outpost .catan-starfarers-node-core {
+.catan-starfarers-node.is-dock .catan-starfarers-node-core {
   fill: #3c2749;
   stroke: #d5a6f4;
-}
-
-.catan-starfarers-node.is-empty .catan-starfarers-node-core,
-.catan-starfarers-node.is-void .catan-starfarers-node-core {
-  fill: #111b28;
-  stroke: #50677b;
 }
 
 .catan-starfarers-node.is-target .catan-starfarers-node-core {
@@ -313,6 +359,10 @@
   stroke-width: 5;
   filter: drop-shadow(0 0 9px rgba(255, 209, 102, 0.8));
   cursor: pointer;
+}
+
+.catan-starfarers-node.is-picked .catan-starfarers-node-core {
+  fill: #815e20;
 }
 
 .catan-starfarers-node text {
@@ -324,15 +374,10 @@
   pointer-events: none;
 }
 
-.catan-starfarers-node .catan-starfarers-node-label {
-  fill: #92b0c7;
-  font-size: 10px;
-  font-weight: 650;
-}
-
 .catan-starfarers-building {
   stroke: #07111f;
   stroke-width: 3;
+  pointer-events: none;
 }
 
 .catan-starfarers-ship {
@@ -353,7 +398,7 @@
 
 .catan-starfarers-ship text {
   fill: #06101b;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 950;
   text-anchor: middle;
   pointer-events: none;
@@ -773,7 +818,13 @@
   }
 
   .catan-starfarers-map-wrap {
-    height: clamp(300px, 47vh, 510px);
+    height: auto;
+    aspect-ratio: 1000 / 650;
+  }
+
+  .catan-starfarers-map-wrap.is-zoomed {
+    height: clamp(300px, 55vh, 535px);
+    aspect-ratio: auto;
   }
 
   .catan-starfarers-console {

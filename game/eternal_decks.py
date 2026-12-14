@@ -15,6 +15,7 @@ from game.eternal_decks_data import (
 
 _ACTION_VALIDATOR = Draft7Validator(ACTION_SCHEMA)
 _CONFIG_VALIDATOR = Draft7Validator(CONFIG_SCHEMA)
+_ROW_FIELDS = ("mountain", "cave", "camp")
 
 
 def _log(state: Dict, text: str) -> None:
@@ -254,6 +255,7 @@ def _complete_row(state: Dict, pid: str, index: int) -> bool:
         state["pending_row"] = index
         return True
     row["closed"] = True
+    row["field"] = _ROW_FIELDS[index]
     _note(state, f"{FIELDS[row['field']]['icon']} 第 {index + 1} 行第四圈完成。")
     if index == 0 and any(not item["closed"] for item in state["rows"][1:]):
         state["phase"] = "camp_choice"
@@ -332,7 +334,7 @@ class EternalDecksGame:
             "players": {}, "player_meta": {}, "current_turn": None, "start_player": ordered[0]["player_id"],
             "ready": [], "next_ready": [], "next_player": None, "turn_count": 0,
             "rows": [{"field": field, "cards": [], "sleeping": [f"{series}{i}" for i in (1, 2, 3)],
-                      "lap": 1, "closed": False} for field, series in zip(FIELDS, "ABC")],
+                      "lap": 1, "closed": False} for field, series in zip(_ROW_FIELDS, "ABC")],
             "eternal_decks": {}, "revived": [], "hearts": 3, "river": [], "river_rewards": [],
             "river_failed": False, "discard": [], "stage_cards": [], "stars": [],
             "jewels": {recipe: True for recipe in RECIPES}, "pending_row": None,
@@ -454,6 +456,7 @@ class EternalDecksGame:
             state["discard"].extend(row["cards"])
             row["cards"] = []
             row["lap"] += 1
+            row["field"] = _ROW_FIELDS[index]
             player["deck"].extend(state["eternal_decks"].pop(eid))
             state["revived"].append({"id": eid, "owner": pid, "jewel": None})
             state["pending_row"] = None
@@ -461,7 +464,7 @@ class EternalDecksGame:
             _finish_turn(state, pid)
         elif kind == "camp":
             state["rows"][action["row"]]["field"] = "camp"
-            _note(state, f"⛺ 第 {action['row'] + 1} 行改为营地。")
+            _note(state, f"⛺ 第 {action['row'] + 1} 行本圈剩余位置改用营地规则。")
             _finish_turn(state, pid)
         else:
             state["turn_notes"] = []
@@ -551,7 +554,11 @@ class EternalDecksGame:
 
     @staticmethod
     def deserialize(payload: Dict) -> Dict:
-        return copy.deepcopy(payload)
+        state = copy.deepcopy(payload)
+        for index, row in enumerate(state["rows"]):
+            if row["closed"]:
+                row["field"] = _ROW_FIELDS[index]
+        return state
 
 
 def _bot_from_view(view: Dict) -> Optional[Dict]:

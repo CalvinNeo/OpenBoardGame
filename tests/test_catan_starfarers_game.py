@@ -1,15 +1,22 @@
 import copy
 import unittest
 
+import jsonschema
+
 from game.catan_starfarers import (
     CatanStarfarersGame,
     RESOURCE_TOTAL,
+    UPGRADE_LIMITS,
     UPGRADE_TOTALS,
+    _apply_encounter_effects,
     _assert_state,
     _initial_state,
+    _resolve_production,
+    _start_flight,
     compute_vp,
 )
 from game.catan_starfarers_data import ENCOUNTERS, FRIENDSHIP_CARDS, MAP_GRAPH, RESOURCE_TYPES
+from game.definitions import CATAN_STARFARERS_ACTION_SCHEMA
 
 
 def make_players(count=3, bots=()):
@@ -49,6 +56,30 @@ class CatanStarfarersGameTests(unittest.TestCase):
             total += sum(player["upgrades"][upgrade] for player in state["players"].values())
             self.assertEqual(total, expected)
 
+    def enter_flight(self, state, node_id, remaining, *, ship_kind="colony"):
+        ship = next(ship for ship in state["board"]["ships"].values() if ship["player_id"] == "p0")
+        if ship_kind != ship["kind"]:
+            state["players"]["p0"]["supply"]["colonies"] += 1
+            state["players"]["p0"]["supply"]["trade_stations"] -= 1
+        ship.update(node_id=node_id, kind=ship_kind)
+        state["phase"] = "flight"
+        state["flight"] = {
+            "balls": ["yellow", "blue"], "base_speed": 3, "speed": 4,
+            "movement_remaining": {ship["id"]: remaining}, "finished_ship_ids": [],
+            "revealed_sector_ids": [], "cleared_sector_ids": [],
+        }
+        return ship["id"]
+
+    def apply(self, state, **action):
+        events, error = CatanStarfarersGame.apply_action(state, "p0", action)
+        self.assertIsNone(error, action)
+        return events
+
+    def set_upgrades(self, state, upgrade, amount):
+        installed = state["players"]["p0"]["upgrades"]
+        state["upgrade_supply"][upgrade] -= amount - installed[upgrade]
+        installed[upgrade] = amount
+
     def test_initial_state_has_four_vp_and_conserves_components(self):
         state = self.make_state()
 
@@ -66,6 +97,158 @@ class CatanStarfarersGameTests(unittest.TestCase):
         self.assertNotIn("rng_seed", view)
         self.assertNotIn("removed_sector", view["board"])
         self.assertFalse(any("resource" in player for player in view["players"] if player["player_id"] != "p0"))
+        hidden = {sector["node_id"] for sector in view["board"]["sectors"] if sector["kind"] == "hidden"}
+        self.assertTrue(all("planets" not in sector for sector in view["board"]["sectors"] if sector["node_id"] in hidden))
+        self.assertFalse(any(node.get("slot_id") in hidden for node in view["board"]["nodes"]))
+        self.assertFalse(any("planet_indices" in node for node in view["board"]["nodes"] if node["id"] in hidden))
+
+    def test_strategic_discs_and_explorer_internal_sites_reveal_only_on_arrival(self):
+        for mode in ("strategic", "explorer"):
+            with self.subTest(mode=mode):
+                state = self.make_state(mode)
+                ship_id = self.enter_flight(state, "n09", 1, ship_kind="trade")
+                before = CatanStarfarersGame.get_public_view(state, "p0")
+                target = next(sector for sector in before["board"]["sectors"] if sector["node_id"] == "n10")
+                if mode == "strategic":
+                    self.assertTrue(all(planet["number"] is None and planet["obstacle"] is None for planet in target["planets"]))
+                else:
+                    self.assertNotIn("planets", target)
+                self.assertIn("n10", before["legal_move_targets"][ship_id])
+                self.apply(state, type="move_ship_step", ship_id=ship_id, node_id="n10")
+                self.assertEqual(state["flight"]["movement_remaining"][ship_id], 0)
+                public = CatanStarfarersGame.get_public_view(state, "p0")["board"]
+                planets = next(sector["planets"] for sector in public["sectors"] if sector["node_id"] == "n10")
+                self.assertEqual([planet["number"] for planet in planets], [None, 3, 9])
+                self.assertEqual(planets[0]["obstacle"], {"kind": "pirate", "strength": 4})
+                self.assertIn("n10-colony-1", {node["id"] for node in public["nodes"]})
+
+    def test_production_uses_both_neighbors_at_home_and_on_frontier(self):
+        state = self.make_state()
+        self.assertEqual(_resolve_production(state, 6)["p0"]["food"], 2)
+        self.assertEqual(_resolve_production(state, 8)["p0"]["carbon"], 2)
+        self.assertEqual(_resolve_production(state, 5)["p0"]["ore"], 2)
+        ship_id = self.enter_flight(state, "n01-colony-0", 0)
+        self.apply(state, type="establish_colony", ship_id=ship_id)
+        self.assertEqual(_resolve_production(state, 5)["p0"]["ore"], 3)
+        self.assertEqual(_resolve_production(state, 6)["p0"]["carbon"], 1)
+        self.assertEqual(_resolve_production(state, 3)["p0"]["food"], 0)
+        self.assert_conserved(state)
+
+    def test_obstacle_blocks_only_its_planet_and_adjacent_colony_sites(self):
+        state = self.make_state()
+        ship_id = self.enter_flight(state, "n10-colony-1", 0)
+        self.apply(state, type="establish_colony", ship_id=ship_id)
+        self.assertEqual(_resolve_production(state, 3)["p0"]["fuel"], 1)
+        self.assertEqual(_resolve_production(state, 9)["p0"]["goods"], 1)
+        state = self.make_state()
+        ship_id = self.enter_flight(state, "n09", 2)
+        self.apply(state, type="move_ship_step", ship_id=ship_id, node_id="n10")
+        self.apply(state, type="move_ship_step", ship_id=ship_id, node_id="n10-colony-0")
+        self.assertNotIn("establish_colony", CatanStarfarersGame.get_legal_actions(state, "p0"))
+        self.set_upgrades(state, "cannon", 4)
+        ship_id = self.enter_flight(state, "n09", 2)
+        events = self.apply(state, type="move_ship_step", ship_id=ship_id, node_id="n10")
+        self.assertIn("catan_starfarers:obstacle_cleared", {event["type"] for event in events})
+        self.apply(state, type="move_ship_step", ship_id=ship_id, node_id="n10-colony-0")
+        self.apply(state, type="establish_colony", ship_id=ship_id)
+        self.assertEqual(_resolve_production(state, 6)["p0"]["carbon"], 1)
+
+    def test_build_ship_uses_either_free_site_not_spaceport_and_refuses_occupied_site(self):
+        state = self.make_state()
+        state["phase"] = "trade_build"
+        for resource in RESOURCE_TYPES:
+            move_supply_to_hand(state, "p0", resource, 3)
+        initial_ship = next(ship for ship in state["board"]["ships"].values() if ship["player_id"] == "p0")
+        port = next(building for building in state["board"]["buildings"] if building["id"] == "building-p0-home-port")
+        sites = state["board"]["nodes"][port["node_id"]]["launch_sites"]
+        self.assertEqual(len(sites), 2)
+        self.assertIn(initial_ship["node_id"], sites)
+        initial_ship["node_id"] = "n05"
+        view = CatanStarfarersGame.get_public_view(state, "p0")
+        self.assertEqual({choice["node_id"] for choice in view["launch_options"]}, set(sites))
+        self.assertEqual(CatanStarfarersGame.get_public_view(state, "p1")["launch_options"], [])
+        base = {"type": "build_ship", "ship_type": "colony", "spaceport_id": port["id"]}
+        jsonschema.validate({**base, "node_id": sites[1]}, CATAN_STARFARERS_ACTION_SCHEMA)
+        self.assertNotIn("node_id", base)
+        with self.assertRaises(jsonschema.ValidationError):
+            jsonschema.validate(base, CATAN_STARFARERS_ACTION_SCHEMA)
+        before = copy.deepcopy(state)
+        self.assertIsNotNone(CatanStarfarersGame.apply_action(state, "p0", {**base, "node_id": port["node_id"]})[1])
+        self.assertEqual(state, before)
+        self.apply(state, **base, node_id=sites[1])
+        self.assertIsNotNone(CatanStarfarersGame.apply_action(state, "p0", {**base, "node_id": sites[1]})[1])
+        self.apply(state, **{**base, "ship_type": "trade"}, node_id=sites[0])
+        self.assertEqual({ship["node_id"] for ship in state["board"]["ships"].values() if ship["player_id"] == "p0"}, {"n05", *sites})
+        self.assertNotIn("build_ship", CatanStarfarersGame.get_legal_actions(state, "p0"))
+        self.assert_conserved(state)
+
+    def test_move_must_vacate_an_occupied_node_or_opponent_launch_site(self):
+        for target in ("home-0-port", "home-1-approach-0"):
+            with self.subTest(target=target):
+                state = self.make_state()
+                start = {"home-0-port": "home-0-approach-0", "home-1-approach-0": "n03"}[target]
+                ship_id = self.enter_flight(state, start, 1)
+                state["board"]["ships"]["ship-p1-2"]["node_id"] = "n04"
+                view = CatanStarfarersGame.get_public_view(state, "p0")
+                self.assertNotIn(target, view["legal_move_targets"].get(ship_id, []))
+                state["flight"]["movement_remaining"][ship_id] = 2
+                self.apply(state, type="move_ship_step", ship_id=ship_id, node_id=target)
+                self.assertNotIn("end_flight", CatanStarfarersGame.get_legal_actions(state, "p0"))
+                self.assertNotIn("finish_ship_move", CatanStarfarersGame.get_legal_actions(state, "p0"))
+                self.apply(state, type="move_ship_step", ship_id=ship_id, node_id=start)
+                self.apply(state, type="end_flight")
+
+    def test_colony_ship_cannot_wait_twice_at_the_same_colony_site(self):
+        state = self.make_state()
+        ship_id = self.enter_flight(state, "n01-colony-0", 0)
+        self.apply(state, type="end_flight")
+        _start_flight(state, [])
+        state["phase"] = "flight"
+        self.assertEqual(state["flight"]["departure_sites"][ship_id], "n01-colony-0")
+        self.assertNotIn("end_flight", CatanStarfarersGame.get_legal_actions(state, "p0"))
+        self.apply(state, type="establish_colony", ship_id=ship_id)
+
+    def test_docking_checks_physical_freight_and_immediately_builds_repeat_stations(self):
+        state = self.make_state()
+        ship_id = self.enter_flight(state, "n08", 1, ship_kind="trade")
+        move = {"type": "move_ship_step", "ship_id": ship_id, "node_id": "n08-dock"}
+        self.assertIsNotNone(CatanStarfarersGame.apply_action(state, "p0", move)[1])
+        self.set_upgrades(state, "freight", 1)
+        self.apply(state, **move)
+        self.assertEqual(state["phase"], "friendship_choice")
+        self.assertNotIn(ship_id, state["board"]["ships"])
+        self.assertEqual(state["friendship_marker_holder"]["merchants"], "p0")
+        self.apply(state, type="choose_friendship_card", card_id=state["friendship_available"]["merchants"][0])
+        state["board"]["ships"][ship_id] = {"id": ship_id, "player_id": "p0", "kind": "trade", "node_id": "n08"}
+        state["players"]["p0"]["supply"]["transports"] -= 1
+        state["players"]["p0"]["supply"]["trade_stations"] -= 1
+        self.enter_flight(state, "n08", 2, ship_kind="trade")
+        self.assertIn("n08-dock", CatanStarfarersGame.get_public_view(state, "p0")["legal_move_targets"][ship_id])
+        self.apply(state, **move)
+        for kind in ("finish_ship_move", "establish_trade_station", "end_flight"):
+            self.assertNotIn(kind, CatanStarfarersGame.get_legal_actions(state, "p0"))
+        self.apply(state, type="move_ship_step", ship_id=ship_id, node_id="n08")
+        self.set_upgrades(state, "freight", 2)
+        state["flight"]["movement_remaining"][ship_id] = 1
+        self.apply(state, **move)
+        stations = [building for building in state["board"]["buildings"] if building["node_id"] == "n08-dock"]
+        self.assertEqual([station["player_id"] for station in stations], ["p0", "p0"])
+        self.assert_conserved(state)
+
+    def test_build_and_encounter_obey_each_physical_upgrade_limit(self):
+        for upgrade, resource in (("booster", "fuel"), ("cannon", "carbon"), ("freight", "ore")):
+            with self.subTest(upgrade=upgrade):
+                state = self.make_state()
+                state["phase"] = "trade_build"
+                limit = UPGRADE_LIMITS[upgrade]
+                self.set_upgrades(state, upgrade, limit - 1)
+                move_supply_to_hand(state, "p0", resource, 4)
+                self.apply(state, type="build_upgrade", upgrade_type=upgrade)
+                before = copy.deepcopy(state)
+                self.assertIsNotNone(CatanStarfarersGame.apply_action(state, "p0", {"type": "build_upgrade", "upgrade_type": upgrade})[1])
+                _apply_encounter_effects(state, {"effects": [{"op": "free_upgrade", "upgrade": upgrade}]})
+                self.assertEqual(state, before)
+                self.assert_conserved(state)
 
     def test_chinese_view_localizes_game_copy_without_changing_ids(self):
         state = self.make_state(language="zh")
@@ -221,7 +404,7 @@ class CatanStarfarersGameTests(unittest.TestCase):
     def test_colony_ship_can_settle_and_review_waits_for_everyone(self):
         state = self.make_state()
         ship = next(ship for ship in state["board"]["ships"].values() if ship["player_id"] == "p0")
-        ship["node_id"] = "n01"
+        ship["node_id"] = "n01-colony-0"
         state["phase"] = "flight"
         state["flight"] = {
             "balls": ["yellow", "blue"],
@@ -259,6 +442,31 @@ class CatanStarfarersGameTests(unittest.TestCase):
         tampered["resource_supply"]["ore"] += 1
         with self.assertRaises(ValueError):
             CatanStarfarersGame.deserialize(tampered)
+
+    def test_legacy_save_preserves_pieces_and_restores_legal_locations(self):
+        state = self.make_state()
+        board = state["board"]
+        state["schema_version"] = 1
+        for sector in board["sectors"].values():
+            if sector["kind"] == "system":
+                sector.update(sector.pop("planets")[0])
+                if sector.get("obstacle"):
+                    sector["obstacle"].pop("planet")
+        board["ships"]["ship-p0-1"]["node_id"] = "home-0-port"
+        board["buildings"].extend([
+            {"id": "old-colony-1", "player_id": "p0", "kind": "colony", "node_id": "n01"},
+            {"id": "old-colony-2", "player_id": "p1", "kind": "colony", "node_id": "n01"},
+            {"id": "old-station", "player_id": "p0", "kind": "trade_station", "node_id": "n08"},
+        ])
+        self.set_upgrades(state, "booster", 7)
+        restored = CatanStarfarersGame.deserialize(state)
+        self.assertEqual(restored["schema_version"], 2)
+        self.assertEqual(restored["players"]["p0"]["upgrades"]["booster"], 6)
+        self.assertIn(restored["board"]["ships"]["ship-p0-1"]["node_id"], restored["board"]["nodes"]["home-0-port"]["launch_sites"])
+        self.assertEqual({item["node_id"] for item in restored["board"]["buildings"] if item["id"].startswith("old-")},
+                         {"n01-colony-0", "n01-colony-2", "n08-dock"})
+        self.assertEqual(CatanStarfarersGame.deserialize(CatanStarfarersGame.serialize(restored)), restored)
+        self.assert_conserved(restored)
 
     def test_all_data_cards_are_conserved_in_initial_state(self):
         state = self.make_state()

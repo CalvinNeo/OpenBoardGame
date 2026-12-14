@@ -1693,6 +1693,7 @@ const GAME_WEIGHT = {
   aidixit: 1.1924453280318092,
   ark_nova: 3.80,
   azul: 1.78,
+  azul_sintra: 2.01,
   sagrada: 1.92,
   dice_throne: 1.97,
   blokus: 1.73,
@@ -1809,6 +1810,8 @@ const GAME_WEIGHT = {
   gamblers_game: null,
   // BGG averageweight for Gambler x Gamble!! (2024 remake).
   gambler_gamble: 2.00,
+  // BGG boardgame/158600 (Hanamikoji, Kota Nakayama / EmperorS4 2013), averageweight 1.6706.
+  hanamikoji: 1.67,
 };
 
 function getGameWeight(gameId) {
@@ -3553,6 +3556,7 @@ function resetRoomState() {
   if (typeof updateAidixitDeckRow === "function") updateAidixitDeckRow();
   if (typeof updateHalliConfigRow === "function") updateHalliConfigRow();
   updateGoldRushConfigRow();
+  updateAzulSintraConfigRow();
   updateBombBustersConfigRow();
   if (typeof updateTakeTimeConfigRow === "function") updateTakeTimeConfigRow();
   if (typeof updateEternalDecksConfigRow === "function") updateEternalDecksConfigRow();

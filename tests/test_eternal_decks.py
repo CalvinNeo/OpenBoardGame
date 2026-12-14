@@ -330,6 +330,29 @@ class EternalDecksTests(unittest.TestCase):
                 self.assertIn("bottom_row", state["stars"])
             self.assertEqual(state["phase"], "round_end")
 
+    def test_camp_override_survives_save_and_ends_when_the_lap_clears(self):
+        for lap in (1, 4):
+            with self.subTest(lap=lap):
+                state = self.make_game()
+                row = state["rows"][1]
+                row.update(lap=lap, sleeping=row["sleeping"][lap - 1:],
+                           cards=[rare(f"old-{index}") for index in range(lap + 1)] + [number(2)])
+                state.update(phase="camp_choice", current_turn="p0")
+                rising = number(8, "blue")
+                self.assertIsNotNone(field_reason(state, rising, 1))
+                self.act(state, "p0", {"type": "camp", "row": 1})
+                restored = Game.deserialize(json.loads(json.dumps(Game.serialize(state))))
+                self.assertIsNone(field_reason(restored, rising, 1))
+                self.put_hand(restored, [rising])
+                self.act(restored, "p0", {"type": "place", "card_id": rising["id"], "row": 1, "orientation": "normal"})
+                if lap == 1:
+                    self.act(restored, "p0", {"type": "revive", "eternal_id": "B1"})
+                    self.assertEqual(restored["rows"][1]["cards"], [])
+                    self.assertEqual(restored["rows"][1]["lap"], 2)
+                else:
+                    self.assertTrue(restored["rows"][1]["closed"])
+                self.assertEqual(restored["rows"][1]["field"], "cave")
+
     def test_jewel_groups_use_revival_order_and_ninth_revival_awards_star(self):
         state = self.make_game()
         for eid in ("C1", "A2", "B1", "A1", "B2", "C2", "A3", "B3"):

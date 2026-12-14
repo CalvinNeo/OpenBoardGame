@@ -289,10 +289,41 @@ class TerraNovaTests(unittest.TestCase):
         self.act(state, pid, "choose_town", town_id=tid)
         self.assertEqual(len(state["towns"]), 1)
         self.assertGreaterEqual(state["players"][pid]["score"], data.TOWN_TILES[tid]["score"] + 4)
-        self.cell(state, "x4", 0, 4, "lake", pid, "house")
-        game._check_towns(state, pid)
-        self.assertIsNotNone(state["board"][-1]["town_id"])
+        self.cell(state, "x4", 0, 4, "lake")
+        self.cell(state, "x5", 0, 5, "lake", pid, "house")
+        state["phase"] = "action"
+        self.act(state, pid, "build_transform", cell_id="x4", source="paid", build=True)
+        cells = game._cell_map(state)
+        self.assertIsNotNone(cells["x4"]["town_id"])
+        self.assertIsNone(cells["x5"]["town_id"])
         self.assertFalse(state["town_pending"])
+
+    def test_new_building_over_bridge_does_not_merge_existing_towns(self):
+        state, pid, _ = self.fixture()
+        left = self.cell(state, "left", 0, 0, "lake", pid, "house")
+        right = self.cell(state, "right", 0, 3, "lake", pid, "house")
+        state["towns"] = [{"id": f"town_{index}", "owner": pid, "cell_ids": [cell["id"]]}
+                          for index, cell in enumerate((left, right), 1)]
+        left["town_id"], right["town_id"] = "town_1", "town_2"
+        self.cell(state, "new", 0, 2, "lake")
+        state["bridges"] = [{"id": "bridge", "cell_ids": ["left", "new"], "owner": pid}]
+        self.act(state, pid, "build_transform", cell_id="new", source="paid", build=True)
+        self.assertEqual(game._cell_map(state)["new"]["town_id"], "town_1")
+        self.assertEqual([town["cell_ids"] for town in state["towns"]], [["left", "new"], ["right"]])
+
+    def test_staged_build_absorbs_only_the_new_house_into_a_town(self):
+        state, pid, _ = self.fixture()
+        left = self.cell(state, "left", 0, 0, "lake", pid, "house")
+        left["town_id"] = "town_1"
+        state["towns"] = [{"id": "town_1", "owner": pid, "cell_ids": ["left"]}]
+        self.cell(state, "new", 0, 1, "forest")
+        self.cell(state, "old", 0, 2, "lake", pid, "house")
+        self.act(state, pid, "start_terraform", source="spade_2")
+        self.act(state, pid, "terraform_target", source="spade_2", cell_id="new", build=False)
+        self.act(state, pid, "terraform_build", cell_id="new")
+        cells = game._cell_map(state)
+        self.assertEqual(cells["new"]["town_id"], "town_1")
+        self.assertIsNone(cells["old"]["town_id"])
 
     def test_right_palace_town_threshold_six(self):
         state, pid, _ = self.fixture()

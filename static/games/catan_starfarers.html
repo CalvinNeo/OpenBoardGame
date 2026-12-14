@@ -19,7 +19,14 @@
                     </div>
                     <div id="catanStarfarersMothership" class="catan-starfarers-mothership" data-catan-starfarers-explain="mothership">No flight roll</div>
                   </div>
-                  <div class="catan-starfarers-map-wrap">
+                  <div class="catan-starfarers-map-tools" role="group" aria-label="Map zoom">
+                    <button id="catanStarfarersMapFit" type="button">Fit</button>
+                    <button id="catanStarfarersMapOrigin" type="button">Origin</button>
+                    <button id="catanStarfarersMapZoomOut" type="button" aria-label="Zoom out">−</button>
+                    <button id="catanStarfarersMapZoomIn" type="button" aria-label="Zoom in">+</button>
+                  </div>
+                  <div id="catanStarfarersLaunch" class="catan-starfarers-launch hidden" data-catan-starfarers-explain="build"></div>
+                  <div id="catanStarfarersMapWrap" class="catan-starfarers-map-wrap">
                     <svg id="catanStarfarersMap" class="catan-starfarers-map" viewBox="0 0 1000 650" role="img" aria-label="Interactive star map"></svg>
                   </div>
                   <div id="catanStarfarersMapHint" class="catan-starfarers-map-hint">Select one of your ships to plot its next edge.</div>

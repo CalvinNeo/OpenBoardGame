@@ -1,0 +1,41 @@
+{
+  "colors": ["blue", "yellow", "red", "orange", "white"],
+  "window_values": [4, 3, 3, 2, 2, 1, 1, 2],
+  "broken_glass_track": [0, -1, -2, -4, -5, -8, -10, -12, -15, -18],
+  "ornaments": [[0, 1], [2, 3], [4, 5], [6, 7]],
+  "ornament_bonus": {"2": 3, "3": 6, "4": 10},
+  "strips": [
+    {"sides": [
+      ["yellow", "yellow", "orange", "orange", "orange"],
+      ["yellow", "yellow", "yellow", "yellow", "yellow"]
+    ]},
+    {"sides": [
+      ["yellow", "red", "red", "red", "red"],
+      ["orange", "orange", "red", "orange", "orange"]
+    ]},
+    {"sides": [
+      ["white", "joker", "orange", "joker", "red"],
+      ["yellow", "yellow", "blue", "yellow", "yellow"]
+    ]},
+    {"sides": [
+      ["white", "white", "white", "white", "white"],
+      ["white", "white", "yellow", "yellow", "yellow"]
+    ]},
+    {"sides": [
+      ["blue", "blue", "red", "red", "red"],
+      ["blue", "blue", "blue", "blue", "blue"]
+    ]},
+    {"sides": [
+      ["white", "blue", "blue", "blue", "blue"],
+      ["white", "white", "orange", "white", "white"]
+    ]},
+    {"sides": [
+      ["orange", "orange", "blue", "blue", "blue"],
+      ["orange", "orange", "orange", "orange", "orange"]
+    ]},
+    {"sides": [
+      ["red", "red", "white", "white", "white"],
+      ["red", "red", "red", "red", "red"]
+    ]}
+  ]
+}

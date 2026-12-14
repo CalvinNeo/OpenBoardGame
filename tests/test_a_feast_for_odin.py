@@ -316,6 +316,15 @@ class OdinRulesTests(unittest.TestCase):
         self.assertTrue(s["game_over"])
         self.assertEqual(score_breakdown(s["players"]["p0"])["silver"], s["players"]["p0"]["stock"].get("silver", 0))
 
+    def test_mountain_update_keeps_two_silver_when_not_leftmost(self):
+        state = new_game()
+        state["mountains"] = [{"id": 0, "items": ["wood", "silver2"]}, {"id": 1, "items": ["silver2"]}]
+        state["mountain_deck"] = []
+        _begin_income(state)
+        for player_id in state["order"]:
+            _finish_feast(state, player_id)
+        self.assertEqual(state["mountains"], [{"id": 0, "items": ["silver2"]}])
+
     def test_solo_previous_round_blocks_only_one_round(self):
         s = new_game(1)
         act(s, "p0", "occupy", space="fish")

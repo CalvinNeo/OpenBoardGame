@@ -95,7 +95,7 @@ CARDS = {
     "stilgar": card("Stilgar", "斯第尔格", 1, 5, "city spice fremen", "fremen", [gain(water=1)], [gain(persuasion=2, swords=3)]),
     "test_of_humanity": card("Test of Humanity", "人性试炼", 1, 3, "landsraad city bene", "bene", [effect("test_humanity")], [gain(persuasion=2)]),
     "the_voice": card("The Voice", "音言", 2, 2, "city spice", "bene", [effect("voice")], [gain(persuasion=2)]),
-    "thufir": card("Thufir Hawat", "瑟菲尔·哈瓦特", 1, 5, "city spice emperor guild bene fremen", agent=[gain(draw=1)], reveal=[gain(persuasion=1, intrigue=1)]),
+    "thufir": card("Thufir Hawat", "瑟菲尔·哈瓦特", 1, 5, "city spice emperor guild bene fremen", agent=[gain(draw=1)], reveal=[gain(persuasion=1), gain(intrigue=1)]),
     "worm_riders": card("Worm Riders", "沙虫骑手", 2, 6, "city spice", "fremen", [gain(spice=2)], [conditional("influence", gain(swords=4), faction="fremen", amount=2), conditional("alliance", gain(swords=2), faction="fremen")]),
 }
 STARTER = ("convincing_argument", "dagger", "diplomacy", "dune", "reconnaissance", "seek_allies", "signet_ring")
@@ -119,7 +119,7 @@ def space(name: str, icon: str, cost: Dict = None, effects: List[Dict] = None,
 
 
 SPACES = {
-    "conspire": space("密谋", "emperor", {"spice": 4}, [gain(solari=5, troops=2, intrigue=1)]),
+    "conspire": space("密谋", "emperor", {"spice": 4}, [gain(solari=5), gain(troops=2), gain(intrigue=1)]),
     "wealth": space("财富", "emperor", effects=[gain(solari=2)]),
     "heighliner": space("太空公会运输舰", "guild", {"spice": 6}, [gain(troops=5, water=2)], True),
     "foldspace": space("折叠空间", "guild", effects=[effect("foldspace")]),
@@ -133,7 +133,7 @@ SPACES = {
     "rally_troops": space("集结部队", "landsraad", {"solari": 4}, [gain(troops=4)]),
     "hall_of_oratory": space("演说大厅", "landsraad", effects=[gain(troops=1)]),
     "arrakeen": space("厄拉金", "city", effects=[gain(troops=1, draw=1)], combat=True),
-    "carthag": space("迦太格", "city", effects=[gain(troops=1, intrigue=1)], combat=True),
+    "carthag": space("迦太格", "city", effects=[gain(troops=1), gain(intrigue=1)], combat=True),
     "research_station": space("研究站", "city", {"water": 2}, [gain(draw=3)], True),
     "sietch_tabr": space("塔布穴地", "city", effects=[gain(troops=1, water=1)], combat=True, requirement={"fremen": 2}),
     "great_flat": space("大平原", "spice", {"water": 2}, [effect("harvest", amount=3)], True, maker=True),

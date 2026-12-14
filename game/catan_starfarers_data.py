@@ -43,6 +43,15 @@ def _unique_ids(items: List[Dict], label: str) -> None:
         raise ValueError(f"{label} contains duplicate ids")
 
 
+def _validate_planets(system: Dict) -> None:
+    planets = system.get("planets")
+    if not isinstance(planets, list) or len(planets) != 3:
+        raise ValueError(f"expected three planets: {system['id']}")
+    for planet in planets:
+        if planet.get("resource") not in RESOURCE_TYPES or planet.get("number") not in (2, 3, 4, 5, 6, 8, 9, 10, 11, 12):
+            raise ValueError(f"invalid planet: {system['id']}")
+
+
 def _validate_map() -> None:
     nodes = MAP_GRAPH.get("nodes")
     edges = MAP_GRAPH.get("edges")
@@ -57,9 +66,16 @@ def _validate_map() -> None:
             raise ValueError(f"invalid node kind: {node.get('id')}")
         if not (0 <= float(node.get("x", -1)) <= 1 and 0 <= float(node.get("y", -1)) <= 1):
             raise ValueError(f"node outside normalized map: {node.get('id')}")
-        if node.get("kind") == "home":
-            if node.get("resource") not in RESOURCE_TYPES or not isinstance(node.get("number"), int):
-                raise ValueError(f"invalid home production node: {node.get('id')}")
+    homes = MAP_GRAPH["home_systems"]
+    _unique_ids(homes, "home systems")
+    if {home["id"] for home in homes} != {f"home-{index}" for index in range(4)}:
+        raise ValueError("expected four home systems")
+    for home in homes:
+        _validate_planets(home)
+        if any(NODE_BY_ID.get(f"{home['id']}-{suffix}", {}).get("kind") != "home" for suffix in ("port", "a", "b")):
+            raise ValueError(f"missing home colony site: {home['id']}")
+        if len(set(home["routes"])) != 2 or any(NODE_BY_ID.get(route, {}).get("kind") not in {"sector", "space"} for route in home["routes"]):
+            raise ValueError(f"invalid home routes: {home['id']}")
     seen_edges = set()
     for edge in edges:
         if not isinstance(edge, list) or len(edge) != 2:
@@ -85,16 +101,15 @@ def _validate_map() -> None:
             raise ValueError(f"invalid sector kind: {sector.get('id')}")
         counts[kind] += 1
         if kind == "system":
-            if sector.get("resource") not in RESOURCE_TYPES:
-                raise ValueError(f"invalid system resource: {sector.get('id')}")
-            if not isinstance(sector.get("number"), int) or not 2 <= sector["number"] <= 12:
-                raise ValueError(f"invalid system number: {sector.get('id')}")
+            _validate_planets(sector)
             obstacle = sector.get("obstacle")
             if obstacle is not None:
                 if obstacle.get("kind") not in {"pirate", "ice"}:
                     raise ValueError(f"invalid obstacle: {sector.get('id')}")
                 if not isinstance(obstacle.get("strength"), int) or obstacle["strength"] <= 0:
                     raise ValueError(f"invalid obstacle strength: {sector.get('id')}")
+                if obstacle.get("planet") not in range(3):
+                    raise ValueError(f"invalid obstacle planet: {sector.get('id')}")
         if kind == "outpost" and sector.get("civilization") not in CIVILIZATIONS:
             raise ValueError(f"invalid civilization: {sector.get('id')}")
     if counts != {"system": 8, "outpost": 4, "empty": 4}:

@@ -118,10 +118,10 @@ def objective_met(player: Dict, oid: str) -> bool:
 def _take_guest(state: Dict, pid: str, slot: int) -> None:
     gid = state["market"].pop(slot)
     state["players"][pid]["cafe"].append({"id": gid, "served": {}})
-    if state["guest_deck"]:
-        state["market"].insert(0, state["guest_deck"].pop(0))
-    else:
-        state["market"].insert(0, None)
+    if not state["guest_deck"] and state["guest_discard"]:
+        state["guest_deck"], state["guest_discard"] = state["guest_discard"], []
+        _rng(state).shuffle(state["guest_deck"])
+    state["market"].insert(0, state["guest_deck"].pop(0) if state["guest_deck"] else None)
     _log(state, f'{_name(state, pid)} · 招揽 {GUESTS[gid]["name"]}')
 
 
