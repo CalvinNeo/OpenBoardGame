@@ -146,6 +146,12 @@
 }
 
 /* Hint content lives in the shared dark Hint dialog, so it uses dialog colours. */
+.obg-help-section .ioc-help-figure { margin: 8px 0 6px; }
+.obg-help-section .ioc-help-figure img { display: block; width: 100%; height: auto; border: 1px solid #cdd6dd; border-radius: 8px; }
+.obg-help-section .ioc-help-figure-tall img { width: auto; max-width: 100%; max-height: 120vh; margin: 0 auto; }
+.obg-help-section .ioc-help-legend { margin: 0 0 14px; }
+.obg-help-section .ioc-help-legend li { margin-bottom: 3px; }
+
 .ioc-hint-summary { margin: 0 0 10px; padding-left: 18px; font-size: 12px; color: #b8c6d8; }
 .ioc-hint-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ioc-hint-item { border: 1px solid #2a3446; border-left-width: 4px; border-radius: 10px; padding: 8px 10px; background: #182131; color: #e8edf6; }

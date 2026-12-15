@@ -114,3 +114,13 @@ Room 区域新增配置卡 §turnTheTideConfigBox§：复选框「Show every car
 - 建议牌改成"打出 X。它最可能……。翻掉救生圈的风险约 N%。"，备选与最危险的牌只留牌面和风险；说明行改成"风险只按你现在看得到的牌来算。"。建议顺序、40 次采样、牌面与风险数值、HTML / CSS 结构都没有改。
 - 修改文件：`static/games/turn_the_tide.js`（`hintContent`）。`static/game_assets.js` 中 `turn_the_tide` 的 `scripts` 需要升级 `?v=`。
 - 验收：`node --check` 通过；`node tmp/hint_check.cjs turn_the_tide 2` 46/46。本游戏没有断言 Hint 文案的前端测试。
+
+## Help 流程配图（2026-12-15）
+
+- 需求：Help 讲操作流程时配上界面图，指出界面上对应的位置，不增加导览环节。
+- 素材：§static/assets/turn_the_tide/§ 下的 §help_desktop.png§、§help_mobile.png§、§help_confirm_desktop.png§、§help_confirm_mobile.png§、§help_review_desktop.png§、§help_review_mobile.png§，由真实对局截图加编号标注生成，生成脚本在 §tmp/turn_the_tide/§（不纳入版本控制）。
+- 「流程」章节开头放编号图和 1 到 7 的说明：回合计数、Hint / Help / Explain、本回合的两张水位牌、玩家行、自己的手牌、出牌确认蒙版、结算面板。流程正文以及「水位与救生圈」「计分」「技巧」在提到这些位置时引用编号。
+- 宽度 700px 以上显示电脑端截图，以下显示手机端截图。图片按原始尺寸显示，超过对话框宽度才缩小。
+- 修改文件：§static/games/turn_the_tide.js§（Help 文案）、§static/games/turn_the_tide.css§（§.ttt-help-figure§ 等）、§static/game_assets.js§ 与 §static/index.html§（版本号）。
+- 验收：无头 Chrome 打开 Help 的「流程」页，6 张图全部加载成功，390 与 1024 下分别显示手机端与电脑端三张；320×568、390×844 仍然一屏放下、无横向溢出；§tests.test_help_contract§、§tests.test_frontend_style_assets§、§tests.test_frontend_script_names§ 通过。
+- 未验证：实体设备。界面改动后需要重新生成截图并升级图片的 §?v=§。

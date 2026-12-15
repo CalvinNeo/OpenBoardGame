@@ -53,14 +53,16 @@ class NineUpperGameTests(unittest.TestCase):
 
     def test_term_pack_has_balanced_original_content(self) -> None:
         terms = _load_terms()
-        self.assertEqual(len(terms), 60)
+        self.assertEqual(len(terms), 84)
         for difficulty in (1, 2, 3):
             self.assertGreaterEqual(
                 sum(1 for term in terms if term["difficulty"] == difficulty),
                 18,
             )
         self.assertEqual(len({term["id"] for term in terms}), len(terms))
+        self.assertEqual(len({term["term"] for term in terms}), len(terms))
         self.assertTrue(all(term["definition"] for term in terms))
+        self.assertTrue(all(term["pronunciation"] for term in terms))
 
     def test_registration_and_schemas(self) -> None:
         definition = get_game("nine_upper")

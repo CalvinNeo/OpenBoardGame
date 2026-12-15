@@ -73,10 +73,18 @@
 ## 5. 前端
 
 - 文件：`static/games/azul_sintra.html`、`azul_sintra.js`、`azul_sintra.css`、`azul_sintra_hints.js`。
-- 布局：状态栏、工厂与中央、自己的宫殿（8 条花纹条、8 扇窗户、装饰或立柱、碎玻璃轨道）、其他玩家的缩略宫殿、可折叠的 Log。宽度不小于 1000px 时为两栏。
-- 交互：先点一种颜色，再点发亮的目标花纹条，确认条写明放几块、碎几块，点 Confirm 确认，点 Cancel 或空白处取消。Reset glazier 原地确认。回合小结、终局计分表和 B 面留片面板都可以用 View board 暂时收起。
-- 玻璃片用颜色加形状区分（八角星、圆环、六辐轮、五点花、虚线圈），不依赖 emoji。
-- Hint（共享对话框）给出当前最值得做的三件事和理由；Help 为中英双语的标签页；Explain 覆盖所有板块；非交互元素在桌面端悬停、手机端点击显示说明。
+- 面板标题用 `GAME_ASSETS` 里的 `panelTitle`「💠 琉璃之光」，保证手机上 Reconnect、Hint、Help 同行不换行。
+- 布局（手机）：状态栏 → 工厂与中央 → 行动条 → 宫殿 → 碎玻璃 → 对手与 Log。宽度不小于 1000px 时为两栏，左边是市场、对手和 Log，右边是行动条、宫殿和碎玻璃轨道。
+- 玻璃片尺寸由脚本按实测空间计算（`applyLayout`）：
+  + 手机上如果整局能放进一屏且玻璃片不小于 24px，就给面板加 `sintra-fit`，整页不滚动。
+  + 放不下时退回普通滚动布局，并让宫殿完整落在首屏。首屏连 24px 都放不下时按宽度取，宫殿底部会超出首屏。
+  + 桌面按首屏高度和右栏宽度取，上限 60px。
+  + Room Control 停靠或收起时布局会变，所以用 `ResizeObserver` 重新测量。
+- 行动条固定占一行：轮到你时提示先点颜色再点花纹条。选好目标后写明放几块、碎几块，Confirm 和 Cancel 原地确认。别人行动时显示上一步做了什么。右侧是 Reset glazier，同样原地确认。
+- 对手在手机上收成一行标签，点开用 dock 面板看缩略宫殿，Log 也用 dock 面板打开。一屏有富余时对手标签里直接显示缩略宫殿。桌面保留卡片和可折叠的 Log。
+- 回合小结、终局计分表和 B 面留片面板都可以用 View board 暂时收起。
+- 玻璃片用颜色加形状区分（八角星、圆环、六辐轮、五点花、虚线圈），空格是浅色虚线格。状态栏、碎玻璃、Help 和 Explain 里用 emoji：布袋(🎒)、玻璃塔(🏛)、碎玻璃(💥)、五种颜色和万能格(✳️)。
+- Hint（共享对话框）给出当前最值得做的三件事和理由。Help 为中英双语的标签页，共九页：基本、流程、拿片、放片、工匠、完成窗户、碎玻璃、终局、操作。完成窗户和终局计分用例子和表格说明。「流程」页配三张带编号的手机版截图，图上的编号对应图下的说明。Explain 覆盖所有板块和花纹条上的每一格。非交互元素在桌面端悬停、手机端点击显示说明。
 
 ## 6. 测试
 
@@ -107,11 +115,101 @@
 - `node tests/azul_sintra.browser.cjs`：71 / 71 通过。
 - `python3 scripts/bgg_weight_scrape.py`：`azul_sintra` 为 2.0127，`static/room.js` 写 2.01。
 
+### 7.2 前端重做（2026-12-14）
+
+起因：用户指出前端没有完全遵守 DEV_GUIDE.md。审计发现的问题：手机端整页滚动、320 宽度 Reconnect 与 Help 换行、Log 默认折叠看不到别人做了什么、对手缩略宫殿占高度、缺少 emoji、320×568 市场与宫殿不同屏。
+
+修改的文件：
+
+- 重写：`static/games/azul_sintra.html`、`static/games/azul_sintra.js`、`static/games/azul_sintra.css`、`tests/azul_sintra.browser.cjs`。
+- 接线：`static/game_assets.js`（脚本、样式、模板版本升到 2，标题改为「💠 琉璃之光」）、`static/index.html`（加载器版本 487 → 488）。
+- 文档：本文件第 5、7、8 节。
+
+检查的宽度与交互：
+
+- 无头 Chrome，320×568、360×640、375×667、390×844（触摸），1024×768、1440×900（鼠标）。
+- 布局：无整页横向滚动、宫殿在视口内、市场 / 宫殿 / 对手区互不重叠、玻璃片不小于 24px、标题单行、Reconnect / Hint / Help 同行、Explain 入口可见、控件文字不溢出、回合名不被截断。
+- 手机一屏：360×640 及以上整局一屏不滚动。320×568 放不下整局，退回滚动布局，宫殿完整落在首屏。
+- 390 触摸：点颜色选中且宫殿尺寸不变、点花纹条出现确认且文字不被截断、点空白取消、回合指示条提示、对手面板、Log 面板、Hint 中英切换、Help 标签页、Explain 模式、Reset glazier 原地确认、回合小结、终局计分表、View board。
+- 320 触摸：完整走一步。
+- 390 宽鼠标：两人局一屏有富余时显示对手缩略宫殿，Escape 关闭 Log 面板。
+- 1024 鼠标：选色、确认、Cancel、悬停提示、Escape、完整碎玻璃轨道、对手卡片原地展开得分组成、Log 折叠、Hint / Help / Explain 与 Escape。
+- 完整对局：A 面三人局 6 轮打到终局并由全员确认，行动条在别人行动时显示其操作。B 面两人局触发留片面板并保留所选玻璃片。
+- 目视检查截图：`tmp/azul_sintra/` 下的 layout-320 / 360 / 375 / 390 / 1024 / 1440、layout-390-two-players、select-390、select-320、opponent-390、log-390、round-end-390、final-390、game-over-390、select-1024、keep-1024。
+
+运行的检查：
+
+- `python3 -m unittest tests.test_azul_sintra tests.test_hint_contract tests.test_help_contract tests.test_frontend_style_assets tests.test_frontend_script_names tests.test_game_dev_order tests.test_ai_metadata`：67 项通过，3 项跳过。
+- `node --check` 三个脚本、`node scripts/smoke_load.cjs azul_sintra`、`git diff --check` 通过。
+- `node tests/azul_sintra.browser.cjs`：122 / 122 通过。
+
+### 7.3 Help 文案改写（2026-12-15）
+
+起因：用户指出 Help 照着规则书翻译，句子又长又绕，看不懂。
+
+修改的文件：
+
+- `static/games/azul_sintra.js`（重写 `HELP` 的全部中英文案）、`static/games/azul_sintra.css`（Help 里的表格样式）、`tests/azul_sintra.browser.cjs`（逐个标签页检查）。
+- 接线：`static/game_assets.js`（脚本和样式版本升到 3）、`static/index.html`（加载器版本 488 → 489）。
+- 文档：本文件第 5、7、8 节。
+
+改写方式：
+
+- 每一页只讲一件事，句子拆短，先说做什么，再说为什么。
+- 第一页「流程」先解释屏幕上各部分是什么，后面的页再讲规则。
+- 完成窗户用第 4、5、6 扇窗户的例子算出 2 + 2 + 1 = 5 分。
+- 碎玻璃轨道和终局计分改成表格。
+- 术语第一次出现时就地解释，例如万能格和起始标记(1st)。
+
+检查的宽度与交互：
+
+- 390×844 触摸：打开 Help，逐个点过九个标签页，每页都有文字且没有横向滚动。
+- 顺带修了验收脚本里一条靠运气的检查：B 面只有花纹条上出现两种颜色时才会问留哪一块，脚本现在会主动往多色花纹条上放，一局没遇到就换一局重试，最多四局。
+- 目视检查截图：`tmp/azul_sintra/help-dialog-390.png`。
+
+运行的检查：
+
+- `python3 -m unittest tests.test_azul_sintra tests.test_hint_contract tests.test_help_contract tests.test_frontend_style_assets tests.test_frontend_script_names tests.test_game_dev_order tests.test_ai_metadata`：67 项通过，3 项跳过。其中 Help 契约检查双语、没有分号串联、emoji 跟在名字后的括号里、至少三个章节。
+- `node --check`、`node scripts/smoke_load.cjs azul_sintra`、`git diff --check` 通过。
+- `node tests/azul_sintra.browser.cjs`：123 / 123 通过。
+
+### 7.4 Help 加入带编号的截图（2026-12-15）
+
+起因：用户指出只靠文字指代「花纹条」「窗户」这些位置还是看不懂，要求把 UI 截下来并标出对应关系。
+
+修改的文件：
+
+- 新增：`scripts/gen_azul_sintra_help_figures.cjs`（生成脚本）、`static/games/azul_sintra_help_market.png`、`static/games/azul_sintra_help_palace.png`、`static/games/azul_sintra_help_players.png`。
+- `static/games/azul_sintra.js`（「流程」页嵌入三张图和对应的编号说明）、`static/games/azul_sintra.css`（图片和说明的样式）、`tests/azul_sintra.browser.cjs`（检查三张图能加载且不超出对话框）。
+- 接线：`static/game_assets.js`（脚本和样式版本升到 4）、`static/index.html`（加载器版本 489 → 491）。
+- 文档：本文件第 5、7、8 节。
+
+做法：
+
+- 截图取自 390×844 的真实对局：市场一张、宫殿一张、屏幕最下面一行一张。
+- 图上只有编号和描边，没有文字，中英文共用同一张图。编号对应 Help 里图下方的有序列表。
+- 市场图标出状态栏、工厂、中央、行动条。宫殿图标出工匠、背面图案、花纹条、空格、已放的玻璃片、窗户、分值、装饰。最下面一行标出碎玻璃、对手、Log。
+- 重新生成：`ROOM_TEST_URL=http://127.0.0.1:8791 node scripts/gen_azul_sintra_help_figures.cjs`，需要 Node 22+、Chrome 和运行中的服务。每次生成的牌局不同，图里的玻璃片会不一样。
+
+检查的宽度与交互：
+
+- 390×844 触摸：「流程」页的三张图都能加载，宽度不超出对话框，没有横向滚动。
+- 目视检查：三张图与编号说明一一对应，编号没有互相遮挡。
+
+运行的检查：
+
+- `python3 -m unittest`（含 Help 契约）：67 项通过，3 项跳过。
+- `node --check`、`node scripts/smoke_load.cjs azul_sintra`、`git diff --check` 通过。
+- `node tests/azul_sintra.browser.cjs`：124 / 124 通过。
+
 ## 8. 已知限制与未检查项
 
-- 320×568 下市场与宫殿无法同屏，需要上下滚动；390×844 可以同屏。
-- 玻璃片用自绘的颜色加形状区分，没有使用 emoji。
+- 320×568 放不下整局：宫殿完整落在首屏（24px），对手一行和碎玻璃要向下滚动约 110px 才能看到。四人局在 320×568 下工厂占三行，宫殿底部的窗户和分值会超出首屏。
+- 360×640 的三人局刚好一屏（24px）。更矮的窗口会退回滚动布局。
+- 横屏手机没有单独设计，沿用单栏布局，需要滚动。
+- 手机上 Explain 入口由 Room Control 停靠在顶部栏（放大镜图标），不在游戏标题栏里。
+- 玻璃片本身用自绘的颜色加形状区分，没有用 emoji。emoji 只用在状态栏、碎玻璃、Help 和 Explain 的文字里。
 - 花纹条 16 面图案来自照片核对，不同印刷版本不一致，见 2.3。
-- 无头 Chrome 在通过 DevTools 协议派发 Escape 之后不再响应触摸事件，lobby 页同样如此，与本游戏无关。因此手机端用关闭按钮验证，Escape 只在桌面端验证。
+- 无头 Chrome 在通过 DevTools 协议派发 Escape 之后不再响应触摸事件，lobby 页同样如此，与本游戏无关。因此手机端用关闭按钮验证，Escape 只在桌面端和 390 宽的鼠标流程里验证。
 - `app.py` 的终局房间状态白名单追加了 `azul_sintra`：最后由机器人确认终局时，客户端需要收到房间状态才会放开 Play Again。
 - 未在实体 iOS / Android 和 Windows 字体上验证，未运行依赖 Playwright 的公共浏览器测试。

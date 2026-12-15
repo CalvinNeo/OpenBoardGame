@@ -38,6 +38,62 @@
       : "<p>Event cards(⚡) may be played by their holder during any player's action phase, including someone else's turn, and then go to the Player Discard Pile. Forecast reveals the top 6 infection cards for you to rearrange. The Contingency Planner may store a discarded Event card on his role card and play it as if it were in his hand.</p>");
   }
 
+  const helpFigure = (name, alt, zh, en) => ({
+    zh: "<figure class=\"pd-help-figure\"><img src=\"/static/games/pandemic_help_" + name + ".png?v=1\" alt=\"" + alt[0] + "\"></figure><ol class=\"pd-help-legend\">" + zh + "</ol>",
+    en: "<figure class=\"pd-help-figure\"><img src=\"/static/games/pandemic_help_" + name + ".png?v=1\" alt=\"" + alt[1] + "\"></figure><ol class=\"pd-help-legend\">" + en + "</ol>",
+  });
+  const helpFlows = (...figures) => ({ zh: figures.map((item) => item.zh).join(""), en: figures.map((item) => item.en).join("") });
+  const FLOWS = {
+    turn: helpFlows(
+      helpFigure("turn", ["顶部状态条：当前行动者、剩余行动和 End Turn", "Status bar: whose turn, actions left and End Turn"],
+        "<li><b>当前回合</b>：轮到谁、还剩几个行动，实心点是剩余、空心点是已用。</li><li><b>End Turn</b>：提前结束行动阶段，接着抽牌和感染。</li>",
+        "<li><b>Turn chip</b>: whose turn it is and how many actions remain. Filled dots are left, hollow dots are spent.</li><li><b>End Turn</b>: ends the action phase early, then draws and infects.</li>"),
+      helpFigure("review", ["回合回顾窗口：Next Round 和 View board", "Turn review window: Next Round and View board"],
+        "<li><b>Next Round</b>：所有玩家都点过才进入下一回合。</li><li><b>View board</b>：只是暂时收起窗口，不会确认。</li>",
+        "<li><b>Next Round</b>: the next turn starts only after every player has clicked it.</li><li><b>View board</b>: hides the window for now without confirming.</li>"),
+      helpFigure("discard", ["手牌区：弃牌提示、选中的牌和 Confirm", "Hand panel: discard prompt, selected card and Confirm"],
+        "<li><b>弃牌提示</b>：要弃几张、已选几张。</li><li><b>选中的牌</b>：点手牌选中或取消。</li><li><b>Confirm</b>：选够数量后确认。</li>",
+        "<li><b>Discard prompt</b>: how many cards to discard and how many are picked.</li><li><b>Selected card</b>: tap a hand card to pick or unpick it.</li><li><b>Confirm</b>: confirms once enough cards are picked.</li>")),
+    actions: helpFlows(
+      helpFigure("move", ["地图上的城市和它弹出的行动菜单", "A city on the map and the action menu it opens"],
+        "<li><b>目标城市</b>：点击地图上的城市。</li><li><b>行动按钮</b>：在弹出的菜单里点要做的行动，这里是乘车或渡船。</li>",
+        "<li><b>Target city</b>: tap the city on the map.</li><li><b>Action button</b>: tap the action you want in the menu, here Drive or Ferry.</li>"),
+      helpFigure("treat", ["所在城市的菜单：治疗", "Menu of your own city: Treat"],
+        "<li><b>Treat</b>：治疗所在城市的疾病，括号里是移除的方块数。</li>",
+        "<li><b>Treat</b>: treats the disease in your city. The number in brackets is how many cubes it removes.</li>"),
+      helpFigure("cure", ["手牌区：研发解药的选牌", "Hand panel: picking cards for a cure"],
+        "<li><b>选牌提示</b>：要选几张、已选几张。</li><li><b>选中的牌</b>：点同色城市牌选中。</li><li><b>Confirm</b>：选够后确认研发。</li>",
+        "<li><b>Pick prompt</b>: how many cards are needed and how many are picked.</li><li><b>Selected card</b>: tap same-color City cards to pick them.</li><li><b>Confirm</b>: discovers the cure once enough cards are picked.</li>")),
+    roles: helpFlows(
+      helpFigure("dispatcher", ["小队栏里的一位玩家和 Move 按钮", "A player row in the Team panel and its Move button"],
+        "<li><b>Move</b>：调度员点它来选择要移动谁的棋子，再点一次取消。</li>",
+        "<li><b>Move</b>: the Dispatcher taps it to choose whose pawn to move, and taps again to cancel.</li>")),
+    events: helpFlows(
+      helpFigure("event_card", ["手牌里的一张事件牌", "An Event card in the hand"],
+        "<li><b>事件牌</b>：点击手牌里的事件牌，打开它的窗口。</li>",
+        "<li><b>Event card</b>: tap the Event card in your hand to open its window.</li>"),
+      helpFigure("event_play", ["预测事件窗口：排序和 Play", "Forecast window: reordering and Play"],
+        "<li><b>上下箭头</b>：调整这张感染牌的顺序。</li><li><b>Play</b>：按当前顺序放回牌堆顶并打出事件牌。</li>",
+        "<li><b>Arrows</b>: move this infection card up or down.</li><li><b>Play</b>: puts the cards back on top of the deck in this order and plays the Event.</li>")),
+    stations: helpFlows(
+      helpFigure("build", ["所在城市的菜单：建造研究站", "Menu of your own city: Build station"],
+        "<li><b>Build station</b>：弃掉所在城市的城市牌，在这里建造研究站。</li>",
+        "<li><b>Build station</b>: discards the City card of your current city and builds a research station here.</li>")),
+    icons: helpFlows(
+      helpFigure("map", ["放大后的地图：城市、方块、研究站、棋子和城市名", "Zoomed map: city, cubes, station, pawn and city name"],
+        "<li><b>城市圆点</b>：这座城的感染牌会放哪种颜色的方块。</li><li><b>感染方块</b>：城里已有的方块，三个同色时再添一个就爆发。</li><li><b>研究站</b>：城市左侧的小屋。</li><li><b>棋子</b>：在城市名下方，用颜色和形状分辨角色。</li><li><b>城市名</b>：缩放够大时显示，点城市也能在菜单里看到。</li>",
+        "<li><b>City dot</b>: the color its infection card adds.</li><li><b>Cubes</b>: the cubes already in the city. A fourth cube of one color outbreaks.</li><li><b>Research station</b>: the small house left of the city.</li><li><b>Pawn</b>: below the city name. Color and shape tell the roles apart.</li><li><b>City name</b>: shown when zoomed in, and always listed in the city menu.</li>"),
+      helpFigure("zoom", ["地图右上角的缩放按钮", "Zoom buttons at the top right of the map"],
+        "<li><b>缩放按钮</b>：减号和加号放大缩小，Fit 显示全图，1:1 按原始大小显示。</li>",
+        "<li><b>Zoom buttons</b>: minus and plus zoom, Fit shows the whole board and 1:1 shows native size.</li>"),
+      helpFigure("hint", ["面板右上角的 Hint 按钮和状态条下方的提示条", "The Hint button in the panel header and the hint bar under the status bar"],
+        "<li><b>Hint</b>：点开完整的排序建议和理由。</li><li><b>详情</b>：提示条收起后，点这里重新展开。</li>",
+        "<li><b>Hint</b>: opens the full ranked suggestions with reasons.</li><li><b>Details</b>: reopens the hint after the bar was collapsed.</li>"),
+      helpFigure("mobile", ["手机底部的手牌、小队、日志页签和收起按钮", "Phone tabs for Hand, Team and Log plus the collapse button"],
+        "<li><b>Hand / Team / Log</b>：切换底部面板。</li><li><b>收起</b>：把底部面板收起来，把空间留给地图。</li>",
+        "<li><b>Hand / Team / Log</b>: switch the bottom panels.</li><li><b>Collapse</b>: hides the bottom panels to give the map more room.</li>")),
+  };
+
   const HELP = {
     gameId: GAME_ID,
     title: { zh: "瘟疫危机 · Pandemic", en: "Pandemic" },
@@ -57,26 +113,26 @@
     },
     sections: [
       { id: "turn", label: { zh: "回合", en: "Turns" }, html: {
-        zh: "<p>所有棋子从亚特兰大出发。玩家按座位轮流行动：先做 4 个行动，再抽 2 张玩家牌，最后翻开感染牌。回合结束时游戏暂停，所有玩家点击 Next Round 之后才轮到下一位。</p><p>手牌上限是 7 张。抽牌后或从队友手里拿到牌后超过 7 张，就必须立刻弃牌或打出事件牌(⚡)。所有手牌都是公开的，方便小队一起讨论。</p><p>开局时玩家牌堆按瘟疫牌数量分成几堆，每堆洗入 1 张瘟疫牌，最小的一堆放在最上面，所以第一张瘟疫牌会来得比较早。</p>",
-        en: "<p>Every pawn starts in Atlanta. Players act in seat order: take 4 actions, draw 2 player cards, then flip infection cards. The game pauses at the end of each turn until every player clicks Next Round.</p><p>The hand limit is 7 cards. If you exceed it after drawing or after receiving a card from a teammate, discard or play Event cards(⚡) immediately. All hands are open so the team can plan together.</p><p>At setup the player deck is split into equal piles, one Epidemic card is shuffled into each pile, and the smallest pile goes on top, so the first epidemic arrives fairly early.</p>"
+        zh: "<p>所有棋子从亚特兰大出发。玩家按座位轮流行动：先做 4 个行动，再抽 2 张玩家牌，最后翻开感染牌。回合结束时游戏暂停，所有玩家点击 Next Round 之后才轮到下一位。</p><p>手牌上限是 7 张。抽牌后或从队友手里拿到牌后超过 7 张，就必须立刻弃牌或打出事件牌(⚡)。所有手牌都是公开的，方便小队一起讨论。</p><p>开局时玩家牌堆按瘟疫牌数量分成几堆，每堆洗入 1 张瘟疫牌，最小的一堆放在最上面，所以第一张瘟疫牌会来得比较早。</p>" + FLOWS.turn.zh,
+        en: "<p>Every pawn starts in Atlanta. Players act in seat order: take 4 actions, draw 2 player cards, then flip infection cards. The game pauses at the end of each turn until every player clicks Next Round.</p><p>The hand limit is 7 cards. If you exceed it after drawing or after receiving a card from a teammate, discard or play Event cards(⚡) immediately. All hands are open so the team can plan together.</p><p>At setup the player deck is split into equal piles, one Epidemic card is shuffled into each pile, and the smallest pile goes on top, so the first epidemic arrives fairly early.</p>" + FLOWS.turn.en
       } },
       { id: "actions", label: { zh: "行动", en: "Actions" }, html: {
-        zh: "<p>点击地图上的城市，会弹出该城市当前可用的行动。移动类行动包括乘车或渡船前往相邻城市、弃掉目的地城市牌直飞(✈️)、弃掉所在城市牌包机飞往任意城市(🛫)，以及在两座研究站之间乘穿梭航班。</p><p>其他行动包括治疗疾病(🧪)移除 1 个方块，疾病已治愈时移除该颜色全部方块。建造研究站需要弃掉所在城市的牌。分享知识(🤝)是与同城队友交换城市牌。研发解药是在研究站弃掉 5 张同色城市牌。</p><p>规则要求每回合用完 4 个行动。本实现允许用 End Turn 提前结束并放弃剩余行动。调度员还可以移动其他玩家的棋子。</p>",
-        en: "<p>Tap a city on the map to see the actions available there. Movement actions are driving or ferrying to a connected city, a Direct Flight(✈️) that discards the destination card, a Charter Flight(🛫) that discards the card of your current city to fly anywhere, and a Shuttle Flight between two research stations.</p><p>Other actions are Treat Disease(🧪) to remove 1 cube, or all cubes of that color once the disease is cured. Build a Research Station by discarding the card of your current city. Share Knowledge(🤝) exchanges a City card with a teammate in the same city. Discover a Cure by discarding 5 same-color City cards at a research station.</p><p>The rules ask you to use all 4 actions. This implementation lets you press End Turn to give up the remaining actions. The Dispatcher may also move other players' pawns.</p>"
+        zh: "<p>点击地图上的城市，会弹出该城市当前可用的行动。移动类行动包括乘车或渡船前往相邻城市、弃掉目的地城市牌直飞(✈️)、弃掉所在城市牌包机飞往任意城市(🛫)，以及在两座研究站之间乘穿梭航班。</p><p>其他行动包括治疗疾病(🧪)移除 1 个方块，疾病已治愈时移除该颜色全部方块。建造研究站需要弃掉所在城市的牌。分享知识(🤝)是与同城队友交换城市牌。研发解药是在研究站弃掉 5 张同色城市牌。</p><p>规则要求每回合用完 4 个行动。本实现允许用 End Turn 提前结束并放弃剩余行动。调度员还可以移动其他玩家的棋子。</p>" + FLOWS.actions.zh,
+        en: "<p>Tap a city on the map to see the actions available there. Movement actions are driving or ferrying to a connected city, a Direct Flight(✈️) that discards the destination card, a Charter Flight(🛫) that discards the card of your current city to fly anywhere, and a Shuttle Flight between two research stations.</p><p>Other actions are Treat Disease(🧪) to remove 1 cube, or all cubes of that color once the disease is cured. Build a Research Station by discarding the card of your current city. Share Knowledge(🤝) exchanges a City card with a teammate in the same city. Discover a Cure by discarding 5 same-color City cards at a research station.</p><p>The rules ask you to use all 4 actions. This implementation lets you press End Turn to give up the remaining actions. The Dispatcher may also move other players' pawns.</p>" + FLOWS.actions.en
       } },
       { id: "infection", label: { zh: "感染与瘟疫", en: "Infection" }, html: {
         zh: "<p>感染阶段按感染率翻牌，每张牌在城市里放 1 个该牌颜色的方块。已有 3 个同色方块时再次放置该色就发生爆发(☣)：爆发计数加 1，所有相连城市各放 1 个爆发颜色的方块，可能跨城连锁。一座城市可以同时有不同颜色的方块。爆发计数到 8 即失败。</p><p>抽到瘟疫牌时，感染率前进一格。然后从感染牌堆底抽 1 张牌，在该城市尝试放 3 个该牌颜色的方块；已有同色方块则补足到 3 个并爆发。最后把感染弃牌堆洗好放回牌堆顶（加剧），不再抽牌。</p><p>感染弃牌堆里的城市会在下次瘟疫后重新出现，值得优先处理。感染牌堆抽空时，弃牌堆会被洗成新牌堆。某种疾病被治愈且全地图没有该颜色方块时即被根除，之后该颜色的感染牌不再放方块。</p>",
         en: "<p>During the infection step, flip as many cards as the infection rate and place 1 cube matching each card's color. Trying to add a fourth cube of one color causes an outbreak (☣) instead. Each connected city receives one cube of the outbreak color, which can cause a chain reaction. A city may have several colors at once. The eighth outbreak loses the game.</p><p>An Epidemic advances the infection rate, then draws the bottom infection card and tries to add 3 cubes matching that card's color. If any are already present, fill to 3 and outbreak. Finally, Intensify shuffles the infection discard pile onto the top of the deck without drawing another card.</p><p>Cities in the Infection Discard Pile will return after the next epidemic, so treat them early. If the Infection Deck runs out, the discard pile is reshuffled into a new deck. A cured disease with no cubes of its color anywhere on the board is eradicated, and its infection cards then place nothing.</p>"
       } },
-      { id: "roles", label: { zh: "角色", en: "Roles" }, html: { zh: rolesHelp(true) + "<p>角色由系统随机分配，每局每人一个。</p>", en: rolesHelp(false) + "<p>Roles are assigned at random, one per player.</p>" } },
-      { id: "events", label: { zh: "事件牌", en: "Events" }, html: { zh: eventsHelp(true), en: eventsHelp(false) } },
+      { id: "roles", label: { zh: "角色", en: "Roles" }, html: { zh: rolesHelp(true) + "<p>角色由系统随机分配，每局每人一个。</p>" + FLOWS.roles.zh, en: rolesHelp(false) + "<p>Roles are assigned at random, one per player.</p>" + FLOWS.roles.en } },
+      { id: "events", label: { zh: "事件牌", en: "Events" }, html: { zh: eventsHelp(true) + FLOWS.events.zh, en: eventsHelp(false) + FLOWS.events.en } },
       { id: "stations", label: { zh: "研究站", en: "Stations" }, html: {
-        zh: "<p>研究站(🏥)是研发解药的地点。只有站在研究站上，才能弃掉 5 张同色城市牌研发解药(💊)。任意两座研究站之间可以乘穿梭航班，花 1 个行动直接飞过去，所以研究站也是快速移动的枢纽。</p><p>建造研究站要弃掉所在城市的城市牌，花 1 个行动。运营专家不用弃牌。版图上最多同时有 6 座，全部用完后，再建站时要从版图上搬一座过来。开局时亚特兰大已经有 1 座，另外几座放在起手牌对应的城市。</p><p>政府拨款(⚡)可以免费在任意城市建一座。研究站不会被感染或爆发影响，也没有其他行动能移除它。地图上城市左侧的小屋就是研究站，顶部状态条显示已放置的数量。</p>",
-        en: "<p>A research station(🏥) is where cures are discovered. Only while standing on a research station can you discard 5 same-color City cards to discover a cure(💊). Any two stations are joined by Shuttle Flights for 1 action, so stations are also travel hubs.</p><p>Build a station by discarding the City card of your current city for 1 action. The Operations Expert builds without discarding a card. At most 6 stations stand on the board at once, and once all 6 are placed, building means moving an existing station. Atlanta starts with one station and the other starting stations sit in cities shown on the dealt cards.</p><p>Government Grant(⚡) builds a station in any city for free. Stations are never affected by infection or outbreaks, and no other action removes them. The small house to the left of a city is its station, and the status bar shows how many are placed.</p>"
+        zh: "<p>研究站(🏥)是研发解药的地点。只有站在研究站上，才能弃掉 5 张同色城市牌研发解药(💊)。任意两座研究站之间可以乘穿梭航班，花 1 个行动直接飞过去，所以研究站也是快速移动的枢纽。</p><p>建造研究站要弃掉所在城市的城市牌，花 1 个行动。运营专家不用弃牌。版图上最多同时有 6 座，全部用完后，再建站时要从版图上搬一座过来。开局时亚特兰大已经有 1 座，另外几座放在起手牌对应的城市。</p><p>政府拨款(⚡)可以免费在任意城市建一座。研究站不会被感染或爆发影响，也没有其他行动能移除它。地图上城市左侧的小屋就是研究站，顶部状态条显示已放置的数量。</p>" + FLOWS.stations.zh,
+        en: "<p>A research station(🏥) is where cures are discovered. Only while standing on a research station can you discard 5 same-color City cards to discover a cure(💊). Any two stations are joined by Shuttle Flights for 1 action, so stations are also travel hubs.</p><p>Build a station by discarding the City card of your current city for 1 action. The Operations Expert builds without discarding a card. At most 6 stations stand on the board at once, and once all 6 are placed, building means moving an existing station. Atlanta starts with one station and the other starting stations sit in cities shown on the dealt cards.</p><p>Government Grant(⚡) builds a station in any city for free. Stations are never affected by infection or outbreaks, and no other action removes them. The small house to the left of a city is its station, and the status bar shows how many are placed.</p>" + FLOWS.stations.en
       } },
       { id: "icons", label: { zh: "读懂地图", en: "Reading the map" }, html: {
-        zh: "<ul><li>城市圆点表示感染牌会在这座城放哪种疾病方块：蓝色(🟦)、黄色(🟨)、黑色(⬛)或红色(🟥)。</li><li>圆点右上方的小方块表示城里已有的感染。城市已有三个同色方块时，再添一个就会爆发(☣)。</li><li>研究站(🏥)在城市圆点左侧，棋子在城市名称下方。用棋子的颜色和形状分辨各角色。</li></ul>",
-        en: "<ul><li>A city dot tells you which disease its infection card adds: blue (🟦), yellow (🟨), black (⬛), or red (🟥).</li><li>The small squares above and to the right of the dot show the cubes already in the city. Adding a cube when three of that color are already there causes an outbreak (☣).</li><li>Research stations (🏥) sit to the left of city dots, and pawns sit below city names. Use pawn colors and shapes to tell the roles apart.</li></ul>"
+        zh: "<ul><li>城市圆点表示感染牌会在这座城放哪种疾病方块：蓝色(🟦)、黄色(🟨)、黑色(⬛)或红色(🟥)。</li><li>圆点右上方的小方块表示城里已有的感染。城市已有三个同色方块时，再添一个就会爆发(☣)。</li><li>研究站(🏥)在城市圆点左侧，棋子在城市名称下方。用棋子的颜色和形状分辨各角色。</li></ul>" + FLOWS.icons.zh,
+        en: "<ul><li>A city dot tells you which disease its infection card adds: blue (🟦), yellow (🟨), black (⬛), or red (🟥).</li><li>The small squares above and to the right of the dot show the cubes already in the city. Adding a cube when three of that color are already there causes an outbreak (☣).</li><li>Research stations (🏥) sit to the left of city dots, and pawns sit below city names. Use pawn colors and shapes to tell the roles apart.</li></ul>" + FLOWS.icons.en
       } }
     ]
   };

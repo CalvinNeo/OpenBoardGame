@@ -25,8 +25,8 @@ const GAME_ASSETS = {
     "header": "showCastleComboHeaderActions"
   },
   "pandemic": {
-    "scripts": ["/static/games/pandemic_world.js?v=1", "/static/games/pandemic.js?v=7"],
-    "styles": ["/static/games/pandemic.css?v=5"],
+    "scripts": ["/static/games/pandemic_world.js?v=1", "/static/games/pandemic.js?v=8"],
+    "styles": ["/static/games/pandemic.css?v=7"],
     "markup": "/static/games/pandemic.html?v=5",
     "panel": "pandemicPanel",
     "panelTitle": "🦠 瘟疫危机",
@@ -342,8 +342,8 @@ const GAME_ASSETS = {
     "header": "showDnupHeaderActions"
   },
   "turn_the_tide": {
-    "scripts": ["/static/games/turn_the_tide.js?v=4"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/turn_the_tide.css?v=6"],
+    "scripts": ["/static/games/turn_the_tide.js?v=5"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/turn_the_tide.css?v=7"],
     "markup": "/static/games/turn_the_tide.html?v=2",
     "panel": "turnTheTidePanel",
     "panelTitle": "🌊 洪水警报",
@@ -464,12 +464,12 @@ const GAME_ASSETS = {
   "azul_sintra": {
     "scripts": [
       "/static/games/azul_sintra_hints.js?v=1",
-      "/static/games/azul_sintra.js?v=1"
+      "/static/games/azul_sintra.js?v=4"
     ],
-    "styles": ["/static/games/azul_sintra.css?v=1"],
-    "markup": "/static/games/azul_sintra.html?v=1",
+    "styles": ["/static/games/azul_sintra.css?v=4"],
+    "markup": "/static/games/azul_sintra.html?v=2",
     "panel": "azulSintraPanel",
-    "panelTitle": "💠 花砖物语：琉璃之光",
+    "panelTitle": "💠 琉璃之光",
     "header": "showAzulSintraHeaderActions"
   },
   "sagrada": {
@@ -669,7 +669,7 @@ const GAME_ASSETS = {
       "/static/games/aidixit.js?v=app_v4_h8"
     ],
     "styles": [
-      "/static/games/aidixit.css?v=7"
+      "/static/games/aidixit.css?v=8"
     ],
     "panel": "aidixitPanel",
     "panelTitle": "🖼️ AI 画物语",
@@ -1592,8 +1592,8 @@ const GAME_ASSETS = {
     "header": "showBalatroHeaderActions"
   },
   "isle_of_cats": {
-    "scripts": ["/static/games/isle_of_cats.js?v=12"],
-    "styles": ["/static/games/isle_of_cats.css?v=8"],
+    "scripts": ["/static/games/isle_of_cats.js?v=13"],
+    "styles": ["/static/games/isle_of_cats.css?v=10"],
     "markup": "/static/games/isle_of_cats.html?v=3",
     "panel": "isleOfCatsPanel",
     "panelTitle": "🐈 猫岛奇缘 · The Isle of Cats",
@@ -1625,8 +1625,8 @@ const GAME_ASSETS = {
   },
   "gambler_gamble": {
     "loadOnStart": true,
-    "scripts": ["/static/games/gambler_gamble.js?v=2"],
-    "styles": ["/static/games/gambler_gamble.css?v=2"],
+    "scripts": ["/static/games/gambler_gamble.js?v=3"],
+    "styles": ["/static/games/gambler_gamble.css?v=3"],
     "markup": "/static/games/gambler_gamble.html?v=2",
     "panel": "gamblerGamblePanel",
     "panelTitle": "🎲 豪赌之夜",

@@ -23,6 +23,15 @@
 #turnTheTideHeaderActions button { white-space: nowrap; }
 #turnTheTideHintBtn { min-height: 36px; padding: 0 10px; font-size: 12px; font-weight: 700; }
 .ttt-hint-note { font-size: 12px; opacity: .82; }
+.ttt-help-figure { margin: 0 0 10px; }
+.ttt-help-figure img { display: block; max-width: 100%; height: auto; border: 1px solid #3a4761; border-radius: 8px; }
+.ttt-help-mobile { display: none; }
+@media (max-width: 700px) {
+  .ttt-help-desktop { display: none; }
+  .ttt-help-mobile { display: block; }
+}
+.ttt-help-legend { margin: 0 0 10px; padding-left: 22px; }
+.ttt-help-legend li { margin-bottom: 3px; }
 .ttt-config-label { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .ttt-config-label input { width: 16px; height: 16px; margin: 0; flex: 0 0 auto; }
 

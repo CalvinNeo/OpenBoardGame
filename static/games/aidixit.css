@@ -396,6 +396,8 @@
   grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
 }
 
+/* A card that cannot be picked keeps its full picture and carries no frame:
+   tapping it does nothing at all. Only the selectable cards are framed. */
 .aidixit-card {
   position: relative;
   display: flex;
@@ -404,37 +406,39 @@
   height: 100%;
   min-width: 0;
   padding: 4px;
-  border: 2px solid var(--adx-line);
+  border: 2px solid transparent;
   border-radius: 10px;
   background: #efe9ff;
   cursor: pointer;
-  transition: transform 0.12s ease, border-color 0.12s ease;
-}
-
-.aidixit-card:not(.is-locked):hover {
-  transform: translateY(-2px);
-  border-color: #8f7ac4;
-}
-
-.aidixit-card.is-selected {
-  border-color: var(--adx-gold);
-  box-shadow: 0 0 0 3px #f2c96b40;
-}
-
-.aidixit-card.is-story {
-  border-color: var(--adx-gold);
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .aidixit-card.is-locked {
   cursor: default;
 }
 
-.aidixit-card.is-locked .aidixit-card-img {
-  opacity: 0.62;
+/* The thin frame is the affordance: it marks the cards that can be picked. */
+.aidixit-card:not(.is-locked) {
+  border-color: #8f7ac4;
+}
+
+.aidixit-card:not(.is-locked):not(.is-selected):hover {
+  transform: translateY(-2px);
+  border-color: #b9a6ea;
+}
+
+.aidixit-card.is-story {
+  border-color: var(--adx-gold);
 }
 
 .aidixit-card.is-mine {
   border-color: #7dd3fc;
+}
+
+/* The selected card swaps the thin frame for a thicker, brighter one. */
+.aidixit-card.is-selected {
+  border-color: var(--adx-gold);
+  box-shadow: 0 0 0 3px var(--adx-gold);
 }
 
 /* Badges and the magnifier are anchored to the picture frame, so nothing can

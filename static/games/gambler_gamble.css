@@ -257,3 +257,10 @@
 @media (prefers-reduced-motion: reduce) {
     .gambler-gamble-panel * { transition: none !important; }
 }
+
+/* Help figures: annotated screenshots that show where each step happens. */
+.gg-help-figure { margin: 12px 0 8px; }
+.gg-help-figure img { display: block; width: 100%; height: auto; border: 1px solid #3a475c; border-radius: 8px; background: #fdfcf6; }
+.gg-help-legend { margin: 8px 0 0; padding-left: 22px; }
+.gg-help-legend li { margin: 3px 0; }
+.gg-help-note { margin: 6px 0 0; font-size: 13px; opacity: 0.85; }

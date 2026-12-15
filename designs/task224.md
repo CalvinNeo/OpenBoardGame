@@ -139,3 +139,11 @@
 - 修复：§static/game_assets.js§ 的 §gambler_gamble§ 条目加 §"loadOnStart": true§（与 §word_sync§ 一致），大厅阶段不再加载素材，按 Start 时才加载；§static/index.html§ 的加载器版本 476 → 477。
 - 验证：素材延迟 5 秒的手机视口下，进房 110ms、大厅阶段 0 个素材请求、加载条不出现；按 Start 后加载条出现并在素材就绪后正常进入对局（面板可见、市场 10 张牌、无横向滚动、无页面报错）。§python3 -m unittest tests.test_gambler_gamble tests.test_help_contract tests.test_frontend_style_assets tests.test_game_dev_order tests.test_ai_metadata§ 53 项通过，§node --check§ 与 §git diff --check§ 通过。
 - 部署提示：服务器需要 §static/game_assets.js§、§static/index.html§ 与 §static/games/gambler_gamble.{js,html,css}§ 都是当前版本；缺文件时 Start 会在 15 秒后显示「Loading interrupted」。
+
+## 2026-12-15 Help 段落内嵌带编号的界面截图
+
+- 做法：不新增「界面导览」章节，而是在讲操作流程的段落里直接配上对应阶段的界面截图，图上用编号框标出这一步涉及的区域，图下用有序列表说明每个编号是什么。截图分桌面（760px 宽）与手机（390px 宽）两套，用 §<picture>§ 按视口宽度切换。
+- 图片位置：§static/assets/gambler_gamble/help_{play,raise,settle,bust,recruit,online}_{desktop,mobile}.png§，共 12 张约 1.3MB，由 §tmp/gambler-gamble-ui/annotate.py§ 依据真实对局截图与元素坐标生成。
+- 段落对应：一轮流程＝出牌图与加注图，开牌结算＝结算图，无人中奖＝无人中奖图，招募与翻面＝招募图，线上操作＝表头按钮图。目标与终局两段界面简单，没有配图。
+- 样式：§static/games/gambler_gamble.css§ 增加 §.gg-help-figure§ / §.gg-help-legend§ / §.gg-help-note§；清单里本游戏 scripts 与 styles 的 §?v=§ 升到 3，首页加载器版本升到 497。
+- 验证：桌面与手机视口下各标签页的图片都能加载（§naturalWidth > 0§）、弹窗内无横向溢出；§python3 -m unittest tests.test_help_contract tests.test_gambler_gamble tests.test_frontend_style_assets§ 47 项通过，§node --check§、§node scripts/smoke_load.cjs gambler_gamble§ 与 §git diff --check§ 通过。

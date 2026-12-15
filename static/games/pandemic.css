@@ -72,6 +72,11 @@ body.obg-explaining .pd-city.obg-has-explanation .pd-node { stroke: #3b82f6; str
 .pd-review-dock { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; background: #fff3cf; border: 1px solid #e3bd55; font-size: 12px; }
 .pd-review-dock button { margin-left: auto; padding: 3px 8px; border-radius: 6px; border: 1px solid #b58f2c; background: #fff; cursor: pointer; font-size: 12px; }
 
+.obg-help-section .pd-help-figure { margin: 8px 0 6px; }
+.obg-help-section .pd-help-figure img { display: block; max-width: 100%; height: auto; border-radius: 8px; }
+.obg-help-section .pd-help-legend { margin: 0 0 14px; padding-left: 22px; }
+.obg-help-section .pd-help-legend li { margin-bottom: 2px; }
+
 .pd-hint-dock { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; background: #e8f4fb; border: 1px solid #9fcbe3; font-size: 12px; }
 .pd-hint-dock .pd-hint-summary { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
 .pd-hint-dock .pd-hint-summary strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

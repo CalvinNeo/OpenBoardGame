@@ -9,14 +9,6 @@
       "definition": "山脉背风侧因空气越岭前已释放大部分水汽，而形成的相对干燥区域。"
     },
     {
-      "id": "whale_fall",
-      "term": "鲸落",
-      "pronunciation": "jīng luò",
-      "category": "生物",
-      "difficulty": 1,
-      "definition": "鲸的遗体沉到海底后，长期为食腐动物和微生物群落提供能量的生态过程。"
-    },
-    {
       "id": "moonbow",
       "term": "月虹",
       "pronunciation": "yuè hóng",
@@ -31,14 +23,6 @@
       "category": "地理",
       "difficulty": 1,
       "definition": "湿润土壤中的水在地表冻结并向上生长，形成的一束束细长冰晶。"
-    },
-    {
-      "id": "crown_shyness",
-      "term": "树冠羞避",
-      "pronunciation": "shù guān xiū bì",
-      "category": "生物",
-      "difficulty": 1,
-      "definition": "相邻树木的树冠彼此少有接触，在林冠上留下沟状缝隙的现象。"
     },
     {
       "id": "mammatus",
@@ -63,14 +47,6 @@
       "category": "地理",
       "difficulty": 1,
       "definition": "沙粒被风短暂抬起后落回地面，再反复弹跳前进的搬运方式。"
-    },
-    {
-      "id": "tidal_locking",
-      "term": "潮汐锁定",
-      "pronunciation": "cháo xī suǒ dìng",
-      "category": "天文",
-      "difficulty": 1,
-      "definition": "天体自转周期与绕行周期同步，使它总以近乎同一面对着伴星的状态。"
     },
     {
       "id": "earthshine",
@@ -137,14 +113,6 @@
       "definition": "部分动物在炎热或干旱季节降低代谢、进入休眠，以熬过不利环境。"
     },
     {
-      "id": "tenon_mortise",
-      "term": "榫卯",
-      "pronunciation": "sǔn mǎo",
-      "category": "建筑",
-      "difficulty": 1,
-      "definition": "用木构件凸出的榫与凹入的卯相互咬合，而不依赖钉子的连接方式。"
-    },
-    {
       "id": "caisson_ceiling",
       "term": "藻井",
       "pronunciation": "zǎo jǐng",
@@ -160,6 +128,87 @@
       "difficulty": 1,
       "definition": "盛行于汉代、炉盖做成重叠山峦形状的一类香炉，烟会从山间孔隙升起。"
     },
+    {
+      "id": "door_ring_base",
+      "term": "铺首",
+      "pronunciation": "pū shǒu",
+      "category": "器物",
+      "difficulty": 1,
+      "definition": "传统大门上门环的底座，常做成兽面或龙首等形状，用来固定门环并装饰门面。"
+    },
+    {
+      "id": "ventifact",
+      "term": "风棱石",
+      "pronunciation": "fēng léng shí",
+      "category": "地理",
+      "difficulty": 1,
+      "definition": "荒漠戈壁上的岩石经风沙长期磨蚀，形成光滑棱面和清晰棱角的石头，棱线常与盛行风向近于一致。"
+    },
+    {
+      "id": "desert_varnish",
+      "term": "沙漠漆",
+      "pronunciation": "shā mò qī",
+      "category": "地理",
+      "difficulty": 1,
+      "definition": "干旱地区裸露岩石表面形成的一层橙黄至黑色薄层涂层，常含氧化铁和氧化锰，厚度可薄至微米级。"
+    },
+    {
+      "id": "quorum_sensing",
+      "term": "群体感应",
+      "pronunciation": "qún tǐ gǎn yìng",
+      "category": "生物",
+      "difficulty": 1,
+      "definition": "微生物随群体密度升高而改变生理和生化特性的现象，使菌群表现出单个菌体不具备的行为。"
+    },
+
+    {
+      "id": "third_day_bath",
+      "term": "洗三",
+      "pronunciation": "xǐ sān",
+      "category": "民俗",
+      "difficulty": 1,
+      "definition": "婴儿出生第三天请产婆到家中为其洗澡的诞生礼俗，又称洗儿或三朝洗儿。"
+    },
+    {
+      "id": "hundred_family_lock",
+      "term": "百家锁",
+      "pronunciation": "bǎi jiā suǒ",
+      "category": "民俗",
+      "difficulty": 1,
+      "definition": "旧时向许多人家讨来铜钱或凑齐百家钱，为婴儿打制的银锁或铜锁，挂在孩子颈上祈求健康长寿。"
+    },
+    {
+      "id": "gui_ti_tou",
+      "term": "鬼剃头",
+      "pronunciation": "guǐ tì tóu",
+      "category": "民俗",
+      "difficulty": 1,
+      "definition": "民间对斑秃的俗称，指头发在短时间内突然成片脱落的常见皮肤病。"
+    },
+    {
+      "id": "qianggu",
+      "term": "抢孤",
+      "pronunciation": "qiǎng gū",
+      "category": "民俗",
+      "difficulty": 1,
+      "definition": "中元节普度时的一种民俗活动，参加者攀爬高耸的孤棚与孤柱，争夺顶端的祭品、彩金或顺风旗，用来祈福并超度孤魂。"
+    },
+    {
+      "id": "shi_gandang",
+      "term": "石敢当",
+      "pronunciation": "shí gǎn dāng",
+      "category": "民俗",
+      "difficulty": 1,
+      "definition": "民间在门前、路口或墙壁等处安放刻有石敢当字样的石块或石碑，用来镇宅辟邪、驱煞的习俗。"
+    },
+    {
+      "id": "sazhang",
+      "term": "撒帐",
+      "pronunciation": "sǎ zhàng",
+      "category": "民俗",
+      "difficulty": 1,
+      "definition": "古代婚礼中新人入洞房后，向床帐抛撒红枣、花生、桂圆、莲子等物的习俗，寄托早生贵子的祝愿。"
+    },
 
     {
       "id": "analemma",
@@ -168,14 +217,6 @@
       "category": "天文",
       "difficulty": 2,
       "definition": "一年中每天在同一时刻记录太阳位置，连起来形成的近似八字形轨迹。"
-    },
-    {
-      "id": "roche_limit",
-      "term": "洛希极限",
-      "pronunciation": "luò xī jí xiàn",
-      "category": "天文",
-      "difficulty": 2,
-      "definition": "卫星靠近大天体时，可能被潮汐力撕裂而无法仅靠自身引力维持完整的临界距离。"
     },
     {
       "id": "mpemba_effect",
@@ -234,14 +275,6 @@
       "definition": "寒冷地区因土壤反复冻融、融冻扰动等作用形成的一组地表形态。"
     },
     {
-      "id": "semantic_satiation",
-      "term": "语义饱和",
-      "pronunciation": "yǔ yì bǎo hé",
-      "category": "心理",
-      "difficulty": 2,
-      "definition": "一个词被短时间重复许多次后，听者暂时觉得它陌生、失去意义的体验。"
-    },
-    {
       "id": "doorway_effect",
       "term": "门口效应",
       "pronunciation": "mén kǒu xiào yìng",
@@ -256,14 +289,6 @@
       "category": "心理",
       "difficulty": 2,
       "definition": "人们回忆一段经历时，整体评价常主要受最强烈时刻和结尾感受影响的规律。"
-    },
-    {
-      "id": "frequency_illusion",
-      "term": "频率错觉",
-      "pronunciation": "pín lǜ cuò jué",
-      "category": "心理",
-      "difficulty": 2,
-      "definition": "刚认识某个事物后，突然觉得它到处出现，仿佛其实际频率骤增的认知偏差。"
     },
     {
       "id": "zeigarnik_effect",
@@ -320,6 +345,119 @@
       "category": "民俗",
       "difficulty": 2,
       "definition": "外形常像钱币、但通常不用于流通，而用于祈福、辟邪或纪念的饰物。"
+    },
+    {
+      "id": "silly_window_syndrome",
+      "term": "糊涂窗口综合征",
+      "pronunciation": "hú tu chuāng kǒu zōng hé zhēng",
+      "category": "计算机",
+      "difficulty": 2,
+      "definition": "TCP 传输中，发送方每次只发很少数据，或接收方反复只开放很小的窗口增量，导致链路上充满极小报文段、传输效率明显下降的现象。"
+    },
+    {
+      "id": "thundering_herd",
+      "term": "惊群效应",
+      "pronunciation": "jīng qún xiào yìng",
+      "category": "计算机",
+      "difficulty": 2,
+      "definition": "多个进程或线程同时等待同一事件时，系统会把等待者全部唤醒，但最终只有一个能拿到资源处理事件，其余都白白消耗开销的现象。"
+    },
+    {
+      "id": "braess_paradox",
+      "term": "布雷斯悖论",
+      "pronunciation": "bù léi sī bèi lùn",
+      "category": "数学",
+      "difficulty": 2,
+      "definition": "在交通网络上增加一条路段，反而可能让整体通行时间变长、降低网络通行效率的反直觉现象。"
+    },
+    {
+      "id": "bertrand_paradox",
+      "term": "伯特兰悖论",
+      "pronunciation": "bó tè lán bèi lùn",
+      "category": "数学",
+      "difficulty": 2,
+      "definition": "在圆内随机取一条弦，问它长于圆内接正三角形一边的概率；由于取弦方式不同，按三种看似同样合理的等可能假设会得到三个不同答案。"
+    },
+    {
+      "id": "chladni_figures",
+      "term": "克拉尼图形",
+      "pronunciation": "kè lā ní tú xíng",
+      "category": "物理",
+      "difficulty": 2,
+      "definition": "在振动的平板上撒细沙或粉末，沙粒聚集到不发生振动的节线上所形成的图案，可反映板的不同振动方式。"
+    },
+    {
+      "id": "vernalization",
+      "term": "春化",
+      "pronunciation": "chūn huà",
+      "category": "植物",
+      "difficulty": 2,
+      "definition": "自然越冬或人工低温诱导、促进植物开花的作用。"
+    },
+    {
+      "id": "allelopathy",
+      "term": "化感作用",
+      "pronunciation": "huà gǎn zuò yòng",
+      "category": "植物",
+      "difficulty": 2,
+      "definition": "植物等生物向周围环境释放化学物质，对邻近其他生物的生长发育产生促进或抑制作用的现象。"
+    },
+
+    {
+      "id": "jiahao",
+      "term": "枷号",
+      "pronunciation": "jiā hào",
+      "category": "历史",
+      "difficulty": 2,
+      "definition": "古代把木枷套在犯人颈上、标明罪状，并在衙门前或监狱门外示众的刑罚。"
+    },
+    {
+      "id": "linjian_tihu",
+      "term": "淋尖踢斛",
+      "pronunciation": "lín jiān tī hú",
+      "category": "历史",
+      "difficulty": 2,
+      "definition": "明清时期征收公粮，百姓须把粮食在斛口堆出尖顶，收粮官吏再猛踹斛壁把尖顶震落，多收的部分算作损耗归官吏所有的做法。"
+    },
+    {
+      "id": "mars_antares",
+      "term": "荧惑守心",
+      "pronunciation": "yíng huò shǒu xīn",
+      "category": "天文",
+      "difficulty": 2,
+      "definition": "火星运行到心宿二附近并停留一段时日的天象，古人常把它视为帝王或国运将受威胁的不祥之兆。"
+    },
+    {
+      "id": "fanhan",
+      "term": "饭含",
+      "pronunciation": "fàn hán",
+      "category": "民俗",
+      "difficulty": 2,
+      "definition": "古代丧葬礼俗，在死者口中放入米、贝、珠或玉等物，又称含或琀，寓意不让死者空口离去。"
+    },
+    {
+      "id": "tingzhang",
+      "term": "廷杖",
+      "pronunciation": "tíng zhàng",
+      "category": "历史",
+      "difficulty": 2,
+      "definition": "明代皇帝对朝中大臣施行的杖刑，官员进谏触怒皇帝时，常被押到午门前罚跪并杖责。"
+    },
+    {
+      "id": "tooth_ablation",
+      "term": "凿齿",
+      "pronunciation": "záo chǐ",
+      "category": "民俗",
+      "difficulty": 2,
+      "definition": "古代部分族群流行的一种拔除门齿或犬齿的习俗，又称拔牙或缺齿。"
+    },
+    {
+      "id": "da_xiaoren",
+      "term": "打小人",
+      "pronunciation": "dǎ xiǎo rén",
+      "category": "民俗",
+      "difficulty": 2,
+      "definition": "流行于香港及广东珠江三角洲一带的民间巫术仪式，常在惊蛰日进行，用鞋底拍打代表小人的纸人，以求驱邪消灾、报复小人。"
     },
 
     {
@@ -435,14 +573,6 @@
       "definition": "古代中央政权保留边疆地方首领地位、借其进行间接治理的一种方式。"
     },
     {
-      "id": "carcinisation",
-      "term": "蟹化",
-      "pronunciation": "xiè huà",
-      "category": "生物",
-      "difficulty": 3,
-      "definition": "不同甲壳动物谱系在演化中各自形成扁宽甲壳和折叠腹部等蟹形特征的趋同现象。"
-    },
-    {
       "id": "kleptoplasty",
       "term": "盗食质体",
       "pronunciation": "dào shí zhì tǐ",
@@ -459,28 +589,92 @@
       "definition": "同一个体的不同身体区域分别呈现雄性与雌性组织或外部特征的现象。"
     },
     {
-      "id": "cryptobiosis",
-      "term": "隐生",
-      "pronunciation": "yǐn shēng",
-      "category": "生物",
-      "difficulty": 3,
-      "definition": "生物在极端环境下把代谢活动降到几乎测不出的程度，条件恢复后又重新活动的状态。"
-    },
-    {
-      "id": "olbers_paradox",
-      "term": "奥伯斯佯谬",
-      "pronunciation": "ào bó sī yáng miù",
-      "category": "天文",
-      "difficulty": 3,
-      "definition": "若宇宙无限、静止且恒星均匀分布，夜空本应处处明亮，但实际却黑暗的表面矛盾。"
-    },
-    {
       "id": "apophenia",
       "term": "阿波芬尼亚",
       "pronunciation": "ā bō fēn ní yà",
       "category": "心理",
       "difficulty": 3,
       "definition": "人在彼此无关或随机的信息之间感知出模式、联系或意义的倾向。"
+    },
+    {
+      "id": "alien_hand_syndrome",
+      "term": "异手综合征",
+      "pronunciation": "yì shǒu zōng hé zhēng",
+      "category": "医学",
+      "difficulty": 3,
+      "definition": "患者的一只手不受自己意识控制，仿佛有自主意志一样自行活动的神经系统疾病。"
+    },
+    {
+      "id": "ganser_syndrome",
+      "term": "甘塞尔综合征",
+      "pronunciation": "gān sài ěr zōng hé zhēng",
+      "category": "医学",
+      "difficulty": 3,
+      "definition": "一种罕见的分离性障碍，患者会对简单问题给出明显错误却又接近正确答案的回答，常伴有遗忘、神游等其他分离症状。"
+    },
+    {
+      "id": "fish_scale_register",
+      "term": "鱼鳞册",
+      "pronunciation": "yú lín cè",
+      "category": "历史",
+      "difficulty": 3,
+      "definition": "明清时期按地块逐块绘图、编号并登记田亩的地籍册，因田块排列形似鱼鳞而得名。"
+    },
+    {
+      "id": "guamanchao",
+      "term": "瓜蔓抄",
+      "pronunciation": "guā wàn chāo",
+      "category": "历史",
+      "difficulty": 3,
+      "definition": "明成祖朱棣处死景清后，抄没其乡里并顺着攀咬层层株连的大规模诛杀，因像瓜藤蔓延一样越牵越广而得名。"
+    },
+    {
+      "id": "maoji",
+      "term": "冒籍",
+      "pronunciation": "mào jí",
+      "category": "历史",
+      "difficulty": 3,
+      "definition": "科举时代考生在户籍和籍贯上造假，冒用他地籍贯以取得应试资格的行为。"
+    },
+    {
+      "id": "kouhun",
+      "term": "叩阍",
+      "pronunciation": "kòu hūn",
+      "category": "历史",
+      "difficulty": 3,
+      "definition": "古代蒙冤者到宫门或登闻鼓处直接向皇帝申诉冤情的行为，俗称告御状。"
+    },
+    {
+      "id": "bingjing",
+      "term": "冰敬",
+      "pronunciation": "bīng jìng",
+      "category": "历史",
+      "difficulty": 3,
+      "definition": "清代官场陋规之一，地方官员夏天向京官赠送银两的别称，冬天则称炭敬。"
+    },
+    {
+      "id": "zhaomu",
+      "term": "昭穆",
+      "pronunciation": "zhāo mù",
+      "category": "礼制",
+      "difficulty": 3,
+      "definition": "古代宗庙中按辈分排列神主次序的制度，父为昭、子为穆，孙复为昭，左右相间，以别长幼亲疏。"
+    },
+    {
+      "id": "dianqi",
+      "term": "典妻",
+      "pronunciation": "diǎn qī",
+      "category": "历史",
+      "difficulty": 3,
+      "definition": "旧时由买卖婚姻派生出的临时婚形式，男方用财物租用他人的妻子为临时夫妻，并立契约定下期限。"
+    },
+    {
+      "id": "fufei",
+      "term": "腹诽",
+      "pronunciation": "fù fěi",
+      "category": "历史",
+      "difficulty": 3,
+      "definition": "汉武帝时期出现的罪名，指嘴里不说、心里非议朝政或君主，统治者可仅凭臆断给人定罪，后泛指心中不满。"
     }
   ]
 }

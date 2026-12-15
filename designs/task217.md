@@ -16,8 +16,10 @@
 | `scripts/gen_pandemic_map.py` | 由 `board.json` 与 Natural Earth 1:110m 陆地（公有领域）生成 `layout.json` 和 `static/games/pandemic_world.js` |
 | `static/games/pandemic_world.js` | 浏览器端静态数据（版图几何、城市、连接、角色、事件），在主脚本之前加载 |
 | `game/pandemic.py` | 全部规则与机器人 |
-| `tests/test_pandemic.py` | 后端测试（55 项） |
+| `tests/test_pandemic.py` | 后端测试（67 项） |
 | `tests/pandemic.browser.cjs`、`tests/pandemic_fixtures.py` | 浏览器验收与固定局面 |
+| `scripts/gen_pandemic_help_figures.cjs` | 生成 Help 里的操作流程配图（需要本地服务器和 Chrome） |
+| `static/games/pandemic_help_*.png` | Help 各章节引用的 14 张带红框的界面截图 |
 | `static/games/pandemic.html` / `.js` / `.css` | 界面模板、逻辑、样式 |
 
 连接表用两份独立来源交叉验证：一份第三方数字化的邻接表，以及一份按城市列出的度数表。两者只在「米兰—圣彼得堡」上不一致，度数表与规则书都不含这条连接，最终未收录。
@@ -106,16 +108,20 @@
 - 难度（瘟疫牌数量）在 Room 的配置卡里选择，开局后隐藏。
 - Help 与 Explain 使用共享模块，中英可切换。Help 有专门的「研究站」章节，讲清用途、建造方式、6 座上限与搬站、政府拨款。
 - Explain 覆盖研究站相关元素：地图上的研究站图标、顶部状态条的研究站数量，以及建站、穿梭航班、研发解药、政府拨款和搬站选择。
+- Help 讲操作流程的地方配有界面截图：红框和编号标出位置，下面是有序图例。共 14 张，覆盖结束回合、回合回顾、弃牌、移动、治疗、研发解药、建造研究站、打出事件牌、调度员选棋子、读懂地图、缩放、Hint 和手机端页签。截图本身不带文字，中英共用。
 - Hint 按钮(💡)在问号左边。它按当前局势列出你现在可以做的事，按优先级排序并说明理由，下方附局势要点（爆发与感染率、下一张瘟疫牌的时间、感染弃牌堆里的高危城市）。关闭面板后最优先的一条留在提示条里。点击带 Show 的条目可以跳到对应城市、事件牌或回顾面板。
-- 提示由后端的 §PandemicGame.get_hint§ 计算并随视图下发，只使用公开信息（洗乱牌堆顺序不会改变提示）。不是自己回合时，提示条显示当前行动者的前两条建议，以及自己手里值得打出的事件牌。
+- 提示由后端的 `PandemicGame.get_hint` 计算并随视图下发，只使用公开信息（洗乱牌堆顺序不会改变提示）。不是自己回合时，提示条显示当前行动者的前两条建议，以及自己手里值得打出的事件牌。
 
 ## 测试与验收记录
 
 ### 运行过的检查
 
-- `python -m unittest tests.test_pandemic`：63 项通过，其中 8 项是提示测试。
+- `python -m unittest tests.test_pandemic`：67 项通过。
 - `python -m unittest tests.test_frontend_style_assets tests.test_help_contract tests.test_game_dev_order tests.test_ai_metadata tests.test_game_updated_at tests.test_game_catalog tests.test_game_picker_contract`：pandemic 相关项通过。
 - `node --check`：pandemic.js、pandemic_world.js、shared.js、room.js、app.js、game_assets.js、tests/pandemic.browser.cjs。
+- `python -m unittest tests.test_help_contract tests.test_hint_contract`：通过。
+- `node tests/help_layout.browser.cjs pandemic`：通过（128 个状态，0 失败）。
+- `node scripts/gen_pandemic_help_figures.cjs`：14 张配图生成成功。
 - `node scripts/smoke_load.cjs pandemic`：LOAD_OK。
 - `node tests/pandemic.browser.cjs`（本地服务器，Chrome 无头）：通过。
 
@@ -124,13 +130,14 @@
 - 真实流程：两人建房与加入、Room 配置卡选择难度并随 Start 发送、乘车、End Turn、回合回顾、双方 Next Round、缩放按钮、Help 与 Escape、Explain 模式点击不触发原功能。
 - 固定局面：开局、4 人中局、回合回顾、弃牌、预测排列、胜利结算、失败结算。
 - Hint：按钮位于问号左边，面板列出带理由的排序建议和局势要点，可收起为提示条并可隐藏，点击条目跳到对应城市并打开城市菜单。
+- Help 配图：六个带操作流程的页签各至少有一张图，14 张全部加载。
 - 宽度 320、390、1024、1440：检查元素不超出视口、容器无横向溢出、关键容器内子元素不重叠、Help 与 Reconnect 同一行、页面无横向滚动。手机端页面高度与视口一致，无整页滚动。
 - 截图人工查看：桌面与手机端的开局、中局、城市菜单、结算面板。
 
 ### 未检查或例外
 
 - 实体 iOS / Android 设备、Windows 字体、Safari 与 Firefox 未实测。
-- 浏览器验收使用默认中文，英文界面（含 Hint 的英文文案）只做了代码路径检查，没有逐张看截图。
+- 浏览器验收使用默认中文，英文界面（含 Hint 和 Help 图例的英文文案）只做了代码路径检查，没有逐张看截图。
 - 双指缩放、拖动平移、刷新重连、机器人在浏览器中的表现未在自动化里覆盖。
 - 没有通过界面完整打到终局，终局面板使用固定局面验证。
 - 仓库既有问题：`tests.test_game_tags` 因 marrakech 缺少标签映射而失败，`tests.test_help_contract` 中并行开发的 cv_life 有一项失败，均与本游戏无关，未作修改。
@@ -144,6 +151,14 @@
 - 提示文案在 `game/pandemic.py` 按简短直白重写（只改措辞，不改评分、排序与动作）：每条建议 = 一句要做什么 + 最多一句理由，局势要点最多 3 条。
 - 验证：`python3 -m unittest tests.test_pandemic` 63 项通过（含 8 项提示测试）；`node --check static/games/pandemic.js` 通过；`node tmp/hint_check.cjs pandemic 2` 42/42 通过。
 - 未检查：浏览器验收时服务器仍加载改写前的 `game/pandemic.py`，42/42 只验证了共享对话框迁移，新文案仅由单元测试覆盖，重启服务器后需重跑；Explain 模式下点 Hint 按钮的路径被 Explain 的捕获阶段拦截，`hintExplaining` 模式位可能不可达；`tests/pandemic.browser.cjs` 已改为新选择器并重跑通过（Help 正文定位器排除 `.obg-hint-dialog`）；实体 iOS / Android、Windows 字体未实测。`static/game_assets.js` 的 pandemic 脚本 / 样式 / 模板版本需中枢统一升级。
+
+## 2026-12-15 Help 操作流程配图
+
+- Help 讲操作流程的地方现在配界面截图：红框和编号标出位置，下面是有序图例。共 14 张，分布在回合、行动、角色、事件牌、研究站、读懂地图六个页签。
+- 截图由 `scripts/gen_pandemic_help_figures.cjs` 生成，写入 `static/games/pandemic_help_*.png`。脚本在真实页面上画红框后截图，固定局面是 `tests/pandemic_fixtures.py` 的 `tour` 和 `tour_build`。
+- 图例文案在 `static/games/pandemic.js` 的 `FLOWS`，中英各一份，截图本身不带文字。
+- 验证：`node tests/help_layout.browser.cjs pandemic` 通过，`node tests/pandemic.browser.cjs` 通过（含 14 张图全部加载的检查），`python3 -m unittest tests.test_help_contract tests.test_hint_contract` 通过。
+- 未检查：英文图例没有逐张看截图。界面改动后需要重新运行生成脚本。
 
 ## 已知限制
 
