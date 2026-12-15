@@ -37,7 +37,7 @@ const output = 'tmp/machi_koro/qa';
     assert.equal(await page.locator('#machiKoroEdition').inputValue(), 'all');
     await page.locator('#roomControlsCollapseBtn').click();
     await page.locator('#machiKoroHintBtn').click();
-    assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /开局|Start/);
+    assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /开始游戏|start the game/);
     await page.keyboard.press('Escape');
     await page.locator('#roomControlsToggleBtn').click();
     assert.equal(await page.locator('#roomPanel #machiKoroEdition').count(), 1);
@@ -57,6 +57,8 @@ const output = 'tmp/machi_koro/qa';
     assert.equal(await page.locator('.mk-card').count(), 39);
     assert.equal(await page.locator('.mk-landmark').count(), 6);
     assert.equal(await page.locator('#machiKoroHelpBtn').count(), 1);
+    assert.equal(await page.locator('#machiKoroHintBtn').getAttribute('aria-label'), 'Hint');
+    assert.match(await page.locator('#machiKoroHintBtn').innerText(), /💡/);
     for (const width of [320, 390, 1024, 1440]) {
       await page.setViewportSize({ width, height: width < 500 ? 844 : 1000 });
       await page.locator('#machiKoroTable').scrollIntoViewIfNeeded();
@@ -115,7 +117,7 @@ const output = 'tmp/machi_koro/qa';
       await page.screenshot({ path: `${output}/hint-layout-${width}.png`, fullPage: true });
       assert(hintLayout.inside && !hintLayout.overflow && hintLayout.headerAligned && hintLayout.buttonsInside && hintLayout.headerRow, `Hint layout at ${width}: ${JSON.stringify(hintLayout)}`);
       await page.locator('dialog.obg-hint-dialog [data-obg-help-lang="zh"]').click();
-      assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /越靠前越推荐/);
+      assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /先掷一骰/);
       await page.screenshot({ path: `${output}/hint-roll-${width}.png`, fullPage: true });
       await page.keyboard.press('Tab');
       assert(await page.evaluate(() => document.querySelector('dialog.obg-hint-dialog').contains(document.activeElement)), 'Focus stays inside Hint');
@@ -129,14 +131,48 @@ const output = 'tmp/machi_koro/qa';
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('#machiKoroHelpBtn').click();
     await page.locator('.obg-help-dialog[open]').waitFor();
-    await page.locator('[data-obg-help-lang="en"]').click();
+    await page.locator('dialog[data-obg-help-game="machi_koro"] [data-obg-help-lang="en"]').click();
     assert(await page.locator('.obg-help-dialog[open]').innerText().then(text => text.includes('Win by')));
     await page.locator('[data-obg-help-tab="millionaires"]').click();
     assert(await page.locator('.obg-help-dialog[open]').innerText().then(text => text.includes('Renovation Company')));
-    await page.locator('[data-obg-help-lang="zh"]').click();
-    assert(await page.locator('.obg-help-dialog[open]').innerText().then(text => text.includes('豪华街')));
+    await page.locator('dialog[data-obg-help-game="machi_koro"] [data-obg-help-lang="zh"]').click();
+    assert(await page.locator('.obg-help-dialog[open]').innerText().then(text => text.includes('装修公司')));
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.obg-help-dialog[open]').count(), 0);
+    for (const width of [320, 390, 1024, 1440]) {
+      await page.setViewportSize({ width, height: width < 500 ? 844 : 1000 });
+      await page.locator('#machiKoroHelpBtn').click();
+      const dialog = page.locator('dialog[data-obg-help-game="machi_koro"]');
+      for (const language of ['zh', 'en']) {
+        await dialog.locator(`[data-obg-help-lang="${language}"]`).click();
+        for (const section of ['__basic', 'flow', 'market', 'landmarks', 'harbor', 'millionaires', 'icons']) {
+          await dialog.locator(`[data-obg-help-tab="${section}"]`).click();
+          const body = dialog.locator('.obg-help-body');
+          assert.doesNotMatch(await body.innerText(), /Hint|Explain/, 'Help explains rules rather than other buttons');
+          const layout = await dialog.evaluate(element => {
+            const bounds = element.getBoundingClientRect();
+            const content = element.querySelector('.obg-help-body');
+            const buttons = [...element.querySelectorAll('.obg-help-head button')].map(button => button.getBoundingClientRect());
+            return { inside: bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight,
+              overflow: content.scrollWidth > content.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth + 1,
+              headerRow: buttons.every(button => Math.abs(button.top - buttons[0].top) < 1),
+              tableOverflow: [...content.querySelectorAll('table')].some(table => table.scrollWidth > content.clientWidth + 1) };
+          });
+          assert(layout.inside && !layout.overflow && layout.headerRow && !layout.tableOverflow, `Help ${section}/${language}/${width}: ${JSON.stringify(layout)}`);
+          if (section === 'flow') assert.equal(await body.locator('tbody tr').count(), 4);
+          if (section === 'flow' || section === 'millionaires') {
+            const top = await dialog.locator('.obg-help-tabs').evaluate(element => element.getBoundingClientRect().top);
+            await body.evaluate(element => { element.scrollTop = element.scrollHeight; });
+            assert.equal(await dialog.locator('.obg-help-tabs').evaluate(element => element.getBoundingClientRect().top), top, 'Help tabs stay above scrolling prose');
+            await body.evaluate(element => { element.scrollTop = 0; });
+            await page.screenshot({ path: `${output}/help-${section}-${language}-${width}.png`, fullPage: true });
+          }
+        }
+      }
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('#machiKoroExplainBtn').click();
     await page.locator('#machiKoroHintBtn').click();
     assert.equal(await page.locator('#machiKoroExplainBtn').getAttribute('aria-pressed'), 'false');

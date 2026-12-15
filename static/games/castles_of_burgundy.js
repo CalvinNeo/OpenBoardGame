@@ -16,33 +16,105 @@
     city_hall: "🏛️ Place a stored tile without using a die.", warehouse: "🏚️ Choose goods to sell without using a die.",
     workshop: "🪚 Take a building from any numbered depot.", church: "⛪ Take a castle, mine or knowledge tile.",
     market: "🏪 Take a ship or animal tile.", ship: "⛵ Choose a depot, then collect its goods."};
-  const knowledgeZh = ["相同建筑可以放在同一座城市中。", "每座矿山在阶段末额外生产一名工人。", "每次出售货物获得两枚银币而非一枚。",
-    "每次出售货物额外获得一名工人。", "船只可以从两个相邻货站取货，1 号与 6 号相邻。", "每回合一次的购买可从任意货站拿板块，仍花两枚银币。",
-    "动物计分时，每个参与计分的动物板块额外得一分，包括再次计分的板块。", "每名工人可调整最多两点骰值而非一点。", "放置建筑可免费调整最多一点骰值。",
-    "放置船只或动物可免费调整最多一点骰值。", "放置城堡、矿山或知识可免费调整最多一点骰值。", "从编号货站拿板块可免费调整最多一点骰值。",
-    "取得工人行动额外获得一枚银币，旅馆效果不适用。", "取得工人行动获得四名工人而非两名。", "终局时，每种售出过的货物得三分。",
-    "终局时，领地中每座仓库得四分。", "终局时，领地中每座瞭望塔得四分。", "终局时，领地中每座木工坊得四分。", "终局时，领地中每座教堂得四分。",
-    "终局时，领地中每座市场得四分。", "终局时，领地中每座旅馆得四分。", "终局时，领地中每座银行得四分。", "终局时，领地中每座市政厅得四分。",
-    "终局时，领地中每种动物得四分。", "终局时，每件已售货物得一分。", "终局时，每块颜色奖励板块得两分。"];
   const helpConfig = {
     gameId: "castles_of_burgundy",
     title: {zh: "勃艮第城堡", en: "The Castles of Burgundy"},
     basic: {
-      win: {zh: "五个阶段结束后，建设领地、出售货物和知识奖励获得的分数(⭐)最高者获胜。", en: "Win by having the most victory points (⭐) after five phases through estate building, goods sales and knowledge bonuses."},
-      turn: {zh: "每回合用两颗骰子(🎲)拿板块、放板块、卖货或取工人，并可额外花两枚银币(🪙)购买一次板块。", en: "Use two dice (🎲) to take or place tiles, sell goods or gain workers, and optionally buy one tile for two silverlings (🪙)."},
-      key: {zh: "尽早完成同色区域赚取阶段奖励，用工人(👷)调整骰值并利用板块效果形成连锁。", en: "Complete colour regions early for phase bonuses, adjust dice with workers (👷), and chain tile effects."}
+      win: {zh: "五个阶段结束后，总分(⭐)最高者获胜，分数来自建设领地、出售货物和终局奖励。", en: "After five phases, win with the most points (⭐) from estate building, goods sales and end-game bonuses."},
+      turn: {zh: "轮到你时，用两颗骰子(🎲)各做一次拿板块、放板块、卖货或取工人的行动，还可额外花两枚银币(🪙)购买一次板块。", en: "On your turn, spend each of your two dice (🎲) to take a tile, place a tile, sell goods or gain workers, and optionally buy one tile for two silverlings (🪙)."},
+      key: {zh: "尽早填满同色区域赚取高额阶段奖励，利用工人(👷)调骰和板块奖励，把有限的行动连起来。", en: "Complete colour regions early for larger phase bonuses, using workers (👷) to adjust dice and tile bonuses to chain actions."}
     },
     sections: [
-      {id: "controls", label: {zh: "行动与操作", en: "Turns & controls"}, html: {
-        zh: `<p>先选一颗未使用的骰子(🎲)，再直接点击货站板块、仓储板块或自己的货物。拿取和放置板块是两次独立行动，各消耗一颗骰子。选择仓储板块后点击高亮的领地格。如果当前骰子无法放置但另一颗可以，点选板块会自动改用另一颗骰子。板块下方会提示没有剩余骰子、缺工人或没有相邻同色空格等限制。确认区就在所选目标旁，列出所需工人(👷)与银币(🪙)，点击 Confirm 才提交。点击空白或按 Esc 取消未提交的选择。</p><p>货站与领地格需要匹配骰点。每名工人调整一点，1 与 6 相邻，系统按最小费用计算。取得工人行动消耗所选骰子并获得两名工人。仓储有三格，满时必须明确选一块旧板块丢弃。出售一种货物(🟫🟥🟧🟩🟦🟪)的全部货物，获得一枚银币，每件得玩家人数那么多的分数(⭐)。</p><p>黑市购买每回合一次，不使用骰子，花两枚银币。知识 6 允许购买编号货站板块，先打开货站内的 Buy 开关。两颗骰子用完仍可购买，再点 End Turn。即时奖励必须先处理，可跳过的建筑奖励会显示 Skip Bonus。每轮结束暂停，所有玩家点 Next Round 才继续。</p><p>点击问号左侧的 Hint，可按优先级查看当前合法行动及收益、费用和取舍。建议会随局面更新，可切换中英文，但不会代你执行行动，也不保证最优策略。</p><p>手机通过 Estate / Depots 切换。领地自动适配可用宽度，始终完整显示。可直接在领地上滑动页面，不会误选格子。</p>`,
-        en: `<p>Select an unused die (🎲), then click a depot tile, a stored tile or your own goods. Taking and placing a tile are separate actions, each spending a die. After choosing a stored tile, click a highlighted estate hex. If only the other unused die can place it, selecting the tile switches to that die. A label on an unavailable tile explains whether you need dice, workers or an adjacent matching hex. The confirmation beside your target shows the worker (👷) and silverling (🪙) cost. Only Confirm submits it. Click blank space or press Esc to cancel an unsubmitted choice.</p><p>Match the die to a depot or estate hex. Each worker adjusts it by one step, with 1 adjacent to 6, and the server calculates the minimum cost. Gain Workers spends the selected die for two workers. Storage holds three tiles, so choose an old tile to discard when full. Sell every goods tile of one type (🟫🟥🟧🟩🟦🟪) for one silverling and points (⭐) per tile equal to the player count.</p><p>Buy once per turn for two silverlings without a die. Knowledge 6 also permits numbered depots using their Buy toggle. You may buy after using both dice, before End Turn. Resolve immediate bonuses first, or use Skip Bonus when offered. Every round pauses until all players select Next Round.</p><p>Choose Hint to the left of Help for ranked legal actions, their benefits, costs and trade-offs. Advice updates with the position and supports Chinese and English. It never plays for you and does not guarantee optimal strategy.</p><p>On phones, switch Estate / Depots. The complete estate automatically fits the available width. Swipe over the estate to scroll the page without selecting a hex.</p>`}},
-      {id: "tiles", label: {zh: "板块效果", en: "Tile effects"}, html: {
-        zh: `<p>板块必须放在同色空格并邻接已建板块。领地底色表示板块类型，图例文字使用同色系深色并带相同底色色块，城堡为绿、船只为蓝、矿山为灰、知识为黄、城市为棕、牧场为浅绿。同一城市(🏘️)不能有重复建筑，知识 1 例外。城堡(🏰)提供一个任意骰值的额外行动。船只(⛵)推进下轮顺序并从一个货站取货，同位置后来者优先。货物最多存三种，同种数量不限。矿山(⛏️)在每个阶段末生产一枚银币(🪙)。知识(📜)提供永久能力或终局奖励。</p><p>牧场(🐑)放置动物时，计入本板块及同一牧场已有同类动物，牛(🐄)、羊(🐑)、猪(🐖)、鸡(🐔)分开计算。</p><p>仓库(🏚️)免费卖一种货物，木工坊(🪚)免费拿建筑，教堂(⛪)免费拿城堡、矿山或知识，市场(🏪)免费拿船只或动物，市政厅(🏛️)免费放仓储板块。旅馆(🏡)给四名工人(👷)，银行(🏦)给两枚银币(🪙)，瞭望塔(🗼)给四分(⭐)。免费拿取只限编号货站。连锁效果逐步处理。</p>`,
-        en: `<p>Place on a matching empty hex adjacent to your built estate. Estate colours identify tile types, and the legend pairs matching swatches with darker text in the same hue: green castles, blue ships, grey mines, yellow knowledge, brown cities and light-green pastures. A city (🏘️) cannot repeat a building unless you have knowledge 1. A castle (🏰) grants an extra action with any die value. A ship (⛵) advances next round's order and collects goods from a depot, with later arrivals taking priority on tied positions. Store up to three goods types, with unlimited tiles of each. A mine (⛏️) produces one silverling (🪙) at every phase end. Knowledge (📜) grants a permanent ability or end-game bonus.</p><p>A pasture (🐑) scores the new tile plus matching animals already in that pasture. Cows (🐄), sheep (🐑), pigs (🐖) and chickens (🐔) score separately.</p><p>A warehouse (🏚️) sells one goods type, a workshop (🪚) takes a building, a church (⛪) takes a castle, mine or knowledge tile, a market (🏪) takes a ship or animal, and a city hall (🏛️) places a stored tile, all without a die. A boarding house (🏡) grants four workers (👷), a bank (🏦) grants two silverlings (🪙), and a watchtower (🗼) grants four points (⭐). Free tile-taking uses numbered depots only. Resolve chained effects one step at a time.</p>`}},
-      {id: "scoring", label: {zh: "计分与图标", en: "Scoring & icons"}, html: {
-        zh: `<p>完整区域按 1–8 格得 1、3、6、10、15、21、28、36 分，另加阶段 A–E 的 10、8、6、4、2 分。每色首位完成全部格子的玩家得人数加三分，第二位得人数分。</p><p>终局每件未售货物与每枚银币(🪙)各一分，每两工人(👷)一分，再加知识(📜)奖励。仓储板块不计分。同分时空格更多者胜，再同分则最终顺序更靠后者胜。</p><p>分数(⭐)表示胜利点，奖杯(🏆)表示胜者，机器人(🤖)表示自动玩家。公共白骰(🎲)只决定新货物进入哪个货站。货物颜色(🟫🟥🟧🟩🟦🟪)分别代表 1–6，界面同时显示数字。颜色奖励旁数字表示已领取人数，Next goods 是本阶段余下的公开货物。</p><p>本实现为 2011 基础版，2–4 人，标准 1 号领地，无扩展与单人模式。<a href="https://cdn.1j1ju.com/medias/04/f5/f9-the-castles-of-burgundy-rulebook.pdf" target="_blank" rel="noopener noreferrer">原版规则</a>与<a href="https://www.yucata.de/en/Rules/CastlesOfBurgundy" target="_blank" rel="noopener noreferrer">平局勘误</a>。</p>`,
-        en: `<p>Completed regions of 1–8 hexes score 1, 3, 6, 10, 15, 21, 28 or 36 points, plus 10, 8, 6, 4 or 2 points in phases A–E. The first player to complete an entire colour scores the player count plus three, and the second scores the player count.</p><p>At game end, each unsold goods tile and silverling (🪙) scores one point, every two workers (👷) score one, and knowledge (📜) adds its bonuses. Stored tiles score nothing. Ties favour more empty estate hexes, then the player later in the final turn order.</p><p>Points (⭐) are victory points, a trophy (🏆) marks the winner, and a robot (🤖) marks a bot. The white die (🎲) only routes arriving goods. Goods colours (🟫🟥🟧🟩🟦🟪) represent types 1–6 and always include numbers. Colour bonus counters show claims already taken. Next goods lists the remaining public goods for this phase.</p><p>This is the 2011 base game for 2–4 players on estate 1, without expansions or solo mode. See the <a href="https://cdn.1j1ju.com/medias/04/f5/f9-the-castles-of-burgundy-rulebook.pdf" target="_blank" rel="noopener noreferrer">original rules</a> and <a href="https://www.yucata.de/en/Rules/CastlesOfBurgundy" target="_blank" rel="noopener noreferrer">tie-break correction</a>.</p>`}},
-      {id: "knowledge", label: {zh: "知识 1–26", en: "Knowledge 1–26"}, html: {zh: "", en: ""}}
+      {id: "controls", label: {zh: "回合与行动", en: "Turns"}, html: {
+        zh: `<h3>先认识整局节奏</h3><p>全局分 A–E 五个阶段，每阶段有五轮。每轮投掷所有玩家的两颗骰子(🎲)，玩家按顺序各完成一个回合。轮到你时连续使用自己的两颗骰子，每颗骰子选择下列一项行动。公共白骰只决定新货物进入哪个货站，不是行动骰。</p>
+          <table><thead><tr><th>行动</th><th>骰点与结果</th></tr></thead><tbody>
+          <tr><td>拿板块</td><td>按骰点从编号货站 Depots 拿一块，放进自己的仓储 Storage，暂不触发效果。</td></tr>
+          <tr><td>放板块</td><td>从 Storage 选一块，放到骰点相符的领地 Estate 空格，立即触发板块效果和完成奖励。</td></tr>
+          <tr><td>卖货</td><td>按骰点卖掉 Goods 中该类的全部货物，取得分数和银币(🪙)。</td></tr>
+          <tr><td>取工人</td><td>消耗任意一颗骰子，取得两名工人(👷)。</td></tr>
+          </tbody></table>
+          <h3>骰点不合时怎么办？</h3><p>每花一名工人，可把本次行动的骰点调高或调低一点，1 与 6 相邻。例如把 6 调成 1 只需一名工人。取得工人的行动不要求骰点，知识板块还能降低调整费用。</p>
+          <h3>回合与轮的结束</h3><p>两颗骰子用完、即时奖励处理完后，仍可进行本回合尚未使用的购买，再点 End Turn。所有人完成回合后，本轮暂停供大家查看结果，全员点 Next Round 才开始下一轮。每阶段第五轮结束时先结算矿山收入，第五阶段结束则直接结算终局。</p>`,
+        en: `<h3>The shape of a game</h3><p>Play five phases, A–E, with five rounds in each. At the start of a round, everyone rolls two dice (🎲), then each player takes one turn in order. On your turn, use both of your dice, choosing one action below for each die. The public white die only sends new goods to a depot. It is not an action die.</p>
+          <table><thead><tr><th>Action</th><th>Die and result</th></tr></thead><tbody>
+          <tr><td>Take a tile</td><td>Take one tile from the numbered depot matching your die into Storage. Its effect does not trigger yet.</td></tr>
+          <tr><td>Place a tile</td><td>Move a tile from Storage to a matching-number Estate hex, then resolve its effect and any completion bonuses.</td></tr>
+          <tr><td>Sell goods</td><td>Sell all Goods of the type matching your die for points and silverlings (🪙).</td></tr>
+          <tr><td>Gain workers</td><td>Spend any die to gain two workers (👷).</td></tr>
+          </tbody></table>
+          <h3>When a die does not match</h3><p>Each worker changes the die by one step for this action. You may move up or down, with 1 next to 6. Changing 6 to 1 therefore costs one worker. Gaining workers needs no particular die value, and knowledge tiles can reduce adjustment costs.</p>
+          <h3>Ending a turn and a round</h3><p>After both dice and all immediate bonuses are resolved, you may still use your remaining purchase before choosing End Turn. Once everyone has taken a turn, review the round's results. The next round begins after everyone chooses Next Round. The fifth round of each phase pays mine income. The fifth phase ends with final scoring instead.</p>`}},
+      {id: "estate", label: {zh: "领地与建设", en: "Building"}, html: {
+        zh: `<h3>拿到仓储，再建进领地</h3><p>拿取和放置是两次行动，通常各花一颗骰子。Storage 只放三块板块，满仓时拿取或购买必须选一块旧板块丢弃。放置才会产生效果，终局仍在仓储里的板块不计分。</p>
+          <ol><li>在 Depots 点选板块并 Confirm，把它拿进 Storage。</li><li>再点选 Storage 中的板块，点击 Estate 上高亮的空格，然后 Confirm 建设。界面会优先保留当前骰子，只有另一颗骰子能放时会自动切换。</li></ol>
+          <details class="burgundy-help-example"><summary>查看建设示例：Storage 与 Estate 在哪里？</summary><figure><img src="/static/assets/castles_of_burgundy/help-placement.png?v=1" width="360" height="648" alt="手机建设示例：下方 Storage 选中了船只，上方 Estate 用金色边框标出了可放置的蓝色空格。" loading="lazy"><figcaption>先选下方 Storage 的船只，再点上方 Estate 中带金色边框的蓝色空格。建议中的行数从上往下数，格数在该行从左往右数。</figcaption></figure></details>
+          <p>每次放置必须同时满足：</p><ul><li>选一个与板块底色对应的空格。</li><li>空格邻接至少一块已建板块。</li><li>骰点与格子数字相符，或能支付工人调整费用。</li><li>同一城市不能重复同一种建筑，知识 1 例外。</li></ul><p>板块被禁用时，提示会说明缺骰子、缺工人或没有合适空格。确认处显示实际使用的骰子和费用。</p>
+          <table><thead><tr><th>底色与类型</th><th>放置后的效果</th></tr></thead><tbody>
+          <tr><td>绿色 · 城堡(🏰)</td><td>立即多做一次任意骰值的主行动，不消耗实体骰子。</td></tr>
+          <tr><td>蓝色 · 船只(⛵)</td><td>推进船序并从货站取货，详见货物章节。</td></tr>
+          <tr><td>灰色 · 矿山(⛏️)</td><td>此后每阶段末取得一枚银币(🪙)，包括本阶段。</td></tr>
+          <tr><td>黄色 · 知识(📜)</td><td>取得持续能力或终局计分条件，详见知识表。</td></tr>
+          <tr><td>棕色 · 城市(🏘️)</td><td>触发该建筑的即时效果，详见建筑奖励。</td></tr>
+          <tr><td>浅绿 · 牧场(🐑)</td><td>得分等于新板块上的动物数，加上同牧场已有同类动物总数。牛(🐄)、羊(🐑)、猪(🐖)、鸡(🐔)分开算。</td></tr>
+          </tbody></table><p>相连的同色格子组成一个区域。牧场里原有三只羊，再放两只羊，本次得五分。填满区域后还会另得完成奖励，见计分表。</p>`,
+        en: `<h3>First into storage, then onto the estate</h3><p>Taking and placing are separate actions, normally costing one die each. Storage holds three tiles. Taking or buying while full requires discarding one old tile. Effects trigger only when a tile is placed. Tiles left in Storage score nothing at game end.</p>
+          <ol><li>Select a tile in Depots and Confirm to take it into Storage.</li><li>Select it in Storage, choose a highlighted Estate hex, and Confirm to build. The current die is kept if legal. If only the other die works, the interface switches to it.</li></ol>
+          <details class="burgundy-help-example"><summary>Placement example: where are Storage and Estate?</summary><figure><img src="/static/assets/castles_of_burgundy/help-placement.png?v=1" width="360" height="648" alt="Mobile placement example: a ship is selected in Storage below the Estate, with a gold outline on a legal blue hex above." loading="lazy"><figcaption>Select the ship in Storage below, then a gold-outlined blue hex in the Estate above. Count rows from top to bottom and spaces from left to right within that row.</figcaption></figure></details>
+          <p>Every placement must satisfy all of these conditions:</p><ul><li>Use an empty hex matching the tile colour.</li><li>Touch at least one built tile.</li><li>Match the hex number, after any paid worker adjustment.</li><li>Do not repeat a building within one city unless you own knowledge 1.</li></ul><p>Unavailable tiles explain missing dice, workers or suitable spaces. The confirmation shows the actual die and cost.</p>
+          <table><thead><tr><th>Colour and type</th><th>Effect when placed</th></tr></thead><tbody>
+          <tr><td>Green · Castle (🏰)</td><td>Immediately take one extra main action with any die value, without spending a physical die.</td></tr>
+          <tr><td>Blue · Ship (⛵)</td><td>Advance on the ship track and collect depot goods, as explained under Goods.</td></tr>
+          <tr><td>Grey · Mine (⛏️)</td><td>Gain one silverling (🪙) at each remaining phase end, including this phase.</td></tr>
+          <tr><td>Yellow · Knowledge (📜)</td><td>Gain an ongoing ability or an end-game scoring condition. See the knowledge reference.</td></tr>
+          <tr><td>Brown · City (🏘️)</td><td>Resolve the building's immediate effect. See Building bonuses.</td></tr>
+          <tr><td>Light green · Pasture (🐑)</td><td>Score the new tile's animals plus all matching animals already in the same pasture. Cows (🐄), sheep (🐑), pigs (🐖) and chickens (🐔) score separately.</td></tr>
+          </tbody></table><p>Connected hexes of the same colour form a region. Adding two sheep to a pasture that already has three sheep scores five points. Finishing a region also earns the separate completion bonus in Scoring.</p>`}},
+      {id: "tiles", label: {zh: "建筑奖励", en: "Bonuses"}, html: {
+        zh: `<p>棕色城市格可以容纳下列八种建筑，同一城市内每种最多一座，知识 1 例外。放下建筑后立即获得奖励。</p>
+          <table><thead><tr><th>建筑</th><th>即时奖励</th></tr></thead><tbody>
+          <tr><td>仓库(🏚️)</td><td>免费出售一种货物，照常取得售货收益。</td></tr>
+          <tr><td>木工坊(🪚)</td><td>从任意编号货站免费拿一块建筑。</td></tr>
+          <tr><td>教堂(⛪)</td><td>从任意编号货站免费拿一块城堡、矿山或知识。</td></tr>
+          <tr><td>市场(🏪)</td><td>从任意编号货站免费拿一块船只或动物。</td></tr>
+          <tr><td>市政厅(🏛️)</td><td>从仓储免费放置另一块板块，忽略骰点，其他放置限制仍适用。</td></tr>
+          <tr><td>旅馆(🏡)</td><td>取得四名工人(👷)。</td></tr>
+          <tr><td>银行(🏦)</td><td>取得两枚银币(🪙)。</td></tr>
+          <tr><td>瞭望塔(🗼)</td><td>立即取得四分(⭐)。</td></tr>
+          </tbody></table><p>免费行动不消耗骰子，也不必支付调骰工人，但拿取仍受三格仓储限制，不能从黑市免费拿。市政厅放下的板块还能触发新奖励，连锁必须逐步处理完，再继续普通骰子行动。界面给出 Skip Bonus 时，可以放弃当前奖励。</p>`,
+        en: `<p>The brown city hexes accept these eight buildings, with at most one of each in a city unless you own knowledge 1. Resolve a building's bonus as soon as you place it.</p>
+          <table><thead><tr><th>Building</th><th>Immediate bonus</th></tr></thead><tbody>
+          <tr><td>Warehouse (🏚️)</td><td>Sell one goods type for free and receive the normal sale rewards.</td></tr>
+          <tr><td>Workshop (🪚)</td><td>Take one building for free from any numbered depot.</td></tr>
+          <tr><td>Church (⛪)</td><td>Take one castle, mine or knowledge tile for free from any numbered depot.</td></tr>
+          <tr><td>Market (🏪)</td><td>Take one ship or animal tile for free from any numbered depot.</td></tr>
+          <tr><td>City Hall (🏛️)</td><td>Place another stored tile for free, ignoring its number but following all other placement rules.</td></tr>
+          <tr><td>Boarding House (🏡)</td><td>Gain four workers (👷).</td></tr>
+          <tr><td>Bank (🏦)</td><td>Gain two silverlings (🪙).</td></tr>
+          <tr><td>Watchtower (🗼)</td><td>Immediately score four points (⭐).</td></tr>
+          </tbody></table><p>Free actions spend neither dice nor adjustment workers, but taking still uses Storage space and cannot use the black depot. A City Hall placement can trigger another bonus. Resolve a chain one step at a time before normal die actions resume. Skip Bonus lets you decline a bonus when offered.</p>`}},
+      {id: "goods", label: {zh: "货物与银币", en: "Goods"}, html: {
+        zh: `<h3>船只：取货并争取顺序</h3><p>放置船只(⛵)后，从一个编号货站取货。自己最多保留三种货物，同种数量不限。货站中已持有的种类全部取走，再选择能容纳的新种类，同一选中种类不能只取一部分。知识 5 允许从两个相邻货站取货，1 与 6 也相邻。</p><p>每艘船让你在船序前进一格，同格后来者排在前面。下一轮按新船序行动，本轮已经排好的顺序不变。</p>
+          <h3>售货：整类卖掉</h3><p>货物颜色(🟫🟥🟧🟩🟦🟪)对应类型 1–6，数字才是售货所需骰点。一次卖掉所选类型的全部货物，每件得等于玩家人数的分数(⭐)，整批另得一枚银币(🪙)。例如三人局卖两件同类货物，得六分和一枚银币。知识 3、4、15、25 可增加售货相关收益，见知识表。</p>
+          <h3>购买：每回合多拿一块</h3><p>每回合可花两枚银币，从黑市 Black depot 买一块板块到 Storage，不使用骰子，但仍须另花行动建设。知识 6 也允许购买编号货站的板块，点击货站内 Buy 切换。购买可在回合内任意时刻进行，包括处理奖励时和用完骰子后，但每回合总共只有一次。</p>`,
+        en: `<h3>Ships: goods and turn order</h3><p>After placing a ship (⛵), collect goods from one numbered depot. You may hold up to three types, with no limit on the quantity of each. Take all goods of types you already hold, then choose new types that fit. For each selected type, take the whole batch. Knowledge 5 allows two adjacent depots, with 1 and 6 also adjacent.</p><p>Each ship advances you one space on the ship track. The latest arrival wins a tie. This sets next round's turn order without changing the order already set for this round.</p>
+          <h3>Sales: one whole type</h3><p>Goods colours (🟫🟥🟧🟩🟦🟪) identify types 1–6. The type number is the required die value. Sell all your goods of one type, scoring points (⭐) per tile equal to the number of players, plus one silverling (🪙) for the entire sale. In a three-player game, selling two tiles gives six points and one silverling. Knowledge 3, 4, 15 and 25 can improve sale rewards, as listed in the reference.</p>
+          <h3>Purchases: one more tile per turn</h3><p>Once per turn, pay two silverlings to buy one tile from the Black depot into Storage without a die. Building it still takes a separate action. Knowledge 6 also permits purchases from numbered depots using their Buy toggle. You may purchase at any point in your turn, including during a bonus or after both dice, but only once in total.</p>`}},
+      {id: "scoring", label: {zh: "计分", en: "Scoring"}, html: {
+        zh: `<h3>建设时立刻计分</h3><p>每填满一个同色区域，获得下列大小分，再加当前阶段奖励。两项相加，不是二选一。例如在阶段 B 填满三格区域，得 6 + 8 = 14 分。</p>
+          <table><thead><tr><th>区域格数</th><th>大小分</th></tr></thead><tbody><tr><td>1 / 2 / 3 / 4</td><td>1 / 3 / 6 / 10</td></tr><tr><td>5 / 6 / 7 / 8</td><td>15 / 21 / 28 / 36</td></tr></tbody></table>
+          <table><thead><tr><th>阶段</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><td>额外分</td><td>10</td><td>8</td><td>6</td><td>4</td><td>2</td></tr></tbody></table>
+          <p>当你填满领地中某种颜色的所有格子，还可争取整色奖励：首位完成者得玩家人数加三分，第二位得玩家人数分，之后不再发奖。动物和瞭望塔的分数另计。</p>
+          <h3>游戏结束再加分</h3><table><thead><tr><th>剩余资源或奖励</th><th>分数</th></tr></thead><tbody>
+          <tr><td>未售货物、银币(🪙)</td><td>每件货物、每枚银币各一分。</td></tr><tr><td>工人(👷)</td><td>每两名一分，向下取整。</td></tr><tr><td>知识(📜)</td><td>按 15–26 的条件额外计分，见知识表。</td></tr><tr><td>仓储板块</td><td>零分。</td></tr></tbody></table>
+          <p>总分相同时，领地空格更多者胜，再相同则最终行动顺序更靠后者胜。奖杯(🏆)标出胜者，机器人(🤖)表示自动玩家。本实现采用 2011 基础版、2–4 人和标准 1 号领地。参见<a href="https://cdn.1j1ju.com/medias/04/f5/f9-the-castles-of-burgundy-rulebook.pdf" target="_blank" rel="noopener noreferrer">原版规则</a>与<a href="https://www.yucata.de/en/Rules/CastlesOfBurgundy" target="_blank" rel="noopener noreferrer">平局勘误</a>。</p>`,
+        en: `<h3>Score while building</h3><p>Completing a colour region earns its size points below plus the current phase bonus. Add both awards. For example, a three-hex region in phase B scores 6 + 8 = 14 points.</p>
+          <table><thead><tr><th>Region size</th><th>Size points</th></tr></thead><tbody><tr><td>1 / 2 / 3 / 4</td><td>1 / 3 / 6 / 10</td></tr><tr><td>5 / 6 / 7 / 8</td><td>15 / 21 / 28 / 36</td></tr></tbody></table>
+          <table><thead><tr><th>Phase</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><td>Extra points</td><td>10</td><td>8</td><td>6</td><td>4</td><td>2</td></tr></tbody></table>
+          <p>Filling every hex of a colour across your estate also contests its colour award. The first player earns the player count plus three points, and the second earns the player count. Later players receive no colour award. Animal and Watchtower points are additional.</p>
+          <h3>Add points at game end</h3><table><thead><tr><th>Resources or bonuses</th><th>Points</th></tr></thead><tbody>
+          <tr><td>Unsold goods and silverlings (🪙)</td><td>One point per goods tile or silverling.</td></tr><tr><td>Workers (👷)</td><td>One point per pair, rounded down.</td></tr><tr><td>Knowledge (📜)</td><td>Score conditions 15–26 from the reference.</td></tr><tr><td>Stored tiles</td><td>No points.</td></tr></tbody></table>
+          <p>Ties favour more empty estate hexes, then the player later in the final turn order. A trophy (🏆) marks a winner, and a robot (🤖) marks a bot. This implementation uses the 2011 base game for 2–4 players on estate 1. See the <a href="https://cdn.1j1ju.com/medias/04/f5/f9-the-castles-of-burgundy-rulebook.pdf" target="_blank" rel="noopener noreferrer">original rules</a> and <a href="https://www.yucata.de/en/Rules/CastlesOfBurgundy" target="_blank" rel="noopener noreferrer">tie-break correction</a>.</p>`}},
+      {id: "knowledge", label: {zh: "知识表", en: "Knowledge"}, html: {zh: "", en: ""}}
     ]
   };
   const explanations = {
@@ -71,6 +143,7 @@
   });
   const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
     gameId: "castles_of_burgundy",
+    title: "💡 Hint",
     button: hintButton,
     className: "burgundy-hint-dialog",
     onOpen: () => { explain.exit(); help.close(); hideTip(); },
@@ -231,7 +304,7 @@
     const hints = window.getBurgundyHints(view, language);
     const text = (zh, en) => language === "zh" ? zh : en;
     const priorities = [text("优先考虑", "First choice"), text("其次考虑", "Next choice"), text("备选行动", "Alternative")];
-    return `<p class="burgundy-hint-summary" role="status">${esc(hints.summary)}</p>${hints.available.length ? `<p class="burgundy-hint-available"><strong>${text("现在可以", "Available now")}</strong> · ${hints.available.map(esc).join(" · ")}</p>` : ""}<ol class="burgundy-hint-list">${hints.items.map((item, index) => `<li><span class="burgundy-hint-priority">${priorities[Math.min(index, 2)]}</span><h3>${esc(item.title)}</h3><ul>${[item.reasons[0], item.cost].filter(Boolean).map(reason => `<li>${esc(reason)}</li>`).join("")}</ul></li>`).join("")}</ol>${hints.notes.map(note => `<p class="burgundy-hint-note">${esc(note)}</p>`).join("")}`;
+    return `<p class="burgundy-hint-summary" role="status">${esc(hints.summary)}</p>${hints.available.length ? `<p class="burgundy-hint-available"><strong>${text("现在可以", "Available now")}</strong> · ${hints.available.map(esc).join(" · ")}</p>` : ""}<ol class="burgundy-hint-list">${hints.items.map((item, index) => `<li><span class="burgundy-hint-priority">${index + 1} · ${priorities[Math.min(index, 2)]}</span><h3>${esc(item.title)}</h3><p class="burgundy-hint-reason">${esc(item.reason)}</p>${item.cost ? `<p class="burgundy-hint-cost">${esc(item.cost)}</p>` : ""}${item.warnings.map(warning => `<p class="burgundy-hint-warning">${esc(warning)}</p>`).join("")}</li>`).join("")}</ol>`;
   }
   hintButton.addEventListener("click", () => hintWidget.open());
   function submit(option) {
@@ -240,10 +313,14 @@
     resetSelection();
   }
   helpButton.addEventListener("click", () => {
-    explain.exit(); hideTip();
+    explain.exit(); hintWidget.close(); hideTip();
+    const knowledgeTable = language => {
+      const text = (zh, en) => language === "zh" ? zh : en;
+      const entries = Object.entries(window.getBurgundyKnowledge(language));
+      return `<p>${text("知识(📜)放进领地后生效。1–14 改变行动或收入，15–26 在终局额外加分，可以同时拥有多个奖励。", "Knowledge (📜) takes effect when placed on your estate. Tiles 1–14 change actions or income, while 15–26 add end-game points. Different bonuses can apply together.")}</p>${[[1, 14, text("能力与收入", "Abilities and income")], [15, 26, text("终局奖励", "End-game bonuses")]].map(([first, last, label]) => `<h3>${label}</h3><table><thead><tr><th>${text("板块", "Tile")}</th><th>${text("效果", "Effect")}</th></tr></thead><tbody>${entries.filter(([number]) => Number(number) >= first && Number(number) <= last).map(([number, description]) => `<tr><th scope="row">${text("知识", "Knowledge")} ${number}</th><td>${esc(description)}</td></tr>`).join("")}</tbody></table>`).join("")}`;
+    };
     helpConfig.sections.find(section => section.id === "knowledge").html = {
-      zh: knowledgeZh.map((text, index) => `<p><b>知识 ${index + 1} (📜)</b> ${text}</p>`).join(""),
-      en: Object.entries(view?.knowledge || {}).sort((left, right) => Number(left[0]) - Number(right[0])).map(([number, text]) => `<p><b>Knowledge ${number} (📜)</b> ${esc(text)}</p>`).join("")
+      zh: knowledgeTable("zh"), en: knowledgeTable("en")
     };
     help.open();
   });

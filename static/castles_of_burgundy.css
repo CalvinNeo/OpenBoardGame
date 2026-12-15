@@ -30,7 +30,7 @@
 .game-panel[data-game-theme="castles_of_burgundy"] .game-panel-title { min-width: 0; }
 .game-panel[data-game-theme="castles_of_burgundy"] .game-panel-title h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #burgundyHeaderActions { flex-shrink: 0; }
-#burgundyHintBtn { min-width: 38px; padding: 5px 7px; font-size: 12px; white-space: nowrap; }
+#burgundyHintBtn { min-width: 38px; padding: 4px 7px; font-size: 18px; white-space: nowrap; }
 .game-panel[data-game-theme="castles_of_burgundy"] .game-panel-title { flex: 1; overflow: hidden; }
 .game-panel[data-game-theme="castles_of_burgundy"] .game-panel-title h2 { flex-shrink: 1; }
 .game-panel[data-game-theme="castles_of_burgundy"] .game-reconnect-btn { flex-shrink: 0; white-space: nowrap; }
@@ -42,9 +42,28 @@
 .burgundy-hint-list > li { border-top: 1px solid #dfd4c6; padding: 10px 0; }
 .burgundy-hint-priority { font-size: 11px; font-weight: 650; color: #7f2947; }
 .burgundy-hint-dialog .burgundy-hint-list h3 { font-size: 14px; margin: 3px 0 5px; color: inherit; }
-.burgundy-hint-list ul { margin: 0; padding-left: 19px; }
-.burgundy-hint-list ul li { margin-bottom: 4px; }
-.burgundy-hint-dialog .burgundy-hint-note { font-size: 11px; color: #75676a; margin-top: 8px; }
+.burgundy-hint-list p { margin: 4px 0 0; }
+.burgundy-hint-cost { color: #75676a; font-size: 12px; }
+.burgundy-hint-warning { color: #794417; font-size: 12px; padding-left: 8px; border-left: 2px solid #b7833c; }
+dialog[data-obg-help-game="castles_of_burgundy"] { background: #f8f4ec; }
+dialog[data-obg-help-game="castles_of_burgundy"] .obg-help-body { color: #382f32; line-height: 1.7; }
+dialog[data-obg-help-game="castles_of_burgundy"] h3 { color: #7f2947; font-size: 14px; margin: 14px 0 6px; }
+dialog[data-obg-help-game="castles_of_burgundy"] h3:first-child { margin-top: 0; }
+dialog[data-obg-help-game="castles_of_burgundy"] table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+dialog[data-obg-help-game="castles_of_burgundy"] th,
+dialog[data-obg-help-game="castles_of_burgundy"] td { padding: 7px 8px; border: 1px solid #dfd4c6; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+dialog[data-obg-help-game="castles_of_burgundy"] th { background: #eee5da; font-weight: 650; }
+dialog[data-obg-help-game="castles_of_burgundy"] th:first-child:not(:last-child) { width: 29%; }
+dialog[data-obg-help-game="castles_of_burgundy"] a { color: #7f2947; }
+dialog[data-obg-help-game="castles_of_burgundy"] .obg-help-basic-row dt { color: #7f2947; }
+dialog[data-obg-help-game="castles_of_burgundy"] .obg-help-basic-row { background: #eee5da; }
+dialog[data-obg-help-game="castles_of_burgundy"] ol { padding-left: 22px; }
+dialog[data-obg-help-game="castles_of_burgundy"] li { margin: 7px 0; }
+.burgundy-help-example { margin: 12px 0; border: 1px solid #dfd4c6; border-radius: 6px; padding: 7px 9px; }
+.burgundy-help-example summary { cursor: pointer; color: #7f2947; font-weight: 650; }
+.burgundy-help-example figure { margin: 10px 0 0; }
+.burgundy-help-example img { display: block; width: 100%; max-width: 300px; height: auto; margin: auto; border-radius: 5px; }
+.burgundy-help-example figcaption { margin-top: 6px; font-size: 12px; }
 .burgundy-players { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 7px; margin-bottom: 10px; }
 #burgundyPanel .burgundy-player { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; padding: 8px 10px; text-align: left; border-top: 3px solid #d5c8bb; }
 #burgundyPanel .burgundy-player.is-turn { border-top-color: var(--burgundy-wine); }

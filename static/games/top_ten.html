@@ -1,0 +1,58 @@
+<template data-game-target="topTenConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Top Ten</div>
+  <div class="row">
+    <label for="topTenRounds">Rounds</label>
+    <select id="topTenRounds">
+      <option value="3">3 rounds</option>
+      <option value="5" selected>5 rounds</option>
+      <option value="7">7 rounds</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="topTenLanguage">Topics</label>
+    <select id="topTenLanguage">
+      <option value="zh" selected>中文题目</option>
+      <option value="en">English topics</option>
+    </select>
+  </div>
+  <p class="hint">4-9 players. The whole team wins or loses together, so keep at least one unicorn standing.</p>
+</template>
+<template data-game-target="topTenHeaderActions" data-game-mode="contents">
+  <button id="topTenHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">💡</span></button>
+  <button id="topTenHelpBtn" type="button">Help</button>
+  <button id="topTenExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="topTenPanel" data-game-mode="contents">
+  <div id="topTenLobby" class="tt-lobby" data-tt-explain="lobby">
+    <div class="tt-lobby-scale" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+    <h3>Top Ten</h3>
+    <p>One topic, one hidden scale from 1 to 10, and a captain who has to sort everyone's answer.</p>
+    <p class="tt-muted">4-9 players · Cooperative · Add players and press Start in Room Control.</p>
+  </div>
+  <div id="topTenTable" class="tt-table hidden">
+    <div class="tt-status">
+      <span id="topTenRound" class="tt-chip" data-tt-explain="round"></span>
+      <span id="topTenCaptain" class="tt-chip" data-tt-explain="captain"></span>
+      <span id="topTenTokens" class="tt-tokens" data-tt-explain="tokens"></span>
+      <span id="topTenState" role="status" aria-live="polite" data-tt-explain="status"></span>
+    </div>
+    <section id="topTenTopic" class="tt-topic" aria-label="Topic" data-tt-explain="topic"></section>
+    <section id="topTenAnswer" class="tt-answer hidden" aria-label="Your answer" data-tt-explain="answer">
+      <div id="topTenNumber" class="tt-number" data-tt-explain="number"></div>
+      <form id="topTenAnswerForm" class="tt-answer-row" autocomplete="off">
+        <label for="topTenAnswerInput">Your answer</label>
+        <input id="topTenAnswerInput" type="text" maxlength="120" placeholder="Match the intensity of your number" />
+        <button id="topTenAnswerSubmit" type="submit" class="tt-btn tt-primary" data-tt-explain="submit">Submit</button>
+      </form>
+      <p id="topTenAnswerNote" class="tt-note"></p>
+    </section>
+    <section id="topTenPlayers" class="tt-players" aria-label="Players" data-tt-explain="players"></section>
+    <section id="topTenBoard" class="tt-board" aria-label="Answers" data-tt-explain="board"></section>
+    <section id="topTenResults" class="tt-results hidden" aria-label="Round result" data-tt-explain="results"></section>
+    <details id="topTenHistoryBox" class="tt-history" data-tt-explain="history">
+      <summary>Round history</summary>
+      <ol id="topTenHistory"></ol>
+    </details>
+  </div>
+  <div id="topTenTooltip" class="tt-tooltip hidden" role="tooltip"></div>
+</template>

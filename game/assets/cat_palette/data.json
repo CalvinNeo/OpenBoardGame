@@ -1,0 +1,473 @@
+{
+  "colors": [
+    {
+      "id": "red",
+      "name_zh": "红",
+      "name_en": "Red",
+      "symbol": "♥",
+      "emoji": "🔴",
+      "hex": "#d9483b"
+    },
+    {
+      "id": "yellow",
+      "name_zh": "黄",
+      "name_en": "Yellow",
+      "symbol": "★",
+      "emoji": "🟡",
+      "hex": "#e3b21c"
+    },
+    {
+      "id": "blue",
+      "name_zh": "蓝",
+      "name_en": "Blue",
+      "symbol": "●",
+      "emoji": "🔵",
+      "hex": "#2f6fd0"
+    },
+    {
+      "id": "orange",
+      "name_zh": "橙",
+      "name_en": "Orange",
+      "symbol": "◆",
+      "emoji": "🟠",
+      "hex": "#ef8a2b"
+    },
+    {
+      "id": "green",
+      "name_zh": "绿",
+      "name_en": "Green",
+      "symbol": "▲",
+      "emoji": "🟢",
+      "hex": "#3a9a56"
+    },
+    {
+      "id": "purple",
+      "name_zh": "紫",
+      "name_en": "Purple",
+      "symbol": "■",
+      "emoji": "🟣",
+      "hex": "#8556c7"
+    }
+  ],
+  "paints": [
+    {
+      "id": "orange",
+      "name_zh": "橙颜料",
+      "name_en": "Orange paint",
+      "tier": "secondary",
+      "points": 2,
+      "symbol": "○",
+      "emoji": "🟠",
+      "hex": "#ef8a2b"
+    },
+    {
+      "id": "green",
+      "name_zh": "绿颜料",
+      "name_en": "Green paint",
+      "tier": "secondary",
+      "points": 2,
+      "symbol": "△",
+      "emoji": "🟢",
+      "hex": "#3a9a56"
+    },
+    {
+      "id": "purple",
+      "name_zh": "紫颜料",
+      "name_en": "Purple paint",
+      "tier": "secondary",
+      "points": 2,
+      "symbol": "◇",
+      "emoji": "🟣",
+      "hex": "#8556c7"
+    },
+    {
+      "id": "amber",
+      "name_zh": "琥珀颜料",
+      "name_en": "Amber paint",
+      "tier": "tertiary",
+      "points": 3,
+      "symbol": "□",
+      "emoji": "🟤",
+      "hex": "#b8762e"
+    },
+    {
+      "id": "rose",
+      "name_zh": "玫红颜料",
+      "name_en": "Rose paint",
+      "tier": "tertiary",
+      "points": 3,
+      "symbol": "☆",
+      "emoji": "🌹",
+      "hex": "#d4518f"
+    },
+    {
+      "id": "teal",
+      "name_zh": "青绿颜料",
+      "name_en": "Teal paint",
+      "tier": "tertiary",
+      "points": 3,
+      "symbol": "✚",
+      "emoji": "🧪",
+      "hex": "#2aa6a0"
+    }
+  ],
+  "mixing": {
+    "red+yellow": "orange",
+    "blue+yellow": "green",
+    "blue+red": "purple",
+    "green+orange": "amber",
+    "orange+purple": "rose",
+    "green+purple": "teal"
+  },
+  "shapes": {
+    "I1": [
+      [
+        0,
+        0
+      ]
+    ],
+    "I2": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "I3": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "L3": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "O4": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "L4": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "T4": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "S4": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "I4": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "P1": [
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "deck_recipe": {
+    "I1": 2,
+    "I2": 3,
+    "I3": 2,
+    "L3": 2,
+    "O4": 2,
+    "L4": 2,
+    "T4": 1,
+    "S4": 1,
+    "I4": 1
+  },
+  "canvas": {
+    "size": 6,
+    "frames": [
+      {
+        "id": "F1",
+        "cells": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "F2",
+        "cells": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "id": "F3",
+        "cells": [
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            2
+          ]
+        ]
+      }
+    ],
+    "icons": [
+      {
+        "cell": [
+          0,
+          4
+        ],
+        "color": "yellow"
+      },
+      {
+        "cell": [
+          1,
+          2
+        ],
+        "color": "red"
+      },
+      {
+        "cell": [
+          3,
+          1
+        ],
+        "color": "blue"
+      },
+      {
+        "cell": [
+          5,
+          4
+        ],
+        "color": "purple"
+      }
+    ],
+    "control": [
+      {
+        "cell": [
+          0,
+          5
+        ],
+        "value": 2
+      },
+      {
+        "cell": [
+          2,
+          0
+        ],
+        "value": 1
+      },
+      {
+        "cell": [
+          3,
+          5
+        ],
+        "value": 2
+      },
+      {
+        "cell": [
+          5,
+          0
+        ],
+        "value": 3
+      }
+    ]
+  },
+  "supply": {
+    "basic": {
+      "orange": 8,
+      "green": 8,
+      "purple": 8,
+      "amber": 5,
+      "rose": 5,
+      "teal": 5
+    },
+    "advanced": {
+      "orange": 5,
+      "green": 5,
+      "purple": 5,
+      "amber": 3,
+      "rose": 3,
+      "teal": 3
+    }
+  },
+  "cards": [
+    {
+      "id": "refresh",
+      "count": 4,
+      "name_zh": "换一批",
+      "name_en": "Fresh Batch",
+      "emoji": "🔄"
+    },
+    {
+      "id": "recolor",
+      "count": 4,
+      "name_zh": "调色",
+      "name_en": "Repaint",
+      "emoji": "🎨"
+    },
+    {
+      "id": "brush",
+      "count": 4,
+      "name_zh": "洗笔",
+      "name_en": "Brush Dip",
+      "emoji": "🖌️"
+    },
+    {
+      "id": "jealousy",
+      "count": 2,
+      "name_zh": "嫉妒",
+      "name_en": "Jealousy",
+      "emoji": "😼"
+    },
+    {
+      "id": "inspire",
+      "count": 3,
+      "name_zh": "灵感",
+      "name_en": "Inspiration",
+      "emoji": "💡"
+    },
+    {
+      "id": "patch",
+      "count": 3,
+      "name_zh": "补色",
+      "name_en": "Patch Up",
+      "emoji": "📷"
+    }
+  ],
+  "trophies": [
+    5,
+    3,
+    2
+  ],
+  "set_bonus": 4,
+  "photo_cost": 4,
+  "hand_limit": 4
+}

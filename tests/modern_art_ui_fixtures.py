@@ -16,14 +16,23 @@ def fixtures():
     state = make_game()
     give(state, "player0", *state["deck"][:12])
     output["long-hand"] = Game.get_public_view(state, "player0")
+    state["counts"]["krypto"] = 4
+    output["closing-offer"] = Game.get_public_view(state, "player0")
     for kind in ("open", "once", "sealed", "fixed", "double"):
         state = make_game()
         card = f"lite_metal-{kind}-0"
         give(state, "player0", card)
         Game.apply_action(state, "player0", action(state, "offer", cards=[card]))
         if kind == "fixed":
+            output["price"] = Game.get_public_view(state, "player0")
             Game.apply_action(state, "player0", action(state, "set_price", amount=10))
+        if kind == "double":
+            output["double-pass"] = Game.get_public_view(state, "player1")
+            give(state, "player1", "lite_metal-open-1")
         output[kind] = Game.get_public_view(state, "player1")
+        if kind == "double":
+            Game.apply_action(state, "player1", action(state, "add", card="lite_metal-open-1"))
+            output["double-lot"] = Game.get_public_view(state, "player0")
         if kind == "sealed":
             Game.apply_action(state, "player1", action(state, "bid", amount=10))
             Game.apply_action(state, "player2", action(state, "bid", amount=13))

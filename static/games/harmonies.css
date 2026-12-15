@@ -6,6 +6,23 @@ body:has(#harmoniesPanel:not(.hidden)) .game-panel { background:linear-gradient(
 #harmoniesPanel button:focus-visible { outline:3px solid #a67835; outline-offset:2px; }
 #harmoniesHeaderActions { flex-wrap:nowrap; gap:5px; }
 #harmoniesHeaderActions button { white-space:nowrap; }
+#harmoniesHintBtn { min-width:30px; min-height:30px; font-size:16px; }
+dialog[data-obg-help-game="harmonies"] { width:min(700px,calc(100vw - 16px)); }
+dialog[data-obg-help-game="harmonies"] .obg-help-body { line-height:1.7; }
+dialog[data-obg-help-game="harmonies"] h3 { font-size:14px; margin:16px 0 5px; }
+dialog[data-obg-help-game="harmonies"] p { margin:0 0 12px; }
+.harmonies-help-steps { padding-left:23px; margin:8px 0 14px; }
+.harmonies-help-steps li { padding-left:3px; margin:0 0 9px; }
+.harmonies-help-table { width:100%; table-layout:fixed; border-collapse:collapse; margin:10px 0 16px; font-size:13px; }
+.harmonies-help-table caption { text-align:left; font-weight:650; color:#c2d2c0; padding:0 0 6px; }
+.harmonies-help-table th,.harmonies-help-table td { text-align:left; vertical-align:top; border-bottom:1px solid #344337; padding:8px; overflow-wrap:anywhere; }
+.harmonies-help-table th:first-child { width:29%; }
+.harmonies-help-table thead { background:#24352e; color:#e0ecd9; }
+.harmonies-help-table tbody th { color:#dfd5bc; font-weight:600; }
+.harmonies-help-figure { margin:12px 0 16px; }
+.harmonies-help-figure img { display:block; width:min(100%,344px); height:auto; border:1px solid #56694f; border-radius:8px; }
+.harmonies-help-card img { width:min(100%,204px); }
+.harmonies-help-figure figcaption { margin-top:6px; font-size:12px; color:#bdc9d8; line-height:1.6; }
 .harmonies-hint-dialog { width:min(640px,calc(100vw - 16px)); max-height:calc(100dvh - 24px); padding:0; color:#e7edf3; }
 .harmonies-hint-dialog,.harmonies-hint-dialog * { box-sizing:border-box; }
 .harmonies-hint-dialog .obg-help-head { flex-wrap:nowrap; }
@@ -21,7 +38,13 @@ body:has(#harmoniesPanel:not(.hidden)) .game-panel { background:linear-gradient(
 .harmonies-hint-list li { padding:7px 0 10px 4px; border-top:1px solid #ffffff21; }
 .harmonies-hint-list li::marker { color:#d6c398; font-weight:750; }
 .harmonies-hint-list h4 { margin:0 0 5px; font-size:14px; color:#dce7d0; }
-.harmonies-hint-list p { font-size:13px; }
+.harmonies-hint-list p { font-size:13px; white-space:pre-line; }
+.harmonies-hint-list details { margin-top:8px; }
+.harmonies-hint-list summary { font-size:12px; }
+.harmonies-hint-dialog .harmonies-hint-priority { margin:0 0 5px; font-size:11px; color:#f4cc85; font-weight:650; }
+.harmonies-hint-map { display:grid; grid-template-columns:minmax(0,180px) minmax(0,1fr); align-items:center; gap:12px; margin:10px 0 0; }
+.harmonies-hint-map svg { display:block; width:100%; max-height:190px; }
+.harmonies-hint-map figcaption { font-size:11px; line-height:1.6; color:#bdc9d8; }
 .harmonies-hint-note { font-size:11px; color:#b1bbc6; }
 .game-panel[data-game-theme="harmonies"]>.panel-header { flex-wrap:nowrap; }
 .game-panel[data-game-theme="harmonies"] .game-panel-title { flex-wrap:nowrap; min-width:0; }
@@ -190,6 +213,10 @@ body:has(#harmoniesPanel:not(.hidden)) .game-panel { background:linear-gradient(
   .harmonies-placement button { padding:4px 7px; }
   .harmonies-confirm-inline { padding:3px 1px; gap:2px; }
   .harmonies-confirm-inline button { font-size:9px !important; min-height:28px; padding:4px; }
+}
+@media(max-width:560px) {
+  .harmonies-hint-map { grid-template-columns:minmax(0,1fr); gap:5px; }
+  .harmonies-hint-map svg { max-width:175px; max-height:185px; }
 }
 @media(prefers-reduced-motion:no-preference) {
   .harmonies-cell.is-chosen { animation:harmonies-breathe 1.5s ease-in-out infinite alternate; }

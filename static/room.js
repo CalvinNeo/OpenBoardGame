@@ -1702,6 +1702,7 @@ const GAME_WEIGHT = {
   emerald_skulls: 1.93,
   wriggle_roulette: 1.00,
   catan_starfarers: 2.60,
+  catan: 2.28,
   castles_of_burgundy: 2.97,
   cabo: 1.4,
   carcassonne: 1.89,
@@ -1812,6 +1813,8 @@ const GAME_WEIGHT = {
   gambler_gamble: 2.00,
   // BGG boardgame/158600 (Hanamikoji, Kota Nakayama / EmperorS4 2013), averageweight 1.6706.
   hanamikoji: 1.67,
+  // BGG boardgame/300905 (Top Ten, Aurélien Picolet / Cocktail Games 2020), averageweight 1.08.
+  top_ten: 1.08,
 };
 
 function getGameWeight(gameId) {

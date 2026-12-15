@@ -75,6 +75,11 @@
 #balatroLog { padding-left: 22px; line-height: 1.6; }
 #balatroHistory > p { margin: 6px 0; font-size: 12px; }
 .balatro-tooltip { position: fixed; z-index: 3100; max-width: min(320px, calc(100vw - 24px)); padding: 10px 12px; border: 1px solid #bcd4ba; background: #133b32; color: #fff; box-shadow: 0 6px 20px #0004; border-radius: 8px; font-size: 12px; line-height: 1.5; pointer-events: none; overflow-wrap: anywhere; }
+.balatro-help-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 10px 0; }
+.balatro-help-table th, .balatro-help-table td { text-align: left; padding: 6px; border-bottom: 1px solid #435268; overflow-wrap: anywhere; }
+.balatro-help-effects dt { font-weight: 700; color: #a8c8f5; margin-top: 12px; }
+.balatro-help-effects dd { margin: 4px 0 10px; }
+[data-obg-help-game="balatro"] .obg-help-tabs { max-height: none; }
 @media (max-width: 700px) {
   #balatroTable { padding: 0; }
   .balatro-stats { gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }

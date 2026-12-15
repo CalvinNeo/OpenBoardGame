@@ -16,56 +16,214 @@
     let tooltipTimer = null;
     let gesture = null;
     let suppressClickUntil = 0;
+    let market = {};
+    const auctionRules = {
+      open: { zh: "任何人都能加价。有人加价后，之前点过 Pass 的玩家可以重新竞价。", en: "Anyone can raise. If someone raises, players who passed can bid again." },
+      once: { zh: "从拍卖师下一位开始，每人只有一次加价或放弃的机会，拍卖师最后决定。", en: "Starting after the auctioneer, each player gets one chance to raise or pass. The auctioneer goes last." },
+      sealed: { zh: "每人提交一次暗标。等全部提交后才公布金额。拍卖师若并列最高则获胜，否则从拍卖师下一位顺时针数，先遇到的最高出价者获胜。", en: "Everyone submits one private bid and all bids are revealed together. The auctioneer wins if tied for highest. Otherwise, the first tied bidder clockwise from the auctioneer wins." },
+      fixed: { zh: "拍卖师先定价，其他人按座次决定买或放弃。若无人买，拍卖师按标价向银行买下。", en: "The auctioneer sets a price and the other players decide in order. If they all decline, the auctioneer must pay that price to the bank." },
+      double: { zh: "可配一张同艺术家的非双拍牌，第二张决定拍卖方式。若由别人补牌，补牌者主持并独得卖画收入。", en: "Pair it with a non-Double by the same artist. The second card sets the auction type. A player who adds the second painting runs the auction and keeps any proceeds." }
+    };
     const explanations = {
-      cash: { zh: "现金(💰)以千元 K 计。每人起始 100K，其他玩家看不到你的余额。最终财富等于 100K 加拍卖收入与四轮售画收入，再减去所有买画支出。未出手的手牌不计分。", en: "Cash (💰) is in thousands, K. You start with 100K and other players cannot see your balance. Final wealth is 100K plus auction receipts and four seasons of bank sales, minus purchases. Unplayed cards are worthless." },
-      market: { zh: "五列顺序也是人气同分的优先顺序，从左到右。圆点显示本轮已展示的画作数，第五幅也计入，但不拍卖并立即结束本轮。前三名增加 30／20／10K 价值，只有本轮进入前三名的艺术家才能按历轮累计价值售画。", en: "Columns break popularity ties from left to right. Dots count paintings offered this season, including the fifth, which ends the season without being sold. The top three gain 30/20/10K. Only this season's top three sell for their accumulated value." },
-      auction: { zh: "拍卖区展示实际待售的画，卡牌底部是拍卖方式。公开拍可随时加价，所有其他玩家明确让价后成交。一圈拍每人一次，拍卖师最后报价。暗拍所有人秘密提交一次。定价拍由拍卖师定价，其他人依次购买或放弃。双拍拍出同艺术家的两幅画，第二张决定方式。", en: "The lot shows the actual paintings, with auction type below each image. Open bids may be raised freely and close when everyone else declines. Once-around gives each player one chance, auctioneer last. Sealed bids are submitted privately. Fixed-price offers go around the table. Double lots pair two paintings by one artist and use the second card's auction type." },
-      galleries: { zh: "画廊内是已买到的公开藏品，色彩与形状对应艺术家。手牌张数公开，内容和现金私密。每轮结束所有藏品卖给银行，未进本轮前三的画作一文不值。玩家始终以姓名而不是座位代号显示。", en: "Galleries are public purchased paintings, grouped by artist color and symbol. Hand counts are public but cards and cash are private. All gallery paintings sell to the bank at season end, for zero if outside this season's top three. Players are identified by name." },
-      hand: { zh: "只有你能看到收藏手牌。轮到你时点选一幅，再在手牌旁确认上拍。双拍可再选一张同艺术家、非双拍的画一起上拍，也可单独上拍让其他人依次补牌。点击空白或 Cancel 取消选择，滑动浏览不选牌。", en: "Only you can see these cards. Select a painting on your turn and confirm beside the hand. A Double may be paired with your own matching non-Double, or offered alone for other players to add a card in order. Click blank space or Cancel to deselect. Scrolling does not select cards." },
-      bid: { zh: "输入以千元 K 为单位的整数。报价是总价而非追加金额，且不能超过现金。暗拍可投 0，提交后不可更改，其他人看不到金额。同价时拍卖师优先，其次按拍卖师之后的座次。定价不能超过拍卖师的现金，无人购买时拍卖师必须按此价向银行买入。", en: "Enter a whole number of thousands, K. This is a total bid, not an increment, and cannot exceed your cash. Sealed bids may be zero and cannot be changed or seen by others. Ties favor the auctioneer, then clockwise order. Fixed prices must be affordable by the auctioneer, who buys from the bank if everyone declines." },
+      cash: { zh: "现金(💰)以千元 K 计。买画或给自己的拍品定价时，都不能超过手头现金。余额在终局前不公开。", en: "Cash (💰) is shown in thousands, or K. It limits what you can bid and what price you can set. Balances stay private until the final ledger." },
+      market: { zh: "看每位艺术家本轮已上拍几幅，以及现在结算时银行会付多少。第五幅会立刻结束本轮。同样热门时，市场里靠左的艺术家排在前面。", en: "See how many paintings each artist has offered and what the bank would pay if the season ended now. A fifth painting ends the season. Ties in popularity go to the artist farther left." },
+      auction: { zh: "这里的画作作为一组成交。报价或标价是整组总价，买下后放入你的画廊。", en: "These paintings sell as one lot. Your bid or the asking price covers the entire lot, which goes into the buyer's gallery." },
+      galleries: { zh: "画廊公开显示已买入的画，每轮结算时全部卖给银行。手牌只公开张数，不公开内容。", en: "Galleries show the paintings each player has bought. The bank takes them at the end of the season. Only hand sizes, not their contents, are public." },
+      hand: { zh: "只有你能看到自己的手牌。选牌后在该行下方确认。牌上的金额是按当前人气估算的银行单价，不是竞拍起价。", en: "Only you can see your hand. Select a card and confirm just below its row. Values on these cards are current bank estimates, not starting bids." },
+      bid: { zh: "报价以现金(💰)计，单位是千元 K。填写整组总价，不是要追加的金额。", en: "Enter the lot's total price in cash (💰), in whole thousands (K), not the amount you want to add." },
       confirm: { zh: "确认将所选画作公开上拍，或把配牌加入当前双拍。选择两张时第一张必须为双拍，第二张必须同艺术家且不是双拍。第五幅一经展示立即结束本轮，不再拍卖。", en: "Confirm the selected public lot or add a companion to a Double. Two-card lots must start with a Double and end with a matching non-Double. Revealing the fifth painting immediately ends the season without an auction." },
-      pass: { zh: "放弃这次报价、购买或补牌机会。公开拍让价后仍可在有人加价时重新参与，一圈拍和定价拍则不能回头。无人报价时由拍卖师免费取得，定价拍例外，必须支付标价。", en: "Decline this bid, purchase or companion opportunity. An open-auction decline does not prevent re-entry after a raise. Once-around and fixed-price opportunities do not return. With no bids the auctioneer keeps the lot free, except fixed-price lots must be paid for." },
+      pass_open: { zh: "这次不加价。若其他人也都放弃，当前最高价成交。若有人加价，你仍可重新出价。", en: "Decline to raise. If everyone else also passes, the high bid wins. If someone raises, you can bid again." },
+      pass_once: { zh: "把报价机会让给下一位，这次拍卖不能再出价。当前最高价保持不变。", en: "Give up your only bid in this auction. The current high bid stands as play moves on." },
+      pass_fixed: { zh: "不按当前标价买。下一位可以决定是否买下，若所有人都放弃，拍卖师必须按这个价向银行买下。", en: "Decline the asking price. The next player can buy instead. If everyone declines, the auctioneer must pay the bank." },
+      pass_double: { zh: "不拿手牌补双拍，把机会让给下一位。若没人补牌，原卖家免费收下第一幅。", en: "Keep your cards and let the next player add a companion. If nobody adds one, the original seller keeps the first painting for free." },
       next: { zh: "确认你已看过这次成交或轮末结算，所有人都确认后才继续。最终轮也先展示每人的完整收支明细，全部确认后才结束游戏并允许 Play Again，不会再弹出一次确认。", en: "Confirm that you have reviewed this sale or season result. Play waits for everyone. The final season shows a complete income and spending ledger before all players confirm and Play Again becomes available. There is no extra confirmation dialog." },
       results: { zh: "结算显示本轮人气、累计单价和每人的售画收入。终局额外公开起始现金、四轮售画、拍卖收入、买画支出与最终财富。同财富并列获胜，所有玩家确认后才结束。", en: "Settlement shows popularity, accumulated per-painting prices and each player's bank income. The final ledger reveals starting cash, four season incomes, auction receipts, purchase spending and final wealth. Wealth ties share victory. Everyone confirms before the game ends." },
       play_again: { zh: "所有人确认终局结果后，才可用相同玩家开始一局全新的游戏。重新洗牌、发牌并恢复每人 100K，不保留本局财富。", en: "After everyone confirms the final ledger, start a fresh game with the same players, a reshuffled deck and 100K each. Wealth does not carry over." },
       cancel: { zh: "取消尚未提交的手牌选择，不会影响其他玩家。", en: "Cancel the unsubmitted hand selection without changing the game." }
     };
     const help = window.obgCreateHelp({
-      gameId: "modern_art", title: { zh: "现代艺术 · 经典基础版", en: "Modern Art · Classic edition" },
+      gameId: "modern_art", title: { zh: "现代艺术", en: "Modern Art" }, tabs: true,
       basic: {
-        win: { zh: "四轮结束后现金(💰)最多者获胜，同分并列。", en: "The most cash (💰) after four seasons wins, with shared ties." },
-        turn: { zh: "轮到你时选择手牌上拍，其他人按卡牌方式竞价，买下的画在本轮结束卖给银行。", en: "On your turn offer a painting from your hand, auction it using its printed format and sell purchased paintings to the bank at season end." },
-        key: { zh: "低买高卖并控制人气，任何艺术家的第五幅画一出现就结束本轮。", en: "Buy low, sell high and control popularity, because the fifth painting by any artist ends the season." }
+        win: { zh: "游戏最多进行四轮，最终现金(💰)最多的人获胜，平手则并列。", en: "After at most four seasons, the player with the most cash (💰) wins, or shares the win if tied." },
+        turn: { zh: "轮到你主持拍卖时，从手牌选画上拍，然后大家按牌上的方式竞买。", en: "When it is your turn to sell, offer a painting from your hand and run the auction shown on the card." },
+        key: { zh: "买画时给利润留空间，因为只有本轮最热门的三位艺术家能让你从银行拿到钱。", en: "Leave room for profit when you bid: the bank pays only for paintings by this season's three most popular artists." }
       },
       sections: [
-        { id: "market", label: { zh: "准备与市场", en: "Setup & market" }, html: {
-          zh: "<p>经典基础版支持 3–5 人，每人现金(💰)100K，K 表示千元。70 张画作按从左到右的艺术家顺序分别为 12、13、14、15、16 张。三人前三轮每人发 10／6／6 张，四人为 9／4／4 张，五人为 8／3／3 张。第四轮不发新牌，未用手牌保留。</p><p>第一座位开始，此后按座次轮流上拍。手牌用完的人跳过，但仍能竞价。任何艺术家的第五幅画一出现，立即结束本轮，这幅画不拍卖但计入人气。人气相同从左到右优先，前三名获得 30／20／10K 价值。只有本轮前三名的画按历轮累计价值卖给银行，其余为零。所有画廊清空，手牌保留。下一轮从结束本轮玩家的下一位开始。</p>",
-          en: "<p>The classic base game supports 3–5 players, each starting with cash (💰) of 100K, where K means thousands. The 70 paintings are distributed 12/13/14/15/16 in left-to-right artist order. Deal 10/6/6 per player over the first three seasons with three players, 9/4/4 with four, or 8/3/3 with five. Deal nothing in season four and keep unused cards.</p><p>The first seat starts and sellers rotate clockwise. Empty-handed sellers are skipped but can still bid. Offering any artist's fifth painting ends the season immediately. That card counts for popularity but is not auctioned. Popularity ties favor the leftmost artist. The top three gain 30/20/10K. Only the current top three sell for their cumulative historical value, everyone else for zero. Clear galleries but keep hands. The next season starts after the player who ended this one.</p>"
+        { id: "play", label: { zh: "流程", en: "Play" }, html: {
+          zh: `<p>这款游戏支持 3–5 人。每人从 100K 现金(💰)开始，K 表示千元。每轮每人发牌如下，第四轮不发新牌。</p>
+            <table class="ma-help-table"><thead><tr><th scope="col">人数</th><th scope="col">第 1 轮</th><th scope="col">第 2 轮</th><th scope="col">第 3 轮</th></tr></thead><tbody><tr><th scope="row">3</th><td>10</td><td>6</td><td>6</td></tr><tr><th scope="row">4</th><td>9</td><td>4</td><td>4</td></tr><tr><th scope="row">5</th><td>8</td><td>3</td><td>3</td></tr></tbody></table>
+            <h3>一次拍卖怎么进行？</h3><ol>
+            <li><strong>上拍：</strong>首位玩家先主持，之后顺时针轮流。轮到你时，从 Your hand 选画，点所选行下面的 Offer lot。没有手牌的人跳过主持，但仍能买画。</li>
+            <li><strong>竞买：</strong>在 Auction 按画上写的拍卖方式出价或放弃。填写整组拍品的总价，须为整数，不能借钱出价。</li>
+            <li><strong>成交：</strong>买到的画进入公开画廊，不能再拿出来上拍。大家看完成交结果并点 Continue 后，从拍卖师的下一位开始。</li></ol>
+            <p>未上拍的手牌和余额在游戏中是私密的，其他人只能看到你的手牌张数和画廊里的藏品。</p>`,
+          en: `<p>In a 3–5 player game, everyone starts with 100K in cash (💰). K means thousands. Deal this many cards per player, with no new cards in season four.</p>
+            <table class="ma-help-table"><thead><tr><th scope="col">Players</th><th scope="col">Season 1</th><th scope="col">Season 2</th><th scope="col">Season 3</th></tr></thead><tbody><tr><th scope="row">3</th><td>10</td><td>6</td><td>6</td></tr><tr><th scope="row">4</th><td>9</td><td>4</td><td>4</td></tr><tr><th scope="row">5</th><td>8</td><td>3</td><td>3</td></tr></tbody></table>
+            <h3>How a sale works</h3><ol>
+            <li><strong>Offer:</strong> Start with the first seat and take turns clockwise. On your turn choose a card in Your hand and press Offer lot below its row. Players out of cards skip selling but can still buy.</li>
+            <li><strong>Bid:</strong> Use the controls in Auction to bid or pass as the card allows. Enter the whole price for the lot in integer K. You cannot borrow cash to bid.</li>
+            <li><strong>Collect:</strong> The purchased paintings go into the buyer's public gallery and cannot be auctioned again. After everyone reviews the sale and presses Continue, the player after the auctioneer takes the next turn.</li></ol>
+            <p>Your balance and unplayed cards are private during play. Your hand size and the paintings in your gallery are public.</p>`
         } },
-        { id: "auctions", label: { zh: "五种拍卖", en: "Five auctions" }, html: {
-          zh: "<p><b>公开拍 Open：</b>所有人包括拍卖师均可随时加价。其他玩家明确让价后成交，让价不阻止之后加价。</p><p><b>一圈拍 Once around：</b>从拍卖师下一位开始，每人一次高于当前价的报价或放弃机会，拍卖师最后行动。</p><p><b>暗拍 Sealed：</b>所有人秘密提交整数，允许 0，最后同时揭晓。同价拍卖师优先，然后顺时针。提交不可更改。</p><p><b>定价拍 Fixed price：</b>拍卖师定一个自己付得起的价格，其他人依次买或放弃，无人买则拍卖师向银行付此价买下。</p><p><b>双拍 Double：</b>两幅同艺术家作品合售，第二幅不可为双拍，并决定拍卖方式。可自己出两张，或单出双拍，让后续玩家依次补一张。补牌者主持拍卖、获得全部拍卖收入，并在成交后由其下一位继续，不与原卖家平分。无人补牌，原卖家免费取得双拍。拍卖师自己买下整组时向银行付款。若双拍中途出现第五幅，已展示的牌不拍卖，未展示的配牌仍在手中。</p>",
-          en: "<p><b>Open:</b> Anyone including the auctioneer can raise at any time. The lot closes after everyone else explicitly declines. Declining does not prevent a later raise.</p><p><b>Once around:</b> Starting after the auctioneer, everyone gets one raise above the current high bid or passes. The auctioneer acts last.</p><p><b>Sealed:</b> Everyone submits a private whole-number bid, including zero, and bids reveal together. Ties favor the auctioneer, then clockwise order. Submissions cannot change.</p><p><b>Fixed price:</b> The auctioneer sets an affordable price. Other players buy or decline in order. If all decline, the auctioneer pays the bank and keeps it.</p><p><b>Double:</b> Sell two paintings by one artist using the non-Double companion's format. Supply both yourself or offer the Double alone for others to add a companion in order. The contributor conducts the auction, receives all proceeds and play resumes after them. Proceeds are not split with the first seller. Without a companion the original seller keeps it free. An auctioneer buying their own lot pays the bank. If a fifth painting interrupts a Double, offered cards are not sold and any unoffered companion stays in hand.</p>"
+        { id: "auctions", label: { zh: "拍卖", en: "Auctions" }, html: {
+          zh: `<p>看画作下方的拍卖方式。除定价拍外，拍卖师也能出价。</p><ul>
+            <li><strong>公开拍（Open）：</strong>人人都能随时加到比当前最高价更高。最高出价者以外的人全部点 Pass 才成交。有人加价时，之前放弃的人可以重新出价。</li>
+            <li><strong>一圈拍（Once around）：</strong>从拍卖师下一位开始，依次加价或放弃，每人仅有一次机会。拍卖师最后行动，最高价成交。</li>
+            <li><strong>暗拍（Sealed）：</strong>每人秘密提交一次报价，可以报 0K，提交后不能改。等所有人提交后，同时揭晓，最高价成交。拍卖师若并列最高则获胜，否则从拍卖师下一位顺时针数，先遇到的最高出价者获胜。</li>
+            <li><strong>定价拍（Fixed price）：</strong>拍卖师设一个自己付得起的价格，其他人依次决定是否按这个价买下。若都放弃，拍卖师必须按标价向银行买下。</li></ul>
+            <h3>钱付给谁？</h3><p>买家付给拍卖师。如果拍卖师自己买下，钱付给银行。公开拍或一圈拍无人出价时，拍卖师免费收下画。</p>`,
+          en: `<p>The auction type is printed below each painting. The auctioneer can bid, except in a fixed-price sale.</p><ul>
+            <li><strong>Open:</strong> Anyone can raise the highest bid at any time. The auction ends once everyone except the leader passes. A raise lets players who passed bid again.</li>
+            <li><strong>Once around:</strong> Starting after the auctioneer, each player gets one chance to raise or pass. The auctioneer goes last, and the highest bid wins.</li>
+            <li><strong>Sealed:</strong> Each player bids once in private and may bid 0K. Bids are final and revealed together. The highest bid wins. If the auctioneer ties for highest, they win. Otherwise, the first tied bidder clockwise from the auctioneer wins.</li>
+            <li><strong>Fixed price:</strong> The auctioneer sets a price they can afford. The others get a chance in order to buy at that price. If all decline, the auctioneer must pay that price to the bank and keep the lot.</li></ul>
+            <h3>Who gets paid?</h3><p>The buyer pays the auctioneer. When the auctioneer buys their own lot, they pay the bank instead. If nobody bids in an open or once-around auction, the auctioneer keeps the lot for free.</p>`
         } },
-        { id: "settlement", label: { zh: "资金与结算", en: "Money & results" }, html: {
-          zh: `<p>${explanations.cash.zh}</p><p>普通拍卖由赢家付给卖家，卖家自己买则付给银行，无人竞价时免费取得。定价拍规则另计。现金不能为负，禁止借贷。手牌与现金不向旁观者公开，暗标金额只在揭晓后公开。</p><p>如果所有玩家在一轮内出完手牌，则游戏提前结束。最后展示的画计入人气，但不拍卖，也不作为藏品售卖，按当前人气完成最后一次结算。</p><p>${explanations.next.zh}</p><p>画廊(🎨)展示公开收藏。圆形(●)、菱形(◆)、三角(▲)、方形(■)和星形(✦)依次代表五位艺术家。手牌(🃏)为私密未上拍的画，锁(🔒)表示他人私密余额。画作使用原创程序图形，不使用商业画作素材。</p>`,
-          en: `<p>${explanations.cash.en}</p><p>Normally the buyer pays the seller. Sellers buying their own lot pay the bank, or keep it free if nobody bids. Fixed-price rules are the exception. No debt is allowed. Hands and cash are hidden from spectators and sealed amounts reveal only after all submissions.</p><p>If every player runs out of cards during a season, the game ends early. The final offered painting counts for popularity but is not auctioned or sold to the bank. Settle the final season using current popularity.</p><p>${explanations.next.en}</p><p>Galleries (🎨) contain public collections. Circle (●), diamond (◆), triangle (▲), square (■) and star (✦) identify the five artists in order. Hand (🃏) means private unoffered paintings and lock (🔒) marks another player's private cash. Artwork is original procedural graphics, not commercial assets.</p>`
+        { id: "double", label: { zh: "双拍", en: "Double" }, html: {
+          zh: `<p>双拍（Double）把同一位艺术家的两幅画当作一组卖。第二张必须不是双拍，它决定整组的拍卖方式。</p><ul>
+            <li><strong>自己配牌：</strong>先点选双拍，再选一张符合条件的画，然后点 Offer lot。两幅一起上拍，由你主持。</li>
+            <li><strong>请别人补牌：</strong>也可以只上拍双拍。其他玩家顺时针轮流，可以从手牌选一幅符合条件的画，再点 Add painting，也可以点 Pass。补牌者主持拍卖并独得卖画收入，若自己买下则照常付给银行。拍卖结束后从补牌者的下一位继续。</li>
+            <li><strong>无人补牌：</strong>最初上拍的人免费收下第一幅画。</li></ul>
+            <p>如果双拍中的任一幅成了该艺术家本轮的第五幅，就立刻结算。已展示的两张或一张都不成交，来不及展示的配牌留在手里。</p>`,
+          en: `<p>A Double sells two paintings by one artist as a single lot. Its companion cannot be another Double, and the companion sets the auction type.</p><ul>
+            <li><strong>Pair your own cards:</strong> Select the Double first, then a matching companion, and press Offer lot. You auction both together.</li>
+            <li><strong>Invite a companion:</strong> Offer the Double alone and give the others a turn in clockwise order. They can choose a matching card from their hand and press Add painting, or press Pass. The contributor runs the auction and keeps all proceeds if someone else buys. If they buy it themselves, they pay the bank as usual. The next turn starts after the contributor.</li>
+            <li><strong>No companion:</strong> If everyone passes, the original seller keeps the first painting for free.</li></ul>
+            <p>If either painting is that artist's fifth of the season, settle immediately. Neither revealed painting is sold, and a companion that was not revealed stays in hand.</p>`
+        } },
+        { id: "settlement", label: { zh: "结算", en: "Scoring" }, html: {
+          zh: `<h3>什么时候结算？</h3><p>任一艺术家的第五幅画一展示，本轮立刻结束。收官的拍品不成交，但已展示的每幅画都计入人气。如果所有人手牌都用完，就这样做最后一次结算，不再拍最后一组。</p>
+            <h3>银行怎么收画？</h3><ol><li>按本轮上拍张数排人气，同数时按市场从左到右的顺序：Lite Metal（●）、Yoko（◆）、Christin P.（▲）、Karl Gitter（■）、Krypto（✦）。</li><li>上过拍的艺术家中，前三位分别给自己的累计价值加 30K、20K、10K。</li><li>把画廊里的画全部卖给银行。只有本轮进前三的艺术家按累计价值付钱，其他画一律卖 0K。市场和手牌上的估值是按当前排名算的单幅价格。</li></ol>
+            <p class="ma-help-example"><strong>举例：</strong>如果 Yoko（◆）此前累计 10K，这轮又排第二，每幅就卖 30K，画廊里的两幅合计得 60K。如果这轮没进前三，这两幅都卖 0K。</p>
+            <h3>结算之后</h3><p>画廊清空，未上拍的手牌保留。如果还有下一轮，所有人点 Next Round 后，从结束本轮的玩家下一位开始。</p><p>终局时，最终现金(💰)等于起始 100K 加上银行收画与拍卖收入，再减去所有买画支出。未上拍的手牌不计分。所有人点 Confirm results 后才可重开。</p>`,
+          en: `<h3>When does the season end?</h3><p>As soon as any artist's fifth painting is revealed, the season ends. The closing lot is not auctioned, but every revealed painting counts toward popularity. If all hands run out, settle the final season the same way without auctioning the closing lot.</p>
+            <h3>What does the bank pay?</h3><ol><li>Rank artists by how many paintings they offered this season. Ties follow the left-to-right market order: Lite Metal (●), Yoko (◆), Christin P. (▲), Karl Gitter (■), Krypto (✦).</li><li>Among artists shown this season, add 30K, 20K and 10K to the lifetime values of first, second and third place.</li><li>Sell every gallery painting to the bank. The bank pays the artist's lifetime value only if they placed in the top three this season. Other paintings fetch nothing. The estimate shown in the market and on each hand card uses the current ranking.</li></ol>
+            <p class="ma-help-example"><strong>Example:</strong> If Yoko (◆) had earned 10K in earlier seasons and comes second this time, each painting sells for 30K, so two pay 60K. Outside the top three this season, those same two paintings pay nothing.</p>
+            <h3>After settlement</h3><p>Clear galleries but keep unplayed cards. If another season remains, everyone presses Next Round, and play starts with the player clockwise from the one who ended the season.</p><p>The final cash (💰) balance is 100K plus bank sales and auction receipts, minus purchases. Unplayed cards are worth nothing. Everyone must press Confirm results before a new game can begin.</p>`
         } }
       ]
     });
     const explain = window.obgCreateExplain({
       gameId: "modern_art", root: () => document, attribute: "data-ma-explain", explanations: explanations,
-      bypass: ["#modernArtHelpBtn", "#modernArtExplainBtn", ".obg-help-dialog"],
+      bypass: ["#modernArtHintBtn", "#modernArtHelpBtn", "#modernArtExplainBtn", ".obg-help-dialog"],
       onChange: active => byId("ExplainBtn").setAttribute("aria-pressed", String(active))
     });
     const name = playerId => view?.players.find(player => player.player_id === playerId)?.name || "Spectator";
     const artist = artistId => view.artists.find(entry => entry.id === artistId);
     const allowed = action => !pending && view?.legal_actions.includes(action);
+    const isSettled = () => view.phase === "round_end" || view.game_over;
+    const isCompanion = (cardId, firstId) => {
+      const card = view.card_catalog[cardId];
+      return card.artist === view.card_catalog[firstId].artist && card.kind !== "double";
+    };
+    const canSelect = cardId => allowed("offer") || (allowed("add") && isCompanion(cardId, view.auction.cards[0]));
+    const hint = window.obgCreateHint({
+      gameId: "modern_art", button: byId("HintBtn"), title: "Hint", render: renderHint,
+      onOpen: () => { hideTip(); help.close(); explain.exit(); }
+    });
+
+    function projectMarket(counts) {
+      const rank = [...view.artists].sort((first, second) => counts[second.id] - counts[first.id]);
+      return Object.fromEntries(rank.map((painter, index) => {
+        const history = view.values[painter.id].reduce((total, value) => total + value, 0);
+        const bonus = counts[painter.id] > 0 ? [30, 20, 10][index] || 0 : 0;
+        return [painter.id, { count: counts[painter.id], value: bonus ? history + bonus : 0 }];
+      }));
+    }
+
+    function lotValue() {
+      return view.auction.cards.reduce((total, cardId) => total + market[view.card_catalog[cardId].artist].value, 0);
+    }
+
+    function closesSeason(artistId, count) {
+      return view.counts[artistId] + count >= 5 || view.players.every(player => player.player_id === view.you
+        ? player.hand_count === count : player.hand_count === 0);
+    }
+
+    function offerHint() {
+      const own = view.players.findIndex(player => player.player_id === view.you);
+      const pick = view.hand.map(cardId => {
+        const card = view.card_catalog[cardId];
+        const count = view.counts[card.artist] + 1;
+        const closes = closesSeason(card.artist, 1);
+        const projected = projectMarket({ ...view.counts, [card.artist]: count });
+        const gains = view.players.map(player => player.gallery.reduce((total, holdingId) => {
+          const holding = view.card_catalog[holdingId].artist;
+          return total + projected[holding].value - (closes ? 0 : market[holding].value);
+        }, 0));
+        const advantage = gains[own] - Math.max(...gains.filter((_, index) => index !== own));
+        const value = projected[card.artist].value;
+        const score = closes ? advantage : value + advantage - (card.kind === "double" ? 10 : 0);
+        return { card, count, closes, value, score };
+      }).sort((first, second) => second.score - first.score)[0];
+      const painter = artist(pick.card.artist);
+      return { ...pick, label: `${painter.name} (${painter.symbol}) · ${kinds[pick.card.kind]}` };
+    }
+
+    function renderHint(language) {
+      const text = (zh, en) => esc(language === "zh" ? zh : en);
+      const show = (zh, en) => `<p>${text(zh, en)}</p>`;
+      const viewer = view?.players.find(player => player.player_id === view.you);
+      if (!view) return show("开局后，这里会根据你的手牌和市场给建议。", "Start the game to get advice based on your hand and the market.");
+      if (!viewer) return show("你正在观战，没有要做的决定。", "You are watching. There is no decision to make.");
+      if (pending) return show("等服务器确认刚才的操作。", "Wait for your last move to be confirmed.");
+      if (view.game_over) return show("看看终局账目，比较大家从卖画赚了多少。", "Compare the bank and auction income in the final ledger.");
+      if (allowed("next_round")) {
+        if (view.phase === "auction_end") return show(`看完 ${view.auction.paid}K 的成交结果，再点 Continue。`, `Review the ${view.auction.paid}K sale, then press Continue.`);
+        if (view.final_results.length) return show("核对终局的收入和支出，再点 Confirm results。", "Check the final receipts and spending, then press Confirm results.");
+        return show("看完本轮的银行收入，再点 Next Round。", "Review your bank proceeds, then press Next Round.");
+      }
+      if (allowed("offer")) {
+        const pick = offerHint();
+        if (pick.closes) return show(`可以用 ${pick.label} 结束本轮。它不会成交，先看当前藏品的结算价值。`, `Consider closing the season with ${pick.label}. It will not sell, so check the value of the paintings already in the galleries.`);
+        if (pick.card.kind === "double") return show(`可以先选 ${pick.label}。手里若有同艺术家的普通拍卖牌，可以配成一组自己主持。`, `Consider selecting ${pick.label}. If you have a matching non-Double, pair them to run the sale yourself.`);
+        return show(`可以先上拍 ${pick.label}。这会把该艺术家的本轮张数推到 ${pick.count}，按新排名估值为每幅 ${pick.value}K。`, `Consider offering ${pick.label}. It brings that artist to ${pick.count} this season and ${pick.value}K per painting at the resulting ranking.`);
+      }
+      if (view.phase === "double" && allowed("pass")) {
+        if (!allowed("add")) return show("点 Pass。你没有可加入这次双拍的画。", "Pass. You have no matching painting to add to this Double.");
+        const first = view.card_catalog[view.auction.cards[0]];
+        const nextCount = view.counts[first.artist] + 1;
+        if (closesSeason(first.artist, 1)) return show("如果此时结算对你有利，可以补牌结束本轮。否则点 Pass，别替对手锁定收益。", "Consider adding only if settling now helps you. Otherwise pass rather than locking in your rivals' proceeds.");
+        const painter = artist(first.artist);
+        const value = projectMarket({ ...view.counts, [first.artist]: nextCount })[first.artist].value;
+        return show(`可以补一幅 ${painter.name} (${painter.symbol})。两幅合计暂估 ${2 * value}K，你会主持这次拍卖。`, `Consider adding a ${painter.name} (${painter.symbol}). The pair would currently be worth ${2 * value}K at the bank, and you would run the auction.`);
+      }
+      if (allowed("set_price")) {
+        const value = lotValue();
+        const price = Math.min(view.cash, Math.floor(value / 2));
+        return show(`可以从 ${price}K 定价。整组当前估值 ${value}K，若无人买，你得付自己定的价格。`, `Consider asking ${price}K. The lot is currently worth ${value}K at the bank, and you must pay your own asking price if nobody buys.`);
+      }
+      if (allowed("bid") || allowed("buy") || allowed("pass")) {
+        const value = lotValue();
+        const bidLimit = Math.min(view.cash, Math.floor(value * (view.auction.auctioneer === view.you ? 0.4 : 0.7)));
+        const cost = view.phase === "fixed" ? view.auction.price : view.auction.high_bid + 1;
+        if (view.phase === "sealed") {
+          return bidLimit > 0
+            ? show(`暗拍可以考虑报 ${bidLimit}K 或更低。整组暂估 ${value}K，给自己留点利润。`, `Consider a sealed bid of ${bidLimit}K or less. The lot is currently worth ${value}K, so leave room for profit.`)
+            : view.cash === 0 ? show("报 0K。你没有可用现金。", "Bid 0K. You have no cash to bid with.")
+            : show("可以报 0K。按现在的排名，这组画还不值得花钱抢。", "Consider bidding 0K. On the current ranking this lot is not worth paying to chase.");
+        }
+        if (cost > view.cash && allowed("pass")) return show(`点 Pass。需要 ${cost}K，你只有 ${view.cash}K。`, `Pass. This costs ${cost}K and you only have ${view.cash}K.`);
+        if ((allowed("buy") || allowed("bid")) && cost <= bidLimit) {
+          return view.phase === "fixed"
+            ? show(`可优先考虑以 ${cost}K 买入。当前银行估值是 ${value}K，但后面的人气还会变。`, `Consider buying at ${cost}K. The current bank estimate is ${value}K, but popularity can still change.`)
+            : show(`可以先报 ${cost}K。整组暂估 ${value}K，让别人先决定要不要再加。`, `Consider bidding ${cost}K. The lot is currently worth ${value}K, so let someone else make the next raise.`);
+        }
+        return allowed("pass")
+          ? show(`优先考虑 Pass。整组暂估 ${value}K，出到 ${cost}K 会压缩利润。`, `Consider passing. The lot is currently worth ${value}K and paying ${cost}K leaves less room for profit.`)
+          : show(`先别加价。整组暂估 ${value}K，当前价格不值得追。`, `Hold off on raising. The lot is currently worth ${value}K and the price is not worth chasing.`);
+      }
+      if (view.phase === "sealed" && view.your_bid != null) return show(`你的 ${view.your_bid}K 暗标已锁定，等其他人提交。`, `Your ${view.your_bid}K bid is locked. Wait for the other bids.`);
+      if (view.next_ready.includes(view.you)) return show("你已经确认，等其他人看完结果。", "You have confirmed. Wait for the other players to finish reviewing.");
+      return view.current_turn
+        ? show(`先等 ${name(view.current_turn)} 行动。`, `Wait for ${name(view.current_turn)} to act.`)
+        : show("先等其他玩家完成拍卖。", "Wait for the other players to finish the auction.");
+    }
 
     function describe(node, key, passive = false) {
       node.setAttribute("data-ma-explain", key);
       if (passive) {
         node.dataset.maTip = key;
-        node.title = typeof explanations[key] === "string" ? explanations[key] : explanations[key].en;
         node.tabIndex = 0;
       }
       return node;
@@ -89,10 +247,12 @@
     function paintingExplanation(cardId) {
       const card = view.card_catalog[cardId];
       const painter = artist(card.artist);
+      const { count, value } = market[card.artist];
       const key = `painting-${cardId}`;
+      const nameAndMark = `${painter.name} (${painter.symbol})`;
       explanations[key] = {
-        zh: `${painter.name} 的画作。拍卖方式为 ${kinds[card.kind]}，当前人气 ${view.counts[card.artist]}。${explanations.auction.zh}`,
-        en: `${painter.name}. Auction: ${kinds[card.kind]}. Popularity this season: ${view.counts[card.artist]}. ${explanations.auction.en}`
+        zh: `${nameAndMark}。${isSettled() ? "这是没上拍的手牌，不参与结算。" : `本轮已展示 ${count} 幅，按当前排名每幅暂估 ${value}K。`}${kinds[card.kind]}：${auctionRules[card.kind].zh}`,
+        en: `${nameAndMark}. ${isSettled() ? "This unplayed card did not sell to the bank." : `${count} shown this season, at ${value}K per painting if settled now.`} ${kinds[card.kind]}: ${auctionRules[card.kind].en}`
       };
       return key;
     }
@@ -102,17 +262,24 @@
       const painter = artist(card.artist);
       const node = document.createElement(interactive ? "button" : "div");
       node.className = `ma-painting${selection.includes(cardId) ? " ma-selected" : ""}`;
-      node.innerHTML = `${artwork(cardId)}<span class="ma-painting-name">${esc(painter.symbol)} ${esc(painter.name)}</span><span class="ma-painting-kind">${esc(kinds[card.kind])}</span>`;
-      describe(node, paintingExplanation(cardId), !interactive);
+      node.innerHTML = `${artwork(cardId)}<span class="ma-painting-name">${esc(painter.symbol)} ${esc(painter.name)}</span><span class="ma-painting-kind">${esc(kinds[card.kind])}</span><strong class="ma-painting-value"></strong>`;
       if (interactive) {
         node.type = "button";
         node.dataset.maCard = cardId;
-        node.setAttribute("aria-pressed", String(selection.includes(cardId)));
-        node.setAttribute("aria-label", `${painter.name}, ${kinds[card.kind]}`);
-        node.disabled = !allowed("offer") && !allowed("add");
         node.addEventListener("click", () => selectCard(cardId));
-      }
+        describe(node, `painting-${cardId}`);
+      } else describe(node, paintingExplanation(cardId), true);
+      updatePaintingValue(node, cardId);
       return node;
+    }
+
+    function updatePaintingValue(node, cardId) {
+      const card = view.card_catalog[cardId];
+      const value = market[card.artist].value;
+      const badge = node.querySelector(".ma-painting-value");
+      badge.hidden = isSettled();
+      badge.textContent = badge.hidden ? "" : `${value}K`;
+      node.setAttribute("aria-label", `${artist(card.artist).name}, ${kinds[card.kind]}${badge.hidden ? "" : `, estimated bank value ${value}K`}`);
     }
 
     function button(label, action, key, fields = {}) {
@@ -135,18 +302,21 @@
     }
 
     function selectCard(cardId) {
-      if (Date.now() < suppressClickUntil || (!allowed("offer") && !allowed("add"))) return;
+      if (Date.now() < suppressClickUntil || !canSelect(cardId) || explain.isActive()) return;
       if (selection.includes(cardId)) selection = [];
-      else if (allowed("add")) {
-        const first = view.card_catalog[view.auction.cards[0]];
-        const card = view.card_catalog[cardId];
-        if (card.artist !== first.artist || card.kind === "double") return;
-        selection = [cardId];
-      } else if (selection.length === 1 && view.card_catalog[selection[0]].kind === "double"
-                 && view.card_catalog[cardId].artist === view.card_catalog[selection[0]].artist
-                 && view.card_catalog[cardId].kind !== "double") selection.push(cardId);
+      else if (allowed("offer") && selection.length === 1 && view.card_catalog[selection[0]].kind === "double"
+               && isCompanion(cardId, selection[0])) selection.push(cardId);
       else selection = [cardId];
       renderHand();
+      explain.refresh();
+    }
+
+    function cancelSelection(restoreFocus = false) {
+      if (!selection.length) return;
+      const cardId = selection.at(-1);
+      selection = [];
+      renderHand();
+      if (restoreFocus) byId("Hand").querySelector(`[data-ma-card="${CSS.escape(cardId)}"]`)?.focus({ preventScroll: true });
       explain.refresh();
     }
 
@@ -164,21 +334,35 @@
         cards = view.hand.map(cardId => painting(cardId, true));
         hand.replaceChildren(...cards, controls);
       }
+      const doubleId = selection.length === 1 && view.card_catalog[selection[0]].kind === "double" ? selection[0] : null;
       for (const card of cards) {
-        paintingExplanation(card.dataset.maCard);
-        const selected = selection.includes(card.dataset.maCard);
+        const cardId = card.dataset.maCard;
+        paintingExplanation(cardId);
+        updatePaintingValue(card, cardId);
+        const selected = selection.includes(cardId);
         card.classList.toggle("ma-selected", selected);
+        card.classList.toggle("ma-companion", Boolean(doubleId && isCompanion(cardId, doubleId)));
         card.setAttribute("aria-pressed", String(selected));
-        card.disabled = !allowed("offer") && !allowed("add");
+        card.disabled = !canSelect(cardId);
       }
-      byId("HandCount").textContent = `${view.hand.length} private paintings`;
+      byId("HandSection").classList.toggle("hidden", view.cash === null);
+      byId("HandCount").textContent = `${view.hand.length} ${view.hand.length === 1 ? "painting" : "paintings"} · Private`;
+      const note = byId("HandNote");
+      note.textContent = view.final_results.length ? "Unplayed paintings do not count toward your total."
+        : !view.hand.length ? "No paintings left in hand."
+        : view.phase === "double" && allowed("add") ? "Choose a matching painting to add."
+        : allowed("offer") ? "Choose a painting to auction." : "";
       controls.replaceChildren();
       controls.classList.toggle("hidden", !selection.length);
       if (selection.length) {
         const label = document.createElement("span");
-        label.textContent = `${selection.length} selected${view.card_catalog[selection[0]].kind === "double" && selection.length === 1 ? " · Add a companion, or offer alone" : ""}`;
-        const confirm = button(allowed("add") ? "Add painting" : "Offer lot", allowed("add") ? "add" : "offer", "confirm",
-          allowed("add") ? { card: selection[0] } : { cards: [...selection] });
+        const add = view.phase === "double";
+        let detail = "";
+        if (closesSeason(view.card_catalog[selection[0]].artist, selection.length)) detail = " · Ends the season without a sale";
+        else if (doubleId) detail = cards.some(card => card.classList.contains("ma-companion")) ? " · Pair a marked card or offer alone" : " · Offer alone to invite a companion";
+        label.textContent = `${selection.length} selected${detail}`;
+        const confirm = button(add ? "Add painting" : "Offer lot", add ? "add" : "offer", "confirm",
+          add ? { card: selection[0] } : { cards: [...selection] });
         confirm.id = "modernArtConfirmBtn";
         confirm.classList.add("ma-primary");
         const cancel = document.createElement("button");
@@ -186,7 +370,7 @@
         cancel.type = "button";
         cancel.textContent = "Cancel";
         describe(cancel, "cancel");
-        cancel.addEventListener("click", () => { selection = []; renderHand(); explain.refresh(); });
+        cancel.addEventListener("click", () => cancelSelection(true));
         controls.append(label, confirm, cancel);
         const columns = getComputedStyle(hand).gridTemplateColumns.split(" ").length;
         const selectedIndex = view.hand.indexOf(selection[selection.length - 1]);
@@ -198,19 +382,23 @@
     }
 
     function renderMarket() {
-      const rank = [...view.artists].sort((first, second) => view.counts[second.id] - view.counts[first.id] || view.artists.indexOf(first) - view.artists.indexOf(second));
+      byId("MarketCaption").textContent = isSettled() ? "Offered · Bank value per painting" : "Offered · Est. value per painting";
       byId("Market").replaceChildren(...view.artists.map(painter => {
         const node = document.createElement("div");
-        node.className = "ma-artist";
+        const { count, value } = market[painter.id];
+        const canClose = count === 4 && !isSettled();
+        node.className = `ma-artist${canClose ? " ma-closing" : ""}`;
         node.style.setProperty("--artist", painter.color);
-        const bonuses = view.values[painter.id];
-        const position = rank.indexOf(painter);
-        const settled = view.phase === "round_end" || view.game_over;
-        const currentBonus = position < 3 && view.counts[painter.id] ? [30, 20, 10][position] : 0;
-        const currentValue = settled ? view.round_summary?.values[painter.id] || 0 : currentBonus ? bonuses.reduce((total, value) => total + value, 0) + currentBonus : 0;
-        node.innerHTML = `<span class="ma-artist-name">${esc(painter.symbol)} ${esc(painter.name)}</span><div class="ma-popularity">${Array.from({ length: 5 }, (_, index) => `<span class="${index < view.counts[painter.id] ? "ma-filled" : ""}"></span>`).join("")}</div><div class="ma-value-history">${Array.from({ length: 4 }, (_, index) => `<span>${bonuses[index] ?? "·"}</span>`).join("")}</div><strong class="ma-artist-value">${currentValue}K ${settled ? "" : "est."}</strong>`;
+        const history = view.values[painter.id];
+        node.innerHTML = `<span class="ma-artist-name"><span class="ma-artist-mark">${esc(painter.symbol)}</span> ${esc(painter.name)}</span><div class="ma-market-stat"><span>${count}/5</span><strong>${value}K</strong></div><div class="ma-popularity" aria-hidden="true">${Array.from({ length: 5 }, (_, index) => `<span class="${index < count ? "ma-filled" : ""}"></span>`).join("")}</div>`;
         const key = `artist-${painter.id}`;
-        explanations[key] = { zh: `${painter.name}，当前 ${view.counts[painter.id]} 幅，${settled ? "结算" : "预计"}单价 ${currentValue}K。${explanations.market.zh}`, en: `${painter.name}, ${view.counts[painter.id]} paintings, ${settled ? "settled" : "projected"} value ${currentValue}K. ${explanations.market.en}` };
+        const nameAndMark = `${painter.name} (${painter.symbol})`;
+        const earned = history.map(bonus => `${bonus}K`).join(" / ");
+        node.setAttribute("aria-label", `${nameAndMark}, ${count} offered, ${value}K per painting`);
+        explanations[key] = {
+          zh: `${nameAndMark} 本轮已展示 ${count} 幅，单幅${isSettled() ? "结算" : "暂估"} ${value}K。${earned ? `各已结算轮加值：${earned}。` : "尚无历史加值。"}${canClose ? "下一幅会结束本轮。" : ""}`,
+          en: `${nameAndMark} has ${count} paintings shown at ${value}K each ${isSettled() ? "at settlement" : "if settled now"}. ${earned ? `Bonuses from settled seasons: ${earned}.` : "No earlier bonuses yet."}${canClose ? " The next painting ends the season." : ""}`
+        };
         return describe(node, key, true);
       }));
     }
@@ -219,75 +407,96 @@
       byId("Players").replaceChildren(...view.players.map((player, index) => {
         const node = document.createElement("div");
         node.className = `ma-player${player.player_id === view.you ? " ma-you" : ""}`;
-        const ready = view.next_ready.includes(player.player_id) ? " · Ready" : "";
-        const submitted = view.auction?.submitted?.includes(player.player_id) ? " · Submitted" : "";
-        const holdings = view.artists.map(painter => {
-          const count = player.gallery.filter(cardId => view.card_catalog[cardId].artist === painter.id).length;
-          return count ? `<span class="ma-gallery-count" style="--artist:${painter.color}">${esc(painter.symbol)} ${count}</span>` : "";
-        }).join("");
-        node.innerHTML = `<div class="ma-player-top"><span class="ma-player-name">${["●", "◆", "▲", "■", "✦"][index]} ${esc(player.name)}${player.player_id === view.you ? " · You" : ""}</span><span class="ma-player-meta">${player.hand_count} cards${ready}${submitted}</span></div><div class="ma-player-gallery">${holdings || '<span class="ma-muted">No paintings yet</span>'}</div>`;
+        const status = view.next_ready.includes(player.player_id) ? "Reviewed"
+          : view.phase === "sealed" && view.auction.submitted.includes(player.player_id) ? "Bid sealed"
+          : !view.game_over && view.current_turn === player.player_id ? "To act" : "";
+        const holdings = view.artists.map(painter => ({ painter, count: player.gallery.filter(cardId => view.card_catalog[cardId].artist === painter.id).length })).filter(entry => entry.count);
+        const chips = holdings.map(({ painter, count }) => `<span class="ma-gallery-count" aria-label="${esc(painter.name)}: ${count}" style="--artist:${painter.color}">${esc(painter.symbol)} ${count}</span>`).join("");
+        node.style.setProperty("--collector", ["#efca8b", "#8ac6da", "#e9a4a0", "#a9cfaa", "#c2aaf1"][index]);
+        node.innerHTML = `<div class="ma-player-top"><span class="ma-player-name">${esc(player.name)}${player.player_id === view.you ? " · You" : ""}</span><span class="ma-player-meta">${player.hand_count} in hand</span></div><div class="ma-player-gallery">${chips || '<span class="ma-muted">No paintings</span>'}${status ? `<span class="ma-player-status">${status}</span>` : ""}</div>`;
         const key = `gallery-${player.player_id}`;
-        explanations[key] = { zh: `${player.name}，${player.hand_count} 张手牌，画廊 ${player.gallery.length} 幅。${explanations.galleries.zh}`, en: `${player.name}, ${player.hand_count} cards in hand and ${player.gallery.length} paintings. ${explanations.galleries.en}` };
+        const collection = holdings.map(({ painter, count }) => `${painter.name} (${painter.symbol}) × ${count}`).join(", ");
+        explanations[key] = {
+          zh: `${player.name} 有 ${player.hand_count} 张手牌。${collection ? `已买下 ${collection}。` : "还没有买画。"}${explanations.galleries.zh}`,
+          en: `${player.name} has ${player.hand_count} cards in hand. ${collection ? `Their gallery holds ${collection}.` : "They have not bought any paintings."} ${explanations.galleries.en}`
+        };
         return describe(node, key, true);
       }));
     }
 
     function renderAuction() {
       const auction = view.auction;
-      const reviewed = ["auction_end", "round_end", "game_over"].includes(view.phase);
-      byId("AuctionKind").textContent = auction ? kinds[auction.kind] || "Double" : "";
-      byId("Lot").replaceChildren();
-      if (auction) byId("Lot").append(...auction.cards.map(cardId => painting(cardId)));
-      else {
-        const empty = document.createElement("div");
-        empty.className = "ma-empty-lot";
-        empty.textContent = allowed("offer") ? "Choose the next masterpiece." : "A new masterpiece is on its way.";
-        byId("Lot").append(empty);
-      }
+      const active = Boolean(auction && !isSettled());
+      byId("Auction").classList.toggle("hidden", !active);
+      const lot = byId("Lot");
+      const revealed = byId("RevealedBids");
+      const actions = byId("AuctionButtons");
+      lot.replaceChildren();
+      revealed.replaceChildren();
+      actions.replaceChildren();
+      if (!active) return;
+      const sold = view.phase === "auction_end";
+      byId("AuctionKind").textContent = sold ? `${kinds[auction.kind]} · Sale complete`
+        : view.phase === "double" ? "Double · Awaiting companion" : `${kinds[auction.kind]} · Lot est. ${lotValue()}K`;
+      lot.append(...auction.cards.map(cardId => painting(cardId)));
       let text = "";
-      if (auction && view.phase === "auction_end") {
-        text = `${name(auction.buyer)} acquired the lot for ${auction.paid}K.`;
-        if (auction.owners.length === 2) text += ` All proceeds ${auction.paid}K ${auction.auctioneer === auction.buyer ? "to the bank" : `to ${name(auction.auctioneer)}`}.`;
-        text += " Review before continuing.";
-      }
-      else if (auction && view.phase === "double") text = `${name(auction.origin)} offers a Double. ${name(view.current_turn)} may add a matching painting.`;
-      else if (auction && view.phase === "price") text = `${name(auction.auctioneer)} sets the price.`;
-      else if (auction && view.phase === "fixed") text = `${name(auction.auctioneer)} asks ${auction.price}K · ${name(view.current_turn)} has first refusal.`;
-      else if (auction && view.phase === "sealed") text = `${name(auction.auctioneer)} conducts a sealed auction. ${auction.submitted.length}/${view.players.length} bids submitted.${view.your_bid !== null && view.your_bid !== undefined ? ` Your locked bid: ${view.your_bid}K.` : ""}`;
-      else if (auction && !reviewed) text = `${name(auction.auctioneer)} conducts the auction · High bid ${auction.high_bid}K by ${name(auction.high_bidder)}.${auction.passed?.length ? ` Declined: ${auction.passed.map(name).join(", ")}.` : ""}`;
-      else if (view.phase === "offer") text = `${name(view.current_turn)} is choosing a painting.`;
-      else if (reviewed) text = view.final_results.length ? "Final ledger · review the results below." : "Season closed · review the results below.";
+      if (sold) {
+        text = `${name(auction.buyer)} bought the lot for ${auction.paid}K.`;
+        if (auction.paid) text += ` Paid to ${auction.auctioneer === auction.buyer ? "the bank" : name(auction.auctioneer)}.`;
+      } else if (view.phase === "double") text = `${name(auction.origin)} offered a Double. ${name(view.current_turn)} may add a matching painting.`;
+      else if (view.phase === "price") text = `${name(auction.auctioneer)} sets the asking price.`;
+      else if (view.phase === "fixed") text = `${name(auction.auctioneer)} asks ${auction.price}K. ${name(view.current_turn)} may buy or pass.`;
+      else if (view.phase === "sealed") text = `${auction.submitted.length} of ${view.players.length} bids sealed.${view.your_bid != null ? ` Your bid: ${view.your_bid}K.` : ` Auctioneer: ${name(auction.auctioneer)}.`}`;
+      else text = `${auction.high_bid ? `High bid: ${auction.high_bid}K by ${name(auction.high_bidder)}.` : `No bids yet. ${name(auction.auctioneer)} is selling.`}${auction.passed.length ? ` Passed: ${auction.passed.map(name).join(", ")}.` : ""}`;
       byId("AuctionInfo").textContent = text;
-      if (auction?.kind === "sealed" && view.phase === "auction_end") {
-        const revealed = document.createElement("div");
-        revealed.className = "ma-revealed-bids";
+      if (auction.kind === "sealed" && sold) {
         view.players.forEach(player => {
           const bid = document.createElement("span");
           bid.className = player.player_id === view.you ? "ma-you" : "";
           bid.textContent = `${player.name}${player.player_id === view.you ? " · You" : ""}: ${auction.bids[player.player_id]}K`;
           revealed.append(bid);
         });
-        byId("AuctionInfo").append(revealed);
       }
-      const canBid = allowed("bid");
-      const canPrice = allowed("set_price");
-      byId("BidForm").classList.toggle("hidden", !canBid && !canPrice);
-      const minimum = canPrice || view.phase === "sealed" ? 0 : (auction?.high_bid || 0) + 1;
-      byId("Amount").min = String(minimum);
-      byId("Amount").max = String(view.cash ?? 0);
-      const current = Number(byId("Amount").value);
-      if (!byId("Amount").value || current < minimum || current > view.cash) byId("Amount").value = String(Math.min(view.cash ?? minimum, minimum));
-      byId("BidBtn").textContent = canPrice ? "Set price" : view.phase === "sealed" ? "Seal bid" : "Raise bid";
-      byId("BidBtn").disabled = !canBid && !canPrice;
-      byId("AuctionButtons").replaceChildren();
-      if (view.legal_actions.includes("buy")) byId("AuctionButtons").append(button(`Buy · ${auction.price}K`, "buy", "bid"));
-      if (view.legal_actions.includes("pass")) byId("AuctionButtons").append(button("Pass", "pass", "pass"));
-      if (view.legal_actions.includes("next_round")) {
-        const next = button(view.phase === "auction_end" ? "Continue" : view.final_results.length ? "Confirm results" : "Next Round", "next_round", "next");
-        next.id = "modernArtNextBtn";
-        next.classList.add("ma-primary");
-        byId("AuctionButtons").append(next);
+      const pricing = view.legal_actions.includes("set_price");
+      const bidding = view.legal_actions.includes("bid");
+      byId("BidForm").classList.toggle("hidden", !bidding && !pricing);
+      const amount = byId("Amount");
+      if (bidding || pricing) {
+        const minimum = pricing || view.phase === "sealed" ? 0 : auction.high_bid + 1;
+        amount.min = String(minimum);
+        amount.max = String(view.cash);
+        amount.disabled = pending;
+        if (!amount.value || Number(amount.value) < minimum || Number(amount.value) > view.cash) amount.value = String(minimum);
       }
+      byId("BidBtn").textContent = pricing ? "Set price" : view.phase === "sealed" ? "Seal bid" : auction.high_bid ? "Raise bid" : "Bid";
+      byId("BidBtn").disabled = pending || (!bidding && !pricing);
+      const type = auction.kind;
+      if (auctionRules[type]) {
+        explanations.bid_action = {
+          zh: `${explanations.bid.zh}${auctionRules[type].zh}`,
+          en: `${explanations.bid.en} ${auctionRules[type].en}`
+        };
+      }
+      describe(amount, "bid_action");
+      describe(byId("BidBtn"), "bid_action");
+      if (view.legal_actions.includes("buy")) {
+        explanations.buy = {
+          zh: `支付 ${auction.price}K 买下整组，放入你的画廊。按目前排名，银行暂估整组 ${lotValue()}K，但最终以结算时排名为准。`,
+          en: `Pay ${auction.price}K to add the whole lot to your gallery. The bank estimate is ${lotValue()}K right now, but the payout depends on the final ranking.`
+        };
+        const buy = button(`Buy · ${auction.price}K`, "buy", "buy");
+        buy.classList.add("ma-primary");
+        actions.append(buy);
+      }
+      if (view.legal_actions.includes("pass")) actions.append(button("Pass", "pass", `pass_${view.phase}`));
+      if (sold && view.legal_actions.includes("next_round")) actions.append(nextButton("Continue"));
+    }
+
+    function nextButton(label) {
+      const next = button(label, "next_round", "next");
+      next.id = "modernArtNextBtn";
+      next.classList.add("ma-primary");
+      return next;
     }
 
     function renderResults() {
@@ -298,17 +507,37 @@
       if (!summary) return;
       const heading = document.createElement("h3");
       heading.className = "ma-caption";
-      heading.textContent = view.final_results.length ? "Final ledger · all amounts in K" : `Season ${view.round} · bank sales`;
+      const final = view.final_results.length > 0;
+      heading.textContent = final ? "Final ledger" : `Season ${view.round} · Bank sales`;
       result.append(heading);
-      const rows = view.final_results.length ? view.final_results : summary.rows;
+      if (view.auction?.cards.length) {
+        const last = view.card_catalog[view.auction.cards.at(-1)];
+        const painter = artist(last.artist);
+        const closing = document.createElement("p");
+        closing.className = "ma-context";
+        closing.textContent = summary.counts[last.artist] === 5 ? `${painter.name} (${painter.symbol}) reached five. The closing lot is not sold.` : "All players ran out of cards. The closing lot is not sold.";
+        result.append(closing);
+      }
+      const rows = final ? [...view.final_results].sort((first, second) => second.total - first.total) : summary.rows;
       rows.forEach(row => {
         const node = document.createElement("div");
         node.className = `ma-result-row${row.player_id === view.you ? " ma-you" : ""}`;
-        node.innerHTML = view.final_results.length
-          ? `<strong>${esc(name(row.player_id))}${view.winner.includes(row.player_id) ? " · Winner" : ""} · ${row.total}K</strong><br>Start ${row.initial} + bank ${row.income} + auctions ${row.sales} − purchases ${row.spent}<br><span class="ma-muted">Seasons: ${row.round_income.join(" / ")}K</span>`
-          : `<strong>${esc(name(row.player_id))} · +${row.income}K</strong><br><span class="ma-muted">${row.cards.length} paintings sold${row.cards.length ? ` · ${view.artists.map(painter => { const count = row.cards.filter(cardId => view.card_catalog[cardId].artist === painter.id).length; return count ? `${painter.name} ${count} × ${summary.values[painter.id]}K` : ""; }).filter(Boolean).join(", ")}` : ""}</span>`;
+        const label = `${esc(name(row.player_id))}${row.player_id === view.you ? " · You" : ""}${view.winner.includes(row.player_id) ? " · Winner" : ""}`;
+        const payout = final ? `${row.total}K` : `+${row.income}K`;
+        const details = final ? `<div class="ma-ledger"><span>Start <b>${row.initial}K</b></span><span>Bank <b>+${row.income}K</b></span><span>Auctions <b>+${row.sales}K</b></span><span>Purchases <b>−${row.spent}K</b></span></div><span class="ma-muted">Bank by season: ${row.round_income.map(income => `${income}K`).join(" / ")}</span>`
+          : `<span class="ma-muted">${row.cards.length ? view.artists.map(painter => {
+            const count = row.cards.filter(cardId => view.card_catalog[cardId].artist === painter.id).length;
+            return count ? `${esc(painter.name)}: ${count} × ${summary.values[painter.id]}K` : "";
+          }).filter(Boolean).join(" · ") : "No paintings to sell"}</span>`;
+        node.innerHTML = `<div class="ma-result-total"><strong>${label}</strong><strong>${payout}</strong></div>${details}`;
         result.append(node);
       });
+      if (view.legal_actions.includes("next_round")) {
+        const actions = document.createElement("div");
+        actions.className = "ma-buttons ma-result-actions";
+        actions.append(nextButton(final ? "Confirm results" : "Next Round"));
+        result.append(actions);
+      }
       if (view.game_over && view.players.some(player => player.player_id === view.you)) {
         const again = document.createElement("button");
         again.type = "button";
@@ -335,19 +564,34 @@
       byId("Table").classList.remove("hidden");
       byId("Season").textContent = `SEASON ${view.round} / 4`;
       byId("Cash").textContent = view.cash === null ? "Spectator" : `💰 ${view.cash}K`;
-      describe(byId("Cash"), "cash", true);
-      byId("Status").textContent = view.game_over ? "Game over" : pending ? "Sending…" : view.legal_actions.length ? "Your decision" : view.next_ready.includes(view.you) ? "Confirmed · waiting for the table" : view.phase === "sealed" && view.auction?.submitted.includes(view.you) ? "Bid sealed · waiting for the table" : view.current_turn ? `Waiting for ${name(view.current_turn)}` : "Waiting for the table";
+      if (view.cash !== null) describe(byId("Cash"), "cash", true);
+      else {
+        byId("Cash").removeAttribute("data-ma-tip");
+        byId("Cash").removeAttribute("data-ma-explain");
+        byId("Cash").removeAttribute("tabindex");
+      }
+      const status = byId("Status");
+      status.classList.toggle("ma-active", !pending && view.legal_actions.length > 0);
+      status.textContent = view.game_over ? "Game over" : pending ? "Sending…"
+        : allowed("offer") ? "Your turn to sell" : allowed("next_round") ? "Your review"
+        : view.legal_actions.length ? "Your decision" : view.next_ready.includes(view.you) ? "Reviewed · Waiting for others"
+        : view.phase === "sealed" && view.your_bid != null ? "Bid sealed · Waiting for others"
+        : view.current_turn ? `Waiting for ${name(view.current_turn)}` : "Waiting for others";
+      market = isSettled()
+        ? Object.fromEntries(view.artists.map(painter => [painter.id, { count: view.counts[painter.id], value: view.round_summary.values[painter.id] }]))
+        : projectMarket(view.counts);
       renderMarket();
       renderPlayers();
       renderAuction();
-      renderHand();
       renderResults();
+      renderHand();
       byId("Log").replaceChildren(...view.log.slice(-70).reverse().map(entry => {
         const node = document.createElement("li");
         node.textContent = `Season ${entry.round} · ${entry.text}`;
         return node;
       }));
       explain.refresh();
+      hint.refresh();
     }
 
     function hideTip() {
@@ -355,19 +599,19 @@
       byId("Tooltip").classList.add("hidden");
     }
 
-    function showTip(node) {
-      if (explain.isActive() || help.isOpen()) return;
+    function showTip(node, transient) {
+      if (explain.isActive() || help.isOpen() || hint.isOpen()) return;
       const entry = explanations[node.dataset.maTip];
       if (!entry) return;
       hideTip();
       const tip = byId("Tooltip");
-      tip.textContent = typeof entry === "string" ? entry : entry[window.obgHelpLang?.() || "en"] || entry.en;
+      tip.textContent = entry[window.obgHelpLang()] || entry.en;
       tip.classList.remove("hidden");
       const rect = node.getBoundingClientRect();
       const bounds = tip.getBoundingClientRect();
       tip.style.left = `${Math.max(10, Math.min(innerWidth - bounds.width - 10, rect.left))}px`;
       tip.style.top = `${Math.max(10, Math.min(innerHeight - bounds.height - 10, rect.bottom + 6))}px`;
-      tooltipTimer = setTimeout(hideTip, 3000);
+      if (transient) tooltipTimer = setTimeout(hideTip, 3000);
     }
 
     function reset() {
@@ -377,6 +621,7 @@
       pending = false;
       clearTimeout(pendingTimer);
       help.close();
+      hint.close();
       explain.exit();
       hideTip();
       byId("Lobby").classList.remove("hidden");
@@ -397,10 +642,11 @@
     }
 
     function syncRoom(room) {
-      if (!room || room.game_type !== "modern_art" || room.status === "lobby") reset();
+      if (!room || room.game_type !== "modern_art" || room.status === "lobby" || (activeRoom && room.room_id !== activeRoom)) reset();
     }
 
-    byId("HelpBtn").addEventListener("click", () => { hideTip(); explain.exit(); help.open(); });
+    byId("HelpBtn").addEventListener("click", () => { hideTip(); explain.exit(); hint.close(); help.open(); });
+    byId("HintBtn").addEventListener("click", () => hint.open());
     byId("ExplainBtn").addEventListener("click", () => { hideTip(); explain.toggle(); });
     byId("BidForm").addEventListener("submit", event => {
       event.preventDefault();
@@ -408,28 +654,44 @@
       const amount = Number(byId("Amount").value);
       if (byId("Amount").value.trim() && Number.isSafeInteger(amount) && amount >= 0) send(allowed("set_price") ? "set_price" : "bid", { amount });
     });
-    panel.addEventListener("pointerdown", event => { gesture = { x: event.clientX, y: event.clientY, moved: false }; });
-    panel.addEventListener("pointermove", event => {
-      if (gesture && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 8) { gesture.moved = true; suppressClickUntil = Date.now() + 400; }
+    panel.addEventListener("pointerdown", event => {
+      if (gesture) return;
+      suppressClickUntil = 0;
+      gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
     });
-    window.addEventListener("pointerup", () => { if (gesture?.moved) suppressClickUntil = Date.now() + 400; gesture = null; });
-    window.addEventListener("pointercancel", () => { gesture = null; suppressClickUntil = Date.now() + 400; });
+    window.addEventListener("pointermove", event => {
+      if (gesture?.id === event.pointerId && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 8) gesture.moved = true;
+    });
+    for (const type of ["pointerup", "pointercancel"]) window.addEventListener(type, event => {
+      if (gesture?.id !== event.pointerId) return;
+      if (gesture.moved || type === "pointercancel") suppressClickUntil = Date.now() + 400;
+      gesture = null;
+    });
     panel.addEventListener("click", event => {
-      if (Date.now() < suppressClickUntil) return;
+      if (Date.now() >= suppressClickUntil) return;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+    panel.addEventListener("click", event => {
       const passive = event.target.closest("[data-ma-tip]");
-      if (passive && !event.target.closest("button,input,select")) { showTip(passive); return; }
-      if (event.target.closest("button,input,select,summary,.ma-selection")) return;
-      if (selection.length) { selection = []; renderHand(); explain.refresh(); }
+      if (passive && !event.target.closest("button,input,select")) { showTip(passive, true); return; }
+      if (!event.target.closest("button,input,select,label,summary,.ma-selection")) cancelSelection();
     });
-    panel.addEventListener("pointerover", event => { if (event.pointerType === "mouse") { const node = event.target.closest("[data-ma-tip]"); if (node) showTip(node); } });
-    panel.addEventListener("pointerout", event => { if (event.pointerType === "mouse") hideTip(); });
+    panel.addEventListener("pointerover", event => {
+      const node = event.target.closest("[data-ma-tip]");
+      if (event.pointerType === "mouse" && node && !node.contains(event.relatedTarget)) showTip(node, false);
+    });
+    panel.addEventListener("pointerout", event => {
+      const node = event.target.closest("[data-ma-tip]");
+      if (event.pointerType === "mouse" && node && !node.contains(event.relatedTarget)) hideTip();
+    });
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape") { hideTip(); selection = []; if (view) { renderHand(); explain.refresh(); } }
+      if (event.key === "Escape" && !event.defaultPrevented) { hideTip(); cancelSelection(true); }
     });
     window.addEventListener("scroll", hideTip, true);
     window.addEventListener("resize", () => {
       hideTip();
-      if (view) { renderHand(); explain.refresh(); }
+      if (selection.length) { renderHand(); explain.refresh(); }
     });
     socket.on("room:state", syncRoom);
     socket.on("system:error", () => { if (pending) { pending = false; clearTimeout(pendingTimer); render(); } });

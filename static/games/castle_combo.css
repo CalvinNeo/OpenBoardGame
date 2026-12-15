@@ -10,6 +10,7 @@
 #castleComboPanel *, #castleComboPanel *::before, #castleComboPanel *::after { box-sizing: border-box; }
 #castleComboHeaderActions { flex-wrap: nowrap; gap: 5px; }
 #castleComboHeaderActions button { white-space: nowrap; }
+#castleComboHintBtn { width: 36px; min-height: 36px; padding: 0; font-size: 17px; line-height: 1; }
 #castleComboPanel button { font-family: inherit; }
 #castleComboPanel button:focus-visible { outline: 3px solid #367f76; outline-offset: 2px; }
 .cc-lobby { padding: 48px 8px; text-align: center; }
@@ -134,16 +135,38 @@ button.cc-card { cursor: pointer; }
 .cc-score-row strong { white-space: nowrap; }
 .cc-waiting { margin: 0 0 10px; line-height: 1.6; color: #67735e; }
 .cc-tooltip { position: fixed; z-index: 99999; max-width: min(320px,calc(100vw - 20px)); padding: 9px 11px; background: #233e35f5; color: #fffcee; border-radius: 7px; box-shadow: 0 4px 18px #17291e2b; pointer-events: none; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
-.obg-hint-dialog .obg-help-body { font-size: 13px; line-height: 1.55; }
-.obg-hint-dialog .obg-help-body > p { margin: 0 0 10px; }
-.cc-hint-list { display: grid; gap: 12px; padding: 0; margin: 0 0 12px; list-style: none; counter-reset: cc-hint-rank; }
-.cc-hint-item { min-width: 0; padding-top: 10px; border-top: 1px solid #d4cfbb; }
-.cc-hint-item::before { counter-increment: cc-hint-rank; content: counter(cc-hint-rank); display: inline-flex; align-items: center; justify-content: center; width: 23px; height: 23px; margin-right: 6px; border-radius: 50%; background: #e4e8d8; font-size: 12px; font-weight: 800; }
-.cc-hint-item:first-child::before { background: #35594a; color: #fffdf1; }
-.cc-hint-item strong { font-size: 13px; }
-.cc-hint-item p { margin: 5px 0 0; color: #586b57; }
-.cc-hint-note { color: #7c755f; font-size: 11px; }
-.obg-hint-dialog .obg-help-body button { min-height: 34px; padding: 6px 10px; }
+[data-obg-help-game="castle_combo"] .obg-help-section li + li { margin-top: 8px; }
+.cc-help-example { max-width: 340px; margin: 8px 0 10px; padding: 8px; border: 1px solid #3e4a59; border-radius: 8px; background: #1a2434; }
+.cc-help-example figcaption { margin-top: 7px; color: #bdcce0; font-size: 12px; line-height: 1.5; }
+.cc-help-markets, .cc-help-grid { display: grid; gap: 4px; color: #334c45; font-size: 12px; font-weight: 600; }
+.cc-help-markets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cc-help-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cc-help-markets span, .cc-help-grid span { display: grid; place-items: center; min-height: 25px; padding: 2px 4px; border-radius: 3px; background: #efeddf; text-align: center; }
+.cc-help-markets .cc-help-active, .cc-help-grid .cc-help-active { background: #406a57; color: #fffdf1; }
+.cc-help-grid .cc-help-spot { background: #f5ddac; outline: 1px solid #a8732e; outline-offset: -2px; }
+.cc-help-market-line, .cc-help-frame { margin: 4px 0; font-size: 11px; color: #d1dfda; }
+.cc-help-frame { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+.cc-help-score { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 8px 0 12px; font-size: 13px; }
+.cc-help-score th, .cc-help-score td { padding: 5px 6px; border-bottom: 1px solid #39475b; text-align: left; vertical-align: top; }
+.cc-help-score thead { background: #1e2d44; }
+.cc-help-score tr > :last-child { text-align: right; }
+.cc-help-score thead th:last-child { width: 4.8em; }
+.cc-help-score tbody th { font-weight: 600; }
+[data-obg-hint-game="castle_combo"] .obg-help-body { font-size: 13px; line-height: 1.55; }
+[data-obg-hint-game="castle_combo"] .obg-help-body > p { margin: 0 0 8px; }
+[data-obg-hint-game="castle_combo"] .obg-help-body > p:last-child { margin-bottom: 0; }
+.cc-hint-summary { color: #d1dfec; }
+.cc-hint-list { display: grid; gap: 6px; padding: 0; margin: 0 0 8px; list-style: none; counter-reset: cc-hint-rank; }
+.cc-hint-item { min-width: 0; padding: 7px 8px; }
+.cc-hint-list .cc-hint-item { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; border-bottom: 1px solid #2f3a4d; }
+.cc-hint-list .cc-hint-item:first-child { border: 1px solid #557b69; border-radius: 8px; background: #203531; }
+.cc-hint-list .cc-hint-item::before { counter-increment: cc-hint-rank; content: counter(cc-hint-rank); display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #2d3d53; font-size: 12px; font-weight: 700; }
+.cc-hint-list .cc-hint-item:first-child::before { background: #42735b; color: #fff; }
+.cc-hint-first { display: inline-block; margin-inline-end: 6px; color: #c0e5cc; font-size: 11px; font-weight: 700; }
+.cc-hint-item p { margin: 3px 0 0; color: #bdcce0; }
+.cc-hint-item .cc-hint-placement { color: #d9e9f4; }
+.cc-hint-other { margin: 0 0 8px; border-left: 2px solid #617589; background: #1a2434; }
+.cc-hint-note { color: #acbbcf; font-size: 12px; }
 @media (max-width: 960px) {
   .cc-layout { grid-template-columns: minmax(0,1fr); gap: 9px; }
   .cc-market-row:not(.cc-market-visible) { display: none; }
@@ -162,6 +185,7 @@ button.cc-card { cursor: pointer; }
   .game-panel[data-game-theme="castle_combo"] .game-panel-title h2 { flex: 0 1 auto; }
   .game-panel[data-game-theme="castle_combo"] #gameReconnectBtn { flex-shrink: 0; }
   #castleComboHeaderActions { flex-shrink: 0; }
+  #castleComboHintBtn { width: 28px; min-height: 28px; font-size: 15px; }
   .cc-top { gap: 4px; padding: 4px 0 6px; font-size: 11px; }
   .cc-eyebrow { letter-spacing: .08em; font-size: 9px; }
   .cc-resources { gap: 4px; padding-bottom: 7px; }

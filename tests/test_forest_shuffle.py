@@ -197,6 +197,44 @@ class ForestShuffleGameTests(unittest.TestCase):
         self.assertEqual(len(state["clearing"]), 0)
         self.assertTrue(any(event["type"] == "forest_shuffle:clear_clearing" for event in events))
 
+    def test_end_requires_every_human_to_confirm_before_play_again(self):
+        players = [
+            {"player_id": "p1", "name": "Alice", "seat": 0},
+            {"player_id": "p2", "name": "Bob", "seat": 1, "is_bot": True},
+        ]
+        state = ForestShuffleGame.init_game({"seed": 7, "language": "zh"}, players)
+        state["game_over"] = True
+        state["winner"] = ["p1"]
+
+        view = ForestShuffleGame.get_public_view(state, "p1")
+        self.assertEqual(view["end_confirmations"], ["p2"])
+        self.assertFalse(view["can_play_again"])
+
+        events, error = ForestShuffleGame.apply_action(state, "p1", {"type": "play_again"})
+        self.assertIsNotNone(error)
+        self.assertTrue(state["game_over"])
+
+        events, error = ForestShuffleGame.apply_action(state, "p1", {"type": "confirm_end"})
+        self.assertIsNone(error)
+        self.assertTrue(ForestShuffleGame.get_public_view(state, "p1")["can_play_again"])
+
+        events, error = ForestShuffleGame.apply_action(state, "p1", {"type": "play_again"})
+        self.assertIsNone(error)
+        self.assertFalse(state["game_over"])
+        self.assertEqual(state["config"]["language"], "zh")
+        self.assertTrue(state["players"]["p2"]["is_bot"])
+        self.assertEqual(state["current_turn"], "p1")
+        self.assertEqual(state["end_confirmations"], [])
+
+    def test_game_over_still_rejects_normal_actions(self):
+        state = self._fresh_state()
+        state["game_over"] = True
+        events, error = ForestShuffleGame.apply_action(
+            state, "p1", {"type": "draw_cards", "sources": [{"zone": "deck"}]}
+        )
+        self.assertIsNotNone(error)
+        self.assertEqual(events, [])
+
 
 if __name__ == "__main__":
     unittest.main()

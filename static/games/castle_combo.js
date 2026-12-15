@@ -8,38 +8,104 @@
   const placeName = (place) => place === "castle" ? "🏰 Castle" : "🏘️ Village";
   const seatColors = ["#c38c34", "#649aab", "#b2799e", "#8b9a50", "#c97951"];
   const seatShapes = ["◆", "●", "▲", "■", "⬟"];
+  const helpMarket = (caption) => `<figure class="cc-help-example">
+    <div aria-hidden="true"><div class="cc-help-markets"><span>🏰 Castle</span><span class="cc-help-active">🏘️ Village</span></div><div class="cc-help-market-line">🏘️ Village · 📯 recruit here</div></div>
+    <figcaption>${escape(caption)}</figcaption>
+  </figure>`;
+  const helpPlacement = (caption) => `<figure class="cc-help-example">
+    <div aria-hidden="true"><div class="cc-help-frame">Your tableau <span>Frame　← → ↑ ↓</span></div>
+      <div class="cc-help-grid"><span>·</span><span>＋</span><span>·</span><span class="cc-help-spot">＋</span><span class="cc-help-active">Vicar</span><span>＋</span><span>·</span><span>＋</span><span>·</span></div>
+    </div>
+    <figcaption>${escape(caption)}</figcaption>
+  </figure>`;
   const HELP = {
     gameId: GAME_ID, compact: true,
     title: { zh: "城堡嘉年华", en: "Castle Combo" },
     basic: {
-      win: { zh: "九轮后将九张角色的条件分和剩余钥匙(🔑)分相加，最高分获胜，同分比较钱袋外的金币(💰)。", en: "After nine rounds, win with the highest total of character scores and remaining keys(🔑), breaking ties with gold(💰) outside purses." },
-      turn: { zh: "招募前可花一把钥匙(🔑)移动信使(📯)或刷新其所在地，再拿一张该地角色并相邻放入不超过三乘三的阵列。", en: "Optionally spend one key(🔑) to move the messenger(📯) or refresh its market, then recruit one card there into your connected, at most three-by-three tableau." },
-      key: { zh: "兼顾即时收益和行列组合，缺钱时可免费背面放牌(🂠)获得六金币和两钥匙，但放弃该牌能力、盾徽和分数。", en: "Balance immediate income and positional combinations, taking a free face-down card(🂠) for six gold and two keys when needed, but losing its abilities, shields and card points." }
+      win: { zh: "九轮后，把角色得分(⭐)和剩余钥匙(🔑)的分数相加，总分最高的人赢。", en: "After nine rounds, whoever scores the most points (⭐) from characters and leftover keys (🔑) wins." },
+      turn: { zh: "每回合从信使(📯)所在的市场拿一张角色放进自己的阵列，你可以花金币(💰)正面招募，也可以免费背面放牌(🂠)。", en: "Each turn, take one card from the messenger's (📯) market and add it to your tableau, either face up for gold (💰) or face down (🂠) for free." },
+      key: { zh: "选牌时，既要看它现在能给你什么，也要看放在哪一格能让你的角色多得分(⭐)。", en: "Look for a card that helps you now and a spot where it can earn points (⭐) alongside the characters you already have." }
     },
     sections: [
       { id: "turn", label: { zh: "回合", en: "Turns" }, html: {
-        zh: "<p>每人从十五金币(💰)和两钥匙(🔑)开始，随机决定首位玩家。信使(📯)从村庄(🏘️)开始，另一个市场是城堡(🏰)。</p><p>每回合招募前最多用一把钥匙，选择移动信使或刷新其当前市场。查看另一市场不会移动信使。随后支付折后费用正面招募，或免费背面放牌(🂠)并得到六金币和两钥匙。</p><p>能力结算后，正面牌的信使图标将信使移到另一地。没有图标或背面牌不移动它，再补满两地市场。所有人各放一张后暂停，所有玩家点击 Next Round 才继续。第九轮后所有玩家确认最终分数才可重玩。</p>",
-        en: "<p>Start with fifteen gold(💰) and two keys(🔑), with a random first player. The messenger(📯) starts in the Village(🏘️), below the Castle(🏰) market.</p><p>Before recruiting, spend at most one key to either move the messenger or replace every card in its current market. Viewing another market does not move it. Pay the discounted cost to recruit face up, or take a free face-down card(🂠) for six gold and two keys.</p><p>Resolve the ability. A face-up card with a messenger icon moves it to the other place. Otherwise it stays. Refill both markets. After everyone places one card, review the round and have everyone click Next Round. After round nine, everyone confirms final scores before replay.</p>"
+        zh: `<p>每人带着 15 枚金币(💰)和 2 把钥匙(🔑)开局，从随机选出的首位玩家开始轮流行动。</p>
+          <ol>
+            <li><strong>先看信使。</strong>村庄(🏘️)和城堡(🏰)通常各有三张牌。信使(📯)开局在村庄，只有它所在的市场能招募。切换页签只是看牌。招募前可花 1 把钥匙，用 <b>Move</b> 换市场或用 <b>Refresh</b> 换掉当前市场的牌，两者只能选其一。
+              ${helpMarket("看到市场行写着「📯 recruit here」，就从那一行选牌。图中可以在村庄招募。")}</li>
+            <li><strong>选正面或背面。</strong>正面招募支付牌上显示的金币(💰)并使用牌的能力。免费背面放牌(🂠)会给你 6 枚金币和 2 把钥匙，但这张牌没有能力、盾徽、旗帜、印刷费用或角色分。</li>
+            <li><strong>放牌并交给下一位。</strong>先结算正面牌的能力。如果牌上有信使图标(📯)，再把信使移去另一处仍开放的市场，随后补牌。大家各放一张后查看本轮结果，全员按 <b>Next Round</b> 才继续。第九轮改为确认最终分数。</li>
+          </ol>
+          <p><strong>如果市场补不满：</strong>先把同一市场的公开弃牌洗回牌堆。若仍凑不齐三张，这个市场关闭，剩余牌移出游戏。信使留在另一边，你仍可刷新，但不能换市场。</p>`,
+        en: `<p>Everyone starts with 15 gold (💰) and 2 keys (🔑). A random first player starts, and players take turns in order.</p>
+          <ol>
+            <li><strong>Find the messenger.</strong> The Village (🏘️) and Castle (🏰) usually show three cards each. The messenger (📯) starts in the Village, and you can only recruit where it is. Opening another tab only lets you look. Before recruiting, you can spend one key on <b>Move</b> to switch markets or <b>Refresh</b> to replace the current market's cards, but not both.
+              ${helpMarket("Pick a card from the market labeled “📯 recruit here.” In this example, that's the Village.")}</li>
+            <li><strong>Pick a side.</strong> Pay the displayed gold (💰) to recruit face up and use the card's ability. Placing a card face down (🂠) for free gives you 6 gold and 2 keys, but that card has no ability, shields, banner, printed cost or character points.</li>
+            <li><strong>Place the card and pass the turn.</strong> Resolve its ability first. If the face-up card shows the messenger (📯), move it to the other market if it is still open. Then refill the markets. Once everyone has placed a card, review the round and wait for everyone to press <b>Next Round</b>. In round nine, confirm the final scores instead.</li>
+          </ol>
+          <p><strong>If a market can't refill:</strong> Shuffle its own public discards back into its deck. If there still aren't three cards, close that market and remove its leftovers. The messenger stays at the other market, which you can still refresh.</p>`
       } },
       { id: "grid", label: { zh: "摆放", en: "Tableau" }, html: {
-        zh: "<p>首牌不必位于最终阵列中心。此后每张牌须与已有牌正交相邻，不能只接触角落。阵列横向和纵向跨度都不能超过三格，旧牌不能移动。</p><p>框位箭头(←)(→)(↑)(↓)只调整尚未确定的空白边界，不移动角色、不发送动作、不提前固定阵列。向左查看可向左扩展，使首牌最终成为最右列。所有合法摆法都可通过相应框位访问。</p><p>选市场牌及正面或背面，再点合法空位的加号(＋)，最后在该格 Recruit。Cancel、Escape 或周围空白取消预览，确认前不花资源。位置分直到最终三行三列确定才固定，实时分数仅供预览。</p>",
-        en: "<p>The first card need not end up in the center. Each later card must share an edge with an existing card, not just a corner. Width and height stay within three cells, and placed cards never move.</p><p>Frame arrows(←)(→)(↑)(↓) reveal possible empty boundaries without moving cards, sending an action or fixing the final grid. Looking further left allows expansion so the first card can become the right column. Every legal placement remains reachable.</p><p>Select a character, choose face up or down, then a legal plus(＋) before clicking Recruit in that cell. Cancel, Escape or empty space cancels without spending. Position conditions become fixed only as the final rows and columns fill. Live points are provisional.</p>"
+        zh: `<p>首张牌放进起始格，但它不一定是最终阵列的中心。之后每张新牌都要和至少一张旧牌共用一条边，只碰到角不算。整组牌最多三格宽、三格高，已经放下的牌不能移动。</p>
+          <p>选完市场牌和正背面，到自己的阵列点空位(＋)。在同一格用 <b>Recruit</b> 正面招募，或用 <b>Place down</b> 背面放牌。没确认前可按 <b>Cancel</b> 反悔。</p>
+          ${helpPlacement("例如，要把新牌接在乡村牧师左边，就点它左侧的空位(＋)。只有斜角相接的格子没有加号。")}
+          <p>想往当前窗口外扩展，就用阵列上方的 <b>Frame</b> 箭头(← → ↑ ↓)找空位。箭头只改变你看到的边界，不会挪动已有的牌。比如不断向左接牌，首张牌最后就会在最右列。</p>`,
+        en: `<p>The first card goes in the starting space, but it need not end up in the center. Each later card must share an edge with an existing card, not just a corner. The group can be at most three spaces wide and three spaces tall. Cards already placed stay where they are.</p>
+          <p>After selecting a market card and choosing its side, tap an open space (＋) in your tableau. Use <b>Recruit</b> or <b>Place down</b> in that same space to confirm, or <b>Cancel</b> to change your mind.</p>
+          ${helpPlacement("To place a new card next to the Vicar on the left, tap the plus (＋) immediately to its left. The diagonal spaces have no plus.")}
+          <p>Use the <b>Frame</b> arrows (← → ↑ ↓) above the tableau to see spaces beyond the current view. They reveal empty space without moving cards. For example, building to the left can leave your first card in the rightmost column.</p>`
       } },
       { id: "abilities", label: { zh: "能力", en: "Abilities" }, html: {
-        zh: "<p>新牌计入自己的能力。永久折扣(🏷️)叠加但只影响后续购买，费用最低为零。费用计分和弃牌取资源都按印刷费用，不按折后支付。双盾牌提供两个盾徽。</p><p>二选一必须选一个效果。邻座只比较左右邻座，取较多者为自己获得资源。对手指所有其他人。弃牌能力(🗑️)从指定市场选一张弃掉，获得其印刷费用数量的金币或钥匙，即使该地没有信使也可执行。</p><p>钱袋(👛)能力从供应放金币，不扣自己的金币，不超过容量，不能取出。管家填满至多两个钱袋，候选超过两个时由你选择。银行家可选每钱袋加两金币或得三钥匙，没有合适钱袋时效果可为零。</p>",
-        en: "<p>A new card counts for its own ability. Discounts(🏷️) stack but affect only later purchases, never below zero. Cost scoring and discard rewards use printed cost, not discounted payment. Double shields count twice.</p><p>Choose-between cards require one option. Neighbor effects compare only the players immediately left and right and give you the higher reward. Opponent effects affect everyone else. Discard abilities(🗑️) remove a card from the specified market, even without the messenger, and grant its printed cost in gold or keys.</p><p>Purse(👛) abilities add supply gold without spending your stock, respecting capacity. It cannot be withdrawn. The Steward fills up to two purses, with a choice if more than two have space. The Banker offers two gold in every purse or three keys. No suitable purse can mean zero benefit.</p>"
+        zh: `<p>能力在正面牌放好后才生效，所以它可以数到自己。遇到二选一，只选一项结算。</p>
+          <ul>
+            <li><strong>拿资源。</strong>有些牌按盾徽或旗帜数量给金币(💰)或钥匙(🔑)。一张牌上有两个盾徽，就数两个。写「邻座」时只比较左右邻座，取较高的收益给自己。写「对手」时指其他所有玩家。</li>
+            <li><strong>打折(🏷️)。</strong>折扣可叠加，但只用于之后在对应市场买牌，最低买到零元，不给这张牌本身打折。</li>
+            <li><strong>弃牌(🗑️)。</strong>从能力指定的市场弃一张，即使信使不在那里也能弃。原价是几，就拿几枚金币(💰)或几把钥匙(🔑)，不看折后价。</li>
+            <li><strong>存钱袋(👛)。</strong>能力从供应拿金币放进钱袋，不扣你手头的钱，放满即止，存入后不能取出。管家填满至多两个钱袋，有三个以上没满时由你选择。银行家可选给每个钱袋各加最多 2 枚金币，或直接拿 3 把钥匙。</li>
+          </ul>`,
+        en: `<p>A face-up card uses its ability after you place it, so it can count itself. If it offers two effects, resolve only the one you choose.</p>
+          <ul>
+            <li><strong>Gain resources.</strong> Some cards grant gold (💰) or keys (🔑) for shields or banners. A card with two shields supplies both. A neighbor effect compares only the players to your left and right and gives you the bigger reward. “Opponents” means everyone else.</li>
+            <li><strong>Discounts (🏷️).</strong> Discounts add together and reduce later purchases at their market, down to zero. A card doesn't discount its own purchase.</li>
+            <li><strong>Discard (🗑️).</strong> Discard a card from the named market, even if the messenger is elsewhere. Take its printed cost in gold (💰) or keys (🔑), not its discounted price.</li>
+            <li><strong>Fill purses (👛).</strong> Abilities use gold from the supply, not your own money. A purse can only hold up to its capacity, and coins can't come back out. The Steward fills up to two purses and lets you pick if three or more have room. The Banker can add up to 2 gold to every purse or take 3 keys.</li>
+          </ul>`
       } },
       { id: "score", label: { zh: "计分", en: "Scoring" }, html: {
-        zh: "<p>分数(⭐)按每张角色的终局条件独立累计。行(↔)、列(↕)只统计对应行列，交叉(✚)统计该行或列且交点只算一次。配对、三连同盾和旗帜组可组成多组，同一张牌的组内元素不重复使用。</p><p>终局将剩余金币自动放入有空位的钱袋。基础版所有钱袋都每金币两分，无需手动分配。银行家额外按全部钱袋金币计分。每把剩余钥匙再得一分，钱袋外金币只破平，仍同分则共同获胜。</p><p>背面牌没有盾徽、旗帜、印刷费用、能力、信使图标或牌分，但占位置并满足木匠的背面牌条件。实时分数不预测未来牌，位置分可能随扩展改变。终局逐卡列出分值。</p>",
-        en: "<p>Points(⭐) come independently from each character. Row(↔), column(↕), and cross(✚) count the indicated lines, counting the intersection once. Sets can score repeatedly, but an element cannot be reused within one card's set calculation.</p><p>Automatically fill purse capacity from remaining gold at the end. All base purses score two per gold, so allocation cannot change the optimal score. The Banker additionally scores all stored gold. Each key adds one point. Unstored gold only breaks ties, with a shared win if still tied.</p><p>Face-down cards have no shields, banners, printed cost, abilities, messenger icon or card score. They occupy space and satisfy the Carpenter. Live points do not predict future cards and positional points can change. Final scoring lists every card contribution.</p>"
+        zh: `<p>九轮结束时，先用手里剩下的金币(💰)自动填还有空间的钱袋(👛)，再按每张牌底部的条件算分(⭐)。以下是一个部分阵列的算分例子：</p>
+          <table class="cc-help-score"><thead><tr><th scope="col">得分来源</th><th scope="col">例子</th><th scope="col">分数(⭐)</th></tr></thead><tbody>
+            <tr><th scope="row">公爵夫人</th><td>她在最上排，条件成立</td><td>8</td></tr>
+            <tr><th scope="row">乡村牧师的钱袋(👛)</th><td>存了 3 枚，每枚 2 分</td><td>6</td></tr>
+            <tr><th scope="row">剩余钥匙(🔑)</th><td>2 把，每把 1 分</td><td>2</td></tr>
+          </tbody><tfoot><tr><th scope="row" colspan="2">这三项合计</th><td>16</td></tr></tfoot></table>
+          <ul>
+            <li><strong>看清统计范围。</strong>行(↔)或列(↕)只数这张牌所在的行或列。交叉(✚)两边都数，但交点只算一次。有位置条件的牌要看阵列的最终边界，游戏中的预估分还会变。</li>
+            <li><strong>每张牌单独算。</strong>每凑一组符合条件的盾徽或旗帜都得分，但在同一张牌的计分中，同一个图标不能被两组重复使用。费用条件只看印刷费用。背面牌(🂠)本身没分，却能满足木匠的条件。</li>
+            <li><strong>最后比较总分。</strong>银行家还会额外数一遍所有钱袋里的金币。加上剩余钥匙分后，最高分赢。若同分，手里还没存进钱袋的金币更多的人赢，再相同就共享胜利。看完逐张得分后，全员按 <b>Confirm final scores</b> 才可重玩。</li>
+          </ul>`,
+        en: `<p>After nine rounds, the game automatically fills empty purse space (👛) with your leftover gold (💰) before scoring the conditions at the bottom of each card. Here is an example using part of a tableau:</p>
+          <table class="cc-help-score"><thead><tr><th scope="col">Source</th><th scope="col">Example</th><th scope="col">Points (⭐)</th></tr></thead><tbody>
+            <tr><th scope="row">Duchess</th><td>She is in the top row</td><td>8</td></tr>
+            <tr><th scope="row">Vicar's purse (👛)</th><td>3 stored gold at 2 each</td><td>6</td></tr>
+            <tr><th scope="row">Leftover keys (🔑)</th><td>2 keys at 1 each</td><td>2</td></tr>
+          </tbody><tfoot><tr><th scope="row" colspan="2">Subtotal</th><td>16</td></tr></tfoot></table>
+          <ul>
+            <li><strong>Check where to count.</strong> Row (↔) and column (↕) count only the card's row or column. The cross (✚) counts both lines but counts their intersection once. Position bonuses use the final boundaries, so the live estimate can change.</li>
+            <li><strong>Score each card separately.</strong> Every complete shield or banner set scores, but you can't reuse an icon in two sets for the same card. Use printed cost when a card scores by cost. A face-down card (🂠) scores nothing itself but can meet the Carpenter's condition.</li>
+            <li><strong>Compare totals.</strong> The Banker also scores each coin across all purses. Add leftover key points, and the highest total wins. Ties go to the player with more gold outside purses. If that is also tied, share the win. Review the card-by-card breakdown and have everyone press <b>Confirm final scores</b> before replaying.</li>
+          </ul>`
       } },
-      { id: "icons", label: { zh: "图标", en: "Icons" }, html: {
-        zh: "<p>城堡(🏰)、村庄(🏘️)、金币(💰)、钥匙(🔑)、信使(📯)、分数(⭐)、钱袋(👛)、折扣(🏷️)、弃牌(🗑️)、背面牌(🂠)与空位(＋)。</p><p>六种盾徽是贵族(👑)、信仰(⛪)、学识(🎓)、军事(⚔️)、工艺(🔨)、农民(🌾)。图案和文字同时区别类型，不只依赖颜色。行(↔)、列(↕)、交叉(✚)、不同类型(≠)、缺少类型(∅)表示紧凑条件。</p><p>非交互元素悬停或轻触提示三秒。Explain 后点虚线对象可读具体能力，禁用按钮也有效。Escape 退出解释或关闭弹框。</p>",
-        en: "<p>Castle(🏰), Village(🏘️), gold(💰), key(🔑), messenger(📯), points(⭐), purse(👛), discount(🏷️), discard(🗑️), face-down card(🂠), and empty space(＋).</p><p>Shields are Nobility(👑), Faith(⛪), Scholarship(🎓), Military(⚔️), Craftsmanship(🔨), and Peasantry(🌾). Icons and text identify them in addition to color. Compact formulas use row(↔), column(↕), cross(✚), distinct types(≠), and missing types(∅).</p><p>Hover or tap noninteractive elements for a three-second tip. Explain then a dashed target describes its exact ability, including disabled buttons. Escape exits Explain or closes a dialog.</p>"
-      } },
-      { id: "decks", label: { zh: "牌库", en: "Decks" }, html: {
-        zh: "<p>七十八张不同角色，城堡村庄各三十九张，两地通常各展示三张。弃牌公开，未来牌序隐藏。</p><p>牌堆耗尽时洗回同地弃牌。仍无法补足三张就移除该地剩余牌，信使固定于另一地，仍可用一钥匙刷新剩下的市场。</p><p>重连、旁观和存档恢复不重抽牌。机器人只根据公开市场与阵列评估，不看未来牌序。本实现不含扩展。</p>",
-        en: "<p>Seventy-eight unique characters, thirty-nine in each place, with three normally visible per market. Discards are public and future deck order is hidden.</p><p>Reshuffle a place's discards when its deck runs out. If it still cannot fill three cards, remove that place's remaining cards and fix the messenger at the other. One key can still refresh the surviving market.</p><p>Reconnecting, spectating and restoring saves never redraw cards. Bots use public markets and tableaus, not future deck order. No expansion cards are included.</p>"
+      { id: "icons", label: { zh: "读牌", en: "Card symbols" }, html: {
+        zh: `<ul>
+          <li><strong>上方看价格和来源。</strong>左上是金币(💰)价格，划掉的数字是印刷费用。右上是城堡(🏰)、村庄(🏘️)或信使(📯)图标。即使右上画了信使，这张牌的旗帜仍按它原本的市场来算。</li>
+          <li><strong>中间看盾徽和能力。</strong>六种盾徽是贵族(👑)、信仰(⛪)、学识(🎓)、军事(⚔️)、工艺(🔨)和农民(🌾)。带加号的是即时收益，例如加钥匙(🔑)。折扣(🏷️)留给之后的回合。</li>
+          <li><strong>底部看计分。</strong>把分数(⭐)乘以条件的数量。「≠」数有几种不同的盾徽，「∅」数缺少的种类或检查指定的盾徽是否缺席。钱袋(👛)写着已存金币和上限。</li>
+        </ul>`,
+        en: `<ul>
+          <li><strong>Top: cost and origin.</strong> The top-left shows the gold (💰) cost. A crossed-out number is the printed price. The top-right shows Castle (🏰), Village (🏘️) or the messenger (📯). A card with the messenger icon still has its original market's banner.</li>
+          <li><strong>Middle: shields and ability.</strong> The six shields are Nobility (👑), Faith (⛪), Scholarship (🎓), Military (⚔️), Craftsmanship (🔨) and Peasantry (🌾). A plus means an immediate gain such as extra keys (🔑). Discounts (🏷️) help with later purchases.</li>
+          <li><strong>Bottom: scoring.</strong> Multiply the points (⭐) by how many times the condition is met. “≠” counts different shield types. “∅” counts missing types or checks whether a specific shield is absent. A purse (👛) shows its stored gold and capacity.</li>
+        </ul>`
       } }
     ]
   };
@@ -119,9 +185,13 @@
         const chinese = lang !== "en";
         const local = (text) => text?.[chinese ? "zh" : "en"] || text?.en || "";
         if (!view) return `<p>${chinese ? "先在 Room Control 准备，再按 Start。" : "Ready up in Room Control, then press Start."}</p>`;
-        if (hintRequest) return `<p>${chinese ? "正在分析当前市场…" : "Analyzing the markets…"}</p>`;
-        if (hintError || !hintData) return `<p>${chinese ? "暂时拿不到建议，请检查连接后重试。" : "Advice is unavailable. Check your connection and retry."}</p><button type="button" data-cc-hint-retry>Retry</button>`;
-        return `<p class="cc-hint-summary">${escape(local(hintData.summary))}</p><ol class="cc-hint-list">${hintData.items.map((item) => `<li class="cc-hint-item"><strong>${escape(local(item.title))}</strong>${item.reasons.map((reason) => `<p>${escape(local(reason))}</p>`).join("")}</li>`).join("")}</ol>${hintData.notes.map((note) => `<p class="cc-hint-note">${escape(local(note))}</p>`).join("")}`;
+        if (hintRequest) return `<p>${chinese ? "正在查看你现在能做什么…" : "Checking what you can do now…"}</p>`;
+        if (hintError || !hintData) return `<p>${chinese ? "暂时拿不到建议，请检查连接后重试。" : "Advice is unavailable. Check your connection and try again."}</p><button type="button" data-cc-hint-retry>Retry</button>`;
+        const choices = hintData.items.filter((item) => item.action && item.action.type !== "refresh");
+        const other = hintData.items.filter((item) => !choices.includes(item));
+        const details = (item) => `<strong>${escape(local(item.title))}</strong>${item.placement ? `<p class="cc-hint-placement">${escape(local(item.placement))}</p>` : ""}${item.reasons.length ? `<p>${item.reasons.map((reason) => escape(local(reason))).join(" ")}</p>` : ""}`;
+        const list = choices.length ? `<ol class="cc-hint-list" role="list">${choices.map((item, index) => `<li class="cc-hint-item"><div>${index === 0 ? `<span class="cc-hint-first">${chinese ? "首选" : "First choice"}</span>` : ""}${details(item)}</div></li>`).join("")}</ol>` : "";
+        return `<p class="cc-hint-summary">${escape(local(hintData.summary))}</p>${list}${other.map((item) => `<div class="cc-hint-item cc-hint-other">${details(item)}</div>`).join("")}${hintData.notes.map((note) => `<p class="cc-hint-note">${escape(local(note))}</p>`).join("")}`;
       },
       onClick: (event) => { if (event.target.closest("[data-cc-hint-retry]")) requestHint(); },
       onClose: () => { clearTimeout(hintTimer); hintRequest = null; },

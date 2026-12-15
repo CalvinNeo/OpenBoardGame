@@ -1,4 +1,5 @@
 from game.ace_of_spades import AceOfSpadesGame
+from game.cat_palette import CatPaletteGame
 from game.heat import HeatGame
 from game.balatro import BalatroGame
 from game.flower_fields import FlowerFieldsGame
@@ -53,6 +54,7 @@ from game.bomb_busters import BombBustersGame
 from game.boomerang_australia import BoomerangAustraliaGame
 from game.carcassonne import CarcassonneGame
 from game.catan_starfarers import CatanStarfarersGame
+from game.catan import CatanGame
 from game.cabo import CaboGame
 from game.chromino import ChrominoGame
 from game.cryptid import CryptidGame
@@ -76,6 +78,7 @@ from game.gizmos import GizmosGame
 from game.gamblers_game import GamblersGame
 from game.gambler_gamble import GamblerGambleGame
 from game.hanamikoji import HanamikojiGame
+from game.top_ten import TopTenGame
 from game.guandan import GuandanGame
 from game.halli_galli import HalliGalliGame
 from game.hanabi import HanabiGame
@@ -304,12 +307,15 @@ __all__ = [
     "GamblersGame",
     "GamblerGambleGame",
     "HanamikojiGame",
+    "TopTenGame",
+    "CatanGame",
     "GameDefinition",
     "Town77Game",
     "DeadMansDrawGame",
     "HarmoniesGame",
     "HeatGame",
     "PandemicGame",
+    "CatPaletteGame",
     "get_game",
     "list_games",
 ]

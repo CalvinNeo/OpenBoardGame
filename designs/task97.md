@@ -113,3 +113,16 @@
 - 理由改成短句：去掉"这是后续放置的收益，不是拿取立即计分"这类长前缀、规则复述和"启发式 / 不保证全局最优"的说法，说明行改为"每类行动只显示一个较好的合法选择，不保证最优。"；即时奖励摘要改用板块名（城堡 / 船只 / 市政厅 / 仓库 / 木工坊 / 教堂 / 市场），不再显示内部 kind。排序、评分、行动和 HTML / CSS 结构都没有改。
 - 修改文件：`static/games/castles_of_burgundy_hints.js`、`static/games/castles_of_burgundy.js`（`hintMarkup`）、`tests/castles_of_burgundy_hints.cjs`（更新断言文案）。`static/game_assets.js` 中 `castles_of_burgundy` 的 `scripts`（`castles_of_burgundy_hints.js` 与 `castles_of_burgundy.js`）需要升级 `?v=`。
 - 验收：`node --check` 通过；`node tests/castles_of_burgundy_hints.cjs` 9/9；`node tmp/hint_check.cjs castles_of_burgundy 2` 46/46。`tests/castles_of_burgundy_ui.browser.cjs` 仍断言"优先考虑"和 Available now，本机没有 Playwright，未运行。
+
+## Help / Hint 按新版规范重做（2026-12-15）
+
+- Help 先用三句话介绍胜负、回合行动与重点，再分为回合与行动、领地与建设、建筑奖励、货物与银币、计分、知识表六章。集中解释每套机制，不再混放操作、计分和板块效果，删除 Hint 使用方法与地图自动适配等显而易见的说明。并列行动、建筑、底色类型与计分使用表格，放置条件使用列表，并提供调骰、牧场和区域计分例子。
+- 在建设操作步骤后加入可展开的手机实图，展示 Storage 选中的船只和 Estate 金色边框落点，不增加独立界面导览。图片来自本地确定性 UI fixture 的实际渲染，不使用商业素材。建议中的落点改为从上到下的行数与该行从左到右的格数，避免只给玩家看不见的内部格子编号。
+- 双语知识说明由 game-scoped helper 统一提供，Help 与 Hint 共用，全部 26 项在开局前就能查看，英文不再依赖当前公开状态填充。知识按能力／收入与终局奖励分表。共享对话框继续管理语言、固定标题／章节、滚动、Escape 与焦点归还，游戏专属浅色正文、表格及基础规则卡片保持可读对比度。
+- Hint 按钮改为问号左侧的 💡，保留英文可访问名称和 title。每条建议分为具体行动、关键局势理由、费用与必要提醒。理由优先展示本次区域完成、实际板块收益、收入或被工人解锁的建设，而不是只截取第一句通用规则。显式显示购买两枚银币、唯一购买机会、满仓必须弃掉的板块、即时奖励阻塞及末轮无法建设风险。中文板块名、效果和弃置名称不再夹带英文描述，取消正文中的实现方式与最优性说明。
+- 推荐仍只选自服务端合法动作、每类一个较优方案，保留现有启发式评分，不读取隐藏供给、不自动提交或清空选择。市政厅后续可放目标按本次建筑已落地后的邻接与重复建筑限制判断。打开 Help 时关闭 Hint，切换游戏继续清理弹窗，不改变规则或机器人策略，也不恢复地图缩放。
+- 修改文件：`static/games/castles_of_burgundy.js`、`static/games/castles_of_burgundy_hints.js`、`static/games/castles_of_burgundy.html`、`static/castles_of_burgundy.css`、`static/assets/castles_of_burgundy/help-placement.png`、`static/game_assets.js`、`static/index.html`、`tests/castles_of_burgundy_hints.cjs`、`tests/castles_of_burgundy_ui.browser.cjs` 和本文件。同步提升游戏资源与首页清单版本，保留其他并行任务的文件及暂存状态。
+- Chrome 桌面／触摸模拟检查 320、390、1024、1440px，逐档检查中英文七个 Help 章节和 Hint。人工复核基础规则、建设列表与配图、计分表、知识表及建议截图，无新增重叠、容器溢出或整页横向滚动，Reconnect／💡／问号同行。截图在忽略目录 `tmp/burgundy-ui/`，基础规则文字对比度另有大于等于 4.5:1 的自动断言。
+- 浏览器回归通过：开局前完整知识表、双语逐章切换、长正文滚动时标题与章节不动、示例展开和图片解码、Esc／Close／焦点恢复、Hint 左侧位置与 💡、局势刷新、弃置／购买费用／末轮提醒、选择保留及不提交动作。同时复验真实建房／机器人开局／拿取／刷新重连、仓储换骰／奖励放置、就地确认、卖货／购买／满仓替换／船只取货、完整领地与图例、四人／终局、轮末暂停、旁观、地图内外滚动、Explain 和触屏提示。
+- 检查：`node --test tests/castles_of_burgundy_hints.cjs` 11/11；主脚本、helper 与两个测试脚本 `node --check`；`python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract tests.test_frontend_script_names tests.test_hint_contract` 共 22 项，通过，3 个其他游戏的既有 Explain 属性检查跳过；`PLAYWRIGHT_MODULE=<playwright module> node tests/castles_of_burgundy_ui.browser.cjs` 通过；暂存与工作区 `git diff --check` 通过。本机 Python 3.9 / LibreSSL 的 urllib3 兼容性警告未影响结果。
+- 本次涉及的 `DEV_GUIDE.md` 与 `designs/task40.md` 布局、双语、内容和交互要求通过，无新增例外。未实测 iOS／Android／Windows 真机、其他浏览器及完整真人对局，未运行与前端修改无关的游戏规则或全量逻辑测试。

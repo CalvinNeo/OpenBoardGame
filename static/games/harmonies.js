@@ -15,26 +15,72 @@
   const HELP = {
     gameId: GAME_ID, compact: true, title: { zh: "自然和弦 · 基础版", en: "Harmonies · Base game" },
     basic: {
-      win: { zh: "终局比较地形、动物与已激活自然之灵的总分，同分时动物方块较多者获胜。", en: "Score the most points from landscapes, animals and activated Nature's Spirits, breaking ties with animal cubes placed." },
-      turn: { zh: "每回合选一组并逐枚放完三枚板块，可以在过程中领取一张动物卡并放置任意多个合法动物方块。", en: "Take one group of three tokens and place every token, optionally taking one Animal card and placing any number of animal cubes in between." },
-      key: { zh: "让相同板块同时服务地形计分和多个栖息地，注意动物落点会永久锁住该格的堆叠。", en: "Reuse landscapes across several habitats while scoring terrain, remembering that each animal permanently prevents further stacking on its space." },
+      win: { zh: "用板块建造地形、安置动物，游戏结束时总分最高的人获胜。", en: "Build landscapes and settle animals to finish with the most points." },
+      turn: { zh: "每回合拿一整组三枚板块并全部放到自己的地图，还可以领一张动物卡、安置任意次动物。", en: "Each turn, take one group of three tokens and place them all, with the option to take one Animal card and settle any number of animals." },
+      key: { zh: "尽量让一片地形同时得分、满足多个动物图案，放动物前先确定落点不需要再加高。", en: "Make the same terrain score points and serve several animals, but finish building up a space before an animal locks it." },
     },
     sections: [
       { id: "turn", label: { zh: "回合", en: "Turns" }, html: {
-        zh: "<p>必做动作是从市场取一整组三枚板块，然后按任意顺序逐枚放完。每回合可额外领取至多一张动物卡，也可在取板块之前、放置之间或放完之后完成动物栖息地。点击 End turn 结束回合，只有板块全部放完才能结束。</p><p>市场的板块和卡牌在回合结束时补满。未完成的卡最多四张，完成的卡移至 Completed habitats 并释放名额。已领取的卡不能主动弃掉。所有人的地图、已选卡和摆放过程都是公开信息。</p><p>点选物品后原地确认，点击空白或 Escape 取消。地图始终完整显示，滑动用于滚动页面而不会落子。手机可用 Habitats 打开或收起卡牌浮窗，选中卡后浮窗自动收起以便查看地图。</p>",
-        en: "<p>Take one entire group of three tokens and place them one at a time in any order. You may take at most one Animal card and settle animals before taking tokens, between token placements or afterwards. End turn becomes available only after all three tokens are placed.</p><p>Refill tokens and cards at the end of the turn. Keep at most four unfinished cards. Completed cards move aside and free a slot. You cannot discard an owned card. Landscapes, selected cards and each placement are public.</p><p>Select an item and confirm in place. Click empty space or press Escape to cancel. The entire map fits its container, so swiping scrolls the page without placing anything. On phones, Habitats opens a card dock. Selecting a card closes the dock so you can inspect the landscape.</p>" } },
-      { id: "stack", label: { zh: "地形与堆叠", en: "Landscapes" }, html: {
-        zh: "<p>六种板块是水域(💧)、岩石(⛰️)、树干(🟤)、树冠(🌿)、田野(🌾)和建筑(🏠)。任何颜色都能放在空格，但不能插入已有板块下面。岩石最多三层，树干最多两层，树冠可放在零至两层树干上。建筑可放在单枚树干、岩石或建筑上，形成两层完整建筑。水域和田野只能一层。已有动物方块的格子不能再加板块。</p><p>树木按一、二、三层分别得 1、3、7 分，纯树干零分。山峰同样得 1、3、7 分，但必须相邻至少另一座山峰。每片至少两格连通田野得 5 分，四格田野仍只是一片。完整建筑相邻格顶层至少有三种不同颜色才得 5 分，红色也算一种。</p><p>A 面只计算最佳河流。沿水域两点间的最短路计数，取所有最短路的最大长度，支流和闭环不能绕远。长度 1 至 6 依次得 0、2、5、8、11、15 分，之后每格加 4 分。B 面每座岛得 5 分，水域隔开的所有非水域格都属于岛，包括空格。没有水时也有一座岛。</p>",
-        en: "<p>The six tokens are Water (💧), Rock (⛰️), Wood (🟤), Foliage (🌿), Field (🌾) and Building (🏠). Any color may occupy an empty space, never underneath an existing token. Stack at most three rocks or two wood tokens. Foliage may top zero, one or two wood tokens. Red may top one wood, rock or red token to make a two-token building. Water and fields never stack. A cube permanently blocks further stacking.</p><p>Trees of heights 1, 2 and 3 score 1, 3 and 7 points. Bare wood scores zero. Mountains score the same, but only beside another mountain. Each connected field of at least two tokens scores 5, regardless of its size. A complete building scores 5 only beside at least three different top-token colors, including red.</p><p>Side A scores only the best river. Use the longest of the shortest water paths between two spaces. Branches and loops cannot inflate the length. Lengths 1–6 score 0, 2, 5, 8, 11 and 15, then add 4 per extra space. Side B scores 5 per island. Every connected non-water area, including empty spaces, is an island. Without water there is one island.</p>" } },
+        zh: '<p>每回合必须完成下面三步。三枚板块的摆放顺序由你决定。</p>'
+          + '<ol class="harmonies-help-steps"><li>在地图下方的 <strong>Meadow market</strong> 选择一整组，确认 Take 后把三枚一起拿到手中，不能混拿不同组。</li><li>在 <strong>In hand</strong> 选择一枚板块，点自己地图上的格子，看到预览后确认 Place token。按任意顺序放完三枚。</li><li>放完后可以选择 <strong>End turn</strong>，这时才会补齐市场的板块和动物卡。</li></ol>'
+          + '<figure class="harmonies-help-figure"><img src="/static/assets/harmonies/help-market.png?v=1" width="368" height="271" alt="手机版市场示例，上方每个框是一整组三枚板块，下方 Animal trail 是可领取的动物卡。"><figcaption>从 Meadow market 拿板块，从 Animal trail 领动物卡，两者不是二选一。</figcaption></figure>'
+          + '<p><strong>还可以做：</strong>每回合最多领一张动物卡，也能安置任意次符合图案的动物。这些动作可以放在取板块之前、两次放置之间，或三枚放完之后。动物卡的四格上限和摆法见“动物图案”。</p>'
+          + '<p>手机上已领的卡收在地图右侧的 Habitats 中。选卡后卡牌区会收起，再在地图预览、确认安置。尚未确认时，点空白或按 Escape 可取消，已经确认的行动不能撤回。</p>',
+        en: '<p>Every turn includes these three steps. You choose the order in which to place the tokens.</p>'
+          + '<ol class="harmonies-help-steps"><li>Below the landscape, choose one whole group in <strong>Meadow market</strong> and confirm Take. Take all three tokens together, never a mix from different groups.</li><li>Choose a token in <strong>In hand</strong>, select a space on your landscape and confirm Place token after checking the preview. Place all three in any order.</li><li>Once all three are placed, you may choose <strong>End turn</strong>. Only then are empty market groups and card slots refilled.</li></ol>'
+          + '<figure class="harmonies-help-figure"><img src="/static/assets/harmonies/help-market.png?v=1" width="368" height="271" alt="Phone market example. Each box at the top is a group of three tokens. Animal trail below holds the available Animal cards."><figcaption>Take tokens from Meadow market and a card from Animal trail. You may do both in the same turn.</figcaption></figure>'
+          + '<p><strong>Optional actions:</strong> take at most one Animal card and settle any number of animals whose patterns match. You may do either before taking tokens, between placements or afterwards. See Habitats for the four-card limit and placement rules.</p>'
+          + '<p>On phones, your owned cards are in Habitats beside the landscape. Selecting a card folds the dock away so you can preview and settle it on the map. Click empty space or press Escape to cancel a preview. Confirmed actions cannot be undone.</p>' } },
+      { id: "stack", label: { zh: "堆叠", en: "Stacking" }, html: {
+        zh: '<p>六种板块都能放进空格。格子非空时，只能按下表继续往上放，不能把新板块塞到下面，也不能移动或拆掉原有板块。</p>'
+          + '<table class="harmonies-help-table"><caption>什么能叠在一起</caption><thead><tr><th scope="col">板块</th><th scope="col">允许的摆法</th></tr></thead><tbody>'
+          + '<tr><th scope="row">水域(💧)<br>田野(🌾)</th><td>只能放在空格，不能加高。</td></tr><tr><th scope="row">树干(🟤)</th><td>一枚或两枚树干上下叠放，还没加树冠时不算树木。</td></tr><tr><th scope="row">树冠(🌿)</th><td>单独放地面，或盖在一、两枚树干上，形成一、二、三层树木。树冠上不能再放板块。</td></tr><tr><th scope="row">岩石(⛰️)</th><td>一至三枚岩石上下叠放，形成对应高度的山峰。</td></tr><tr><th scope="row">建筑(🏠)</th><td>单枚红色板块还没完成。在单枚树干、岩石或红色板块上放一枚红色板块，才是两层完整建筑。</td></tr></tbody></table>'
+          + '<p><strong>高度数的是整叠板块。</strong>例如，两枚树干加一枚树冠是一棵三层树木。已有动物或自然之灵方块的格子永远不能再加板块。</p>',
+        en: '<p>Any of the six tokens fits an empty space. Once occupied, a space can only grow in the ways below. Never insert a token underneath, move a token or dismantle a stack.</p>'
+          + '<table class="harmonies-help-table"><caption>Allowed stacks</caption><thead><tr><th scope="col">Token</th><th scope="col">How to place it</th></tr></thead><tbody>'
+          + '<tr><th scope="row">Water (💧)<br>Field (🌾)</th><td>Empty spaces only. Nothing may go on top.</td></tr><tr><th scope="row">Wood (🟤)</th><td>Stack one or two wood tokens. Bare wood is not a tree.</td></tr><tr><th scope="row">Foliage (🌿)</th><td>Place on the ground or on one or two wood tokens to make a tree of height 1, 2 or 3. Nothing may go on foliage.</td></tr><tr><th scope="row">Rock (⛰️)</th><td>Stack one to three rocks to make a mountain of that height.</td></tr><tr><th scope="row">Building (🏠)</th><td>A lone red token is unfinished. Put red on a single wood, rock or red token to make a complete height-2 building.</td></tr></tbody></table>'
+          + '<p><strong>Height counts every token in the stack.</strong> Two wood tokens topped with foliage make a height-3 tree. A space holding an animal or Spirit cube can never take another token.</p>' } },
+      { id: "score", label: { zh: "地形得分", en: "Scoring" }, html: {
+        zh: '<p>地形不需要动物也能得分。结算时按地图最终的样子计算，下面的“一片”都指沿六角格边相连的区域。</p>'
+          + '<table class="harmonies-help-table"><caption>地形怎样得分</caption><thead><tr><th scope="col">地形</th><th scope="col">得分条件</th></tr></thead><tbody>'
+          + '<tr><th scope="row">树木(🌿)</th><td>一、二、三层分别得 1、3、7 分。没有树冠的纯树干得 0 分。</td></tr><tr><th scope="row">山峰(⛰️)</th><td>一、二、三层分别得 1、3、7 分，但必须紧邻至少另一座山峰。孤立山峰得 0 分。</td></tr><tr><th scope="row">田野(🌾)</th><td>每片至少两格的田野得 5 分。一格不得分，四格连成一片也只得 5 分。连接两片已得分田野，可能从 10 分变成 5 分。</td></tr><tr><th scope="row">建筑(🏠)</th><td>完整的两层建筑，邻格最上面板块至少有三种颜色时得 5 分。空格不算颜色，红色也算一种。</td></tr></tbody></table>'
+          + '<h3>A 面：只算最好的一条河流</h3><p>在每两个水格之间先找最短路线，再选其中经过格子最多的一条。只算这一条，支流不额外加分，也不能绕圈增加长度。</p>'
+          + '<table class="harmonies-help-table"><caption>水域(💧)路线长度与分数</caption><thead><tr><th scope="col">经过的格数</th><th scope="col">分数</th></tr></thead><tbody><tr><td>1 / 2 / 3</td><td>0 / 2 / 5</td></tr><tr><td>4 / 5 / 6</td><td>8 / 11 / 15</td></tr><tr><td>7 格及以上</td><td>从 15 分起，每多一格加 4 分。</td></tr></tbody></table>'
+          + '<h3>B 面：每座岛得 5 分</h3><p>水域隔开的每片非水域格就是一座岛。树木、山峰、田野、建筑、树干和空格都算陆地。没有水时也是一座岛，得 5 分。</p>',
+        en: '<p>Terrain scores even without animals. Score the final landscape. A group means hexes connected along their edges.</p>'
+          + '<table class="harmonies-help-table"><caption>Landscape points</caption><thead><tr><th scope="col">Terrain</th><th scope="col">Scoring condition</th></tr></thead><tbody>'
+          + '<tr><th scope="row">Trees (🌿)</th><td>Heights 1, 2 and 3 score 1, 3 and 7 points. Wood without foliage scores 0.</td></tr><tr><th scope="row">Mountains (⛰️)</th><td>Heights 1, 2 and 3 score 1, 3 and 7, but only beside another mountain. An isolated mountain scores 0.</td></tr><tr><th scope="row">Fields (🌾)</th><td>Each group of at least two fields scores 5. One field scores 0, and four joined fields still score only 5. Joining two scoring groups can reduce 10 points to 5.</td></tr><tr><th scope="row">Buildings (🏠)</th><td>A complete height-2 building scores 5 if its neighbors show at least three different top-token colors. Empty spaces have no color. Red counts too.</td></tr></tbody></table>'
+          + '<h3>Side A: score just your best river</h3><p>Find the shortest water path between each pair of water spaces, then use the one that visits the most spaces. Score only that path. Branches add nothing on their own, and loops cannot make a path longer.</p>'
+          + '<table class="harmonies-help-table"><caption>Water (💧) path length and points</caption><thead><tr><th scope="col">Spaces visited</th><th scope="col">Points</th></tr></thead><tbody><tr><td>1 / 2 / 3</td><td>0 / 2 / 5</td></tr><tr><td>4 / 5 / 6</td><td>8 / 11 / 15</td></tr><tr><td>7 or more</td><td>Start at 15, then add 4 per space beyond six.</td></tr></tbody></table>'
+          + '<h3>Side B: score 5 for every island</h3><p>Each connected non-water area is an island. Trees, mountains, fields, buildings, wood and empty spaces all count as land. With no water there is still one island, worth 5 points.</p>' } },
       { id: "animals", label: { zh: "动物图案", en: "Habitats" }, html: {
-        zh: "<p>动物(🐾)的栖息地显示在卡牌下方，金色小方块标记动物的实际落点，堆叠层数写在每格中。必须精确匹配所有格的颜色、高度与相对位置，可旋转六个方向。完整建筑的底层可为树干、岩石或建筑，效果相同。</p><p>选择自己的动物卡，再选地图上的合法落点，用 Rotate 调整方向。箭头能把图案移动到邻格。图案可以共用任何板块，包括已有其他动物的辅助格，但新动物自己的落点必须没有方块。动物一经放下永久保留，即使以后辅助格的地形改变也不移除。</p><p>每放一只动物，卡牌得分推进一格，显示的是累计分数而不是逐格相加。没有放动物得零分，未完成也没有扣分。最后一只动物放下后释放未完成卡名额。方块供应不受实体盒的 75 个限制。</p>",
-        en: "<p>Each animal (🐾) card shows an exact habitat. A golden cube marks the space receiving the animal, and each terrain hex shows its required height. Match every color, height and relative position, rotating in six directions. Buildings accept any legal bottom token.</p><p>Select an owned card and a legal anchor on the map. Rotate changes orientation and the arrows move to neighboring spaces. Habitats may share every supporting token, even tokens holding other animals, but the new animal's anchor must have no cube. Placed animals stay forever, even if supporting landscapes change later.</p><p>Each placement advances the card's cumulative score. Do not add all track numbers. An untouched card scores zero and incomplete cards have no penalty. Finishing a card frees an unfinished-card slot. The cube supply is effectively unlimited.</p>" } },
+        zh: '<p>从 Animal trail 领取动物卡，每回合最多一张。你最多同时持有四张未完成卡，已领取的不能弃掉。完成卡不占位，移到 Completed habitats 后仍保留得分。</p>'
+          + '<figure class="harmonies-help-figure harmonies-help-card"><img src="/static/assets/harmonies/help-card.png?v=1" width="156" height="140" alt="狐獴卡示例，金色小方块标出动物落点，图案每格的数字表示所需高度，下方 2、5、9、14 是累计得分。"><figcaption>图案告诉你怎么摆地形，金色小方块告诉你动物放在哪格，下方数字是累计分数。</figcaption></figure>'
+          + '<ol class="harmonies-help-steps"><li>先把地图建成卡上的图案，所有格子的地形、层数和相对位置都要一样。图案能旋转六个方向，不能翻面镜像。</li><li>选自己的动物(🐾)卡，再点地图落点。用 Rotate 调方向，箭头移到邻格，预览符合条件后确认 Settle。</li><li>新动物只放在金色小方块对应的那一格，这格必须没有方块，以后也不能再加高。图案的其他格可以共用，甚至可以已有别的动物。</li></ol>'
+          + '<p>放下一只动物后，就算以后图案的辅助格改变，这只也保留。下一次安置同种动物时，仍要重新满足完整图案。完整建筑的底层可以是树干、岩石或红色板块。</p>'
+          + '<p><strong>得分轨不是相加。</strong>例如狐獴(🐾)的轨道是 2、5、9、14，安置第二只后这张卡总共得 5 分，不是 2 + 5。最后一只放下会完成卡、空出一个名额。没有放动物得 0 分，没完成也不扣分，方块数量不限。</p>',
+        en: '<p>Take at most one card from Animal trail each turn. Keep no more than four unfinished cards, and never discard one you took. Finished cards move to Completed habitats, keep scoring and no longer use a slot.</p>'
+          + '<figure class="harmonies-help-figure harmonies-help-card"><img src="/static/assets/harmonies/help-card.png?v=1" width="156" height="140" alt="Meerkat card example. The golden cube marks the animal space, each hex number is a required height, and 2, 5, 9, 14 is the cumulative score track."><figcaption>The pattern shows the terrain, the gold cube marks the animal space, and the bottom row shows cumulative points.</figcaption></figure>'
+          + '<ol class="harmonies-help-steps"><li>Build the card pattern on your landscape, matching every terrain, height and relative position. You may rotate it in six directions, never mirror it.</li><li>Select your animal (🐾) card and a map space. Use Rotate for direction and the arrows for neighboring spaces, then confirm Settle once the preview fits.</li><li>Place the animal only on the hex marked by the gold cube. That hex must have no cube and can never grow taller afterwards. Other pattern hexes may be shared, even if they already hold animals.</li></ol>'
+          + '<p>Once placed, an animal stays even if supporting terrain changes. Each new placement must match the whole pattern again. A complete building accepts wood, rock or red as its bottom token.</p>'
+          + '<p><strong>Do not add the track numbers.</strong> Meerkat (🐾) scores 2, 5, 9, 14. Its second animal makes the card worth 5 total, not 2 + 5. The last animal completes the card and frees a slot. No animals means 0 points, and unfinished cards carry no penalty. Cubes do not run out.</p>' } },
       { id: "spirits", label: { zh: "自然之灵", en: "Spirits" }, html: {
-        zh: "<p>自然之灵是基础盒内的可选进阶规则，默认关闭，不是 DLC。开启后每人私下获得两张，在自己的第一回合先选一张。未完成的自然之灵占四卡名额之一，但选择它不消耗本回合领取动物卡的机会。</p><p>匹配卡上的精确图案并放置自然之灵方块后，卡片完成并释放名额。只有放下方块才能取得它的额外加分，分数依据终局地图，而不是放下瞬间的地图计算。</p><p>狮子：每片 1 或 2 格田野加 2 分，至少 3 格加 10 分。蝴蝶：每片田野加 5 分。麋鹿：每棵二、三层树木加 4 分。猫头鹰：一、二、三层树木分别加 3、3、1 分。猫：每片完整建筑群加 4 分。鹳鸟：每片至少两栋完整建筑的群组加 6 分。公羊：每座二、三层山峰加 4 分。河狸：一、二、三层山峰分别加 3、3、1 分。蜻蜓：每片至少两格水域加 7 分。陆龟：每格水域加 2 分。自然之灵的山峰加分包括孤立山峰。</p>",
-        en: "<p>Nature's Spirits are optional advanced rules from the base box, off by default, not DLC. Receive two private cards and choose one at the start of your first turn. An unfinished Spirit uses one of your four slots. Choosing it does not consume your optional Animal card.</p><p>Match its exact habitat and place its cube to complete the card and free the slot. A Spirit scores only after its cube is placed. Its bonus depends on the final landscape, not the landscape when activated.</p><p>Lion: 2 per field group of size 1 or 2, 10 per larger group. Butterfly: 5 per field group. Elk: 4 per height-2 or height-3 tree. Owl: 3, 3 or 1 per tree of height 1, 2 or 3. Cat: 4 per building group. Stork: 6 per building group of at least two. Ram: 4 per height-2 or height-3 mountain. Beaver: 3, 3 or 1 per mountain of height 1, 2 or 3. Dragonfly: 7 per water group of at least two. Tortoise: 2 per water token. Mountain Spirit bonuses include isolated mountains.</p>" } },
-      { id: "end", label: { zh: "终局与单人", en: "End & solo" }, html: {
-        zh: "<p>回合结束时若有玩家只剩最多两个空格，或需要补充板块但袋中不足，就触发最后一轮。继续到所有人回合数相同。每轮结束暂停，所有人点击 Next Round 才继续。终局列出每人各项地形、每张动物卡和自然之灵分数，所有人确认后 Room Control 才能 Play Again。总分同分比较已放动物方块数，自然之灵方块不算，再同分共同获胜。</p><p>单人市场只有三组板块和三张动物卡。每回合结束把未选六枚板块移出游戏，再从袋中补九枚。若本回合没领取动物卡，可在放完三枚板块后轮换一张市场卡，但轮换后本回合不能再领卡。</p><p>单人太阳(☀️)的分数门槛为 40、70、90、110、130、140、150、160，分别对应一至八颗。使用 A 面加一颗。未启用自然之灵加两颗，启用群组计分的自然之灵加一颗，按高度或数量计分的不加。界面会列出基础太阳和修正值。</p><p>仅含 2024 基础盒内容，不含 Pulse、Crescendo、促销卡或其他 DLC。</p>",
-        en: "<p>Trigger the final round when a player ends a turn with at most two empty spaces or the bag cannot refill the market. Finish the round so everyone has equal turns. Every round pauses until all players select Next Round. Final results itemize landscapes, every Animal card and Spirits. Everyone must confirm before Room Control enables Play Again. Break tied totals by animal cubes placed, excluding Spirit cubes, then share victory.</p><p>Solo uses three token groups and three Animal cards. Discard the unchosen six tokens after every turn and draw nine new tokens. If you took no Animal card, you may cycle one market card after placing all three tokens. Cycling prevents taking a card later that turn.</p><p>Solo suns (☀️) use score thresholds 40, 70, 90, 110, 130, 140, 150 and 160 for one through eight suns. Add one for side A. Add two without Spirits, one with a group-scoring Spirit, or zero with a height/count Spirit. The result lists base suns and modifiers.</p><p>Only the 2024 base box is included. Pulse, Crescendo, promos and all other DLC are excluded.</p>" } },
+        zh: '<p>这是基础盒内默认关闭的可选规则，不是 DLC。若在 Room Control 开启，你会私下拿到两张自然之灵，在自己的第一回合先选一张。它占一个未完成卡位，但不占本回合领动物卡的机会。</p><p>像安置动物一样，拼好图案并放下它的方块就完成、空出卡位。<strong>没放方块就没有加分。</strong>激活后按终局地图额外计分，不把激活瞬间的分数锁定。</p>'
+          + '<table class="harmonies-help-table"><caption>激活后的额外得分</caption><thead><tr><th scope="col">自然之灵</th><th scope="col">终局加分</th></tr></thead><tbody>'
+          + '<tr><th scope="row">狮子(🦁)</th><td>每片 1 或 2 格田野加 2 分，至少 3 格加 10 分。</td></tr><tr><th scope="row">蝴蝶(🦋)</th><td>每片田野加 5 分，单格也算。</td></tr><tr><th scope="row">麋鹿(🦌)</th><td>每棵二、三层树木加 4 分。</td></tr><tr><th scope="row">猫头鹰(🦉)</th><td>一、二、三层树木分别加 3、3、1 分。</td></tr><tr><th scope="row">猫(🐈)</th><td>每片完整建筑群加 4 分，单栋也算。</td></tr><tr><th scope="row">鹳鸟(🐦)</th><td>每片至少两栋的完整建筑群加 6 分。</td></tr><tr><th scope="row">公羊(🐏)</th><td>每座二、三层山峰加 4 分。</td></tr><tr><th scope="row">河狸(🦫)</th><td>一、二、三层山峰分别加 3、3、1 分。</td></tr><tr><th scope="row">蜻蜓(🐾)</th><td>每片至少两格水域加 7 分。</td></tr><tr><th scope="row">陆龟(🐢)</th><td>每格水域加 2 分。</td></tr></tbody></table><p>相连的同类格子算一片。公羊和河狸的额外分也计算孤立山峰，不受山峰基础得分条件限制。</p>',
+        en: '<p>This optional base-box rule is off by default, not DLC. If enabled in Room Control, receive two private Spirits and choose one at the start of your first turn. It uses an unfinished-card slot but not your Animal card allowance.</p><p>Match its pattern and place its cube to complete it and free the slot. <strong>No cube means no bonus.</strong> Once activated, its bonus follows your final landscape, not the landscape at activation.</p>'
+          + '<table class="harmonies-help-table"><caption>Bonuses after activation</caption><thead><tr><th scope="col">Spirit</th><th scope="col">Final bonus</th></tr></thead><tbody>'
+          + '<tr><th scope="row">Lion (🦁)</th><td>2 per field group of size 1 or 2, or 10 per group of at least 3.</td></tr><tr><th scope="row">Butterfly (🦋)</th><td>5 per field group, including a lone field.</td></tr><tr><th scope="row">Elk (🦌)</th><td>4 per height-2 or height-3 tree.</td></tr><tr><th scope="row">Owl (🦉)</th><td>3, 3 or 1 per tree of height 1, 2 or 3.</td></tr><tr><th scope="row">Cat (🐈)</th><td>4 per group of complete buildings, including a lone building.</td></tr><tr><th scope="row">Stork (🐦)</th><td>6 per group of at least two complete buildings.</td></tr><tr><th scope="row">Ram (🐏)</th><td>4 per height-2 or height-3 mountain.</td></tr><tr><th scope="row">Beaver (🦫)</th><td>3, 3 or 1 per mountain of height 1, 2 or 3.</td></tr><tr><th scope="row">Dragonfly (🐾)</th><td>7 per water group of at least two.</td></tr><tr><th scope="row">Tortoise (🐢)</th><td>2 per water space.</td></tr></tbody></table><p>A group connects along hex edges. Ram and Beaver also reward isolated mountains, regardless of normal mountain scoring.</p>' } },
+      { id: "end", label: { zh: "结束", en: "Ending" }, html: {
+        zh: '<p>出现下面任一情况，就打完当前这一轮，让每个人的回合数相同后结束。</p><ul><li>有人结束回合时，地图只剩两个或更少空格。</li><li>回合结束需要补板块，但袋子里的数量不够。</li></ul><p>动物牌库用完不会结束游戏。每轮结束会先显示本轮结果，所有人按 Next Round 后才继续。</p><p><strong>终局总分 = 地形分 + 每张动物卡的累计分 + 已激活自然之灵的额外分。</strong>总分相同，已放动物方块更多的人获胜，自然之灵方块不算。再相同就共享胜利。</p><p>终局可以逐项核对每个人的分数，所有人 Confirm results 后，Room Control 才能 Play Again。本实现只有 2024 基础盒，不含 Pulse、Crescendo、促销卡或其他 DLC。</p>',
+        en: '<p>Either event below ends the game after the current round, so everyone receives the same number of turns.</p><ul><li>A player ends a turn with two or fewer empty spaces.</li><li>The bag cannot supply enough tokens to refill the market at turn end.</li></ul><p>An empty Animal deck does not end the game. Each round pauses at its results until everyone chooses Next Round.</p><p><strong>Final total = landscape points + each Animal card score + activated Spirit bonuses.</strong> Break tied totals by animal cubes placed, excluding Spirit cubes. If still tied, share the victory.</p><p>Check the itemized results, then choose Confirm results. Everyone must confirm before Room Control offers Play Again. Only the 2024 base box is included, with no Pulse, Crescendo, promos or other DLC.</p>' } },
+      { id: "solo", label: { zh: "单人", en: "Solo" }, html: {
+        zh: '<p>单人市场是三组板块、三张动物卡。每回合结束，把没选的六枚板块移出游戏，再从袋中拿九枚重新组成三组，所以不能把这一轮的好组留到下轮。</p><p>若本回合还没领动物卡，放完三枚板块后可以选择市场卡上的 Cycle，弃掉这张、翻一张新的。每回合最多一次，轮换后本回合不能再领卡。仍然可以安置已有的动物。</p>'
+          + '<table class="harmonies-help-table"><caption>达到分数，获得对应的基础太阳(☀️)</caption><thead><tr><th scope="col">分数门槛</th><th scope="col">基础太阳数</th></tr></thead><tbody><tr><td>40 / 70 / 90 / 110</td><td>1 / 2 / 3 / 4</td></tr><tr><td>130 / 140 / 150 / 160</td><td>5 / 6 / 7 / 8</td></tr></tbody></table>'
+          + '<p>取达到的最高门槛对应太阳数，再加以下修正。</p><ul><li>使用 A 面加 1 颗，B 面不加。</li><li>没启用自然之灵加 2 颗。</li><li>启用狮子、蝴蝶、猫、鹳鸟或蜻蜓加 1 颗，它们按群组计分。其他自然之灵不加。</li></ul>',
+        en: '<p>Solo uses three token groups and three Animal cards. At turn end, remove all six unchosen tokens from the game and draw nine new ones to form three groups. A good group cannot be saved for your next turn.</p><p>If you took no Animal card this turn, you may choose Cycle on a market card after placing all three tokens. Discard it and reveal a replacement, once per turn. You cannot take a card afterwards that turn, but may still settle animals you already own.</p>'
+          + '<table class="harmonies-help-table"><caption>Reach a score threshold to earn base suns (☀️)</caption><thead><tr><th scope="col">Score threshold</th><th scope="col">Base suns</th></tr></thead><tbody><tr><td>40 / 70 / 90 / 110</td><td>1 / 2 / 3 / 4</td></tr><tr><td>130 / 140 / 150 / 160</td><td>5 / 6 / 7 / 8</td></tr></tbody></table>'
+          + '<p>Take only the highest threshold reached, then apply these bonuses.</p><ul><li>Add 1 sun for side A, none for side B.</li><li>Add 2 suns if Spirits are disabled.</li><li>Add 1 for Lion, Butterfly, Cat, Stork or Dragonfly, which score groups. Other Spirits add no suns.</li></ul>' } },
     ],
   };
 
@@ -118,7 +164,18 @@
             row.dataset.harmoniesHintType = item.action.type;
             const title = document.createElement("h4");
             title.textContent = item.title;
+            if (item.priority === 1) row.append(paragraph(english ? "Start here" : "优先考虑", "harmonies-hint-priority"));
             row.append(title, ...item.reasons.map(reason => paragraph(reason)));
+            if (Number.isInteger(item.action.cell)) {
+              if (item.priority === 1) row.append(hintMap(item.action, language));
+              else {
+                const details = document.createElement("details");
+                const summary = document.createElement("summary");
+                summary.textContent = english ? "Show this position" : "查看这个落点";
+                details.append(summary, hintMap(item.action, language));
+                row.append(details);
+              }
+            }
             list.append(row);
           }
           container.append(list);
@@ -264,6 +321,38 @@
       const width = Math.max(...centers.map((point) => point[0])) + radiusX + .07 - left;
       const height = Math.max(...centers.map((point) => point[1])) + radiusY + .07 - top;
       return { centers, radiusX, radiusY, left, top, width, height };
+    }
+    function hintMap(action, language) {
+      const owner = playerById(view.you);
+      const geometry = boardGeometry();
+      const english = language === "en";
+      const supports = new Set();
+      if (action.type === "place_animal") {
+        const [anchorColumn, anchorRow] = view.coordinates[action.cell];
+        for (const [offsetColumn, offsetRow] of view.catalog.cards[action.card].pattern) {
+          let column = offsetColumn;
+          let row = offsetRow;
+          for (let turn = 0; turn < action.rotation; turn += 1) [column, row] = [-row, column + row];
+          supports.add(view.coordinates.findIndex(coordinate => coordinate[0] === anchorColumn + column && coordinate[1] === anchorRow + row));
+        }
+      }
+      const figure = document.createElement("figure");
+      figure.className = "harmonies-hint-map";
+      const label = english ? `Your landscape. Suggested space ${action.cell + 1} has a gold outline.` : `你的地图。金边标出建议落点：第 ${action.cell + 1} 格。`;
+      figure.innerHTML = `<svg viewBox="${geometry.left} ${geometry.top} ${geometry.width} ${geometry.height}" role="img" aria-label="${escape(label)}">${geometry.centers.map(([column, row], cell) => {
+        const selectedTarget = cell === action.cell;
+        const stack = owner.board[cell].stack;
+        const kind = profile(stack);
+        const polygon = Array.from({ length: 6 }, (unused, corner) => {
+          const angle = corner * Math.PI / 3 + (view.config.side === "B" ? Math.PI / 6 : 0);
+          return `${column + .91 * Math.cos(angle)},${row + .91 * Math.sin(angle)}`;
+        }).join(" ");
+        const top = stack.at(-1);
+        const fill = top ? view.catalog.tokens[top].color : "#e5eadf";
+        const number = selectedTarget ? action.cell + 1 : "";
+        return `<g data-harmonies-hint-cell="${cell}"${selectedTarget ? ' data-harmonies-hint-target="true"' : ""}><polygon points="${polygon}" fill="${fill}" stroke="${selectedTarget || supports.has(cell) ? "#ffd17c" : "#74856c"}" stroke-width="${selectedTarget ? .13 : .04}"${supports.has(cell) && !selectedTarget ? ' stroke-dasharray=".1 .08"' : ""}/><text x="${column}" y="${row + .03}" text-anchor="middle" font-size=".52">${selectedTarget ? "" : escape(kind ? STACKS[kind][0] : "")}</text>${number ? `<circle cx="${column}" cy="${row}" r=".42" fill="#192b24"/><text x="${column}" y="${row + .15}" text-anchor="middle" fill="#fff4d8" font-size=".44" font-weight="700">${number}</text>` : ""}${stack.length ? `<text x="${column}" y="${row + .55}" text-anchor="middle" fill="#172c23" font-size=".3">${stack.length}</text>` : ""}${owner.board[cell].animal != null ? `<rect x="${column + .37}" y="${row - .57}" width=".24" height=".24" rx=".04" fill="#ffe0a3" stroke="#604921" stroke-width=".04"/>` : ""}</g>`;
+      }).join("")}</svg><figcaption>${escape(label)} ${english ? "Numbers under terrain show height. Small squares are existing cubes." : "地形下方数字是层数，小方块表示已有动物。"}${action.type === "place_animal" ? (english ? " Gold dashes mark the rest of this habitat." : " 金色虚线圈出图案的其他格。") : ""}</figcaption>`;
+      return figure;
     }
     function chosenHabitat() {
       if (!selected?.card || chosen === null) return null;

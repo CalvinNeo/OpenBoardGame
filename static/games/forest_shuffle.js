@@ -1,1346 +1,1668 @@
-let currentForestShuffleView = null;
-let forestShuffleSelectedCardId = null;
-let forestShuffleSelectedHalfIndex = null;
-let forestShuffleSelectedTreeId = null;
-let forestShuffleDeckDrawCount = 0;
-let forestShuffleSelectedClearingIds = new Set();
-let forestShuffleSelectedPaymentIds = new Set();
-let forestShuffleSelectedRaccoonIds = new Set();
-let forestShuffleExplainMode = false;
-let forestShufflePreferredLanguage = "en";
+/* Forest Shuffle (森森不息) table UI.
+ *
+ * In-place play: tap a hand card to open its tray, tap other hand cards to pay,
+ * tap clearing cards or the deck to build a draw. Every action is confirmed
+ * next to the card it applies to, so there is no separate action console.
+ */
+(function () {
+  "use strict";
 
-const forestShufflePanel = document.getElementById("forestShufflePanel");
-const forestShuffleHeaderActions = document.getElementById("forestShuffleHeaderActions");
-const forestShuffleHelpBtn = document.getElementById("forestShuffleHelpBtn");
-const forestShuffleExplainBtn = document.getElementById("forestShuffleExplainBtn");
-const forestShuffleHelpModal = document.getElementById("forestShuffleHelpModal");
-const forestShuffleHelpModalCloseBtn = document.getElementById("forestShuffleHelpModalCloseBtn");
-const forestShuffleExplainModal = document.getElementById("forestShuffleExplainModal");
-const forestShuffleExplainModalCloseBtn = document.getElementById("forestShuffleExplainModalCloseBtn");
-const forestShuffleHelpContent = document.getElementById("forestShuffleHelpContent");
-const forestShuffleExplainContent = document.getElementById("forestShuffleExplainContent");
-const forestShuffleHelpTitle = document.getElementById("forestShuffleHelpTitle");
-const forestShuffleExplainTitle = document.getElementById("forestShuffleExplainTitle");
-const forestShuffleCurrentTurnText = document.getElementById("forestShuffleCurrentTurnText");
-const forestShuffleWinterText = document.getElementById("forestShuffleWinterText");
-const forestShuffleDeckText = document.getElementById("forestShuffleDeckText");
-const forestShuffleWinnerText = document.getElementById("forestShuffleWinnerText");
-const forestShuffleTurnLabel = document.getElementById("forestShuffleTurn");
-const forestShuffleWinterLabel = document.getElementById("forestShuffleWinter");
-const forestShuffleDeckLabel = document.getElementById("forestShuffleDeck");
-const forestShuffleWinnerLabel = document.getElementById("forestShuffleWinner");
-const forestShuffleStatus = document.getElementById("forestShuffleStatus");
-const forestShuffleActionHint = document.getElementById("forestShuffleActionHint");
-const forestShuffleSelectionSummary = document.getElementById("forestShuffleSelectionSummary");
-const forestShuffleDrawSources = document.getElementById("forestShuffleDrawSources");
-const forestShuffleClearing = document.getElementById("forestShuffleClearing");
-const forestShuffleHand = document.getElementById("forestShuffleHand");
-const forestShufflePlayers = document.getElementById("forestShufflePlayers");
-const forestShuffleDrawBtn = document.getElementById("forestShuffleDrawBtn");
-const forestShufflePlayBtn = document.getElementById("forestShufflePlayBtn");
-const forestShuffleSaplingBtn = document.getElementById("forestShuffleSaplingBtn");
-const forestShuffleFinishPendingBtn = document.getElementById("forestShuffleFinishPendingBtn");
-const forestShuffleResolveRaccoonBtn = document.getElementById("forestShuffleResolveRaccoonBtn");
-const forestShuffleNotes = document.getElementById("forestShuffleNotes");
-const forestShuffleActionTitle = document.getElementById("forestShuffleActionTitle");
-const forestShuffleClearingTitle = document.getElementById("forestShuffleClearingTitle");
-const forestShuffleHandTitle = document.getElementById("forestShuffleHandTitle");
-const forestShufflePlayersTitle = document.getElementById("forestShufflePlayersTitle");
+  var GAME_ID = "forest_shuffle";
+  var SIDES = ["top", "right", "bottom", "left"];
+  var SIDE_ICON = { top: "⬆️", right: "➡️", bottom: "⬇️", left: "⬅️" };
+  var TAG_ICON = {
+    tree: "🌳", bird: "🐦", butterfly: "🦋", bat: "🦇", pawed: "🐾", deer: "🦌",
+    cloven: "🦌", hare: "🐇", insect: "🐞", plant: "🌿", mushroom: "🍄", amphibian: "🐸"
+  };
+  var TREE_ICON = {
+    beech: "🌳", birch: "🍃", douglas_fir: "🌲", horse_chestnut: "🌰",
+    linden_tree: "🌿", oak: "🍂", silver_fir: "🎄", sycamore: "🍁"
+  };
+  var MARKERS = ["●", "▲", "■", "◆", "★"];
+  var PLAYER_COLORS = ["#2f6b3c", "#b45309", "#1d4ed8", "#9333ea", "#be123c"];
 
-const FOREST_SHUFFLE_COPY = {
-  en: {
-    helpTitle: "Forest Shuffle - Game Rules",
-    explainTitle: "Button Explanation",
-    currentTurn: "Current Turn",
-    winter: "Winter",
-    deck: "Deck",
-    winner: "Winner",
-    actionConsole: "Action Console",
-    clearing: "Clearing",
-    yourHand: "Your Hand",
-    players: "Players",
-    drawSelected: "Draw Selected",
-    finishPending: "Finish Pending",
-    confirmCave: "Confirm Cave",
-    playSelected: "Play Selected",
-    playAsSapling: "Play As Sapling",
-    gameOver: "Game over. Score previews are final.",
-    chooseAction: "Choose one action: draw two cards, or play one card from hand.",
-    drawFromClearing: "Select face-up cards directly in the Clearing below.",
-    selected: "Selected",
-    resolvePending: "Resolve the current pending effect.",
-    raccoonHint: "Raccoon: mark any remaining hand cards to tuck under your cave, then confirm.",
-    noCardSelected: "No action selected.",
-    drawSelection: "Draw selection",
-    card: "Card",
-    half: "Half",
-    payments: "Payments",
-    tree: "Tree",
-    cost: "Cost",
-    payment: "Payment",
-    splitVertical: "↕ Split",
-    splitHorizontal: "↔ Split",
-    select: "Select",
-    sapling: "Sapling",
-    pay: "Pay",
-    unpay: "Unpay",
-    markForCave: "Mark For Cave",
-    removeFromCave: "Remove From Cave",
-    empty: "Empty",
-    you: "You",
-    scoreBreakdown: "Score Breakdown",
-    note: "Note",
-    treeSapling: "Tree Sapling",
-    helpHtml: `
-      <h3>Scope</h3>
-      <p>This room implements the Forest Shuffle base-game core loop: draw, pay, place, resolve, clear the clearing, and score when the 3rd winter arrives.</p>
-      <p>This build uses synthetic split-card pairings and approximate tree-symbol distribution. The turn flow and card scoring are implemented, but exact physical deck pairing is not final.</p>
-      <h3>Turn</h3>
-      <ul>
-        <li><strong>Draw Two Cards</strong>: choose deck draws in the Action Console and select face-up cards directly in the Clearing.</li>
-        <li><strong>Play One Card</strong>: choose a hand card, select payment cards, and if needed click a tree slot to place it.</li>
-      </ul>
-      <h3>Placement</h3>
-      <ul>
-        <li>Trees create new 4-sided homes in your forest.</li>
-        <li>Split cards need a matching side slot on one of your trees or saplings.</li>
-        <li>European Hares can stack with more European Hares. Common Toads can share a bottom slot in pairs.</li>
-      </ul>
-      <h3>Pending Effects</h3>
-      <ul>
-        <li><strong>Free Play</strong>: some bonuses let you place a matching card for free. The free card keeps normal placement rules, but its own effect and bonus are skipped.</li>
-        <li><strong>Raccoon</strong>: select any remaining hand cards to tuck under your cave, then draw the same amount.</li>
-      </ul>
-      <h3>Known Limitation</h3>
-      <ul>
-        <li><strong>Mole</strong>: the card is present and scores correctly, but its complex extra multi-play effect is not fully implemented in this build.</li>
-      </ul>
-    `,
-    explanations: {
-      status: { name: "Status", description: "Shows whose turn it is, how close winter is, and whether the game has ended." },
-      action: { name: "Action Console", description: "Choose deck draws here, then confirm a draw action or submit the currently selected play. Face-up draw choices are selected directly in the Clearing." },
-      clearing: { name: "Clearing", description: "Paid and revealed cards go here with their full cost, symbols, sides, and tags. On your turn, click a card here to include it in your draw action." },
-      hand: { name: "Your Hand", description: "Choose a card half to play, toggle payment cards, or mark cards for the Raccoon cave effect." },
-      players: { name: "Players", description: "Each player card shows public forest state, cave count, score preview, and the tree-slot layout. Click one of your tree slots after selecting a split card." },
-      forestShuffleDrawBtn: { name: "Draw Selected", description: "Confirm the selected deck and clearing sources for your draw action." },
-      forestShufflePlayBtn: { name: "Play Selected", description: "Confirm the currently selected card, payment cards, and target tree slot." },
-      forestShuffleSaplingBtn: { name: "Play As Sapling", description: "Play the selected hand card face down as a universal tree sapling." },
-      forestShuffleFinishPendingBtn: { name: "Finish Pending", description: "Skip the rest of the current free-play opportunity and end the turn if nothing else is pending." },
-      forestShuffleResolveRaccoonBtn: { name: "Confirm Cave", description: "Resolve the Raccoon effect by moving the selected hand cards under your cave and drawing replacements." },
+  var NAME_EN = {
+    beech: "Beech", birch: "Birch", douglas_fir: "Douglas Fir", horse_chestnut: "Horse Chestnut",
+    linden_tree: "Linden Tree", oak: "Oak", silver_fir: "Silver Fir", sycamore: "Sycamore",
+    camberwell_beauty: "Camberwell Beauty", large_tortoiseshell: "Large Tortoiseshell",
+    peacock_butterfly: "Peacock Butterfly", purple_emperor: "Purple Emperor",
+    silver_washed_fritillary: "Silver-Washed Fritillary", bullfinch: "Bullfinch", chaffinch: "Chaffinch",
+    eurasian_jay: "Eurasian Jay", goshawk: "Goshawk", great_spotted_woodpecker: "Great Spotted Woodpecker",
+    red_squirrel: "Red Squirrel", tawny_owl: "Tawny Owl", chanterelle: "Chanterelle",
+    fly_agaric: "Fly Agaric", parasol_mushroom: "Parasol Mushroom", penny_bun: "Penny Bun",
+    common_toad: "Common Toad", blackberries: "Blackberries", fireflies: "Fireflies",
+    fire_salamander: "Fire Salamander", hedgehog: "Hedgehog", mole: "Mole", moss: "Moss",
+    pond_turtle: "Pond Turtle", stag_beetle: "Stag Beetle", tree_ferns: "Tree Ferns",
+    tree_frog: "Tree Frog", wild_strawberries: "Wild Strawberries", wood_ant: "Wood Ant",
+    barbastelle_bat: "Barbastelle Bat", bechsteins_bat: "Bechstein\u0027s Bat",
+    brown_long_eared_bat: "Brown Long-Eared Bat", greater_horseshoe_bat: "Greater Horseshoe Bat",
+    european_hare: "European Hare", beech_marten: "Beech Marten", brown_bear: "Brown Bear",
+    european_badger: "European Badger", european_fat_dormouse: "European Fat Dormouse",
+    fallow_deer: "Fallow Deer", gnat: "Gnat", lynx: "Lynx", raccoon: "Raccoon", red_deer: "Red Deer",
+    red_fox: "Red Fox", roe_deer: "Roe Deer", squeaker: "Squeaker",
+    violet_carpenter_bee: "Violet Carpenter Bee", wild_boar: "Wild Boar", wolf: "Wolf",
+    sapling: "Tree Sapling", cave: "Cave"
+  };
+
+  var NAME_ZH = {
+    beech: "山毛榉", birch: "桦树", douglas_fir: "花旗松", horse_chestnut: "七叶树",
+    linden_tree: "椴树", oak: "橡树", silver_fir: "银冷杉", sycamore: "悬铃木",
+    camberwell_beauty: "黄缘蛱蝶", large_tortoiseshell: "大蛱蝶", peacock_butterfly: "孔雀蛱蝶",
+    purple_emperor: "紫闪蛱蝶", silver_washed_fritillary: "银洗豹蛱蝶", bullfinch: "红腹灰雀",
+    chaffinch: "苍头燕雀", eurasian_jay: "松鸦", goshawk: "苍鹰", great_spotted_woodpecker: "大斑啄木鸟",
+    red_squirrel: "红松鼠", tawny_owl: "灰林鸮", chanterelle: "鸡油菌", fly_agaric: "毒蝇伞",
+    parasol_mushroom: "高大环柄菇", penny_bun: "牛肝菌", common_toad: "普通蟾蜍", blackberries: "黑莓",
+    fireflies: "萤火虫", fire_salamander: "火蝾螈", hedgehog: "刺猬", mole: "鼹鼠", moss: "苔藓",
+    pond_turtle: "泽龟", stag_beetle: "锹形虫", tree_ferns: "树蕨", tree_frog: "树蛙",
+    wild_strawberries: "野草莓", wood_ant: "木蚁", barbastelle_bat: "宽耳蝠", bechsteins_bat: "贝希斯坦蝙蝠",
+    brown_long_eared_bat: "褐大耳蝠", greater_horseshoe_bat: "大菊头蝠", european_hare: "欧洲野兔",
+    beech_marten: "石貂", brown_bear: "棕熊", european_badger: "欧洲獾", european_fat_dormouse: "欧洲睡鼠",
+    fallow_deer: "黇鹿", gnat: "蚋", lynx: "猞猁", raccoon: "浣熊", red_deer: "马鹿", red_fox: "赤狐",
+    roe_deer: "狍", squeaker: "小野猪", violet_carpenter_bee: "紫木蜂", wild_boar: "野猪", wolf: "狼",
+    sapling: "树苗", cave: "洞穴"
+  };
+
+  var TAG_LABEL = {
+    en: {
+      tree: "tree", bird: "bird", butterfly: "butterfly", bat: "bat", pawed: "pawed animal",
+      deer: "deer", cloven: "cloven-hoofed", hare: "hare", insect: "insect", plant: "plant",
+      mushroom: "mushroom", amphibian: "amphibian"
     },
-  },
-  zh: {
-    helpTitle: "Forest Shuffle - 游戏规则",
-    explainTitle: "按钮说明",
-    currentTurn: "当前回合",
-    winter: "冬季",
-    deck: "牌库",
-    winner: "获胜者",
-    actionConsole: "行动区",
-    clearing: "林间空地",
-    yourHand: "你的手牌",
-    players: "玩家",
-    drawSelected: "抽取所选",
-    finishPending: "结束待处理效果",
-    confirmCave: "确认洞穴",
-    playSelected: "打出所选",
-    playAsSapling: "作为树苗打出",
-    gameOver: "游戏结束，显示的分数为最终分数。",
-    chooseAction: "选择一个行动：抽两张牌，或从手牌打出一张牌。",
-    drawFromClearing: "如需抽取明牌，请直接在下方林间空地中选择。",
-    selected: "已选择",
-    resolvePending: "请处理当前待结算效果。",
-    raccoonHint: "浣熊：标记任意剩余手牌放入洞穴，然后确认。",
-    noCardSelected: "尚未选择行动。",
-    drawSelection: "抽牌选择",
-    card: "卡牌",
-    half: "半边",
-    payments: "支付牌数",
-    tree: "树木",
-    cost: "费用",
-    payment: "支付符号",
-    splitVertical: "↕ 上下牌",
-    splitHorizontal: "↔ 左右牌",
-    select: "选择",
-    sapling: "树苗",
-    pay: "用于支付",
-    unpay: "取消支付",
-    markForCave: "放入洞穴",
-    removeFromCave: "移出洞穴",
-    empty: "空",
-    you: "你",
-    scoreBreakdown: "计分明细",
-    note: "说明",
-    treeSapling: "树苗",
-    helpHtml: `
-      <h3>游戏范围</h3>
-      <p>本房间实现了 Forest Shuffle 基础版的核心流程：抽牌、支付、放置、结算效果、清空林间空地，并在第三张冬季牌出现时计分。</p>
-      <p>当前版本使用合成的双边牌组合和近似的树木符号分布。回合流程与卡牌计分已实现，但实体牌组中的准确配对仍未完成。</p>
-      <h3>你的回合</h3>
-      <ul>
-        <li><strong>抽两张牌</strong>：在行动区选择从牌库抽取的数量，并直接在林间空地中选择明牌。</li>
-        <li><strong>打出一张牌</strong>：选择一张手牌和支付牌；如果需要，再点击树木上的对应位置。</li>
-      </ul>
-      <h3>放置规则</h3>
-      <ul>
-        <li>树木会在你的森林中建立一个拥有上、下、左、右四个位置的新家园。</li>
-        <li>双边牌必须放到树木或树苗上方向相符的位置。</li>
-        <li>欧洲野兔可以在同一位置叠放；同一底部位置最多可放两只普通蟾蜍。</li>
-      </ul>
-      <h3>待处理效果</h3>
-      <ul>
-        <li><strong>免费打出</strong>：部分奖励允许免费放置符合条件的牌。它仍须遵守通常的放置规则，但不会触发自身效果与奖励。</li>
-        <li><strong>浣熊</strong>：选择任意剩余手牌放入洞穴，然后抽取同样数量的牌。</li>
-      </ul>
-      <h3>已知限制</h3>
-      <ul>
-        <li><strong>鼹鼠</strong>：该牌已加入且计分正确，但复杂的额外多次出牌效果尚未完整实现。</li>
-      </ul>
-    `,
-    explanations: {
-      status: { name: "状态", description: "显示当前轮到谁、冬季进度，以及游戏是否已经结束。" },
-      action: { name: "行动区", description: "在这里选择从牌库抽取的数量，然后确认抽牌行动或提交当前选定的出牌。要抽取的明牌可直接在林间空地中选择。" },
-      clearing: { name: "林间空地", description: "用于支付和翻开的卡牌会进入这里，并显示完整费用、符号、方向和类型。轮到你时，点击卡牌即可将其加入抽牌行动。" },
-      hand: { name: "你的手牌", description: "选择要打出的卡牌半边、切换支付牌，或为浣熊效果标记要放入洞穴的牌。" },
-      players: { name: "玩家", description: "每位玩家的区域会显示公开森林、洞穴牌数、预览分数和树木位置。选择双边牌后，点击自己树木上的对应位置。" },
-      forestShuffleDrawBtn: { name: "抽取所选", description: "确认本次抽牌行动选中的牌库与林间空地来源。" },
-      forestShufflePlayBtn: { name: "打出所选", description: "确认当前选中的卡牌、支付牌和目标树木位置。" },
-      forestShuffleSaplingBtn: { name: "作为树苗打出", description: "将选中的手牌背面朝上打出，作为可容纳任意动物的树苗。" },
-      forestShuffleFinishPendingBtn: { name: "结束待处理效果", description: "放弃剩余的免费出牌机会；如果没有其他待处理效果，则结束回合。" },
-      forestShuffleResolveRaccoonBtn: { name: "确认洞穴", description: "把选中的手牌放入洞穴，并抽取相同数量的替代牌，以结算浣熊效果。" },
-    },
-  },
-};
-
-const FOREST_SYMBOL_STYLES = {
-  beech: { label: "Beech", emoji: "🌳", tone: "beech" },
-  birch: { label: "Birch", emoji: "🌱", tone: "birch" },
-  douglas_fir: { label: "Douglas Fir", emoji: "🌲", tone: "fir" },
-  horse_chestnut: { label: "Horse Chestnut", emoji: "🌰", tone: "chestnut" },
-  linden_tree: { label: "Linden", emoji: "🍃", tone: "linden" },
-  oak: { label: "Oak", emoji: "🌿", tone: "oak" },
-  silver_fir: { label: "Silver Fir", emoji: "❄️", tone: "silver" },
-  sycamore: { label: "Sycamore", emoji: "🍁", tone: "sycamore" },
-};
-
-const FOREST_TAG_ICONS = {
-  tree: "🌳",
-  bird: "🐦",
-  butterfly: "🦋",
-  bat: "🦇",
-  pawed: "🐾",
-  deer: "🦌",
-  cloven: "🦌",
-  hare: "🐇",
-  insect: "🐞",
-  plant: "🌿",
-  mushroom: "🍄",
-  amphibian: "🐸",
-};
-
-const FOREST_SHUFFLE_SPECIES_ZH = {
-  beech: "山毛榉",
-  birch: "桦树",
-  douglas_fir: "花旗松",
-  horse_chestnut: "七叶树",
-  linden_tree: "椴树",
-  oak: "橡树",
-  silver_fir: "银冷杉",
-  sycamore: "悬铃木",
-  camberwell_beauty: "黄缘蛱蝶",
-  large_tortoiseshell: "大蛱蝶",
-  peacock_butterfly: "孔雀蛱蝶",
-  purple_emperor: "紫闪蛱蝶",
-  silver_washed_fritillary: "银洗豹蛱蝶",
-  bullfinch: "红腹灰雀",
-  chaffinch: "苍头燕雀",
-  eurasian_jay: "松鸦",
-  goshawk: "苍鹰",
-  great_spotted_woodpecker: "大斑啄木鸟",
-  red_squirrel: "红松鼠",
-  tawny_owl: "灰林鸮",
-  chanterelle: "鸡油菌",
-  fly_agaric: "毒蝇伞",
-  parasol_mushroom: "高大环柄菇",
-  penny_bun: "牛肝菌",
-  common_toad: "普通蟾蜍",
-  blackberries: "黑莓",
-  fireflies: "萤火虫",
-  fire_salamander: "火蝾螈",
-  hedgehog: "刺猬",
-  mole: "鼹鼠",
-  moss: "苔藓",
-  pond_turtle: "泽龟",
-  stag_beetle: "锹形虫",
-  tree_ferns: "树蕨",
-  tree_frog: "树蛙",
-  wild_strawberries: "野草莓",
-  wood_ant: "木蚁",
-  barbastelle_bat: "宽耳蝠",
-  bechsteins_bat: "贝希斯坦蝙蝠",
-  brown_long_eared_bat: "褐大耳蝠",
-  greater_horseshoe_bat: "大菊头蝠",
-  european_hare: "欧洲野兔",
-  beech_marten: "石貂",
-  brown_bear: "棕熊",
-  european_badger: "欧洲獾",
-  european_fat_dormouse: "欧洲睡鼠",
-  fallow_deer: "黇鹿",
-  gnat: "蚋",
-  lynx: "猞猁",
-  raccoon: "浣熊",
-  red_deer: "马鹿",
-  red_fox: "赤狐",
-  roe_deer: "狍",
-  squeaker: "小野猪",
-  violet_carpenter_bee: "紫木蜂",
-  wild_boar: "野猪",
-  wolf: "狼",
-  sapling: "树苗",
-  cave: "洞穴",
-};
-
-const FOREST_SHUFFLE_TAG_LABELS = {
-  en: {
-    tree: "tree",
-    bird: "bird",
-    butterfly: "butterfly",
-    bat: "bat",
-    pawed: "pawed",
-    deer: "deer",
-    cloven: "cloven-hoofed",
-    hare: "hare",
-    insect: "insect",
-    plant: "plant",
-    mushroom: "mushroom",
-    amphibian: "amphibian",
-  },
-  zh: {
-    tree: "树木",
-    bird: "鸟类",
-    butterfly: "蝴蝶",
-    bat: "蝙蝠",
-    pawed: "有爪动物",
-    deer: "鹿类",
-    cloven: "偶蹄动物",
-    hare: "野兔",
-    insect: "昆虫",
-    plant: "植物",
-    mushroom: "蘑菇",
-    amphibian: "两栖动物",
-  },
-};
-
-const FOREST_SHUFFLE_SIDE_LABELS = {
-  en: { top: "TOP", right: "RIGHT", bottom: "BOTTOM", left: "LEFT" },
-  zh: { top: "上", right: "右", bottom: "下", left: "左" },
-};
-
-const FOREST_SHUFFLE_NOTE_ZH = {
-  "Split cards use synthetic pairings built from the official base-game species counts.": "双边牌依据基础版的官方物种数量，以合成方式进行配对。",
-  "Mole is included as a 0-point card, but its extra multi-play effect is not fully implemented yet.": "鼹鼠已作为 0 分卡牌加入，但其额外多次出牌效果尚未完整实现。",
-};
-
-function forestShuffleLanguage(view = currentForestShuffleView) {
-  if (view && (view.language === "en" || view.language === "zh")) {
-    return view.language;
-  }
-  return forestShufflePreferredLanguage;
-}
-
-function forestShuffleText(view = currentForestShuffleView) {
-  return FOREST_SHUFFLE_COPY[forestShuffleLanguage(view)];
-}
-
-function forestShuffleSpeciesName(species, fallback, view = currentForestShuffleView) {
-  if (forestShuffleLanguage(view) === "zh" && FOREST_SHUFFLE_SPECIES_ZH[species]) {
-    return FOREST_SHUFFLE_SPECIES_ZH[species];
-  }
-  return fallback || (FOREST_SYMBOL_STYLES[species] || {}).label || species || "?";
-}
-
-function forestShuffleCardName(card, view = currentForestShuffleView) {
-  if (!card) {
-    return "?";
-  }
-  if (card.kind === "split" && Array.isArray(card.halves)) {
-    return card.halves.map((half) => forestShuffleSpeciesName(half.species, half.name, view)).join(" / ");
-  }
-  return forestShuffleSpeciesName(card.species, card.name, view);
-}
-
-function forestShuffleTagLabel(tag, view = currentForestShuffleView) {
-  const labels = FOREST_SHUFFLE_TAG_LABELS[forestShuffleLanguage(view)] || FOREST_SHUFFLE_TAG_LABELS.en;
-  return labels[tag] || tag;
-}
-
-function forestShuffleSideLabel(side, view = currentForestShuffleView) {
-  const labels = FOREST_SHUFFLE_SIDE_LABELS[forestShuffleLanguage(view)] || FOREST_SHUFFLE_SIDE_LABELS.en;
-  return labels[side] || String(side || "").toUpperCase();
-}
-
-function forestShuffleExplanation(key) {
-  return forestShuffleText().explanations[key] || null;
-}
-
-function forestShuffleApplyStaticText(view) {
-  const copy = forestShuffleText(view);
-  const labels = [
-    [forestShuffleCurrentTurnText, copy.currentTurn],
-    [forestShuffleWinterText, copy.winter],
-    [forestShuffleDeckText, copy.deck],
-    [forestShuffleWinnerText, copy.winner],
-    [forestShuffleActionTitle, copy.actionConsole],
-    [forestShuffleClearingTitle, copy.clearing],
-    [forestShuffleHandTitle, copy.yourHand],
-    [forestShufflePlayersTitle, copy.players],
-    [forestShuffleDrawBtn, copy.drawSelected],
-    [forestShuffleFinishPendingBtn, copy.finishPending],
-    [forestShuffleResolveRaccoonBtn, copy.confirmCave],
-    [forestShufflePlayBtn, copy.playSelected],
-    [forestShuffleSaplingBtn, copy.playAsSapling],
-    [forestShuffleHelpTitle, copy.helpTitle],
-    [forestShuffleExplainTitle, copy.explainTitle],
-  ];
-  labels.forEach(([element, text]) => {
-    if (element) {
-      element.textContent = text;
+    zh: {
+      tree: "树木", bird: "鸟类", butterfly: "蝴蝶", bat: "蝙蝠", pawed: "有爪动物",
+      deer: "鹿类", cloven: "偶蹄动物", hare: "野兔", insect: "昆虫", plant: "植物",
+      mushroom: "蘑菇", amphibian: "两栖动物"
     }
-  });
-}
+  };
 
-function setForestShuffleLanguage(language) {
-  forestShufflePreferredLanguage = language === "zh" ? "zh" : "en";
-  forestShuffleApplyStaticText({ language: forestShufflePreferredLanguage });
-}
+  var SIDE_LABEL = {
+    en: { top: "Top", right: "Right", bottom: "Bottom", left: "Left" },
+    zh: { top: "上", right: "右", bottom: "下", left: "左" }
+  };
 
-function forestShufflePlayerName(view, playerId) {
-  const player = (view.players || []).find((entry) => entry.player_id === playerId);
-  return player ? player.name || player.player_id : playerId || "-";
-}
+  var COPY = {
+    en: {
+      forest: "Forest", clearing: "Clearing", hand: "Your hand", you: "You", players: "players",
+      yourTurn: "Your turn", waitingTurn: "{name} is playing", gameOver: "Game over", turnNo: "Turn",
+      promptChoose: "Draw {n} card(s) or play 1 card.",
+      promptFull: "Your hand is full (10). Play a card.",
+      promptWait: "Waiting for {name}.",
+      promptFree: "Free play: place a matching card or finish.",
+      promptRaccoon: "Raccoon: tap cards to tuck under your cave, then confirm.",
+      promptOver: "Confirm the results when everyone is ready.",
+      draw: "Draw", take: "Take", paying: "Paying", playing: "Playing", tucked: "In cave",
+      finish: "Finish", confirmCave: "Confirm cave", cost: "Cost", paid: "paid", freePlay: "Free play",
+      half: "Half", slot: "Slot", noSlot: "No legal slot yet. Plant a tree or play a sapling first.",
+      noPay: "Not enough other hand cards to pay this cost.",
+      tapPay: "Tap other hand cards to add payment.",
+      bonusOn: "Bonus active", bonusOff: "Bonus needs every payment card to carry this tree symbol",
+      bonusNone: "This card has no bonus",
+      play: "Play", asSapling: "As sapling", cancel: "Cancel",
+      noCards: "No cards in hand.", noTrees: "No trees yet.", sapling: "Sapling", cards: "cards",
+      drawProgress: "chosen", results: "Final scoring", winner: "Winner", confirm: "Confirm result",
+      confirmed: "Confirmed", close: "Close", showResults: "Results", total: "Total",
+      waitingConfirm: "Waiting for"
+    },
+    zh: {
+      forest: "森林", clearing: "林间空地", hand: "你的手牌", you: "你", players: "位玩家",
+      yourTurn: "轮到你", waitingTurn: "{name} 行动中", gameOver: "游戏结束", turnNo: "回合",
+      promptChoose: "抽 {n} 张牌，或打出 1 张牌。",
+      promptFull: "手牌已满（10 张），只能出牌。",
+      promptWait: "等待 {name}。",
+      promptFree: "免费出牌：打出一张符合的牌，或结束。",
+      promptRaccoon: "浣熊：点手牌放入洞穴，然后确认。",
+      promptOver: "所有人看完后请确认结算。",
+      draw: "抽牌", take: "拿取", paying: "支付中", playing: "打出", tucked: "放入洞穴",
+      finish: "结束", confirmCave: "确认洞穴", cost: "费用", paid: "已付", freePlay: "免费出牌",
+      half: "选择半边", slot: "目标位置", noSlot: "还没有合法位置，请先种树或打树苗。",
+      noPay: "手牌不够支付这个费用。",
+      tapPay: "点其他手牌加入支付。",
+      bonusOn: "奖励生效", bonusOff: "奖励需要每张支付牌都带这个树符号",
+      bonusNone: "这张牌没有奖励",
+      play: "打出", asSapling: "作为树苗", cancel: "取消",
+      noCards: "手里没有牌。", noTrees: "还没有树。", sapling: "树苗", cards: "张",
+      drawProgress: "已选", results: "终局计分", winner: "获胜", confirm: "确认结算",
+      confirmed: "已确认", close: "关闭", showResults: "结算", total: "合计",
+      waitingConfirm: "等待"
+    }
+  };
 
-function forestShuffleYou(view) {
-  return (view.players || []).find((player) => player.player_id === view.you) || null;
-}
+  var TIPS = {
+    en: {
+      winter: "Winter cards revealed. The third winter ends the game.",
+      deck: "Cards left in the face-down deck.",
+      hand: "Cards in hand (limit 10).",
+      turn: "Turn number.",
+      cave: "Cards under this cave. Each one scores 1 point at the end.",
+      score: "Score preview from the visible cards in the forest.",
+      cost: "Cost: this many hand cards go to the clearing when you play the card.",
+      side: "Tree side where this half can be placed.",
+      effect: "Immediate effect when the card is placed.",
+      bonus: "Bonus when every payment card carries the printed tree symbol.",
+      scoring: "End-game scoring.",
+      treeSymbol: "Printed tree symbol. Used by bonuses and some scoring.",
+      tag: "Card type: {tag}. Used by bonuses and scoring."
+    },
+    zh: {
+      winter: "已翻开的冬季牌。第三张冬季牌出现时游戏结束。",
+      deck: "暗置牌库剩余张数。",
+      hand: "手牌张数（上限 10）。",
+      turn: "回合序号。",
+      cave: "洞穴下压着的牌，终局每张 1 分。",
+      score: "按森林中可见牌计算的分数预览。",
+      cost: "费用：打出时需要弃到林间空地的手牌张数。",
+      side: "这一半可以放置的树位置。",
+      effect: "卡牌放置后立即结算的效果。",
+      bonus: "每张支付牌都带相同树符号时触发的奖励。",
+      scoring: "终局计分。",
+      treeSymbol: "印刷的树符号，用于奖励和部分计分。",
+      tag: "卡牌类型：{tag}，用于奖励和计分。"
+    }
+  };
 
-function forestShufflePending(view) {
-  return view && view.pending_action ? view.pending_action : null;
-}
+  var EXPLAIN = {
+    en: {
+      status: "Status bar: whose turn it is, winter progress, cards left in the deck, your hand size and what you can do right now.",
+      ticker: "Recent table actions. Open it to read what other players did.",
+      hand: "Your hand. On your turn, tap a card to open its tray, then tap other hand cards to pay its cost.",
+      tray: "Action tray for the selected card: pick the half and the tree slot, check payment and bonus, then press Play.",
+      forest: "Every player's forest. Each tree has top, right, bottom and left slots showing the cards placed there.",
+      clearing: "Clearing: cards used for payment and cards revealed from the deck. When you draw, you may take face-up cards from here.",
+      deck: "Face-down deck. When you draw, tap it to take a card blind.",
+      player: "Player: the colour and shape mark the player, followed by the full name, hand size, cave size and score preview.",
+      tree: "One tree or sapling with its four slots.",
+      slot: "One slot of a tree. An em dash means the slot is empty.",
+      results: "Final scoring with every point listed by species. Every human player confirms before Play Again appears."
+    },
+    zh: {
+      status: "状态栏：当前轮到谁、冬季进度、牌库剩余张数、你的手牌数，以及现在可以做什么。",
+      ticker: "最近的桌面操作。展开可以查看其他玩家做了什么。",
+      hand: "你的手牌。轮到你时点一张牌打开操作托盘，再点其他手牌支付费用。",
+      tray: "所选卡牌的操作托盘：选择半边和树木位置，核对支付与奖励，然后点打出。",
+      forest: "所有玩家的森林。每棵树有上、右、下、左四个位置，显示已放置的牌。",
+      clearing: "林间空地：用于支付和从牌库翻出的牌。抽牌时可以从这里拿明牌。",
+      deck: "暗置牌库。抽牌时点它表示从牌库暗抽。",
+      player: "玩家：颜色和形状标记对应玩家，后面是全名、手牌数、洞穴牌数和分数预览。",
+      tree: "一棵树或树苗，以及它的四个位置。",
+      slot: "树上的一个位置。显示 — 表示空位。",
+      results: "终局计分，按物种列出每一分。所有真人玩家确认后才会出现 Play Again。"
+    }
+  };
 
-function forestShuffleCurrentHand(view) {
-  const you = forestShuffleYou(view);
-  return you && Array.isArray(you.hand) ? you.hand : [];
-}
+  var panel = null;
+  var headerActions = null;
+  var explainEntries = {};
+  var explainWidget = null;
+  var hintWidget = null;
+  var tooltipTimer = null;
+  var view = null;
+  var preferredLanguage = "en";
+  var events = [];
+  var tab = "forest";
+  var tickerOpen = false;
+  var resultsDismissed = false;
+  var resultsKey = null;
+  var helpLangTouched = false;
+  var syncingHelpLang = false;
+  var sel = { cardId: null, half: null, treeId: null, pay: {}, deck: 0, clearing: {}, raccoon: {} };
 
-function forestShuffleSelectedCard(view) {
-  return forestShuffleCurrentHand(view).find((card) => card.id === forestShuffleSelectedCardId) || null;
-}
+  function $(id) {
+    return document.getElementById(id);
+  }
 
-function forestShuffleSelectedHalf(view) {
-  const card = forestShuffleSelectedCard(view);
-  if (!card || card.kind !== "split" || !Array.isArray(card.halves)) {
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function button(text, cls, onClick) {
+    var node = el("button", cls, text);
+    node.type = "button";
+    node.addEventListener("click", function (event) {
+      event.stopPropagation();
+      onClick(event);
+    });
+    return node;
+  }
+
+  function clearNode(node) {
+    if (!node) return;
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function esc(value) {
+    return String(value === undefined || value === null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/\u0027/g, "&#39;");
+  }
+
+  function lang() {
+    if (view && (view.language === "en" || view.language === "zh")) return view.language;
+    return preferredLanguage;
+  }
+
+  function copy() {
+    return COPY[lang()] || COPY.en;
+  }
+
+  function nameOf(species, fallback, l) {
+    var use = l || lang();
+    if (use === "zh" && NAME_ZH[species]) return NAME_ZH[species];
+    if (use !== "zh" && fallback) return fallback;
+    return NAME_EN[species] || fallback || species || "?";
+  }
+
+  function tagLabel(tag) {
+    var labels = TAG_LABEL[lang()] || TAG_LABEL.en;
+    return labels[tag] || tag;
+  }
+
+  function sideLabel(side) {
+    var labels = SIDE_LABEL[lang()] || SIDE_LABEL.en;
+    return labels[side] || String(side || "").toUpperCase();
+  }
+
+  function reference() {
+    return window.FOREST_SHUFFLE_REFERENCE ? window.FOREST_SHUFFLE_REFERENCE.species || null : null;
+  }
+
+  function refField(species, field, l) {
+    var ref = reference();
+    var entry = ref && ref[species];
+    var value = entry && entry[field];
+    if (!value) return "";
+    return value[l || lang()] || value.en || value.zh || "";
+  }
+
+  function speciesIcon(species, tags) {
+    if (species === "sapling") return "🌱";
+    if (species === "cave") return "🕳️";
+    if (TREE_ICON[species]) return TREE_ICON[species];
+    var list = tags || [];
+    for (var i = 0; i < list.length; i += 1) {
+      if (TAG_ICON[list[i]]) return TAG_ICON[list[i]];
+    }
+    return "🍃";
+  }
+
+  function playerById(playerId) {
+    if (!view) return null;
+    var list = view.players || [];
+    for (var i = 0; i < list.length; i += 1) {
+      if (list[i].player_id === playerId) return list[i];
+    }
     return null;
   }
-  if (!Number.isInteger(forestShuffleSelectedHalfIndex)) {
+
+  function playerName(playerId) {
+    var player = playerById(playerId);
+    return player ? player.name : playerId || "-";
+  }
+
+  function you() {
+    return view ? playerById(view.you) : null;
+  }
+
+  function hand() {
+    var me = you();
+    return me && me.hand ? me.hand : [];
+  }
+
+  function handCard(cardId) {
+    var cards = hand();
+    for (var i = 0; i < cards.length; i += 1) {
+      if (cards[i].id === cardId) return cards[i];
+    }
     return null;
   }
-  return card.halves[forestShuffleSelectedHalfIndex] || null;
-}
 
-function forestShuffleRequiredDrawCount(view) {
-  const hand = forestShuffleCurrentHand(view);
-  return Math.max(0, Math.min(2, 10 - hand.length));
-}
-
-function forestShuffleActiveSlot(view) {
-  const half = forestShuffleSelectedHalf(view);
-  return half ? half.slot : null;
-}
-
-function forestShuffleIsYourTurn(view) {
-  return !!(view && view.you && view.current_turn === view.you);
-}
-
-function forestShuffleSyncSelections(view) {
-  const handIds = new Set(forestShuffleCurrentHand(view).map((card) => card.id));
-  if (forestShuffleSelectedCardId && !handIds.has(forestShuffleSelectedCardId)) {
-    forestShuffleSelectedCardId = null;
-    forestShuffleSelectedHalfIndex = null;
-    forestShuffleSelectedTreeId = null;
+  function pending() {
+    return view && view.pending_action ? view.pending_action : null;
   }
-  forestShuffleSelectedPaymentIds = new Set([...forestShuffleSelectedPaymentIds].filter((cardId) => handIds.has(cardId) && cardId !== forestShuffleSelectedCardId));
-  forestShuffleSelectedRaccoonIds = new Set([...forestShuffleSelectedRaccoonIds].filter((cardId) => handIds.has(cardId)));
-  const clearingIds = new Set((view.clearing || []).map((card) => card.id));
-  forestShuffleSelectedClearingIds = new Set([...forestShuffleSelectedClearingIds].filter((cardId) => clearingIds.has(cardId)));
-  const you = forestShuffleYou(view);
-  const treeIds = new Set((((you || {}).forest || {}).trees || []).map((tree) => tree.id));
-  if (forestShuffleSelectedTreeId && !treeIds.has(forestShuffleSelectedTreeId)) {
-    forestShuffleSelectedTreeId = null;
+
+  function currentActor() {
+    var pend = pending();
+    return pend ? pend.player_id : view ? view.current_turn : null;
   }
-}
 
-function forestShuffleClearSelections() {
-  forestShuffleSelectedCardId = null;
-  forestShuffleSelectedHalfIndex = null;
-  forestShuffleSelectedTreeId = null;
-  forestShuffleDeckDrawCount = 0;
-  forestShuffleSelectedClearingIds = new Set();
-  forestShuffleSelectedPaymentIds = new Set();
-  forestShuffleSelectedRaccoonIds = new Set();
-}
-
-function clearForestShuffleState() {
-  currentForestShuffleView = null;
-  forestShuffleClearSelections();
-  if (forestShuffleTurnLabel) forestShuffleTurnLabel.textContent = "-";
-  if (forestShuffleWinterLabel) forestShuffleWinterLabel.textContent = "-";
-  if (forestShuffleDeckLabel) forestShuffleDeckLabel.textContent = "-";
-  if (forestShuffleWinnerLabel) forestShuffleWinnerLabel.textContent = "-";
-  if (forestShuffleStatus) forestShuffleStatus.textContent = "-";
-  if (forestShuffleActionHint) forestShuffleActionHint.textContent = "-";
-  if (forestShuffleSelectionSummary) forestShuffleSelectionSummary.textContent = "-";
-  if (forestShuffleDrawSources) forestShuffleDrawSources.innerHTML = "";
-  if (forestShuffleClearing) forestShuffleClearing.innerHTML = "";
-  if (forestShuffleHand) forestShuffleHand.innerHTML = "";
-  if (forestShufflePlayers) forestShufflePlayers.innerHTML = "";
-  if (forestShuffleNotes) forestShuffleNotes.innerHTML = "";
-  updateForestShuffleActionButtons();
-}
-
-function forestShuffleSymbolChip(symbol) {
-  const meta = FOREST_SYMBOL_STYLES[symbol] || { label: symbol || "?", emoji: "🌲", tone: "oak" };
-  const label = forestShuffleSpeciesName(symbol, meta.label);
-  const chip = document.createElement("span");
-  chip.className = `forest-shuffle-symbol tone-${meta.tone}`;
-  chip.textContent = `${meta.emoji} ${label}`;
-  chip.title = label;
-  return chip;
-}
-
-function forestShuffleTagRow(tags) {
-  const row = document.createElement("div");
-  row.className = "forest-shuffle-tag-row";
-  (tags || []).forEach((tag) => {
-    const chip = document.createElement("span");
-    chip.className = "forest-shuffle-tag-chip";
-    chip.textContent = `${FOREST_TAG_ICONS[tag] || "•"} ${forestShuffleTagLabel(tag)}`;
-    row.appendChild(chip);
-  });
-  return row;
-}
-
-function forestShufflePendingHint(view) {
-  const copy = forestShuffleText(view);
-  const pending = forestShufflePending(view);
-  if (!pending) {
-    return copy.chooseAction;
+  function isYourTurn() {
+    if (!view || view.game_over) return false;
+    return currentActor() === view.you;
   }
-  if (pending.type === "free_play") {
-    const labels = Array.isArray(pending.tags)
-      ? pending.tags.map((tag) => `${FOREST_TAG_ICONS[tag] || "•"} ${forestShuffleTagLabel(tag, view)}`).join(" / ")
-      : "-";
-    if (forestShuffleLanguage(view) === "zh") {
-      return pending.allow_multiple
-        ? `免费出牌：可以打出任意张符合 ${labels} 的牌，或结束待处理效果。`
-        : `免费出牌：可以打出一张符合 ${labels} 的牌，或结束待处理效果。`;
+
+  function requiredDraws() {
+    return Math.max(0, Math.min(2, 10 - hand().length));
+  }
+
+  function selectedCard() {
+    return sel.cardId ? handCard(sel.cardId) : null;
+  }
+
+  function selectedHalf() {
+    var card = selectedCard();
+    if (!card || card.kind !== "split" || !card.halves) return null;
+    return card.halves[sel.half] || null;
+  }
+
+  function cardCost(card, half) {
+    if (!card) return 0;
+    return card.kind === "split" ? (half ? Number(half.cost) || 0 : 0) : Number(card.cost) || 0;
+  }
+
+  function cardTitle(card) {
+    if (!card) return "?";
+    if (card.kind === "split" && card.halves) {
+      return card.halves.map(function (half) { return nameOf(half.species, half.name); }).join(" / ");
     }
-    if (pending.allow_multiple) {
-      return `Free play active: place any number of matching ${labels} cards, or finish pending.`;
+    return nameOf(card.species, card.name);
+  }
+
+  function canStack(cards, species, side) {
+    if (!cards.length) return true;
+    if (species === "common_toad" && side === "bottom") {
+      return cards.length < 2 && cards.every(function (card) { return card.species === "common_toad"; });
     }
-    return `Free play active: place one matching ${labels} card, or finish pending.`;
-  }
-  if (pending.type === "raccoon") {
-    return copy.raccoonHint;
-  }
-  return copy.resolvePending;
-}
-
-function forestShuffleSelectionText(view) {
-  const copy = forestShuffleText(view);
-  const parts = [];
-  const requiredDraws = forestShuffleRequiredDrawCount(view);
-  const selectedDraws = forestShuffleDeckDrawCount + forestShuffleSelectedClearingIds.size;
-  if (selectedDraws > 0) {
-    parts.push(
-      `${copy.drawSelection}: ${selectedDraws}/${requiredDraws} (${copy.deck} ×${forestShuffleDeckDrawCount}, ${copy.clearing} ×${forestShuffleSelectedClearingIds.size})`
-    );
-  }
-  const card = forestShuffleSelectedCard(view);
-  if (!card) {
-    return parts.length ? parts.join(" | ") : copy.noCardSelected;
-  }
-  parts.push(`${copy.card}: ${forestShuffleCardName(card, view)}`);
-  if (card.kind === "split") {
-    const half = forestShuffleSelectedHalf(view);
-    parts.push(
-      `${copy.half}: ${
-        half
-          ? `${forestShuffleSideLabel(half.slot, view)} ${forestShuffleSpeciesName(half.species, half.name, view)}`
-          : "-"
-      }`
-    );
-  }
-  parts.push(`${copy.payments}: ${forestShuffleSelectedPaymentIds.size}`);
-  parts.push(`${copy.tree}: ${forestShuffleSelectedTreeId || "-"}`);
-  return parts.join(" | ");
-}
-
-function forestShufflePendingAllowsCard(view, card, half) {
-  const pending = forestShufflePending(view);
-  if (!pending || pending.type !== "free_play") {
-    return true;
-  }
-  const required = new Set(pending.tags || []);
-  if (card.kind === "tree") {
-    return required.has("tree");
-  }
-  return !!half && (half.tags || []).some((tag) => required.has(tag));
-}
-
-function forestShuffleCardButton(text, onClick, selected = false) {
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "forest-shuffle-mini-btn";
-  if (selected) {
-    btn.classList.add("selected");
-  }
-  btn.textContent = text;
-  btn.addEventListener("click", (event) => {
-    event.stopPropagation();
-    onClick();
-  });
-  return btn;
-}
-
-function forestShuffleCreateCardNode(view, card, options = {}) {
-  const copy = forestShuffleText(view);
-  const node = document.createElement("article");
-  node.className = "forest-shuffle-card";
-  if (options.compact) {
-    node.classList.add("compact");
-  }
-  if (options.selected) {
-    node.classList.add("selected");
-  }
-  if (options.explainKey) {
-    node.dataset.forestShuffleExplain = options.explainKey;
+    if (species === "european_hare" && (side === "left" || side === "right")) {
+      return cards.every(function (card) { return card.species === "european_hare"; });
+    }
+    return false;
   }
 
-  const header = document.createElement("div");
-  header.className = "forest-shuffle-card-header";
-  const title = document.createElement("div");
-  title.className = "forest-shuffle-card-title";
-  title.textContent = forestShuffleCardName(card, view);
-  header.appendChild(title);
-  if (options.selected && options.showSelectionBadge) {
-    const badge = document.createElement("span");
-    badge.className = "forest-shuffle-card-selection-badge";
-    badge.textContent = `✓ ${copy.selected}`;
-    header.appendChild(badge);
+  function legalTargets(half) {
+    var out = [];
+    var me = you();
+    var trees = me && me.forest ? me.forest.trees || [] : [];
+    if (!half) return out;
+    trees.forEach(function (tree) {
+      var cards = (tree.slots || {})[half.slot] || [];
+      if (canStack(cards, half.species, half.slot)) out.push(tree);
+    });
+    return out;
   }
-  node.appendChild(header);
 
-  if (card.kind === "tree") {
-    const meta = document.createElement("div");
-    meta.className = "forest-shuffle-card-meta";
-    meta.textContent = `🌳 ${copy.tree} | ${copy.cost} ${card.cost}`;
-    node.appendChild(meta);
-
-    const symbolRow = document.createElement("div");
-    symbolRow.className = "forest-shuffle-symbol-row";
-    symbolRow.appendChild(forestShuffleSymbolChip(card.tree_species));
-    node.appendChild(symbolRow);
-    node.appendChild(forestShuffleTagRow(["tree"]));
-  } else if (card.kind === "split" && Array.isArray(card.halves)) {
-    const meta = document.createElement("div");
-    meta.className = "forest-shuffle-card-meta";
-    const orientation = card.orientation === "top_bottom" ? copy.splitVertical : copy.splitHorizontal;
-    const paymentSymbols = (card.payment_symbols || [])
-      .map((symbol) => forestShuffleSpeciesName(symbol, symbol, view))
-      .join(", ");
-    meta.textContent = `${orientation} | ${copy.payment} ${paymentSymbols || "-"}`;
-    node.appendChild(meta);
-
-    card.halves.forEach((half, halfIndex) => {
-      const halfNode = document.createElement("div");
-      halfNode.className = "forest-shuffle-half";
-      const line = document.createElement("div");
-      line.className = "forest-shuffle-half-title";
-      line.textContent = `${forestShuffleSideLabel(half.slot, view)} · ${forestShuffleSpeciesName(
-        half.species,
-        half.name,
-        view
-      )} · ${copy.cost} ${half.cost}`;
-      halfNode.appendChild(line);
-      const symbolRow = document.createElement("div");
-      symbolRow.className = "forest-shuffle-symbol-row";
-      symbolRow.appendChild(forestShuffleSymbolChip(half.symbol));
-      halfNode.appendChild(symbolRow);
-      halfNode.appendChild(forestShuffleTagRow(half.tags));
-      if (typeof options.renderHalfAction === "function") {
-        const action = options.renderHalfAction(half, halfIndex);
-        if (action) {
-          halfNode.appendChild(action);
-        }
-      }
-      node.appendChild(halfNode);
+  function freePlayCardMatches(card) {
+    var pend = pending();
+    if (!pend || pend.type !== "free_play") return true;
+    var tags = pend.tags || [];
+    if (card.kind === "tree") return tags.indexOf("tree") >= 0;
+    return (card.halves || []).some(function (half) {
+      return (half.tags || []).some(function (tag) { return tags.indexOf(tag) >= 0; });
     });
   }
 
-  if (typeof options.onActivate === "function") {
-    const activate = () => {
-      if (forestShuffleExplainMode && options.explainKey) {
-        showForestShuffleExplanation(options.explainKey);
-        exitForestShuffleExplainMode();
-        return;
-      }
-      options.onActivate(card);
-    };
-    node.classList.add("selectable");
+  function halfAllowed(card, index) {
+    var pend = pending();
+    if (!pend || pend.type !== "free_play") return true;
+    if (card.kind === "tree") return freePlayCardMatches(card);
+    var half = (card.halves || [])[index];
+    if (!half) return false;
+    var tags = pend.tags || [];
+    return (half.tags || []).some(function (tag) { return tags.indexOf(tag) >= 0; });
+  }
+
+  function bonusActive(card, half, payIds) {
+    var need = card.kind === "tree" ? card.tree_species : half ? half.symbol : null;
+    var cost = cardCost(card, half);
+    if (!need || cost <= 0 || payIds.length !== cost) return false;
+    return payIds.every(function (id) {
+      var other = handCard(id);
+      return other && (other.payment_symbols || []).indexOf(need) >= 0;
+    });
+  }
+
+  function hasSelection() {
+    return !!(sel.cardId || Object.keys(sel.pay).length || sel.deck || Object.keys(sel.clearing).length || Object.keys(sel.raccoon).length);
+  }
+
+  function clearSelection() {
+    sel = { cardId: null, half: null, treeId: null, pay: {}, deck: 0, clearing: {}, raccoon: {} };
+  }
+
+  function ensureTarget() {
+    var half = selectedHalf();
+    var targets = legalTargets(half);
+    var stillLegal = targets.some(function (tree) { return tree.id === sel.treeId; });
+    if (!stillLegal) sel.treeId = targets.length ? targets[0].id : null;
+  }
+
+  function sanitize() {
+    var ids = {};
+    hand().forEach(function (card) { ids[card.id] = true; });
+    if (sel.cardId && !ids[sel.cardId]) {
+      sel.cardId = null;
+      sel.half = null;
+      sel.treeId = null;
+      sel.pay = {};
+    }
+    Object.keys(sel.pay).forEach(function (id) { if (!ids[id] || id === sel.cardId) delete sel.pay[id]; });
+    var pend = pending();
+    var eligible = pend && pend.type === "raccoon" ? pend.eligible_card_ids || [] : [];
+    Object.keys(sel.raccoon).forEach(function (id) { if (eligible.indexOf(id) < 0) delete sel.raccoon[id]; });
+    var clearingIds = {};
+    (view.clearing || []).forEach(function (card) { clearingIds[card.id] = true; });
+    Object.keys(sel.clearing).forEach(function (id) { if (!clearingIds[id]) delete sel.clearing[id]; });
+    if (pend) {
+      sel.deck = 0;
+      sel.clearing = {};
+    }
+    if (sel.cardId) ensureTarget();
+  }
+
+  function act(action) {
+    if (typeof sendAction === "function") sendAction(action);
+  }
+
+  function statChip(icon, text, tipKey) {
+    var chip = el("span", "fs-stat");
+    if (tipKey) chip.setAttribute("data-fs-tip", tipKey);
+    chip.appendChild(el("span", null, icon));
+    chip.appendChild(el("span", null, text));
+    return chip;
+  }
+
+  function iconChip(icon, tipKey) {
+    var chip = el("span", "fs-icon", icon);
+    chip.setAttribute("data-fs-tip", tipKey);
+    return chip;
+  }
+
+  function faceNode(species, name, cost, slot, tags, symbol) {
+    var face = el("div", "fs-face");
+    var showSymbol = !!(symbol && symbol !== species);
+    var stripItems = [["effect", "⚡", "effect"], ["bonus", "🎁", "bonus"], ["short", "⭐", "scoring"]]
+      .map(function (item) {
+        return {
+          icon: item[1],
+          tip: item[2],
+          text: refField(species, item[0]) || (item[0] === "short" ? refField(species, "score") : "")
+        };
+      })
+      .filter(function (item) { return !!item.text; });
+
+    // Row 1: cost on the left, placement side on the right.
+    var row = el("div", "fs-face-row");
+    var costNode = el("span", "fs-cost", "💳" + cost);
+    costNode.setAttribute("data-fs-tip", "cost");
+    row.appendChild(costNode);
+    if (slot) {
+      var sideNode = el("span", "fs-side", SIDE_ICON[slot] || "");
+      sideNode.setAttribute("data-fs-tip", "side");
+      row.appendChild(sideNode);
+    }
+    face.appendChild(row);
+    face.appendChild(el("div", "fs-name", name));
+
+    // Reference cards on desktop keep the labelled symbol, types, effect, bonus and scoring.
+    var facts = el("div", "fs-facts");
+    if (showSymbol) {
+      var sym = el("span", "fs-chip");
+      sym.setAttribute("data-fs-tip", "treeSymbol");
+      sym.appendChild(el("span", null, TREE_ICON[symbol] || "🌳"));
+      sym.appendChild(el("span", "fs-chip-label", nameOf(symbol)));
+      facts.appendChild(sym);
+    }
+    (tags || []).forEach(function (tag) {
+      var chip = el("span", "fs-chip");
+      chip.setAttribute("data-fs-tip", "tag:" + tag);
+      chip.appendChild(el("span", null, TAG_ICON[tag] || "•"));
+      chip.appendChild(el("span", "fs-chip-label", tagLabel(tag)));
+      facts.appendChild(chip);
+    });
+    if (facts.childNodes.length) face.appendChild(facts);
+
+    var strip = el("div", "fs-strip");
+    stripItems.forEach(function (item) {
+      var fact = el("span", "fs-fact");
+      fact.setAttribute("data-fs-tip", item.tip);
+      fact.appendChild(el("span", "fs-fact-icon", item.icon));
+      fact.appendChild(el("span", "fs-fact-text", item.text));
+      strip.appendChild(fact);
+    });
+    if (strip.childNodes.length) face.appendChild(strip);
+
+    // Compact footer: requirement icons on the left, effect/bonus/score on the right.
+    var foot = el("div", "fs-foot");
+    var icons = el("span", "fs-icons");
+    if (showSymbol) icons.appendChild(iconChip(TREE_ICON[symbol] || "🌳", "treeSymbol"));
+    (tags || []).forEach(function (tag) { icons.appendChild(iconChip(TAG_ICON[tag] || "•", "tag:" + tag)); });
+    if (icons.childNodes.length) foot.appendChild(icons);
+    var badges = el("span", "fs-badges");
+    stripItems.forEach(function (item) { badges.appendChild(iconChip(item.icon, item.tip)); });
+    if (badges.childNodes.length) foot.appendChild(badges);
+    if (foot.childNodes.length) face.appendChild(foot);
+    return face;
+  }
+
+  function cardNode(card, opts) {
+    var node = el("article", "fs-card");
+    node.setAttribute("data-fs-card", card.id);
+    node.setAttribute("data-fs-kind", card.kind || "");
+    node.setAttribute("data-fs-interactive", "true");
+    if (opts.selectable) node.classList.add("is-selectable");
+    if (opts.selected) node.classList.add("is-selected");
+    if (opts.dim) node.classList.add("is-dim");
+    if (opts.compact) node.classList.add("fs-card--compact");
+    if (card.kind !== "split" || !card.halves) node.classList.add("fs-card--single");
+    if (card.kind === "tree") {
+      var treeFace = faceNode(card.species, nameOf(card.species, card.name), card.cost, null, ["tree"], card.tree_species);
+      treeFace.setAttribute("data-forest-shuffle-explain", "species:" + card.species);
+      node.appendChild(treeFace);
+    } else if (card.kind === "split" && card.halves) {
+      card.halves.forEach(function (half, index) {
+        var face = faceNode(half.species, nameOf(half.species, half.name), half.cost, half.slot, half.tags, half.symbol);
+        face.setAttribute("data-fs-half", String(index));
+        face.setAttribute("data-forest-shuffle-explain", "species:" + half.species);
+        node.appendChild(face);
+      });
+    } else {
+      var other = el("div", "fs-face");
+      other.appendChild(el("div", "fs-name", "❄️ " + (card.name || "Winter")));
+      node.appendChild(other);
+    }
+    return node;
+  }
+
+  function maskNode(label, buttons) {
+    var mask = el("div", "fs-mask");
+    mask.appendChild(el("div", "fs-mask-label", label));
+    var row = el("div", "fs-mask-actions");
+    buttons.forEach(function (node) { row.appendChild(node); });
+    mask.appendChild(row);
+    return mask;
+  }
+
+  function makeActivatable(node, onActivate) {
     node.tabIndex = 0;
     node.setAttribute("role", "button");
-    node.setAttribute("aria-pressed", options.selected ? "true" : "false");
-    node.setAttribute("aria-label", options.activationLabel || forestShuffleCardName(card, view));
-    node.addEventListener("click", (event) => {
-      if (!event.target.closest("button")) {
-        activate();
-      }
-    });
-    node.addEventListener("keydown", (event) => {
+    node.addEventListener("keydown", function (event) {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        activate();
+        onActivate();
       }
     });
   }
-  return node;
-}
 
-function forestShuffleRenderHand(view) {
-  if (!forestShuffleHand) {
-    return;
-  }
-  const copy = forestShuffleText(view);
-  forestShuffleHand.innerHTML = "";
-  const pending = forestShufflePending(view);
-  const yourTurn = forestShuffleIsYourTurn(view) || !!pending;
-  forestShuffleCurrentHand(view).forEach((card) => {
-    const node = forestShuffleCreateCardNode(view, card, {
-      selected: card.id === forestShuffleSelectedCardId,
-      renderHalfAction: (half, halfIndex) => {
-        if (yourTurn && pending?.type !== "raccoon") {
-          const canUse = forestShufflePendingAllowsCard(view, card, half);
-          const btn = forestShuffleCardButton(
-            `${copy.select} ${forestShuffleSideLabel(half.slot, view)}`,
-            () => {
-              if (forestShuffleSelectedCardId === card.id && forestShuffleSelectedHalfIndex === halfIndex) {
-                forestShuffleSelectedCardId = null;
-                forestShuffleSelectedHalfIndex = null;
-                forestShuffleSelectedTreeId = null;
-              } else {
-                forestShuffleSelectedCardId = card.id;
-                forestShuffleSelectedHalfIndex = halfIndex;
-                forestShuffleSelectedTreeId = null;
-                forestShuffleSelectedPaymentIds.delete(card.id);
-              }
-              renderForestShuffleGameState({ view });
-            },
-            forestShuffleSelectedCardId === card.id && forestShuffleSelectedHalfIndex === halfIndex
-          );
-          btn.disabled = !canUse;
-          return btn;
+  function selectCard(card, halfIndex) {
+    sel.cardId = card.id;
+    sel.pay = {};
+    sel.treeId = null;
+    sel.half = null;
+    if (card.kind === "split" && card.halves) {
+      var halves = card.halves;
+      var chosen = null;
+      if (halfIndex !== null && halfAllowed(card, halfIndex)) chosen = halfIndex;
+      if (chosen === null) {
+        for (var i = 0; i < halves.length; i += 1) {
+          if (halfAllowed(card, i) && legalTargets(halves[i]).length) { chosen = i; break; }
         }
-        return null;
-      },
-    });
-
-    if (pending?.type === "raccoon") {
-      const toggle = forestShuffleCardButton(
-        forestShuffleSelectedRaccoonIds.has(card.id) ? copy.removeFromCave : copy.markForCave,
-        () => {
-          if (forestShuffleSelectedRaccoonIds.has(card.id)) {
-            forestShuffleSelectedRaccoonIds.delete(card.id);
-          } else {
-            forestShuffleSelectedRaccoonIds.add(card.id);
-          }
-          renderForestShuffleGameState({ view });
-        },
-        forestShuffleSelectedRaccoonIds.has(card.id)
-      );
-      node.appendChild(toggle);
-    } else if (!pending && yourTurn) {
-      const footer = document.createElement("div");
-      footer.className = "forest-shuffle-card-actions";
-      if (card.kind === "tree") {
-        footer.appendChild(
-          forestShuffleCardButton(
-            copy.select,
-            () => {
-              if (forestShuffleSelectedCardId === card.id && forestShuffleSelectedHalfIndex === null) {
-                forestShuffleSelectedCardId = null;
-              } else {
-                forestShuffleSelectedCardId = card.id;
-                forestShuffleSelectedHalfIndex = null;
-                forestShuffleSelectedTreeId = null;
-                forestShuffleSelectedPaymentIds.delete(card.id);
-              }
-              renderForestShuffleGameState({ view });
-            },
-            forestShuffleSelectedCardId === card.id && forestShuffleSelectedHalfIndex === null
-          )
-        );
-        footer.appendChild(
-          forestShuffleCardButton(copy.sapling, () => {
-            forestShuffleSelectedCardId = card.id;
-            forestShuffleSelectedHalfIndex = null;
-            forestShuffleSelectedTreeId = null;
-            renderForestShuffleGameState({ view });
-          })
-        );
       }
-      const payButton = forestShuffleCardButton(
-        forestShuffleSelectedPaymentIds.has(card.id) ? copy.unpay : copy.pay,
-        () => {
-          if (forestShuffleSelectedPaymentIds.has(card.id)) {
-            forestShuffleSelectedPaymentIds.delete(card.id);
-          } else {
-            forestShuffleSelectedPaymentIds.add(card.id);
-          }
-          renderForestShuffleGameState({ view });
-        },
-        forestShuffleSelectedPaymentIds.has(card.id)
-      );
-      payButton.disabled = card.id === forestShuffleSelectedCardId;
-      footer.appendChild(payButton);
-      node.appendChild(footer);
-    }
-
-    forestShuffleHand.appendChild(node);
-  });
-}
-
-function forestShuffleRenderDrawSources(view) {
-  if (!forestShuffleDrawSources) {
-    return;
-  }
-  forestShuffleDrawSources.innerHTML = "";
-  const pending = forestShufflePending(view);
-  const copy = forestShuffleText(view);
-  const yourTurn = forestShuffleIsYourTurn(view);
-  const required = forestShuffleRequiredDrawCount(view);
-  const deckBox = document.createElement("button");
-  deckBox.type = "button";
-  deckBox.className = "forest-shuffle-source-card";
-  deckBox.textContent = `🂠 ${copy.deck} ×${forestShuffleDeckDrawCount}`;
-  deckBox.disabled = !yourTurn || !!pending || required <= 0;
-  deckBox.addEventListener("click", () => {
-    if (forestShuffleDeckDrawCount + forestShuffleSelectedClearingIds.size >= required) {
-      forestShuffleDeckDrawCount = 0;
-    } else {
-      forestShuffleDeckDrawCount += 1;
-    }
-    renderForestShuffleGameState({ view });
-  });
-  forestShuffleDrawSources.appendChild(deckBox);
-
-  const clearingHint = document.createElement("p");
-  clearingHint.className = "forest-shuffle-draw-hint";
-  clearingHint.textContent = copy.drawFromClearing;
-  forestShuffleDrawSources.appendChild(clearingHint);
-}
-
-function forestShuffleTreeSlot(view, player, tree, side, interactive) {
-  const node = document.createElement("button");
-  node.type = "button";
-  node.className = "forest-shuffle-slot";
-  node.dataset.forestShuffleExplain = "players";
-  const cards = ((tree.slots || {})[side]) || [];
-  const selectedSide = forestShuffleActiveSlot(view);
-  const isSelectable = interactive && selectedSide === side;
-  const title = document.createElement("div");
-  title.className = "forest-shuffle-slot-label";
-  title.textContent = `${forestShuffleSideLabel(side, view)} ${cards.length ? `(${cards.length})` : ""}`.trim();
-  node.appendChild(title);
-  const stack = document.createElement("div");
-  stack.className = "forest-shuffle-slot-stack";
-  if (!cards.length) {
-    const empty = document.createElement("span");
-    empty.className = "forest-shuffle-slot-empty";
-    empty.textContent = forestShuffleText(view).empty;
-    stack.appendChild(empty);
-  } else {
-    cards.forEach((card) => {
-      const chip = document.createElement("span");
-      chip.className = "forest-shuffle-slot-card";
-      chip.textContent = forestShuffleSpeciesName(card.species, card.name, view);
-      stack.appendChild(chip);
-    });
-  }
-  node.appendChild(stack);
-  if (interactive && selectedSide === side && player.player_id === view.you) {
-    node.classList.add("selectable");
-    if (forestShuffleSelectedTreeId === tree.id) {
-      node.classList.add("selected");
-    }
-    node.addEventListener("click", () => {
-      forestShuffleSelectedTreeId = forestShuffleSelectedTreeId === tree.id ? null : tree.id;
-      renderForestShuffleGameState({ view });
-    });
-  } else {
-    node.disabled = true;
-  }
-  return node;
-}
-
-function forestShuffleRenderPlayers(view) {
-  if (!forestShufflePlayers) {
-    return;
-  }
-  forestShufflePlayers.innerHTML = "";
-  const copy = forestShuffleText(view);
-  (view.players || []).forEach((player) => {
-    const canTargetSlots = player.player_id === view.you && (
-      (forestShuffleIsYourTurn(view) && !forestShufflePending(view)) ||
-      forestShufflePending(view)?.type === "free_play"
-    );
-    const card = document.createElement("section");
-    card.className = "forest-shuffle-player";
-    if (player.player_id === view.you) {
-      card.classList.add("you");
-    }
-    if (player.player_id === view.current_turn) {
-      card.classList.add("active");
-    }
-    card.dataset.forestShuffleExplain = "players";
-
-    const header = document.createElement("div");
-    header.className = "forest-shuffle-player-header";
-    const title = document.createElement("div");
-    title.className = "forest-shuffle-player-name";
-    title.textContent = `${player.name}${player.player_id === view.you ? ` (${copy.you})` : ""}`;
-    header.appendChild(title);
-    const stats = document.createElement("div");
-    stats.className = "forest-shuffle-player-stats";
-    stats.textContent = `🃏 ${player.hand_count} | 🕳️ ${player.forest.cave_count} | ⭐ ${player.score}`;
-    header.appendChild(stats);
-    card.appendChild(header);
-
-    const treeWrap = document.createElement("div");
-    treeWrap.className = "forest-shuffle-tree-list";
-    (player.forest.trees || []).forEach((tree) => {
-      const treeNode = document.createElement("article");
-      treeNode.className = "forest-shuffle-tree";
-      const label = document.createElement("div");
-      label.className = "forest-shuffle-tree-label";
-      label.textContent = tree.kind === "sapling"
-        ? `🌱 ${copy.treeSapling}`
-        : `🌳 ${forestShuffleSpeciesName(tree.species, tree.name, view)}`;
-      treeNode.appendChild(label);
-      if (tree.tree_species) {
-        const symbolLine = document.createElement("div");
-        symbolLine.className = "forest-shuffle-symbol-row";
-        symbolLine.appendChild(forestShuffleSymbolChip(tree.tree_species));
-        treeNode.appendChild(symbolLine);
+      if (chosen === null) {
+        for (var j = 0; j < halves.length; j += 1) {
+          if (halfAllowed(card, j)) { chosen = j; break; }
+        }
       }
-      const grid = document.createElement("div");
-      grid.className = "forest-shuffle-tree-grid";
-      grid.appendChild(document.createElement("div"));
-      grid.appendChild(forestShuffleTreeSlot(view, player, tree, "top", canTargetSlots));
-      grid.appendChild(document.createElement("div"));
-      grid.appendChild(forestShuffleTreeSlot(view, player, tree, "left", canTargetSlots));
-      const center = document.createElement("div");
-      center.className = "forest-shuffle-tree-center";
-      center.textContent = tree.kind === "sapling" ? "🌱" : "🌳";
-      grid.appendChild(center);
-      grid.appendChild(forestShuffleTreeSlot(view, player, tree, "right", canTargetSlots));
-      grid.appendChild(document.createElement("div"));
-      grid.appendChild(forestShuffleTreeSlot(view, player, tree, "bottom", canTargetSlots));
-      grid.appendChild(document.createElement("div"));
-      treeNode.appendChild(grid);
-      treeWrap.appendChild(treeNode);
-    });
-    card.appendChild(treeWrap);
-
-    if (view.game_over && Array.isArray(player.score_breakdown) && player.score_breakdown.length) {
-      const breakdown = document.createElement("details");
-      breakdown.className = "forest-shuffle-breakdown";
-      const summary = document.createElement("summary");
-      summary.textContent = copy.scoreBreakdown;
-      breakdown.appendChild(summary);
-      player.score_breakdown.forEach((item) => {
-        const row = document.createElement("div");
-        row.className = "forest-shuffle-breakdown-row";
-        row.textContent = `${forestShuffleSpeciesName(item.species, item.name, view)}: ${item.points}`;
-        breakdown.appendChild(row);
-      });
-      card.appendChild(breakdown);
+      sel.half = chosen === null ? 0 : chosen;
+      ensureTarget();
     }
-
-    forestShufflePlayers.appendChild(card);
-  });
-}
-
-function forestShuffleRenderClearing(view) {
-  if (!forestShuffleClearing) {
-    return;
-  }
-  forestShuffleClearing.innerHTML = "";
-  const pending = forestShufflePending(view);
-  const yourTurn = forestShuffleIsYourTurn(view);
-  const required = forestShuffleRequiredDrawCount(view);
-  const canChooseCards = yourTurn && !pending && required > 0;
-  (view.clearing || []).forEach((card) => {
-    const selected = forestShuffleSelectedClearingIds.has(card.id);
-    const drawCount = forestShuffleDeckDrawCount + forestShuffleSelectedClearingIds.size;
-    const canActivate = canChooseCards && (selected || drawCount < required);
-    const node = forestShuffleCreateCardNode(view, card, {
-      compact: true,
-      selected,
-      showSelectionBadge: true,
-      explainKey: "clearing",
-      activationLabel: `${forestShuffleText(view).select} ${forestShuffleCardName(card, view)}`,
-      onActivate: canActivate
-        ? () => {
-            if (forestShuffleSelectedClearingIds.has(card.id)) {
-              forestShuffleSelectedClearingIds.delete(card.id);
-            } else {
-              forestShuffleSelectedClearingIds.add(card.id);
-            }
-            renderForestShuffleGameState({ view });
-          }
-        : null,
-    });
-    node.classList.add("forest-shuffle-clearing-card");
-    forestShuffleClearing.appendChild(node);
-  });
-}
-
-function updateForestShuffleActionButtons() {
-  const view = currentForestShuffleView;
-  const pending = forestShufflePending(view || {});
-  const yourTurn = forestShuffleIsYourTurn(view || {});
-  const requiredDraws = view ? forestShuffleRequiredDrawCount(view) : 0;
-  const drawCount = forestShuffleDeckDrawCount + forestShuffleSelectedClearingIds.size;
-  const selectedCard = view ? forestShuffleSelectedCard(view) : null;
-  const selectedHalf = view ? forestShuffleSelectedHalf(view) : null;
-  const canDraw = !!view && yourTurn && !pending && requiredDraws > 0 && drawCount === requiredDraws;
-  const canPlayTree = !!view && !pending && yourTurn && selectedCard && selectedCard.kind === "tree";
-  const canPlaySplit = !!view && !pending && yourTurn && selectedCard && selectedCard.kind === "split" && selectedHalf && forestShuffleSelectedTreeId;
-  const canFreePlaySplit = !!view && pending?.type === "free_play" && selectedCard && selectedCard.kind === "split" && selectedHalf && forestShuffleSelectedTreeId;
-  const canFinishPending = !!view && pending?.type === "free_play";
-  const canResolveRaccoon = !!view && pending?.type === "raccoon";
-  if (forestShuffleDrawBtn) {
-    forestShuffleDrawBtn.disabled = !canDraw;
-  }
-  if (forestShufflePlayBtn) {
-    forestShufflePlayBtn.disabled = !(canPlayTree || canPlaySplit || canFreePlaySplit);
-  }
-  if (forestShuffleSaplingBtn) {
-    forestShuffleSaplingBtn.disabled = !(canPlayTree && selectedCard);
-  }
-  if (forestShuffleFinishPendingBtn) {
-    forestShuffleFinishPendingBtn.disabled = !canFinishPending;
-  }
-  if (forestShuffleResolveRaccoonBtn) {
-    forestShuffleResolveRaccoonBtn.disabled = !canResolveRaccoon;
-  }
-}
-
-function renderForestShuffleGameState(data) {
-  const view = data.view;
-  currentForestShuffleView = view;
-  forestShufflePreferredLanguage = forestShuffleLanguage(view);
-  if (currentGameType !== "forest_shuffle") {
-    currentGameType = "forest_shuffle";
-    setGamePanelVisibility("forest_shuffle");
-  }
-  forestShuffleSyncSelections(view);
-  forestShuffleApplyStaticText(view);
-
-  if (forestShuffleTurnLabel) {
-    forestShuffleTurnLabel.textContent = forestShufflePlayerName(view, view.current_turn);
-  }
-  if (forestShuffleWinterLabel) {
-    forestShuffleWinterLabel.textContent = `${view.winter_count}/3`;
-  }
-  if (forestShuffleDeckLabel) {
-    forestShuffleDeckLabel.textContent = `${view.deck_count}`;
-  }
-  if (forestShuffleWinnerLabel) {
-    forestShuffleWinnerLabel.textContent = Array.isArray(view.winner) && view.winner.length
-      ? view.winner.map((playerId) => forestShufflePlayerName(view, playerId)).join(", ")
-      : "-";
-  }
-  if (forestShuffleStatus) {
-    forestShuffleStatus.textContent = view.game_over
-      ? forestShuffleText(view).gameOver
-      : forestShufflePendingHint(view);
-  }
-  if (forestShuffleActionHint) {
-    forestShuffleActionHint.textContent = forestShufflePendingHint(view);
-  }
-  if (forestShuffleSelectionSummary) {
-    forestShuffleSelectionSummary.textContent = forestShuffleSelectionText(view);
-  }
-  if (forestShuffleNotes) {
-    forestShuffleNotes.innerHTML = "";
-    (view.implementation_notes || []).forEach((note) => {
-      const item = document.createElement("div");
-      item.className = "forest-shuffle-note";
-      const localizedNote = forestShuffleLanguage(view) === "zh" ? FOREST_SHUFFLE_NOTE_ZH[note] || note : note;
-      item.textContent = `${forestShuffleText(view).note}: ${localizedNote}`;
-      forestShuffleNotes.appendChild(item);
-    });
   }
 
-  forestShuffleRenderDrawSources(view);
-  forestShuffleRenderClearing(view);
-  forestShuffleRenderHand(view);
-  forestShuffleRenderPlayers(view);
-  updateForestShuffleActionButtons();
-  logGameEvents(data);
-  if (forestShuffleExplainMode) {
-    updateForestShuffleExplainModeClasses(true);
-  }
-}
-
-if (forestShuffleDrawBtn) {
-  forestShuffleDrawBtn.addEventListener("click", () => {
-    if (!currentForestShuffleView) {
+  function onHandCardClick(card, face) {
+    var pend = pending();
+    var halfIndex = face && face.hasAttribute("data-fs-half") ? Number(face.getAttribute("data-fs-half")) : null;
+    if (pend && pend.type === "raccoon") {
+      if ((pend.eligible_card_ids || []).indexOf(card.id) < 0) return;
+      if (sel.raccoon[card.id]) delete sel.raccoon[card.id];
+      else sel.raccoon[card.id] = true;
+      render();
       return;
     }
-    const sources = [];
-    for (let index = 0; index < forestShuffleDeckDrawCount; index += 1) {
-      sources.push({ zone: "deck" });
-    }
-    forestShuffleSelectedClearingIds.forEach((cardId) => {
-      sources.push({ zone: "clearing", card_id: cardId });
-    });
-    sendAction({ type: "draw_cards", sources });
-    forestShuffleDeckDrawCount = 0;
-    forestShuffleSelectedClearingIds = new Set();
-    updateForestShuffleActionButtons();
-  });
-}
-
-if (forestShufflePlayBtn) {
-  forestShufflePlayBtn.addEventListener("click", () => {
-    if (!currentForestShuffleView) {
+    if (sel.cardId === card.id) {
+      if (halfIndex !== null && halfIndex !== sel.half && halfAllowed(card, halfIndex)) {
+        sel.half = halfIndex;
+        ensureTarget();
+        render();
+      }
       return;
     }
-    const pending = forestShufflePending(currentForestShuffleView);
-    const card = forestShuffleSelectedCard(currentForestShuffleView);
-    if (!card) {
-      log(forestShuffleLanguage() === "zh" ? "请选择一张卡牌" : "Select a card");
-      return;
-    }
-    const action = {
-      type: "play_card",
-      card_id: card.id,
-    };
-    if (!pending) {
-      action.pay_card_ids = Array.from(forestShuffleSelectedPaymentIds);
-    }
-    if (card.kind === "split") {
-      if (!Number.isInteger(forestShuffleSelectedHalfIndex) || !forestShuffleSelectedTreeId) {
-        log(forestShuffleLanguage() === "zh" ? "请选择卡牌半边和目标树木位置" : "Select a card half and target tree slot");
+    if (sel.cardId && !pend) {
+      var target = selectedCard();
+      var cost = cardCost(target, selectedHalf());
+      if (sel.pay[card.id]) {
+        delete sel.pay[card.id];
+        render();
         return;
       }
-      action.half_index = forestShuffleSelectedHalfIndex;
-      action.target_tree_id = forestShuffleSelectedTreeId;
+      if (Object.keys(sel.pay).length < cost) {
+        sel.pay[card.id] = true;
+        render();
+        return;
+      }
     }
-    sendAction(action);
-    forestShuffleSelectedCardId = null;
-    forestShuffleSelectedHalfIndex = null;
-    forestShuffleSelectedTreeId = null;
-    forestShuffleSelectedPaymentIds = new Set();
-  });
-}
+    if (!isYourTurn()) return;
+    if (pend && pend.type === "free_play" && !freePlayCardMatches(card)) return;
+    selectCard(card, halfIndex);
+    render();
+  }
 
-if (forestShuffleSaplingBtn) {
-  forestShuffleSaplingBtn.addEventListener("click", () => {
-    if (!currentForestShuffleView) {
+  function handCardNode(card) {
+    var c = copy();
+    var pend = pending();
+    var mine = isYourTurn();
+    var raccoon = !!(mine && pend && pend.type === "raccoon");
+    var freePlay = !!(mine && pend && pend.type === "free_play");
+    var normal = mine && !pend;
+    var eligible = true;
+    if (raccoon) eligible = (pend.eligible_card_ids || []).indexOf(card.id) >= 0;
+    if (freePlay) eligible = freePlayCardMatches(card);
+    var selectable = (raccoon && eligible) || (freePlay && eligible) || normal;
+    var isSel = sel.cardId === card.id;
+    var node = cardNode(card, {
+      selectable: selectable,
+      selected: isSel || !!sel.pay[card.id] || !!sel.raccoon[card.id],
+      dim: freePlay && !eligible,
+      compact: true
+    });
+    if (selectable) {
+      var activate = function (event) {
+        if (event.target.closest("button")) return;
+        onHandCardClick(card, event.target.closest(".fs-face"));
+      };
+      node.addEventListener("click", activate);
+      makeActivatable(node, function () { onHandCardClick(card, null); });
+    }
+    if (isSel) {
+      node.appendChild(maskNode("✓ " + c.playing, [button("✕", "", function () { clearSelection(); render(); })]));
+    } else if (sel.pay[card.id]) {
+      node.appendChild(maskNode("💳 " + c.paying, [button("✕", "", function () { delete sel.pay[card.id]; render(); })]));
+    } else if (sel.raccoon[card.id]) {
+      node.appendChild(maskNode("🕳️ " + c.tucked, [button("✕", "", function () { delete sel.raccoon[card.id]; render(); })]));
+    }
+    return node;
+  }
+
+  function fillTray(trayEl) {
+    clearNode(trayEl);
+    var card = selectedCard();
+    if (!card || !isYourTurn()) {
+      trayEl.hidden = true;
       return;
     }
-    const card = forestShuffleSelectedCard(currentForestShuffleView);
-    if (!card) {
-      log(forestShuffleLanguage() === "zh" ? "请先选择一张卡牌" : "Select a card first");
+    var pend = pending();
+    var freePlay = !!(pend && pend.type === "free_play");
+    var c = copy();
+    var half = selectedHalf();
+    var cost = cardCost(card, half);
+    var payIds = Object.keys(sel.pay);
+    var paid = payIds.length;
+    var afford = hand().length - 1 >= cost;
+    trayEl.hidden = false;
+
+    var title = el("div", "fs-tray-title");
+    title.appendChild(el("strong", null, cardTitle(card)));
+    title.appendChild(el("span", null, freePlay ? c.freePlay : "💳 " + c.cost + " " + cost + " · " + c.paid + " " + paid + "/" + cost));
+    trayEl.appendChild(title);
+
+    if (card.kind === "split") {
+      var halfRow = el("div", "fs-tray-row");
+      halfRow.appendChild(el("span", "fs-tray-label", c.half));
+      (card.halves || []).forEach(function (entry, index) {
+        var chip = button((SIDE_ICON[entry.slot] || "") + " " + nameOf(entry.species, entry.name) + " · 💳" + entry.cost,
+          sel.half === index ? "is-active" : "", function () {
+            sel.half = index;
+            ensureTarget();
+            render();
+          });
+        chip.disabled = !halfAllowed(card, index);
+        halfRow.appendChild(chip);
+      });
+      trayEl.appendChild(halfRow);
+
+      var slotRow = el("div", "fs-tray-row");
+      slotRow.appendChild(el("span", "fs-tray-label", c.slot));
+      var targets = legalTargets(half);
+      if (!targets.length) {
+        slotRow.appendChild(el("span", "fs-tray-note", c.noSlot));
+      } else {
+        targets.forEach(function (tree) {
+          var isSapling = tree.kind === "sapling";
+          var label = (isSapling ? "🌱" : (TREE_ICON[tree.species] || "🌳")) + " "
+            + (isSapling ? c.sapling : nameOf(tree.species, tree.name)) + " " + (SIDE_ICON[half.slot] || "");
+          slotRow.appendChild(button(label, sel.treeId === tree.id ? "is-active" : "", function () {
+            sel.treeId = tree.id;
+            render();
+          }));
+        });
+      }
+      trayEl.appendChild(slotRow);
+    }
+
+    if (!freePlay) {
+      var payRow = el("div", "fs-tray-row");
+      if (!afford) payRow.appendChild(el("span", "fs-tray-note", c.noPay));
+      else if (cost > 0) payRow.appendChild(el("span", "fs-tray-note", c.tapPay));
+      var bonusSpecies = card.kind === "tree" ? card.species : (half ? half.species : "");
+      if (cost > 0 && refField(bonusSpecies, "bonus")) {
+        var on = bonusActive(card, half, payIds);
+        payRow.appendChild(el("span", on ? "fs-bonus-on" : "fs-bonus-off", "🎁 " + (on ? c.bonusOn : c.bonusOff)));
+      }
+      if (payRow.childNodes.length) trayEl.appendChild(payRow);
+    }
+
+    var detailSpecies = card.kind === "tree" ? card.species : (half ? half.species : "");
+    var detail = detailSpecies ? refField(detailSpecies, "detail") : "";
+    if (detail) trayEl.appendChild(el("p", "fs-tray-detail", detail));
+
+    var canPlay = false;
+    if (freePlay) {
+      canPlay = card.kind === "tree" ? freePlayCardMatches(card) : (!!half && !!sel.treeId && halfAllowed(card, sel.half));
+    } else {
+      var payOk = afford && paid === cost;
+      canPlay = card.kind === "tree" ? payOk : (payOk && !!half && !!sel.treeId);
+    }
+    var actions = el("div", "fs-tray-row");
+    var playBtn = button(c.play, "fs-primary", function () { doPlay(false); });
+    playBtn.disabled = !canPlay;
+    actions.appendChild(playBtn);
+    if (!pend) actions.appendChild(button(c.asSapling, "", function () { doPlay(true); }));
+    actions.appendChild(button(c.cancel, "", function () { clearSelection(); render(); }));
+    trayEl.appendChild(actions);
+  }
+
+  function doPlay(asSapling) {
+    var card = selectedCard();
+    if (!card) return;
+    var pend = pending();
+    var action = { type: "play_card", card_id: card.id };
+    if (asSapling) {
+      action.play_as = "sapling";
+    } else {
+      if (!pend) action.pay_card_ids = Object.keys(sel.pay);
+      if (card.kind === "split") {
+        action.half_index = sel.half;
+        action.target_tree_id = sel.treeId;
+      }
+    }
+    act(action);
+    clearSelection();
+    render();
+  }
+
+  function doDraw() {
+    var need = requiredDraws();
+    var sources = [];
+    for (var i = 0; i < sel.deck; i += 1) sources.push({ zone: "deck" });
+    Object.keys(sel.clearing).forEach(function (id) { sources.push({ zone: "clearing", card_id: id }); });
+    if (sources.length !== need) return;
+    act({ type: "draw_cards", sources: sources });
+    clearSelection();
+    render();
+  }
+
+  function renderHand() {
+    var titleEl = $("forestShuffleHandTitle");
+    var metaEl = $("forestShuffleHandMeta");
+    var actionsEl = $("forestShuffleHandActions");
+    var trayEl = $("forestShuffleTray");
+    var listEl = $("forestShuffleHand");
+    if (!listEl) return;
+    var c = copy();
+    var cards = hand();
+    var pend = pending();
+    var mine = isYourTurn();
+    if (titleEl) titleEl.textContent = c.hand;
+    if (metaEl) metaEl.textContent = cards.length + "/10";
+    clearNode(actionsEl);
+    if (mine && pend && pend.type === "free_play") {
+      actionsEl.appendChild(button(c.finish, "fs-inline-btn", function () {
+        act({ type: "finish_pending" });
+        clearSelection();
+        render();
+      }));
+    }
+    if (mine && pend && pend.type === "raccoon") {
+      var count = Object.keys(sel.raccoon).length;
+      actionsEl.appendChild(button(c.confirmCave + (count ? " (" + count + ")" : ""), "fs-inline-btn fs-primary", function () {
+        act({ type: "resolve_raccoon", card_ids: Object.keys(sel.raccoon) });
+        clearSelection();
+        render();
+      }));
+    }
+    if (trayEl) fillTray(trayEl);
+    clearNode(listEl);
+    if (!cards.length) {
+      listEl.appendChild(el("div", "fs-empty", c.noCards));
       return;
     }
-    sendAction({ type: "play_card", card_id: card.id, play_as: "sapling" });
-    forestShuffleSelectedCardId = null;
-    forestShuffleSelectedHalfIndex = null;
-    forestShuffleSelectedTreeId = null;
-    forestShuffleSelectedPaymentIds = new Set();
-  });
-}
-
-if (forestShuffleFinishPendingBtn) {
-  forestShuffleFinishPendingBtn.addEventListener("click", () => {
-    sendAction({ type: "finish_pending" });
-  });
-}
-
-if (forestShuffleResolveRaccoonBtn) {
-  forestShuffleResolveRaccoonBtn.addEventListener("click", () => {
-    sendAction({ type: "resolve_raccoon", card_ids: Array.from(forestShuffleSelectedRaccoonIds) });
-    forestShuffleSelectedRaccoonIds = new Set();
-  });
-}
-
-function showForestShuffleHeaderActions(show) {
-  if (forestShuffleHeaderActions) {
-    forestShuffleHeaderActions.style.display = show ? "flex" : "none";
+    cards.forEach(function (card) { listEl.appendChild(handCardNode(card)); });
   }
-  if (!show) {
-    exitForestShuffleExplainMode();
-    closeForestShuffleHelpModal();
-    closeForestShuffleExplainModal();
-  }
-}
 
-function showForestShuffleHelpModal() {
-  exitForestShuffleExplainMode();
-  window.obgOpenGameHelp("forest_shuffle", { zh: FOREST_SHUFFLE_COPY.zh.helpHtml, en: FOREST_SHUFFLE_COPY.en.helpHtml });
-}
-
-function closeForestShuffleHelpModal() {
-  if (forestShuffleHelpModal) {
-    setModalVisible(forestShuffleHelpModal, false);
-  }
-}
-
-function updateForestShuffleExplainModeClasses(enabled) {
-  document.querySelectorAll("[data-forest-shuffle-explain]").forEach((node) => {
-    node.classList.toggle("has-explanation", enabled);
-  });
-  [
-    forestShuffleDrawBtn,
-    forestShufflePlayBtn,
-    forestShuffleSaplingBtn,
-    forestShuffleFinishPendingBtn,
-    forestShuffleResolveRaccoonBtn,
-  ].forEach((button) => {
-    if (button) {
-      button.classList.toggle("has-explanation", enabled);
+  function deckNode(active, chosen, need) {
+    var c = copy();
+    var node = el("div", "fs-deck");
+    node.setAttribute("data-fs-interactive", "true");
+    node.setAttribute("data-forest-shuffle-explain", "deck");
+    node.appendChild(el("span", "fs-deck-icon", "🂠"));
+    node.appendChild(el("span", "fs-deck-name", c.deck));
+    node.appendChild(el("span", "fs-deck-count", String(view.deck_count)));
+    var canAdd = active && chosen < need;
+    if (!active) node.setAttribute("aria-disabled", "true");
+    var add = function () {
+      if (!canAdd) return;
+      sel.deck += 1;
+      render();
+    };
+    node.addEventListener("click", function (event) {
+      if (event.target.closest("button")) return;
+      add();
+    });
+    makeActivatable(node, add);
+    if (sel.deck > 0) {
+      node.appendChild(maskNode("✓ ×" + sel.deck, [button("✕", "", function () { sel.deck = 0; render(); })]));
     }
-  });
-}
-
-function toggleForestShuffleExplainMode() {
-  forestShuffleExplainMode = !forestShuffleExplainMode;
-  document.body.classList.toggle("forest-shuffle-explain-mode", forestShuffleExplainMode);
-  updateForestShuffleExplainModeClasses(forestShuffleExplainMode);
-  if (forestShuffleExplainBtn) {
-    forestShuffleExplainBtn.classList.toggle("active", forestShuffleExplainMode);
+    return node;
   }
-}
 
-function exitForestShuffleExplainMode() {
-  if (!forestShuffleExplainMode) {
-    return;
+  function clearingCardNode(card, active, chosen, need) {
+    var c = copy();
+    var isChosen = !!sel.clearing[card.id];
+    var node = cardNode(card, { selectable: active, selected: isChosen });
+    var toggle = function () {
+      if (!active) return;
+      if (isChosen) delete sel.clearing[card.id];
+      else if (sel.deck + Object.keys(sel.clearing).length < need) sel.clearing[card.id] = true;
+      else return;
+      render();
+    };
+    node.addEventListener("click", function (event) {
+      if (event.target.closest("button")) return;
+      toggle();
+    });
+    if (active) makeActivatable(node, toggle);
+    if (isChosen) {
+      node.appendChild(maskNode("✓ " + c.take, [button("✕", "", function () { delete sel.clearing[card.id]; render(); })]));
+    }
+    return node;
   }
-  forestShuffleExplainMode = false;
-  document.body.classList.remove("forest-shuffle-explain-mode");
-  updateForestShuffleExplainModeClasses(false);
-  if (forestShuffleExplainBtn) {
-    forestShuffleExplainBtn.classList.remove("active");
-  }
-}
 
-function showForestShuffleExplanation(key) {
-  const explanation = forestShuffleExplanation(key);
-  if (!explanation || !forestShuffleExplainContent || !forestShuffleExplainModal) {
-    return;
-  }
-  forestShuffleExplainContent.innerHTML = `
-    <h4>${explanation.name}</h4>
-    <p>${explanation.description}</p>
-  `;
-  setModalVisible(forestShuffleExplainModal, true);
-}
-
-function closeForestShuffleExplainModal() {
-  if (forestShuffleExplainModal) {
-    setModalVisible(forestShuffleExplainModal, false);
-  }
-}
-
-if (forestShuffleHelpBtn) {
-  forestShuffleHelpBtn.addEventListener("click", showForestShuffleHelpModal);
-}
-
-if (forestShuffleHelpModalCloseBtn) {
-  forestShuffleHelpModalCloseBtn.addEventListener("click", closeForestShuffleHelpModal);
-}
-
-if (forestShuffleExplainBtn) {
-  forestShuffleExplainBtn.addEventListener("click", toggleForestShuffleExplainMode);
-}
-
-if (forestShuffleExplainModalCloseBtn) {
-  forestShuffleExplainModalCloseBtn.addEventListener("click", closeForestShuffleExplainModal);
-}
-
-document.addEventListener("pointerdown", (event) => {
-  if (!forestShuffleExplainMode) {
-    return;
-  }
-  const explainTarget = event.target.closest("[data-forest-shuffle-explain]");
-  if (explainTarget) {
-    const key = explainTarget.dataset.forestShuffleExplain;
-    if (key) {
-      event.preventDefault();
-      event.stopPropagation();
-      showForestShuffleExplanation(key);
-      exitForestShuffleExplainMode();
+  function renderClearing() {
+    var c = copy();
+    var titleEl = $("forestShuffleClearingTitle");
+    var metaEl = $("forestShuffleClearingMeta");
+    var actionsEl = $("forestShuffleClearingActions");
+    var listEl = $("forestShuffleClearing");
+    if (!listEl || !view) return;
+    var cards = view.clearing || [];
+    var mine = isYourTurn();
+    var pend = pending();
+    var need = requiredDraws();
+    var active = mine && !pend && need > 0;
+    var chosen = sel.deck + Object.keys(sel.clearing).length;
+    if (titleEl) titleEl.textContent = c.clearing;
+    if (metaEl) {
+      metaEl.textContent = cards.length + " " + c.cards
+        + (active ? " · " + c.drawProgress + " " + chosen + "/" + need : "");
+    }
+    clearNode(actionsEl);
+    if (active) {
+      var drawBtn = button(c.draw + " " + need, "fs-inline-btn fs-primary", doDraw);
+      drawBtn.disabled = chosen !== need;
+      actionsEl.appendChild(drawBtn);
+    }
+    clearNode(listEl);
+    listEl.appendChild(deckNode(active, chosen, need));
+    if (!cards.length) {
+      listEl.appendChild(el("div", "fs-empty", "—"));
       return;
     }
+    cards.forEach(function (card) { listEl.appendChild(clearingCardNode(card, active, chosen, need)); });
   }
-  const button = event.target.closest("button");
-  if (
-    button === forestShuffleExplainBtn ||
-    button === forestShuffleHelpBtn ||
-    button === forestShuffleHelpModalCloseBtn ||
-    button === forestShuffleExplainModalCloseBtn
-  ) {
-    return;
-  }
-  if (button && forestShuffleExplanation(button.id)) {
-    event.preventDefault();
-    event.stopPropagation();
-    showForestShuffleExplanation(button.id);
-    exitForestShuffleExplainMode();
-  }
-}, true);
 
-document.addEventListener("click", (event) => {
-  if (!forestShuffleExplainMode) {
-    return;
+  function placedChip(placed) {
+    var chip = el("span", "fs-chip");
+    chip.setAttribute("data-fs-tip", "species:" + placed.species);
+    chip.appendChild(el("span", null, speciesIcon(placed.species, placed.tags)));
+    chip.appendChild(el("span", null, nameOf(placed.species, placed.name)));
+    return chip;
   }
-  const button = event.target.closest("button");
-  if (!button) {
-    return;
-  }
-  if (
-    button === forestShuffleExplainBtn ||
-    button === forestShuffleHelpBtn ||
-    button === forestShuffleHelpModalCloseBtn ||
-    button === forestShuffleExplainModalCloseBtn
-  ) {
-    return;
-  }
-  event.preventDefault();
-  event.stopPropagation();
-}, true);
 
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && forestShuffleExplainMode) {
-    exitForestShuffleExplainMode();
+  function treeNode(player, tree) {
+    var c = copy();
+    var node = el("article", "fs-tree");
+    node.setAttribute("data-forest-shuffle-explain", "tree");
+    var head = el("header", "fs-tree-head");
+    var isSapling = tree.kind === "sapling";
+    head.appendChild(el("span", null, isSapling ? "🌱" : (TREE_ICON[tree.species] || "🌳")));
+    head.appendChild(el("span", null, isSapling ? c.sapling : nameOf(tree.species, tree.name)));
+    if (tree.tree_species && tree.tree_species !== tree.species) {
+      var chip = el("span", "fs-chip");
+      chip.setAttribute("data-fs-tip", "treeSymbol");
+      chip.appendChild(el("span", null, TREE_ICON[tree.tree_species] || "🌳"));
+      chip.appendChild(el("span", "fs-chip-label", nameOf(tree.tree_species)));
+      head.appendChild(chip);
+    }
+    node.appendChild(head);
+    var list = el("ul", "fs-slots");
+    var chosen = isYourTurn() && sel.cardId ? selectedHalf() : null;
+    SIDES.forEach(function (side) {
+      var cards = (tree.slots || {})[side] || [];
+      var item = el("li", "fs-slot");
+      item.setAttribute("data-forest-shuffle-explain", "slot");
+      item.appendChild(el("span", "fs-slot-side", SIDE_ICON[side]));
+      var box = el("span", "fs-slot-cards");
+      if (!cards.length) {
+        item.classList.add("is-empty");
+        box.appendChild(el("span", null, "—"));
+      } else {
+        cards.forEach(function (placed) { box.appendChild(placedChip(placed)); });
+      }
+      item.appendChild(box);
+      if (chosen && player.player_id === view.you && chosen.slot === side && canStack(cards, chosen.species, side)) {
+        var pick = function () {
+          sel.treeId = tree.id;
+          render();
+        };
+        item.classList.add("is-target");
+        if (sel.treeId === tree.id) item.classList.add("is-chosen");
+        item.setAttribute("data-fs-interactive", "true");
+        item.addEventListener("click", pick);
+        makeActivatable(item, pick);
+      }
+      list.appendChild(item);
+    });
+    node.appendChild(list);
+    return node;
   }
-});
 
-window.clearForestShuffleState = clearForestShuffleState;
-window.renderForestShuffleGameState = renderForestShuffleGameState;
-window.showForestShuffleHeaderActions = showForestShuffleHeaderActions;
-window.setForestShuffleLanguage = setForestShuffleLanguage;
+  function playerNode(player, index) {
+    var c = copy();
+    var block = el("section", "fs-player");
+    block.style.setProperty("--fs-player", PLAYER_COLORS[index % PLAYER_COLORS.length]);
+    block.setAttribute("data-forest-shuffle-explain", "player");
+    if (!view.game_over && player.player_id === currentActor()) block.classList.add("is-current");
+    var head = el("header", "fs-player-head");
+    head.appendChild(el("span", "fs-marker", MARKERS[index % MARKERS.length]));
+    head.appendChild(el("span", "fs-player-name", player.name));
+    if (player.player_id === view.you) head.appendChild(el("span", "fs-player-you", "(" + c.you + ")"));
+    var stats = el("div", "fs-player-stats");
+    stats.appendChild(statChip("🃏", String(player.hand_count), "hand"));
+    stats.appendChild(statChip("🕳️", String(player.forest.cave_count), "cave"));
+    stats.appendChild(statChip("⭐", String(player.score), "score"));
+    head.appendChild(stats);
+    block.appendChild(head);
+    var trees = el("div", "fs-trees");
+    var list = player.forest.trees || [];
+    if (!list.length) {
+      trees.appendChild(el("div", "fs-empty", c.noTrees));
+    } else {
+      list.forEach(function (tree) { trees.appendChild(treeNode(player, tree)); });
+    }
+    block.appendChild(trees);
+    return block;
+  }
+
+  function renderForest() {
+    var c = copy();
+    var titleEl = $("forestShuffleForestTitle");
+    var metaEl = $("forestShuffleForestMeta");
+    var listEl = $("forestShufflePlayers");
+    if (!listEl || !view) return;
+    var players = view.players || [];
+    if (titleEl) titleEl.textContent = c.forest;
+    if (metaEl) metaEl.textContent = players.length + " " + c.players;
+    clearNode(listEl);
+    players.forEach(function (player, index) { listEl.appendChild(playerNode(player, index)); });
+  }
+
+  function promptText() {
+    var c = copy();
+    var pend = pending();
+    if (view.game_over) return c.promptOver;
+    if (!isYourTurn()) return c.promptWait.replace("{name}", playerName(currentActor()));
+    if (pend && pend.type === "raccoon") return c.promptRaccoon;
+    if (pend && pend.type === "free_play") {
+      return c.promptFree + " (" + (pend.tags || []).map(tagLabel).join(", ") + ")";
+    }
+    var need = requiredDraws();
+    if (need <= 0) return c.promptFull;
+    return c.promptChoose.replace("{n}", String(need));
+  }
+
+  function renderStatus() {
+    var node = $("forestShuffleStatus");
+    if (!node || !view) return;
+    var c = copy();
+    clearNode(node);
+    var mine = isYourTurn();
+    node.classList.toggle("is-your-turn", mine);
+    var turnText = view.game_over ? c.gameOver
+      : (mine ? c.yourTurn : c.waitingTurn.replace("{name}", playerName(currentActor())));
+    node.appendChild(el("span", "fs-turn", turnText));
+    node.appendChild(statChip("❄️", view.winter_count + "/3", "winter"));
+    node.appendChild(statChip("🂠", String(view.deck_count), "deck"));
+    node.appendChild(statChip("🃏", hand().length + "/10", "hand"));
+    node.appendChild(statChip("⏱️", c.turnNo + " " + view.turn_number, "turn"));
+    node.appendChild(el("span", "fs-prompt", promptText()));
+    if (view.game_over) {
+      node.appendChild(button(c.showResults, "fs-inline-btn", function () {
+        resultsDismissed = false;
+        renderResults();
+      }));
+    }
+  }
+
+  function renderTicker() {
+    var node = $("forestShuffleTicker");
+    if (!node) return;
+    clearNode(node);
+    if (!events.length) {
+      node.hidden = true;
+      return;
+    }
+    node.hidden = false;
+    var box = el("details", "fs-ticker-box");
+    box.open = tickerOpen;
+    box.addEventListener("toggle", function () { tickerOpen = box.open; });
+    var summary = el("summary", null, events[events.length - 1]);
+    summary.appendChild(el("span", "fs-ticker-count", " · " + events.length));
+    box.appendChild(summary);
+    var list = el("ul", "fs-ticker-list");
+    events.slice().reverse().forEach(function (text) { list.appendChild(el("li", null, text)); });
+    box.appendChild(list);
+    node.appendChild(box);
+  }
+
+  function breakdownTable(player) {
+    var c = copy();
+    var table = el("table", "fs-breakdown");
+    var body = el("tbody");
+    var groups = {};
+    var order = [];
+    (player.score_breakdown || []).forEach(function (item) {
+      var key = item.species || item.name;
+      if (!groups[key]) {
+        groups[key] = { species: item.species, name: item.name, points: 0, count: 0 };
+        order.push(key);
+      }
+      groups[key].points += Number(item.points) || 0;
+      groups[key].count += 1;
+    });
+    order.sort(function (a, b) { return groups[b].points - groups[a].points; });
+    order.forEach(function (key) {
+      var group = groups[key];
+      var row = el("tr");
+      row.appendChild(el("td", null, speciesIcon(group.species, []) + " " + nameOf(group.species, group.name) + (group.count > 1 ? " ×" + group.count : "")));
+      row.appendChild(el("td", null, String(group.points)));
+      body.appendChild(row);
+    });
+    var total = el("tr", "fs-breakdown-total");
+    total.appendChild(el("td", null, c.total));
+    total.appendChild(el("td", null, String(player.score)));
+    body.appendChild(total);
+    table.appendChild(body);
+    return table;
+  }
+
+  function renderResults() {
+    var dialog = $("forestShuffleResults");
+    if (!dialog) return;
+    if (!view || !view.game_over) {
+      if (dialog.open) dialog.close();
+      resultsDismissed = false;
+      resultsKey = null;
+      return;
+    }
+    var c = copy();
+    var confirmedIds = view.end_confirmations || [];
+    var key = view.turn_number + ":" + confirmedIds.join(",") + ":" + (view.can_play_again ? "1" : "0");
+    if (key !== resultsKey) {
+      resultsKey = key;
+      resultsDismissed = false;
+    }
+    clearNode(dialog);
+    dialog.setAttribute("data-forest-shuffle-explain", "results");
+
+    var head = el("div", "fs-results-head");
+    var title = el("h3", null, c.results);
+    title.id = "forestShuffleResultsTitle";
+    head.appendChild(title);
+    var closeBtn = button(c.close, "fs-inline-btn", function () { dialog.close(); });
+    closeBtn.id = "forestShuffleResultsCloseBtn";
+    head.appendChild(closeBtn);
+    dialog.appendChild(head);
+
+    var body = el("div", "fs-results-body");
+    var winners = (view.winner || []).map(playerName).join(", ");
+    body.appendChild(el("p", "fs-results-winner", "🏆 " + (winners ? c.winner + ": " + winners : c.gameOver)));
+    (view.players || []).forEach(function (player, index) {
+      var block = el("section", "fs-result-player");
+      block.style.setProperty("--fs-player", PLAYER_COLORS[index % PLAYER_COLORS.length]);
+      var row = el("div", "fs-result-head");
+      row.appendChild(el("span", "fs-marker", MARKERS[index % MARKERS.length]));
+      row.appendChild(el("span", "fs-player-name", player.name));
+      if (confirmedIds.indexOf(player.player_id) >= 0) row.appendChild(el("span", "fs-player-you", "✓ " + c.confirmed));
+      row.appendChild(el("span", "fs-result-score", "⭐ " + player.score));
+      block.appendChild(row);
+      block.appendChild(breakdownTable(player));
+      body.appendChild(block);
+    });
+    dialog.appendChild(body);
+
+    var foot = el("div", "fs-results-foot");
+    var humans = (view.players || []).filter(function (player) { return !player.is_bot; });
+    var waiting = humans.filter(function (player) { return confirmedIds.indexOf(player.player_id) < 0; });
+    var progress = (humans.length - waiting.length) + "/" + humans.length + " " + c.confirmed;
+    if (waiting.length) progress += " · " + c.waitingConfirm + " " + waiting.map(function (player) { return player.name; }).join(", ");
+    foot.appendChild(el("span", "fs-results-progress", progress));
+    if (confirmedIds.indexOf(view.you) < 0) {
+      var confirmBtn = button(c.confirm, "fs-inline-btn fs-primary", function () { act({ type: "confirm_end" }); });
+      confirmBtn.id = "forestShuffleConfirmEndBtn";
+      foot.appendChild(confirmBtn);
+    }
+    if (view.can_play_again) {
+      var againBtn = button("Play Again", "fs-inline-btn fs-primary", function () { act({ type: "play_again" }); });
+      againBtn.id = "forestShufflePlayAgainBtn";
+      foot.appendChild(againBtn);
+    }
+    dialog.appendChild(foot);
+
+    if (!resultsDismissed && !dialog.open && typeof dialog.showModal === "function") dialog.showModal();
+  }
+
+  function eventText(evt) {
+    if (!evt || typeof evt.type !== "string" || evt.type.indexOf("forest_shuffle:") !== 0) return "";
+    var p = evt.payload || {};
+    var zh = lang() === "zh";
+    var who = p.player_id ? playerName(p.player_id) : "";
+    switch (evt.type.slice(15)) {
+      case "play_tree":
+        return zh ? who + " 种下了 " + nameOf(p.species) : who + " planted " + nameOf(p.species);
+      case "play_sapling":
+        return zh ? who + " 打出了树苗" : who + " played a sapling";
+      case "play_card":
+        return zh ? who + " 放置了 " + nameOf(p.species) + "（" + sideLabel(p.side) + "）"
+          : who + " placed " + nameOf(p.species) + " (" + sideLabel(p.side) + ")";
+      case "take_clearing":
+        return zh ? who + " 从林间空地拿了一张牌" : who + " took a card from the clearing";
+      case "draw":
+        if (p.target === "hand" && who) return zh ? who + " 抽了一张牌" : who + " drew a card";
+        return zh ? "一张牌被翻到林间空地" : "A card was revealed to the clearing";
+      case "winter":
+        return "❄️ " + (zh ? "冬季牌 " + p.count + "/3 被翻开" : "Winter " + p.count + "/3 revealed");
+      case "clear_clearing":
+        return zh ? "林间空地被清空（" + p.count + " 张）" : "Clearing cleared (" + p.count + " cards)";
+      case "brown_bear":
+        return zh ? who + " 的棕熊把 " + p.moved + " 张牌移入洞穴"
+          : who + "\u0027s Brown Bear moved " + p.moved + " cards into the cave";
+      case "raccoon":
+        return zh ? who + " 把 " + p.moved + " 张手牌放入洞穴" : who + " tucked " + p.moved + " cards into the cave";
+      case "extra_turn":
+        return zh ? who + " 获得额外回合" : who + " takes an extra turn";
+      case "mole_note":
+        return zh ? "鼹鼠的额外效果尚未实现" : "Mole\u0027s extra effect is not implemented";
+      case "confirm_end":
+        return zh ? who + " 确认了结算" : who + " confirmed the results";
+      case "play_again":
+        return zh ? "新的一局开始了" : "A new game started";
+      case "game_over":
+        return zh ? "游戏结束" : "Game over";
+      default:
+        return "";
+    }
+  }
+
+  function pushEvents(list) {
+    (list || []).forEach(function (evt) {
+      var text = eventText(evt);
+      if (text) events.push(text);
+    });
+    if (events.length > 40) events = events.slice(events.length - 40);
+  }
+
+  function buildExplainEntries() {
+    Object.keys(explainEntries).forEach(function (key) { delete explainEntries[key]; });
+    Object.keys(EXPLAIN.en).forEach(function (key) {
+      explainEntries[key] = { en: EXPLAIN.en[key], zh: EXPLAIN.zh[key] || EXPLAIN.en[key] };
+    });
+    var ref = reference();
+    if (!ref) return;
+    Object.keys(ref).forEach(function (species) {
+      var detail = ref[species].detail || {};
+      explainEntries["species:" + species] = {
+        en: (NAME_EN[species] || species) + ". " + (detail.en || ""),
+        zh: (NAME_ZH[species] || species) + "。" + (detail.zh || "")
+      };
+    });
+  }
+
+  function helpReferences(l) {
+    var ref = reference();
+    if (!ref) return "";
+    var rows = Object.keys(ref).map(function (species) {
+      var entry = ref[species];
+      var pick = function (value) { return value ? (value[l] || value.en || value.zh || "") : "—"; };
+      return "<tr><td>" + esc(nameOf(species, null, l)) + "</td><td>" + esc(pick(entry.effect))
+        + "</td><td>" + esc(pick(entry.bonus)) + "</td><td>" + esc(pick(entry.score)) + "</td></tr>";
+    }).join("");
+    var head = l === "zh" ? ["物种", "效果", "奖励", "计分"] : ["Species", "Effect", "Bonus", "Scoring"];
+    return "<h3>" + (l === "zh" ? "物种速查" : "Species reference") + "</h3>"
+      + "<table><thead><tr>" + head.map(function (label) { return "<th>" + label + "</th>"; }).join("")
+      + "</tr></thead><tbody>" + rows + "</tbody></table>";
+  }
+
+  function ensureWidgets() {
+    if (!explainWidget && panel && typeof window.obgCreateExplain === "function") {
+      explainWidget = window.obgCreateExplain({
+        gameId: GAME_ID,
+        attribute: "data-forest-shuffle-explain",
+        explanations: explainEntries,
+        root: function () { return panel; },
+        button: $("forestShuffleExplainBtn"),
+        bypass: ["#forestShuffleHintBtn", "#forestShuffleHelpBtn", "#forestShuffleExplainBtn",
+          ".obg-help-dialog", ".obg-hint-dialog", ".fs-results"]
+      });
+    }
+    if (!hintWidget && typeof window.obgCreateHint === "function") {
+      hintWidget = window.obgCreateHint({
+        gameId: GAME_ID,
+        button: $("forestShuffleHintBtn"),
+        title: { zh: "提示", en: "Hint" },
+        render: function (l) { return hintHtml(l); }
+      });
+    }
+  }
+
+  function playableOptions() {
+    var out = [];
+    var me = you();
+    var trees = me && me.forest ? me.forest.trees || [] : [];
+    hand().forEach(function (card) {
+      if (card.kind !== "split" || !card.halves) return;
+      card.halves.forEach(function (half, index) {
+        trees.forEach(function (tree) {
+          if (canStack((tree.slots || {})[half.slot] || [], half.species, half.slot)) {
+            out.push({ card: card, halfIndex: index, half: half, tree: tree, cost: Number(half.cost) || 0 });
+          }
+        });
+      });
+    });
+    return out;
+  }
+
+  function bonusChance() {
+    var cards = hand();
+    var spare = cards.length - 1;
+    for (var i = 0; i < cards.length; i += 1) {
+      var card = cards[i];
+      var faces = card.kind === "tree"
+        ? [{ species: card.species, cost: card.cost, symbol: card.tree_species }]
+        : (card.halves || []);
+      for (var j = 0; j < faces.length; j += 1) {
+        var face = faces[j];
+        var symbol = face.symbol;
+        var cost = Number(face.cost) || 0;
+        if (!symbol || cost <= 0 || cost > spare || !refField(face.species, "bonus")) continue;
+        var have = cards.filter(function (other) {
+          return other.id !== card.id && (other.payment_symbols || []).indexOf(symbol) >= 0;
+        }).length;
+        if (have >= cost) return { species: face.species, symbol: symbol, have: have, cost: cost };
+      }
+    }
+    return null;
+  }
+
+  function wantedClearingCards() {
+    var out = [];
+    (view.clearing || []).forEach(function (card) {
+      if (out.length >= 2) return;
+      if (card.kind === "tree") out.push(nameOf(card.species, card.name));
+    });
+    return out;
+  }
+
+  function hintItems(l) {
+    var items = [];
+    if (!view) return items;
+    var zh = l === "zh";
+    var nm = function (species) { return nameOf(species, null, l); };
+    var me = you();
+    var cards = hand();
+    var trees = me && me.forest ? me.forest.trees || [] : [];
+    var pend = pending();
+    if (view.game_over) {
+      items.push({
+        title: zh ? "确认结算" : "Confirm the results",
+        body: zh ? "在结算面板里看每位玩家的得分来源，然后点 Confirm result。所有人确认后才会出现 Play Again。"
+          : "Read where every point came from in the results panel, then press Confirm result. Play Again appears once everyone has confirmed."
+      });
+      return items;
+    }
+    if (!isYourTurn()) {
+      items.push({
+        title: zh ? "等待 " + playerName(currentActor()) : "Wait for " + playerName(currentActor()),
+        body: zh ? "先看手牌：哪些能放进空位，哪些带有和其他牌相同的树符号，可以留作支付。"
+          : "Plan ahead: look for cards that fit your open slots and for cards sharing tree symbols that you can keep for payment."
+      });
+      return items;
+    }
+    if (pend && pend.type === "raccoon") {
+      items.push({
+        title: zh ? "先挑不要的手牌" : "Tuck the cards you do not need",
+        body: zh ? "点手牌把它们放进洞穴，再点 Confirm cave。每放一张就抽回一张。"
+          : "Tap hand cards to tuck them under your cave, then press Confirm cave. You draw one card for each card tucked."
+      });
+      return items;
+    }
+    if (pend && pend.type === "free_play") {
+      var freeOptions = playableOptions().filter(function (option) {
+        return halfAllowed(option.card, option.halfIndex);
+      });
+      if (freeOptions.length) {
+        items.push({
+          title: zh ? "免费打出 " + nm(freeOptions[0].half.species) : "Play " + nm(freeOptions[0].half.species) + " for free",
+          body: zh ? "你有符合条件并且有合法位置的牌。免费牌不用支付，但不会触发它自己的效果和奖励。"
+            : "You hold a matching card with a legal slot. A free card costs nothing but skips its own effect and bonus."
+        });
+      }
+      items.push({
+        title: zh ? "或者结束免费出牌" : "Or finish the free play",
+        body: zh ? "没有合适的牌时点 Finish，回到正常回合。" : "If nothing fits, press Finish to return to your normal turn."
+      });
+      return items;
+    }
+
+    var spare = cards.length - 1;
+    var treeCards = cards.filter(function (card) { return card.kind === "tree" && (Number(card.cost) || 0) <= spare; });
+    var options = playableOptions().filter(function (option) { return option.cost <= spare; });
+    var openSlots = 0;
+    trees.forEach(function (tree) {
+      SIDES.forEach(function (side) { if (!((tree.slots || {})[side] || []).length) openSlots += 1; });
+    });
+    if (view.winter_count >= 2) {
+      items.push({
+        title: zh ? "第三张冬季牌随时结束游戏" : "The third winter can end the game",
+        body: zh ? "优先拿确定的分数，不要再为长远组合投入。" : "Take sure points now instead of setting up slow combinations."
+      });
+    }
+    if (cards.length >= 9) {
+      items.push({
+        title: zh ? "手牌快满了" : "Your hand is almost full",
+        body: zh ? "先打出一张牌。手里有 9 张时只能抽 1 张，10 张时不能抽牌。"
+          : "Play a card first. With 9 cards you can draw only 1, and with 10 you cannot draw."
+      });
+    }
+    if (!trees.length) {
+      if (treeCards.length) {
+        treeCards.sort(function (a, b) { return (Number(a.cost) || 0) - (Number(b.cost) || 0); });
+        items.push({
+          title: zh ? "先种 " + nm(treeCards[0].species) : "Plant " + nm(treeCards[0].species) + " first",
+          body: zh ? "你还没有树，动物和植物没有位置可放。种一棵树会开出四个位置。"
+            : "You have no tree yet, so animals and plants have nowhere to go. A tree opens four slots."
+        });
+      } else {
+        items.push({
+          title: zh ? "先打一张树苗" : "Play a sapling first",
+          body: zh ? "任意手牌都能免费当作树苗，同样提供四个位置。" : "Any hand card can become a sapling for free and gives you four slots."
+        });
+      }
+    } else if (openSlots === 0 && treeCards.length) {
+      items.push({
+        title: zh ? "再种一棵树" : "Plant another tree",
+        body: zh ? "现有树的位置都满了，新树会再开四个位置。" : "Every slot on your trees is taken. A new tree opens four more."
+      });
+    }
+    if (options.length) {
+      options.sort(function (a, b) { return a.cost - b.cost; });
+      var best = options[0];
+      items.push({
+        title: zh ? "打出 " + nm(best.half.species) : "Play " + nm(best.half.species),
+        body: best.cost === 0
+          ? (zh ? "费用为 0，不花手牌就能得分。" : "It costs 0, so it scores without spending hand cards.")
+          : (zh ? "费用 " + best.cost + "，你有合法位置可以放。" : "It costs " + best.cost + " and you have a legal slot for it.")
+      });
+    }
+    var bonus = bonusChance();
+    if (bonus) {
+      items.push({
+        title: zh ? "可以触发奖励" : "A bonus is within reach",
+        body: zh ? nm(bonus.species) + " 的奖励要求全部用带 " + nm(bonus.symbol) + " 符号的牌支付，你手里有 " + bonus.have + " 张。"
+          : nm(bonus.species) + " needs every payment card to carry the " + nm(bonus.symbol) + " symbol. You hold " + bonus.have + " such cards."
+      });
+    }
+    if (!treeCards.length && !options.length) {
+      var wanted = wantedClearingCards();
+      items.push({
+        title: zh ? "抽牌补充手牌" : "Draw to refill",
+        body: wanted.length
+          ? (zh ? "林间空地里有 " + wanted.join("、") + "，值得优先拿。" : "The clearing offers " + wanted.join(", ") + ", which is worth taking.")
+          : (zh ? "没有能打的牌，抽两张，优先拿林间空地里有用的明牌。" : "Nothing is playable, so draw two and prefer useful face-up cards from the clearing.")
+      });
+    }
+    return items.slice(0, 4);
+  }
+
+  function hintHtml(l) {
+    var items = hintItems(l);
+    if (!items.length) return "";
+    return '<ol class="fs-hint-list">' + items.map(function (item) {
+      return "<li><strong>" + esc(item.title) + "</strong><span>" + esc(item.body) + "</span></li>";
+    }).join("") + "</ol>";
+  }
+
+  function tipText(key) {
+    var c = TIPS[lang()] || TIPS.en;
+    if (key.indexOf("species:") === 0) {
+      var species = key.slice(8);
+      var detail = refField(species, "detail");
+      return detail ? nameOf(species) + " — " + detail : nameOf(species);
+    }
+    if (key.indexOf("tag:") === 0) return c.tag.replace("{tag}", tagLabel(key.slice(4)));
+    return c[key] || "";
+  }
+
+  function tipTarget(node) {
+    if (!node || !node.closest) return null;
+    var target = node.closest("[data-fs-tip]");
+    return target && panel && panel.contains(target) ? target : null;
+  }
+
+  function hideTip() {
+    var tip = $("forestShuffleTooltip");
+    if (tip) tip.hidden = true;
+    if (tooltipTimer) {
+      clearTimeout(tooltipTimer);
+      tooltipTimer = null;
+    }
+  }
+
+  function showTip(target, sticky) {
+    var tip = $("forestShuffleTooltip");
+    var text = tipText(target.getAttribute("data-fs-tip"));
+    if (!tip || !text) return;
+    tip.textContent = text;
+    tip.hidden = false;
+    var box = target.getBoundingClientRect();
+    var width = tip.offsetWidth;
+    var height = tip.offsetHeight;
+    var left = Math.max(8, Math.min(window.innerWidth - width - 8, box.left + box.width / 2 - width / 2));
+    var top = box.top - height - 6;
+    if (top < 8) top = box.bottom + 6;
+    tip.style.left = Math.round(left) + "px";
+    tip.style.top = Math.round(top) + "px";
+    if (tooltipTimer) clearTimeout(tooltipTimer);
+    tooltipTimer = sticky ? setTimeout(hideTip, 3000) : null;
+  }
+
+  function syncTabs() {
+    var board = $("forestShuffleBoard");
+    if (board) board.setAttribute("data-tab", tab);
+    var tabsEl = $("forestShuffleTabs");
+    if (tabsEl) {
+      Array.prototype.forEach.call(tabsEl.querySelectorAll("[data-fs-tab]"), function (node) {
+        node.setAttribute("aria-selected", String(node.getAttribute("data-fs-tab") === tab));
+      });
+    }
+    var c = copy();
+    var forestTab = $("forestShuffleTabForest");
+    var clearingTab = $("forestShuffleTabClearing");
+    if (forestTab) forestTab.textContent = "🌳 " + c.forest;
+    if (clearingTab) clearingTab.textContent = "🍂 " + c.clearing + " (" + (view && view.clearing ? view.clearing.length : 0) + ")";
+  }
+
+  function syncHelpLanguage() {
+    if (helpLangTouched || typeof window.obgHelpSetLang !== "function") return;
+    var wanted = lang();
+    if (typeof window.obgHelpLang === "function" && window.obgHelpLang() === wanted) return;
+    syncingHelpLang = true;
+    window.obgHelpSetLang(wanted);
+    syncingHelpLang = false;
+  }
+
+  function render() {
+    if (!panel) return;
+    ensureWidgets();
+    buildExplainEntries();
+    if (!view) return;
+    renderStatus();
+    renderTicker();
+    renderHand();
+    renderClearing();
+    renderForest();
+    renderResults();
+    syncTabs();
+    var rc = $("roomControlsPanel");
+    if (rc) rc.classList.toggle("fs-turn", isYourTurn());
+    if (explainWidget) explainWidget.refresh();
+    if (hintWidget) hintWidget.refresh();
+  }
+
+  function renderGameState(data) {
+    if (!data || !data.view) return;
+    view = data.view;
+    if (typeof currentGameType !== "undefined" && currentGameType !== GAME_ID) {
+      currentGameType = GAME_ID;
+      if (typeof setGamePanelVisibility === "function") setGamePanelVisibility(GAME_ID);
+    }
+    preferredLanguage = lang();
+    syncHelpLanguage();
+    sanitize();
+    pushEvents(data.events);
+    render();
+    if (typeof logGameEvents === "function") logGameEvents(data);
+  }
+
+  function clearState() {
+    view = null;
+    events = [];
+    tickerOpen = false;
+    resultsDismissed = false;
+    clearSelection();
+    hideTip();
+    var dialog = $("forestShuffleResults");
+    if (dialog && dialog.open) dialog.close();
+    ["forestShuffleStatus", "forestShuffleTicker", "forestShuffleHand", "forestShuffleClearing",
+      "forestShufflePlayers", "forestShuffleTray", "forestShuffleHandActions", "forestShuffleClearingActions"]
+      .forEach(function (id) { clearNode($(id)); });
+    var rc = $("roomControlsPanel");
+    if (rc) rc.classList.remove("fs-turn");
+  }
+
+  function showHeaderActions(show) {
+    if (headerActions) headerActions.style.display = show ? "flex" : "none";
+    if (!show) {
+      if (explainWidget) explainWidget.exit();
+      if (hintWidget) hintWidget.close();
+      hideTip();
+      clearSelection();
+    }
+  }
+
+  function setLanguage(language) {
+    preferredLanguage = language === "zh" ? "zh" : "en";
+    if (view) render();
+  }
+
+  function bind() {
+    var helpBtn = $("forestShuffleHelpBtn");
+    var explainBtn = $("forestShuffleExplainBtn");
+    var hintBtn = $("forestShuffleHintBtn");
+    var tabsEl = $("forestShuffleTabs");
+    var dialog = $("forestShuffleResults");
+    var tray = $("forestShuffleTray");
+    if (tray) tray.setAttribute("data-fs-interactive", "true");
+    if (helpBtn) {
+      helpBtn.addEventListener("click", function () {
+        if (explainWidget) explainWidget.exit();
+        if (typeof window.obgOpenGameHelp === "function") {
+          window.obgOpenGameHelp(GAME_ID, {
+            references: { zh: helpReferences("zh"), en: helpReferences("en") }
+          });
+        }
+      });
+    }
+    if (explainBtn) explainBtn.addEventListener("click", function () { if (explainWidget) explainWidget.toggle(); });
+    if (hintBtn) hintBtn.addEventListener("click", function () { if (hintWidget) hintWidget.open(); });
+    if (tabsEl) {
+      tabsEl.addEventListener("click", function (event) {
+        var node = event.target.closest("[data-fs-tab]");
+        if (!node) return;
+        tab = node.getAttribute("data-fs-tab") === "clearing" ? "clearing" : "forest";
+        syncTabs();
+      });
+    }
+    if (panel) {
+      panel.addEventListener("click", function (event) {
+        if (event.target.closest("[data-fs-interactive], button, dialog, [data-fs-tip]")) return;
+        if (hasSelection()) {
+          clearSelection();
+          render();
+        }
+      });
+    }
+    if (dialog) dialog.addEventListener("close", function () { resultsDismissed = true; });
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
+      if (hasSelection()) {
+        clearSelection();
+        render();
+      }
+    });
+    document.addEventListener("obg:help-lang", function () {
+      if (!syncingHelpLang) helpLangTouched = true;
+    });
+    document.addEventListener("pointerover", function (event) {
+      if (event.pointerType === "touch") return;
+      var target = tipTarget(event.target);
+      if (target) showTip(target, false);
+    });
+    document.addEventListener("pointerout", function (event) {
+      if (event.pointerType === "touch") return;
+      if (tipTarget(event.target)) hideTip();
+    });
+    document.addEventListener("click", function (event) {
+      var target = tipTarget(event.target);
+      if (!target || event.target.closest("[data-fs-interactive], button")) return;
+      showTip(target, true);
+    }, true);
+    window.addEventListener("scroll", hideTip, true);
+  }
+
+  function init() {
+    panel = $("forestShufflePanel");
+    headerActions = $("forestShuffleHeaderActions");
+    buildExplainEntries();
+    ensureWidgets();
+    bind();
+  }
+
+  init();
+
+  window.renderForestShuffleGameState = renderGameState;
+  window.clearForestShuffleState = clearState;
+  window.showForestShuffleHeaderActions = showHeaderActions;
+  window.setForestShuffleLanguage = setLanguage;
+})();

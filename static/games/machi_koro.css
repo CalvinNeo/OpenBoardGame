@@ -11,6 +11,10 @@
 .mk-hint-list p { font-size: 13px; }
 .mk-hint-note { font-size: 11px; color: #bac7cc; }
 .mk-hint-more summary { cursor: pointer; font-size: 12px; }
+dialog[data-obg-help-game="machi_koro"] .obg-help-body table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; margin: 10px 0; }
+dialog[data-obg-help-game="machi_koro"] .obg-help-body th, dialog[data-obg-help-game="machi_koro"] .obg-help-body td { border: 1px solid #3c4b5c; padding: 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+dialog[data-obg-help-game="machi_koro"] .obg-help-body caption { text-align: left; margin-bottom: 5px; font-weight: 650; }
+dialog[data-obg-help-game="machi_koro"] .obg-help-body li { margin-bottom: 7px; }
 .mk-lobby { padding: 22px 8px; text-align: center; }
 .mk-lobby h3 { font-size: clamp(20px, 3vw, 30px); margin: 10px 0; color: #285b60; }
 .mk-lobby p { line-height: 1.5; }

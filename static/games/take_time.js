@@ -3,6 +3,7 @@
 
     const panel = document.getElementById("takeTimePanel");
     const header = document.getElementById("takeTimeHeaderActions");
+    const hintButton = document.getElementById("takeTimeHintBtn");
     const helpButton = document.getElementById("takeTimeHelpBtn");
     const explainButton = document.getElementById("takeTimeExplainBtn");
     const dialog = document.getElementById("takeTimeDialog");
@@ -64,22 +65,61 @@
 
     const TAKE_TIME_HELP_CONFIG = {
         gameId: "take_time",
-        title: { zh: "Take Time · 时光共度", en: "Take Time" },
+        title: "Take Time",
+        compact: true,
         basic: {
             win: {
-                zh: "这是一款全队合作游戏，你们要把起始 12 张牌以及关卡要求的补牌放进六个时段，让每一段满足钟盘的全部条件，走完路线上的每一个钟盘就算赢。",
-                en: "This is a cooperative game. Together you place the twelve starting cards plus any cards drawn by the clock into six segments, and you win by satisfying every condition and clearing every clock on the route."
+                zh: "全队合作让每只钟盘的六个时段按本关顺序排好并满足全部条件，完成路线上的所有钟盘就算赢。",
+                en: "Work together to fill every clock's six segments in the required order and satisfy all its conditions, clearing every clock on the route to win."
             },
             turn: {
-                zh: "讨论阶段按下 Ready 才会看到自己的手牌，放牌阶段轮到你时选一张手牌和一个时段，再决定暗置还是明置。",
-                en: "Press Ready in the discussion phase to look at your own hand, and on your turn in the placement phase choose one card plus one segment, then decide face down or face up."
+                zh: "看牌前先讨论，按 Ready 看自己的牌后保持静默，轮到自己时选一张手牌和一个时段，再暗置(🔒)或明置(👁)。",
+                en: "Discuss before looking, press Ready to see your hand and stay silent, then on your turn choose a card and a segment and place it face down (🔒) or face up (👁)."
             },
             key: {
-                zh: "只有你自己知道暗置牌的数字，所以真正的难点是用讨论和有限的全队明牌额度(👁)把信息传给队友。",
-                en: "Only you know the value of a card you place face down, so the real challenge is passing that information to your team through discussion and a small shared face-up allowance (👁)."
+                zh: "先约定各段大致要多大，再用牌背颜色和有限的明牌额度(👁)配合队友，给后面还没出的牌留位置。",
+                en: "Agree on rough targets before looking, then use public card colours and the limited face-up allowance (👁) to leave room for your teammates' remaining cards."
             }
         },
         sections: [
+            {
+                id: "flow",
+                label: { zh: "一关怎么玩", en: "Playing a clock" },
+                html: {
+                    zh: "<ol><li><strong>讨论(💬)。</strong>此时看不到手牌数字，先商量哪些时段留给小牌、大牌和特殊牌。公共目标(🎯)只是参考，不影响判定，第一位玩家 Ready 后就锁定。</li>"
+                        + "<li><strong>看牌后静默(🤫)。</strong>按 Ready 只能让自己看到自己的牌，之后不能再交流牌值或计划，也不能撤销。等全员准备后，任何人都可以出第一张，然后按座位顺序轮流。</li>"
+                        + "<li><strong>出一张牌。</strong>选下方手牌，再选钟盘时段，最后选暗置(🔒)或明置(👁)。暗牌只有本人知道数字，队友能看到颜色、出牌人和出牌顺序(#)。明牌所有人都能读，出完立即结束回合，牌不能收回或移动。</li>"
+                        + "<li><strong>揭牌回顾。</strong>手牌和备用牌全部用完后揭牌。通常共 12 张，有补牌的关卡可能更多，回顾后要等所有人确认才继续。</li></ol>"
+                        + "<h3>发牌与备用牌</h3><p>太阳(☀️)和月亮(🌙)各有 1–12，共 24 张，每关随机发出其中 12 张，牌背颜色始终公开。</p>"
+                        + "<table><thead><tr><th>人数</th><th>每人的牌</th></tr></thead><tbody><tr><td>2 人</td><td>4 张手牌，另有 2 张备用牌(✉️)</td></tr><tr><td>3 人</td><td>4 张手牌</td></tr><tr><td>4 人</td><td>3 张手牌</td></tr></tbody></table>"
+                        + "<p>两人局在全队放完第 4 张后，双方同时把备用牌(✉️)加入手牌，此前连本人也看不到备用牌数字。</p>"
+                        + "<h3>明牌额度</h3><p>明置(👁)每次用掉一份全队额度，基础总额等于人数。失败后重试每次多一份，最多额外 3 份，禁止明牌(🙈)的关卡始终为 0。</p>",
+                    en: "<ol><li><strong>Discuss (💬).</strong> Card values are still hidden. Agree which segments need small cards, large cards or specific colours. Shared targets (🎯) are only a reference, not scoring conditions, and lock when the first player presses Ready.</li>"
+                        + "<li><strong>Look, then stay silent (🤫).</strong> Ready reveals only your own hand to you. You may no longer discuss values or plans and cannot undo Ready. Once everyone is ready, anyone may play first, then turns follow seat order.</li>"
+                        + "<li><strong>Place one card.</strong> Select a card in your hand below the clock, choose a segment, then place it face down (🔒) or face up (👁). Only its owner knows a face-down value. Everyone sees its colour, owner and placement order (#). Face-up values are public. Placing ends your turn and cards cannot be taken back or moved.</li>"
+                        + "<li><strong>Reveal and review.</strong> Reveal when all hands and reserves are empty. Usually twelve cards are played, but draw clocks can add more. Everyone must confirm after reviewing before play continues.</li></ol>"
+                        + "<h3>Dealing and reserves</h3><p>Solar (☀️) and lunar (🌙) each run from 1–12, making 24 cards. Twelve are dealt at random each clock, and card-back colours are always public.</p>"
+                        + "<table><thead><tr><th>Players</th><th>Cards per player</th></tr></thead><tbody><tr><td>2</td><td>4 in hand and 2 reserve cards (✉️)</td></tr><tr><td>3</td><td>4 in hand</td></tr><tr><td>4</td><td>3 in hand</td></tr></tbody></table>"
+                        + "<p>After the team's fourth placement in a two-player game, both players add their reserves (✉️) to their hands. Nobody, including the owner, can see reserve values before then.</p>"
+                        + "<h3>Face-up allowance</h3><p>Each face-up placement (👁) uses one shared allowance. The base allowance equals the player count. Each failure adds one for a retry, up to three extra. No-face-up clocks (🙈) always allow zero.</p>"
+                }
+            },
+            {
+                id: "reveal",
+                label: { zh: "钟盘怎么过", en: "Passing the clock" },
+                html: {
+                    zh: "<p>六段都通过才算成功，任何一项失败都会让整关失败。先看下面三条，再看当前关卡的额外条件。</p>"
+                        + "<ol><li><strong>不能空段。</strong>六个时段每段至少一张。</li><li><strong>按起点排大小。</strong>从指针(🧭 / START)开始，按顺时针(↻)比较六段总和(Σ)，后一段不能比前一段小，可以相等，末段不再与起点比较。</li><li><strong>不超过上限。</strong>通常每段总和不超过 24，无上限(∞)的关卡例外。</li></ol>"
+                        + "<p>例如起点后的总和依次为 3、7、7、12、18、24，就符合大小顺序，但仍要满足各段自己的要求。</p>"
+                        + "<table><thead><tr><th>钟盘条件</th><th>实际意思</th></tr></thead><tbody><tr><td>数量与颜色</td><td>写恰好几张就不能多也不能少，指定太阳(☀️)和月亮(🌙)也限定整组组合。</td></tr><tr><td>总和区间</td><td>总和(Σ)要落在区间内，包括两端。</td></tr><tr><td>最接近某个数</td><td>与全盘其他五段比较距离，可以并列，不要求恰好等于目标。</td></tr><tr><td>最大或最小牌</td><td>比较本关实际打出的所有牌，而不只是你自己的手牌。</td></tr></tbody></table>"
+                        + "<p>差值(Δ)关每段恰好两张，按大数减小数排序，其他区间、上限和目标仍按总和(Σ)判断。揭牌后未通过(✕)的原因直接列在时段里，通过(✓)的条件可以展开查看。</p>",
+                    en: "<p>All six segments must pass. One failed condition fails the whole clock. Start with these three rules, then apply the extra conditions for the current level.</p>"
+                        + "<ol><li><strong>No empty segments.</strong> Every segment needs at least one card.</li><li><strong>Order from the hand.</strong> Starting at the hand (🧭 / START), compare sums (Σ) clockwise (↻). Each must be at least the previous sum. Ties are allowed, and the last is not compared back to the start.</li><li><strong>Stay under the cap.</strong> A segment's sum normally cannot exceed 24. No-cap clocks (∞) are exceptions.</li></ol>"
+                        + "<p>For example, sums of 3, 7, 7, 12, 18, 24 satisfy the order. Every segment must still meet its own conditions.</p>"
+                        + "<table><thead><tr><th>Clock condition</th><th>What it means</th></tr></thead><tbody><tr><td>Count and colours</td><td>An exact count allows no extra or missing cards. Specified solar (☀️) and lunar (🌙) cards define the entire combination.</td></tr><tr><td>Sum range</td><td>The sum (Σ) must lie within the range, including its endpoints.</td></tr><tr><td>Closest to a number</td><td>Compare the distance against all five other segment sums. Ties count, and an exact match is not required.</td></tr><tr><td>Highest or lowest card</td><td>Compare all cards actually played on this clock, not just your own hand.</td></tr></tbody></table>"
+                        + "<p>Difference clocks (Δ) require two cards per segment and order the larger number minus the smaller. Ranges, caps and targets still use sums (Σ). After the reveal, failed conditions (✕) appear directly in each segment and passed conditions (✓) can be expanded.</p>"
+                }
+            },
             {
                 id: "current_level",
                 label: { zh: "当前关卡", en: "Current level" },
@@ -88,103 +128,33 @@
                 }
             },
             {
-                id: "flow",
-                label: { zh: "一关的流程", en: "Round flow" },
-                html: {
-                    zh: "<p>每一关都从讨论阶段(💬)开始。所有玩家都按下 Ready 之后进入放牌阶段，第一张牌任何人都可以先放，之后按座位顺序轮流。</p>"
-                        + "<p>全体手牌和备用牌用完后自动揭牌，全队进入回顾阶段。通常共放 12 张，有补牌规则的关卡可能更多。所有玩家都按下 Next Round 之后，才会执行你们选定的继续方式。</p>"
-                        + "<p>只要还有人没确认，任何人都能改选继续方式。一旦有人改选，已经按下的确认会全部清空。</p>",
-                    en: "<p>Every clock starts with a discussion phase (💬). Once every player has pressed Ready the placement phase begins. Anyone may place the first card, and play then continues in seat order.</p>"
-                        + "<p>When all hands and reserves are empty the clock is revealed and the team enters the review phase. Usually twelve cards are played, but draw rules can add more. The continuation you picked only happens after every player presses Next Round.</p>"
-                        + "<p>As long as somebody has not confirmed yet, anyone may change the continuation. Changing it clears every confirmation made so far.</p>"
-                }
-            },
-            {
-                id: "cards",
-                label: { zh: "牌与手牌", en: "Cards and hands" },
-                html: {
-                    zh: "<p>牌堆共 24 张，太阳(☀️)和月亮(🌙)各有 1 到 12。每一关只随机发 12 张，牌背颜色对所有人公开。</p>"
-                        + "<p>两人局每人 4 张手牌外加 2 张备用牌(✉️)，三人局每人 4 张，四人局每人 3 张。</p>"
-                        + "<p>两人局在全队放下第 4 张牌之后，双方同时拿起备用牌(✉️)。在那之前备用牌(✉️)连本人都看不到数字。</p>"
-                        + "<p>按下 Ready 之前你的手牌显示为未知数值(?)，Ready 之后数字只有你自己看得见。</p>",
-                    en: "<p>The deck holds 24 cards. Solar (☀️) and lunar (🌙) each run from 1 to 12. Only twelve cards are dealt per clock, and the colour on every card back is public.</p>"
-                        + "<p>In a two player game each player holds 4 cards plus 2 reserve cards (✉️). Three players get 4 cards each and four players get 3 cards each.</p>"
-                        + "<p>In a two player game both players pick up their reserve cards (✉️) at the same time, right after the fourth card of the team lands. Until then nobody, not even the owner, may look at them.</p>"
-                        + "<p>Before you press Ready your hand shows unknown values (?). After Ready only you can see the numbers.</p>"
-                }
-            },
-            {
-                id: "placing",
-                label: { zh: "暗置与明置", en: "Face down and face up" },
-                html: {
-                    zh: "<p>暗置(🔒)把选中的手牌扣在选中的时段，数字只有你自己知道。队友只能看到牌背颜色、出牌人和放置顺序(#)。已经放下的牌不能再移动。</p>"
-                        + "<p>明置(👁)花掉一次全队共享的明牌额度(👁)，把牌正面朝上放好，所有玩家都能看到数字。</p>"
-                        + "<p>额度总数通常等于玩家人数。失败之后重试会累积额外额度，最多 3 次。禁止明牌(🙈)的关卡额度始终为 0。</p>"
-                        + "<p>点击空白处或按 Esc 可以取消还没提交的选牌。</p>",
-                    en: "<p>Face down (🔒) puts the selected card on the selected segment with only you knowing its value. Teammates see the card back colour, who played it and the placement order (#). A placed card can never be moved again.</p>"
-                        + "<p>Face up (👁) spends one shared face-up allowance (👁) and places the card so that every player can read the number.</p>"
-                        + "<p>The allowance normally equals the number of players. Failing a clock earns extra allowance for the retry, up to three extra. A clock that forbids face-up cards (🙈) always has zero.</p>"
-                        + "<p>Click an empty area or press Esc to cancel a selection you have not submitted.</p>"
-                }
-            },
-            {
-                id: "reveal",
-                label: { zh: "揭牌与判定", en: "Reveal and checks" },
-                html: {
-                    zh: "<p>每个时段至少要有一张牌。</p>"
-                        + "<p>从指针起点(🧭)开始按顺时针(↻)比较，后一个时段的总和(Σ)必须大于等于(≥)前一个，允许相等。</p>"
-                        + "<p>上限(≤)约束每个时段的总和(Σ)。官方入门关没有上限(∞)。</p>"
-                        + "<p>差值(Δ)关每个时段必须两张牌，比较的是大数减小数。</p>"
-                        + "<p>还要满足钟盘上写出的颜色、数量、区间、最接近和极值条件。判定结果用通过(✓)与未通过(✕)标出，结算前不会替你预检隐藏的数字。</p>",
-                    en: "<p>Every segment needs at least one card.</p>"
-                        + "<p>Starting from the clock hand (🧭) and moving clockwise (↻), the sum (Σ) of each segment must be greater than or equal to (≥) the one before it. Equal values are allowed.</p>"
-                        + "<p>The cap (≤) limits the sum (Σ) of each segment. The official introductory clock has no cap (∞).</p>"
-                        + "<p>On a difference clock (Δ) every segment holds exactly two cards and the comparison uses the larger number minus the smaller one.</p>"
-                        + "<p>The clock also lists colour, count, range, closest and extreme conditions. Results appear as passed (✓) or failed (✕). Nothing is checked for you before the reveal.</p>"
-                }
-            },
-            {
-                id: "clocks",
-                label: { zh: "钟盘与特殊规则", en: "Clocks and special rules" },
-                html: {
-                    zh: "<p>官方路线共 10 章，每章 4 关，共 40 个钟盘。点击 Reconnect 右侧的 Levels 选关。另有 11 个独立标记的原创练习，不会混入官方路线。</p>"
-                        + "<p>禁止明牌(🙈)表示这一关只能暗置。先出最大(⬆️)和先出最小(⬇️)表示每次都要从自己当前手牌里选最大或最小的牌。</p>"
-                        + "<p>自由指针(🧭)允许你在看牌之前选择比较起点。结算时如果所选起点不成立，会自动改用第一个可行的起点。</p>"
-                        + "<p>有些钟盘规定第几张牌必须落在哪个时段。公共目标(🎯)只是讨论时的参考数值，不参与胜负判定，并在第一位玩家按下 Ready 后锁定。</p>",
-                    en: "<p>The official campaign has ten chapters with four clocks each, forty in total. Open Levels to the right of Reconnect to choose a clock. Eleven separately labelled original exercises never join the official route.</p>"
-                        + "<p>No face-up (🙈) means this clock only allows face down cards. Highest first (⬆️) and lowest first (⬇️) mean you must always play the largest or smallest card in your current hand.</p>"
-                        + "<p>A movable hand (🧭) lets you choose the starting segment before you look at your cards. If your choice turns out to be impossible at scoring time, the first workable start is used instead.</p>"
-                        + "<p>Some clocks dictate which segment a given placement must go to. The shared target (🎯) is only a reference for discussion, never part of the result, and it locks as soon as the first player presses Ready.</p>"
-                }
-            },
-            {
                 id: "advanced",
                 label: { zh: "进阶章节", en: "Later chapters" },
                 html: {
-                    zh: "<p>咆哮关卡可能要求先出最大牌(⬆️)、最小牌(⬇️)或固定手牌顺序的最左牌(⬅️)。宁静关卡每段恰好两张，光影关卡也每段两张，但按差值(Δ)而非总和(Σ)排序。其余条件和 24 上限仍按总和判断。</p>"
-                        + "<p>入侵的补牌(📥)时段在出牌后立即从剩余牌堆补一张。全体手牌用完才结算，因此可能超过 12 张，空手玩家自动跳过。最后一张限制以真正的最后一次出牌为准。</p>"
-                        + "<p>旋转时段的顺时针(↻)或逆时针(↺)效果只移动钟盘规则，已放的牌留在原处。禁止直接放牌(⛔)的时段需要借助旋转取得牌。第八章第四关的印刷指针随钟盘旋转。</p>"
-                        + "<p>统一关卡只在标有条件的相邻边界比较相等或最小差距，不是所有时段都要相等。凝聚关卡额外从首牌指针起比较各段第一张牌。秒针(⏱)仅出现在第十章第四关，禁止向其两端放牌，并在每次出牌后顺时针前进一段。</p>"
-                        + "<p>开局先选择关卡。看牌前可以切关，轮末选择新关卡后仍须全员点击 Next Round 才会进入。切关开始一条新路线并清空本次路线进度。Rebirth 是可选组合模式，不属于这 40 关。</p>",
-                    en: "<p>Roar may require your highest (⬆️), lowest (⬇️) or leftmost card (⬅️) in fixed hand order. Tranquility requires two cards per segment. As Above, So Below also requires two, but orders their differences (Δ), while other conditions and the cap of 24 still use sums (Σ).</p>"
-                        + "<p>Intrusion draw segments (📥) immediately refill your hand from the undealt deck. Play ends only when every hand is empty, so more than twelve cards may be played. Empty hands are skipped. A final-card restriction applies to the actual final placement.</p>"
-                        + "<p>Clockwise (↻) and counterclockwise (↺) segments rotate the printed rules, not the placed cards. Blocked segments (⛔) can only receive cards through rotation. The printed hand on clock 8.4 rotates with the clock.</p>"
-                        + "<p>Unity constrains only the marked boundaries, not every adjacent pair. Cohesiveness also orders the first card placed in each segment from its separate first-card hand. Only clock 10.4 has a second hand (⏱), blocking its two endpoints and advancing clockwise after every placement.</p>"
-                        + "<p>Choose a clock after Start. You can switch before anyone looks, or propose a clock during review and wait for every Next Round confirmation. Switching starts a new route and clears route progress. The optional Rebirth combination mode is separate from the forty clocks.</p>"
+                    zh: "<ul><li><strong>出牌顺序。</strong>先出最大(⬆️)或最小(⬇️)只看自己当前手牌，最左牌(⬅️)按固定发牌顺序。指定第几张落点按全队出牌次序计算，最后一张指真正的最后一次出牌。</li>"
+                        + "<li><strong>自由指针(🧭)。</strong>第一位玩家 Ready 前可以改起点，揭牌时会尝试其他可行起点。只改变比较顺序，不移动牌和特殊规则。</li>"
+                        + "<li><strong>补牌(📥)。</strong>只在标记时段出牌后补一张，直到未发牌堆用尽。空手玩家跳过，全体手牌与备用牌用尽才揭牌，所以总数可能超过 12。</li>"
+                        + "<li><strong>旋转(↻ / ↺)。</strong>标记时段出牌后，所有印刷规则一起转一格，牌留在原位。禁放规则(⛔)可以转到已有牌的时段，但不能直接往它所在时段出牌，8.4 的印刷指针也随规则转动。</li>"
+                        + "<li><strong>相邻与首牌。</strong>只在标记边界检查总和相等或最小差距。首牌指针另外比较各段第一张牌的大小，与总和起点分开。10.4 的秒针(⏱)禁止向两端放牌，每次出牌后顺时针前进一段。</li></ul>",
+                    en: "<ul><li><strong>Play order.</strong> Highest (⬆️) or lowest first (⬇️) compares only your current hand. Leftmost first (⬅️) follows the fixed dealt order. Numbered placements count the whole team's cards, and the final card means the actual last placement.</li>"
+                        + "<li><strong>Movable hand (🧭).</strong> Choose the start before anyone presses Ready. The reveal tries other valid starts if needed. This changes only the comparison order, not the cards or printed rules.</li>"
+                        + "<li><strong>Intrusion draws (📥).</strong> Playing on a marked segment refills one card until the undealt deck is empty. Empty hands are skipped. Reveal only when all hands and reserves are empty, so play may exceed twelve cards.</li>"
+                        + "<li><strong>Rotation (↻ / ↺).</strong> After placing on a marked segment, all printed rules turn one segment together while cards stay put. Rotate a blocked rule (⛔) onto cards already placed, but never play directly on its segment. The printed hand on 8.4 rotates too.</li>"
+                        + "<li><strong>Boundaries and first cards.</strong> Check equal sums or minimum gaps only at marked boundaries. A separate first-card hand orders the first card in each segment independently of the sum hand. The second hand (⏱) on 10.4 blocks its endpoints and advances clockwise after every placement.</li></ul>"
                 }
             },
             {
                 id: "retry",
-                label: { zh: "失败与遗憾", en: "Failing and regrets" },
+                label: { zh: "继续与路线", en: "Continue and route" },
                 html: {
-                    zh: "<p>六个时段的判定全部通过才算成功，任何一段没通过就是失败。</p>"
-                        + "<p>失败后可以重试(🔁)。每一次失败都让下一次重试多一次明牌额度(👁)，最多 3 次。</p>"
-                        + "<p>也可以跳过(✉️)，把这一关放进遗憾封套(✉️)。主路线走完之后会依次重访这些关卡。</p>"
-                        + "<p>通关或者跳过都会清空累积的额外额度。End Journey 可以随时结束本次路线。</p>",
-                    en: "<p>You succeed only when all six segments pass. A single failing segment means the clock is failed.</p>"
-                        + "<p>After a failure you may retry (🔁). Every failure grants one extra face-up allowance (👁) for the next attempt, up to three extra.</p>"
-                        + "<p>You may also skip (✉️), which files the clock into the regrets envelope (✉️). Those clocks are revisited one by one after the main route ends.</p>"
-                        + "<p>Clearing or skipping a clock resets the accumulated bonus. End Journey closes the route at any time.</p>"
+                    zh: "<p>先看揭牌结果，再决定怎么继续，最后每人按一次 Next Round。所有人确认前不会重新发牌，未连线的玩家也要等待，机器人只确认自己的席位。</p>"
+                        + "<ul><li><strong>通过后继续。</strong>默认进入下一个钟盘，全部路线和遗憾关卡通过才算完成旅程。</li><li><strong>失败后重试(🔁)。</strong>重新发牌挑战本关，保留额外明牌奖励，累计最多 3 份。</li><li><strong>跳过到遗憾封套(✉️)。</strong>暂时离开本关并清空奖励，主路线结束后还会依次重访。</li><li><strong>结束旅程。</strong>End Journey 只在轮末可选，所有人确认后结束，未完成数量仍会列出。</li></ul>"
+                        + "<p>只有尚未确认的人能改继续方式，修改会清空全队已有确认。轮末选新钟盘也只是提案，仍须全员确认。</p>"
+                        + "<h3>选关与进度</h3><p>官方路线有 10 章共 40 关，另有 11 个独立原创练习。开局先选关，第一位玩家 Ready 前可以切关，切关会清空当前路线进度、遗憾和奖励。Rebirth 组合模式不在这里。</p>",
+                    en: "<p>Review the reveal, agree how to continue, then each press Next Round. No new cards are dealt until everyone confirms, including disconnected players. Bots confirm only their own seat.</p>"
+                        + "<ul><li><strong>Continue after passing.</strong> Advance to the next clock by default. The journey is complete only after the route and every regret clock are cleared.</li><li><strong>Retry after failing (🔁).</strong> Redeal this clock and keep the extra face-up bonus, up to three extra allowances.</li><li><strong>Skip to Regrets (✉️).</strong> Set this clock aside and reset the bonus. Return to it after the main route.</li><li><strong>End the journey.</strong> End Journey is available only during review. It ends the route after everyone confirms and still reports unfinished clocks.</li></ul>"
+                        + "<p>Only players who have not confirmed may change the continuation. A change clears the team's existing confirmations. Picking a new clock during review is also a proposal and needs everyone's confirmation.</p>"
+                        + "<h3>Choosing a route</h3><p>There are forty official clocks in ten chapters and eleven separate original exercises. Choose a clock at the start and switch only before anyone presses Ready. Switching resets route progress, regrets and bonuses. Rebirth combinations are not included.</p>"
                 }
             }
         ]
@@ -231,6 +201,7 @@
 
     let takeTimeHelpWidget = null;
     let takeTimeExplainWidget = null;
+    let takeTimeHintWidget = null;
 
     function initTakeTimeHelpExplain() {
         if (takeTimeHelpWidget || typeof window.obgCreateHelp !== "function") return;
@@ -241,11 +212,31 @@
             explanations: TAKE_TIME_EXPLAIN,
             button: explainButton,
             root: () => document.querySelector('.game-panel[data-game-theme="take_time"]'),
-            bypass: ["#takeTimeHelpBtn", "#takeTimeExplainBtn"],
-            onChange: active => { if (active) hideTip(); }
+            bypass: ["#takeTimeHintBtn", "#takeTimeHelpBtn", "#takeTimeExplainBtn", ".obg-help-dialog"],
+            onChange: active => {
+                if (!active) return;
+                hideTip();
+                takeTimeHintWidget?.close();
+                takeTimeHelpWidget.close();
+            }
         });
+        takeTimeHintWidget = window.obgCreateHint({
+            gameId: "take_time",
+            button: hintButton,
+            className: "take-time-advice-dialog",
+            title: "Hint",
+            onOpen: () => {
+                hideTip();
+                takeTimeExplainWidget?.exit();
+                takeTimeHelpWidget.close();
+            },
+            render: renderHint
+        });
+        hintButton?.addEventListener("click", () => takeTimeHintWidget.open());
         helpButton?.addEventListener("click", () => {
+            hideTip();
             takeTimeExplainWidget?.exit();
+            takeTimeHintWidget.close();
             takeTimeHelpWidget.open();
         });
         explainButton?.addEventListener("click", () => takeTimeExplainWidget?.toggle());
@@ -261,6 +252,14 @@
 
     function esc(value) {
         return String(value ?? "").replace(/[&<>"']/g, character => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[character]));
+    }
+
+    function renderHint(language) {
+        if (pending) return `<p>${language === "en" ? "Wait for your last move to be confirmed." : "等服务器确认刚才的操作，不要重复提交。"}</p>`;
+        const model = window.takeTimeHints.build(view, { card: selectedCard, segment: selectedSegment }, language);
+        return `<p class="take-time-advice-summary">${esc(model.summary)}</p>`
+            + `<ol class="take-time-advice-list">${model.items.map(item => `<li><h3>${esc(item.title)}</h3>${item.reasons.map(reason => `<p>${esc(reason)}</p>`).join("")}</li>`).join("")}</ol>`
+            + model.notes.map(note => `<p class="take-time-advice-note">${esc(note)}</p>`).join("");
     }
 
     function currentLevelHelp(language) {
@@ -348,7 +347,7 @@
             if (["lunar_highest", "both"].includes(rule.suit_extreme)) add("必须含有全盘最大的月亮牌(🌙)，同值允许并列，没有月亮牌不能通过。", "Contain a highest lunar card (🌙) on the entire clock. Ties are allowed, but having no lunar card fails.");
             if (rule.draw) add("在此出牌后触发补牌(📥)，仅在未发牌堆还有牌时补一张。", "After placing here, draw one replacement (📥) if the undealt deck still has a card.");
             if (rule.rotate) add(`在此出牌后，钟盘规则向${rule.rotate === 1 ? "顺时针(↻)" : "逆时针(↺)"}旋转一段。`, `After placing here, rotate the printed rules one segment ${rule.rotate === 1 ? "clockwise (↻)" : "counterclockwise (↺)"}.`);
-            if (rule.blocked) add("禁止直接放牌(⛔)。需要让已放下的牌通过钟盘规则旋转进入这个规则所在的时段。", "Direct placement is blocked (⛔). Rotate this rule onto cards already placed on the board.");
+            if (rule.blocked) add("禁止直接放牌(⛔)。通过旋转把这条规则移到已有牌的时段，牌本身留在原处。", "Direct placement is blocked (⛔). Rotate this rule onto cards already placed on the board.");
             if (rule.boundary) {
                 const previous = (index + 5) % 6 + 1;
                 add(rule.boundary.equal ? `与前一个时段 ${previous} 的总和(Σ)必须相等。` : `与前一个时段 ${previous} 的总和(Σ)绝对差至少为 ${rule.boundary.gap}。`,
@@ -356,17 +355,23 @@
             }
             return details.length ? `<li><strong>${text("时段", "Segment")} ${index + 1}</strong>${text("：", ": ")}${esc(details.join(" "))}</li>` : "";
         }).join("");
-        return `<h3>${esc(clock.name)}</h3><p>${text("时段编号与棋盘一致，从顶部开始顺时针数 1–6，与指针的比较起点不同。这里只说明公开规则，不会显示任何暗牌数值。", "Segment numbers match the board, clockwise from 1 at the top to 6, independently of the hand's starting position. Only public rules are described, never hidden card values.")}</p>`
+        return `<h3>${esc(clock.name)}</h3><p>${text("按棋盘上的时段编号找位置，手机从左到右逐行排列，桌面环绕钟心排列。大小比较从指针(🧭 / START)开始，不一定从时段 1 开始。", "Find each segment by its number on the board. On phones they run left to right by row, while desktop segments surround the clock. Compare values from the hand (🧭 / START), which need not be segment 1.")}</p>`
             + `<h3>${text("本关整体规则", "Rules for this clock")}</h3><ul>${rules.map(rule => `<li>${esc(rule)}</li>`).join("")}</ul>`
             + `<h3>${text("各时段特殊规则", "Special rules by segment")}</h3>${segments ? `<ul>${segments}</ul><p>${text("未列出的时段没有额外条件，仍须遵守上面的整体规则。", "Unlisted segments have no additional conditions, but still follow the rules above.")}</p>` : `<p>${text("本关没有额外的时段条件，只需满足上面的整体规则。", "There are no additional segment conditions on this clock. Follow the rules above.")}</p>`}`;
     }
 
     function syncCurrentLevelHelp() {
         if (!takeTimeHelpWidget?.isOpen()) return;
-        const section = takeTimeHelpWidget.element()?.querySelector('[data-obg-help-section="current_level"]');
+        const root = takeTimeHelpWidget.element();
+        const section = root?.querySelector('[data-obg-help-section="current_level"]');
         if (!section) return;
         const content = currentLevelHelp(window.obgHelpLang?.() || "zh");
-        if (section.innerHTML !== content) section.innerHTML = content;
+        if (section.innerHTML !== content) {
+            const body = root.querySelector(".obg-help-body");
+            const scrollTop = body.scrollTop;
+            section.innerHTML = content;
+            body.scrollTop = scrollTop;
+        }
     }
 
     function button(text, action, explanation, disabled = false, extra = "") {
@@ -492,6 +497,7 @@
     function render() {
         if (!view || !panel) return;
         hideTip();
+        takeTimeHintWidget?.refresh();
         if (choosingClock && dialog.open) {
             const scrollTop = dialogBody.scrollTop;
             dialogBody.innerHTML = clockPickerHTML();
@@ -548,7 +554,7 @@
     }
 
     function showTip(target, touch = false) {
-        if (!target?.isConnected || explaining() || dialog.open) return;
+        if (!target?.isConnected || explaining() || dialog.open || takeTimeHelpWidget?.isOpen() || takeTimeHintWidget?.isOpen()) return;
         hideTip();
         tipAnchor = target;
         tip.textContent = target.dataset.ttTip;
@@ -728,6 +734,7 @@
     window.visualViewport?.addEventListener("resize", hideTip);
 
     function clearState() {
+        hideTip();
         view = null;
         version = null;
         selectedCard = null;
@@ -739,6 +746,7 @@
         window.clearTimeout(pendingTimer);
         takeTimeExplainWidget?.exit();
         takeTimeHelpWidget?.close();
+        takeTimeHintWidget?.close();
         if (dialog.open) dialog.close();
         panel.innerHTML = "";
     }

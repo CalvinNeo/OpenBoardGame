@@ -432,9 +432,11 @@ class CastleComboTests(unittest.TestCase):
         self.assertEqual(self.state, before)
         self.assertEqual((result["kind"], result["step"], result["stage"]), ("hint", self.state["step"], self.state["stage"]))
         for entry in [result["summary"], *result["notes"], *[item["title"] for item in result["items"]],
+                      *[item["placement"] for item in result["items"] if "placement" in item],
                       *[reason for item in result["items"] for reason in item["reasons"]]]:
             self.assertTrue(entry["zh"])
             self.assertTrue(entry["en"])
+            self.assertNotRegex(entry["zh"] + entry["en"], '[;；]')
         return result
 
     def test_hint_is_read_only_and_recommends_legal_actions(self) -> None:
@@ -445,7 +447,37 @@ class CastleComboTests(unittest.TestCase):
             action = {**item["action"], "step": trial["step"]}
             self.assertIsNone(CastleComboGame.apply_action(trial, self.actor, action)[1], action)
             self.assertTrue(item["reasons"])
-        self.assertTrue(any('不保证' in note["zh"] for note in result["notes"]))
+        fallback = next(item for item in result["items"] if item["action"]["type"] == "refresh")
+        self.assertTrue(any('不保证' in reason["zh"] for reason in fallback["reasons"]))
+
+    def test_hint_names_the_neighbor_for_a_real_placement(self) -> None:
+        self.state["players"][self.actor]["board"] = [board_entry(102)]
+        directions = {(0, -1): ('上边', 'above'), (0, 1): ('下边', 'below'), (-1, 0): ('左边', 'left'), (1, 0): ('右边', 'right')}
+        for item in self.hint()["items"]:
+            if item["action"]["type"] != "recruit":
+                continue
+            column, row = item["action"]["x"], item["action"]["y"]
+            chinese, english = directions[column, row]
+            self.assertIn('乡村牧师', item["placement"]["zh"])
+            self.assertIn(chinese, item["placement"]["zh"])
+            self.assertIn('Vicar', item["placement"]["en"])
+            self.assertIn(english, item["placement"]["en"])
+
+    def test_hint_recruit_explains_the_discount_and_position(self) -> None:
+        self.state.update(messenger="castle", key_used=True)
+        self.state["markets"]["castle"] = [8, 37, 1]
+        item = next(item for item in self.hint()["items"] if item["action"]["card"] == 8)
+        self.assertIn('花 5💰', item["title"]["zh"])
+        self.assertEqual(item["placement"]["en"], 'Place it in the starting space.')
+        self.assertTrue(any('少付 1 枚金币' in reason["zh"] for reason in item["reasons"]))
+        self.assertTrue(any('左列' in reason["zh"] and '8 分' in reason["zh"] for reason in item["reasons"]))
+
+    def test_hint_does_not_spend_a_key_just_to_recruit_face_down(self) -> None:
+        self.state["players"][self.actor].update(gold=0, keys=1)
+        self.state["markets"] = {"village": [121, 124, 125], "castle": [8, 25, 37]}
+        actions = [item["action"] for item in self.hint()["items"]]
+        self.assertEqual([action["type"] for action in actions], ["recruit", "refresh"])
+        self.assertTrue(actions[0]["face_down"])
 
     def test_hint_rejects_stale_and_malformed_requests(self) -> None:
         before = copy.deepcopy(self.state)
@@ -507,6 +539,8 @@ class CastleComboTests(unittest.TestCase):
         self.recruit(108)
         result = self.hint()
         self.assertEqual({item["action"]["choice"] for item in result["items"]}, {0, 1})
+        self.assertEqual(result["items"][0]["action"]["choice"], 1)
+        self.assertIn('拿不到金币', result["items"][1]["reasons"][0]["zh"])
         self.state = make_game()
         self.recruit(107)
         result = self.hint()
@@ -514,11 +548,17 @@ class CastleComboTests(unittest.TestCase):
         self.assertEqual(costs, sorted(costs, reverse=True))
         self.assertEqual(costs[0], max(CARDS[card_id]["cost"] for card_id in self.state["pending"]["cards"]))
         self.state = make_game()
-        self.state["players"][self.actor]["board"] = [board_entry(102), board_entry(103, 1), board_entry(138, 2)]
+        self.state["players"][self.actor]["board"] = [board_entry(102), board_entry(138, 1), board_entry(125, 0, 1, face_down=True)]
         self.recruit(1, 1, 1)
         result = self.hint()
         self.assertEqual(set(result["items"][0]["action"]["cards"]), {102, 138})
         self.assertTrue(any('14' in reason["zh"] and '28⭐' in reason["zh"] for reason in result["items"][0]["reasons"]))
+        choices = {frozenset(item["action"]["cards"]) for item in result["items"]}
+        self.assertEqual(choices, {frozenset((102, 138)), frozenset((1, 102)), frozenset((1, 138))})
+        for item in result["items"]:
+            trial = copy.deepcopy(self.state)
+            action = {**item["action"], "step": trial["step"]}
+            self.assertIsNone(CastleComboGame.apply_action(trial, self.actor, action)[1], action)
 
     def test_hint_waiting_spectator_and_confirmation_status(self) -> None:
         other = next(player_id for player_id in self.state["players"] if player_id != self.actor)

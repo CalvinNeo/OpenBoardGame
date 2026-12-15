@@ -49,6 +49,7 @@ from game.harmonies import HarmoniesGame, ACTION_SCHEMA as HARMONIES_ACTION_SCHE
 from game.acquire import AcquireGame
 from game.kumata import KumataGame, ACTION_SCHEMA as KUMATA_ACTION_SCHEMA, CONFIG_SCHEMA as KUMATA_CONFIG_SCHEMA
 from game.sky_team import SkyTeamGame, ACTION_SCHEMA as SKY_TEAM_ACTION_SCHEMA, CONFIG_SCHEMA as SKY_TEAM_CONFIG_SCHEMA
+from game.cat_palette import CatPaletteGame, ACTION_SCHEMA as CAT_PALETTE_ACTION_SCHEMA, CONFIG_SCHEMA as CAT_PALETTE_CONFIG_SCHEMA
 from game.registry import GameDefinition, register_game
 
 register_game(GameDefinition(
@@ -4366,6 +4367,8 @@ FOREST_SHUFFLE_ACTION_SCHEMA = {
             "required": ["type", "card_ids"],
             "additionalProperties": False,
         },
+        {"type": "object", "properties": {"type": {"const": "confirm_end"}}, "required": ["type"], "additionalProperties": False},
+        {"type": "object", "properties": {"type": {"const": "play_again"}}, "required": ["type"], "additionalProperties": False},
     ],
 }
 
@@ -7084,4 +7087,29 @@ register_game(GameDefinition(
     min_players=HanamikojiGame.min_players, max_players=HanamikojiGame.max_players, turn_mode="turn",
     action_schema=HANAMIKOJI_ACTION_SCHEMA, config_schema=HANAMIKOJI_CONFIG_SCHEMA,
     module=HanamikojiGame, serialize=HanamikojiGame.serialize, deserialize=HanamikojiGame.deserialize,
+))
+
+from game.catan import CatanGame, ACTION_SCHEMA as CATAN_ACTION_SCHEMA, CONFIG_SCHEMA as CATAN_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=CatanGame.game_id, name="Catan", name_zh="卡坦岛",
+    min_players=CatanGame.min_players, max_players=CatanGame.max_players, turn_mode="turn",
+    action_schema=CATAN_ACTION_SCHEMA, config_schema=CATAN_CONFIG_SCHEMA,
+    module=CatanGame, serialize=CatanGame.serialize, deserialize=CatanGame.deserialize,
+))
+
+from game.top_ten import TopTenGame, ACTION_SCHEMA as TOP_TEN_ACTION_SCHEMA, CONFIG_SCHEMA as TOP_TEN_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=TopTenGame.game_id, name="Top Ten", name_zh="脑洞量表",
+    min_players=TopTenGame.min_players, max_players=TopTenGame.max_players, turn_mode="simultaneous",
+    action_schema=TOP_TEN_ACTION_SCHEMA, config_schema=TOP_TEN_CONFIG_SCHEMA,
+    module=TopTenGame, serialize=TopTenGame.serialize, deserialize=TopTenGame.deserialize,
+))
+
+register_game(GameDefinition(
+    game_id=CatPaletteGame.game_id, name="Cat Palette", name_zh="猫咪调色盘",
+    min_players=CatPaletteGame.min_players, max_players=CatPaletteGame.max_players, turn_mode="turn",
+    action_schema=CAT_PALETTE_ACTION_SCHEMA, config_schema=CAT_PALETTE_CONFIG_SCHEMA,
+    module=CatPaletteGame, serialize=CatPaletteGame.serialize, deserialize=CatPaletteGame.deserialize,
 ))

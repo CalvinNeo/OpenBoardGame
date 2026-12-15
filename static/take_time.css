@@ -164,7 +164,15 @@
 .game-panel[data-game-theme="take_time"] .game-panel-title h2 { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .game-panel[data-game-theme="take_time"] > .panel-header button { flex-shrink: 0; white-space: nowrap; }
 #takeTimeHeaderActions { flex-shrink: 0; flex-wrap: nowrap; gap: 4px; }
+#takeTimeHintBtn { width: 30px; min-width: 30px; padding: 3px; }
 #takeTimeClocksBtn { min-height: 28px; }
+.take-time-advice-summary { font-weight: 700; }
+.take-time-advice-list { margin: 10px 0; padding-left: 24px; }
+.take-time-advice-list > li { padding: 6px 0; }
+.take-time-advice-list > li::marker { color: #9b6b20; font-weight: 700; }
+.take-time-advice-list h3 { margin: 0 0 4px; font-size: 14px; line-height: 1.5; }
+.take-time-advice-list p, .take-time-advice-note { margin: 4px 0; font-size: 12px; line-height: 1.65; }
+.take-time-advice-note { color: inherit; opacity: .8; }
 @media (max-width: 480px) {
     .take-time-clock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .game-panel[data-game-theme="take_time"] > .panel-header button { padding: 3px 5px; min-height: 28px; font-size: 11px; }

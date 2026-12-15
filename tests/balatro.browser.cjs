@@ -55,6 +55,23 @@ async function phase(page, expected) {
   await page.waitForFunction(expected => lastGameStatePayload?.game_type === 'balatro' && lastGameStatePayload.view.phase === expected, expected);
 }
 
+async function dialogLayout(page) {
+  assert.equal(await page.locator('dialog[open]').evaluate(dialog => {
+    const head = dialog.querySelector('.obg-help-head');
+    const buttons = [...head.querySelectorAll('button')].map(node => node.getBoundingClientRect());
+    if (buttons.some(box => Math.abs(box.top - buttons[0].top) > 2)) return false;
+    for (let index = 1; index < buttons.length; index += 1) if (buttons[index].left < buttons[index - 1].right) return false;
+    const body = dialog.querySelector('.obg-help-body');
+    const top = head.getBoundingClientRect().top;
+    const tabs = dialog.querySelector('.obg-help-tabs');
+    const tabsTop = tabs?.getBoundingClientRect().top;
+    body.scrollTop = body.scrollHeight;
+    const stable = Math.abs(head.getBoundingClientRect().top - top) < 1 && (!tabs || Math.abs(tabs.getBoundingClientRect().top - tabsTop) < 1);
+    body.scrollTop = 0;
+    return stable;
+  }), true);
+}
+
 async function scene(page, name, overrides = {}) {
   await page.evaluate(({ fixture, name, overrides }) => {
     const view = { ...structuredClone(fixture), ...overrides };
@@ -62,8 +79,8 @@ async function scene(page, name, overrides = {}) {
     view.player_id = playerId;
     view.you = playerId;
     view.players = { [playerId]: fixture.players.owner };
-    view.is_owner = true;
-    view.legal_actions = name === 'play' ? ['play', 'discard', 'sell', 'move_joker'] : name === 'shop' ? ['buy', 'reroll', 'leave_shop', 'sell', 'move_joker'] : name === 'round_review' ? ['next_round'] : name === 'end_review' ? ['confirm_end'] : ['play_again'];
+    view.is_owner = overrides.is_owner ?? true;
+    view.legal_actions = overrides.legal_actions ?? (name === 'blind_select' ? ['start_blind'] : name === 'play' ? ['play', 'discard', 'sell', 'move_joker'] : name === 'shop' ? ['buy', 'reroll', 'leave_shop', 'sell', 'move_joker'] : name === 'round_review' ? ['next_round'] : name === 'end_review' ? ['confirm_end'] : ['play_again']);
     renderBalatroGameState({ game_type: 'balatro', room_id: roomId, view });
     window.scrollTo(0, 0);
   }, { fixture, name, overrides });
@@ -191,14 +208,59 @@ async function bilingualShop(page, width) {
       await page.locator('dialog.obg-help-dialog[open]').waitFor();
       for (const language of ['zh', 'en']) {
         await page.locator(`dialog[open] [data-obg-help-lang="${language}"]`).click();
-        for (const section of ['__basic', 'scoring', 'economy', 'catalog', 'edition']) {
+        for (const section of ['__basic', 'flow', 'scoring', 'economy', 'catalog', 'bosses', 'edition']) {
           await page.locator(`dialog[open] [data-obg-help-tab="${section}"]`).click();
           await layout(page, `help-${language}-${section}-${width}`);
+          await dialogLayout(page);
+          if (section === 'scoring') assert.equal(await page.locator('dialog[open] .balatro-help-table tbody tr').count(), 9);
+          if (section === 'catalog') assert.equal(await page.locator('dialog[open] .balatro-help-effects dt').count(), 24);
+          if (section === 'bosses') assert.equal(await page.locator('dialog[open] .balatro-help-effects dt').count(), 9);
+          assert.equal(await page.locator('dialog[open] .obg-help-tabs').evaluate(node => node.scrollHeight > node.clientHeight + 1), false);
+          if (['flow', 'scoring', 'catalog'].includes(section)) await page.screenshot({ path: `${output}/help-${language}-${section}-${width}.png`, fullPage: true });
         }
       }
       await page.screenshot({ path: `${output}/help-${width}.png`, fullPage: true });
       await page.keyboard.press('Escape');
+      for (const name of ['blind_select', 'play', 'shop', 'round_review', 'end_review', 'game_over']) {
+        await scene(page, name, { round_score: 0 });
+        const beforeHint = await page.evaluate(() => window.balatroCaptured.length);
+        await page.locator('#balatroHintBtn').click();
+        await page.locator('dialog.obg-hint-dialog[open]').waitFor();
+        assert.equal(await page.locator('#balatroHintBtn').getAttribute('aria-expanded'), 'true');
+        for (const language of ['zh', 'en']) {
+          await page.locator(`dialog[open] [data-obg-help-lang="${language}"]`).click();
+          const body = page.locator('dialog[open] .obg-help-body');
+          assert.equal(await body.getAttribute('lang'), language === 'zh' ? 'zh-CN' : 'en');
+          assert((await body.textContent()).length > 4);
+          await layout(page, `hint-${language}-${name}-${width}`);
+          await dialogLayout(page);
+          if (['play', 'shop'].includes(name)) await page.screenshot({ path: `${output}/hint-${language}-${name}-${width}.png`, fullPage: true });
+        }
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => document.getElementById('balatroHintBtn').getAttribute('aria-expanded') === 'false');
+        assert.equal(await page.locator('#balatroHintBtn').getAttribute('aria-expanded'), 'false');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'balatroHintBtn');
+        assert.equal(await page.evaluate(() => window.balatroCaptured.length), beforeHint);
+      }
     }
+    await scene(page, 'play', { boss: 'club' });
+    await page.locator('.balatro-card').first().click();
+    await page.locator('#balatroHintBtn').click();
+    assert.match(await page.locator('dialog.obg-hint-dialog[open] .obg-help-body').textContent(), /Your selection|当前选择/);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.balatro-card.balatro-selected').count(), 1);
+    await scene(page, 'play');
+    await page.locator('#balatroExplainBtn').evaluate(node => node.click());
+    await page.locator('#balatroHintBtn').click();
+    await page.locator('dialog.obg-hint-dialog[open]').waitFor();
+    assert.equal(await page.locator('#balatroExplainBtn').getAttribute('aria-pressed'), 'false');
+    await scene(page, 'shop');
+    assert.match(await page.locator('dialog.obg-hint-dialog[open] .obg-help-body').textContent(), /build|组合/);
+    await page.locator('dialog.obg-hint-dialog[open] .obg-help-close').click();
+    await scene(page, 'play', { is_owner: false, hand: [], legal_actions: [] });
+    await page.locator('#balatroHintBtn').click();
+    assert.match(await page.locator('dialog.obg-hint-dialog[open] .obg-help-body').textContent(), /spectating|观战/);
+    await page.keyboard.press('Escape');
     await scene(page, 'round_review', { jokers: [] });
     await page.locator('#balatroReview button').click();
     assert.deepEqual(await page.evaluate(() => window.balatroCaptured.at(-1)), { type: 'next_round' });
@@ -252,12 +314,14 @@ async function bilingualShop(page, width) {
     assert.equal(await page.locator('.balatro-card.balatro-selected').count(), 0);
     await page.locator('.balatro-joker').first().click();
     await page.locator('#balatroJokerConfirm').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('#balatroTooltip').isVisible(), false);
     await page.screenshot({ path: `${output}/joker-confirm-390.png`, fullPage: true });
     await layout(page, 'joker-confirm-390');
     await page.locator('#balatroJokerConfirm button').filter({ hasText: 'Move →' }).click();
     assert.deepEqual(await page.evaluate(() => window.balatroCaptured.at(-1)), { type: 'move_joker', slot: 0, direction: 1 });
     await scene(page, 'shop');
     await page.locator('.balatro-offer').first().click();
+    assert.equal(await page.locator('#balatroTooltip').isVisible(), false);
     assert.equal(await page.locator('#balatroShopConfirm button').first().isDisabled(), true);
     await page.locator('.balatro-offer').nth(2).click();
     await layout(page, 'buy-confirm-390');
@@ -297,11 +361,13 @@ async function bilingualShop(page, width) {
     await page.locator('dialog.obg-help-dialog[open]').waitFor();
     await page.keyboard.press('Escape');
     await page.evaluate(() => { socket.emit = socket.balatroOriginalEmit; });
+    await page.locator('#balatroHintBtn').click();
     await page.evaluate(() => socket.emit('room:create', { name: 'Balatro switch QA', game_type: 'cabo' }));
     await page.waitForFunction(() => currentGameType === 'cabo' && isGameAssetsLoaded('cabo'));
     assert.equal(await page.locator('#balatroPanel').isVisible(), false);
     assert.equal(await page.locator('#balatroConfigBox').isVisible(), false);
     assert.equal(await page.locator('#balatroHeaderActions').isVisible(), false);
+    assert.equal(await page.locator('dialog.obg-hint-dialog[open]').count(), 0);
     await page.evaluate(credentials => socket.emit('room:reconnect', credentials), credentials);
     await page.waitForFunction(room => roomSessionReady && roomId === room && currentGameType === 'balatro' && lastGameStatePayload?.view.phase === 'play', credentials.room_id);
     await page.evaluate(() => setRoomControlsCollapsed(true));
@@ -328,7 +394,7 @@ async function bilingualShop(page, width) {
     }
     assert.deepEqual(errors, []);
     assert.deepEqual(await page.evaluate(() => window.balatroSystemErrors), []);
-    console.log('Balatro browser QA passed: 320/390/1024/1440, 24 Joker + 9 Planet bilingual shop effects, live play/discard/reconnect, all scenes, Help, disabled Explain, touch, reorder, shop, final confirmation.');
+    console.log('Balatro browser QA passed: 320/390/1024/1440, bilingual Help and all Hint phases, pinned tabs, focus return, selection retention, spectator privacy, no auto-actions, 24 Joker + 9 Planet shop effects, live play/discard/reconnect, Explain, touch, reorder and settlement.');
   } finally {
     await context.close();
     await browser.close();

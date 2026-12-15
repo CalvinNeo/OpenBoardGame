@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 
 const base = process.env.ROOM_TEST_URL || 'http://127.0.0.1:8796';
-const output = 'tmp/harmonies-ui';
+const output = process.env.HARMONIES_UI_OUTPUT || 'tmp/harmonies-ui';
 const fixtures = JSON.parse(execFileSync('python3', ['-c', `
 import copy
 import json
@@ -67,7 +67,7 @@ async function layout(page, label, screenshot = false) {
       const style = getComputedStyle(node);
       if (node.clientWidth && node.scrollWidth > node.clientWidth + 2 && !['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowX)) problems.push(`Content overflow: ${node.className}`);
     }
-    for (const selector of ['.harmonies-scoreline', '.harmonies-market', '.harmonies-card-market', '.harmonies-players', '.harmonies-owned', '.harmonies-placement', '.harmonies-turnbar', '.harmonies-caption', '.harmonies-card-head', '.harmonies-card-track', '.harmonies-hand']) {
+    for (const selector of ['.harmonies-scoreline', '.harmonies-market', '.harmonies-card-market', '.harmonies-players', '.harmonies-owned', '.harmonies-placement', '.harmonies-turnbar', '.harmonies-caption', '.harmonies-card-head', '.harmonies-card-track', '.harmonies-hand', 'dialog[open] .obg-help-head', 'dialog[open] .obg-help-lang', 'dialog[open] .obg-help-tabs']) {
       for (const container of document.querySelectorAll(selector)) {
         if (!container.checkVisibility() || container.closest('.hidden')) continue;
         const boxes = [...container.children].map(node => node.getBoundingClientRect()).filter(box => box.width && box.height);
@@ -98,7 +98,7 @@ async function layout(page, label, screenshot = false) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   const errors = [];
   try {
-    const context = await browser.newContext({ viewport: { width: 390, height: 920 }, hasTouch: true });
+    const context = await browser.newContext({ viewport: { width: 390, height: 920 }, hasTouch: true, deviceScaleFactor: 2 });
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
     await page.route('https://fonts.googleapis.com/**', route => route.abort());
@@ -109,6 +109,8 @@ async function layout(page, label, screenshot = false) {
     await page.evaluate(() => socket.emit('room:create', { name: 'Alice', game_type: 'harmonies' }));
     await page.waitForFunction(() => roomSessionReady && isGameAssetsLoaded('harmonies'));
     assert.equal(await page.locator('#harmoniesConfigBox').isVisible(), true);
+    assert.match(await page.locator('#harmoniesHintBtn').innerText(), /💡/);
+    assert.equal(await page.locator('#harmoniesHintBtn').getAttribute('aria-label'), 'Hint');
     await page.evaluate(() => setRoomControlsCollapsed(true));
     await page.locator('#harmoniesHintBtn').click();
     await page.locator('dialog.obg-hint-dialog [data-obg-help-lang="en"]').click();
@@ -208,6 +210,18 @@ async function layout(page, label, screenshot = false) {
       await page.evaluate(() => scrollTo(0, 0));
     };
 
+    if (process.env.HARMONIES_CAPTURE_HELP === '1') {
+      fs.mkdirSync('static/assets/harmonies', { recursive: true });
+      await page.setViewportSize({ width: 390, height: 920 });
+      await page.evaluate(() => obgHelpSetLang('en'));
+      await render(fixtures.solo_cycle);
+      await page.locator('.harmonies-market-section').screenshot({ path: 'static/assets/harmonies/help-market.png', animations: 'disabled' });
+      await render(fixtures.A);
+      await page.locator('#harmoniesHabitatDockBtn').click();
+      await page.locator('#harmoniesOwned [data-harmonies-explain="card-meerkat"]').screenshot({ path: 'static/assets/harmonies/help-card.png', animations: 'disabled' });
+      await page.locator('#harmoniesHabitatDockClose').click();
+    }
+
     for (const width of [320, 390, 1024, 1440]) {
       await page.setViewportSize({ width, height: 920 });
       for (const state of ['A', 'B', 'A_waiting', 'B_review', 'A_final', 'spirit']) {
@@ -220,13 +234,30 @@ async function layout(page, label, screenshot = false) {
         const capturedBefore = await page.evaluate(() => harmoniesCaptured.length);
         for (const language of ['en', 'zh']) {
           await hintDialog.locator(`[data-obg-help-lang="${language}"]`).click();
-          await layout(page, `hint-${state}-${language}-${width}`, ['A', 'A_waiting', 'spirit'].includes(state));
+          await hintDialog.locator('.obg-help-body').evaluate(node => { node.scrollTop = 0; });
+          await layout(page, `hint-${state}-${language}-${width}`, ['A', 'B', 'A_waiting', 'spirit'].includes(state));
           const content = await hintDialog.locator('.obg-help-body').innerText();
           assert.match(content, language === 'en' ? /Uses only what you have received/ : /只看你已经收到的信息/);
           const items = await hintDialog.locator('[data-harmonies-hint-type]').count();
           assert.equal(items > 0, state !== 'A_waiting');
           if (state === 'A_waiting') assert.match(content, /Bob/);
           if (state === 'spirit') assert.equal(await hintDialog.locator('[data-harmonies-hint-type="choose_spirit"]').count(), 2);
+          if (['A', 'B'].includes(state)) {
+            const target = hintDialog.locator('[data-harmonies-hint-cell][data-harmonies-hint-target="true"]').first();
+            const cell = Number(await target.getAttribute('data-harmonies-hint-cell'));
+            assert.ok(Number.isInteger(cell) && cell >= 0 && cell < fixtures[state].coordinates.length);
+            assert.equal(await hintDialog.locator('.harmonies-hint-map svg').first().getAttribute('role'), 'img');
+            assert.match(content, language === 'en' ? /gold outline/ : /金边/);
+            const alternatives = hintDialog.locator('.harmonies-hint-list details');
+            if (await alternatives.count()) {
+              await alternatives.first().locator('summary').click();
+              assert.equal(await alternatives.first().evaluate(node => node.open), true);
+              await layout(page, `hint-expanded-${state}-${language}-${width}`, language === 'zh');
+              await hintDialog.locator(`[data-obg-help-lang="${language}"]`).click();
+              assert.equal(await hintDialog.locator('.harmonies-hint-list details').first().evaluate(node => node.open), true);
+              await hintDialog.locator('.harmonies-hint-list details').first().locator('summary').click();
+            }
+          }
           const canScroll = await hintDialog.locator('.obg-help-body').evaluate(node => node.scrollHeight > node.clientHeight);
           if (canScroll) {
             await hintDialog.locator('.obg-help-body').evaluate(node => { node.scrollTop = 100; });
@@ -254,6 +285,10 @@ async function layout(page, label, screenshot = false) {
       await page.locator('#harmoniesPlacement').getByRole('button', { name: '↺ Rotate', exact: true }).click();
       await page.locator('#harmoniesPlacement').getByRole('button', { name: '↻ Rotate', exact: true }).click();
       assert.equal(await page.locator('.harmonies-cell.is-chosen').getAttribute('data-harmonies-cell'), anchorBeforeRotation, 'Opposite rotations cancel');
+      await page.locator('#harmoniesHintBtn').click();
+      await page.keyboard.press('r');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('.harmonies-cell.is-chosen').getAttribute('data-harmonies-cell'), anchorBeforeRotation, 'Hint keyboard events preserve the placement preview');
       await page.keyboard.press('r');
       await page.keyboard.press('Shift+r');
       assert.equal(await page.locator('.harmonies-cell.is-chosen').getAttribute('data-harmonies-cell'), anchorBeforeRotation, 'Keyboard rotations use the same geometric center');
@@ -263,10 +298,34 @@ async function layout(page, label, screenshot = false) {
       const help = page.locator('dialog.obg-help-dialog[open]');
       for (const language of ['en', 'zh']) {
         await help.locator(`[data-obg-help-lang="${language}"]`).click();
+        assert.equal(await help.locator('[data-obg-help-tab]').count(), 8);
+        assert.equal(await help.locator('[data-obg-help-tab="__basic"]').getAttribute('aria-selected'), 'true');
+        assert.equal(await help.locator('.obg-help-basic-row').count(), 3);
         for (const tab of await help.locator('[data-obg-help-tab]').all()) {
           await tab.click();
-          await layout(page, `help-${language}-${width}`, (await tab.getAttribute('data-obg-help-tab')) === 'stack');
+          const section = await tab.getAttribute('data-obg-help-tab');
+          assert.equal(await tab.getAttribute('aria-selected'), 'true');
+          if (['turn', 'animals'].includes(section)) {
+            const image = help.locator('.harmonies-help-figure img');
+            await image.evaluate(node => node.decode());
+            assert.ok(await image.evaluate(node => node.naturalWidth > 0 && node.naturalHeight > 0));
+            assert.ok((await image.getAttribute('alt')).length > 30);
+          }
+          if (['stack', 'score', 'spirits', 'solo'].includes(section)) {
+            assert.ok(await help.locator('table caption').count());
+            assert.ok(await help.locator('th[scope="col"]').count() >= 2);
+          }
+          if (section === 'spirits') assert.equal(await help.locator('tbody tr').count(), 10);
+          const scroller = help.locator('.obg-help-body');
+          const headTop = await help.locator('.obg-help-head').evaluate(node => node.getBoundingClientRect().top);
+          const tabsTop = await help.locator('.obg-help-tabs').evaluate(node => node.getBoundingClientRect().top);
+          await scroller.evaluate(node => { node.scrollTop = node.scrollHeight; });
+          assert.equal(await help.locator('.obg-help-head').evaluate(node => node.getBoundingClientRect().top), headTop);
+          assert.equal(await help.locator('.obg-help-tabs').evaluate(node => node.getBoundingClientRect().top), tabsTop);
+          await scroller.evaluate(node => { node.scrollTop = 0; });
+          await layout(page, `help-${section}-${language}-${width}`, ['__basic', 'turn', 'stack', 'score', 'animals', 'spirits'].includes(section));
         }
+        await help.locator('[data-obg-help-tab="__basic"]').click();
       }
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('dialog[open]').count(), 0);
@@ -281,6 +340,14 @@ async function layout(page, label, screenshot = false) {
     assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /It is Bob/);
     assert.equal(await page.locator('dialog.obg-hint-dialog [data-harmonies-hint-type]').count(), 0);
     await page.locator('dialog.obg-hint-dialog .obg-help-close').click();
+    await page.locator('#harmoniesHelpBtn').click();
+    const ruleDialog = page.locator('dialog[data-obg-help-game="harmonies"]');
+    await ruleDialog.locator('[data-obg-help-lang="zh"]').click();
+    await page.keyboard.press('Escape');
+    await page.locator('#harmoniesHintBtn').click();
+    assert.equal(await page.locator('dialog.obg-hint-dialog [data-obg-help-lang="zh"]').getAttribute('aria-pressed'), 'true');
+    await page.locator('dialog.obg-hint-dialog .obg-help-close').click();
+    assert.equal(await page.locator('dialog[open]').count(), 0);
     await render(fixtures.A);
     if (!(await page.locator('#harmoniesExplainBtn').isVisible())) await page.evaluate(() => setRoomControlsCollapsed(true));
     await page.locator('#harmoniesExplainBtn').click({ force: true });

@@ -13,7 +13,7 @@
 .game-panel[data-game-theme="flower_fields"] .game-panel-title h2 { color: #244c3e; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .game-panel[data-game-theme="flower_fields"] .panel-header { flex-wrap: nowrap; gap: 6px; }
 #flowerFieldsHeaderActions { gap: 5px; flex-wrap: nowrap; }
-#flowerFieldsHintBtn { min-width: 38px; padding: 0 8px; min-height: 36px; font-size: 12px; white-space: nowrap; }
+#flowerFieldsHintBtn { width: 36px; min-width: 36px; padding: 0; min-height: 36px; font-size: 18px; line-height: 1; white-space: nowrap; }
 #flowerFieldsPanel button, #flowerFieldsHeaderActions button { font-family: system-ui, sans-serif; }
 #flowerFieldsPanel button { font-size: 12px; min-width: 0; touch-action: manipulation; }
 #flowerFieldsPanel button:focus-visible { outline: 3px solid #ba8a2d; outline-offset: 2px; }
@@ -113,18 +113,31 @@
 .flower-fields-review footer > span { overflow-wrap: anywhere; }
 .flower-fields-review-dock { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; background: #e8eedf; border-radius: 6px; margin-bottom: 10px; font: 11px system-ui, sans-serif; }
 .flower-fields-tooltip { position: fixed; z-index: 12020; max-width: min(280px, calc(100vw - 24px)); padding: 9px 11px; border-radius: 7px; background: #223f34; color: #fff9e7; box-shadow: 0 3px 14px #172e3430; font: 12px/1.5 system-ui, sans-serif; pointer-events: none; overflow-wrap: anywhere; box-sizing: border-box; }
-.flower-fields-hint-context { margin: 0 0 8px; font-weight: 600; }
-.flower-fields-hint-available { margin: 0 0 10px; color: #617254; font-size: 12px; }
+[data-obg-help-game="flower_fields"] .flower-fields-help-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 10px 0 12px; font-size: 13px; }
+[data-obg-help-game="flower_fields"] .flower-fields-help-table caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
+[data-obg-help-game="flower_fields"] .flower-fields-help-table th, [data-obg-help-game="flower_fields"] .flower-fields-help-table td { text-align: left; vertical-align: top; border: 1px solid #3a4761; padding: 8px; overflow-wrap: anywhere; }
+[data-obg-help-game="flower_fields"] .flower-fields-help-table th { background: #1a2434; color: #c3d7f4; }
+[data-obg-help-game="flower_fields"] .flower-fields-help-table th:first-child { width: 31%; }
+[data-obg-help-game="flower_fields"] .flower-fields-help-example { border-left: 3px solid #9bb887; padding: 8px 10px; background: #1a2434; }
+[data-obg-help-game="flower_fields"] .flower-fields-help-visual { margin-top: 10px; }
+[data-obg-help-game="flower_fields"] .flower-fields-help-visual summary { cursor: pointer; color: #bcd0e8; }
+[data-obg-help-game="flower_fields"] .flower-fields-help-visual figure { max-width: 368px; margin: 10px auto 0; }
+[data-obg-help-game="flower_fields"] .flower-fields-help-visual img { display: block; width: 100%; height: auto; border-radius: 6px; }
+[data-obg-help-game="flower_fields"] .flower-fields-help-visual figcaption { margin-top: 8px; font-size: 12px; }
+.flower-fields-hint-context { margin: 0 0 8px; font-weight: 600; overflow-wrap: anywhere; }
+.flower-fields-hint-available { margin: 0 0 10px; color: #bacbaf; font-size: 12px; }
 .flower-fields-hint-list { list-style: none; padding: 0; margin: 0; }
-.flower-fields-hint-list li { padding: 12px 0; border-top: 1px solid #dce1cf; }
+.flower-fields-hint-list li { padding: 12px 0; border-top: 1px solid #3a4761; }
 .flower-fields-hint-list li:first-child { border: 0; padding-top: 4px; }
-.flower-fields-hint-rank { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #617254; }
-.flower-fields-hint-list h4 { margin: 2px 0 5px; font-size: 14px; }
+.flower-fields-hint-heading { display: flex; align-items: baseline; gap: 8px; }
+.flower-fields-hint-rank { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 23px; height: 23px; border-radius: 50%; background: #284c3d; color: #e5eedc; font-size: 12px; font-weight: 600; }
+.flower-fields-hint-list h4 { margin: 0; font-size: 14px; }
 .flower-fields-hint-list p { margin: 4px 0; }
-.flower-fields-hint-next, .flower-fields-hint-note { color: #617254; font-size: 12px; }
-.flower-fields-hint-note { border-top: 1px solid #dce1cf; padding-top: 10px; margin-bottom: 0; }
+.flower-fields-hint-steps { color: #bacbaf; font-size: 12px; }
+.flower-fields-hint-steps summary { width: fit-content; cursor: pointer; padding: 3px 0; }
+.flower-fields-hint-note { border-top: 1px solid #3a4761; padding-top: 10px; margin-bottom: 0; color: #d9c99d; font-size: 12px; }
 @media (max-width: 760px) {
-  #flowerFieldsHintBtn { min-width: 34px; min-height: 28px; padding: 0 5px; }
+  #flowerFieldsHintBtn { width: 28px; min-width: 28px; min-height: 28px; padding: 0; }
   .flower-fields-layout { grid-template-columns: minmax(0, 1fr); gap: 15px; }
   .flower-fields-garden-area { width: 100%; max-width: 520px; margin-inline: auto; }
   .flower-fields-field-area { width: 100%; }

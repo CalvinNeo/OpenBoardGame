@@ -21,6 +21,7 @@ result['waiting'] = Game.get_public_view(state, other)
 result['hints']['waiting'] = Game.preview_action(state, other, {'type': 'hint', 'step': state['step']})
 state['players'][actor]['board'] = [board_entry(102)]
 result['one_card'] = Game.get_public_view(state, actor)
+result['hints']['one_card'] = Game.preview_action(state, actor, {'type': 'hint', 'step': state['step']})
 state['players'][actor]['board'] = [board_entry(102), board_entry(103, 1), board_entry(138, 2), board_entry(1, 1, 1)]
 state['effects'] = [{'type': 'PutGoldOnCard', 'cards_limit': 2}]
 _resolve_effects(state)
@@ -129,7 +130,10 @@ async function startRoom(browser, errors) {
   await host.page.evaluate(name => socket.emit('room:create', { name, game_type: 'castle_combo' }), host.name);
   await host.page.waitForFunction(() => roomSessionReady && isGameAssetsLoaded('castle_combo'));
   await host.page.evaluate(() => { closeSettingsModal(); setRoomControlsCollapsed(true); });
-  await host.page.locator('#castleComboHintBtn').click();
+  const hintButton = host.page.getByRole('button', { name: 'Hint', exact: true });
+  assert.equal(await hintButton.innerText(), '💡');
+  await hintButton.click();
+  assert.equal(await hintButton.getAttribute('aria-expanded'), 'true');
   assert.match(await host.page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /Start/);
   await host.page.keyboard.press('Escape');
   const roomId = await host.page.evaluate(() => currentRoomState.room_id);
@@ -180,8 +184,7 @@ async function startRoom(browser, errors) {
       for (const target of [page, guestPage]) await target.waitForFunction(step => lastGameStatePayload.view.step > step, view.step);
       if (turn === 0) {
         await guestPage.waitForFunction(() => {
-          const text = document.querySelector('.cc-hint-summary')?.textContent || '';
-          return text.includes('阵列') || text.includes('characters');
+          return Boolean(document.querySelector('.cc-hint-placement'));
         });
         await guestPage.keyboard.press('Escape');
       }
@@ -236,17 +239,26 @@ async function startRoom(browser, errors) {
       const help = page.locator('dialog[data-obg-help-game="castle_combo"]');
       for (const language of ['zh', 'en']) {
         await help.locator(`[data-obg-help-lang="${language}"]`).click();
-        const tabs = await help.locator('[data-obg-help-tab]').count();
-        assert(tabs >= 7);
-        for (let tab = 0; tab < tabs; tab += 1) {
-          await help.locator('[data-obg-help-tab]').nth(tab).click();
+        const tabs = await help.locator('[data-obg-help-tab]').evaluateAll(nodes => nodes.map(node => node.dataset.obgHelpTab));
+        assert.deepEqual(tabs, ['__basic', 'turn', 'grid', 'abilities', 'score', 'icons']);
+        for (const tab of tabs) {
+          await help.locator(`[data-obg-help-tab="${tab}"]`).click();
+          assert.doesNotMatch(await help.locator('.obg-help-body').innerText(), /[；;]/);
           await layout(page, `help-${language}-${tab}-${width}`);
+          if (tab === 'turn' || tab === 'grid') {
+            assert.equal(await help.locator('figure.cc-help-example figcaption').count(), 1);
+            await help.screenshot({ path: `${output}/help-${language}-${tab}-${width}.png` });
+          }
+          if (tab === 'score') {
+            assert.equal(await help.locator('.cc-help-score tfoot td').innerText(), '16');
+            await help.screenshot({ path: `${output}/help-${language}-score-${width}.png` });
+          }
         }
       }
       await page.screenshot({ path: `${output}/help-${width}.png`, fullPage: true });
       await page.keyboard.press('Escape');
       assert.equal(await help.isVisible(), false);
-      for (const fixture of ['initial', 'choice', 'purses', 'discard', 'waiting', 'round_review', 'final_review', 'spectator']) {
+      for (const fixture of ['initial', 'one_card', 'choice', 'purses', 'discard', 'waiting', 'round_review', 'final_review', 'spectator']) {
         await show(page, fixtures[fixture]);
         if (await page.locator('#castleComboReview').isVisible()) await page.keyboard.press('Escape');
         await page.locator('#castleComboHintBtn').click();
@@ -254,9 +266,19 @@ async function startRoom(browser, errors) {
         await deliverHint(page, request, fixtures.hints[fixture]);
         for (const language of ['zh', 'en']) {
           await page.locator(`dialog.obg-hint-dialog [data-obg-help-lang="${language}"]`).click();
-          assert.match(await page.locator('.cc-hint-summary').innerText(), new RegExp(language === 'zh' ? '[\\u4e00-\\u9fff]' : '[A-Za-z]'));
+          const hint = page.locator('dialog[data-obg-hint-game="castle_combo"]');
+          const text = await hint.locator('.obg-help-body').innerText();
+          assert.match(text, language === 'zh' ? /[\u4e00-\u9fff]/ : /[A-Za-z]/);
+          assert.doesNotMatch(text, /[；;]/);
+          const ranked = ['initial', 'one_card', 'choice', 'purses', 'discard'].includes(fixture);
+          assert.equal(await hint.locator('.cc-hint-first').count(), Number(ranked));
+          if (fixture === 'one_card') {
+            assert.match(await hint.locator('.cc-hint-placement').first().innerText(), language === 'zh' ? /乡村牧师/ : /Vicar/);
+            assert.equal(await hint.locator('.cc-hint-list [data-cc-hint-retry], .cc-hint-list button').count(), 0);
+          }
           await layout(page, `hint-${fixture}-${language}-${width}`);
           if (fixture === 'initial' && language === 'zh') await page.screenshot({ path: `${output}/hint-${width}.png`, fullPage: true });
+          if (fixture === 'one_card') await hint.screenshot({ path: `${output}/hint-${language}-placement-${width}.png` });
         }
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('dialog.obg-hint-dialog').isVisible(), false);
@@ -336,6 +358,19 @@ async function startRoom(browser, errors) {
     await page.screenshot({ path: `${output}/final-short-320.png`, fullPage: true });
     await page.keyboard.press('Escape');
     await show(page, fixtures.initial);
+    await page.locator('#castleComboHelpBtn').click();
+    const shortHelp = page.locator('dialog[data-obg-help-game="castle_combo"]');
+    await shortHelp.locator('[data-obg-help-lang="en"]').click();
+    await shortHelp.locator('[data-obg-help-tab="turn"]').click();
+    const headBefore = await shortHelp.locator('.obg-help-head').boundingBox();
+    const tabsBefore = await shortHelp.locator('.obg-help-tabs').boundingBox();
+    const bodyScroll = await shortHelp.locator('.obg-help-body').evaluate(node => { node.scrollTop = node.scrollHeight; return node.scrollTop; });
+    assert(bodyScroll > 0);
+    assert.deepEqual(await shortHelp.locator('.obg-help-head').boundingBox(), headBefore);
+    assert.deepEqual(await shortHelp.locator('.obg-help-tabs').boundingBox(), tabsBefore);
+    await layout(page, 'help-short-320');
+    await shortHelp.screenshot({ path: `${output}/help-short-320.png` });
+    await shortHelp.locator('.obg-help-close').click();
     await page.locator('#castleComboHintBtn').click();
     await deliverHint(page, await lastHintRequest(page), fixtures.hints.initial);
     for (const language of ['zh', 'en']) {

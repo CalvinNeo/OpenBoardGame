@@ -149,3 +149,17 @@
 - 每条建议改为「一个动作句 + 一句理由」：删除标题里的「优先级 N ·」前缀、估值数字（如 `估值约 0.45`）、`启发式 / estimate` 等内部说法，以及卡牌效果与规则复述。
 - 局势摘要压到三行：状态一句、💰/★/目标缺口一句、说明一句；原来结尾那条关于估值近似与手动操作的备注已删除。
 - 测试：`node tests/machi_koro_hints.cjs` 11 项通过，`node --check` 通过，`node tmp/hint_check.cjs machi_koro 2` 46/46 通过。`tests/machi_koro.browser.cjs` 的 Hint 选择器已在收尾时统一改为共享对话框（`dialog.obg-hint-dialog`、`.obg-help-body`、`[data-obg-help-lang]`、`.obg-help-close`），脚本本身未重跑（需要 Playwright）。
+
+## 2026-12-15 Help 与 Hint 重整
+
+- 根据当前 DEV_GUIDE 与 task40 重写 Help，按基本规则、一回合、建造与组合、基础地标、港口扩展、豪华街、图标七个标签组织。先讲胜利与回合框架，再讲配套和扩展，删除 Help/Hint 按钮导览等显然说明。
+- 回合采用步骤列表，颜色结算与基础地标采用表格，扩展并列效果采用列表。补充欠费、牧场与奶酪工厂、购物中心、港口替换点数、公园均分等例子。港口相关船只、花店与收费集中在一章，装修/交换/赠送及豪华街的地标门槛集中在一章，不再把市场规则混进扩展说明。
+- Hint 使用问号左侧的灯泡图标(💡)，保留英文 Hint 的可访问名称与悬停标题。继续使用共享双语对话框，不新增界面导览或常驻行动区域。保留前三项优先行动、其余折叠、实时刷新与滚动位置。
+- 建议理由从泛泛的价格或卡牌规则改为当前局势：掷骰列出可触发设施并比较收费风险，建造指出现有配套与地标用途，购买按当前类别数量说明组合，装修列出双方损失，交换说明贷款负担或停业状态。公园、贷款等不再一律写成正收入，未投出的金枪鱼额外骰不承诺固定七金币。
+- 保持原建议评分与合法行动边界，不改服务端规则、Bot、房间流程或隐藏信息策略。去掉“还差零金币”这类别扭措辞，改为“已买得起”。中文掷骰建议使用中文动作名称，英文保留 Roll/Reroll 对应界面按钮。
+- 修改文件：`static/games/machi_koro.js`、`static/games/machi_koro_hints.js`、`static/games/machi_koro.html`、`static/games/machi_koro.css`、`static/game_assets.js`、`static/index.html`、`tests/machi_koro_hints.cjs`、`tests/machi_koro.browser.cjs`、本文件。保留其他游戏、规范及工作区已有的修改和暂存状态，不提交、不部署。
+- 资源版本：提示脚本 `v=3`，主脚本 `v=8`，CSS/模板 `v=6`，首页清单版本在已有并行变动上递增。没有修改共享样式、共享弹窗实现或懒加载逻辑。
+- `node --test tests/machi_koro_hints.cjs` 共 17 项通过，新增验证 Help 的章节与列表/表格、两种语言、不夹带按钮说明、配套数量理由、地标用途、特殊结算、装修自损和金枪鱼随机收益措辞。
+- Chrome 浏览器完整回归通过，320/390/1024/1440px 遍历七个 Help 标签及中英两种语言，检查标题栏同行、正文/表格无横向溢出、标签不随正文滚动。四档截图人工复核通过。Hint 同时覆盖位置/图标、双语、优先项、展开、焦点、Escape/遮罩关闭、实时刷新、滚动保留、切房/切游戏及不发送行动。原实际掷骰、购买、轮末等待、Bot、重连、Explain、触摸滚动回归保留且通过。
+- 前端样式、Help 与 Hint 契约共运行 21 项，结果 OK，3 个其他游戏默认 Explain 属性的既有子项跳过。相关脚本 `node --check`、`node scripts/smoke_load.cjs machi_koro`、`git diff --check` 通过。截图位于忽略目录 `tmp/machi_koro/qa/`。
+- 本次所涉及 DEV_GUIDE 布局、文案与交互要求通过，无新增 UI 例外。没有复杂地图或难以指代的位置，因此未增加截图导览。未实测实体 iOS/Android、Windows 字体，也未运行全项目/服务端规则测试；不宣称全平台或全仓库验收。系统 Python 夹具的既有 LibreSSL 警告不影响测试结果。

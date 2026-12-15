@@ -281,6 +281,9 @@ function emitRoomStart() {
   if (currentGameType === "sky_team" && typeof window.getSkyTeamConfig === "function") {
     payload.config = window.getSkyTeamConfig();
   }
+  if (currentGameType === "top_ten" && typeof window.getTopTenConfig === "function") {
+    payload.config = window.getTopTenConfig();
+  }
   sendRoomRequest("room:start", payload, "Starting game...");
 }
 

@@ -931,3 +931,22 @@ if (distinctBatSpecies >= 3) {
 标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
 
 本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。
+
+## 2026-12-15 UI 重设计（按 DEV_GUIDE）
+
+按 `DEV_GUIDE.md` 重排整张牌桌，并把终局流程补成「确认 → 再来一局」。
+
+- **布局**：手牌区固定在棋盘上方，所有宽度都是先手牌、后棋盘。桌面端（>900px）森林与林间空地并排，手牌通栏一行（120px 起整行拉伸，单卡上限 220px）；≤900px 在手牌与棋盘之间出现森林/空地 Tab；≤600px 卡牌改用紧凑卡面，不做内部横向滚动。
+- **卡面分区**：每半张牌第一行只放费用（左上）和摆放方向（右上），第二行是卡名，底部一行左侧是树符号/类型图标，右侧是效果 ⚡、奖励 🎁、计分 ⭐。桌面端林间空地的参考牌保留带文字的类型与效果说明；手牌在所有宽度都用紧凑卡面，完整效果文本由操作托盘和 Explain 提供。单面卡（树牌）不随分割牌拉伸。
+- **原地操作**：点手牌后牌面加半透明蒙版（状态 + ✕），手牌区内出现操作托盘（选半边、选目标树位、支付进度、奖励是否生效、Play / As sapling / Cancel）；再点其他手牌即加入支付。空地牌与牌库块同样用蒙版选择，空地区标题栏提供 Draw。没有独立的 ACTION 区，没有 Clear Selection 按钮，点空白或 Esc 取消选择。
+- **提示与帮助**：Hint（💡）在 Help（?）左侧并同行；Help 保持 legacy 注册（含物种速查表）；Explain 逐个元素/物种解释。图标在桌面端悬停、手机端点按显示 3 秒浮动说明。事件记录默认折叠。
+- **终局**：`game_over` 后弹出按物种聚合的结算面板，每位真人确认后出现 Play Again；轮到自己时给收起的 Room Control 加红框。
+
+后端配套新增 `confirm_end` / `play_again` 两个动作（bot 自动确认），并在 `app.py` 放行 game_over 阶段的这两个动作。
+
+### 验收记录
+
+- **修改文件**：`static/games/forest_shuffle.js`、`forest_shuffle.css`、`forest_shuffle.html`、`forest_shuffle_help.js`、新增 `forest_shuffle_data.js`；`static/game_assets.js`、`static/index.html`（资源与加载器版本号）；`game/forest_shuffle.py`、`game/definitions.py`、`app.py`；`tests/test_forest_shuffle.py`、新增 `tests/forest_shuffle_fixtures.py`、`tests/forest_shuffle.browser.cjs`。未改 `static/style.css`。
+- **检查宽度与交互**：Chrome headless 320 / 390 / 1024 / 1440px，中英文；布局溢出与重叠、头部按钮同行、Help / Hint / Explain 对话框、原地蒙版与支付、点空白 / Esc 取消、Tab 切换、抽牌、免费出牌、浣熊、tooltip、结算确认与 Play Again、手牌张数与数据一致、桌面端手牌首屏可见且单行、残缺 view 不报错。截图在 `tmp/forest-shuffle/`。
+- **运行的检查**：`node tests/forest_shuffle.browser.cjs`（135/135）；`python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract tests.test_hint_contract tests.test_frontend_script_names tests.test_forest_shuffle`（31 项 OK，3 skipped）；`python3 -m unittest tests.test_room_session`（56 项 OK）；`node --check`；`git diff --check`。
+- **未检查 / 例外**：只在 headless Chrome 验证，未在真实 iOS / Android、Windows 浏览器与 Firefox / Safari 上检查；未做完整多人对局与存档读档回归；Explain 按钮由共享 app 停靠到 Room Control，头部只保证 Hint 在 Help 左侧同行。

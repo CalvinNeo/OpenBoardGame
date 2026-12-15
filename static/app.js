@@ -257,6 +257,10 @@ function renderGameState(data) {
     // room:state starts the load and replays the latest game:state once ready.
     return;
   }
+  if (gameType === "top_ten") {
+    if (typeof window.renderTopTenGameState === "function") window.renderTopTenGameState(data);
+    return;
+  }
   if (gameType === "ctrl") {
     if (typeof window.renderCtrlGameState === "function") window.renderCtrlGameState(data);
     return;
@@ -583,6 +587,10 @@ function renderGameState(data) {
   }
   if (gameType === "wriggle_roulette") {
     renderWriggleRouletteGameState(data);
+    return;
+  }
+  if (gameType === "catan") {
+    if (typeof window.renderCatanGameState === "function") window.renderCatanGameState(data);
     return;
   }
   if (gameType === "catan_starfarers") {

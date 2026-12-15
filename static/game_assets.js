@@ -1,5 +1,13 @@
 // Game assets are fetched only when entering that game. Keep URLs versioned when assets change.
 const GAME_ASSETS = {
+  "top_ten": {
+    "scripts": ["/static/games/top_ten.js?v=2"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/top_ten.css?v=2"],
+    "markup": "/static/games/top_ten.html?v=1",
+    "panel": "topTenPanel",
+    "panelTitle": "脑洞量表 · Top Ten",
+    "header": "showTopTenHeaderActions"
+  },
   "cv_life": {
     "scripts": ["/static/games/cv_life.js?v=7"],
     "styles": ["/static/games/cv_life.css?v=5"],
@@ -9,17 +17,17 @@ const GAME_ASSETS = {
     "header": "showCvLifeHeaderActions"
   },
   "flower_fields": {
-    "scripts": ["/static/games/flower_fields_hints.js?v=3", "/static/games/flower_fields.js?v=4"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/flower_fields.css?v=4"],
-    "markup": "/static/games/flower_fields.html?v=4",
+    "scripts": ["/static/games/flower_fields_hints.js?v=4", "/static/games/flower_fields.js?v=5"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/flower_fields.css?v=5"],
+    "markup": "/static/games/flower_fields.html?v=5",
     "panel": "flowerFieldsPanel",
     "panelTitle": "🌼 花田筑梦",
     "header": "showFlowerFieldsHeaderActions"
   },
   "castle_combo": {
-    "scripts": ["/static/games/castle_combo.js?v=4"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/castle_combo.css?v=4"],
-    "markup": "/static/games/castle_combo.html?v=4",
+    "scripts": ["/static/games/castle_combo.js?v=5"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/castle_combo.css?v=6"],
+    "markup": "/static/games/castle_combo.html?v=5",
     "panel": "castleComboPanel",
     "panelTitle": "🏰 城堡嘉年华",
     "header": "showCastleComboHeaderActions"
@@ -103,9 +111,9 @@ const GAME_ASSETS = {
     "header": "showBohnanzaHeaderActions"
   },
   "modern_art": {
-    "scripts": ["/static/games/modern_art.js?v=3"],
-    "styles": ["/static/games/modern_art.css?v=3"],
-    "markup": "/static/games/modern_art.html?v=3",
+    "scripts": ["/static/games/modern_art.js?v=4"],
+    "styles": ["/static/games/modern_art.css?v=4"],
+    "markup": "/static/games/modern_art.html?v=4",
     "panel": "modernArtPanel",
     "panelTitle": "Modern Art",
     "header": "showModernArtHeaderActions"
@@ -721,14 +729,15 @@ const GAME_ASSETS = {
   },
   "forest_shuffle": {
     "scripts": [
-      "/static/games/forest_shuffle_help.js?v=1",
-      "/static/games/forest_shuffle.js?v=app_v7"
+      "/static/games/forest_shuffle_help.js?v=2",
+      "/static/games/forest_shuffle_data.js?v=1",
+      "/static/games/forest_shuffle.js?v=4"
     ],
     "styles": [],
     "panel": "forestShufflePanel",
     "header": "showForestShuffleHeaderActions",
-    "markup": "/static/games/forest_shuffle.html?v=1",
-    "styleFragments": "/static/games/forest_shuffle.css?v=1"
+    "markup": "/static/games/forest_shuffle.html?v=3",
+    "styleFragments": "/static/games/forest_shuffle.css?v=6"
   },
   "patchwork": {
     "scripts": [
@@ -984,9 +993,9 @@ const GAME_ASSETS = {
     "styleFragments": "/static/games/turing_machine.css?v=2"
   },
   "harmonies": {
-    "scripts": ["/static/games/harmonies_hints.js?v=2", "/static/games/harmonies.js?v=4"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/harmonies.css?v=4"],
-    "markup": "/static/games/harmonies.html?v=3",
+    "scripts": ["/static/games/harmonies_hints.js?v=3", "/static/games/harmonies.js?v=5"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/harmonies.css?v=5"],
+    "markup": "/static/games/harmonies.html?v=4",
     "panel": "harmoniesPanel",
     "panelTitle": "自然和弦 · Harmonies",
     "header": "showHarmoniesHeaderActions"
@@ -1195,6 +1204,20 @@ const GAME_ASSETS = {
     "markup": "/static/games/wriggle_roulette.html?v=2",
     "styleFragments": "/static/games/wriggle_roulette.css?v=2"
   },
+  "catan": {
+    "loadOnStart": true,
+    "scripts": [
+      "/static/games/catan_hints.js?v=2",
+      "/static/games/catan.js?v=2"
+    ],
+    "styles": [
+      "/static/games/catan.css?v=2"
+    ],
+    "markup": "/static/games/catan.html?v=2",
+    "panel": "catanPanel",
+    "panelTitle": "🏝️ 卡坦岛",
+    "header": "showCatanHeaderActions"
+  },
   "catan_starfarers": {
     "scripts": [
       "/static/games/catan_starfarers_help.js?v=2",
@@ -1210,15 +1233,17 @@ const GAME_ASSETS = {
   },
   "take_time": {
     "scripts": [
-      "/static/games/take_time.js?v=6"
+      "/static/games/take_time_hints.js?v=1",
+      "/static/games/take_time.js?v=7"
     ],
     "styles": [
-      "/static/take_time.css?v=6"
+      "/static/games/compact_help.css?v=1",
+      "/static/take_time.css?v=7"
     ],
     "panel": "takeTimePanel",
     "panelTitle": "⏳ 时序谜局",
     "header": "showTakeTimeHeaderActions",
-    "markup": "/static/games/take_time.html?v=2"
+    "markup": "/static/games/take_time.html?v=3"
   },
   "eternal_decks": {
     "scripts": [
@@ -1446,13 +1471,13 @@ const GAME_ASSETS = {
   },
   "castles_of_burgundy": {
     "scripts": [
-      "/static/games/castles_of_burgundy_hints.js?v=2",
-      "/static/games/castles_of_burgundy.js?v=8"
+      "/static/games/castles_of_burgundy_hints.js?v=3",
+      "/static/games/castles_of_burgundy.js?v=9"
     ],
     "styles": [
-      "/static/castles_of_burgundy.css?v=8"
+      "/static/castles_of_burgundy.css?v=9"
     ],
-    "markup": "/static/games/castles_of_burgundy.html?v=3",
+    "markup": "/static/games/castles_of_burgundy.html?v=4",
     "panel": "burgundyPanel",
     "panelTitle": "🏰 勃艮第城堡",
     "header": "showBurgundyHeaderActions"
@@ -1568,9 +1593,9 @@ const GAME_ASSETS = {
     "header": "showThatsLifeHeaderActions"
   },
   "machi_koro": {
-    "scripts": ["/static/games/machi_koro_hints.js?v=2", "/static/games/machi_koro.js?v=7"],
-    "styles": ["/static/games/machi_koro.css?v=5"],
-    "markup": "/static/games/machi_koro.html?v=5",
+    "scripts": ["/static/games/machi_koro_hints.js?v=3", "/static/games/machi_koro.js?v=8"],
+    "styles": ["/static/games/machi_koro.css?v=6"],
+    "markup": "/static/games/machi_koro.html?v=6",
     "panel": "machiKoroPanel",
     "panelTitle": "🎲 骰子街",
     "header": "showMachiKoroHeaderActions"
@@ -1584,9 +1609,9 @@ const GAME_ASSETS = {
     "header": "showBagOfChipsHeaderActions"
   },
   "balatro": {
-    "scripts": ["/static/games/balatro.js?v=3"],
-    "styles": ["/static/games/balatro.css?v=2"],
-    "markup": "/static/games/balatro.html?v=2",
+    "scripts": ["/static/games/balatro_hints.js?v=1", "/static/games/balatro.js?v=4"],
+    "styles": ["/static/games/balatro.css?v=3"],
+    "markup": "/static/games/balatro.html?v=3",
     "panel": "balatroPanel",
     "panelTitle": "🃏 Balatro",
     "header": "showBalatroHeaderActions"

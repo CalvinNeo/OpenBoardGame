@@ -100,6 +100,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "castles_of_burgundy": ("euro",),
     "carcassonne": ("euro",),
     "catan_starfarers": ("euro", "ameritrash"),
+    "catan": ("euro",),
     "cat_in_box": ("puzzle", "trick_taking"),
     "celestia": ("filler", "push_your_luck", "ameritrash"),
     "century_spice_road": ("euro",),
@@ -198,6 +199,8 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "dead_mans_draw": ("filler", "push_your_luck"),
     "gambler_gamble": ("filler", "push_your_luck", "bluffing"),
     "hanamikoji": ("filler", "abstract"),
+    "top_ten": ("filler", "cooperative", "creative"),
+    "cat_palette": ("filler", "puzzle", "abstract"),
 }
 
 

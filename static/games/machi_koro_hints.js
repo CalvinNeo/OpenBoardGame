@@ -3,7 +3,7 @@
 
   window.getMachiKoroHints = function (view, language = "zh") {
     const text = (zh, en) => language === "en" ? en : zh;
-    const result = { status: "lobby", summary: text("开局后，Hint 会列出你现在能做的事。", "Start a game and Hint will list what you can do."), situation: "", items: [], notes: [text("Hint 只看公开局势，不会替你行动。", "Hint uses only public information and never acts for you.")] };
+    const result = { status: "lobby", summary: text("先在 Room Control 准备并开始游戏。", "Ready up and start the game in Room Control."), situation: "", items: [], notes: [] };
     if (!view) return result;
     const players = view.players;
     const self = players.find(player => player.player_id === view.you);
@@ -32,7 +32,7 @@
     const rivals = opponents(self);
     const leader = [...rivals].sort((first, second) => second.landmarks.length - first.landmarks.length || second.coins - first.coins)[0];
     const urgent = leader && leader.landmarks.length >= view.landmark_ids.length - 1;
-    result.situation = text(`💰 ${self.coins} · ★ ${self.landmarks.length}/${view.landmark_ids.length}${target ? ` · 目标${landmarkName(target)}，还差 ${Math.max(0, view.landmarks[target].cost - self.coins)}` : ""}${leader ? ` · ${leader.name} 已有 ${leader.landmarks.length} 座` : ""}`, `💰 ${self.coins} · ★ ${self.landmarks.length}/${view.landmark_ids.length}${target ? ` · ${landmarkName(target)}: ${Math.max(0, view.landmarks[target].cost - self.coins)} coins short` : ""}${leader ? ` · ${leader.name} has ${leader.landmarks.length}` : ""}`);
+    result.situation = text(`金币 ${self.coins} · 地标 ${self.landmarks.length}/${view.landmark_ids.length}${target ? ` · ${landmarkName(target)}${view.landmarks[target].cost > self.coins ? `还差 ${view.landmarks[target].cost - self.coins} 金币` : "已买得起"}` : ""}${urgent ? ` · ${leader.name} 只差一座地标` : ""}`, `${self.coins} coins · ${self.landmarks.length}/${view.landmark_ids.length} landmarks${target ? ` · ${landmarkName(target)}: ${view.landmarks[target].cost > self.coins ? `${view.landmarks[target].cost - self.coins} coins short` : "affordable"}` : ""}${urgent ? ` · ${leader.name} needs one more landmark` : ""}`);
     const add = (score, action, title, ...reasons) => result.items.push({ score, action, title, reasons });
     if (view.phase === "round_summary") {
       result.status = "review";
@@ -45,7 +45,9 @@
       result.notes.unshift(text("可以先看看市场，计划下一次建造。", "Check the market and plan your next build."));
     } else {
       result.status = "action";
-      result.summary = text("这些是你现在能做的事，越靠前越推荐。", "Here is what you can do now, best first.");
+      const stages = { roll: ["选择掷一骰还是两骰", "Choose how many dice to roll"], reroll: ["决定保留还是重掷", "Keep these dice or reroll"], harbor: ["比较原点数和港口加二", "Compare this total with Harbor's +2"], income: ["选择先结算哪张设施", "Choose which establishment resolves first"], choose: ["选择这次效果的目标", "Choose a target for this effect"], build: ["本回合可买一张设施、建一座地标或存钱", "Buy one establishment, build one landmark, or save"], invest: ["决定是否投资一金币", "Decide whether to invest one coin"] };
+      result.summary = view.phase === "roll" && !has(self, "train_station") ? text("先掷一骰，再结算设施收入。", "Roll one die, then resolve establishment income.") : text(...(stages[view.phase] || ["选择当前行动", "Choose your next action"])) + text("，越靠前越推荐。", ", best first.");
+      result.notes.push(text("只参考公开局势，不能预测骰点。", "Based on the visible position, not a prediction of the dice."));
     }
     if (result.status !== "action") {
       result.items.forEach((item, index) => { item.priority = index + 1; });
@@ -130,34 +132,44 @@
       return score / (dice === 1 ? 6 : 36);
     }
     function rollReason(dice, type) {
-      if (type === "reroll") return text("放弃当前所有骰子，广播塔本回合只能用一次。", "You give up all current dice, and Radio Tower works only once per turn.");
-      return text(dice === 1 ? "只掷得到 1–6 点。" : `能掷到 7–12 点${has(self, "amusement_park") ? "，对子还能配合游乐园" : ""}。`, dice === 1 ? "You can only roll 1–6." : `You can reach 7–12${has(self, "amusement_park") ? ", and doubles suit Amusement Park" : ""}.`);
+      const productive = self.cards.filter(card => !card.closed && view.catalog[card.id].color !== "red" && payout(self, card.id) > 0 && probability(view.catalog[card.id].rolls, dice, has(self, "harbor")) > 0);
+      const names = [...new Set(productive.map(card => name(card.id)))].slice(0, 3).join(text("、", ", "));
+      const preferred = !has(self, "train_station") || rollValue(dice) >= rollValue(dice === 1 ? 2 : 1);
+      const opening = names ? text(`能争取触发${names}`, `Can activate ${names}`) : text("当前没有能直接赚钱的自有设施", "None of your open establishments can currently earn directly");
+      const comparison = preferred ? text("，结合对手收费，比另一种骰数更合适", ", and fits the current income and opposing fees at least as well as the other dice count") : text("，但考虑对手收费和现有组合，另一种骰数更合适", ", but the other dice count better fits your engine and opposing fees");
+      const reason = !has(self, "train_station") ? text(`${opening}，还没有火车站，只能掷一骰。`, `${opening}. Without Train Station, one die is your only option.`) : `${opening}${comparison}${text("。", ".")}`;
+      return reason + (type === "reroll" ? text("重掷会放弃当前全部骰子。", " Rerolling gives up all current dice.") : dice === 2 && has(self, "amusement_park") ? text("游乐园还能在对子时给你额外回合。", " Amusement Park also rewards doubles with an extra turn.") : "");
     }
     const diceOptions = has(self, "train_station") ? [1, 2] : [1];
     ["roll", "reroll"].forEach(type => {
       if (!legal.has(type)) return;
-      diceOptions.forEach(dice => add(rollValue(dice) - (type === "reroll" ? .05 : 0), { type, dice }, `${type === "roll" ? "Roll" : "Reroll"} ${dice}`, rollReason(dice, type)));
+      diceOptions.forEach(dice => add(rollValue(dice) - (type === "reroll" ? .05 : 0), { type, dice }, text(`${type === "roll" ? "掷" : "重掷"}${dice === 1 ? "一" : "两"}颗骰子`, `${type === "roll" ? "Roll" : "Reroll"} ${dice}`), rollReason(dice, type)));
     });
     if (legal.has("keep")) {
       const total = view.dice.reduce((sum, die) => sum + die, 0);
       const value = Math.max(outcome(total).score, has(self, "harbor") && total >= 10 ? outcome(total + 2).score : -Infinity);
-      add(value + (view.dice.length === 2 && view.dice[0] === view.dice[1] && has(self, "amusement_park") ? 2 : 0), { type: "keep" }, text(`保留 ${total} 点`, `Keep ${total}`), text("不用再赌一次点数。", "You do not have to gamble on another roll."));
+      const doubles = view.dice.length === 2 && view.dice[0] === view.dice[1] && has(self, "amusement_park");
+      const score = value + (doubles ? 2 : 0);
+      add(score, { type: "keep" }, text(`保留 ${total} 点`, `Keep ${total}`), doubles ? text("保住这次对子，就能用游乐园再行动一回合。", "Keeping these doubles preserves an extra turn from Amusement Park.") : score >= Math.max(...diceOptions.map(rollValue)) ? text("当前点数对你的设施和收费负担较有利，不必冒险重掷。", "This total already suits your establishments and fees, so there is little reason to risk a reroll.") : text("保留可以避免重掷风险，但目前组合更值得争取其他点数。", "Keeping avoids reroll risk, but your current engine gives you reason to try for another total."));
     }
     if (legal.has("harbor")) [false, true].forEach(bonus => {
       const total = view.total + (bonus ? 2 : 0);
       const value = outcome(total);
-      add(value.score, { type: "harbor", add: bonus }, text(`${bonus ? "港口加二 →" : "保留"} ${total}`, `${bonus ? "Harbor +2 →" : "Keep"} ${total}`), text(`按 ${total} 点结算：收 ${value.income}，付红色 ${value.fee}。`, `At ${total} you collect ${value.income} and pay ${value.fee} in red fees.`));
+      const matches = [...new Set(self.cards.filter(card => !card.closed && view.catalog[card.id].color !== "red" && view.catalog[card.id].rolls.includes(total)).map(card => name(card.id)))].slice(0, 3);
+      add(value.score, { type: "harbor", add: bonus }, text(`${bonus ? "港口加二 →" : "保留"} ${total}`, `${bonus ? "Harbor +2 →" : "Keep"} ${total}`), text(`${matches.length ? `可触发${matches.join("、")}` : "没有自有设施在这个点数触发"}，对手红色设施先收 ${value.fee} 金币。`, `${matches.length ? `Activates ${matches.join(", ")}` : "None of your establishments activate at this total"}. Opposing red cards charge ${value.fee} coins first.`));
     });
     if (legal.has("activate")) view.income_choices.forEach(uid => {
       const card = instance(self, uid);
       const value = card.closed ? .1 : payout(self, card.id);
-      add(value, { type: "activate", uid }, text(`结算 ${label(card)}`, `Resolve ${label(card)}`), card.closed ? text("这次只复业，暂时没有收入。", "This only reopens the card, so it pays nothing now.") : text(`这张牌现在能收 ${value} 金币。`, `This card pays ${value} coins now.`));
+      const tuna = card.id === "tuna_boat" && !view.tuna_roll?.length;
+      const special = { loan_office: text(`先付最多 ${Math.min(2, self.coins)} 金币，再处理后续收入，避免后来赚的钱被扣走。`, `Pay up to ${Math.min(2, self.coins)} coins before later income arrives.`), park: text(`你现在有 ${self.coins} 金币，均分后每人会有 ${Math.ceil(players.reduce((sum, player) => sum + player.coins, 0) / players.length)}，先比较谁会从均分获利。`, `You hold ${self.coins} coins and an equal split would give each player ${Math.ceil(players.reduce((sum, player) => sum + player.coins, 0) / players.length)}. Check who benefits before resolving.`), demolition_company: text("接下来必须选一座地标拆除换八金币，先考虑要保留的地标效果。", "You must next choose a landmark to demolish for eight coins, so consider which effects to preserve."), moving_company: text("先领搬家奖励，接下来必须选一张非紫色设施送给对手。", "Collect the moving reward, then choose a non-Major to give away."), business_center: text("接下来可以用现有设施交换，先看对手有没有能配合你城市的牌。", "A swap comes next. Look for opposing cards that fit your city."), renovation_company: text("接下来选择停业类型，优先影响对手而不封住自己的收入。", "Choose a type to close next, favoring disruption that leaves your own income intact."), exhibit_hall: text("接下来可退回展览馆换一次触发，也可以保留它。", "Next, decide whether a one-off activation is worth returning Exhibit Hall."), tv_station: text(`可向一名对手收最多 ${value} 金币，接下来选择付款者。`, `You can take up to ${value} coins from one opponent. Choose the payer next.`) };
+      add(value, { type: "activate", uid }, text(`结算 ${label(card)}`, `Resolve ${label(card)}`), card.closed ? text("这次只复业，暂时没有收入。", "This only reopens the card, so it pays nothing now.") : tuna ? text("金枪鱼额外骰还没掷，具体收入要等结果，不能当成固定七金币。", "The extra Tuna Boat dice have not been rolled, so its income is not a fixed seven coins.") : special[card.id] || text(`按当前设施组合，这次可收 ${value} 金币。`, `With your current establishments, this activation can earn ${value} coins.`));
     });
     if (legal.has("choose")) view.pending.choices.forEach((choice, index) => {
       const kind = view.pending.kind;
       let score = 0;
       let title = text("跳过效果", "Skip effect");
-      let reason = text("不换牌，保留现有设施。", "Make no exchange and keep your cards.");
+      let reason = kind === "exhibit_hall" ? text("保留展览馆，不为这次效果消耗一张七金币设施。", "Keep Exhibit Hall rather than spend a seven-coin establishment on this effect.") : text("不换牌，保留现有设施。", "Make no exchange and keep your cards.");
       const other = players.find(player => player.player_id === choice.target);
       if (!choice.skip && kind === "tv_station") {
         const coins = Math.min(5, other.coins);
@@ -173,16 +185,17 @@
         const taken = kind === "business_center" ? instance(other, choice.take) : null;
         score = (taken ? cardValue(self, taken.id) * (taken.closed ? .5 : 1) : 0) - cardValue(self, given.id) * (given.closed ? .5 : 1) - Math.max(0, cardValue(other, given.id)) * .2;
         title = text(`给 ${other.name}：${label(given)}${taken ? `，换入 ${label(taken)}` : ""}`, `Give ${other.name} ${label(given)}${taken ? `; receive ${label(taken)}` : ""}`);
+        const givingDebt = given.id === "loan_office";
         reason = kind === "moving_company"
-          ? text("搬家的 4 金币已经到账，这次只选送哪张。", "The 4 moving coins were already paid, so this only picks the gift.")
-          : text("尽量送出用不上的牌，别帮对手凑成组合。", "Give away cards you do not use, and do not complete an opponent's set.");
+          ? text(`${givingDebt ? "送走贷款公司可免去以后的扣款" : `送出后会失去${name(given.id)}的后续效果`}，搬家奖励已经到账，不会再领一次。`, `${givingDebt ? "Giving away Loan Office removes future payments" : `You give up future effects from ${name(given.id)}`}. The moving coins were already paid, not awarded again.`)
+          : text(`${givingDebt ? "送走贷款公司能免去后续扣款" : `交出${name(given.id)}的后续效果`}，换入${name(taken.id)}${taken.closed ? "后还要等它先复业" : "来配合现有城市"}。`, `${givingDebt ? "Giving away Loan Office removes future payments" : `Give up future effects from ${name(given.id)}`} and receive ${name(taken.id)}${taken.closed ? ", which must reopen before it can earn" : " for your city"}.`);
       } else if (!choice.skip && kind === "renovation_company") {
         const ownOpen = self.cards.filter(card => card.id === choice.card && !card.closed).length;
         const enemyOpen = rivals.reduce((sum, player) => sum + player.cards.filter(card => card.id === choice.card && !card.closed).length, 0);
         const coins = rivals.reduce((sum, player) => sum + Math.min(player.coins, player.cards.filter(card => card.id === choice.card && !card.closed).length), 0);
         score = coins + enemyOpen * .3 - ownOpen * 2;
         title = text(`装修 ${name(choice.card)}`, `Renovate ${name(choice.card)}`);
-        reason = text(`对手有 ${enemyOpen} 张会被停业，最多收 ${coins} 金币。`, `It closes ${enemyOpen} opposing cards and collects up to ${coins} coins.`);
+        reason = text(`停业对手 ${enemyOpen} 张、自己 ${ownOpen} 张，最多收 ${coins} 金币${ownOpen ? "，也会中断自己的收入" : "，不影响自己的设施"}。`, `Closes ${enemyOpen} opposing and ${ownOpen} own cards, collecting up to ${coins} coins${ownOpen ? " but interrupting your income too" : " without disrupting your own cards"}.`);
       } else if (!choice.skip && kind === "exhibit_hall") {
         const card = instance(self, choice.uid);
         score = (card.closed ? 0 : payout(self, card.id)) - view.catalog.exhibit_hall.cost;
@@ -202,8 +215,43 @@
       if (landmark === "amusement_park" && has(self, "train_station")) score += 1;
       if (landmark === "radio_tower") score += 1.5;
       if (landmark === "airport") score += 3;
-      add(score, { type: "build", landmark }, text(`建造 ${landmarkName(landmark)}`, `Build ${landmarkName(landmark)}`), remaining.length === 1 ? text("现在付款就能直接获胜。", "Paying now wins immediately.") : text(`付 ${view.landmarks[landmark].cost} 金币，剩 ${self.coins - view.landmarks[landmark].cost}。${urgent ? "对手快赢了，抓紧建地标。" : "地标越多越接近胜利。"}`, `Pay ${view.landmarks[landmark].cost}, leaving ${self.coins - view.landmarks[landmark].cost}.${urgent ? " An opponent is close to winning, so build fast." : " Every landmark brings you closer to winning."}`));
+      const boats = self.cards.filter(card => ["sushi_bar", "mackerel_boat", "tuna_boat"].includes(card.id)).length;
+      const uses = {
+        train_station: text("让你能选两骰，争取七点以上的收入，也会碰到对手的高点餐饮。", "Unlocks two dice for income above six, but also exposes you to high-total opposing restaurants."),
+        shopping_mall: text(`你已有 ${count(self, "shop") + count(self, "restaurant")} 张商店或餐饮，它们收入时能多收钱。`, `You own ${count(self, "shop") + count(self, "restaurant")} shops or restaurants that can earn extra on activation.`),
+        amusement_park: has(self, "train_station") ? text("你已有火车站，可以掷两骰争取对子额外回合。", "With your Train Station, you can roll two dice to pursue extra turns on doubles.") : text("推进地标进度，但还没有火车站，暂时无法掷两骰触发额外回合。", "Advances victory, but without Train Station you cannot yet roll two dice for its extra turn."),
+        radio_tower: text("让你能放弃不利骰点再掷一次，减少空过或被餐饮收费的机会。", "Lets you try again after a poor roll, helping avoid missed income or restaurant fees."),
+        harbor: text(boats ? `启用已有的 ${boats} 张船只或寿司店，并可在高点数时选择加二。` : "为高点数多一个选择，但你还没有需要港口的渔船或寿司店。", boats ? `Enables your ${boats} boats or Sushi Bars and offers +2 on high rolls.` : "Adds a choice on high rolls, though you do not yet own boats or Sushi Bars that need it."),
+        airport: text("之后不建造的回合可领十金币，适合为剩余昂贵地标存钱。", "Future turns spent building nothing earn ten coins, helping save for expensive remaining landmarks.")
+      };
+      add(score, { type: "build", landmark }, text(`建造 ${landmarkName(landmark)}`, `Build ${landmarkName(landmark)}`), remaining.length === 1 ? text("现在付款就能直接获胜。", "Paying now wins immediately.") : `${uses[landmark]}${urgent ? text("对手只差一座地标，别再拖慢进度。", " An opponent needs only one more landmark, so keep the race moving.") : ""}`);
     });
+    function purchaseReason(cardId) {
+      const data = view.catalog[cardId];
+      const pairings = { cheese_factory: ["animal", 3], furniture_factory: ["resource", 3], produce_market: ["grain", 2], food_warehouse: ["restaurant", 2] };
+      if (pairings[cardId]) {
+        const [category, rate] = pairings[cardId];
+        const amount = count(self, category);
+        return text(`已有 ${amount} 张配套设施，这张牌触发时可收 ${amount * rate} 金币${amount ? "，能直接接上现有组合" : "，需要先补配套才有收入"}。`, `Your ${amount} matching establishments would pay ${amount * rate} coins on activation${amount ? ", fitting your existing engine" : ", so it needs support before it can earn"}.`);
+      }
+      if (["corn_field", "general_store"].includes(cardId) && self.landmarks.length >= 2) return text(`你已建 ${self.landmarks.length} 座地标，这张牌目前不会产生收入。`, `With ${self.landmarks.length} landmarks already built, this card currently pays nothing.`);
+      if (["sushi_bar", "mackerel_boat", "tuna_boat"].includes(cardId) && !has(self, "harbor")) return text("你还没有港口，买下后也暂时不能靠它赚钱。", "Without Harbor, buying it will not produce income yet.");
+      if (cardId === "loan_office") return text("现在拿五金币，但以后触发要付两金币，而且本回合不能再建地标。", "Get five coins now, but later activations cost two and you cannot build a landmark this turn too.");
+      if (cardId === "flower_shop") return text(`你有 ${owned(self, "flower_garden")} 张花田，配合${has(self, "shopping_mall") ? "购物中心" : "花店"}每次共可收 ${payout(self, cardId)} 金币。`, `Your ${owned(self, "flower_garden")} Flower Gardens${has(self, "shopping_mall") ? " and Shopping Mall" : ""} would pay ${payout(self, cardId)} coins per activation.`);
+      if (cardId === "winery") return text(`你有 ${owned(self, "vineyard")} 张葡萄园，触发时可收 ${payout(self, cardId)} 金币，但之后要停业一次。`, `Your ${owned(self, "vineyard")} Vineyards would pay ${payout(self, cardId)} coins, but the Winery must then close once.`);
+      if (cardId === "soda_bottling_plant") return text(`全场已有 ${players.reduce((sum, player) => sum + count(player, "restaurant"), 0)} 张餐饮，触发时能按这些设施收钱。`, `The table has ${players.reduce((sum, player) => sum + count(player, "restaurant"), 0)} restaurants to pay from on activation.`);
+      if (cardId === "tax_office") return text(`现在有 ${rivals.filter(player => player.coins >= 10).length} 名对手达到十金币门槛，现金越多的对手越怕这张牌。`, `${rivals.filter(player => player.coins >= 10).length} opponents currently meet its ten-coin threshold, making wealthy rivals better targets.`);
+      if (cardId === "publisher") return text(`对手合计有 ${rivals.reduce((sum, player) => sum + count(player, "shop") + count(player, "restaurant"), 0)} 张商店或餐饮，可以针对他们的城市收费。`, `Opponents own ${rivals.reduce((sum, player) => sum + count(player, "shop") + count(player, "restaurant"), 0)} shops and restaurants combined for this tax to target.`);
+      if (cardId === "demolition_company") return text(self.landmarks.length ? "你已经有地标，触发会被迫拆掉一座，会拖慢胜利进度。" : "你还没有地标可拆，目前触发也拿不到拆迁奖励。", self.landmarks.length ? "You already own landmarks, so activation forces demolition and sets back victory." : "With no landmark to demolish, activation cannot pay a demolition reward yet.");
+      if (cardId === "tech_startup") return text("还要继续投资、等十点触发才会回收现金，别因此耽误建地标。", "It needs investment and a ten to return cash, so avoid delaying landmarks for it.");
+      if (cardId === "park") return text(`你有 ${self.coins} 金币，现在均分会变成 ${self.coins + payout(self, cardId)}，注意别把领先现金送给对手。`, `You hold ${self.coins} coins and an equal split now would leave ${self.coins + payout(self, cardId)}, so avoid sharing away a cash lead.`);
+      if (data.color === "red") return text(`对手掷到 ${data.rolls.join("/")} 时可能付钱给你${cardId === "french_restaurant" || cardId === "private_club" ? "，但要先达到卡上的地标门槛" : "，也会影响他们选几颗骰子"}。`, `Opponents may pay you on ${data.rolls.join("/")}${cardId === "french_restaurant" || cardId === "private_club" ? ", but first must meet its landmark threshold" : ", which can also influence their dice choice"}.`);
+      if (data.color === "blue") return text(`能在任何人的 ${data.rolls.join("/")} 点收钱，扩大不依赖自己回合的收入。`, `Earns on anyone's ${data.rolls.join("/")}, adding income outside your own turns.`);
+      if (cardId === "moving_company") return text("可把低收益或贷款设施送出去换奖励，但也要避免送给对手有用的配套。", "Can turn weak or debt cards into a moving reward, but avoid completing an opponent's engine.");
+      if (cardId === "renovation_company") return text("可封住对手常用设施，但相同类型的自有设施也会停业。", "Can close opponents' key establishments, but your copies of that type close too.");
+      if (cardId === "business_center" || cardId === "exhibit_hall") return text("这是换牌或换一次效果的选择，不是稳定现金，先看场上有没有值得换的目标。", "Offers a swap or one-off effect rather than steady cash, so check whether the table offers a worthwhile target.");
+      return text(`为自己掷到 ${data.rolls.join("/")} 点增加收入，但会占用本回合建造机会。`, `Adds income on your own ${data.rolls.join("/")}, using this turn's one build.`);
+    }
     if (legal.has("buy")) Object.entries(view.supply).forEach(([cardId, stock]) => {
       const data = view.catalog[cardId];
       if (!stock || data.cost > self.coins || (data.color === "purple" && owned(self, cardId))) return;
@@ -211,8 +259,8 @@
       let score = value > 0 ? 1 + value * 5 / Math.max(1, data.cost) - self.landmarks.length * .3 : -1.5;
       if (remaining.length === 1 || urgent) score -= 3;
       if (cardId === "loan_office") score = target && self.coins < view.landmarks[target].cost && self.coins + 5 >= view.landmarks[target].cost ? 4 : -1;
-      const warning = data.rolls.every(total => total > 6) && !has(self, "train_station") && data.color !== "blue" && data.color !== "red" ? text(`没有火车站，你现在掷不出它的点数（${data.cost} 金币）。`, `Without Train Station you cannot roll its total (${data.cost} coins).`) : "";
-      add(score, { type: "buy", card: cardId }, text(`购买 ${name(cardId)}`, `Buy ${name(cardId)}`), warning || (cardId === "loan_office" ? text("现在拿 5 金币，以后每次触发要付 2。", "Get 5 coins now, but pay 2 each time it triggers.") : text(`花 ${data.cost} 金币，剩 ${self.coins - data.cost}。`, `Pay ${data.cost}, leaving ${self.coins - data.cost}.`)));
+      const warning = data.rolls.every(total => total > 6) && !has(self, "train_station") && data.color !== "blue" && data.color !== "red" ? text("没有火车站，你现在掷不出它的点数。", "Without Train Station you cannot roll its total.") : "";
+      add(score, { type: "buy", card: cardId }, text(`购买 ${name(cardId)}`, `Buy ${name(cardId)}`), warning || purchaseReason(cardId));
     });
     if (legal.has("pass")) {
       const airport = has(self, "airport");

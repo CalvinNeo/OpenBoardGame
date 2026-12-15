@@ -111,3 +111,12 @@
 - 按 `tmp/hint_concise_brief.md` 只改文案：每条建议一句“现在做什么”加至多一句理由（`_hint_reasons` 只返回一句得分说明，招募项把支付方式并入同一句），去掉内部标签、规则复述和叠加数字，局势摘要不超过三短行；中英分别改写，不改建议逻辑、顺序、显示的数据结构和 HTML／CSS。
 - 保留本游戏测试断言的数字与措辞（`6💰`、`12⭐` 与终局钱袋、`14`／`28⭐`、“不保证”、“没有钥匙”、“还不能招募”、“观战”）。
 - 修改文件：`game/castle_combo.py`、`static/games/castle_combo.js`、本文件。服务端文案须重启 Python 进程才生效；本次验证使用的服务是 00:58 重新启动的进程（无 `--reload`），已提供新的服务端文案。
+
+## 2026-12-15 Help 与 Hint 重做
+
+- **Help**：先用三句话说明怎么赢、回合要做什么和选牌重点，再按回合、摆放、能力、计分、读牌分章。把找信使、选牌、放牌和轮末确认串成一条流程。在对应步骤嵌入按手机界面绘制的市场与阵列示意，并用公爵夫人、乡村牧师与剩余钥匙做一张算分例表。移除与上手无关的实现细节；中英文共用紧凑标题和固定页签。
+- **Hint**：问号左边使用 💡。先说明当前能做的事，再突出首选、列出其他可比较的行动，把刷新单列为备选。招募给出市场、费用、牌名与相邻落点，并解释资源、折扣、钱袋或得分变化；二选一展开成实际收益，弃牌比较原价，填钱袋只列有空间的正面牌组合。等待与结算不显示优先级。除过滤“专为背面招募而花钥匙”和非法钱袋候选外，维持原有排序方式。不读取隐藏牌序、不替玩家行动，也不改变机器人或游戏规则。
+- **文件**：`game/castle_combo.py`、`static/games/castle_combo.js`、`static/games/castle_combo.css`、`static/games/castle_combo.html`、`static/game_assets.js`、`static/index.html`、`tests/test_castle_combo.py`、`tests/castle_combo.browser.cjs` 及本文件。保持共享对话框，更新本游戏的按需资源版本及首页清单版本；保留同期其他游戏改动。
+- **浏览器验收**：Chrome 检查 320、390、1024、1440px，另测 320×568。目视复核双语流程图、计分表与建议列表，💡 紧邻问号且与 Reconnect 同行，无重叠、溢出或页面横向滚动。验证短屏滚动时 Help 的标题和页签、Hint 的标题栏保持可用，覆盖切换语言、Escape、回合更新、关闭不丢选牌、重试与忽略过期响应，以及两人九轮完整对局、重连和重玩。截图在忽略目录 `tmp/castle-combo/browser/`。
+- **检查**：`tests.test_castle_combo`、`tests.test_frontend_style_assets`、`tests.test_help_contract` 合计 53 项通过、3 项跳过。共享 Hint 契约限定本游戏时 5 项通过；全量 Hint 契约出现森林洗牌的 2 项失败，未调整其代码或断言。本游戏的 `tests/castle_combo.browser.cjs`、修改脚本的 `node --check` 和 `git diff --check` 通过。
+- 本次改动涉及的 DEV_GUIDE 与 Task 40 要求已在上述范围验收，无新增 UI 例外。不宣称全仓全绿，未跑全仓游戏逻辑测试，也未实测 Safari、Windows 或实体手机。非热重载的服务需要重启 Python 进程才能使用新的 Hint 文案。

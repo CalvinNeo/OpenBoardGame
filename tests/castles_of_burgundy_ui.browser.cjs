@@ -14,6 +14,59 @@ const output = 'tmp/burgundy-ui';
   page.on('pageerror', error => errors.push(error.message));
   const control = command => page.locator(`#burgundyPanel [data-burgundy="${command}"]:visible`);
   const show = async key => page.evaluate(payload => renderBurgundyGameState(payload), fixtures[key]);
+  const helpDialog = page.locator('[data-obg-help-game="castles_of_burgundy"]');
+  async function checkHelp(width) {
+    await page.locator('#burgundyHelpBtn').click();
+    for (const language of ['en', 'zh']) {
+      await helpDialog.locator(`[data-obg-help-lang="${language}"]`).click();
+      for (const section of ['__basic', 'controls', 'estate', 'tiles', 'goods', 'scoring', 'knowledge']) {
+        await helpDialog.locator(`[data-obg-help-tab="${section}"]`).click();
+        const prose = await helpDialog.locator('.obg-help-body').innerText();
+        assert.doesNotMatch(prose, /Hint|automatically fits|自动适配|不保证最优/);
+        if (section === 'knowledge') {
+          assert.equal(await helpDialog.locator('tbody tr').count(), 26);
+          assert.match(prose, language === 'zh' ? /知识 26/ : /Knowledge 26/);
+        }
+        if (section === '__basic') assert(await helpDialog.evaluate(dialog => {
+          const luminance = colour => {
+            const channels = colour.match(/[\d.]+/g).slice(0, 3).map(value => {
+              const channel = Number(value) / 255;
+              return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+            });
+            return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
+          };
+          return [...dialog.querySelectorAll('.obg-help-basic-row dt, .obg-help-basic-row dd')].every(node => {
+            const foreground = luminance(getComputedStyle(node).color);
+            const background = luminance(getComputedStyle(node.closest('.obg-help-basic-row')).backgroundColor);
+            return (Math.max(foreground, background) + .05) / (Math.min(foreground, background) + .05) >= 4.5;
+          });
+        }), `basic text contrast ${width}/${language}`);
+        if (section === 'controls') assert.match(prose, language === 'zh' ? /公共白骰/ : /public white die/);
+        if (section === 'estate') {
+          await helpDialog.locator('.burgundy-help-example summary').click();
+          await helpDialog.locator('.burgundy-help-example img').evaluate(image => image.decode());
+          assert.equal(await helpDialog.locator('.burgundy-help-example img').evaluate(image => image.naturalWidth > 0), true);
+          await page.screenshot({path: `${output}/help-example-${language}-${width}.png`});
+          await helpDialog.locator('.burgundy-help-example summary').click();
+        }
+        if (section === 'scoring') assert.match(prose, /6 \+ 8 = 14/);
+        assert(await helpDialog.evaluate(dialog => {
+          const bounds = dialog.getBoundingClientRect();
+          return bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight &&
+            [...dialog.querySelectorAll('.obg-help-body, table, td, th')].every(node => node.scrollWidth <= node.clientWidth + 2);
+        }), `Help ${section}/${language} fits ${width}`);
+        const headTop = await helpDialog.locator('.obg-help-head').evaluate(node => node.getBoundingClientRect().top);
+        const tabsTop = await helpDialog.locator('.obg-help-tabs').evaluate(node => node.getBoundingClientRect().top);
+        await helpDialog.locator('.obg-help-body').evaluate(body => { body.scrollTop = body.scrollHeight; });
+        assert.equal(await helpDialog.locator('.obg-help-head').evaluate(node => node.getBoundingClientRect().top), headTop);
+        assert.equal(await helpDialog.locator('.obg-help-tabs').evaluate(node => node.getBoundingClientRect().top), tabsTop);
+        await helpDialog.locator('.obg-help-body').evaluate(body => { body.scrollTop = 0; });
+        if (['__basic', 'estate', 'scoring', 'knowledge'].includes(section)) await page.screenshot({path: `${output}/help-${section}-${language}-${width}.png`});
+      }
+    }
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#burgundyHelpBtn').evaluate(button => button === document.activeElement), true);
+  }
   async function completeEstate(width) {
     const layout = await page.locator('.burgundy-map').evaluate(map => {
       const bounds = map.getBoundingClientRect();
@@ -59,6 +112,11 @@ const output = 'tmp/burgundy-ui';
     await page.waitForFunction(() => roomSessionReady && isGameAssetsLoaded('castles_of_burgundy'));
     await page.evaluate(() => socket.emit('room:add_bot', {room_id: roomId}));
     await page.waitForFunction(() => currentRoomState.players.length === 2);
+    await page.locator('#burgundyHelpBtn').click();
+    await helpDialog.locator('[data-obg-help-lang="en"]').click();
+    await helpDialog.locator('[data-obg-help-tab="knowledge"]').click();
+    assert.equal(await helpDialog.locator('tbody tr').count(), 26);
+    await page.keyboard.press('Escape');
     await page.evaluate(() => socket.emit('room:ready', {room_id: roomId, ready: true}));
     await page.waitForFunction(() => !document.getElementById('startBtn').disabled);
     await page.evaluate(() => setRoomControlsCollapsed(false));
@@ -75,6 +133,15 @@ const output = 'tmp/burgundy-ui';
     assert.equal(await page.evaluate(() => roomId), room);
     await page.evaluate(() => { window.burgundySubmitted = []; sendAction = action => burgundySubmitted.push(action); });
 
+    if (process.env.BURGUNDY_REFRESH_HELP_IMAGE) {
+      await page.setViewportSize({width: 390, height: 1000});
+      await show('other_die');
+      await control('tab').filter({hasText: 'Estate'}).click();
+      await control('storage').click();
+      fs.mkdirSync('static/assets/castles_of_burgundy', {recursive: true});
+      await page.locator('.burgundy-estate-section').screenshot({path: 'static/assets/castles_of_burgundy/help-placement.png'});
+    }
+
     for (const width of [320, 390, 1024, 1440]) {
       await page.setViewportSize({width, height: width < 800 ? 844 : 1000});
       await show('storage');
@@ -90,11 +157,12 @@ const output = 'tmp/burgundy-ui';
         return {hint: box('burgundyHintBtn'), help: box('burgundyHelpBtn'), reconnect: box('gameReconnectBtn')};
       });
       assert(header.hint.right <= header.help.x, `Hint before Help ${width}`);
+      assert.match(await page.locator('#burgundyHintBtn').innerText(), /💡/);
       assert(header.reconnect.bottom > header.hint.top && header.hint.bottom > header.reconnect.top, `header stays on one line ${width}`);
       const actionCount = await page.evaluate(() => burgundySubmitted.length);
       await page.locator('#burgundyHintBtn').click();
-      await page.locator('[data-obg-help-lang="en"]').click();
-      assert.equal(await page.locator('[data-obg-help-lang="en"]').getAttribute('aria-pressed'), 'true');
+      await page.locator('dialog.obg-hint-dialog [data-obg-help-lang="en"]').click();
+      assert.equal(await page.locator('dialog.obg-hint-dialog [data-obg-help-lang="en"]').getAttribute('aria-pressed'), 'true');
       assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /Available now|Place a tile/);
       assert(await page.locator('.burgundy-hint-list > li').count() > 1);
       await fits(`Hint ${width}`);
@@ -104,11 +172,17 @@ const output = 'tmp/burgundy-ui';
       });
       assert(dialogFits, `Hint dialog fits ${width}`);
       await page.screenshot({path: `${output}/hint-${width}.png`, fullPage: true});
-      await page.locator('[data-obg-help-lang="zh"]').click();
+      assert(await page.locator('.burgundy-hint-reason').count() > 1);
+      assert.match(await page.locator('.burgundy-hint-cost').last().innerText(), /2 silverlings/);
+      await page.locator('dialog.obg-hint-dialog [data-obg-help-lang="zh"]').click();
       assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /优先考虑/);
+      assert.doesNotMatch(await page.locator('.burgundy-hint-list').innerText(), /Knowledge|Bank|Ship|Use die|Gain/);
+      await page.screenshot({path: `${output}/hint-zh-${width}.png`});
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('dialog.obg-hint-dialog').evaluate(dialog => dialog.open), false);
       assert.equal(await page.locator('#burgundyHintBtn').evaluate(button => button === document.activeElement), true);
+      assert.equal(await page.evaluate(() => burgundySubmitted.length), actionCount);
+      await checkHelp(width);
       assert.equal(await page.evaluate(() => burgundySubmitted.length), actionCount);
       if (width < 800) await control('tab').filter({hasText: 'Depots'}).click();
       await fits(`depots ${width}`);
@@ -152,6 +226,14 @@ const output = 'tmp/burgundy-ui';
     await page.evaluate(() => showBurgundyHeaderActions(false));
     assert.equal(await page.locator('dialog.obg-hint-dialog').evaluate(dialog => dialog.open), false);
     await page.evaluate(() => showBurgundyHeaderActions(true));
+    await show('full');
+    await page.locator('#burgundyHintBtn').click();
+    await page.locator('dialog.obg-hint-dialog [data-obg-help-lang="en"]').click();
+    assert.match(await page.locator('.burgundy-hint-warning').allTextContents().then(lines => lines.join(' ')), /must discard/);
+    assert.match(await page.locator('.burgundy-hint-cost').allTextContents().then(lines => lines.join(' ')), /2 silverlings/);
+    await page.evaluate(payload => renderBurgundyGameState({...payload, stage: 5, round: 5}), fixtures.no_dice);
+    assert.match(await page.locator('.burgundy-hint-warning').allTextContents().then(lines => lines.join(' ')), /final round.*no points/);
+    await page.locator('dialog.obg-hint-dialog .obg-help-close').click();
     await show('other_die');
     await control('tab').filter({hasText: 'Estate'}).click();
     assert.equal(await page.locator('[data-burgundy="die"][data-die="0"]').getAttribute('aria-pressed'), 'true');
@@ -271,12 +353,11 @@ const output = 'tmp/burgundy-ui';
     assert.equal(await page.evaluate(() => burgundySubmitted.length), count);
     await page.keyboard.press('Escape');
     await page.locator('#burgundyHelpBtn').click();
-    const helpDialog = page.locator('[data-obg-help-game="castles_of_burgundy"]');
     await helpDialog.locator('[data-obg-help-lang="en"]').click();
     assert.match(await helpDialog.innerText(), /How you win/);
     await helpDialog.locator('[data-obg-help-tab="controls"]').click();
-    assert.match(await helpDialog.innerText(), /complete estate automatically fits/);
-    assert.doesNotMatch(await helpDialog.innerText(), /Origin|Zoom and drag/);
+    assert.match(await helpDialog.innerText(), /five rounds in each/);
+    assert.doesNotMatch(await helpDialog.innerText(), /Hint|Origin|Zoom and drag|automatically fits/);
     await helpDialog.locator('[data-obg-help-tab="knowledge"]').click();
     assert.match(await helpDialog.innerText(), /Knowledge 26/);
     await helpDialog.locator('[data-obg-help-lang="zh"]').click();
@@ -305,7 +386,7 @@ const output = 'tmp/burgundy-ui';
     await session.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
     await page.waitForFunction(previous => scrollY > previous, scrollStart);
     assert.deepEqual(errors, []);
-    console.log('Passed: bilingual ranked Hint at four widths, language hover contrast, live hint updates, selection preservation, Escape/focus, game-switch cleanup and no automatic actions; live take/reload, full estate and colour-matched legends, alternate-die/free-bonus storage placement, local take/place/sell/buy/replace/ship confirmation, four players/final scoring, round pause, spectator, swipe/scroll/cancel, Help, Explain and touch tips.');
+    console.log('Passed: seven bilingual Help chapters at four widths, pregame knowledge 1–26, placement image, fixed heading/tabs and score tables; lightbulb Hint, contextual benefits/costs, discard/final-round warnings, live updates, selection preservation, Escape/focus and no automatic actions; existing live take/reload, full estate, local confirmation, bonus chains, round pause, spectator, scrolling, Explain and touch-tip regressions.');
   } catch (error) {
     await page.screenshot({path: `${output}/failure.png`, fullPage: true});
     throw error;

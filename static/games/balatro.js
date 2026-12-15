@@ -51,13 +51,21 @@
         key: { zh: "用小丑牌（🃏）组合筹码与倍率，升级主力牌型，并保留金钱（💰）赚取利息。", en: "Combine Jokers (🃏) to grow Chips and Mult, level your strongest poker hands and save Money (💰) to earn interest." },
       },
       sections: [
+        { id: "flow", label: { zh: "一局怎么走", en: "Run flow" }, html: {
+          zh: "<p>这是一款单人扑克闯关游戏，不需要和庄家比牌。每手得分加进 ROUND SCORE，在出牌次数用完前达到 TARGET 就过关。</p><ol><li>在 Room Control 选择牌组并 Start。红牌组每场多 1 次弃牌，蓝牌组多 1 次出牌。</li><li>Select Blind 开始一场。从 8 张手牌中选 1–5 张，用 Play Hand 计分或 Discard 换牌。通常每场有 4 次出牌和 3 次弃牌。</li><li>打出和弃掉的牌都会移走，再补到手牌上限。每场重新洗匀 52 张牌，同场用过的牌不会回来。牌库空时可能无法补满，也不能继续弃牌。</li><li>达标后暂停结算，核对收入并 Open Shop。购物后 Next Blind，再 Select Blind 开始下一场。</li></ol><p>每个底注（ANTE）依次经过小盲注、大盲注、Boss，共 8 个底注、24 场。出牌用尽仍未达标就失败。打败第 8 底注的 Boss 即获胜。终局先核对明细并 Confirm Result，再 Play Again。</p>",
+          en: "<p>This is a solo poker score challenge, not a contest against a dealer. Each hand adds to ROUND SCORE. Reach TARGET before your hands run out.</p><ol><li>Choose a deck in Room Control and Start. Red grants one extra discard per blind. Blue grants one extra hand.</li><li>Use Select Blind to begin. Select one to five of your eight cards, then Play Hand to score or Discard to replace them. Normally you have four hands and three discards per blind.</li><li>Played and discarded cards leave your hand, then you draw up to the hand limit. All 52 cards are shuffled afresh each blind, but used cards never return within that blind. An empty deck may leave you short of cards and prevents further discards.</li><li>Clearing a blind pauses at the payout. Review it and Open Shop. After shopping, use Next Blind, then Select Blind to start the next challenge.</li></ol><p>Each ANTE has a Small, Big and Boss Blind. There are eight antes and 24 blinds. Running out of hands below the target ends your run. Beat the eighth Boss to win. Review the final breakdown and Confirm Result before Play Again.</p>" } },
         { id: "scoring", label: { zh: "牌型与计分", en: "Hands & scoring" }, html: {
-          zh: "<p>标准牌组有黑桃（♠️）、红桃（♥️）、梅花（♣️）、方块（♦️）四种花色，每种从 2 到 A。A 是 Ace，J、Q、K 是人头牌。顺子只能是五个连续点数，A2345 和 10JQKA 合法，QKA23 不合法。</p><p>牌型从低到高为高牌、对子、两对、三条、顺子、同花、葫芦、四条、同花顺。所有出牌都会移走，但只有组成最佳牌型的牌计分。高牌只算最大一张，对子不算杂牌。</p><p>从牌型基础筹码和倍率开始，加上计分卡牌的筹码。2 到 10 按点数，J、Q、K 为 10，A 为 11。卡牌触发的小丑奖励先计入，然后按从左到右的顺序结算独立小丑效果，最后相乘。每手展示完整计分步骤。</p><p>Mult 表示倍率，X3 表示将当前倍率乘以 3，Lv. 表示牌型等级。行星（🪐）立即使对应牌型升级 1 级。打开 Poker hands &amp; levels 可查看当前基础筹码、倍率和使用次数。</p>",
-          en: "<p>The standard deck has Spades (♠️), Hearts (♥️), Clubs (♣️) and Diamonds (♦️), each ranked 2 through Ace. A means Ace, and J, Q and K are Jack, Queen and King. Straights need five consecutive ranks. A2345 and 10JQKA count, but QKA23 does not.</p><p>Hands rank from High Card through Pair, Two Pair, Three of a Kind, Straight, Flush, Full House, Four of a Kind and Straight Flush. All played cards leave your hand, but only the cards forming the best hand score. A High Card scores just its highest card and a Pair excludes its kickers.</p><p>Start with the hand's base Chips and Mult, then score each eligible card. Ranks 2 through 10 give their face value, face cards give 10 and Aces give 11. Apply card-triggered Joker bonuses first, then independent Joker effects from left to right, and multiply. Each hand retains its complete scoring steps.</p><p>Mult means multiplier, X3 means multiply the current Mult by three, and Lv. means hand level. Planets (🪐) immediately raise their associated poker hand one level. Open Poker hands &amp; levels for current base Chips, Mult and play counts.</p>" } },
+          zh: "<p>每手得分 = 筹码（Chips）× 倍率（Mult）。先取牌型基础值，再加计分牌与小丑奖励。Lv. 是牌型等级，不是闯关进度。</p><ol><li>系统判定所选牌的最高牌型。只有组成该牌型的牌计分，但所有选中的牌都会离手。对子只算那一对，高牌只算最大一张。</li><li>计分牌按选择顺序结算。2–10 提供点数筹码，J、Q、K 提供 10，A 提供 11。每张牌触发的小丑奖励在此时计入。</li><li>再从左到右结算小丑自身的加法和乘法，最后用筹码乘以倍率。失效牌仍能组成牌型，但不提供卡牌筹码和卡牌触发奖励。</li></ol><p><strong>例子：</strong>没有小丑时，1 级对子基础为 10 筹码 × 2 倍率。打出两张 10，再加 20 筹码，得到 30 × 2 = 60 分。一起打出的杂牌不会贡献分数。</p><p>黑桃（♠️）、红桃（♥️）、梅花（♣️）、方块（♦️）各有 2 到 A。J、Q、K 是人头牌。顺子必须五张连续，A2345 和 10JQKA 合法，QKA23 不合法。同花与同花顺也必须五张。</p><h3>牌型速查</h3><div data-balatro-help-hands></div><p>表中是 1 级基础值，不含卡牌或小丑。当前等级和使用次数见主板的 Poker hands &amp; levels，出牌后可展开 Scoring breakdown 核对步骤。</p>",
+          en: "<p>A hand scores Chips × Mult. Begin with the poker hand's base values, then add scoring cards and Joker bonuses. Lv. means hand level, not progress through the run.</p><ol><li>The game identifies the highest poker hand in your selection. Only cards forming that hand score, although every selected card leaves your hand. A Pair scores just the pair. High Card scores only its highest card.</li><li>Scoring cards resolve in selection order. Ranks 2–10 add their face value in Chips, J/Q/K add 10, and A adds 11. Each card's Joker triggers resolve at this step.</li><li>Independent Joker effects then resolve from left to right, followed by Chips × Mult. Debuffed cards still form hands but give no card Chips or card-triggered bonuses.</li></ol><p><strong>Example:</strong> With no Jokers, a level-one Pair starts at 10 Chips × 2 Mult. Two tens add 20 Chips, giving 30 × 2 = 60 points. Extra kickers add nothing.</p><p>Spades (♠️), Hearts (♥️), Clubs (♣️) and Diamonds (♦️) each run from 2 to Ace. J, Q and K are face cards. Straights need five consecutive ranks. A2345 and 10JQKA count, but QKA23 does not. Flushes and Straight Flushes also need five cards.</p><h3>Poker hand reference</h3><div data-balatro-help-hands></div><p>The table shows level-one values before cards or Jokers. Poker hands &amp; levels on the board shows current levels and play counts. After playing, expand Scoring breakdown to check each step.</p>" } },
         { id: "economy", label: { zh: "盲注与商店", en: "Blinds & shop" }, html: {
-          zh: "<p>每个底注依次挑战小盲注、大盲注和 Boss。通常每场有 8 张手牌、4 次出牌、3 次弃牌。红牌组多 1 次弃牌，蓝牌组多 1 次出牌。每场重新洗牌，弃牌和出牌不在本场回流。</p><p>过关后暂停结算。小盲注奖励 3 元，大盲注 4 元，Boss 5 元。每次剩余出牌奖励 1 元，结算前每 5 元本金获得 1 元利息，最多 5 元。Open Shop 进入商店，Next Blind 继续，不会二次弹窗。</p><p>Your Jokers 是已经拥有的小丑牌（🃏），不是扑克牌型预览。开局没有小丑，需要先用普通扑克牌过关。商店提供两张尚未持有的小丑和一张随机行星，购买的小丑立即出现在 Your Jokers。最多持有 5 张小丑，小丑可按原价一半向下取整出售，最低 1 元。点击小丑后可用箭头调整顺序。刷新起价 5 元，本商店每次加价 1 元。</p>",
-          en: "<p>Each ante has a Small, Big and Boss Blind. Normally you have eight cards, four hands and three discards per blind. Red Deck grants one extra discard, while Blue Deck grants one extra hand. Shuffle afresh each blind. Used cards never return during that blind.</p><p>Clearing a blind pauses at its settlement. Rewards are $3 for Small, $4 for Big and $5 for Boss. Add $1 per unused hand and $1 per $5 held before payout, capped at $5 interest. Open Shop enters the shop and Next Blind continues without another confirmation.</p><p>Your Jokers shows owned Jokers (🃏), not a poker-hand preview. Start with none and clear your first blind using ordinary playing cards. Shops offer two unowned Jokers and one random Planet. Purchased Jokers appear in Your Jokers immediately. Hold at most five. Sell one for half its price rounded down, with a $1 minimum. Select a Joker and use the arrows to reorder it. Rerolls start at $5 and rise by $1 within the current shop.</p>" } },
-        { id: "catalog", label: { zh: "小丑与 Boss", en: "Jokers & Bosses" }, html: { zh: "<p>开始游戏后此处列出全部效果。</p>", en: "Start a run to load all card effects here." } },
+          zh: "<h3>先结算，再购物</h3><p>金钱（💰）在过关后发放，失败没有本场收入。总收入是盲注奖励，加每次剩余出牌 $1，再加利息。小盲注奖励 $3，大盲注 $4，Boss $5。利息按结算前本金每 $5 得 $1，最多 $5。例如原有 $12、剩 2 次出牌的小盲注，会赚 $3 + $2 + $2 = $7。</p><h3>小丑与行星</h3><ul><li>Your Jokers 是已拥有的小丑牌（🃏），不是牌型预览。开局没有小丑，先用普通扑克牌过第一关。</li><li>商店提供两张尚未持有的小丑和一张行星（🪐）。小丑持续影响出牌，最多持有 5 张且不能重复。商品牌面直接显示中英效果。</li><li>行星花费 $3，购买后立即让对应牌型升 1 级，没有消耗品库存。每种牌型增加的基础筹码和倍率不同，以商品数值为准。</li><li>点击商品后用原地的 Buy 确认，Cancel 取消。钱不够或小丑已满时不能确认。点击持有的小丑可出售或调整顺序，售价为原价一半向下取整，最低 $1。</li><li>Reroll 更换当前商品，起价 $5，同店每次加 $1，下个商店恢复 $5。不必花光钱，Next Blind 直接离店。</li></ul>",
+          en: "<h3>Payout before shopping</h3><p>Money (💰) is paid only after clearing a blind. Failure pays nothing. Your payout adds the blind reward, $1 per unused hand and interest. Rewards are $3 for Small, $4 for Big and $5 for Boss. Interest pays $1 per $5 held before payout, capped at $5. Clearing a Small Blind with $12 held and two unused hands earns $3 + $2 + $2 = $7.</p><h3>Jokers and Planets</h3><ul><li>Your Jokers shows owned Jokers (🃏), not a poker-hand preview. You start with none and clear the first blind using ordinary playing cards.</li><li>A shop offers two unowned Jokers and a Planet (🪐). Jokers remain in your build and affect later hands. Hold at most five with no duplicates. Offers display Chinese and English effects.</li><li>A Planet costs $3 and immediately raises its poker hand one level. There is no consumable inventory. Each hand has its own base Chips and Mult gains, shown on the offer.</li><li>Select an offer and confirm with Buy in place, or Cancel. You cannot confirm without enough money or with full Joker slots. Select an owned Joker to sell or move it. Its sale value is half its cost rounded down, with a $1 minimum.</li><li>Reroll replaces the current offers. It starts at $5, rises by $1 each time in that shop and resets next shop. You do not need to spend everything. Next Blind leaves directly.</li></ul>" } },
+        { id: "catalog", label: { zh: "小丑效果", en: "Jokers" }, html: {
+          zh: "<p>小丑牌（🃏）有的逐张奖励计分牌，有的在所有卡牌计分后生效。+Mult 是加倍率，X Mult 是乘倍率。通常先加后乘更高：(2 + 4) × 3 = 18，但 2 × 3 + 4 = 10。</p><p>花色、奇偶与斐波那契奖励只看有效计分牌。黑板看出牌后、补牌前剩下的手牌，空手也满足。巴士遇到有效计分的 J、Q、K 会在本手计分前归零。</p><div data-balatro-help-jokers></div>",
+          en: "<p>Jokers (🃏) either reward individual scoring cards or resolve after all card scoring. +Mult adds to the multiplier. X Mult multiplies it. Adding before multiplying is usually stronger: (2 + 4) × 3 = 18, but 2 × 3 + 4 = 10.</p><p>Suit, parity and Fibonacci bonuses need eligible scoring cards. Blackboard checks the cards left after playing but before refilling, and an empty hand qualifies. Ride the Bus resets before scoring if an eligible Jack, Queen or King scores.</p><div data-balatro-help-jokers></div>" } },
+        { id: "bosses", label: { zh: "Boss 限制", en: "Bosses" }, html: {
+          zh: "<p>同一底注的 Boss 提前公开，但限制只在 Boss 盲注生效。开始前先看它是否影响你的主要花色、手牌数量或出牌资源。</p><p>花色失效不会破坏牌型，只会移除相应卡牌的筹码与逐张触发。灵媒要求恰好打出 5 张，少选不会浪费次数。如果牌库已空、剩余手牌不足 5 张，会直接失败。</p><div data-balatro-help-bosses></div>",
+          en: "<p>The current ante's Boss is revealed in advance, but its restriction applies only during the Boss Blind. Check whether it affects your main suit, hand size or available hands and discards.</p><p>A debuffed suit still forms poker hands but loses its card Chips and per-card triggers. The Psychic requires exactly five played cards. Smaller selections are blocked without spending a hand. If the deck is empty and fewer than five cards remain, the blind ends in defeat.</p><div data-balatro-help-bosses></div>" } },
         { id: "edition", label: { zh: "版本范围", en: "Edition" }, html: {
           zh: "<p>这是规则公开透明的核心闯关版，不是商业游戏的完整复刻。包含红蓝牌组、9 种牌型、24 种小丑、9 种 Boss、8 底注和即时行星升级。所有美术均为代码绘制和通用符号。</p><p>本版不包含跳过盲注与标签、塔罗、幻灵、卡牌增强、蜡封、版本、补充包、优惠券、解锁收藏、多赌注难度或无尽模式。商店固定提供两张小丑和一张立即使用的行星。灵媒阻止不足 5 张的出牌，而不是浪费次数。终局必须确认明细后才能再来一局。</p>",
           en: "<p>This is an explicitly scoped core run, not a complete reproduction of the commercial game. It includes Red and Blue Decks, nine poker hands, 24 Jokers, nine Bosses, eight antes and immediate Planet upgrades. Artwork uses only code and generic symbols.</p><p>This edition omits blind skips and Tags, Tarot, Spectral cards, enhancements, seals, editions, booster packs, Vouchers, collection unlocks, higher stakes and endless mode. Shops always offer two Jokers and one immediately used Planet. The Psychic blocks undersized plays instead of wasting a hand. Confirm the final breakdown before playing again.</p>" } },
@@ -66,8 +74,17 @@
     const help = typeof window.obgCreateHelp === "function" ? window.obgCreateHelp(BALATRO_HELP) : { open() {}, close() {} };
     const explain = typeof window.obgCreateExplain === "function" ? window.obgCreateExplain({
       gameId: "balatro", attribute: "data-balatro-explain", explanations: explanations,
-      button: byId("ExplainBtn"), root: () => panel, bypass: ["#balatroHelpBtn", "#balatroExplainBtn"],
+      button: byId("ExplainBtn"), root: () => panel, bypass: ["#balatroHelpBtn", "#balatroExplainBtn", "#balatroHintBtn", ".obg-hint-dialog"],
     }) : { exit() {}, toggle() {}, refresh() {}, isActive: () => false };
+    const hint = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+      gameId: "balatro", button: byId("HintBtn"), title: "Hint",
+      onOpen: () => { explain.exit(); help.close(); hideTooltip(); },
+      render: (language) => {
+        const advice = window.balatroHintTools.build(view, language, { selected, inFlight });
+        return `<p>${esc(advice.summary)}</p>${advice.items.length ? `<ul>${advice.items.map((entry) => `<li><strong>${esc(entry.title)}</strong><p>${esc(entry.body)}</p></li>`).join("")}</ul>` : ""}`;
+      },
+    }) : { open() {}, close() {}, refresh() {} };
+    const helpTemplates = BALATRO_HELP.sections.map((section) => ({ section, html: { ...section.html } }));
     const can = (type) => Boolean(view?.legal_actions.includes(type) && !inFlight);
     function describe(node, key, entry) {
       explanations[key] = entry;
@@ -103,11 +120,28 @@
       return node;
     }
     function updateCatalog() {
-      const section = BALATRO_HELP.sections.find((entry) => entry.id === "catalog");
+      const patterns = {
+        high_card: ["没有更高牌型，只计最大的一张。", "No higher hand. Only the highest card scores."],
+        pair: ["两张同点数，只计这两张。", "Two cards of one rank. Only the pair scores."],
+        two_pair: ["两组不同点数的对子，计四张。", "Two pairs of different ranks. All four score."],
+        three_kind: ["三张同点数，只计这三张。", "Three cards of one rank. Only those three score."],
+        straight: ["五张连续点数，花色不限。", "Five consecutive ranks in any suits."],
+        flush: ["五张同花色，点数不限。", "Five cards of one suit."],
+        full_house: ["三张同点数，加另一组对子。", "Three of one rank plus a pair of another."],
+        four_kind: ["四张同点数，只计这四张。", "Four cards of one rank. Only those four score."],
+        straight_flush: ["五张连续点数且同花色。", "Five consecutive ranks in the same suit."],
+      };
       for (const language of ["zh", "en"]) {
-        const jokers = Object.values(view.catalog.jokers).map((entry) => `<h4>${esc(entry[language === "zh" ? "zh" : "name"])}</h4><p>${esc(entry[language === "zh" ? "text_zh" : "en"])}</p>`).join("");
-        const bosses = Object.values(view.catalog.bosses).map((entry) => `<h4>${esc(entry[language === "zh" ? "zh" : "name"])}</h4><p>${esc(entry[language === "zh" ? "text_zh" : "en"])}</p>`).join("");
-        section.html[language] = `<h3>${language === "zh" ? "小丑牌（🃏）" : "Jokers (🃏)"}</h3>${jokers}<h3>Boss</h3>${bosses}`;
+        const zh = language === "zh";
+        const pending = `<p>${zh ? "开局后会在这里列出完整效果目录。" : "The full effect reference appears here once a run starts."}</p>`;
+        const effects = (entries) => view ? `<dl class="balatro-help-effects">${Object.values(entries).map((entry) => `<dt>${esc(entry[zh ? "zh" : "name"])}</dt><dd>${esc(entry[zh ? "text_zh" : "en"])}</dd>`).join("")}</dl>` : pending;
+        const hands = view ? `<table class="balatro-help-table"><thead><tr><th>${zh ? "牌型（从低到高）" : "Hand (low to high)"}</th><th>${zh ? "基础筹码 × 倍率" : "Base Chips × Mult"}</th></tr></thead><tbody>${Object.entries(view.catalog.hands).map(([key, entry]) => `<tr><td><strong>${esc(entry[zh ? "zh" : "name"])}</strong><br>${esc(patterns[key][zh ? 0 : 1])}</td><td>${entry.chips} × ${entry.mult}</td></tr>`).join("")}</tbody></table>` : pending;
+        helpTemplates.forEach(({ section, html }) => {
+          section.html[language] = html[language]
+            .replace('<div data-balatro-help-hands></div>', hands)
+            .replace('<div data-balatro-help-jokers></div>', effects(view?.catalog.jokers))
+            .replace('<div data-balatro-help-bosses></div>', effects(view?.catalog.bosses));
+        });
       }
     }
     function updateSelection() {
@@ -121,6 +155,7 @@
       byId("Preview").textContent = selected.length ? `${selected.length} selected · calculating…` : "Select up to 5 cards";
       const sequence = ++previewSequence;
       if (selected.length && can("play")) socket.emit("game:preview", { room_id: activeRoom, request_id: sequence, action: { type: "play", cards: selected } });
+      hint.refresh();
     }
     function renderJokers() {
       const rack = byId("Jokers");
@@ -259,6 +294,7 @@
     }
     function render() {
       if (!view) return;
+      hint.refresh();
       byId("Lobby").classList.add("hidden");
       byId("Table").classList.remove("hidden");
       byId("Ante").textContent = `${view.ante} / 8`;
@@ -300,11 +336,14 @@
         hideTooltip();
         explain.exit();
         help.close();
+        hint.close();
         activeRoom = null;
         view = null;
         return;
       }
       if (activeRoom !== room.room_id || lobby) {
+        hint.close();
+        help.close();
         if (activeRoom !== room.room_id) byId("Deck").value = room.game_config?.deck || "red";
         activeRoom = room.room_id;
         view = null;
@@ -329,7 +368,7 @@
       render();
     }
     function showTooltip(node) {
-      if (!node || explain.isActive()) return;
+      if (!node || explain.isActive() || node.closest("button, summary, select, input")) return;
       const entry = explanations[node.dataset.balatroTip];
       if (!entry) return;
       const tooltip = byId("Tooltip");
@@ -341,8 +380,9 @@
       clearTimeout(tooltipTimer);
       tooltipTimer = setTimeout(hideTooltip, 3000);
     }
-    byId("HelpBtn").addEventListener("click", () => { explain.exit(); hideTooltip(); help.open(); });
-    byId("ExplainBtn").addEventListener("click", () => { hideTooltip(); explain.toggle(); });
+    byId("HelpBtn").addEventListener("click", () => { hint.close(); explain.exit(); hideTooltip(); updateCatalog(); help.open(); });
+    byId("HintBtn").addEventListener("click", () => hint.open());
+    byId("ExplainBtn").addEventListener("click", () => { hint.close(); hideTooltip(); explain.toggle(); });
     byId("PlayBtn").addEventListener("click", () => send({ type: "play", cards: [...selected] }));
     byId("DiscardBtn").addEventListener("click", () => send({ type: "discard", cards: [...selected] }));
     byId("SortRankBtn").addEventListener("click", () => { sort = "rank"; renderHand(); });
@@ -397,7 +437,7 @@
     window.renderBalatroGameState = renderState;
     window.showBalatroHeaderActions = (show) => {
       byId("HeaderActions").style.display = show ? "flex" : "none";
-      if (!show) { byId("ConfigBox").classList.add("hidden"); byId("ConfigBox").setAttribute("aria-hidden", "true"); hideTooltip(); explain.exit(); help.close(); }
+      if (!show) { byId("ConfigBox").classList.add("hidden"); byId("ConfigBox").setAttribute("aria-hidden", "true"); hideTooltip(); explain.exit(); help.close(); hint.close(); }
     };
     if (typeof currentRoomState !== "undefined") syncRoom(currentRoomState);
     if (typeof lastGameStatePayload !== "undefined" && currentRoomState?.game_type === "balatro" && currentRoomState.status !== "lobby") renderState(lastGameStatePayload);

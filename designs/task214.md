@@ -87,3 +87,20 @@
 - 文案按“一眼能懂”重写：局势摘要改为两行短句，理由改为一个短句，去掉“启发式”等内部标签和规则复述，中英文各自自然表达；建议顺序、显示的数据与评估逻辑未改。`tests/harmonies_hints.cjs` 的 11 处文案断言随之更新。
 - 验收：两个脚本 `node --check` 通过；`node tests/harmonies_hints.cjs` 13 项通过；`node tmp/hint_check.cjs harmonies 2` 42 项全部通过（期间一次运行因外部 Google Fonts 请求被中断为 41/42，随后 3 次重跑均 42/42）。`tests/harmonies.browser.cjs` 已按共享弹窗更新选择器但未运行；未运行 Python 测试，未实测实体 iOS/Android 与 Windows 字体。
 - `static/game_assets.js` 中本游戏 scripts / styles / markup 的 `?v=` 由中央任务统一提升。
+
+## 2026-12-15 Help 与 Hint 重做
+
+- 依据当前 `DEV_GUIDE.md` 和 `designs/task40.md` 重写双语 Help。基本规则先用三句话说明胜负、回合和关键取舍，再分为回合、堆叠、地形得分、动物图案、自然之灵、结束、单人七章。操作用有先后顺序的列表说明，堆叠、地形、十种自然之灵和单人太阳改用表格，不再把多个机制挤成一段。保留 A/B 两种水域计分、累计动物分、卡位、锁定、同分、终局屏障及基础盒范围，不增加 DLC。
+- Help 的回合和动物章节加入从本游戏手机版实际界面截取的市场、狐獴卡图，紧接说明解释 Meadow market、Animal trail、金色落点、高度数字和累计得分轨。图片带双语替代文字、响应式宽度和明确尺寸，以两倍像素密度生成，只使用项目原创 UI 与系统 Emoji，不使用商业素材。需要更新图片时，用 `HARMONIES_CAPTURE_HELP=1` 运行浏览器脚本。
+- Hint 入口改为问号左侧的灯泡(💡)，保留英文可访问名称 `Hint`。继续使用共享 `obgCreateHint`，中英文与 Help 共用语言设置，首条标记“优先考虑”。保留最多五条基于当前局面的建议及理由，改正已经不能领卡时仍提示领卡、动物落点与支撑格混淆、把未来可能改变的自然之灵得分说成固定收益等文案。
+- 建议落点不仅报格号，还给出 A 面从左数列再从上数位置、B 面从上数行再从左数位置。板块与动物建议附本人地图的只读示意，金边和数字标出目标，虚线标出动物图案的其他格。首条直接展开，其余落点图按需展开，避免手机上反复显示大图。切语言或收到新状态时保留展开状态，关闭 Hint 不改变背后的摆放选择。
+- 本次修改文件：`static/games/harmonies.js`、`static/games/harmonies_hints.js`、`static/games/harmonies.html`、`static/games/harmonies.css`、`static/assets/harmonies/help-market.png`、`static/assets/harmonies/help-card.png`、`static/game_assets.js`、`static/index.html`、`tests/harmonies.browser.cjs`、`tests/harmonies_hints.cjs`、本文件。资源版本提升为提示脚本 3、主脚本和 CSS 5、模板 4，图片版本 1，同步首页资源清单版本并保留并行任务的版本更新。未修改共享组件、公共样式、后端规则或机器人，未创建分支、提交或部署。
+
+### 2026-12-15 验收记录
+
+- macOS Chrome 无头浏览器使用触摸上下文和两倍像素密度检查 320、390、1024、1440px，另有桌面上下文真实双人交互。逐档人工复核 Help 与 Hint 截图，额外复核窄屏展开落点图、A/B 地图和两种语言。未发现整页横向滚动、文本溢出或控件重叠，Hint / Help / Reconnect 保持同行。标题、语言、Close 与章节标签不跟随正文滚动，窄屏标签分两行，正文独立滚动。截图和测试运行数据位于忽略目录 `tmp/harmonies-help-refresh/`，仅上述两张界面配图加入资源目录。
+- `tests/harmonies.browser.cjs` 通过。覆盖八个 Help 标签、中英文、表头与章节位置固定、表格语义、十种自然之灵、图片解码和替代文字、Hint 灯泡、全部状态、合法落点示意、展开状态保持、滚动、语言共用、Close / Escape、从 Explain 打开、对话框中按键不改变放置预览、建议只读及打开期间状态更新。原有真实两人建房至换手、刷新重连与全员 Next Round，以及单人完整对局、终局确认、Play Again、切换 Cabo 流程全部通过，无页面 JavaScript 异常。
+- `node --test tests/harmonies_hints.cjs`：15 项全部通过，新增用例验证领卡次数用完后的阶段摘要，以及 A/B 两种坐标中列／行内位置。既有合法行动、计分、三枚板块模拟、隐私、只读、双语和性能用例通过。
+- `python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract`：16 项检查完成，无失败，3 项为其他游戏默认 Explain 属性的既有跳过。共享 Hint 契约限定 `harmonies` 的 5 项检查全部通过。相关 JavaScript 的 `node --check`、`node scripts/smoke_load.cjs harmonies`、`git diff --check` 和暂存补丁空白检查通过。
+- 同时运行三组共享契约时，后一次 `tests.test_hint_contract` 在并行修改的 `forest_shuffle` 上有 2 项失败，原因是它已有 Hint 按钮但主脚本尚未声明共享 Hint 组件及配置。本任务未改该游戏，也未放宽测试。自然和弦的专项验收通过，但共享检查并非全绿，不宣称全仓库或全部 DEV_GUIDE 验收已完成。
+- 未实测实体 iOS / Android、Windows 字体与安全区。前端改动未运行后端游戏逻辑或全量测试，也未覆盖其他游戏完整流程，无新增本游戏 UI 例外。

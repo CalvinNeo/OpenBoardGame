@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 
 const base = process.env.ROOM_TEST_URL || 'http://127.0.0.1:8792';
-const output = 'tmp/flower-fields/hints';
+const output = process.env.FLOWER_FIELDS_OUTPUT || 'tmp/flower-fields/help-hint-20261215';
 const fixtures = JSON.parse(execFileSync(process.env.PYTHON || 'python3', ['-c', `
 import copy, json
 from unittest.mock import patch
@@ -136,6 +136,8 @@ const hintClosed = page => page.evaluate(() => window.obgTestHintClosed);
     await page.evaluate(() => socket.emit('room:create', { name: 'Garden host', game_type: 'flower_fields' }));
     await page.waitForFunction(() => roomSessionReady && isGameAssetsLoaded('flower_fields'));
     assert.equal(await page.locator('script[src*="/flower_fields.js"]').count(), 1);
+    assert.equal(await page.locator('#flowerFieldsHintBtn').innerText(), '💡');
+    assert.equal(await page.locator('#flowerFieldsHintBtn').getAttribute('aria-label'), 'Hint');
     assert.deepEqual(await page.locator('script[src*="/flower_fields"]').evaluateAll(nodes => nodes.map(node => new URL(node.src).pathname)), ['/static/games/flower_fields_hints.js', '/static/games/flower_fields.js'], 'Hint helper loads once, before its caller');
     await page.evaluate(() => setRoomControlsCollapsed(true));
     await page.locator('#flowerFieldsHintBtn').click();
@@ -278,9 +280,18 @@ const hintClosed = page => page.evaluate(() => window.obgTestHintClosed);
         assert.match(await page.locator('.flower-fields-hint-available').innerText(), language === 'zh' ? /当前可做/ : /Available/);
         assert.equal(await recommendations.first().locator('.flower-fields-hint-rank').innerText(), '1');
         assert.ok((await recommendations.first().locator('p').first().innerText()).length > 5, 'Provides a short reason');
+        assert.equal(await recommendations.locator('details:not([open])').count(), await recommendations.count(), 'Detailed steps start collapsed');
         await page.locator('dialog.obg-hint-dialog .obg-help-body').evaluate(node => { node.scrollTop = 0; });
         await layout(page, `hint-${language}-${width}`);
         await page.locator('dialog.obg-hint-dialog').screenshot({ path: `${output}/hint-${language}-${width}.png` });
+        await recommendations.first().locator('summary').click();
+        assert.ok(await recommendations.first().locator('details[open] p').isVisible());
+        await layout(page, `hint-steps-${language}-${width}`);
+        const expandedText = await recommendations.first().locator('details').innerText();
+        await page.evaluate(() => renderFlowerFieldsGameState(lastGameStatePayload));
+        assert.equal(await recommendations.first().locator('details[open]').count(), 1, 'Live refresh preserves expanded steps');
+        assert.equal(await recommendations.first().locator('details').innerText(), expandedText);
+        await recommendations.first().locator('summary').click();
       }
       const hintHead = await page.locator('.obg-hint-dialog .obg-help-head').boundingBox();
       await page.locator('dialog.obg-hint-dialog .obg-help-body').evaluate(node => { node.scrollTop = node.scrollHeight; });
@@ -301,6 +312,38 @@ const hintClosed = page => page.evaluate(() => window.obgTestHintClosed);
         for (const tab of await page.locator('[data-obg-help-game="flower_fields"] [data-obg-help-tab]').all()) {
           await tab.click();
           await layout(page, `help-${lang}-${width}`);
+          const section = await tab.getAttribute('data-obg-help-tab');
+          const body = help.locator('.obg-help-body');
+          if (section === 'actions') {
+            await body.locator('.flower-fields-help-visual summary').click();
+            const example = body.locator('.flower-fields-help-visual img');
+            await example.evaluate(node => node.decode());
+            assert.ok(await example.evaluate(node => node.naturalWidth > 0));
+            await body.locator('.flower-fields-help-visual').scrollIntoViewIfNeeded();
+            await layout(page, `help-collect-${lang}-${width}`);
+            await help.screenshot({ path: `${output}/help-collect-${lang}-${width}.png` });
+            await body.locator('.flower-fields-help-visual summary').click();
+          }
+          if (section === 'bees') {
+            assert.equal(await body.locator('table tbody tr').count(), 3, 'Bee costs have their own complete section');
+            assert.match(await body.innerText(), /Skip/);
+            assert.match(await body.innerText(), /Pollinate/);
+            assert.match(await body.innerText(), lang === 'zh' ? /季末补蜂/ : /Season income/);
+            const fixedHead = await help.locator('.obg-help-head').boundingBox();
+            const fixedTabs = await help.locator('.obg-help-tabs').boundingBox();
+            await body.evaluate(node => { node.scrollTop = node.scrollHeight; });
+            assert.equal((await help.locator('.obg-help-head').boundingBox()).y, fixedHead.y, 'Bee rules scroll below the heading');
+            assert.equal((await help.locator('.obg-help-tabs').boundingBox()).y, fixedTabs.y, 'Bee rules scroll below the tabs');
+          }
+          if (section === 'score') {
+            assert.equal(await body.locator('table tbody tr').count(), 3);
+            assert.match(await body.innerText(), /5.*1.*5/);
+            assert.match(await body.innerText(), lang === 'zh' ? /不是 11/ : /not 11/);
+          }
+          if (['__basic', 'actions', 'bees', 'score', 'solo'].includes(section)) {
+            await body.evaluate(node => { node.scrollTop = 0; });
+            await help.screenshot({ path: `${output}/help-${section}-${lang}-${width}.png` });
+          }
         }
       }
       await help.locator('[data-obg-help-tab="edition"]').click();
@@ -321,7 +364,11 @@ const hintClosed = page => page.evaluate(() => window.obgTestHintClosed);
       if (kind) assert.equal(await page.locator('[data-flower-fields-hint-kind]').first().getAttribute('data-flower-fields-hint-kind'), kind, state);
       if (state === 'confirmed') assert.equal(await page.locator('[data-flower-fields-hint-kind]').nth(1).getAttribute('data-flower-fields-hint-kind'), 'waiting');
       if (state === 'final_review') assert.equal(await page.locator('[data-flower-fields-hint-kind]').nth(1).getAttribute('data-flower-fields-hint-kind'), 'confirm_end');
-      if (state === 'game_over') assert.match(await page.locator('dialog.obg-hint-dialog .obg-help-body').innerText(), /Play Again/);
+      if (state === 'game_over') {
+        const playAgain = page.locator('[data-flower-fields-hint-kind="play_again"]');
+        await playAgain.locator('summary').click();
+        assert.match(await playAgain.locator('details[open]').innerText(), /Play Again/);
+      }
       await layout(page, `hint-state-${state}`);
       await page.locator('dialog.obg-hint-dialog .obg-help-close').click();
     }

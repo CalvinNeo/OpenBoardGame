@@ -201,8 +201,11 @@
     result.status = "playing";
     result.summary = view.turn.hand.length
       ? text(`手里还有 ${view.turn.hand.length} 枚板块要放。`, `You still have ${view.turn.hand.length} token${view.turn.hand.length === 1 ? "" : "s"} to place.`)
-      : view.turn.tokens_taken ? text("板块已放完，可以领卡或结束回合。", "All tokens are placed. Take a card or end your turn.")
-        : text("先取一组三枚板块。", "Take one group of three tokens.");
+        + (allowed.has("place_animal") ? text("也可以先安置已经符合图案的动物。", " You can also settle animals whose patterns already match.") : "")
+      : view.turn.tokens_taken ? (allowed.has("take_card")
+        ? text("三枚板块已放完，还可以领一张动物卡，或准备结束回合。", "All three tokens are placed. You may still take one Animal card, or finish your turn.")
+        : text("三枚板块已放完。先看看下面还有没有值得做的事，再结束回合。", "All three tokens are placed. Check the remaining options below before ending your turn."))
+        : text("这回合还需要取一整组三枚板块，先比较下面哪一组更合适。", "You still need to take one group of three tokens. Compare the groups suggested below.");
     const context = { side: view.config.side, coordinates: view.coordinates, neighbors: view.neighbors, cards: view.catalog.cards,
       owned: player.cards, active: player.cards.filter(owned => owned.placed < (view.catalog.cards[owned.id].spirit ? 1 : view.catalog.cards[owned.id].scores.length)),
       ending: Boolean(view.end_trigger), lookup: new Map(view.coordinates.map((coordinate, cell) => [coordinate.join(","), cell])), patterns: new Map() };
@@ -212,8 +215,8 @@
     const position = cell => {
       const column = view.coordinates[cell][0];
       const offset = view.coordinates.slice(0, cell + 1).filter(coordinate => coordinate[0] === column).length;
-      return context.side === "A" ? text(`第 ${cell + 1} 格 · 第 ${column + 1} 列`, `space ${cell + 1} · column ${column + 1}`)
-        : text(`第 ${cell + 1} 格 · 第 ${column + 1} 行`, `space ${cell + 1} · row ${column + 1}`);
+      return context.side === "A" ? text(`第 ${cell + 1} 格（左起第 ${column + 1} 列，上起第 ${offset} 格）`, `space ${cell + 1} (column ${column + 1} from left, position ${offset} from top)`)
+        : text(`第 ${cell + 1} 格（上起第 ${column + 1} 行，左起第 ${offset} 格）`, `space ${cell + 1} (row ${column + 1} from top, position ${offset} from left)`);
     };
     const category = { trees: text("树木", "trees"), mountains: text("山峰", "mountains"), fields: text("田野", "fields"), buildings: text("建筑", "buildings"), water: context.side === "A" ? text("河流", "river") : text("岛屿", "islands"), spirits: text("已激活自然之灵", "activated Spirits") };
     const candidates = [];
@@ -227,7 +230,7 @@
         const analysis = habitat(board, card, context);
         const bonus = spiritPoints(board.map(profile), card, context.neighbors);
         add(bonus + 8 / (1 + analysis.missing), text("选择 ", "Choose ") + name(card), { type: "choose_spirit", card: cardId }, [
-          text(`还差 ${analysis.missing} 枚板块才能激活，现在激活约加 ${bonus} 分。`, `It needs ${analysis.missing} more token${analysis.missing === 1 ? "" : "s"} to activate and would add about ${bonus} points.`),
+          text(`图案至少还差 ${analysis.missing} 枚板块。激活后，按现在的地图可额外得 ${bonus} 分，最终得分还会随地图改变。`, `It needs at least ${analysis.missing} more token${analysis.missing === 1 ? "" : "s"} to activate. On your current landscape its bonus would be ${bonus} points, changing as you build.`),
           language === "en" ? card.en : card.text_zh,
         ]);
       }
@@ -243,9 +246,9 @@
           const blocksHand = view.turn.hand.some(token => canPlace(board, token, move.cell));
           add(gain + 2 + (completes ? 2 : 0) - (blocksHand ? 1.5 : 0), text("安置 ", "Settle ") + name(card) + text("：", ": ") + position(move.cell),
             { type: "place_animal", card: owned.id, cell: move.cell, rotation: move.rotation }, [
-              card.spirit ? text(`图案已经满足，激活约加 ${gain} 分。`, `The habitat matches, so activating adds about ${gain} points.`)
+              card.spirit ? text(`图案已经满足，激活后按现在的地图加 ${gain} 分，之后随地图变化。`, `The habitat matches. Activating adds ${gain} points on the current landscape, changing as you build.`)
                 : text(`图案已经满足，这次得 ${gain} 分。`, `The habitat matches, so this scores ${gain} points.`),
-              completes ? text("这张卡完成，空出一个卡位。", "This completes the card and frees a card slot.") : text(`共有 ${new Set(legal.map(candidate => candidate.cell)).size} 个落点，其他动物也能共用这些格子。`, `There are ${new Set(legal.map(candidate => candidate.cell)).size} legal spots, and other animals can share these spaces.`),
+              completes ? text("这张卡完成，空出一个卡位。", "This completes the card and frees a card slot.") : text(`共有 ${new Set(legal.map(candidate => candidate.cell)).size} 个可用落点。配套地形仍可给其他动物使用，但新动物不能占同一个落点。`, `There are ${new Set(legal.map(candidate => candidate.cell)).size} legal spots. Other animals may reuse the supporting terrain, but not the same cube space.`),
               blocksHand ? text("这格会被锁住，手里的板块就叠不上去了。", "This locks the space, so your remaining tokens cannot go here.") : text("这格以后不能再叠板块。", "This space can never take another token."),
             ]);
         }
@@ -255,7 +258,8 @@
           add(move.value + 0.5, text("放置 ", "Place ") + tokenName(move.token) + text("：", ": ") + position(move.cell), { type: "place_token", token: move.token, cell: move.cell }, [
             pointsText(move.score) + (move.changes.length ? text("，涉及：", ", affecting ") + move.changes.map(key => category[key]).join(" · ") : ""),
             move.improved.length ? text("更接近：", "Gets closer to: ") + move.improved.map(analysis => name(context.cards[analysis.id]) + (analysis.missing === 0 ? text("（放下后可安置）", " (ready afterwards)") : text(`（还差 ${analysis.missing} 枚）`, ` (${analysis.missing} more needed)`))).join(" · ")
-              : text("地形和空间都照顾到了。", "Good for both terrain and space."),
+              : board[move.cell].stack.length ? text("在已有格子上加高，保留空格给其他板块。", "Build on an occupied space and save empty spaces for other tokens.")
+                : text(`这会占用一个空格，放下后还剩 ${player.empty - 1} 个。`, `This uses one empty space, leaving ${player.empty - 1}.`),
             ...(move.triggersEnd ? [text("这会只剩两个空格，触发最后一轮。", "This leaves two empty spaces and triggers the final round.")] : []),
           ]);
         }
@@ -280,7 +284,7 @@
           add(after.value - before.value - (plan.some(move => move.triggersEnd) ? 1.5 : 0), text(`取第 ${slot + 1} 组：`, `Take group ${slot + 1}: `) + tokens.map(tokenName).join(" · "), { type: "take_tokens", slot }, [
             text("按一种可行的摆法，", "In one workable order, ") + pointsText(after.score.total - before.score.total) + text("。", "."),
             improved.length ? text("同时推进：", "Also advances: ") + improved.map(analysis => name(context.cards[analysis.id])).join(" · ") : text("这一组对地形和以后的堆叠都有帮助。", "This group helps terrain and later stacking."),
-            text("参考次序：", "Example order: ") + plan.map(move => `${tokenName(move.token)} → ${position(move.cell)}`).join(" → "),
+            text("试摆顺序：", "Example order: ") + plan.map((move, index) => `${index + 1}. ${tokenName(move.token)} → ${position(move.cell)}`).join("\n"),
           ]);
         });
       }
@@ -307,7 +311,7 @@
       }
       if (allowed.has("end_turn")) add(0, text("结束回合，补充市场", "End the turn and refill the market"), { type: "end_turn" }, [
         text("板块已经放完。", "All three tokens are placed."),
-        allowed.has("place_animal") ? text("上面能得分的动物先放掉，后放的板块可能破坏图案。", "Settle the animals above first; later tokens can break their pattern.") : text("现在没有能放的动物，不必硬领一张卡。", "No animal fits right now, so you need not take a card."),
+        allowed.has("place_animal") ? text("结束前还可以安置符合图案的动物，先比较上面的得分建议。", "You can still settle matching animals before ending. Compare their points above first.") : text("现在没有能放的动物，不必硬领一张卡。", "No animal fits right now, so you need not take a card."),
       ]);
     }
     const seen = new Set();

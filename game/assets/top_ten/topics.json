@@ -1,0 +1,1212 @@
+{
+  "cards": [
+    {
+      "id": "c01",
+      "topics": [
+        {
+          "id": "c01a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在汤圆里放了什么“创新馅料”？",
+            "en": "What creative filling did you put inside the sweet rice dumpling?"
+          },
+          "low": {
+            "zh": "最难下咽",
+            "en": "Least edible"
+          },
+          "high": {
+            "zh": "最多人想吃",
+            "en": "Most appetizing"
+          }
+        },
+        {
+          "id": "c01b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你被困在无人岛上，希望谁陪在你身边？",
+            "en": "You are stuck on a desert island. Who do you want beside you?"
+          },
+          "low": {
+            "zh": "最帮不上忙",
+            "en": "Least helpful"
+          },
+          "high": {
+            "zh": "最有用",
+            "en": "Most useful"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c02",
+      "topics": [
+        {
+          "id": "c02a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在朋友家的冰箱里发现了什么？",
+            "en": "What did you find in your friend's fridge?"
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most ordinary"
+          },
+          "high": {
+            "zh": "最让人震惊",
+            "en": "Most shocking"
+          }
+        },
+        {
+          "id": "c02b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你养了十年的狗突然开口说话，它第一句会说什么？",
+            "en": "Your dog of ten years suddenly speaks. What is its first sentence?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最离谱",
+            "en": "Most outrageous"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c03",
+      "topics": [
+        {
+          "id": "c03a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "用一句话解释你今天为什么迟到。",
+            "en": "Explain in one sentence why you are late today."
+          },
+          "low": {
+            "zh": "最敷衍",
+            "en": "Most half-hearted"
+          },
+          "high": {
+            "zh": "最诚恳",
+            "en": "Most sincere"
+          }
+        },
+        {
+          "id": "c03b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你向老板提出加薪，你会说什么？",
+            "en": "You ask your boss for a raise. What do you say?"
+          },
+          "low": {
+            "zh": "最没底气",
+            "en": "Least confident"
+          },
+          "high": {
+            "zh": "最无法拒绝",
+            "en": "Impossible to refuse"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c04",
+      "topics": [
+        {
+          "id": "c04a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "给我安排这周五晚上的活动。",
+            "en": "Plan my Friday night for me."
+          },
+          "low": {
+            "zh": "我最不期待",
+            "en": "I would dread it"
+          },
+          "high": {
+            "zh": "我最期待",
+            "en": "I cannot wait"
+          }
+        },
+        {
+          "id": "c04b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你必须在哪个国家度过余生？",
+            "en": "In which country would you have to spend the rest of your life?"
+          },
+          "low": {
+            "zh": "最糟糕",
+            "en": "Worst choice"
+          },
+          "high": {
+            "zh": "最棒",
+            "en": "Best choice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c05",
+      "topics": [
+        {
+          "id": "c05a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "你打开我的手机，第一条搜索记录是什么？",
+            "en": "You open my phone. What is the first search in the history?"
+          },
+          "low": {
+            "zh": "最合理",
+            "en": "Most sensible"
+          },
+          "high": {
+            "zh": "最出人意料",
+            "en": "Most unexpected"
+          }
+        },
+        {
+          "id": "c05b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你会给年轻时的自己什么建议？",
+            "en": "What advice would you give your younger self?"
+          },
+          "low": {
+            "zh": "最没用",
+            "en": "Least useful"
+          },
+          "high": {
+            "zh": "最有用",
+            "en": "Most useful"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "topics": [
+        {
+          "id": "c06a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你设计一款新口味薯片，是什么味道？",
+            "en": "You invent a new potato chip flavour. What is it?"
+          },
+          "low": {
+            "zh": "最不想买",
+            "en": "Nobody would buy it"
+          },
+          "high": {
+            "zh": "一定会买",
+            "en": "Everyone would buy it"
+          }
+        },
+        {
+          "id": "c06b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在电梯里和陌生人聊什么？",
+            "en": "What do you talk about with a stranger in the lift?"
+          },
+          "low": {
+            "zh": "最尴尬",
+            "en": "Most awkward"
+          },
+          "high": {
+            "zh": "最有趣",
+            "en": "Most fun"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c07",
+      "topics": [
+        {
+          "id": "c07a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你给家里的猫起什么名字？",
+            "en": "What do you name the family cat?"
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most ordinary"
+          },
+          "high": {
+            "zh": "最有创意",
+            "en": "Most creative"
+          }
+        },
+        {
+          "id": "c07b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在荒岛上捡到一个行李箱，里面装的是什么？",
+            "en": "You find a suitcase on a desert island. What is inside?"
+          },
+          "low": {
+            "zh": "最没用",
+            "en": "Least useful"
+          },
+          "high": {
+            "zh": "最救命",
+            "en": "Lifesaving"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c08",
+      "topics": [
+        {
+          "id": "c08a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "用一句话安慰刚分手的朋友。",
+            "en": "Comfort a friend who just broke up, in one sentence."
+          },
+          "low": {
+            "zh": "最冷血",
+            "en": "Most heartless"
+          },
+          "high": {
+            "zh": "最暖心",
+            "en": "Most comforting"
+          }
+        },
+        {
+          "id": "c08b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你变成了超级英雄，超能力是什么？",
+            "en": "You become a superhero. What is your power?"
+          },
+          "low": {
+            "zh": "最弱",
+            "en": "Weakest"
+          },
+          "high": {
+            "zh": "最强",
+            "en": "Strongest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c09",
+      "topics": [
+        {
+          "id": "c09a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在餐厅点了“主厨推荐”，端上来的是什么？",
+            "en": "You order the chef's special. What arrives on the plate?"
+          },
+          "low": {
+            "zh": "最倒胃口",
+            "en": "Least appetizing"
+          },
+          "high": {
+            "zh": "最惊喜",
+            "en": "Most delightful"
+          }
+        },
+        {
+          "id": "c09b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你写了一本书，书名是什么？",
+            "en": "You write a book. What is its title?"
+          },
+          "low": {
+            "zh": "最没人想看",
+            "en": "Nobody would read it"
+          },
+          "high": {
+            "zh": "最畅销",
+            "en": "Best-selling"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "topics": [
+        {
+          "id": "c10a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你给一千年后的人类留一句话。",
+            "en": "Leave one sentence for humanity a thousand years from now."
+          },
+          "low": {
+            "zh": "最没意义",
+            "en": "Most pointless"
+          },
+          "high": {
+            "zh": "最有价值",
+            "en": "Most valuable"
+          }
+        },
+        {
+          "id": "c10b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你参加歌唱比赛，选什么歌？",
+            "en": "You enter a singing contest. Which song do you pick?"
+          },
+          "low": {
+            "zh": "最容易冷场",
+            "en": "Kills the room"
+          },
+          "high": {
+            "zh": "全场沸腾",
+            "en": "Brings the house down"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "topics": [
+        {
+          "id": "c11a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你的墓志铭上会写什么？",
+            "en": "What goes on your tombstone?"
+          },
+          "low": {
+            "zh": "最敷衍",
+            "en": "Most careless"
+          },
+          "high": {
+            "zh": "最精彩",
+            "en": "Most memorable"
+          }
+        },
+        {
+          "id": "c11b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你捡到一个魔法物品，它能做什么？",
+            "en": "You find a magic object. What can it do?"
+          },
+          "low": {
+            "zh": "最鸡肋",
+            "en": "Mostly useless"
+          },
+          "high": {
+            "zh": "最厉害",
+            "en": "Incredibly powerful"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "topics": [
+        {
+          "id": "c12a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "给我的生日派对选一个主题。",
+            "en": "Pick a theme for my birthday party."
+          },
+          "low": {
+            "zh": "最敷衍",
+            "en": "Least effort"
+          },
+          "high": {
+            "zh": "最用心",
+            "en": "Most thoughtful"
+          }
+        },
+        {
+          "id": "c12b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你去火星的第一天会做什么？",
+            "en": "What do you do on your first day on Mars?"
+          },
+          "low": {
+            "zh": "最保守",
+            "en": "Most cautious"
+          },
+          "high": {
+            "zh": "最大胆",
+            "en": "Boldest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "topics": [
+        {
+          "id": "c13a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "给我挑一件生日礼物。",
+            "en": "Pick a birthday present for me."
+          },
+          "low": {
+            "zh": "最不走心",
+            "en": "Least thoughtful"
+          },
+          "high": {
+            "zh": "最用心",
+            "en": "Most thoughtful"
+          }
+        },
+        {
+          "id": "c13b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "模仿我的一个口头禅。",
+            "en": "Imitate one of my catchphrases."
+          },
+          "low": {
+            "zh": "完全不像",
+            "en": "Not like me at all"
+          },
+          "high": {
+            "zh": "一模一样",
+            "en": "Exactly like me"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "topics": [
+        {
+          "id": "c14a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "描述一下我老了以后的样子。",
+            "en": "Describe what I will be like when I am old."
+          },
+          "low": {
+            "zh": "最惨",
+            "en": "Bleakest"
+          },
+          "high": {
+            "zh": "最潇洒",
+            "en": "Most fabulous"
+          }
+        },
+        {
+          "id": "c14b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "给我起一个外号。",
+            "en": "Give me a nickname."
+          },
+          "low": {
+            "zh": "最难听",
+            "en": "Meanest"
+          },
+          "high": {
+            "zh": "最好听",
+            "en": "Kindest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c15",
+      "topics": [
+        {
+          "id": "c15a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "用什么理由拒绝我的约会邀请？",
+            "en": "What reason do you give to turn down my invitation?"
+          },
+          "low": {
+            "zh": "最委婉",
+            "en": "Gentlest"
+          },
+          "high": {
+            "zh": "最直接",
+            "en": "Most blunt"
+          }
+        },
+        {
+          "id": "c15b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "在我的毕业纪念册上写什么？",
+            "en": "What do you write in my yearbook?"
+          },
+          "low": {
+            "zh": "最客套",
+            "en": "Most generic"
+          },
+          "high": {
+            "zh": "最真诚",
+            "en": "Most heartfelt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c16",
+      "topics": [
+        {
+          "id": "c16a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "把我介绍给父母时，你会怎么形容我？",
+            "en": "How do you describe me to your parents?"
+          },
+          "low": {
+            "zh": "最离谱",
+            "en": "Most outrageous"
+          },
+          "high": {
+            "zh": "最靠谱",
+            "en": "Most dependable"
+          }
+        },
+        {
+          "id": "c16b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "你最想和我一起完成的一件事是什么？",
+            "en": "What is the one thing you most want to do with me?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最疯狂",
+            "en": "Wildest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c17",
+      "topics": [
+        {
+          "id": "c17a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "在我的婚礼上致一段词。",
+            "en": "Give a speech at my wedding."
+          },
+          "low": {
+            "zh": "最敷衍",
+            "en": "Most careless"
+          },
+          "high": {
+            "zh": "最感人",
+            "en": "Most touching"
+          }
+        },
+        {
+          "id": "c17b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "你觉得我最像哪种动物？",
+            "en": "Which animal do I remind you of?"
+          },
+          "low": {
+            "zh": "最不讨喜",
+            "en": "Least charming"
+          },
+          "high": {
+            "zh": "最讨喜",
+            "en": "Most charming"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c18",
+      "topics": [
+        {
+          "id": "c18a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "送我的乔迁礼物是什么？",
+            "en": "What housewarming gift do you bring me?"
+          },
+          "low": {
+            "zh": "最占地方",
+            "en": "Takes the most space"
+          },
+          "high": {
+            "zh": "最实用",
+            "en": "Most useful"
+          }
+        },
+        {
+          "id": "c18b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "用四个字形容我。",
+            "en": "Describe me in four characters."
+          },
+          "low": {
+            "zh": "最扎心",
+            "en": "Most stinging"
+          },
+          "high": {
+            "zh": "最受用",
+            "en": "Most flattering"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c19",
+      "topics": [
+        {
+          "id": "c19a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "替我安排一次相亲，对方第一句说什么？",
+            "en": "Set me up on a date. What is the first line?"
+          },
+          "low": {
+            "zh": "最劝退",
+            "en": "Biggest turn-off"
+          },
+          "high": {
+            "zh": "最吸引人",
+            "en": "Most charming"
+          }
+        },
+        {
+          "id": "c19b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "向陌生人介绍我们这群朋友。",
+            "en": "Introduce this group of friends to a stranger."
+          },
+          "low": {
+            "zh": "最离谱",
+            "en": "Most outrageous"
+          },
+          "high": {
+            "zh": "最让人想加入",
+            "en": "Most inviting"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c20",
+      "topics": [
+        {
+          "id": "c20a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你发明了一道黑暗料理，是什么？",
+            "en": "You invent a questionable dish. What is it?"
+          },
+          "low": {
+            "zh": "最难吃",
+            "en": "Worst tasting"
+          },
+          "high": {
+            "zh": "最想尝",
+            "en": "Most tempting"
+          }
+        },
+        {
+          "id": "c20b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在深夜电台点一首歌送给谁？",
+            "en": "You request a song on a late-night radio show. Who is it for?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最浪漫",
+            "en": "Most romantic"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c21",
+      "topics": [
+        {
+          "id": "c21a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你给外星人解释什么是人类，第一句说什么？",
+            "en": "Explain humans to an alien. What is your first sentence?"
+          },
+          "low": {
+            "zh": "最离谱",
+            "en": "Most misleading"
+          },
+          "high": {
+            "zh": "最准确",
+            "en": "Most accurate"
+          }
+        },
+        {
+          "id": "c21b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你穿越到古代，靠什么技能谋生？",
+            "en": "You travel back in time. Which skill earns your living?"
+          },
+          "low": {
+            "zh": "最没用",
+            "en": "Least useful"
+          },
+          "high": {
+            "zh": "活得最好",
+            "en": "You would thrive"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c22",
+      "topics": [
+        {
+          "id": "c22a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你中了五百万，第一件事做什么？",
+            "en": "You win five million. What do you do first?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最疯狂",
+            "en": "Wildest"
+          }
+        },
+        {
+          "id": "c22b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在雨夜捡到一只会说话的青蛙，它说了什么？",
+            "en": "On a rainy night you meet a talking frog. What does it say?"
+          },
+          "low": {
+            "zh": "最扫兴",
+            "en": "Most disappointing"
+          },
+          "high": {
+            "zh": "最劲爆",
+            "en": "Most dramatic"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c23",
+      "topics": [
+        {
+          "id": "c23a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你设计一座鬼屋，最吓人的东西是什么？",
+            "en": "You design a haunted house. What is the scariest thing in it?"
+          },
+          "low": {
+            "zh": "最不吓人",
+            "en": "Not scary at all"
+          },
+          "high": {
+            "zh": "吓到腿软",
+            "en": "Terrifying"
+          }
+        },
+        {
+          "id": "c23b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你给小学生讲一堂课，讲什么？",
+            "en": "You teach a primary school class. What is the lesson?"
+          },
+          "low": {
+            "zh": "最催眠",
+            "en": "Most sleep-inducing"
+          },
+          "high": {
+            "zh": "最有趣",
+            "en": "Most fun"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c24",
+      "topics": [
+        {
+          "id": "c24a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "用一个比喻形容你今天的心情。",
+            "en": "Describe your mood today with a metaphor."
+          },
+          "low": {
+            "zh": "最平淡",
+            "en": "Flattest"
+          },
+          "high": {
+            "zh": "最戏剧化",
+            "en": "Most dramatic"
+          }
+        },
+        {
+          "id": "c24b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你写了一则招聘启事，招的是什么职位？",
+            "en": "You write a job advert. What is the role?"
+          },
+          "low": {
+            "zh": "最没人投",
+            "en": "Nobody would apply"
+          },
+          "high": {
+            "zh": "挤破头",
+            "en": "Everyone would apply"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c25",
+      "topics": [
+        {
+          "id": "c25a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在海边捡到一个漂流瓶，里面的信写了什么？",
+            "en": "You find a message in a bottle. What does it say?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最惊人",
+            "en": "Most astonishing"
+          }
+        },
+        {
+          "id": "c25b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你带哪三样东西去参加荒岛求生？",
+            "en": "Which three things do you take to a desert island?"
+          },
+          "low": {
+            "zh": "最没用",
+            "en": "Least useful"
+          },
+          "high": {
+            "zh": "最有用",
+            "en": "Most useful"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c26",
+      "topics": [
+        {
+          "id": "c26a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "往我的旅行箱里塞一样东西，猜猜我会需要什么。",
+            "en": "Pack one thing in my suitcase that you think I will need."
+          },
+          "low": {
+            "zh": "最多余",
+            "en": "Most unnecessary"
+          },
+          "high": {
+            "zh": "最贴心",
+            "en": "Most thoughtful"
+          }
+        },
+        {
+          "id": "c26b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "向我的老板推荐我，你会怎么说？",
+            "en": "How do you recommend me to my boss?"
+          },
+          "low": {
+            "zh": "最敷衍",
+            "en": "Least convincing"
+          },
+          "high": {
+            "zh": "最有说服力",
+            "en": "Most persuasive"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c27",
+      "topics": [
+        {
+          "id": "c27a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "写一首关于我的诗，第一句是什么？",
+            "en": "Write a poem about me. What is the first line?"
+          },
+          "low": {
+            "zh": "最敷衍",
+            "en": "Most careless"
+          },
+          "high": {
+            "zh": "最深情",
+            "en": "Most heartfelt"
+          }
+        },
+        {
+          "id": "c27b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "替我拒绝一个不想去的饭局。",
+            "en": "Decline a dinner invitation on my behalf."
+          },
+          "low": {
+            "zh": "最生硬",
+            "en": "Most abrupt"
+          },
+          "high": {
+            "zh": "最圆滑",
+            "en": "Most graceful"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c28",
+      "topics": [
+        {
+          "id": "c28a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "你觉得我最不擅长什么？",
+            "en": "What am I worst at, in your opinion?"
+          },
+          "low": {
+            "zh": "无关痛痒",
+            "en": "Harmless"
+          },
+          "high": {
+            "zh": "一针见血",
+            "en": "Dead on"
+          }
+        },
+        {
+          "id": "c28b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "在我的生日蛋糕上写一句什么话？",
+            "en": "What goes on my birthday cake?"
+          },
+          "low": {
+            "zh": "最敷衍",
+            "en": "Least effort"
+          },
+          "high": {
+            "zh": "最有创意",
+            "en": "Most creative"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c29",
+      "topics": [
+        {
+          "id": "c29a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "给我颁一个奖，奖名叫什么？",
+            "en": "Give me an award. What is it called?"
+          },
+          "low": {
+            "zh": "最敷衍",
+            "en": "Least effort"
+          },
+          "high": {
+            "zh": "最贴切",
+            "en": "Most fitting"
+          }
+        },
+        {
+          "id": "c29b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "你觉得十年后的我会在做什么？",
+            "en": "What will I be doing in ten years?"
+          },
+          "low": {
+            "zh": "最无趣",
+            "en": "Most dull"
+          },
+          "high": {
+            "zh": "最精彩",
+            "en": "Most exciting"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c30",
+      "topics": [
+        {
+          "id": "c30a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "在最后一班地铁上遇到我，我们会聊什么？",
+            "en": "We meet on the last train. What do we talk about?"
+          },
+          "low": {
+            "zh": "最尴尬",
+            "en": "Most awkward"
+          },
+          "high": {
+            "zh": "最投缘",
+            "en": "We click instantly"
+          }
+        },
+        {
+          "id": "c30b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "替我写一句辞职信里的理由。",
+            "en": "Write my resignation letter in one line."
+          },
+          "low": {
+            "zh": "最假",
+            "en": "Least believable"
+          },
+          "high": {
+            "zh": "最真实",
+            "en": "Most honest"
+          }
+        }
+      ]
+    }
+  ],
+  "bot_answers": [
+    {
+      "zh": "一只戴着墨镜的章鱼",
+      "en": "An octopus wearing sunglasses"
+    },
+    {
+      "zh": "把闹钟吃掉然后继续睡",
+      "en": "Eat the alarm clock and keep sleeping"
+    },
+    {
+      "zh": "三只猫和一个西瓜",
+      "en": "Three cats and a watermelon"
+    },
+    {
+      "zh": "穿着西装去种地",
+      "en": "Go farming in a suit"
+    },
+    {
+      "zh": "在月亮上开一家面馆",
+      "en": "Open a noodle shop on the moon"
+    },
+    {
+      "zh": "假装自己是一台路由器",
+      "en": "Pretend to be a Wi-Fi router"
+    },
+    {
+      "zh": "把冰箱里所有东西煮成一锅",
+      "en": "Boil everything in the fridge in one pot"
+    },
+    {
+      "zh": "给鸽子让座",
+      "en": "Give up your seat for a pigeon"
+    },
+    {
+      "zh": "用橡皮擦当肥皂",
+      "en": "Use an eraser as soap"
+    },
+    {
+      "zh": "对着镜子练习获奖感言",
+      "en": "Practise an award speech in the mirror"
+    },
+    {
+      "zh": "把老板的椅子换成摇椅",
+      "en": "Swap the boss's chair for a rocking chair"
+    },
+    {
+      "zh": "在电梯里办一场音乐会",
+      "en": "Hold a concert in the lift"
+    },
+    {
+      "zh": "带着仙人掌去健身房",
+      "en": "Bring a cactus to the gym"
+    },
+    {
+      "zh": "把雨伞当降落伞",
+      "en": "Use an umbrella as a parachute"
+    },
+    {
+      "zh": "教金鱼说绕口令",
+      "en": "Teach a goldfish a tongue twister"
+    },
+    {
+      "zh": "把作业折成纸飞机",
+      "en": "Fold the homework into a paper plane"
+    },
+    {
+      "zh": "和扫地机器人称兄道弟",
+      "en": "Befriend the robot vacuum"
+    },
+    {
+      "zh": "把周末换成星期八",
+      "en": "Trade the weekend for a day eight"
+    },
+    {
+      "zh": "用袜子装热可可",
+      "en": "Serve hot cocoa in a sock"
+    },
+    {
+      "zh": "给路灯讲睡前故事",
+      "en": "Tell a bedtime story to a street lamp"
+    },
+    {
+      "zh": "在超市里迷路了",
+      "en": "Get lost in the supermarket"
+    },
+    {
+      "zh": "把闹钟定在去年的今天",
+      "en": "Set the alarm for this day last year"
+    },
+    {
+      "zh": "和一只企鹅合租",
+      "en": "Share a flat with a penguin"
+    },
+    {
+      "zh": "让雨停三分钟",
+      "en": "Stop the rain for three minutes"
+    }
+  ]
+}

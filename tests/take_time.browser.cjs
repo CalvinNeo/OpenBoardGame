@@ -9,8 +9,9 @@ async function checkLayout(page, label) {
   const bounds = await page.evaluate(() => {
     const reconnect = document.getElementById('gameReconnectBtn').getBoundingClientRect();
     const levels = document.getElementById('takeTimeClocksBtn').getBoundingClientRect();
+    const hint = document.getElementById('takeTimeHintBtn').getBoundingClientRect();
     const help = document.getElementById('takeTimeHelpBtn').getBoundingClientRect();
-    return { fits: document.documentElement.scrollWidth <= innerWidth, right: levels.left >= reconnect.right, sameRow: levels.top < reconnect.bottom && reconnect.top < levels.bottom && help.top < reconnect.bottom && reconnect.top < help.bottom };
+    return { fits: document.documentElement.scrollWidth <= innerWidth, right: levels.left >= reconnect.right, sameRow: levels.top < reconnect.bottom && reconnect.top < levels.bottom && help.top < reconnect.bottom && reconnect.top < help.bottom && hint.top < help.bottom && help.top < hint.bottom && hint.right <= help.left };
   });
   assert.deepEqual(bounds, { fits: true, right: true, sameRow: true }, label);
   const overflow = await page.locator('#takeTimePanel').evaluate(panel => [...panel.querySelectorAll('*')].filter(element => {
@@ -57,8 +58,8 @@ async function checkCompactPlacement(page) {
   assert.equal(await page.locator('.take-time-card.selected, .take-time-sector.selected').count(), 0);
 }
 
-async function checkHelpLayout(page, label) {
-  const issues = await page.locator('[data-obg-help-game="take_time"]').evaluate(dialog => {
+async function checkHelpLayout(page, label, kind = 'help') {
+  const issues = await page.locator(`[data-obg-${kind}-game="take_time"]`).evaluate(dialog => {
     const rect = dialog.getBoundingClientRect();
     const problems = [];
     if (rect.left < 0 || rect.right > innerWidth || rect.top < 0 || rect.bottom > innerHeight) problems.push('dialog bounds');
@@ -72,9 +73,131 @@ async function checkHelpLayout(page, label) {
     tabs.forEach((rect, index) => {
       if (tabs.slice(index + 1).some(other => rect.left < other.right && other.left < rect.right && rect.top < other.bottom && other.top < rect.bottom)) problems.push('overlapping tabs');
     });
+    const controls = [...dialog.querySelectorAll('.obg-help-head button, .obg-help-title')].map(element => element.getBoundingClientRect());
+    controls.forEach((rect, index) => {
+      if (controls.slice(index + 1).some(other => rect.left < other.right && other.left < rect.right && rect.top < other.bottom && other.top < rect.bottom)) problems.push('overlapping header controls');
+    });
     return problems;
   });
   assert.deepEqual(issues, [], label);
+}
+
+async function checkHelpAndHint(page) {
+  const help = page.locator('[data-obg-help-game="take_time"]');
+  const hint = page.locator('[data-obg-hint-game="take_time"]');
+  await page.locator('#takeTimeHelpBtn').click();
+  const tabs = await help.locator('[data-obg-help-tab]').evaluateAll(buttons => buttons.map(button => button.dataset.obgHelpTab));
+  assert.equal(tabs.length, 6);
+  for (const language of ['zh', 'en']) {
+    await help.locator(`[data-obg-help-lang="${language}"]`).click();
+    for (const section of tabs) {
+      await help.locator(`[data-obg-help-tab="${section}"]`).click();
+      const content = await help.locator('.obg-help-body').innerText();
+      assert.ok(content.trim());
+      assert.doesNotMatch(content, /[;；]/);
+      assert.doesNotMatch(content, /Hint|地图可以缩放/);
+      if (language === 'en') assert.doesNotMatch(content, /[\u3400-\u9fff]/);
+      for (const width of [320, 390, 1024, 1440]) {
+        await page.setViewportSize({ width, height: width < 400 ? 844 : 1000 });
+        await checkHelpLayout(page, `Help ${section} ${language} ${width}`);
+      }
+    }
+  }
+  await help.locator('[data-obg-help-tab="flow"]').click();
+  await page.setViewportSize({ width: 320, height: 844 });
+  const headerTop = await help.locator('.obg-help-head').evaluate(header => header.getBoundingClientRect().top);
+  const tabsTop = await help.locator('.obg-help-tabs').evaluate(strip => strip.getBoundingClientRect().top);
+  await help.locator('.obg-help-body').evaluate(body => { body.scrollTop = body.scrollHeight; });
+  assert.equal(await help.locator('.obg-help-head').evaluate(header => header.getBoundingClientRect().top), headerTop);
+  assert.equal(await help.locator('.obg-help-tabs').evaluate(strip => strip.getBoundingClientRect().top), tabsTop);
+  await page.keyboard.press('Escape');
+  const version = await page.evaluate(() => lastGameStatePayload.state_version);
+  for (const language of ['zh', 'en']) {
+    for (const width of [320, 390, 1024, 1440]) {
+      await page.setViewportSize({ width, height: width < 400 ? 844 : 1000 });
+      await page.locator('#takeTimeHintBtn').click();
+      await hint.locator(`[data-obg-help-lang="${language}"]`).click();
+      assert.equal(await page.locator('#takeTimeHintBtn').getAttribute('aria-expanded'), 'true');
+      assert.equal(await hint.locator('.obg-help-title').innerText(), 'Hint');
+      assert.equal(await hint.locator('.obg-help-close').innerText(), 'Close');
+      assert.ok(await hint.locator('.take-time-advice-list li').count() > 0);
+      await checkHelpLayout(page, `Hint ${language} ${width}`, 'hint');
+      await page.screenshot({ path: `${output}/hint-${language}-${width}.png` });
+      await page.keyboard.press('Escape');
+      await page.locator('#takeTimeHintBtn[aria-expanded="false"]').waitFor();
+      assert.equal(await page.locator('#takeTimeHintBtn').getAttribute('aria-expanded'), 'false');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'takeTimeHintBtn');
+    }
+  }
+  assert.equal(await page.evaluate(() => lastGameStatePayload.state_version), version);
+  await page.locator('#takeTimeHelpBtn').click();
+  assert.equal(await help.locator('[data-obg-help-lang="en"]').getAttribute('aria-pressed'), 'true');
+  await page.keyboard.press('Escape');
+  await page.locator('#takeTimeExplainBtn').click({ force: true });
+  await page.locator('#takeTimeHintBtn').click();
+  assert.equal(await hint.evaluate(dialog => dialog.open), true);
+  assert.equal(await page.locator('.obg-explaining').count(), 0);
+  await page.keyboard.press('Escape');
+  await page.locator('#takeTimeHintBtn').click();
+  await hint.locator('.obg-help-close').click();
+  await page.locator('#takeTimeHintBtn').click();
+  const bounds = await hint.boundingBox();
+  await page.mouse.click(1, Math.max(1, bounds.y - 5));
+  assert.equal(await hint.evaluate(dialog => dialog.open), false);
+  console.log('Checked six bilingual Help sections, pinned tabs and shared Hint at four widths');
+}
+
+async function checkHintStateChanges(page, fixtures) {
+  const hint = page.locator('[data-obg-hint-game="take_time"]');
+  const body = hint.locator('.obg-help-body');
+  const render = async (name, source, changes = {}) => page.evaluate(({ name, view, changes }) => {
+    renderTakeTimeGameState({ room_id: 'hint-states', state_version: name, view: { ...view, ...changes } });
+  }, { name, view: source, changes });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await render('discussion', fixtures['awakening_1-discussion']);
+  await page.locator('#takeTimeHintBtn').click();
+  await hint.locator('[data-obg-help-lang="en"]').click();
+  assert.match(await body.innerText(), /Discuss the public conditions/);
+  await render('placement', fixtures['awakening_1-placement']);
+  assert.match(await body.innerText(), /Anyone may play first/);
+  assert.equal(await hint.locator('li').count(), 3);
+  await body.evaluate(element => { element.scrollTop = 120; });
+  const scrollTop = await body.evaluate(element => element.scrollTop);
+  await render('placement-refresh', fixtures['awakening_1-placement']);
+  assert.equal(await body.evaluate(element => element.scrollTop), scrollTop);
+  const playing = fixtures['awakening_1-placement'];
+  const teammate = playing.players.find(player => player.player_id !== playing.you);
+  await render('waiting', playing, { current_turn: teammate.player_id, legal_actions: [], legal_card_ids: [], legal_segments: [] });
+  assert.match(await body.innerText(), new RegExp(`Wait for ${teammate.name}`));
+  assert.equal(await hint.locator('li').count(), 0);
+  await render('spectator', playing, { you: 'spectator', legal_actions: [] });
+  assert.match(await body.innerText(), /You are watching/);
+  const review = fixtures['official_8_4-review'];
+  await render('review', review);
+  assert.match(await body.innerText(), /failed/);
+  await render('confirmed', review, { legal_actions: [] });
+  assert.match(await body.innerText(), /You have confirmed/);
+  await render('over', review, { game_over: true, journey_complete: true });
+  assert.match(await body.innerText(), /Every clock on this route is cleared/);
+  await page.evaluate(() => clearTakeTimeState());
+  assert.equal(await hint.evaluate(dialog => dialog.open), false);
+  await page.locator('#takeTimeHintBtn[aria-expanded="false"]').waitFor();
+  await render('placement-selection', playing);
+  await page.locator('.take-time-card:not(:disabled)').first().click();
+  await page.locator('[data-tt-action="sector"]:not(:disabled)').first().click();
+  const selection = await page.locator('.take-time-card.selected').getAttribute('data-card');
+  await page.locator('#takeTimeHintBtn').click();
+  assert.equal(await hint.locator('li').count(), 1);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.take-time-card.selected').getAttribute('data-card'), selection);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.take-time-card.selected, .take-time-sector.selected').count(), 0);
+  await page.locator('#takeTimeHintBtn').click();
+  await page.evaluate(() => setGamePanelVisibility('cabo'));
+  await page.waitForFunction(() => !document.querySelector('[data-obg-hint-game="take_time"]').open);
+  await page.evaluate(() => setGamePanelVisibility('take_time'));
+  await render('restore', playing);
+  console.log('Checked live Hint refresh, scroll, waiting, spectator, review, finish, selection and game-switch cleanup');
 }
 
 async function checkLevelHelpCatalog(page, other) {
@@ -168,7 +291,7 @@ async function checkLevelHelpCatalog(page, other) {
     await page.locator('#takeTimeHelpBtn').click();
     await page.locator('[data-obg-help-lang="en"]').click();
     await page.locator('[data-obg-help-tab="current_level"]').click();
-    assert.match(await page.locator('.obg-help-body').innerText(), /Choose a clock in Levels first/);
+    assert.match(await page.locator('[data-obg-help-game="take_time"] .obg-help-body').innerText(), /Choose a clock in Levels first/);
     await page.keyboard.press('Escape');
     for (const width of [320, 390, 1024, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
@@ -178,6 +301,7 @@ async function checkLevelHelpCatalog(page, other) {
     await page.locator('[data-tt-clock="official_8_1"]').click();
     await page.waitForFunction(() => lastGameStatePayload.view.phase === 'discussion');
     await other.waitForFunction(() => lastGameStatePayload.view.clock.id === 'official_8_1');
+    await checkHelpAndHint(page);
     for (const width of [320, 390, 1024, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
       await checkLayout(page, `discussion ${width}`);
@@ -191,7 +315,7 @@ async function checkLevelHelpCatalog(page, other) {
     await page.locator('#takeTimeHelpBtn').click();
     await page.locator('[data-obg-help-game="take_time"] [data-obg-help-lang="en"]').click();
     await page.locator('[data-obg-help-tab="advanced"]').click();
-    assert.match(await page.locator('.obg-help-body').innerText(), /Intrusion/);
+    assert.match(await page.locator('[data-obg-help-game="take_time"] .obg-help-body').innerText(), /Intrusion/);
     await page.keyboard.press('Escape');
     await page.locator('#takeTimeExplainBtn').click({ force: true });
     await page.locator('#takeTimeClocksBtn').click();
@@ -217,8 +341,8 @@ async function checkLevelHelpCatalog(page, other) {
     await page.keyboard.press('Escape');
     await page.locator('#takeTimeHelpBtn').click();
     await page.locator('[data-obg-help-tab="current_level"]').click();
-    await page.locator('.obg-help-content').evaluate(content => { content.scrollTop = 160; });
-    const helpScroll = await page.locator('.obg-help-content').evaluate(content => content.scrollTop);
+    await page.locator('[data-obg-help-game="take_time"] .obg-help-body').evaluate(content => { content.scrollTop = 160; });
+    const helpScroll = await page.locator('[data-obg-help-game="take_time"] .obg-help-body').evaluate(content => content.scrollTop);
     const aliceId = await page.evaluate(() => playerId);
     for (let turn = 1; turn < 12; turn += 1) {
       const current = await page.evaluate(() => lastGameStatePayload.view.current_turn);
@@ -232,8 +356,8 @@ async function checkLevelHelpCatalog(page, other) {
       await page.waitForFunction(previous => lastGameStatePayload.state_version > previous, previous);
       await other.waitForFunction(previous => lastGameStatePayload.state_version > previous, previous);
       const secondHand = await page.evaluate(() => lastGameStatePayload.view.second_hand);
-      assert.match(await page.locator('.obg-help-body').innerText(), new RegExp(`currently blocks segments ${secondHand + 1} and ${(secondHand + 3) % 6 + 1}`));
-      assert.equal(await page.locator('.obg-help-content').evaluate(content => content.scrollTop), helpScroll);
+      assert.match(await page.locator('[data-obg-help-game="take_time"] .obg-help-body').innerText(), new RegExp(`currently blocks segments ${secondHand + 1} and ${(secondHand + 3) % 6 + 1}`));
+      assert.equal(await page.locator('[data-obg-help-game="take_time"] .obg-help-body').evaluate(content => content.scrollTop), helpScroll);
     }
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => lastGameStatePayload.view.phase), 'round_end');
@@ -260,6 +384,7 @@ async function checkLevelHelpCatalog(page, other) {
           }
         }
       }
+      await checkHintStateChanges(page, fixtures);
       await page.locator('#takeTimeHelpBtn').click();
       await page.locator('[data-obg-help-tab="current_level"]').click();
       for (const phase of ['discussion', 'review']) {
@@ -279,7 +404,7 @@ async function checkLevelHelpCatalog(page, other) {
     assert.equal(await page.locator('[data-obg-help-game="take_time"]').evaluate(dialog => dialog.open), false);
     await page.locator('#takeTimeHelpBtn').click();
     await page.locator('[data-obg-help-tab="current_level"]').click();
-    assert.match(await page.locator('.obg-help-body').innerText(), /Choose a clock in Levels first/);
+    assert.match(await page.locator('[data-obg-help-game="take_time"] .obg-help-body').innerText(), /Choose a clock in Levels first/);
     await page.keyboard.press('Escape');
     assert.deepEqual(errors, []);
   } finally {

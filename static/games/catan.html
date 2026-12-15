@@ -1,0 +1,32 @@
+<template data-game-target="catanHeaderActions" data-game-mode="contents">
+  <button id="catanHintBtn" type="button" title="Hint: rank the available choices and explain their priorities" aria-label="Hint" aria-haspopup="dialog" aria-expanded="false">Hint</button>
+  <button id="catanHelpBtn" type="button">Help</button>
+  <button id="catanExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="catanPanel" data-game-mode="contents">
+  <div id="catanRoot" class="ct-root">
+    <div class="ct-top">
+      <div id="catanStatus" class="ct-status" role="status" aria-live="polite" data-catan-explain="status"></div>
+      <div id="catanDice" class="ct-dice" data-catan-explain="dice"></div>
+    </div>
+    <div id="catanPrompt" class="ct-prompt hidden" data-catan-explain="prompt"></div>
+    <div class="ct-main">
+      <div class="ct-board-col">
+        <svg id="catanBoard" class="ct-board" role="img" aria-label="Catan island" data-catan-explain="board"></svg>
+      </div>
+      <div class="ct-side">
+        <div id="catanReview" class="ct-review hidden" data-catan-explain="review"></div>
+        <section id="catanPlayers" class="ct-players" aria-label="Players" data-catan-explain="players"></section>
+        <section id="catanMine" class="ct-mine" aria-label="Your hand and actions">
+          <div id="catanHand" class="ct-hand" data-catan-explain="hand"></div>
+          <div id="catanBuilds" class="ct-builds" data-catan-explain="builds"></div>
+          <div id="catanDevs" class="ct-devs" data-catan-explain="devs"></div>
+          <div id="catanTurn" class="ct-turn"></div>
+        </section>
+        <section id="catanTrade" class="ct-trade hidden" aria-label="Trading" data-catan-explain="trade"></section>
+        <details id="catanLogWrap" class="ct-log"><summary>Activity</summary><ol id="catanLog" data-catan-explain="log"></ol></details>
+      </div>
+    </div>
+  </div>
+  <div id="catanTooltip" class="ct-tooltip hidden" role="tooltip"></div>
+</template>

@@ -90,7 +90,7 @@
     const chinese = language === "zh";
     const text = (english, translation) => chinese ? translation : english;
     const colorName = (color) => COLOR_NAMES[color][chinese ? 1 : 0];
-    const report = { context: "", available: [], recommendations: [], note: text("Advice uses only what you can see, and never plays for you.", "只根据你能看到的信息给建议，不会替你行动。") };
+    const report = { context: "", available: [], recommendations: [], note: "" };
     const add = (kind, title, why, next, value = 0, details = {}) => report.recommendations.push({ kind, title, why, next, value, ...details });
     if (options.connected === false) {
       report.context = text("Disconnected. This garden may be out of date.", "连接已断开，花园可能不是最新状态。");
@@ -99,7 +99,7 @@
     }
     if (!view) {
       report.context = text("The game has not started.", "游戏还没开始。");
-      add("lobby", text("Ready up in Room Control", "在 Room Control 准备"), text("Advice appears once the game starts.", "开局后这里才会给建议。"), text("Press Ready, then Start.", "先点 Ready，再点 Start。"));
+      add("lobby", text("Ready up in Room Control", "在 Room Control 准备"), text("Everyone must be ready before the host can start the game.", "所有人准备后，房主才能开始这一局。"), text("Press Ready, then let the host choose Start.", "先点 Ready，等房主点 Start。"));
       return report;
     }
     const player = view.players.find((member) => member.player_id === view.you);
@@ -134,8 +134,7 @@
     const before = analyze(player.garden, view.size);
     const incomeRounds = 3 - view.season;
     const coordinates = (placement) => text(`row ${placement.y + 1}, column ${placement.x + 1}`, `第 ${placement.y + 1} 行、第 ${placement.x + 1} 列`);
-    const placementStep = (placement) => text(`Rotate to ${placement.rotation * 90}° so the top-left corner sits at ${coordinates(placement)}, then Place.`, `旋转到 ${placement.rotation * 90}°，让板块左上角落在${coordinates(placement)}，然后点 Place。`);
-    const plantStep = (placement) => text(`plant it at ${coordinates(placement)}, rotated ${placement.rotation * 90}° clockwise`, `种在${coordinates(placement)}，顺时针旋转 ${placement.rotation * 90}°`);
+    const placementStep = (placement) => text(`Count rows and columns from the garden's top-left, starting at 1. Rotate ${placement.rotation * 90}° clockwise from the market view, position the rotated tile's top-left corner at ${coordinates(placement)}, then choose Place.`, `从花园左上角数格，行列从 1 开始。以市场朝向为起点顺时针旋转 ${placement.rotation * 90}°，让旋转后板块的左上角落在${coordinates(placement)}，再点 Place。`);
     function bestPlanting(tile, placements, reserve) {
       let best = null;
       placements.forEach((placement) => {
@@ -151,13 +150,18 @@
     }
     function plantingReason(best) {
       const lines = best.after.lines - before.lines;
-      const gain = `${best.gain >= 0 ? "+" : ""}${best.gain}`;
-      const score = text(`Score ${gain}${lines ? ` and ${lines} new line${lines === 1 ? "" : "s"}` : ""}.`, `得分 ${gain}${lines ? `，并多 ${lines} 条完整行列` : ""}。`);
-      return incomeRounds ? score : score + text(" No more hive income this season.", " 本季不再有蜂巢收入。");
+      const effects = [];
+      if (best.gain > 0) effects.push(text(`adds ${best.gain} point${best.gain === 1 ? "" : "s"}${lines ? `, including ${lines} completed line${lines === 1 ? "" : "s"}` : ""}`, `增加 ${best.gain} 分${lines ? `，其中包含补满 ${lines} 条行列的奖励` : ""}`));
+      if (best.gain < 0) effects.push(text(`loses ${-best.gain} current point${best.gain === -1 ? "" : "s"}`, `损失 ${-best.gain} 分`));
+      if (incomeRounds && best.income !== 0) effects.push(text(`${best.income > 0 ? "increases" : "reduces"} each remaining season's bee income by ${Math.abs(best.income)}`, `${best.income > 0 ? "增加" : "减少"}后续每次季末收入 ${Math.abs(best.income)} 蜂`));
+      if (effects.length < 2 && best.bonus > 0) effects.push(text(`lets you spend bees after planting to gain ${best.bonus} more point${best.bonus === 1 ? "" : "s"}`, `种下后可付费授粉增加 ${best.bonus} 分`));
+      if (effects.length < 2 && best.after.growth > before.growth && incomeRounds) effects.push(text("enlarges a same-color area for later pollination", "扩大同色花区，方便以后授粉得分"));
+      if (!effects.length) effects.push(text("fills gaps toward complete rows and columns without adding points yet", "先填补空隙、推进完整行列，暂时不加分"));
+      return text(`This ${effects.slice(0, 2).join(" and ")}.`, `这个摆法${effects.slice(0, 2).join("，也")}。`);
     }
     if (view.stage === "place") {
       const best = bestPlanting(view.pending, view.placements, player.reserve);
-      if (best) add("place", text(`Plant ${view.pending.id.toUpperCase()} at ${coordinates(best.placement)}`, `把 ${view.pending.id.toUpperCase()} 放在${coordinates(best.placement)}`), plantingReason(best) + text(" This tile must be planted first.", " 这块板块必须先种下。"), placementStep(best.placement), best.value, { tile: view.pending.id, placement: best.placement, gain: best.gain, income: best.income });
+      if (best) add("place", text(`Plant ${view.pending.id.toUpperCase()} at ${coordinates(best.placement)}`, `先把 ${view.pending.id.toUpperCase()} 种在${coordinates(best.placement)}`), plantingReason(best), placementStep(best.placement), best.value, { tile: view.pending.id, placement: best.placement, gain: best.gain, income: best.income });
       return report;
     }
     const candidates = [];
@@ -169,9 +173,10 @@
       return { option, area, points, gain, value };
     }).sort((first, second) => second.value - first.value);
     if (view.legal_actions.includes("pollinate") && pollination.length) {
-      const { option, area, points, gain, value } = pollination[0];
+      const { option, gain, value } = pollination[0];
       const zone = player.garden.zones.find((entry) => entry.id === option.zone);
-      candidates.push({ kind: "pollinate", title: text(`Pollinate ${colorName(option.color)} for ${option.cost} bee${option.cost === 1 ? "" : "s"}`, `花 ${option.cost} 蜂给${colorName(option.color)}授粉`), why: text(`Your ${option.color} area becomes worth ${points}, so the total rises ${gain}.`, `${colorName(option.color)}花区升到 ${points} 分，总分增加 ${gain}。`), next: text(`Tap the empty bee space at row ${Math.floor(zone.anchor[1] / 2) + 1}, column ${Math.floor(zone.anchor[0] / 2) + 1}, then Pollinate.${view.stage === "bonus_bee" ? " It costs no extra turn." : ""}`, `点击第 ${Math.floor(zone.anchor[1] / 2) + 1} 行、第 ${Math.floor(zone.anchor[0] / 2) + 1} 列的空蜂位，再点 Pollinate。${view.stage === "bonus_bee" ? "这不额外占用回合。" : ""}`), value, gain, zone: option.zone, beeCost: option.cost });
+      const why = gain > 0 ? text(`This adds ${gain} point${gain === 1 ? "" : "s"} to your total${view.stage === "bonus_bee" ? " without using another turn" : ` and leaves ${player.reserve - option.cost} reserve bees`}.`, `总分能增加 ${gain} 分${view.stage === "bonus_bee" ? "，还不额外占用回合" : `，付完还剩 ${player.reserve - option.cost} 蜂`}。`) : text("This area still scores no more than your best area of that color, so save the bees unless you plan to expand it.", "这片花区仍没超过同色最佳得分，除非打算继续扩大，否则先省下这些蜂。");
+      candidates.push({ kind: "pollinate", title: text(`Pollinate ${colorName(option.color)} for ${option.cost} bee${option.cost === 1 ? "" : "s"}`, `花 ${option.cost} 蜂给${colorName(option.color)}花区授粉`), why, next: text(`Count from the garden's top-left and tap the empty bee space at row ${Math.floor(zone.anchor[1] / 2) + 1}, column ${Math.floor(zone.anchor[0] / 2) + 1}, then choose Pollinate.${view.stage === "bonus_bee" ? " Only the new tile is eligible, and this costs no extra turn." : " This uses your turn."}`, `从花园左上角数，点击第 ${Math.floor(zone.anchor[1] / 2) + 1} 行、第 ${Math.floor(zone.anchor[0] / 2) + 1} 列的空蜂位，再点 Pollinate。${view.stage === "bonus_bee" ? "只能选新板块上的蜂位，不额外占用回合。" : "这会用掉本回合。"}`), value, gain, zone: option.zone, beeCost: option.cost });
     }
     if (view.stage === "bonus_bee") {
       if (view.legal_actions.includes("skip")) candidates.push({ kind: "skip", title: text("Skip the bonus and keep your bees", "跳过可选授粉，保留蜂"), why: pollination[0]?.gain ? text(`Skipping keeps your ${player.reserve} bees for later.`, `跳过可以留着 ${player.reserve} 蜂以后用。`) : text("No affordable bonus raises your score.", "没有付得起的授粉能提高分数。"), next: text("Press Skip below the garden.", "点击花园下方的 Skip。"), value: pollination[0]?.gain ? (player.reserve <= 2 && incomeRounds ? 2 : 0) : 1 });
@@ -184,7 +189,7 @@
           if (kind === "take_tile" && cost === 0) candidates.push({ kind, tile: entry.tile, title: text(`Take ${entry.tile.toUpperCase()} only to move the market on`, `只为了推进市场而拿 ${entry.tile.toUpperCase()}`), why: text("No orientation fits, so you must discard it.", "任何朝向都放不下，拿了只能弃置。"), next: text("Take it, then Discard.", "先拿取，再点 Discard。"), value: -100 });
           return;
         }
-        candidates.push({ kind, tile: entry.tile, slot, placement: best.placement, gain: best.gain, income: best.income, beeCost: cost, value: best.value + (reserve - player.reserve) * (player.reserve < 3 ? 1.8 : .9), title: text(`${kind === "take_small" ? "Buy small tile" : "Take"} ${entry.tile.toUpperCase()} for ${cost} bee${cost === 1 ? "" : "s"}`, `${kind === "take_small" ? "买小花田" : "拿花田"} ${entry.tile.toUpperCase()}（${cost} 蜂）`), why: plantingReason(best), next: text(`Select ${entry.tile.toUpperCase()} ${kind === "take_small" ? `in small-tile slot ${slot + 1}` : "in the circle"}, then Take and ${plantStep(best.placement)}.`, `选中${kind === "take_small" ? `小花田第 ${slot + 1} 位的` : "圆环中的"} ${entry.tile.toUpperCase()}，点 Take，然后${plantStep(best.placement)}。`) });
+        candidates.push({ kind, tile: entry.tile, slot, placement: best.placement, gain: best.gain, income: best.income, beeCost: cost, value: best.value + (reserve - player.reserve) * (player.reserve < 3 ? 1.8 : .9), title: text(`${kind === "take_small" ? "Buy small tile" : "Take"} ${entry.tile.toUpperCase()} for ${cost} bee${cost === 1 ? "" : "s"}`, `${kind === "take_small" ? "买小花田" : "拿花田"} ${entry.tile.toUpperCase()}（${cost} 蜂）`), why: plantingReason(best), next: text(`Select ${entry.tile.toUpperCase()} ${kind === "take_small" ? `in small-tile slot ${slot + 1}` : "in the circle"}, then choose Take. `, `选中${kind === "take_small" ? `小花田第 ${slot + 1} 位的` : "圆环中的"} ${entry.tile.toUpperCase()}，再点 Take。`) + placementStep(best.placement) });
       };
       if (view.legal_actions.includes("take_tile")) view.ring.forEach((entry, index) => addTile(entry, index, "take_tile"));
       if (view.legal_actions.includes("take_small")) view.small.forEach((entry, index) => { if (entry.tile) addTile(entry, 2, "take_small", index); });
@@ -192,7 +197,7 @@
         const supplies = [view.center, ...view.small.map((entry) => entry.bees)];
         const sources = supplies.flatMap((count, index) => Array(Math.min(2, count)).fill(index)).slice(0, 2);
         const futureBee = before.areas.some((area) => area.color !== "white" && area.bees + 1 > player.reserve && area.bees + 1 <= player.reserve + 2 && area.count * (area.bees + 1) > before.best[area.color] && area.zones.some((zone) => player.garden.zones.some((entry) => entry.id === zone && entry.bee_space && !entry.bee)));
-        candidates.push({ kind: "take_bees", sources, title: text(`Collect 2 bees (reserve ${player.reserve} → ${player.reserve + 2})`, `取 2 蜂（储备 ${player.reserve} → ${player.reserve + 2}）`), why: text(futureBee ? "Two more bees unlock a scoring bee you cannot afford yet." : player.reserve < 2 ? "Your reserve is low, so small tiles and pollination are out of reach." : "More bees buy tiles and pollination later, but score nothing now.", futureBee ? "多两蜂就能解锁现在付不起的增分授粉。" : player.reserve < 2 ? "储备太少，买小花田和授粉都付不起。" : "多些蜂以后能买板块和授粉，但现在不加分。"), next: text(`Select ${sources.map((source) => source === 0 ? "one center bee" : `one bee from empty small-tile slot ${source}`).join(" + ")}, then Take 2.`, `选择${sources.map((source) => source === 0 ? "中央的一蜂" : `空小花田第 ${source} 位的一蜂`).join(" + ")}，再点 Take 2。`), value: (player.reserve < 2 ? 7 : player.reserve < 4 ? 3 : -.5) + (futureBee ? 5 : 0) });
+        candidates.push({ kind: "take_bees", sources, title: text(`Collect 2 bees (reserve ${player.reserve} → ${player.reserve + 2})`, `取 2 蜂（储备 ${player.reserve} → ${player.reserve + 2}）`), why: text(futureBee ? "Two more bees unlock a scoring pollination you cannot afford yet." : player.reserve < 2 ? "Your reserve is low, so collecting bees restores the option to buy a small tile." : "More bees leave room for later tile choices and pollination, but score nothing now.", futureBee ? "多两蜂就付得起一次目前做不了的增分授粉。" : player.reserve < 2 ? "储备太少买不起小花田，先补蜂就能重新选择。" : "先留蜂方便以后选板和授粉，但这回合不会加分。"), next: text(`Select ${sources.map((source) => source === 0 ? "one center bee" : `one bee from empty small-tile slot ${source}`).join(" + ")}, then Take 2.`, `选择${sources.map((source) => source === 0 ? "中央的一蜂" : `空小花田第 ${source} 位的一蜂`).join(" + ")}，再点 Take 2。`), value: (player.reserve < 2 ? 7 : player.reserve < 4 ? 3 : -.5) + (futureBee ? 5 : 0) });
       }
     }
     const usedKinds = new Set();
@@ -201,7 +206,7 @@
       report.recommendations.push(candidate);
       usedKinds.add(candidate.kind);
     });
-    if (view.ring.length <= 2) report.note = text(`Only ${view.ring.length} circle tile${view.ring.length === 1 ? "" : "s"} left. Taking the last ends the season. `, `圆环只剩 ${view.ring.length} 块，拿走最后一块本季就结束。`) + report.note;
+    if (view.ring.length <= 2) report.note = text(`Only ${view.ring.length} circle tile${view.ring.length === 1 ? "" : "s"} left. Taking the last ends the season after planting and any bonus pollination.`, `圆环只剩 ${view.ring.length} 块，最后一块完成种植和可选授粉后，本季就结束。`);
     return report;
   }
 

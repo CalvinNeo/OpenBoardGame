@@ -1,59 +1,30 @@
-<template data-game-target="forestShuffleHelpModal" data-game-mode="replace"><section id="forestShuffleHelpModal" class="modal hidden" aria-hidden="true">
-    <div class="modal-content forest-shuffle-help-modal">
-      <div class="modal-header">
-        <h2 id="forestShuffleHelpTitle">Forest Shuffle - Game Rules</h2>
-        <button id="forestShuffleHelpModalCloseBtn" type="button">Close</button>
-      </div>
-      <div class="modal-body forest-shuffle-help-content" id="forestShuffleHelpContent"></div>
-    </div>
-  </section></template>
-<template data-game-target="forestShuffleExplainModal" data-game-mode="replace"><section id="forestShuffleExplainModal" class="modal hidden" aria-hidden="true">
-    <div class="modal-content forest-shuffle-explain-modal">
-      <div class="modal-header">
-        <h2 id="forestShuffleExplainTitle">Button Explanation</h2>
-        <button id="forestShuffleExplainModalCloseBtn" type="button">Close</button>
-      </div>
-      <div class="modal-body">
-        <div id="forestShuffleExplainContent"></div>
-      </div>
-    </div>
-  </section></template>
+<template data-game-target="forestShuffleHeaderActions" data-game-mode="contents">
+  <button id="forestShuffleHintBtn" class="forest-shuffle-header-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Hint" title="Hint">💡</button>
+  <button id="forestShuffleHelpBtn" class="forest-shuffle-header-btn" type="button" aria-label="Help" title="Help">Help</button>
+  <button id="forestShuffleExplainBtn" class="forest-shuffle-header-btn" type="button" aria-pressed="false" aria-label="Explain" title="Explain">Explain</button>
+</template>
 <template data-game-target="forestShufflePanel" data-game-mode="contents">
-              <div class="row">
-                <div><span id="forestShuffleCurrentTurnText">Current Turn</span>: <span id="forestShuffleTurn">-</span></div>
-                <div><span id="forestShuffleWinterText">Winter</span>: <span id="forestShuffleWinter">-</span></div>
-                <div><span id="forestShuffleDeckText">Deck</span>: <span id="forestShuffleDeck">-</span></div>
-                <div><span id="forestShuffleWinnerText">Winner</span>: <span id="forestShuffleWinner">-</span></div>
-              </div>
-              <div id="forestShuffleStatus" class="forest-shuffle-status" data-forest-shuffle-explain="status">-</div>
-              <div id="forestShuffleNotes" class="forest-shuffle-notes"></div>
-
-              <div class="forest-shuffle-layout">
-                <section class="forest-shuffle-shell" data-forest-shuffle-explain="action">
-                  <div id="forestShuffleActionTitle" class="forest-shuffle-section-title">Action Console</div>
-                  <div id="forestShuffleActionHint" class="hint">-</div>
-                  <div id="forestShuffleDrawSources" class="forest-shuffle-draw-sources"></div>
-                  <div class="row actions forest-shuffle-action-row">
-                    <button id="forestShuffleDrawBtn" type="button">Draw Selected</button>
-                    <button id="forestShuffleFinishPendingBtn" type="button">Finish Pending</button>
-                    <button id="forestShuffleResolveRaccoonBtn" type="button">Confirm Cave</button>
-                  </div>
-                  <div id="forestShuffleSelectionSummary" class="forest-shuffle-selection-summary">-</div>
-                  <div class="row actions forest-shuffle-action-row">
-                    <button id="forestShufflePlayBtn" type="button">Play Selected</button>
-                    <button id="forestShuffleSaplingBtn" type="button">Play As Sapling</button>
-                  </div>
-                </section>
-
-                <section class="forest-shuffle-shell" data-forest-shuffle-explain="clearing">
-                  <div id="forestShuffleClearingTitle" class="forest-shuffle-section-title">Clearing</div>
-                  <div id="forestShuffleClearing" class="forest-shuffle-card-grid"></div>
-                </section>
-              </div>
-
-              <h3 id="forestShuffleHandTitle">Your Hand</h3>
-              <div id="forestShuffleHand" class="forest-shuffle-card-grid" data-forest-shuffle-explain="hand"></div>
-
-              <h3 id="forestShufflePlayersTitle">Players</h3>
-              <div id="forestShufflePlayers" class="forest-shuffle-player-grid" data-forest-shuffle-explain="players"></div>
-            </template>
+  <div id="forestShuffleStatus" class="fs-status" data-forest-shuffle-explain="status" role="status" aria-live="polite"></div>
+  <div id="forestShuffleTicker" class="fs-ticker" data-forest-shuffle-explain="ticker"></div>
+  <div id="forestShuffleBoard" class="fs-board" data-tab="forest">
+    <section id="forestShuffleHandZone" class="fs-zone fs-zone-hand" data-forest-shuffle-explain="hand">
+      <h3 class="fs-caption"><span id="forestShuffleHandTitle">Your hand</span><span id="forestShuffleHandMeta" class="fs-caption-meta"></span><span id="forestShuffleHandActions" class="fs-caption-actions"></span></h3>
+      <div id="forestShuffleTray" class="fs-tray" data-forest-shuffle-explain="tray" hidden></div>
+      <div id="forestShuffleHand" class="fs-hand-grid"></div>
+    </section>
+    <nav id="forestShuffleTabs" class="fs-tabs" role="tablist" aria-label="Board">
+      <button id="forestShuffleTabForest" type="button" role="tab" data-fs-tab="forest" aria-selected="true">Forest</button>
+      <button id="forestShuffleTabClearing" type="button" role="tab" data-fs-tab="clearing" aria-selected="false">Clearing</button>
+    </nav>
+    <section id="forestShuffleForestZone" class="fs-zone fs-zone-forest" data-forest-shuffle-explain="forest">
+      <h3 class="fs-caption"><span id="forestShuffleForestTitle">Forest</span><span id="forestShuffleForestMeta" class="fs-caption-meta"></span></h3>
+      <div id="forestShufflePlayers" class="fs-players"></div>
+    </section>
+    <section id="forestShuffleClearingZone" class="fs-zone fs-zone-clearing" data-forest-shuffle-explain="clearing">
+      <h3 class="fs-caption"><span id="forestShuffleClearingTitle">Clearing</span><span id="forestShuffleClearingMeta" class="fs-caption-meta"></span><span id="forestShuffleClearingActions" class="fs-caption-actions"></span></h3>
+      <div id="forestShuffleClearing" class="fs-clearing-row"></div>
+    </section>
+  </div>
+  <div id="forestShuffleTooltip" class="fs-tooltip" role="tooltip" hidden></div>
+  <dialog id="forestShuffleResults" class="fs-results" aria-labelledby="forestShuffleResultsTitle"></dialog>
+</template>

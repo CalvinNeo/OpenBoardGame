@@ -821,7 +821,66 @@ def _finalize_game(state: Dict, events: List[Dict], reason: str) -> None:
     state["game_over"] = True
     state["current_turn"] = None
     state["pending_action"] = None
+    # Bots confirm the final breakdown automatically; humans confirm from the UI.
+    state["end_confirmations"] = [
+        player_id for player_id in state.get("player_order", [])
+        if state["players"].get(player_id, {}).get("is_bot")
+    ]
     events.append({"type": "forest_shuffle:game_over", "payload": {"reason": reason, "winner": winner}})
+
+
+def _required_end_confirmations(state: Dict) -> List[str]:
+    return [
+        player_id for player_id in state.get("player_order", [])
+        if not state["players"].get(player_id, {}).get("is_bot")
+    ]
+
+
+def _confirmed_end_players(state: Dict) -> List[str]:
+    confirmed = set(state.get("end_confirmations") or [])
+    order = list(state.get("player_order") or state.get("players", {}).keys())
+    return [
+        player_id for player_id in order
+        if player_id in confirmed or state["players"].get(player_id, {}).get("is_bot")
+    ]
+
+
+def _can_play_again(state: Dict) -> bool:
+    if not state.get("game_over"):
+        return False
+    confirmed = set(_confirmed_end_players(state))
+    return all(player_id in confirmed for player_id in _required_end_confirmations(state))
+
+
+def _confirm_end(state: Dict, player_id: str) -> Tuple[List[Dict], Optional[str]]:
+    if player_id not in state.get("players", {}):
+        return [], "Player not found."
+    confirmations = list(state.get("end_confirmations") or [])
+    if player_id not in confirmations:
+        confirmations.append(player_id)
+        state["end_confirmations"] = confirmations
+    events = [{"type": "forest_shuffle:confirm_end", "payload": {"player_id": player_id}}]
+    return events, None
+
+
+def _play_again(state: Dict, player_id: str) -> Tuple[List[Dict], Optional[str]]:
+    if not _can_play_again(state):
+        return [], "All players must confirm the results before starting a new game."
+    config = dict(state.get("config") or {})
+    config.pop("seed", None)
+    players = [
+        {
+            "player_id": ordered_id,
+            "name": state["players"][ordered_id]["name"],
+            "seat": state["players"][ordered_id].get("seat", index),
+            "is_bot": bool(state["players"][ordered_id].get("is_bot")),
+        }
+        for index, ordered_id in enumerate(state.get("player_order", []))
+    ]
+    fresh = ForestShuffleGame.init_game(config, players)
+    state.clear()
+    state.update(fresh)
+    return [{"type": "forest_shuffle:play_again", "payload": {"player_id": player_id}}], None
 
 
 def _advance_turn(state: Dict, player_id: str, events: List[Dict]) -> None:
@@ -1266,6 +1325,7 @@ class ForestShuffleGame:
                     "player_id": player["player_id"],
                     "name": player.get("name") or player["player_id"],
                     "seat": player.get("seat", 0),
+                    "is_bot": bool(player.get("is_bot")),
                     "hand": [],
                     "forest": {"trees": [], "cave": []},
                     "score": 0,
@@ -1283,6 +1343,7 @@ class ForestShuffleGame:
             "extra_turns_pending": 0,
             "game_over": False,
             "winner": [],
+            "end_confirmations": [],
             "turn_number": 1,
             "id_counters": {"tree": 0, "placed": 0},
             "implementation_notes": list(IMPLEMENTATION_NOTES),
@@ -1305,6 +1366,11 @@ class ForestShuffleGame:
     @staticmethod
     def apply_action(state: Dict, player_id: str, action: Dict) -> Tuple[List[Dict], Optional[str]]:
         if state.get("game_over"):
+            action_type = action.get("type") if isinstance(action, dict) else None
+            if action_type == "confirm_end":
+                return _confirm_end(state, player_id)
+            if action_type == "play_again":
+                return _play_again(state, player_id)
             return [], "The game is already over."
         if not isinstance(action, dict):
             return [], "Action must be an object."
@@ -1390,6 +1456,7 @@ class ForestShuffleGame:
                 "player_id": player_id,
                 "name": player_state["name"],
                 "seat": player_state["seat"],
+                "is_bot": bool(player_state.get("is_bot")),
                 "hand_count": len(player_state["hand"]),
                 "hand": [_card_public(card) for card in player_state["hand"]] if player_id == viewer_id else [],
                 "forest": {
@@ -1415,6 +1482,8 @@ class ForestShuffleGame:
             "pending_action": dict(pending) if pending else None,
             "game_over": bool(state.get("game_over")),
             "winner": list(state.get("winner") or []),
+            "end_confirmations": _confirmed_end_players(state) if state.get("game_over") else [],
+            "can_play_again": _can_play_again(state),
             "implementation_notes": list(state.get("implementation_notes") or []),
         }
 

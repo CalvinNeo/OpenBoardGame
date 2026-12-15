@@ -2,6 +2,38 @@
   "use strict";
   const dice = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
   const buildingKnowledge = {warehouse: 16, watchtower: 17, workshop: 18, church: 19, market: 20, boarding_house: 21, bank: 22, city_hall: 23};
+  const buildingNames = {warehouse: ["仓库", "Warehouse"], watchtower: ["瞭望塔", "Watchtower"], workshop: ["木工坊", "Workshop"], church: ["教堂", "Church"], market: ["市场", "Market"], boarding_house: ["旅馆", "Boarding House"], bank: ["银行", "Bank"], city_hall: ["市政厅", "City Hall"]};
+  const animalNames = {cow: ["牛", "Cows"], sheep: ["羊", "Sheep"], pig: ["猪", "Pigs"], chicken: ["鸡", "Chickens"]};
+  const knowledgeRules = {
+    1: ["同一城市可以放置多座相同建筑。", "Identical buildings may share a city."],
+    2: ["每座矿山在每阶段末额外生产一名工人。", "Each mine also produces one worker at each phase end."],
+    3: ["每次售货获得两枚银币，取代通常的一枚。", "Each sale earns two silverlings instead of one."],
+    4: ["每次售货额外获得一名工人。", "Each sale also earns one worker."],
+    5: ["船只可从两个相邻货站取货，1 号与 6 号也相邻。", "Ships may collect from two adjacent depots, with 1 and 6 also adjacent."],
+    6: ["每回合一次的购买也可选择编号货站，仍花两枚银币。", "Your once-per-turn purchase may use any depot, still costing two silverlings."],
+    7: ["动物计分时，每块参与计分的板块额外得一分，包含再次计分的旧板块。", "Each animal tile being scored earns one extra point, including rescored tiles."],
+    8: ["每名工人可调整最多两点骰值，取代通常的一点。", "Each worker adjusts a die by up to two steps instead of one."],
+    9: ["放置建筑时可免费调整最多一点骰值。", "Placing a building has a free die adjustment of up to one step."],
+    10: ["放置船只或动物时可免费调整最多一点骰值。", "Placing a ship or animal has a free die adjustment of up to one step."],
+    11: ["放置城堡、矿山或知识时可免费调整最多一点骰值。", "Placing a castle, mine or knowledge tile has a free adjustment of up to one step."],
+    12: ["从编号货站拿板块时可免费调整最多一点骰值。", "Taking a tile from a numbered depot has a free adjustment of up to one step."],
+    13: ["取工人行动额外获得一枚银币，旅馆奖励不适用。", "The gain-workers action also earns one silverling. Boarding houses do not trigger this."],
+    14: ["取工人行动获得四名工人，取代通常的两名。", "The gain-workers action earns four workers instead of two."],
+    15: ["终局时，每种售出过的货物得三分。", "At game end, score three points per different goods type sold."],
+    24: ["终局时，领地中每种动物得四分。", "At game end, score four points per different animal type on your estate."],
+    25: ["终局时，每件已售货物得一分。", "At game end, score one point per goods tile sold."],
+    26: ["终局时，每块已取得的整色奖励得两分。", "At game end, score two points per colour award claimed."]
+  };
+  for (const [building, number] of Object.entries(buildingKnowledge)) knowledgeRules[number] = [`终局时，领地中每座${buildingNames[building][0]}得四分。`, `At game end, score four points per ${buildingNames[building][1]} on your estate.`];
+  function getBurgundyKnowledge(language = "en") {
+    return Object.fromEntries(Object.entries(knowledgeRules).map(([number, descriptions]) => [number, descriptions[language === "zh" ? 0 : 1]]));
+  }
+  function tileName(tile, text) {
+    if (tile.kind === "building") return text(...buildingNames[tile.building]);
+    if (tile.kind === "animal") return text(`${tile.count} 只${animalNames[tile.animal][0]}`, `${tile.count} ${animalNames[tile.animal][1]}`);
+    if (tile.kind === "knowledge") return text(`知识 ${tile.number}`, `Knowledge ${tile.number}`);
+    return {castle: text("城堡", "Castle"), ship: text("船只", "Ship"), mine: text("矿山", "Mine")}[tile.kind] || tile.name;
+  }
   const total = values => values.reduce((sum, value) => sum + value, 0);
   const tech = (owner, number) => owner.knowledge.includes(number);
   function canPlace(owner, tile, cell) {
@@ -54,6 +86,7 @@
       return !neighbor.tile && !neighbor.neighbors.some(adjacent => owner.estate[adjacent].tile);
     }).length;
     value += unlocked * .45;
+    const effectIndex = reasons.length;
     if (tile.kind === "animal") {
       const matching = region.flatMap(hex => hex.tile?.animal === tile.animal ? [hex.tile] : []);
       const livestock = tile.count + total(matching.map(existing => existing.count)) + (tech(owner, 7) ? matching.length + 1 : 0);
@@ -87,11 +120,13 @@
       else if (tile.building === "bank") { value += 3; reasons.push(text("银行立即给 2 枚银币。", "The bank gives 2 silverlings at once.")); }
       else if (tile.building === "boarding_house") { value += owner.workers < 3 ? 5 : 2; reasons.push(text("旅馆立即给 4 名工人。", "The boarding house gives 4 workers at once.")); }
       else {
-        const useful = tile.building === "city_hall" ? owner.storage.some(stored => stored.id !== tile.id && owner.estate.some(hex => hex.id !== cell.id && canPlace(owner, stored, hex))) :
+        const builtOwner = {...owner, estate: owner.estate.map(hex => hex.id === cell.id ? {...hex, tile} : hex)};
+        const useful = tile.building === "city_hall" ? owner.storage.some(stored => stored.id !== tile.id && builtOwner.estate.some(hex => canPlace(builtOwner, stored, hex))) :
           tile.building === "warehouse" ? owner.goods.some(Boolean) : view.depots.slice(1).some(depot => depot.tiles.some(offered =>
             tile.building === "workshop" ? offered.kind === "building" : tile.building === "church" ? ["castle", "mine", "knowledge"].includes(offered.kind) : ["ship", "animal"].includes(offered.kind)));
         value += useful ? 4 : .5;
-        reasons.push(text(`${tile.description}${useful ? " 现在有目标可用。" : " 现在没有可用的目标。"}`, `${tile.description}${useful ? " There is a usable target now." : " No usable target is visible now."}`));
+        const bonus = {city_hall: text("可免费放一块仓储板块", "Place another stored tile for free"), warehouse: text("可免费卖一类货物", "Sell one goods type for free"), workshop: text("可免费拿一块建筑", "Take a building for free"), church: text("可免费拿城堡、矿山或知识", "Take a castle, mine or knowledge tile for free"), market: text("可免费拿船只或动物", "Take a ship or animal tile for free")}[tile.building];
+        reasons.push(text(`${bonus}${useful ? "，现在有合适的目标。" : "，但当前没有可用目标。"}`, `${bonus}${useful ? ". A suitable target is available now." : ", but no suitable target is available now."}`));
       }
       if (tech(owner, buildingKnowledge[tile.building])) {
         value += 4;
@@ -100,16 +135,21 @@
     } else if (tile.kind === "knowledge") {
       const contribution = knowledgePoints(owner, tile.number);
       value += tile.number >= 15 ? contribution : Math.max(1, 6 - view.stage);
-      reasons.push(text(`知识 ${tile.number}：${tile.description}${tile.number >= 15 ? ` 按现在的领地和记录是 ${contribution} 分。` : " 越早拿到越有用。"}`, `Knowledge ${tile.number}: ${tile.description}${tile.number >= 15 ? ` It is worth ${contribution} points on your current estate and records.` : " Earlier is better."}`));
+      const description = knowledgeRules[tile.number];
+      reasons.push(text(`知识 ${tile.number}：${description[0]}${tile.number >= 15 ? ` 按现在的领地和记录是 ${contribution} 分。` : ""}`, `Knowledge ${tile.number}: ${description[1]}${tile.number >= 15 ? ` It is worth ${contribution} points on your current estate and records.` : ""}`));
     }
     if (unlocked && reasons.length < 3) reasons.push(text(`新连通 ${unlocked} 个空格，以后更好放。`, `Opens up ${unlocked} empty hexes for later.`));
-    return {value: value + points, reasons};
+    const highlights = remaining === 1 ? reasons.slice(0, Math.min(effectIndex, 2)) : [];
+    if (highlights.length < 2 && reasons[effectIndex]) highlights.push(reasons[effectIndex]);
+    return {value: value + points, reasons, reason: highlights.join(" ") || reasons[0]};
   }
   function evaluateOption(context, option) {
     const {view, owner, text} = context;
     const action = option.action;
     const type = action.type;
     const reasons = [];
+    const warnings = [];
+    let reason = "";
     let title = "";
     let value = 0;
     if (type === "place") {
@@ -118,9 +158,11 @@
       if (!tile || !cell) return null;
       const outcome = evaluateTile(context, tile, cell);
       value = outcome.value + (owner.storage.length === 3 ? 3 : 0);
-      title = text(`将 ${tile.emoji} ${tile.name} 放到第 ${cell.id + 1} 格`, `Place ${tile.emoji} ${tile.name} on hex ${cell.id + 1}`);
+      const location = Number.isInteger(cell.r) && Number.isInteger(cell.q) ? text(`领地第 ${cell.r + 4} 行第 ${cell.q - Math.max(-3, -cell.r - 3) + 1} 格`, `estate row ${cell.r + 4}, space ${cell.q - Math.max(-3, -cell.r - 3) + 1}`) : text(`第 ${cell.id + 1} 格`, `hex ${cell.id + 1}`);
+      title = text(`将 ${tile.emoji} ${tileName(tile, text)} 放到${location}`, `Place ${tile.emoji} ${tileName(tile, text)} on ${location}`);
+      reason = outcome.reason;
       reasons.push(...outcome.reasons);
-      if (owner.storage.length === 3) reasons.push(text("仓储已满，先放一块腾出位置。", "Storage is full, so building frees a slot."));
+      if (owner.storage.length === 3) { reasons.push(text("仓储已满，先放一块腾出位置。", "Storage is full, so building frees a slot.")); warnings.push(reasons.at(-1)); }
     } else if (type === "take" || type === "buy") {
       const tile = view.depots.find(depot => depot.id === action.depot)?.tiles.find(offered => offered.id === action.tile);
       if (!tile) return null;
@@ -129,20 +171,24 @@
       const remainingDice = owner.used.flatMap((used, index) => !used && index !== action.die ? [index] : []);
       const canBuild = targets.some(cell => remainingDice.some(die => workerCost(owner, die, cell, tile) <= owner.workers - (option.workers || 0)));
       value = best ? best.outcome.value * .6 - owner.storage.length * 1.3 : -10;
-      title = text(`${type === "buy" ? "购买" : "拿取"} ${tile.emoji} ${tile.name} · 货站 ${action.depot || "Black"}`, `${type === "buy" ? "Buy" : "Take"} ${tile.emoji} ${tile.name} · ${action.depot ? `depot ${action.depot}` : "black depot"}`);
+      title = text(`从${action.depot ? `货站 ${action.depot}` : "黑市"}${type === "buy" ? "购买" : "拿取"} ${tile.emoji} ${tileName(tile, text)}`, `${type === "buy" ? "Buy" : "Take"} ${tile.emoji} ${tileName(tile, text)} · ${action.depot ? `depot ${action.depot}` : "black depot"}`);
       if (best) reasons.push(text(`放下后：${best.outcome.reasons[0]}`, `Once placed: ${best.outcome.reasons[0]}`));
       else reasons.push(text("现在没有能放下它的空格，之后也不一定放得下。", "No empty hex fits it now, and it may remain unplaceable later."));
       reasons.push(text(canBuild ? `拿取后还有骰子能放下它${view.pending ? "，但要先处理即时奖励" : ""}。` : "拿了不会自动放，剩余骰子放不下它。", canBuild ? `A remaining die can still place it${view.pending ? " once you resolve the pending bonus" : ""}.` : "Taking does not place it, and no remaining die can afford it."));
+      reason = best ? text(`之后建成时：${best.outcome.reason}`, `After a separate placement: ${best.outcome.reason}`) : reasons[0];
+      if (!canBuild || view.pending) warnings.push(reasons.at(-1));
       if (!canBuild && view.stage === 5 && view.round === 5) {
         value -= 30;
         reasons.push(text("这是最后一轮，之后没机会放，仓储板块终局不计分。", "This is the final round, so there is no later turn to place it. Stored tiles score nothing."));
+        warnings.push(text("最后一轮已没有骰子可建设。除非另获放置奖励，否则留在仓储里是零分。", "No remaining die can build this in the final round. Without an extra placement bonus, it stays in storage for no points."));
       }
       if (type === "buy") { value -= 3; reasons.push(text("花 2 枚银币，不占骰子，但用掉本回合唯一一次购买。", "Costs 2 silverlings and no die, but uses your only purchase this turn.")); }
       if (action.discard) {
         const discarded = owner.storage.find(stored => stored.id === action.discard);
         const lost = discarded ? Math.max(0, ...owner.estate.filter(cell => canPlace(owner, discarded, cell)).map(cell => evaluateTile(context, discarded, cell).value)) : 0;
         value -= 5 + lost * .5;
-        reasons.push(text(`仓储已满，要弃掉 ${discarded?.name || action.discard}。`, `Storage is full, so you must discard ${discarded?.name || action.discard}.`));
+        reasons.push(text(`仓储已满，要弃掉 ${discarded ? tileName(discarded, text) : action.discard}。`, `Storage is full, so you must discard ${discarded ? tileName(discarded, text) : action.discard}.`));
+        warnings.push(reasons.at(-1));
       }
     } else if (type === "sell") {
       const count = owner.goods[action.goods - 1];
@@ -154,6 +200,7 @@
       if (tech(owner, 4)) { value += 1; reasons.push(text("知识 4 再给 1 名工人。", "Knowledge 4 also grants 1 worker.")); }
       const knowledgeGain = (tech(owner, 15) && !owner.sold[action.goods - 1] ? 3 : 0) + (tech(owner, 25) ? count : 0);
       if (knowledgeGain) { value += knowledgeGain; reasons.push(text(`知识 15 / 25 让终局多 ${knowledgeGain} 分。`, `Knowledge 15 / 25 adds ${knowledgeGain} more end-game points.`)); }
+      reason = reasons.join(" ");
       if (owner.silver < 2 && owner.silver + silver >= 2) reasons.push(text("银币到 2 枚，够黑市购买。", "Your silver reaches 2, enough for a black-depot purchase."));
     } else if (type === "workers") {
       const gain = tech(owner, 14) ? 4 : 2;
@@ -165,10 +212,11 @@
       value = (owner.workers < 2 ? 4 : .5) + unlocked * 2 + (tech(owner, 13) ? 1.5 : 0);
       title = text(`取得 ${gain} 名工人 👷`, `Gain ${gain} workers 👷`);
       reasons.push(text(`工人从 ${owner.workers} 变成 ${owner.workers + gain}，之后更好调骰点${tech(owner, 13) ? "，知识 13 再给 1 枚银币" : ""}。`, `Your workers go from ${owner.workers} to ${owner.workers + gain} for die adjustments${tech(owner, 13) ? ", plus 1 silverling from knowledge 13" : ""}.`));
-      if (unlocked) reasons.push(text(`剩余骰子就能放下 ${unlocked} 种现在缺工人的板块。`, `A remaining die can then place ${unlocked} stored tile type${unlocked > 1 ? "s" : ""} that worker costs block now.`));
+      if (unlocked) { reasons.push(text(`剩余骰子就能放下 ${unlocked} 种现在缺工人的板块。`, `A remaining die can then place ${unlocked} stored tile type${unlocked > 1 ? "s" : ""} that worker costs block now.`)); reason = reasons.at(-1); }
       if (view.stage === 5 && view.round === 5 && !remainingDice.length && !view.pending) {
         value = Math.floor((owner.workers + gain) / 2) - Math.floor(owner.workers / 2) + Number(tech(owner, 13));
         reasons.push(text("最后一轮没有剩余骰子，主要靠每两名工人的终局 1 分。", "No dice remain in the final round, so this is mainly worth the end-game point per two workers."));
+        reason = reasons.at(-1);
       }
     } else if (type === "ship_goods") {
       const goods = action.depots.flatMap(id => view.depots.find(depot => depot.id === id).goods).filter(number => action.goods.includes(number));
@@ -194,12 +242,14 @@
       value -= workers * (owner.workers < 3 ? 2 : 1.3);
       cost = text(`用第 ${action.die + 1} 颗骰子 ${dice[owner.dice[action.die] - 1]}，${workers} 名工人。`, `Use die ${action.die + 1} ${dice[owner.dice[action.die] - 1]}, ${workers} workers.`);
       reasons.push(cost);
-    } else if (!["buy", "end_turn", "next_round", "skip_bonus"].includes(type)) {
+    } else if (type === "buy") {
+      cost = text("花 2 枚银币，不用骰子，占用本回合唯一一次购买。", "Spend 2 silverlings and no die, using this turn's only purchase.");
+    } else if (!["end_turn", "next_round", "skip_bonus"].includes(type)) {
       cost = text("这是即时奖励，不消耗骰子。", "This bonus action does not spend a die.");
       reasons.push(cost);
     }
     if (view.pending && ["take", "place", "sell", "workers", "ship_goods"].includes(type)) value += 20;
-    return {action: {...action}, title, reasons, cost, score: value};
+    return {action: {...action}, title, reasons, reason: reason || reasons[0], warnings, cost, score: value};
   }
   function getBurgundyHints(view, language = "en") {
     const text = (zh, en) => language === "zh" ? zh : en;
@@ -236,4 +286,5 @@
     return result;
   }
   window.getBurgundyHints = getBurgundyHints;
+  window.getBurgundyKnowledge = getBurgundyKnowledge;
 })();

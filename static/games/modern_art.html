@@ -1,6 +1,7 @@
 <template data-game-target="modernArtHeaderActions" data-game-mode="contents">
-  <button id="modernArtHelpBtn" type="button">Help</button>
-  <button id="modernArtExplainBtn" type="button" aria-pressed="false">Explain</button>
+  <button id="modernArtHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false">Hint</button>
+  <button id="modernArtHelpBtn" type="button" aria-label="Help" aria-haspopup="dialog">Help</button>
+  <button id="modernArtExplainBtn" type="button" aria-label="Explain" aria-pressed="false">Explain</button>
 </template>
 <template data-game-target="modernArtPanel" data-game-mode="contents">
   <div id="modernArtLobby" class="ma-lobby">
@@ -10,35 +11,52 @@
     <p class="ma-muted">3–5 players · Classic edition · Ready, then Start in Room Control.</p>
   </div>
   <div id="modernArtTable" class="hidden">
-    <div class="ma-status"><span id="modernArtSeason"></span><span id="modernArtStatus" role="status" aria-live="polite"></span><strong id="modernArtCash" data-ma-explain="cash" tabindex="0"></strong></div>
-    <section aria-label="Artist market">
-      <h3 class="ma-caption">The market <span>Popularity / season values in K</span></h3>
-      <div id="modernArtMarket" class="ma-market" data-ma-explain="market"></div>
-    </section>
-    <div class="ma-floor">
-      <section class="ma-auction" aria-label="Auction floor" data-ma-explain="auction">
-        <div class="ma-auction-heading"><h3 class="ma-caption">On the rostrum</h3><span id="modernArtAuctionKind"></span></div>
-        <div id="modernArtLot" class="ma-lot"></div>
-        <div id="modernArtAuctionInfo" class="ma-auction-info"></div>
-        <form id="modernArtBidForm" class="ma-bid-form hidden">
-          <label for="modernArtAmount">Offer · 💰 K</label>
-          <div class="ma-bid-controls"><input id="modernArtAmount" type="number" min="0" step="1" inputmode="numeric" required aria-label="Bid or fixed price in thousands"><button id="modernArtBidBtn" type="submit" class="ma-primary" data-ma-explain="bid">Bid</button></div>
-        </form>
-        <div id="modernArtAuctionButtons" class="ma-buttons"></div>
-      </section>
-      <section aria-label="Galleries" class="ma-galleries-section">
-        <h3 class="ma-caption">The galleries <span>Public collections</span></h3>
-        <div id="modernArtPlayers" class="ma-players" data-ma-explain="galleries"></div>
-      </section>
+    <div class="ma-status">
+      <span id="modernArtSeason"></span>
+      <span id="modernArtStatus" role="status"></span>
+      <strong id="modernArtCash" data-ma-explain="cash" tabindex="0"></strong>
     </div>
-    <section id="modernArtHandSection" class="ma-hand-section" aria-label="Your private paintings" data-ma-explain="hand">
-      <h3 class="ma-caption">Your collection <span id="modernArtHandCount"></span></h3>
-      <div id="modernArtHand" class="ma-hand">
-        <div id="modernArtSelection" class="ma-selection hidden" role="group" aria-label="Selected lot"></div>
+    <div class="ma-board">
+      <div class="ma-play">
+        <section aria-label="Artist market">
+          <h3 class="ma-caption">Market <span id="modernArtMarketCaption">Offered · Est. value per painting</span></h3>
+          <div id="modernArtMarket" class="ma-market" data-ma-explain="market"></div>
+        </section>
+        <section id="modernArtAuction" class="ma-auction" aria-label="Auction" data-ma-explain="auction">
+          <h3 class="ma-caption">Auction <span id="modernArtAuctionKind"></span></h3>
+          <div class="ma-auction-stage">
+            <div id="modernArtLot" class="ma-lot"></div>
+            <div class="ma-auction-decision">
+              <p id="modernArtAuctionInfo" class="ma-context"></p>
+              <div id="modernArtRevealedBids" class="ma-revealed-bids"></div>
+              <div class="ma-auction-controls">
+                <form id="modernArtBidForm" class="ma-bid-form hidden">
+                  <label for="modernArtAmount">💰 K</label>
+                  <input id="modernArtAmount" type="number" min="0" step="1" inputmode="numeric" required aria-label="Bid or fixed price in thousands" data-ma-explain="bid">
+                  <button id="modernArtBidBtn" type="submit" class="ma-primary" data-ma-explain="bid">Bid</button>
+                </form>
+                <div id="modernArtAuctionButtons" class="ma-buttons"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="modernArtResults" class="ma-results hidden" aria-label="Season results" data-ma-explain="results"></section>
+        <section id="modernArtHandSection" class="ma-hand-section" aria-label="Your private paintings" data-ma-explain="hand">
+          <h3 class="ma-caption">Your hand <span id="modernArtHandCount"></span></h3>
+          <p id="modernArtHandNote" class="ma-context"></p>
+          <div id="modernArtHand" class="ma-hand">
+            <div id="modernArtSelection" class="ma-selection hidden" role="group" aria-label="Selected lot"></div>
+          </div>
+        </section>
       </div>
-    </section>
-    <section id="modernArtResults" class="hidden ma-results" aria-label="Season results" data-ma-explain="results"></section>
-    <details class="ma-history"><summary>History</summary><ol id="modernArtLog"></ol></details>
+      <aside class="ma-sidebar" aria-label="Public galleries and history">
+        <section aria-label="Galleries">
+          <h3 class="ma-caption">Galleries <span>Public collections</span></h3>
+          <div id="modernArtPlayers" class="ma-players" data-ma-explain="galleries"></div>
+        </section>
+        <details class="ma-history"><summary>History</summary><ol id="modernArtLog"></ol></details>
+      </aside>
+    </div>
   </div>
   <div id="modernArtTooltip" class="ma-tooltip hidden" role="tooltip"></div>
 </template>

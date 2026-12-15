@@ -758,6 +758,7 @@
                   <div class="game-config-card hidden" id="blokusConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="yahtzeeConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="arkNovaConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="topTenConfigBox" aria-hidden="true"></div>
                   <div id="odinConfigMount"></div>
                   <div class="game-config-card hidden" id="inAGroveConfigBox" aria-hidden="true">
                     <div class="game-config-title">In a Grove</div>
@@ -1371,10 +1372,7 @@
               <button id="pointSaladHelpBtn" class="point-salad-header-btn" type="button">Help</button>
               <button id="pointSaladExplainBtn" class="point-salad-header-btn" type="button">Explain</button>
             </div>
-            <div class="panel-header-actions" id="forestShuffleHeaderActions" style="display: none;">
-              <button id="forestShuffleHelpBtn" class="forest-shuffle-header-btn" type="button">Help</button>
-              <button id="forestShuffleExplainBtn" class="forest-shuffle-header-btn" type="button">Explain</button>
-            </div>
+            <div class="panel-header-actions" id="forestShuffleHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="patchworkHeaderActions" style="display: none;">
               <button id="patchworkHelpBtn" class="patchwork-header-btn" type="button" aria-label="Patchwork help"><span aria-hidden="true">?</span><span class="patchwork-header-label">Help</span></button>
               <button id="patchworkExplainBtn" class="patchwork-header-btn" type="button" aria-label="Explain Patchwork interface"><span aria-hidden="true">i</span><span class="patchwork-header-label">Explain</span></button>
@@ -1487,10 +1485,7 @@
               <button id="catanStarfarersHelpBtn" class="catan-starfarers-header-btn" type="button">Help</button>
               <button id="catanStarfarersExplainBtn" class="catan-starfarers-header-btn" type="button" aria-pressed="false">Explain</button>
             </div>
-            <div class="panel-header-actions" id="takeTimeHeaderActions" style="display: none;">
-              <button id="takeTimeHelpBtn" type="button">Help</button>
-              <button id="takeTimeExplainBtn" type="button" aria-pressed="false">Explain</button>
-            </div>
+            <div class="panel-header-actions" id="takeTimeHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="eternalDecksHeaderActions" style="display: none;">
               <button id="eternalDecksHelpBtn" type="button">Help</button>
               <button id="eternalDecksExplainBtn" type="button" aria-pressed="false">Explain</button>
@@ -1601,8 +1596,10 @@
             <div class="panel-header-actions" id="semanticGuessHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="dareWordsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="turnTheTideHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="topTenHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="ctrlHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="hanamikojiHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="catanHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="skyTeamHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="coltExpressHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="dndStarterSetHeaderActions" style="display: none;"></div>
@@ -1670,6 +1667,8 @@
             <div id="wriggleRoulettePanel" class="hidden wriggle-roulette-panel"></div>
 
             <div id="catanStarfarersPanel" class="hidden catan-starfarers-panel"></div>
+
+            <div id="catanPanel" class="hidden"></div>
 
             <div id="takeTimePanel" class="hidden"></div>
             <div id="eternalDecksPanel" class="hidden"></div>
@@ -1879,6 +1878,7 @@
             <div id="harmoniesPanel" class="hidden"></div>
             <div id="castleComboPanel" class="hidden"></div>
             <div id="turnTheTidePanel" class="hidden"></div>
+            <div id="topTenPanel" class="hidden"></div>
             <div id="ctrlPanel" class="hidden"></div>
             <div id="hanamikojiPanel" class="hidden"></div>
 
@@ -1945,10 +1945,10 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=498" defer></script>
+  <script src="/static/game_assets.js?v=515" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v56" defer></script>
+  <script src="/static/games/shared.js?v=app_v57" defer></script>
   <script src="/static/games/shared_help.js?v=9" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
@@ -1988,7 +1988,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v88" defer></script>
-  <script src="/static/room.js?v=app_v138" defer></script>
+  <script src="/static/app.js?v=app_v89" defer></script>
+  <script src="/static/room.js?v=app_v139" defer></script>
 </body>
 </html>
