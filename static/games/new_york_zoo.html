@@ -1,0 +1,57 @@
+<template data-game-target="newYorkZooConfigBox" data-game-mode="contents">
+  <div class="game-config-title">New York Zoo</div>
+  <div class="row compact-row">
+    <label for="newYorkZooVariant">Mode</label>
+    <select id="newYorkZooVariant">
+      <option value="standard">Standard (2–5 players)</option>
+      <option value="fast">Fast (2 players only)</option>
+    </select>
+  </div>
+  <div class="row compact-row">
+    <label for="newYorkZooSeed">Seed</label>
+    <input id="newYorkZooSeed" type="text" inputmode="numeric" maxlength="12" placeholder="random" />
+  </div>
+  <div class="hint">Fast mode deals each of the two players 6 starting enclosures to place before the first turn. Mode and seed are fixed once the game starts.</div>
+</template>
+<template data-game-target="newYorkZooHeaderActions" data-game-mode="contents">
+  <button id="newYorkZooHintBtn" type="button" data-nyz-explain="hint">💡 Hint</button>
+  <button id="newYorkZooHelpBtn" type="button">Help</button>
+  <button id="newYorkZooExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="newYorkZooPanel" data-game-mode="contents">
+  <div id="newYorkZooLobby" class="nyz-lobby">
+    <p class="nyz-lobby-tag">BUILD · BREED · FILL</p>
+    <h3>New York Zoo</h3>
+    <p>2–5 players · fill your zoo with enclosures and attractions</p>
+    <p>Ready up and press Start in Room Control.</p>
+  </div>
+  <div id="newYorkZooTable" class="nyz-table hidden">
+    <div id="newYorkZooResults" class="nyz-results hidden" data-nyz-explain="results"></div>
+    <div id="newYorkZooStatus" class="nyz-status" aria-live="polite"></div>
+    <div id="newYorkZooRecap" class="nyz-recap hidden" data-nyz-explain="recap"></div>
+    <div id="newYorkZooPlayers" class="nyz-players" data-nyz-explain="players"></div>
+    <div class="nyz-main">
+      <section class="nyz-area nyz-area-strip" data-nyz-explain="strip">
+        <div class="nyz-caption"><h3 data-nyz-explain="strip_title">Action strip</h3><span id="newYorkZooStripInfo"></span></div>
+        <div id="newYorkZooStrip" class="nyz-strip"></div>
+      </section>
+      <section class="nyz-area nyz-area-zoo" data-nyz-explain="zoo">
+        <div class="nyz-caption"><h3 id="newYorkZooZooTitle">Zoo</h3><span id="newYorkZooZooInfo"></span></div>
+        <div id="newYorkZooBarn" class="nyz-barn" data-nyz-explain="barn"></div>
+        <div id="newYorkZooBoardWrap" class="nyz-zoo-wrap">
+          <div id="newYorkZooBoard" class="nyz-zoo"></div>
+        </div>
+      </section>
+      <section class="nyz-area nyz-area-actions" data-nyz-explain="actions">
+        <div class="nyz-caption"><h3>Action</h3><span id="newYorkZooActionInfo"></span></div>
+        <div id="newYorkZooActions" class="nyz-actions"></div>
+      </section>
+      <details class="nyz-area nyz-area-log" data-nyz-explain="log">
+        <summary>Log</summary>
+        <div id="newYorkZooLog" class="nyz-log"></div>
+      </details>
+    </div>
+    <div id="newYorkZooBar" class="nyz-bar hidden" data-nyz-explain="bar"></div>
+    <div id="newYorkZooTooltip" class="nyz-tip hidden" role="tooltip"></div>
+  </div>
+</template>

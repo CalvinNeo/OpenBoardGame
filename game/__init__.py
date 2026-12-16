@@ -1,5 +1,9 @@
 from game.ace_of_spades import AceOfSpadesGame
 from game.cat_palette import CatPaletteGame
+from game.camel_up import CamelUpGame
+from game.cascadia import CascadiaGame
+from game.evergreen import EvergreenGame
+from game.war_chest import WarChestGame
 from game.heat import HeatGame
 from game.balatro import BalatroGame
 from game.flower_fields import FlowerFieldsGame
@@ -156,9 +160,13 @@ from game.werewolf import WerewolfGame
 from game.isle_of_cats import IsleOfCatsGame
 from game.sky_team import SkyTeamGame
 from game.ctrl import CtrlGame
+from game.bluff_in_zoo import BluffInZooGame
+from game.new_york_zoo import NewYorkZooGame
+from game.seti import SetiGame
 from game import definitions as _definitions
 
 __all__ = [
+    "CascadiaGame",
     "FlowerFieldsGame",
     "CastleComboGame",
     "CvLifeGame",
@@ -316,6 +324,12 @@ __all__ = [
     "HeatGame",
     "PandemicGame",
     "CatPaletteGame",
+    "CamelUpGame",
+    "EvergreenGame",
+    "WarChestGame",
+    "BluffInZooGame",
+    "NewYorkZooGame",
+    "SetiGame",
     "get_game",
     "list_games",
 ]

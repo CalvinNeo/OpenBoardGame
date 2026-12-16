@@ -50,6 +50,8 @@ from game.acquire import AcquireGame
 from game.kumata import KumataGame, ACTION_SCHEMA as KUMATA_ACTION_SCHEMA, CONFIG_SCHEMA as KUMATA_CONFIG_SCHEMA
 from game.sky_team import SkyTeamGame, ACTION_SCHEMA as SKY_TEAM_ACTION_SCHEMA, CONFIG_SCHEMA as SKY_TEAM_CONFIG_SCHEMA
 from game.cat_palette import CatPaletteGame, ACTION_SCHEMA as CAT_PALETTE_ACTION_SCHEMA, CONFIG_SCHEMA as CAT_PALETTE_CONFIG_SCHEMA
+from game.camel_up import CamelUpGame, ACTION_SCHEMA as CAMEL_UP_ACTION_SCHEMA, CONFIG_SCHEMA as CAMEL_UP_CONFIG_SCHEMA
+from game.cascadia import CascadiaGame, ACTION_SCHEMA as CASCADIA_ACTION_SCHEMA, CONFIG_SCHEMA as CASCADIA_CONFIG_SCHEMA
 from game.registry import GameDefinition, register_game
 
 register_game(GameDefinition(
@@ -7112,4 +7114,63 @@ register_game(GameDefinition(
     min_players=CatPaletteGame.min_players, max_players=CatPaletteGame.max_players, turn_mode="turn",
     action_schema=CAT_PALETTE_ACTION_SCHEMA, config_schema=CAT_PALETTE_CONFIG_SCHEMA,
     module=CatPaletteGame, serialize=CatPaletteGame.serialize, deserialize=CatPaletteGame.deserialize,
+))
+
+register_game(GameDefinition(
+    game_id=CamelUpGame.game_id, name="Camel Up", name_zh="骆驼大赛",
+    min_players=CamelUpGame.min_players, max_players=CamelUpGame.max_players, turn_mode="turn",
+    action_schema=CAMEL_UP_ACTION_SCHEMA, config_schema=CAMEL_UP_CONFIG_SCHEMA,
+    module=CamelUpGame, serialize=CamelUpGame.serialize, deserialize=CamelUpGame.deserialize,
+))
+
+register_game(GameDefinition(
+    game_id=CascadiaGame.game_id, name="Cascadia", name_zh="卡斯卡迪亚",
+    min_players=CascadiaGame.min_players, max_players=CascadiaGame.max_players, turn_mode="turn",
+    action_schema=CASCADIA_ACTION_SCHEMA, config_schema=CASCADIA_CONFIG_SCHEMA,
+    module=CascadiaGame, serialize=CascadiaGame.serialize, deserialize=CascadiaGame.deserialize,
+))
+
+from game.evergreen import EvergreenGame, ACTION_SCHEMA as EVERGREEN_ACTION_SCHEMA, CONFIG_SCHEMA as EVERGREEN_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=EvergreenGame.game_id, name="Evergreen", name_zh="苍翠之星",
+    min_players=EvergreenGame.min_players, max_players=EvergreenGame.max_players, turn_mode="simultaneous",
+    action_schema=EVERGREEN_ACTION_SCHEMA, config_schema=EVERGREEN_CONFIG_SCHEMA,
+    module=EvergreenGame, serialize=EvergreenGame.serialize, deserialize=EvergreenGame.deserialize,
+))
+
+from game.war_chest import WarChestGame, ACTION_SCHEMA as WAR_CHEST_ACTION_SCHEMA, CONFIG_SCHEMA as WAR_CHEST_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=WarChestGame.game_id, name="War Chest", name_zh="战争之匣",
+    min_players=WarChestGame.min_players, max_players=WarChestGame.max_players, turn_mode="turn",
+    action_schema=WAR_CHEST_ACTION_SCHEMA, config_schema=WAR_CHEST_CONFIG_SCHEMA,
+    module=WarChestGame, serialize=WarChestGame.serialize, deserialize=WarChestGame.deserialize,
+))
+
+from game.bluff_in_zoo import BluffInZooGame, ACTION_SCHEMA as BLUFF_IN_ZOO_ACTION_SCHEMA, CONFIG_SCHEMA as BLUFF_IN_ZOO_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=BluffInZooGame.game_id, name="Bluff in Zoo", name_zh="动物园吹牛",
+    min_players=BluffInZooGame.min_players, max_players=BluffInZooGame.max_players, turn_mode="turn",
+    action_schema=BLUFF_IN_ZOO_ACTION_SCHEMA, config_schema=BLUFF_IN_ZOO_CONFIG_SCHEMA,
+    module=BluffInZooGame, serialize=BluffInZooGame.serialize, deserialize=BluffInZooGame.deserialize,
+))
+
+from game.new_york_zoo import NewYorkZooGame, ACTION_SCHEMA as NEW_YORK_ZOO_ACTION_SCHEMA, CONFIG_SCHEMA as NEW_YORK_ZOO_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=NewYorkZooGame.game_id, name="New York Zoo", name_zh="纽约动物园",
+    min_players=NewYorkZooGame.min_players, max_players=NewYorkZooGame.max_players, turn_mode="turn",
+    action_schema=NEW_YORK_ZOO_ACTION_SCHEMA, config_schema=NEW_YORK_ZOO_CONFIG_SCHEMA,
+    module=NewYorkZooGame, serialize=NewYorkZooGame.serialize, deserialize=NewYorkZooGame.deserialize,
+))
+
+from game.seti import SetiGame, ACTION_SCHEMA as SETI_ACTION_SCHEMA, CONFIG_SCHEMA as SETI_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=SetiGame.game_id, name="SETI", name_zh="搜寻地外文明",
+    min_players=SetiGame.min_players, max_players=SetiGame.max_players, turn_mode="turn",
+    action_schema=SETI_ACTION_SCHEMA, config_schema=SETI_CONFIG_SCHEMA,
+    module=SetiGame, serialize=SetiGame.serialize, deserialize=SetiGame.deserialize,
 ))

@@ -1,0 +1,1678 @@
+{
+ "game": "cascadia",
+ "source": {
+  "tiles": "Tile manifest adapted from the open BGA studio project MarcelEindhoven/bga-cascadia (NewGame.php): 83 tiles = 25 keystone + 58 two-habitat tiles. The physical box has 85 tiles. The two unlisted tiles both belong to the forest+wetland pair, so that pair has 4 tiles here instead of 6.",
+  "mapping": "Habitat numbers 1..5 map to river, wetland, mountain, prairie, forest and wildlife numbers 1..5 to bear, elk, salmon, hawk, fox. The mapping reproduces the two sample tiles printed on page 8 of the AEG rulebook (wetland+river with salmon/bear/hawk, mountain+prairie with bear/fox).",
+  "cards": "Point tables transcribed from the printed scoring cards (card images published by geekyhobbies.com) and cross-checked against the AEG rulebook clarifications on page 11.",
+  "edges": "The physical artwork splits each two-habitat tile into terrain halves. No public manifest records those halves, so this implementation uses a fixed model: river tiles carry the river on two opposite edges, every other two-habitat tile splits three edges / three edges. Rotation is free and corridors connect through matching edges."
+ },
+ "habitats": {
+  "mountain": {
+   "name": "Mountains",
+   "name_zh": "山地",
+   "emoji": "⛰️",
+   "color": "#7d8c9c"
+  },
+  "forest": {
+   "name": "Forests",
+   "name_zh": "森林",
+   "emoji": "🌲",
+   "color": "#2f7d4f"
+  },
+  "prairie": {
+   "name": "Prairies",
+   "name_zh": "草原",
+   "emoji": "🌾",
+   "color": "#d9a441"
+  },
+  "wetland": {
+   "name": "Wetlands",
+   "name_zh": "湿地",
+   "emoji": "🌿",
+   "color": "#8fbf5a"
+  },
+  "river": {
+   "name": "Rivers",
+   "name_zh": "河流",
+   "emoji": "💧",
+   "color": "#3b82c4"
+  }
+ },
+ "wildlife": {
+  "bear": {
+   "name": "Bear",
+   "name_zh": "熊",
+   "emoji": "🐻",
+   "color": "#6b4a32"
+  },
+  "elk": {
+   "name": "Elk",
+   "name_zh": "麋鹿",
+   "emoji": "🦌",
+   "color": "#a9825a"
+  },
+  "salmon": {
+   "name": "Salmon",
+   "name_zh": "鲑鱼",
+   "emoji": "🐟",
+   "color": "#d9536b"
+  },
+  "hawk": {
+   "name": "Hawk",
+   "name_zh": "鹰",
+   "emoji": "🦅",
+   "color": "#4a90c2"
+  },
+  "fox": {
+   "name": "Fox",
+   "name_zh": "狐狸",
+   "emoji": "🦊",
+   "color": "#d9822b"
+  }
+ },
+ "tiles": [
+  {
+   "id": 0,
+   "habitats": [
+    "river"
+   ],
+   "wildlife": [
+    "bear"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 1,
+   "habitats": [
+    "river"
+   ],
+   "wildlife": [
+    "bear"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 2,
+   "habitats": [
+    "river"
+   ],
+   "wildlife": [
+    "salmon"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 3,
+   "habitats": [
+    "river"
+   ],
+   "wildlife": [
+    "hawk"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 4,
+   "habitats": [
+    "river"
+   ],
+   "wildlife": [
+    "hawk"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 5,
+   "habitats": [
+    "wetland"
+   ],
+   "wildlife": [
+    "salmon"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 6,
+   "habitats": [
+    "wetland"
+   ],
+   "wildlife": [
+    "salmon"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 7,
+   "habitats": [
+    "wetland"
+   ],
+   "wildlife": [
+    "hawk"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 8,
+   "habitats": [
+    "wetland"
+   ],
+   "wildlife": [
+    "fox"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 9,
+   "habitats": [
+    "wetland"
+   ],
+   "wildlife": [
+    "fox"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 10,
+   "habitats": [
+    "mountain"
+   ],
+   "wildlife": [
+    "bear"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 11,
+   "habitats": [
+    "mountain"
+   ],
+   "wildlife": [
+    "bear"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 12,
+   "habitats": [
+    "mountain"
+   ],
+   "wildlife": [
+    "elk"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 13,
+   "habitats": [
+    "mountain"
+   ],
+   "wildlife": [
+    "fox"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 14,
+   "habitats": [
+    "mountain"
+   ],
+   "wildlife": [
+    "fox"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 15,
+   "habitats": [
+    "prairie"
+   ],
+   "wildlife": [
+    "elk"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 16,
+   "habitats": [
+    "prairie"
+   ],
+   "wildlife": [
+    "elk"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 17,
+   "habitats": [
+    "prairie"
+   ],
+   "wildlife": [
+    "salmon"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 18,
+   "habitats": [
+    "prairie"
+   ],
+   "wildlife": [
+    "salmon"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 19,
+   "habitats": [
+    "prairie"
+   ],
+   "wildlife": [
+    "fox"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 20,
+   "habitats": [
+    "forest"
+   ],
+   "wildlife": [
+    "bear"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 21,
+   "habitats": [
+    "forest"
+   ],
+   "wildlife": [
+    "elk"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 22,
+   "habitats": [
+    "forest"
+   ],
+   "wildlife": [
+    "elk"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 23,
+   "habitats": [
+    "forest"
+   ],
+   "wildlife": [
+    "hawk"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 24,
+   "habitats": [
+    "forest"
+   ],
+   "wildlife": [
+    "hawk"
+   ],
+   "keystone": true
+  },
+  {
+   "id": 25,
+   "habitats": [
+    "river",
+    "wetland"
+   ],
+   "wildlife": [
+    "bear",
+    "salmon"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 26,
+   "habitats": [
+    "river",
+    "wetland"
+   ],
+   "wildlife": [
+    "bear",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 27,
+   "habitats": [
+    "river",
+    "wetland"
+   ],
+   "wildlife": [
+    "salmon",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 28,
+   "habitats": [
+    "river",
+    "wetland"
+   ],
+   "wildlife": [
+    "salmon",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 29,
+   "habitats": [
+    "river",
+    "wetland"
+   ],
+   "wildlife": [
+    "hawk",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 30,
+   "habitats": [
+    "river",
+    "mountain"
+   ],
+   "wildlife": [
+    "bear",
+    "elk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 31,
+   "habitats": [
+    "river",
+    "mountain"
+   ],
+   "wildlife": [
+    "bear",
+    "salmon"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 32,
+   "habitats": [
+    "river",
+    "mountain"
+   ],
+   "wildlife": [
+    "bear",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 33,
+   "habitats": [
+    "river",
+    "mountain"
+   ],
+   "wildlife": [
+    "elk",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 34,
+   "habitats": [
+    "river",
+    "mountain"
+   ],
+   "wildlife": [
+    "salmon",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 35,
+   "habitats": [
+    "river",
+    "prairie"
+   ],
+   "wildlife": [
+    "bear",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 36,
+   "habitats": [
+    "river",
+    "prairie"
+   ],
+   "wildlife": [
+    "elk",
+    "salmon"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 37,
+   "habitats": [
+    "river",
+    "prairie"
+   ],
+   "wildlife": [
+    "elk",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 38,
+   "habitats": [
+    "river",
+    "prairie"
+   ],
+   "wildlife": [
+    "hawk",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 39,
+   "habitats": [
+    "river",
+    "forest"
+   ],
+   "wildlife": [
+    "bear",
+    "elk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 40,
+   "habitats": [
+    "river",
+    "forest"
+   ],
+   "wildlife": [
+    "bear",
+    "salmon"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 41,
+   "habitats": [
+    "river",
+    "forest"
+   ],
+   "wildlife": [
+    "bear",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 42,
+   "habitats": [
+    "river",
+    "forest"
+   ],
+   "wildlife": [
+    "elk",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 43,
+   "habitats": [
+    "river",
+    "forest"
+   ],
+   "wildlife": [
+    "salmon",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 44,
+   "habitats": [
+    "wetland",
+    "mountain"
+   ],
+   "wildlife": [
+    "bear",
+    "salmon"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 45,
+   "habitats": [
+    "wetland",
+    "mountain"
+   ],
+   "wildlife": [
+    "bear",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 46,
+   "habitats": [
+    "wetland",
+    "mountain"
+   ],
+   "wildlife": [
+    "elk",
+    "salmon"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 47,
+   "habitats": [
+    "wetland",
+    "mountain"
+   ],
+   "wildlife": [
+    "elk",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 48,
+   "habitats": [
+    "wetland",
+    "mountain"
+   ],
+   "wildlife": [
+    "hawk",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 49,
+   "habitats": [
+    "wetland",
+    "prairie"
+   ],
+   "wildlife": [
+    "elk",
+    "salmon"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 50,
+   "habitats": [
+    "wetland",
+    "prairie"
+   ],
+   "wildlife": [
+    "elk",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 51,
+   "habitats": [
+    "wetland",
+    "prairie"
+   ],
+   "wildlife": [
+    "salmon",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 52,
+   "habitats": [
+    "wetland",
+    "prairie"
+   ],
+   "wildlife": [
+    "hawk",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 53,
+   "habitats": [
+    "wetland",
+    "forest"
+   ],
+   "wildlife": [
+    "bear",
+    "salmon"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 54,
+   "habitats": [
+    "wetland",
+    "forest"
+   ],
+   "wildlife": [
+    "elk",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 55,
+   "habitats": [
+    "wetland",
+    "forest"
+   ],
+   "wildlife": [
+    "elk",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 56,
+   "habitats": [
+    "wetland",
+    "forest"
+   ],
+   "wildlife": [
+    "salmon",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 57,
+   "habitats": [
+    "mountain",
+    "prairie"
+   ],
+   "wildlife": [
+    "bear",
+    "elk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 58,
+   "habitats": [
+    "mountain",
+    "prairie"
+   ],
+   "wildlife": [
+    "bear",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 59,
+   "habitats": [
+    "mountain",
+    "prairie"
+   ],
+   "wildlife": [
+    "elk",
+    "salmon"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 60,
+   "habitats": [
+    "mountain",
+    "prairie"
+   ],
+   "wildlife": [
+    "elk",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 61,
+   "habitats": [
+    "mountain",
+    "prairie"
+   ],
+   "wildlife": [
+    "salmon",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 62,
+   "habitats": [
+    "mountain",
+    "forest"
+   ],
+   "wildlife": [
+    "bear",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 63,
+   "habitats": [
+    "mountain",
+    "forest"
+   ],
+   "wildlife": [
+    "bear",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 64,
+   "habitats": [
+    "mountain",
+    "forest"
+   ],
+   "wildlife": [
+    "elk",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 65,
+   "habitats": [
+    "mountain",
+    "forest"
+   ],
+   "wildlife": [
+    "elk",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 66,
+   "habitats": [
+    "prairie",
+    "forest"
+   ],
+   "wildlife": [
+    "bear",
+    "salmon"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 67,
+   "habitats": [
+    "prairie",
+    "forest"
+   ],
+   "wildlife": [
+    "elk",
+    "salmon"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 68,
+   "habitats": [
+    "prairie",
+    "forest"
+   ],
+   "wildlife": [
+    "elk",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 69,
+   "habitats": [
+    "prairie",
+    "forest"
+   ],
+   "wildlife": [
+    "hawk",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 70,
+   "habitats": [
+    "river",
+    "wetland"
+   ],
+   "wildlife": [
+    "bear",
+    "salmon",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 71,
+   "habitats": [
+    "river",
+    "mountain"
+   ],
+   "wildlife": [
+    "elk",
+    "hawk",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 72,
+   "habitats": [
+    "river",
+    "prairie"
+   ],
+   "wildlife": [
+    "bear",
+    "salmon",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 73,
+   "habitats": [
+    "river",
+    "prairie"
+   ],
+   "wildlife": [
+    "bear",
+    "hawk",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 74,
+   "habitats": [
+    "river",
+    "forest"
+   ],
+   "wildlife": [
+    "bear",
+    "salmon",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 75,
+   "habitats": [
+    "wetland",
+    "mountain"
+   ],
+   "wildlife": [
+    "elk",
+    "salmon",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 76,
+   "habitats": [
+    "wetland",
+    "prairie"
+   ],
+   "wildlife": [
+    "elk",
+    "salmon",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 77,
+   "habitats": [
+    "wetland",
+    "prairie"
+   ],
+   "wildlife": [
+    "salmon",
+    "hawk",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 78,
+   "habitats": [
+    "mountain",
+    "prairie"
+   ],
+   "wildlife": [
+    "elk",
+    "salmon",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 79,
+   "habitats": [
+    "mountain",
+    "forest"
+   ],
+   "wildlife": [
+    "bear",
+    "elk",
+    "hawk"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 80,
+   "habitats": [
+    "mountain",
+    "forest"
+   ],
+   "wildlife": [
+    "bear",
+    "elk",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 81,
+   "habitats": [
+    "prairie",
+    "forest"
+   ],
+   "wildlife": [
+    "bear",
+    "elk",
+    "fox"
+   ],
+   "keystone": false
+  },
+  {
+   "id": 82,
+   "habitats": [
+    "prairie",
+    "forest"
+   ],
+   "wildlife": [
+    "bear",
+    "salmon",
+    "fox"
+   ],
+   "keystone": false
+  }
+ ],
+ "starters": [
+  {
+   "id": 0,
+   "cells": [
+    {
+     "id": 100,
+     "q": 0,
+     "r": 0,
+     "rot": 0,
+     "habitats": [
+      "river"
+     ],
+     "wildlife": [
+      "salmon"
+     ],
+     "keystone": false
+    },
+    {
+     "id": 101,
+     "q": 1,
+     "r": 0,
+     "rot": 2,
+     "habitats": [
+      "mountain",
+      "prairie"
+     ],
+     "wildlife": [
+      "bear",
+      "elk",
+      "salmon"
+     ],
+     "keystone": false
+    },
+    {
+     "id": 102,
+     "q": 0,
+     "r": 1,
+     "rot": 3,
+     "habitats": [
+      "wetland",
+      "forest"
+     ],
+     "wildlife": [
+      "hawk",
+      "fox"
+     ],
+     "keystone": false
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "cells": [
+    {
+     "id": 103,
+     "q": 0,
+     "r": 0,
+     "rot": 0,
+     "habitats": [
+      "wetland"
+     ],
+     "wildlife": [
+      "hawk"
+     ],
+     "keystone": false
+    },
+    {
+     "id": 104,
+     "q": 1,
+     "r": 0,
+     "rot": 2,
+     "habitats": [
+      "mountain",
+      "river"
+     ],
+     "wildlife": [
+      "elk",
+      "salmon",
+      "hawk"
+     ],
+     "keystone": false
+    },
+    {
+     "id": 105,
+     "q": 0,
+     "r": 1,
+     "rot": 3,
+     "habitats": [
+      "forest",
+      "prairie"
+     ],
+     "wildlife": [
+      "bear",
+      "fox"
+     ],
+     "keystone": false
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "cells": [
+    {
+     "id": 106,
+     "q": 0,
+     "r": 0,
+     "rot": 0,
+     "habitats": [
+      "mountain"
+     ],
+     "wildlife": [
+      "elk"
+     ],
+     "keystone": false
+    },
+    {
+     "id": 107,
+     "q": 1,
+     "r": 0,
+     "rot": 2,
+     "habitats": [
+      "river",
+      "forest"
+     ],
+     "wildlife": [
+      "bear",
+      "elk",
+      "hawk"
+     ],
+     "keystone": false
+    },
+    {
+     "id": 108,
+     "q": 0,
+     "r": 1,
+     "rot": 3,
+     "habitats": [
+      "prairie",
+      "wetland"
+     ],
+     "wildlife": [
+      "salmon",
+      "fox"
+     ],
+     "keystone": false
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "cells": [
+    {
+     "id": 109,
+     "q": 0,
+     "r": 0,
+     "rot": 0,
+     "habitats": [
+      "prairie"
+     ],
+     "wildlife": [
+      "fox"
+     ],
+     "keystone": false
+    },
+    {
+     "id": 110,
+     "q": 1,
+     "r": 0,
+     "rot": 2,
+     "habitats": [
+      "river",
+      "wetland"
+     ],
+     "wildlife": [
+      "salmon",
+      "hawk",
+      "fox"
+     ],
+     "keystone": false
+    },
+    {
+     "id": 111,
+     "q": 0,
+     "r": 1,
+     "rot": 3,
+     "habitats": [
+      "forest",
+      "mountain"
+     ],
+     "wildlife": [
+      "bear",
+      "elk"
+     ],
+     "keystone": false
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "cells": [
+    {
+     "id": 112,
+     "q": 0,
+     "r": 0,
+     "rot": 0,
+     "habitats": [
+      "forest"
+     ],
+     "wildlife": [
+      "bear"
+     ],
+     "keystone": false
+    },
+    {
+     "id": 113,
+     "q": 1,
+     "r": 0,
+     "rot": 2,
+     "habitats": [
+      "wetland",
+      "mountain"
+     ],
+     "wildlife": [
+      "elk",
+      "hawk",
+      "fox"
+     ],
+     "keystone": false
+    },
+    {
+     "id": 114,
+     "q": 0,
+     "r": 1,
+     "rot": 3,
+     "habitats": [
+      "prairie",
+      "river"
+     ],
+     "wildlife": [
+      "bear",
+      "salmon"
+     ],
+     "keystone": false
+    }
+   ]
+  }
+ ],
+ "cards": {
+  "bear": {
+   "A": {
+    "mode": "pairs",
+    "table": {
+     "1": 4,
+     "2": 11,
+     "3": 19,
+     "4": 27
+    },
+    "title": {
+     "zh": "成对熊",
+     "en": "Bear pairs"
+    },
+    "text": {
+     "zh": "每组正好 2 只相邻的熊算一对。1、2、3、4 对分别得 4、11、19、27 分。",
+     "en": "Each group of exactly 2 adjacent bears is a pair. 1, 2, 3 or 4 pairs score 4, 11, 19 or 27."
+    }
+   },
+   "B": {
+    "mode": "exact",
+    "size": 3,
+    "points": 10,
+    "title": {
+     "zh": "三熊家庭",
+     "en": "Bear threes"
+    },
+    "text": {
+     "zh": "每组正好 3 只相邻的熊得 10 分，大小不对的组不得分。",
+     "en": "Each group of exactly 3 adjacent bears scores 10. Any other size scores nothing."
+    }
+   },
+   "C": {
+    "mode": "sizes",
+    "table": {
+     "1": 2,
+     "2": 5,
+     "3": 8
+    },
+    "bonus": 3,
+    "title": {
+     "zh": "熊群阶梯",
+     "en": "Bear staircase"
+    },
+    "text": {
+     "zh": "1、2、3 只的熊群分别得 2、5、8 分。三种大小各有一组，再奖 3 分。",
+     "en": "Bear groups of 1, 2 and 3 score 2, 5 and 8. Having one group of each size adds a 3-point bonus."
+    }
+   },
+   "D": {
+    "mode": "sizes",
+    "table": {
+     "2": 5,
+     "3": 8,
+     "4": 13
+    },
+    "bonus": 0,
+    "title": {
+     "zh": "熊群 2–4",
+     "en": "Bear groups 2–4"
+    },
+    "text": {
+     "zh": "2、3、4 只的熊群分别得 5、8、13 分，其他大小不得分。",
+     "en": "Bear groups of 2, 3 and 4 score 5, 8 and 13. Other sizes score nothing."
+    }
+   }
+  },
+  "elk": {
+   "A": {
+    "mode": "lines",
+    "table": {
+     "1": 2,
+     "2": 5,
+     "3": 9,
+     "4": 13
+    },
+    "title": {
+     "zh": "麋鹿直线",
+     "en": "Elk lines"
+    },
+    "text": {
+     "zh": "把麋鹿排成直线，1、2、3、4 只分别得 2、5、9、13 分。每只麋鹿只能算一次。",
+     "en": "Straight lines of 1, 2, 3 and 4 elk score 2, 5, 9 and 13. Each elk may score only once."
+    }
+   },
+   "B": {
+    "mode": "formations",
+    "table": {
+     "1": 2,
+     "2": 5,
+     "3": 9,
+     "4": 13
+    },
+    "title": {
+     "zh": "麋鹿队形",
+     "en": "Elk formations"
+    },
+    "text": {
+     "zh": "摆出卡上的队形：单只 2 分，两只相邻 5 分，三只成三角 9 分，四只成菱形 13 分。每只麋鹿只能算一次。",
+     "en": "Match the pictured shapes: a single elk 2, two adjacent 5, three in a triangle 9, four in a diamond 13. Each elk may score only once."
+    }
+   },
+   "C": {
+    "mode": "groups",
+    "table": {
+     "1": 2,
+     "2": 4,
+     "3": 7,
+     "4": 10,
+     "5": 14,
+     "6": 18,
+     "7": 23,
+     "8": 28
+    },
+    "title": {
+     "zh": "麋鹿群",
+     "en": "Elk herds"
+    },
+    "text": {
+     "zh": "相连的麋鹿算一群，1 到 7 只分别得 2、4、7、10、14、18、23 分，8 只以上 28 分。",
+     "en": "Each connected herd scores by size: 2, 4, 7, 10, 14, 18, 23 for 1 to 7 elk, and 28 for 8 or more."
+    }
+   },
+   "D": {
+    "mode": "ring",
+    "table": {
+     "1": 2,
+     "2": 5,
+     "3": 8,
+     "4": 12,
+     "5": 16,
+     "6": 21
+    },
+    "title": {
+     "zh": "麋鹿环",
+     "en": "Elk ring"
+    },
+    "text": {
+     "zh": "麋鹿要围着一格排成圆弧，1 到 6 只分别得 2、5、8、12、16、21 分。每只麋鹿只能算一次。",
+     "en": "Elk must form an arc around one hex. Arcs of 1 to 6 score 2, 5, 8, 12, 16 and 21. Each elk may score only once."
+    }
+   }
+  },
+  "salmon": {
+   "A": {
+    "mode": "runs",
+    "table": {
+     "1": 2,
+     "2": 5,
+     "3": 8,
+     "4": 12,
+     "5": 16,
+     "6": 20,
+     "7": 25
+    },
+    "title": {
+     "zh": "鲑鱼长游",
+     "en": "Salmon runs"
+    },
+    "text": {
+     "zh": "每条鲑鱼游程按长度计分：1 到 6 条得 2、5、8、12、16、20 分，7 条以上 25 分。",
+     "en": "Each run scores by length: 2, 5, 8, 12, 16, 20 for 1 to 6 salmon, and 25 for 7 or more."
+    }
+   },
+   "B": {
+    "mode": "runs",
+    "table": {
+     "1": 2,
+     "2": 4,
+     "3": 9,
+     "4": 11,
+     "5": 17
+    },
+    "title": {
+     "zh": "鲑鱼短游",
+     "en": "Salmon short runs"
+    },
+    "text": {
+     "zh": "每条游程按长度计分：1 到 4 条得 2、4、9、11 分，5 条以上 17 分。",
+     "en": "Each run scores by length: 2, 4, 9, 11 for 1 to 4 salmon, and 17 for 5 or more."
+    }
+   },
+   "C": {
+    "mode": "runs",
+    "table": {
+     "3": 10,
+     "4": 12,
+     "5": 15
+    },
+    "title": {
+     "zh": "鲑鱼中游",
+     "en": "Salmon medium runs"
+    },
+    "text": {
+     "zh": "只有 3 条以上的游程得分：3、4、5 条以上分别得 10、12、15 分。",
+     "en": "Only runs of 3 or more score: 10, 12 and 15 for 3, 4 and 5 or more salmon."
+    }
+   },
+   "D": {
+    "mode": "runs_adjacent",
+    "min": 3,
+    "per": 1,
+    "adjacent": 1,
+    "title": {
+     "zh": "鲑鱼共生",
+     "en": "Salmon neighbours"
+    },
+    "text": {
+     "zh": "3 条以上的游程里，每条鲑鱼 1 分，游程旁边每有一只动物再得 1 分。",
+     "en": "For each run of 3 or more, score 1 per salmon plus 1 for every animal token next to the run."
+    }
+   }
+  },
+  "hawk": {
+   "A": {
+    "mode": "isolated",
+    "table": {
+     "1": 2,
+     "2": 5,
+     "3": 8,
+     "4": 11,
+     "5": 14,
+     "6": 18,
+     "7": 22,
+     "8": 26
+    },
+    "title": {
+     "zh": "独行鹰",
+     "en": "Lone hawks"
+    },
+    "text": {
+     "zh": "身边没有其他鹰的鹰才算数。1 到 7 只分别得 2、5、8、11、14、18、22 分，8 只以上 26 分。",
+     "en": "Count hawks with no adjacent hawk. 1 to 7 lone hawks score 2, 5, 8, 11, 14, 18, 22, and 8 or more score 26."
+    }
+   },
+   "B": {
+    "mode": "isolated_sight",
+    "table": {
+     "2": 5,
+     "3": 9,
+     "4": 12,
+     "5": 16,
+     "6": 20,
+     "7": 24,
+     "8": 28
+    },
+    "title": {
+     "zh": "对视鹰",
+     "en": "Hawks in sight"
+    },
+    "text": {
+     "zh": "身边没有其他鹰，并且能直线看到另一只鹰的才算数。2 到 7 只得 5、9、12、16、20、24 分，8 只以上 28 分。",
+     "en": "Count lone hawks that also have a clear line of sight to another hawk. 2 to 7 score 5, 9, 12, 16, 20, 24, and 8 or more score 28."
+    }
+   },
+   "C": {
+    "mode": "sightlines",
+    "points": 3,
+    "title": {
+     "zh": "鹰视线",
+     "en": "Sight lines"
+    },
+    "text": {
+     "zh": "两只鹰之间每有一条不被其他鹰挡住的直线视线，就得 3 分。一只鹰可以参与多条视线。",
+     "en": "Every clear line of sight between two hawks scores 3. One hawk may take part in several lines."
+    }
+   },
+   "D": {
+    "mode": "pairs_between",
+    "table": {
+     "1": 4,
+     "2": 7,
+     "3": 9
+    },
+    "title": {
+     "zh": "鹰对",
+     "en": "Hawk pairs"
+    },
+    "text": {
+     "zh": "每对有视线的鹰，按两只鹰之间不同动物种类的数量得分：1 种 4 分，2 种 7 分，3 种以上 9 分。每只鹰只能配一次。",
+     "en": "Each pair of hawks with a clear line of sight scores by the number of different animal types between them: 4, 7 or 9 for 1, 2 or 3 or more. Each hawk pairs only once."
+    }
+   }
+  },
+  "fox": {
+   "A": {
+    "mode": "unique_types",
+    "table": {
+     "1": 1,
+     "2": 2,
+     "3": 3,
+     "4": 4,
+     "5": 5
+    },
+    "title": {
+     "zh": "百兽狐",
+     "en": "Fox variety"
+    },
+    "text": {
+     "zh": "每只狐狸按周围相邻的不同动物种类数得分：1 到 5 种得 1 到 5 分。相邻的狐狸也算一种。",
+     "en": "Each fox scores 1 to 5 for the 1 to 5 different animal types next to it. An adjacent fox counts as a type."
+    }
+   },
+   "B": {
+    "mode": "unique_pairs",
+    "table": {
+     "1": 3,
+     "2": 5,
+     "3": 7
+    },
+    "title": {
+     "zh": "成双狐",
+     "en": "Fox pairs nearby"
+    },
+    "text": {
+     "zh": "每只狐狸周围，某种动物有 2 只就算一类。1、2、3 类分别得 3、5、7 分。相邻的狐狸不算。",
+     "en": "Around each fox, an animal type counts when two of it are adjacent. 1, 2 or 3 such types score 3, 5 or 7. Adjacent foxes do not count."
+    }
+   },
+   "C": {
+    "mode": "most_abundant",
+    "table": {
+     "1": 1,
+     "2": 2,
+     "3": 3,
+     "4": 4,
+     "5": 5,
+     "6": 6
+    },
+    "title": {
+     "zh": "群兽狐",
+     "en": "Fox crowd"
+    },
+    "text": {
+     "zh": "每只狐狸只看周围数量最多的那种动物，有几只就得几分。相邻的狐狸不算。",
+     "en": "Each fox scores the size of the largest group of one animal type next to it. Adjacent foxes do not count."
+    }
+   },
+   "D": {
+    "mode": "pair_unique_pairs",
+    "table": {
+     "1": 5,
+     "2": 7,
+     "3": 9,
+     "4": 11
+    },
+    "title": {
+     "zh": "狐对",
+     "en": "Fox pairs"
+    },
+    "text": {
+     "zh": "每对相邻的狐狸，看周围 8 格里有几类成双的动物。1 到 4 类分别得 5、7、9、11 分。每只狐狸只能配一次。",
+     "en": "Each adjacent pair of foxes scores for the animal types that appear twice in the 8 tiles around the pair: 5, 7, 9 or 11 for 1 to 4 types. Each fox pairs only once."
+    }
+   }
+  }
+ },
+ "solo_thresholds": [
+  60,
+  70,
+  80,
+  90,
+  100,
+  110
+ ],
+ "solo_labels": [
+  {
+   "min": 60,
+   "zh": "不错的开始",
+   "en": "A good start!"
+  },
+  {
+   "min": 70,
+   "zh": "上手了",
+   "en": "You're getting it!"
+  },
+  {
+   "min": 80,
+   "zh": "很好",
+   "en": "Very good!"
+  },
+  {
+   "min": 90,
+   "zh": "出色",
+   "en": "Excellent!"
+  },
+  {
+   "min": 100,
+   "zh": "精英",
+   "en": "Elite!"
+  },
+  {
+   "min": 110,
+   "zh": "登峰造极",
+   "en": "Ascended!!"
+  }
+ ]
+}

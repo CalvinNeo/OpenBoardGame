@@ -269,6 +269,14 @@ function renderGameState(data) {
     if (typeof window.renderHanamikojiGameState === "function") window.renderHanamikojiGameState(data);
     return;
   }
+  if (gameType === "camel_up") {
+    if (typeof window.renderCamelUpGameState === "function") window.renderCamelUpGameState(data);
+    return;
+  }
+  if (gameType === "seti") {
+    if (typeof window.renderSetiGameState === "function") window.renderSetiGameState(data);
+    return;
+  }
   if (gameType === "gamblers_game") {
     if (typeof window.renderGamblersGameState === "function") window.renderGamblersGameState(data);
     return;
@@ -297,6 +305,26 @@ function renderGameState(data) {
     if (typeof window.renderIsleOfCatsGameState === "function") window.renderIsleOfCatsGameState(data);
     return;
   }
+  if (gameType === "cat_palette") {
+    if (typeof window.renderCatPaletteGameState === "function") window.renderCatPaletteGameState(data);
+    return;
+  }
+  if (gameType === "new_york_zoo") {
+    if (typeof window.renderNewYorkZooGameState === "function") window.renderNewYorkZooGameState(data);
+    return;
+  }
+  if (gameType === "bluff_in_zoo") {
+    if (typeof window.renderBluffInZooGameState === "function") window.renderBluffInZooGameState(data);
+    return;
+  }
+  if (gameType === "war_chest") {
+    if (typeof window.renderWarChestGameState === "function") window.renderWarChestGameState(data);
+    return;
+  }
+  if (gameType === "evergreen") {
+    if (typeof window.renderEvergreenGameState === "function") window.renderEvergreenGameState(data);
+    return;
+  }
   if (gameType === "turn_the_tide") {
     if (typeof window.renderTurnTheTideGameState === "function") window.renderTurnTheTideGameState(data);
     return;
@@ -315,6 +343,10 @@ function renderGameState(data) {
   }
   if (gameType === "harmonies") {
     if (typeof window.renderHarmoniesGameState === "function") window.renderHarmoniesGameState(data);
+    return;
+  }
+  if (gameType === "cascadia") {
+    if (typeof window.renderCascadiaGameState === "function") window.renderCascadiaGameState(data);
     return;
   }
   if (gameType === "castle_combo") {

@@ -1,0 +1,34 @@
+<template data-game-target="catPaletteConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Cat Palette</div>
+  <div class="row compact-row">
+    <label for="catPaletteMode">Mode</label>
+    <select id="catPaletteMode">
+      <option value="basic">Basic</option>
+      <option value="advanced">Advanced</option>
+    </select>
+  </div>
+  <div class="row compact-row">
+    <label for="catPaletteSeed">Seed</label>
+    <input id="catPaletteSeed" type="text" inputmode="numeric" maxlength="12" placeholder="random" />
+  </div>
+  <div class="hint">Basic: any 4 paints earn a cat photo. Advanced: 4 different paints per photo and a tighter paint stock. Mode and seed are fixed once the game starts.</div>
+</template>
+<template data-game-target="catPaletteHeaderActions" data-game-mode="contents">
+  <button id="catPaletteHintBtn" type="button" data-cp-explain="hint">💡 Hint</button>
+  <button id="catPaletteHelpBtn" type="button">Help</button>
+  <button id="catPaletteExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="catPalettePanel" data-game-mode="contents">
+  <div id="catPaletteLobby" class="cp-lobby">
+    <p class="cp-lobby-tag">MIX · PLACE · COLLECT</p>
+    <h3>Cat Palette</h3>
+    <p>2–4 players · 6×6 canvas · colours mix where pieces touch</p>
+    <p>Ready up and press Start in Room Control.</p>
+  </div>
+  <div id="catPaletteTable" class="cp-table hidden">
+    <div class="cp-top"><span id="catPaletteTurn"></span><span id="catPaletteState" aria-live="polite"></span></div>
+    <div id="catPaletteResults"></div>
+    <div id="catPaletteBoard" class="cp-board" data-cp-explain="board"></div>
+    <div id="catPaletteTooltip" class="cp-tip hidden" role="tooltip"></div>
+  </div>
+</template>

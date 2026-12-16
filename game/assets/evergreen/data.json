@@ -1,0 +1,912 @@
+{
+  "game": "evergreen",
+  "biomes": [
+    {
+      "id": "swamp",
+      "board": true,
+      "name": {
+        "en": "Swamp",
+        "zh": "沼泽"
+      },
+      "color": "#2f9e8f",
+      "emoji": "🐸"
+    },
+    {
+      "id": "grassland",
+      "board": true,
+      "name": {
+        "en": "Grassland",
+        "zh": "草地"
+      },
+      "color": "#7cc04b",
+      "emoji": "🍀"
+    },
+    {
+      "id": "flowers",
+      "board": true,
+      "name": {
+        "en": "Flowers",
+        "zh": "花地"
+      },
+      "color": "#e0613a",
+      "emoji": "🌷"
+    },
+    {
+      "id": "wheat",
+      "board": true,
+      "name": {
+        "en": "Wheat",
+        "zh": "麦田"
+      },
+      "color": "#f0b429",
+      "emoji": "🌾"
+    },
+    {
+      "id": "rock",
+      "board": true,
+      "name": {
+        "en": "Rock",
+        "zh": "岩地"
+      },
+      "color": "#b07a3c",
+      "emoji": "⛰️"
+    },
+    {
+      "id": "snow",
+      "board": true,
+      "name": {
+        "en": "Snow",
+        "zh": "雪原"
+      },
+      "color": "#bfe3f2",
+      "emoji": "❄️"
+    },
+    {
+      "id": "wild",
+      "board": false,
+      "name": {
+        "en": "Wild",
+        "zh": "百搭"
+      },
+      "color": "#9b7ede",
+      "emoji": "🌈"
+    }
+  ],
+  "board": [
+    [
+      null,
+      null,
+      "swamp",
+      "grassland",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      null,
+      null,
+      "swamp",
+      "grassland",
+      "grassland",
+      "grassland",
+      "grassland",
+      "grassland",
+      null
+    ],
+    [
+      null,
+      "swamp",
+      "swamp",
+      "swamp",
+      "flowers",
+      "grassland",
+      "flowers",
+      "grassland",
+      null
+    ],
+    [
+      "swamp",
+      "swamp",
+      "swamp",
+      "wheat",
+      "flowers",
+      "rift",
+      "flowers",
+      "grassland",
+      "grassland"
+    ],
+    [
+      "swamp",
+      "swamp",
+      "wheat",
+      "rift",
+      "flowers",
+      "flowers",
+      "flowers",
+      "snow",
+      "snow"
+    ],
+    [
+      "rock",
+      "rock",
+      "wheat",
+      "rift",
+      "wheat",
+      "flowers",
+      "flowers",
+      "flowers",
+      "snow"
+    ],
+    [
+      null,
+      "rock",
+      "wheat",
+      "wheat",
+      "wheat",
+      "wheat",
+      "rift",
+      "flowers",
+      "snow"
+    ],
+    [
+      null,
+      "rock",
+      "rock",
+      "wheat",
+      "wheat",
+      "snow",
+      "snow",
+      "snow",
+      "snow"
+    ],
+    [
+      null,
+      null,
+      "rock",
+      "rock",
+      "rock",
+      "snow",
+      "snow",
+      null,
+      null
+    ],
+    [
+      null,
+      null,
+      null,
+      null,
+      "rock",
+      "snow",
+      null,
+      null,
+      null
+    ]
+  ],
+  "powers": [
+    {
+      "id": "sprout",
+      "name": {
+        "en": "Plant Sprout",
+        "zh": "发芽"
+      },
+      "emoji": "🌱",
+      "levels": [
+        2,
+        3,
+        4
+      ],
+      "text": {
+        "en": "Place a Sprout on any empty space.",
+        "zh": "在任意空格放 1 棵幼苗。"
+      }
+    },
+    {
+      "id": "small",
+      "name": {
+        "en": "Small Tree Growth",
+        "zh": "长成小树"
+      },
+      "emoji": "🌳",
+      "levels": [
+        1,
+        2,
+        3
+      ],
+      "text": {
+        "en": "Grow a Sprout into a Small Tree.",
+        "zh": "把 1 棵幼苗长成小树。"
+      }
+    },
+    {
+      "id": "big",
+      "name": {
+        "en": "Big Tree Growth",
+        "zh": "长成大树"
+      },
+      "emoji": "🌲",
+      "levels": [
+        1,
+        1,
+        2
+      ],
+      "text": {
+        "en": "Grow a Small Tree into a Big Tree.",
+        "zh": "把 1 棵小树长成大树。"
+      }
+    },
+    {
+      "id": "bush",
+      "name": {
+        "en": "Plant Bush",
+        "zh": "种灌木"
+      },
+      "emoji": "🌿",
+      "levels": [
+        1,
+        1,
+        2
+      ],
+      "text": {
+        "en": "Place a Bush on any empty space. Bushes join forests but collect no Light.",
+        "zh": "在任意空格放 1 丛灌木。灌木算森林成员，但不采光。"
+      }
+    },
+    {
+      "id": "lake",
+      "name": {
+        "en": "Place Lake",
+        "zh": "放湖泊"
+      },
+      "emoji": "💧",
+      "levels": [
+        1,
+        1,
+        2
+      ],
+      "text": {
+        "en": "Place a Lake on an empty space, then grow up to 2 different adjacent spaces.",
+        "zh": "在空格放 1 个湖泊，再让紧邻的最多 2 个不同格各生长 1 次。"
+      }
+    },
+    {
+      "id": "bud",
+      "name": {
+        "en": "Bud",
+        "zh": "萌芽"
+      },
+      "emoji": "🌼",
+      "levels": [
+        1,
+        2,
+        4
+      ],
+      "text": {
+        "en": "Gain points equal to the value on the Bud track.",
+        "zh": "立刻得到萌芽轨当前数值的分数。"
+      }
+    }
+  ],
+  "pieces": [
+    {
+      "id": "sprout",
+      "name": {
+        "en": "Sprout",
+        "zh": "幼苗"
+      },
+      "emoji": "🌱",
+      "light": 0,
+      "forest": false
+    },
+    {
+      "id": "small",
+      "name": {
+        "en": "Small Tree",
+        "zh": "小树"
+      },
+      "emoji": "🌳",
+      "light": 1,
+      "forest": true,
+      "shadow": 1
+    },
+    {
+      "id": "big",
+      "name": {
+        "en": "Big Tree",
+        "zh": "大树"
+      },
+      "emoji": "🌲",
+      "light": 2,
+      "forest": true,
+      "shadow": 2
+    },
+    {
+      "id": "bush",
+      "name": {
+        "en": "Bush",
+        "zh": "灌木"
+      },
+      "emoji": "🌿",
+      "light": 0,
+      "forest": true
+    },
+    {
+      "id": "lake",
+      "name": {
+        "en": "Lake",
+        "zh": "湖泊"
+      },
+      "emoji": "💧",
+      "light": 0,
+      "forest": false
+    }
+  ],
+  "actions": [
+    {
+      "id": "A",
+      "name": {
+        "en": "Plant up to 3 Sprouts",
+        "zh": "最多 3 次发芽"
+      },
+      "sprouts": 3,
+      "grows": 0,
+      "anywhere": false
+    },
+    {
+      "id": "B",
+      "name": {
+        "en": "Apply up to 2 Growths on different spaces",
+        "zh": "最多 2 次生长（不同格）"
+      },
+      "sprouts": 0,
+      "grows": 2,
+      "anywhere": false
+    },
+    {
+      "id": "C",
+      "name": {
+        "en": "1 Sprout and 1 Growth on different spaces",
+        "zh": "1 次发芽 + 1 次生长（不同格）"
+      },
+      "sprouts": 1,
+      "grows": 1,
+      "anywhere": false
+    },
+    {
+      "id": "D",
+      "name": {
+        "en": "1 Sprout or 1 Growth anywhere",
+        "zh": "任意 1 格发芽或生长"
+      },
+      "sprouts": 1,
+      "grows": 1,
+      "anywhere": true
+    }
+  ],
+  "seasons": [
+    {
+      "id": "spring",
+      "name": {
+        "en": "Spring",
+        "zh": "春"
+      },
+      "rounds": 5
+    },
+    {
+      "id": "summer",
+      "name": {
+        "en": "Summer",
+        "zh": "夏"
+      },
+      "rounds": 4
+    },
+    {
+      "id": "autumn",
+      "name": {
+        "en": "Autumn",
+        "zh": "秋"
+      },
+      "rounds": 3
+    },
+    {
+      "id": "winter",
+      "name": {
+        "en": "Winter",
+        "zh": "冬"
+      },
+      "rounds": 2
+    }
+  ],
+  "sun_positions": [
+    {
+      "id": "N",
+      "name": {
+        "en": "North",
+        "zh": "北"
+      },
+      "dr": 1,
+      "dc": 0
+    },
+    {
+      "id": "E",
+      "name": {
+        "en": "East",
+        "zh": "东"
+      },
+      "dr": 0,
+      "dc": -1
+    },
+    {
+      "id": "S",
+      "name": {
+        "en": "South",
+        "zh": "南"
+      },
+      "dr": -1,
+      "dc": 0
+    },
+    {
+      "id": "W",
+      "name": {
+        "en": "West",
+        "zh": "西"
+      },
+      "dr": 0,
+      "dc": 1
+    }
+  ],
+  "cards": [
+    {
+      "uid": "swamp-sprout",
+      "biome": "swamp",
+      "power": "sprout",
+      "icons": {
+        "type": "fertility",
+        "count": 3
+      }
+    },
+    {
+      "uid": "swamp-small",
+      "biome": "swamp",
+      "power": "small",
+      "icons": {
+        "type": "fertility",
+        "count": 1
+      }
+    },
+    {
+      "uid": "swamp-big",
+      "biome": "swamp",
+      "power": "big",
+      "icons": {
+        "type": "fertility",
+        "count": 2
+      }
+    },
+    {
+      "uid": "swamp-bush",
+      "biome": "swamp",
+      "power": "bush",
+      "icons": {
+        "type": "none"
+      }
+    },
+    {
+      "uid": "swamp-lake",
+      "biome": "swamp",
+      "power": "lake",
+      "icons": {
+        "type": "fertility",
+        "count": 2
+      }
+    },
+    {
+      "uid": "swamp-bud",
+      "biome": "swamp",
+      "power": "bud",
+      "icons": {
+        "type": "aridity"
+      }
+    },
+    {
+      "uid": "grassland-sprout",
+      "biome": "grassland",
+      "power": "sprout",
+      "icons": {
+        "type": "fertility",
+        "count": 3
+      }
+    },
+    {
+      "uid": "grassland-small",
+      "biome": "grassland",
+      "power": "small",
+      "icons": {
+        "type": "fertility",
+        "count": 1
+      }
+    },
+    {
+      "uid": "grassland-big",
+      "biome": "grassland",
+      "power": "big",
+      "icons": {
+        "type": "fertility",
+        "count": 2
+      }
+    },
+    {
+      "uid": "grassland-bush",
+      "biome": "grassland",
+      "power": "bush",
+      "icons": {
+        "type": "none"
+      }
+    },
+    {
+      "uid": "grassland-lake",
+      "biome": "grassland",
+      "power": "lake",
+      "icons": {
+        "type": "fertility",
+        "count": 2
+      }
+    },
+    {
+      "uid": "grassland-bud",
+      "biome": "grassland",
+      "power": "bud",
+      "icons": {
+        "type": "aridity"
+      }
+    },
+    {
+      "uid": "flowers-sprout",
+      "biome": "flowers",
+      "power": "sprout",
+      "icons": {
+        "type": "fertility",
+        "count": 3
+      }
+    },
+    {
+      "uid": "flowers-small",
+      "biome": "flowers",
+      "power": "small",
+      "icons": {
+        "type": "fertility",
+        "count": 2
+      }
+    },
+    {
+      "uid": "flowers-big",
+      "biome": "flowers",
+      "power": "big",
+      "icons": {
+        "type": "fertility",
+        "count": 1
+      }
+    },
+    {
+      "uid": "flowers-bush",
+      "biome": "flowers",
+      "power": "bush",
+      "icons": {
+        "type": "fertility",
+        "count": 1
+      }
+    },
+    {
+      "uid": "flowers-lake",
+      "biome": "flowers",
+      "power": "lake",
+      "icons": {
+        "type": "fertility",
+        "count": 2
+      }
+    },
+    {
+      "uid": "flowers-bud",
+      "biome": "flowers",
+      "power": "bud",
+      "icons": {
+        "type": "aridity"
+      }
+    },
+    {
+      "uid": "wheat-sprout",
+      "biome": "wheat",
+      "power": "sprout",
+      "icons": {
+        "type": "fertility",
+        "count": 3
+      }
+    },
+    {
+      "uid": "wheat-small",
+      "biome": "wheat",
+      "power": "small",
+      "icons": {
+        "type": "fertility",
+        "count": 1
+      }
+    },
+    {
+      "uid": "wheat-big",
+      "biome": "wheat",
+      "power": "big",
+      "icons": {
+        "type": "fertility",
+        "count": 1
+      }
+    },
+    {
+      "uid": "wheat-bush",
+      "biome": "wheat",
+      "power": "bush",
+      "icons": {
+        "type": "none"
+      }
+    },
+    {
+      "uid": "wheat-lake",
+      "biome": "wheat",
+      "power": "lake",
+      "icons": {
+        "type": "fertility",
+        "count": 2
+      }
+    },
+    {
+      "uid": "wheat-bud",
+      "biome": "wheat",
+      "power": "bud",
+      "icons": {
+        "type": "aridity"
+      }
+    },
+    {
+      "uid": "rock-sprout",
+      "biome": "rock",
+      "power": "sprout",
+      "icons": {
+        "type": "fertility",
+        "count": 3
+      }
+    },
+    {
+      "uid": "rock-small",
+      "biome": "rock",
+      "power": "small",
+      "icons": {
+        "type": "fertility",
+        "count": 2
+      }
+    },
+    {
+      "uid": "rock-big",
+      "biome": "rock",
+      "power": "big",
+      "icons": {
+        "type": "fertility",
+        "count": 2
+      }
+    },
+    {
+      "uid": "rock-bush",
+      "biome": "rock",
+      "power": "bush",
+      "icons": {
+        "type": "none"
+      }
+    },
+    {
+      "uid": "rock-lake",
+      "biome": "rock",
+      "power": "lake",
+      "icons": {
+        "type": "fertility",
+        "count": 1
+      }
+    },
+    {
+      "uid": "rock-bud",
+      "biome": "rock",
+      "power": "bud",
+      "icons": {
+        "type": "aridity"
+      }
+    },
+    {
+      "uid": "snow-sprout",
+      "biome": "snow",
+      "power": "sprout",
+      "icons": {
+        "type": "fertility",
+        "count": 3
+      }
+    },
+    {
+      "uid": "snow-small",
+      "biome": "snow",
+      "power": "small",
+      "icons": {
+        "type": "fertility",
+        "count": 3
+      }
+    },
+    {
+      "uid": "snow-big",
+      "biome": "snow",
+      "power": "big",
+      "icons": {
+        "type": "fertility",
+        "count": 1
+      }
+    },
+    {
+      "uid": "snow-bush",
+      "biome": "snow",
+      "power": "bush",
+      "icons": {
+        "type": "none"
+      }
+    },
+    {
+      "uid": "snow-lake",
+      "biome": "snow",
+      "power": "lake",
+      "icons": {
+        "type": "fertility",
+        "count": 2
+      }
+    },
+    {
+      "uid": "snow-bud",
+      "biome": "snow",
+      "power": "bud",
+      "icons": {
+        "type": "aridity"
+      }
+    },
+    {
+      "uid": "wild-sprout",
+      "biome": "wild",
+      "power": "sprout",
+      "icons": {
+        "type": "none"
+      }
+    },
+    {
+      "uid": "wild-small",
+      "biome": "wild",
+      "power": "small",
+      "icons": {
+        "type": "none"
+      }
+    },
+    {
+      "uid": "wild-big",
+      "biome": "wild",
+      "power": "big",
+      "icons": {
+        "type": "none"
+      }
+    },
+    {
+      "uid": "wild-bush",
+      "biome": "wild",
+      "power": "bush",
+      "icons": {
+        "type": "none"
+      }
+    },
+    {
+      "uid": "wild-lake",
+      "biome": "wild",
+      "power": "lake",
+      "icons": {
+        "type": "none"
+      }
+    },
+    {
+      "uid": "wild-bud",
+      "biome": "wild",
+      "power": "bud",
+      "icons": {
+        "type": "none"
+      }
+    }
+  ],
+  "solo_ranks": [
+    {
+      "id": "broccoli",
+      "min": 0,
+      "max": 120,
+      "name": {
+        "en": "Broccoli",
+        "zh": "西兰花"
+      }
+    },
+    {
+      "id": "bonsai",
+      "min": 121,
+      "max": 135,
+      "name": {
+        "en": "Bonsai",
+        "zh": "盆景"
+      }
+    },
+    {
+      "id": "olive",
+      "min": 136,
+      "max": 150,
+      "name": {
+        "en": "Olive Tree",
+        "zh": "橄榄树"
+      }
+    },
+    {
+      "id": "holly",
+      "min": 151,
+      "max": 160,
+      "name": {
+        "en": "Holly",
+        "zh": "冬青"
+      }
+    },
+    {
+      "id": "birch",
+      "min": 161,
+      "max": 170,
+      "name": {
+        "en": "Birch",
+        "zh": "白桦"
+      }
+    },
+    {
+      "id": "pine",
+      "min": 171,
+      "max": 180,
+      "name": {
+        "en": "Pine",
+        "zh": "松树"
+      }
+    },
+    {
+      "id": "oak",
+      "min": 181,
+      "max": 190,
+      "name": {
+        "en": "Oak",
+        "zh": "橡树"
+      }
+    },
+    {
+      "id": "baobab",
+      "min": 191,
+      "max": 200,
+      "name": {
+        "en": "Baobab",
+        "zh": "猴面包树"
+      }
+    },
+    {
+      "id": "sequoia",
+      "min": 201,
+      "max": null,
+      "name": {
+        "en": "Legendary Sequoia",
+        "zh": "传奇红杉"
+      }
+    }
+  ],
+  "turn_order_points": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "fertility_setup_target": 5
+}

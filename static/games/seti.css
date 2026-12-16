@@ -1,0 +1,216 @@
+/* SETI (搜寻地外文明) — standalone game styles. */
+#setiHintBtn { display: inline-flex; align-items: center; justify-content: center; width: 36px; min-width: 36px; height: 36px; min-height: 36px; padding: 0; font-size: 18px; line-height: 1; }
+@media (max-width: 900px) {
+  #setiHintBtn { width: 28px; min-width: 28px; height: 28px; min-height: 28px; padding: 0; font-size: 15px; }
+}
+.seti-lobby { text-align: center; padding: 20px 12px; }
+.seti-lobby-art { font-size: 34px; letter-spacing: 6px; margin-bottom: 6px; }
+.seti-lobby h3 { margin: 4px 0; }
+.seti-lobby p { margin: 4px 0; }
+.seti-muted { color: #64748b; font-size: 12px; }
+
+.seti-table { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.seti-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; min-height: 30px; padding: 4px 9px; border-radius: 8px; background: #0f172a; color: #f8fafc; font-size: 12px; font-weight: 600; }
+.seti-status.seti-alert { background: #7f1d1d; }
+.seti-turn-actions { display: inline-flex; flex-wrap: wrap; gap: 5px; }
+.seti-btn { min-height: 28px; padding: 3px 10px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #1f2937; font-size: 12px; font-weight: 700; cursor: pointer; }
+.seti-btn.seti-primary { border-color: #1d4ed8; background: #1d4ed8; color: #fff; }
+.seti-btn.seti-warn { border-color: #b45309; background: #b45309; color: #fff; }
+.seti-btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.seti-mini-btn { min-height: 24px; padding: 2px 8px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; }
+.seti-mini-btn[aria-disabled="true"] { border-color: #cbd5e1; background: #e2e8f0; color: #64748b; cursor: default; }
+
+.seti-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.seti-tab { min-height: 30px; padding: 3px 4px; border: 1px solid #cbd5e1; border-radius: 7px; background: #f1f5f9; color: #334155; font-size: 11px; font-weight: 700; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seti-tab[aria-selected="true"] { border-color: #1d4ed8; background: #dbeafe; color: #1e3a8a; }
+.seti-tab.seti-tab-alert { border-color: #b45309; box-shadow: inset 0 -3px 0 #f59e0b; }
+
+.seti-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.seti-area { min-width: 0; }
+.seti-area[hidden] { display: none; }
+.seti-caption { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 8px 0 4px; font-size: 11px; font-weight: 800; color: #475569; letter-spacing: 0.02em; }
+.seti-caption:first-child { margin-top: 0; }
+.seti-cap-note { font-size: 10px; font-weight: 500; color: #64748b; }
+
+.seti-board { display: grid; grid-template-columns: 14px repeat(8, minmax(0, 1fr)); gap: 2px; padding: 4px; border-radius: 10px; background: #0b1220; color: #e2e8f0; overflow: hidden; }
+.seti-ring-label { display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #94a3b8; }
+.seti-sec-head { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 2px 1px; border-radius: 5px; background: #111c33; font-size: 9px; line-height: 1.1; }
+.seti-sec-head.seti-earth-sector { box-shadow: inset 0 0 0 1px #38bdf8; }
+.seti-sec-name { max-width: 100%; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.seti-star { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--seti-color, #f8fafc); box-shadow: 0 0 4px var(--seti-color, #f8fafc); }
+.seti-cell { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 42px; padding: 2px 1px; border: 1px solid #1e293b; border-radius: 5px; background: #0f172a; font-size: 10px; line-height: 1.1; }
+.seti-cell.seti-gap { background: repeating-linear-gradient(45deg, #0f172a 0 4px, #1e293b 4px 8px); }
+.seti-cell.seti-earth { background: #064e3b; }
+.seti-cell.seti-planet { background: #172554; }
+.seti-cell.seti-rock { background: #1f2937; }
+.seti-cell.seti-comet { background: #164e63; }
+.seti-cell.seti-move { border: 2px dashed #f59e0b; cursor: pointer; }
+.seti-cell.seti-here { box-shadow: inset 0 0 0 2px #f59e0b; }
+.seti-code { font-weight: 800; }
+.seti-pips { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px; min-height: 10px; font-size: 9px; line-height: 1; }
+.seti-pip { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--seti-color); color: #fff; font-size: 7px; line-height: 9px; text-align: center; }
+
+.seti-probes { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 5px; padding: 5px 7px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; font-size: 11px; }
+.seti-probe-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; font-size: 11px; }
+
+.seti-sectors, .seti-planets { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.seti-sector, .seti-planet { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 5px 7px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; font-size: 11px; }
+.seti-sector.seti-earth-sector { border-color: #0284c7; background: #f0f9ff; }
+.seti-sector-head { display: flex; align-items: center; gap: 5px; min-width: 0; font-weight: 800; }
+.seti-sector-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seti-sector-reward { font-size: 10px; color: #475569; }
+.seti-sector-slots { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: 10px; color: #334155; }
+.seti-slot { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border: 1px dashed #94a3b8; border-radius: 50%; font-size: 9px; }
+.seti-slot.seti-filled { border-style: solid; border-color: var(--seti-color); background: var(--seti-color); color: #fff; }
+.seti-planet-head { display: flex; align-items: center; gap: 5px; font-weight: 800; }
+.seti-planet-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px; font-size: 10px; color: #475569; }
+.seti-planet-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+
+.seti-card-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.seti-card { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; font-size: 11px; line-height: 1.3; }
+.seti-card.seti-species { border-color: #7c3aed; background: #faf5ff; }
+.seti-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.seti-card-name { min-width: 0; font-weight: 800; overflow-wrap: anywhere; }
+.seti-card-cost { flex: 0 0 auto; padding: 1px 6px; border-radius: 6px; background: #fef3c7; color: #92400e; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.seti-card-effect { color: #1f2937; }
+.seti-card-mission { padding: 2px 5px; border-left: 3px solid #2563eb; background: #eff6ff; color: #1e3a8a; font-size: 10px; }
+.seti-card-endgame { padding: 2px 5px; border-left: 3px solid #b45309; background: #fffbeb; color: #92400e; font-size: 10px; }
+.seti-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px 8px; margin-top: auto; padding-top: 3px; border-top: 1px dashed #e2e8f0; font-size: 10px; color: #475569; }
+.seti-card-free { color: #047857; }
+.seti-card-income { color: #7c2d12; font-weight: 700; }
+.seti-card-sectors { display: inline-flex; align-items: center; gap: 3px; }
+.seti-card-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.seti-resources { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 6px; padding: 5px 7px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; font-size: 12px; }
+.seti-res { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; white-space: nowrap; }
+
+.seti-computer { position: relative; display: flex; flex-direction: column; gap: 6px; }
+.seti-comp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.seti-comp-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.seti-slot-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 38px; padding: 2px; border: 1px dashed #94a3b8; border-radius: 6px; background: #f8fafc; font-size: 9px; text-align: center; overflow: hidden; overflow-wrap: anywhere; }
+.seti-slot-cell.seti-on { border-style: solid; border-color: #059669; background: #ecfdf5; }
+.seti-comp-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.seti-techs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+.seti-tech { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 5px 7px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-size: 11px; }
+.seti-tech-head { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-weight: 800; }
+.seti-tech-type { flex: 0 0 auto; padding: 1px 5px; border-radius: 5px; font-size: 9px; font-weight: 800; }
+.seti-tech-type.seti-type-probe { background: #dbeafe; color: #1e40af; }
+.seti-tech-type.seti-type-telescope { background: #ede9fe; color: #5b21b6; }
+.seti-tech-type.seti-type-computer { background: #dcfce7; color: #166534; }
+.seti-tech-desc { font-size: 10px; color: #475569; }
+.seti-tech-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px; font-size: 10px; color: #334155; }
+
+.seti-aliens, .seti-gold, .seti-players { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.seti-alien, .seti-gold-tile, .seti-player { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; font-size: 11px; }
+.seti-alien { background: #0f172a; color: #e2e8f0; border-color: #334155; }
+.seti-alien.seti-revealed { background: #1e1b4b; border-color: #7c3aed; }
+.seti-trace-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.seti-trace { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border: 1px solid #475569; border-radius: 999px; font-size: 10px; }
+.seti-gold-tile { border-color: #d97706; background: #fffbeb; }
+.seti-player.seti-active { border-color: #1d4ed8; box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.25); }
+.seti-player.seti-you { background: #f8fafc; }
+.seti-player-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; }
+.seti-player-name { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; }
+.seti-player-score { font-weight: 800; color: #92400e; }
+.seti-player-stats { display: flex; flex-wrap: wrap; gap: 3px 8px; font-size: 10px; color: #334155; }
+.seti-mark { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 3px; background: var(--seti-color); color: #fff; font-size: 9px; line-height: 1; }
+.seti-mission { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px; padding: 2px 5px; border-left: 3px solid #2563eb; background: #eff6ff; font-size: 10px; }
+.seti-mission.seti-done { border-left-color: #059669; background: #ecfdf5; color: #065f46; }
+
+.seti-history { margin-top: 8px; font-size: 11px; color: #475569; }
+.seti-history summary { padding: 2px 0; font-weight: 700; cursor: pointer; }
+.seti-history ol { max-height: 160px; margin: 4px 0 0; padding-left: 18px; overflow: auto; }
+.seti-history li { margin: 1px 0; }
+.seti-history li.seti-mine { font-weight: 700; color: #1e3a8a; }
+
+.seti-dock { position: sticky; bottom: 4px; z-index: 8; padding: 6px 8px; border: 2px solid #b45309; border-radius: 10px; background: #fffbeb; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18); font-size: 12px; }
+.seti-dock-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 800; color: #7c2d12; }
+.seti-dock-options { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; max-height: 42dvh; overflow: auto; }
+.seti-dock-card { flex: 1 1 180px; min-width: 0; }
+.seti-dock.seti-min { padding: 4px 8px; }
+
+.seti-mask { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 6px; border-radius: 8px; background: rgba(15, 23, 42, 0.88); color: #fff; text-align: center; overflow: auto; }
+.seti-mask-title { font-size: 12px; font-weight: 800; }
+.seti-mask-body { font-size: 11px; line-height: 1.3; color: #e2e8f0; }
+.seti-mask-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+
+.seti-review { width: min(640px, 94vw); max-height: 90dvh; padding: 0; border: none; border-radius: 12px; background: #fff; color: #1f2937; }
+.seti-review::backdrop { background: rgba(15, 23, 42, 0.45); }
+.seti-review[open] { display: flex; flex-direction: column; }
+.seti-review-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #e2e8f0; }
+.seti-review-head h3 { margin: 0; font-size: 15px; }
+.seti-review-body { padding: 8px 12px 10px; overflow: auto; font-size: 12px; }
+.seti-review-body h4 { margin: 10px 0 4px; font-size: 12px; color: #1e3a8a; }
+.seti-review-body h4:first-child { margin-top: 0; }
+.seti-review-body p { margin: 3px 0; }
+.seti-review-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; padding: 8px 12px; border-top: 1px solid #e2e8f0; }
+.seti-review-foot .seti-progress { margin-right: auto; font-size: 11px; color: #64748b; }
+.seti-grid { width: 100%; border-collapse: collapse; font-size: 11px; }
+.seti-grid th, .seti-grid td { padding: 3px 4px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.seti-grid th { color: #475569; font-weight: 700; }
+.seti-grid td.seti-num, .seti-grid th.seti-num { text-align: right; white-space: nowrap; overflow-wrap: normal; }
+.seti-grid tr.seti-win td, .seti-grid tr.seti-win th { background: #fef3c7; font-weight: 700; }
+
+.seti-tooltip { position: fixed; z-index: 60; max-width: min(280px, 92vw); padding: 6px 9px; border-radius: 8px; background: #0f172a; color: #fff; font-size: 12px; line-height: 1.35; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.3); pointer-events: none; }
+
+body.seti-needs-action #roomControlsPanel.collapsed,
+body.seti-needs-action.room-controls-drawer-closed #roomControlsPanel { border-color: #c8553d; box-shadow: 0 0 0 2px rgba(200, 85, 61, 0.35); }
+
+@media (min-width: 560px) {
+  .seti-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seti-techs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seti-aliens, .seti-gold { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 900px) {
+  .seti-tabs { display: none; }
+  .seti-main { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 14px; }
+  .seti-area[hidden] { display: block; }
+  .seti-area-board { grid-column: 1; grid-row: 1; }
+  .seti-area-cards { grid-column: 2; grid-row: 1; }
+  .seti-area-lab { grid-column: 1; grid-row: 2; }
+  .seti-area-players { grid-column: 2; grid-row: 2; }
+  .seti-sectors, .seti-planets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .seti-cell { min-height: 54px; font-size: 12px; }
+  .seti-sec-head { font-size: 10px; }
+  .seti-ring-label { font-size: 10px; }
+}
+
+@media (min-width: 1280px) {
+  .seti-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 380px) {
+  .seti-cell { min-height: 38px; font-size: 9px; }
+  .seti-sec-head { font-size: 8px; }
+  .seti-sectors, .seti-planets { grid-template-columns: minmax(0, 1fr); }
+}
+
+.seti-eor-wrap { margin-top: 8px; }
+.seti-eor-wrap[hidden] { display: none !important; }
+.seti-chip { display: inline-flex; align-items: center; gap: 1px; padding: 0 4px; border: 1px solid #e2e8f0; border-radius: 5px; background: #f8fafc; font-size: 10px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.seti-card-alt { display: block; font-size: 10px; font-weight: 500; color: #64748b; }
+.seti-sector-chip { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; padding: 0 4px; border-radius: 5px; background: #f1f5f9; font-size: 9px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seti-sector-chip .seti-star { width: 6px; height: 6px; }
+.seti-rock-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; box-shadow: inset 0 0 0 2px #475569; }
+.seti-pub { position: absolute; top: 1px; right: 2px; font-size: 8px; line-height: 1; }
+.seti-badge { font-size: 10px; }
+.seti-skip { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+.seti-off { opacity: 0.5; }
+.seti-mark.seti-neutral { background: #475569; font-size: 9px; }
+.seti-pip.seti-more { width: auto; padding: 0 2px; background: #334155; font-size: 7px; }
+.seti-board, .seti-card-grid, .seti-techs, .seti-aliens, .seti-gold, .seti-players, .seti-mission { position: relative; }
+.seti-mask { min-height: 92px; }
+.seti-mask > * { max-width: 320px; }
+.seti-dock.seti-min { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.seti-cap-note .seti-mini-btn { margin-left: 6px; }
+.seti-hint-priority { display: inline-block; margin: 0 0 6px; padding: 2px 8px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 800; }
+.seti-hint-text { margin: 4px 0 8px; font-size: 14px; line-height: 1.5; }
+.seti-hint-list { margin: 6px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.5; color: #475569; }
+
+/* Explain mode: every explained element gets a dashed outline and a question-mark cursor. */
+body.obg-explaining #setiPanel .obg-has-explanation { outline: 2px dashed #7c3aed; outline-offset: 2px; cursor: help !important; }
+.seti-grid th.seti-player-cell, .seti-grid .seti-nowrap { white-space: nowrap; overflow-wrap: normal; }
+.seti-grid td > div { margin: 1px 0; }
+.seti-grid td strong { white-space: nowrap; }

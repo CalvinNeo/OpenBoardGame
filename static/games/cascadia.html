@@ -1,0 +1,72 @@
+<template data-game-target="cascadiaHeaderActions" data-game-mode="contents">
+  <button id="cascadiaHintBtn" type="button" title="Hint" aria-label="Hint" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">💡</span></button>
+  <button id="cascadiaHelpBtn" type="button">Help</button>
+  <button id="cascadiaExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="cascadiaConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Cascadia · Base game</div>
+  <div class="row"><label for="cascadiaCardSet">Scoring cards</label><select id="cascadiaCardSet"><option value="A">A · recommended first game</option><option value="random">Random A to D</option></select></div>
+</template>
+<template data-game-target="cascadiaPanel" data-game-mode="contents">
+  <div id="cascadiaLobby" class="cascadia-lobby">
+    <div class="cascadia-lobby-orbit" aria-hidden="true"><span>⛰️</span><span>🌲</span><span>🌾</span><span>🌿</span><span>💧</span></div>
+    <p class="cascadia-eyebrow">PACIFIC NORTHWEST</p>
+    <h3>卡斯卡迪亚</h3><p>Cascadia</p>
+    <p class="cascadia-muted">Draft habitat tiles and wildlife. Grow corridors. Balance the ecosystem.</p>
+    <small>Base game · 1–4 players · 20 turns</small>
+  </div>
+  <div id="cascadiaTable" class="cascadia-table hidden">
+    <div class="cascadia-topline">
+      <span id="cascadiaRound"></span>
+      <span id="cascadiaSupply" data-cascadia-explain="supply" data-cascadia-tip="supply" tabindex="0"></span>
+    </div>
+    <div id="cascadiaStatus" class="cascadia-status" role="status" aria-live="polite" data-cascadia-explain="status"></div>
+    <div class="cascadia-layout">
+      <section class="cascadia-stage" aria-label="Environment board">
+        <div class="cascadia-caption">
+          <h3 id="cascadiaBoardTitle">Your environment</h3>
+          <span id="cascadiaBoardInfo" data-cascadia-explain="board" data-cascadia-tip="board" tabindex="0"></span>
+          <span class="cascadia-zoom" role="group" aria-label="Map zoom" data-cascadia-explain="zoom">
+            <button id="cascadiaZoomOut" type="button" aria-label="Zoom out">−</button>
+            <button id="cascadiaZoomIn" type="button" aria-label="Zoom in">+</button>
+            <button id="cascadiaFitBtn" type="button">Fit</button>
+            <button id="cascadiaOriginBtn" type="button">1:1</button>
+          </span>
+        </div>
+        <div id="cascadiaPlayers" class="cascadia-players" aria-label="Players" data-cascadia-explain="players"></div>
+        <div id="cascadiaViewport" class="cascadia-viewport" data-cascadia-explain="board">
+          <svg id="cascadiaBoard" class="cascadia-board" role="group" aria-label="Hexagonal environment"></svg>
+          <div id="cascadiaPopover" class="cascadia-popover hidden" role="group" aria-label="Placement controls"></div>
+        </div>
+        <div id="cascadiaDraft" class="cascadia-draft" aria-label="Drafted tile and wildlife token" data-cascadia-explain="draft"></div>
+      </section>
+      <aside class="cascadia-side" aria-label="Market, cards and scores">
+        <div class="cascadia-tabs" role="tablist" aria-label="Side panels">
+          <button type="button" role="tab" data-cascadia-tab="market" aria-selected="true">Market</button>
+          <button type="button" role="tab" data-cascadia-tab="cards" aria-selected="false">Cards</button>
+          <button type="button" role="tab" data-cascadia-tab="scores" aria-selected="false">Scores</button>
+          <button type="button" role="tab" data-cascadia-tab="log" aria-selected="false">Log</button>
+        </div>
+        <section class="cascadia-panel is-active" data-cascadia-tab-panel="market" aria-label="Market" data-cascadia-explain="market">
+          <div class="cascadia-caption"><h3>Market</h3><span id="cascadiaMarketHint" data-cascadia-tip="pick" tabindex="0"></span><button id="cascadiaWipeBtn" type="button" class="cascadia-wipe-btn" data-cascadia-explain="wipe">Wipe</button></div>
+          <div id="cascadiaMarket" class="cascadia-market"></div>
+          <div id="cascadiaConfirm" class="cascadia-confirm hidden" role="group" aria-label="Confirm choice"></div>
+        </section>
+        <section class="cascadia-panel" data-cascadia-tab-panel="cards" aria-label="Wildlife scoring cards" data-cascadia-explain="cards">
+          <div class="cascadia-caption"><h3>Wildlife scoring cards</h3><span id="cascadiaCardsHint" data-cascadia-tip="cards" tabindex="0"></span></div>
+          <div id="cascadiaCardsList" class="cascadia-cards"></div>
+        </section>
+        <section class="cascadia-panel" data-cascadia-tab-panel="scores" aria-label="Scores" data-cascadia-explain="score">
+          <div class="cascadia-caption"><h3>Scores</h3><span id="cascadiaScoresHint" data-cascadia-tip="corridors" tabindex="0"></span></div>
+          <div id="cascadiaReview" class="cascadia-review hidden" data-cascadia-explain="review"></div>
+          <div id="cascadiaScores" class="cascadia-scores"></div>
+        </section>
+        <section class="cascadia-panel" data-cascadia-tab-panel="log" aria-label="Game log">
+          <div class="cascadia-caption"><h3>Game log</h3></div>
+          <ol id="cascadiaLog" class="cascadia-log"></ol>
+        </section>
+      </aside>
+    </div>
+  </div>
+  <div id="cascadiaTooltip" class="cascadia-tooltip hidden" role="tooltip"></div>
+</template>

@@ -224,6 +224,17 @@ async function main() {
   const overlaps = (a, b) => Boolean(a) && Boolean(b) && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
   const sameRow = (a, b) => Boolean(a) && Boolean(b) && a.width > 0 && b.width > 0 && a.top < b.bottom - 8 && b.top < a.bottom - 8;
   const round = (value) => Math.round(value * 10) / 10;
+  const WAITING_VIEW = "(() => { const real = window.azulSintraDebug.getView(); const v = JSON.parse(JSON.stringify(real)); const other = v.players.find((p) => p.player_id !== v.you); v.current_turn = other.player_id; v.legal_actions = []; v.log = v.log.concat([{ kind: 'take', player_id: other.player_id, source: 'factory', source_index: 0, color: 'blue', count: 2, slot: 1, placed: 2, broken: 0, token: false, lost: 0, round: v.round }]); window.__sintraRealView = real; window.renderAzulSintraGameState({ view: v }); })()";
+  const WAITING_REPORT = "(() => { const bar = document.getElementById('azulSintraAction'); const icons = Array.from(bar.querySelectorAll('.sintra-mark, .sintra-pane')).map((n) => Math.round(n.getBoundingClientRect().width)); return { waiting: bar.classList.contains('is-waiting'), text: bar.textContent, height: Math.round(bar.getBoundingClientRect().height), biggest: icons.length ? Math.max(...icons) : 0 }; })()";
+  // Bots move too fast to look at the waiting bar live, so somebody else's turn is rendered on purpose.
+  const checkWaitingBar = async (label) => {
+    await evaluate(WAITING_VIEW);
+    await sleep(250);
+    const waiting = await evaluate(WAITING_REPORT);
+    check(label + ": on another player's turn the action bar stays one line tall with small icons", waiting.waiting && /took/.test(waiting.text) && waiting.height <= 44 && waiting.biggest > 0 && waiting.biggest <= 20, "bar " + waiting.height + "px, largest icon " + waiting.biggest + "px");
+    await evaluate("window.renderAzulSintraGameState({ view: window.__sintraRealView })");
+    await sleep(150);
+  };
 
   let vp = VIEWPORTS[4];
   try {
@@ -331,6 +342,8 @@ async function main() {
     await shot("log-390");
     await pressExpr(q("#azulSintraStatus .sintra-round-label"), vp);
     check("390px: tapping empty space closes the Log", await evaluate(DOCK_HIDDEN));
+    await checkWaitingBar("390px");
+    await shot("waiting-390");
 
     await pressExpr(q("#azulSintraHintBtn"), vp);
     const hint = await evaluate("(() => { const d = document.querySelector('.obg-hint-dialog[open]'); return d ? { text: d.querySelector('.obg-help-body').textContent, items: d.querySelectorAll('.sintra-hint-list li').length } : null; })()");
@@ -506,6 +519,7 @@ async function main() {
     await escapeKey();
     check("1024px: Escape cancels the selection", (await evaluate(SELECTED)) === 0);
     check("1024px: the full broken glass track is shown", await evaluate("(() => { const cells = document.querySelectorAll('#azulSintraBroken .sintra-track-cell'); return cells.length === 10 && getComputedStyle(cells[0]).display !== 'none'; })()"));
+    await checkWaitingBar("1024px");
     await pressExpr(q(".sintra-opp"), vp);
     const breakdown = await evaluate("(() => { const node = document.querySelector('.sintra-opp.is-open .sintra-opp-breakdown'); return node ? { shown: getComputedStyle(node).display !== 'none', text: node.textContent } : { shown: false, text: '' }; })()");
     check("1024px: clicking an opponent shows the score breakdown in place", breakdown.shown && /windows/.test(breakdown.text), breakdown.text.slice(0, 60));

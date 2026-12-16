@@ -1,0 +1,136 @@
+/* Cascadia — standalone game styles (registered through GAME_ASSETS.styles). */
+.cascadia-lobby { text-align: center; padding: 28px 12px; }
+.cascadia-lobby-orbit { display: flex; justify-content: center; gap: 10px; font-size: 26px; }
+.cascadia-eyebrow { margin: 8px 0 2px; letter-spacing: .14em; font-size: 11px; color: #4b6b58; }
+.cascadia-lobby h3 { margin: 2px 0; font-size: 26px; }
+.cascadia-lobby p { margin: 2px 0; }
+.cascadia-muted { color: #5d6f64; }
+
+.cascadia-table { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cascadia-topline { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #4b5d52; }
+.cascadia-status { padding: 5px 9px; border-left: 3px solid #2f7d4f; border-radius: 4px; background: #edf5ef; color: #1f3529; font-size: 13px; font-weight: 600; }
+.cascadia-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.cascadia-stage, .cascadia-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+.cascadia-caption { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 26px; font-size: 12px; color: #4b5d52; }
+.cascadia-caption h3 { margin: 0; font-size: 13px; color: #1f3529; }
+.cascadia-zoom { display: inline-flex; gap: 3px; margin-left: auto; }
+.cascadia-zoom button { min-width: 30px; height: 26px; padding: 0 6px; border: 1px solid #c5d3c8; border-radius: 6px; background: #fff; color: #1f3529; font-size: 12px; line-height: 1; }
+
+.cascadia-players { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; scrollbar-width: thin; }
+.cascadia-player { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid #c9d6cc; border-radius: 999px; background: #fff; color: #1f3529; font-size: 12px; white-space: nowrap; cursor: pointer; }
+.cascadia-player[aria-pressed="true"] { border-color: #2f7d4f; background: #e4f1e7; font-weight: 600; }
+.cascadia-player.is-turn { box-shadow: 0 0 0 2px rgba(47, 125, 79, .25); }
+.cascadia-marker { color: var(--marker-color, #2f7d4f); font-size: 12px; }
+.cascadia-player-score { font-weight: 700; }
+
+.cascadia-viewport { position: relative; height: clamp(300px, 56vh, 560px); border: 1px solid #cdd9cf; border-radius: 8px; background: radial-gradient(circle at 50% 40%, #f8fbf6, #edf3ec); overflow: hidden; touch-action: pan-y; }
+.cascadia-viewport.is-pannable { touch-action: none; cursor: grab; }
+.cascadia-viewport.is-pannable.is-dragging { cursor: grabbing; }
+.cascadia-board { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.cascadia-board text { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; pointer-events: none; }
+.cascadia-frontier { cursor: pointer; }
+.cascadia-cell.is-token-target { cursor: pointer; }
+.cascadia-ghost-tile { opacity: .88; }
+
+.cascadia-popover { position: absolute; z-index: 5; display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 8px; background: rgba(24, 52, 38, .93); color: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, .28); }
+.cascadia-popover.hidden { display: none; }
+.cascadia-popover-row { display: flex; gap: 4px; justify-content: center; }
+.cascadia-popover button { min-width: 30px; height: 28px; padding: 0 7px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 6px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 13px; }
+.cascadia-popover button.is-primary { border-color: #3c9a63; background: #3c9a63; font-weight: 600; }
+.cascadia-popover button:disabled { opacity: .45; }
+
+.cascadia-draft { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 34px; font-size: 12px; }
+.cascadia-draft-item { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 4px; border: 1px solid #c9d6cc; border-radius: 8px; background: #fff; color: #1f3529; font-size: 12px; cursor: pointer; }
+.cascadia-draft-item[aria-pressed="true"] { border-color: #2f7d4f; background: #e4f1e7; box-shadow: inset 0 0 0 1px #2f7d4f; }
+.cascadia-draft-item:disabled { opacity: .55; cursor: default; }
+.cascadia-draft-item.is-done { background: #f1f4f1; }
+.cascadia-draft-note { color: #5d6f64; }
+.cascadia-mini-btn { height: 30px; padding: 0 9px; border: 1px solid #c5d3c8; border-radius: 6px; background: #fff; color: #1f3529; font-size: 12px; }
+.cascadia-mini-btn.is-danger { border-color: #b5532a; color: #8f3d1b; }
+.cascadia-token { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 2px solid var(--token-color, #888); border-radius: 50%; background: #fffdf7; font-size: 16px; }
+
+.cascadia-market { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cascadia-slot { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.cascadia-tile-btn, .cascadia-token-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 0; padding: 3px; border: 1px solid #c9d6cc; border-radius: 8px; background: #fff; cursor: pointer; }
+.cascadia-tile-btn { width: 100%; min-height: 58px; }
+.cascadia-tile-btn svg { display: block; width: 100%; max-width: 66px; height: auto; }
+.cascadia-token-btn { width: 100%; min-height: 36px; }
+.cascadia-tile-btn[aria-pressed="true"], .cascadia-token-btn[aria-pressed="true"] { border-color: #2f7d4f; background: #e4f1e7; box-shadow: inset 0 0 0 1px #2f7d4f; }
+.cascadia-tile-btn:disabled, .cascadia-token-btn:disabled { opacity: .5; cursor: default; }
+.cascadia-slot-empty { display: flex; align-items: center; height: 58px; color: #9aa79f; }
+.cascadia-wipe-btn { height: 24px; margin-left: auto; padding: 0 8px; border: 1px solid #c5d3c8; border-radius: 6px; background: #fff; color: #1f3529; font-size: 12px; }
+.cascadia-wipe-btn[aria-pressed="true"] { border-color: #c79a2b; background: #fff3d6; }
+.cascadia-wipe-btn:disabled { opacity: .5; }
+.cascadia-confirm { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: rgba(24, 52, 38, .9); color: #fff; font-size: 12px; }
+.cascadia-confirm.hidden { display: none; }
+.cascadia-confirm span { flex: 1 1 140px; }
+.cascadia-confirm button { height: 28px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 6px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 12px; }
+.cascadia-confirm button.is-primary { border-color: #3c9a63; background: #3c9a63; font-weight: 600; }
+.cascadia-confirm button:disabled { opacity: .45; }
+
+.cascadia-tabs { display: flex; gap: 4px; }
+.cascadia-tabs button { flex: 1 1 0; min-width: 0; height: 36px; padding: 0 4px; border: 1px solid #c9d6cc; border-radius: 6px; background: #fff; color: #1f3529; font-size: 12px; }
+.cascadia-tabs button[aria-selected="true"] { border-color: #2f7d4f; background: #2f7d4f; color: #fff; font-weight: 600; }
+.cascadia-panel { display: none; min-width: 0; padding-top: 6px; border-top: 1px solid #dfe7e0; }
+.cascadia-panel.is-active { display: block; }
+
+.cascadia-cards { display: grid; gap: 6px; }
+.cascadia-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 8px; border: 1px solid #dfe7e0; border-radius: 8px; background: #fff; }
+.cascadia-card-icon { font-size: 20px; }
+.cascadia-card-body { min-width: 0; }
+.cascadia-card-body strong { display: block; font-size: 12px; }
+.cascadia-card-body p { margin: 1px 0 0; color: #4b5d52; font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+.cascadia-card-points { color: #1f3529; font-size: 15px; font-weight: 700; }
+
+.cascadia-scores { display: grid; gap: 2px; }
+.cascadia-score-row { padding: 5px 0; border-bottom: 1px dashed #dfe7e0; font-size: 12px; }
+.cascadia-score-head { display: flex; align-items: center; gap: 6px; }
+.cascadia-score-total { margin-left: auto; font-size: 14px; font-weight: 700; }
+.cascadia-chips { display: flex; flex-wrap: wrap; gap: 3px 5px; margin-top: 3px; }
+.cascadia-chip { display: inline-flex; align-items: center; gap: 2px; padding: 1px 5px; border-radius: 999px; background: #f1f5f1; font-size: 11px; white-space: nowrap; }
+
+.cascadia-review { padding: 6px 0 8px; border-bottom: 1px solid #dfe7e0; font-size: 12px; }
+.cascadia-review h4 { margin: 2px 0 6px; font-size: 14px; }
+.cascadia-review-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.cascadia-review-controls button { height: 30px; padding: 0 12px; border: 1px solid #2f7d4f; border-radius: 6px; background: #2f7d4f; color: #fff; font-size: 12px; font-weight: 600; }
+.cascadia-review-controls button:disabled { opacity: .5; }
+.cascadia-result { padding: 5px 0; border-top: 1px dashed #dfe7e0; }
+.cascadia-result h5 { display: flex; align-items: center; gap: 6px; margin: 0 0 3px; font-size: 12px; }
+.cascadia-result h5 strong { margin-left: auto; }
+.cascadia-result dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 8px; margin: 0; font-size: 11px; }
+.cascadia-result dt, .cascadia-result dd { margin: 0; }
+.cascadia-result dd { text-align: right; font-variant-numeric: tabular-nums; }
+.cascadia-result details { margin-top: 3px; font-size: 11px; }
+.cascadia-result details ul { margin: 3px 0 0; padding-left: 16px; }
+
+.cascadia-log { max-height: 220px; margin: 0; padding-left: 18px; overflow-y: auto; color: #4b5d52; font-size: 11px; }
+.cascadia-tooltip { position: fixed; z-index: 60; max-width: min(280px, 86vw); padding: 6px 9px; border-radius: 6px; background: #1c2f26; color: #fff; font-size: 12px; line-height: 1.4; pointer-events: none; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); }
+.cascadia-tooltip.hidden { display: none; }
+.cascadia-hint-dialog p { margin: 4px 0; font-size: 13px; line-height: 1.45; }
+.cascadia-hint-dialog h3 { margin: 8px 0 4px; font-size: 14px; }
+.cascadia-hint-dialog ol { margin: 4px 0; padding-left: 20px; }
+.cascadia-hint-dialog li { margin: 4px 0; font-size: 13px; line-height: 1.45; }
+
+@media (min-width: 900px) {
+  .cascadia-layout { grid-template-columns: minmax(0, 1.45fr) minmax(320px, .95fr); align-items: start; gap: 14px; }
+  .cascadia-viewport { height: clamp(440px, 66vh, 720px); }
+  .cascadia-tabs { display: none; }
+  .cascadia-panel { display: block; }
+  .cascadia-panel + .cascadia-panel { margin-top: 8px; }
+}
+
+@media (max-width: 380px) {
+  .cascadia-viewport { height: clamp(280px, 52vh, 480px); }
+  .cascadia-card-body p { font-size: 10.5px; }
+}
+/* ---- Help figures, legends and tables ------------------------------------ */
+.cascadia-help-figure { margin: 10px 0 6px; }
+.cascadia-help-figure img { display: block; max-width: 100%; height: auto; border: 1px solid #334155; border-radius: 8px; background: #fff; }
+.cascadia-help-legend { margin: 6px 0 14px; font-size: 13px; line-height: 1.5; }
+.cascadia-help-legend li { margin: 3px 0; }
+.cascadia-help-legend b { color: #8fb6ef; }
+.cascadia-help-table { width: 100%; margin: 8px 0 12px; border-collapse: collapse; font-size: 12.5px; line-height: 1.45; }
+.cascadia-help-table caption { margin-bottom: 4px; font-weight: 700; text-align: left; color: #8fb6ef; }
+.cascadia-help-table th, .cascadia-help-table td { padding: 4px 6px; border: 1px solid #334155; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.cascadia-help-table thead th { background: rgba(255, 255, 255, .06); }

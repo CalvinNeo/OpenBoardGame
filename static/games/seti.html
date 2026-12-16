@@ -1,0 +1,63 @@
+<template data-game-target="setiHeaderActions" data-game-mode="contents">
+  <button id="setiHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Hint" title="Hint">💡</button>
+  <button id="setiHelpBtn" type="button">Help</button>
+  <button id="setiExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="setiPanel" data-game-mode="contents">
+  <div id="setiLobby" class="seti-lobby">
+    <div class="seti-lobby-art" aria-hidden="true">🌍 🛸 📡 🚀 ⭐</div>
+    <h3>SETI</h3>
+    <p>Lead a research institute: launch probes, scan nearby stars, analyse data and search for life.</p>
+    <p class="seti-muted">2–4 players · Base game · Ready, then Start in Room Control.</p>
+  </div>
+  <div id="setiTable" class="seti-table hidden">
+    <div class="seti-status">
+      <span id="setiStatus" role="status" aria-live="polite" data-seti-explain="status"></span>
+      <span id="setiTurnActions" class="seti-turn-actions"></span>
+    </div>
+    <div id="setiTabs" class="seti-tabs" role="tablist" aria-label="Game areas"></div>
+    <div class="seti-main">
+      <section class="seti-area seti-area-board" data-seti-tab="board">
+        <h4 class="seti-caption"><span>Solar system</span><span id="setiRotation" class="seti-cap-note"></span></h4>
+        <div id="setiBoard" class="seti-board" data-seti-explain="board"></div>
+        <div id="setiProbes" class="seti-probes" data-seti-explain="probes"></div>
+        <h4 class="seti-caption"><span>Sectors</span><button id="setiScanBtn" type="button" class="seti-mini-btn" data-seti-act="scan" data-seti-explain="scan">📡 Scan</button></h4>
+        <div id="setiSectors" class="seti-sectors" data-seti-explain="sectors"></div>
+        <h4 class="seti-caption"><span>Planets</span><span class="seti-cap-note">Orbit and landing sites</span></h4>
+        <div id="setiPlanets" class="seti-planets" data-seti-explain="planets"></div>
+      </section>
+      <section class="seti-area seti-area-cards" data-seti-tab="cards">
+        <h4 class="seti-caption"><span>Card row</span><span id="setiDeckInfo" class="seti-cap-note"></span></h4>
+        <div id="setiRow" class="seti-card-grid" data-seti-explain="row"></div>
+        <div class="seti-eor-wrap" data-seti-eor hidden>
+          <h4 class="seti-caption"><span>End-of-round cards</span><span class="seti-cap-note">Pick one</span></h4>
+          <div id="setiEor" class="seti-card-grid" data-seti-explain="row"></div>
+        </div>
+        <h4 class="seti-caption"><span>Your hand</span><span id="setiHandInfo" class="seti-cap-note"></span></h4>
+        <div id="setiResources" class="seti-resources" data-seti-explain="resources"></div>
+        <div id="setiHand" class="seti-card-grid" data-seti-explain="hand"></div>
+      </section>
+      <section class="seti-area seti-area-lab" data-seti-tab="lab">
+        <h4 class="seti-caption"><span>Your computer</span><span id="setiDataInfo" class="seti-cap-note"></span></h4>
+        <div id="setiComputer" class="seti-computer" data-seti-explain="computer"></div>
+        <h4 class="seti-caption"><span>Technologies</span><span class="seti-cap-note">Research costs 6 📣</span></h4>
+        <div id="setiTechs" class="seti-techs" data-seti-explain="techs"></div>
+        <h4 class="seti-caption"><span>Alien species</span></h4>
+        <div id="setiAliens" class="seti-aliens" data-seti-explain="aliens"></div>
+        <h4 class="seti-caption"><span>Gold scoring tiles</span></h4>
+        <div id="setiGold" class="seti-gold" data-seti-explain="gold"></div>
+      </section>
+      <section class="seti-area seti-area-players" data-seti-tab="players">
+        <h4 class="seti-caption"><span>Players</span></h4>
+        <div id="setiPlayers" class="seti-players" data-seti-explain="players"></div>
+        <details class="seti-history" data-seti-explain="log">
+          <summary>History</summary>
+          <ol id="setiLog"></ol>
+        </details>
+      </section>
+    </div>
+    <div id="setiDock" class="seti-dock hidden" role="group" aria-label="Pending choice"></div>
+  </div>
+  <dialog id="setiReview" class="seti-review" aria-label="Results" data-seti-explain="review"></dialog>
+  <div id="setiTooltip" class="seti-tooltip hidden" role="tooltip"></div>
+</template>

@@ -138,4 +138,11 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "hanamikoji",
     "catan",
     "cat_palette",
+    "camel_up",
+    "evergreen",
+    "cascadia",
+    "war_chest",
+    "bluff_in_zoo",
+    "new_york_zoo",
+    "seti",
 })

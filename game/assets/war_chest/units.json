@@ -1,0 +1,94 @@
+{
+  "royal": {
+    "id": "royal",
+    "name": "Royal Coin",
+    "name_zh": "王室硬币",
+    "icon": "👑",
+    "coins": 1,
+    "tactic": false,
+    "text_en": "The Royal Coin has no unit of its own. It can only be spent on face-down actions (Claim Initiative, Recruit, Pass) or on the Royal Guard tactic.",
+    "text_zh": "王室硬币没有对应单位，只能用于暗置行动（抢先手、征召、跳过），或用于王家卫队的战术。"
+  },
+  "units": {
+    "archer": {
+      "id": "archer", "name": "Archer", "name_zh": "弓兵", "icon": "🏹", "coins": 4, "tactic": true,
+      "text_en": "Tactic: attack a unit exactly two spaces away. The space in between may be occupied. The Archer cannot make a normal attack.",
+      "text_zh": "战术：攻击距离恰好两格的敌军，中间隔着的格子可以有单位。弓兵不能进行普通攻击。"
+    },
+    "berserker": {
+      "id": "berserker", "name": "Berserker", "name_zh": "狂战士", "icon": "💢", "coins": 5, "tactic": false,
+      "text_en": "After the Berserker maneuvers, you may discard one extra coin from its stack to maneuver it again, as many times as you like, but never its last coin.",
+      "text_zh": "狂战士每次行动后，可以从自己身上弃掉一枚多余的硬币再行动一次，可以重复多次，但不能弃掉最后一枚。"
+    },
+    "cavalry": {
+      "id": "cavalry", "name": "Cavalry", "name_zh": "骑兵", "icon": "🐎", "coins": 4, "tactic": true,
+      "text_en": "Tactic: move one space, then attack an adjacent enemy.",
+      "text_zh": "战术：先移动一格，再攻击相邻的敌军。"
+    },
+    "crossbowman": {
+      "id": "crossbowman", "name": "Crossbowman", "name_zh": "弩手", "icon": "🎯", "coins": 5, "tactic": true,
+      "text_en": "Tactic: attack a unit exactly two spaces away in a straight line. The space in between must be empty. It can still make a normal attack.",
+      "text_zh": "战术：沿直线攻击距离恰好两格的敌军，中间的格子必须为空。弩手仍然可以进行普通攻击。"
+    },
+    "ensign": {
+      "id": "ensign", "name": "Ensign", "name_zh": "旗手", "icon": "🚩", "coins": 5, "tactic": true,
+      "text_en": "Tactic: choose a friendly unit within two spaces of the Ensign. That unit makes a normal one-space move to a space that is also within two spaces of the Ensign.",
+      "text_zh": "战术：选择旗手两格以内的一名友军，该单位执行一次普通移动（一格），落点必须在旗手两格以内。"
+    },
+    "footman": {
+      "id": "footman", "name": "Footman", "name_zh": "步兵", "icon": "🛡️", "coins": 5, "tactic": true,
+      "text_en": "Tactic: each Footman unit on the board performs one maneuver. Two Footman units may be deployed at the same time.",
+      "text_zh": "战术：场上每个步兵单位各执行一次行动。步兵可以同时部署两个单位。"
+    },
+    "knight": {
+      "id": "knight", "name": "Knight", "name_zh": "骑士", "icon": "⚜️", "coins": 4, "tactic": false,
+      "text_en": "The Knight can only be attacked by units that are bolstered (two or more coins).",
+      "text_zh": "骑士只能被叠了两枚及以上硬币的单位攻击。"
+    },
+    "lancer": {
+      "id": "lancer", "name": "Lancer", "name_zh": "枪骑兵", "icon": "🗡️", "coins": 4, "tactic": true,
+      "text_en": "Tactic: move one or two spaces and then attack, all in a straight line. The Lancer cannot make a normal attack.",
+      "text_zh": "战术：沿直线移动一格或两格后发起攻击，移动与攻击必须在同一条直线上。枪骑兵不能进行普通攻击。"
+    },
+    "light_cavalry": {
+      "id": "light_cavalry", "name": "Light Cavalry", "name_zh": "轻骑兵", "icon": "🏇", "coins": 5, "tactic": true,
+      "text_en": "Tactic: move two spaces.",
+      "text_zh": "战术：移动两格。"
+    },
+    "marshal": {
+      "id": "marshal", "name": "Marshal", "name_zh": "元帅", "icon": "🎖️", "coins": 5, "tactic": true,
+      "text_en": "Tactic: choose a friendly unit within two spaces of the Marshal. That unit makes a normal attack if it can.",
+      "text_zh": "战术：选择元帅两格以内的一名友军，该单位在可以攻击时发动一次普通攻击。"
+    },
+    "mercenary": {
+      "id": "mercenary", "name": "Mercenary", "name_zh": "雇佣兵", "icon": "💰", "coins": 5, "tactic": false,
+      "text_en": "After you recruit a Mercenary coin, your Mercenary unit may perform one free maneuver.",
+      "text_zh": "每当你征召一枚雇佣兵硬币，场上的雇佣兵单位可以免费执行一次行动。"
+    },
+    "pikeman": {
+      "id": "pikeman", "name": "Pikeman", "name_zh": "长矛兵", "icon": "🔱", "coins": 4, "tactic": false,
+      "text_en": "When the Pikeman is attacked by an adjacent unit, remove one coin from the attacker.",
+      "text_zh": "长矛兵被相邻单位攻击时，从攻击者身上移除一枚硬币。"
+    },
+    "royal_guard": {
+      "id": "royal_guard", "name": "Royal Guard", "name_zh": "王家卫队", "icon": "🦁", "coins": 5, "tactic": true,
+      "text_en": "Tactic: discard the Royal Coin to move the Royal Guard up to two spaces to a location you control. When it is attacked, you may remove a Royal Guard coin from your supply instead of from the unit.",
+      "text_zh": "战术：弃掉王室硬币，让王家卫队移动最多两格，落到一个由你控制的地点。被攻击时，可以改为从供应堆移除一枚王家卫队硬币。"
+    },
+    "scout": {
+      "id": "scout", "name": "Scout", "name_zh": "侦察兵", "icon": "🦅", "coins": 5, "tactic": false,
+      "text_en": "The Scout may also be deployed adjacent to any friendly unit.",
+      "text_zh": "侦察兵除了正常部署，还可以部署在任意友军相邻的空格。"
+    },
+    "swordsman": {
+      "id": "swordsman", "name": "Swordsman", "name_zh": "剑士", "icon": "⚔️", "coins": 5, "tactic": false,
+      "text_en": "After the Swordsman attacks, it may move one space.",
+      "text_zh": "剑士攻击后，可以再移动一格。"
+    },
+    "warrior_priest": {
+      "id": "warrior_priest", "name": "Warrior Priest", "name_zh": "战斗牧师", "icon": "🔮", "coins": 4, "tactic": false,
+      "text_en": "After the Warrior Priest attacks or controls, draw one coin from your bag and use it immediately for any action.",
+      "text_zh": "战斗牧师攻击或控制地点后，从布袋抽一枚硬币，并立即用它执行任意行动。"
+    }
+  }
+}

@@ -80,6 +80,17 @@
     zh: { top: "上", right: "右", bottom: "下", left: "左" }
   };
 
+  var SIDE_PLACE = {
+    en: {
+      top: "goes on top of a tree", bottom: "goes under a tree",
+      left: "goes on the left side of a tree", right: "goes on the right side of a tree"
+    },
+    zh: {
+      top: "放在树的上方位置", bottom: "放在树的下方位置",
+      left: "放在树的左侧位置", right: "放在树的右侧位置"
+    }
+  };
+
   var COPY = {
     en: {
       forest: "Forest", clearing: "Clearing", hand: "Your hand", you: "You", players: "players",
@@ -262,8 +273,8 @@
     return labels[tag] || tag;
   }
 
-  function sideLabel(side) {
-    var labels = SIDE_LABEL[lang()] || SIDE_LABEL.en;
+  function sideLabel(side, l) {
+    var labels = SIDE_LABEL[l || lang()] || SIDE_LABEL.en;
     return labels[side] || String(side || "").toUpperCase();
   }
 
@@ -354,12 +365,12 @@
     return card.kind === "split" ? (half ? Number(half.cost) || 0 : 0) : Number(card.cost) || 0;
   }
 
-  function cardTitle(card) {
+  function cardTitle(card, l) {
     if (!card) return "?";
     if (card.kind === "split" && card.halves) {
-      return card.halves.map(function (half) { return nameOf(half.species, half.name); }).join(" / ");
+      return card.halves.map(function (half) { return nameOf(half.species, half.name, l); }).join(" / ");
     }
-    return nameOf(card.species, card.name);
+    return nameOf(card.species, card.name, l);
   }
 
   function canStack(cards, species, side) {
@@ -548,15 +559,15 @@
     if (opts.dim) node.classList.add("is-dim");
     if (opts.compact) node.classList.add("fs-card--compact");
     if (card.kind !== "split" || !card.halves) node.classList.add("fs-card--single");
+    // Explain covers the whole card, so a tap anywhere on it describes every half.
+    node.setAttribute("data-forest-shuffle-explain", "card:" + card.id);
     if (card.kind === "tree") {
       var treeFace = faceNode(card.species, nameOf(card.species, card.name), card.cost, null, ["tree"], card.tree_species);
-      treeFace.setAttribute("data-forest-shuffle-explain", "species:" + card.species);
       node.appendChild(treeFace);
     } else if (card.kind === "split" && card.halves) {
       card.halves.forEach(function (half, index) {
         var face = faceNode(half.species, nameOf(half.species, half.name), half.cost, half.slot, half.tags, half.symbol);
         face.setAttribute("data-fs-half", String(index));
-        face.setAttribute("data-forest-shuffle-explain", "species:" + half.species);
         node.appendChild(face);
       });
     } else {
@@ -925,6 +936,7 @@
   function placedChip(placed) {
     var chip = el("span", "fs-chip");
     chip.setAttribute("data-fs-tip", "species:" + placed.species);
+    chip.setAttribute("data-forest-shuffle-explain", "species:" + placed.species);
     chip.appendChild(el("span", null, speciesIcon(placed.species, placed.tags)));
     chip.appendChild(el("span", null, nameOf(placed.species, placed.name)));
     return chip;
@@ -1223,6 +1235,51 @@
     if (events.length > 40) events = events.slice(events.length - 40);
   }
 
+  function faceExplainText(card, face, l) {
+    var zh = l === "zh";
+    var species = face.species;
+    var name = nameOf(species, face.name, l);
+    var cost = Number(face.cost) || 0;
+    var where = face.slot
+      ? (zh ? sideLabel(face.slot, l) + "半边" : sideLabel(face.slot, l) + " half")
+      : (zh ? "树木牌" : "Tree card");
+    var place = face.slot
+      ? (SIDE_PLACE[l] || SIDE_PLACE.en)[face.slot]
+      : (zh ? "打出后在森林里新增一棵树" : "adds a tree to your forest");
+    var facts = [(zh ? "费用 " : "cost ") + cost];
+    if (place) facts.push(place);
+    var detail = refField(species, "detail", l);
+    if (!detail) {
+      var bits = [refField(species, "effect", l), refField(species, "bonus", l), refField(species, "score", l)]
+        .filter(function (value) { return !!value; });
+      detail = bits.length
+        ? bits.join(zh ? "；" : "; ") + "."
+        : (zh ? "没有额外效果。" : "No extra effect.");
+    }
+    return where + " — " + name + " (" + facts.join(zh ? "，" : ", ") + "). " + detail;
+  }
+
+  // Explain text for one whole card: every half with its cost, slot and effect.
+  function cardExplainText(card, l) {
+    var zh = l === "zh";
+    var title = cardTitle(card, l);
+    var out = [];
+    if (card.kind === "split" && card.halves && card.halves.length) {
+      out.push(title + (zh
+        ? "。分割牌：选择一半打出，另一半压在树下，不再参与任何规则。"
+        : ". Split card: choose one half to play; the other half stays under the tree and no longer counts."));
+      card.halves.forEach(function (half) { out.push(faceExplainText(card, half, l)); });
+    } else if (card.kind === "tree") {
+      out.push(faceExplainText(card, { species: card.species, name: card.name, cost: card.cost }, l));
+    } else {
+      out.push(title + (zh ? "。这张牌没有印刷效果。" : ". This card has no printed effect."));
+    }
+    out.push(zh
+      ? "任何手牌也可以作为树苗背面朝上打出（免费）。"
+      : "Any hand card can also be played face-down as a sapling (free).");
+    return out.join(" ");
+  }
+
   function buildExplainEntries() {
     Object.keys(explainEntries).forEach(function (key) { delete explainEntries[key]; });
     Object.keys(EXPLAIN.en).forEach(function (key) {
@@ -1235,6 +1292,14 @@
       explainEntries["species:" + species] = {
         en: (NAME_EN[species] || species) + ". " + (detail.en || ""),
         zh: (NAME_ZH[species] || species) + "。" + (detail.zh || "")
+      };
+    });
+    // Every card on the table (hand and clearing) gets a whole-card explanation.
+    hand().concat(view && view.clearing ? view.clearing : []).forEach(function (card) {
+      if (!card || !card.id) return;
+      explainEntries["card:" + card.id] = {
+        en: cardExplainText(card, "en"),
+        zh: cardExplainText(card, "zh")
       };
     });
   }

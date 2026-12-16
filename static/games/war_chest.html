@@ -1,0 +1,58 @@
+<template data-game-target="warChestConfigBox" data-game-mode="contents">
+  <div class="game-config-title">War Chest</div>
+  <div class="row compact-row">
+    <label for="warChestUnitsMode">Armies</label>
+    <select id="warChestUnitsMode">
+      <option value="recommended">Recommended</option>
+      <option value="random">Random</option>
+      <option value="draft">Draft</option>
+      <option value="gaugamela">Gaugamela (2p)</option>
+      <option value="bannockburn">Bannockburn (2p)</option>
+      <option value="crecy">Crécy (2p)</option>
+    </select>
+  </div>
+  <div class="row compact-row">
+    <label for="warChestDifficulty">Bot level</label>
+    <select id="warChestDifficulty">
+      <option value="easy">Easy</option>
+      <option value="normal">Normal</option>
+      <option value="hard">Hard</option>
+    </select>
+  </div>
+  <div class="row compact-row">
+    <label for="warChestMaxRounds">Round limit</label>
+    <input id="warChestMaxRounds" type="number" min="10" max="80" step="1" value="40" />
+  </div>
+  <div class="hint">2 or 4 players. Four players play as two teams of two. The three battle presets are for 2 players only.</div>
+</template>
+<template data-game-target="warChestHeaderActions" data-game-mode="contents">
+  <button id="warChestHintBtn" type="button" data-wc-explain="hint">💡 Hint</button>
+  <button id="warChestHelpBtn" type="button">Help</button>
+  <button id="warChestExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="warChestPanel" data-game-mode="contents">
+  <div id="warChestLobby" class="wc-lobby">
+    <p class="wc-lobby-tag">BAG · BUILD · CONTROL</p>
+    <h3>War Chest · 战争之匣</h3>
+    <p>2 players use 37 hexes · 4 players use 47 · 14 control points</p>
+    <p>Ready up and press Start in Room Control.</p>
+  </div>
+  <div id="warChestTable" class="wc-table hidden">
+    <div id="warChestStatus" class="wc-status" data-wc-explain="status" aria-live="polite"></div>
+    <div id="warChestPhase" class="wc-phase hidden"></div>
+    <div class="wc-main">
+      <div id="warChestBoardWrap" class="wc-board-wrap">
+        <svg id="warChestBoard" class="wc-board" data-wc-explain="board" role="img" aria-label="War Chest board" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div class="wc-side">
+        <section id="warChestCoins" class="wc-coins" data-wc-explain="coins"></section>
+        <section id="warChestTeams" class="wc-teams" data-wc-explain="teams"></section>
+        <details id="warChestLog" class="wc-log" data-wc-explain="log">
+          <summary>Activity</summary>
+          <ol id="warChestLogList" class="wc-log-list"></ol>
+        </details>
+      </div>
+    </div>
+    <div id="warChestTip" class="wc-tip hidden" role="tooltip"></div>
+  </div>
+</template>

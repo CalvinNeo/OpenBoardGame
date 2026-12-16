@@ -340,6 +340,7 @@
 }
 
 .sintra-pawn {
+  display: inline-block;
   flex: none;
   width: calc(var(--pp) * .5);
   height: calc(var(--pp) * .5);
@@ -557,7 +558,15 @@ button.sintra-strip { cursor: pointer; }
 }
 
 .sintra-opp:hover .sintra-score { border-color: #cbd5e1; }
-.sintra-mark { flex: none; width: 12px; height: 12px; }
+/* The mark also appears inside the action bar, where it is inline text and would
+   otherwise ignore its size and stretch to the whole bar. */
+.sintra-mark {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  vertical-align: -1px;
+}
 .sintra-mark svg { width: 100%; height: 100%; fill: var(--mark, #334155); }
 .sintra-opp-line { color: #475569; }
 .sintra-opp-breakdown { display: none; color: #1d4ed8; font-weight: 700; }

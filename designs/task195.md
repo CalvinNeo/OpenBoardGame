@@ -321,8 +321,8 @@ Explain 覆盖 markup 中全部 `data-bs-explain` 键。
 `#gameSelect` 的选项是 `static/index.html` 里的**静态列表**，不是从 `/api/games` 动态生成的。
 只注册后端不会让游戏出现在 Select Game 里，必须手动补一条 `<option>`。
 
-`GAME_WEIGHT` 未登记：泡泡龙是街机玩法，没有对应的 BGG 条目，
-按 AGENTS.md 的 BGG 流程取不到 `averageweight`，Select Game 会显示 `?`。
+`GAME_WEIGHT` 登记为 `null`：泡泡龙是街机玩法，没有对应的 BGG 条目，
+按 AGENTS.md 的 BGG 流程取不到 `averageweight`，Select Game 显示 `N/A`（2026-12-16 复查）。
 
 ## 8. 测试
 

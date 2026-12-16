@@ -8,6 +8,30 @@ const GAME_ASSETS = {
     "panelTitle": "脑洞量表 · Top Ten",
     "header": "showTopTenHeaderActions"
   },
+  "cat_palette": {
+    "scripts": ["/static/games/cat_palette.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/cat_palette.css?v=3"],
+    "markup": "/static/games/cat_palette.html?v=2",
+    "panel": "catPalettePanel",
+    "panelTitle": "🎨 猫咪调色盘",
+    "header": "showCatPaletteHeaderActions"
+  },
+  "evergreen": {
+    "scripts": ["/static/games/evergreen_hints.js?v=1", "/static/games/evergreen.js?v=5"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/evergreen.css?v=4"],
+    "markup": "/static/games/evergreen.html?v=2",
+    "panel": "evergreenPanel",
+    "panelTitle": "🌲 苍翠之星 · Evergreen",
+    "header": "showEvergreenHeaderActions"
+  },
+  "war_chest": {
+    "scripts": ["/static/games/war_chest.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/war_chest.css?v=3"],
+    "markup": "/static/games/war_chest.html?v=2",
+    "panel": "warChestPanel",
+    "panelTitle": "⚔️ 战争之匣 · War Chest",
+    "header": "showWarChestHeaderActions"
+  },
   "cv_life": {
     "scripts": ["/static/games/cv_life.js?v=7"],
     "styles": ["/static/games/cv_life.css?v=5"],
@@ -117,6 +141,22 @@ const GAME_ASSETS = {
     "panel": "modernArtPanel",
     "panelTitle": "Modern Art",
     "header": "showModernArtHeaderActions"
+  },
+  "bluff_in_zoo": {
+    "scripts": ["/static/games/bluff_in_zoo.js?v=5"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/bluff_in_zoo.css?v=2"],
+    "markup": "/static/games/bluff_in_zoo.html?v=1",
+    "panel": "bluffInZooPanel",
+    "panelTitle": "动物园吹牛 · Bluff in Zoo",
+    "header": "showBluffInZooHeaderActions"
+  },
+  "new_york_zoo": {
+    "scripts": ["/static/games/new_york_zoo.js?v=6"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/new_york_zoo.css?v=6"],
+    "markup": "/static/games/new_york_zoo.html?v=2",
+    "panel": "newYorkZooPanel",
+    "panelTitle": "🐘 纽约动物园",
+    "header": "showNewYorkZooHeaderActions"
   },
   "cockroach_poker": {
     "scripts": ["/static/games/cockroach_poker_hints.js?v=2", "/static/games/cockroach_poker.js?v=3"],
@@ -474,7 +514,7 @@ const GAME_ASSETS = {
       "/static/games/azul_sintra_hints.js?v=1",
       "/static/games/azul_sintra.js?v=4"
     ],
-    "styles": ["/static/games/azul_sintra.css?v=4"],
+    "styles": ["/static/games/azul_sintra.css?v=5"],
     "markup": "/static/games/azul_sintra.html?v=2",
     "panel": "azulSintraPanel",
     "panelTitle": "💠 琉璃之光",
@@ -731,7 +771,7 @@ const GAME_ASSETS = {
     "scripts": [
       "/static/games/forest_shuffle_help.js?v=2",
       "/static/games/forest_shuffle_data.js?v=1",
-      "/static/games/forest_shuffle.js?v=4"
+      "/static/games/forest_shuffle.js?v=5"
     ],
     "styles": [],
     "panel": "forestShufflePanel",
@@ -1000,6 +1040,14 @@ const GAME_ASSETS = {
     "panelTitle": "自然和弦 · Harmonies",
     "header": "showHarmoniesHeaderActions"
   },
+  "cascadia": {
+    "scripts": ["/static/games/cascadia.js?v=7"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/cascadia.css?v=3"],
+    "markup": "/static/games/cascadia.html?v=1",
+    "panel": "cascadiaPanel",
+    "panelTitle": "卡斯卡迪亚 · Cascadia",
+    "header": "showCascadiaHeaderActions"
+  },
   "kumata": {
     "scripts": [
       "/static/games/kumata.js?v=5"
@@ -1211,7 +1259,7 @@ const GAME_ASSETS = {
       "/static/games/catan.js?v=2"
     ],
     "styles": [
-      "/static/games/catan.css?v=2"
+      "/static/games/catan.css?v=3"
     ],
     "markup": "/static/games/catan.html?v=2",
     "panel": "catanPanel",
@@ -1664,6 +1712,23 @@ const GAME_ASSETS = {
     "panel": "hanamikojiPanel",
     "panelTitle": "🌸 花见小路",
     "header": "showHanamikojiHeaderActions"
+  },
+  "camel_up": {
+    "scripts": ["/static/games/camel_up_hints.js?v=1", "/static/games/camel_up.js?v=4"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/camel_up.css?v=4"],
+    "markup": "/static/games/camel_up.html?v=2",
+    "panel": "camelUpPanel",
+    "panelTitle": "🐪 骆驼大赛",
+    "header": "showCamelUpHeaderActions"
+  },
+  "seti": {
+    "loadOnStart": true,
+    "scripts": ["/static/games/seti.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/seti.css?v=3"],
+    "markup": "/static/games/seti.html?v=1",
+    "panel": "setiPanel",
+    "panelTitle": "🛸 SETI · 搜寻地外文明",
+    "header": "showSetiHeaderActions"
   }
 };
 

@@ -1,0 +1,449 @@
+{
+  "starting": {
+    "publicity": 4,
+    "credits": 4,
+    "energy": 3,
+    "cards": 5,
+    "pass_hand_limit": 4,
+    "base_income": {"credits": 1, "energy": 1},
+    "publicity_max": 10,
+    "data_pool_max": 6,
+    "probe_limit": 1,
+    "figures": 8,
+    "launch_cost": {"credits": 2},
+    "orbit_cost": {"credits": 1, "energy": 1},
+    "land_cost": {"energy": 3},
+    "land_cost_with_orbiter": {"energy": 2},
+    "scan_cost": {"credits": 1, "energy": 2},
+    "analyze_cost": {"energy": 1},
+    "research_cost": {"publicity": 6},
+    "buy_card_cost": {"publicity": 3},
+    "first_orbit_points": 3,
+    "first_land_data": 1,
+    "trace_points": 5,
+    "trace_publicity": 1,
+    "overflow_points": 3,
+    "second_signal_points": 2,
+    "first_tech_points": 2,
+    "gold_milestones": [25, 50, 70],
+    "neutral_milestones": [20, 30],
+    "rounds": 5,
+    "card_row_size": 3,
+    "deck_size": 123,
+    "sector_capacity": 3
+  },
+  "rings": [
+    [
+      {"kind": "earth", "publicity": 0, "gap": false},
+      {"kind": "space", "publicity": 0, "gap": true},
+      {"kind": "planet", "planet": "mercury", "publicity": 1, "gap": false},
+      {"kind": "asteroid", "publicity": 1, "gap": false},
+      {"kind": "space", "publicity": 0, "gap": true},
+      {"kind": "planet", "planet": "venus", "publicity": 1, "gap": false},
+      {"kind": "comet", "publicity": 1, "gap": false},
+      {"kind": "space", "publicity": 0, "gap": true}
+    ],
+    [
+      {"kind": "space", "publicity": 0, "gap": false},
+      {"kind": "planet", "planet": "mars", "publicity": 1, "gap": false},
+      {"kind": "asteroid", "publicity": 1, "gap": false},
+      {"kind": "space", "publicity": 0, "gap": true},
+      {"kind": "planet", "planet": "ceres", "publicity": 1, "gap": false},
+      {"kind": "asteroid", "publicity": 1, "gap": false},
+      {"kind": "planet", "planet": "jupiter", "publicity": 1, "gap": false},
+      {"kind": "space", "publicity": 0, "gap": true}
+    ],
+    [
+      {"kind": "asteroid", "publicity": 1, "gap": false},
+      {"kind": "planet", "planet": "saturn", "publicity": 1, "gap": false},
+      {"kind": "space", "publicity": 0, "gap": true},
+      {"kind": "planet", "planet": "uranus", "publicity": 1, "gap": false},
+      {"kind": "comet", "publicity": 1, "gap": false},
+      {"kind": "space", "publicity": 0, "gap": true},
+      {"kind": "planet", "planet": "neptune", "publicity": 1, "gap": false},
+      {"kind": "space", "publicity": 0, "gap": false}
+    ]
+  ],
+  "planets": {
+    "mercury": {
+      "name": {"en": "Mercury", "zh": "水星"},
+      "orbit": {"score": 2, "energy": 1},
+      "land": {"score": 3, "data": 1, "trace": "planet"},
+      "land_spaces": 1,
+      "moons": []
+    },
+    "venus": {
+      "name": {"en": "Venus", "zh": "金星"},
+      "orbit": {"score": 2, "publicity": 1},
+      "land": {"score": 4, "data": 1},
+      "land_spaces": 1,
+      "moons": []
+    },
+    "mars": {
+      "name": {"en": "Mars", "zh": "火星"},
+      "orbit": {"score": 2, "data": 1},
+      "land": {"score": 4, "data": 1, "trace": "planet"},
+      "land_spaces": 2,
+      "moons": [
+        {"id": "phobos", "name": {"en": "Phobos", "zh": "火卫一"}, "reward": {"score": 3, "data": 1}}
+      ]
+    },
+    "ceres": {
+      "name": {"en": "Ceres", "zh": "谷神星"},
+      "orbit": {"score": 3},
+      "land": {"score": 3, "data": 1},
+      "land_spaces": 1,
+      "moons": []
+    },
+    "jupiter": {
+      "name": {"en": "Jupiter", "zh": "木星"},
+      "orbit": {"score": 4, "energy": 1},
+      "land": {"score": 6, "data": 1, "trace": "planet"},
+      "land_spaces": 1,
+      "moons": [
+        {"id": "europa", "name": {"en": "Europa", "zh": "木卫二"}, "reward": {"score": 5, "data": 1, "trace": "planet"}}
+      ]
+    },
+    "saturn": {
+      "name": {"en": "Saturn", "zh": "土星"},
+      "orbit": {"score": 5},
+      "land": {"score": 7, "data": 2},
+      "land_spaces": 1,
+      "moons": [
+        {"id": "titan", "name": {"en": "Titan", "zh": "土卫六"}, "reward": {"score": 6, "data": 1, "trace": "planet"}}
+      ]
+    },
+    "uranus": {
+      "name": {"en": "Uranus", "zh": "天王星"},
+      "orbit": {"score": 6},
+      "land": {"score": 8, "data": 1, "trace": "planet"},
+      "land_spaces": 1,
+      "moons": []
+    },
+    "neptune": {
+      "name": {"en": "Neptune", "zh": "海王星"},
+      "orbit": {"score": 7},
+      "land": {"score": 9, "data": 2},
+      "land_spaces": 1,
+      "moons": [
+        {"id": "triton", "name": {"en": "Triton", "zh": "海卫一"}, "reward": {"score": 7, "data": 1, "trace": "planet"}}
+      ]
+    }
+  },
+  "sectors": [
+    {"id": 0, "star": {"en": "Proxima Centauri", "zh": "比邻星"}, "color": "#e4572e", "capacity": 3, "reward": {"score": 3, "credits": 1}},
+    {"id": 1, "star": {"en": "Tau Ceti", "zh": "鲸鱼座τ"}, "color": "#17bebb", "capacity": 3, "reward": {"score": 4}},
+    {"id": 2, "star": {"en": "Epsilon Eridani", "zh": "波江座ε"}, "color": "#e0a100", "capacity": 3, "reward": {"score": 3, "trace": "signal"}},
+    {"id": 3, "star": {"en": "TRAPPIST-1", "zh": "TRAPPIST-1"}, "color": "#2e86ab", "capacity": 3, "reward": {"score": 5}},
+    {"id": 4, "star": {"en": "Kepler-186", "zh": "开普勒-186"}, "color": "#a23b72", "capacity": 3, "reward": {"score": 3, "energy": 1}},
+    {"id": 5, "star": {"en": "Ross 128", "zh": "罗斯128"}, "color": "#5a9a3a", "capacity": 3, "reward": {"score": 4, "publicity": 1}},
+    {"id": 6, "star": {"en": "LHS 1140", "zh": "LHS 1140"}, "color": "#f18f01", "capacity": 3, "reward": {"score": 3, "trace": "signal"}},
+    {"id": 7, "star": {"en": "Gliese 667", "zh": "格利泽667"}, "color": "#6a4c93", "capacity": 3, "reward": {"score": 4, "data": 1}}
+  ],
+  "computer": {
+    "base": [
+      {"top": {"credits": 1}, "bottom": null},
+      {"top": {"publicity": 1}, "bottom": null},
+      {"top": {"tuck": 1}, "bottom": null},
+      {"top": {"score": 2}, "bottom": null}
+    ]
+  },
+  "techs": [
+    {
+      "id": "probe_2", "type": "probe",
+      "name": {"en": "Twin Probe Program", "zh": "双探测器计划"},
+      "desc": {
+        "en": "You may keep 2 probes in space at once instead of 1.",
+        "zh": "你可以同时在太空中保留 2 个探测器，而不是 1 个。"
+      },
+      "bonuses": [{"energy": 1}, {"credits": 2}, {"data": 1}, {"publicity": 1}]
+    },
+    {
+      "id": "probe_land", "type": "probe",
+      "name": {"en": "Aerobraking Shield", "zh": "气动减速盾"},
+      "desc": {
+        "en": "Landing costs you 1 less energy.",
+        "zh": "你的着陆行动少花 1 点能量。"
+      },
+      "bonuses": [{"energy": 2}, {"credits": 1}, {"score": 2}, {"data": 1}]
+    },
+    {
+      "id": "probe_asteroid", "type": "probe",
+      "name": {"en": "Asteroid Prospecting", "zh": "小行星勘探"},
+      "desc": {
+        "en": "Moving a probe into an asteroid or comet space gains 1 extra publicity, and leaving an asteroid costs no extra movement.",
+        "zh": "探测器进入小行星或彗星格时多拿 1 点声望，离开小行星不再额外消耗移动力。"
+      },
+      "bonuses": [{"publicity": 1}, {"credits": 2}, {"energy": 1}, {"data": 1}]
+    },
+    {
+      "id": "probe_moon", "type": "probe",
+      "name": {"en": "Lunar Lander Module", "zh": "月面着陆舱"},
+      "desc": {
+        "en": "You may land on moons as well as planets.",
+        "zh": "你可以在卫星上着陆，不只是行星。"
+      },
+      "bonuses": [{"energy": 1}, {"score": 2}, {"credits": 2}, {"data": 1}]
+    },
+    {
+      "id": "tele_adjacent", "type": "telescope",
+      "name": {"en": "Wide-Field Array", "zh": "广角阵列"},
+      "desc": {
+        "en": "When you scan, the first signal may go into a sector next to Earth's sector instead of Earth's own sector.",
+        "zh": "扫描时，第一个信号可以标在地球扇区的相邻扇区，而不是地球所在扇区。"
+      },
+      "bonuses": [{"data": 2}, {"energy": 1}, {"credits": 2}, {"score": 2}]
+    },
+    {
+      "id": "tele_discard", "type": "telescope",
+      "name": {"en": "Deep Field Camera", "zh": "深场相机"},
+      "desc": {
+        "en": "When you scan, you may discard a card from your hand to mark one extra signal in a sector shown on that card.",
+        "zh": "扫描时，你可以弃掉一张手牌，在那张牌对应的扇区多标一个信号。"
+      },
+      "bonuses": [{"data": 1}, {"energy": 2}, {"credits": 1}, {"score": 2}]
+    },
+    {
+      "id": "tele_mercury", "type": "telescope",
+      "name": {"en": "Mercury Relay", "zh": "水星中继"},
+      "desc": {
+        "en": "When you scan, you may pay 1 credit to mark one extra signal in Mercury's sector.",
+        "zh": "扫描时，你可以付 1 点信用点，在水星所在扇区多标一个信号。"
+      },
+      "bonuses": [{"credits": 2}, {"energy": 1}, {"publicity": 1}, {"data": 1}]
+    },
+    {
+      "id": "tele_any", "type": "telescope",
+      "name": {"en": "Orbital Observatory", "zh": "轨道天文台"},
+      "desc": {
+        "en": "When you scan, you may pay 2 energy to mark one extra signal in any sector.",
+        "zh": "扫描时，你可以付 2 点能量，在任意扇区多标一个信号。"
+      },
+      "bonuses": [{"energy": 2}, {"credits": 1}, {"data": 1}, {"score": 2}]
+    },
+    {
+      "id": "comp_credits", "type": "computer",
+      "name": {"en": "Quantum Ledger", "zh": "量子账本"},
+      "desc": {
+        "en": "Adds a computer column: the upper slot scores 2 points, the lower slot gives 2 credits.",
+        "zh": "增加一列计算机：上格得 2 分，下格拿 2 点信用点。"
+      },
+      "bonuses": [{"credits": 2}, {"energy": 1}, {"data": 1}, {"score": 2}]
+    },
+    {
+      "id": "comp_energy", "type": "computer",
+      "name": {"en": "Cryogenic Core", "zh": "低温核心"},
+      "desc": {
+        "en": "Adds a computer column: the upper slot scores 2 points, the lower slot gives 2 energy.",
+        "zh": "增加一列计算机：上格得 2 分，下格拿 2 点能量。"
+      },
+      "bonuses": [{"energy": 2}, {"credits": 1}, {"data": 1}, {"score": 2}]
+    },
+    {
+      "id": "comp_publicity", "type": "computer",
+      "name": {"en": "Open Access Network", "zh": "开放获取网络"},
+      "desc": {
+        "en": "Adds a computer column: the upper slot scores 2 points, the lower slot gives 1 publicity and 1 card.",
+        "zh": "增加一列计算机：上格得 2 分，下格拿 1 点声望和 1 张牌。"
+      },
+      "bonuses": [{"publicity": 1}, {"credits": 2}, {"data": 1}, {"score": 2}]
+    },
+    {
+      "id": "comp_data", "type": "computer",
+      "name": {"en": "Exascale Array", "zh": "百亿亿次阵列"},
+      "desc": {
+        "en": "Adds a computer column: the upper slot scores 2 points, the lower slot gives 2 data and 1 point.",
+        "zh": "增加一列计算机：上格得 2 分，下格拿 2 个数据和 1 分。"
+      },
+      "bonuses": [{"data": 2}, {"energy": 1}, {"credits": 2}, {"score": 2}]
+    }
+  ],
+  "gold_tiles": [
+    {
+      "id": "tech",
+      "sides": {
+        "a": {
+          "key": "tech_sets", "values": [6, 4, 3],
+          "name": {"en": "Balanced Research", "zh": "均衡研究"},
+          "desc": {
+            "en": "Score your marker value for each set of 3 technologies, one of each type.",
+            "zh": "每凑齐一套 3 项科技（三种类型各一项），得到标记所示的分数。"
+          }
+        },
+        "b": {
+          "key": "tech_pairs", "values": [4, 3, 2],
+          "name": {"en": "Specialist Lab", "zh": "专门实验室"},
+          "desc": {
+            "en": "Score your marker value for each pair of technologies you own.",
+            "zh": "你每拥有两项科技，得到标记所示的分数。"
+          }
+        }
+      }
+    },
+    {
+      "id": "mission",
+      "sides": {
+        "a": {
+          "key": "missions", "values": [6, 4, 3],
+          "name": {"en": "Mission Control", "zh": "任务控制"},
+          "desc": {
+            "en": "Score your marker value for each completed mission.",
+            "zh": "每完成一个任务，得到标记所示的分数。"
+          }
+        },
+        "b": {
+          "key": "mission_pairs", "values": [4, 3, 2],
+          "name": {"en": "Project Portfolio", "zh": "项目组合"},
+          "desc": {
+            "en": "Score your marker value for each pair of completed missions and end-game scoring cards.",
+            "zh": "每凑成一对（已完成任务或终局计分牌），得到标记所示的分数。"
+          }
+        }
+      }
+    },
+    {
+      "id": "income",
+      "sides": {
+        "a": {
+          "key": "income_sets", "values": [6, 4, 3],
+          "name": {"en": "Diversified Funding", "zh": "多元经费"},
+          "desc": {
+            "en": "Score your marker value for each set of 3 tucked income cards of different types.",
+            "zh": "每凑齐一套 3 张不同类型的收入牌，得到标记所示的分数。"
+          }
+        },
+        "b": {
+          "key": "income_top", "values": [4, 3, 2],
+          "name": {"en": "Core Budget", "zh": "核心预算"},
+          "desc": {
+            "en": "Score your marker value times the number of tucked income cards of your most common type.",
+            "zh": "你 tuck 的收入牌中数量最多的那一类，每张都值标记所示的分数。"
+          }
+        }
+      }
+    },
+    {
+      "id": "other",
+      "sides": {
+        "a": {
+          "key": "trace_sets", "values": [6, 4, 3],
+          "name": {"en": "Traces of Life", "zh": "生命痕迹"},
+          "desc": {
+            "en": "Score your marker value for each set of 3 life traces of different colours.",
+            "zh": "每凑齐一套 3 种不同颜色的生命痕迹，得到标记所示的分数。"
+          }
+        },
+        "b": {
+          "key": "sector_probe", "values": [4, 3, 2],
+          "name": {"en": "Field Presence", "zh": "实地存在"},
+          "desc": {
+            "en": "Score your marker value times the smaller of your sector wins and your orbiters plus landers.",
+            "zh": "你赢得的扇区数，与轨道器加着陆器数量，两者取较小值，每个都值标记所示的分数。"
+          }
+        }
+      }
+    }
+  ],
+  "aliens": [
+    {
+      "id": "mascamites",
+      "name": {"en": "Mascamites", "zh": "马斯卡米特"},
+      "blurb": {
+        "en": "Signal mimics that hide inside noisy transmissions.",
+        "zh": "藏在嘈杂信号里的拟态生命。"
+      },
+      "perk": {
+        "key": "research_bonus",
+        "desc": {
+          "en": "Each further research space you mark on this board scores 2 extra points.",
+          "zh": "你在这块外星板上的每个后续研究格，额外多得 2 分。"
+        }
+      },
+      "research": [
+        {"trace": "signal", "reward": {"score": 4, "data": 1}},
+        {"trace": "signal", "reward": {"score": 3, "publicity": 1}},
+        {"trace": "data", "reward": {"score": 4, "credits": 1}}
+      ]
+    },
+    {
+      "id": "exertians",
+      "name": {"en": "Exertians", "zh": "埃克塞提安"},
+      "blurb": {
+        "en": "Restless explorers who push every machine past its limits.",
+        "zh": "把每台机器都推到极限的不安分探索者。"
+      },
+      "perk": {
+        "key": "free_hand",
+        "desc": {
+          "en": "Species cards do not count toward your hand limit when you pass.",
+          "zh": "pass 时，物种牌不计入你的手牌上限。"
+        }
+      },
+      "research": [
+        {"trace": "planet", "reward": {"score": 4, "energy": 1}},
+        {"trace": "planet", "reward": {"score": 3, "credits": 2}},
+        {"trace": "signal", "reward": {"score": 4, "data": 1}}
+      ]
+    },
+    {
+      "id": "oumuamua",
+      "name": {"en": "'Oumuamua", "zh": "奥陌陌"},
+      "blurb": {
+        "en": "A wandering object that moves between systems without a home star.",
+        "zh": "没有母星、在星系之间游荡的天体来客。"
+      },
+      "perk": {
+        "key": "moons",
+        "desc": {
+          "en": "You may land on moons without the Lunar Lander Module technology.",
+          "zh": "即使没有月面着陆舱科技，你也可以在卫星上着陆。"
+        }
+      },
+      "research": [
+        {"trace": "planet", "reward": {"score": 5, "data": 1}},
+        {"trace": "data", "reward": {"score": 4, "energy": 1}},
+        {"trace": "signal", "reward": {"score": 4, "credits": 1}}
+      ]
+    },
+    {
+      "id": "centaurians",
+      "name": {"en": "Centaurians", "zh": "半人马座人"},
+      "blurb": {
+        "en": "Patient observers listening from the nearest sun.",
+        "zh": "在最近的恒星旁耐心倾听的观察者。"
+      },
+      "perk": {
+        "key": "free_move",
+        "desc": {
+          "en": "At the start of each of your turns you gain 1 free movement point.",
+          "zh": "你的每个回合开始时，免费获得 1 点移动力。"
+        }
+      },
+      "research": [
+        {"trace": "signal", "reward": {"score": 5}},
+        {"trace": "data", "reward": {"score": 4, "publicity": 1}},
+        {"trace": "planet", "reward": {"score": 4, "data": 1}}
+      ]
+    },
+    {
+      "id": "anomalies",
+      "name": {"en": "Anomalies", "zh": "异常体"},
+      "blurb": {
+        "en": "Phenomena that refuse every known classification.",
+        "zh": "拒绝被任何已知体系归类的现象。"
+      },
+      "perk": {
+        "key": "income_data",
+        "desc": {
+          "en": "At the start of every round you gain 1 extra data in your data pool.",
+          "zh": "每轮开始时，你的数据池额外获得 1 个数据。"
+        }
+      },
+      "research": [
+        {"trace": "data", "reward": {"score": 5, "data": 1}},
+        {"trace": "signal", "reward": {"score": 4, "energy": 1}},
+        {"trace": "planet", "reward": {"score": 4, "credits": 2}}
+      ]
+    }
+  ]
+}

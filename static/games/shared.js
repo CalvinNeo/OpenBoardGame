@@ -35,6 +35,9 @@ function emitRoomStart() {
   if (currentGameType === "harmonies" && typeof window.getHarmoniesConfig === "function") {
     payload.config = window.getHarmoniesConfig();
   }
+  if (currentGameType === "cascadia" && typeof window.getCascadiaConfig === "function") {
+    payload.config = window.getCascadiaConfig();
+  }
   if (currentGameType === "ark_nova" && typeof getArkNovaConfig === "function") {
     payload.config = getArkNovaConfig();
   }
@@ -278,6 +281,21 @@ function emitRoomStart() {
   if (currentGameType === "turn_the_tide" && typeof window.getTurnTheTideConfig === "function") {
     payload.config = window.getTurnTheTideConfig();
   }
+  if (currentGameType === "cat_palette" && typeof window.getCatPaletteConfig === "function") {
+    payload.config = window.getCatPaletteConfig();
+  }
+  if (currentGameType === "new_york_zoo" && typeof window.getNewYorkZooConfig === "function") {
+    payload.config = window.getNewYorkZooConfig();
+  }
+  if (currentGameType === "bluff_in_zoo" && typeof window.getBluffInZooConfig === "function") {
+    payload.config = window.getBluffInZooConfig();
+  }
+  if (currentGameType === "war_chest" && typeof window.getWarChestConfig === "function") {
+    payload.config = window.getWarChestConfig();
+  }
+  if (currentGameType === "evergreen" && typeof window.getEvergreenConfig === "function") {
+    payload.config = window.getEvergreenConfig();
+  }
   if (currentGameType === "sky_team" && typeof window.getSkyTeamConfig === "function") {
     payload.config = window.getSkyTeamConfig();
   }
@@ -462,6 +480,11 @@ function renderRoomState(state) {
   if (typeof updateCryptidConfigRow === "function") updateCryptidConfigRow();
   if (typeof updateBoomerangAustraliaConfigUI === "function") updateBoomerangAustraliaConfigUI();
   if (typeof updateTurnTheTideConfigUI === "function") updateTurnTheTideConfigUI();
+  if (typeof updateCatPaletteConfigUI === "function") updateCatPaletteConfigUI();
+  if (typeof window.updateNewYorkZooConfigUI === "function") window.updateNewYorkZooConfigUI();
+  if (typeof window.updateBluffInZooConfigUI === "function") window.updateBluffInZooConfigUI();
+  if (typeof updateWarChestConfigRow === "function") updateWarChestConfigRow();
+  if (typeof updateEvergreenConfigUI === "function") updateEvergreenConfigUI();
   if (typeof updateInAGroveConfigRow === "function") updateInAGroveConfigRow();
   if (typeof updateWordSyncConfigRow === "function") updateWordSyncConfigRow();
   if (typeof updateYahtzeeConfigRow === "function") updateYahtzeeConfigRow();

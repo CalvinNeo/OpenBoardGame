@@ -1,0 +1,26 @@
+{
+  "animals": [
+    {"id": "mouse", "rank": 1, "zh": "老鼠", "en": "Mouse", "icon": "🐭"},
+    {"id": "rabbit", "rank": 2, "zh": "兔子", "en": "Rabbit", "icon": "🐰"},
+    {"id": "fox", "rank": 3, "zh": "狐狸", "en": "Fox", "icon": "🦊"},
+    {"id": "lion", "rank": 4, "zh": "狮子", "en": "Lion", "icon": "🦁"},
+    {"id": "elephant", "rank": 5, "zh": "大象", "en": "Elephant", "icon": "🐘"}
+  ],
+  "card_kinds": {
+    "animal": {"zh": "动物卡", "en": "Animal card", "icon": "🐾"},
+    "wild": {"zh": "万用卡", "en": "Wild card", "icon": "⭐"},
+    "all_one": {"zh": "变成1只", "en": "All become 1", "icon": "1️⃣"},
+    "all_kind": {"zh": "变成1种", "en": "All become one kind", "icon": "🔄"},
+    "ban": {"zh": "禁止卡", "en": "Ban card", "icon": "🚫"}
+  },
+  "deck": {
+    "animal_quantities": [1, 2, 3],
+    "animal_copies": 5,
+    "wild_quantities": [1, 2],
+    "wild_copies": 6,
+    "all_one": 6,
+    "all_kind": 6,
+    "ban": 8
+  },
+  "rules": {"hand_size": 5, "penalty_limit": 30, "max_per_card": 3}
+}

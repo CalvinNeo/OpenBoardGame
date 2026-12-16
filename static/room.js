@@ -1630,7 +1630,9 @@ function renderGameTypeFilters(games) {
 const GAME_WEIGHT = {
   flower_fields: 2.00,
   heat: 2.20,
-  balatro: null,
+  // BGG videogame/412996 (Balatro is a video game; BGG files it under /videogame/),
+  // averageweight 2.6667 over 6 votes, fetched 2026-12-16.
+  balatro: 2.67,
   ace_of_spades: 2.2,
   sea_salt_paper: 1.50,
   dead_mans_draw: 1.32,
@@ -1638,9 +1640,13 @@ const GAME_WEIGHT = {
   faraway: 1.95,
   kingdomino: 1.24,
   harmonies: 2.01,
+  // BGG boardgame/295947 (Cascadia), averageweight 1.8446 over 1679 votes.
+  cascadia: 1.84,
   castle_combo: 1.74,
   town77: 1.77,
   cockroach_poker: 1.10,
+  // No BGG entry exists for 动物园吹牛 (Bluff in Zoo, 陳柏光 2013), so the weight shows N/A.
+  bluff_in_zoo: null,
   rummikub: 1.71,
   machi_koro: 1.52,
   thats_life: 1.32,
@@ -1648,7 +1654,7 @@ const GAME_WEIGHT = {
   cv_life: 1.84,
   marrakech: 1.33,
   werewolf: 1.38,
-  word_sync: null,
+  word_sync: null, // Project-original word game (designs/task183.md); no BGG entry (rechecked 2026-12-16).
   codenames: 1.25,
   // No BGG entry exists yet: 上山捡菌 is an unreleased Chinese original, still in
   // crowdfunding as of 2026-11-10. 1.40 follows the publisher's own 2/10
@@ -1668,7 +1674,7 @@ const GAME_WEIGHT = {
   night_of_the_ninja: 1.84,
   the_mind: 1.07,
   moshimo_yusha: 2.00,
-  dnd_starter_set: null, // No matching BGG entry for Heroes of the Borderlands (2025) as of 2026-10-21.
+  dnd_starter_set: null, // BGG boardgame/439848 (Heroes of the Borderlands) has no weight votes as of 2026-12-16.
   colt_express: 1.83,
   mall_of_horror: 1.94,
   startups: 1.58,
@@ -1681,7 +1687,7 @@ const GAME_WEIGHT = {
   cheaty_mages: 1.61,
   love_letter: 1.18,
   spirit_island: 4.08,
-  red_doors: null, // BLACK MAZE DEEP has no BGG weight votes as of 2026-10-21.
+  red_doors: null, // BGG boardgame/425634 (BLACK MAZE DEEP) has no weight votes as of 2026-12-16.
   cryptid: 2.26,
   eternal_decks: 2.83,
   take_time: 1.77,
@@ -1711,8 +1717,8 @@ const GAME_WEIGHT = {
   cyber_pictures: 1.0340909090909092,
   decrypto: 1.82,
   draw_guess: 1.0698602794411178,
-  semantic_guess: null, // Original word game; no BGG entry.
-  dare_words: null, // Chinese original party game; no BGG entry.
+  semantic_guess: null, // Project-original word game; no BGG entry (rechecked 2026-12-16).
+  dare_words: null, // Chinese original party game (designs/task184.md); no BGG entry (rechecked 2026-12-16).
   dumb_questions: 1.00,
   nine_upper: 1.33,
   fang_niao: 1.3142857142857143,
@@ -1762,7 +1768,7 @@ const GAME_WEIGHT = {
   lost_code: 2.38,
   criminal_dance: 1.16,
   wavelength: 1.11,
-  word_decode: null, // No BGG entry found as of 2026-10-21.
+  word_decode: null, // Chinese original (designs/task41.md); no BGG entry (rechecked 2026-12-16).
   guandan: 2.33,
   acquire: 2.49,
   ra: 2.31,
@@ -1788,9 +1794,10 @@ const GAME_WEIGHT = {
   pandemic: 2.39,
   ticket_to_ride: 1.82,
   twelve_rivers: 2.00,
-  // Chinese original (2026 Modian crowdfunding); no BoardGameGeek entry yet.
+  // Chinese original (2026 Modian crowdfunding, designs/task188.md); no BoardGameGeek entry (rechecked 2026-12-16).
   witch_cauldron: null,
   // Chinese party game; rules reconstructed from Bilibili play-throughs, see designs/task190.md.
+  // No BoardGameGeek entry (rechecked 2026-12-16).
   give_me_or_him: null,
   // BGG averageweight for Trio (2021, Cocktail Games reissue of nana).
   trio: 1.07,
@@ -1803,18 +1810,32 @@ const GAME_WEIGHT = {
   // BGG averageweight for Turn the Tide (1997, Stefan Dorra).
   turn_the_tide: 1.52,
   ctrl: 1.64,
-  // BGG averageweight could not be fetched: boardgamegeek.com is behind a
-  // Cloudflare challenge from this machine. See designs/task222.md.
-  sky_team: null,
+  // BGG boardgame/373106 (Sky Team), averageweight 2.0436 over 802 votes,
+  // fetched 2026-12-16.
+  sky_team: 2.04,
   isle_of_cats: 2.37,
-  // 国产原创桌游，BGG 无收录，没有 averageweight 可抓。
+  // 国产原创桌游（墨鱼工作室，designs/task225.md），BGG 无收录（2026-12-16 复查），没有 averageweight 可抓。
   gamblers_game: null,
   // BGG averageweight for Gambler x Gamble!! (2024 remake).
   gambler_gamble: 2.00,
   // BGG boardgame/158600 (Hanamikoji, Kota Nakayama / EmperorS4 2013), averageweight 1.6706.
   hanamikoji: 1.67,
+  // BGG boardgame/260605 (Camel Up (Second Edition), Steffen Bogen / eggertspiele 2018), averageweight 1.5122.
+  camel_up: 1.51,
   // BGG boardgame/300905 (Top Ten, Aurélien Picolet / Cocktail Games 2020), averageweight 1.08.
   top_ten: 1.08,
+  // 国产原创桌游（摩点 2026 众筹），BGG 无收录（2026-12-16 复查），规则按公开简介重建，见 designs/task232.md。
+  cat_palette: null,
+  // BGG boardgame/249259 (War Chest, Trevor Benjamin & David Thompson / AEG 2018), averageweight 2.32.
+  war_chest: 2.32,
+  // BGG boardgame/363307 (Evergreen, Hjalmar Hach / Horrible Guild 2022), averageweight 2.14（2026-12-16 经网页检索读取）。
+  evergreen: 2.14,
+  // 街机玩法，平台原创（designs/task195.md）；BGG 没有对应桌游条目。
+  bubble_shooter: null,
+  // BGG boardgame/300877 (New York Zoo, Uwe Rosenberg / Feuerland Spiele 2020), averageweight 1.96（2026-12-16 经网页检索读取；BGG 直连被 Cloudflare 拦截）。
+  new_york_zoo: 1.96,
+  // BGG boardgame/418059 (SETI: Search for Extraterrestrial Intelligence, Tomáš Holek / CGE 2024), averageweight 3.8461（2026-12-16 经 scripts/bgg_weight_scrape.py 读取）。
+  seti: 3.85,
 };
 
 function getGameWeight(gameId) {
@@ -2949,7 +2970,7 @@ function updateReopenButton() {
   }
   const showButton =
     currentRoomState && (currentRoomState.status === "in_game" || currentRoomState.status === "game_over")
-    && (!["sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "dead_mans_draw"].includes(currentRoomState.game_type)
+    && (!["sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "dead_mans_draw", "cascadia"].includes(currentRoomState.game_type)
       || currentRoomState.status === "game_over");
   reopenBtn.classList.toggle("hidden", !showButton);
   reopenBtn.setAttribute("aria-hidden", (!showButton).toString());
@@ -3448,6 +3469,7 @@ function resetRoomState() {
   }
   if (typeof clearMindTheLinesState === "function") clearMindTheLinesState();
   if (typeof clearCaboState === "function") clearCaboState();
+  if (typeof clearCascadiaState === "function") clearCascadiaState();
   if (typeof clearFlip7State === "function") clearFlip7State();
   if (typeof clearHotStreakState === "function") {
     clearHotStreakState();
@@ -3602,6 +3624,8 @@ function resetRoomState() {
   if (typeof updateSubtextConfigRow === "function") {
     updateSubtextConfigRow();
   }
+  if (typeof updateWarChestConfigRow === "function") updateWarChestConfigRow();
+  if (typeof updateEvergreenConfigUI === "function") updateEvergreenConfigUI();
   updateAutoSaveRow();
   updateReopenButton();
   if (typeof drawGuessLanguageSelect !== "undefined" && drawGuessLanguageSelect) {

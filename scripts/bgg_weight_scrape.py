@@ -15,9 +15,14 @@ from urllib.request import Request, urlopen
 
 GAME_URLS = {
     "catan": "https://boardgamegeek.com/boardgame/13/catan",
+    "new_york_zoo": "https://boardgamegeek.com/boardgame/300877/new-york-zoo",
+    "war_chest": "https://boardgamegeek.com/boardgame/249259/war-chest",
     "top_ten": "https://boardgamegeek.com/boardgame/300905/top-ten",
     "gambler_gamble": "https://boardgamegeek.com/boardgame/436522/gambler-gamble",
     "hanamikoji": "https://boardgamegeek.com/boardgame/158600/hanamikoji",
+    "camel_up": "https://boardgamegeek.com/boardgame/260605/camel-up-second-edition",
+    "seti": "https://boardgamegeek.com/boardgame/418059/seti-search-for-extraterrestrial-intelligence",
+    "evergreen": "https://boardgamegeek.com/boardgame/363307/evergreen",
     "ctrl": "https://boardgamegeek.com/boardgame/304679/ctrl",
     "azul_sintra": "https://boardgamegeek.com/boardgame/256226/azul-stained-glass-of-sintra",
     "castle_combo": "https://boardgamegeek.com/boardgame/416851/castle-combo",
@@ -33,6 +38,7 @@ GAME_URLS = {
     "faraway": "https://boardgamegeek.com/boardgame/385761/faraway",
     "kingdomino": "https://boardgamegeek.com/boardgame/204583/kingdomino",
     "harmonies": "https://boardgamegeek.com/boardgame/414317/harmonies",
+    "cascadia": "https://boardgamegeek.com/boardgame/295947/cascadia",
     "town77": "https://boardgamegeek.com/boardgame/402310/town-77",
     "codenames": "https://boardgamegeek.com/boardgame/178900/codenames",
     "bag_of_chips": "https://boardgamegeek.com/boardgame/344114/bag-of-chips",
@@ -122,9 +128,12 @@ GAME_URLS = {
     "power_grid": "https://boardgamegeek.com/boardgame/2651/power-grid",
     "pandemic": "https://boardgamegeek.com/boardgame/30549/pandemic",
     "turn_the_tide": "https://boardgamegeek.com/boardgame/1403/turn-the-tide",
-    # dnd_starter_set is intentionally omitted: no matching BGG boardgame entry
-    # found for Heroes of the Borderlands (2025) as of 2026-10-21.
-    # word_decode is intentionally omitted: no BGG entry found as of 2026-10-21.
+    # dnd_starter_set: BGG boardgame/439848 (Heroes of the Borderlands, 2025) exists but
+    # has no weight votes as of 2026-12-16, so the scraper still returns None for it.
+    "dnd_starter_set": "https://boardgamegeek.com/boardgame/439848",
+    # Balatro is a video game; BGG files it under /videogame/ but still exposes avgweight.
+    "balatro": "https://boardgamegeek.com/videogame/412996/balatro",
+    # word_decode is intentionally omitted: no BGG entry found as of 2026-12-16.
 }
 
 BGG_DYNAMIC_INFO_URL = "https://api.geekdo.com/api/dynamicinfo?objecttype=thing&objectid={object_id}"
@@ -138,7 +147,7 @@ def _safe_float(value: object) -> Optional[float]:
 
 
 def _extract_object_id(game_url: str) -> str:
-    match = re.search(r"/boardgame/(\d+)(?:/|$)", game_url)
+    match = re.search(r"/(?:boardgame|videogame)/(\d+)(?:/|$)", game_url)
     if not match:
         raise ValueError(f"invalid BGG game URL: {game_url}")
     return match.group(1)

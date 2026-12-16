@@ -706,11 +706,13 @@
                     <option value="flower_fields">Flower Fields · 花田筑梦 🤖</option>
                     <option value="kingdomino">Kingdomino · 多米诺王国</option>
                     <option value="harmonies">Harmonies · 自然和弦 🤖</option>
+                    <option value="cascadia">Cascadia · 卡斯卡迪亚 🤖</option>
                     <option value="castle_combo">Castle Combo · 城堡嘉年华 🤖</option>
                     <option value="bag_of_chips">Bag of Chips · 来包洋芋片</option>
                     <option value="codenames">Codenames · 行动代号 🤖</option>
                     <option value="rummikub">Rummikub · 拉密 🤖</option>
                     <option value="cockroach_poker">Cockroach Poker · 德国蟑螂 🤖</option>
+                    <option value="bluff_in_zoo">Bluff in Zoo · 动物园吹牛 🤖</option>
                     <option value="machi_koro">Machi Koro · 骰子街 🤖</option>
                     <option value="thats_life">That's Life! · 糟了个糕</option>
                     <option value="kumata">Kumata · 库玛搭搭 🤖</option>
@@ -748,6 +750,7 @@
                 <div class="game-config-card hidden" id="heatConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="balatroConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="harmoniesConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="cascadiaConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="forNorthwoodConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="pandemicConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="ticketToRideConfigBox" aria-hidden="true"></div>
@@ -1225,7 +1228,12 @@
                     <div class="hint" data-kronologic-copy="config_hint">原创兼容案件；不包含商业版案件。</div>
                   </div>
                   <div class="game-config-card hidden" id="turnTheTideConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="catPaletteConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="warChestConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="skyTeamConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="bluffInZooConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="newYorkZooConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="evergreenConfigBox" aria-hidden="true"></div>
                 </div>
                 <div id="roomActionStatus" class="room-feedback" role="status" aria-live="polite"></div>
                 <div class="room-players-header">
@@ -1298,6 +1306,7 @@
             <div class="panel-header-actions" id="kingdominoHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="flowerFieldsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="harmoniesHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="cascadiaHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="castleComboHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="pandemicHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="bagOfChipsHeaderActions" style="display: none;"></div>
@@ -1596,11 +1605,18 @@
             <div class="panel-header-actions" id="semanticGuessHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="dareWordsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="turnTheTideHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="catPaletteHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="newYorkZooHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="evergreenHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="warChestHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="topTenHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="ctrlHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="hanamikojiHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="camelUpHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="setiHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="catanHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="skyTeamHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="bluffInZooHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="coltExpressHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="dndStarterSetHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="moshimoYushaHeaderActions" style="display: none;"></div>
@@ -1876,13 +1892,21 @@
             <div id="kingdominoPanel" class="hidden"></div>
             <div id="flowerFieldsPanel" class="hidden"></div>
             <div id="harmoniesPanel" class="hidden"></div>
+            <div id="cascadiaPanel" class="hidden"></div>
             <div id="castleComboPanel" class="hidden"></div>
             <div id="turnTheTidePanel" class="hidden"></div>
+            <div id="catPalettePanel" class="hidden"></div>
+            <div id="newYorkZooPanel" class="hidden"></div>
+            <div id="evergreenPanel" class="hidden"></div>
+            <div id="warChestPanel" class="hidden"></div>
             <div id="topTenPanel" class="hidden"></div>
             <div id="ctrlPanel" class="hidden"></div>
             <div id="hanamikojiPanel" class="hidden"></div>
+            <div id="camelUpPanel" class="hidden"></div>
+            <div id="setiPanel" class="hidden"></div>
 
             <div id="skyTeamPanel" class="hidden"></div>
+            <div id="bluffInZooPanel" class="hidden"></div>
             <div id="pandemicPanel" class="hidden"></div>
             <div id="cockroachPokerPanel" class="hidden"></div>
             <div id="marrakechPanel" class="hidden"></div>
@@ -1945,10 +1969,10 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=515" defer></script>
+  <script src="/static/game_assets.js?v=557" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v57" defer></script>
+  <script src="/static/games/shared.js?v=app_v59" defer></script>
   <script src="/static/games/shared_help.js?v=9" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
@@ -1988,7 +2012,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v89" defer></script>
-  <script src="/static/room.js?v=app_v139" defer></script>
+  <script src="/static/app.js?v=app_v94" defer></script>
+  <script src="/static/room.js?v=app_v145" defer></script>
 </body>
 </html>

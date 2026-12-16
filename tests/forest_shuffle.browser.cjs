@@ -179,8 +179,54 @@ function explainProbePage() {
   };
   face.dispatchEvent(new PointerEvent("pointerdown", init));
   face.dispatchEvent(new PointerEvent("pointerup", init));
+  face.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: init.clientX, clientY: init.clientY }));
   const dialog = document.querySelector("dialog.obg-explain-dialog[open]");
   return { open: !!dialog, text: dialog ? dialog.textContent : "" };
+}
+
+// Explain mode must describe every hand card, not just the first one.
+function handExplainPage(lang) {
+  const button = document.getElementById("forestShuffleExplainBtn");
+  if (typeof window.obgHelpSetLang === "function") window.obgHelpSetLang(lang);
+  const total = document.querySelectorAll("#forestShuffleHand .fs-card").length;
+  const failures = [];
+  let ok = 0;
+  const closeDialog = () => {
+    const open = document.querySelector("dialog.obg-explain-dialog[open]");
+    if (open) open.close();
+  };
+  const tap = (node) => {
+    const rect = node.getBoundingClientRect();
+    const init = {
+      bubbles: true, cancelable: true, clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2,
+      pointerId: 1, isPrimary: true, button: 0, pointerType: "mouse"
+    };
+    node.dispatchEvent(new PointerEvent("pointerdown", init));
+    node.dispatchEvent(new PointerEvent("pointerup", init));
+    // A real tap ends with a click; the explain widget swallows exactly that one.
+    node.dispatchEvent(new MouseEvent("click", {
+      bubbles: true, cancelable: true, clientX: init.clientX, clientY: init.clientY, button: 0
+    }));
+  };
+  for (let index = 0; index < total; index += 1) {
+    closeDialog();
+    // Re-query: an earlier tap can re-render the hand and replace the nodes.
+    const card = document.querySelectorAll("#forestShuffleHand .fs-card")[index];
+    if (!card) break;
+    card.scrollIntoView({ block: "center" });
+    if (button.getAttribute("aria-pressed") !== "true") button.click();
+    if (button.getAttribute("aria-pressed") !== "true") button.click();
+    tap(card);
+    const open = document.querySelector("dialog.obg-explain-dialog[open]");
+    const text = open ? open.textContent : "";
+    const names = Array.from(card.querySelectorAll(".fs-face .fs-name")).map((node) => node.textContent.trim());
+    const missing = names.filter((name) => name && !text.includes(name));
+    const hasCost = /cost \d|费用 \d/.test(text);
+    if (open && text.length > 40 && hasCost && !missing.length) ok += 1;
+    else failures.push({ card: card.getAttribute("data-fs-card"), missing: missing, text: text.slice(0, 90) });
+  }
+  closeDialog();
+  return { ok: ok, total: total, failures: failures };
 }
 
 function hoverTipPage(selector) {
@@ -444,6 +490,18 @@ async function waitFor(client, expression) {
     check("explain mode describes the tapped card", pressed === "true" && explained.open && explained.text.length > 30,
       pressed + " " + explained.text.slice(0, 80));
     await evaluate(client, "document.querySelector('dialog[open]').close()");
+
+    await renderFixture(fixtures.hand_full);
+    const explainEn = await page(handExplainPage, "en");
+    check("explain describes every hand card (en)",
+      explainEn.total >= 10 && explainEn.ok === explainEn.total,
+      explainEn.ok + "/" + explainEn.total + " " + JSON.stringify(explainEn.failures).slice(0, 240));
+    await renderFixture(fixtures.turn_zh);
+    const explainZh = await page(handExplainPage, "zh");
+    check("explain describes every hand card (zh)",
+      explainZh.total >= 6 && explainZh.ok === explainZh.total,
+      explainZh.ok + "/" + explainZh.total + " " + JSON.stringify(explainZh.failures).slice(0, 240));
+    await renderFixture(fixtures.turn_en);
 
     // Tap tooltip on a non-interactive chip.
     await click("#forestShufflePlayers .fs-slot .fs-chip[data-fs-tip]");

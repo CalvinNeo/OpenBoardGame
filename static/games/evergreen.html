@@ -1,0 +1,57 @@
+<template data-game-target="evergreenConfigBox" data-game-mode="contents">
+  <div class="game-config-title">🌲 Evergreen · 苍翠之星</div>
+  <div class="row compact-row">
+    <label for="evergreenSunSelect">First sun</label>
+    <select id="evergreenSunSelect">
+      <option value="N" selected>North · standard</option>
+      <option value="E">East</option>
+      <option value="S">South</option>
+      <option value="W">West</option>
+      <option value="random">Random</option>
+    </select>
+  </div>
+  <div class="row compact-row">
+    <label for="evergreenSeedInput">Seed</label>
+    <input id="evergreenSeedInput" type="text" inputmode="numeric" maxlength="12" placeholder="Blank = random" />
+  </div>
+  <p class="hint">1–4 players. A solo game adds the rulebook drafter A.I. and ends with a rank.</p>
+</template>
+<template data-game-target="evergreenHeaderActions" data-game-mode="contents">
+  <button id="evergreenHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false">💡 Hint</button>
+  <button id="evergreenHelpBtn" type="button">Help</button>
+  <button id="evergreenExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="evergreenPanel" data-game-mode="contents">
+  <div id="evergreenLobby" class="ev-lobby">
+    <div class="ev-lobby-art" aria-hidden="true">🌱 🌳 🌲 🌿 💧 ☀️</div>
+    <h3>Evergreen · 苍翠之星</h3>
+    <p>Draft a biome card, then plant and grow trees on your own planet while the sun moves around it.</p>
+    <p class="ev-muted">1–4 players · 14 rounds in 4 seasons · Ready up, then press Start in Room Control.</p>
+  </div>
+  <div id="evergreenTable" class="ev-table hidden">
+    <div class="ev-status">
+      <span id="evergreenStatus" role="status" aria-live="polite"></span>
+      <button id="evergreenResultsBtn" type="button" class="ev-results-btn hidden" data-ev-explain="results_btn">Results</button>
+    </div>
+    <div id="evergreenMain" class="ev-main">
+      <section id="evergreenMarketSection" class="ev-section ev-market" aria-label="Drafting pool" data-ev-explain="market" data-ev-tip="market" tabindex="0"></section>
+      <section id="evergreenBoardSection" class="ev-section ev-board-section" aria-label="Your planet">
+        <div id="evergreenBoardHead" class="ev-board-head" data-ev-explain="sun" data-ev-tip="sun" tabindex="0"></div>
+        <div id="evergreenBoardFrame" class="ev-board-frame">
+          <div id="evergreenSun" class="ev-sun" aria-hidden="true"></div>
+          <div id="evergreenBoard" class="ev-board" data-ev-explain="board"></div>
+        </div>
+        <div id="evergreenActionBar" class="ev-actionbar" aria-label="Actions and powers"></div>
+      </section>
+      <section id="evergreenCardSection" class="ev-section ev-card-section" aria-label="Your card and power tracks" data-ev-explain="powers" data-ev-tip="powers" tabindex="0"></section>
+      <section id="evergreenFertilitySection" class="ev-section ev-fertility" aria-label="Fertility zone" data-ev-explain="fertility" data-ev-tip="fertility" tabindex="0"></section>
+      <section id="evergreenPlayersSection" class="ev-section ev-players" aria-label="Players" data-ev-explain="players" data-ev-tip="players" tabindex="0"></section>
+      <details id="evergreenLogDetails" class="ev-section ev-log" data-ev-explain="log">
+        <summary>History</summary>
+        <ol id="evergreenLog"></ol>
+      </details>
+    </div>
+  </div>
+  <dialog id="evergreenReview" class="ev-review" aria-label="Round results" data-ev-explain="review"></dialog>
+  <div id="evergreenTooltip" class="ev-tooltip hidden" role="tooltip"></div>
+</template>

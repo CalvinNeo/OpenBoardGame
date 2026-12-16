@@ -1,0 +1,27 @@
+{
+  "track_length": 16,
+  "racing_camels": [
+    {"id": "blue", "en": "Blue", "zh": "蓝", "color": "#2f6fd0"},
+    {"id": "green", "en": "Green", "zh": "绿", "color": "#2f9e5b"},
+    {"id": "purple", "en": "Purple", "zh": "紫", "color": "#8b4fc9"},
+    {"id": "red", "en": "Red", "zh": "红", "color": "#d6453d"},
+    {"id": "yellow", "en": "Yellow", "zh": "黄", "color": "#e0a81b"}
+  ],
+  "crazy_camels": [
+    {"id": "black", "en": "Black", "zh": "黑", "color": "#2b2b33"},
+    {"id": "white", "en": "White", "zh": "白", "color": "#f4f1e8"}
+  ],
+  "ticket_values": [5, 3, 2, 2],
+  "finish_payouts": [8, 5, 3, 2, 1],
+  "pyramid_tickets": 5,
+  "starting_coins": 3,
+  "dice_faces": [1, 1, 2, 2, 3, 3],
+  "grey_faces": [
+    {"camel": "black", "value": 1},
+    {"camel": "black", "value": 2},
+    {"camel": "black", "value": 3},
+    {"camel": "white", "value": 1},
+    {"camel": "white", "value": 2},
+    {"camel": "white", "value": 3}
+  ]
+}

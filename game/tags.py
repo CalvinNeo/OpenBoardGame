@@ -40,6 +40,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "faraway": ("filler", "euro"),
     "kingdomino": ("filler", "abstract", "euro"),
     "harmonies": ("puzzle", "abstract", "euro"),
+    "cascadia": ("puzzle", "abstract", "euro"),
     "castle_combo": ("filler", "euro"),
     "codenames": ("filler", "puzzle", "creative"),
     "town77": ("filler", "puzzle", "abstract"),
@@ -201,6 +202,12 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "hanamikoji": ("filler", "abstract"),
     "top_ten": ("filler", "cooperative", "creative"),
     "cat_palette": ("filler", "puzzle", "abstract"),
+    "camel_up": ("filler", "push_your_luck"),
+    "evergreen": ("euro", "abstract"),
+    "war_chest": ("abstract", "euro"),
+    "bluff_in_zoo": ("filler", "bluffing"),
+    "new_york_zoo": ("puzzle", "abstract", "euro"),
+    "seti": ("euro",),
 }
 
 

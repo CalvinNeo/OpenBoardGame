@@ -1,0 +1,63 @@
+<template data-game-target="bluffInZooConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Bluff in Zoo · 动物园吹牛</div>
+  <div class="row compact-row">
+    <label for="bluffInZooMode">Deck</label>
+    <select id="bluffInZooMode">
+      <option value="full">Full · 107 cards with function and Ban cards</option>
+      <option value="basic">Basic · 87 cards, animals and wilds only</option>
+    </select>
+  </div>
+  <div class="row compact-row">
+    <label for="bluffInZooPenalty">Penalty limit</label>
+    <select id="bluffInZooPenalty">
+      <option value="20">20 cards</option>
+      <option value="30" selected>30 cards</option>
+      <option value="40">40 cards</option>
+    </select>
+  </div>
+  <div class="row compact-row">
+    <label for="bluffInZooSeed">Seed</label>
+    <input id="bluffInZooSeed" type="text" inputmode="numeric" maxlength="12" placeholder="random" />
+  </div>
+  <div class="hint">Deck, penalty limit and seed are fixed once the game starts.</div>
+</template>
+<template data-game-target="bluffInZooHeaderActions" data-game-mode="contents">
+  <button id="bluffInZooHintBtn" type="button" title="Rank your options and explain why" aria-haspopup="dialog" aria-expanded="false">💡 Hint</button>
+  <button id="bluffInZooHelpBtn" type="button">Help</button>
+  <button id="bluffInZooExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="bluffInZooPanel" data-game-mode="contents">
+  <div id="bluffInZooLobby" class="biz-lobby">
+    <p class="biz-lobby-art" aria-hidden="true">🐭 🐰 🦊 🦁 🐘</p>
+    <h3>Bluff in Zoo</h3>
+    <p>Everyone claims how many animals are hiding in the pile. Somebody will be wrong.</p>
+    <p class="biz-muted">2–6 players · Ready up, then press Start in Room Control.</p>
+  </div>
+  <div id="bluffInZooTable" class="hidden">
+    <div class="biz-status" data-biz-explain="status">
+      <span id="bluffInZooRound"></span>
+      <span id="bluffInZooDeck"></span>
+      <span id="bluffInZooLimit" data-biz-explain="limit" tabindex="0"></span>
+      <span id="bluffInZooStatus" role="status" aria-live="polite"></span>
+    </div>
+    <section aria-label="Players">
+      <h3 class="biz-caption">Players <span>✋ hand · ⚠ penalty</span></h3>
+      <div id="bluffInZooPlayers" class="biz-players" data-biz-explain="players"></div>
+    </section>
+    <section class="biz-table" aria-label="Sightings pile">
+      <h3 class="biz-caption">Sightings pile <span id="bluffInZooPileCount"></span></h3>
+      <div id="bluffInZooPile" class="biz-pile" data-biz-explain="pile"></div>
+      <div id="bluffInZooTrail" class="biz-trail" data-biz-explain="trail"></div>
+      <div id="bluffInZooClaim" class="biz-claim" data-biz-explain="claim"></div>
+    </section>
+    <section id="bluffInZooHandSection" class="biz-hand-section" aria-label="Your private hand" data-biz-explain="hand">
+      <h3 class="biz-caption">Your hand <span id="bluffInZooHandCount"></span></h3>
+      <div id="bluffInZooComposer" class="biz-composer hidden" data-biz-explain="composer"></div>
+      <div id="bluffInZooHand" class="biz-hand"></div>
+    </section>
+    <section id="bluffInZooResult" class="biz-result hidden" aria-label="Round result" data-biz-explain="result"></section>
+    <section id="bluffInZooFinal" class="biz-final hidden" aria-label="Final results" data-biz-explain="final"></section>
+    <details class="biz-history" data-biz-explain="log"><summary>History</summary><ol id="bluffInZooLog"></ol></details>
+  </div>
+  <div id="bluffInZooTooltip" class="biz-tooltip hidden" role="tooltip"></div>
+</template>

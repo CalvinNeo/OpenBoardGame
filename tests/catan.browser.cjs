@@ -293,6 +293,16 @@ async function main() {
           "board to " + Math.round(box.sections.catanBoard.bottom) + ", review " + Math.round(box.sections.catanReview.top) + "-" + Math.round(box.sections.catanReview.bottom) + " of " + box.innerHeight);
       }
     }
+    if (vp.mobile && label !== "main" && box.sections.catanReview) {
+      const reviewButton = await evaluate(`(() => {
+        const node = document.querySelector("#catanReview .ct-review-actions button");
+        if (!node) return null;
+        const r = node.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom };
+      })()`);
+      check(tag + " · the review button stays on the first screen", Boolean(reviewButton) && reviewButton.bottom <= box.innerHeight,
+        reviewButton ? Math.round(reviewButton.top) + "-" + Math.round(reviewButton.bottom) + " of " + box.innerHeight : "no button");
+    }
     if (!vp.mobile && box.sections.catanReview) {
       check(tag + " · the review panel and its button stay on the first screen", box.sections.catanReview.bottom <= box.innerHeight,
         "review " + Math.round(box.sections.catanReview.top) + "-" + Math.round(box.sections.catanReview.bottom) + " of " + box.innerHeight);
@@ -450,12 +460,18 @@ async function main() {
           if (phase === "monopoly") return { type: "choose_monopoly", resource: "ore" };
           if (phase === "round_review") return this.holdReview ? null : { type: "confirm_review" };
           if (phase === "main" && v.active_player_id === me) {
-            const piece = this.holdBuild ? null : test.choosePiece();
+            const piece = test.choosePiece();
             if (piece && legal.includes("build_" + piece)) {
+              // Hold the turn here so the node side can run its real-click
+              // build checks before the autoplayer spends the resources.
+              if (this.holdBuild) return null;
               const id = piece === "road" ? test.bestEdge(targets.road || []) : test.bestVertex(targets[piece] || []);
               if (id) return piece === "road" ? { type: "build_road", edge_id: id } : { type: "build_" + piece, vertex_id: id };
             }
-            if (!this.holdDev && v.afford.dev_card && v.dev_deck_count > 0 && legal.includes("buy_dev_card")) return { type: "buy_dev_card" };
+            if (v.afford.dev_card && v.dev_deck_count > 0 && legal.includes("buy_dev_card")) {
+              if (this.holdDev) return null;
+              return { type: "buy_dev_card" };
+            }
             const dev = test.playableDev();
             if (dev && legal.includes("play_dev_card")) return { type: "play_dev_card", kind: dev };
             if (legal.includes("end_turn")) return { type: "end_turn" };

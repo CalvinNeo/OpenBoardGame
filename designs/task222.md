@@ -213,7 +213,7 @@ static/games/sky_team.{html,js,css}。
 5. **风圈 ±3 刻度**：轴线存活时最大偏离 2 格，因此风值实际只出现 ±1、±2。规则书示例里出现的 +3 无法由存活的轴线产生，实现按风圈刻度如实取值。
 6. **已亮灯的起落架 / 襟翼格**：规则书只对起落架明确写了「可以放但没有效果」。实现对襟翼同样允许，用于消化实习生标记。
 7. **咖啡与集中区**：规则书写咖啡只能用于「其他区域」，因此集中区不能使用咖啡。
-8. **BGG 权重**：按流程把 `https://boardgamegeek.com/boardgame/373106/sky-team` 加进了 `scripts/bgg_weight_scrape.py`，但 boardgamegeek.com 在本机被 Cloudflare 验证页拦截，脚本取不到 `averageweight`，因此 `static/room.js` 里 `sky_team` 权重写为 `null`（Select Game 显示 N/A）。二手来源（EveryGameMade）标注 BGG 复杂度 2.0 / 5，未采用。
+8. **BGG 权重**：`https://boardgamegeek.com/boardgame/373106/sky-team` 已登记在 `scripts/bgg_weight_scrape.py`。boardgamegeek.com 的 HTML 页面仍被 Cloudflare 验证页拦截，但脚本用的 `api.geekdo.com` `dynamicinfo` 接口可用：2026-12-16 取到 `averageweight` 2.0436（802 票），`static/room.js` 里 `sky_team` 权重为 `2.04`。
 
 ## Hint
 

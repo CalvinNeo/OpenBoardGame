@@ -1,0 +1,61 @@
+<template data-game-target="camelUpHeaderActions" data-game-mode="contents">
+  <button id="camelUpHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Hint" title="Hint">💡</button>
+  <button id="camelUpHelpBtn" type="button">Help</button>
+  <button id="camelUpExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="camelUpPanel" data-game-mode="contents">
+  <div id="camelUpLobby" class="cu-lobby">
+    <div class="cu-lobby-art" aria-hidden="true">🐪 🐫 🎲 🏁 💰</div>
+    <h3>Camel Up</h3>
+    <p>Five camels race, two crazy camels run the wrong way, and every roll shuffles the stack.</p>
+    <p class="cu-muted">3–5 players · Second-edition rules · Ready, then Start in Room Control.</p>
+  </div>
+  <div id="camelUpTable" class="cu-table hidden">
+    <div class="cu-status">
+      <span id="camelUpStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="camelUpRanking" class="cu-ranking" aria-label="Race standings" data-camel-up-explain="ranking"></div>
+    <div class="cu-main">
+      <section class="cu-board" aria-label="Race track">
+        <div class="cu-ring">
+          <div id="camelUpTrack" class="cu-track" data-camel-up-explain="track"></div>
+          <div class="cu-center-wrap">
+            <div id="camelUpCenter" class="cu-center" data-camel-up-explain="center">
+              <div class="cu-center-head">
+                <span id="camelUpLeg" class="cu-leg"></span>
+                <span id="camelUpPyramid" class="cu-pyramid"></span>
+              </div>
+              <div id="camelUpDice" class="cu-dice"></div>
+              <div id="camelUpLastRoll" class="cu-last-roll"></div>
+              <button id="camelUpRollBtn" type="button" class="cu-roll-btn" data-camel-up-explain="roll">🎲 Roll a die</button>
+              <div id="camelUpFinish" class="cu-finish"></div>
+            </div>
+            <div id="camelUpConfirm" class="cu-confirm hidden" role="group" aria-label="Confirm your choice"></div>
+          </div>
+        </div>
+        <div id="camelUpOfftrack" class="cu-offtrack hidden" data-camel-up-explain="offtrack"></div>
+      </section>
+      <div class="cu-side">
+        <section class="cu-tickets" aria-label="Leg betting tickets" data-camel-up-explain="tickets">
+          <h4 class="cu-caption">Leg tickets <span id="camelUpTicketHint"></span></h4>
+          <div id="camelUpTickets" class="cu-ticket-row"></div>
+        </section>
+        <section class="cu-piles" aria-label="Race bets" data-camel-up-explain="piles">
+          <h4 class="cu-caption">Race bets <span id="camelUpCardsLeft"></span></h4>
+          <div id="camelUpPiles" class="cu-pile-row"></div>
+        </section>
+        <section class="cu-players" aria-label="Players" data-camel-up-explain="players">
+          <h4 class="cu-caption">Players</h4>
+          <div id="camelUpPlayers" class="cu-player-list"></div>
+        </section>
+        <details class="cu-history" data-camel-up-explain="log">
+          <summary>History</summary>
+          <ol id="camelUpLog"></ol>
+        </details>
+      </div>
+    </div>
+    <div id="camelUpDock" class="cu-dock hidden"></div>
+  </div>
+  <dialog id="camelUpReview" class="cu-review" aria-label="Results" data-camel-up-explain="review"></dialog>
+  <div id="camelUpTooltip" class="cu-tooltip hidden" role="tooltip"></div>
+</template>

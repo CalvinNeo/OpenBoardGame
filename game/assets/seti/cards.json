@@ -1,0 +1,7891 @@
+{
+  "cards": [
+    {
+      "id": "iss",
+      "name": {
+        "en": "International Space Station",
+        "zh": "国际空间站"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "energy",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        3
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 3 energy ⚡",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 3 能量⚡",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "voyager",
+      "name": {
+        "en": "Voyager",
+        "zh": "旅行者号"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        7
+      ],
+      "income": "energy",
+      "mission": {
+        "type": "trigger",
+        "on": "launch",
+        "reward": [
+          {
+            "op": "gain",
+            "res": "score",
+            "n": 2
+          }
+        ],
+        "times": 2
+      },
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Gain 3 movement points 🛸 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "Mission: each time you launch a probe, gain 2 points 🏆 (up to 2 times)",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "获得 3 点移动力🛸，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "任务：每当你发射一个探测器，获得 2 分🏆（最多 2 次）",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "hubble",
+      "name": {
+        "en": "Hubble Space Telescope",
+        "zh": "哈勃空间望远镜"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        6
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Mark 1 signal in any sector 📡 and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "在任意扇区标记 1 个信号 📡，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "jwst",
+      "name": {
+        "en": "James Webb Space Telescope",
+        "zh": "詹姆斯·韦伯空间望远镜"
+      },
+      "cost": {
+        "credits": 3
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 2,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        4
+      ],
+      "income": "publicity",
+      "mission": {
+        "type": "conditional",
+        "what": "sector_wins",
+        "min": 1,
+        "reward": [
+          {
+            "op": "gain",
+            "res": "score",
+            "n": 5
+          }
+        ]
+      },
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 3 credits 💰",
+          "effect": "Mark 2 signals in any sector 📡 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "Mission: once you have at least 1 sector win, you may complete it: Gain 5 points 🏆",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 3 信用点💰",
+          "effect": "在任意扇区标记 2 个信号 📡，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "任务：当你至少拥有 1 个扇区胜利时，可以完成：获得 5 分🏆",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "perseverance",
+      "name": {
+        "en": "Perseverance",
+        "zh": "毅力号"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "trace",
+          "type": "planet"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        4
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Gain 1 planet life trace 🧬 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "获得 1 个行星生命痕迹 🧬，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "lhc",
+      "name": {
+        "en": "Large Hadron Collider",
+        "zh": "大型强子对撞机"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "research",
+          "type": "computer"
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        4,
+        7
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Research 1 computer technology for free 🔬",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "免费研究 1 项计算机科技 🔬",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "kepler",
+      "name": {
+        "en": "Kepler Space Telescope",
+        "zh": "开普勒太空望远镜"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "earth"
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        5
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Mark 1 signal in Earth's sector 📡 and gain 2 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "在地球所在扇区标记 1 个信号 📡，获得 2 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "cassini",
+      "name": {
+        "en": "Cassini-Huygens",
+        "zh": "卡西尼-惠更斯号"
+      },
+      "cost": {
+        "credits": 1,
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "launch",
+          "force": false
+        },
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        5
+      ],
+      "income": "credits",
+      "mission": {
+        "type": "conditional",
+        "what": "orbiters",
+        "min": 2,
+        "reward": [
+          {
+            "op": "gain",
+            "res": "score",
+            "n": 5
+          }
+        ]
+      },
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰 + 1 energy ⚡",
+          "effect": "Launch 1 probe for free 🚀 and gain 2 movement points 🛸",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "Mission: once you have at least 2 orbiters, you may complete it: Gain 5 points 🏆",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰 + 1 能量⚡",
+          "effect": "免费发射 1 个探测器 🚀，获得 2 点移动力🛸",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "任务：当你至少拥有 2 个轨道器时，可以完成：获得 5 分🏆",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "juno",
+      "name": {
+        "en": "Juno",
+        "zh": "朱诺号"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "per",
+          "what": "orbiters",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        5
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Score 2 per orbiter",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "每有 1 个轨道器，得 2 分",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "new_horizons",
+      "name": {
+        "en": "New Horizons",
+        "zh": "新视野号"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "launch",
+          "force": true
+        },
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        6
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Launch 1 probe for free 🚀 and gain 2 movement points 🛸",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "免费发射 1 个探测器 🚀，获得 2 点移动力🛸",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "pioneer_10",
+      "name": {
+        "en": "Pioneer 10",
+        "zh": "先驱者10号"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "credits",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        6
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 2 data 📊 and gain 1 point 🏆",
+          "free": "Free action (discard): Gain 1 credit 💰",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 2 数据📊，获得 1 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 信用点💰",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "galileo",
+      "name": {
+        "en": "Galileo",
+        "zh": "伽利略号"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        6
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Gain 2 data 📊 and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "获得 2 数据📊，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "rosetta",
+      "name": {
+        "en": "Rosetta",
+        "zh": "罗塞塔号"
+      },
+      "cost": {
+        "credits": 1,
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "place",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        4,
+        7
+      ],
+      "income": "data",
+      "mission": {
+        "type": "trigger",
+        "on": "data_placed",
+        "reward": [
+          {
+            "op": "gain",
+            "res": "credits",
+            "n": 1
+          }
+        ],
+        "times": 3
+      },
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰 + 1 energy ⚡",
+          "effect": "Place up to 2 data into your computer 💻 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "Mission: each time you place data in your computer, gain 1 credit 💰 (up to 3 times)",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰 + 1 能量⚡",
+          "effect": "把最多 2 个数据放进计算机 💻，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "任务：每当你把数据放进计算机，获得 1 信用点💰（最多 3 次）",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "curiosity",
+      "name": {
+        "en": "Curiosity",
+        "zh": "好奇号"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "energy",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        7
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 2 energy ⚡ and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 2 能量⚡，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "ingenuity",
+      "name": {
+        "en": "Ingenuity",
+        "zh": "机智号"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        7
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Gain 2 movement points 🛸 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "获得 2 点移动力🛸，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "opportunity",
+      "name": {
+        "en": "Opportunity",
+        "zh": "机遇号"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "credits",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "credits",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        5
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 3 credits 💰",
+          "free": "Free action (discard): Gain 1 credit 💰",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 3 信用点💰",
+          "free": "自由行动（弃掉此牌）：获得 1 信用点💰",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "spirit",
+      "name": {
+        "en": "Spirit",
+        "zh": "勇气号"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        4
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 2 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 2 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "viking",
+      "name": {
+        "en": "Viking",
+        "zh": "维京号"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "trace",
+          "type": "planet"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        3
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 1 planet life trace 🧬 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 1 个行星生命痕迹 🧬，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "apollo_11",
+      "name": {
+        "en": "Apollo 11",
+        "zh": "阿波罗11号"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "publicity",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        6
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 2 publicity 📣 and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 2 声望📣，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "artemis",
+      "name": {
+        "en": "Artemis",
+        "zh": "阿尔忒弥斯计划"
+      },
+      "cost": {
+        "credits": 1,
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "tuck",
+          "n": 1
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "cards",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        5
+      ],
+      "income": "cards",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰 + 1 energy ⚡",
+          "effect": "Tuck 1 card from your hand for income and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 card 🃏",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 card 🃏"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰 + 1 能量⚡",
+          "effect": "将 1 张手牌 tuck 成收入，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 张牌🃏",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 张牌🃏"
+        }
+      }
+    },
+    {
+      "id": "sputnik",
+      "name": {
+        "en": "Sputnik 1",
+        "zh": "斯普特尼克1号"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "publicity",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        4
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 2 publicity 📣",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 2 声望📣",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "vostok",
+      "name": {
+        "en": "Vostok",
+        "zh": "东方号"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "credits",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        7
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 credit 💰",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 信用点💰",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "luna_2",
+      "name": {
+        "en": "Luna 2",
+        "zh": "月球2号"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "trace",
+          "type": "planet"
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        6
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 1 planet life trace 🧬",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 1 个行星生命痕迹 🧬",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "change",
+      "name": {
+        "en": "Chang'e",
+        "zh": "嫦娥工程"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        5
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 2 data 📊 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 2 数据📊，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "tianhe",
+      "name": {
+        "en": "Tianhe Core Module",
+        "zh": "天和核心舱"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "tuck",
+          "n": 1
+        },
+        {
+          "op": "gain",
+          "res": "energy",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        3
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Tuck 1 card from your hand for income and gain 2 energy ⚡",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "将 1 张手牌 tuck 成收入，获得 2 能量⚡",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "tiangong",
+      "name": {
+        "en": "Tiangong Space Station",
+        "zh": "天宫空间站"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "place",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        7
+      ],
+      "income": "data",
+      "mission": {
+        "type": "conditional",
+        "what": "income_cards",
+        "min": 3,
+        "reward": [
+          {
+            "op": "gain",
+            "res": "score",
+            "n": 5
+          }
+        ]
+      },
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Place up to 3 data into your computer 💻 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "Mission: once you have at least 3 tucked income cards, you may complete it: Gain 5 points 🏆",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "把最多 3 个数据放进计算机 💻，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "任务：当你至少拥有 3 个收入牌时，可以完成：获得 5 分🏆",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "hayabusa2",
+      "name": {
+        "en": "Hayabusa2",
+        "zh": "隼鸟2号"
+      },
+      "cost": {
+        "credits": 1,
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        6
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰 + 1 energy ⚡",
+          "effect": "Gain 3 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰 + 1 能量⚡",
+          "effect": "获得 3 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "akatsuki",
+      "name": {
+        "en": "Akatsuki",
+        "zh": "晓号"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        4
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Mark 1 signal in any sector 📡 and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "在任意扇区标记 1 个信号 📡，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "bepicolombo",
+      "name": {
+        "en": "BepiColombo",
+        "zh": "贝皮可伦坡号"
+      },
+      "cost": {
+        "credits": 1,
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        4
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰 + 1 energy ⚡",
+          "effect": "Gain 2 movement points 🛸 and gain 2 data 📊",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰 + 1 能量⚡",
+          "effect": "获得 2 点移动力🛸，获得 2 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "solar_orbiter",
+      "name": {
+        "en": "Solar Orbiter",
+        "zh": "太阳轨道器"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "energy",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        4,
+        7
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Gain 3 energy ⚡ and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "获得 3 能量⚡，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "parker",
+      "name": {
+        "en": "Parker Solar Probe",
+        "zh": "帕克太阳探测器"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "energy",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        5
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 2 energy ⚡",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 2 能量⚡",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "soho",
+      "name": {
+        "en": "SOHO",
+        "zh": "太阳和日球层探测器"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "earth"
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        5
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Mark 1 signal in Earth's sector 📡",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "在地球所在扇区标记 1 个信号 📡",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "dawn",
+      "name": {
+        "en": "Dawn",
+        "zh": "黎明号"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "launch",
+          "force": false
+        },
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        5
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Launch 1 probe for free 🚀 and gain 2 movement points 🛸",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "免费发射 1 个探测器 🚀，获得 2 点移动力🛸",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "messenger",
+      "name": {
+        "en": "MESSENGER",
+        "zh": "信使号"
+      },
+      "cost": {
+        "credits": 1,
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        6
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰 + 1 energy ⚡",
+          "effect": "Gain 3 points 🏆 and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰 + 1 能量⚡",
+          "effect": "获得 3 分🏆，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "magellan",
+      "name": {
+        "en": "Magellan",
+        "zh": "麦哲伦号"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "per",
+          "what": "orbiters",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        6
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": {
+        "what": "orbiters",
+        "points": 2,
+        "cap": 5
+      },
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Score 2 per orbiter",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "End game: 2 points per orbiter (up to 5)",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "每有 1 个轨道器，得 2 分",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "终局：每有 1 个轨道器得 2 分（最多计 5 个）",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "ulysses",
+      "name": {
+        "en": "Ulysses",
+        "zh": "尤利西斯号"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        6
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Gain 3 movement points 🛸",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "获得 3 点移动力🛸",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "wise",
+      "name": {
+        "en": "WISE",
+        "zh": "广域红外巡天探测器"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        4,
+        7
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 2 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 2 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "tess",
+      "name": {
+        "en": "TESS",
+        "zh": "凌日系外行星巡天卫星"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        7
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Mark 1 signal in any sector 📡 and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "在任意扇区标记 1 个信号 📡，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "gaia",
+      "name": {
+        "en": "Gaia",
+        "zh": "盖亚"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        7
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Gain 3 data 📊 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "获得 3 数据📊，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "euclid",
+      "name": {
+        "en": "Euclid",
+        "zh": "欧几里得"
+      },
+      "cost": {
+        "credits": 3
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 2,
+          "where": "any"
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        5
+      ],
+      "income": "publicity",
+      "mission": {
+        "type": "trigger",
+        "on": "signal",
+        "reward": [
+          {
+            "op": "gain",
+            "res": "score",
+            "n": 1
+          }
+        ],
+        "times": 3
+      },
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 3 credits 💰",
+          "effect": "Mark 2 signals in any sector 📡",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "Mission: each time you mark a signal, gain 1 point 🏆 (up to 3 times)",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 3 信用点💰",
+          "effect": "在任意扇区标记 2 个信号 📡",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "任务：每当你标记一个信号，获得 1 分🏆（最多 3 次）",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "planck",
+      "name": {
+        "en": "Planck",
+        "zh": "普朗克卫星"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "research",
+          "type": "telescope"
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        4
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Research 1 telescope technology for free 🔬",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "免费研究 1 项望远镜科技 🔬",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "herschel",
+      "name": {
+        "en": "Herschel",
+        "zh": "赫歇尔空间天文台"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        3
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 3 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 3 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "lisa_pathfinder",
+      "name": {
+        "en": "LISA Pathfinder",
+        "zh": "LISA探路者"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "research",
+          "type": "probe"
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        6
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Research 1 probe technology for free 🔬",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "免费研究 1 项探测器科技 🔬",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "ligo",
+      "name": {
+        "en": "LIGO",
+        "zh": "激光干涉引力波天文台"
+      },
+      "cost": {
+        "credits": 3
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 2,
+          "where": "earth"
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        5
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 3 credits 💰",
+          "effect": "Mark 2 signals in Earth's sector 📡",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 3 信用点💰",
+          "effect": "在地球所在扇区标记 2 个信号 📡",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "icecube",
+      "name": {
+        "en": "IceCube",
+        "zh": "冰立方中微子天文台"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        4
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Gain 2 data 📊 and gain 1 point 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "获得 2 数据📊，获得 1 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "antares",
+      "name": {
+        "en": "ANTARES",
+        "zh": "ANTARES中微子望远镜"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        7
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Mark 1 signal in any sector 📡 and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "在任意扇区标记 1 个信号 📡，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "alma",
+      "name": {
+        "en": "ALMA",
+        "zh": "阿塔卡马大型毫米波阵"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 2,
+          "where": "any"
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        6
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Mark 2 signals in any sector 📡",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "在任意扇区标记 2 个信号 📡",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "vla",
+      "name": {
+        "en": "Very Large Array",
+        "zh": "甚大天线阵"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 2,
+          "where": "earth"
+        }
+      ],
+      "free": {
+        "res": "credits",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        5
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Mark 2 signals in Earth's sector 📡",
+          "free": "Free action (discard): Gain 1 credit 💰",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "在地球所在扇区标记 2 个信号 📡",
+          "free": "自由行动（弃掉此牌）：获得 1 信用点💰",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "arecibo",
+      "name": {
+        "en": "Arecibo Observatory",
+        "zh": "阿雷西博天文台"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        3
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Mark 1 signal in any sector 📡 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "在任意扇区标记 1 个信号 📡，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "fast",
+      "name": {
+        "en": "FAST",
+        "zh": "500米口径球面射电望远镜"
+      },
+      "cost": {
+        "credits": 3
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 3,
+          "where": "any"
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        7
+      ],
+      "income": "data",
+      "mission": {
+        "type": "conditional",
+        "what": "sector_wins",
+        "min": 2,
+        "reward": [
+          {
+            "op": "gain",
+            "res": "score",
+            "n": 6
+          }
+        ]
+      },
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 3 credits 💰",
+          "effect": "Mark 3 signals in any sector 📡",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "Mission: once you have at least 2 sector wins, you may complete it: Gain 6 points 🏆",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 3 信用点💰",
+          "effect": "在任意扇区标记 3 个信号 📡",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "任务：当你至少拥有 2 个扇区胜利时，可以完成：获得 6 分🏆",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "green_bank",
+      "name": {
+        "en": "Green Bank Telescope",
+        "zh": "绿岸望远镜"
+      },
+      "cost": {
+        "credits": 1,
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 2,
+          "where": "earth"
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        6
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰 + 1 energy ⚡",
+          "effect": "Mark 2 signals in Earth's sector 📡",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰 + 1 能量⚡",
+          "effect": "在地球所在扇区标记 2 个信号 📡",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "vlt",
+      "name": {
+        "en": "Very Large Telescope",
+        "zh": "甚大望远镜"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        4
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 3 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 3 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "keck",
+      "name": {
+        "en": "Keck Observatory",
+        "zh": "凯克天文台"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 2,
+          "where": "any"
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        4
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Mark 2 signals in any sector 📡",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "在任意扇区标记 2 个信号 📡",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "subaru",
+      "name": {
+        "en": "Subaru Telescope",
+        "zh": "昴星团望远镜"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        4,
+        7
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 2 data 📊 and gain 1 point 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 2 数据📊，获得 1 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "eht",
+      "name": {
+        "en": "Event Horizon Telescope",
+        "zh": "事件视界望远镜"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 4
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        5
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Mark 1 signal in any sector 📡 and gain 4 points 🏆",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "在任意扇区标记 1 个信号 📡，获得 4 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "ska",
+      "name": {
+        "en": "Square Kilometre Array",
+        "zh": "平方公里阵"
+      },
+      "cost": {
+        "credits": 3
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 2,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        5
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 3 credits 💰",
+          "effect": "Mark 2 signals in any sector 📡 and gain 2 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 3 信用点💰",
+          "effect": "在任意扇区标记 2 个信号 📡，获得 2 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "breakthrough_listen",
+      "name": {
+        "en": "Breakthrough Listen",
+        "zh": "突破聆听"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        5
+      ],
+      "income": "data",
+      "mission": {
+        "type": "trigger",
+        "on": "signal",
+        "reward": [
+          {
+            "op": "gain",
+            "res": "data",
+            "n": 1
+          }
+        ],
+        "times": 3
+      },
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Mark 1 signal in any sector 📡 and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "Mission: each time you mark a signal, gain 1 data 📊 (up to 3 times)",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "在任意扇区标记 1 个信号 📡，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "任务：每当你标记一个信号，获得 1 数据📊（最多 3 次）",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "seti_at_home",
+      "name": {
+        "en": "SETI@home",
+        "zh": "SETI@home"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "place",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        6
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Place up to 2 data into your computer 💻 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "把最多 2 个数据放进计算机 💻，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "allen_array",
+      "name": {
+        "en": "Allen Telescope Array",
+        "zh": "艾伦望远镜阵"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 2,
+          "where": "earth"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        6
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Mark 2 signals in Earth's sector 📡 and gain 1 point 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "在地球所在扇区标记 2 个信号 📡，获得 1 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "mro",
+      "name": {
+        "en": "Mars Reconnaissance Orbiter",
+        "zh": "火星勘测轨道飞行器"
+      },
+      "cost": {
+        "credits": 1,
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "per",
+          "what": "orbiters",
+          "n": 1
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        6
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰 + 1 energy ⚡",
+          "effect": "Score 1 per orbiter and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰 + 1 能量⚡",
+          "effect": "每有 1 个轨道器，得 1 分，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "mars_pathfinder",
+      "name": {
+        "en": "Mars Pathfinder",
+        "zh": "火星探路者"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "launch",
+          "force": false
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        4,
+        7
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Launch 1 probe for free 🚀 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "免费发射 1 个探测器 🚀，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "mars_express",
+      "name": {
+        "en": "Mars Express",
+        "zh": "火星快车"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "per",
+          "what": "landers",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        7
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": {
+        "what": "landers",
+        "points": 2,
+        "cap": 5
+      },
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Score 2 per lander",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "End game: 2 points per lander (up to 5)",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "每有 1 个着陆器，得 2 分",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "终局：每有 1 个着陆器得 2 分（最多计 5 个）",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "exomars",
+      "name": {
+        "en": "ExoMars",
+        "zh": "火星生物学计划"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "trace",
+          "type": "planet"
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        7
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Gain 1 planet life trace 🧬 and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "获得 1 个行星生命痕迹 🧬，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "venus_express",
+      "name": {
+        "en": "Venus Express",
+        "zh": "金星快车"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        5
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 2 data 📊",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 2 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "europa_clipper",
+      "name": {
+        "en": "Europa Clipper",
+        "zh": "木卫二快船"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "trace",
+          "type": "planet"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        4
+      ],
+      "income": "energy",
+      "mission": {
+        "type": "conditional",
+        "what": "landers",
+        "min": 1,
+        "reward": [
+          {
+            "op": "gain",
+            "res": "score",
+            "n": 4
+          }
+        ]
+      },
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Gain 1 planet life trace 🧬 and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "Mission: once you have at least 1 lander, you may complete it: Gain 4 points 🏆",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "获得 1 个行星生命痕迹 🧬，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "任务：当你至少拥有 1 个着陆器时，可以完成：获得 4 分🏆",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "dragonfly",
+      "name": {
+        "en": "Dragonfly",
+        "zh": "蜻蜓号"
+      },
+      "cost": {
+        "credits": 3
+      },
+      "effect": [
+        {
+          "op": "trace",
+          "type": "planet"
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        3
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 3 credits 💰",
+          "effect": "Gain 1 planet life trace 🧬 and gain 2 data 📊",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 3 信用点💰",
+          "effect": "获得 1 个行星生命痕迹 🧬，获得 2 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "juice",
+      "name": {
+        "en": "JUICE",
+        "zh": "木星冰卫星探测器"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        6
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 2 movement points 🛸 and gain 2 data 📊",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 2 点移动力🛸，获得 2 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "psyche",
+      "name": {
+        "en": "Psyche",
+        "zh": "灵神号"
+      },
+      "cost": {
+        "credits": 1,
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "credits",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "credits",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        5
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰 + 1 energy ⚡",
+          "effect": "Gain 3 credits 💰 and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 credit 💰",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰 + 1 能量⚡",
+          "effect": "获得 3 信用点💰，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 信用点💰",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "osiris_rex",
+      "name": {
+        "en": "OSIRIS-REx",
+        "zh": "奥西里斯-REx"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        4
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 3 data 📊 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 3 数据📊，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "stardust",
+      "name": {
+        "en": "Stardust",
+        "zh": "星尘号"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "credits",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        7
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 2 data 📊 and gain 1 credit 💰",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 2 数据📊，获得 1 信用点💰",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "deep_impact",
+      "name": {
+        "en": "Deep Impact",
+        "zh": "深度撞击号"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        6
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Mark 1 signal in any sector 📡 and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "在任意扇区标记 1 个信号 📡，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "genesis",
+      "name": {
+        "en": "Genesis",
+        "zh": "起源号"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "tuck",
+          "n": 1
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        5
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Tuck 1 card from your hand for income and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "将 1 张手牌 tuck 成收入，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "rubin",
+      "name": {
+        "en": "Vera C. Rubin Observatory",
+        "zh": "薇拉·鲁宾天文台"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        3
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 2 data 📊 and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 2 数据📊，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "tpf",
+      "name": {
+        "en": "Terrestrial Planet Finder",
+        "zh": "类地行星探测者"
+      },
+      "cost": {
+        "credits": 3
+      },
+      "effect": [
+        {
+          "op": "trace",
+          "type": "signal"
+        },
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "any"
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        7
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 3 credits 💰",
+          "effect": "Gain 1 signal life trace 🧬 and mark 1 signal in any sector 📡",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 3 信用点💰",
+          "effect": "获得 1 个信号生命痕迹 🧬，在任意扇区标记 1 个信号 📡",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "darwin",
+      "name": {
+        "en": "Darwin Mission",
+        "zh": "达尔文任务"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "trace",
+          "type": "signal"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        6
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Gain 1 signal life trace 🧬 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "获得 1 个信号生命痕迹 🧬，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "msr",
+      "name": {
+        "en": "Mars Sample Return",
+        "zh": "火星采样返回"
+      },
+      "cost": {
+        "energy": 3
+      },
+      "effect": [
+        {
+          "op": "trace",
+          "type": "planet"
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        4
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 3 energy ⚡",
+          "effect": "Gain 1 planet life trace 🧬, gain 2 data 📊 and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 3 能量⚡",
+          "effect": "获得 1 个行星生命痕迹 🧬，获得 2 数据📊，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "dsn",
+      "name": {
+        "en": "Deep Space Network",
+        "zh": "深空网"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        4
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 3 movement points 🛸 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 3 点移动力🛸，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "rtg",
+      "name": {
+        "en": "Radioisotope Generator",
+        "zh": "放射性同位素热电机"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "energy",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        4,
+        7
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 3 energy ⚡",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 3 能量⚡",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "ion_drive",
+      "name": {
+        "en": "Ion Propulsion",
+        "zh": "离子推进"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 4
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        5
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 4 movement points 🛸",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 4 点移动力🛸",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "gravity_assist",
+      "name": {
+        "en": "Gravity Assist",
+        "zh": "引力弹弓"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        5
+      ],
+      "income": "energy",
+      "mission": {
+        "type": "trigger",
+        "on": "orbit",
+        "reward": [
+          {
+            "op": "gain",
+            "res": "energy",
+            "n": 1
+          }
+        ],
+        "times": 2
+      },
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Gain 3 movement points 🛸 and gain 1 point 🏆",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "Mission: each time you put a probe into orbit, gain 1 energy ⚡ (up to 2 times)",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "获得 3 点移动力🛸，获得 1 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "任务：每当你让探测器进入轨道，获得 1 能量⚡（最多 2 次）",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "astrobiology",
+      "name": {
+        "en": "Astrobiology Institute",
+        "zh": "天体生物学研究所"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "trace",
+          "type": "data"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        5
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 1 data life trace 🧬 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 1 个数据生命痕迹 🧬，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "exoplanet_archive",
+      "name": {
+        "en": "Exoplanet Archive",
+        "zh": "系外行星档案"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        6
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 2 data 📊 and gain 1 point 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 2 数据📊，获得 1 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "biosig_lab",
+      "name": {
+        "en": "Biosignature Lab",
+        "zh": "生物特征实验室"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "trace",
+          "type": "data"
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        6
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Gain 1 data life trace 🧬 and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "获得 1 个数据生命痕迹 🧬，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "cryo_em",
+      "name": {
+        "en": "Cryo-EM Suite",
+        "zh": "冷冻电镜平台"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "tuck",
+          "n": 1
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        6
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Tuck 1 card from your hand for income and gain 2 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "将 1 张手牌 tuck 成收入，获得 2 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "supercomputer",
+      "name": {
+        "en": "Supercomputing Cluster",
+        "zh": "超算集群"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "place",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        4,
+        7
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": {
+        "what": "techs",
+        "points": 2,
+        "cap": 6
+      },
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Place up to 3 data into your computer 💻 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "End game: 2 points per technology (up to 6)",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "把最多 3 个数据放进计算机 💻，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "终局：每有 1 个科技得 2 分（最多计 6 个）",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "open_data",
+      "name": {
+        "en": "Open Science Data",
+        "zh": "开放科学数据"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "place",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "credits",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "credits",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        7
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Place up to 2 data into your computer 💻 and gain 2 credits 💰",
+          "free": "Free action (discard): Gain 1 credit 💰",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "把最多 2 个数据放进计算机 💻，获得 2 信用点💰",
+          "free": "自由行动（弃掉此牌）：获得 1 信用点💰",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "citizen_science",
+      "name": {
+        "en": "Citizen Science",
+        "zh": "公民科学"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "publicity",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        7
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 2 publicity 📣 and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 2 声望📣，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "consortium",
+      "name": {
+        "en": "University Consortium",
+        "zh": "大学联盟"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "tuck",
+          "n": 1
+        },
+        {
+          "op": "gain",
+          "res": "publicity",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "cards",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        5
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Tuck 1 card from your hand for income and gain 2 publicity 📣",
+          "free": "Free action (discard): Gain 1 card 🃏",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "将 1 张手牌 tuck 成收入，获得 2 声望📣",
+          "free": "自由行动（弃掉此牌）：获得 1 张牌🃏",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "venture_capital",
+      "name": {
+        "en": "Venture Capital",
+        "zh": "风险投资"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "credits",
+          "n": 5
+        }
+      ],
+      "free": {
+        "res": "credits",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        4
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Gain 5 credits 💰",
+          "free": "Free action (discard): Gain 1 credit 💰",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "获得 5 信用点💰",
+          "free": "自由行动（弃掉此牌）：获得 1 信用点💰",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "agency_grant",
+      "name": {
+        "en": "Space Agency Grant",
+        "zh": "航天局拨款"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "credits",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "energy",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "credits",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        3
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 3 credits 💰 and gain 1 energy ⚡",
+          "free": "Free action (discard): Gain 1 credit 💰",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 3 信用点💰，获得 1 能量⚡",
+          "free": "自由行动（弃掉此牌）：获得 1 信用点💰",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "outreach",
+      "name": {
+        "en": "Public Outreach",
+        "zh": "公众科普"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "publicity",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        6
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Gain 3 publicity 📣",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "获得 3 声望📣",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "documentary",
+      "name": {
+        "en": "Documentary Deal",
+        "zh": "纪录片合约"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "publicity",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        5
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 2 publicity 📣 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 2 声望📣，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "crowdfunding",
+      "name": {
+        "en": "Crowdfunding",
+        "zh": "众筹"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "credits",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "publicity",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "credits",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        4
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 2 credits 💰 and gain 1 publicity 📣",
+          "free": "Free action (discard): Gain 1 credit 💰",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 2 信用点💰，获得 1 声望📣",
+          "free": "自由行动（弃掉此牌）：获得 1 信用点💰",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "patent_portfolio",
+      "name": {
+        "en": "Patent Portfolio",
+        "zh": "专利组合"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "tuck",
+          "n": 1
+        },
+        {
+          "op": "gain",
+          "res": "credits",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "credits",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        7
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Tuck 1 card from your hand for income and gain 3 credits 💰",
+          "free": "Free action (discard): Gain 1 credit 💰",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "将 1 张手牌 tuck 成收入，获得 3 信用点💰",
+          "free": "自由行动（弃掉此牌）：获得 1 信用点💰",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "spin_off",
+      "name": {
+        "en": "Spin-off Company",
+        "zh": "衍生公司"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "tuck",
+          "n": 1
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "cards",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        6
+      ],
+      "income": "cards",
+      "mission": {
+        "type": "conditional",
+        "what": "income_cards",
+        "min": 4,
+        "reward": [
+          {
+            "op": "gain",
+            "res": "score",
+            "n": 6
+          }
+        ]
+      },
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Tuck 1 card from your hand for income and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 card 🃏",
+          "mission": "Mission: once you have at least 4 tucked income cards, you may complete it: Gain 6 points 🏆",
+          "endgame": "",
+          "income": "Income: 1 card 🃏"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "将 1 张手牌 tuck 成收入，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 张牌🃏",
+          "mission": "任务：当你至少拥有 4 个收入牌时，可以完成：获得 6 分🏆",
+          "endgame": "",
+          "income": "收入：1 张牌🃏"
+        }
+      }
+    },
+    {
+      "id": "data_center",
+      "name": {
+        "en": "Data Center Expansion",
+        "zh": "数据中心扩建"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "research",
+          "type": "computer"
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        5
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Research 1 computer technology for free 🔬",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "免费研究 1 项计算机科技 🔬",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "quantum",
+      "name": {
+        "en": "Quantum Computing",
+        "zh": "量子计算"
+      },
+      "cost": {
+        "credits": 3
+      },
+      "effect": [
+        {
+          "op": "research",
+          "type": "computer"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        3
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 3 credits 💰",
+          "effect": "Research 1 computer technology for free 🔬 and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 3 信用点💰",
+          "effect": "免费研究 1 项计算机科技 🔬，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "nextgen_rocket",
+      "name": {
+        "en": "Next-Generation Rocket",
+        "zh": "下一代火箭"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "research",
+          "type": "probe"
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        7
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Research 1 probe technology for free 🔬",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "免费研究 1 项探测器科技 🔬",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "auto_lander",
+      "name": {
+        "en": "Autonomous Lander",
+        "zh": "自主着陆器"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "research",
+          "type": "probe"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        6
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Research 1 probe technology for free 🔬 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "免费研究 1 项探测器科技 🔬，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "deep_field",
+      "name": {
+        "en": "Deep Field Survey",
+        "zh": "深场巡天"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 2,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        4
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Mark 2 signals in any sector 📡 and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "在任意扇区标记 2 个信号 📡，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "spectral",
+      "name": {
+        "en": "Spectral Analysis",
+        "zh": "光谱分析"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "place",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        4
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Place up to 2 data into your computer 💻 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "把最多 2 个数据放进计算机 💻，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "interferometry",
+      "name": {
+        "en": "Radio Interferometry",
+        "zh": "射电干涉"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "earth"
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        4,
+        7
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Mark 1 signal in Earth's sector 📡 and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "在地球所在扇区标记 1 个信号 📡，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "sample_analysis",
+      "name": {
+        "en": "Sample Analysis",
+        "zh": "样本分析"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        5
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Gain 2 data 📊 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "获得 2 数据📊，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "mission_control",
+      "name": {
+        "en": "Mission Control Center",
+        "zh": "任务控制中心"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "tuck",
+          "n": 1
+        },
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        5
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Tuck 1 card from your hand for income and gain 2 movement points 🛸",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "将 1 张手牌 tuck 成收入，获得 2 点移动力🛸",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "tracking_station",
+      "name": {
+        "en": "Tracking Station",
+        "zh": "跟踪站"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        5
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 2 movement points 🛸 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 2 点移动力🛸，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "sample_return",
+      "name": {
+        "en": "Sample Return Capsule",
+        "zh": "样本返回舱"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "per",
+          "what": "landers",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        6
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Score 2 per lander",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "每有 1 个着陆器，得 2 分",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "telescope_array",
+      "name": {
+        "en": "Optical Telescope Array",
+        "zh": "光学望远镜阵列"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "per",
+          "what": "sector_wins",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        6
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": {
+        "what": "sector_wins",
+        "points": 3,
+        "cap": 4
+      },
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Score 3 per sector win",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "End game: 3 points per sector win (up to 4)",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "每有 1 个扇区胜利，得 3 分",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "终局：每有 1 个扇区胜利得 3 分（最多计 4 个）",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "research_network",
+      "name": {
+        "en": "Research Network",
+        "zh": "科研网络"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "per",
+          "what": "tech_types",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "credits",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        6
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Score 2 per technology type",
+          "free": "Free action (discard): Gain 1 credit 💰",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "每有 1 个科技类型，得 2 分",
+          "free": "自由行动（弃掉此牌）：获得 1 信用点💰",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "long_baseline",
+      "name": {
+        "en": "Long-Baseline Interferometry",
+        "zh": "长基线干涉测量"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "per",
+          "what": "traces",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        4,
+        7
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": {
+        "what": "traces",
+        "points": 2,
+        "cap": 6
+      },
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Score 2 per life trace",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "End game: 2 points per life trace (up to 6)",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "每有 1 个生命痕迹，得 2 分",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "终局：每有 1 个生命痕迹得 2 分（最多计 6 个）",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "budget_office",
+      "name": {
+        "en": "Budget Office",
+        "zh": "预算办公室"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "tuck",
+          "n": 1
+        },
+        {
+          "op": "gain",
+          "res": "credits",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "credits",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        7
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Tuck 1 card from your hand for income and gain 2 credits 💰",
+          "free": "Free action (discard): Gain 1 credit 💰",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "将 1 张手牌 tuck 成收入，获得 2 信用点💰",
+          "free": "自由行动（弃掉此牌）：获得 1 信用点💰",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "fellowship",
+      "name": {
+        "en": "Postdoctoral Fellowship",
+        "zh": "博士后奖学金"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "tuck",
+          "n": 1
+        },
+        {
+          "op": "gain",
+          "res": "publicity",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        7
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Tuck 1 card from your hand for income and gain 1 publicity 📣",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "将 1 张手牌 tuck 成收入，获得 1 声望📣",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "press_office",
+      "name": {
+        "en": "Press Office",
+        "zh": "新闻办公室"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "publicity",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        5
+      ],
+      "income": "publicity",
+      "mission": {
+        "type": "trigger",
+        "on": "trace",
+        "reward": [
+          {
+            "op": "gain",
+            "res": "publicity",
+            "n": 1
+          }
+        ],
+        "times": 3
+      },
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 2 publicity 📣 and gain 1 point 🏆",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "Mission: each time you mark a life trace, gain 1 publicity 📣 (up to 3 times)",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 2 声望📣，获得 1 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "任务：每当你标记一个生命痕迹，获得 1 声望📣（最多 3 次）",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "planetary_defense",
+      "name": {
+        "en": "Planetary Defense Office",
+        "zh": "行星防御办公室"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "energy",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        4
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": {
+        "what": "figures_on_board",
+        "points": 2,
+        "cap": 5
+      },
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 3 points 🏆 and gain 1 energy ⚡",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "End game: 2 points per orbiter or lander (up to 5)",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 3 分🏆，获得 1 能量⚡",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "终局：每有 1 个轨道器或着陆器得 2 分（最多计 5 个）",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "sample_vault",
+      "name": {
+        "en": "Sample Vault",
+        "zh": "样本库"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        3
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Gain 2 data 📊 and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "获得 2 数据📊，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "orbital_depot",
+      "name": {
+        "en": "Orbital Propellant Depot",
+        "zh": "轨道推进剂库"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "energy",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        6
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 2 energy ⚡ and gain 2 movement points 🛸",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 2 能量⚡，获得 2 点移动力🛸",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "cubesat_swarm",
+      "name": {
+        "en": "CubeSat Swarm",
+        "zh": "立方星群"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        5
+      ],
+      "income": "credits",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Mark 1 signal in any sector 📡 and gain 1 movement point 🛸",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 credit 💰"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "在任意扇区标记 1 个信号 📡，获得 1 点移动力🛸",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 信用点💰"
+        }
+      }
+    },
+    {
+      "id": "lidar_mapping",
+      "name": {
+        "en": "Lidar Mapping",
+        "zh": "激光雷达测绘"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        4
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Gain 2 data 📊 and gain 1 movement point 🛸",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "获得 2 数据📊，获得 1 点移动力🛸",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "sample_cache",
+      "name": {
+        "en": "Sample Cache",
+        "zh": "样本缓存"
+      },
+      "cost": {
+        "credits": 1,
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "place",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        7
+      ],
+      "income": "data",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰 + 1 energy ⚡",
+          "effect": "Place up to 2 data into your computer 💻 and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 data 📊"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰 + 1 能量⚡",
+          "effect": "把最多 2 个数据放进计算机 💻，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 数据📊"
+        }
+      }
+    },
+    {
+      "id": "mission_archive",
+      "name": {
+        "en": "Mission Archive",
+        "zh": "任务档案"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "row"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "cards",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        6
+      ],
+      "income": "cards",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Take 1 card from the card row 🃏 and gain 1 point 🏆",
+          "free": "Free action (discard): Gain 1 card 🃏",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 card 🃏"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "从牌列拿 1 张牌 🃏，获得 1 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 张牌🃏",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 张牌🃏"
+        }
+      }
+    },
+    {
+      "id": "open_tender",
+      "name": {
+        "en": "Open Tender",
+        "zh": "公开招标"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "row"
+        },
+        {
+          "op": "gain",
+          "res": "credits",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "cards",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        5
+      ],
+      "income": "cards",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Take 1 card from the card row 🃏 and gain 2 credits 💰",
+          "free": "Free action (discard): Gain 1 card 🃏",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 card 🃏"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "从牌列拿 1 张牌 🃏，获得 2 信用点💰",
+          "free": "自由行动（弃掉此牌）：获得 1 张牌🃏",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 张牌🃏"
+        }
+      }
+    },
+    {
+      "id": "peer_review",
+      "name": {
+        "en": "Peer Review",
+        "zh": "同行评审"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "place",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "publicity",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        3
+      ],
+      "income": "publicity",
+      "mission": {
+        "type": "conditional",
+        "what": "missions",
+        "min": 1,
+        "reward": [
+          {
+            "op": "gain",
+            "res": "score",
+            "n": 5
+          }
+        ]
+      },
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Place up to 2 data into your computer 💻 and gain 1 publicity 📣",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "Mission: once you have at least 1 completed mission, you may complete it: Gain 5 points 🏆",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "把最多 2 个数据放进计算机 💻，获得 1 声望📣",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "任务：当你至少拥有 1 个已完成任务时，可以完成：获得 5 分🏆",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "data_sharing",
+      "name": {
+        "en": "Data Sharing Agreement",
+        "zh": "数据共享协议"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "publicity",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        7
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 2 data 📊 and gain 1 publicity 📣",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 2 数据📊，获得 1 声望📣",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "lab_expansion",
+      "name": {
+        "en": "Laboratory Expansion",
+        "zh": "实验室扩建"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "tuck",
+          "n": 1
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        6
+      ],
+      "income": "energy",
+      "mission": null,
+      "endgame": null,
+      "species": null,
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Tuck 1 card from your hand for income and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 energy ⚡"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "将 1 张手牌 tuck 成收入，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 能量⚡"
+        }
+      }
+    },
+    {
+      "id": "masc_echo",
+      "name": {
+        "en": "Mascamite Echo",
+        "zh": "马斯卡米特回声"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 2,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        4
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "mascamites",
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Mark 2 signals in any sector 📡 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "在任意扇区标记 2 个信号 📡，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "masc_chorus",
+      "name": {
+        "en": "Mascamite Chorus",
+        "zh": "拟态合唱"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        3
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "mascamites",
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Mark 1 signal in any sector 📡, gain 2 data 📊 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "在任意扇区标记 1 个信号 📡，获得 2 数据📊，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "masc_mimic",
+      "name": {
+        "en": "Signal Mimicry",
+        "zh": "信号拟态"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "earth"
+        },
+        {
+          "op": "gain",
+          "res": "publicity",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        6
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "mascamites",
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Mark 1 signal in Earth's sector 📡 and gain 2 publicity 📣",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "在地球所在扇区标记 1 个信号 📡，获得 2 声望📣",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "masc_carrier",
+      "name": {
+        "en": "Carrier Wave",
+        "zh": "载波"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 2,
+          "where": "any"
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        5
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "mascamites",
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Mark 2 signals in any sector 📡",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "在任意扇区标记 2 个信号 📡",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "masc_pattern",
+      "name": {
+        "en": "Pattern Library",
+        "zh": "模式库"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "place",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        4
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "mascamites",
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Place up to 3 data into your computer 💻 and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "把最多 3 个数据放进计算机 💻，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "masc_whisper",
+      "name": {
+        "en": "Whisper Network",
+        "zh": "低语网络"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 2,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        7
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "mascamites",
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Mark 2 signals in any sector 📡 and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "在任意扇区标记 2 个信号 📡，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "ex_push",
+      "name": {
+        "en": "Exertian Overdrive",
+        "zh": "埃克塞提安超载"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "launch",
+          "force": true
+        },
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        6
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "exertians",
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Launch 1 probe for free 🚀 and gain 2 movement points 🛸",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "免费发射 1 个探测器 🚀，获得 2 点移动力🛸",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "ex_harvest",
+      "name": {
+        "en": "Exertian Harvest",
+        "zh": "强行采集"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "trace",
+          "type": "planet"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        5
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "exertians",
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 1 planet life trace 🧬 and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 1 个行星生命痕迹 🧬，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "ex_foundry",
+      "name": {
+        "en": "Exertian Foundry",
+        "zh": "异星铸造厂"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "energy",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        3
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "exertians",
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 3 energy ⚡ and gain 2 movement points 🛸",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 3 能量⚡，获得 2 点移动力🛸",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "ex_siege",
+      "name": {
+        "en": "Relentless Survey",
+        "zh": "不留余地的勘测"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "per",
+          "what": "figures_on_board",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        7
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "exertians",
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Score 2 per orbiter or lander",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "每有 1 个轨道器或着陆器，得 2 分",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "ex_drill",
+      "name": {
+        "en": "Deep Drill",
+        "zh": "深层钻探"
+      },
+      "cost": {
+        "credits": 1,
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        6
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "exertians",
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰 + 1 energy ⚡",
+          "effect": "Gain 3 data 📊 and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰 + 1 能量⚡",
+          "effect": "获得 3 数据📊，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "ex_expedition",
+      "name": {
+        "en": "Exertian Expedition",
+        "zh": "埃克塞提安远征队"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "launch",
+          "force": false
+        },
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        4
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "exertians",
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Launch 1 probe for free 🚀 and gain 3 movement points 🛸",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "免费发射 1 个探测器 🚀，获得 3 点移动力🛸",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "oum_drift",
+      "name": {
+        "en": "Interstellar Drift",
+        "zh": "星际漂流"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 4
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        4
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "oumuamua",
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Gain 4 movement points 🛸 and gain 1 point 🏆",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "获得 4 点移动力🛸，获得 1 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "oum_slingshot",
+      "name": {
+        "en": "Hyperbolic Slingshot",
+        "zh": "双曲线弹弓"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        4,
+        7
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "oumuamua",
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 3 movement points 🛸 and gain 1 data 📊",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 3 点移动力🛸，获得 1 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "oum_trace",
+      "name": {
+        "en": "Visitor's Wake",
+        "zh": "来访者的尾迹"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "trace",
+          "type": "planet"
+        },
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        5
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "oumuamua",
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Gain 1 planet life trace 🧬 and gain 1 movement point 🛸",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "获得 1 个行星生命痕迹 🧬，获得 1 点移动力🛸",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "oum_beacon",
+      "name": {
+        "en": "Nomad Beacon",
+        "zh": "游牧信标"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 2,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        5
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "oumuamua",
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Mark 2 signals in any sector 📡 and gain 1 movement point 🛸",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "在任意扇区标记 2 个信号 📡，获得 1 点移动力🛸",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "oum_relay",
+      "name": {
+        "en": "Passing Relay",
+        "zh": "掠过中继"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "publicity",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        5
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "oumuamua",
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 2 movement points 🛸 and gain 2 publicity 📣",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 2 点移动力🛸，获得 2 声望📣",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "oum_return",
+      "name": {
+        "en": "Return Trajectory",
+        "zh": "回归轨道"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "launch",
+          "force": false
+        },
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        6
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "oumuamua",
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Launch 1 probe for free 🚀 and gain 3 movement points 🛸",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "免费发射 1 个探测器 🚀，获得 3 点移动力🛸",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "cen_listen",
+      "name": {
+        "en": "Centaurian Listener",
+        "zh": "半人马座监听站"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 2,
+          "where": "earth"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        6
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "centaurians",
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Mark 2 signals in Earth's sector 📡 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "在地球所在扇区标记 2 个信号 📡，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "cen_beacon",
+      "name": {
+        "en": "Centaurian Beacon",
+        "zh": "半人马座信标"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 2,
+          "where": "any"
+        },
+        {
+          "op": "gain",
+          "res": "publicity",
+          "n": 1
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        6
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "centaurians",
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Mark 2 signals in any sector 📡 and gain 1 publicity 📣",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "在任意扇区标记 2 个信号 📡，获得 1 声望📣",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "cen_code",
+      "name": {
+        "en": "Shared Cipher",
+        "zh": "共享密码"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "place",
+          "n": 3
+        },
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "any"
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        4,
+        7
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "centaurians",
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Place up to 3 data into your computer 💻 and mark 1 signal in any sector 📡",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "把最多 3 个数据放进计算机 💻，在任意扇区标记 1 个信号 📡",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "cen_gift",
+      "name": {
+        "en": "Centaurian Gift",
+        "zh": "半人马座的礼物"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "research",
+          "type": "telescope"
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        3,
+        7
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "centaurians",
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Research 1 telescope technology for free 🔬",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "免费研究 1 项望远镜科技 🔬",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "cen_map",
+      "name": {
+        "en": "Centaurian Star Map",
+        "zh": "半人马座星图"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        7
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "centaurians",
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 3 data 📊 and gain 2 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 3 数据📊，获得 2 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "cen_dialogue",
+      "name": {
+        "en": "First Dialogue",
+        "zh": "第一次对话"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "trace",
+          "type": "signal"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        5
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "centaurians",
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 1 signal life trace 🧬 and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 1 个信号生命痕迹 🧬，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "ano_glitch",
+      "name": {
+        "en": "Anomalous Glitch",
+        "zh": "异常扰动"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "energy",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        4
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "anomalies",
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Gain 2 data 📊 and gain 2 energy ⚡",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "获得 2 数据📊，获得 2 能量⚡",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "ano_void",
+      "name": {
+        "en": "Void Reading",
+        "zh": "虚空读数"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "trace",
+          "type": "data"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        0,
+        3
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "anomalies",
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Gain 1 data life trace 🧬 and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "获得 1 个数据生命痕迹 🧬，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "ano_fold",
+      "name": {
+        "en": "Metric Fold",
+        "zh": "度规折叠"
+      },
+      "cost": {
+        "credits": 2
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "moves",
+          "n": 3
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "moves",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        6
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "anomalies",
+      "text": {
+        "en": {
+          "cost": "Pay 2 credits 💰",
+          "effect": "Gain 3 movement points 🛸 and gain 2 data 📊",
+          "free": "Free action (discard): Gain 1 movement point 🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 信用点💰",
+          "effect": "获得 3 点移动力🛸，获得 2 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 点移动力🛸",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "ano_pulse",
+      "name": {
+        "en": "Pulsed Anomaly",
+        "zh": "脉冲异常"
+      },
+      "cost": {
+        "credits": 1
+      },
+      "effect": [
+        {
+          "op": "signal",
+          "n": 1,
+          "where": "any"
+        },
+        {
+          "op": "place",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "data",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        5
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "anomalies",
+      "text": {
+        "en": {
+          "cost": "Pay 1 credit 💰",
+          "effect": "Mark 1 signal in any sector 📡 and place up to 2 data into your computer 💻",
+          "free": "Free action (discard): Gain 1 data 📊",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 信用点💰",
+          "effect": "在任意扇区标记 1 个信号 📡，把最多 2 个数据放进计算机 💻",
+          "free": "自由行动（弃掉此牌）：获得 1 数据📊",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "ano_mirror",
+      "name": {
+        "en": "Mirror Signal",
+        "zh": "镜像信号"
+      },
+      "cost": {
+        "energy": 1
+      },
+      "effect": [
+        {
+          "op": "gain",
+          "res": "publicity",
+          "n": 2
+        },
+        {
+          "op": "gain",
+          "res": "data",
+          "n": 2
+        }
+      ],
+      "free": {
+        "res": "publicity",
+        "n": 1
+      },
+      "sectors": [
+        1,
+        4
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "anomalies",
+      "text": {
+        "en": {
+          "cost": "Pay 1 energy ⚡",
+          "effect": "Gain 2 publicity 📣 and gain 2 data 📊",
+          "free": "Free action (discard): Gain 1 publicity 📣",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 1 能量⚡",
+          "effect": "获得 2 声望📣，获得 2 数据📊",
+          "free": "自由行动（弃掉此牌）：获得 1 声望📣",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    },
+    {
+      "id": "ano_tear",
+      "name": {
+        "en": "Spacetime Tear",
+        "zh": "时空裂隙"
+      },
+      "cost": {
+        "energy": 2
+      },
+      "effect": [
+        {
+          "op": "trace",
+          "type": "any"
+        },
+        {
+          "op": "gain",
+          "res": "score",
+          "n": 3
+        }
+      ],
+      "free": {
+        "res": "energy",
+        "n": 1
+      },
+      "sectors": [
+        2,
+        7
+      ],
+      "income": "publicity",
+      "mission": null,
+      "endgame": null,
+      "species": "anomalies",
+      "text": {
+        "en": {
+          "cost": "Pay 2 energy ⚡",
+          "effect": "Gain 1 any life trace 🧬 and gain 3 points 🏆",
+          "free": "Free action (discard): Gain 1 energy ⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "Income: 1 publicity 📣"
+        },
+        "zh": {
+          "cost": "花费 2 能量⚡",
+          "effect": "获得 1 个任意生命痕迹 🧬，获得 3 分🏆",
+          "free": "自由行动（弃掉此牌）：获得 1 能量⚡",
+          "mission": "",
+          "endgame": "",
+          "income": "收入：1 声望📣"
+        }
+      }
+    }
+  ]
+}

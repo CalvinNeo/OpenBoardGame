@@ -1,0 +1,144 @@
+{
+  "meta": {
+    "title_en": "New York Zoo",
+    "title_zh": "纽约动物园",
+    "designer": "Uwe Rosenberg",
+    "publisher": "Feuerland Spiele",
+    "year": 2020,
+    "bgg": "https://boardgamegeek.com/boardgame/300877/new-york-zoo"
+  },
+  "species": [
+    {"id": "meerkat", "name_en": "Meerkat", "name_zh": "狐獴", "emoji": "🐿️", "color": "#c8843c", "shape": "circle"},
+    {"id": "flamingo", "name_en": "Flamingo", "name_zh": "火烈鸟", "emoji": "🦩", "color": "#e2558d", "shape": "diamond"},
+    {"id": "kangaroo", "name_en": "Kangaroo", "name_zh": "袋鼠", "emoji": "🦘", "color": "#8f5a2a", "shape": "triangle"},
+    {"id": "penguin", "name_en": "Penguin", "name_zh": "企鹅", "emoji": "🐧", "color": "#2f6fb5", "shape": "square"},
+    {"id": "fox", "name_en": "Arctic fox", "name_zh": "北极狐", "emoji": "🦊", "color": "#5b8fa8", "shape": "hexagon"}
+  ],
+  "strip": {
+    "start_zone": 10,
+    "columns": 14,
+    "rows": 2,
+    "zones": [
+      {"zone": 1, "type": "patch", "slot": "end", "col": 2, "row": 1, "colspan": 1, "rowspan": 1},
+      {"zone": 2, "type": "animal", "animals": ["fox", "kangaroo"], "col": 3, "row": 1, "colspan": 1, "rowspan": 1},
+      {"zone": 3, "type": "patch", "slot": "end", "col": 4, "row": 1, "colspan": 1, "rowspan": 1},
+      {"zone": 4, "type": "patch", "slot": "mid", "col": 5, "row": 1, "colspan": 1, "rowspan": 1},
+      {"zone": 5, "type": "animal", "animals": ["penguin", "meerkat"], "col": 6, "row": 1, "colspan": 1, "rowspan": 1},
+      {"zone": 6, "type": "patch", "slot": "mid", "col": 7, "row": 1, "colspan": 1, "rowspan": 1},
+      {"zone": 7, "type": "animal", "animals": ["penguin", "fox"], "col": 8, "row": 1, "colspan": 1, "rowspan": 1},
+      {"zone": 8, "type": "patch", "slot": "mid", "col": 9, "row": 1, "colspan": 1, "rowspan": 1},
+      {"zone": 9, "type": "patch", "slot": "mid", "col": 10, "row": 1, "colspan": 1, "rowspan": 1},
+      {"zone": 10, "type": "animal", "animals": ["fox", "flamingo"], "start": true, "col": 11, "row": 1, "colspan": 1, "rowspan": 1},
+      {"zone": 11, "type": "patch", "slot": "end", "col": 12, "row": 1, "colspan": 1, "rowspan": 1},
+      {"zone": 12, "type": "animal", "animals": ["penguin", "kangaroo"], "col": 13, "row": 1, "colspan": 1, "rowspan": 1},
+      {"zone": 13, "type": "patch", "slot": "end", "col": 14, "row": 1, "colspan": 1, "rowspan": 2},
+      {"zone": 14, "type": "patch", "slot": "end", "col": 13, "row": 2, "colspan": 1, "rowspan": 1},
+      {"zone": 15, "type": "animal", "animals": ["kangaroo", "meerkat"], "col": 12, "row": 2, "colspan": 1, "rowspan": 1},
+      {"zone": 16, "type": "patch", "slot": "end", "col": 11, "row": 2, "colspan": 1, "rowspan": 1},
+      {"zone": 17, "type": "animal", "animals": ["flamingo", "meerkat"], "col": 10, "row": 2, "colspan": 1, "rowspan": 1},
+      {"zone": 18, "type": "patch", "slot": "mid", "col": 9, "row": 2, "colspan": 1, "rowspan": 1},
+      {"zone": 19, "type": "patch", "slot": "mid", "col": 8, "row": 2, "colspan": 1, "rowspan": 1},
+      {"zone": 20, "type": "animal", "animals": ["flamingo", "kangaroo"], "col": 7, "row": 2, "colspan": 1, "rowspan": 1},
+      {"zone": 21, "type": "patch", "slot": "mid", "col": 6, "row": 2, "colspan": 1, "rowspan": 1},
+      {"zone": 22, "type": "animal", "animals": ["fox", "meerkat"], "col": 5, "row": 2, "colspan": 1, "rowspan": 1},
+      {"zone": 23, "type": "patch", "slot": "mid", "col": 4, "row": 2, "colspan": 1, "rowspan": 1},
+      {"zone": 24, "type": "patch", "slot": "end", "col": 2, "row": 2, "colspan": 2, "rowspan": 1},
+      {"zone": 25, "type": "animal", "animals": ["penguin", "flamingo"], "col": 1, "row": 1, "colspan": 1, "rowspan": 2}
+    ],
+    "birth_lines": [
+      {"zone": 4, "animal": "kangaroo", "side": "left"},
+      {"zone": 9, "animal": "penguin", "side": "left"},
+      {"zone": 14, "animal": "fox", "side": "right"},
+      {"zone": 19, "animal": "meerkat", "side": "right"},
+      {"zone": 24, "animal": "flamingo", "side": "right"}
+    ]
+  },
+  "enclosures": [
+    {"id": "patch_1", "size": 4, "tier": "lightest", "mask": ":010:111"},
+    {"id": "patch_3", "size": 4, "tier": "lightest", "mask": ":01:11:10"},
+    {"id": "patch_5", "size": 4, "tier": "lightest", "mask": ":01:11:10"},
+    {"id": "patch_13", "size": 4, "tier": "lightest", "mask": ":010:111"},
+    {"id": "patch_14", "size": 4, "tier": "lightest", "mask": ":11:10:10"},
+    {"id": "patch_16", "size": 4, "tier": "lightest", "mask": ":11:10:10"},
+    {"id": "patch_17", "size": 4, "tier": "lightest", "mask": ":11:11"},
+    {"id": "patch_18", "size": 4, "tier": "lightest", "mask": ":1111"},
+    {"id": "patch_15", "size": 5, "tier": "light", "mask": ":1000:1111"},
+    {"id": "patch_19", "size": 5, "tier": "light", "mask": ":010:111:010"},
+    {"id": "patch_20", "size": 5, "tier": "light", "mask": ":01:11:01:01"},
+    {"id": "patch_21", "size": 5, "tier": "light", "mask": ":011:110:010"},
+    {"id": "patch_22", "size": 5, "tier": "light", "mask": ":111:010:010"},
+    {"id": "patch_23", "size": 5, "tier": "light", "mask": ":011:110:100"},
+    {"id": "patch_24", "size": 5, "tier": "light", "mask": ":011:110:100"},
+    {"id": "patch_26", "size": 5, "tier": "light", "mask": ":01:11:01:01"},
+    {"id": "patch_30", "size": 5, "tier": "light", "mask": ":011:110:010"},
+    {"id": "patch_31", "size": 5, "tier": "light", "mask": ":001:001:111"},
+    {"id": "patch_32", "size": 5, "tier": "light", "mask": ":011:111"},
+    {"id": "patch_33", "size": 5, "tier": "light", "mask": ":011:010:110"},
+    {"id": "patch_34", "size": 5, "tier": "light", "mask": ":11111"},
+    {"id": "patch_35", "size": 5, "tier": "light", "mask": ":01:11:10:10"},
+    {"id": "patch_36", "size": 5, "tier": "light", "mask": ":11:10:11"},
+    {"id": "patch_37", "size": 6, "tier": "dark", "mask": ":110:111:010"},
+    {"id": "patch_38", "size": 6, "tier": "dark", "mask": ":001:011:111"},
+    {"id": "patch_39", "size": 6, "tier": "dark", "mask": ":1000:1100:0111"},
+    {"id": "patch_40", "size": 6, "tier": "dark", "mask": ":10:11:11:10"},
+    {"id": "patch_41", "size": 6, "tier": "dark", "mask": ":100:111:011"},
+    {"id": "patch_42", "size": 6, "tier": "dark", "mask": ":111:010:011"},
+    {"id": "patch_43", "size": 6, "tier": "dark", "mask": ":1111:1001"},
+    {"id": "patch_44", "size": 6, "tier": "dark", "mask": ":0111:1110"},
+    {"id": "patch_46", "size": 6, "tier": "dark", "mask": ":010:111:010:010"},
+    {"id": "patch_47", "size": 6, "tier": "dark", "mask": ":1110:1011"},
+    {"id": "patch_48", "size": 6, "tier": "dark", "mask": ":100:111:010:010"},
+    {"id": "patch_49", "size": 6, "tier": "dark", "mask": ":10:10:10:11:10"},
+    {"id": "patch_50", "size": 6, "tier": "dark", "mask": ":110:111:100"},
+    {"id": "patch_51", "size": 6, "tier": "dark", "mask": ":100:110:011:001"},
+    {"id": "patch_52", "size": 6, "tier": "dark", "mask": ":1111:1010"},
+    {"id": "patch_53", "size": 7, "tier": "darkest", "mask": ":0001:1111:0110"},
+    {"id": "patch_55", "size": 7, "tier": "darkest", "mask": ":011:111:110"},
+    {"id": "patch_56", "size": 7, "tier": "darkest", "mask": ":1100:1111:0010"},
+    {"id": "patch_58", "size": 7, "tier": "darkest", "mask": ":1111:0110:0100"},
+    {"id": "patch_59", "size": 7, "tier": "darkest", "mask": ":01001:11111"},
+    {"id": "patch_60", "size": 7, "tier": "darkest", "mask": ":101:111:110"},
+    {"id": "patch_61", "size": 7, "tier": "darkest", "mask": ":0010:0111:1110"}
+  ],
+  "attractions": [
+    {"id": "att_1", "size": 1, "mask": ":1", "count": null, "name_en": "Food stall", "name_zh": "小吃摊"},
+    {"id": "att_2", "size": 2, "mask": ":11", "count": 6, "name_en": "Kiosk", "name_zh": "小卖部"},
+    {"id": "att_3a", "size": 3, "mask": ":111", "count": 3, "name_en": "Carousel", "name_zh": "旋转木马"},
+    {"id": "att_3b", "size": 3, "mask": ":11:10", "count": 3, "name_en": "Swing ride", "name_zh": "秋千飞椅"},
+    {"id": "att_4a", "size": 4, "mask": ":1111", "count": 1, "name_en": "Slide", "name_zh": "滑梯"},
+    {"id": "att_4b", "size": 4, "mask": ":11:11", "count": 1, "name_en": "Paddling pool", "name_zh": "戏水池"},
+    {"id": "att_6", "size": 6, "mask": ":111:111", "count": 1, "name_en": "Wildlife park", "name_zh": "野生动物园"},
+    {"id": "att_8", "size": 8, "mask": ":1111:1111", "count": 1, "name_en": "Roller coaster", "name_zh": "过山车"}
+  ],
+  "boards": {
+    "2": [
+      {"seat": 1, "cols": 14, "rows": 9, "filler": [4, 4, 4, 4, 3], "houses": 3, "animals": ["meerkat", "flamingo"]},
+      {"seat": 2, "cols": 14, "rows": 9, "filler": [5, 4, 4, 4, 4], "houses": 3, "animals": ["meerkat", "kangaroo"]}
+    ],
+    "3": [
+      {"seat": 1, "cols": 11, "rows": 9, "filler": [4, 4, 4, 3, 3], "houses": 2, "animals": ["meerkat", "flamingo"]},
+      {"seat": 2, "cols": 11, "rows": 9, "filler": [4, 4, 4, 4, 3], "houses": 3, "animals": ["meerkat", "flamingo"]},
+      {"seat": 3, "cols": 11, "rows": 9, "filler": [5, 4, 4, 4, 4], "houses": 3, "animals": ["meerkat", "kangaroo"]}
+    ],
+    "4": [
+      {"seat": 1, "cols": 9, "rows": 9, "filler": [4, 4, 4, 3, 3], "houses": 2, "animals": ["meerkat", "flamingo"]},
+      {"seat": 2, "cols": 9, "rows": 9, "filler": [4, 4, 4, 4, 3], "houses": 3, "animals": ["meerkat", "flamingo"]},
+      {"seat": 3, "cols": 9, "rows": 9, "filler": [5, 4, 4, 4, 4], "houses": 3, "animals": ["meerkat", "kangaroo"]},
+      {"seat": 4, "cols": 9, "rows": 9, "filler": [5, 5, 4, 4, 4], "houses": 4, "animals": ["meerkat", "kangaroo"]}
+    ],
+    "5": [
+      {"seat": 1, "cols": 8, "rows": 9, "filler": [4, 4, 4, 3, 3], "houses": 2, "animals": ["meerkat", "flamingo"]},
+      {"seat": 2, "cols": 8, "rows": 9, "filler": [4, 4, 4, 4, 3], "houses": 3, "animals": ["meerkat", "flamingo"]},
+      {"seat": 3, "cols": 8, "rows": 9, "filler": [5, 4, 4, 4, 4], "houses": 3, "animals": ["meerkat", "kangaroo"]},
+      {"seat": 4, "cols": 8, "rows": 9, "filler": [5, 5, 4, 4, 4], "houses": 4, "animals": ["meerkat", "kangaroo"]},
+      {"seat": 5, "cols": 8, "rows": 9, "filler": [5, 5, 5, 4, 4], "houses": 4, "animals": ["flamingo", "kangaroo"]}
+    ]
+  },
+  "rules": {
+    "move_max": {"2": 4, "3": 3, "4": 4, "5": 3},
+    "bonus_breeding_players": [2, 3],
+    "max_animals_per_enclosure": 2,
+    "breed_enclosures": 2,
+    "bonus_enclosures": 1
+  }
+}

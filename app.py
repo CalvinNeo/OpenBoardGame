@@ -677,7 +677,7 @@ async def _emit_room_state(room: Room) -> None:
         "player_counts": getattr(game_def.module, "supported_player_counts", None) if game_def else None,
         "supports_memories": _game_supports_memories(game_def),
         "game_config": {key: value for key, value in room.game_config.items()
-                        if room.game_type not in ("sea_salt_paper", "coup", "faraway", "kingdomino", "town77", "bag_of_chips", "bohnanza", "colt_express", "dnd_starter_set", "moshimo_yusha", "the_mind", "night_of_the_ninja", "exploding_kittens", "mall_of_horror", "gloomhaven", "the_crew", "maskmen", "startups", "sagrada", "dice_throne", "natsumemo", "skull_king", "deception", "mind_the_lines", "power_grid", "take_time", "eternal_decks", "ponzi_scheme", "cryptid", "red_doors", "spirit_island", "boomerang_australia", "terra_nova", "grand_austria_hotel", "dune_imperium", "challengers", "orloj", "a_feast_for_odin", "ticket_to_ride", "witch_cauldron", "bubble_shooter", "machi_koro", "entropy_cats", "heat", "turn_the_tide", "dead_mans_draw", "cat_palette") or key != "seed"},
+                        if room.game_type not in ("sea_salt_paper", "coup", "faraway", "kingdomino", "town77", "bag_of_chips", "bohnanza", "colt_express", "dnd_starter_set", "moshimo_yusha", "the_mind", "night_of_the_ninja", "exploding_kittens", "mall_of_horror", "gloomhaven", "the_crew", "maskmen", "startups", "sagrada", "dice_throne", "natsumemo", "skull_king", "deception", "mind_the_lines", "power_grid", "take_time", "eternal_decks", "ponzi_scheme", "cryptid", "red_doors", "spirit_island", "boomerang_australia", "terra_nova", "grand_austria_hotel", "dune_imperium", "challengers", "orloj", "a_feast_for_odin", "ticket_to_ride", "witch_cauldron", "bubble_shooter", "machi_koro", "entropy_cats", "heat", "turn_the_tide", "dead_mans_draw", "cat_palette", "camel_up", "evergreen", "cascadia", "bluff_in_zoo", "new_york_zoo", "seti") or key != "seed"},
         "auto_save": room.auto_save,
         "initialization": dict(room.initialization) if room.initialization else None,
         "source_room_id": room.source_room_id,
@@ -832,7 +832,14 @@ def _bot_status_payload(room: Room) -> Dict:
 
 
 def _public_bot_action(game_type: str, action: Dict) -> Dict:
-    if game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "cv_life", "turn_the_tide", "isle_of_cats", "dead_mans_draw", "cat_palette"):
+    if game_type == "bluff_in_zoo":
+        # Bot actions name hand cards and the card drawn from the deck; other
+        # players must only learn which kind of action happened.
+        return {"type": action.get("type")}
+    if game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "cv_life", "turn_the_tide", "isle_of_cats", "dead_mans_draw", "cat_palette", "camel_up", "evergreen", "new_york_zoo"):
+        return {"type": action.get("type")}
+    if game_type == "war_chest":
+        # Coin ids carry the coin type, which would expose face-down plays.
         return {"type": action.get("type")}
     if game_type == "town77":
         return {"type": action.get("type")}
@@ -1806,7 +1813,7 @@ async def _maybe_run_bots(room: Room) -> None:
                 events = [bot_event] + events
                 room.state_version += 1
                 if state.get("game_over"):
-                    notify_confirmed_end = room.game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "cockroach_poker", "bohnanza", "bag_of_chips", "codenames", "town77", "turn_the_tide", "isle_of_cats", "draw_guess", "dead_mans_draw", "hanamikoji", "azul_sintra", "forest_shuffle", "catan", "top_ten", "cat_palette") and room.status != "game_over"
+                    notify_confirmed_end = room.game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "cockroach_poker", "bohnanza", "bag_of_chips", "codenames", "town77", "turn_the_tide", "isle_of_cats", "draw_guess", "dead_mans_draw", "hanamikoji", "azul_sintra", "forest_shuffle", "catan", "top_ten", "cat_palette", "camel_up", "evergreen", "war_chest", "cascadia", "bluff_in_zoo", "new_york_zoo", "seti") and room.status != "game_over"
                     room.status = "game_over"
                     if notify_confirmed_end:
                         await _emit_room_state(room)
@@ -2528,7 +2535,7 @@ async def on_room_reopen(sid, data=None):
     if room.status not in ("in_game", "game_over") or not room.game_state:
         await _send_error(sid, "game not active")
         return
-    if room.game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "turn_the_tide", "draw_guess", "dead_mans_draw", "cat_palette") and not room.game_state.get("game_over"):
+    if room.game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "turn_the_tide", "draw_guess", "dead_mans_draw", "cat_palette", "camel_up", "evergreen", "cascadia", "new_york_zoo") and not room.game_state.get("game_over"):
         await _send_error(sid, "All players must confirm the final results before reopening.")
         return
     game_def = _get_game_definition(room.game_type)
