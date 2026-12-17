@@ -88,6 +88,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "aidixit": ("filler", "creative"),
     "ark_nova": ("euro",),
     "azul": ("euro", "abstract"),
+    "azul_summer_pavilion": ("euro", "abstract"),
     "sagrada": ("euro", "abstract"),
     "blitz_sketch": ("filler", "creative"),
     "blokus": ("abstract",),
@@ -208,6 +209,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "bluff_in_zoo": ("filler", "bluffing"),
     "new_york_zoo": ("puzzle", "abstract", "euro"),
     "seti": ("euro",),
+    "onitama": ("abstract",),
 }
 
 

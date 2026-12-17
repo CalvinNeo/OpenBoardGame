@@ -25,6 +25,7 @@ GAME_URLS = {
     "evergreen": "https://boardgamegeek.com/boardgame/363307/evergreen",
     "ctrl": "https://boardgamegeek.com/boardgame/304679/ctrl",
     "azul_sintra": "https://boardgamegeek.com/boardgame/256226/azul-stained-glass-of-sintra",
+    "azul_summer_pavilion": "https://boardgamegeek.com/boardgame/287954/azul-summer-pavilion",
     "castle_combo": "https://boardgamegeek.com/boardgame/416851/castle-combo",
     "sky_team": "https://boardgamegeek.com/boardgame/373106/sky-team",
     "isle_of_cats": "https://boardgamegeek.com/boardgame/281259/the-isle-of-cats",
@@ -128,6 +129,7 @@ GAME_URLS = {
     "power_grid": "https://boardgamegeek.com/boardgame/2651/power-grid",
     "pandemic": "https://boardgamegeek.com/boardgame/30549/pandemic",
     "turn_the_tide": "https://boardgamegeek.com/boardgame/1403/turn-the-tide",
+    "onitama": "https://boardgamegeek.com/boardgame/160477/onitama",
     # dnd_starter_set: BGG boardgame/439848 (Heroes of the Borderlands, 2025) exists but
     # has no weight votes as of 2026-12-16, so the scraper still returns None for it.
     "dnd_starter_set": "https://boardgamegeek.com/boardgame/439848",

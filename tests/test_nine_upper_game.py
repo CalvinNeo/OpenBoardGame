@@ -75,6 +75,8 @@ class NineUpperGameTests(unittest.TestCase):
         valid_actions = [
             {"type": "select_difficulty", "difficulty": 3},
             {"type": "submit_statement", "statement": "一本正经的解释"},
+            {"type": "submit_statement", "statement": ""},
+            {"type": "submit_statement"},
             {"type": "skip_term"},
             {"type": "choose_honest", "player_id": "p2"},
             {"type": "next_round"},
@@ -150,6 +152,65 @@ class NineUpperGameTests(unittest.TestCase):
             {"type": "skip_term"},
         )
         self.assertEqual(error, "invalid action")
+
+    def test_blank_statements_are_accepted_for_in_person_play(self) -> None:
+        self.choose_difficulty(2)
+        answerers = [
+            player_id for player_id in self.state["turn_order"] if player_id != self.state["thinker_id"]
+        ]
+        # Overlong text is still rejected before anything is recorded.
+        _, error = NineUpperGame.apply_action(
+            self.state,
+            answerers[0],
+            {"type": "submit_statement", "statement": "x" * 281},
+        )
+        self.assertEqual(error, "statement may contain at most 280 characters")
+
+        blank_actions = [
+            {"type": "submit_statement"},
+            {"type": "submit_statement", "statement": ""},
+            {"type": "submit_statement", "statement": "   "},
+        ]
+        for index, player_id in enumerate(answerers):
+            action = (
+                blank_actions[index]
+                if index < len(blank_actions)
+                else {"type": "submit_statement", "statement": f"typed {player_id}"}
+            )
+            events, error = NineUpperGame.apply_action(self.state, player_id, action)
+            self.assertIsNone(error)
+            self.assertTrue(events)
+
+        self.assertEqual(self.state["phase"], "guessing")
+        blank_ids = answerers[: len(blank_actions)]
+        for player_id in blank_ids:
+            self.assertEqual(self.state["statements"][player_id], "")
+
+        thinker_view = NineUpperGame.get_public_view(self.state, self.state["thinker_id"])
+        texts = {item["player_id"]: item["text"] for item in thinker_view["statements"]}
+        self.assertEqual(len(texts), len(answerers))
+        for player_id in blank_ids:
+            self.assertEqual(texts[player_id], "")
+        self.assertEqual(thinker_view["statement_progress"]["done"], len(answerers))
+
+        _, error = NineUpperGame.apply_action(
+            self.state,
+            self.state["thinker_id"],
+            {"type": "choose_honest", "player_id": self.state["honest_id"]},
+        )
+        self.assertIsNone(error)
+        summary_texts = {
+            item["player_id"]: item["text"] for item in self.state["last_round_summary"]["statements"]
+        }
+        for player_id in blank_ids:
+            self.assertEqual(summary_texts[player_id], "")
+
+    def test_frontend_allows_blank_statement_submit(self) -> None:
+        game_script = (ROOT / "static" / "games" / "nine_upper.js").read_text(encoding="utf-8")
+        self.assertNotIn("if (!statement) return;", game_script)
+        self.assertNotIn("length === 0 || length > 280", game_script)
+        self.assertIn("statement_submitted", game_script)
+        self.assertIn("Said aloud", game_script)
 
     def test_any_player_can_skip_known_term_before_statements_are_revealed(self) -> None:
         self.choose_difficulty(2)

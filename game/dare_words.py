@@ -50,18 +50,63 @@ EXTRA_DECK_CHARACTERS: Tuple[str, ...] = tuple(
     "新旧快慢冷热红黄蓝绿"
     "白黑金银光电雪冰海河"
     "湖江石土沙竹叶林森木"
-    "春夏秋冬早晚年时分秒"
+    "春夏秋冬早晚年时分"
     "今明昨午夜空阳亮温暖"
-    "手脚头眼耳口鼻牙脸发"
-    "身体面皮肚背足指血骨"
+    "手脚头眼耳口牙脸发"
+    "身体面皮背足指血"
     "哥姐弟妹爷奶儿子朋友"
     "学文字语词话诗歌画笔"
-    "纸本包衣裤鞋帽床桌椅"
-    "窗灯钟杯碗筷锅刀盘瓶"
-    "茶酒汤蛋糖盐油醋饼饺"
-    "桃梨瓜豆麦橙橘葡萄蕉"
+    "纸本包衣床桌椅"
+    "窗灯钟杯碗刀盘"
+    "茶酒汤蛋糖油饼"
+    "桃瓜豆"
     "一二三四五六七八九十"
 )
+
+# Characters that are hard to build a phrase with: bound morphemes, or nouns
+# that only show up inside one or two fixed words. A card nobody can combine
+# stalls the table, so no new deck deals them. They stay listed here so saves
+# written before the change still validate.
+BLOCKED_CHARACTERS: Tuple[str, ...] = (
+    # Fruits and grains that need one fixed partner to mean anything.
+    "葡", "萄", "橙", "橘", "蕉", "麦", "梨",
+    # Seasonings, dishes and utensils locked into one or two words.
+    "醋", "盐", "饺", "筷", "锅", "瓶",
+    # Clothing and body parts that only pair with 子 or 头.
+    "裤", "鞋", "帽", "鼻", "肚", "骨",
+    # Time unit with a single realistic partner.
+    "秒",
+)
+
+# Frequent, highly combinable characters. Whenever one of them is drawn from
+# the random-fill pool it gets COMMON_CHARACTER_EXTRA_COPIES additional
+# entries, so a deck keeps offering easy building blocks without losing
+# variety. The characters that already repeat in a deck's base list are skipped
+# for that deck: their guaranteed copies stay exact.
+COMMON_CHARACTERS: Tuple[str, ...] = (
+    # The guaranteed high-frequency cards, which the short deck draws from the
+    # fill pool for the ones its base list carries only once.
+    "的", "了", "不", "我", "你", "是", "在", "有", "大", "小", "好", "人", "天", "上",
+    # Adverbs, modals and prepositions.
+    "太", "很", "也", "都", "会", "要", "能", "可", "就", "还", "又", "再", "才", "最",
+    "把", "被", "给", "让", "得", "地",
+    # Directions.
+    "里", "中", "下", "外", "前", "后", "东", "西",
+    # Time and nature.
+    "日", "月", "年", "时", "今", "明", "早", "晚", "风", "火", "水", "山",
+    # Pronouns and measure words.
+    "他", "她", "这", "那", "个",
+    # Verbs.
+    "来", "去", "看", "说", "想", "做", "走", "到", "吃",
+    # Adjectives.
+    "多", "高", "新", "快", "白", "黑",
+    # Nouns.
+    "家", "国", "老", "心", "书", "车", "路", "花", "草", "树",
+    # Numbers.
+    "一", "二", "三",
+)
+COMMON_CHARACTER_EXTRA_COPIES = 3
+_EXPANSION_CHARACTERS = frozenset(EXTRA_DECK_CHARACTERS)
 
 # Bot vocabulary. Every character must exist in the full deck; a unit test keeps
 # the two lists in sync so bots never submit an impossible phrase.
@@ -178,12 +223,45 @@ def normalize_phrase(value: str) -> str:
     return "".join(character for character in text if not character.isspace())
 
 
+def _candidate_characters(source: Tuple[str, ...], counts: Counter) -> List[str]:
+    """Random-fill pool for one deck size.
+
+    Single-copy cards from the base deck come first and the expansion
+    characters last; the common characters from each group get
+    COMMON_CHARACTER_EXTRA_COPIES additional entries, which biases the fill
+    toward them without fixing every deck.
+    """
+    singles = [character for character in source if counts[character] == 1]
+    base_common = [character for character in COMMON_CHARACTERS if counts.get(character) == 1]
+    expansion_common = [character for character in COMMON_CHARACTERS
+                        if character in _EXPANSION_CHARACTERS]
+    return (
+        singles
+        + base_common * COMMON_CHARACTER_EXTRA_COPIES
+        + list(EXTRA_DECK_CHARACTERS)
+        + expansion_common * COMMON_CHARACTER_EXTRA_COPIES
+    )
+
+
+def _allowed_deck_counts(source: Tuple[str, ...]) -> Counter:
+    """Largest multiset one saved batch may contain.
+
+    Mirrors the pool build_deck draws from and keeps the blocked characters at
+    one copy each, so saves written before they were removed still validate.
+    """
+    source_counts = Counter(source)
+    counts = Counter(character for character in source if source_counts[character] > 1)
+    counts.update(_candidate_characters(source, source_counts))
+    for character in BLOCKED_CHARACTERS:
+        counts.setdefault(character, 1)
+    return counts
+
+
 def build_deck(deck_size: str) -> List[str]:
     source = SHORT_DECK_CHARACTERS if deck_size == "short" else DECK_CHARACTERS
     counts = Counter(source)
     common = [character for character in source if counts[character] > 1]
-    candidates = [character for character in source if counts[character] == 1]
-    candidates.extend(EXTRA_DECK_CHARACTERS)
+    candidates = _candidate_characters(source, counts)
     random.shuffle(candidates)
     deck = common + candidates[:DECK_SIZES[deck_size] - len(common)]
     random.shuffle(deck)
@@ -621,7 +699,7 @@ class DareWordsGame:
                 source_counts = Counter(source)
                 common_counts = Counter({character: count for character, count in source_counts.items()
                                          if count > 1})
-                pool_counts = Counter(source + list(EXTRA_DECK_CHARACTERS))
+                pool_counts = _allowed_deck_counts(tuple(source))
                 for offset in range(0, len(initial_deck), batch_size):
                     batch_counts = Counter(initial_deck[offset:offset + batch_size])
                     if batch_counts - pool_counts or common_counts - batch_counts:

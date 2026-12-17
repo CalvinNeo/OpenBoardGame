@@ -1,0 +1,309 @@
+/* Onitama (形意棋) board, cards and end-of-game panel. */
+#onitamaPanel {
+  --oni-red: #c92a2a;
+  --oni-blue: #1c5fb8;
+  --oni-gold: #e8a51b;
+  --oni-line: #c9b38c;
+  --oni-light: #f6ead0;
+  --oni-dark: #e6cfa3;
+  --oni-ink: #1f2933;
+  --oni-vh: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--oni-ink);
+}
+
+#onitamaHeaderActions { display: flex; flex-wrap: nowrap; gap: 5px; }
+#onitamaHeaderActions button { min-height: 34px; white-space: nowrap; }
+#onitamaHintBtn { padding: 0 10px; font-size: 12px; font-weight: 700; }
+#onitamaExplainBtn[aria-pressed="true"] { background: #1d4ed8; color: #fff; }
+
+#onitamaConfigBox .compact-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+#onitamaConfigBox .compact-row label { flex: 0 0 auto; }
+#onitamaConfigBox .compact-row select { flex: 1 1 auto; min-width: 0; max-width: 100%; }
+
+.oni-lobby { padding: 16px; color: #52606d; font-size: 14px; }
+.oni-table { display: flex; flex-direction: column; gap: 8px; }
+
+.oni-status {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  background: #eef3f8;
+  color: #243b53;
+  border-left: 4px solid #829ab1;
+}
+.oni-status-mine { background: #fff4d6; border-left-color: var(--oni-gold); }
+.oni-status-over { background: #e6f4ea; border-left-color: #2f855a; }
+
+.oni-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.oni-top, .oni-bottom { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+.oni-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  width: min(100%, 520px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  border: 3px solid #8a6d3b;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--oni-light);
+}
+.oni-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--oni-line);
+  background: var(--oni-light);
+  min-width: 0;
+  min-height: 0;
+  cursor: default;
+}
+.oni-cell-dark { background: var(--oni-dark); }
+.oni-cell:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; z-index: 2; }
+.oni-cell.oni-selectable, .oni-cell.oni-target { cursor: pointer; }
+
+.oni-piece {
+  width: 74%;
+  height: 74%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: clamp(12px, 3.4vw, 22px);
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.oni-piece-red { background: var(--oni-red); }
+.oni-piece-blue { background: var(--oni-blue); border-radius: 22%; }
+.oni-piece-master { box-shadow: 0 0 0 3px var(--oni-gold), 0 1px 2px rgba(0, 0, 0, 0.35); }
+.oni-selectable .oni-piece { box-shadow: 0 0 0 3px #f59f00, 0 0 0 6px rgba(245, 159, 0, 0.35); }
+.oni-selected .oni-piece { box-shadow: 0 0 0 4px #fff, 0 0 0 7px #1d4ed8; }
+
+.oni-target::after {
+  content: "";
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background: rgba(29, 78, 216, 0.85);
+}
+.oni-target-capture::after {
+  position: absolute;
+  inset: 5%;
+  width: auto;
+  height: auto;
+  background: transparent;
+  border: 3px solid #e03131;
+}
+.oni-target-win::after { background: #2f9e44; }
+.oni-target-capture.oni-target-win::after { border-color: #2f9e44; }
+
+.oni-temple { box-shadow: inset 0 0 0 2px rgba(138, 109, 59, 0.55); }
+.oni-temple-goal { box-shadow: inset 0 0 0 3px rgba(232, 165, 27, 0.9); }
+.oni-temple-mark {
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  font-size: 11px;
+  line-height: 1;
+  color: #8a6d3b;
+  pointer-events: none;
+}
+.oni-temple-goal .oni-temple-mark { color: #b7791f; }
+.oni-last-from { box-shadow: inset 0 0 0 3px rgba(47, 133, 90, 0.45); }
+.oni-last-to { box-shadow: inset 0 0 0 3px rgba(47, 133, 90, 0.9); }
+
+.oni-player { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; font-size: 12px; line-height: 1.3; min-width: 0; white-space: nowrap; overflow: hidden; }
+.oni-player-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.oni-player-meta { flex: 0 0 auto; }
+.oni-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
+.oni-dot-red { background: var(--oni-red); }
+.oni-dot-blue { background: var(--oni-blue); border-radius: 2px; }
+.oni-player-name { font-weight: 700; }
+.oni-player-meta { color: #52606d; }
+
+.oni-hand { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.oni-cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.oni-hand-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 8px; align-items: start; }
+
+.oni-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border: 2px solid #b8c4d0;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--oni-ink);
+  font: inherit;
+  min-width: 0;
+}
+button.oni-card { cursor: pointer; }
+.oni-card.is-playable { border-color: var(--oni-gold); }
+.oni-card.is-selected { border-color: #1d4ed8; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.25); }
+.oni-card:disabled { opacity: 0.62; cursor: default; }
+.oni-card-face { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; max-width: 100%; }
+.oni-card-top { display: flex; align-items: center; justify-content: center; gap: 5px; }
+.oni-card-icon { font-size: 17px; line-height: 1; }
+.oni-card-name { font-size: 11px; font-weight: 700; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.oni-stamp { position: absolute; top: 0; right: -2px; width: 10px; height: 10px; border-radius: 50%; }
+.oni-stamp-red { background: var(--oni-red); }
+.oni-stamp-blue { background: var(--oni-blue); }
+
+.oni-mini {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 1px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  background: #cbd5e1;
+  border: 1px solid #b8c4d0;
+}
+.oni-mini i { display: block; background: #f8fafc; }
+.oni-mini .oni-mini-self { background: #334e68; border-radius: 50%; }
+.oni-mini .oni-mini-move { background: var(--oni-gold); border-radius: 50%; }
+
+.oni-spare {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: 2px dashed #7b8794;
+  border-radius: 8px;
+  background: #f8fafc;
+  min-width: 0;
+}
+.oni-spare-label { font-size: 11px; font-weight: 700; color: #52606d; text-align: center; }
+
+.oni-pass-note { font-size: 11px; font-weight: 700; line-height: 1.3; color: #7c4a03; }
+.oni-card.is-pass { border-style: dashed; border-color: var(--oni-gold); background: #fff9e6; }
+.oni-table.oni-over .oni-status, .oni-table.oni-over .oni-top, .oni-table.oni-over .oni-bottom { display: none; }
+
+.oni-btn {
+  padding: 7px 12px;
+  border: 2px solid #334e68;
+  border-radius: 8px;
+  background: #fff;
+  color: #243b53;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 38px;
+}
+.oni-btn-primary { background: #2f855a; border-color: #2f855a; color: #fff; }
+.oni-btn:disabled { opacity: 0.55; cursor: default; }
+.oni-btn:focus-visible, .oni-card:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+
+.oni-end {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 2px solid #2f855a;
+  border-radius: 10px;
+  background: #f4fbf6;
+}
+.oni-end h3 { margin: 0; font-size: 16px; }
+.oni-end-reason { margin: 0; font-size: 13px; color: #334e68; }
+.oni-end-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.oni-end-table th, .oni-end-table td { padding: 4px 6px; border-bottom: 1px solid #cfe6d6; text-align: center; }
+.oni-end-table th:first-child, .oni-end-table td:first-child { text-align: left; }
+.oni-end-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.oni-end-waiting { font-size: 13px; color: #334e68; }
+
+.oni-log { font-size: 12px; color: #334e68; }
+.oni-log summary { cursor: pointer; font-weight: 700; }
+.oni-log-list { margin: 4px 0 0; padding-left: 20px; max-height: 140px; overflow-y: auto; }
+
+.oni-hint-section { margin: 0 0 10px; }
+.oni-hint-section h4 { margin: 0 0 4px; font-size: 13px; }
+.oni-hint-section p, .oni-hint-section ul, .oni-hint-section ol { margin: 0; font-size: 13px; }
+.oni-hint-section ul, .oni-hint-section ol { padding-left: 20px; }
+
+.oni-steps { padding-left: 20px; margin: 6px 0; }
+.oni-steps li { margin-bottom: 6px; }
+.oni-shot { margin: 8px 0 0; }
+.oni-shot img { display: block; max-width: 100%; max-height: 62vh; width: auto; height: auto; margin: 0 auto; border: 1px solid #cbd2d9; border-radius: 8px; }
+.oni-shot figcaption { margin-top: 4px; font-size: 12px; color: inherit; opacity: 0.82; text-align: center; }
+
+.oni-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-top: 8px; }
+.oni-gallery-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid #d9e2ec;
+  border-radius: 6px;
+  font-size: 12px;
+  text-align: center;
+}
+.oni-gallery-name { font-weight: 700; }
+.oni-gallery-stamp { font-size: 11px; color: inherit; opacity: 0.85; }
+.oni-gallery-stamp::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.oni-gallery-stamp.oni-stamp-red { color: var(--oni-red); background: none; }
+.oni-gallery-stamp.oni-stamp-blue { color: var(--oni-blue); background: none; }
+
+@media (max-width: 420px) {
+  .oni-mini { width: 36px; height: 36px; }
+  .oni-card { padding: 5px 2px; }
+  .oni-card-icon { font-size: 15px; }
+  .oni-card-top { gap: 4px; }
+  .oni-player { font-size: 11px; }
+}
+
+@media (max-width: 360px) {
+  .oni-board { width: min(100%, 520px, max(248px, calc(var(--oni-vh) - 400px))); }
+  .oni-table, .oni-layout { gap: 6px; }
+  .oni-status { padding: 4px 8px; font-size: 13px; }
+  .oni-hand { gap: 3px; }
+  .oni-card { padding: 4px 2px; gap: 2px; }
+  .oni-card-face { gap: 2px; }
+  .oni-card-name { font-size: 10px; }
+  .oni-mini { width: 32px; height: 32px; }
+  .oni-spare { padding: 4px 2px; gap: 2px; }
+  .oni-spare-label { font-size: 10px; }
+}
+
+@supports (height: 100dvh) {
+  #onitamaPanel { --oni-vh: 100dvh; }
+}
+
+@media (min-width: 900px) {
+  .oni-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-areas: "board top" "board hand";
+    align-items: start;
+    column-gap: 16px;
+    row-gap: 12px;
+  }
+  .oni-board-wrap { grid-area: board; }
+  .oni-top { grid-area: top; }
+  .oni-bottom { grid-area: hand; }
+  .oni-board { width: min(100%, 560px); }
+  .oni-hand-row { grid-template-columns: minmax(0, 1fr); }
+  .oni-spare { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 8px 10px; }
+}

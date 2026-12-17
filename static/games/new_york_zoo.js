@@ -40,8 +40,8 @@
         id: "flow",
         label: { zh: "流程", en: "Flow" },
         html: {
-          zh: "<p>所有玩家按座位轮流行动，每个回合分成三步。</p><ol><li>移动大象（🐘）。只能顺时针前进，不能原地不动。没有板块的空槽和繁殖线都不计步，也不能停在空格上。</li><li>主行动。停在板块槽就拿最上面那块围栏板块，停在蓝色动物格就拿格子上画的 2 只动物，或者任选 1 只。</li><li>繁殖。如果大象跨过了带物种图标的繁殖线，所有玩家依次让对应物种繁殖。</li></ol><p>行动条上有 15 个板块槽，每个槽叠着 3 块板块，从大到小往下拿，所以越到后面板块越小。</p><p>操作时主要看这几个位置，编号和下图一致。</p><figure class='nyz-help-figure'><img src='/static/assets/new_york_zoo/help-flow.png?v=1' width='780' height='1246' alt='手机版界面的六个位置：1 行动条，2 动物园建设区，3 小屋，4 浮动工具条，5 行动区，6 玩家栏。' loading='lazy'><figcaption>① 行动条：大象（🐘）在上面移动，停在哪个分区就做哪种行动。② 动物园：浅色格子是建设区，左上角斜纹是谷仓，放板块时要避开。③ 小屋：每间住 1 只动物，用来周转。④ 浮动工具条：选中分区或板块后出现在旁边，用来移动、旋转、翻转和确认。⑤ 行动区：只显示当前这一步需要做的决定。⑥ 玩家栏：显示每个人的空格数和动物数，点一下可以看别人的动物园。</figcaption></figure>",
-          en: "<p>Players act in seat order and every turn has three steps.</p><ol><li>Move the elephant (🐘). It only moves clockwise and must move at least once. Empty tile slots and breeding lines do not count as spaces and you cannot stop on an empty slot.</li><li>Main action. Stop on a tile slot to take the top enclosure tile, or on a blue animal space to take the 2 animals shown there or any 1 animal instead.</li><li>Breeding. If the elephant crossed a breeding line with its animal icon, every player breeds that species in turn.</li></ol><p>The action strip has 15 tile slots with 3 tiles each. Big tiles sit on top, so tiles get smaller as the game goes on.</p><p>These are the places you use while playing. The numbers match the picture below.</p><figure class='nyz-help-figure'><img src='/static/assets/new_york_zoo/help-flow.png?v=1' width='780' height='1246' alt='Phone layout with six numbered areas: 1 action strip, 2 zoo construction area, 3 houses, 4 floating toolbar, 5 action area, 6 player bar.' loading='lazy'><figcaption>① Action strip: the elephant (🐘) moves here, and the zone it stops on decides your action. ② Zoo: light cells are the construction area and the hatched corner is the barn, which tiles must avoid. ③ Houses: each holds 1 animal for temporary storage. ④ Floating toolbar: appears next to the zone or tile you picked so you can move, rotate, flip and confirm. ⑤ Action area: shows only the decision for the current step. ⑥ Player bar: empty cells and animal totals, and a tap shows another player's zoo.</figcaption></figure>",
+          zh: "<p>所有玩家按座位轮流行动，每个回合分成三步。</p><ol><li>移动大象（🐘）。只能顺时针前进，不能原地不动。没有板块的空槽和繁殖线都不计步，也不能停在空格上。</li><li>主行动。停在板块槽就拿最上面那块围栏板块，停在蓝色动物格就拿格子上画的 2 只动物，或者任选 1 只。</li><li>繁殖。如果大象跨过了带物种图标的繁殖线，所有玩家依次让对应物种繁殖。</li></ol><p>行动条上有 15 个板块槽，每个槽叠着 3 块板块，从大到小往下拿，所以越到后面板块越小。</p><p>操作时主要看这几个位置，编号和下图一致。</p><figure class='nyz-help-figure'><img src='/static/assets/new_york_zoo/help-flow.png?v=2' width='780' height='1322' alt='手机版界面的六个位置：1 行动条，2 动物园建设区，3 小屋，4 浮动工具条，5 行动区，6 玩家栏。' loading='lazy'><figcaption>① 行动条：大象（🐘）在上面移动，停在哪个分区就做哪种行动。② 动物园：浅色格子是建设区，左上角斜纹是谷仓，放板块时要避开。③ 小屋：每间住 1 只动物，用来周转。④ 浮动工具条：选中分区或板块后出现在旁边，用来移动、旋转、翻转和确认。⑤ 行动区：只显示当前这一步需要做的决定。⑥ 玩家栏：显示每个人的空格数和动物数，点一下可以看别人的动物园。</figcaption></figure>",
+          en: "<p>Players act in seat order and every turn has three steps.</p><ol><li>Move the elephant (🐘). It only moves clockwise and must move at least once. Empty tile slots and breeding lines do not count as spaces and you cannot stop on an empty slot.</li><li>Main action. Stop on a tile slot to take the top enclosure tile, or on a blue animal space to take the 2 animals shown there or any 1 animal instead.</li><li>Breeding. If the elephant crossed a breeding line with its animal icon, every player breeds that species in turn.</li></ol><p>The action strip has 15 tile slots with 3 tiles each. Big tiles sit on top, so tiles get smaller as the game goes on.</p><p>These are the places you use while playing. The numbers match the picture below.</p><figure class='nyz-help-figure'><img src='/static/assets/new_york_zoo/help-flow.png?v=2' width='780' height='1322' alt='Phone layout with six numbered areas: 1 action strip, 2 zoo construction area, 3 houses, 4 floating toolbar, 5 action area, 6 player bar.' loading='lazy'><figcaption>① Action strip: the elephant (🐘) moves here, and the zone it stops on decides your action. ② Zoo: light cells are the construction area and the hatched corner is the barn, which tiles must avoid. ③ Houses: each holds 1 animal for temporary storage. ④ Floating toolbar: appears next to the zone or tile you picked so you can move, rotate, flip and confirm. ⑤ Action area: shows only the decision for the current step. ⑥ Player bar: empty cells and animal totals, and a tap shows another player's zoo.</figcaption></figure>",
         },
       },
       {
@@ -273,7 +273,7 @@
     const maxRow = Math.max(...cells.map((cell) => cell[0]));
     const maxCol = Math.max(...cells.map((cell) => cell[1]));
     const on = new Set(cells.map((cell) => cell[0] + "," + cell[1]));
-    let html = '<span class="nyz-mini" style="--nyz-mini-cols:' + (maxCol + 1) + ";--nyz-mini-cell:" + sizePx + "px"
+    let html = '<span class="nyz-mini" style="--nyz-mini-cols:' + (maxCol + 1) + ";--nyz-mini-cell:var(--nyz-mini-base," + sizePx + "px)"
       + (color ? ";--nyz-mini-color:" + color : "") + '">';
     for (let row = 0; row <= maxRow; row += 1) {
       for (let col = 0; col <= maxCol; col += 1) {
@@ -521,9 +521,10 @@
     function renderStatus() {
       const box = byId("Status");
       const variant = view.variant === "fast" ? t("快速变体", "Fast variant") : t("标准局", "Standard");
+      const extra = t(" · 大象在分区 ", " · Elephant at zone ") + view.elephant + " · " + variant;
       box.innerHTML = "<span>" + escape(statusText()) + "</span><span>"
-        + escape(t("第 ", "Round ") + view.round + " · " + t("大象在分区 ", "Elephant at zone ") + view.elephant + " · " + variant)
-        + "</span>";
+        + escape(t("第 ", "Round ") + view.round + t(" 轮", ""))
+        + '<i class="nyz-status-extra">' + escape(extra) + "</i></span>";
     }
 
     function renderRecap() {
@@ -564,9 +565,33 @@
       }).join("");
     }
 
+    const MOBILE_STRIP_COLS = 9;
+    let mobileStripCache = null;
+    function mobileStripLayout() {
+      if (mobileStripCache) return mobileStripCache;
+      const zones = statics().zones.slice().sort((a, b) => a.zone - b.zone);
+      const rowCount = Math.ceil(zones.length / MOBILE_STRIP_COLS);
+      const map = {};
+      for (let row = 1; row <= rowCount; row += 1) {
+        const items = zones.slice((row - 1) * MOBILE_STRIP_COLS, row * MOBILE_STRIP_COLS);
+        const base = Math.floor(MOBILE_STRIP_COLS / items.length);
+        const extra = MOBILE_STRIP_COLS - base * items.length;
+        let cursor = 1;
+        items.forEach((zone, index) => {
+          const span = base + (index >= items.length - extra ? 1 : 0);
+          const col = row % 2 === 1 ? cursor : MOBILE_STRIP_COLS - cursor - span + 2;
+          map[zone.zone] = { row: row, col: col, colspan: span, side: row % 2 === 1 ? "left" : "right" };
+          cursor += span;
+        });
+      }
+      mobileStripCache = map;
+      return map;
+    }
+
     function renderStrip() {
       const strip = byId("Strip");
       const info = byId("StripInfo");
+      const mobile = mobileStripLayout();
       info.textContent = t("最多走 ", "Move up to ") + view.move_max + t(" 步", " spaces");
       const reach = {};
       (view.reach || []).forEach((item) => { reach[item.zone] = item; });
@@ -575,6 +600,7 @@
       const movePhase = view.phase === "move" && view.active === view.you && !busy;
       strip.innerHTML = statics().zones.map((zone) => {
         const step = reach[zone.zone];
+        const m = mobile[zone.zone];
         const classes = ["nyz-zone", zone.type === "animal" ? "is-animal" : "is-patch"];
         const stack = view.strip[String(zone.zone)] || { count: 0, top: null };
         let body = "";
@@ -603,13 +629,15 @@
         if (sel && sel.kind === "zone" && sel.zone === zone.zone) classes.push("is-chosen");
         const birth = births[zone.zone];
         if (birth) {
-          body += '<span class="nyz-birth side-' + birth.side + '" style="--nyz-birth:' + speciesColor(birth.animal) + '" ' + ATTR + '="birth_line" data-nyz-tip="'
+          classes.push("has-birth");
+          body += '<span class="nyz-birth side-' + birth.side + " m-side-" + m.side + '" style="--nyz-birth:' + speciesColor(birth.animal) + '" ' + ATTR + '="birth_line" data-nyz-tip="'
             + escape(t("繁殖线：", "Breeding line: ") + speciesName(birth.animal)) + '"><span class="nyz-birth-emoji">' + speciesEmoji(birth.animal) + "</span></span>";
         }
         if (view.elephant === zone.zone) {
           body += '<span class="nyz-elephant" ' + ATTR + '="elephant" data-nyz-tip="' + escape(t("大象在这里", "The elephant is here")) + '">🐘</span>';
         }
-        const style = "grid-column:" + zone.col + "/span " + zone.colspan + ";grid-row:" + zone.row + "/span " + zone.rowspan + ";";
+        const style = "--d-col:" + zone.col + ";--d-span:" + zone.colspan + ";--d-row:" + zone.row + ";--d-rowspan:" + zone.rowspan
+          + ";--m-col:" + m.col + ";--m-span:" + m.colspan + ";--m-row:" + m.row + ";";
         const clickable = !!(step && step.legal && movePhase);
         const common = 'class="' + classes.join(" ") + '" style="' + style + '" ' + ATTR + '="' + key + '" data-nyz-zone="' + zone.zone + '" data-nyz-tip="' + escape(tip) + '"';
         return (clickable ? '<button type="button" ' + common + ">" : "<div " + common + ">")

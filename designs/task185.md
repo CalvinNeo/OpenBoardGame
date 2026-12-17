@@ -571,3 +571,31 @@ git diff --cached --check
 - `python3 -c` 校验 JSON：总数 84，难度分布 26／31／27，id 与词名均无重复，无缺字段，20 个新 id 全部在列，`chiwen` 不在列。
 - `python3 -m unittest tests.test_nine_upper_game` 通过（14 项）。
 - `git diff --check` 通过。
+
+## 2026-12-17 瞎掰王（`nine_upper`）支持线下开黑：空白说法可提交
+
+### 需求与范围
+
+- 线下开黑时玩家可以不打字：当面把说法说出来，然后直接点 Lock Statement。
+- 不新增「线下模式」开关或配置，只放开空白提交。写了字照常显示；没写字的说法卡和结算卡显示占位「🗣️ Said aloud」。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `game/definitions.py` | `NINE_UPPER_ACTION_SCHEMA` 的 `submit_statement` 去掉 `statement` 的 `minLength: 1`，并把 `statement` 改为可选（保留 `maxLength: 280`） |
+| `game/nine_upper.py` | `submit_statement` 接受缺失或空白字符串，清洗成 `""` 后记录；超过 280 字仍报错，非字符串仍拒绝 |
+| `static/games/nine_upper.js` | 提交按钮不再因输入为空而禁用，点击时不再拦截空文本；已锁定状态改用 `statement_submitted` 判断（空白说法也能显示「已锁定 — 口头作答」）；说法卡与结算卡对空白文本显示占位；Help 与按钮 Explain 补充线下说明 |
+| `static/games/nine_upper.html` | 输入框下方加一行线下说明 |
+| `static/games/nine_upper.css` | 占位文本样式（`.is-spoken`） |
+| `static/games/nine_upper_help.js` | 英文规则补充线下说明 |
+| `static/game_assets.js`、`static/index.html` | 升级相关资源与清单版本号 |
+| `tests/test_nine_upper_game.py` | 新增空白提交用例与前端契约检查；schema 用例补充空白动作 |
+
+### 检查
+
+- `python3 -m unittest tests.test_nine_upper_game tests.test_top_ten`：37 项通过。
+- `node --check static/games/nine_upper.js`、`node scripts/smoke_load.cjs nine_upper`：通过。
+- `python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract`：通过（跳过的 4 项属于其他游戏的默认属性用例，与本次改动无关）。
+- 浏览器验收（headless Chrome + 本地服务，1 名真人 + 2 个机器人）：空白说法被接受，锁定提示、说法卡、结算卡都显示占位；320 / 390 / 1024 / 1440 四档宽度无横向溢出、无元素越界、无重叠；无页面报错。
+- `git diff --check`：通过。

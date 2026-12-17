@@ -144,6 +144,38 @@ function updateAzulSintraConfigRow() {
   }
 }
 
+let onitamaConfigRoomId = null;
+
+// Onitama loads its script only after the game starts, so the lobby reads the
+// static config box in index.html from shared code.
+window.getOnitamaConfig = function () {
+  const difficulty = document.getElementById("onitamaDifficulty");
+  const repetition = document.getElementById("onitamaRepetitionDraw");
+  return {
+    ai_difficulty: difficulty ? difficulty.value : "normal",
+    repetition_draw: !repetition || repetition.value !== "continue",
+  };
+};
+
+window.updateOnitamaConfigRow = function () {
+  const box = document.getElementById("onitamaConfigBox");
+  if (!box) return;
+  const showRow = Boolean(currentRoomState) && currentGameType === "onitama" && currentRoomState.status === "lobby";
+  box.classList.toggle("hidden", !showRow);
+  box.setAttribute("aria-hidden", (!showRow).toString());
+  if (!showRow) {
+    onitamaConfigRoomId = null;
+    return;
+  }
+  if (onitamaConfigRoomId === currentRoomState.room_id) return;
+  onitamaConfigRoomId = currentRoomState.room_id;
+  const config = currentRoomState.game_config || {};
+  const difficulty = document.getElementById("onitamaDifficulty");
+  const repetition = document.getElementById("onitamaRepetitionDraw");
+  if (difficulty && ["easy", "normal", "hard"].includes(config.ai_difficulty)) difficulty.value = config.ai_difficulty;
+  if (repetition) repetition.value = config.repetition_draw === false ? "continue" : "draw";
+};
+
 function getWordSyncMode() {
   return wordSyncModeSelect && wordSyncModeSelect.value === "free_for_all" ? "free_for_all" : "team";
 }
@@ -319,6 +351,10 @@ function renderGameState(data) {
   }
   if (gameType === "war_chest") {
     if (typeof window.renderWarChestGameState === "function") window.renderWarChestGameState(data);
+    return;
+  }
+  if (gameType === "onitama") {
+    if (typeof window.renderOnitamaGameState === "function") window.renderOnitamaGameState(data);
     return;
   }
   if (gameType === "evergreen") {
@@ -935,6 +971,10 @@ function renderGameState(data) {
   }
   if (gameType === "azul_sintra") {
     if (typeof window.renderAzulSintraGameState === "function") window.renderAzulSintraGameState(data);
+    return;
+  }
+  if (gameType === "azul_summer_pavilion") {
+    if (typeof window.renderAzulPavilionGameState === "function") window.renderAzulPavilionGameState(data);
     return;
   }
   if (gameType === "sagrada") {

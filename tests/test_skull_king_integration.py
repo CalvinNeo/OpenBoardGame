@@ -1,6 +1,8 @@
 import asyncio
 import copy
+import re
 import unittest
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, patch
 
@@ -169,3 +171,41 @@ class SkullKingIntegrationTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(app, "_load_latest_save", return_value={"game_type": "cabo"}):
             self.assertIsNone(app._restore_skull_king_for_reconnect("safe", "id", "token"))
         self.assertEqual(app.ROOMS, {})
+
+
+class SkullKingHelpContractTests(unittest.TestCase):
+    """Static checks for the beginner-facing Help and Hint surface."""
+
+    ROOT = Path(__file__).resolve().parents[1]
+
+    def _help_block(self):
+        script = (self.ROOT / "static/games/skull_king.js").read_text(encoding="utf-8")
+        return script[script.index("const SKULL_KING_HELP_CONFIG"):script.index("const SKULL_KING_EXPLAIN")]
+
+    def test_hint_button_uses_lightbulb_and_sits_left_of_help(self):
+        markup = (self.ROOT / "static/games/skull_king.html").read_text(encoding="utf-8")
+        hint = markup.index('id="skullKingHintBtn"')
+        help_ = markup.index('id="skullKingHelpBtn"')
+        self.assertLess(hint, help_)
+        self.assertIn(">💡 Hint<", markup[hint:help_])
+
+    def test_help_embeds_existing_annotated_screenshots_with_legends(self):
+        block = self._help_block()
+        images = re.findall(r"/static/assets/skull_king/[\w-]+\.png\?v=\d+", block)
+        self.assertEqual(len(images), 10)
+        self.assertEqual(len(set(images)), 5)
+        for url in sorted(set(images)):
+            self.assertTrue((self.ROOT / url.split("?", 1)[0].lstrip("/")).is_file(), url)
+        self.assertEqual(block.count("sk-help-legend"), 10)
+        self.assertGreaterEqual(block.count("sk-help-table"), 6)
+
+    def test_help_starts_with_quickstart_and_does_not_explain_the_hint_button(self):
+        block = self._help_block()
+        self.assertIn("id: 'quickstart'", block)
+        self.assertLess(block.index("id: 'quickstart'"), block.index("id: 'cards'"))
+        self.assertNotIn("Hint", block)
+
+    def test_help_figure_styles_and_hint_step_live_in_the_game_stylesheet(self):
+        css = (self.ROOT / "static/games/skull_king.css").read_text(encoding="utf-8")
+        for selector in (".sk-help-figure", ".sk-help-legend", ".sk-help-table", ".skull-king-hint-step"):
+            self.assertIn(selector, css)

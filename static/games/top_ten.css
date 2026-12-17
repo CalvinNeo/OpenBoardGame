@@ -118,6 +118,7 @@ button.tt-card[aria-pressed="true"] { border-color: var(--tt-accent); background
 .tt-reveal-pos { font-weight: 700; color: var(--tt-muted); text-align: center; }
 .tt-reveal-main { min-width: 0; display: grid; gap: 1px; }
 .tt-reveal-answer { overflow-wrap: anywhere; }
+.tt-card-answer.is-spoken, .tt-reveal-answer.is-spoken, .tt-slot-answer.is-spoken { color: var(--tt-muted); font-style: italic; }
 .tt-reveal-num { min-width: 30px; text-align: center; font-size: 18px; font-weight: 800; }
 .tt-reveal-num.is-hidden { font-size: 12px; font-weight: 600; color: var(--tt-muted); }
 .tt-rounds { width: 100%; border-collapse: collapse; font-size: 12px; }

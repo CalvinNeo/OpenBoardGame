@@ -1700,6 +1700,7 @@ const GAME_WEIGHT = {
   ark_nova: 3.80,
   azul: 1.78,
   azul_sintra: 2.01,
+  azul_summer_pavilion: 2.08,
   sagrada: 1.92,
   dice_throne: 1.97,
   blokus: 1.73,
@@ -1836,6 +1837,8 @@ const GAME_WEIGHT = {
   new_york_zoo: 1.96,
   // BGG boardgame/418059 (SETI: Search for Extraterrestrial Intelligence, Tomáš Holek / CGE 2024), averageweight 3.8461（2026-12-16 经 scripts/bgg_weight_scrape.py 读取）。
   seti: 3.85,
+  // BGG boardgame/160477 (Onitama, Shimpei Sato / Arcane Wonders 2014), averageweight 1.6615（2026-12-17 经 api.geekdo.com dynamicinfo 读取）。
+  onitama: 1.66,
 };
 
 function getGameWeight(gameId) {
@@ -3625,6 +3628,7 @@ function resetRoomState() {
     updateSubtextConfigRow();
   }
   if (typeof updateWarChestConfigRow === "function") updateWarChestConfigRow();
+  if (typeof window.updateOnitamaConfigRow === "function") window.updateOnitamaConfigRow();
   if (typeof updateEvergreenConfigUI === "function") updateEvergreenConfigUI();
   updateAutoSaveRow();
   updateReopenButton();

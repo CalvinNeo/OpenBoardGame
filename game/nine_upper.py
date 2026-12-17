@@ -473,11 +473,14 @@ class NineUpperGame:
 
         if action_type == "submit_statement":
             raw_statement = action.get("statement")
-            if not isinstance(raw_statement, str):
-                return [], "statement required"
-            statement = _clean_text(raw_statement)
-            if not statement:
-                return [], "statement required"
+            if raw_statement is None:
+                statement = ""
+            elif isinstance(raw_statement, str):
+                statement = _clean_text(raw_statement)
+            else:
+                return [], "statement must be text"
+            # Blank statements are allowed so tables playing in person can say the
+            # explanation aloud and only use the app to mark themselves ready.
             if len(statement) > MAX_STATEMENT_LENGTH:
                 return [], f"statement may contain at most {MAX_STATEMENT_LENGTH} characters"
             state.setdefault("statements", {})[player_id] = statement

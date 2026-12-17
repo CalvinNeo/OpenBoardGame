@@ -113,6 +113,11 @@ from game.azul_sintra import (
     ACTION_SCHEMA as AZUL_SINTRA_ACTION_SCHEMA,
     CONFIG_SCHEMA as AZUL_SINTRA_CONFIG_SCHEMA,
 )
+from game.azul_summer_pavilion import (
+    AzulSummerPavilionGame,
+    ACTION_SCHEMA as AZUL_SUMMER_PAVILION_ACTION_SCHEMA,
+    CONFIG_SCHEMA as AZUL_SUMMER_PAVILION_CONFIG_SCHEMA,
+)
 from game.sagrada import SagradaGame, ACTION_SCHEMA as SAGRADA_ACTION_SCHEMA, CONFIG_SCHEMA as SAGRADA_CONFIG_SCHEMA
 from game.bohnanza_dice import BohnanzaDiceGame
 from game.bomb_busters import BombBustersGame
@@ -3733,9 +3738,9 @@ NINE_UPPER_ACTION_SCHEMA = {
             "type": "object",
             "properties": {
                 "type": {"const": "submit_statement"},
-                "statement": {"type": "string", "minLength": 1, "maxLength": 280},
+                "statement": {"type": "string", "maxLength": 280},
             },
-            "required": ["type", "statement"],
+            "required": ["type"],
             "additionalProperties": False,
         },
         {
@@ -6238,6 +6243,22 @@ register_game(
 
 register_game(
     GameDefinition(
+        game_id=AzulSummerPavilionGame.game_id,
+        name="Azul: Summer Pavilion",
+        name_zh="花砖物语：夏日行宫",
+        min_players=AzulSummerPavilionGame.min_players,
+        max_players=AzulSummerPavilionGame.max_players,
+        turn_mode="turn",
+        action_schema=AZUL_SUMMER_PAVILION_ACTION_SCHEMA,
+        config_schema=AZUL_SUMMER_PAVILION_CONFIG_SCHEMA,
+        module=AzulSummerPavilionGame,
+        serialize=AzulSummerPavilionGame.serialize,
+        deserialize=AzulSummerPavilionGame.deserialize,
+    )
+)
+
+register_game(
+    GameDefinition(
         game_id=SagradaGame.game_id,
         name="Sagrada",
         name_zh="圣家族大教堂",
@@ -7173,4 +7194,13 @@ register_game(GameDefinition(
     min_players=SetiGame.min_players, max_players=SetiGame.max_players, turn_mode="turn",
     action_schema=SETI_ACTION_SCHEMA, config_schema=SETI_CONFIG_SCHEMA,
     module=SetiGame, serialize=SetiGame.serialize, deserialize=SetiGame.deserialize,
+))
+
+from game.onitama import OnitamaGame, ACTION_SCHEMA as ONITAMA_ACTION_SCHEMA, CONFIG_SCHEMA as ONITAMA_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=OnitamaGame.game_id, name="Onitama", name_zh="形意棋",
+    min_players=OnitamaGame.min_players, max_players=OnitamaGame.max_players, turn_mode="turn",
+    action_schema=ONITAMA_ACTION_SCHEMA, config_schema=ONITAMA_CONFIG_SCHEMA,
+    module=OnitamaGame, serialize=OnitamaGame.serialize, deserialize=OnitamaGame.deserialize,
 ))

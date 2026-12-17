@@ -8,6 +8,8 @@ from game.memories import build_html_document, esc, format_bool, format_timestam
 
 DEFAULT_CONFIG: Dict = {"guess_time_limit_sec": 0}
 GUESS_TIME_LIMIT_OPTIONS = {0, 60, 120}
+# 最多 6 名玩家，每人需要一个互不重复的隐藏字
+MIN_HIDDEN_PER_CARD = 6
 
 _CARD_CACHE: Optional[List[Dict]] = None
 
@@ -97,7 +99,7 @@ def _load_cards() -> List[Dict]:
             if not cleaned or cleaned == base or cleaned in hidden:
                 continue
             hidden.append(cleaned)
-        if len(hidden) < 3:
+        if len(hidden) < MIN_HIDDEN_PER_CARD:
             continue
         bot_hints_raw = entry.get("bot_hints")
         bot_hints: Dict[str, List[str]] = {}
@@ -122,30 +124,62 @@ def _load_cards() -> List[Dict]:
     return list(_CARD_CACHE)
 
 
-def _build_card_bag(cards: List[Dict]) -> List[Dict]:
-    bag: List[Dict] = []
-    for card in cards:
-        bag.append(
-            {
-                "base": card["base"],
-                "hidden": list(card.get("hidden") or []),
-                "bot_hints": dict(card.get("bot_hints") or {}),
-            }
-        )
+def _safe_int(value: object, default: int = 0) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _deck_for_state(state: Dict) -> List[Dict]:
+    """旧存档在 state["cards"] 里带着整副牌；新状态只保存洗牌袋索引。"""
+    cards = state.get("cards")
+    if isinstance(cards, list) and cards:
+        return cards
+    return _load_cards()
+
+
+def _copy_card(card: Dict) -> Dict:
+    bot_hints = card.get("bot_hints")
+    return {
+        "base": card.get("base"),
+        "hidden": list(card.get("hidden") or []),
+        "bot_hints": {word: list(hints) for word, hints in bot_hints.items()}
+        if isinstance(bot_hints, dict)
+        else {},
+    }
+
+
+def _build_card_bag(card_count: int) -> List[int]:
+    """洗牌袋只存牌的索引：题库扩容后存档不会随牌堆成倍变大。"""
+    bag = list(range(card_count))
     random.shuffle(bag)
     return bag
 
 
 def _draw_card(state: Dict) -> Dict:
-    bag = state.get("card_bag") or []
-    index = int(state.get("card_index", 0))
-    if index >= len(bag):
-        bag = _build_card_bag(state["cards"])
+    bag = state.get("card_bag")
+    if not isinstance(bag, list):
+        bag = []
+    index = _safe_int(state.get("card_index", 0))
+    if index < 0 or index >= len(bag):
+        bag = _build_card_bag(len(_deck_for_state(state)))
         index = 0
-    card = bag[index]
+    entry = bag[index]
     state["card_bag"] = bag
     state["card_index"] = index + 1
-    return card
+    if isinstance(entry, dict):
+        # 旧存档：洗牌袋里直接存着牌面
+        return entry
+    cards = _deck_for_state(state)
+    if isinstance(entry, int) and 0 <= entry < len(cards):
+        return _copy_card(cards[entry])
+    # 洗牌袋索引与当前牌堆对不上（题库被替换）：重建后再抽
+    if not cards:
+        raise ValueError("word decode cards empty")
+    state["card_bag"] = _build_card_bag(len(cards))
+    state["card_index"] = 0
+    return _draw_card(state)
 
 
 def _turn_order(players: List[Dict]) -> List[str]:
@@ -298,6 +332,22 @@ def _bot_hints_for(card: Dict, hidden_word: str) -> List[str]:
     return [hidden_word, hidden_word]
 
 
+def _bot_hidden_picks(candidates: List[str], count: int) -> List[str]:
+    """给每个目标抽一个猜测：尽量互不重复（同一回合里隐藏字不会重复）。"""
+    if count <= 0:
+        return []
+    if not candidates:
+        return ["" for _ in range(count)]
+    if len(candidates) >= count:
+        return random.sample(candidates, count)
+    picks: List[str] = []
+    while len(picks) < count:
+        batch = list(candidates)
+        random.shuffle(batch)
+        picks.extend(batch[: count - len(picks)])
+    return picks
+
+
 def _player_label(player_meta: Dict, player_id: str) -> str:
     meta = player_meta.get(player_id, {})
     return meta.get("name") or player_id or "-"
@@ -312,7 +362,6 @@ class WordDecodeGame:
     def init_game(config: Optional[Dict], players: List[Dict]) -> Dict:
         order = _turn_order(players)
         player_meta = {p["player_id"]: p for p in players}
-        cards = _load_cards()
         players_state = {pid: {"score": 0} for pid in order}
 
         merged_config = _merge_config(config)
@@ -322,7 +371,6 @@ class WordDecodeGame:
             "turn_order": order,
             "round": 1,
             "phase": "hint",
-            "cards": cards,
             "card_bag": [],
             "card_index": 0,
             "current_card": None,
@@ -552,13 +600,14 @@ class WordDecodeGame:
             order = state.get("turn_order", [])
             targets = [pid for pid in order if pid != bot_id]
             hidden_pool = list(state.get("current_card", {}).get("hidden") or [])
-            if not hidden_pool:
-                hidden_pool = [""]
-            guesses = []
-            for target_id in targets:
-                guess = random.choice(hidden_pool)
-                guesses.append({"target_player_id": target_id, "guess": guess})
-            base_pool = [card.get("base") for card in state.get("cards", []) if card.get("base")]
+            own_hidden = state.get("assignments", {}).get(bot_id)
+            candidates = [word for word in hidden_pool if word != own_hidden] or hidden_pool
+            picks = _bot_hidden_picks(candidates, len(targets))
+            guesses = [
+                {"target_player_id": target_id, "guess": picks[idx]}
+                for idx, target_id in enumerate(targets)
+            ]
+            base_pool = [card.get("base") for card in _deck_for_state(state) if card.get("base")]
             if not base_pool:
                 base_pool = [""]
             base_guess = random.choice(base_pool)

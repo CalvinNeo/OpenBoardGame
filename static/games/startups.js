@@ -475,15 +475,29 @@
     text("Status", "Waiting to start"); text("Round", "Round —"); text("Deck", "🂠 —"); text("Capital", "💰 —");
     text("MarketHint", "The market starts empty."); text("HandHint", "Your shares will appear here.");
   }
+  const DEFAULT_BOT_STRATEGY = "expert";
+  function botStrategy() { return byId("BotStrategy").value === "classic" ? "classic" : DEFAULT_BOT_STRATEGY; }
+  function syncBotStrategyHint() {
+    text("BotStrategyHint", botStrategy() === "classic"
+      ? "Classic: the original greedy AI. All bots."
+      : "Expert: counts visible shares and estimates hidden hands. All bots.");
+  }
   function syncConfig(state) {
     const visible = state?.game_type === "startups" && state.status === "lobby";
     configBox.classList.toggle("hidden", !visible); configBox.setAttribute("aria-hidden", String(!visible));
     if (state?.game_type !== "startups") return;
     const signature = JSON.stringify([state.room_id, state.game_config]);
-    if (signature !== configSignature) { byId("Rounds").value = String(state.game_config?.rounds || 1); configSignature = signature; }
+    if (signature !== configSignature) {
+      byId("Rounds").value = String(state.game_config?.rounds || 1);
+      byId("BotStrategy").value = state.game_config?.bot_strategy === "classic" ? "classic" : DEFAULT_BOT_STRATEGY;
+      configSignature = signature;
+    }
+    syncBotStrategyHint();
     if (visible && view) clearState();
   }
-  window.getStartupsConfig = () => view && currentRoomState?.status !== "lobby" ? {...view.config} : {rounds: Number(byId("Rounds").value)};
+  window.getStartupsConfig = () => view && currentRoomState?.status !== "lobby"
+    ? {...view.config}
+    : {rounds: Number(byId("Rounds").value), bot_strategy: botStrategy()};
   window.renderStartupsGameState = data => {
     if (data?.view?.game_id !== "startups" || currentGameType !== "startups") return;
     if (data.room_id && currentRoomState?.room_id !== data.room_id) return;
@@ -500,6 +514,7 @@
     else if (typeof currentRoomState !== "undefined") syncConfig(currentRoomState);
   };
   function sync() {
+    byId("BotStrategy").addEventListener("change", syncBotStrategyHint);
     socket.on("room:state", syncConfig);
     socket.on("system:error", () => { pending = false; clearTimeout(pendingTimer); render(); });
     socket.on("disconnect", () => { pending = false; clearTimeout(pendingTimer); hideTip(); render(); });

@@ -112,6 +112,9 @@
 .hm-hint-list h4 { margin: 0 0 4px; font-size: 14px; }
 .hm-hint-list p { margin: 0; color: #4a4036; }
 .hm-hint-caveat { margin: 10px 0 0; font-size: 12px; color: var(--hm-muted); }
+/* Help tables need breathing room between the narrow numeric columns. */
+.obg-help-dialog[data-obg-help-game="hanamikoji"] .obg-help-body th,
+.obg-help-dialog[data-obg-help-game="hanamikoji"] .obg-help-body td { padding: 4px 8px; text-align: left; }
 body.hm-needs-action #roomControlsPanel.collapsed, body.hm-needs-action.room-controls-drawer-closed #roomControlsPanel { border-color: #c8553d; box-shadow: 0 0 0 2px #c8553d55; }
 @media (min-width: 900px) {
   .hm-geisha { min-height: 132px; padding: 22px 4px 12px; }

@@ -8,7 +8,7 @@ const { build, multiset, pairSplits } = require("../static/games/hanamikoji_hint
 const GEISHAS = [
   { id: "flute", charm: 2, color: "#7b5ea7", en: "Flute", zh: "笛" },
   { id: "fan", charm: 2, color: "#c8453c", en: "Fan", zh: "扇子" },
-  { id: "scroll", charm: 2, color: "#b8860b", en: "Scroll", zh: "画轴" },
+  { id: "scroll", charm: 2, color: "#b8860b", en: "Scroll", zh: "卷轴" },
   { id: "strings", charm: 3, color: "#d9772b", en: "Strings", zh: "琴" },
   { id: "umbrella", charm: 3, color: "#3b74b8", en: "Umbrella", zh: "伞" },
   { id: "tea", charm: 4, color: "#4f8a5b", en: "Tea", zh: "茶碗" },
@@ -79,7 +79,7 @@ check("a missing view asks the player to ready up", () => {
 check("spectators get no actions", () => {
   const view = makeView({ you: "spectator", legal_actions: [], available_actions: [] });
   const advice = build(view, {}, "en");
-  assert.match(advice.summary, /Spectating/);
+  assert.match(advice.summary, /spectating/i);
 });
 
 check("my turn ranks at most three playable actions", () => {
@@ -106,9 +106,17 @@ check("the best move secures the 5-charm geisha with a flower card", () => {
   const advice = build(makeView(), {}, "en");
   const top = advice.items[0];
   assert.ok(top.action.cards.includes("c1") || top.action.cards.includes("c2"), JSON.stringify(top.action));
-  assert.match(top.reason, /Flowers/);
-  assert.match(top.reason, /You hold 1 geisha and 5 charm/);
+  assert.match(top.reason, /Flowers becomes 1 for you and 0 for Bot/);
+  assert.match(top.reason, /You win the favor of Flowers \(5 charm\)/);
   assert.ok(new Set(advice.items.map((item) => item.action.action)).size >= 2, "the list compares different actions");
+});
+
+check("the hint uses the official Chinese action names", () => {
+  const advice = build(makeView(), {}, "zh");
+  const text = advice.summary + advice.items.map((item) => item.title + item.reason).join(" ");
+  assert.ok(/密约|取舍|赠予|竞争/.test(text), text);
+  assert.ok(!/密谈|交易|赠礼/.test(text), text);
+  assert.ok(advice.items.every((item) => item.reason.length <= 120), "reasons stay short");
 });
 
 check("the ranking is identical in both languages", () => {
@@ -175,7 +183,7 @@ check("round end and final review ask for the right confirmation", () => {
 check("game over points at Play Again", () => {
   const advice = build(makeView({ phase: "game_over", game_over: true, legal_actions: [], available_actions: [], winner: "b" }), {}, "en");
   assert.match(advice.items[0].title, /Play Again/);
-  assert.match(advice.items[0].reason, /Bot won/);
+  assert.match(advice.summary, /Bot won/);
 });
 
 check("an in-flight action asks the player to wait", () => {

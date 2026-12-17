@@ -1,5 +1,6 @@
 import json
 import unittest
+from pathlib import Path
 
 from jsonschema import Draft7Validator
 
@@ -208,7 +209,7 @@ class TopTenRoundTests(unittest.TestCase):
         rnd = state["current_round"]
         answerers = rnd["answerers"]
 
-        for bad in ("", "   ", "7", "x" * (ANSWER_LIMIT + 1)):
+        for bad in ("7", "x" * (ANSWER_LIMIT + 1)):
             _, error = Game.apply_action(state, answerers[0], {"type": "submit_answer", "step": state["step"], "answer": bad})
             self.assertTrue(error)
         _, error = Game.apply_action(state, "spectator", {"type": "submit_answer", "step": state["step"], "answer": "hi"})
@@ -233,6 +234,36 @@ class TopTenRoundTests(unittest.TestCase):
             if player["player_id"] != answerers[0]:
                 self.assertIsNone(player["number"])
         self.assertEqual(set(view["legal_actions"]), {"preview_order", "submit_order"} if answerers[0] == rnd["captain_id"] else set())
+
+    def test_blank_answers_are_accepted_for_in_person_play(self):
+        state = setup(4)
+        pick(state)
+        rnd = state["current_round"]
+        answerers = rnd["answerers"]
+        # A missing answer, an empty string and whitespace all mean "said aloud".
+        blanks = ({}, {"answer": ""}, {"answer": "   "})
+
+        for index, pid in enumerate(answerers):
+            fields = blanks[index] if index < len(blanks) else {"answer": f"idea {pid}"}
+            act(state, pid, "submit_answer", **fields)
+
+        self.assertEqual(state["stage"], "ordering")
+        blank_ids = answerers[: len(blanks)]
+        for pid in blank_ids:
+            self.assertEqual(rnd["answers"][pid], "")
+        view = Game.get_public_view(state, answerers[-1])
+        answers = {player["player_id"]: player["answer"] for player in view["players"] if player["is_answerer"]}
+        for pid in blank_ids:
+            self.assertEqual(answers[pid], "")
+
+        order_by_number(state)
+        result = state["round_results"][-1]
+        revealed = {entry["player_id"]: entry for entry in result["reveal"]}
+        for pid in blank_ids:
+            if pid in revealed:
+                self.assertEqual(revealed[pid]["answer"], "")
+        if rnd["captain_id"] in blank_ids:
+            self.assertEqual(result["captain_answer"], "")
 
     def test_preview_order_is_public_and_keeps_the_step(self):
         state = setup(4)
@@ -447,6 +478,14 @@ class TopTenBotTests(unittest.TestCase):
             self.assertNotIn(action["answer"], used)
             used.add(action["answer"])
             act(state, pid, "submit_answer", answer=action["answer"])
+
+
+class TopTenFrontendContractTests(unittest.TestCase):
+    def test_blank_answer_is_not_blocked_in_the_browser(self):
+        script = (Path(__file__).resolve().parents[1] / "static" / "games" / "top_ten.js").read_text(encoding="utf-8")
+        self.assertNotIn('flash("Write an answer first.")', script)
+        self.assertIn("said aloud", script)
+        self.assertIn("ownCaptain.is_answerer", script)
 
 
 if __name__ == "__main__":

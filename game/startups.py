@@ -15,11 +15,16 @@ COMPANIES = (
     {"id": "elephant", "name": "Elephant Mars Travel", "emoji": "🐘", "supply": 10},
 )
 COMPANY_IDS = tuple(company["id"] for company in COMPANIES)
+BOT_STRATEGY_CLASSIC = "classic"
+BOT_STRATEGY_EXPERT = "expert"
+BOT_STRATEGIES = (BOT_STRATEGY_CLASSIC, BOT_STRATEGY_EXPERT)
+DEFAULT_BOT_STRATEGY = BOT_STRATEGY_EXPERT
 CONFIG_SCHEMA = {
     "type": "object",
     "properties": {
         "rounds": {"type": "integer", "enum": [1, 4], "default": 1},
         "seed": {"oneOf": [{"type": "integer"}, {"type": "string", "minLength": 1, "maxLength": 80}]},
+        "bot_strategy": {"type": "string", "enum": list(BOT_STRATEGIES), "default": DEFAULT_BOT_STRATEGY},
     },
     "additionalProperties": False,
 }
@@ -46,15 +51,18 @@ def build_deck() -> List[Dict]:
 
 def _config(config: Optional[Dict]) -> Dict:
     config = {} if config is None else config
-    if not isinstance(config, dict) or set(config) - {"rounds", "seed"}:
+    if not isinstance(config, dict) or set(config) - {"rounds", "seed", "bot_strategy"}:
         raise ValueError("invalid Startups configuration")
     rounds = config.get("rounds", 1)
     if type(rounds) is not int or rounds not in (1, 4):
         raise ValueError("rounds must be 1 or 4")
+    strategy = config.get("bot_strategy", DEFAULT_BOT_STRATEGY)
+    if strategy not in BOT_STRATEGIES:
+        raise ValueError("bot_strategy must be classic or expert")
     if "seed" in config and not (type(config["seed"]) is int or
                                 (isinstance(config["seed"], str) and 1 <= len(config["seed"]) <= 80)):
         raise ValueError("invalid seed")
-    return {"rounds": rounds, **config}
+    return {"rounds": rounds, "bot_strategy": strategy, **config}
 
 
 def share_counts(cards: List[Dict]) -> Dict[str, int]:
@@ -300,7 +308,8 @@ class StartupsGame:
         return copy.deepcopy({
             "game_id": StartupsGame.game_id, "you": viewer_id, "companies": COMPANIES,
             "game_token": state["game_token"], "revision": state["revision"],
-            "config": {"rounds": state["config"]["rounds"]},
+            "config": {"rounds": state["config"]["rounds"],
+                       "bot_strategy": state["config"].get("bot_strategy", DEFAULT_BOT_STRATEGY)},
             **{key: state[key] for key in ("phase", "round_number", "turn_number", "current_turn",
                 "start_player", "market", "anti_monopoly", "taken_company", "round_summary",
                 "score_history", "ready", "winner_ids", "final_ranking", "game_over", "history")},
@@ -317,7 +326,10 @@ class StartupsGame:
 
     @staticmethod
     def bot_move(state: Dict, bot_id: str) -> Optional[Dict]:
-        from game.startups_ai import choose_action
+        if state.get("config", {}).get("bot_strategy", DEFAULT_BOT_STRATEGY) == BOT_STRATEGY_EXPERT:
+            from game.startups_ai_expert import choose_action
+        else:
+            from game.startups_ai import choose_action
 
         action = choose_action(StartupsGame.get_public_view(state, bot_id))
         return {**action, "delay_ms": 500} if action else None

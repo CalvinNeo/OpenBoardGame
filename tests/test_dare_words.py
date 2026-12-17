@@ -1,12 +1,16 @@
 import copy
+import random
 import unittest
 from collections import Counter
 from unittest.mock import patch
 
 from game.dare_words import (
+    BLOCKED_CHARACTERS,
     BOT_PATTERNS,
     BOT_PHRASES,
     BOT_PHRASES_LONG,
+    COMMON_CHARACTERS,
+    COMMON_CHARACTER_EXTRA_COPIES,
     DECK_CHARACTERS,
     DECK_SIZES,
     EXTRA_DECK_CHARACTERS,
@@ -21,6 +25,11 @@ from game.dare_words import (
 def players(count=3):
     return [{"player_id": f"p{index}", "name": f"Player {index + 1}", "seat": index}
             for index in range(count)]
+
+
+# setUp patches random.shuffle through the shared module object, so tests that
+# need a real shuffle must restore the function captured at import time.
+REAL_SHUFFLE = random.shuffle
 
 
 def action(state, kind, **fields):
@@ -130,14 +139,54 @@ class DareWordsTests(unittest.TestCase):
                           and all(len(slot) > 1 or short_counts[slot] >= 1 for slot in pattern)]
                 self.assertTrue(usable)
 
-    def test_expansion_adds_exactly_200_distinct_single_characters(self):
-        self.assertEqual(len(EXTRA_DECK_CHARACTERS), 200)
-        self.assertEqual(len(set(EXTRA_DECK_CHARACTERS)), 200)
+    def test_expansion_pool_drops_the_blocked_characters(self):
+        self.assertEqual(len(BLOCKED_CHARACTERS), 20)
+        self.assertEqual(len(set(BLOCKED_CHARACTERS)), 20)
+        for character in ("葡", "萄", "橙"):
+            self.assertIn(character, BLOCKED_CHARACTERS)
+        self.assertEqual(len(EXTRA_DECK_CHARACTERS), 180)
+        self.assertEqual(len(set(EXTRA_DECK_CHARACTERS)), 180)
         self.assertTrue(set(EXTRA_DECK_CHARACTERS).isdisjoint(DECK_CHARACTERS))
+        for pool in (DECK_CHARACTERS, SHORT_DECK_CHARACTERS, EXTRA_DECK_CHARACTERS, COMMON_CHARACTERS):
+            self.assertTrue(set(pool).isdisjoint(BLOCKED_CHARACTERS))
         for character in EXTRA_DECK_CHARACTERS:
             with self.subTest(character=character):
                 self.assertEqual(len(character), 1)
                 self.assertTrue("\u4e00" <= character <= "\u9fff")
+
+    def test_common_characters_come_from_the_dealt_pool(self):
+        pool = set(DECK_CHARACTERS) | set(EXTRA_DECK_CHARACTERS)
+        self.assertEqual(len(COMMON_CHARACTERS), len(set(COMMON_CHARACTERS)))
+        self.assertTrue(set(COMMON_CHARACTERS) <= pool)
+        self.assertGreaterEqual(COMMON_CHARACTER_EXTRA_COPIES, 2)
+
+    def test_blocked_characters_never_reach_a_deck(self):
+        blocked = set(BLOCKED_CHARACTERS)
+        with patch("game.dare_words.random.shuffle", new=REAL_SHUFFLE):
+            random.seed(20261217)
+            for deck_size in DECK_SIZES:
+                with self.subTest(deck_size=deck_size):
+                    decks = [build_deck(deck_size) for _ in range(200)]
+                    self.assertTrue(all(blocked.isdisjoint(deck) for deck in decks))
+
+    def test_common_characters_draw_more_often_than_the_rest(self):
+        # The fill pool repeats every common character, so over many decks a
+        # common character is dealt several times as often as any other one.
+        with patch("game.dare_words.random.shuffle", new=REAL_SHUFFLE):
+            random.seed(20261217)
+            decks = 400
+            for deck_size in DECK_SIZES:
+                with self.subTest(deck_size=deck_size):
+                    source = SHORT_DECK_CHARACTERS if deck_size == "short" else DECK_CHARACTERS
+                    source_counts = Counter(source)
+                    guaranteed = {character for character, count in source_counts.items() if count > 1}
+                    pool = set(source) | set(EXTRA_DECK_CHARACTERS)
+                    common = set(COMMON_CHARACTERS) & pool - guaranteed
+                    others = pool - guaranteed - set(COMMON_CHARACTERS)
+                    dealt = Counter(character for _ in range(decks) for character in build_deck(deck_size))
+                    common_average = sum(dealt[character] for character in common) / (decks * len(common))
+                    other_average = sum(dealt[character] for character in others) / (decks * len(others))
+                    self.assertGreater(common_average, 2.5 * other_average)
 
     def test_both_deck_sizes_draw_from_the_expanded_pool(self):
         for deck_size in DECK_SIZES:
@@ -148,7 +197,12 @@ class DareWordsTests(unittest.TestCase):
                 counts = Counter(deck)
                 source_counts = Counter(source)
                 self.assertEqual(len(deck), DECK_SIZES[deck_size])
-                self.assertFalse(counts - Counter(source + EXTRA_DECK_CHARACTERS))
+                allowed = Counter(source + EXTRA_DECK_CHARACTERS)
+                for character in COMMON_CHARACTERS:
+                    if character in allowed:
+                        allowed[character] += COMMON_CHARACTER_EXTRA_COPIES
+                self.assertFalse(counts - allowed)
+                self.assertTrue(counts.keys() <= set(source) | set(EXTRA_DECK_CHARACTERS))
                 for character, count in source_counts.items():
                     if count > 1:
                         self.assertEqual(counts[character], count)
@@ -579,6 +633,19 @@ class DareWordsTests(unittest.TestCase):
                 payload["deck"][0] = EXTRA_DECK_CHARACTERS[0]
                 with self.assertRaises(ValueError):
                     Game.deserialize(payload)
+
+    def test_saves_carrying_removed_characters_still_load(self):
+        # A deck built before the blocked characters were dropped must keep
+        # loading, while a character that never belonged to the pool is refused.
+        payload = Game.serialize(self.state)
+        index = next(i for i, character in enumerate(payload["deck"]) if character == "太")
+        for key in ("initial_deck", "deck"):
+            payload[key][index] = BLOCKED_CHARACTERS[0]
+        self.assertEqual(Game.deserialize(payload), payload)
+        for key in ("initial_deck", "deck"):
+            payload[key][index] = "龘"
+        with self.assertRaises(ValueError):
+            Game.deserialize(payload)
 
     def test_endless_saves_reject_invalid_refill_counts_and_contents(self):
         self.state = Game.init_game({"deck_size": "endless"}, players(3))

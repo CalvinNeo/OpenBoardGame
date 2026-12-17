@@ -293,6 +293,9 @@ function emitRoomStart() {
   if (currentGameType === "war_chest" && typeof window.getWarChestConfig === "function") {
     payload.config = window.getWarChestConfig();
   }
+  if (currentGameType === "onitama" && typeof window.getOnitamaConfig === "function") {
+    payload.config = window.getOnitamaConfig();
+  }
   if (currentGameType === "evergreen" && typeof window.getEvergreenConfig === "function") {
     payload.config = window.getEvergreenConfig();
   }
@@ -484,6 +487,7 @@ function renderRoomState(state) {
   if (typeof window.updateNewYorkZooConfigUI === "function") window.updateNewYorkZooConfigUI();
   if (typeof window.updateBluffInZooConfigUI === "function") window.updateBluffInZooConfigUI();
   if (typeof updateWarChestConfigRow === "function") updateWarChestConfigRow();
+  if (typeof window.updateOnitamaConfigRow === "function") window.updateOnitamaConfigRow();
   if (typeof updateEvergreenConfigUI === "function") updateEvergreenConfigUI();
   if (typeof updateInAGroveConfigRow === "function") updateInAGroveConfigRow();
   if (typeof updateWordSyncConfigRow === "function") updateWordSyncConfigRow();

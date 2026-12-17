@@ -1,0 +1,531 @@
+{
+  "source": "Azul: Summer Pavilion official rulebook (transcribed at https://cdn.ultraboardgames.com/azul/summer-pavilion.php) and the player-board photograph used to verify every space number.",
+  "colors": [
+    "red",
+    "blue",
+    "yellow",
+    "orange",
+    "green",
+    "purple"
+  ],
+  "tiles_per_color": 22,
+  "factory_count": {
+    "2": 5,
+    "3": 7,
+    "4": 9
+  },
+  "factory_tiles": 4,
+  "supply_spaces": 10,
+  "rounds": 6,
+  "wild_order": [
+    "purple",
+    "green",
+    "orange",
+    "yellow",
+    "blue",
+    "red"
+  ],
+  "start_score": 5,
+  "min_score": 1,
+  "corner_slots": 4,
+  "number_bonus": {
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16
+  },
+  "cell_directions": [
+    "NE",
+    "SE",
+    "S",
+    "SW",
+    "NW",
+    "N"
+  ],
+  "stars": [
+    {
+      "id": "center",
+      "color": null,
+      "beta": 0,
+      "end_bonus": 12,
+      "numbers": [
+        5,
+        6,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "purple",
+      "color": "purple",
+      "beta": 0,
+      "end_bonus": 20,
+      "numbers": [
+        5,
+        6,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "green",
+      "color": "green",
+      "beta": 60,
+      "end_bonus": 18,
+      "numbers": [
+        6,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "yellow",
+      "color": "yellow",
+      "beta": 120,
+      "end_bonus": 16,
+      "numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "id": "blue",
+      "color": "blue",
+      "beta": 180,
+      "end_bonus": 15,
+      "numbers": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        1
+      ]
+    },
+    {
+      "id": "red",
+      "color": "red",
+      "beta": 240,
+      "end_bonus": 14,
+      "numbers": [
+        3,
+        4,
+        5,
+        6,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "orange",
+      "color": "orange",
+      "beta": 300,
+      "end_bonus": 17,
+      "numbers": [
+        4,
+        5,
+        6,
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "pillar:purple",
+      "kind": "pillar",
+      "tiles": 1,
+      "angle": 0,
+      "cells": [
+        [
+          "center",
+          1
+        ],
+        [
+          "center",
+          0
+        ],
+        [
+          "purple",
+          3
+        ],
+        [
+          "purple",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "pillar:green",
+      "kind": "pillar",
+      "tiles": 1,
+      "angle": 60,
+      "cells": [
+        [
+          "center",
+          0
+        ],
+        [
+          "center",
+          5
+        ],
+        [
+          "green",
+          2
+        ],
+        [
+          "green",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "pillar:yellow",
+      "kind": "pillar",
+      "tiles": 1,
+      "angle": 120,
+      "cells": [
+        [
+          "center",
+          5
+        ],
+        [
+          "center",
+          4
+        ],
+        [
+          "yellow",
+          1
+        ],
+        [
+          "yellow",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "pillar:blue",
+      "kind": "pillar",
+      "tiles": 1,
+      "angle": 180,
+      "cells": [
+        [
+          "center",
+          4
+        ],
+        [
+          "center",
+          3
+        ],
+        [
+          "blue",
+          0
+        ],
+        [
+          "blue",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "pillar:red",
+      "kind": "pillar",
+      "tiles": 1,
+      "angle": 240,
+      "cells": [
+        [
+          "center",
+          3
+        ],
+        [
+          "center",
+          2
+        ],
+        [
+          "red",
+          5
+        ],
+        [
+          "red",
+          0
+        ]
+      ]
+    },
+    {
+      "id": "pillar:orange",
+      "kind": "pillar",
+      "tiles": 1,
+      "angle": 300,
+      "cells": [
+        [
+          "center",
+          2
+        ],
+        [
+          "center",
+          1
+        ],
+        [
+          "orange",
+          4
+        ],
+        [
+          "orange",
+          5
+        ]
+      ]
+    },
+    {
+      "id": "statue:purple-green",
+      "kind": "statue",
+      "tiles": 2,
+      "angle": 30,
+      "cells": [
+        [
+          "green",
+          1
+        ],
+        [
+          "green",
+          2
+        ],
+        [
+          "purple",
+          5
+        ],
+        [
+          "purple",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "statue:green-yellow",
+      "kind": "statue",
+      "tiles": 2,
+      "angle": 90,
+      "cells": [
+        [
+          "yellow",
+          0
+        ],
+        [
+          "yellow",
+          1
+        ],
+        [
+          "green",
+          4
+        ],
+        [
+          "green",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "statue:yellow-blue",
+      "kind": "statue",
+      "tiles": 2,
+      "angle": 150,
+      "cells": [
+        [
+          "blue",
+          5
+        ],
+        [
+          "blue",
+          0
+        ],
+        [
+          "yellow",
+          3
+        ],
+        [
+          "yellow",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "statue:blue-red",
+      "kind": "statue",
+      "tiles": 2,
+      "angle": 210,
+      "cells": [
+        [
+          "red",
+          4
+        ],
+        [
+          "red",
+          5
+        ],
+        [
+          "blue",
+          2
+        ],
+        [
+          "blue",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "statue:red-orange",
+      "kind": "statue",
+      "tiles": 2,
+      "angle": 270,
+      "cells": [
+        [
+          "orange",
+          3
+        ],
+        [
+          "orange",
+          4
+        ],
+        [
+          "red",
+          1
+        ],
+        [
+          "red",
+          0
+        ]
+      ]
+    },
+    {
+      "id": "statue:orange-purple",
+      "kind": "statue",
+      "tiles": 2,
+      "angle": 330,
+      "cells": [
+        [
+          "purple",
+          2
+        ],
+        [
+          "purple",
+          3
+        ],
+        [
+          "orange",
+          0
+        ],
+        [
+          "orange",
+          5
+        ]
+      ]
+    },
+    {
+      "id": "window:purple",
+      "kind": "window",
+      "tiles": 3,
+      "angle": 0,
+      "cells": [
+        [
+          "purple",
+          1
+        ],
+        [
+          "purple",
+          0
+        ]
+      ]
+    },
+    {
+      "id": "window:green",
+      "kind": "window",
+      "tiles": 3,
+      "angle": 60,
+      "cells": [
+        [
+          "green",
+          0
+        ],
+        [
+          "green",
+          5
+        ]
+      ]
+    },
+    {
+      "id": "window:yellow",
+      "kind": "window",
+      "tiles": 3,
+      "angle": 120,
+      "cells": [
+        [
+          "yellow",
+          5
+        ],
+        [
+          "yellow",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "window:blue",
+      "kind": "window",
+      "tiles": 3,
+      "angle": 180,
+      "cells": [
+        [
+          "blue",
+          4
+        ],
+        [
+          "blue",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "window:red",
+      "kind": "window",
+      "tiles": 3,
+      "angle": 240,
+      "cells": [
+        [
+          "red",
+          3
+        ],
+        [
+          "red",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "window:orange",
+      "kind": "window",
+      "tiles": 3,
+      "angle": 300,
+      "cells": [
+        [
+          "orange",
+          2
+        ],
+        [
+          "orange",
+          1
+        ]
+      ]
+    }
+  ]
+}

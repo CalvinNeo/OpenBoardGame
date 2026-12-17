@@ -667,6 +667,11 @@ button.nine-upper-statement-card:not(:disabled):hover {
   line-height: 1.52;
 }
 
+.nine-upper-statement-card p.is-spoken {
+  color: #a99fc1;
+  font-style: italic;
+}
+
 .nine-upper-statement-card small {
   align-self: end;
   color: #f9a8d4;

@@ -18,21 +18,21 @@
     "charm": 2,
     "color": "#b8860b",
     "en": "Scroll",
-    "zh": "画轴"
+    "zh": "卷轴"
   },
   {
     "id": "strings",
     "charm": 3,
     "color": "#d9772b",
     "en": "Strings",
-    "zh": "琴"
+    "zh": "三味线"
   },
   {
     "id": "umbrella",
     "charm": 3,
     "color": "#3b74b8",
     "en": "Umbrella",
-    "zh": "伞"
+    "zh": "油纸伞"
   },
   {
     "id": "tea",

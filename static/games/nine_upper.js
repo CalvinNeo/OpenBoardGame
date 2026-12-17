@@ -69,7 +69,7 @@ const NINE_UPPER_HELP_HTML = [
   "<li>本轮的<strong>想想</strong>选择难度：1、2、3 分。难度越高，类别提示越少。</li>",
   "<li>系统展示一个陌生词。唯一的<strong>老实人</strong>还能看到真实释义；其他人都是<strong>瞎掰人</strong>，需要编出可信解释。</li>",
   "<li>若任何人认识这个词，可在所有说法公开前点击 <strong>I Know It — New Word</strong>。系统保留难度与角色、清空已交说法并换词；被跳过的词不会再在本房间出现。</li>",
-  "<li>除想想外，每人秘密提交一段说法。全部提交后，说法会连同作者一起公开，大家可以自由讨论和追问。</li>",
+  "<li>除想想外，每人秘密提交一段说法。全部提交后，说法会连同作者一起公开，大家可以自由讨论和追问。线下开黑可以不打字：当面把说法说出来，然后直接点 Lock Statement，空着也能提交。</li>",
   "<li>想想选择一名玩家作为老实人，然后公开角色与真实释义。</li>",
   "</ol>",
   "<h3>计分</h3>",
@@ -84,7 +84,7 @@ const NINE_UPPER_BUTTON_EXPLANATIONS = {
   nineUpperDifficulty2Btn: "Choose a 2-point term. Everyone sees three possible categories.",
   nineUpperDifficulty3Btn: "Choose a 3-point term. No category hint is shown.",
   nineUpperSkipTermBtn: "Retire the current term for this room and draw another at the same difficulty. Roles stay the same and submitted statements are cleared.",
-  nineUpperSubmitStatementBtn: "Lock your explanation. It stays hidden until every speaker has submitted.",
+  nineUpperSubmitStatementBtn: "Lock your explanation. It stays hidden until every speaker has submitted. Playing in person? Say it aloud and lock an empty box.",
   nineUpperChooseBtn: "Confirm the selected speaker as the Truth-teller and reveal the round.",
   nineUpperNextRoundBtn: "Mark yourself ready. The next round starts only after every player confirms.",
   nineUpperPlayAgainBtn: "Reset scores and roles, then begin a fresh game with the same players.",
@@ -315,12 +315,20 @@ function nineUpperRenderTerm(view) {
   if (nineUpperTruth) nineUpperTruth.textContent = showTruth ? view.your_definition : "-";
 }
 
+const NINE_UPPER_SPOKEN_LABEL = "🗣️ Said aloud";
+
+function nineUpperStatementBody(text) {
+  const value = typeof text === "string" ? text.trim() : "";
+  return { text: value || NINE_UPPER_SPOKEN_LABEL, spoken: !value };
+}
+
 function nineUpperUpdateCharacterCount() {
   if (!nineUpperCharacterCount || !nineUpperStatementInput) return;
   const length = [...nineUpperStatementInput.value].length;
   nineUpperCharacterCount.textContent = `${length}/280`;
   if (nineUpperSubmitStatementBtn) {
-    nineUpperSubmitStatementBtn.disabled = !nineUpperCan("submit_statement") || length === 0 || length > 280;
+    // An empty box is a valid submission for tables playing in person.
+    nineUpperSubmitStatementBtn.disabled = !nineUpperCan("submit_statement") || length > 280;
   }
 }
 
@@ -333,7 +341,8 @@ function nineUpperRenderStatementStage(view) {
   }
   const canSubmit = nineUpperCan("submit_statement");
   const isThinker = view.your_role === "thinker";
-  const isLocked = !isThinker && !!view.your_statement;
+  const mine = nineUpperPlayer(view, view.you);
+  const isLocked = !isThinker && !!(mine && mine.statement_submitted);
   nineUpperSetVisible(nineUpperStatementComposer, canSubmit);
   nineUpperSetVisible(nineUpperLockedStatement, isLocked || isThinker);
   if (nineUpperStatementPrompt) {
@@ -345,7 +354,10 @@ function nineUpperRenderStatementStage(view) {
     if (isThinker) {
       nineUpperLockedStatement.textContent = "🙈 Wait here — no statements are visible until everyone submits.";
     } else if (isLocked) {
-      nineUpperLockedStatement.textContent = `🔒 Your statement: ${view.your_statement}`;
+      const body = nineUpperStatementBody(view.your_statement);
+      nineUpperLockedStatement.textContent = body.spoken
+        ? "🔒 Statement locked — said aloud."
+        : `🔒 Your statement: ${body.text}`;
     }
   }
   if (nineUpperSubmitStatementBtn) {
@@ -375,7 +387,9 @@ function nineUpperCreateStatementCard(view, statement, options) {
     heading.appendChild(badge);
   }
   const copy = document.createElement("p");
-  copy.textContent = statement.text || "-";
+  const body = nineUpperStatementBody(statement.text);
+  copy.textContent = body.text;
+  if (body.spoken) copy.classList.add("is-spoken");
   card.append(heading, copy);
   if (settings.footer) {
     const footer = document.createElement("small");
@@ -519,7 +533,7 @@ function nineUpperUpdateButtons() {
   }
   if (nineUpperSubmitStatementBtn) {
     const length = nineUpperStatementInput ? [...nineUpperStatementInput.value.trim()].length : 0;
-    nineUpperSubmitStatementBtn.disabled = !nineUpperCan("submit_statement") || length === 0 || length > 280;
+    nineUpperSubmitStatementBtn.disabled = !nineUpperCan("submit_statement") || length > 280;
   }
   if (nineUpperChooseBtn) {
     nineUpperChooseBtn.disabled = !nineUpperCan("choose_honest") || !nineUpperSelectedPlayerId;
@@ -649,8 +663,8 @@ if (nineUpperSkipTermBtn) {
 if (nineUpperSubmitStatementBtn) {
   nineUpperSubmitStatementBtn.addEventListener("click", () => {
     if (!nineUpperCan("submit_statement") || !nineUpperStatementInput) return;
+    // Blank is allowed: players meeting in person say their explanation aloud.
     const statement = nineUpperStatementInput.value.trim();
-    if (!statement) return;
     sendAction({ type: "submit_statement", statement });
   });
 }

@@ -195,7 +195,8 @@ async function playVisibleCard(page) {
     await hintDialog.locator('[data-obg-help-lang="zh"]').click();
     assert.match(await hintDialog.textContent(),/轮到你|当前目标是避让/);
     await hintDialog.locator('.obg-help-close').click();
-    assert.equal(await host.locator('#skullKingHintBtn').getAttribute('aria-expanded'),'false');
+    // The dialog close event, which resets aria-expanded, is dispatched asynchronously.
+    await host.waitForFunction(()=>document.getElementById('skullKingHintBtn').getAttribute('aria-expanded')==='false');
     assert.equal(await host.evaluate(()=>skullKingTestActions.length),0);
     await host.locator('#skullKingExplainBtn').click();
     await host.locator('#skullKingHintBtn').click();
@@ -206,8 +207,14 @@ async function playVisibleCard(page) {
     await host.locator('#skullKingHelpBtn').click();
     const help=host.locator('[data-obg-help-game="skull_king"]');
     await bounds(host,'desktop help');
-    await help.locator('[data-obg-help-tab="deck"]').click();
-    assert.match(await help.locator('.obg-help-content').textContent(),/美人鱼|灰胡子|Rascal/);
+    await help.locator('[data-obg-help-tab="quickstart"]').click();
+    assert.match(await help.locator('.obg-help-content').textContent(),/一轮只有四步/);
+    assert.equal(await help.locator('.sk-help-figure img').count(),3);
+    assert.equal(await help.locator('.sk-help-legend').count(),3);
+    await help.waitForFunction(()=>[...document.querySelectorAll('[data-obg-help-game="skull_king"] .sk-help-figure img')].every(image=>image.complete&&image.naturalWidth>0));
+    await bounds(host,'desktop help quickstart');
+    await help.locator('[data-obg-help-tab="specials"]').click();
+    assert.match(await help.locator('.obg-help-content').textContent(),/美人鱼/);
     await help.locator('[data-obg-help-lang="en"]').click();
     assert.match(await help.locator('.obg-help-content').textContent(),/Mermaid/);
     await help.locator('[data-obg-help-lang="zh"]').click();
@@ -264,6 +271,7 @@ async function playVisibleCard(page) {
       }));
       assert(headerActions.every(action=>Math.abs(action.center-headerActions[0].center)<2), `${width} Hint, Help and Reconnect stay on one line`);
       assert(headerActions[1].right<=headerActions[2].left, `${width} Hint stays to the left of Help`);
+      assert.match(await host.locator('#skullKingHintBtn').textContent(),/💡/);
       await host.screenshot({path:`${output}/viewport-${width}.png`});
       await host.locator('#skullKingPanel').screenshot({path:`${output}/playing-${width}.png`});
       await host.locator('[data-card-id="tigress_1"]').click();
@@ -311,6 +319,10 @@ async function playVisibleCard(page) {
       await host.locator('#skullKingHelpBtn').click();
       await bounds(host,`${width} help`);
       if(width===390) await help.screenshot({path:`${output}/help.png`});
+      await help.locator('[data-obg-help-tab="quickstart"]').click();
+      await help.waitForFunction(()=>[...document.querySelectorAll('[data-obg-help-game="skull_king"] .sk-help-figure img')].every(image=>image.complete&&image.naturalWidth>0));
+      await bounds(host,`${width} help quickstart`);
+      if(width===390) await help.screenshot({path:`${output}/help-quickstart.png`});
       await host.keyboard.press('Escape');
       await render(host,'playing');
       if(width<=390) await host.locator('#skullKingHintBtn').tap();
@@ -319,13 +331,21 @@ async function playVisibleCard(page) {
       await hintDialog.screenshot({path:`${output}/hint-${width}.png`});
       await hintDialog.locator('[data-obg-help-lang="en"]').click();
       await bounds(host,`${width} English Hint`);
-      for(let tab=0;tab<4;tab++) {
-        await host.keyboard.press('Tab');
-        assert.equal(await host.evaluate(()=>Boolean(document.activeElement.closest('dialog.obg-hint-dialog'))),true);
-      }
-      for(let tab=0;tab<4;tab++) {
-        await host.keyboard.press('Shift+Tab');
-        assert.equal(await host.evaluate(()=>Boolean(document.activeElement.closest('dialog.obg-hint-dialog'))),true);
+      // Chrome 159 lets focus stop once on <body> after the last element of a modal
+      // dialog before it wraps, so allow that single stop but nothing behind the dialog.
+      const focusStop=()=>host.evaluate(()=>{
+        const active=document.activeElement;
+        return {inside:Boolean(active?.closest?.('dialog.obg-hint-dialog')),body:active===document.body||active===document.documentElement};
+      });
+      for(const keys of [['Tab','Tab','Tab','Tab'],['Shift+Tab','Shift+Tab','Shift+Tab','Shift+Tab']]) {
+        let insideStops=0, bodyStops=0;
+        for(const key of keys) {
+          await host.keyboard.press(key);
+          const stop=await focusStop();
+          assert(stop.inside||stop.body, `${width} ${key} must not focus the page behind the Hint`);
+          if(stop.inside) insideStops++; else bodyStops++;
+        }
+        assert(bodyStops<=1&&insideStops>=3, `${width} ${keys[0]} keeps focus inside the Hint (inside ${insideStops}, body ${bodyStops})`);
       }
       const scrollPosition=await host.locator('dialog.obg-hint-dialog .obg-help-body').evaluate(element=>{
         element.scrollTop=element.scrollHeight;

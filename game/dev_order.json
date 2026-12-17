@@ -168,11 +168,13 @@
   "cat_palette": 167,
   "catan": 168,
   "top_ten": 169,
-  "cascadia": 170,
-  "war_chest": 171,
-  "bluff_in_zoo": 172,
-  "camel_up": 173,
+  "bluff_in_zoo": 170,
+  "camel_up": 171,
+  "cascadia": 172,
+  "evergreen": 173,
   "new_york_zoo": 174,
-  "evergreen": 175,
-  "seti": 176
+  "seti": 175,
+  "war_chest": 176,
+  "onitama": 177,
+  "azul_summer_pavilion": 178
 }

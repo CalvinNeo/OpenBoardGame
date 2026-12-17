@@ -716,6 +716,7 @@
                     <option value="machi_koro">Machi Koro · 骰子街 🤖</option>
                     <option value="thats_life">That's Life! · 糟了个糕</option>
                     <option value="kumata">Kumata · 库玛搭搭 🤖</option>
+                    <option value="onitama">Onitama · 形意棋 🤖</option>
                   </select>
                 </div>
                 <div id="roomList" class="room-list"></div>
@@ -784,6 +785,24 @@
                       </select>
                     </div>
                     <div class="hint" id="wordSyncModeHint">Team pairs adjacent seats and needs 2 / 4 / 6 / 8 / 10 players. Free-for-all has no teams and takes 2-10 players: anyone who writes the same word as someone else wins at once.</div>
+                  </div>
+                  <div class="game-config-card hidden" id="onitamaConfigBox" aria-hidden="true">
+                    <div class="game-config-title">Onitama</div>
+                    <div class="row compact-row">
+                      <label for="onitamaDifficulty">Bot level</label>
+                      <select id="onitamaDifficulty">
+                        <option value="easy">Easy</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="hard">Hard</option>
+                      </select>
+                    </div>
+                    <div class="row compact-row">
+                      <label for="onitamaRepetitionDraw">Threefold repetition</label>
+                      <select id="onitamaRepetitionDraw">
+                        <option value="draw" selected>Draw</option>
+                        <option value="continue">Keep playing</option>
+                      </select>
+                    </div>
                   </div>
                   <div class="game-config-card hidden" id="drawGuessConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="guandanConfigBox" aria-hidden="true"></div>
@@ -1332,6 +1351,7 @@
               <button id="azulExplainBtn" class="azul-header-btn" type="button">Explain</button>
             </div>
             <div class="panel-header-actions" id="azulSintraHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="azulPavilionHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="sagradaHeaderActions" style="display: none;">
               <button id="sagradaHelpBtn" type="button">Help</button>
               <button id="sagradaExplainBtn" type="button" aria-pressed="false">Explain</button>
@@ -1614,6 +1634,7 @@
             <div class="panel-header-actions" id="hanamikojiHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="camelUpHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="setiHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="onitamaHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="catanHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="skyTeamHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="bluffInZooHeaderActions" style="display: none;"></div>
@@ -1904,6 +1925,7 @@
             <div id="hanamikojiPanel" class="hidden"></div>
             <div id="camelUpPanel" class="hidden"></div>
             <div id="setiPanel" class="hidden"></div>
+            <div id="onitamaPanel" class="hidden"></div>
 
             <div id="skyTeamPanel" class="hidden"></div>
             <div id="bluffInZooPanel" class="hidden"></div>
@@ -1922,6 +1944,8 @@
             <div id="azulPanel" class="hidden"></div>
 
             <div id="azulSintraPanel" class="hidden"></div>
+
+            <div id="azulPavilionPanel" class="hidden"></div>
 
             <div id="sagradaPanel" class="hidden"></div>
 
@@ -1969,10 +1993,10 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=557" defer></script>
+  <script src="/static/game_assets.js?v=573" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v59" defer></script>
+  <script src="/static/games/shared.js?v=app_v60" defer></script>
   <script src="/static/games/shared_help.js?v=9" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
@@ -2012,7 +2036,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v94" defer></script>
-  <script src="/static/room.js?v=app_v145" defer></script>
+  <script src="/static/app.js?v=app_v95" defer></script>
+  <script src="/static/room.js?v=app_v146" defer></script>
 </body>
 </html>

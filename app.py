@@ -1813,7 +1813,7 @@ async def _maybe_run_bots(room: Room) -> None:
                 events = [bot_event] + events
                 room.state_version += 1
                 if state.get("game_over"):
-                    notify_confirmed_end = room.game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "cockroach_poker", "bohnanza", "bag_of_chips", "codenames", "town77", "turn_the_tide", "isle_of_cats", "draw_guess", "dead_mans_draw", "hanamikoji", "azul_sintra", "forest_shuffle", "catan", "top_ten", "cat_palette", "camel_up", "evergreen", "war_chest", "cascadia", "bluff_in_zoo", "new_york_zoo", "seti") and room.status != "game_over"
+                    notify_confirmed_end = room.game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "cockroach_poker", "bohnanza", "bag_of_chips", "codenames", "town77", "turn_the_tide", "isle_of_cats", "draw_guess", "dead_mans_draw", "hanamikoji", "azul_sintra", "azul_summer_pavilion", "forest_shuffle", "catan", "top_ten", "cat_palette", "camel_up", "evergreen", "war_chest", "cascadia", "bluff_in_zoo", "new_york_zoo", "seti", "onitama") and room.status != "game_over"
                     room.status = "game_over"
                     if notify_confirmed_end:
                         await _emit_room_state(room)
@@ -2535,7 +2535,7 @@ async def on_room_reopen(sid, data=None):
     if room.status not in ("in_game", "game_over") or not room.game_state:
         await _send_error(sid, "game not active")
         return
-    if room.game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "turn_the_tide", "draw_guess", "dead_mans_draw", "cat_palette", "camel_up", "evergreen", "cascadia", "new_york_zoo") and not room.game_state.get("game_over"):
+    if room.game_type in ("sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "turn_the_tide", "draw_guess", "dead_mans_draw", "cat_palette", "camel_up", "evergreen", "cascadia", "new_york_zoo", "onitama") and not room.game_state.get("game_over"):
         await _send_error(sid, "All players must confirm the final results before reopening.")
         return
     game_def = _get_game_definition(room.game_type)

@@ -320,8 +320,35 @@ async function main() {
     if (itemTab) await pressButton(`dialog.obg-help-dialog[open] [data-obg-help-tab="${itemTab.id}"]`, phone);
     check("the item tab lists the seven items with their icons", await evaluate(`document.querySelectorAll("dialog.obg-help-dialog[open] .obg-help-body svg").length >= 7 && document.querySelector("dialog.obg-help-dialog[open] .obg-help-body").textContent.includes("Flowers")`));
     await shot("help-en");
+    await pressButton("dialog.obg-help-dialog[open] [data-obg-help-lang='zh']", phone);
+    await pressButton("dialog.obg-help-dialog[open] [data-obg-help-tab]", phone);
+    check("Chinese Help uses the official action names", await evaluate(`(() => {
+      const text = document.querySelector("dialog.obg-help-dialog[open] .obg-help-body").textContent;
+      return text.includes("密约") && text.includes("取舍") && text.includes("赠予") && text.includes("竞争")
+        && !text.includes("密谈") && !text.includes("交易") && !text.includes("赠礼");
+    })()`));
+    await shot("help-zh");
+    const zhTabs = await evaluate(`Array.from(document.querySelectorAll("dialog.obg-help-dialog[open] [data-obg-help-tab]")).map((node) => ({ id: node.dataset.obgHelpTab, text: node.textContent }))`);
+    const actionTab = zhTabs.find((tab) => /四个行动/.test(tab.text));
+    if (actionTab) await pressButton(`dialog.obg-help-dialog[open] [data-obg-help-tab="${actionTab.id}"]`, phone);
+    await shot("help-zh-actions");
+    await pressButton("dialog.obg-help-dialog[open] [data-obg-help-lang='en']", phone);
     await escapeKey();
     check("Escape closes Help", !(await evaluate(`Boolean(document.querySelector('dialog.obg-help-dialog[data-obg-help-game="hanamikoji"][open]'))`)));
+
+    await setViewport(VIEWPORTS[0]);
+    await pressButton("#hanamikojiHelpBtn", VIEWPORTS[0]);
+    const narrowTabs = await evaluate(`Array.from(document.querySelectorAll("dialog.obg-help-dialog[open] [data-obg-help-tab]")).map((node) => node.dataset.obgHelpTab)`);
+    for (const tabId of narrowTabs) {
+      await pressButton(`dialog.obg-help-dialog[open] [data-obg-help-tab="${tabId}"]`, VIEWPORTS[0]);
+      check("320 · Help tab " + tabId + " has no horizontal overflow", await evaluate(`(() => {
+        const body = document.querySelector("dialog.obg-help-dialog[open] .obg-help-body");
+        return body.scrollWidth <= body.clientWidth + 1;
+      })()`));
+    }
+    await shot("help-320");
+    await escapeKey();
+    await setViewport(phone);
 
     await pressButton("#hanamikojiExplainBtn", phone);
     check("Explain marks the board", await evaluate(`document.body.classList.contains("obg-explaining") && document.querySelector("#hanamikojiBoard .hm-geisha").classList.contains("obg-has-explanation")`));
@@ -329,13 +356,18 @@ async function main() {
     await press(geisha.x, geisha.y, phone);
     await sleep(250);
     check("Explain describes a geisha instead of playing", await evaluate(`Boolean(document.querySelector("dialog.obg-explain-dialog[open]")) && !document.body.classList.contains("obg-explaining") && window.hanamikojiDebug.snapshot().selected.length === 0`));
-    check("the explanation names the geisha, her charm and both counts", await evaluate(`/charm 2/.test(document.querySelector("dialog.obg-explain-dialog[open] .obg-explain-text").textContent) && /cards in the deck/.test(document.querySelector("dialog.obg-explain-dialog[open] .obg-explain-text").textContent)`));
+    check("the explanation names the geisha, her charm and both counts", await evaluate(`/charm 2/.test(document.querySelector("dialog.obg-explain-dialog[open] .obg-explain-text").textContent) && /has played/.test(document.querySelector("dialog.obg-explain-dialog[open] .obg-explain-text").textContent)`));
     await shot("explain");
     await escapeKey();
 
     await pressButton("#hanamikojiHintBtn", phone);
     check("Hint opens with ranked advice", await evaluate(`Boolean(document.querySelector("dialog.obg-hint-dialog[open]")) && document.querySelectorAll("dialog.obg-hint-dialog[open] .hm-hint-list li").length >= 1 && document.querySelectorAll("dialog.obg-hint-dialog[open] .hm-hint-list li").length <= 3`));
     check("Hint explains why", await evaluate(`document.querySelectorAll("dialog.obg-hint-dialog[open] .hm-hint-list li p").length >= 1 && document.querySelector("dialog.obg-hint-dialog[open] .hm-hint-caveat").textContent.length > 20`));
+    await pressButton("dialog.obg-hint-dialog[open] [data-obg-help-lang='zh']", phone);
+    check("Chinese Hint uses the official action names", await evaluate(`(() => {
+      const text = document.querySelector("dialog.obg-hint-dialog[open] .obg-help-body").textContent;
+      return /密约|取舍|赠予|竞争/.test(text) && !/密谈|交易|赠礼/.test(text);
+    })()`));
     await shot("hint");
     await escapeKey();
     check("Escape closes Hint", !(await evaluate(`Boolean(document.querySelector("dialog.obg-hint-dialog[open]"))`)));
@@ -347,7 +379,7 @@ async function main() {
       const node = document.getElementById("hanamikojiTooltip");
       return node.classList.contains("hidden") ? null : node.textContent;
     })()`);
-    check("tapping a passive element shows a floating tip", Boolean(tip) && /geisha/i.test(tip || ""), tip || "no tip");
+    check("tapping a passive element shows a floating tip", Boolean(tip) && /(geisha|艺伎)/i.test(tip || ""), tip || "no tip");
     check("a tip on an info element keeps the selection", (await snapshot()).selected.length === 0);
     await sleep(3400);
     check("the tip disappears after three seconds", await evaluate(`document.getElementById("hanamikojiTooltip").classList.contains("hidden")`));

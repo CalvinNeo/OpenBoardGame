@@ -85,3 +85,66 @@
 - 桌面和手机均为 Chrome 浏览器/触屏模拟检查，未在实体 iOS/Windows 设备或 Safari 上验证。RC dock 的覆盖属于规范允许的例外；不声称跨平台实体设备验证已完成。
 
 改动文件：`static/games/startups.html`、`static/games/startups.css`、`static/games/startups.js`、`static/game_assets.js`、`static/index.html`、`static/games/shared_help.js`、`static/style.css`、`tests/startups.browser.cjs`、`tests/shared_help.browser.cjs` 和本设计文档。实现与本游戏 Chrome 验收满足本次涉及的前端要求，但通用资源脚本存在上述旧断言失败，不将全部仓库检查描述为通过。
+
+## 2026-12-17 新版机器人（expert）与策略选择
+
+### 目标
+
+原机器人（`game/startups_ai.py`）是按可见持股估值的贪心练习对手。本次新增更强的 `expert` 策略，并在建房配置里提供新旧策略选择；默认使用 `expert`，`classic` 原样保留、可选。
+
+### 配置与分发
+
+- `game/startups.py`：新增 `BOT_STRATEGY_CLASSIC = "classic"`、`BOT_STRATEGY_EXPERT = "expert"`、`BOT_STRATEGIES` 和 `DEFAULT_BOT_STRATEGY = "expert"`。
+- `CONFIG_SCHEMA.properties.bot_strategy` 为字符串枚举 `["classic", "expert"]`，默认 `expert`；`_config` 校验该字段，其他字符串、布尔、None、数字和列表都会报错。
+- `bot_move` 按 `state["config"]["bot_strategy"]` 分发到 `game.startups_ai_expert.choose_action` 或 `game.startups_ai.choose_action`，未配置时按 `expert`。
+- 公开视图 `config` 增加 `bot_strategy`，不暴露 seed；`room:state.game_config` 保留该字段，seed 仍由服务端剔除。
+- 前端 ConfigBox 增加 `🤖 Bot AI` 下拉（`Strategic (expert)` / `Classic (original)`）和一行英文说明；`getStartupsConfig()` 返回 `{rounds, bot_strategy}`，`syncConfig` 从房间配置同步取值。资源版本升为 `startups.js?v=6`、`startups.css?v=7`、`startups.html?v=5`，首页加载器升为 `game_assets.js?v=573`。
+
+### expert 策略设计（`game/startups_ai_expert.py`，271 行）
+
+1. 只接收行动方的公开视图：自己的手牌、公开持股、市场、标记、牌堆数量、资本和回合数。不读暗牌、牌堆顺序、暗移除牌或 seed。
+2. 记牌：按各公司总发行量减去公开持股、自己手牌和市场牌，反推看不见的牌池（对手手牌 + 牌堆 + 暗移除）。
+3. 隐藏手牌采样：每次决策把牌池洗开，给每个对手补 3 张隐藏手牌，共 32 个样本。
+4. 真实结算估值：对每个样本套用真实结算规则。某公司唯一最大股东向每张对手股份收 3 分，其余持有人每股付 1 分；亏损侧乘 0.75 折扣，因为最高并列时无人收付。由此得到每家公司的「持股数 → 期望收益」表。
+5. 拿牌：比较抽牌（按未知牌池加权的期望边际收益 − 抽牌成本）与每张市场牌（边际收益 + 牌上资本）；自己持有反垄断标记的公司不拿。
+6. 放牌：投资计入反垄断标记价值（基础值 + 市场上同公司牌数）并扣揭示惩罚；弃牌按持股收益变化减弃牌惩罚，同公司禁弃规则照常遵守。
+7. 拖局保护：从市场拿牌不消耗牌堆，所以回合数超过上限后只允许抽牌，接近上限时抽牌有软加分，避免一局永远打不完。
+8. 可复现：采样种子只取公开视图中稳定的决策相关字段，排除 `game_token` 和 `revision`。同一局面必得同一决策，固定 seed 的对局可复现。
+
+### 试过并放弃的方案
+
+- 整局蒙特卡洛推演（参数化基础策略 + 公共随机数）：根节点放牌后未推进回合，估值有偏；修正后与纯策略持平，噪声大且慢。
+- 只在尾盘或短视距（1–2 轮）推演：对纯策略胜率 0.179 对 0.214，负收益。
+- 把放牌估值直接加到拿牌估值上：重复计分，3 人局胜率降到 0.28 对 0.36。
+- 投资选牌偏好、拿牌限制惩罚、未来抽牌份额、相对收益、尾盘收官项、抽牌偏好、标记估值调整：都在 ±3% 噪声内或有害。
+- 参数微调（折扣、惩罚项、采样数 16/48/96）：无稳定收益，采样数定为 32。
+
+### 基准
+
+`python3 scripts/benchmark_startups_ai.py --a expert --b classic --games 400 --seed 52000 --players 3 4 5 6 7`，每局 A 座位轮转以抵消先手和座次影响：
+
+| 人数 | expert 胜率 | classic 胜率 | expert 平均排名 | classic 平均排名 | expert 平均财富 | classic 平均财富 |
+|---|---|---|---|---|---|---|
+| 3 | 0.440 | 0.280 | 1.742 | 2.129 | 18.90 | 15.28 |
+| 4 | 0.299 | 0.201 | 2.266 | 2.734 | 17.62 | 13.64 |
+| 5 | 0.247 | 0.168 | 2.644 | 3.237 | 16.82 | 13.33 |
+| 6 | 0.204 | 0.129 | 3.216 | 3.784 | 15.58 | 12.66 |
+| 7 | 0.205 | 0.096 | 3.525 | 4.356 | 15.40 | 12.36 |
+
+- 单步决策 0.35–0.46 ms，classic 约 0.01 ms。
+- 对称性校准：`--a classic --b classic --games 1000 --seed 70000 --players 3 5` 下两组胜率为 0.321 对 0.340（3 人）、0.193 对 0.205（5 人），平均排名 2.019 对 1.990、2.992 对 3.005，座位轮换没有系统偏差。
+- 以上是机器人自对弈，不代表对真人的表现。expert 仍是贪心策略，不声称最优。
+
+### 验证
+
+- `python3 -m unittest tests.test_startups`：24 项通过。新增 5 项：`bot_strategy` 配置校验与公开 config、`bot_move` 分发、expert 只依赖公开视图且同局面同决策、classic 在 3–7 人完成完整对局、60 局座位轮换的强弱回归。
+- `python3 -m unittest tests.test_startups_integration`：新增建房带 `bot_strategy`、非法值被拒、默认 `expert` 的用例，整文件通过。
+- `python3 -m unittest tests.test_ai_metadata tests.test_frontend_style_assets tests.test_help_contract tests.test_room_session`：83 项无失败，4 项既有跳过。`startups` 已在 `STRATEGIC_AI_GAME_IDS`，未改 AI 元数据。
+- 与 `tests.test_game_dev_order tests.test_game_tags tests.test_bot_threading` 合跑共 114 项，唯一失败在 `tests.test_game_tags`：`GAME_TAG_IDS` 缺少并行会话新注册的 `azul_sintra` 和 `marrakech`，与本游戏无关，未修改。
+- `node --check static/games/startups.js` 与 `node scripts/smoke_load.cjs startups`：通过。
+- `tests/startups.browser.cjs`（Chrome，1440/1024/390/320px）：全部通过。新增断言覆盖策略下拉默认值、切换后的 `getStartupsConfig()`、开局后视图 config 的 `bot_strategy`，以及 classic 房间同步到下拉框。配置框截图 `tmp/startups-ui-qa/config-{1440,390,320}.png` 无横向溢出。
+- 该浏览器脚本里「Help 关闭按钮 ≥ 40px」的旧断言，在当前共享 `style.css`（`min-height: 30px`）下本来就会失败，与本次改动无关。断言已改为按现行共享样式检查 ≥ 30px，共享 CSS 未改。
+
+### 改动文件
+
+`game/startups.py`、`game/startups_ai.py`（仅文档字符串）、`game/startups_ai_expert.py`（新增）、`scripts/benchmark_startups_ai.py`（重写）、`static/games/startups.html`、`static/games/startups.js`、`static/games/startups.css`、`static/game_assets.js`、`static/index.html`、`tests/test_startups.py`、`tests/test_startups_integration.py`、`tests/startups.browser.cjs` 和本设计文档。

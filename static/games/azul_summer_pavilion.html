@@ -1,0 +1,34 @@
+<template data-game-target="azulPavilionHeaderActions" data-game-mode="contents">
+  <button id="azulPavilionHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false">💡 Hint</button>
+  <button id="azulPavilionHelpBtn" type="button">Help</button>
+  <button id="azulPavilionExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="azulPavilionPanel" data-game-mode="contents">
+  <div class="pav-root" id="azulPavilionRoot">
+    <div class="pav-status" id="azulPavilionStatus" data-azul-pavilion-explain="status"></div>
+    <div class="pav-layout" id="azulPavilionLayout">
+      <section class="pav-market" id="azulPavilionMarket" data-azul-pavilion-explain="market">
+        <h3 class="pav-heading">Factories</h3>
+        <div class="pav-factories" id="azulPavilionFactories" data-azul-pavilion-explain="factories"></div>
+        <div class="pav-row pav-center" id="azulPavilionCenter" data-azul-pavilion-explain="center"></div>
+        <div class="pav-row pav-supply" id="azulPavilionSupply" data-azul-pavilion-explain="supply"></div>
+      </section>
+      <section class="pav-stage" id="azulPavilionStage" data-azul-pavilion-explain="table">
+        <div class="pav-action" id="azulPavilionAction" data-azul-pavilion-explain="action" hidden></div>
+        <div class="pav-hand" id="azulPavilionHand" data-azul-pavilion-explain="hand"></div>
+        <div class="pav-board-body" id="azulPavilionBoardBody"></div>
+        <div class="pav-numbers" id="azulPavilionNumbers" data-azul-pavilion-explain="numbers"></div>
+      </section>
+      <section class="pav-side" id="azulPavilionSide">
+        <div class="pav-opponents" id="azulPavilionOpponents" data-azul-pavilion-explain="opponents"></div>
+        <button class="pav-log-btn" id="azulPavilionLogBtn" type="button" data-azul-pavilion-explain="log" aria-label="Log"><span class="pav-emoji" aria-hidden="true">📜</span><span class="pav-log-text"> Log</span></button>
+        <details class="pav-log" id="azulPavilionLogBox" data-azul-pavilion-explain="log">
+          <summary>Log</summary>
+          <ol id="azulPavilionLog"></ol>
+        </details>
+      </section>
+    </div>
+    <div class="pav-dock" id="azulPavilionDock" data-azul-pavilion-explain="dock" hidden></div>
+    <div class="pav-tip" id="azulPavilionTip" role="tooltip" hidden></div>
+  </div>
+</template>

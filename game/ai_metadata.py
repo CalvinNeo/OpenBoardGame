@@ -29,6 +29,7 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "ark_nova",
     "azul",
     "azul_sintra",
+    "azul_summer_pavilion",
     "blokus",
     "bohnanza_dice",
     "bohnanza",
@@ -145,4 +146,5 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "bluff_in_zoo",
     "new_york_zoo",
     "seti",
+    "onitama",
 })

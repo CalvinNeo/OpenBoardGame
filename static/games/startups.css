@@ -116,6 +116,7 @@ body.startups-needs-action #roomControlsPanel.collapsed #roomControlsToggleBtn {
 .startups-rule-example { padding: 12px; background: #e9f0e0; border-radius: 8px; }
 .startups-config { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .startups-config select { flex: 1 1 150px; width: auto; }
+.startups-config-hint { margin-top: 6px; }
 @media (max-width: 860px) {
   .startups-layout { grid-template-columns: minmax(0, 1fr); }
   .startups-players { grid-template-columns: repeat(2, minmax(0, 1fr)); }

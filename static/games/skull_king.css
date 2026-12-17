@@ -221,3 +221,15 @@ body.skull-king-needs-action #roomControlsPanel.collapsed, body.skull-king-needs
 @media (prefers-reduced-motion: reduce) {
   .skull-king-hand > .skull-king-card { transition: none; }
 }
+/* Help: annotated screenshots, numbered legends and rule tables (designs/task40.md). */
+.obg-help-dialog .sk-help-figure { margin: 10px 0 8px; max-width: 390px; }
+.obg-help-dialog .sk-help-figure img { display: block; width: 100%; height: auto; border: 1px solid #3a4761; border-radius: 10px; background: #fff; }
+.obg-help-dialog .sk-help-legend { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 7px; counter-reset: sk-legend; }
+.obg-help-dialog .sk-help-legend li { counter-increment: sk-legend; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: start; margin: 0; }
+.obg-help-dialog .sk-help-legend li::before { content: counter(sk-legend); width: 24px; height: 24px; border-radius: 50%; background: #b83227; color: #fff; font-size: 12px; font-weight: 750; display: grid; place-content: center; }
+.obg-help-dialog .sk-help-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 13px; }
+.obg-help-dialog .sk-help-table th, .obg-help-dialog .sk-help-table td { border: 1px solid #3a4761; padding: 6px 8px; text-align: left; vertical-align: top; }
+.obg-help-dialog .sk-help-table thead th { background: #1f2a3c; color: #cfd9ea; font-weight: 650; }
+.obg-help-dialog .sk-help-table tbody th { font-weight: 600; }
+/* Hint: step chip above the summary. */
+.skull-king-hint-step { display: inline-block; margin: 0 0 8px; padding: 3px 10px; border-radius: 999px; background: var(--sk-ocean); color: #fff; font-size: 12px; font-weight: 750; letter-spacing: .02em; }

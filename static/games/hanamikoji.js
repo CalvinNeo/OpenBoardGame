@@ -11,9 +11,9 @@
   const GEISHA_INFO = [
     { id: "flute", charm: 2, color: "#7b5ea7", en: "Flute", zh: "笛" },
     { id: "fan", charm: 2, color: "#c8453c", en: "Fan", zh: "扇子" },
-    { id: "scroll", charm: 2, color: "#b8860b", en: "Scroll", zh: "画轴" },
-    { id: "strings", charm: 3, color: "#d9772b", en: "Strings", zh: "琴" },
-    { id: "umbrella", charm: 3, color: "#3b74b8", en: "Umbrella", zh: "伞" },
+    { id: "scroll", charm: 2, color: "#b8860b", en: "Scroll", zh: "卷轴" },
+    { id: "strings", charm: 3, color: "#d9772b", en: "Strings", zh: "三味线" },
+    { id: "umbrella", charm: 3, color: "#3b74b8", en: "Umbrella", zh: "油纸伞" },
     { id: "tea", charm: 4, color: "#4f8a5b", en: "Tea", zh: "茶碗" },
     { id: "flowers", charm: 5, color: "#d0609a", en: "Flowers", zh: "花" }
   ];
@@ -50,55 +50,57 @@
     const icon = (kind) => `<span class="hm-icon" aria-hidden="true">${ICONS[kind] || ""}</span>`;
     byId("LobbyArt").innerHTML = GEISHA_INFO.map((entry) => `<span class="hm-icon" style="--hm-color:${entry.color}">${ICONS[entry.id]}</span>`).join("");
 
-    const geishaRows = GEISHA_INFO.map((entry) => `<tr><th><span class="hm-cell-name"><span class="hm-icon" style="--hm-color:${entry.color}">${ICONS[entry.id]}</span>${entry.en}（${entry.zh}）</span></th><td>${entry.charm}</td><td>${entry.charm}</td></tr>`).join("");
+    const geishaRow = (entry, label) => `<tr><th><span class="hm-cell-name"><span class="hm-icon" style="--hm-color:${entry.color}">${ICONS[entry.id]}</span>${label}</span></th><td>${entry.charm}</td><td>${entry.charm}</td></tr>`;
+    const geishaRowsZh = GEISHA_INFO.map((entry) => geishaRow(entry, `${entry.zh} ${entry.en}`)).join("");
+    const geishaRowsEn = GEISHA_INFO.map((entry) => geishaRow(entry, entry.en)).join("");
     const HANAMIKOJI_HELP = {
       gameId: "hanamikoji",
       title: { zh: "花见小路", en: "Hanamikoji" },
       basic: {
         win: {
-          zh: "赢得 4 位艺伎的欢心，或累计 11 点以上魅力值，计分时立即获胜。",
-          en: "Win the favor of 4 geishas, or reach 11 or more charm points, to win as soon as a round is scored."
+          zh: "七位艺伎各有魅力值。你在一位艺伎面前摆的道具牌比对手多，就赢得她的欢心。拿到 4 位艺伎的欢心，或累计 11 点魅力，就赢。",
+          en: "Each of the seven geishas has a charm value. Place more item cards in front of a geisha than your opponent and her favor is yours. Hold 4 geishas, or reach 11 charm, to win."
         },
         turn: {
-          zh: "每回合先抽 1 张牌，再执行一个自己本轮还没用过的行动。",
-          en: "Each turn you draw 1 card and then use one action you have not used yet this round."
+          zh: "每回合先抽 1 张牌，再从密约、取舍、赠予、竞争里选一个本轮还没用过的行动。",
+          en: "Each turn you draw 1 card, then use one action you have not used yet this round: Secret, Trade-off, Gift or Competition."
         },
         key: {
-          zh: "你决定摆出哪些牌，但赠礼和竞争里由对手决定拿走哪一份，所以要摆出对手怎么选都对你有利的牌。",
-          en: "You decide which cards to offer, but your opponent decides which share to take from a Gift or Competition, so build offers that favor you whichever way they choose."
+          zh: "赠予和竞争是你摆牌、对手先挑，所以要摆出对手怎么挑你都划算的牌。",
+          en: "In Gift and Competition you lay out the cards and your opponent picks first, so build offers that still suit you whichever way they choose."
         }
       },
       sections: [
         {
           id: "round",
-          label: { zh: "一轮的流程", en: "A round" },
+          label: { zh: "怎么玩", en: "How to play" },
           html: {
-            zh: "<h3>发牌</h3><p>洗匀 21 张道具牌，随机移除 1 张且双方都看不到。每人发 6 张手牌，剩下的 8 张是道具牌堆。</p><h3>行动</h3><p>从起始玩家开始轮流行动，每人 4 个回合。每个回合先从牌堆抽 1 张牌，再执行一个自己本轮还没用过的行动。双方都用完 4 个行动后进入计分。</p><h3>计分与更新</h3><p>双方翻开各自的密谈牌并放到对应艺伎面前。然后逐位比较两侧的道具牌张数，多的一方赢得这位艺伎的欢心，欢心标记移到那一侧。平手或两侧都没有牌时标记不动。</p><p>计分后如果没人达成胜利条件，就收回全部道具牌开始下一轮。欢心标记留在原位，行动标记翻回可用，由另一位玩家先手。</p>",
-            en: "<h3>Deal</h3><p>Shuffle the 21 item cards and remove 1 unseen by either player. Deal 6 cards to each player and stack the remaining 8 as the item deck.</p><h3>Actions</h3><p>Starting with the start player, players alternate for four turns each. Every turn begins by drawing 1 card from the deck and continues with one action that has not been used yet this round. Scoring follows once both players have used all four actions.</p><h3>Scoring and update</h3><p>Both players reveal their secret card and place it beside the matching geisha. Then compare the number of item cards on each side of every geisha. The side with more cards wins her favor and the marker moves there. A tie, or no cards on either side, leaves the marker where it is.</p><p>If nobody has reached a winning condition, collect every item card and start the next round. The favor markers stay in place, the action markers flip back and the other player starts.</p>"
+            zh: "<h3>一轮分四步</h3><ol><li><strong>发牌。</strong>21 张道具牌洗匀，移除 1 张谁也看不到。每人发 6 张，剩下的 8 张是牌堆。</li><li><strong>行动。</strong>两人轮流。每回合先抽 1 张牌，再用一个行动。四个行动每轮各用一次，顺序自己定。</li><li><strong>结算。</strong>双方翻开密约牌，然后逐位艺伎数牌。哪边摆的牌多，欢心就归哪边。一样多或都没摆，欢心不动。</li><li><strong>下一轮。</strong>没人赢就收回所有牌重新发。欢心留在原位，换对手先手。</li></ol>",
+            en: "<h3>A round has four steps</h3><ol><li><strong>Deal.</strong> Shuffle the 21 item cards and remove 1 that nobody sees. Deal 6 to each player and stack the other 8 as the deck.</li><li><strong>Act.</strong> Players alternate. Every turn starts by drawing 1 card and then uses one action. Each of the four actions is used once per round, in any order.</li><li><strong>Score.</strong> Both secret cards are revealed, then every geisha is counted. Whoever placed more cards on her side wins her favor. A tie, or no cards on either side, leaves the favor where it is.</li><li><strong>Next round.</strong> If nobody has won, collect every card and deal again. Favors stay where they are and the other player starts.</li></ol>"
           }
         },
         {
           id: "actions",
           label: { zh: "四个行动", en: "The four actions" },
           html: {
-            zh: "<table><thead><tr><th>行动</th><th>选几张</th><th>效果</th></tr></thead><tbody><tr><th>密谈 Secret</th><td>1</td><td>面朝下放在密谈标记下，计分时翻开并计入自己这一侧。只有持有者能看。</td></tr><tr><th>交易 Trade-off</th><td>2</td><td>面朝下放在交易标记下，本轮不计分。只有持有者能看。</td></tr><tr><th>赠礼 Gift</th><td>3</td><td>正面朝上展示，对手拿走 1 张放到自己一侧，其余 2 张归你。</td></tr><tr><th>竞争 Competition</th><td>4</td><td>正面朝上分成两组各 2 张，对手拿走一组放到自己一侧，另一组归你。</td></tr></tbody></table><p>四个行动每轮每人各用一次，顺序自选。操作时先点选手牌，再点对应的行动标记，然后在手牌区确认。竞争还要先点两张牌作为第一组。</p>",
-            en: "<table><thead><tr><th>Action</th><th>Cards</th><th>Effect</th></tr></thead><tbody><tr><th>Secret</th><td>1</td><td>Place it face down under the Secret marker. It is revealed at scoring and counts for your side. Only its owner may look at it.</td></tr><tr><th>Trade-off</th><td>2</td><td>Place them face down under the Trade-off marker. They score nothing this round. Only their owner may look at them.</td></tr><tr><th>Gift</th><td>3</td><td>Offer them face up. Your opponent takes 1 for their side and you keep the other 2.</td></tr><tr><th>Competition</th><td>4</td><td>Split them face up into two pairs. Your opponent takes one pair for their side and you keep the other.</td></tr></tbody></table><p>Each player uses every action once per round, in any order. To play, tap cards in your hand, tap the matching action marker and confirm in the hand area. Competition also asks you to tap two cards as the first pair.</p>"
+            zh: "<h3>每轮各用一次，顺序自己定</h3><ul><li><strong>密约 Secret（1 张）。</strong>面朝下盖住。结算时翻开，算在你这边。</li><li><strong>取舍 Trade-off（2 张）。</strong>面朝下弃掉。这一轮谁也不得分。</li><li><strong>赠予 Gift（3 张）。</strong>摆出来，对手先拿 1 张，剩下 2 张归你。</li><li><strong>竞争 Competition（4 张）。</strong>分成两组各 2 张，对手先拿一组，另一组归你。</li></ul><p>界面上那四个按钮就是这四个行动。点牌，再点按钮，然后确认。</p>",
+            en: "<h3>Each one is used once per round, in any order</h3><ul><li><strong>Secret (1 card).</strong> Cover it face down. It is revealed at scoring and counts for you.</li><li><strong>Trade-off (2 cards).</strong> Discard them face down. They score for nobody this round.</li><li><strong>Gift (3 cards).</strong> Lay them out. Your opponent takes 1 and you keep the other 2.</li><li><strong>Competition (4 cards).</strong> Split them into two pairs. Your opponent takes one pair and you keep the other.</li></ul><p>The four buttons on the table are these four actions. Tap cards, tap a button, then confirm.</p>"
           }
         },
         {
           id: "geishas",
-          label: { zh: "艺伎与道具", en: "Geishas and items" },
+          label: { zh: "七位艺伎", en: "The seven geishas" },
           html: {
-            zh: `<p>七位艺伎各有一样擅长的道具和固定的魅力值，牌堆里对应道具的张数正好等于她的魅力值。结算时比较的是两侧的张数，不是牌面数字。</p><table><thead><tr><th>艺伎</th><th>魅力值</th><th>道具牌张数</th></tr></thead><tbody>${geishaRows}</tbody></table><p>桌面从左到右按魅力值从小到大排列。每位艺伎的欢心标记停在上沿、中间或下沿，表示她现在属于对手、无人或你。</p>`,
-            en: `<p>Each of the seven geishas has one item and a fixed charm value, and the deck holds exactly as many cards of that item as her charm value. Scoring compares the number of cards on each side, never the numbers printed on them.</p><table><thead><tr><th>Geisha</th><th>Charm</th><th>Item cards</th></tr></thead><tbody>${geishaRows}</tbody></table><p>The row runs from the lowest charm value on the left to the highest on the right. A favor marker sits on the top edge, the middle or the bottom edge to show whether the opponent, nobody or you holds that favor.</p>`
+            zh: `<p>每位艺伎只认一样道具。比的是谁摆的牌多，不是牌面数字。牌堆里每样道具的张数正好等于她的魅力值。</p><table><thead><tr><th>道具</th><th>魅力值</th><th>牌堆张数</th></tr></thead><tbody>${geishaRowsZh}</tbody></table>`,
+            en: `<p>Each geisha only cares about one item. What counts is how many cards you placed, never the numbers printed on them. The deck holds exactly as many cards of an item as that geisha's charm value.</p><table><thead><tr><th>Item</th><th>Charm</th><th>Cards in the deck</th></tr></thead><tbody>${geishaRowsEn}</tbody></table>`
           }
         },
         {
           id: "winning",
-          label: { zh: "胜利与终局", en: "Winning" },
+          label: { zh: "怎么赢", en: "Winning" },
           html: {
-            zh: "<h3>两种胜利条件</h3><p>赢得 4 位艺伎的欢心，或者累计 11 点以上魅力值。计分时只要有一方达成，游戏立即结束。</p><h3>两方同时达成时</h3><p>一方赢得 4 位艺伎而另一方达到 11 点以上时，11 点的一方获胜。</p><h3>平手保住欢心</h3><p>平手时欢心标记不动，所以已经拿到的欢心只要每轮守住平手就能一直保有。跨轮时这一点比单轮的张数更重要。</p><h3>机器人</h3><p>机器人只使用和真人相同的信息，不会偷看你的手牌、密谈牌或交易牌。它会按当前局面估算每个行动的结果，再决定出牌。</p>",
-            en: "<h3>Two ways to win</h3><p>Hold the favor of 4 geishas, or reach 11 or more charm points. The game ends at scoring as soon as either player gets there.</p><h3>When both players get there</h3><p>If one player holds 4 geishas while the other reaches 11 or more charm points, the player with 11 or more charm wins.</p><h3>Ties keep a favor</h3><p>A tie leaves the marker where it is, so a favor you already hold stays yours as long as you keep the count level. Across rounds that matters more than the count in any single round.</p><h3>Bots</h3><p>A bot only uses the same information a human player has and never looks at your hand, secret card or trade-off cards. It estimates the result of each action from the current position before it plays.</p>"
+            zh: "<h3>满足一个条件就赢</h3><ul><li>拿到 4 位艺伎的欢心。</li><li>拿到的艺伎魅力值加起来达到 11 点。</li></ul><h3>两人都达标时</h3><p>一方拿到 4 位艺伎，另一方达到 11 点，11 点的一方赢。</p><h3>平手能守住欢心</h3><p>平手时欢心不动。所以已经到手的艺伎，只要每轮和她打平，欢心就一直归你。第二轮以后先想怎么守。</p>",
+            en: "<h3>Either condition wins</h3><ul><li>Hold the favor of 4 geishas.</li><li>Reach 11 charm with the geishas you hold.</li></ul><h3>When both players get there</h3><p>If one player holds 4 geishas and the other reaches 11 charm, the player with 11 charm wins.</p><h3>A tie keeps a favor</h3><p>A tie leaves the favor where it is. So a geisha you already hold stays yours as long as you keep the count level, which is what matters from the second round on.</p>"
           }
         }
       ]
@@ -108,47 +110,47 @@
     const help = typeof window.obgCreateHelp === "function" ? window.obgCreateHelp(HANAMIKOJI_HELP) : { open() {}, close() {} };
     const explanations = {
       deck: {
-        zh: "道具牌堆里还剩的牌数。每回合开始时当前玩家先抽 1 张，所以轮到你时手牌已经多了一张。",
-        en: "Cards left in the item deck. The active player draws 1 at the start of every turn, so your hand already includes it when you act."
+        zh: "牌堆里还剩的牌。每回合开始时当前玩家先抽 1 张，所以轮到你时手牌已经多了一张。",
+        en: "Cards left in the deck. The active player draws 1 at the start of every turn, so your hand already includes it when you act."
       },
       opponent: {
-        zh: "对手的名字、手牌数、四个行动标记和暗牌。划掉的行动标记表示本轮已经用过。对手的密谈牌和交易牌你只能看到张数，看不到牌面。",
-        en: "Your opponent's name, hand size, four action markers and face-down cards. A struck-through marker has been used this round. You only see how many secret and trade-off cards they hold, never their faces."
+        zh: "对手的名字、手牌数和四个行动标记。划掉的是本轮已经用过的行动。对手的密约牌和取舍牌只看得到张数，看不到牌面。",
+        en: "Your opponent's name, hand size and four action markers. A struck-through marker has been used this round. You only see how many secret and trade-off cards they hold, never their faces."
       },
       board: {
-        zh: "七位艺伎。每列上方是对手摆出的道具牌，下方是你摆出的，中间是艺伎牌。左上角的数字是她的魅力值，标记的位置表示她的欢心现在属于谁。",
-        en: "The seven geishas. The top of each column shows the opponent's item cards, the bottom shows yours and the middle is the geisha card. The number in the corner is her charm value and the marker position shows who holds her favor."
+        zh: "七位艺伎。每列上面是对手摆的牌，下面是你摆的，中间是艺伎牌，左上角的数字是她的魅力值。圆点靠上是欢心在对手那边，靠下是在你这边，停在中间是没人拿到。",
+        en: "The seven geishas. The top of each column is the opponent's cards, the bottom is yours and the middle is the geisha card with her charm value in the corner. A dot near the top means the opponent holds her favor, near the bottom means you do, and in the middle means nobody does."
       },
       offer: {
-        zh: "赠礼或竞争里摆在桌面上的牌。轮到对手时由对手从里面选走一份，剩下的归出牌的人。",
-        en: "The cards laid out for a Gift or Competition. The receiving player takes one share and the rest go to the player who offered them."
+        zh: "赠予或竞争摆出来的牌。对方先挑一份，剩下的归出牌的人。",
+        en: "The cards laid out for a Gift or Competition. The other player picks one share and the rest go to whoever offered them."
       },
       hand: {
-        zh: "你的手牌只有你能看到。点选牌，再点一个行动标记来出牌，行动标记上的数字是它需要的牌数。刚抽到的牌带有 new 标记。",
-        en: "Only you can see this hand. Tap cards, then an action marker to play them. The number on a marker is how many cards that action needs. The card you just drew carries a new badge."
+        zh: "你的手牌。点牌，再点一个行动标记。标记上的数字是它要几张牌。",
+        en: "Your hand. Tap cards, then an action marker. The number on a marker is how many cards that action needs."
       },
       private: {
-        zh: "你的密谈牌和交易牌。密谈牌会在计分时翻开并计入你这一侧，交易牌本轮不计分。对手看不到它们的牌面。",
-        en: "Your own secret and trade-off cards. The secret card is revealed at scoring and counts for your side, while trade-off cards score nothing this round. Your opponent cannot see their faces."
+        zh: "你的密约牌和取舍牌。密约牌结算时翻开算你的，取舍牌本轮作废。对手看不到牌面。",
+        en: "Your own secret and trade-off cards. The secret card is revealed at scoring and counts for you, while trade-off cards score nothing this round. Your opponent cannot see their faces."
       },
       summary: {
-        zh: "本轮或终局的结算。每一行是一位艺伎的两侧张数和欢心归属，高亮的行表示欢心刚刚改变。所有人确认后才会继续。",
-        en: "The round or final result. Each row is one geisha with both sides' card counts and who holds her favor. A highlighted row changed hands. Nothing continues until everyone confirms."
+        zh: "这一轮的结算。每一行是一位艺伎两边各摆了几张牌、欢心在谁那边。高亮的是这一轮变了归属的。",
+        en: "The round result. Each row is one geisha with the card count on both sides and who holds her favor. A highlighted row changed hands this round."
       },
       next_round: {
-        zh: "确认已看过本轮结算。两位玩家都点 Next Round 后才发下一轮，欢心标记留在原位。",
-        en: "Confirm that you have read the round result. The next round is dealt only after both players choose Next Round, and the favor markers stay in place."
+        zh: "看过结算后点它。两人都点 Next Round 才发下一轮，欢心留在原位。",
+        en: "Use it after reading the result. The next round is dealt only after both players choose Next Round, and the favors stay in place."
       },
       confirm: {
-        zh: "确认已看过终局结算。两位玩家都确认后才开放 Play Again。",
-        en: "Confirm that you have read the final result. Play Again opens only after both players confirm."
+        zh: "看过终局结算后点它。两人都确认才出现 Play Again。",
+        en: "Use it after reading the final result. Play Again appears only after both players confirm."
       },
       play_again: {
-        zh: "所有玩家已确认结果。使用相同玩家重新发牌，欢心标记回到中间。",
-        en: "Everyone has confirmed the result. Deal a new game with the same players and every favor marker back in the center."
+        zh: "两人都已确认。用同样的玩家重新发牌，欢心全部回到中间。",
+        en: "Both players have confirmed. Deal a new game with the same players and every favor back in the middle."
       },
       take: {
-        zh: "拿走你选中的这一份。剩下的牌归出牌的一方。",
+        zh: "拿走你选中的这一份，剩下的归出牌的人。",
         en: "Take the share you selected. The rest goes to the player who offered it."
       },
       cancel: {
@@ -156,31 +158,31 @@
         en: "Cancel this selection and leave the cards on the table."
       },
       confirm_action: {
-        zh: "按当前选择执行这个行动。密谈和交易会把牌面朝下放好，赠礼和竞争会把牌正面朝上交给对手挑选。",
-        en: "Play this action with the current selection. Secret and Trade-off place cards face down, while Gift and Competition lay them face up for your opponent to choose from."
+        zh: "按当前选中的牌执行这个行动。",
+        en: "Play this action with the cards you selected."
       },
       action_secret: {
-        zh: "密谈：选 1 张手牌面朝下放好，计分时翻开并计入你这一侧。适合留一张关键牌在最后翻盘。",
-        en: "Secret: place 1 hand card face down. It is revealed at scoring and counts for your side, which makes it a good place to hide a card that flips a geisha at the end."
+        zh: "密约 Secret：盖住 1 张手牌，结算时翻开算你的。适合留一张关键牌最后翻盘。",
+        en: "Secret: cover 1 hand card face down. It is revealed at scoring and counts for you, which makes it a good place to hide a card that flips a geisha at the end."
       },
       action_tradeoff: {
-        zh: "交易：选 2 张手牌面朝下移出本轮，它们不会给任何人加分。适合丢掉你已经追不上的道具。",
-        en: "Trade-off: remove 2 hand cards face down from this round. They score for nobody, which makes it the place for items you can no longer win."
+        zh: "取舍 Trade-off：弃掉 2 张手牌，本轮谁也不得分。适合扔掉已经追不上的牌。",
+        en: "Trade-off: discard 2 hand cards face down. They score for nobody this round, which makes it the place for items you can no longer win."
       },
       action_gift: {
-        zh: "赠礼：选 3 张手牌正面朝上，对手拿走 1 张，你得到另外 2 张。三张同色时无论对手怎么选你都拿到两张。",
-        en: "Gift: offer 3 hand cards face up. Your opponent takes 1 and you keep the other 2. Three cards of one item guarantee you two of them."
+        zh: "赠予 Gift：摆出 3 张手牌，对手先拿 1 张，你拿 2 张。三张同色时你稳拿两张。",
+        en: "Gift: lay out 3 hand cards. Your opponent takes 1 and you keep 2. Three cards of one item guarantee you two of them."
       },
       action_competition: {
-        zh: "竞争：选 4 张手牌分成两组各 2 张，对手拿走一组，你得到另一组。两组都对你有利时，对手怎么选都伤不到你。",
-        en: "Competition: split 4 hand cards into two pairs. Your opponent takes one pair and you keep the other. If both pairs favor you, the choice cannot hurt you."
+        zh: "竞争 Competition：把 4 张手牌分成两组各 2 张，对手先拿一组，你拿另一组。",
+        en: "Competition: split 4 hand cards into two pairs. Your opponent takes one pair and you keep the other."
       },
       back_secret: {
-        zh: "对手的密谈牌。计分时翻开并计入对手这一侧，你现在看不到牌面。",
-        en: "Your opponent's secret card. It is revealed at scoring and counts for their side. You cannot see its face yet."
+        zh: "对手的密约牌。结算时翻开算对手的，你现在看不到牌面。",
+        en: "Your opponent's secret card. It is revealed at scoring and counts for them. You cannot see its face yet."
       },
       back_tradeoff: {
-        zh: "对手的交易牌。这些牌本轮不计分，你看不到牌面。",
+        zh: "对手的取舍牌。本轮作废，你看不到牌面。",
         en: "Your opponent's trade-off cards. They score nothing this round and you cannot see their faces."
       }
     };
@@ -327,8 +329,8 @@
       byId("Turn").textContent = `Turn ${live ? view.turn : view.turns_total}/${view.turns_total}`;
       byId("Deck").textContent = `Deck ${view.deck_count}`;
       describe(byId("Deck"), "deck", {
-        zh: `道具牌堆还剩 ${view.deck_count} 张。每回合开始时当前玩家先抽 1 张，所以轮到你时手牌已经多了一张。`,
-        en: `The item deck holds ${view.deck_count} cards. The active player draws 1 at the start of every turn, so your hand already includes it when you act.`
+        zh: `牌堆还剩 ${view.deck_count} 张。每回合开始时当前玩家先抽 1 张。`,
+        en: `The deck holds ${view.deck_count} cards. The active player draws 1 at the start of every turn.`
       }, true);
       const status = byId("Status");
       status.textContent = flashText || statusText();
@@ -369,16 +371,16 @@
           ? { zh: `她的欢心现在属于 ${name(holder)}。`, en: `${name(holder)} holds her favor.` }
           : { zh: "还没有人赢得她的欢心。", en: "Nobody holds her favor yet." };
         describe(col.querySelector(".hm-geisha"), `geisha_${entry.id}`, {
-          zh: `${entry.zh}艺伎，魅力值 ${entry.charm}，牌堆里共有 ${entry.charm} 张${entry.zh}。${name(top.player_id)} 摆出 ${topCount} 张，${name(bottom.player_id)} 摆出 ${bottomCount} 张。${holderText.zh}`,
-          en: `${entry.en} geisha, charm ${entry.charm}, with ${entry.charm} ${entry.en} cards in the deck. ${name(top.player_id)} has played ${topCount} and ${name(bottom.player_id)} has played ${bottomCount}. ${holderText.en}`
+          zh: `${entry.zh}艺伎，魅力值 ${entry.charm}。${name(top.player_id)} 摆了 ${topCount} 张，${name(bottom.player_id)} 摆了 ${bottomCount} 张。${holderText.zh}`,
+          en: `${entry.en} geisha, charm ${entry.charm}. ${name(top.player_id)} has played ${topCount} and ${name(bottom.player_id)} has played ${bottomCount}. ${holderText.en}`
         }, true);
         describe(col.querySelector(".hm-side-top"), `side_${entry.id}_top`, {
-          zh: `${name(top.player_id)} 在${entry.zh}这一侧摆出的道具牌，共 ${topCount} 张。${topCount > bottomCount ? "目前这一侧领先。" : topCount < bottomCount ? "目前这一侧落后。" : "目前两侧持平。"}`,
-          en: `The ${entry.en} cards ${name(top.player_id)} has played on this side, ${topCount} in total. ${topCount > bottomCount ? "This side leads." : topCount < bottomCount ? "This side trails." : "Both sides are level."}`
+          zh: `${name(top.player_id)} 在${entry.zh}这边摆的牌，共 ${topCount} 张。${topCount > bottomCount ? "这边领先。" : topCount < bottomCount ? "这边落后。" : "两边打平。"}`,
+          en: `The ${entry.en} cards ${name(top.player_id)} has played here, ${topCount} in total. ${topCount > bottomCount ? "This side leads." : topCount < bottomCount ? "This side trails." : "Both sides are level."}`
         }, true);
         describe(col.querySelector(".hm-side-bottom"), `side_${entry.id}_bottom`, {
-          zh: `${name(bottom.player_id)} 在${entry.zh}这一侧摆出的道具牌，共 ${bottomCount} 张。${bottomCount > topCount ? "目前这一侧领先。" : bottomCount < topCount ? "目前这一侧落后。" : "目前两侧持平。"}`,
-          en: `The ${entry.en} cards ${name(bottom.player_id)} has played on this side, ${bottomCount} in total. ${bottomCount > topCount ? "This side leads." : bottomCount < topCount ? "This side trails." : "Both sides are level."}`
+          zh: `${name(bottom.player_id)} 在${entry.zh}这边摆的牌，共 ${bottomCount} 张。${bottomCount > topCount ? "这边领先。" : bottomCount < topCount ? "这边落后。" : "两边打平。"}`,
+          en: `The ${entry.en} cards ${name(bottom.player_id)} has played here, ${bottomCount} in total. ${bottomCount > topCount ? "This side leads." : bottomCount < topCount ? "This side trails." : "Both sides are level."}`
         }, true);
         board.appendChild(col);
       });
@@ -433,8 +435,8 @@
         section.appendChild(bar);
       }
       describe(section, "offer", {
-        zh: `${name(offer.actor)} 摆出${gift ? "三张牌（赠礼）" : "两组牌（竞争）"}。${mine ? "你必须拿走 1 " : "对手必须拿走 1 "}${gift ? "张" : "组"}，其余归${name(offer.actor)}。`,
-        en: `${name(offer.actor)} laid out ${gift ? "three cards for a Gift" : "two pairs for a Competition"}. ${mine ? "You must take 1 " : "Your opponent must take 1 "}${gift ? "card" : "pair"} and the rest goes to ${name(offer.actor)}.`
+        zh: `${name(offer.actor)} 摆出${gift ? "三张牌（赠予）" : "两组牌（竞争）"}。${mine ? "你先挑" : "对手先挑"} 1 ${gift ? "张" : "组"}，剩下的归${name(offer.actor)}。`,
+        en: `${name(offer.actor)} laid out ${gift ? "three cards for a Gift" : "two pairs for a Competition"}. ${mine ? "You pick" : "Your opponent picks"} one ${gift ? "card" : "pair"} and the rest goes to ${name(offer.actor)}.`
       });
     }
 
@@ -457,7 +459,7 @@
         node.innerHTML = `<span class="hm-tile-name">${info.en}</span><span class="hm-tile-need">${used ? "used" : `${info.need} card${info.need > 1 ? "s" : ""}`}</span>`;
         const base = explanations[`action_${action}`];
         describe(node, `action_${action}`, {
-          zh: `${base.zh} 它需要 ${info.need} 张牌，你已选 ${selected.length} 张。${used ? "这个行动本轮已经用过。" : ""}`,
+          zh: `${base.zh} 它要 ${info.need} 张，你已选 ${selected.length} 张。${used ? "这个行动本轮已经用过。" : ""}`,
           en: `${base.en} It needs ${info.need} card${info.need > 1 ? "s" : ""} and you have selected ${selected.length}.${used ? " It has already been used this round." : ""}`
         });
         node.addEventListener("click", () => {
@@ -526,7 +528,7 @@
         node.innerHTML = `${icon(card.kind)}<span class="hm-card-name">${esc(entry.en)}</span>${card.id === view.drawn_card_id ? '<span class="hm-card-new">new</span>' : ""}${inPair ? '<span class="hm-card-pair">A</span>' : ""}`;
         const drawn = card.id === view.drawn_card_id;
         describe(node, `hand_${card.id}`, {
-          zh: `手牌：${entry.zh}，对应魅力值 ${entry.charm} 的艺伎。${drawn ? "这是你本回合刚抽到的牌。" : ""}${interactive ? "点选后再点行动标记。" : "现在不是你的回合。"}`,
+          zh: `手牌：${entry.zh}（${entry.en}），给魅力值 ${entry.charm} 的艺伎。${drawn ? "这是你这回合刚抽到的。" : ""}${interactive ? "点它，再点行动标记。" : "现在不是你的回合。"}`,
           en: `Hand card: ${entry.en}, for the geisha worth ${entry.charm} charm.${drawn ? " You drew it this turn." : ""}${interactive ? " Tap it, then an action marker." : " It is not your turn."}`
         }, !interactive);
         node.addEventListener("click", () => { if (!explain.isActive?.()) toggleCard(card.id); });
@@ -606,8 +608,8 @@
       const secret = view.secret;
       const tradeoff = view.tradeoff || [];
       describe(node, "private", {
-        zh: `你的密谈牌和交易牌。${secret ? `密谈牌是${geisha(secret.kind).zh}，计分时翻开并计入你这一侧。` : "你还没有打出密谈牌。"}${tradeoff.length ? `交易牌是${tradeoff.map((card) => geisha(card.kind).zh).join("、")}，本轮不计分。` : ""}对手看不到它们的牌面。`,
-        en: `Your own secret and trade-off cards. ${secret ? `Your secret card is ${label(secret.kind)}, revealed at scoring and counted for your side.` : "You have not played a secret card yet."}${tradeoff.length ? ` Your trade-off cards are ${tradeoff.map((card) => label(card.kind)).join(", ")} and score nothing this round.` : ""} Your opponent cannot see their faces.`
+        zh: `你的密约牌和取舍牌。${secret ? `密约牌是${geisha(secret.kind).zh}，结算时翻开算你的。` : "你还没用过密约。"}${tradeoff.length ? `取舍牌是${tradeoff.map((card) => geisha(card.kind).zh).join("、")}，本轮作废。` : ""}对手看不到牌面。`,
+        en: `Your own secret and trade-off cards. ${secret ? `Your secret card is ${label(secret.kind)}, revealed at scoring and counted for you.` : "You have not used Secret yet."}${tradeoff.length ? ` Your trade-off cards are ${tradeoff.map((card) => label(card.kind)).join(", ")} and score nothing this round.` : ""} Your opponent cannot see their faces.`
       });
     }
 
@@ -689,8 +691,8 @@
       }
       const changed = view.geishas.filter((entry) => result.changes[entry.id]).map((entry) => entry.en);
       describe(node, "summary", {
-        zh: (final ? "终局结算" : "第 " + result.round + " 轮结算") + "。" + (changed.length ? "这一轮欢心发生变化的是" + changed.join("、") + "。" : "这一轮没有欢心发生变化。") + "高亮的行表示欢心刚刚改变。所有人确认后才会继续。",
-        en: (final ? "The final result" : "The result of round " + result.round) + ". " + (changed.length ? "Favors that changed hands this round: " + changed.join(", ") + "." : "No favor changed hands this round.") + " A highlighted row changed hands. Nothing continues until everyone confirms."
+        zh: (final ? "终局结算。" : "第 " + result.round + " 轮结算。") + (changed.length ? "这一轮欢心变了归属的是" + changed.join("、") + "，高亮的就是它们。" : "这一轮没有欢心改变归属。"),
+        en: (final ? "The final result." : "The result of round " + result.round + ".") + (changed.length ? " The favors that changed hands are " + changed.join(", ") + ", and they are the highlighted rows." : " No favor changed hands this round.")
       });
     }
 

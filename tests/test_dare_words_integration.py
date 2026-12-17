@@ -3,7 +3,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import app
-from game.dare_words import DECK_SIZES, EXTRA_DECK_CHARACTERS, DareWordsGame as Game
+from game.dare_words import BLOCKED_CHARACTERS, DECK_SIZES, EXTRA_DECK_CHARACTERS, DareWordsGame as Game
 from tests.test_room_session import DummySio
 
 
@@ -73,6 +73,7 @@ class DareWordsRoomTests(unittest.IsolatedAsyncioTestCase):
                 with patch("game.dare_words.random.shuffle", new=lambda sequence: sequence.reverse()):
                     room = await self.make_room(config={"deck_size": deck_size})
                 self.assertEqual(len(room.game_state["deck"]), DECK_SIZES[deck_size])
+                self.assertTrue(set(room.game_state["deck"]).isdisjoint(BLOCKED_CHARACTERS))
                 self.assertIn(room.game_state["deck"][0], EXTRA_DECK_CHARACTERS)
                 app.sio.emits.clear()
                 await app.on_game_action("s0", {"action": action(room, "flip")})

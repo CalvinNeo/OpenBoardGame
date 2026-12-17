@@ -2,22 +2,24 @@ import copy
 import json
 import unittest
 from collections import Counter
+from unittest.mock import patch
 
-from jsonschema import validate
+from jsonschema import ValidationError, validate
 
 from game.startups import (
-    ACTION_SCHEMA, COMPANIES, COMPANY_IDS, StartupsGame as Game,
-    _finish_round, build_deck, draw_cost,
+    ACTION_SCHEMA, BOT_STRATEGIES, COMPANIES, COMPANY_IDS, CONFIG_SCHEMA,
+    DEFAULT_BOT_STRATEGY, StartupsGame as Game, _finish_round, build_deck, draw_cost,
 )
 from game.startups_ai import choose_action
+from game.startups_ai_expert import choose_action as choose_expert_action
 
 
 def action(state, kind, **fields):
     return {"type": kind, **{key: state[key] for key in ("game_token", "round_number", "turn_number")}, **fields}
 
 
-def make_state(count=3, rounds=1, seed=136):
-    return Game.init_game({"rounds": rounds, "seed": seed}, [
+def make_state(count=3, rounds=1, seed=136, **config):
+    return Game.init_game({"rounds": rounds, "seed": seed, **config}, [
         {"player_id": f"p{i}", "name": f"Investor {i}", "seat": i, "is_bot": True}
         for i in range(count)
     ])
@@ -293,6 +295,99 @@ class StartupsTests(unittest.TestCase):
                     self.assertTrue(state["game_over"], (count, rounds, seed, state["phase"]))
                     self.assertEqual(len(state["score_history"]), rounds)
                     self.assertEqual(len(state["winner_ids"]), 1)
+
+    def test_bot_strategy_configuration_and_public_config(self):
+        players = [{"player_id": f"p{i}", "name": f"Investor {i}", "seat": i, "is_bot": True} for i in range(3)]
+        self.assertEqual(BOT_STRATEGIES, ("classic", "expert"))
+        self.assertEqual(DEFAULT_BOT_STRATEGY, "expert")
+        self.assertEqual(Game.init_game(None, players)["config"]["bot_strategy"], "expert")
+        self.assertEqual(Game.init_game({"bot_strategy": "classic"}, players)["config"]["bot_strategy"], "classic")
+        self.assertEqual(Game.init_game({"bot_strategy": "expert"}, players)["config"]["bot_strategy"], "expert")
+        for bad in ({"bot_strategy": "strong"}, {"bot_strategy": True}, {"bot_strategy": None},
+                    {"bot_strategy": 1}, {"bot_strategy": ["expert"]}):
+            with self.assertRaises(ValueError):
+                Game.init_game(bad, players)
+        validate({"rounds": 4, "bot_strategy": "classic"}, CONFIG_SCHEMA)
+        with self.assertRaises(ValidationError):
+            validate({"bot_strategy": "strong"}, CONFIG_SCHEMA)
+        view = Game.get_public_view(Game.init_game({"rounds": 4, "bot_strategy": "classic"}, players), "p0")
+        self.assertEqual(view["config"], {"rounds": 4, "bot_strategy": "classic"})
+
+    def test_bot_move_dispatches_to_the_configured_strategy(self):
+        sentinel = {"type": "draw"}
+        for strategy, target, other in (("classic", "game.startups_ai.choose_action", "game.startups_ai_expert.choose_action"),
+                                        ("expert", "game.startups_ai_expert.choose_action", "game.startups_ai.choose_action")):
+            state = make_state(bot_strategy=strategy)
+            with patch(target, return_value=sentinel) as chosen, patch(other, return_value=sentinel) as unused:
+                self.assertEqual(Game.bot_move(state, state["current_turn"]), {**sentinel, "delay_ms": 500})
+                chosen.assert_called_once()
+                unused.assert_not_called()
+
+    def test_expert_bot_is_deterministic_and_uses_only_the_public_view(self):
+        state = make_state(4, seed=42)
+        for _ in range(8):
+            pid = state["current_turn"]
+            payload = Game.bot_move(state, pid)
+            payload.pop("delay_ms")
+            self.assertIsNone(Game.apply_action(state, pid, payload)[1], payload)
+        pid = state["current_turn"]
+        view = Game.get_public_view(state, pid)
+        decision = choose_expert_action(view)
+        validate(decision, ACTION_SCHEMA)
+        self.assertEqual(decision, choose_expert_action(copy.deepcopy(view)))
+        hidden = copy.deepcopy(state)
+        hidden["deck"].reverse(); hidden["removed_cards"].reverse(); hidden["base_seed"] = "different"
+        for other, player in hidden["players"].items():
+            if other != pid:
+                player["hand"] = [card("hippo", i) for i in range(3)]
+        self.assertEqual(decision, choose_expert_action(Game.get_public_view(hidden, pid)))
+        moved = Game.bot_move(hidden, pid); moved.pop("delay_ms")
+        self.assertEqual(decision, moved)
+        retoken = copy.deepcopy(state); retoken["game_token"] = "another-token"
+        replayed = choose_expert_action(Game.get_public_view(retoken, pid))
+        self.assertEqual((decision["type"], decision.get("card_id")), (replayed["type"], replayed.get("card_id")))
+
+    def test_classic_strategy_completes_all_player_counts(self):
+        for count in range(3, 8):
+            for rounds in (1, 4):
+                for seed in range(2):
+                    state = make_state(count, rounds, seed, bot_strategy="classic")
+                    self.assertEqual(state["config"]["bot_strategy"], "classic")
+                    for step in range(1800):
+                        if state["game_over"]:
+                            break
+                        pid = state["current_turn"] or next(p for p in state["turn_order"] if p not in state["ready"])
+                        payload = Game.bot_move(state, pid)
+                        self.assertIsNotNone(payload)
+                        payload.pop("delay_ms")
+                        self.assertIsNone(Game.apply_action(state, pid, payload)[1], payload)
+                    self.assertTrue(state["game_over"], (count, rounds, seed))
+                    self.assertEqual(len(state["score_history"]), rounds)
+
+    def test_expert_strategy_beats_classic_in_seat_rotated_games(self):
+        count, games = 3, 60
+        stats = {"expert": [0, 0, 0], "classic": [0, 0, 0]}
+        for game in range(games):
+            expert_seats = {f"p{(game + offset) % count}" for offset in range(count // 2)}
+            state = make_state(count, 1, 9000 + game)
+            for step in range(1800):
+                if state["game_over"]:
+                    break
+                pid = state["current_turn"]
+                chooser = choose_expert_action if pid in expert_seats else choose_action
+                payload = chooser(Game.get_public_view(state, pid))
+                payload.pop("delay_ms", None)
+                self.assertIsNone(Game.apply_action(state, pid, payload)[1], payload)
+            self.assertTrue(state["game_over"], game)
+            for row in state["score_history"][-1]["players"]:
+                bucket = stats["expert" if row["player_id"] in expert_seats else "classic"]
+                bucket[0] += row["wealth"]; bucket[1] += row["rank"]; bucket[2] += 1
+        expert_wealth = stats["expert"][0] / stats["expert"][2]
+        classic_wealth = stats["classic"][0] / stats["classic"][2]
+        expert_rank = stats["expert"][1] / stats["expert"][2]
+        classic_rank = stats["classic"][1] / stats["classic"][2]
+        self.assertGreater(expert_wealth - classic_wealth, 2.0)
+        self.assertGreater(classic_rank - expert_rank, 0.15)
 
 
 if __name__ == "__main__":

@@ -150,6 +150,36 @@ class StartupsIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(new_player.seat, player.seat)
         self.assertEqual(new_player.player_id, player.player_id)
 
+    async def test_room_create_accepts_bot_strategy_and_rejects_unknown(self):
+        await app.on_room_create("host", {"name": "Host", "game_type": "startups",
+                                          "config": {"rounds": 1, "bot_strategy": "classic"}})
+        room = app.ROOMS[app.SESSIONS["host"]["room_id"]]
+        self.assertEqual(room.game_config["bot_strategy"], "classic")
+        lobby = next(event["payload"] for event in reversed(app.sio.emits) if event["event"] == "room:state")
+        self.assertEqual(lobby["game_config"]["bot_strategy"], "classic")
+        await self._fill_and_start(room, "host", "guest")
+        self.assertEqual(room.game_state["config"]["bot_strategy"], "classic")
+        pid = room.players[0].player_id
+        self.assertEqual(Game.get_public_view(room.game_state, pid)["config"], {"rounds": 1, "bot_strategy": "classic"})
+
+        app.sio.emits.clear()
+        await app.on_room_create("bad", {"name": "Host", "game_type": "startups", "config": {"bot_strategy": "strong"}})
+        self.assertEqual(app.sio.emits[-1]["event"], "system:error")
+        self.assertNotIn("bad", app.SESSIONS)
+
+        await app.on_room_create("default", {"name": "Host", "game_type": "startups"})
+        default_room = app.ROOMS[app.SESSIONS["default"]["room_id"]]
+        await self._fill_and_start(default_room, "default", "default_guest")
+        self.assertEqual(default_room.game_state["config"]["bot_strategy"], "expert")
+
+    async def _fill_and_start(self, room, host_sid, guest_prefix):
+        for i in range(2):
+            await app.on_room_join(f"{guest_prefix}{i}", {"room_id": room.room_id, "name": f"Investor {i}"})
+        for player in room.players:
+            player.ready = True
+        await app.on_room_start(host_sid, {})
+        self.assertEqual(room.status, "in_game")
+
 
 if __name__ == "__main__":
     unittest.main()

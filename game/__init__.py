@@ -48,6 +48,7 @@ from game.age_of_war import AgeOfWarGame
 from game.ark_nova import ArkNovaGame
 from game.azul import AzulGame
 from game.azul_sintra import AzulSintraGame
+from game.azul_summer_pavilion import AzulSummerPavilionGame
 from game.sagrada import SagradaGame
 from game.ai_dixit import AiDixitGame
 from game.blokus import BlokusGame
@@ -163,6 +164,7 @@ from game.ctrl import CtrlGame
 from game.bluff_in_zoo import BluffInZooGame
 from game.new_york_zoo import NewYorkZooGame
 from game.seti import SetiGame
+from game.onitama import OnitamaGame
 from game import definitions as _definitions
 
 __all__ = [
@@ -207,6 +209,7 @@ __all__ = [
     "ArkNovaGame",
     "AzulGame",
     "AzulSintraGame",
+    "AzulSummerPavilionGame",
     "SagradaGame",
     "AiDixitGame",
     "BlokusGame",
@@ -330,6 +333,7 @@ __all__ = [
     "BluffInZooGame",
     "NewYorkZooGame",
     "SetiGame",
+    "OnitamaGame",
     "get_game",
     "list_games",
 ]

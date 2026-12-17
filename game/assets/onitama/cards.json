@@ -1,0 +1,358 @@
+{
+  "board_size": 5,
+  "note": "Base game only. Moves are [dx, dy] from the card holder's view: +dx is the holder's right, +dy is forward (toward the opponent).",
+  "cards": [
+    {
+      "id": "tiger",
+      "name": "Tiger",
+      "name_zh": "虎",
+      "icon": "🐯",
+      "stamp": "blue",
+      "moves": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "dragon",
+      "name": "Dragon",
+      "name_zh": "龙",
+      "icon": "🐉",
+      "stamp": "red",
+      "moves": [
+        [
+          -2,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          1,
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "frog",
+      "name": "Frog",
+      "name_zh": "蛙",
+      "icon": "🐸",
+      "stamp": "red",
+      "moves": [
+        [
+          -2,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          1,
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "rabbit",
+      "name": "Rabbit",
+      "name_zh": "兔",
+      "icon": "🐰",
+      "stamp": "blue",
+      "moves": [
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "crab",
+      "name": "Crab",
+      "name_zh": "蟹",
+      "icon": "🦀",
+      "stamp": "blue",
+      "moves": [
+        [
+          0,
+          1
+        ],
+        [
+          -2,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "elephant",
+      "name": "Elephant",
+      "name_zh": "象",
+      "icon": "🐘",
+      "stamp": "red",
+      "moves": [
+        [
+          -1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "goose",
+      "name": "Goose",
+      "name_zh": "鹅",
+      "icon": "🦢",
+      "stamp": "blue",
+      "moves": [
+        [
+          -1,
+          1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "rooster",
+      "name": "Rooster",
+      "name_zh": "鸡",
+      "icon": "🐓",
+      "stamp": "red",
+      "moves": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "monkey",
+      "name": "Monkey",
+      "name_zh": "猴",
+      "icon": "🐒",
+      "stamp": "blue",
+      "moves": [
+        [
+          -1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          1,
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "mantis",
+      "name": "Mantis",
+      "name_zh": "螳螂",
+      "icon": "🦗",
+      "stamp": "red",
+      "moves": [
+        [
+          -1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "horse",
+      "name": "Horse",
+      "name_zh": "马",
+      "icon": "🐴",
+      "stamp": "red",
+      "moves": [
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "ox",
+      "name": "Ox",
+      "name_zh": "牛",
+      "icon": "🐂",
+      "stamp": "blue",
+      "moves": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "crane",
+      "name": "Crane",
+      "name_zh": "鹤",
+      "icon": "🕊️",
+      "stamp": "blue",
+      "moves": [
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          1,
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "boar",
+      "name": "Boar",
+      "name_zh": "野猪",
+      "icon": "🐗",
+      "stamp": "red",
+      "moves": [
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "eel",
+      "name": "Eel",
+      "name_zh": "鳗",
+      "icon": "🐟",
+      "stamp": "blue",
+      "moves": [
+        [
+          -1,
+          1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "cobra",
+      "name": "Cobra",
+      "name_zh": "眼镜蛇",
+      "icon": "🐍",
+      "stamp": "red",
+      "moves": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          -1,
+          0
+        ]
+      ]
+    }
+  ]
+}

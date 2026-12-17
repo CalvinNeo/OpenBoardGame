@@ -1,0 +1,30 @@
+<template data-game-target="onitamaHeaderActions" data-game-mode="contents">
+  <button id="onitamaHintBtn" type="button" data-oni-explain="hint">💡 Hint</button>
+  <button id="onitamaHelpBtn" type="button">Help</button>
+  <button id="onitamaExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="onitamaPanel" data-game-mode="contents">
+  <div id="onitamaLobby" class="oni-lobby">Create a room and start the game to play Onitama.</div>
+  <div id="onitamaTable" class="oni-table hidden">
+    <div id="onitamaStatus" class="oni-status" data-oni-explain="status" aria-live="polite"></div>
+    <section id="onitamaEnd" class="oni-end hidden" data-oni-explain="end"></section>
+    <div class="oni-layout">
+      <div class="oni-top">
+        <section id="onitamaOppCards" class="oni-hand" data-oni-explain="opp_cards"></section>
+      </div>
+      <div id="onitamaBoardWrap" class="oni-board-wrap" data-oni-explain="board">
+        <div id="onitamaBoard" class="oni-board" role="group" aria-label="Onitama board"></div>
+      </div>
+      <div class="oni-bottom">
+        <div class="oni-hand-row">
+          <section id="onitamaMyCards" class="oni-hand" data-oni-explain="my_cards"></section>
+          <section id="onitamaSpare" class="oni-spare" data-oni-explain="spare"></section>
+        </div>
+      </div>
+    </div>
+    <details id="onitamaLog" class="oni-log" data-oni-explain="log">
+      <summary id="onitamaLogSummary">Moves</summary>
+      <ol id="onitamaLogList" class="oni-log-list"></ol>
+    </details>
+  </div>
+</template>

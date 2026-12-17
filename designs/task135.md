@@ -129,4 +129,27 @@ Help 集中完整规则、特殊牌、计分例子、2 人模式和实现范围�
 - 按 `tmp/hint_concise_brief.md` 只改文案：每条建议＝一句"现在做什么"＋一句"为什么"。叫墩标题去掉"· 优先考虑 / · 备选"标签，只留叫墩数；理由改成"这手牌大约能赢 N 墩：海盗旗 X 张，能争墩的角色牌 Y 张。"加一句得分风险，不再出现"粗估 / 估计 / 启发式"。
 - 目标状态（还差几墩 / 已够墩 / 已多赢）从每条建议移到摘要，不再重复三遍；每条建议只留"当前牌面领先或落后 + 还剩几位"和一句取舍理由，特殊牌（虎女声明、全逃跑、美人鱼与骷髅王、墩上奖励）保留为短句。说明行去掉"启发式"，保留"不保证结果"和"Hint 不会替你锁定"。建议顺序、合法牌过滤、胜负判定和 HTML / CSS 结构都没有改。
 - 修改文件：`static/games/skull_king_hints.js`、`tests/skull_king_hints.cjs`（更新断言文案）。`static/game_assets.js` 中 `skull_king` 的 `scripts`（`skull_king_hints.js`）需要升级 `?v=`。
-- 验收：`node --check` 通过；`node tests/skull_king_hints.cjs` 14/14；`node tmp/hint_check.cjs skull_king 2` 46/46。`tests/skull_king.browser.cjs` 仍断言 1/2/3 序号、"Your turn … Aim to duck"、轮到你 / 已锁定 / 尚未开局，本机没有 Playwright，未运行。
+- 验收：`node --check` 通过；`node tests/skull_king_hints.cjs` 14/14；`node tmp/hint_check.cjs skull_king 2` 46/46。
+
+## 2026-12-17 Help 与 Hint 面向新手重做
+
+### 功能与范围
+
+- Help 重写为 8 个 tab：基本规则（赢 / 每回合做什么 / 重点三句）、上手流程、牌和轮次、叫墩和出牌、特殊牌、计分和奖励、双人和灰胡子、线上操作。新增首章「上手流程 / Quick start」，用四步讲清一轮怎么走，并把带红色编号的手机版实拍截图直接内嵌在对应步骤段落里（叫墩、出牌、墩末确认），编号与图例一一对应，不另设界面导览章节。
+- 虎女选身份、轮末计分两张截图分别放在「特殊牌」「计分和奖励」章节。计分与奖励改用表格。图标统一写成「名称(emoji)」。删掉讲解 Hint 按钮的段落。中英文文案改成讲人话的短句，文本里不再用分号串联碎句。
+- 截图资源：`static/assets/skull_king/help-bidding.png`、`help-play.png`、`help-tigress.png`、`help-review.png`、`help-scores.png`，均为 390px 手机版 2x、按相关区域裁剪，采集时收起 Room Control。样式 `.sk-help-figure`、`.sk-help-legend`、`.sk-help-table` 追加在 `static/games/skull_king.css`。
+- Hint 保留原有胜负判定、合法牌过滤、叫墩估计与排序逻辑，只改文案并新增字段：顶部加步骤标签（`model.step`，如「第 1 步 · 叫墩」）、每条建议带「怎么操作 / How to play it」并指向界面上要点哪个按钮、跟色与同角色先出者胜改用讲人话的解释、play 项新增 `leads` 布尔字段供测试对照服务端。Hint 按钮改为 `💡 Hint`，仍在 Help 左边；对话框标题加 💡。
+- 升版本：`static/game_assets.js` 的骷髅王条目 `skull_king_hints.js?v=3`、`skull_king.js?v=7`、`skull_king.css?v=7`、`skull_king.html?v=7`；`static/index.html` 的 `game_assets.js?v=562`。
+- 规则、后端、房间机器人策略、Explain 与 AI 标记不变。
+
+### 验收记录
+
+- 修改文件：`static/games/skull_king.js`、`static/games/skull_king_hints.js`、`static/games/skull_king.css`、`static/games/skull_king.html`、`static/game_assets.js`、`static/index.html`、`tests/skull_king_hints.cjs`、`tests/skull_king.browser.cjs`、`tests/test_skull_king_integration.py`、新增 5 张 `static/assets/skull_king/help-*.png`、本文件。
+- `node --test tests/skull_king_hints.cjs` 15/15 通过。新增步骤标签、「怎么操作」提示、讲人话的跟色说明断言；客户端公开墩面胜负判定与服务端 `resolve_trick` 对照 33,306 组组合改用 `item.leads`。
+- `python3 -m unittest tests.test_help_contract tests.test_hint_contract tests.test_frontend_style_assets tests.test_skull_king_integration` 运行 31 项，全部通过、跳过 4 项（跳过的是 azul_sintra、cascadia、isle_of_cats、sky_team 使用默认 Explain 属性，与本次修改无关）。新增 `SkullKingHelpContractTests` 4 项：💡 且 Hint 在 Help 左侧；10 处图片引用对应 5 个存在的文件、10 个图例、至少 6 个表格；quickstart 排最前且 Help 块内不出现 "Hint"；相关 CSS 选择器存在。
+- `tests/skull_king.browser.cjs` 完整通过（Chrome 159 + Playwright，测试服务器用独立数据目录）：真实双会话加 Bot 打完一轮、下一轮与重连；Help 切换 quickstart / specials、3 张图与 3 个图例、图片加载完成；Hint 按钮含 💡；四档宽度 bounds 无溢出。
+- 两处既有断言按 Chrome 159 的实际行为改稳，约束没有放宽：其一，`close` 事件是异步派发的，`aria-expanded` 改为等待它变为 `false`；其二，模态对话框 Tab 走完最后一个元素后焦点会先停在 `<body>` 一次再绕回，改为每个方向至多允许一次 body 停靠、其余必须留在弹窗内，且任何一次都不能聚焦弹窗背后的元素。用 `git archive HEAD` 导出的未改动副本对照：HEAD 同样在 `aria-expanded` 断言失败，加等待后同样在 Tab 断言失败，说明这两处与本次 Help / Hint 改动无关。
+- 目视复核 320、390、1024、1440px：Help 的基本规则、上手流程、特殊牌、计分和奖励（中英文），Hint 的叫墩与出牌（中英文）。没有横向溢出或页面报错，内嵌图片与编号图例完整。截图在忽略目录 `build/skull-king-ui/`（`acc-*.png`、`hint-*.png`、`help*.png`）。
+- 其他检查：`node --check` 通过；`node scripts/smoke_load.cjs skull_king` 输出 `LOAD_OK`；`git diff --check` 无问题。
+- 未验证与例外：没有跑全量游戏逻辑测试（后端规则未改）；没有实测实体 iOS / Android / Windows 或其他浏览器；通用 `tests/game_assets.browser.cjs` 没有运行。Playwright 用的是 `tmp/flip7-qa/node_modules/playwright` 副本，测试服务器使用独立 `.data`，没有写入仓库根 `.data`。
+- 本次已检查的布局与交互符合 `DEV_GUIDE.md`，没有新增游戏特例；因为上述未跑项，不宣称全项验收完成。`tests/skull_king.browser.cjs` 仍断言 1/2/3 序号、"Your turn … Aim to duck"、轮到你 / 已锁定 / 尚未开局，本机没有 Playwright，未运行。

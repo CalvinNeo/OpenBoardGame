@@ -8,6 +8,12 @@
   const REVEALED = ["round_summary", "final_review", "game_over"];
   const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ESCAPES[ch]);
+  // A blank answer means the player said it aloud at the table.
+  const SPOKEN_LABEL = "🗣️ said aloud";
+  const spokenAnswer = (value) => !(typeof value === "string" && value.trim());
+  const answerLabel = (value) => (spokenAnswer(value) ? SPOKEN_LABEL : value.trim());
+  const answerSpan = (className, value) =>
+    '<span class="' + className + (spokenAnswer(value) ? " is-spoken" : "") + '">' + esc(answerLabel(value)) + "</span>";
 
   const COLORS = ["#d9483b", "#2f7fc1", "#3a9a5c", "#c98a12", "#7d5bbd", "#0f8f9c", "#c2557f", "#6b7a2f", "#5a6b8c"];
   const SHAPES = [
@@ -70,6 +76,7 @@
             + "<tr><th>8 到 10</th><td>靠近数字大的一端</td><td>程度很重，最好一眼看出是最大的那一档</td></tr>"
             + "</tbody></table>"
             + "<p>答案要写具体的想法，不能只写数字。队长只能看到文字，所以答案越直观越好。</p>"
+            + "<p><strong>线下开黑。</strong>大家坐在一起时可以把答案当面说出来，然后直接点提交，不用打字。空着的答案会显示成「🗣️ said aloud」。</p>"
             + "<p>题目是写给队长的（用「我」称呼队长）时，以及九人局里，队长不抽牌也不作答。</p>",
           en: "<p>Every topic names both ends of its scale, for example 1 is \"least edible\" and 10 is \"most appetizing\". Your number tells you how strong your answer should be.</p>"
             + "<table><thead><tr><th>Number</th><th>How strong the answer is</th><th>How to write it</th></tr></thead><tbody>"
@@ -78,6 +85,7 @@
             + "<tr><th>8 to 10</th><td>Near the high end</td><td>Very strong, clearly the biggest kind of answer</td></tr>"
             + "</tbody></table>"
             + "<p>Write an idea and never just your number. The captain only sees the words, so the clearer the intensity, the better.</p>"
+            + "<p><strong>Playing in person.</strong> When everyone sits together you can say your answer aloud and press Submit without typing. A blank answer shows as \"🗣️ said aloud\".</p>"
             + "<p>On topics written about the captain, and in nine-player games, the captain neither draws a number nor answers.</p>"
         }
       },
@@ -255,8 +263,8 @@
           };
         case "answer":
           return {
-            zh: "写答案的区域。上方是你的秘密数字，答案的程度要和它相称。所有人交完之后答案才会一起公开。",
-            en: "Where you write your answer. Your secret number is shown above and your answer should match its intensity. All answers appear together once everyone has submitted."
+            zh: "写答案的区域。上方是你的秘密数字，答案的程度要和它相称。所有人交完之后答案才会一起公开。线下开黑时可以口头说出答案，留空提交。",
+            en: "Where you write your answer. Your secret number is shown above and your answer should match its intensity. All answers appear together once everyone has submitted. Playing in person? Say your answer aloud and submit with the box empty."
           };
         case "number":
           return {
@@ -265,8 +273,8 @@
           };
         case "submit":
           return {
-            zh: "提交答案。提交后不能再改，所有人交完后答案会一起公开。",
-            en: "Submit your answer. It cannot be changed afterwards, and every answer appears once all players have submitted."
+            zh: "提交答案。提交后不能再改，所有人交完后答案会一起公开。留空也能提交，适合线下口头作答。",
+            en: "Submit your answer. It cannot be changed afterwards, and every answer appears once all players have submitted. An empty box is allowed for in-person play."
           };
         case "players":
           return {
@@ -566,8 +574,8 @@
       form.classList.toggle("hidden", submitted);
       if (!submitted && answerInput.value !== draft && document.activeElement !== answerInput) answerInput.value = draft;
       note.textContent = submitted
-        ? "Answer locked: " + (view.your_answer || "")
-        : "Everyone's answers appear together once all of them are in.";
+        ? "Answer locked: " + answerLabel(view.your_answer)
+        : "Everyone's answers appear together once all of them are in. Playing in person? Say it aloud and submit without typing.";
     }
 
     function renderPlayers() {
@@ -612,7 +620,7 @@
         html += '<li class="tt-slot' + (ranked ? " is-filled" : "") + '"><span class="tt-slot-rank">' + (index + 1) + "</span>";
         if (ranked) {
           html += '<span class="tt-slot-line">' + marker(ranked.player_id) + '<span class="tt-name">' + esc(ranked.name) + "</span></span>"
-            + '<span class="tt-slot-answer">' + esc(ranked.answer || "") + "</span>";
+            + answerSpan("tt-slot-answer", ranked.answer);
         } else {
           html += '<span class="tt-slot-line">—</span>';
         }
@@ -627,7 +635,7 @@
           + (pid === view.you ? '<span class="tt-tag">YOU</span>' : "")
           + (entry.is_bot ? '<span class="tt-tag">BOT</span>' : "")
           + (rank >= 0 ? '<span class="tt-rank" ' + TIP + '="Position in the captain\'s order">' + (rank + 1) + "</span>" : "")
-          + '</span><span class="tt-card-answer">' + esc(entry.answer || "") + "</span>";
+          + "</span>" + answerSpan("tt-card-answer", entry.answer);
         if (captain) {
           html += '<button type="button" class="tt-card" data-tt-target="' + esc(pid) + '" aria-pressed="' + (rank >= 0) + '" '
             + ATTR + '="card" style="--tt-color:' + colorOf(pid) + '">' + inner + "</button>";
@@ -636,11 +644,11 @@
         }
       });
       const ownCaptain = player(view.captain_id);
-      if (ownCaptain && ownCaptain.answer) {
+      if (ownCaptain && ownCaptain.is_answerer) {
         html += '<div class="tt-card is-reference" ' + ATTR + '="card" style="--tt-color:' + colorOf(ownCaptain.player_id) + '">'
           + '<span class="tt-card-head">' + marker(ownCaptain.player_id) + '<span class="tt-name">' + esc(ownCaptain.name) + "</span>"
           + '<span class="tt-tag is-captain" ' + TIP + '="Captain">👑</span><span class="tt-tag">not ranked</span></span>'
-          + '<span class="tt-card-answer">' + esc(ownCaptain.answer) + "</span></div>";
+          + answerSpan("tt-card-answer", ownCaptain.answer) + "</div>";
       }
       html += "</div>";
       const complete = targets.length > 0 && order.length === targets.length;
@@ -707,7 +715,7 @@
           + '<span class="tt-name">' + esc(who ? who.name : "Player") + "</span>"
           + (entry.player_id === view.you ? '<span class="tt-tag">YOU</span>' : "")
           + (entry.mistake ? "<span " + TIP + '="Lower than the card before it">💩</span>' : "")
-          + '</span><span class="tt-reveal-answer">' + esc(entry.answer || "") + "</span></span>"
+          + "</span>" + answerSpan("tt-reveal-answer", entry.answer) + "</span>"
           + '<span class="tt-reveal-num">' + esc(entry.number) + "</span></li>";
       });
       (result.unrevealed || []).forEach((pid, offset) => {
@@ -715,7 +723,7 @@
         html += '<li class="tt-reveal-row"><span class="tt-reveal-pos">' + (revealed.length + offset + 1) + "</span>"
           + '<span class="tt-reveal-main"><span class="tt-slot-line">' + marker(pid)
           + '<span class="tt-name">' + esc(who ? who.name : "Player") + '</span></span>'
-          + '<span class="tt-reveal-answer">' + esc(who ? who.answer || "" : "") + "</span></span>"
+          + answerSpan("tt-reveal-answer", who ? who.answer : "") + "</span>"
           + '<span class="tt-reveal-num is-hidden">not flipped</span></li>';
       });
       html += "</ol>";
@@ -943,11 +951,8 @@
     answerForm.addEventListener("submit", (event) => {
       event.preventDefault();
       if (!can("submit_answer")) return;
+      // An empty box is a valid submission for tables playing in person.
       const answer = answerInput.value.trim();
-      if (!answer) {
-        flash("Write an answer first.");
-        return;
-      }
       if (/^\d+$/.test(answer)) {
         flash("Answer with an idea, not your number.");
         return;

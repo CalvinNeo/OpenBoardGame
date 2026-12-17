@@ -1,8 +1,8 @@
 // Game assets are fetched only when entering that game. Keep URLs versioned when assets change.
 const GAME_ASSETS = {
   "top_ten": {
-    "scripts": ["/static/games/top_ten.js?v=2"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/top_ten.css?v=2"],
+    "scripts": ["/static/games/top_ten.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/top_ten.css?v=3"],
     "markup": "/static/games/top_ten.html?v=1",
     "panel": "topTenPanel",
     "panelTitle": "脑洞量表 · Top Ten",
@@ -151,8 +151,8 @@ const GAME_ASSETS = {
     "header": "showBluffInZooHeaderActions"
   },
   "new_york_zoo": {
-    "scripts": ["/static/games/new_york_zoo.js?v=6"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/new_york_zoo.css?v=6"],
+    "scripts": ["/static/games/new_york_zoo.js?v=9"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/new_york_zoo.css?v=9"],
     "markup": "/static/games/new_york_zoo.html?v=2",
     "panel": "newYorkZooPanel",
     "panelTitle": "🐘 纽约动物园",
@@ -296,18 +296,18 @@ const GAME_ASSETS = {
     "header": "showMaskmenHeaderActions"
   },
   "startups": {
-    "scripts": ["/static/games/startups.js?v=5"],
-    "styles": ["/static/games/startups.css?v=6"],
-    "markup": "/static/games/startups.html?v=4",
+    "scripts": ["/static/games/startups.js?v=6"],
+    "styles": ["/static/games/startups.css?v=7"],
+    "markup": "/static/games/startups.html?v=5",
     "panel": "startupsPanel",
     "panelTitle": "Startups",
     "header": "showStartupsHeaderActions"
   },
   "skull_king": {
     "panelTitle": "💀 Skull King",
-    "scripts": ["/static/games/skull_king_hints.js?v=2", "/static/games/skull_king.js?v=6"],
-    "styles": ["/static/games/skull_king.css?v=6"],
-    "markup": "/static/games/skull_king.html?v=6",
+    "scripts": ["/static/games/skull_king_hints.js?v=3", "/static/games/skull_king.js?v=7"],
+    "styles": ["/static/games/skull_king.css?v=7"],
+    "markup": "/static/games/skull_king.html?v=7",
     "panel": "skullKingPanel",
     "header": "showSkullKingHeaderActions"
   },
@@ -520,6 +520,20 @@ const GAME_ASSETS = {
     "panelTitle": "💠 琉璃之光",
     "header": "showAzulSintraHeaderActions"
   },
+  "azul_summer_pavilion": {
+    "scripts": [
+      "/static/games/azul_summer_pavilion_hints.js?v=1",
+      "/static/games/azul_summer_pavilion.js?v=2"
+    ],
+    "styles": [
+      "/static/games/compact_help.css?v=1",
+      "/static/games/azul_summer_pavilion.css?v=3"
+    ],
+    "markup": "/static/games/azul_summer_pavilion.html?v=1",
+    "panel": "azulPavilionPanel",
+    "panelTitle": "☀️ 夏日行宫",
+    "header": "showAzulPavilionHeaderActions"
+  },
   "sagrada": {
     "scripts": [
       "/static/games/sagrada_help.js?v=1",
@@ -681,14 +695,14 @@ const GAME_ASSETS = {
   },
   "nine_upper": {
     "scripts": [
-      "/static/games/nine_upper_help.js?v=1",
-      "/static/games/nine_upper.js?v=app_v3"
+      "/static/games/nine_upper_help.js?v=2",
+      "/static/games/nine_upper.js?v=app_v4"
     ],
     "styles": [],
     "panel": "nineUpperPanel",
     "header": "showNineUpperHeaderActions",
-    "markup": "/static/games/nine_upper.html?v=1",
-    "styleFragments": "/static/games/nine_upper.css?v=1"
+    "markup": "/static/games/nine_upper.html?v=2",
+    "styleFragments": "/static/games/nine_upper.css?v=2"
   },
   "word_decode": {
     "scripts": [
@@ -1706,8 +1720,8 @@ const GAME_ASSETS = {
     "header": "showGamblerGambleHeaderActions"
   },
   "hanamikoji": {
-    "scripts": ["/static/games/hanamikoji_hints.js?v=3", "/static/games/hanamikoji.js?v=3"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/hanamikoji.css?v=2"],
+    "scripts": ["/static/games/hanamikoji_hints.js?v=4", "/static/games/hanamikoji.js?v=5"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/hanamikoji.css?v=4"],
     "markup": "/static/games/hanamikoji.html?v=1",
     "panel": "hanamikojiPanel",
     "panelTitle": "🌸 花见小路",
@@ -1723,12 +1737,21 @@ const GAME_ASSETS = {
   },
   "seti": {
     "loadOnStart": true,
-    "scripts": ["/static/games/seti.js?v=3"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/seti.css?v=3"],
+    "scripts": ["/static/games/seti.js?v=4"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/seti.css?v=4"],
     "markup": "/static/games/seti.html?v=1",
     "panel": "setiPanel",
     "panelTitle": "🛸 SETI · 搜寻地外文明",
     "header": "showSetiHeaderActions"
+  },
+  "onitama": {
+    "loadOnStart": true,
+    "scripts": ["/static/games/onitama.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/onitama.css?v=2"],
+    "markup": "/static/games/onitama.html?v=2",
+    "panel": "onitamaPanel",
+    "panelTitle": "♟️ 形意棋 · Onitama",
+    "header": "showOnitamaHeaderActions"
   }
 };
 

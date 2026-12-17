@@ -83,10 +83,10 @@ def _rng(state: Dict, salt: str) -> random.Random:
 
 
 def _clean_answer(text: object) -> Optional[str]:
+    """Return the collapsed answer text, or None when it is not a string."""
     if not isinstance(text, str):
         return None
-    cleaned = " ".join(text.strip().split())
-    return cleaned or None
+    return " ".join(text.strip().split())
 
 
 def _begin_round(state: Dict) -> None:
@@ -294,13 +294,17 @@ class TopTenGame:
                 "payload": {"round": state["round"], "card_id": card_id, "topic_id": topic["id"], "captain_id": rnd["captain_id"]},
             })
         elif kind == "submit_answer":
-            answer = _clean_answer(action.get("answer"))
+            raw_answer = action.get("answer")
+            # A missing or blank answer is allowed so tables playing in person can
+            # say their idea aloud and only use the app to mark themselves ready.
+            answer = "" if raw_answer is None else _clean_answer(raw_answer)
             if answer is None:
-                return [], "Write an answer first"
-            if answer.isdigit():
-                return [], "Answer with an idea, not your number"
-            if len(answer) > ANSWER_LIMIT:
-                return [], f"Keep the answer under {ANSWER_LIMIT} characters"
+                return [], "Answer must be text"
+            if answer:
+                if answer.isdigit():
+                    return [], "Answer with an idea, not your number"
+                if len(answer) > ANSWER_LIMIT:
+                    return [], f"Keep the answer under {ANSWER_LIMIT} characters"
             rnd["answers"][player_id] = answer
             rnd["submitted"].append(player_id)
             events.append({"type": "top_ten:answer_submitted", "payload": {"player_id": player_id, "round": state["round"]}})

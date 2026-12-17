@@ -1,6 +1,8 @@
 <template data-game-target="startupsConfigBox" data-game-mode="contents">
   <div class="game-config-title">📈 Startups · 初创公司</div>
   <div class="startups-config"><label for="startupsRounds">Match</label><select id="startupsRounds"><option value="1">Single round</option><option value="4">Four-round match</option></select></div>
+  <div class="startups-config"><label for="startupsBotStrategy">🤖 Bot AI</label><select id="startupsBotStrategy" aria-describedby="startupsBotStrategyHint"><option value="expert" selected>Strategic (expert)</option><option value="classic">Classic (original)</option></select></div>
+  <div class="startups-hint startups-config-hint" id="startupsBotStrategyHint"></div>
 </template>
 <template data-game-target="startupsHeaderActions" data-game-mode="contents">
   <button id="startupsHelpBtn" type="button">Help</button>

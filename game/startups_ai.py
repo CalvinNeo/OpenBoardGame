@@ -1,4 +1,4 @@
-"""A practice opponent using only the requesting player's public view."""
+"""Classic Startups bot: a greedy practice opponent using only the public view."""
 
 from typing import Dict, Optional
 

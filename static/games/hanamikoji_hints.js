@@ -3,6 +3,13 @@
 
   // lang is "zh" or "en". English stays the default so existing callers keep working.
   const HAND_WEIGHT = 0.4;
+  // Official Chinese names from the Chinese rule sheet: 密約 / 取舍 / 贈予 / 競爭.
+  const ACTION_NAMES = {
+    secret: { zh: "密约", en: "Secret" },
+    tradeoff: { zh: "取舍", en: "Trade-off" },
+    gift: { zh: "赠予", en: "Gift" },
+    competition: { zh: "竞争", en: "Competition" }
+  };
 
   function multiset(values, size) {
     const seen = new Set();
@@ -47,10 +54,9 @@
   function build(view, context = {}, lang) {
     const zh = lang === "zh";
     const tr = (chinese, english) => (zh ? chinese : english);
-    const dot = zh ? "。" : ".";
     const caveat = tr(
-      "提示只使用你的手牌、你自己的暗牌和公开信息，不会替你出牌。",
-      "Hints use only your hand, your own face-down cards and public information. They never play for you."
+      "提示只按你看得见的牌估算，对手的暗牌不算在内。",
+      "Hints only use the cards you can see. Your opponent's hidden cards are not counted."
     );
     const result = (summary, items) => ({ summary, items, caveat });
     const item = (title, reason, action = null, score = 0) => ({ title, reason, action, score });
@@ -58,16 +64,16 @@
     if (!view) {
       return result(tr("游戏还没开始。", "The game has not started."), [
         item(tr("在 Room Control 里准备", "Ready up in Room Control"),
-          tr("需要 2 名玩家。添加机器人或邀请好友，然后点击 Start。", "It needs 2 players. Add a bot or invite a friend, then use Start."))
+          tr("需要 2 名玩家。添加机器人或邀请好友，然后点 Start。", "It needs 2 players. Add a bot or invite a friend, then use Start."))
       ]);
     }
     const players = view.players || [];
     const own = players.find((player) => player.player_id === view.you);
     const rival = players.find((player) => player.player_id !== view.you);
     if (!own || !rival) {
-      return result(tr("观战中，没有可执行的行动。", "Spectating — no actions are available."), [
+      return result(tr("你在观战。", "You are spectating."), [
         item(tr("看七位艺伎的欢心", "Watch the seven favors"),
-          tr("标记停在哪一侧，就表示这位艺伎的欢心现在属于谁。", "Whichever side a marker sits on shows who currently holds that geisha's favor."))
+          tr("圆点靠上表示欢心在一边，靠下表示在另一边。", "A dot near the top means one side holds that favor, near the bottom means the other side does."))
       ]);
     }
     const rivalName = rival.name || "Guest";
@@ -81,7 +87,7 @@
     // Language-independent names keep the ranking identical in both languages.
     const labelEn = (position) => geishas[position]?.en || "?";
     const names = (positions) => positions.map(label).join(zh ? "、" : ", ");
-    const namesEn = (positions) => positions.map(labelEn).join(", ");
+    const actionName = (action) => (zh ? `${ACTION_NAMES[action].zh} ${ACTION_NAMES[action].en}` : ACTION_NAMES[action].en);
     const legal = view.legal_actions || [];
     const me = geishas.map((geisha) => own.table[geisha.id] || 0);
     const them = geishas.map((geisha) => rival.table[geisha.id] || 0);
@@ -126,21 +132,6 @@
     }
 
     const now = evaluate(me, them, secretMe);
-    const holderName = (holder) => (holder === "me" ? tr("你", "you") : holder === "opp" ? rivalName : tr("无人", "nobody"));
-    // Each reason is a chain of sentences, so the English clauses start capitalized.
-    const sentence = (text) => (zh ? text : text.charAt(0).toUpperCase() + text.slice(1));
-    const changeText = (before, after) => {
-      const moves = [];
-      geishas.forEach((_, position) => {
-        if (before[position] !== after[position]) moves.push(label(position) + " → " + holderName(after[position]));
-      });
-      return moves.length ? moves.join(zh ? "，" : ", ") : tr("欢心标记都不变", "no favor marker changes");
-    };
-    const geishaCount = (count) => count + (count === 1 ? " geisha" : " geishas");
-    const totalsText = (state) => tr(
-      `你有 ${state.countMe} 位艺伎、${state.charmMe} 点魅力，${rivalName} 有 ${state.countOpp} 位、${state.charmOpp} 点`,
-      `you hold ${geishaCount(state.countMe)} and ${state.charmMe} charm, ${rivalName} holds ${geishaCount(state.countOpp)} and ${state.charmOpp} charm`
-    );
     const gains = (() => {
       const table = me.slice();
       return geishas.map((_, position) => {
@@ -174,55 +165,69 @@
       });
     };
 
+    // Plain-language outcome: which favors change hands if the round were scored now.
+    function favorText(before, after) {
+      const parts = [];
+      geishas.forEach((geisha, position) => {
+        if (before[position] === after[position]) return;
+        if (after[position] === "me") parts.push(tr(`${geisha.zh}的欢心归你（${geisha.charm} 点）`, `you win the favor of ${geisha.en} (${geisha.charm} charm)`));
+        else if (after[position] === "opp") parts.push(tr(`${geisha.zh}的欢心被 ${rivalName} 拿走（${geisha.charm} 点）`, `${rivalName} wins the favor of ${geisha.en} (${geisha.charm} charm)`));
+        else parts.push(tr(`${geisha.zh}的欢心回到中间`, `the favor of ${geisha.en} goes back to the middle`));
+      });
+      if (!parts.length) return tr("欢心都不变", "no favor changes");
+      const text = parts.join(zh ? "，" : ", ");
+      return zh ? text : text.charAt(0).toUpperCase() + text.slice(1);
+    }
+    const countText = (kinds, mine, theirs) => [...new Set(kinds)].map((kind) => tr(
+      `${label(kind)}这边变成你 ${mine[kind]} 张、对手 ${theirs[kind]} 张`,
+      `${label(kind)} becomes ${mine[kind]} for you and ${theirs[kind]} for ${rivalName}`
+    )).join(zh ? "，" : ", ");
+    const geishaCount = (count) => count + (count === 1 ? " geisha" : " geishas");
+    const scoreLine = tr(
+      `你现在 ${own.geishas} 位艺伎 ${own.charm} 点，${rivalName} ${rival.geishas} 位 ${rival.charm} 点。`,
+      `You hold ${geishaCount(own.geishas)} and ${own.charm} charm, ${rivalName} holds ${geishaCount(rival.geishas)} and ${rival.charm}.`
+    );
+
     if (view.game_over) {
-      const winner = view.winner === view.you ? tr("你赢了", "You won")
-        : view.winner ? tr(`${name(view.winner)} 赢了`, `${name(view.winner)} won`) : tr("平局", "The game is a draw");
-      return result(tr("本局已结束。", "The game is over."), [
-        item(tr("再来一局", "Play Again"), tr(
-          `${winner}。使用相同玩家重新发牌，欢心标记回到中间。`,
-          `${winner}. A new deal starts with the same players and every favor marker back in the center.`
-        ))
+      const winner = view.winner === view.you ? tr("你赢了。", "You won.")
+        : view.winner ? tr(`${name(view.winner)} 赢了。`, `${name(view.winner)} won.`) : tr("平局。", "The game is a draw.");
+      return result(tr("这一局结束了。", "This game is over.") + winner, [
+        item(tr("点 Play Again", "Use Play Again"), tr("用同样的玩家重新发牌，欢心全部回到中间。", "Deal again with the same players and every favor back in the middle."))
       ]);
     }
     if (view.phase === "round_end" || view.phase === "final_review") {
       const final = view.phase === "final_review";
       const key = final ? "confirm" : "continue";
       const waiting = players.filter((player) => !(view.ready || []).includes(player.player_id)).map((player) => player.name).join(zh ? "、" : ", ");
-      const nextStarter = name(players.find((player) => player.player_id !== view.start_player)?.player_id);
-      const scored = view.last_result;
-      return result(final ? tr("终局结算——所有人都要确认。", "Final result — everyone must confirm.") : tr("本轮结算——下一轮暂停。", "Round scored — the next round is paused."), [
-        item(tr("看结算表", "Read the result table"), tr(
-          `${totalsText({ countMe: own.geishas, charmMe: own.charm, countOpp: rival.geishas, charmOpp: rival.charm })}。平手的艺伎保留原来的欢心。`,
-          `${totalsText({ countMe: own.geishas, charmMe: own.charm, countOpp: rival.geishas, charmOpp: rival.charm })}. Tied geishas keep their previous favor.`
-        )),
+      return result(final ? tr("终局结算。", "The final result.") : tr("这一轮结算完了。", "The round is scored."), [
+        item(tr("先看结算表", "Read the result table"), scoreLine),
         legal.includes(key)
-          ? item(final ? tr("确认结果", "Confirm results") : tr("下一轮", "Next Round"), final
-            ? tr("所有人确认后才会开放 Play Again。", "Play Again stays unavailable until everyone confirms.")
-            : tr(`下一轮由 ${nextStarter} 先手，欢心标记留在原位。`, `${nextStarter} starts the next round and every favor marker stays where it is.`),
+          ? item(final ? tr("点 Confirm results", "Use Confirm results") : tr("点 Next Round", "Use Next Round"), final
+            ? tr("两人都确认后才会出现 Play Again。", "Play Again appears after both players confirm.")
+            : tr("两人都点了才发下一轮，欢心留在原位。", "The next round is dealt after both players choose, and the favors stay in place."),
           { type: key })
-          : item(tr("等其他人确认", "Wait for the remaining confirmations"), tr(
-            `你已经确认过了，还在等 ${waiting || "其他玩家"}。`,
+          : item(tr("等其他人确认", "Wait for the others"), tr(
+            `你已经确认过了，还在等${waiting || "其他玩家"}。`,
             `You have already confirmed. Still waiting for ${waiting || "the other player"}.`
           ))
       ]);
     }
     if (context.inFlight) {
-      return result(tr("正在发送你的行动。", "Your action is being sent."), [
-        item(tr("等新状态", "Wait for the updated table"), tr("不要重复提交。", "Do not submit a second decision."))
+      return result(tr("正在发送你的选择。", "Your choice is being sent."), [
+        item(tr("等一下", "Wait a moment"), tr("不要重复提交。", "Do not submit a second time."))
       ]);
     }
     if (!legal.length) {
       const actor = view.phase === "choose" && view.pending ? view.pending.chooser : view.active_player;
-      const unused = Object.keys(own.actions_used || {}).filter((action) => !own.actions_used[action]);
-      return result(tr(`等待 ${name(actor)}，你还不能行动。`, `Waiting for ${name(actor)} — you cannot act yet.`), [
-        item(tr("守住你已经拿到的欢心", "Protect the favors you already hold"), tr(
-          `${totalsText(now)}。平手时标记不动，所以守住平手就能保住它们。`,
-          `${totalsText(now)}. Ties do not move a marker, so holding a tie keeps them.`
+      const unused = Object.keys(own.actions_used || {}).filter((action) => !own.actions_used[action])
+        .map((action) => (zh ? ACTION_NAMES[action].zh : ACTION_NAMES[action].en));
+      return result(tr(`等${name(actor)}行动。`, `Waiting for ${name(actor)}.`), [
+        item(tr("想好下一步", "Plan your next move"), tr(
+          `你本轮还能用：${unused.join(zh ? "、" : ", ") || "无"}。`,
+          `You can still use ${unused.join(", ") || "none"} this round.`
         )),
-        item(tr("想好剩下的行动", "Plan your remaining actions"), tr(
-          `你本轮还可以用：${unused.join(zh ? "、" : ", ") || "无"}。${rival.has_secret ? "对手还有一张密谈牌没翻开。" : ""}`,
-          `You can still use ${unused.join(", ") || "none"} this round.${rival.has_secret ? " Your opponent still has a face-down secret card." : ""}`
-        ))
+        item(tr("守住已有的欢心", "Protect the favors you hold"),
+          tr("平手时欢心不动，所以守住平手就能保住。", "A tie leaves a favor where it is, so keeping the count level keeps her."))
       ]);
     }
 
@@ -245,9 +250,9 @@
         rest.forEach((kind) => { theirs[kind] += 1; });
         const state = evaluate(mine, theirs, secretMe);
         const entry = item(
-          tr(`拿走 ${names(pick.kinds)}`, `Take ${names(pick.kinds)}`),
-          tr(`${rivalName} 留下 ${names(rest)}。${changeText(now.holders, state.holders)}。${totalsText(state)}。`,
-            `${rivalName} keeps ${names(rest)}. ${sentence(changeText(now.holders, state.holders))}. ${sentence(totalsText(state))}.`),
+          tr(`拿${names(pick.kinds)}`, `Take ${names(pick.kinds)}`),
+          tr(`${rivalName}拿剩下的${names(rest)}。${countText(pick.kinds, mine, theirs)}。${favorText(now.holders, state.holders)}。`,
+            `${rivalName} keeps ${names(rest)}. ${countText(pick.kinds, mine, theirs)}. ${favorText(now.holders, state.holders)}.`),
           { type: "choose", cards: pick.ids },
           state.score + HAND_WEIGHT * potential(handKinds)
         );
@@ -257,8 +262,8 @@
       });
       scored.sort((first, second) => second.score - first.score || first.sortKey.localeCompare(second.sortKey));
       const summary = gift
-        ? tr(`${rivalName} 摆出三张牌，你必须拿走一张。下面的顺序按对你更有利排列。`, `${rivalName} offers three cards and you must take one. The order below runs from most to least useful for you.`)
-        : tr(`${rivalName} 摆出两组牌，你必须拿走一组。下面的顺序按对你更有利排列。`, `${rivalName} offers two pairs and you must take one. The order below runs from most to least useful for you.`);
+        ? tr(`${rivalName}摆出三张牌，你必须拿一张。${scoreLine}`, `${rivalName} laid out three cards and you must take one. ${scoreLine}`)
+        : tr(`${rivalName}摆出两组牌，你必须拿一组。${scoreLine}`, `${rivalName} laid out two pairs and you must take one. ${scoreLine}`);
       return result(summary, scored.slice(0, 3));
     }
 
@@ -327,33 +332,36 @@
         const ids = option.groups.map((group) => idsFor(group));
         const payload = { type: "act", action: option.action, cards: ids.flat() };
         if (option.action === "competition") payload.groups = ids;
-        const change = changeText(now.holders, state.holders);
-        const totals = totalsText(state);
+        const favor = favorText(now.holders, state.holders);
         let title;
         let reason;
         if (option.action === "secret") {
-          title = tr(`密谈：${names(option.groups[0])}`, `Secret: ${names(option.groups[0])}`);
+          const kind = option.groups[0][0];
+          const withSecret = mine.slice();
+          withSecret[kind] += 1;
+          title = tr(`${actionName("secret")}：${names(option.groups[0])}`, `${actionName("secret")}: ${names(option.groups[0])}`);
           reason = tr(
-            `计分时这张牌翻开放到你这一侧，${names(option.groups[0])} 变成 ${me[secret] + 1} 比 ${them[secret]}。${change}。${totals}。`,
-            `It joins your side at scoring, making ${names(option.groups[0])} ${me[secret] + 1} to ${them[secret]}. ${sentence(change)}. ${sentence(totals)}.`
+            `结算时这张牌翻开算你的。${countText([kind], withSecret, theirs)}。${favor}。`,
+            `It is revealed at scoring and counts for you. ${countText([kind], withSecret, theirs)}. ${favor}.`
           );
         } else if (option.action === "tradeoff") {
-          title = tr(`交易：${names(option.groups[0])}`, `Trade-off: ${names(option.groups[0])}`);
+          title = tr(`${actionName("tradeoff")}：${names(option.groups[0])}`, `${actionName("tradeoff")}: ${names(option.groups[0])}`);
           reason = tr(
-            `这两张牌本轮不再参与，不会给任何人加分。${change}。${totals}。`,
-            `These two cards leave the round and score for nobody. ${sentence(change)}. ${sentence(totals)}.`
+            `这两张本轮作废，谁也不得分。你还剩 ${remaining.length} 张牌留给后面的行动。`,
+            `Both cards leave the round and score for nobody, leaving you ${remaining.length} cards for your remaining actions.`
           );
         } else if (option.action === "gift") {
-          title = tr(`赠礼：${names(option.groups[0])}`, `Gift: ${names(option.groups[0])}`);
+          title = tr(`${actionName("gift")}：${names(option.groups[0])}`, `${actionName("gift")}: ${names(option.groups[0])}`);
           reason = tr(
-            `对手会拿走 ${names(taken)}，你留下 ${names(kept)}。${change}。${totals}。`,
-            `Your opponent takes ${names(taken)} and you keep ${names(kept)}. ${sentence(change)}. ${sentence(totals)}.`
+            `对手先拿 1 张，你拿 2 张。对手多半拿${names(taken)}，你拿${names(kept)}。${favor}。`,
+            `Your opponent takes 1 and you keep 2. They are likely to take ${names(taken)}, leaving you ${names(kept)}. ${favor}.`
           );
         } else {
-          title = tr(`竞争：${names(option.groups[0])} / ${names(option.groups[1])}`, `Competition: ${names(option.groups[0])} / ${names(option.groups[1])}`);
+          title = tr(`${actionName("competition")}：${names(option.groups[0])} / ${names(option.groups[1])}`,
+            `${actionName("competition")}: ${names(option.groups[0])} / ${names(option.groups[1])}`);
           reason = tr(
-            `对手会拿走 ${names(taken)} 这一组，你留下 ${names(kept)}。${change}。${totals}。`,
-            `Your opponent takes the ${names(taken)} pair and you keep ${names(kept)}. ${sentence(change)}. ${sentence(totals)}.`
+            `对手先选一组，你拿另一组。对手多半选${names(taken)}，你拿${names(kept)}。${favor}。`,
+            `Your opponent picks one pair and you keep the other. They are likely to take ${names(taken)}, leaving you ${names(kept)}. ${favor}.`
           );
         }
         candidates.push(item(title, reason, payload, state.score + HAND_WEIGHT * potential(remaining)));
@@ -363,7 +371,7 @@
       if (selected.size) {
         pool = candidates.filter((candidate) => candidate.action.cards.length === selected.size
           && candidate.action.cards.every((id) => selected.has(id)));
-        scope = tr(" 只在你已选的牌里排序，点空白处可以重新选择。", " Ranked within the cards you selected. Click empty board space to reconsider.");
+        scope = tr("（只在你已选的牌里排序，点空白处可以重新选。）", " (Ranked within the cards you selected. Click empty board space to choose again.)");
       }
       const sortKey = (candidate) => candidate.action.action + " " + candidate.action.cards
         .map((id) => labelEn(index[hand.find((card) => card.id === id).kind])).join(" ");
@@ -381,13 +389,11 @@
         if (ranked.length < 3 && !ranked.includes(candidate)) ranked.push(candidate);
       });
       ranked.sort((first, second) => second.score - first.score || sortKey(first).localeCompare(sortKey(second)));
-      const secretNote = rival.has_secret ? tr(" 对手还有一张密谈牌没翻开。", " Your opponent still has a face-down secret card.") : "";
-      return result(tr(
-        `轮到你：选牌，再点一个行动标记。下面的顺序按当前局面从优先到次要排列。`,
-        `Your turn: pick cards, then an action marker. The list below runs from most to least useful right now.`
-      ) + scope + secretNote, ranked.length ? ranked : [
-        item(tr("重新选择手牌", "Reconsider your selection"), tr("已选的牌凑不出一个可用行动，点空白处重新选。", "The selected cards do not form a usable action. Click empty board space and choose again."))
-      ]);
+      const secretNote = rival.has_secret ? tr("对手还有一张密约牌没翻开。", " Your opponent still has a face-down secret card.") : "";
+      return result(tr(`轮到你：选牌，再点一个行动。${scoreLine}`, `Your turn: pick cards, then an action. ${scoreLine}`) + scope + secretNote,
+        ranked.length ? ranked : [
+          item(tr("重新选择手牌", "Reconsider your selection"), tr("已选的牌凑不出一个可用行动，点空白处重新选。", "The selected cards do not form a usable action. Click empty board space and choose again."))
+        ]);
     }
 
     return result(tr("等待下一个决定。", "Wait for the next decision."), [

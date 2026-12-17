@@ -44,6 +44,35 @@ test('lobby, spectator, waiting, locked bid and game over never recommend a subm
   }
 });
 
+test('every phase names the current step and says what to press next', () => {
+  const bidding = fixture(['black_14', 'pirate_1', 'escape_1']);
+  bidding.phase = 'bidding'; bidding.legal_actions = ['bid']; bidding.players[0].bid_locked = false; bidding.players[0].bid = null;
+  assert.equal(hint(bidding, 'en').step, 'Step 1 · Bid');
+  assert.equal(hint(bidding, 'zh').step, '第 1 步 · 叫墩');
+  assert.match(hint(bidding, 'en').summary, /press Confirm Bid/);
+  assert.match(hint(bidding, 'zh').summary, /Confirm Bid/);
+
+  const playing = fixture();
+  assert.equal(hint(playing, 'en').step, 'Step 2 · Play');
+  assert.equal(hint(playing, 'zh').step, '第 2 步 · 出牌');
+  assert.match(hint(playing, 'en').notes.join(' '), /How to play it/);
+  assert.match(hint(playing, 'zh').notes.join(' '), /怎么操作/);
+
+  for (const [phase, zh, en] of [
+    ['trick_review', '第 3 步 · 确认本墩', 'Step 3 · Confirm the trick'],
+    ['round_review', '第 3 步 · 确认本轮', 'Step 3 · Confirm the round'],
+    ['final_review', '第 3 步 · 确认终局', 'Step 3 · Confirm the final result'],
+  ]) {
+    const view = fixture(); view.phase = phase; view.legal_actions = [];
+    assert.equal(hint(view, 'zh').step, zh);
+    assert.equal(hint(view, 'en').step, en);
+  }
+  const over = fixture(); over.phase = 'game_over'; over.game_over = true;
+  assert.equal(hint(over, 'zh').step, '对局结束');
+  assert.equal(hint(over, 'en').step, 'Game over');
+  assert.equal(hint(null, 'zh').step, '尚未开局');
+});
+
 test('bidding ranks nearby valid estimates, explains risk, and remains immutable', () => {
   const view = fixture(['black_14', 'pirate_1', 'skull_king_1', 'escape_1', 'green_2']);
   view.phase = 'bidding'; view.legal_actions = ['bid']; view.players[0].bid_locked = false;
@@ -56,6 +85,7 @@ test('bidding ranks nearby valid estimates, explains risk, and remains immutable
   assert.deepEqual(result.items.map(item => item.priority), [1, 2, 3]);
   assert.match(result.items[0].reasons.join(' '), /should win about.*Trump/);
   assert.match(result.notes.join(' '), /never locks/);
+  assert.match(result.notes.join(' '), /strongest card takes it/);
   assert.equal(JSON.stringify(view), before);
 });
 
@@ -78,8 +108,13 @@ test('an unmet target prefers a modest legal current winner and excludes off-sui
   assert.ok(result.items.every(item => view.legal_card_ids.includes(item.action.card_id)));
   assert.match(result.items[0].reasons.join(' '), /smaller current winner/);
   assert.match(result.items[0].reasons.join(' '), /1 seat still/);
+  assert.match(result.items[0].reasons[0], /Currently winning: Beatrice with Parrot/);
   assert.match(result.notes.join(' '), /follow suit/);
+  assert.match(result.notes.join(' '), /greyed cards cannot be played/);
   assert.match(result.notes.join(' '), /Chen needs 2/);
+  const zh = hint(view, 'zh');
+  assert.match(zh.notes.join(' '), /变灰的牌这一墩不能出/);
+  assert.match(zh.items[0].reasons[0], /现在桌上领先的是 Beatrice/);
 });
 
 test('an achieved target sheds a strong losing card instead of taking a bonus trick', () => {
@@ -110,14 +145,16 @@ test('Mermaid beats Skull King even with a Pirate present, and bonus stays condi
   assert.match(result.items[0].reasons.join(' '), /even with a Pirate/);
   assert.match(result.items[0].reasons.join(' '), /40 bonus.*exact bid/);
   assert.match(result.items[0].reasons.join(' '), /nobody can respond/);
+  assert.equal(result.items[0].leads, true);
 });
 
 test('Skull King is not described as a winner against a Mermaid', () => {
   const view = fixture(['skull_king_1']);
   view.trick = [play('bea', 'mermaid_1')];
   const item = hint(view).items[0];
-  assert.match(item.reasons.join(' '), /currently loses to Beatrice/);
+  assert.match(item.reasons.join(' '), /Currently winning: Beatrice.*This card loses to it/);
   assert.match(item.reasons.join(' '), /not the highest card/);
+  assert.equal(item.leads, false);
 });
 
 test('Tigress offers both explicit roles and uses the pirate mode to take a needed trick', () => {
@@ -127,6 +164,7 @@ test('Tigress offers both explicit roles and uses the pirate mode to take a need
   assert.deepEqual(result.items.map(item => item.action.mode), ['pirate', 'escape']);
   assert.match(result.items[0].title, /Tigress.*Pirate/);
   assert.match(result.items[0].reasons.join(' '), /Declare the Tigress/);
+  assert.match(result.notes.join(' '), /tap the Tigress/);
   view.players[0].won = 1;
   assert.equal(hint(view).items[0].action.mode, 'escape');
 });
@@ -138,7 +176,8 @@ test('Graybeard is a visible extra seat, never a hidden hand', () => {
   view.current_turn = 'ghost'; view.legal_actions = [];
   assert.match(hint(view).summary, /Graybeard/);
   view.phase = 'bidding'; view.legal_actions = ['bid']; view.players[0].bid_locked = false;
-  assert.match(hint(view).summary, /2 other seats/);
+  assert.match(hint(view).summary, /You hold/);
+  assert.equal(hint(view).step, 'Step 1 · Bid');
 });
 
 test('review confirmation is only suggested while legal and final breakdown spans the voyage', () => {
@@ -177,6 +216,7 @@ test('bilingual output contains priorities, reasons and uncertainty notes', () =
   for (const language of ['en', 'zh']) {
     const result = hint(view, language);
     assert.ok(result.items.length <= 3);
+    assert.ok(result.step.length > 0);
     result.items.forEach((item, index) => {
       assert.equal(item.priority, index + 1);
       assert.ok(item.reasons.length > 0);
@@ -210,7 +250,6 @@ print(json.dumps(cases))
     view.trick_order = [...scenario.trick.map(entry => entry.player_id), 'alex'];
     const result = hint(view);
     const item = result.items.find(entry => (entry.action.mode || null) === scenario.mode);
-    const reasons = item.reasons.join(' ');
-    assert.equal(reasons.includes('This card leads the current table'), scenario.winner === 'alex', JSON.stringify(scenario));
+    assert.equal(item.leads, scenario.winner === 'alex', JSON.stringify(scenario));
   }
 });
