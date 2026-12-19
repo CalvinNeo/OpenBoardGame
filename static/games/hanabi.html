@@ -2,6 +2,7 @@
   <div class="hanabi-toolbar" id="hanabiHeaderActions">
     <h3>🎆 Hanabi</h3>
     <div class="hanabi-tools">
+      <button id="hanabiHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false">💡 Hint</button>
       <button id="hanabiHelpBtn" type="button">📖 Help</button>
       <button id="hanabiExplainBtn" type="button" aria-pressed="false">🔎 Explain</button>
     </div>
@@ -48,7 +49,7 @@
         <button id="hanabiClueBtn" type="button" data-hanabi-explain="clue" disabled>💡 Give Clue</button>
       </div>
     </section>
-    <details id="hanabiOtherHands" class="hanabi-details">
+    <details id="hanabiOtherHands" class="hanabi-details" open>
       <summary data-hanabi-explain="players">Other Hands <span id="hanabiOtherCount" class="hanabi-count"></span></summary>
       <div id="hanabiPlayers" class="hanabi-players"></div>
     </details>

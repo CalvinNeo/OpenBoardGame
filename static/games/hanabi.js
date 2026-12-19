@@ -124,7 +124,7 @@ function initHanabiHelpExplain() {
     explanations: HANABI_EXPLAIN,
     button: hanabiExplainButton,
     root: () => document.getElementById("hanabiPanel"),
-    bypass: ["#hanabiHelpBtn", "#hanabiExplainBtn"]
+    bypass: ["#hanabiHelpBtn", "#hanabiExplainBtn", "#hanabiHintBtn", ".obg-hint-dialog"]
   });
   hanabiHelpButton?.addEventListener("click", () => {
     hanabiExplainWidget?.exit();
@@ -160,8 +160,58 @@ const hanabiFinalRoundToggle = document.getElementById("hanabiFinalRoundToggle")
   let tipTimer;
   let tipTarget = null;
   let returnFocus = null;
+  let hintAdvice = null;
+  const hintButton = $("HintBtn");
+  const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
-  // Help and Explain now come from the shared widgets in static/games/shared_help.js.
+  // Help, Explain and Hint come from the shared widgets in static/games/shared_help.js.
+  // The ranking itself lives in static/games/hanabi_hints.js.
+  function applyHintAction(action) {
+    if (!action || !view) return;
+    if (action.type === "play" || action.type === "discard") {
+      if (!ownPlayer()?.hand[action.card_index]) return;
+      selectedCard = action.card_index;
+      updateSelection();
+      return;
+    }
+    if (action.type === "give_clue") {
+      const select = $("TargetSelect");
+      if (!Array.from(select.options).some((option) => option.value === action.target_player_id)) return;
+      select.value = action.target_player_id;
+      clueType = action.clue_type;
+      $("ClueTypeGroup").querySelector(`input[value="${action.clue_type}"]`).checked = true;
+      clueValue = String(action.value);
+      renderPlayers();
+    }
+  }
+  const hintWidget = typeof window.obgCreateHint === "function" ? window.obgCreateHint({
+    gameId: "hanabi",
+    button: hintButton,
+    className: "hanabi-hint-dialog",
+    onOpen: () => { hanabiExplainWidget?.exit(); hideTip(); },
+    onClick: (event) => {
+      const button = event.target.closest?.("[data-hanabi-hint-index]");
+      if (!button || !hintAdvice) return;
+      applyHintAction(hintAdvice.items[Number(button.dataset.hanabiHintIndex)]?.action);
+      hintWidget.close();
+    },
+    render: (lang) => {
+      hintAdvice = window.hanabiHintTools?.build(view, {}, lang) || null;
+      if (!hintAdvice) return "";
+      const zh = lang === "zh";
+      const actionLabel = (action) => (action.type === "give_clue" ? (zh ? "填好提示" : "Fill clue") : (zh ? "选这张牌" : "Select card"));
+      return `<p class="hanabi-hint-summary">${escapeHtml(hintAdvice.summary)}</p>`
+        + '<ol class="hanabi-hint-list">'
+        + hintAdvice.items.map((entry, index) => `<li><h4>${index + 1}. ${escapeHtml(entry.title)}</h4><p>${escapeHtml(entry.reason)}</p>`
+          + (entry.action ? `<button type="button" data-hanabi-hint-index="${index}">${actionLabel(entry.action)}</button>` : "") + "</li>").join("")
+        + "</ol>"
+        + `<p class="hanabi-hint-caveat">${escapeHtml(hintAdvice.caveat)}</p>`;
+    }
+  }) : { open() {}, close() {}, refresh() {}, isOpen: () => false };
+  hintButton?.addEventListener("click", () => {
+    hanabiHelpWidget?.close();
+    hintWidget.open();
+  });
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -396,6 +446,7 @@ const hanabiFinalRoundToggle = document.getElementById("hanabiFinalRoundToggle")
     entries.forEach((entry) => $("Log").appendChild(element("div", "hanabi-log-entry", entry)));
     if (!entries.length) $("Log").textContent = "No actions yet";
     updateSelection();
+    hintWidget.refresh();
     logGameEvents(data);
   }
 
@@ -519,6 +570,9 @@ const hanabiFinalRoundToggle = document.getElementById("hanabiFinalRoundToggle")
     clueType = "color";
     clueValue = null;
     pending = false;
+    hintAdvice = null;
+    hintWidget.close();
+    hanabiHelpWidget?.close();
     window.clearTimeout(pendingTimer);
     hanabiExplainWidget?.exit();
     if (dialog.open) dialog.close();
@@ -534,7 +588,7 @@ const hanabiFinalRoundToggle = document.getElementById("hanabiFinalRoundToggle")
     $("DiscardCount").textContent = "0";
     $("ClueTypeGroup").querySelector('input[value="color"]').checked = true;
     panel.querySelectorAll("details").forEach((details) => { details.open = false; });
-    $("OtherHands").open = window.matchMedia("(min-width: 1101px)").matches;
+    $("OtherHands").open = true;
     updateSelection();
   }
   window.renderHanabiGameState = render;
@@ -543,6 +597,8 @@ const hanabiFinalRoundToggle = document.getElementById("hanabiFinalRoundToggle")
     $("HeaderActions").hidden = !visible;
     if (!visible) {
       hanabiExplainWidget?.exit();
+      hintWidget.close();
+      hanabiHelpWidget?.close();
       if (dialog.open) dialog.close();
     }
   };

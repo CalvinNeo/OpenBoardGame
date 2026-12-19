@@ -9,7 +9,7 @@
   const MIN_UNIT = 25;
   const MIN_FIT_UNIT = 24;
   const MAX_UNIT = 74;
-  const CORNER_POS = 4.28;
+  const CORNER_POS = 4.2;
   const COLOR_NAMES = { red: "Red", blue: "Blue", yellow: "Yellow", orange: "Orange", green: "Green", purple: "Purple" };
   const STAR_NAMES = {
     center: "Centre star", red: "Red star", blue: "Blue star", yellow: "Yellow star",
@@ -68,8 +68,8 @@
         id: "flow",
         label: { zh: "流程", en: "Flow" },
         html: {
-          zh: "<p>一局共六轮。每一轮先拿砖，工厂和中央都空了以后再放砖。放完这一轮就结束，重新摆满工厂开始下一轮。</p><h3>屏幕上有什么</h3><figure class='pav-help-figure'><img src='/static/games/azul_summer_pavilion_help_market.png?v=2' alt='屏幕上半部分，标出了状态栏、工厂、中央、奖励补给和行动条'></figure><ol class='pav-help-legend'><li><b>状态栏</b>：第几轮、本轮万能色（发亮的那块）、轮到谁、布袋(🎒)和塔(🏛)里还剩多少砖。</li><li><b>工厂</b>：每个工厂有 4 块砖，大家轮流从这里拿。</li><li><b>中央</b>：工厂里没被拿走的砖会滑到这里。</li><li><b>奖励补给</b>：10 块砖。围住柱子、雕像或窗户时从这里挑奖励砖。</li><li><b>行动条</b>：说明这一步在做什么，确认也点这里。</li></ol><figure class='pav-help-figure'><img src='/static/games/azul_summer_pavilion_help_board.png?v=2' alt='你的星图，标出了手牌、格子、已放的砖、标记、星奖励、四角和数字奖励'></figure><ol class='pav-help-legend'><li><b>手牌</b>：你手里的砖按颜色分开。本轮万能色(✦)那一堆可以当任何颜色付钱。</li><li><b>空格</b>：浅色的菱形格，上面的数字是放这一格要花掉的砖数。</li><li><b>已放的砖</b>：实心带图案的格子。</li><li><b>柱子、雕像、窗户</b>：格子之间的小标记，围满周围的格子就能拿奖励砖，标记上的数字就是奖励砖数。</li><li><b>星奖励</b>：填满整颗星在终局得到的分数。</li><li><b>四角</b>：过牌时最多保留 4 块砖放在这里，下一轮回到手里。</li><li><b>数字奖励</b>：7 颗星上同一个数字的格子全部填满时的终局加分。</li></ol><figure class='pav-help-figure'><img src='/static/games/azul_summer_pavilion_help_players.png?v=2' alt='屏幕最下面一行，标出了对手和 Log'></figure><ol class='pav-help-legend'><li><b>对手</b>：标记、名字和分数，点一下看他们的星图。</li><li><b>Log</b>：点一下看每一步的记录。</li></ol><p>工厂数量按人数是 5、7、9 个。状态栏里 6 块小砖是六轮的万能色，发亮的那块是这一轮的。</p>",
-          en: "<p>A game lasts six rounds. In each round everyone drafts tiles first, and once the factories and the center are empty everyone places them. Then the round ends, the factories are refilled and the next round starts.</p><h3>What is on the screen</h3><figure class='pav-help-figure'><img src='/static/games/azul_summer_pavilion_help_market.png?v=2' alt='The top of the screen with the status bar, factories, center, bonus supply and action bar marked'></figure><ol class='pav-help-legend'><li><b>Status bar</b>: the round, this round's wild colour (the highlighted tile), whose turn it is and how many tiles are left in the bag (🎒) and the tower (🏛).</li><li><b>Factories</b>: each holds 4 tiles and everyone drafts from them in turn.</li><li><b>Center</b>: the tiles left in a factory slide here.</li><li><b>Bonus supply</b>: 10 tiles you choose from when you surround a pillar, a statue or a window.</li><li><b>Action bar</b>: it explains the current step and holds the confirmation.</li></ol><figure class='pav-help-figure'><img src='/static/games/azul_summer_pavilion_help_board.png?v=2' alt='Your star board with the hand, an empty space, a placed tile, a feature mark, a star bonus, a corner and the number bonus marked'></figure><ol class='pav-help-legend'><li><b>Hand</b>: the tiles you hold, by colour. This round's wild colour (✦) can pay for any space.</li><li><b>Empty space</b>: a pale diamond whose number is the cost of placing there.</li><li><b>Placed tile</b>: a solid space with a symbol.</li><li><b>Pillar, statue, window</b>: small marks between spaces. Fill every space around one to take bonus tiles, and the number on the mark is how many.</li><li><b>Star bonus</b>: what a completed star scores at the end.</li><li><b>Corner</b>: up to 4 tiles kept here when you pass. They return to your hand next round.</li><li><b>Number bonus</b>: extra end-game points for covering every space of one number across all 7 stars.</li></ol><figure class='pav-help-figure'><img src='/static/games/azul_summer_pavilion_help_players.png?v=2' alt='The bottom row of the screen with an opponent and Log marked'></figure><ol class='pav-help-legend'><li><b>Opponent</b>: mark, name and score. Tap it to see their board.</li><li><b>Log</b>: tap it to see every move.</li></ol><p>There are 5, 7 or 9 factories for 2, 3 or 4 players. The 6 small tiles in the status bar are the wild colours of the six rounds, and the highlighted one belongs to this round.</p>",
+          zh: "<p>一局共六轮。每一轮先拿砖，工厂和中央都空了以后再放砖。放完这一轮就结束，重新摆满工厂开始下一轮。</p><h3>屏幕上有什么</h3><figure class='pav-help-figure'><img src='/static/games/azul_summer_pavilion_help_market.png?v=3' alt='屏幕上半部分，标出了状态栏、工厂、中央、奖励补给和行动条'></figure><ol class='pav-help-legend'><li><b>状态栏</b>：第几轮、本轮万能色（发亮的那块）、轮到谁、布袋(🎒)和塔(🏛)里还剩多少砖。</li><li><b>工厂</b>：每个工厂有 4 块砖，大家轮流从这里拿。</li><li><b>中央</b>：工厂里没被拿走的砖会滑到这里。</li><li><b>奖励补给</b>：10 块砖。围住柱子、雕像或窗户时从这里挑奖励砖。</li><li><b>行动条</b>：说明这一步在做什么，确认也点这里。</li></ol><figure class='pav-help-figure'><img src='/static/games/azul_summer_pavilion_help_board.png?v=3' alt='你的星图，标出了手牌、格子、已放的砖、标记、星奖励、四角和数字奖励'></figure><ol class='pav-help-legend'><li><b>手牌</b>：你手里的砖按颜色分开。本轮万能色(✦)那一堆可以当任何颜色付钱。</li><li><b>空格</b>：浅色的菱形格，上面的数字是放这一格要花掉的砖数。</li><li><b>已放的砖</b>：实心带图案的格子。</li><li><b>柱子、雕像、窗户</b>：格子之间的小标记，围满周围的格子就能拿奖励砖，标记上的数字就是奖励砖数。</li><li><b>星奖励</b>：填满整颗星在终局得到的分数。</li><li><b>四角</b>：过牌时最多保留 4 块砖放在这里，下一轮回到手里。</li><li><b>数字奖励</b>：7 颗星上同一个数字的格子全部填满时的终局加分。</li></ol><figure class='pav-help-figure'><img src='/static/games/azul_summer_pavilion_help_players.png?v=3' alt='屏幕最下面一行，标出了对手和 Log'></figure><ol class='pav-help-legend'><li><b>对手</b>：标记、名字和分数，点一下看他们的星图。</li><li><b>Log</b>：点一下看每一步的记录。</li></ol><p>工厂数量按人数是 5、7、9 个。状态栏里 6 块小砖是六轮的万能色，发亮的那块是这一轮的。</p>",
+          en: "<p>A game lasts six rounds. In each round everyone drafts tiles first, and once the factories and the center are empty everyone places them. Then the round ends, the factories are refilled and the next round starts.</p><h3>What is on the screen</h3><figure class='pav-help-figure'><img src='/static/games/azul_summer_pavilion_help_market.png?v=3' alt='The top of the screen with the status bar, factories, center, bonus supply and action bar marked'></figure><ol class='pav-help-legend'><li><b>Status bar</b>: the round, this round's wild colour (the highlighted tile), whose turn it is and how many tiles are left in the bag (🎒) and the tower (🏛).</li><li><b>Factories</b>: each holds 4 tiles and everyone drafts from them in turn.</li><li><b>Center</b>: the tiles left in a factory slide here.</li><li><b>Bonus supply</b>: 10 tiles you choose from when you surround a pillar, a statue or a window.</li><li><b>Action bar</b>: it explains the current step and holds the confirmation.</li></ol><figure class='pav-help-figure'><img src='/static/games/azul_summer_pavilion_help_board.png?v=3' alt='Your star board with the hand, an empty space, a placed tile, a feature mark, a star bonus, a corner and the number bonus marked'></figure><ol class='pav-help-legend'><li><b>Hand</b>: the tiles you hold, by colour. This round's wild colour (✦) can pay for any space.</li><li><b>Empty space</b>: a pale diamond whose number is the cost of placing there.</li><li><b>Placed tile</b>: a solid space with a symbol.</li><li><b>Pillar, statue, window</b>: small marks between spaces. Fill every space around one to take bonus tiles, and the number on the mark is how many.</li><li><b>Star bonus</b>: what a completed star scores at the end.</li><li><b>Corner</b>: up to 4 tiles kept here when you pass. They return to your hand next round.</li><li><b>Number bonus</b>: extra end-game points for covering every space of one number across all 7 stars.</li></ol><figure class='pav-help-figure'><img src='/static/games/azul_summer_pavilion_help_players.png?v=3' alt='The bottom row of the screen with an opponent and Log marked'></figure><ol class='pav-help-legend'><li><b>Opponent</b>: mark, name and score. Tap it to see their board.</li><li><b>Log</b>: tap it to see every move.</li></ol><p>There are 5, 7 or 9 factories for 2, 3 or 4 players. The 6 small tiles in the status bar are the wild colours of the six rounds, and the highlighted one belongs to this round.</p>",
         },
       },
       {
@@ -443,13 +443,14 @@
     })));
     let half = Math.max(maxX, maxY);
     if (withCorners) {
+      // The windows on the axes are the widest thing drawn, so they set the box.
       board.features.forEach((feature) => {
-        maxX = Math.max(maxX, Math.abs(feature.position[0]) + 0.45);
-        maxY = Math.max(maxY, Math.abs(feature.position[1]) + 0.45);
+        maxX = Math.max(maxX, Math.abs(feature.position[0]) + 0.3);
+        maxY = Math.max(maxY, Math.abs(feature.position[1]) + 0.34);
       });
-      half = Math.max(maxX, maxY, CORNER_POS + 0.55) + 0.3;
+      half = Math.max(maxX, maxY, CORNER_POS + 0.44) + 0.14;
     } else {
-      half += 0.15;
+      half += 0.08;
     }
     return { min: -half, size: half * 2 };
   }
@@ -1059,10 +1060,10 @@
     svg.setAttribute(EXPLAIN_ATTR, "board");
     svg.appendChild(svgEl("rect", {
       class: "pav-board-bg",
-      x: (box.min + 0.1).toFixed(3),
-      y: (box.min + 0.1).toFixed(3),
-      width: (box.size - 0.2).toFixed(3),
-      height: (box.size - 0.2).toFixed(3),
+      x: (box.min + 0.08).toFixed(3),
+      y: (box.min + 0.08).toFixed(3),
+      width: (box.size - 0.16).toFixed(3),
+      height: (box.size - 0.16).toFixed(3),
       rx: 0.45,
     }));
 
@@ -1149,14 +1150,14 @@
       node.setAttribute("aria-label", (FEATURE_NAMES[feature.kind] || "Feature") + ": " + feature.tiles
         + " bonus tile" + (feature.tiles > 1 ? "s" : "") + ", " + filledCount + " of " + feature.cells.length + " spaces filled");
       if (feature.kind === "pillar") {
-        node.appendChild(svgEl("circle", { class: "pav-feature-shape", r: 0.33 }));
+        node.appendChild(svgEl("circle", { class: "pav-feature-shape", r: 0.36 }));
       } else if (feature.kind === "statue") {
-        node.appendChild(svgEl("rect", { class: "pav-feature-shape", x: -0.27, y: -0.27, width: 0.54, height: 0.54, rx: 0.06, transform: "rotate(45)" }));
+        node.appendChild(svgEl("rect", { class: "pav-feature-shape", x: -0.29, y: -0.29, width: 0.58, height: 0.58, rx: 0.06, transform: "rotate(45)" }));
       } else {
-        node.appendChild(svgEl("rect", { class: "pav-feature-shape", x: -0.3, y: -0.34, width: 0.6, height: 0.68, rx: 0.28 }));
+        node.appendChild(svgEl("rect", { class: "pav-feature-shape", x: -0.28, y: -0.32, width: 0.56, height: 0.64, rx: 0.26 }));
       }
       if (done) {
-        node.appendChild(svgEl("path", { class: "pav-feature-check", d: "M-0.15 0.02L-0.04 0.13L0.17 -0.12" }));
+        node.appendChild(svgEl("path", { class: "pav-feature-check", d: "M-0.17 0.02L-0.05 0.14L0.19 -0.13" }));
       } else {
         node.appendChild(svgEl("text", { class: "pav-feature-text", x: 0, y: 0.01 }, feature.tiles));
       }
@@ -1179,7 +1180,7 @@
       node.setAttribute("role", "img");
       node.setAttribute("aria-label", (STAR_NAMES[star.id] || "Star") + " bonus " + star.end_bonus + " points");
       const text = String(star.end_bonus);
-      const width = 0.36 * text.length + 0.52;
+      const width = 0.38 * text.length + 0.52;
       node.appendChild(svgEl("rect", { class: "pav-bonus-rect", x: (-width / 2).toFixed(3), y: -0.27, width: width.toFixed(3), height: 0.54, rx: 0.27 }));
       node.appendChild(svgEl("path", {
         class: "pav-bonus-star",

@@ -197,7 +197,8 @@ class SkullKingHelpContractTests(unittest.TestCase):
         for url in sorted(set(images)):
             self.assertTrue((self.ROOT / url.split("?", 1)[0].lstrip("/")).is_file(), url)
         self.assertEqual(block.count("sk-help-legend"), 10)
-        self.assertGreaterEqual(block.count("sk-help-table"), 6)
+        self.assertEqual(block.count("sk-help-table"), 4)
+        self.assertEqual(block.count("sk-col-wide"), 4)
 
     def test_help_starts_with_quickstart_and_does_not_explain_the_hint_button(self):
         block = self._help_block()

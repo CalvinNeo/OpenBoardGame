@@ -119,8 +119,15 @@ async function explain(page, selector) {
     await target.scrollIntoViewIfNeeded();
     const box = await target.boundingBox();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await page.locator('#hanabiDialog[open]').waitFor();
+    await page.locator('.obg-explain-dialog[open]').waitFor();
     assert.equal(await page.locator('#hanabiExplainBtn').getAttribute('aria-pressed'), 'false');
+}
+
+async function dialogFits(page, selector, label) {
+    const box = await page.locator(selector).boundingBox();
+    const size = page.viewportSize();
+    assert(box && box.x >= -1 && box.y >= -1 && box.x + box.width <= size.width + 1 && box.y + box.height <= size.height + 1, label);
+    assert.equal(await page.locator(selector).evaluate(node => node.scrollWidth > node.clientWidth + 1), false, label + ' horizontal overflow');
 }
 
 (async () => {
@@ -137,6 +144,11 @@ async function explain(page, selector) {
             await desktop.setViewportSize({ width, height: 852 });
             for (const key of Object.keys(views)) {
                 await render(desktop, key);
+                const otherHands = await desktop.evaluate(() => {
+                    const node = document.getElementById('hanabiOtherHands');
+                    return { open: node.open, hidden: node.hidden };
+                });
+                if (!otherHands.hidden) assert.equal(otherHands.open, true, `${width}px ${key}: Other Hands must start expanded`);
                 await bounds(desktop, `${width}px ${key}`);
                 await desktop.evaluate(() => document.querySelectorAll('#hanabiPanel details').forEach(node => { node.open = true; }));
                 await bounds(desktop, `${width}px ${key}, details open`);
@@ -203,14 +215,14 @@ async function explain(page, selector) {
         await ownCards(mobile).first().tap();
         assert.equal(await mobile.locator('#hanabiDiscardBtn').isDisabled(), true);
         await explain(mobile, '#hanabiDiscardBtn');
-        assert.match(await mobile.locator('#hanabiDialogBody').textContent(), /eight clues/);
+        assert.match(await mobile.locator('.obg-explain-text').textContent(), /eight clue|八个线索标记/);
         assert.deepEqual(await actions(mobile), []);
         await mobile.keyboard.press('Escape');
         await mobile.locator('#hanabiHelpBtn').tap();
         await bounds(mobile, 'mobile help');
         await mobile.screenshot({ path: path.join(output, 'mobile-help.png') });
         await mobile.keyboard.press('Escape');
-        assert.equal(await mobile.locator('#hanabiDialog').isVisible(), false);
+        assert.equal(await mobile.locator('.obg-help-dialog[open]').count(), 0);
         await mobile.locator('#hanabiExplainBtn').tap();
         await mobile.keyboard.press('Escape');
         assert.equal(await mobile.locator('#hanabiExplainBtn').getAttribute('aria-pressed'), 'false');
@@ -235,8 +247,8 @@ async function explain(page, selector) {
         await mobile.locator('#hanabiClueBtn').scrollIntoViewIfNeeded();
         const disabledClue = await mobile.locator('#hanabiClueBtn').boundingBox();
         await mobile.touchscreen.tap(disabledClue.x + disabledClue.width / 2, disabledClue.y + disabledClue.height / 2);
-        await mobile.locator('#hanabiDialog[open]').waitFor();
-        assert.match(await mobile.locator('#hanabiDialogBody').textContent(), /clue token/);
+        await mobile.locator('.obg-explain-dialog[open]').waitFor();
+        assert.match(await mobile.locator('.obg-explain-text').textContent(), /clue token|线索标记/i);
         assert.deepEqual(await actions(mobile), []);
         await mobile.keyboard.press('Escape');
 
@@ -258,7 +270,7 @@ async function explain(page, selector) {
         assert.equal(await mobile.locator('#hanabiHand button').count(), 0);
         await mobile.locator('#hanabiHelpBtn').tap();
         await mobile.evaluate(() => setGamePanelVisibility(null));
-        assert.equal(await mobile.locator('#hanabiDialog').isVisible(), false);
+        assert.equal(await mobile.locator('.obg-help-dialog[open]').count(), 0);
         assert.equal(await mobile.locator('#mobileExplainSlot #hanabiExplainBtn').count(), 0);
         await mobile.evaluate(() => setGamePanelVisibility('hanabi'));
         assert.equal(await mobile.locator('#hanabiExplainBtn').count(), 1);
@@ -267,10 +279,10 @@ async function explain(page, selector) {
             await render(mobile);
             await bounds(mobile, `touch ${viewport.width}px`);
             await mobile.locator('#hanabiHelpBtn').tap();
-            await bounds(mobile, `help ${viewport.width}px`);
-            const modal = await mobile.locator('#hanabiDialog').boundingBox();
-            assert(modal.height <= viewport.height - 24);
+            await mobile.locator('.obg-help-dialog[open]').waitFor();
+            await dialogFits(mobile, '.obg-help-dialog[open]', `help ${viewport.width}px`);
             await mobile.keyboard.press('Escape');
+            assert.equal(await mobile.locator('.obg-help-dialog[open]').count(), 0);
         }
         await desktop.setViewportSize({ width: 1280, height: 900 });
         await render(desktop);
@@ -279,6 +291,82 @@ async function explain(page, selector) {
         assert.equal(await desktop.locator('#hanabiHand .selected').count(), 1);
         await desktop.keyboard.press('Escape');
         assert.equal(await desktop.locator('#hanabiHand .selected').count(), 0);
+        // The outer "Game" card frame is gone while Hanabi is the active game.
+        await desktop.setViewportSize({ width: 1280, height: 900 });
+        await render(desktop);
+        const frame = await desktop.evaluate(() => {
+            const style = getComputedStyle(document.querySelector('.game-panel'));
+            return { border: style.borderTopWidth, radius: style.borderTopLeftRadius, background: style.backgroundColor };
+        });
+        assert.deepEqual(frame, { border: '0px', radius: '0px', background: 'rgba(0, 0, 0, 0)' });
+        await desktop.screenshot({ path: path.join(output, 'desktop.png'), fullPage: true });
+        await desktop.evaluate(() => setGamePanelVisibility(null));
+        assert.notEqual(await desktop.evaluate(() => getComputedStyle(document.querySelector('.game-panel')).borderTopWidth), '0px');
+        await desktop.evaluate(() => setGamePanelVisibility('hanabi'));
+        await desktop.locator('#hanabiPanel').waitFor({ state: 'visible' });
+
+        for (const width of [1024, 1440]) {
+            await desktop.setViewportSize({ width, height: 900 });
+            await render(desktop);
+            await bounds(desktop, `desktop ${width}px`);
+            await desktop.screenshot({ path: path.join(output, `desktop-${width}.png`), fullPage: true });
+        }
+        await desktop.setViewportSize({ width: 1280, height: 900 });
+        await render(desktop);
+
+        // Hint: shared dialog, left of Help, bilingual, Esc, and actionable suggestions.
+        const hintButton = desktop.locator('#hanabiHintBtn');
+        const hintDialog = desktop.locator('.obg-hint-dialog[open]');
+        const hintBox = await hintButton.boundingBox();
+        const helpBox = await desktop.locator('#hanabiHelpBtn').boundingBox();
+        assert(hintBox && helpBox && hintBox.x + hintBox.width <= helpBox.x + 1, 'Hint must sit left of Help');
+        assert.match(await hintButton.textContent(), /💡/);
+        await hintButton.click();
+        await hintDialog.waitFor();
+        assert.equal(await hintButton.getAttribute('aria-expanded'), 'true');
+        await hintDialog.locator('[data-obg-help-lang="zh"]').click();
+        assert.equal(await hintDialog.locator('.obg-help-body').getAttribute('lang'), 'zh-CN');
+        assert.match(await hintDialog.locator('.obg-help-body').textContent(), /轮到你/);
+        await desktop.screenshot({ path: path.join(output, 'hint-zh.png') });
+        await hintDialog.locator('[data-obg-help-lang="en"]').click();
+        assert.equal(await hintDialog.locator('.obg-help-body').getAttribute('lang'), 'en');
+        assert.match(await hintDialog.locator('.obg-help-body').textContent(), /Your turn/);
+        await desktop.screenshot({ path: path.join(output, 'hint-en.png') });
+        // The first suggestion names own card #1; applying it selects that card.
+        await hintDialog.locator('.hanabi-hint-list button').first().click();
+        assert.equal(await hintDialog.count(), 0);
+        assert.equal(await desktop.locator('#hanabiHand .hanabi-card.selected').getAttribute('data-card-index'), '0');
+        await hintButton.click();
+        await hintDialog.waitFor();
+        await hintDialog.locator('[data-obg-help-lang="en"]').click();
+        const fillClue = hintDialog.locator('.hanabi-hint-list button', { hasText: 'Fill clue' });
+        assert.equal(await fillClue.count(), 1);
+        await fillClue.click();
+        assert.equal(await hintDialog.count(), 0);
+        assert.equal(await desktop.locator('#hanabiClueBtn').isEnabled(), true);
+        await hintButton.click();
+        await hintDialog.waitFor();
+        await desktop.keyboard.press('Escape');
+        assert.equal(await hintDialog.count(), 0);
+        // The shared widget syncs aria-expanded from the dialog's async close event.
+        await desktop.waitForFunction(() => document.getElementById('hanabiHintBtn').getAttribute('aria-expanded') === 'false');
+
+        // Hint on phones: Other Hands starts expanded and the dialog stays inside the viewport.
+        for (const width of [320, 390]) {
+            await mobile.setViewportSize({ width, height: 700 });
+            await render(mobile);
+            await bounds(mobile, `phone ${width}px`);
+            await mobile.screenshot({ path: path.join(output, `mobile-${width}.png`), fullPage: true });
+            assert.equal(await mobile.locator('#hanabiOtherHands').evaluate(node => node.open), true, `${width}px: Other Hands starts expanded`);
+            const tops = await mobile.evaluate(() => ['hanabiHintBtn', 'hanabiHelpBtn'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().top)));
+            assert.equal(tops[0], tops[1], `${width}px: Hint and Help share one row`);
+            await mobile.locator('#hanabiHintBtn').tap();
+            await mobile.locator('.obg-hint-dialog[open]').waitFor();
+            await dialogFits(mobile, '.obg-hint-dialog[open]', `hint ${width}px`);
+            await mobile.screenshot({ path: path.join(output, `hint-${width}.png`) });
+            await mobile.keyboard.press('Escape');
+            await mobile.waitForFunction(() => document.getElementById('hanabiHintBtn').getAttribute('aria-expanded') === 'false');
+        }
         assert.deepEqual(errors, []);
         console.log('PASS touch actions, clue preview, selection, disabled Explain, Help/Esc, tooltips, spectators, ending and cleanup');
         console.log(`Screenshots: ${output}`);

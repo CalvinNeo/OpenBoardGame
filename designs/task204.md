@@ -87,7 +87,8 @@
   IIFE 隔离变量，公开函数带 ModernArt 前缀。注册监听后同步房间及最近游戏状态。
 - Game 主区依次显示五列市场、当前拍品或结算、私密手牌。无拍品时不留空拍卖台。
   画廊和折叠历史在桌面放于侧边，手机移到主区之后；手牌保持三列并随整页滚动，不设限高。
-- 市场以已上拍数和单幅估值为主，四幅时突出张数，历轮加值可通过悬停／触摸或 Explain 查看。
+- 市场的每位艺术家上排逐轮显示此前各轮的加值（单位 K），下排显示上拍数与本轮单幅银行价格。
+  本轮价格为 0K 时上排置灰，结算暂停时上排不重复本轮加值。四幅时突出张数，悬停／触摸或 Explain 可查看含义。
   拍品和手牌用右上角标记单幅估值，报价区同时显示整组估值。结算时手牌不显示估值。
 - 确认条紧跟最后选中的画作行，不遮挡卡牌。双拍标出可配的画，收官拍品预告本轮不会成交。
   Cancel、Escape 或空白取消，拖动不选牌。报价输入与单位、提交按钮同行，无独立 ACTION 区。
@@ -175,3 +176,15 @@
 - 本次涉及的关键布局与交互已按两份规范核对，无新增 UI 例外。共享资源浏览器测试仍在首页旧白名单处失败
   （`tests/game_assets.browser.cjs:50` 未包含既有 `shared_help.js`、`shared_effects.js`），本游戏懒加载已单独通过。
   未实测实体移动设备与 Windows，也未运行全量游戏逻辑测试，不宣称 DEV_GUIDE 全项验收通过。
+
+### Market 价格分行验收
+
+- 修改 `static/games/modern_art.js`、`static/games/modern_art.html`、`static/games/modern_art.css`、
+  `static/game_assets.js`、`static/index.html`、`tests/modern_art.browser.cjs`、`tests/modern_art_ui_fixtures.py` 与本文件。
+  现代艺术资源版本 5，首页清单版本 577。保留其他游戏改动，不修改规则、AI 或公共样式。
+- Chrome 在 320／390／1024／1440px 检查 18 种局面并目视复核市场截图：三轮历史加值与三位数单价不溢出，
+  单价从 0K 变为正数时恢复历史颜色，结算不重复显示本轮加值。触摸提示验证灰显含义和自动关闭。
+- `tests/modern_art.browser.cjs` 通过，覆盖手牌整页滑动、Help／Hint／Explain、完整对局、重连和重开。
+  前端样式／Help 合约 16 项（12 通过、4 跳过）、修改脚本的 `node --check` 与 `git diff --check` 无失败。
+  截图位于忽略目录 `tmp/modern-art-market/`。
+- 本次相关布局与交互符合 `DEV_GUIDE.md`，无新增例外。未实测实体手机或 Windows，未重跑共享资源浏览器测试或全量游戏逻辑测试。

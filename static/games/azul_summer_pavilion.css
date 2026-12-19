@@ -409,7 +409,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
+  align-self: stretch;
   min-width: 0;
 }
 
@@ -426,7 +426,7 @@
 
 .pav-cell { cursor: default; }
 .pav-cell-shape { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.4px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.pav-cell-num { font-size: 0.52px; font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: #475569; pointer-events: none; }
+.pav-cell-num { font-size: 0.58px; font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: #475569; pointer-events: none; }
 .pav-cell-num--preview { fill: #fff; }
 .pav-cell-preview { opacity: .84; pointer-events: none; }
 .pav-cell.is-legal { cursor: pointer; }
@@ -439,7 +439,7 @@
 
 .pav-feature { cursor: default; }
 .pav-feature-shape { fill: #ffffff; stroke: #64748b; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-.pav-feature-text { font-size: 0.42px; font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: #334155; pointer-events: none; }
+.pav-feature-text { font-size: 0.46px; font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: #334155; pointer-events: none; }
 .pav-feature.is-done .pav-feature-shape { fill: #dcfce7; stroke: #16a34a; }
 .pav-feature.is-next .pav-feature-shape { fill: #fef3c7; stroke: #d97706; stroke-width: 2.5px; }
 .pav-feature-check { fill: none; stroke: #15803d; stroke-width: 2.5px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
@@ -447,7 +447,7 @@
 .pav-star-bonus { cursor: default; }
 .pav-bonus-rect { fill: #1e293b; stroke: #ffffff; stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .pav-bonus-star { fill: #fbbf24; pointer-events: none; }
-.pav-bonus-text { font-size: 0.4px; font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: #ffffff; pointer-events: none; }
+.pav-bonus-text { font-size: 0.44px; font-weight: 700; text-anchor: middle; dominant-baseline: central; fill: #ffffff; pointer-events: none; }
 
 .pav-corner { cursor: default; }
 .pav-corner-shape { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5px; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
@@ -658,6 +658,8 @@ body.obg-explaining .pav-board-svg .obg-has-explanation {
 /* ---------- phones and narrow windows ---------- */
 @media (max-width: 900px) {
   .pav-layout { gap: 6px; }
+  /* The board borrows part of the panel padding so the star map reads as large as possible. */
+  .pav-board-body { margin-inline: -6px; }
   .pav-market .pav-heading { display: none; }
   .pav-factories { margin-bottom: 5px; }
 

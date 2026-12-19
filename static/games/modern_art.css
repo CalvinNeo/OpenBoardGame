@@ -52,12 +52,16 @@ body.obg-explaining #modernArtPanel .obg-has-explanation { outline-offset: -2px;
 .ma-context { margin: 0; color: var(--ma-muted); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
 .ma-context:empty, .ma-buttons:empty, .ma-revealed-bids:empty { display: none; }
 .ma-market { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.ma-artist { display: grid; gap: 6px; min-width: 0; padding: 7px 8px; border-top: 2px solid var(--artist); border-radius: 3px; background: var(--ma-surface); }
+.ma-artist { display: grid; grid-template-rows: 1fr auto auto; gap: 6px; min-width: 0; padding: 7px 8px; border-top: 2px solid var(--artist); border-radius: 3px; background: var(--ma-surface); }
 .ma-artist-name { font-size: 12px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
 .ma-artist-mark { color: var(--artist); }
-.ma-market-stat { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1px 4px; color: var(--ma-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-.ma-market-stat strong { color: var(--ma-accent); font-size: 13px; }
-.ma-artist.ma-closing .ma-market-stat > span { color: var(--ma-accent); font-weight: 700; }
+.ma-market-stat { display: grid; gap: 2px; color: var(--ma-muted); font-size: 11px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ma-market-history { display: flex; justify-content: flex-end; gap: 4px; color: var(--ma-ink); }
+.ma-market-history span { min-width: 2ch; text-align: right; }
+.ma-market-history.ma-inactive { color: #a5a5a5; }
+.ma-market-current { display: flex; justify-content: space-between; align-items: baseline; gap: 2px; }
+.ma-market-current strong { color: var(--ma-accent); font-size: 13px; }
+.ma-artist.ma-closing .ma-market-current > span { color: var(--ma-accent); font-weight: 700; }
 .ma-popularity { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
 .ma-popularity span { height: 4px; border-radius: 2px; background: #ffffff24; }
 .ma-popularity .ma-filled { background: var(--artist); }
@@ -157,10 +161,11 @@ button.ma-painting { cursor: pointer; user-select: none; }
   .ma-board { grid-template-columns: minmax(0, 1fr); gap: 13px; }
   .ma-status { gap: 6px; padding-block: 4px 7px; font-size: 12px; }
   .ma-market { gap: 4px; }
-  .ma-artist { grid-template-rows: 1fr auto auto; gap: 4px; padding: 5px 4px; }
+  .ma-artist { gap: 4px; padding: 5px 4px; }
   .ma-artist-name { font-size: 11px; }
   .ma-market-stat { font-size: 10px; }
-  .ma-market-stat strong { font-size: 12px; }
+  .ma-market-history { gap: 3px; }
+  .ma-market-current strong { font-size: 12px; }
   .ma-auction, .ma-results, .ma-hand-section { margin-top: 11px; padding-top: 8px; }
   .ma-auction-stage { gap: 8px; }
   .ma-auction-decision { flex-basis: 151px; }

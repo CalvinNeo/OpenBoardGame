@@ -135,9 +135,9 @@ const GAME_ASSETS = {
     "header": "showBohnanzaHeaderActions"
   },
   "modern_art": {
-    "scripts": ["/static/games/modern_art.js?v=4"],
-    "styles": ["/static/games/modern_art.css?v=4"],
-    "markup": "/static/games/modern_art.html?v=4",
+    "scripts": ["/static/games/modern_art.js?v=5"],
+    "styles": ["/static/games/modern_art.css?v=5"],
+    "markup": "/static/games/modern_art.html?v=5",
     "panel": "modernArtPanel",
     "panelTitle": "Modern Art",
     "header": "showModernArtHeaderActions"
@@ -305,8 +305,8 @@ const GAME_ASSETS = {
   },
   "skull_king": {
     "panelTitle": "💀 Skull King",
-    "scripts": ["/static/games/skull_king_hints.js?v=3", "/static/games/skull_king.js?v=7"],
-    "styles": ["/static/games/skull_king.css?v=7"],
+    "scripts": ["/static/games/skull_king_hints.js?v=3", "/static/games/skull_king.js?v=8"],
+    "styles": ["/static/games/skull_king.css?v=8"],
     "markup": "/static/games/skull_king.html?v=7",
     "panel": "skullKingPanel",
     "header": "showSkullKingHeaderActions"
@@ -523,11 +523,11 @@ const GAME_ASSETS = {
   "azul_summer_pavilion": {
     "scripts": [
       "/static/games/azul_summer_pavilion_hints.js?v=1",
-      "/static/games/azul_summer_pavilion.js?v=2"
+      "/static/games/azul_summer_pavilion.js?v=4"
     ],
     "styles": [
       "/static/games/compact_help.css?v=1",
-      "/static/games/azul_summer_pavilion.css?v=3"
+      "/static/games/azul_summer_pavilion.css?v=4"
     ],
     "markup": "/static/games/azul_summer_pavilion.html?v=1",
     "panel": "azulPavilionPanel",
@@ -740,13 +740,14 @@ const GAME_ASSETS = {
   },
   "hanabi": {
     "scripts": [
-      "/static/games/hanabi.js?v=app_v5_h3"
+      "/static/games/hanabi_hints.js?v=1",
+      "/static/games/hanabi.js?v=app_v5_h4"
     ],
     "styles": [],
     "panel": "hanabiPanel",
     "header": "showHanabiHeaderActions",
-    "markup": "/static/games/hanabi.html?v=2_h3",
-    "styleFragments": "/static/games/hanabi.css?v=2"
+    "markup": "/static/games/hanabi.html?v=2_h4",
+    "styleFragments": "/static/games/hanabi.css?v=3"
   },
   "the_gang": {
     "scripts": [

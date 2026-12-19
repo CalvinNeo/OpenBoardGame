@@ -3,12 +3,24 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 const base = process.env.ROOM_TEST_URL || 'http://127.0.0.1:8806';
-const output = 'tmp/modern-art-ui';
+const output = process.env.MODERN_ART_UI_OUTPUT || 'tmp/modern-art-ui';
 const widths = [320, 390, 1024, 1440];
 const fixtures = JSON.parse(execFileSync('python3', ['tests/modern_art_ui_fixtures.py'], { encoding: 'utf8' }));
 
 async function showFixture(page, room, label) {
   await page.evaluate(({ room, view }) => renderModernArtGameState({ room_id: room, game_type: 'modern_art', view }), { room, view: fixtures[label] });
+}
+
+async function checkMarketPrice(page, name, bonuses, price) {
+  const artist = page.locator('#modernArtMarket').getByRole('group', { name });
+  const history = artist.locator('.ma-market-history');
+  const current = artist.locator('.ma-market-current');
+  assert.deepEqual(await history.locator('span').allTextContents(), bonuses);
+  assert.equal(await current.locator('strong').textContent(), `${price}K`);
+  const [pastBox, currentBox] = await Promise.all([history.boundingBox(), current.boundingBox()]);
+  assert.ok(pastBox.y + pastBox.height <= currentBox.y, `${name}: historical prices sit above the current price`);
+  const color = await history.evaluate(node => getComputedStyle(node).color);
+  assert.equal(/^rgb\((\d+), \1, \1\)$/.test(color), price === 0, `${name}: only a zero current price grays the history`);
 }
 
 async function layout(page, label) {
@@ -23,7 +35,7 @@ async function layout(page, label) {
       if (box.left < -1 || box.right > innerWidth + 1) bad.push(`${node.id || node.className}: outside viewport`);
       if (node.clientWidth && node.scrollWidth > node.clientWidth + 2 && !['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowX)) bad.push(`${node.id || node.className}: text overflow`);
     }
-    for (const selector of ['.ma-board', '.ma-play', '.ma-status', '.ma-market', '.ma-market-stat', '.ma-auction-stage', '.ma-lot', '.ma-auction-controls',
+    for (const selector of ['.ma-board', '.ma-play', '.ma-status', '.ma-market', '.ma-artist', '.ma-market-stat', '.ma-market-history', '.ma-market-current', '.ma-auction-stage', '.ma-lot', '.ma-auction-controls',
       '.ma-bid-form', '.ma-revealed-bids', '.ma-hand', '.ma-players', '.ma-player-top', '.ma-buttons', '.ma-selection', '.ma-ledger', '.ma-result-total',
       '.game-panel > .panel-header', '.obg-help-head', '.obg-help-tabs', '.obg-help-lang']) {
       const boxes = [...document.querySelectorAll(`${selector} > *`)].map(node => node.getBoundingClientRect()).filter(box => box.width && box.height);
@@ -280,6 +292,12 @@ async function expandedHand(page, room, width) {
       assert.match(await help.locator('.obg-help-body').textContent(), /No companion/);
       await help.locator('.obg-help-close').tap();
       await help.waitFor({ state: 'hidden' });
+      await showFixture(touch, room, 'market-live');
+      await touch.locator('#modernArtMarket').getByRole('group', { name: 'Karl Gitter' }).tap();
+      const tip = touch.locator('#modernArtTooltip');
+      await tip.waitFor({ state: 'visible' });
+      assert.match(await tip.textContent(), /本轮不计入这些加值|These bonuses do not count this season/);
+      await tip.waitFor({ state: 'hidden', timeout: 4500 });
     }
     await touch.evaluate(payload => renderModernArtGameState(payload), touchOriginal);
     for (const width of widths) {
@@ -287,6 +305,16 @@ async function expandedHand(page, room, width) {
       await expandedHand(first, room, width);
       for (const label of Object.keys(fixtures)) {
         await showFixture(first, room, label);
+        if (label === 'long-hand') await checkMarketPrice(first, 'Lite Metal', ['—'], 0);
+        if (label === 'market-live') {
+          await checkMarketPrice(first, 'Lite Metal', ['30', '30', '30'], 120);
+          await checkMarketPrice(first, 'Yoko', ['10', '0', '20'], 50);
+          await checkMarketPrice(first, 'Karl Gitter', ['20', '20', '0'], 0);
+        }
+        if (label === 'market-settled') {
+          await checkMarketPrice(first, 'Karl Gitter', ['20', '20', '0'], 70);
+          await checkMarketPrice(first, 'Christin P.', ['0', '10', '10'], 0);
+        }
         if (label === 'five-players') await first.locator('#modernArtHand button').first().click();
         if (label === 'auction-end') assert.equal(await first.locator('.ma-revealed-bids .ma-you').count(), 1);
         if (label === 'closing-offer') {

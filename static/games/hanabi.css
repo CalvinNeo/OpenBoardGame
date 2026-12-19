@@ -8,6 +8,13 @@
     line-height: 1.4;
     min-width: 0;
   }
+  /* Hanabi is the game panel itself: drop the outer card frame around "Game". */
+  .game-panel:has(> .panel-body > #hanabiPanel:not(.hidden)) {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
   #hanabiPanel [hidden] { display: none !important; }
   #hanabiPanel *, .hanabi-dialog * { min-width: 0; }
   #hanabiPanel h3 { margin: 0; font-size: 16px; }
@@ -28,9 +35,17 @@
   #hanabiPanel button.action-allowed { border-color: #6688ca; background: #eef4ff; color: #204d97; }
   #hanabiPanel :focus-visible, .hanabi-dialog :focus-visible { outline: 3px solid #4c83d6; outline-offset: 2px; }
   .hanabi-toolbar, .hanabi-tools, .hanabi-turn-row, .hanabi-section-heading, .hanabi-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .hanabi-toolbar { margin-bottom: 10px; flex-wrap: wrap; }
-  .hanabi-tools { justify-content: flex-end; flex-wrap: wrap; }
+  .hanabi-toolbar { margin-bottom: 10px; flex-wrap: nowrap; }
+  .hanabi-toolbar h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hanabi-tools { justify-content: flex-end; flex-wrap: nowrap; flex-shrink: 0; }
   #hanabiPanel .hanabi-tools button { padding: 7px 10px; }
+  #hanabiPanel #hanabiHintBtn { flex-shrink: 0; white-space: nowrap; }
+  .hanabi-hint-dialog .hanabi-hint-summary { margin: 0 0 10px; font-weight: 600; }
+  .hanabi-hint-dialog .hanabi-hint-list { margin: 0; padding: 0; list-style: none; }
+  .hanabi-hint-dialog .hanabi-hint-list li { padding: 9px 0; border-top: 1px solid #2a3446; }
+  .hanabi-hint-dialog .hanabi-hint-list h4 { margin: 0 0 4px; font-size: 14px; color: #8fb6ef; }
+  .hanabi-hint-dialog .hanabi-hint-list p { margin: 0 0 6px; color: #cfd9ea; }
+  .hanabi-hint-dialog .hanabi-hint-caveat { margin: 10px 0 0; font-size: 12px; color: #9aa7bd; }
   .hanabi-turn-row { flex-wrap: wrap; margin-bottom: 8px; overflow-wrap: anywhere; }
   #hanabiTurn { flex: 1 1 160px; font-weight: 600; }
   #hanabiTurn.hanabi-your-turn { color: #2453a0; }

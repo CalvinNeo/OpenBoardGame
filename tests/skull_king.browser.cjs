@@ -213,7 +213,7 @@ async function playVisibleCard(page) {
     assert.equal(await help.locator('.sk-help-legend').count(),3);
     await help.waitForFunction(()=>[...document.querySelectorAll('[data-obg-help-game="skull_king"] .sk-help-figure img')].every(image=>image.complete&&image.naturalWidth>0));
     await bounds(host,'desktop help quickstart');
-    await help.locator('[data-obg-help-tab="specials"]').click();
+    await help.locator('[data-obg-help-tab="cards"]').click();
     assert.match(await help.locator('.obg-help-content').textContent(),/美人鱼/);
     await help.locator('[data-obg-help-lang="en"]').click();
     assert.match(await help.locator('.obg-help-content').textContent(),/Mermaid/);
@@ -323,6 +323,11 @@ async function playVisibleCard(page) {
       await help.waitForFunction(()=>[...document.querySelectorAll('[data-obg-help-game="skull_king"] .sk-help-figure img')].every(image=>image.complete&&image.naturalWidth>0));
       await bounds(host,`${width} help quickstart`);
       if(width===390) await help.screenshot({path:`${output}/help-quickstart.png`});
+      await help.locator('[data-obg-help-tab="scoring"]').click();
+      assert.equal(await help.locator('.sk-help-table').count(),2);
+      assert.deepEqual(await help.locator('.sk-help-table').evaluateAll(tables=>tables.map(table=>table.querySelectorAll('thead th').length)),[2,2]);
+      assert.deepEqual(await help.locator('.sk-help-table th, .sk-help-table td').evaluateAll(cells=>cells.filter(cell=>cell.scrollWidth>cell.clientWidth+1).map(cell=>cell.textContent.slice(0,20))),[],`${width} Help table cells fit`);
+      await bounds(host,`${width} help scoring`);
       await host.keyboard.press('Escape');
       await render(host,'playing');
       if(width<=390) await host.locator('#skullKingHintBtn').tap();

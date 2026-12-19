@@ -26,7 +26,7 @@
     };
     const explanations = {
       cash: { zh: "现金(💰)以千元 K 计。买画或给自己的拍品定价时，都不能超过手头现金。余额在终局前不公开。", en: "Cash (💰) is shown in thousands, or K. It limits what you can bid and what price you can set. Balances stay private until the final ledger." },
-      market: { zh: "看每位艺术家本轮已上拍几幅，以及现在结算时银行会付多少。第五幅会立刻结束本轮。同样热门时，市场里靠左的艺术家排在前面。", en: "See how many paintings each artist has offered and what the bank would pay if the season ended now. A fifth painting ends the season. Ties in popularity go to the artist farther left." },
+      market: { zh: "上排是各历史轮次的加值，下排是本轮已展示的画作数和银行单价。单价为 0K 时，灰色的历史加值不计入本轮。第五幅会立刻结束本轮。同样热门时，市场里靠左的艺术家排在前面。", en: "The top line lists bonuses from earlier seasons. The bottom line shows how many paintings have been revealed and the current bank price per painting. When the price is 0K, the gray bonuses do not count this season. A fifth painting ends the season. Ties in popularity go to the artist farther left." },
       auction: { zh: "这里的画作作为一组成交。报价或标价是整组总价，买下后放入你的画廊。", en: "These paintings sell as one lot. Your bid or the asking price covers the entire lot, which goes into the buyer's gallery." },
       galleries: { zh: "画廊公开显示已买入的画，每轮结算时全部卖给银行。手牌只公开张数，不公开内容。", en: "Galleries show the paintings each player has bought. The bank takes them at the end of the season. Only hand sizes, not their contents, are public." },
       hand: { zh: "只有你能看到自己的手牌。选牌后在该行下方确认。牌上的金额是按当前人气估算的银行单价，不是竞拍起价。", en: "Only you can see your hand. Select a card and confirm just below its row. Values on these cards are current bank estimates, not starting bids." },
@@ -93,11 +93,13 @@
         } },
         { id: "settlement", label: { zh: "结算", en: "Scoring" }, html: {
           zh: `<h3>什么时候结算？</h3><p>任一艺术家的第五幅画一展示，本轮立刻结束。收官的拍品不成交，但已展示的每幅画都计入人气。如果所有人手牌都用完，就这样做最后一次结算，不再拍最后一组。</p>
-            <h3>银行怎么收画？</h3><ol><li>按本轮上拍张数排人气，同数时按市场从左到右的顺序：Lite Metal（●）、Yoko（◆）、Christin P.（▲）、Karl Gitter（■）、Krypto（✦）。</li><li>上过拍的艺术家中，前三位分别给自己的累计价值加 30K、20K、10K。</li><li>把画廊里的画全部卖给银行。只有本轮进前三的艺术家按累计价值付钱，其他画一律卖 0K。市场和手牌上的估值是按当前排名算的单幅价格。</li></ol>
+            <h3>银行怎么收画？</h3><ol><li>按本轮上拍张数排人气，同数时按市场从左到右的顺序：Lite Metal（●）、Yoko（◆）、Christin P.（▲）、Karl Gitter（■）、Krypto（✦）。</li><li>上过拍的艺术家中，前三位分别给自己的累计价值加 30K、20K、10K。</li><li>把画廊里的画全部卖给银行。只有本轮进前三的艺术家按累计价值付钱，其他画一律卖 0K。</li></ol>
+            <p>市场上排按轮次列出历轮加值（单位 K），下排显示按当前排名估算的银行单价。单价是 0K 时，灰色的历轮加值不计入本轮。手牌也显示这个单价。</p>
             <p class="ma-help-example"><strong>举例：</strong>如果 Yoko（◆）此前累计 10K，这轮又排第二，每幅就卖 30K，画廊里的两幅合计得 60K。如果这轮没进前三，这两幅都卖 0K。</p>
             <h3>结算之后</h3><p>画廊清空，未上拍的手牌保留。如果还有下一轮，所有人点 Next Round 后，从结束本轮的玩家下一位开始。</p><p>终局时，最终现金(💰)等于起始 100K 加上银行收画与拍卖收入，再减去所有买画支出。未上拍的手牌不计分。所有人点 Confirm results 后才可重开。</p>`,
           en: `<h3>When does the season end?</h3><p>As soon as any artist's fifth painting is revealed, the season ends. The closing lot is not auctioned, but every revealed painting counts toward popularity. If all hands run out, settle the final season the same way without auctioning the closing lot.</p>
-            <h3>What does the bank pay?</h3><ol><li>Rank artists by how many paintings they offered this season. Ties follow the left-to-right market order: Lite Metal (●), Yoko (◆), Christin P. (▲), Karl Gitter (■), Krypto (✦).</li><li>Among artists shown this season, add 30K, 20K and 10K to the lifetime values of first, second and third place.</li><li>Sell every gallery painting to the bank. The bank pays the artist's lifetime value only if they placed in the top three this season. Other paintings fetch nothing. The estimate shown in the market and on each hand card uses the current ranking.</li></ol>
+            <h3>What does the bank pay?</h3><ol><li>Rank artists by how many paintings they offered this season. Ties follow the left-to-right market order: Lite Metal (●), Yoko (◆), Christin P. (▲), Karl Gitter (■), Krypto (✦).</li><li>Among artists shown this season, add 30K, 20K and 10K to the lifetime values of first, second and third place.</li><li>Sell every gallery painting to the bank. The bank pays the artist's lifetime value only if they placed in the top three this season. Other paintings fetch nothing.</li></ol>
+            <p>The market lists past bonuses in season order on the top line, in K. The bottom line and hand cards show the estimated bank price using the current ranking. When that price is 0K, the past bonuses are gray because they do not count this season.</p>
             <p class="ma-help-example"><strong>Example:</strong> If Yoko (◆) had earned 10K in earlier seasons and comes second this time, each painting sells for 30K, so two pay 60K. Outside the top three this season, those same two paintings pay nothing.</p>
             <h3>After settlement</h3><p>Clear galleries but keep unplayed cards. If another season remains, everyone presses Next Round, and play starts with the player clockwise from the one who ended the season.</p><p>The final cash (💰) balance is 100K plus bank sales and auction receipts, minus purchases. Unplayed cards are worth nothing. Everyone must press Confirm results before a new game can begin.</p>`
         } }
@@ -382,22 +384,30 @@
     }
 
     function renderMarket() {
-      byId("MarketCaption").textContent = isSettled() ? "Offered · Bank value per painting" : "Offered · Est. value per painting";
+      const settled = isSettled();
+      byId("MarketCaption").textContent = settled ? "Past bonuses · Bank price (K)" : "Past bonuses · Est. price (K)";
       byId("Market").replaceChildren(...view.artists.map(painter => {
         const node = document.createElement("div");
         const { count, value } = market[painter.id];
-        const canClose = count === 4 && !isSettled();
+        const canClose = count === 4 && !settled;
         node.className = `ma-artist${canClose ? " ma-closing" : ""}`;
         node.style.setProperty("--artist", painter.color);
-        const history = view.values[painter.id];
-        node.innerHTML = `<span class="ma-artist-name"><span class="ma-artist-mark">${esc(painter.symbol)}</span> ${esc(painter.name)}</span><div class="ma-market-stat"><span>${count}/5</span><strong>${value}K</strong></div><div class="ma-popularity" aria-hidden="true">${Array.from({ length: 5 }, (_, index) => `<span class="${index < count ? "ma-filled" : ""}"></span>`).join("")}</div>`;
+        const history = view.values[painter.id].slice(0, view.round - 1);
+        const pastBonuses = (history.length ? history : ["—"]).map(bonus => `<span>${bonus}</span>`).join("");
+        node.innerHTML = `<span class="ma-artist-name"><span class="ma-artist-mark">${esc(painter.symbol)}</span> ${esc(painter.name)}</span>
+          <div class="ma-market-stat">
+            <div class="ma-market-history${value === 0 ? " ma-inactive" : ""}">${pastBonuses}</div>
+            <div class="ma-market-current"><span>${count}/5</span><strong>${value}K</strong></div>
+          </div>
+          <div class="ma-popularity" aria-hidden="true">${Array.from({ length: 5 }, (_, index) => `<span class="${index < count ? "ma-filled" : ""}"></span>`).join("")}</div>`;
         const key = `artist-${painter.id}`;
         const nameAndMark = `${painter.name} (${painter.symbol})`;
         const earned = history.map(bonus => `${bonus}K`).join(" / ");
-        node.setAttribute("aria-label", `${nameAndMark}, ${count} offered, ${value}K per painting`);
+        node.setAttribute("role", "group");
+        node.setAttribute("aria-label", `${nameAndMark}, ${earned ? `past bonuses: ${earned}` : "no past bonuses"}, ${count} offered, ${value}K per painting`);
         explanations[key] = {
-          zh: `${nameAndMark} 本轮已展示 ${count} 幅，单幅${isSettled() ? "结算" : "暂估"} ${value}K。${earned ? `各已结算轮加值：${earned}。` : "尚无历史加值。"}${canClose ? "下一幅会结束本轮。" : ""}`,
-          en: `${nameAndMark} has ${count} paintings shown at ${value}K each ${isSettled() ? "at settlement" : "if settled now"}. ${earned ? `Bonuses from settled seasons: ${earned}.` : "No earlier bonuses yet."}${canClose ? " The next painting ends the season." : ""}`
+          zh: `${nameAndMark} 本轮已展示 ${count} 幅，单幅${settled ? "结算" : "暂估"} ${value}K。${earned ? `历轮加值：${earned}。` : "尚无历史加值。"}${value === 0 && earned ? "本轮不计入这些加值。" : ""}${canClose ? "下一幅会结束本轮。" : ""}`,
+          en: `${nameAndMark} has ${count} paintings shown at ${value}K each ${settled ? "at settlement" : "if settled now"}. ${earned ? `Earlier season bonuses: ${earned}.` : "No earlier bonuses yet."}${value === 0 && earned ? " These bonuses do not count this season." : ""}${canClose ? " The next painting ends the season." : ""}`
         };
         return describe(node, key, true);
       }));

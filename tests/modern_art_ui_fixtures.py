@@ -18,6 +18,16 @@ def fixtures():
     output["long-hand"] = Game.get_public_view(state, "player0")
     state["counts"]["krypto"] = 4
     output["closing-offer"] = Game.get_public_view(state, "player0")
+    state = make_game()
+    state["round"] = 4
+    state["values"].update(lite_metal=[30, 30, 30], yoko=[10, 0, 20], christin_p=[0, 10, 10],
+                           karl_gitter=[20, 20, 0], krypto=[0, 0, 0])
+    state["counts"].update(lite_metal=3, yoko=2, christin_p=1, karl_gitter=1)
+    output["market-live"] = Game.get_public_view(state, "player0")
+    state["counts"]["karl_gitter"] = 4
+    give(state, "player0", "karl_gitter-open-0")
+    Game.apply_action(state, "player0", action(state, "offer", cards=["karl_gitter-open-0"]))
+    output["market-settled"] = Game.get_public_view(state, "player0")
     for kind in ("open", "once", "sealed", "fixed", "double"):
         state = make_game()
         card = f"lite_metal-{kind}-0"

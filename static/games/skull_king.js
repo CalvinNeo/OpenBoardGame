@@ -4,16 +4,16 @@ const SKULL_KING_HELP_CONFIG = {
   title: { zh: '骷髅王 · Skull King', en: 'Skull King' },
   basic: {
     win: {
-      zh: '全部轮次结束后，累计总分(🏆)最高的玩家获胜，并列时一起获胜。',
-      en: 'Once every round is scored the player with the highest total (🏆) wins, and tied players share the win.'
+      zh: '全部轮次结束后，累计总分(🏆)最高的人获胜。',
+      en: 'After the last round the player with the highest total (🏆) wins.'
     },
     turn: {
-      zh: '每轮先看手牌，秘密叫墩(🎯)报出你打算赢几墩。之后每墩轮到你时打出一张牌，这一墩里牌最强的人赢下它。',
-      en: 'Each round starts with your hand and a secret bid (🎯) for how many tricks you plan to win. After that, on every trick, you play one card when it is your turn and the strongest card takes the trick.'
+      zh: '每轮四步：看手牌、叫墩(🎯)、出牌、确认。每墩每人出一张牌，牌最大的人赢下这一墩。',
+      en: 'Every round has four steps: read your hand, bid (🎯), play, confirm. In each trick everyone plays one card and the strongest card wins it.'
     },
     key: {
-      zh: '只有赢得的墩数和你叫的数字一模一样才能得分，所以这个游戏比的是猜准自己，而不是赢得多。',
-      en: 'You score only when your tricks match your bid exactly, so the game is about predicting yourself correctly rather than winning as much as possible.'
+      zh: '只有赢的墩数和你叫的数字一样才能得分，所以要猜准自己，不是赢得多。',
+      en: 'You score only when your tricks match your bid exactly, so guess yourself right instead of winning more.'
     }
   },
   sections: [
@@ -23,304 +23,240 @@ const SKULL_KING_HELP_CONFIG = {
       html: {
         zh: `<h3>一轮只有四步</h3>
 <ol>
-<li>看手牌。发牌后先别急着点，数一数哪几张大概率能赢。</li>
-<li>叫墩(🎯)。点一个数字，再点 Confirm Bid，报出这一轮你打算赢几墩。所有人锁定后同时公开。</li>
-<li>出牌。轮到你时点一张手牌，再点 Play Card。每人出一张就是一墩，牌最大的人赢下这一墩。</li>
-<li>确认。每墩结束点 Next Trick，每轮结束点 Next Round，最后一局结束点 Confirm Results。全桌都点了才继续。</li>
+<li>看手牌。数一数有几张大概率能赢墩。</li>
+<li>叫墩(🎯)。点一个数字，再点 Confirm Bid，锁定后不能改。</li>
+<li>出牌。轮到你时点一张手牌，再点 Play Card。</li>
+<li>确认。每墩结束点 Next Trick，每轮结束点 Next Round，最后点 Confirm Results。</li>
 </ol>
-<h3>第 1 步和第 2 步：看牌和叫墩</h3>
-<p>叫墩的范围是 0 到本轮手牌数，锁定后不能改，所以先看清手牌再点数字。</p>
+<h3>第 1、2 步：看牌和叫墩</h3>
 <figure class='sk-help-figure'><img src='/static/assets/skull_king/help-bidding.png?v=1' width='382' height='477' alt='手机版叫墩界面，标出了手牌、叫墩数字、Confirm Bid 和锁定进度'></figure>
 <ol class='sk-help-legend'>
-<li><b>你的手牌</b>。黑海盗旗 Trump(🏴‍☠️)、数字大的牌和海盗 Pirate(⚔️)这类角色牌更容易赢墩。</li>
-<li><b>叫墩数字</b>。点一下选中，确认之前可以改。</li>
-<li><b>Confirm Bid</b>。按下才算锁定。</li>
-<li><b>锁定进度</b>。显示已经有几个人交了自己的叫墩。</li>
+<li><b>手牌</b>。先看牌，再决定叫几墩。</li>
+<li><b>叫墩数字</b>。点一下选中，确认前可以改。</li>
+<li><b>Confirm Bid</b>。点了才算锁定。</li>
+<li><b>锁定进度</b>。几个人已经交了自己的叫墩。</li>
 </ol>
 <h3>第 3 步：出牌</h3>
-<p>轮到你时状态栏会显示 Your turn。变灰的牌这一墩不能出，通常是因为规则要求你先出首引花色。</p>
-<figure class='sk-help-figure'><img src='/static/assets/skull_king/help-play.png?v=1' width='382' height='574' alt='手机版出牌界面，标出了本墩出牌、首引花色、目标、手牌确认层和 Play Card'></figure>
+<figure class='sk-help-figure'><img src='/static/assets/skull_king/help-play.png?v=1' width='382' height='574' alt='手机版出牌界面，标出了本墩出牌、首引花色、目标、确认层和 Play Card'></figure>
 <ol class='sk-help-legend'>
-<li><b>On deck</b>。这一墩每个人打出的牌，下面是他们的叫墩进度。</li>
-<li><b>Lead</b>。本墩的首引花色。你手里有这一色的数字牌就必须先出这一色。</li>
-<li><b>Target</b>。这里显示你的目标(🎯)，也就是已赢墩数和叫墩数。赢到这个数就停手，多赢也要扣分。</li>
-<li><b>确认层</b>。点一张手牌后出现，里面写着这张牌的名字。</li>
-<li><b>Play Card</b>。确认打出。点 Cancel、点空白处或按 Esc 都可以取消。</li>
+<li><b>On deck</b>。这一墩大家打出的牌。</li>
+<li><b>Lead</b>。本墩首引花色，有这一色必须先出。</li>
+<li><b>Target</b>。你的目标(🎯)，已赢墩数和叫墩数。</li>
+<li><b>确认层</b>。点一张手牌后出现，写着这张牌的名字。</li>
+<li><b>Play Card</b>。确认打出。按 Esc 或点空白处取消。</li>
 </ol>
 <h3>第 4 步：确认</h3>
-<p>每墩结束牌桌会停下来，让大家看清这一墩的结果。</p>
 <figure class='sk-help-figure'><img src='/static/assets/skull_king/help-review.png?v=1' width='382' height='371' alt='手机版墩末界面，标出了本墩出牌、结果、Next Trick 和确认进度'></figure>
 <ol class='sk-help-legend'>
-<li><b>本墩的牌</b>。金框标出赢下这一墩的人。</li>
-<li><b>本墩结果</b>。谁赢了这一墩，以及这一墩有没有奖励 Bonus(✨)。</li>
+<li><b>本墩的牌</b>。金框是赢下这一墩的人。</li>
+<li><b>本墩结果</b>。谁赢了，有没有奖励 Bonus(✨)。</li>
 <li><b>Next Trick</b>。看完点它。</li>
 <li><b>确认进度</b>。全桌都点了才发下一墩。</li>
 </ol>
-<h3>新手最容易错的三件事</h3>
+<h3>新手最容易错的两件事</h3>
 <ul>
-<li>赢多了也扣分。叫 2 墩赢 3 墩一样算没叫准，要学会在赢够之后躲墩。</li>
-<li>变灰的牌不是坏了。规则要求你先出首引花色，所以别的数字牌这一墩不能出。</li>
-<li>逃跑 Escape(🏳️)不是废牌。已经赢够又不想赢这一墩时，它是最安全的牌。</li>
+<li>赢多了也扣分。叫 2 墩赢 3 墩一样算没叫准，赢够之后要学会躲墩。</li>
+<li>牌变灰不是坏了。多数时候是你必须先出首引花色的牌。</li>
 </ul>`,
         en: `<h3>A round has four steps</h3>
 <ol>
-<li>Read your hand. Do not tap yet. Count the cards that are likely to win a trick.</li>
-<li>Bid (🎯). Tap a number and then Confirm Bid to say how many tricks you plan to win this round. Every bid is revealed once all players have locked in.</li>
-<li>Play. On your turn tap a card in your hand and then Play Card. One card from each player makes a trick, and the strongest card takes it.</li>
-<li>Confirm. Press Next Trick after each trick, Next Round after each round and Confirm Results at the end. Play continues only when everyone has pressed it.</li>
+<li>Read your hand. Count the cards that are likely to win a trick.</li>
+<li>Bid (🎯). Tap a number, then Confirm Bid. A locked bid cannot change.</li>
+<li>Play. On your turn tap a card, then Play Card.</li>
+<li>Confirm. Press Next Trick after each trick, Next Round after each round and Confirm Results at the end.</li>
 </ol>
 <h3>Steps 1 and 2: read your hand and bid</h3>
-<p>A bid runs from zero up to the number of cards you hold and cannot change once locked, so look at your hand before you tap a number.</p>
 <figure class='sk-help-figure'><img src='/static/assets/skull_king/help-bidding.png?v=1' width='382' height='477' alt='The phone layout while bidding, with the hand, bid numbers, Confirm Bid and the lock counter marked'></figure>
 <ol class='sk-help-legend'>
-<li><b>Your hand</b>. Trump (🏴‍☠️), high numbers and characters such as a Pirate (⚔️) are the cards most likely to win tricks.</li>
+<li><b>Your hand</b>. Read it before you choose a number.</li>
 <li><b>Bid numbers</b>. Tap one to select it. You can change it until you confirm.</li>
-<li><b>Confirm Bid</b>. The bid is only locked once you press this.</li>
-<li><b>Lock counter</b>. It shows how many players have submitted a bid.</li>
+<li><b>Confirm Bid</b>. The bid is locked only after you press this.</li>
+<li><b>Lock counter</b>. How many players have submitted a bid.</li>
 </ol>
 <h3>Step 3: play a card</h3>
-<p>When it is your turn the status bar says Your turn. A greyed card cannot be played in this trick, usually because the rules make you follow the led suit.</p>
 <figure class='sk-help-figure'><img src='/static/assets/skull_king/help-play.png?v=1' width='382' height='574' alt='The phone layout while playing, with the table, lead suit, target, confirmation layer and Play Card marked'></figure>
 <ol class='sk-help-legend'>
-<li><b>On deck</b>. The cards played in this trick, with each player's bid progress underneath.</li>
-<li><b>Lead</b>. The led suit for this trick. If you hold a numbered card of this suit you must play one.</li>
-<li><b>Target</b>. Your target (🎯) shows tricks won against your bid. Stop once you reach it, because extra tricks cost points too.</li>
-<li><b>Confirmation layer</b>. It appears after you tap a card and shows the name of that card.</li>
-<li><b>Play Card</b>. Confirms the card. Cancel, a tap on empty space or Esc all back out.</li>
+<li><b>On deck</b>. The cards played in this trick.</li>
+<li><b>Lead</b>. The led suit. If you hold it, you must play it.</li>
+<li><b>Target</b>. Your target (🎯): tricks won and tricks bid.</li>
+<li><b>Confirmation layer</b>. It appears after you tap a card and names that card.</li>
+<li><b>Play Card</b>. Confirms the card. Esc or a tap on empty space backs out.</li>
 </ol>
 <h3>Step 4: confirm</h3>
-<p>After each trick the table pauses so everyone can read the result.</p>
 <figure class='sk-help-figure'><img src='/static/assets/skull_king/help-review.png?v=1' width='382' height='371' alt='The phone layout after a trick, with the played cards, result, Next Trick and ready counter marked'></figure>
 <ol class='sk-help-legend'>
-<li><b>The cards of the trick</b>. The gold frame marks the player who won it.</li>
-<li><b>Trick result</b>. Who won the trick and whether it carried a Bonus (✨).</li>
+<li><b>The trick</b>. The gold frame marks the winner.</li>
+<li><b>Trick result</b>. Who won and whether it carried a Bonus (✨).</li>
 <li><b>Next Trick</b>. Press it once you have read the result.</li>
-<li><b>Ready counter</b>. The next trick starts only after everyone presses it.</li>
+<li><b>Ready counter</b>. The next trick starts after everyone presses it.</li>
 </ol>
-<h3>Three common beginner mistakes</h3>
+<h3>Two common beginner mistakes</h3>
 <ul>
-<li>Winning too many tricks costs points too. Bidding two and winning three is still a miss, so learn to duck once you have your bid.</li>
-<li>A greyed card is not broken. The rules make you follow the led suit, so numbered cards of other suits cannot be played in this trick.</li>
-<li>Escape (🏳️) is not a dead card. It is the safest play when you already have your bid and do not want this trick.</li>
+<li>Winning too many tricks costs points too. Bid two, win three, and you still missed, so learn to duck once you have your bid.</li>
+<li>A grey card is not broken. Usually you must follow the led suit in this trick.</li>
 </ul>`
       }
     },
     {
       id: 'cards',
-      label: { zh: '牌和轮次', en: 'Cards and rounds' },
+      label: { zh: '牌和大小', en: 'Card rank' },
       html: {
         zh: `<h3>牌组</h3>
-<p>牌组共 70 张。</p>
 <ul>
-<li>数字牌四种花色，各有 1 到 14：绿鹦鹉 Parrot(🦜)、黄宝箱 Treasure(💰)、紫地图 Map(🗺️)、黑海盗旗 Trump(🏴‍☠️)。</li>
+<li>数字牌四种花色，各 1 到 14：绿鹦鹉 Parrot(🦜)、黄宝箱 Treasure(💰)、紫地图 Map(🗺️)、黑海盗旗 Trump(🏴‍☠️)。</li>
 <li>角色牌：逃跑 Escape(🏳️) 五张、海盗 Pirate(⚔️) 五张、美人鱼 Mermaid(🧜) 两张、虎女 Tigress(🐯) 一张、骷髅王 Skull King(💀) 一张。</li>
 </ul>
-<h3>没有角色牌时怎么比</h3>
-<p>先看这一墩有没有黑海盗旗(🏴‍☠️)。有的话，黑色牌里数字最大的赢。没有黑牌，就比首引花色里数字最大的那张。其它花色的数字牌再大也赢不了。</p>
-<h3>有角色牌时怎么比</h3>
-<p>角色牌比所有数字牌都强，彼此之间的胜负见下表。</p>
-<table class='sk-help-table'>
-<thead><tr><th>牌</th><th>赢过</th><th>输给</th></tr></thead>
-<tbody>
-<tr><th>骷髅王 Skull King(💀)</th><td>所有数字牌和海盗(⚔️)</td><td>美人鱼(🧜)</td></tr>
-<tr><th>海盗 Pirate(⚔️)</th><td>所有数字牌和美人鱼(🧜)</td><td>骷髅王(💀)</td></tr>
-<tr><th>美人鱼 Mermaid(🧜)</th><td>所有数字牌。只要同一墩有骷髅王(💀)，美人鱼就赢，哪怕还有海盗(⚔️)</td><td>没有骷髅王时的海盗(⚔️)</td></tr>
-<tr><th>逃跑 Escape(🏳️)</th><td>只有全墩都是逃跑时，第一张逃跑赢</td><td>其它所有牌</td></tr>
-</tbody>
-</table>
-<p>同一墩出现多张相同的角色牌时，先出的那张赢。</p>
-<h3>轮次</h3>
-<p>Standard 是标准模式，一共 10 轮，第几轮就每人发几张牌。8 人局牌不够分，第 9 轮和第 10 轮仍然每人 8 张。</p>
-<p>Quick 是官方短局，固定 5 轮，每轮每人 5 张。</p>
-<p>每轮都会重新洗全部 70 张牌，没发出去的牌不会公开。</p>`,
-        en: `<h3>The deck</h3>
-<p>The deck holds seventy cards.</p>
+<h3>数字牌怎么比</h3>
+<p>这一墩有黑海盗旗(🏴‍☠️)时，黑色数字最大的赢。没有黑牌时，首引花色里数字最大的赢。别的花色再大也赢不了。</p>
+<h3>角色牌怎么比</h3>
+<p>角色牌都比数字牌大，彼此之间这样比：</p>
 <ul>
-<li>Four numbered suits, each running from one to fourteen: Parrot (🦜), Treasure (💰), Map (🗺️) and Trump (🏴‍☠️).</li>
+<li>骷髅王 Skull King(💀) 赢海盗 Pirate(⚔️) 和所有数字牌，只输美人鱼 Mermaid(🧜)。</li>
+<li>海盗 Pirate(⚔️) 赢美人鱼 Mermaid(🧜) 和所有数字牌，只输骷髅王 Skull King(💀)。</li>
+<li>美人鱼 Mermaid(🧜) 赢所有数字牌，通常输给海盗 Pirate(⚔️)。只要这一墩有骷髅王 Skull King(💀)，美人鱼就赢。</li>
+<li>逃跑 Escape(🏳️) 必输。只有全墩都是逃跑时，先出的那张赢。</li>
+<li>虎女 Tigress(🐯) 出牌时由你决定她算海盗 Pirate(⚔️) 还是逃跑 Escape(🏳️)。</li>
+</ul>
+<p>同一墩有两张一样的角色牌时，先出的赢。</p>
+<h3>虎女怎么选身份</h3>
+<figure class='sk-help-figure'><img src='/static/assets/skull_king/help-tigress.png?v=1' width='382' height='334' alt='虎女的身份选择层，标出了选中的虎女、Pirate、Escape 和 Cancel'></figure>
+<ol class='sk-help-legend'>
+<li><b>选中的虎女 Tigress(🐯)</b>。</li>
+<li><b>Pirate 按钮(⚔️)</b>。想抢这一墩就选它。</li>
+<li><b>Escape 按钮(🏳️)</b>。想躲这一墩就选它。</li>
+<li><b>Cancel</b>。换一张牌。</li>
+</ol>
+<h3>轮次</h3>
+<p>Standard 共 10 轮，第几轮就发几张牌，8 人局最后两轮仍是 8 张。Quick 共 5 轮，每轮 5 张。</p>`,
+        en: `<h3>The deck</h3>
+<ul>
+<li>Four numbered suits, each one to fourteen: Parrot (🦜), Treasure (💰), Map (🗺️) and Trump (🏴‍☠️).</li>
 <li>Character cards: five Escapes (🏳️), five Pirates (⚔️), two Mermaids (🧜), one Tigress (🐯) and one Skull King (💀).</li>
 </ul>
 <h3>Comparing numbered cards</h3>
-<p>First check whether any Trump (🏴‍☠️) was played in the trick. If so, the highest black card wins. If not, the highest card of the led suit wins. A high number in another suit never wins.</p>
+<p>If any Trump (🏴‍☠️) is in the trick, the highest black card wins. Otherwise the highest card of the led suit wins. A high number in another suit never wins.</p>
 <h3>Comparing character cards</h3>
-<p>Every character card beats every numbered card. The table shows how they compare with each other.</p>
-<table class='sk-help-table'>
-<thead><tr><th>Card</th><th>Beats</th><th>Loses to</th></tr></thead>
-<tbody>
-<tr><th>Skull King (💀)</th><td>Every numbered card and every Pirate (⚔️)</td><td>Mermaid (🧜)</td></tr>
-<tr><th>Pirate (⚔️)</th><td>Every numbered card and the Mermaid (🧜)</td><td>Skull King (💀)</td></tr>
-<tr><th>Mermaid (🧜)</th><td>Every numbered card. A Mermaid also wins any trick that contains the Skull King (💀), even alongside Pirates (⚔️)</td><td>A Pirate (⚔️) when no Skull King is in the trick</td></tr>
-<tr><th>Escape (🏳️)</th><td>Only an all-escape trick, where the first escape wins</td><td>Every other card</td></tr>
-</tbody>
-</table>
-<p>When the same character appears several times in a trick, the one played first wins.</p>
+<p>Every character card beats every numbered card. Among themselves:</p>
+<ul>
+<li>Skull King (💀) beats Pirates (⚔️) and all numbered cards, and loses only to a Mermaid (🧜).</li>
+<li>Pirate (⚔️) beats Mermaids (🧜) and all numbered cards, and loses only to the Skull King (💀).</li>
+<li>Mermaid (🧜) beats all numbered cards and normally loses to a Pirate (⚔️). She wins any trick that contains the Skull King (💀).</li>
+<li>Escape (🏳️) loses to everything. Only when the whole trick is escapes does the first one win.</li>
+<li>Tigress (🐯) counts as a Pirate (⚔️) or an Escape (🏳️), chosen by you when you play her.</li>
+</ul>
+<p>When the same character appears twice in a trick, the first one played wins.</p>
+<h3>Choosing the Tigress role</h3>
+<figure class='sk-help-figure'><img src='/static/assets/skull_king/help-tigress.png?v=1' width='382' height='334' alt='The Tigress role layer, with the selected Tigress, Pirate, Escape and Cancel marked'></figure>
+<ol class='sk-help-legend'>
+<li><b>Your selected Tigress (🐯)</b>.</li>
+<li><b>Pirate button (⚔️)</b>. Choose it to take the trick.</li>
+<li><b>Escape button (🏳️)</b>. Choose it to duck the trick.</li>
+<li><b>Cancel</b>. Pick another card.</li>
+</ol>
 <h3>Rounds</h3>
-<p>Standard is the full game with ten rounds, and each round deals as many cards as its round number. With eight players the deck runs short, so rounds nine and ten still deal eight cards each.</p>
-<p>Quick is the official short game with five rounds of five cards each.</p>
-<p>All seventy cards are reshuffled every round, and the undealt cards stay hidden.</p>`
+<p>Standard runs ten rounds and deals as many cards as the round number, except that eight players still get eight cards in the last two rounds. Quick runs five rounds of five cards.</p>`
       }
     },
     {
       id: 'bidding',
-      label: { zh: '叫墩和出牌', en: 'Bidding and play' },
+      label: { zh: '叫墩和跟色', en: 'Bidding and suit' },
       html: {
         zh: `<h3>叫墩</h3>
-<p>每轮开始时，每个人秘密报出自己打算赢几墩，这个数字就是叫墩(🎯)。范围是 0 到本轮手牌数，锁定后不能改。所有人锁定后同时公开，界面上的锁定(🔒)表示已经提交但还没公开。大家的叫墩加起来不需要等于本轮墩数。</p>
+<p>每轮开始时秘密报出你打算赢几墩，范围是 0 到本轮手牌数。全桌锁定后同时公开，大家的叫墩加起来不用等于墩数。</p>
 <h3>一墩怎么打</h3>
-<p>从领牌的人开始，每个人按顺序打出一张牌，这一组牌就是一墩。一墩里牌最强的人赢下这一墩，并领出下一墩。第一轮的首家随机决定，之后每轮按座位顺延。</p>
+<p>从领牌的人开始，每人按顺序出一张牌。牌最强的人赢下这一墩，并领出下一墩。</p>
 <h3>跟色</h3>
-<p>本墩第一张数字牌是什么花色，这一墩的首引花色 Lead 就是什么。轮到你时，只要手里有这一色的数字牌，就必须出这一色。没有这一色时，数字牌才可以出别的花色。</p>
-<p>角色牌不受跟色限制，随时可以出。即使首引花色已经定下来，后面有人打出角色牌，跟色要求也不会取消。</p>
-<p>如果领牌的人打出逃跑 Escape(🏳️)，首引花色由后面第一张不是逃跑的牌决定。如果领牌的人打出角色牌，这一墩不限制花色，谁都可以出任何牌。</p>`,
+<p>本墩第一张数字牌的花色就是首引花色 Lead。你手里有这一色的数字牌，就必须先出这一色。没有这一色时，数字牌才能出别的花色。</p>
+<p>角色牌随时可以出，不受跟色限制。</p>`,
         en: `<h3>Bidding</h3>
-<p>At the start of every round each player secretly says how many tricks they plan to win. That number is the bid (🎯). It runs from zero up to the number of cards dealt and cannot change once locked. Every bid is revealed at the same time after all players lock in, where the lock (🔒) means submitted but still hidden. The bids never have to add up to the number of tricks.</p>
+<p>At the start of each round you secretly say how many tricks you plan to win, from zero up to the number of cards you hold. Every bid is revealed at the same time after all players lock in, and the bids never have to add up to the number of tricks.</p>
 <h3>How a trick works</h3>
-<p>Starting with the leader, everyone plays one card in turn. Those cards make one trick. The strongest card wins the trick and leads the next one. The first leader of the opening round is chosen at random, and the lead then moves one seat along each round.</p>
+<p>Starting with the leader, everyone plays one card in turn. The strongest card wins the trick and leads the next one.</p>
 <h3>Following suit</h3>
-<p>The suit of the first numbered card in a trick sets the led suit, shown as Lead. On your turn, if you hold a numbered card of that suit you must play one. Only a hand without that suit may play a numbered card of another suit.</p>
-<p>Character cards ignore the suit rule and can be played at any time. A character card played later never cancels a suit that is already in force.</p>
-<p>If the leader plays an Escape (🏳️), the led suit is set by the first card behind it that is not an escape. If the leader plays a character card, the trick has no suit restriction at all.</p>`
-      }
-    },
-    {
-      id: 'specials',
-      label: { zh: '特殊牌', en: 'Special cards' },
-      html: {
-        zh: `<p>角色牌可以随时打出，每张的用处不同。</p>
-<ul>
-<li>逃跑 Escape(🏳️)。通常必输。适合在已经赢够、这一墩不想赢时打出去躲墩。</li>
-<li>海盗 Pirate(⚔️)。赢过所有数字牌和美人鱼 Mermaid(🧜)，只输给骷髅王 Skull King(💀)。</li>
-<li>美人鱼 Mermaid(🧜)。赢过所有数字牌，通常输给海盗(⚔️)。只要同一墩出现骷髅王(💀)，美人鱼就赢。</li>
-<li>骷髅王 Skull King(💀)。赢过所有数字牌和海盗(⚔️)，只输给美人鱼(🧜)。</li>
-<li>虎女 Tigress(🐯)。出牌时由你决定她算海盗(⚔️)还是逃跑(🏳️)，这一墩就按你选的身份处理。</li>
-</ul>
-<h3>虎女怎么选身份</h3>
-<p>点选虎女(🐯)后，确认层会变成两个身份按钮。</p>
-<figure class='sk-help-figure'><img src='/static/assets/skull_king/help-tigress.png?v=1' width='382' height='334' alt='虎女的身份选择层，标出了选中的虎女、Pirate、Escape 和 Cancel'></figure>
-<ol class='sk-help-legend'>
-<li><b>你选中的虎女(🐯)</b>。</li>
-<li><b>⚔️ Pirate</b>。想用她抢下这一墩时选它。</li>
-<li><b>🏳️ Escape</b>。想用她躲开这一墩时选它。</li>
-<li><b>Cancel</b>。先不出，换一张牌。</li>
-</ol>`,
-        en: `<p>Character cards can be played at any time, and each one does a different job.</p>
-<ul>
-<li>Escape (🏳️) normally loses to everything. It is the card to play when you already have your bid and want to duck this trick.</li>
-<li>Pirate (⚔️) beats every numbered card and the Mermaid (🧜) and loses only to the Skull King (💀).</li>
-<li>Mermaid (🧜) beats every numbered card and normally loses to a Pirate (⚔️). She wins any trick that contains the Skull King (💀).</li>
-<li>Skull King (💀) beats every numbered card and every Pirate (⚔️) and loses only to a Mermaid (🧜).</li>
-<li>Tigress (🐯) lets you decide whether she counts as a Pirate (⚔️) or an Escape (🏳️). She behaves as that card for the rest of the trick.</li>
-</ul>
-<h3>Choosing the Tigress role</h3>
-<p>After you tap the Tigress (🐯), the confirmation layer turns into two role buttons.</p>
-<figure class='sk-help-figure'><img src='/static/assets/skull_king/help-tigress.png?v=1' width='382' height='334' alt='The Tigress role layer, with the selected Tigress, Pirate, Escape and Cancel marked'></figure>
-<ol class='sk-help-legend'>
-<li><b>Your selected Tigress (🐯)</b>.</li>
-<li><b>⚔️ Pirate</b>. Choose this when you want her to take the trick.</li>
-<li><b>🏳️ Escape</b>. Choose this when you want her to duck it.</li>
-<li><b>Cancel</b>. Pick a different card instead.</li>
-</ol>`
+<p>The suit of the first numbered card in a trick is the led suit, shown as Lead. If you hold a numbered card of that suit you must play one. Only without that suit may you play a numbered card of another suit.</p>
+<p>Character cards can be played at any time and ignore the suit rule.</p>`
       }
     },
     {
       id: 'scoring',
       label: { zh: '计分和奖励', en: 'Scoring and bonus' },
       html: {
-        zh: `<h3>每轮怎么算分</h3>
+        zh: `<h3>每轮得分</h3>
 <table class='sk-help-table'>
-<thead><tr><th>这一轮的结果</th><th>得分</th></tr></thead>
+<colgroup><col class='sk-col-wide'><col class='sk-col-narrow'></colgroup>
+<thead><tr><th>这一轮</th><th>得分</th></tr></thead>
 <tbody>
-<tr><th>叫 N 墩，刚好赢 N 墩，N 大于 0</th><td>每墩 20 分，一共 20 × N</td></tr>
-<tr><th>叫 N 墩，实际赢了 W 墩，W 不等于 N</th><td>每差一墩扣 10 分</td></tr>
-<tr><th>叫 0 墩，一墩没赢</th><td>本轮手牌数 × 10 分</td></tr>
-<tr><th>叫 0 墩，赢了至少一墩</th><td>扣掉本轮手牌数 × 10 分</td></tr>
+<tr><th>叫 N 墩，刚好赢 N 墩，N 大于 0</th><td>每墩 +20</td></tr>
+<tr><th>叫 N 墩，赢的墩数不对</th><td>每差一墩 −10</td></tr>
+<tr><th>叫 0 墩，一墩没赢</th><td>手牌数 × 10</td></tr>
+<tr><th>叫 0 墩，赢了墩</th><td>−手牌数 × 10</td></tr>
 </tbody>
 </table>
-<p>手牌越多，叫 0 的得分和罚分都越大。发 5 张时，叫 0 成功得 50 分，失败扣 50 分。</p>
+<p>发 5 张时，叫 0 成功得 50 分，失败扣 50 分。</p>
 <h3>奖励 Bonus(✨)</h3>
-<p>奖励只有在叫墩准确时才会兑现。赢下一墩的人如果收走了下面的牌，就会记下奖励分。</p>
+<p>只有叫墩准确时才发奖励。赢下这一墩的人收走下面的牌，就能加分。</p>
 <table class='sk-help-table'>
-<thead><tr><th>赢下一墩时收走的牌</th><th>奖励</th></tr></thead>
+<colgroup><col class='sk-col-wide'><col class='sk-col-narrow'></colgroup>
+<thead><tr><th>赢墩时收走的牌</th><th>奖励</th></tr></thead>
 <tbody>
-<tr><th>鹦鹉(🦜)、宝箱(💰)、地图(🗺️) 的 14</th><td>每张 10 分</td></tr>
-<tr><th>海盗旗 Trump(🏴‍☠️) 的 14</th><td>20 分</td></tr>
-<tr><th>海盗 Pirate(⚔️) 吃掉的每张美人鱼 Mermaid(🧜)</th><td>每张 20 分</td></tr>
-<tr><th>骷髅王 Skull King(💀) 吃掉的每张海盗 Pirate(⚔️)，含海盗身份的虎女 Tigress(🐯)</th><td>每张 30 分</td></tr>
-<tr><th>美人鱼 Mermaid(🧜) 吃掉的骷髅王 Skull King(💀)</th><td>40 分</td></tr>
+<tr><th>鹦鹉(🦜)、宝箱(💰)、地图(🗺️) 的 14</th><td>每张 +10</td></tr>
+<tr><th>海盗旗(🏴‍☠️) 的 14</th><td>+20</td></tr>
+<tr><th>海盗(⚔️) 抓到的美人鱼(🧜)</th><td>每张 +20</td></tr>
+<tr><th>骷髅王(💀) 抓到的海盗(⚔️)</th><td>每张 +30</td></tr>
+<tr><th>美人鱼(🧜) 抓到的骷髅王(💀)</th><td>+40</td></tr>
 </tbody>
 </table>
-<p>奖励只算赢下这一墩的人收到的牌，14 的奖励可以叠加。</p>
-<h3>轮末界面怎么看</h3>
+<p>虎女 Tigress(🐯) 算海盗(⚔️)时被抓到，也给骷髅王 Skull King(💀) 加奖励。</p>
+<h3>轮末界面</h3>
 <figure class='sk-help-figure'><img src='/static/assets/skull_king/help-scores.png?v=1' width='382' height='644' alt='轮末计分界面，标出了确认条、Next Round 和每人得分'></figure>
 <ol class='sk-help-legend'>
-<li><b>轮末确认条</b>。写着最后一墩谁赢、几个人已经确认。</li>
-<li><b>Next Round</b>。看完得分点它，全桌确认后才发下一轮。</li>
-<li><b>每人本轮得分</b>。先看已赢墩数和叫墩数，再看 Exact 或 Missed，最后是基础分、奖励分和累计总分(🏆)。没叫准的人会看到 bonus lost，表示奖励分没拿到。</li>
+<li><b>确认条</b>。几个人已经确认。</li>
+<li><b>Next Round</b>。看完点它，全桌确认后才发下一轮。</li>
+<li><b>每人得分</b>。已赢墩数和叫墩数、基础分、奖励分、累计总分(🏆)。</li>
 </ol>`,
-        en: `<h3>Scoring a round</h3>
+        en: `<h3>Round score</h3>
 <table class='sk-help-table'>
-<thead><tr><th>What happened</th><th>Points</th></tr></thead>
+<colgroup><col class='sk-col-wide'><col class='sk-col-narrow'></colgroup>
+<thead><tr><th>This round</th><th>Points</th></tr></thead>
 <tbody>
-<tr><th>Bid N and won exactly N, with N above zero</th><td>20 points per trick, so 20 × N</td></tr>
-<tr><th>Bid N and won W, with W different from N</th><td>Minus 10 points for each trick of difference</td></tr>
-<tr><th>Bid zero and won nothing</th><td>Cards dealt this round × 10 points</td></tr>
-<tr><th>Bid zero and won at least one trick</th><td>Minus cards dealt this round × 10 points</td></tr>
+<tr><th>Bid N and won exactly N, N above zero</th><td>+20 per trick</td></tr>
+<tr><th>Bid N and won a different number</th><td>−10 per trick off</td></tr>
+<tr><th>Bid zero and won nothing</th><td>cards × 10</td></tr>
+<tr><th>Bid zero and won a trick</th><td>−cards × 10</td></tr>
 </tbody>
 </table>
-<p>The more cards you hold, the bigger a zero bid pays or costs. With five cards, a successful zero bid pays fifty points and a failed one loses fifty.</p>
+<p>With five cards, a successful zero bid pays 50 points and a failed one loses 50.</p>
 <h3>Bonus (✨)</h3>
-<p>Bonus points are only paid out when your bid was exact. The winner of a trick earns bonus points for the following cards it collects.</p>
+<p>Bonus points are paid only when your bid was exact. The winner of a trick scores for these cards it collects.</p>
 <table class='sk-help-table'>
-<thead><tr><th>Cards collected by the trick winner</th><th>Bonus</th></tr></thead>
+<colgroup><col class='sk-col-wide'><col class='sk-col-narrow'></colgroup>
+<thead><tr><th>Collected by the trick winner</th><th>Bonus</th></tr></thead>
 <tbody>
-<tr><th>Each fourteen in Parrot (🦜), Treasure (💰) or Map (🗺️)</th><td>10 points</td></tr>
-<tr><th>The fourteen of Trump (🏴‍☠️)</th><td>20 points</td></tr>
-<tr><th>Each Mermaid (🧜) captured by a Pirate (⚔️)</th><td>20 points</td></tr>
-<tr><th>Each Pirate (⚔️) captured by the Skull King (💀), including a Tigress (🐯) played as a pirate</th><td>30 points</td></tr>
-<tr><th>The Skull King (💀) captured by a Mermaid (🧜)</th><td>40 points</td></tr>
+<tr><th>A fourteen of Parrot (🦜), Treasure (💰) or Map (🗺️)</th><td>+10 each</td></tr>
+<tr><th>The fourteen of Trump (🏴‍☠️)</th><td>+20</td></tr>
+<tr><th>A Mermaid (🧜) captured by a Pirate (⚔️)</th><td>+20 each</td></tr>
+<tr><th>A Pirate (⚔️) captured by the Skull King (💀)</th><td>+30 each</td></tr>
+<tr><th>The Skull King (💀) captured by a Mermaid (🧜)</th><td>+40</td></tr>
 </tbody>
 </table>
-<p>Only the player who won the trick collects these cards, and the fourteen bonuses stack.</p>
-<h3>Reading the round summary</h3>
+<p>A Tigress (🐯) played as a pirate and captured also pays the Skull King (💀) bonus.</p>
+<h3>Round summary</h3>
 <figure class='sk-help-figure'><img src='/static/assets/skull_king/help-scores.png?v=1' width='382' height='644' alt='The round summary, with the review bar, Next Round and each player's score marked'></figure>
 <ol class='sk-help-legend'>
-<li><b>Round review bar</b>. It names the winner of the last trick and shows how many players have confirmed.</li>
+<li><b>Review bar</b>. How many players have confirmed.</li>
 <li><b>Next Round</b>. Press it after reading the scores. The next round is dealt once everyone confirms.</li>
-<li><b>Each player's round score</b>. Tricks won against the bid come first, then Exact or Missed, then base points, bonus and the running total (🏆). A player who missed the bid sees bonus lost for any bonus that was not paid.</li>
+<li><b>Each player's score</b>. Tricks won and bid, base points, bonus and running total (🏆).</li>
 </ol>`
       }
     },
     {
       id: 'graybeard',
-      label: { zh: '双人和灰胡子', en: 'Two players and Graybeard' },
+      label: { zh: '双人局', en: 'Two players' },
       html: {
-        zh: `<p>双人局会额外发一手暗牌给灰胡子 Graybeard(👻)，补上第三个出牌位置。</p>
-<p>灰胡子(👻)自动翻开自己牌堆的顶牌，不需要跟色，他的虎女(🐯)固定算逃跑(🏳️)。他不叫墩，也不计总分。</p>
-<p>真人领牌时灰胡子第二个出牌。灰胡子赢下一墩后由他领下一墩，其余两人按上一墩的顺序轮转。每一轮的第一墩在两位真人之间交替领牌。</p>
-<p>灰胡子是规则里的幽灵席位，和房间里的练习机器人是两回事。</p>`,
-        en: `<p>A two player game deals an extra face-down hand to Graybeard (👻) so that a third seat always exists.</p>
-<p>Graybeard (👻) flips the top card of his pile automatically, never has to follow suit, and always treats his Tigress (🐯) as an Escape (🏳️). He never bids and never scores.</p>
-<p>When a human leads, Graybeard plays second. When Graybeard wins a trick he leads the next one, and the other two seats keep the order from the previous trick. The first trick of each round alternates between the two humans.</p>
-<p>Graybeard is a ghost seat from the rules and has nothing to do with the practice bots in the room.</p>`
-      }
-    },
-    {
-      id: 'controls',
-      label: { zh: '线上操作', en: 'Playing online' },
-      html: {
-        zh: `<ul>
-<li>出牌要先点一张手牌，再点 Play Card。点周围空白或按 Esc 可以取消选牌，不会消耗卡牌。</li>
-<li>变灰的牌这一墩不能出。通常是还没轮到你，或者你必须先出首引花色。</li>
-<li>每墩结束牌桌会保留，全桌点 Next Trick 才继续。最后一墩结束直接显示本轮计分，全桌点 Next Round 才发下一轮。</li>
-<li>断线的玩家不会被自动确认，重连后可以接着打。</li>
-<li>全部轮次结束后会显示完整的计分明细，所有人点 Confirm Results 后对局才算完成，结果会一直留在界面上。</li>
-</ul>`,
-        en: `<ul>
-<li>To play a card, tap it in your hand and then press Play Card. Clicking empty space on the panel or pressing Esc clears the selection, and no card is spent.</li>
-<li>A greyed out card cannot be played in this trick, usually because it is not your turn or because you must follow the led suit.</li>
-<li>The table stays visible after each trick and play resumes only once everyone presses Next Trick. The last trick leads straight into the round scores, and the next round is dealt only after everyone presses Next Round.</li>
-<li>Disconnected players are never confirmed automatically and simply continue after reconnecting.</li>
-<li>Final standings break down base points, bonuses and totals across the whole game. Everyone presses Confirm Results to finish, and the results stay on screen afterwards.</li>
-</ul>`
+        zh: `<p>双人局会多发一手暗牌给灰胡子 Graybeard(👻)，当作第三个出牌位置。</p>
+<p>他自动出牌、不用跟色，虎女 Tigress(🐯) 固定算逃跑 Escape(🏳️)。他不叫墩，也不计分。</p>`,
+        en: `<p>A two-player game deals an extra face-down hand to Graybeard (👻) so there is always a third seat.</p>
+<p>He plays automatically, never has to follow suit and always treats his Tigress (🐯) as an Escape (🏳️). He never bids and never scores.</p>`
       }
     }
   ]

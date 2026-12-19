@@ -126,3 +126,43 @@
     * 或者系统自动标记：如果你被提示“这张是红色”，系统自动将这张牌的其他颜色标记为 False。
 3.  **弃牌堆统计:** 鼠标悬停弃牌堆时，显示已弃掉的每种颜色/数字的数量（方便算牌）。
 4.  **防误触:** 当玩家试图打出一张逻辑上必定失败的牌（例如已知是红1，但桌面红1已存在）时，弹出二次确认警告。
+
+---
+
+## 6. 2026-12-19 前端调整：去掉外框、Hint、Other Hands 默认展开
+
+### 6.1 去掉 Game 外层的框
+
+- 共享的 `.game-panel` 是一张白底圆角卡片，原来把整个 Hanabi 面板又包了一层。
+- Hanabi 作为当前游戏时，用 `.game-panel:has(> .panel-body > #hanabiPanel:not(.hidden))` 清掉这张卡片的边框、圆角、背景和阴影，只保留共享的内边距。其他游戏不受影响，因为选择器要求 Hanabi 面板处于显示状态。
+- 依据：`DEV_GUIDE.md`「游戏的主体直接实现在 Game 内，禁止在里面再嵌套一层框」。
+
+### 6.2 Hint
+
+- 位置：游戏标题行里，`💡 Hint` 放在 Help 按钮左边。
+- 组件：复用 `static/games/shared_help.js` 的 `obgCreateHint`，中英切换、Esc、点击遮罩关闭和焦点归还都由共享组件负责。
+- 排序逻辑在 `static/games/hanabi_hints.js`，入口是纯函数 `build(view, {}, lang)`，只使用公开信息：自己手牌上的提示、所有人可见的牌面、五堆烟花的高度和弃牌堆统计。
+- 轮到自己时的优先级：
+  1. 已经确定能打出的牌。
+  2. 能让队友确定打出一张牌的提示，否则是补信息最多的提示。
+  3. 弃牌：已经用不上的牌优先，其次是没有任何提示且现在打不出去的牌。
+  4. 有风险的出牌垫底，只按「可能的牌里有几种能打」估分。只剩最后一个引信时降到最低。
+  5. 线索标记满 8 个时不出现弃牌建议，线索为 0 时不出现提示建议。
+- 最多显示 3 条，同类最多 2 条。每条带一个「选这张牌 / 填好提示」按钮，点一下就替玩家选好牌或填好提示控件。
+- 不轮到自己、观战、游戏结束和未开局各有一组说明。
+
+### 6.3 Other Hands 默认展开
+
+- `<details id="hanabiOtherHands">` 默认带 `open`，`clearState()` 不再按屏幕宽度收起。
+
+### 6.4 顺带修掉的问题
+
+- 面板隐藏或状态重置时没有关闭共享 Help 对话框，切走后弹窗会残留，现在会关。
+- `tests/hanabi.browser.cjs` 还在等旧的 `#hanabiDialog`，已改成共享的 `.obg-explain-dialog` 和 `.obg-help-dialog`。
+
+### 6.5 文件
+
+- `static/games/hanabi.html`、`static/games/hanabi.js`、`static/games/hanabi.css`
+- `static/games/hanabi_hints.js`（新增）
+- `static/game_assets.js`、`static/index.html`（资源与加载器版本号）
+- `tests/hanabi_hints.cjs`（新增）、`tests/hanabi.browser.cjs`

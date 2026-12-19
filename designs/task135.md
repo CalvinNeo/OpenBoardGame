@@ -129,7 +129,8 @@ Help 集中完整规则、特殊牌、计分例子、2 人模式和实现范围�
 - 按 `tmp/hint_concise_brief.md` 只改文案：每条建议＝一句"现在做什么"＋一句"为什么"。叫墩标题去掉"· 优先考虑 / · 备选"标签，只留叫墩数；理由改成"这手牌大约能赢 N 墩：海盗旗 X 张，能争墩的角色牌 Y 张。"加一句得分风险，不再出现"粗估 / 估计 / 启发式"。
 - 目标状态（还差几墩 / 已够墩 / 已多赢）从每条建议移到摘要，不再重复三遍；每条建议只留"当前牌面领先或落后 + 还剩几位"和一句取舍理由，特殊牌（虎女声明、全逃跑、美人鱼与骷髅王、墩上奖励）保留为短句。说明行去掉"启发式"，保留"不保证结果"和"Hint 不会替你锁定"。建议顺序、合法牌过滤、胜负判定和 HTML / CSS 结构都没有改。
 - 修改文件：`static/games/skull_king_hints.js`、`tests/skull_king_hints.cjs`（更新断言文案）。`static/game_assets.js` 中 `skull_king` 的 `scripts`（`skull_king_hints.js`）需要升级 `?v=`。
-- 验收：`node --check` 通过；`node tests/skull_king_hints.cjs` 14/14；`node tmp/hint_check.cjs skull_king 2` 46/46。
+- 验收：`node --check` 通过；`node tests/skull_king_hints.cjs` 14/14；`node tmp/hint_check.cjs skull_king 2` 46/46。`tests/skull_king.browser.cjs` 仍断言 1/2/3 序号、"Your turn … Aim to duck"、轮到你 / 已锁定 / 尚未开局，本机没有 Playwright，未运行。
+
 
 ## 2026-12-17 Help 与 Hint 面向新手重做
 
@@ -152,4 +153,29 @@ Help 集中完整规则、特殊牌、计分例子、2 人模式和实现范围�
 - 目视复核 320、390、1024、1440px：Help 的基本规则、上手流程、特殊牌、计分和奖励（中英文），Hint 的叫墩与出牌（中英文）。没有横向溢出或页面报错，内嵌图片与编号图例完整。截图在忽略目录 `build/skull-king-ui/`（`acc-*.png`、`hint-*.png`、`help*.png`）。
 - 其他检查：`node --check` 通过；`node scripts/smoke_load.cjs skull_king` 输出 `LOAD_OK`；`git diff --check` 无问题。
 - 未验证与例外：没有跑全量游戏逻辑测试（后端规则未改）；没有实测实体 iOS / Android / Windows 或其他浏览器；通用 `tests/game_assets.browser.cjs` 没有运行。Playwright 用的是 `tmp/flip7-qa/node_modules/playwright` 副本，测试服务器使用独立 `.data`，没有写入仓库根 `.data`。
-- 本次已检查的布局与交互符合 `DEV_GUIDE.md`，没有新增游戏特例；因为上述未跑项，不宣称全项验收完成。`tests/skull_king.browser.cjs` 仍断言 1/2/3 序号、"Your turn … Aim to duck"、轮到你 / 已锁定 / 尚未开局，本机没有 Playwright，未运行。
+- 本次已检查的布局与交互符合 `DEV_GUIDE.md`，没有新增游戏特例；因为上述未跑项，不宣称全项验收完成。
+
+## 2026-12-19 Help 精简与表格排版修复
+
+### 问题与原因
+
+- 320px 下 Help 的表格显示错乱。角色牌强弱表是三列，手机宽度下第一列只有 66px，牌名被拆成「骷髅王 / Skull / King( / 💀)」，奖励列只有 50px，「每张 10 分」被拆成两行，行高不齐。
+- 根因是共享 Help 样式给正文设置了 `overflow-wrap: anywhere`，表格单元格继承了它。加上没有固定列宽，浏览器按内容分配三列。
+- 文案整体偏长，8 个 tab 里有重复，角色牌强弱在「牌和轮次」和「特殊牌」各讲了一遍。
+
+### 修改
+
+- 表格：角色牌强弱从三列表格改成短句列表。计分和奖励保留表格，改为两列固定宽度（62% 和 38%）、`table-layout: fixed`、`overflow-wrap: break-word`，单元格不再从词中间断开。
+- 结构：从 8 个 tab 精简到 6 个（基本规则、上手流程、牌和大小、叫墩和跟色、计分和奖励、双人局）。删除「特殊牌」和「线上操作」两个 tab，把虎女选身份并入「牌和大小」，取消选牌、灰牌原因、全桌确认这些非显而易见的行为留在「上手流程」的图例里。
+- 文案：基本规则三句各压到一句，四步流程每步一句，图例统一成粗体名称加一句短说明，新手常犯错从三条减为两条。Help 配置文本从约 19.4K 字符降到约 12.8K。
+- 版本：`skull_king.js?v=8`、`skull_king.css?v=8`，`static/index.html` 的 `game_assets.js?v=578`。Hint 未改。
+
+### 验收记录
+
+- 修改文件：`static/games/skull_king.js`、`static/games/skull_king.css`、`static/game_assets.js`、`static/index.html`、`tests/skull_king.browser.cjs`、`tests/test_skull_king_integration.py`、本文件。
+- `node --test tests/skull_king_hints.cjs` 15/15 通过。`node scripts/smoke_load.cjs skull_king` 输出 `LOAD_OK`。
+- `python3 -m unittest tests.test_help_contract tests.test_hint_contract tests.test_frontend_style_assets tests.test_skull_king_integration` 运行 31 项，全部通过、跳过 4 项（其它游戏的默认 Explain 属性）。静态合约改为断言 4 处表格和 4 处两列声明。
+- `tests/skull_king.browser.cjs` 完整通过。新增断言：计分页两张表都是两列，320/390/1024/1440px 下没有单元格溢出。
+- 探测脚本在 320、390、1024、1440px、中英文、全部 5 个 section 下检查：对话框和正文没有横向溢出，表格单元格 `scrollWidth <= clientWidth`，没有页面报错。目视复核 320px 和 1440px 的计分表格，以及中英文上手流程页。截图在忽略目录 `build/skull-king-ui/`（`v2-*.png`）。
+- `git diff --check` 无问题。
+- 未验证：实体 iOS / Android / Windows 与其他浏览器、全量后端游戏逻辑测试、通用 `tests/game_assets.browser.cjs`。因为这些未跑项，不宣称全项验收完成。
