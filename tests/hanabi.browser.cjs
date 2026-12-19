@@ -111,6 +111,58 @@ async function bounds(page, label) {
     if (issues.overflow || issues.bad.length) await page.screenshot({ path: path.join(output, 'layout-failure.png'), fullPage: true });
     assert.deepEqual(issues, { overflow: false, bad: [] }, label);
 }
+// The shared Game header (GAME_ASSETS.panelTitle + panel-header-actions) must show
+// the game name instead of "Game", keep Reconnect / Hint / Help on one row without
+// overlap, and leave no duplicated toolbar inside the panel.
+async function headerState(page) {
+    return page.evaluate(() => {
+        const panel = document.querySelector('.game-panel');
+        const heading = panel.querySelector('.game-panel-title h2');
+        const box = node => {
+            const rect = node?.getBoundingClientRect();
+            return rect && rect.width > 0 && rect.height > 0
+                ? { left: rect.left, right: rect.right, middle: (rect.top + rect.bottom) / 2 }
+                : null;
+        };
+        const slot = document.getElementById('hanabiHeaderActions');
+        const explainButton = document.getElementById('hanabiExplainBtn');
+        return {
+            title: heading.textContent.trim(),
+            theme: panel.dataset.gameTheme || '',
+            innerToolbars: panel.querySelectorAll('#hanabiPanel .hanabi-toolbar, #hanabiPanel .hanabi-tools').length,
+            slotVisible: getComputedStyle(slot).display !== 'none',
+            slotInHeader: !!slot.closest('.panel-header'),
+            hintInSlot: !!document.getElementById('hanabiHintBtn').closest('#hanabiHeaderActions'),
+            helpInSlot: !!document.getElementById('hanabiHelpBtn').closest('#hanabiHeaderActions'),
+            items: {
+                title: box(heading),
+                reconnect: box(document.getElementById('gameReconnectBtn')),
+                hint: box(document.getElementById('hanabiHintBtn')),
+                help: box(document.getElementById('hanabiHelpBtn')),
+                // Explain is docked into Room Controls on compact layouts, so only
+                // check it here while it is still inside the shared header slot.
+                explain: explainButton.closest('#hanabiHeaderActions') ? box(explainButton) : null,
+            },
+        };
+    });
+}
+function assertHeader(state, label) {
+    assert.equal(state.title, '🎆 花火 · Hanabi', `${label}: shared panel title`);
+    assert.equal(state.theme, 'hanabi', `${label}: data-game-theme`);
+    assert.equal(state.innerToolbars, 0, `${label}: no duplicated toolbar inside the panel`);
+    assert.equal(state.slotVisible, true, `${label}: header slot visible`);
+    assert.equal(state.slotInHeader, true, `${label}: slot lives in the shared header`);
+    assert.equal(state.hintInSlot, true, `${label}: Hint lives in the header slot`);
+    assert.equal(state.helpInSlot, true, `${label}: Help lives in the header slot`);
+    assert.ok(state.items.title && state.items.hint && state.items.help, `${label}: title, Hint and Help are rendered`);
+    const row = Object.entries(state.items).filter(([, rect]) => rect).sort((a, b) => a[1].left - b[1].left);
+    for (let index = 1; index < row.length; index += 1) {
+        assert.ok(row[index][1].left >= row[index - 1][1].right - 1, `${label}: ${row[index - 1][0]} and ${row[index][0]} must not overlap`);
+    }
+    for (const [name, rect] of row) {
+        assert.ok(Math.abs(rect.middle - state.items.title.middle) <= 4, `${label}: ${name} must stay on the title row`);
+    }
+}
 const actions = page => page.evaluate(() => hanabiTestActions);
 const ownCards = page => page.locator('#hanabiHand .hanabi-card');
 async function explain(page, selector) {
@@ -144,6 +196,7 @@ async function dialogFits(page, selector, label) {
             await desktop.setViewportSize({ width, height: 852 });
             for (const key of Object.keys(views)) {
                 await render(desktop, key);
+                assertHeader(await headerState(desktop), `${width}px ${key}`);
                 const otherHands = await desktop.evaluate(() => {
                     const node = document.getElementById('hanabiOtherHands');
                     return { open: node.open, hidden: node.hidden };
@@ -299,11 +352,18 @@ async function dialogFits(page, selector, label) {
             return { border: style.borderTopWidth, radius: style.borderTopLeftRadius, background: style.backgroundColor };
         });
         assert.deepEqual(frame, { border: '0px', radius: '0px', background: 'rgba(0, 0, 0, 0)' });
+        assertHeader(await headerState(desktop), 'desktop 1280px');
         await desktop.screenshot({ path: path.join(output, 'desktop.png'), fullPage: true });
+        // Hiding Hanabi restores the shared "Game" header, its card frame and hides the slot.
         await desktop.evaluate(() => setGamePanelVisibility(null));
         assert.notEqual(await desktop.evaluate(() => getComputedStyle(document.querySelector('.game-panel')).borderTopWidth), '0px');
+        const hidden = await headerState(desktop);
+        assert.equal(hidden.title, 'Game');
+        assert.equal(hidden.theme, '');
+        assert.equal(hidden.slotVisible, false);
         await desktop.evaluate(() => setGamePanelVisibility('hanabi'));
         await desktop.locator('#hanabiPanel').waitFor({ state: 'visible' });
+        assertHeader(await headerState(desktop), 'desktop 1280px restored');
 
         for (const width of [1024, 1440]) {
             await desktop.setViewportSize({ width, height: 900 });

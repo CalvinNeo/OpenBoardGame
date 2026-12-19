@@ -87,6 +87,15 @@
 .startups-share.is-zero { background: #f2f3ec; color: #637269; }
 .startups-share.is-zero .startups-share-company { opacity: .55; }
 .startups-review { background: #f9f4df; border-color: #d9c990; margin-bottom: 12px; }
+.startups-removed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 9px 0; margin-bottom: 2px; border-top: 1px solid #ded8bc; }
+#startupsCardTotal { font-size: 12px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.startups-removed-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; flex: 1 1 300px; max-width: 810px; }
+.startups-removed-card { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 5px; border-radius: 5px; border-top: 3px solid var(--su-color); background: var(--su-wash); font-size: 20px; line-height: 1.25; }
+.startups-removed-card > span { font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 960px) {
+  .startups-removed-card > span { display: none; }
+  .startups-removed-cards { max-width: 340px; }
+}
 .startups-scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
 .startups-score { display: grid; gap: 5px; padding: 10px; background: #fffdf7; border: 1px solid #ded8bc; border-radius: 8px; font-size: 12px; overflow-wrap: anywhere; }
 .startups-score > strong { font-size: 13px; }

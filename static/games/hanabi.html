@@ -1,12 +1,9 @@
+<template data-game-target="hanabiHeaderActions" data-game-mode="contents">
+  <button id="hanabiHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false">💡 Hint</button>
+  <button id="hanabiHelpBtn" type="button">📖 Help</button>
+  <button id="hanabiExplainBtn" type="button" aria-pressed="false">🔎 Explain</button>
+</template>
 <template data-game-target="hanabiPanel" data-game-mode="contents">
-  <div class="hanabi-toolbar" id="hanabiHeaderActions">
-    <h3>🎆 Hanabi</h3>
-    <div class="hanabi-tools">
-      <button id="hanabiHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false">💡 Hint</button>
-      <button id="hanabiHelpBtn" type="button">📖 Help</button>
-      <button id="hanabiExplainBtn" type="button" aria-pressed="false">🔎 Explain</button>
-    </div>
-  </div>
   <div class="hanabi-turn-row">
     <div id="hanabiTurn" role="status">Waiting for the game to start</div>
     <span id="hanabiFinalTurns" hidden data-hanabi-explain="final" data-hanabi-tip="Final Turns (⏳): the game ends when this optional countdown reaches zero." tabindex="0"></span>

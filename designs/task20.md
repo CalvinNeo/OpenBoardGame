@@ -131,15 +131,21 @@
 
 ## 6. 2026-12-19 前端调整：去掉外框、Hint、Other Hands 默认展开
 
-### 6.1 去掉 Game 外层的框
+### 6.1 去掉「Game」标题和外层的框
 
-- 共享的 `.game-panel` 是一张白底圆角卡片，原来把整个 Hanabi 面板又包了一层。
-- Hanabi 作为当前游戏时，用 `.game-panel:has(> .panel-body > #hanabiPanel:not(.hidden))` 清掉这张卡片的边框、圆角、背景和阴影，只保留共享的内边距。其他游戏不受影响，因为选择器要求 Hanabi 面板处于显示状态。
+- 其他游戏的做法：`GAME_ASSETS[game].panelTitle` 把共享标题从「Game」换成游戏名，同时给 `.game-panel` 打上 `data-game-theme`；Help / Explain / Hint 按钮放进 `static/index.html` 里的 `.panel-header-actions` 挂载点，由游戏的 `header` 函数显隐（参考 `the_mind`）。
+- Hanabi 现在照这个做法接线：
+  - `static/game_assets.js` 的 hanabi 条目增加 `"panelTitle": "🎆 花火 · Hanabi"`（与 `game/definitions.py` 的 `name_zh="花火"` 一致）。
+  - `static/index.html` 增加挂载点 `<div class="panel-header-actions" id="hanabiHeaderActions" style="display: none;"></div>`。
+  - `static/games/hanabi.html` 用 `<template data-game-target="hanabiHeaderActions">` 注入 Hint、Help、Explain 三个按钮，面板内不再有重复的标题行和工具栏。
+  - `static/games/hanabi.js` 的 `showHanabiHeaderActions(visible)` 切换挂载点的 `display`，隐藏时同时关闭 Explain / Hint / Help 和自有对话框。
+- `.game-panel[data-game-theme="hanabi"]` 清掉共享卡片的边框、圆角、背景和阴影，只保留共享内边距。标题行强制不换行，只允许游戏名省略，Reconnect 和三个按钮保持完整。其他游戏不受影响，因为规则要求 `data-game-theme="hanabi"`。
+- Explain 按钮在紧凑布局下仍由共享的 `syncRoomControlsExplainButton()` 停靠到 Room Controls 条里，和其他游戏一致。
 - 依据：`DEV_GUIDE.md`「游戏的主体直接实现在 Game 内，禁止在里面再嵌套一层框」。
 
 ### 6.2 Hint
 
-- 位置：游戏标题行里，`💡 Hint` 放在 Help 按钮左边。
+- 位置：共享标题栏的 `#hanabiHeaderActions` 挂载点里，`💡 Hint` 放在 Help 按钮左边。
 - 组件：复用 `static/games/shared_help.js` 的 `obgCreateHint`，中英切换、Esc、点击遮罩关闭和焦点归还都由共享组件负责。
 - 排序逻辑在 `static/games/hanabi_hints.js`，入口是纯函数 `build(view, {}, lang)`，只使用公开信息：自己手牌上的提示、所有人可见的牌面、五堆烟花的高度和弃牌堆统计。
 - 轮到自己时的优先级：
@@ -159,10 +165,11 @@
 
 - 面板隐藏或状态重置时没有关闭共享 Help 对话框，切走后弹窗会残留，现在会关。
 - `tests/hanabi.browser.cjs` 还在等旧的 `#hanabiDialog`，已改成共享的 `.obg-explain-dialog` 和 `.obg-help-dialog`。
+- 第一版只在面板内做了工具栏并用 `:has()` 去框，共享标题仍然显示「Game」；改成 6.1 的共享标题栏方案后，「Game」字样不再出现。
 
 ### 6.5 文件
 
 - `static/games/hanabi.html`、`static/games/hanabi.js`、`static/games/hanabi.css`
 - `static/games/hanabi_hints.js`（新增）
-- `static/game_assets.js`、`static/index.html`（资源与加载器版本号）
+- `static/game_assets.js`（`panelTitle`、资源版本号）、`static/index.html`（挂载点与加载器版本号）
 - `tests/hanabi_hints.cjs`（新增）、`tests/hanabi.browser.cjs`

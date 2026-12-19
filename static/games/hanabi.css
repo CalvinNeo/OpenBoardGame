@@ -8,12 +8,42 @@
     line-height: 1.4;
     min-width: 0;
   }
-  /* Hanabi is the game panel itself: drop the outer card frame around "Game". */
-  .game-panel:has(> .panel-body > #hanabiPanel:not(.hidden)) {
+  /* Hanabi owns the Game panel (GAME_ASSETS.panelTitle + data-game-theme): no
+     outer card frame, and the game name, Reconnect, Hint, Help and Explain stay
+     on one row. Only the game name is allowed to shrink. */
+  .game-panel[data-game-theme="hanabi"] {
     border: 0;
     border-radius: 0;
     background: transparent;
     box-shadow: none;
+  }
+  .game-panel[data-game-theme="hanabi"] > .panel-header { flex-wrap: nowrap; gap: 6px 10px; }
+  .game-panel[data-game-theme="hanabi"] .game-panel-title { flex: 1 1 auto; flex-wrap: nowrap; gap: 6px; min-width: 0; }
+  .game-panel[data-game-theme="hanabi"] .game-panel-title h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .game-panel[data-game-theme="hanabi"] #gameReconnectBtn { flex: 0 0 auto; white-space: nowrap; }
+  .game-panel[data-game-theme="hanabi"] > .panel-header > .panel-header-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 6px; }
+  .game-panel[data-game-theme="hanabi"] > .panel-header > .panel-header-actions > #hanabiHintBtn {
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #fff;
+    color: #233247;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  /* Match the shared compact header buttons (style.css uses max-width: 900px). */
+  @media (max-width: 900px) {
+    .game-panel[data-game-theme="hanabi"] > .panel-header { gap: 4px 6px; }
+    .game-panel[data-game-theme="hanabi"] > .panel-header > .panel-header-actions > #hanabiHintBtn {
+      min-height: 28px;
+      padding: 3px 8px;
+      font-size: 12px;
+    }
   }
   #hanabiPanel [hidden] { display: none !important; }
   #hanabiPanel *, .hanabi-dialog * { min-width: 0; }
@@ -34,12 +64,7 @@
   #hanabiPanel button:disabled { color: #697789; background: #edf1f5; cursor: default; }
   #hanabiPanel button.action-allowed { border-color: #6688ca; background: #eef4ff; color: #204d97; }
   #hanabiPanel :focus-visible, .hanabi-dialog :focus-visible { outline: 3px solid #4c83d6; outline-offset: 2px; }
-  .hanabi-toolbar, .hanabi-tools, .hanabi-turn-row, .hanabi-section-heading, .hanabi-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .hanabi-toolbar { margin-bottom: 10px; flex-wrap: nowrap; }
-  .hanabi-toolbar h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .hanabi-tools { justify-content: flex-end; flex-wrap: nowrap; flex-shrink: 0; }
-  #hanabiPanel .hanabi-tools button { padding: 7px 10px; }
-  #hanabiPanel #hanabiHintBtn { flex-shrink: 0; white-space: nowrap; }
+  .hanabi-turn-row, .hanabi-section-heading, .hanabi-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .hanabi-hint-dialog .hanabi-hint-summary { margin: 0 0 10px; font-weight: 600; }
   .hanabi-hint-dialog .hanabi-hint-list { margin: 0; padding: 0; list-style: none; }
   .hanabi-hint-dialog .hanabi-hint-list li { padding: 9px 0; border-top: 1px solid #2a3446; }

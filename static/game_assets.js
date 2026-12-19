@@ -296,9 +296,9 @@ const GAME_ASSETS = {
     "header": "showMaskmenHeaderActions"
   },
   "startups": {
-    "scripts": ["/static/games/startups.js?v=6"],
-    "styles": ["/static/games/startups.css?v=7"],
-    "markup": "/static/games/startups.html?v=5",
+    "scripts": ["/static/games/startups.js?v=7"],
+    "styles": ["/static/games/startups.css?v=8"],
+    "markup": "/static/games/startups.html?v=6",
     "panel": "startupsPanel",
     "panelTitle": "Startups",
     "header": "showStartupsHeaderActions"
@@ -741,13 +741,14 @@ const GAME_ASSETS = {
   "hanabi": {
     "scripts": [
       "/static/games/hanabi_hints.js?v=1",
-      "/static/games/hanabi.js?v=app_v5_h4"
+      "/static/games/hanabi.js?v=app_v5_h5"
     ],
     "styles": [],
     "panel": "hanabiPanel",
+    "panelTitle": "🎆 花火 · Hanabi",
     "header": "showHanabiHeaderActions",
-    "markup": "/static/games/hanabi.html?v=2_h4",
-    "styleFragments": "/static/games/hanabi.css?v=3"
+    "markup": "/static/games/hanabi.html?v=3_h5",
+    "styleFragments": "/static/games/hanabi.css?v=4"
   },
   "the_gang": {
     "scripts": [

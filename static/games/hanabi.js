@@ -594,7 +594,9 @@ const hanabiFinalRoundToggle = document.getElementById("hanabiFinalRoundToggle")
   window.renderHanabiGameState = render;
   window.clearHanabiState = clearState;
   window.showHanabiHeaderActions = (visible) => {
-    $("HeaderActions").hidden = !visible;
+    // Hint / Help / Explain live in the shared Game header slot (index.html).
+    const slot = $("HeaderActions");
+    if (slot) slot.style.display = visible ? "flex" : "none";
     if (!visible) {
       hanabiExplainWidget?.exit();
       hintWidget.close();

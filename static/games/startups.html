@@ -11,7 +11,15 @@
 <template data-game-target="startupsPanel" data-game-mode="contents">
   <div class="startups-statusbar"><strong id="startupsStatus" role="status" aria-live="polite">Waiting to start</strong><div class="startups-counters"><span id="startupsRound" tabindex="0" data-su-explain="round" data-su-tip="Round：单局或四局赛；四局赛按排名获得积分。">Round —</span><span id="startupsDeck" tabindex="0" data-su-explain="deck" data-su-tip="Deck（🂠，牌堆）：最后一张抽出后，完成放牌再结算。">🂠 —</span></div></div>
   <div id="startupsCompanies" class="startups-companies" aria-label="Companies and anti-monopoly markers"></div>
-  <section id="startupsReview" class="startups-review hidden" aria-label="Round results"><div class="startups-section-heading"><div><h3 id="startupsReviewTitle">Settlement</h3><p id="startupsReady" class="startups-hint"></p></div><button id="startupsNext" class="startups-primary" type="button" data-su-explain="next">Next Round</button></div><div id="startupsScores" class="startups-scores"></div><details class="startups-settlement"><summary tabindex="0" data-su-explain="settlement" data-su-tip="Company settlements：逐公司列出谁向谁支付了多少筹码（🪙）。">Company settlements</summary><div id="startupsSettlements"></div></details></section>
+  <section id="startupsReview" class="startups-review hidden" aria-label="Round results">
+    <div class="startups-section-heading"><div><h3 id="startupsReviewTitle">Settlement</h3><p id="startupsReady" class="startups-hint"></p></div><button id="startupsNext" class="startups-primary" type="button" data-su-explain="next">Next Round</button></div>
+    <div id="startupsRemoved" class="startups-removed hidden">
+      <div><h3>Removed at setup</h3><p id="startupsCardTotal" tabindex="0" data-su-explain="removed"></p></div>
+      <div id="startupsRemovedCards" class="startups-removed-cards"></div>
+    </div>
+    <div id="startupsScores" class="startups-scores"></div>
+    <details class="startups-settlement"><summary tabindex="0" data-su-explain="settlement" data-su-tip="Company settlements：逐公司核对持股、市场和移除牌，查看筹码（🪙）收付。">Company settlements</summary><div id="startupsSettlements"></div></details>
+  </section>
   <div class="startups-layout">
     <div class="startups-main">
       <section class="startups-market-box" aria-label="Market">

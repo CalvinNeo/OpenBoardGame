@@ -77,8 +77,12 @@
       en: "Cancel the current selection without taking any game action. Clicking empty space or pressing Esc does the same."
     },
     settlement: {
-      zh: "逐公司展开查看谁向谁支付了多少筹码(🪙)。并列最高的公司没有任何收付。",
-      en: "Expand to see who paid how many chips (🪙) to whom, company by company. A tied company produces no payments at all."
+      zh: "展开后可以逐家公司核对最终持股、市场余牌和开局移除的牌，再看谁向谁支付了多少筹码(🪙)。持股最高者并列时，这家公司不收付筹码。",
+      en: "Expand to check each company’s holdings, market shares and removed shares, then see who paid whom in chips (🪙). A tie for the most shares means no payments."
+    },
+    removed: {
+      zh: "开局暗移除的 5 张牌在结算时翻开。最终持股已含手牌，和市场余牌共 40 张。再加这 5 张就是整副 45 张。市场和移除的牌都不计分。",
+      en: "The 5 shares set aside face down at setup are now revealed. Final holdings include hands. Together with the market they account for 40 shares, and the 5 removed shares bring the total to 45. Market and removed shares do not score."
     },
     history: {
       zh: "本局与历局的行动记录和分数，用来复盘谁在什么时候拿走了哪张股份。",
@@ -139,10 +143,12 @@
         id: "scoring",
         label: { zh: "结算与财富", en: "Settlement" },
         html: {
-          zh: "<p>抽走牌堆(🂠)最后一张的人仍须完成放牌，随后本局立刻结束，其他人不再行动。所有手牌同时公开，和公开持股(📊)一起算作最终持股，市场上的牌和暗移除的牌不计入。</p>"
+          zh: "<p>抽走牌堆(🂠)最后一张的人放完牌后，本局立刻结束。所有手牌同时公开，和公开持股(📊)一起算作最终持股。</p>"
+            + "<p>最终持股和市场余牌共 40 张。此时翻开开局暗移除的 5 张牌，就能核对整副 45 张牌。市场和移除的牌都不参与结算。</p>"
             + "<p>每家公司若存在唯一最大股东，其他股东每持有 1 张该公司的股份就要付给他 1 枚筹码(🪙)。收到的筹码每枚计 3 分，付出的每枚只扣 1 分。最高并列时这家公司没有任何收付。</p>"
             + "<p>最终财富(💰)等于结算前的资本减去付出的筹码数，再加上 3 倍收到的筹码数。资本不够可以负债。财富相同先比收入筹码数，仍相同则最近完成回合的人优先。</p>",
-          en: "<p>The player who takes the last card of the deck (🂠) still finishes placing a share, and the round then ends at once without anyone else acting. Every hand is revealed and counted together with the public holdings (📊). Market cards and the removed cards never count.</p>"
+          en: "<p>The round ends as soon as the player who draws the last card from the deck (🂠) places a share. Everyone reveals their hand and adds it to their public holdings (📊).</p>"
+            + "<p>Final holdings and the market account for 40 shares. Reveal the 5 shares set aside at setup to account for all 45. Neither market nor removed shares count toward scoring.</p>"
             + "<p>When a company has a single largest holder, every other holder pays that player 1 chip (🪙) for each share of that company they own. A collected chip is worth 3 points while a paid chip costs only 1 point. A tied company pays nothing at all.</p>"
             + "<p>Final wealth (💰) is your capital before settlement minus the chips you paid plus three times the chips you collected. Running out of capital only means debt. Ties break first on income chips and then on who completed their turn most recently.</p>"
         }
@@ -329,9 +335,25 @@
       node.append(heading, stats, shares); container.append(node);
     }
   }
+  function shareTotal(held, market, removed) {
+    return `${held} held + ${market} in market + ${removed} removed = ${held + market + removed}`;
+  }
+  function renderRemovedCards(issuer, held, market, removed) {
+    const detail = `${label(issuer.id)}：持股 ${held} + 市场 ${market} + 移除 ${removed} = ${held + market + removed} 股。`;
+    for (let index = 0; index < removed; index++) {
+      const card = el("span", `startups-removed-card su-${issuer.id}`, issuer.emoji);
+      card.append(el("span", "", issuer.name));
+      card.setAttribute("role", "img");
+      card.setAttribute("aria-label", `${label(issuer.id)}: ${shareTotal(held, market, removed)}`);
+      byId("RemovedCards").append(tip(card, "removed", detail, issuer.id));
+    }
+  }
   function renderReview() {
     const summary = view.round_summary;
     byId("Review").classList.toggle("hidden", !summary);
+    byId("RemovedCards").replaceChildren();
+    text("CardTotal", "");
+    byId("Removed").classList.toggle("hidden", !view.removed_by_company);
     if (!summary) return;
     text("ReviewTitle", view.game_over ? "Final results" : `Round ${view.round_number} · Settlement`);
     text("Ready", view.game_over ? `Winner: ${view.winner_ids.map(name).join(" · ")}` : `${view.ready.length} / ${view.players.length} ready · Next round starts after everyone confirms.`);
@@ -351,11 +373,24 @@
       container.append(node);
     }
     const settlements = byId("Settlements"), scroll = settlements.scrollTop; settlements.replaceChildren();
+    let totalHeld = 0;
     for (const row of summary.companies) {
       const node = el("div", ""); node.append(el("strong", "", label(row.company)));
+      if (view.removed_by_company) {
+        const held = Object.values(row.holdings).reduce((sum, count) => sum + count, 0);
+        const market = view.market.filter(entry => entry.card.company === row.company).length;
+        const removed = view.removed_by_company[row.company];
+        totalHeld += held;
+        node.append(el("p", "", shareTotal(held, market, removed)));
+        renderRemovedCards(company(row.company), held, market, removed);
+      }
       node.append(el("p", "", Object.entries(row.holdings).map(([id, count]) => `${name(id)} ${count}`).join(" · ")));
       node.append(el("p", "", row.winner_id ? `${name(row.winner_id)}: +${row.payments.reduce((sum, payment) => sum + payment.chips * 3, 0)} · ${row.payments.map(payment => `${name(payment.from)} pays ${payment.chips}`).join(" / ") || "No minority shareholders"}` : row.tied_ids.length ? "Tied majority · No payments" : "No shareholders · No payments"));
       settlements.append(node);
+    }
+    if (view.removed_by_company) {
+      text("CardTotal", shareTotal(totalHeld, view.market.length, view.removed_count));
+      byId("CardTotal").dataset.suTip = explainText("removed");
     }
     settlements.scrollTop = scroll;
   }
@@ -469,7 +504,7 @@
     ["Market", "Hand"].forEach(suffix => { byId(suffix).inert = false; });
     clearTimeout(pendingTimer);
     hideTip(); startupsExplainWidget?.exit(); startupsHelpWidget?.close();
-    ["Companies", "Market", "Hand", "Players", "Scores", "Settlements", "History", "ScoreHistory"].forEach(suffix => byId(suffix).replaceChildren());
+    ["Companies", "Market", "Hand", "Players", "RemovedCards", "CardTotal", "Scores", "Settlements", "History", "ScoreHistory"].forEach(suffix => byId(suffix).replaceChildren());
     ["MarketSelection", "HandSelection", "Review"].forEach(suffix => byId(suffix).classList.add("hidden"));
     ["Draw", "Take", "Invest", "Discard", "Next"].forEach(suffix => { byId(suffix).disabled = true; });
     text("Status", "Waiting to start"); text("Round", "Round —"); text("Deck", "🂠 —"); text("Capital", "💰 —");

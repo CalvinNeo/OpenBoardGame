@@ -139,13 +139,17 @@ class StartupsTests(unittest.TestCase):
         self.apply(state, "draw")
         self.assertFalse(state["game_over"])
         self.assertEqual(state["phase"], "place")
-        self.assertIsNone(Game.get_public_view(state, "spectator")["players"][0]["hand"])
+        before_placement = Game.get_public_view(state, "spectator")
+        self.assertIsNone(before_placement["players"][0]["hand"])
+        self.assertNotIn("removed_by_company", before_placement)
         self.apply(state, "discard", card_id="giraffe_99")
         self.assertTrue(state["game_over"])
         self.assertIsNone(state["current_turn"])
         self.assertEqual(len(state["score_history"]), 1)
         view = Game.get_public_view(state, "spectator")
         self.assertTrue(view["hands_revealed"])
+        self.assertNotIn("removed_cards", view)
+        self.assertEqual(sum(view["removed_by_company"].values()), 5)
         self.assertTrue(all(len(p["hand"]) == 3 for p in view["players"]))
         self.assertEqual(sum(sum(p["shares"].values()) for p in view["players"]), 9)
 
@@ -202,8 +206,10 @@ class StartupsTests(unittest.TestCase):
         self.assertEqual(state, before)
         self.apply(state, "next_round", "p1")
         self.assertEqual(state["round_number"], 1)
+        self.assertIn("removed_by_company", Game.get_public_view(state, "p0"))
         self.apply(state, "next_round", "p2")
         self.assertEqual(state["round_number"], 2)
+        self.assertNotIn("removed_by_company", Game.get_public_view(state, "p0"))
         self.assertEqual(state["current_turn"], ranking[-1])
         self.assertTrue(all(p["capital"] == 10 for p in state["players"].values()))
         self.assertEqual(len(state["score_history"]), 1)
@@ -248,7 +254,7 @@ class StartupsTests(unittest.TestCase):
             view = Game.get_public_view(state, viewer)
             self.assertTrue(all(p["hand"] is None for p in view["players"]))
             self.assertNotIn("seed", view["config"])
-            for key in ("deck", "removed_cards", "base_seed", "player_meta"):
+            for key in ("deck", "removed_cards", "removed_by_company", "base_seed", "player_meta"):
                 self.assertNotIn(key, view)
             self.assertEqual(len(view["hand"]), 0 if viewer == "spectator" else 3)
         view = Game.get_public_view(state, pid); view["hand"][0]["company"] = "changed"
@@ -292,6 +298,15 @@ class StartupsTests(unittest.TestCase):
                         self.assertEqual(len(cards), 45)
                         self.assertEqual(len({c["id"] for c in cards}), 45)
                         self.assertEqual(sum(p["capital"] for p in state["players"].values()) + sum(entry["coins"] for entry in state["market"]), count * 10)
+                        if state["round_summary"] and not state["ready"]:
+                            view = Game.get_public_view(state, pid)
+                            removed = Counter(card["company"] for card in state["removed_cards"])
+                            market = Counter(entry["card"]["company"] for entry in view["market"])
+                            for company in COMPANIES:
+                                company_id = company["id"]
+                                held = sum(player["shares"][company_id] for player in view["players"])
+                                self.assertEqual(view["removed_by_company"][company_id], removed[company_id])
+                                self.assertEqual(held + market[company_id] + removed[company_id], company["supply"])
                     self.assertTrue(state["game_over"], (count, rounds, seed, state["phase"]))
                     self.assertEqual(len(state["score_history"]), rounds)
                     self.assertEqual(len(state["winner_ids"]), 1)

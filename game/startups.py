@@ -314,7 +314,8 @@ class StartupsGame:
                 "start_player", "market", "anti_monopoly", "taken_company", "round_summary",
                 "score_history", "ready", "winner_ids", "final_ranking", "game_over", "history")},
             "players": players, "hand": own["hand"] if own else [], "hands_revealed": revealed,
-            "deck_count": len(state["deck"]), "removed_count": 5,
+            "deck_count": len(state["deck"]), "removed_count": len(state["removed_cards"]),
+            **({"removed_by_company": share_counts(state["removed_cards"])} if revealed else {}),
             "draw_cost": draw_cost(state, viewer_id) if own else None,
             "legal_actions": legal,
             "legal_market_ids": [entry["card"]["id"] for entry in state["market"]

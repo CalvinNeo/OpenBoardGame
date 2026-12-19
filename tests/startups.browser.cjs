@@ -21,6 +21,28 @@ const viewports = [1440, 1024, 390, 320];
     return page;
   }
   async function state(page) { return page.evaluate(() => lastGameStatePayload.view); }
+  async function checkRemovedShares(page) {
+    const view = await state(page);
+    const cards = page.locator('.startups-removed-card');
+    assert.equal(await page.locator('#startupsRemoved').isVisible(), view.hands_revealed);
+    assert.equal('removed_cards' in view, false);
+    if (!view.hands_revealed) {
+      assert.equal('removed_by_company' in view, false);
+      assert.equal(await cards.count(), 0);
+      return;
+    }
+    assert.equal(await cards.count(), 5);
+    const marketSize = view.market.length;
+    assert.equal(await page.locator('#startupsCardTotal').textContent(), `${40 - marketSize} held + ${marketSize} in market + 5 removed = 45`);
+    for (const company of view.companies) {
+      const held = view.players.reduce((sum, player) => sum + player.shares[company.id], 0);
+      const market = view.market.filter(entry => entry.card.company === company.id).length;
+      const removed = company.supply - held - market;
+      assert.equal(await page.locator(`.startups-removed-card.su-${company.id}`).count(), removed);
+      const settlement = page.locator('#startupsSettlements > div').filter({hasText: company.name});
+      assert.equal(await settlement.locator('p').first().textContent(), `${held} held + ${market} in market + ${removed} removed = ${company.supply}`);
+    }
+  }
   async function send(page, type, fields = {}) {
     const before = await state(page);
     await page.evaluate(({type, fields}) => {
@@ -202,6 +224,7 @@ const viewports = [1440, 1024, 390, 320];
     await startGame(host);
     await Promise.all(pages.map(page => page.waitForFunction(() => lastGameStatePayload?.view?.game_id === 'startups')));
     assert.equal(await host.evaluate(() => lastGameStatePayload?.view?.config?.bot_strategy), 'expert');
+    await checkRemovedShares(host);
     await host.locator('#startupsHelpBtn').click();
     const help = host.locator('[data-obg-help-game="startups"]');
     assert.equal(await help.evaluate(node => node.open), true);
@@ -210,7 +233,10 @@ const viewports = [1440, 1024, 390, 320];
     assert.match(await help.locator('.obg-help-body').textContent(), /1 枚资本/);
     await help.locator('[data-obg-help-lang="en"]').click();
     assert.match(await help.locator('.obg-help-body').textContent(), /capital/);
+    await help.locator('[data-obg-help-tab="scoring"]').click();
+    assert.match(await help.locator('.obg-help-body').textContent(), /40 shares.*5 shares.*45/);
     await help.locator('[data-obg-help-lang="zh"]').click();
+    assert.match(await help.locator('.obg-help-body').textContent(), /40 张.*5 张.*45 张/);
     for (const width of viewports) {
       await host.setViewportSize({width, height: width > 500 ? 1000 : 900});
       const geometry = await help.evaluate(node => {
@@ -308,6 +334,13 @@ const viewports = [1440, 1024, 390, 320];
       if (current.game_over) break;
       if (current.phase === 'round_review') {
         reviewed++;
+        await checkRemovedShares(host);
+        if (reviewed === 1) {
+          await host.reload();
+          await host.locator('.startups-removed-card').first().waitFor({state: 'visible'});
+          assert.deepEqual((await state(host)).removed_by_company, current.removed_by_company);
+          await checkRemovedShares(host);
+        }
         await send(host, 'next_round');
         await host.waitForTimeout(100);
         assert.equal((await state(host)).phase, 'round_review');
@@ -317,21 +350,36 @@ const viewports = [1440, 1024, 390, 320];
         await waitRevision((await state(pages[1])).revision);
         await send(pages[2], 'next_round');
         await waitRevision((await state(pages[2])).revision);
+        await checkRemovedShares(host);
       } else {
         const page = await actor(), actorView = await state(page);
         if (actorView.phase === 'take') {
           if (actorView.legal_actions.includes('draw')) await send(page, 'draw');
           else await send(page, 'take_market', {card_id: actorView.legal_market_ids[0]});
+        } else if (!actorView.deck_count) {
+          await send(page, 'discard', {card_id: actorView.legal_discard_ids[0]});
         } else await send(page, 'invest', {card_id: actorView.hand[0].id});
         await waitRevision((await state(page)).revision);
       }
     }
     assert.equal((await state(host)).game_over, true);
     assert.equal((await state(host)).score_history.length, 4);
+    assert.equal((await state(host)).market.length, 1);
     assert.equal(reviewed, 3);
+    await checkRemovedShares(host);
+    await host.setViewportSize({width: 1440, height: 1000});
+    const removedCard = host.locator('.startups-removed-card').first();
+    await removedCard.hover();
+    assert.match(await host.locator('#startupsTooltip').textContent(), /持股.*市场.*移除/);
+    await host.locator('#startupsExplainBtn').click();
+    await removedCard.click();
+    assert.match(await host.locator('.obg-explain-text').textContent(), /持股.*市场.*移除/);
+    await host.keyboard.press('Escape');
+    await host.locator('.startups-settlement summary').click();
+    assert.equal(await host.locator('#startupsSettlements').isVisible(), true);
     for (const width of viewports) await layout(host, width, 'results');
     console.log('Four-round game, all-player review barrier and final settlement passed.');
-    const botPage = await newPage();
+    const botPage = await newPage({hasTouch: true, isMobile: true, viewport: {width: 320, height: 900}});
     await botPage.evaluate(() => socket.emit('room:create', {name: 'Bot practice', game_type: 'startups'}));
     await botPage.waitForFunction(() => roomSessionReady && isGameAssetsLoaded('startups'));
     for (let count = 2; count <= 3; count++) {
@@ -352,6 +400,15 @@ const viewports = [1440, 1024, 390, 320];
       } else await send(botPage, 'invest', {card_id: current.hand[0].id});
     }
     assert.equal((await state(botPage)).game_over, true);
+    await checkRemovedShares(botPage);
+    await botPage.waitForFunction(() => currentRoomState.status === 'game_over');
+    const collapseRoom = botPage.locator('#roomControlsCollapseBtn');
+    if (await collapseRoom.isVisible()) await collapseRoom.tap();
+    await botPage.locator('.startups-removed-card').first().tap();
+    const removedTip = botPage.locator('#startupsTooltip');
+    assert.equal(await removedTip.isVisible(), true);
+    assert.match(await removedTip.textContent(), /持股.*市场.*移除/);
+    await removedTip.waitFor({state: 'hidden', timeout: 4500});
     console.log('Real room with two server bots completed.');
     const dense = [];
     for (let i = 0; i < 7; i++) dense.push(await newPage({hasTouch: true, isMobile: true, viewport: {width: 320, height: 900}}));
