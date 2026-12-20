@@ -1,0 +1,424 @@
+@media all, obg-game-splendor-1 {
+  .game-panel[data-game-theme="splendor"] > .panel-header,
+  .game-panel[data-game-theme="splendor"] .game-panel-title,
+  .game-panel > .panel-header > #splendorHeaderActions {
+    flex-wrap: nowrap;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .game-panel[data-game-theme="splendor"] .game-panel-title h2 {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #splendorHeaderActions {
+    flex: none;
+  }
+
+  #splendorHeaderActions button {
+    background: white;
+    border: 1px solid #c7cfdc;
+    border-radius: 6px;
+    color: #334155;
+    cursor: pointer;
+  }
+
+  #splendorHeaderActions button:is(:hover, [aria-pressed="true"]) {
+    background: #eaf2ff;
+    border-color: #1f6feb;
+  }
+
+  #splendorHeaderActions #splendorHintBtn {
+    padding: 0;
+    font-size: 17px;
+    width: 36px;
+    height: 36px;
+  }
+
+  #splendorPanel {
+    --space: clamp(5px, 0.9vw, 12px);
+    --muted: #566375;
+    container-type: inline-size;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+  }
+
+  #splendorPanel :is(section, button, div, span) {
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  #splendorPanel :is(button, summary) {
+    font-family: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  #splendorPanel button:disabled {
+    cursor: not-allowed;
+  }
+
+  #splendorPanel h3 {
+    margin: 0 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 15px;
+    font-weight: 650;
+  }
+
+  .splendor-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 31%);
+    gap: clamp(16px, 2vw, 34px);
+    align-items: start;
+  }
+
+  .splendor-table, .splendor-side, #splendorPlayers {
+    display: grid;
+    gap: 16px;
+  }
+
+  #splendorStatus, .splendor-result {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    overflow-wrap: anywhere;
+    margin-bottom: 10px;
+  }
+
+  #splendorStatus { color: var(--muted); }
+  .splendor-turn, .splendor-you { color: #1d4ed8; }
+  .splendor-last { color: #92400e; }
+  .splendor-goal { margin-left: auto; }
+
+  #splendorResults {
+    background: #f6f9ff;
+    border-block: 1px solid #cadcf9;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+  }
+
+  .splendor-result {
+    justify-content: space-between;
+    margin: 3px 0;
+  }
+
+  .splendor-gems, .splendor-offer, #splendorNobles, #splendorReserved, .splendor-owned {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space);
+  }
+
+  .splendor-pile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 999px;
+    padding: 4px 0;
+    min-height: 42px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .splendor-pile strong { font-size: 20px; }
+
+  .splendor-key, #splendorReservedCount {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .splendor-key::before {
+    content: "";
+    display: inline-block;
+    vertical-align: -2px;
+    width: 9px;
+    height: 9px;
+    margin-right: 5px;
+    border: 2px solid #51b97a;
+    border-radius: 4px;
+  }
+
+  .splendor-offer {
+    grid-template-columns: clamp(46px, 6cqi, 68px) repeat(4, minmax(0, 1fr));
+  }
+
+  .splendor-offer:not(:first-of-type) { margin-top: var(--space); }
+
+  .splendor-deck {
+    display: grid;
+    place-content: center;
+    color: #315994;
+    border-radius: 7px;
+    border: 1px solid #bdd0eb;
+    background: #f5f8fe;
+    padding: 4px 0;
+    font-size: 13px;
+    line-height: 1.18;
+    min-height: 54px;
+  }
+
+  .splendor-deck strong { font-size: 22px; }
+  #splendorPanel .splendor-deck:disabled { opacity: 1; color: var(--muted); border-color: #ddd; background: #fafafa; }
+
+  .splendor-empty {
+    grid-column: 2 / -1;
+    align-self: center;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  #splendorPanel .splendor-card {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 7px;
+    border: 1px solid #d5dae1;
+    border-radius: 7px;
+    padding: clamp(6px, 0.85cqi, 12px);
+    color: #222;
+    cursor: default;
+    font-size: 14px;
+    line-height: 1.2;
+    text-align: left;
+  }
+
+  #splendorPanel button.splendor-card { cursor: pointer; }
+
+  #splendorPanel .splendor-card.affordable { border-color: #51b97a; }
+
+  #splendorPanel button[aria-pressed="true"] {
+    outline: 2px solid #1f6feb;
+    outline-offset: -1px;
+    box-shadow: none;
+  }
+
+  #splendorPanel :is(.splendor-card, .splendor-deck)[aria-pressed="true"] { background: #eaf2ff; }
+
+  body.obg-explaining #splendorPanel .obg-has-explanation {
+    cursor: help;
+    outline: 2px dashed #3b82f6;
+    outline-offset: -1px;
+  }
+
+  .splendor-face-top, .splendor-bonus, .splendor-cost, .splendor-choice-info {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .splendor-face-top {
+    justify-content: space-between;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .splendor-face-top strong { font-size: 17px; color: #805811; }
+
+  .splendor-bonus {
+    border-radius: 999px;
+    border-width: 1px;
+    border-style: solid;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 2px 7px;
+  }
+
+  .splendor-cost { flex-wrap: wrap; }
+  .splendor-card .splendor-cost { margin-top: auto; }
+  #splendorPanel .cost-chip {
+    text-align: center;
+    padding: 2px 5px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  #splendorNobles { grid-template-columns: repeat(auto-fit, minmax(16%, 1fr)); }
+  #splendorReserved { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #splendorReserved:empty { display: none; }
+  .splendor-hold:has(#splendorReserved:empty) h3 { margin-bottom: 0; }
+
+  #splendorChoice {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 6px;
+    background: #eff6ff;
+    border-radius: 6px;
+    color: #20395e;
+    font-size: 13px;
+  }
+
+  .splendor-choice-info { margin-right: auto; flex-wrap: wrap; gap: 6px; }
+
+  .splendor-confirm {
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid #1f6feb;
+    background: #1f6feb;
+    color: white;
+    border-radius: 6px;
+  }
+
+  .splendor-cancel { background: #fff; border-color: #c5d3e2; color: #334155; }
+  .splendor-returns { width: 100%; }
+  .splendor-returns .splendor-gems { margin-top: 4px; }
+  #splendorPanel .splendor-returns button { min-height: 36px; padding-inline: 1px; }
+
+  #splendorPlayers { gap: 8px; }
+  .splendor-player {
+    padding: 10px;
+    border: 1px solid #d5dae1;
+    border-radius: 8px;
+  }
+
+  .splendor-current {
+    border-color: #1f6feb;
+    box-shadow: 0 0 0 2px #eaf2ff;
+  }
+
+  .splendor-player-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .splendor-name { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+  .splendor-score {
+    font-size: 13px;
+    color: #1e40af;
+    background: #eef2ff;
+    padding: 2px 8px;
+    border-radius: 12px;
+    white-space: nowrap;
+    flex: none;
+  }
+
+  #splendorPanel .splendor-you { font-size: 12px; flex: none; }
+  .splendor-resources {
+    display: grid;
+    grid-template-columns: auto repeat(5, minmax(0, 1fr)) 1.45fr;
+    gap: 4px;
+    align-items: center;
+    margin: 7px 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  #splendorPanel .splendor-resources .cost-chip { padding: 1px 0; font-size: 12px; }
+  #splendorPanel .splendor-total { margin-left: auto; color: var(--muted); font-size: 12px; flex: none; }
+  .splendor-collection, .splendor-counts { font-size: 12px; color: var(--muted); }
+  .splendor-collection summary { color: #1d4ed8; }
+  .splendor-owned {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    margin-top: 6px;
+    max-height: min(30vh, 280px);
+    overflow-y: auto;
+    padding: 2px;
+  }
+  #splendorPanel :is(.splendor-owned, #splendorReserved) .splendor-card { padding: 5px; gap: 4px; }
+  .splendor-noble-badge { text-align: center; color: #805811; }
+
+  .splendor-player-head::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    flex: none;
+    background: #2563eb;
+    border-radius: 50%;
+  }
+
+  .splendor-player-head[data-seat="1"]::before { background: #0d8873; border-radius: 2px; }
+  .splendor-player-head[data-seat="2"]::before { background: #a06b08; border-radius: 1px; transform: rotate(45deg); }
+  .splendor-player-head[data-seat="3"]::before { background: #934dab; clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0; }
+
+  #splendorTip {
+    position: fixed;
+    z-index: 50;
+    background: #1e293b;
+    color: white;
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    max-width: min(270px, 90vw);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    #splendorPanel button:not(:disabled):hover { border-color: #1f6feb; box-shadow: inset 0 0 0 1px #1f6feb; }
+    .splendor-confirm:not(:disabled, .splendor-cancel):hover { background: #185abe; }
+  }
+
+  @media (max-width: 760px) {
+    #splendorHeaderActions #splendorHintBtn { width: 28px; height: 28px; font-size: 15px; }
+    .game-panel[data-game-theme="splendor"] .game-panel-title h2 { font-size: 17px; }
+  }
+
+  @container (max-width: 875px) {
+    .splendor-layout { grid-template-columns: 1fr; gap: 12px; }
+    .splendor-table, .splendor-side { display: contents; }
+    #splendorSelf { grid-row: 2; }
+    #splendorPlayers { grid-template-columns: repeat(auto-fit, minmax(min(305px, 100%), 1fr)); }
+    #splendorPanel h3 { font-size: 14px; margin-bottom: 4px; }
+    .splendor-player { padding: 7px 8px; }
+    .splendor-resources { margin: 4px 0; }
+  }
+
+  @container (max-width: 540px) {
+    .splendor-layout { gap: 10px; }
+    #splendorStatus { font-size: 13px; margin-bottom: 6px; }
+    .splendor-gems, .splendor-offer, #splendorNobles { gap: 4px; }
+    .splendor-pile { font-size: 12px; gap: 4px; min-height: 38px; }
+    .splendor-pile strong { font-size: 16px; }
+    .splendor-offer { grid-template-columns: 32px repeat(4, minmax(0, 1fr)); }
+    .splendor-deck { font-size: 11px; }
+    .splendor-deck strong { font-size: 18px; }
+    #splendorPanel .splendor-card { padding: 5px 4px; gap: 4px; }
+    .splendor-choice-info { flex-basis: 100%; }
+    .splendor-confirm { flex: auto; font-size: 13px; padding: 4px 6px; }
+    .splendor-returns .splendor-gems { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .splendor-resources { gap: 3px; }
+  }
+
+  @container (max-width: 335px) {
+    .splendor-pile { flex-direction: column; font-size: 11px; gap: 0; line-height: 1.15; }
+    .splendor-offer { grid-template-columns: 28px repeat(4, minmax(0, 1fr)); }
+    #splendorPanel .splendor-card { padding-inline: 3px; }
+    #splendorPanel .splendor-noble { padding-inline: 2px; }
+    #splendorPanel .splendor-resources .cost-chip { font-size: 11px; }
+  }
+
+  @container (max-width: 135px) {
+    .splendor-face-top { font-size: 12px; gap: 1px; }
+    .splendor-face-top strong { font-size: 14px; }
+    .splendor-bonus { font-size: 12px; padding: 1px 4px; }
+    #splendorPanel .splendor-cost .cost-chip { font-size: 12px; padding: 1px 3px; }
+    .splendor-cost { gap: 3px; }
+  }
+
+  @container (max-width: 75px) {
+    .splendor-face-top { font-size: 11px; }
+    .splendor-face-top strong { font-size: 12px; }
+    .splendor-bonus { font-size: 11px; padding: 1px; justify-content: center; }
+    #splendorPanel .splendor-cost .cost-chip { font-size: 11px; padding: 1px 2px; }
+    .splendor-cost { gap: 2px; }
+  }
+}

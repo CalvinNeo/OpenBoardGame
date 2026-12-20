@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OpenBoardGame</title>
-  <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v166" />
+  <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v167" />
   <link rel="preload" href="/api/games?compact=true" as="fetch" crossorigin="anonymous" />
 </head>
 <body>
@@ -706,6 +706,7 @@
                     <option value="flower_fields">Flower Fields · 花田筑梦 🤖</option>
                     <option value="kingdomino">Kingdomino · 多米诺王国</option>
                     <option value="harmonies">Harmonies · 自然和弦 🤖</option>
+                    <option value="pergola">Pergola · 闲庭花语 🤖</option>
                     <option value="cascadia">Cascadia · 卡斯卡迪亚 🤖</option>
                     <option value="castle_combo">Castle Combo · 城堡嘉年华 🤖</option>
                     <option value="bag_of_chips">Bag of Chips · 来包洋芋片</option>
@@ -751,6 +752,7 @@
                 <div class="game-config-card hidden" id="heatConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="balatroConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="harmoniesConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="pergolaConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="cascadiaConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="forNorthwoodConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="pandemicConfigBox" aria-hidden="true"></div>
@@ -1325,6 +1327,7 @@
             <div class="panel-header-actions" id="kingdominoHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="flowerFieldsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="harmoniesHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="pergolaHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="cascadiaHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="castleComboHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="pandemicHeaderActions" style="display: none;"></div>
@@ -1474,6 +1477,7 @@
               <button id="gangHelpBtn" class="gang-header-btn" type="button">Help</button>
               <button id="gangExplainBtn" class="gang-header-btn" type="button">Explain</button>
             </div>
+            <div class="panel-header-actions hidden" id="splendorHeaderActions"></div>
             <div class="panel-header-actions" id="pokemonSplendorHeaderActions" style="display: none;">
               <button id="pokemonSplendorHelpBtn" class="pokemon-splendor-header-btn" type="button">Help</button>
               <button id="pokemonSplendorExplainBtn" class="pokemon-splendor-header-btn" type="button">Explain</button>
@@ -1542,6 +1546,7 @@
             <div class="panel-header-actions" id="wordSyncHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="nightNinjaHeaderActions" style="display: none;"></div>
               <div class="panel-header-actions" id="explodingKittensHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="muffinTimeHeaderActions" style="display: none;"></div>
               <div class="panel-header-actions" id="noThanksHeaderActions" style="display: none;"></div>
               <div class="panel-header-actions" id="aceOfSpadesHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="dnupHeaderActions" style="display: none;"></div>
@@ -1626,6 +1631,7 @@
             <div class="panel-header-actions" id="semanticGuessHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="dareWordsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="turnTheTideHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="catSundayHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="catPaletteHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="newYorkZooHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="evergreenHeaderActions" style="display: none;"></div>
@@ -1636,6 +1642,7 @@
             <div class="panel-header-actions" id="camelUpHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="setiHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="onitamaHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="rEcoHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="catanHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="skyTeamHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="bluffInZooHeaderActions" style="display: none;"></div>
@@ -1761,6 +1768,7 @@
             <div id="codenamesPanel" class="hidden cn-panel"></div>
             <div id="nightNinjaPanel" class="hidden nn-panel"></div>
             <div id="explodingKittensPanel" class="hidden ek-panel"></div>
+            <div id="muffinTimePanel" class="hidden"></div>
             <div id="noThanksPanel" class="hidden no-thanks-panel"></div>
             <div id="dnupPanel" class="hidden dnup-panel"></div>
             <div id="aceOfSpadesPanel" class="hidden ace-of-spades-panel"></div>
@@ -1914,9 +1922,11 @@
             <div id="kingdominoPanel" class="hidden"></div>
             <div id="flowerFieldsPanel" class="hidden"></div>
             <div id="harmoniesPanel" class="hidden"></div>
+            <div id="pergolaPanel" class="hidden"></div>
             <div id="cascadiaPanel" class="hidden"></div>
             <div id="castleComboPanel" class="hidden"></div>
             <div id="turnTheTidePanel" class="hidden"></div>
+            <div id="catSundayPanel" class="hidden"></div>
             <div id="catPalettePanel" class="hidden"></div>
             <div id="newYorkZooPanel" class="hidden"></div>
             <div id="evergreenPanel" class="hidden"></div>
@@ -1927,6 +1937,7 @@
             <div id="camelUpPanel" class="hidden"></div>
             <div id="setiPanel" class="hidden"></div>
             <div id="onitamaPanel" class="hidden"></div>
+            <div id="rEcoPanel" class="hidden r-eco-panel"></div>
 
             <div id="skyTeamPanel" class="hidden"></div>
             <div id="bluffInZooPanel" class="hidden"></div>
@@ -1994,10 +2005,10 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=580" defer></script>
+  <script src="/static/game_assets.js?v=608" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v60" defer></script>
+  <script src="/static/games/shared.js?v=app_v61" defer></script>
   <script src="/static/games/shared_help.js?v=9" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
@@ -2023,6 +2034,7 @@
   <template id="wordSyncDialog"></template>
   <template id="nightNinjaDialog"></template>
   <template id="explodingKittensDialog"></template>
+  <template id="muffinTimeDialog"></template>
   <template id="noThanksDialog"></template>
   <template id="aceOfSpadesDialog"></template>
   <template id="diceThroneDialog"></template>
@@ -2037,7 +2049,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v95" defer></script>
-  <script src="/static/room.js?v=app_v146" defer></script>
+  <script src="/static/app.js?v=app_v99" defer></script>
+  <script src="/static/room.js?v=app_v151" defer></script>
 </body>
 </html>

@@ -1,0 +1,66 @@
+<template data-game-target="muffinTimeHeaderActions" data-game-mode="contents">
+  <button id="muffinTimeHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Hint" title="Hint">💡</button>
+  <button id="muffinTimeHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
+  <button id="muffinTimeExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="muffinTimePanel" data-game-mode="contents">
+  <div class="mt-status">
+    <strong id="mtStatus" class="mt-status-text" role="status" aria-live="polite">Waiting to start</strong>
+    <span id="mtBotStatus" class="mt-chip mt-bot hidden" role="status" aria-live="polite" data-mt-explain="ai" data-mt-tip="AI opponent（🤖）：机器人只用公开信息和自己的手牌决策。" tabindex="0"></span>
+    <span id="mtRound" class="mt-chip" data-mt-explain="round" data-mt-tip="Round（🔁）：每位玩家各行动一次算一轮。每轮结束会暂停，全员确认后才继续。" tabindex="0">Round —</span>
+    <span id="mtGoal" class="mt-chip" data-mt-explain="goal" data-mt-tip="Goal（🧁）：手牌恰好等于这个数字时喊出口号，并保持到下个回合开始就获胜。" tabindex="0">🧁 —</span>
+    <button id="mtShout" class="mt-shout hidden" type="button" data-mt-explain="shout">🧁 It's Muffin Time!</button>
+  </div>
+  <div id="mtPlayers" class="mt-players" aria-label="Players"></div>
+  <div class="mt-main">
+    <section class="mt-table" aria-label="Table">
+      <div class="mt-section-head"><h3>THE TABLE</h3><span id="mtTurn">Turn —</span></div>
+      <div class="mt-piles">
+        <button id="mtDeck" class="mt-pile mt-deck" type="button" data-mt-explain="deck">
+          <span class="mt-cardback" aria-hidden="true"></span>
+          <span class="mt-pile-text"><span class="mt-pile-label">DRAW PILE</span><strong id="mtDeckCount">—</strong><span id="mtDeckHint">Draw 1 card</span></span>
+        </button>
+        <button id="mtDiscard" class="mt-pile mt-discard" type="button" data-mt-explain="discard">
+          <span id="mtDiscardIcon" class="mt-pile-icon" aria-hidden="true">—</span>
+          <span class="mt-pile-text"><span class="mt-pile-label">DISCARD PILE</span><strong id="mtDiscardName">No cards yet</strong><span id="mtDiscardCount">View all</span></span>
+        </button>
+        <div id="mtRemoved" class="mt-pile mt-removed" data-mt-explain="removed" data-mt-tip="Removed（🚫）：被移出本局游戏的牌，不再回到牌库。" tabindex="0">
+          <span class="mt-pile-icon" aria-hidden="true">🚫</span>
+          <span class="mt-pile-text"><span class="mt-pile-label">REMOVED</span><strong id="mtRemovedCount">0</strong></span>
+        </div>
+      </div>
+      <div id="mtReaction" class="mt-reaction hidden" data-mt-explain="reaction">
+        <div class="mt-reaction-head"><strong id="mtReactionTitle">REACTION WINDOW</strong><span id="mtReactionState"></span></div>
+        <ol id="mtStack" class="mt-stack" aria-label="Cards waiting to resolve"></ol>
+        <p id="mtWaiting" class="mt-waiting"></p>
+        <div class="mt-reaction-actions">
+          <button id="mtPass" type="button" data-mt-explain="pass" disabled>Pass</button>
+          <label class="mt-check" data-mt-explain="autopass"><input id="mtAutoPass" type="checkbox">Auto-pass when I have no answer</label>
+        </div>
+      </div>
+      <details class="mt-history" data-mt-explain="log">
+        <summary>Recent moves</summary>
+        <ol id="mtLog" aria-label="Recent moves"></ol>
+      </details>
+    </section>
+    <section class="mt-decision" aria-label="Your move">
+      <div class="mt-section-head"><h3 id="mtDecisionTitle">YOUR MOVE</h3><span id="mtPhase"></span></div>
+      <p id="mtPrompt" class="mt-prompt">Waiting for the table.</p>
+      <div id="mtChoice" class="mt-choice hidden" data-mt-explain="choice"></div>
+      <div id="mtReview" class="mt-review hidden" data-mt-explain="review"></div>
+      <div id="mtFinal" class="mt-final hidden" data-mt-explain="final"></div>
+    </section>
+  </div>
+  <section class="mt-hand-section" aria-label="Your hand">
+    <div class="mt-section-head"><h3 id="mtHandTitle">YOUR HAND</h3><span id="mtHandMeta" class="mt-chip" data-mt-explain="hand" data-mt-tip="Hand（🔒）：只有你能看到自己的牌面，其他人只看到张数。" tabindex="0">🔒 Private</span></div>
+    <div id="mtTraps" class="mt-traps" aria-label="Your placed traps" data-mt-explain="traps"></div>
+    <div id="mtHand" class="mt-hand" aria-label="Your private hand"></div>
+  </section>
+  <div id="mtTooltip" class="mt-tooltip hidden" role="tooltip"></div>
+</template>
+<template data-game-target="muffinTimeDialog" data-game-mode="replace">
+  <dialog id="muffinTimeDialog" class="mt-dialog" aria-labelledby="mtDialogTitle">
+    <div class="mt-dialog-head"><h2 id="mtDialogTitle">Muffin Time</h2><button id="mtDialogClose" type="button" data-mt-explain="dialog_close">Close</button></div>
+    <div id="mtDialogBody" class="mt-dialog-body"></div>
+  </dialog>
+</template>

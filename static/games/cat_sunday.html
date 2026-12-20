@@ -1,0 +1,26 @@
+<template data-game-target="catSundayHeaderActions" data-game-mode="contents">
+  <button id="catSundayHintBtn" type="button" data-cs-explain="hint">💡 Hint</button>
+  <button id="catSundayHelpBtn" type="button">Help</button>
+  <button id="catSundayExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="catSundayPanel" data-game-mode="contents">
+  <div id="catSundayLobby" class="cs-lobby">
+    <p class="cs-lobby-tag">ROLL · WRITE · SCORE</p>
+    <h3>Cat's Sunday</h3>
+    <p>2–8 players · one sheet with four zones</p>
+    <p>Ready up and use Start in Room Control.</p>
+  </div>
+  <div id="catSundayTable" class="cs-table hidden">
+    <div class="cs-top">
+      <div class="cs-status"><span id="catSundayRound"></span><span id="catSundayState" aria-live="polite"></span></div>
+      <div id="catSundayTray" class="cs-tray" data-cs-explain="tray"></div>
+    </div>
+    <div id="catSundayReview"></div>
+    <div class="cs-main">
+      <section id="catSundaySheet" class="cs-sheet" data-cs-explain="sheet"></section>
+      <aside id="catSundaySide" class="cs-side" data-cs-explain="others"></aside>
+    </div>
+    <div id="catSundayConfirm" class="cs-confirm hidden"></div>
+    <div id="catSundayTip" class="cs-tip hidden" role="tooltip"></div>
+  </div>
+</template>

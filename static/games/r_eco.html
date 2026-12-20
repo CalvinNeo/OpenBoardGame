@@ -1,0 +1,26 @@
+<template data-game-target="rEcoHeaderActions" data-game-mode="contents">
+  <button id="rEcoHintBtn" type="button" data-r-eco-explain="hint" aria-label="Hint">💡<span class="r-eco-hint-text"> Hint</span></button>
+  <button id="rEcoHelpBtn" type="button">Help</button>
+  <button id="rEcoExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="rEcoPanel" data-game-mode="contents">
+  <div id="rEcoLobby" class="r-eco-lobby">Create a room and start the game to play R-Eco.</div>
+  <div id="rEcoTable" class="r-eco-table hidden">
+    <div id="rEcoStatus" class="r-eco-status" data-r-eco-explain="status" aria-live="polite"></div>
+    <section id="rEcoEnd" class="r-eco-end hidden" data-r-eco-explain="end"></section>
+    <div class="r-eco-layout">
+      <div class="r-eco-main">
+        <div id="rEcoFactories" class="r-eco-factories" data-r-eco-explain="factories"></div>
+        <section id="rEcoHand" class="r-eco-hand" data-r-eco-explain="hand"></section>
+      </div>
+      <aside class="r-eco-side">
+        <section id="rEcoPlayers" class="r-eco-players" data-r-eco-explain="players"></section>
+        <section id="rEcoDeck" class="r-eco-deck" data-r-eco-explain="deck"></section>
+        <details id="rEcoLog" class="r-eco-log" data-r-eco-explain="log">
+          <summary id="rEcoLogSummary">Turn log</summary>
+          <ol id="rEcoLogList" class="r-eco-log-list"></ol>
+        </details>
+      </aside>
+    </div>
+  </div>
+</template>

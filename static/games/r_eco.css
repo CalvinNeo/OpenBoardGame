@@ -1,0 +1,363 @@
+/* R-Eco (废物利用): factories, hand with in-place confirm, players, end panel. */
+#rEcoPanel {
+  --r-eco-line: #cbd2d9;
+  --r-eco-ink: #1f2933;
+  --r-eco-muted: #52606d;
+  --r-eco-accent: #1d4ed8;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: var(--r-eco-ink);
+}
+
+#rEcoHeaderActions { display: flex; flex-wrap: nowrap; gap: 5px; }
+#rEcoHeaderActions button { min-height: 34px; white-space: nowrap; }
+#rEcoHintBtn { padding: 0 10px; font-size: 12px; font-weight: 700; }
+#rEcoExplainBtn[aria-pressed="true"] { background: #1d4ed8; color: #fff; }
+
+.r-eco-lobby { padding: 16px; color: var(--r-eco-muted); font-size: 14px; }
+.r-eco-table { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+.r-eco-status {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border-left: 4px solid #829ab1;
+  background: #eef3f8;
+  color: #243b53;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.r-eco-status-mine { background: #fff4d6; border-left-color: #e8a51b; }
+.r-eco-status-over { background: #e6f4ea; border-left-color: #2f855a; }
+
+.r-eco-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.r-eco-main, .r-eco-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+/* ---- factories ---- */
+.r-eco-factories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+.r-eco-factory {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 6px;
+  border: 2px solid var(--mat, #7b8794);
+  border-radius: 10px;
+  background: var(--tint, #f1f5f9);
+}
+.r-eco-factory.is-target { box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.45); }
+.r-eco-factory.is-completing { box-shadow: 0 0 0 3px rgba(47, 133, 90, 0.65); }
+.r-eco-factory-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+.r-eco-factory-name { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-size: 13px; font-weight: 800; }
+.r-eco-factory-emoji { font-size: 16px; line-height: 1; }
+.r-eco-rewards { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; min-width: 0; }
+.r-eco-reward {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border: 1px solid #9aa5b1;
+  border-radius: 5px;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+.r-eco-reward.is-top { border-color: #c99a06; background: #fff8db; box-shadow: 0 0 0 1px #c99a06; }
+.r-eco-reward.is-neg { color: #b42318; }
+.r-eco-reward.is-zero { color: var(--r-eco-muted); }
+
+.r-eco-zone {
+  min-width: 0;
+  padding: 4px 5px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.78);
+}
+.r-eco-zone-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 11px; font-weight: 700; color: #3e4c59; }
+.r-eco-pips { display: inline-flex; align-items: center; gap: 3px; }
+.r-eco-pip { width: 9px; height: 9px; border: 1.5px solid var(--mat, #7b8794); border-radius: 50%; background: #fff; }
+.r-eco-pip.is-on { background: var(--mat, #7b8794); }
+.r-eco-pip-count { margin-left: 2px; font-size: 11px; }
+.r-eco-cards { display: flex; flex-wrap: wrap; gap: 4px; min-height: 26px; margin-top: 3px; align-items: center; }
+.r-eco-empty { font-size: 11px; color: #7b8794; }
+
+.r-eco-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--mat, #7b8794);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 14px;
+  line-height: 1;
+}
+.r-eco-chip-x {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  padding: 0 2px;
+  border-radius: 4px;
+  background: var(--mat, #7b8794);
+  color: #fff;
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* ---- hand ---- */
+.r-eco-hand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 124px;
+  padding: 6px 8px 8px;
+  border: 1px solid var(--r-eco-line);
+  border-radius: 10px;
+  background: #f8fafc;
+}
+.r-eco-hand-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; font-size: 12px; font-weight: 800; }
+.r-eco-hand-note { font-size: 11px; font-weight: 700; color: var(--r-eco-muted); }
+.r-eco-hand-cards { display: flex; flex-wrap: wrap; gap: 6px; }
+.r-eco-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 50px;
+  height: 64px;
+  padding: 0;
+  border: 2px solid var(--mat, #7b8794);
+  border-radius: 8px;
+  background: var(--tint, #f1f5f9);
+  color: var(--r-eco-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.r-eco-card:disabled { opacity: 0.6; cursor: default; }
+.r-eco-card.is-selected { outline: 3px solid var(--r-eco-accent); outline-offset: 1px; transform: translateY(-3px); }
+.r-eco-card-icon { font-size: 22px; line-height: 1; }
+.r-eco-card-icons { padding: 0 5px; border-radius: 6px; background: var(--mat, #7b8794); color: #fff; font-size: 10px; font-weight: 800; line-height: 1.5; }
+.r-eco-pass { align-self: flex-start; }
+
+.r-eco-mask {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border: 2px solid rgba(29, 78, 216, 0.35);
+  border-radius: 9px;
+  background: rgba(29, 78, 216, 0.07);
+}
+.r-eco-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 2px 4px 2px;
+  text-align: center;
+}
+.r-eco-confirm-text { font-size: 12px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.r-eco-confirm-sub { font-size: 11px; color: #3e4c59; line-height: 1.3; overflow-wrap: anywhere; }
+.r-eco-confirm-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+/* ---- buttons ---- */
+.r-eco-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 2px solid #334e68;
+  border-radius: 8px;
+  background: #fff;
+  color: #243b53;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.r-eco-btn-primary { background: #2f855a; border-color: #2f855a; color: #fff; }
+.r-eco-btn-danger { background: #b42318; border-color: #b42318; color: #fff; }
+.r-eco-btn:disabled { opacity: 0.55; cursor: default; }
+.r-eco-btn:focus-visible, .r-eco-card:focus-visible { outline: 3px solid var(--r-eco-accent); outline-offset: 2px; }
+
+/* ---- players ---- */
+.r-eco-players { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.r-eco-player {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid var(--r-eco-line);
+  border-radius: 8px;
+  background: #fff;
+}
+.r-eco-player.is-current { border-color: #e8a51b; background: #fffbeb; box-shadow: 0 0 0 2px rgba(232, 165, 27, 0.35); }
+.r-eco-player-top { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; }
+.r-eco-seat { display: inline-block; flex: 0 0 auto; width: 11px; height: 11px; }
+.r-eco-seat-0 { background: #2563c9; border-radius: 50%; }
+.r-eco-seat-1 { background: #d9482b; border-radius: 2px; }
+.r-eco-seat-2 { background: #2f8f4e; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.r-eco-seat-3 { background: #b9900f; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.r-eco-seat-4 { background: #7c3aed; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.r-eco-player-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
+.r-eco-bot { flex: 0 0 auto; padding: 0 3px; border: 1px solid #7b8794; border-radius: 4px; color: var(--r-eco-muted); font-size: 9px; font-weight: 800; line-height: 1.5; }
+.r-eco-player-stat { flex: 0 0 auto; font-size: 11px; color: var(--r-eco-muted); white-space: nowrap; }
+.r-eco-player-stat.is-good { color: #1f7a44; font-weight: 700; }
+.r-eco-player-stat.is-bad { color: #b42318; font-weight: 700; }
+.r-eco-reward-groups { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.r-eco-reward-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 1px 4px;
+  border: 1px solid var(--mat, #7b8794);
+  border-radius: 5px;
+  background: var(--tint, #f1f5f9);
+  font-size: 11px;
+  line-height: 1.3;
+}
+.r-eco-reward-group.is-empty { border-style: dashed; background: #fff; opacity: 0.5; }
+.r-eco-rg-vals { font-weight: 700; overflow-wrap: anywhere; }
+
+/* ---- piles and log ---- */
+.r-eco-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--r-eco-line);
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 12px;
+}
+.r-eco-deck-row { display: flex; justify-content: space-between; gap: 8px; }
+.r-eco-last { margin-top: 3px; padding-top: 4px; border-top: 1px dashed var(--r-eco-line); color: var(--r-eco-muted); font-size: 11px; overflow-wrap: anywhere; }
+.r-eco-log { padding: 5px 8px; border: 1px solid var(--r-eco-line); border-radius: 8px; color: var(--r-eco-muted); font-size: 12px; }
+.r-eco-log summary { cursor: pointer; font-weight: 700; }
+.r-eco-log-list { max-height: 150px; margin: 4px 0 0; padding-left: 18px; overflow-y: auto; }
+.r-eco-log-list li { margin-bottom: 2px; overflow-wrap: anywhere; }
+
+/* ---- end of game ---- */
+.r-eco-end {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 2px solid #2f855a;
+  border-radius: 10px;
+  background: #f4fbf6;
+}
+.r-eco-end h3 { margin: 0; font-size: 16px; }
+.r-eco-end-reason { margin: 0; color: #334e68; font-size: 12px; }
+.r-eco-end-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
+.r-eco-end-card { min-width: 0; padding: 6px 8px; border: 1px solid #b9d8c4; border-radius: 8px; background: #fff; }
+.r-eco-end-card.is-winner { border: 2px solid #2f855a; background: #f0fdf4; }
+.r-eco-end-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.r-eco-end-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.r-eco-end-total { flex: 0 0 auto; font-size: 14px; font-weight: 800; }
+.r-eco-end-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.r-eco-end-table td { padding: 2px 3px; border-bottom: 1px solid #e4ece7; vertical-align: top; overflow-wrap: anywhere; }
+.r-eco-end-table td:nth-child(2) { text-align: right; }
+.r-eco-end-table td:last-child { width: 1%; text-align: right; white-space: nowrap; font-weight: 800; }
+.r-eco-end-table tr.is-counted td:last-child { color: #1f7a44; }
+.r-eco-end-table td.is-neg { color: #b42318; }
+.r-eco-end-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.r-eco-end-waiting { color: #334e68; font-size: 12px; }
+.r-eco-table.r-eco-over .r-eco-status, .r-eco-table.r-eco-over .r-eco-layout { display: none; }
+
+/* ---- tooltip ---- */
+.r-eco-tip {
+  position: fixed;
+  z-index: 1200;
+  max-width: min(260px, calc(100vw - 12px));
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #1f2933;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.35;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.r-eco-tip.hidden { display: none; }
+
+/* ---- help and hint content ---- */
+.r-eco-steps, .r-eco-help-list { margin: 6px 0; padding-left: 20px; }
+.r-eco-steps li, .r-eco-help-list li { margin-bottom: 5px; }
+.r-eco-help-table { width: 100%; margin: 6px 0; border-collapse: collapse; font-size: 13px; }
+.r-eco-help-table th, .r-eco-help-table td { padding: 4px 6px; border: 1px solid #cbd2d9; text-align: left; }
+.r-eco-shot { margin: 8px 0 0; }
+.r-eco-shot img { display: block; width: auto; height: auto; max-width: 100%; max-height: 60vh; margin: 0 auto; border: 1px solid #cbd2d9; border-radius: 8px; }
+.r-eco-shot figcaption { margin-top: 4px; font-size: 12px; text-align: center; opacity: 0.85; }
+.r-eco-hint-list { margin: 6px 0; padding-left: 20px; }
+.r-eco-hint-list > li { margin-bottom: 6px; }
+.r-eco-hint-list ul, .r-eco-hint-notes { margin: 3px 0 0; padding-left: 18px; }
+.r-eco-hint-notes { margin-top: 8px; }
+
+/* ---- Room Control turn hint ---- */
+#roomControlsPanel.collapsed.r-eco-turn,
+body.room-controls-drawer-closed #roomControlsPanel.r-eco-turn {
+  border-color: #c2443c;
+  box-shadow: 0 0 0 2px rgba(194, 68, 60, 0.2);
+}
+
+/* ---- small screens ---- */
+@media (max-width: 420px) {
+  /* Keep title, Reconnect, Hint and Help on one line: compress the game name. */
+  .game-panel[data-game-theme="r_eco"] > .panel-header { flex-wrap: nowrap; gap: 4px; }
+  .game-panel[data-game-theme="r_eco"] .game-panel-title { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .game-panel[data-game-theme="r_eco"] .game-panel-title h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .game-panel[data-game-theme="r_eco"] .game-reconnect-btn { flex: 0 0 auto; }
+  #rEcoHeaderActions { flex: 0 0 auto; gap: 4px; }
+  #rEcoHintBtn { width: 28px; min-width: 28px; padding: 0; font-size: 14px; }
+  #rEcoHintBtn .r-eco-hint-text { display: none; }
+  .r-eco-zone { padding: 3px 5px; }
+  .r-eco-cards { min-height: 24px; margin-top: 2px; }
+  .r-eco-factory { gap: 4px; padding: 5px; }
+  .r-eco-factory-name { font-size: 12px; }
+  .r-eco-factory-emoji { font-size: 14px; }
+  .r-eco-zone-head { font-size: 10.5px; }
+  .r-eco-chip { width: 24px; height: 24px; font-size: 13px; }
+  .r-eco-card { width: 46px; height: 58px; }
+  .r-eco-card-icon { font-size: 20px; }
+  .r-eco-status { padding: 5px 8px; font-size: 12px; }
+}
+
+@media (max-width: 340px) {
+  .r-eco-factories { gap: 5px; }
+  .r-eco-rewards { gap: 2px; }
+  .r-eco-chip { width: 22px; height: 22px; font-size: 12px; }
+  .r-eco-card { width: 42px; height: 54px; }
+  .r-eco-card-icon { font-size: 18px; }
+  .r-eco-reward { min-width: 18px; height: 18px; padding: 0 3px; font-size: 10px; }
+  .r-eco-hand { padding: 5px 6px 6px; }
+  .r-eco-end { padding: 8px; }
+}
+
+/* ---- desktop ---- */
+@media (min-width: 900px) {
+  .r-eco-layout { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 12px; }
+  .r-eco-card { width: 58px; height: 74px; }
+  .r-eco-card-icon { font-size: 26px; }
+  .r-eco-chip { width: 28px; height: 28px; font-size: 15px; }
+}
+
+@media (min-width: 1280px) {
+  .r-eco-layout { grid-template-columns: minmax(0, 1fr) 340px; }
+}

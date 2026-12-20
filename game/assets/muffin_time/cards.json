@@ -1,0 +1,1572 @@
+{
+  "game": "muffin_time",
+  "name": "Muffin Time",
+  "name_zh": "吸爆松饼",
+  "edition": "Online adaptation: curated unique cards with effects that can be resolved in a browser.",
+  "cards": [
+    {
+      "key": "muffin_time",
+      "kind": "action",
+      "name": "MUFFIN TIME",
+      "name_zh": "吸爆松饼",
+      "emoji": "🧁",
+      "text": {
+        "en": "Draw 5 cards.",
+        "zh": "抽 5 张牌。"
+      },
+      "effect": {
+        "op": "draw",
+        "n": 5
+      },
+      "needs": {}
+    },
+    {
+      "key": "magical_pony",
+      "kind": "action",
+      "name": "MAGICAL PONY",
+      "name_zh": "魔法小马",
+      "emoji": "🦄",
+      "text": {
+        "en": "Draw 4 cards.",
+        "zh": "抽 4 张牌。"
+      },
+      "effect": {
+        "op": "draw",
+        "n": 4
+      },
+      "needs": {}
+    },
+    {
+      "key": "screw_gravity",
+      "kind": "action",
+      "name": "SCREW GRAVITY",
+      "name_zh": "去他的重力",
+      "emoji": "🙃",
+      "text": {
+        "en": "Draw 3 cards from the bottom of the deck.",
+        "zh": "从牌库底抽 3 张牌。"
+      },
+      "effect": {
+        "op": "draw_bottom",
+        "n": 3
+      },
+      "needs": {}
+    },
+    {
+      "key": "draw_a_bear",
+      "kind": "action",
+      "name": "DRAW A BEAR",
+      "name_zh": "画只熊",
+      "emoji": "🐻",
+      "text": {
+        "en": "Draw 3 cards. If DESMOND is among them, you win immediately.",
+        "zh": "抽 3 张牌。如果其中有「月亮熊 DESMOND」，你立刻获胜。"
+      },
+      "effect": {
+        "op": "draw_bear",
+        "n": 3
+      },
+      "needs": {}
+    },
+    {
+      "key": "desmond",
+      "kind": "action",
+      "name": "DESMOND",
+      "name_zh": "月亮熊戴斯梦",
+      "emoji": "🐻‍❄️",
+      "text": {
+        "en": "Choose any player. They draw 3 cards. (At the table: the player who lives furthest away.)",
+        "zh": "选任意一名玩家，他抽 3 张牌。（线下原意：住得最远的人。）"
+      },
+      "effect": {
+        "op": "target_draw",
+        "n": 3
+      },
+      "needs": {
+        "target": "any"
+      }
+    },
+    {
+      "key": "level_up",
+      "kind": "action",
+      "name": "LEVEL UP",
+      "name_zh": "升级",
+      "emoji": "⬆️",
+      "text": {
+        "en": "You draw 2 cards. Every other player draws 1 card.",
+        "zh": "你抽 2 张牌，其他每人抽 1 张。"
+      },
+      "effect": {
+        "op": "level_up",
+        "self_n": 2,
+        "others_n": 1
+      },
+      "needs": {}
+    },
+    {
+      "key": "youre_adopted",
+      "kind": "action",
+      "name": "YOU'RE ADOPTED",
+      "name_zh": "你被领养了",
+      "emoji": "🗑️",
+      "text": {
+        "en": "Take the top 3 cards of the discard pile into your hand.",
+        "zh": "把弃牌堆最上面的 3 张牌收进手牌。"
+      },
+      "effect": {
+        "op": "take_discard",
+        "n": 3
+      },
+      "needs": {}
+    },
+    {
+      "key": "homework",
+      "kind": "action",
+      "name": "HOMEWORK",
+      "name_zh": "家庭作业",
+      "emoji": "📚",
+      "text": {
+        "en": "Look at the top 5 cards of the deck and take 1 of them. The rest are shuffled back.",
+        "zh": "查看牌库顶 5 张并拿走其中 1 张，其余洗回牌库。"
+      },
+      "effect": {
+        "op": "look_top",
+        "n": 5
+      },
+      "needs": {}
+    },
+    {
+      "key": "barbershop_quartet",
+      "kind": "action",
+      "name": "BARBERSHOP QUARTET",
+      "name_zh": "理发店四重唱",
+      "emoji": "🎶",
+      "text": {
+        "en": "Take 4 cards from another player, or draw 4 cards from the deck.",
+        "zh": "从另一名玩家手里拿 4 张牌，或者从牌库抽 4 张。"
+      },
+      "effect": {
+        "op": "barbershop",
+        "n": 4
+      },
+      "needs": {
+        "mode": [
+          "target",
+          "deck"
+        ],
+        "target": "other",
+        "target_when": {
+          "mode": "target"
+        }
+      }
+    },
+    {
+      "key": "got_your_nose",
+      "kind": "action",
+      "name": "GOT YOUR NOSE",
+      "name_zh": "抓到你的鼻子",
+      "emoji": "👃",
+      "text": {
+        "en": "Steal 1 random card from another player.",
+        "zh": "从另一名玩家手里随机偷 1 张牌。"
+      },
+      "effect": {
+        "op": "steal",
+        "n": 1
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "stolen_face",
+      "kind": "action",
+      "name": "STOLEN FACE",
+      "name_zh": "偷来的脸",
+      "emoji": "🎭",
+      "text": {
+        "en": "Steal 2 random cards from another player.",
+        "zh": "从另一名玩家手里随机偷 2 张牌。"
+      },
+      "effect": {
+        "op": "steal",
+        "n": 2
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "yay_cookies",
+      "kind": "action",
+      "name": "YAY! COOKIES!",
+      "name_zh": "好耶！饼干！",
+      "emoji": "🍪",
+      "text": {
+        "en": "Steal 1 random card from every other player.",
+        "zh": "从其他每名玩家手里各随机偷 1 张牌。"
+      },
+      "effect": {
+        "op": "steal_each",
+        "n": 1
+      },
+      "needs": {}
+    },
+    {
+      "key": "evil_tie",
+      "kind": "action",
+      "name": "EVIL TIE",
+      "name_zh": "邪恶平局",
+      "emoji": "👔",
+      "text": {
+        "en": "Steal 1 random card from every player who holds the same number of cards as you.",
+        "zh": "从每名手牌数和你相同的玩家手里各偷 1 张牌。"
+      },
+      "effect": {
+        "op": "steal_same",
+        "n": 1
+      },
+      "needs": {}
+    },
+    {
+      "key": "big_bee",
+      "kind": "action",
+      "name": "BIG BEE",
+      "name_zh": "大蜜蜂",
+      "emoji": "🐝",
+      "text": {
+        "en": "Every other player takes 1 random card from the player holding the most cards.",
+        "zh": "除手牌最多的那名玩家外，其他每人从他手里随机拿 1 张牌。"
+      },
+      "effect": {
+        "op": "richest_give",
+        "n": 1
+      },
+      "needs": {}
+    },
+    {
+      "key": "i_like_trains",
+      "kind": "action",
+      "name": "I LIKE TRAINS",
+      "name_zh": "我喜欢火车",
+      "emoji": "🚂",
+      "text": {
+        "en": "Every player takes the whole hand of the player whose turn came right before them.",
+        "zh": "每名玩家把轮次紧挨在自己前面的玩家的整手牌全部拿走。"
+      },
+      "effect": {
+        "op": "prev_all"
+      },
+      "needs": {}
+    },
+    {
+      "key": "invisible_billy",
+      "kind": "action",
+      "name": "INVISIBLE BILLY",
+      "name_zh": "隐形比利",
+      "emoji": "👻",
+      "text": {
+        "en": "Look at another player's hand and take 1 card of your choice.",
+        "zh": "查看另一名玩家的手牌，并从中拿走 1 张。"
+      },
+      "effect": {
+        "op": "peek_take",
+        "n": 1
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "die_potato",
+      "kind": "action",
+      "name": "DIE POTATO",
+      "name_zh": "死土豆",
+      "emoji": "🥔",
+      "text": {
+        "en": "Choose another player. They choose 3 cards to discard.",
+        "zh": "选另一名玩家，他自行选择弃掉 3 张牌。"
+      },
+      "effect": {
+        "op": "discard",
+        "n": 3
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "dont_want_to_be_fat",
+      "kind": "action",
+      "name": "DON'T WANT TO BE FAT",
+      "name_zh": "不想变胖",
+      "emoji": "🍟",
+      "text": {
+        "en": "Choose any player, including yourself. They choose 5 cards to discard.",
+        "zh": "选任意一名玩家（可以选自己），他自行选择弃掉 5 张牌。"
+      },
+      "effect": {
+        "op": "discard",
+        "n": 5
+      },
+      "needs": {
+        "target": "any"
+      }
+    },
+    {
+      "key": "take_em_out",
+      "kind": "action",
+      "name": "!TAKE 'EM OUT",
+      "name_zh": "干掉他们！",
+      "emoji": "🔫",
+      "text": {
+        "en": "Choose another player. They discard their whole hand.",
+        "zh": "选另一名玩家，他弃掉整手牌。"
+      },
+      "effect": {
+        "op": "discard_all"
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "mine_turtle",
+      "kind": "action",
+      "name": "MINE TURTLE",
+      "name_zh": "乌龟地雷",
+      "emoji": "🐢",
+      "text": {
+        "en": "Every player discards 3 random cards.",
+        "zh": "每名玩家随机弃掉 3 张牌。"
+      },
+      "effect": {
+        "op": "everyone_discard",
+        "n": 3,
+        "include_self": true
+      },
+      "needs": {}
+    },
+    {
+      "key": "do_the_flop",
+      "kind": "action",
+      "name": "DO THE FLOP!",
+      "name_zh": "扑通倒地",
+      "emoji": "🐟",
+      "text": {
+        "en": "Every player discards 1 random card.",
+        "zh": "每名玩家随机弃掉 1 张牌。"
+      },
+      "effect": {
+        "op": "everyone_discard",
+        "n": 1,
+        "include_self": true
+      },
+      "needs": {}
+    },
+    {
+      "key": "killed_us_all",
+      "kind": "action",
+      "name": "KILLED US ALL",
+      "name_zh": "同归于尽",
+      "emoji": "💣",
+      "text": {
+        "en": "You discard 2 random cards. Every other player discards 1 random card.",
+        "zh": "你随机弃 2 张牌，其他每人随机弃 1 张牌。"
+      },
+      "effect": {
+        "op": "level_down",
+        "self_n": 2,
+        "others_n": 1
+      },
+      "needs": {}
+    },
+    {
+      "key": "youre_dead",
+      "kind": "action",
+      "name": "YOU'RE DEAD",
+      "name_zh": "你死定了",
+      "emoji": "☠️",
+      "text": {
+        "en": "Choose another player. They discard every Counter card in their hand. This cannot be countered.",
+        "zh": "选另一名玩家，他弃掉手里所有的反击牌。这张牌不能被反击。"
+      },
+      "effect": {
+        "op": "discard_kind",
+        "kind": "counter"
+      },
+      "needs": {
+        "target": "other"
+      },
+      "counterable": false
+    },
+    {
+      "key": "i_wanna_die",
+      "kind": "action",
+      "name": "I WANNA DIE",
+      "name_zh": "我想死",
+      "emoji": "😵",
+      "text": {
+        "en": "Discard your whole hand.",
+        "zh": "弃掉你的整手牌。"
+      },
+      "effect": {
+        "op": "discard_self"
+      },
+      "needs": {}
+    },
+    {
+      "key": "let_you_go",
+      "kind": "action",
+      "name": "LET YOU GO",
+      "name_zh": "放你走",
+      "emoji": "🕊️",
+      "text": {
+        "en": "Discard as many cards from your hand as you like.",
+        "zh": "从手牌里任意弃掉若干张牌。"
+      },
+      "effect": {
+        "op": "discard_choice",
+        "n": null
+      },
+      "needs": {}
+    },
+    {
+      "key": "new_you",
+      "kind": "action",
+      "name": "NEW YOU",
+      "name_zh": "全新的你",
+      "emoji": "🦋",
+      "text": {
+        "en": "Discard your whole hand, then draw the same number of cards.",
+        "zh": "弃掉整手牌，再抽相同张数的牌。"
+      },
+      "effect": {
+        "op": "new_you"
+      },
+      "needs": {}
+    },
+    {
+      "key": "only_one",
+      "kind": "action",
+      "name": "ONLY ONE",
+      "name_zh": "只留一张",
+      "emoji": "1️⃣",
+      "text": {
+        "en": "Every player discards down to 1 card. Each player picks the card they keep.",
+        "zh": "每名玩家把手牌弃到只剩 1 张，保留哪张由自己选。"
+      },
+      "effect": {
+        "op": "keep_one"
+      },
+      "needs": {}
+    },
+    {
+      "key": "piece_of_me",
+      "kind": "action",
+      "name": "PIECE OF ME",
+      "name_zh": "我的一部分",
+      "emoji": "🧩",
+      "text": {
+        "en": "Choose 2 cards from your hand and give them to another player.",
+        "zh": "从手牌里选 2 张交给另一名玩家。"
+      },
+      "effect": {
+        "op": "give",
+        "n": 2
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "here_have_it",
+      "kind": "action",
+      "name": "HERE! HAVE IT!",
+      "name_zh": "给！拿去！",
+      "emoji": "🤲",
+      "text": {
+        "en": "Give as many cards from your hand as you like to another player.",
+        "zh": "把手牌里任意张数的牌交给另一名玩家。"
+      },
+      "effect": {
+        "op": "give",
+        "n": null
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "hold_this",
+      "kind": "action",
+      "name": "HOLD THIS",
+      "name_zh": "帮我拿一下",
+      "emoji": "🤝",
+      "text": {
+        "en": "Swap your whole hand with another player.",
+        "zh": "和另一名玩家交换整手牌。"
+      },
+      "effect": {
+        "op": "swap_hands"
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "what_are_you_doing",
+      "kind": "action",
+      "name": "WHAT ARE YOU DOING?!",
+      "name_zh": "你在干什么？！",
+      "emoji": "🌀",
+      "text": {
+        "en": "Collect every hand, shuffle them together and deal them out evenly.",
+        "zh": "收集所有人的手牌，洗混后平均发回去。"
+      },
+      "effect": {
+        "op": "redistribute"
+      },
+      "needs": {}
+    },
+    {
+      "key": "you_can_wait",
+      "kind": "action",
+      "name": "YOU CAN WAIT",
+      "name_zh": "你等着",
+      "emoji": "⏳",
+      "text": {
+        "en": "Choose another player. They skip their next turn.",
+        "zh": "选另一名玩家，他跳过自己的下一个回合。"
+      },
+      "effect": {
+        "op": "skip_turn"
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "falling_up",
+      "kind": "action",
+      "name": "FALLING UP",
+      "name_zh": "倒着来",
+      "emoji": "🔄",
+      "text": {
+        "en": "Reverse the direction of play.",
+        "zh": "反转行动方向。"
+      },
+      "effect": {
+        "op": "reverse"
+      },
+      "needs": {}
+    },
+    {
+      "key": "muffin_factory",
+      "kind": "action",
+      "name": "MUFFIN FACTORY",
+      "name_zh": "松饼工厂",
+      "emoji": "🏭",
+      "text": {
+        "en": "You may play 2 more Action cards this turn.",
+        "zh": "这个回合你可以再打出 2 张行动牌。"
+      },
+      "effect": {
+        "op": "extra_actions",
+        "n": 2
+      },
+      "needs": {}
+    },
+    {
+      "key": "time_of_death",
+      "kind": "action",
+      "name": "TIME OF DEATH",
+      "name_zh": "死亡时刻",
+      "emoji": "⏰",
+      "text": {
+        "en": "Change the winning hand size to any number from 1 to 20.",
+        "zh": "把获胜所需的手牌数改成 1 到 20 之间的任意数字。"
+      },
+      "effect": {
+        "op": "set_target",
+        "min": 1,
+        "max": 20
+      },
+      "needs": {
+        "number": {
+          "min": 1,
+          "max": 20
+        }
+      }
+    },
+    {
+      "key": "hold_your_horses",
+      "kind": "action",
+      "name": "HOLD YOUR HORSES",
+      "name_zh": "稍安勿躁",
+      "emoji": "🐎",
+      "text": {
+        "en": "Nobody can win until your next turn starts.",
+        "zh": "直到你的下个回合开始前，谁都不能获胜。"
+      },
+      "effect": {
+        "op": "no_win"
+      },
+      "needs": {}
+    },
+    {
+      "key": "were_all_gonna_die",
+      "kind": "action",
+      "name": "WE'RE ALL GONNA DIE",
+      "name_zh": "全都要完蛋",
+      "emoji": "☄️",
+      "text": {
+        "en": "Nobody can play Counter cards until your next turn starts.",
+        "zh": "直到你的下个回合开始前，谁都不能打反击牌。"
+      },
+      "effect": {
+        "op": "no_counters"
+      },
+      "needs": {}
+    },
+    {
+      "key": "the_end",
+      "kind": "action",
+      "name": "THE END",
+      "name_zh": "终结",
+      "emoji": "🏁",
+      "text": {
+        "en": "At the start of your next turn, the player holding the fewest cards wins. A tie means nobody wins.",
+        "zh": "到你的下个回合开始时，手牌最少的人获胜；并列则无人获胜。"
+      },
+      "effect": {
+        "op": "end_condition",
+        "mode": "fewest"
+      },
+      "needs": {}
+    },
+    {
+      "key": "one_year_to_live",
+      "kind": "action",
+      "name": "ONE YEAR TO LIVE",
+      "name_zh": "只剩一年",
+      "emoji": "🩺",
+      "text": {
+        "en": "At the start of your next turn, the player holding the most cards wins. A tie means nobody wins.",
+        "zh": "到你的下个回合开始时，手牌最多的人获胜；并列则无人获胜。"
+      },
+      "effect": {
+        "op": "end_condition",
+        "mode": "most"
+      },
+      "needs": {}
+    },
+    {
+      "key": "im_crazy",
+      "kind": "action",
+      "name": "I'M CRAZY",
+      "name_zh": "我疯了",
+      "emoji": "🤪",
+      "text": {
+        "en": "Put every card back into the deck, shuffle and start the game again.",
+        "zh": "把所有牌放回牌库，洗混后重新开局。"
+      },
+      "effect": {
+        "op": "reset"
+      },
+      "needs": {}
+    },
+    {
+      "key": "suddenly_pineapples",
+      "kind": "action",
+      "name": "SUDDENLY PINEAPPLES",
+      "name_zh": "突然菠萝",
+      "emoji": "🍍",
+      "text": {
+        "en": "Discard every trap that is currently placed.",
+        "zh": "弃掉桌面上所有已布置的陷阱牌。"
+      },
+      "effect": {
+        "op": "discard_all_traps"
+      },
+      "needs": {}
+    },
+    {
+      "key": "is_this_yours",
+      "kind": "action",
+      "name": "IS THIS YOURS?",
+      "name_zh": "这是你的吗？",
+      "emoji": "↩️",
+      "text": {
+        "en": "Choose another player. Their placed traps go back into their hand.",
+        "zh": "选另一名玩家，他已布置的陷阱牌全部回到手牌。"
+      },
+      "effect": {
+        "op": "return_traps"
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "pointless",
+      "kind": "action",
+      "name": "POINTLESS",
+      "name_zh": "毫无意义",
+      "emoji": "🫥",
+      "text": {
+        "en": "Nothing happens.",
+        "zh": "什么也没发生。"
+      },
+      "effect": {
+        "op": "nothing"
+      },
+      "needs": {}
+    },
+    {
+      "key": "my_lemons",
+      "kind": "action",
+      "name": "MY LEMONS",
+      "name_zh": "我的柠檬",
+      "emoji": "🍋",
+      "text": {
+        "en": "Choose 4 cards from your hand and discard them.",
+        "zh": "从手牌里选 4 张弃掉。"
+      },
+      "effect": {
+        "op": "discard_choice",
+        "n": 4
+      },
+      "needs": {}
+    },
+    {
+      "key": "want_my_lemons",
+      "kind": "action",
+      "name": "WANT MY LEMONS",
+      "name_zh": "还我柠檬",
+      "emoji": "🍋",
+      "text": {
+        "en": "The player holding MY LEMONS discards their whole hand.",
+        "zh": "手里有「我的柠檬」的那名玩家弃掉整手牌。"
+      },
+      "effect": {
+        "op": "lemon_purge"
+      },
+      "needs": {}
+    },
+    {
+      "key": "do_not_want",
+      "kind": "action",
+      "name": "DO NOT WANT",
+      "name_zh": "不想要了",
+      "emoji": "🎁",
+      "text": {
+        "en": "Give this card to another player, then steal 1 random card from them.",
+        "zh": "把这张牌交给另一名玩家，再从他手里随机偷 1 张牌。"
+      },
+      "effect": {
+        "op": "give_this",
+        "steal": 1
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "mine_now",
+      "kind": "action",
+      "name": "MINE NOW",
+      "name_zh": "归我了",
+      "emoji": "🧲",
+      "text": {
+        "en": "Take one of another player's placed traps into your hand.",
+        "zh": "把另一名玩家已布置的一张陷阱牌拿到自己手里。"
+      },
+      "effect": {
+        "op": "take_trap",
+        "n": 1
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "is_this_you",
+      "kind": "action",
+      "name": "IS THIS YOU?",
+      "name_zh": "这是你吗？",
+      "emoji": "🫵",
+      "text": {
+        "en": "Draw 3 cards, then choose another player who also draws 3.",
+        "zh": "你抽 3 张牌，再选另一名玩家，他也抽 3 张。"
+      },
+      "effect": {
+        "op": "draw_and_target_draw",
+        "n": 3
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "joust_time",
+      "kind": "action",
+      "name": "JOUST TIME",
+      "name_zh": "决斗时刻",
+      "emoji": "⚔️",
+      "minigame": true,
+      "counterable": false,
+      "text": {
+        "en": "Mini-game: pick another player for rock-paper-scissors. The winner draws 3 cards.",
+        "zh": "小游戏：选另一名玩家猜拳，赢家抽 3 张牌。"
+      },
+      "effect": {
+        "op": "mg_rps",
+        "n": 3
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "mystery_button",
+      "kind": "action",
+      "name": "MYSTERY BUTTON",
+      "name_zh": "神秘按钮",
+      "emoji": "🔴",
+      "minigame": true,
+      "counterable": false,
+      "text": {
+        "en": "Mini-game: flip a coin. Heads: draw 3 cards. Tails: discard 3 random cards.",
+        "zh": "小游戏：掷硬币。正面抽 3 张牌，反面随机弃 3 张牌。"
+      },
+      "effect": {
+        "op": "mg_coin",
+        "n": 3
+      },
+      "needs": {}
+    },
+    {
+      "key": "oh_no",
+      "kind": "action",
+      "name": "OH NO!",
+      "name_zh": "糟了！",
+      "emoji": "😱",
+      "minigame": true,
+      "counterable": false,
+      "text": {
+        "en": "Mini-game: guess how many Action cards another player holds. If you are right, take all of them.",
+        "zh": "小游戏：猜另一名玩家手里有几张行动牌。猜中就把他的行动牌全部拿走。"
+      },
+      "effect": {
+        "op": "mg_guess"
+      },
+      "needs": {
+        "target": "other",
+        "number": {
+          "min": 0,
+          "max": 12
+        }
+      }
+    },
+    {
+      "key": "cant_breathe",
+      "kind": "action",
+      "name": "CAN'T BREATHE",
+      "name_zh": "憋气大赛",
+      "emoji": "🫁",
+      "minigame": true,
+      "counterable": false,
+      "text": {
+        "en": "Mini-game: a breath-holding contest. Pick the winner, who draws 3 cards.",
+        "zh": "小游戏：比憋气。你指定赢家，赢家抽 3 张牌。"
+      },
+      "effect": {
+        "op": "mg_winner_draw",
+        "n": 3
+      },
+      "needs": {
+        "target": "any"
+      }
+    },
+    {
+      "key": "standing_up_school",
+      "kind": "action",
+      "name": "STANDING UP SCHOOL",
+      "name_zh": "起立学堂",
+      "emoji": "🧍",
+      "minigame": true,
+      "counterable": false,
+      "text": {
+        "en": "Mini-game: everyone stands up. Pick the last player to sit down: they discard 3 cards.",
+        "zh": "小游戏：全体起立。你指定最后坐下的人，他弃 3 张牌。"
+      },
+      "effect": {
+        "op": "mg_loser_discard",
+        "n": 3
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "okay_draw",
+      "kind": "action",
+      "name": "OKAY, DRAW!",
+      "name_zh": "预备，指向！",
+      "emoji": "👉",
+      "minigame": true,
+      "counterable": false,
+      "text": {
+        "en": "Mini-game: everyone points at once. Pick the most-pointed player: they discard 3 cards.",
+        "zh": "小游戏：所有人同时指向别人。你指定被指得最多的人，他弃 3 张牌。"
+      },
+      "effect": {
+        "op": "mg_loser_discard",
+        "n": 3
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "alphabet",
+      "kind": "action",
+      "name": "ALPHABET",
+      "name_zh": "倒背字母表",
+      "emoji": "🔤",
+      "minigame": true,
+      "counterable": false,
+      "text": {
+        "en": "Mini-game: pick another player to say the alphabet backwards. They report success or failure and discard 3 cards if they failed.",
+        "zh": "小游戏：选另一名玩家倒背字母表，由他报告成功或失败；失败要弃 3 张牌。"
+      },
+      "effect": {
+        "op": "mg_report_discard",
+        "n": 3
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "dont_beat_me",
+      "kind": "trap",
+      "name": "DON'T BEAT ME",
+      "name_zh": "别欺负我",
+      "emoji": "🥺",
+      "trigger": "hand_empty",
+      "text": {
+        "en": "If you have no cards in your hand, take another player's whole hand.",
+        "zh": "如果你手牌为 0，就把另一名玩家的整手牌拿走。"
+      },
+      "effect": {
+        "op": "steal_all"
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "what_a_twist",
+      "kind": "trap",
+      "name": "WHAT A TWIST",
+      "name_zh": "神转折",
+      "emoji": "🌀",
+      "trigger": "hand_empty",
+      "text": {
+        "en": "If you have no cards in your hand, draw 10 cards.",
+        "zh": "如果你手牌为 0，立刻抽 10 张牌。"
+      },
+      "effect": {
+        "op": "draw",
+        "n": 10
+      },
+      "needs": {}
+    },
+    {
+      "key": "needles",
+      "kind": "trap",
+      "name": "NEEDLES",
+      "name_zh": "针针见血",
+      "emoji": "🪡",
+      "trigger": "steal_from_me",
+      "text": {
+        "en": "When someone tries to steal your cards, steal 5 random cards from them instead.",
+        "zh": "当有人想偷你的牌时，反过来从他手里随机偷 5 张牌。"
+      },
+      "effect": {
+        "op": "steal",
+        "n": 5,
+        "cancels_below": true
+      },
+      "needs": {}
+    },
+    {
+      "key": "you_fool",
+      "kind": "trap",
+      "name": "YOU FOOL",
+      "name_zh": "你上当了",
+      "emoji": "🃏",
+      "trigger": "discard_me",
+      "text": {
+        "en": "When someone makes you discard cards, cancel that effect.",
+        "zh": "当有人要你弃牌时，取消这次效果。"
+      },
+      "effect": {
+        "op": "cancel"
+      },
+      "needs": {}
+    },
+    {
+      "key": "upside_down",
+      "kind": "trap",
+      "name": "UPSIDE DOWN",
+      "name_zh": "颠倒了",
+      "emoji": "🙃",
+      "trigger": "affects_me",
+      "text": {
+        "en": "When a card targets you, the player who played it receives the effect instead.",
+        "zh": "当有牌指向你时，改由出牌的人承受效果。"
+      },
+      "effect": {
+        "op": "redirect_actor"
+      },
+      "needs": {}
+    },
+    {
+      "key": "card_sick",
+      "kind": "trap",
+      "name": "CARD SICK",
+      "name_zh": "牌太多会吐",
+      "emoji": "🤒",
+      "trigger": "passive",
+      "text": {
+        "en": "As soon as you hold more cards than the winning number, discard down to it.",
+        "zh": "只要你的手牌超过获胜张数，就立刻弃到刚好那么多。"
+      },
+      "effect": {
+        "op": "passive_trim"
+      },
+      "needs": {}
+    },
+    {
+      "key": "super_guy",
+      "kind": "trap",
+      "name": "SUPER GUY",
+      "name_zh": "超级英雄",
+      "emoji": "🦸",
+      "trigger": "passive",
+      "text": {
+        "en": "Counter cards played against you have no effect.",
+        "zh": "针对你打出的反击牌全部无效。"
+      },
+      "effect": {
+        "op": "passive_counter_immune"
+      },
+      "needs": {}
+    },
+    {
+      "key": "a_robbery",
+      "kind": "trap",
+      "name": "A ROBBERY",
+      "name_zh": "打劫电话",
+      "emoji": "📞",
+      "trigger": "manual",
+      "text": {
+        "en": "Flip when someone answers your call: they discard 3 cards. (Online: you pick who answered.)",
+        "zh": "有人接你电话时翻开：接电话的人弃 3 张牌。（线上由你指定谁接了。）"
+      },
+      "effect": {
+        "op": "discard",
+        "n": 3
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "comedy",
+      "kind": "trap",
+      "name": "COMEDY",
+      "name_zh": "笑出声了",
+      "emoji": "😂",
+      "trigger": "manual",
+      "text": {
+        "en": "Flip when someone laughs out loud: steal 3 random cards from them. (Online: you pick who laughed.)",
+        "zh": "有人笑出声时翻开：从他手里随机偷 3 张牌。（线上由你指定是谁。）"
+      },
+      "effect": {
+        "op": "steal",
+        "n": 3
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "do_a_book",
+      "kind": "trap",
+      "name": "DO A BOOK",
+      "name_zh": "翻说明书",
+      "emoji": "📖",
+      "trigger": "manual",
+      "text": {
+        "en": "Flip when someone checks the rulebook: they discard 3 cards. (Online: you pick who checked.)",
+        "zh": "有人翻规则书时翻开：他弃 3 张牌。（线上由你指定是谁。）"
+      },
+      "effect": {
+        "op": "discard",
+        "n": 3
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "lol_out_loud",
+      "kind": "trap",
+      "name": "LOL OUT LOUD",
+      "name_zh": "大笑三声",
+      "emoji": "🤣",
+      "trigger": "manual",
+      "text": {
+        "en": "Flip when someone says “Muffin Time”: they discard 3 cards. (Online: you pick who said it.)",
+        "zh": "有人喊出「吸爆松饼」时翻开：他弃 3 张牌。（线上由你指定是谁。）"
+      },
+      "effect": {
+        "op": "discard",
+        "n": 3
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "countdown",
+      "kind": "trap",
+      "name": "COUNTDOWN",
+      "name_zh": "倒数警告",
+      "emoji": "🔢",
+      "trigger": "manual",
+      "text": {
+        "en": "Flip when someone asks how many cards you hold: they discard 3 cards. (Online: you pick who asked.)",
+        "zh": "有人问你手里有几张牌时翻开：他弃 3 张牌。（线上由你指定是谁。）"
+      },
+      "effect": {
+        "op": "discard",
+        "n": 3
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "dont_touch",
+      "kind": "trap",
+      "name": "DON'T TOUCH",
+      "name_zh": "别碰",
+      "emoji": "✋",
+      "trigger": "manual",
+      "text": {
+        "en": "Flip when someone picks up this card: they discard 5 cards. (Online: you pick who touched it.)",
+        "zh": "有人拿起这张牌时翻开：他弃 5 张牌。（线上由你指定是谁。）"
+      },
+      "effect": {
+        "op": "discard",
+        "n": 5
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "magic_word",
+      "kind": "trap",
+      "name": "MAGIC WORD",
+      "name_zh": "魔法咒语",
+      "emoji": "🪄",
+      "trigger": "manual",
+      "text": {
+        "en": "Flip when someone says “please”: steal 3 random cards from them. (Online: you pick who said it.)",
+        "zh": "有人说「拜托」时翻开：从他手里随机偷 3 张牌。（线上由你指定是谁。）"
+      },
+      "effect": {
+        "op": "steal",
+        "n": 3
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "gullible",
+      "kind": "trap",
+      "name": "GULLIBLE",
+      "name_zh": "好骗的人",
+      "emoji": "🤡",
+      "trigger": "manual",
+      "text": {
+        "en": "Flip after tricking up to 3 players into looking away: steal 1 random card from each of them. (Online: you pick who was tricked.)",
+        "zh": "骗最多 3 名玩家转头后翻开：从每人手里随机偷 1 张牌。（线上由你指定被骗的人。）"
+      },
+      "effect": {
+        "op": "steal",
+        "n": 1
+      },
+      "needs": {
+        "targets": {
+          "min": 1,
+          "max": 3
+        }
+      }
+    },
+    {
+      "key": "named_this_way",
+      "kind": "trap",
+      "name": "NAMED THIS WAY",
+      "name_zh": "叫了你的名字",
+      "emoji": "🏷️",
+      "trigger": "manual",
+      "text": {
+        "en": "Flip when someone calls your name: they discard 3 cards. (Online: you pick who called you.)",
+        "zh": "有人叫你名字时翻开：他弃 3 张牌。（线上由你指定是谁。）"
+      },
+      "effect": {
+        "op": "discard",
+        "n": 3
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "not_today",
+      "kind": "counter",
+      "name": "NOT TODAY!",
+      "name_zh": "今天不行！",
+      "emoji": "✋",
+      "trigger": "any",
+      "text": {
+        "en": "Cancel the Action, Counter or Trap card that was just played.",
+        "zh": "取消刚刚打出的行动牌、反击牌或陷阱牌。"
+      },
+      "effect": {
+        "op": "cancel"
+      },
+      "needs": {}
+    },
+    {
+      "key": "put_it_back",
+      "kind": "counter",
+      "name": "PUT IT BACK",
+      "name_zh": "放回去",
+      "emoji": "↩️",
+      "trigger": "any",
+      "text": {
+        "en": "Cancel the card that was just played and return it to its owner's hand.",
+        "zh": "取消刚刚打出的牌，并把它退回给主人。"
+      },
+      "effect": {
+        "op": "cancel_return"
+      },
+      "needs": {}
+    },
+    {
+      "key": "no_one_likes_you",
+      "kind": "counter",
+      "name": "NO ONE LIKES YOU",
+      "name_zh": "没人喜欢你",
+      "emoji": "💔",
+      "trigger": "action",
+      "text": {
+        "en": "Cancel the Action card that was just played and remove it from the game.",
+        "zh": "取消刚刚打出的行动牌，并把它移出游戏。"
+      },
+      "effect": {
+        "op": "cancel_remove"
+      },
+      "needs": {}
+    },
+    {
+      "key": "no",
+      "kind": "counter",
+      "name": "NO!!!",
+      "name_zh": "不！！！",
+      "emoji": "🖐️",
+      "trigger": "action",
+      "text": {
+        "en": "Cancel the Action card that was just played and take it into your hand.",
+        "zh": "取消刚刚打出的行动牌，并把它收进自己手里。"
+      },
+      "effect": {
+        "op": "cancel_take"
+      },
+      "needs": {}
+    },
+    {
+      "key": "aw_come_on",
+      "kind": "counter",
+      "name": "AW, COME ON!",
+      "name_zh": "拜托！",
+      "emoji": "😤",
+      "trigger": "action",
+      "text": {
+        "en": "Cancel the Action card that was just played. Its player discards 3 cards.",
+        "zh": "取消刚刚打出的行动牌，出牌的人弃 3 张牌。"
+      },
+      "effect": {
+        "op": "cancel_punish",
+        "n": 3
+      },
+      "needs": {}
+    },
+    {
+      "key": "out_of_muffins",
+      "kind": "counter",
+      "name": "OUT OF MUFFINS",
+      "name_zh": "松饼卖完了",
+      "emoji": "🧁",
+      "trigger": "specific:muffin_time",
+      "text": {
+        "en": "Cancel MUFFIN TIME and draw 5 cards.",
+        "zh": "取消「吸爆松饼」的效果，并抽 5 张牌。"
+      },
+      "effect": {
+        "op": "cancel_draw",
+        "n": 5
+      },
+      "needs": {}
+    },
+    {
+      "key": "bomb_squad",
+      "kind": "counter",
+      "name": "BOMB SQUAD",
+      "name_zh": "拆弹小组",
+      "emoji": "🧨",
+      "trigger": "specific:mine_turtle",
+      "text": {
+        "en": "Cancel MINE TURTLE and draw 3 cards.",
+        "zh": "取消「乌龟地雷」的效果，并抽 3 张牌。"
+      },
+      "effect": {
+        "op": "cancel_draw",
+        "n": 3
+      },
+      "needs": {}
+    },
+    {
+      "key": "shoot_it_down",
+      "kind": "counter",
+      "name": "SHOOT IT DOWN",
+      "name_zh": "打下来",
+      "emoji": "🎯",
+      "trigger": "specific:magical_pony",
+      "text": {
+        "en": "Cancel MAGICAL PONY and draw 4 cards.",
+        "zh": "取消「魔法小马」的效果，并抽 4 张牌。"
+      },
+      "effect": {
+        "op": "cancel_draw",
+        "n": 4
+      },
+      "needs": {}
+    },
+    {
+      "key": "i_cant_read",
+      "kind": "counter",
+      "name": "I CAN'T READ",
+      "name_zh": "我不识字",
+      "emoji": "📖",
+      "trigger": "affects_me",
+      "text": {
+        "en": "You are not affected by the Action or Trap card that was just played.",
+        "zh": "你不受刚刚打出的行动牌或陷阱牌影响。"
+      },
+      "effect": {
+        "op": "protect"
+      },
+      "needs": {}
+    },
+    {
+      "key": "stegosaurus",
+      "kind": "counter",
+      "name": "STEGOSAURUS",
+      "name_zh": "剑龙挡刀",
+      "emoji": "🦕",
+      "trigger": "affects_me",
+      "text": {
+        "en": "Choose another player. They receive the effect instead of you.",
+        "zh": "选另一名玩家，由他代替你承受效果。"
+      },
+      "effect": {
+        "op": "redirect"
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "we_failed",
+      "kind": "counter",
+      "name": "WE FAILED",
+      "name_zh": "我们完了",
+      "emoji": "🤦",
+      "trigger": "action_trap",
+      "text": {
+        "en": "Choose another player. They also receive the effect that was just played.",
+        "zh": "选另一名玩家，让他也承受刚刚打出的效果。"
+      },
+      "effect": {
+        "op": "share"
+      },
+      "needs": {
+        "target": "other"
+      }
+    },
+    {
+      "key": "beep_beep_im_a_sheep",
+      "kind": "counter",
+      "name": "BEEP BEEP I'M A SHEEP",
+      "name_zh": "咩咩我是羊",
+      "emoji": "🐑",
+      "trigger": "action",
+      "text": {
+        "en": "Every player receives the effect of the Action card that was just played.",
+        "zh": "每名玩家都承受刚刚打出的行动牌的效果。"
+      },
+      "effect": {
+        "op": "mirror_all"
+      },
+      "needs": {}
+    },
+    {
+      "key": "my_favourite",
+      "kind": "counter",
+      "name": "MY FAVOURITE",
+      "name_zh": "我的最爱",
+      "emoji": "💖",
+      "trigger": "affects_me",
+      "text": {
+        "en": "Double the effect applied to you.",
+        "zh": "你承受的效果翻倍。"
+      },
+      "effect": {
+        "op": "double"
+      },
+      "needs": {}
+    },
+    {
+      "key": "no_u",
+      "kind": "counter",
+      "name": "NO U",
+      "name_zh": "反弹",
+      "emoji": "🔄",
+      "trigger": "steal_from_me",
+      "text": {
+        "en": "When someone tries to steal from you, cancel it and steal that many cards from them.",
+        "zh": "有人想偷你的牌时，取消效果，并反过来偷他同样张数的牌。"
+      },
+      "effect": {
+        "op": "reverse_steal"
+      },
+      "needs": {}
+    },
+    {
+      "key": "nope",
+      "kind": "counter",
+      "name": "NOPE!",
+      "name_zh": "不行！",
+      "emoji": "🚫",
+      "trigger": "steal_from_me",
+      "text": {
+        "en": "When someone tries to take cards from your hand, cancel that effect.",
+        "zh": "有人想从你手里拿牌时，取消这次效果。"
+      },
+      "effect": {
+        "op": "cancel"
+      },
+      "needs": {}
+    },
+    {
+      "key": "oh_okay",
+      "kind": "counter",
+      "name": "OH… OKAY?",
+      "name_zh": "哦……好吧？",
+      "emoji": "😅",
+      "trigger": "discard_me",
+      "text": {
+        "en": "When someone makes you discard, cancel it and draw that many cards instead.",
+        "zh": "有人要你弃牌时，取消效果并改为抽同样张数的牌。"
+      },
+      "effect": {
+        "op": "cancel_draw_same"
+      },
+      "needs": {}
+    },
+    {
+      "key": "catch_the_knife",
+      "kind": "counter",
+      "name": "CATCH THE KNIFE",
+      "name_zh": "接住飞刀",
+      "emoji": "🔪",
+      "trigger": "counter",
+      "text": {
+        "en": "Cancel the Counter card that was just played.",
+        "zh": "取消刚刚打出的反击牌。"
+      },
+      "effect": {
+        "op": "cancel"
+      },
+      "needs": {}
+    },
+    {
+      "key": "evil_butterfly",
+      "kind": "counter",
+      "name": "EVIL BUTTERFLY",
+      "name_zh": "邪恶蝴蝶",
+      "emoji": "🦋",
+      "trigger": "counter",
+      "text": {
+        "en": "Cancel the Counter card that was just played and return it to its owner's hand.",
+        "zh": "取消刚刚打出的反击牌，并把它退回给主人。"
+      },
+      "effect": {
+        "op": "cancel_return"
+      },
+      "needs": {}
+    },
+    {
+      "key": "dead_to_me",
+      "kind": "counter",
+      "name": "DEAD TO ME",
+      "name_zh": "恩断义绝",
+      "emoji": "👋",
+      "trigger": "action_trap",
+      "text": {
+        "en": "Cancel the Action or Trap card that was just played. Its player takes the next turn.",
+        "zh": "取消刚刚打出的行动牌或陷阱牌，出牌的人获得下一个回合。"
+      },
+      "effect": {
+        "op": "cancel_give_turn"
+      },
+      "needs": {}
+    },
+    {
+      "key": "tree_powers",
+      "kind": "counter",
+      "name": "TREE POWERS",
+      "name_zh": "树木之力",
+      "emoji": "🌳",
+      "trigger": "steal_from_me",
+      "text": {
+        "en": "When someone tries to steal from you, cancel it, but you skip your next turn.",
+        "zh": "有人想偷你的牌时取消效果，但你跳过自己的下一个回合。"
+      },
+      "effect": {
+        "op": "cancel_skip"
+      },
+      "needs": {}
+    }
+  ]
+}

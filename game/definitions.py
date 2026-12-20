@@ -68,6 +68,19 @@ register_game(GameDefinition(
     module=HarmoniesGame, serialize=HarmoniesGame.serialize, deserialize=HarmoniesGame.deserialize,
 ))
 
+from game.pergola import (
+    ACTION_SCHEMA as PERGOLA_ACTION_SCHEMA,
+    CONFIG_SCHEMA as PERGOLA_CONFIG_SCHEMA,
+    PergolaGame,
+)
+
+register_game(GameDefinition(
+    game_id=PergolaGame.game_id, name="Pergola", name_zh="闲庭花语",
+    min_players=PergolaGame.min_players, max_players=PergolaGame.max_players, turn_mode="turn",
+    action_schema=PERGOLA_ACTION_SCHEMA, config_schema=PERGOLA_CONFIG_SCHEMA,
+    module=PergolaGame, serialize=PergolaGame.serialize, deserialize=PergolaGame.deserialize,
+))
+
 register_game(GameDefinition(
     game_id=SeaSaltPaperGame.game_id, name="Sea Salt & Paper", name_zh="海盐折纸",
     min_players=SeaSaltPaperGame.min_players, max_players=SeaSaltPaperGame.max_players, turn_mode="turn",
@@ -7197,10 +7210,62 @@ register_game(GameDefinition(
 ))
 
 from game.onitama import OnitamaGame, ACTION_SCHEMA as ONITAMA_ACTION_SCHEMA, CONFIG_SCHEMA as ONITAMA_CONFIG_SCHEMA
+from game.pack_stack import PackStackGame, ACTION_SCHEMA as PACK_STACK_ACTION_SCHEMA, CONFIG_SCHEMA as PACK_STACK_CONFIG_SCHEMA
 
 register_game(GameDefinition(
     game_id=OnitamaGame.game_id, name="Onitama", name_zh="形意棋",
     min_players=OnitamaGame.min_players, max_players=OnitamaGame.max_players, turn_mode="turn",
     action_schema=ONITAMA_ACTION_SCHEMA, config_schema=ONITAMA_CONFIG_SCHEMA,
     module=OnitamaGame, serialize=OnitamaGame.serialize, deserialize=OnitamaGame.deserialize,
+))
+
+register_game(GameDefinition(
+    game_id=PackStackGame.game_id, name="Pack & Stack", name_zh="搬家达人",
+    min_players=PackStackGame.min_players, max_players=PackStackGame.max_players, turn_mode="turn",
+    action_schema=PACK_STACK_ACTION_SCHEMA, config_schema=PACK_STACK_CONFIG_SCHEMA,
+    module=PackStackGame, serialize=PackStackGame.serialize, deserialize=PackStackGame.deserialize,
+))
+
+from game.r_eco import REcoGame, ACTION_SCHEMA as R_ECO_ACTION_SCHEMA, CONFIG_SCHEMA as R_ECO_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=REcoGame.game_id, name="R-Eco", name_zh="废物利用",
+    min_players=REcoGame.min_players, max_players=REcoGame.max_players, turn_mode="turn",
+    action_schema=R_ECO_ACTION_SCHEMA, config_schema=R_ECO_CONFIG_SCHEMA,
+    module=REcoGame, serialize=REcoGame.serialize, deserialize=REcoGame.deserialize,
+))
+
+from game.duanzhang_quyi import (
+    DuanzhangQuyiGame,
+    ACTION_SCHEMA as DUANZHANG_QUYI_ACTION_SCHEMA,
+    CONFIG_SCHEMA as DUANZHANG_QUYI_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=DuanzhangQuyiGame.game_id, name="Out of Context", name_zh="断章取义",
+    min_players=DuanzhangQuyiGame.min_players, max_players=DuanzhangQuyiGame.max_players, turn_mode="simultaneous",
+    action_schema=DUANZHANG_QUYI_ACTION_SCHEMA, config_schema=DUANZHANG_QUYI_CONFIG_SCHEMA,
+    module=DuanzhangQuyiGame, serialize=DuanzhangQuyiGame.serialize, deserialize=DuanzhangQuyiGame.deserialize,
+))
+
+from game.cat_sunday import CatSundayGame, ACTION_SCHEMA as CAT_SUNDAY_ACTION_SCHEMA, CONFIG_SCHEMA as CAT_SUNDAY_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=CatSundayGame.game_id, name="Cat's Sunday", name_zh="喵星人的星期天",
+    min_players=CatSundayGame.min_players, max_players=CatSundayGame.max_players, turn_mode="simultaneous",
+    action_schema=CAT_SUNDAY_ACTION_SCHEMA, config_schema=CAT_SUNDAY_CONFIG_SCHEMA,
+    module=CatSundayGame, serialize=CatSundayGame.serialize, deserialize=CatSundayGame.deserialize,
+))
+
+from game.muffin_time import (
+    MuffinTimeGame,
+    ACTION_SCHEMA as MUFFIN_TIME_ACTION_SCHEMA,
+    CONFIG_SCHEMA as MUFFIN_TIME_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=MuffinTimeGame.game_id, name="Muffin Time", name_zh="吸爆松饼",
+    min_players=MuffinTimeGame.min_players, max_players=MuffinTimeGame.max_players, turn_mode="turn",
+    action_schema=MUFFIN_TIME_ACTION_SCHEMA, config_schema=MUFFIN_TIME_CONFIG_SCHEMA,
+    module=MuffinTimeGame, serialize=MuffinTimeGame.serialize, deserialize=MuffinTimeGame.deserialize,
 ))

@@ -1640,6 +1640,8 @@ const GAME_WEIGHT = {
   faraway: 1.95,
   kingdomino: 1.24,
   harmonies: 2.01,
+  // BGG boardgame/424573 (Pergola), averageweight 2.00 over 66 votes (fetched 2026-12-19).
+  pergola: 2.00,
   // BGG boardgame/295947 (Cascadia), averageweight 1.8446 over 1679 votes.
   cascadia: 1.84,
   castle_combo: 1.74,
@@ -1670,6 +1672,7 @@ const GAME_WEIGHT = {
   chromino: 1.24,
   skull_king: 1.73,
   exploding_kittens: 1.08,
+  muffin_time: 1.03, // BGG boardgame/286735 (Muffin Time, Big Potato Games / TomSka).
   gloomhaven: 3.92,
   night_of_the_ninja: 1.84,
   the_mind: 1.07,
@@ -1789,6 +1792,7 @@ const GAME_WEIGHT = {
   deception: 1.59,
   mind_the_lines: 1.10,
   no_thanks: 1.13,
+  r_eco: 1.48,
   bohnanza: 1.67,
   power_grid: 3.25,
   // BGG averageweight for Pandemic (2013, 2nd edition).
@@ -1839,6 +1843,8 @@ const GAME_WEIGHT = {
   seti: 3.85,
   // BGG boardgame/160477 (Onitama, Shimpei Sato / Arcane Wonders 2014), averageweight 1.6615（2026-12-17 经 api.geekdo.com dynamicinfo 读取）。
   onitama: 1.66,
+  // BGG boardgame/289916 (T-Rex's Holiday, the same design as 喵星人的星期天), averageweight 2.2 over 5 votes（2026-12-19 经 api.geekdo.com dynamicinfo 读取）。
+  cat_sunday: 2.20,
 };
 
 function getGameWeight(gameId) {
@@ -2973,7 +2979,7 @@ function updateReopenButton() {
   }
   const showButton =
     currentRoomState && (currentRoomState.status === "in_game" || currentRoomState.status === "game_over")
-    && (!["sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "dead_mans_draw", "cascadia"].includes(currentRoomState.game_type)
+    && (!["sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "dead_mans_draw", "cascadia", "pergola", "muffin_time"].includes(currentRoomState.game_type)
       || currentRoomState.status === "game_over");
   reopenBtn.classList.toggle("hidden", !showButton);
   reopenBtn.setAttribute("aria-hidden", (!showButton).toString());

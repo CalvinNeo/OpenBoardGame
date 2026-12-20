@@ -1,0 +1,95 @@
+<template data-game-target="duanzhangQuyiHeaderActions" data-game-mode="contents">
+  <button id="duanzhangQuyiHintBtn" type="button" aria-label="Hint" title="Hint" data-duanzhang-quyi-explain="hint">💡</button>
+  <button id="duanzhangQuyiHelpBtn" type="button">Help</button>
+  <button id="duanzhangQuyiExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="duanzhangQuyiConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Duanzhang Quyi · 断章取义</div>
+  <div class="row" id="duanzhangQuyiLengthRow">
+    <label for="duanzhangQuyiLengthSelect">Game length</label>
+    <select id="duanzhangQuyiLengthSelect">
+      <option value="1" selected>Standard · each player draws twice</option>
+      <option value="2">Long · each player draws four times</option>
+    </select>
+  </div>
+  <div class="row" id="duanzhangQuyiTimerRow">
+    <label for="duanzhangQuyiTimerSelect">Drawing timer</label>
+    <select id="duanzhangQuyiTimerSelect">
+      <option value="0" selected>No limit</option>
+      <option value="60">60 s</option>
+      <option value="90">90 s</option>
+      <option value="120">120 s</option>
+    </select>
+  </div>
+</template>
+<template data-game-target="duanzhangQuyiPanel" data-game-mode="contents">
+  <div id="duanzhangQuyiLobby" class="dzq-lobby">Ready up in Room Control to begin.</div>
+
+  <div id="duanzhangQuyiTable" class="dzq-table hidden">
+    <div class="dzq-status" aria-live="polite">
+      <span class="dzq-chip" data-duanzhang-quyi-explain="phase">Stage <strong id="duanzhangQuyiPhase">-</strong></span>
+      <span class="dzq-chip" data-duanzhang-quyi-explain="round">Round <strong id="duanzhangQuyiRound">-</strong>/<span id="duanzhangQuyiTotalRounds">-</span></span>
+      <span class="dzq-chip hidden" id="duanzhangQuyiGuessChip" data-duanzhang-quyi-explain="guess_round">Try <strong id="duanzhangQuyiGuessRound">-</strong>/3</span>
+      <span class="dzq-chip hidden" id="duanzhangQuyiTimerChip" data-duanzhang-quyi-explain="timer">Time <strong id="duanzhangQuyiTimer">-</strong></span>
+    </div>
+
+    <div class="dzq-players" id="duanzhangQuyiPlayers" data-duanzhang-quyi-explain="players"></div>
+
+    <div class="dzq-banner" id="duanzhangQuyiBanner" data-duanzhang-quyi-explain="banner"></div>
+
+    <div class="dzq-main" id="duanzhangQuyiMain">
+      <div class="dzq-left" id="duanzhangQuyiLeft">
+        <div class="dzq-boards" id="duanzhangQuyiBoards" data-duanzhang-quyi-explain="boards"></div>
+        <div class="dzq-hints" id="duanzhangQuyiHints" data-duanzhang-quyi-explain="hints"></div>
+
+        <div class="dzq-studio hidden" id="duanzhangQuyiStudio" data-duanzhang-quyi-explain="studio">
+          <div class="dzq-studio-head">
+            <div class="dzq-prompt">
+              <span class="dzq-caption">Draw this character</span>
+              <strong class="dzq-prompt-char" id="duanzhangQuyiPromptChar">-</strong>
+              <span class="dzq-prompt-word" id="duanzhangQuyiPromptWord"></span>
+            </div>
+            <div class="dzq-slot-tabs hidden" id="duanzhangQuyiSlotTabs" data-duanzhang-quyi-explain="slot_tabs"></div>
+          </div>
+          <div class="dzq-canvas-wrap" id="duanzhangQuyiCanvasWrap">
+            <canvas id="duanzhangQuyiCanvas0" class="dzq-canvas" width="640" height="400" aria-label="Drawing canvas" data-duanzhang-quyi-explain="canvas"></canvas>
+            <canvas id="duanzhangQuyiCanvas1" class="dzq-canvas hidden" width="640" height="400" aria-label="Drawing canvas" data-duanzhang-quyi-explain="canvas"></canvas>
+            <div class="dzq-clear-confirm hidden" id="duanzhangQuyiClearConfirm" role="dialog" aria-modal="true" aria-labelledby="duanzhangQuyiClearTitle">
+              <div class="dzq-clear-card">
+                <strong id="duanzhangQuyiClearTitle">Clear this drawing?</strong>
+                <div class="dzq-clear-actions">
+                  <button type="button" id="duanzhangQuyiClearCancelBtn">Cancel</button>
+                  <button type="button" id="duanzhangQuyiClearConfirmBtn">Clear</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="dzq-tools">
+            <div class="dzq-tool-group" id="duanzhangQuyiColors" role="group" aria-label="Pen colour" data-duanzhang-quyi-explain="colors"></div>
+            <div class="dzq-tool-group" id="duanzhangQuyiBrushes" role="group" aria-label="Brush size" data-duanzhang-quyi-explain="brush"></div>
+            <div class="dzq-tool-group">
+              <button type="button" id="duanzhangQuyiEraserBtn" aria-pressed="false" data-duanzhang-quyi-explain="eraser">Eraser</button>
+              <button type="button" id="duanzhangQuyiClearBtn" data-duanzhang-quyi-explain="clear">Clear</button>
+            </div>
+          </div>
+          <button type="button" class="dzq-primary" id="duanzhangQuyiSubmitDrawBtn" data-duanzhang-quyi-explain="submit_drawing">Submit Drawing</button>
+        </div>
+
+        <div class="dzq-result hidden" id="duanzhangQuyiResult" data-duanzhang-quyi-explain="result"></div>
+      </div>
+
+      <div class="dzq-right" id="duanzhangQuyiRight">
+        <div class="dzq-grid" id="duanzhangQuyiGrid" data-duanzhang-quyi-explain="grid"></div>
+        <div class="dzq-actions" id="duanzhangQuyiActions"></div>
+        <details class="dzq-log hidden" id="duanzhangQuyiLog" data-duanzhang-quyi-explain="guess_log">
+          <summary>Guesses <span id="duanzhangQuyiLogCount"></span></summary>
+          <div id="duanzhangQuyiLogBody"></div>
+        </details>
+      </div>
+    </div>
+
+    <div class="dzq-final hidden" id="duanzhangQuyiFinal" data-duanzhang-quyi-explain="final"></div>
+  </div>
+
+  <div id="duanzhangQuyiTooltip" class="dzq-tooltip hidden" role="tooltip"></div>
+</template>

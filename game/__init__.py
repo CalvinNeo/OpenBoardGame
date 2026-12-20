@@ -73,6 +73,7 @@ from game.davinci_code import DaVinciCodeGame
 from game.decrypto import DecryptoGame
 from game.dumb_questions import DumbQuestionsGame
 from game.draw_guess import DrawGuessGame
+from game.duanzhang_quyi import DuanzhangQuyiGame
 from game.emerald_skulls import EmeraldSkullsGame
 from game.fang_niao import FangNiaoGame
 from game.fake_artist import FakeArtistGame
@@ -116,6 +117,7 @@ from game.project_l import ProjectLGame
 from game.ra import RaGame
 from game.rebel_princess import RebelPrincessGame
 from game.scout import ScoutGame
+from game.pack_stack import PackStackGame
 from game.registry import GameDefinition, get_game, list_games
 from game.town77 import Town77Game
 from game.six_nimmt import SixNimmtGame
@@ -165,6 +167,10 @@ from game.bluff_in_zoo import BluffInZooGame
 from game.new_york_zoo import NewYorkZooGame
 from game.seti import SetiGame
 from game.onitama import OnitamaGame
+from game.r_eco import REcoGame
+from game.cat_sunday import CatSundayGame
+from game.muffin_time import MuffinTimeGame
+from game.pergola import PergolaGame
 from game import definitions as _definitions
 
 __all__ = [
@@ -227,6 +233,7 @@ __all__ = [
     "CitadelsGame",
     "CriminalDanceGame",
     "DrawGuessGame",
+    "DuanzhangQuyiGame",
     "DaVinciCodeGame",
     "FangNiaoGame",
     "FakeArtistGame",
@@ -334,6 +341,11 @@ __all__ = [
     "NewYorkZooGame",
     "SetiGame",
     "OnitamaGame",
+    "REcoGame",
+    "PackStackGame",
+    "CatSundayGame",
+    "MuffinTimeGame",
+    "PergolaGame",
     "get_game",
     "list_games",
 ]

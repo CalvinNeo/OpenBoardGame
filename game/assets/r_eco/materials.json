@@ -1,0 +1,106 @@
+{
+  "edition": "AMIGO edition (R-Öko), 88 recycling cards, as documented by the licensed Yucata implementation; reward orders and the clean-collector bonus follow that page and its Chinese rules translation",
+  "sources": [
+    "https://www.yucata.de/en/Rules/REco2",
+    "https://www.ultraboardgames.com/r-eco/game-rules.php",
+    "http://news.173zy.com/20101228/content-3640.html"
+  ],
+  "materials": [
+    {
+      "id": "cans",
+      "name_en": "Cans",
+      "name_zh": "金属罐",
+      "emoji": "🥫",
+      "color": "#2563c9",
+      "tint": "#e4eefc",
+      "singles": 19,
+      "doubles": 3
+    },
+    {
+      "id": "glass",
+      "name_en": "Glass",
+      "name_zh": "玻璃瓶",
+      "emoji": "🍾",
+      "color": "#2f8f4e",
+      "tint": "#e3f4e8",
+      "singles": 19,
+      "doubles": 3
+    },
+    {
+      "id": "plastic",
+      "name_en": "Plastic",
+      "name_zh": "塑料",
+      "emoji": "🧴",
+      "color": "#d9482b",
+      "tint": "#fde9e3",
+      "singles": 19,
+      "doubles": 3
+    },
+    {
+      "id": "paper",
+      "name_en": "Paper",
+      "name_zh": "纸类",
+      "emoji": "📄",
+      "color": "#b9900f",
+      "tint": "#fbf3d0",
+      "singles": 19,
+      "doubles": 3
+    }
+  ],
+  "reward_orders": {
+    "2": [
+      0,
+      1,
+      2,
+      -2,
+      4,
+      5
+    ],
+    "3": [
+      0,
+      1,
+      2,
+      3,
+      -2,
+      4,
+      5
+    ],
+    "4": [
+      0,
+      1,
+      2,
+      3,
+      -2,
+      4,
+      5
+    ],
+    "5": [
+      0,
+      1,
+      2,
+      3,
+      3,
+      -2,
+      4,
+      5
+    ]
+  },
+  "hand_limit": 5,
+  "initial_hand": 3,
+  "recycle_threshold": 4,
+  "initial_dump": 1,
+  "clean_bonus": {
+    "2": {
+      "flat": 4
+    },
+    "3": {
+      "per_dirty": 2
+    },
+    "4": {
+      "per_dirty": 1
+    },
+    "5": {
+      "per_dirty": 1
+    }
+  }
+}

@@ -147,4 +147,9 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "new_york_zoo",
     "seti",
     "onitama",
+    "r_eco",
+    "pack_stack",
+    "cat_sunday",
+    "muffin_time",
+    "pergola",
 })

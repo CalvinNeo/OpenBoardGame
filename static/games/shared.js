@@ -38,6 +38,9 @@ function emitRoomStart() {
   if (currentGameType === "cascadia" && typeof window.getCascadiaConfig === "function") {
     payload.config = window.getCascadiaConfig();
   }
+  if (currentGameType === "pergola" && typeof window.getPergolaConfig === "function") {
+    payload.config = window.getPergolaConfig();
+  }
   if (currentGameType === "ark_nova" && typeof getArkNovaConfig === "function") {
     payload.config = getArkNovaConfig();
   }

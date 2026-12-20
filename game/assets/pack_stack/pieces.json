@@ -1,0 +1,72 @@
+{
+  "note": "White and purple dice match the printed set (rpg.net review). Grey, orange and turquoise dice are reconstructed so their maximum face never lets six players exceed the printed supply (24 / 18 / 12 pieces).",
+  "starting_points": 75,
+  "round_bonus": 10,
+  "sizes": [
+    {
+      "size": 1,
+      "color": "white",
+      "supply": 30,
+      "faces": [
+        1,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "size": 2,
+      "color": "grey",
+      "supply": 24,
+      "faces": [
+        1,
+        2,
+        2,
+        3,
+        3,
+        4
+      ]
+    },
+    {
+      "size": 3,
+      "color": "orange",
+      "supply": 18,
+      "faces": [
+        0,
+        1,
+        2,
+        2,
+        3,
+        3
+      ]
+    },
+    {
+      "size": 4,
+      "color": "turquoise",
+      "supply": 12,
+      "faces": [
+        0,
+        1,
+        1,
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "size": 5,
+      "color": "purple",
+      "supply": 12,
+      "faces": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ]
+    }
+  ]
+}

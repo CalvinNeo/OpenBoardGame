@@ -20,6 +20,7 @@ GAME_URLS = {
     "top_ten": "https://boardgamegeek.com/boardgame/300905/top-ten",
     "gambler_gamble": "https://boardgamegeek.com/boardgame/436522/gambler-gamble",
     "hanamikoji": "https://boardgamegeek.com/boardgame/158600/hanamikoji",
+    "r_eco": "https://boardgamegeek.com/boardgame/15290/r-eco",
     "camel_up": "https://boardgamegeek.com/boardgame/260605/camel-up-second-edition",
     "seti": "https://boardgamegeek.com/boardgame/418059/seti-search-for-extraterrestrial-intelligence",
     "evergreen": "https://boardgamegeek.com/boardgame/363307/evergreen",
@@ -136,6 +137,11 @@ GAME_URLS = {
     # Balatro is a video game; BGG files it under /videogame/ but still exposes avgweight.
     "balatro": "https://boardgamegeek.com/videogame/412996/balatro",
     # word_decode is intentionally omitted: no BGG entry found as of 2026-12-16.
+    # cat_sunday (喵星人的星期天) has no BGG entry of its own; T-Rex's Holiday is the
+    # same design by the same studio under a dinosaur theme.
+    "cat_sunday": "https://boardgamegeek.com/boardgame/289916/tyrannosauruss-holiday",
+    "muffin_time": "https://boardgamegeek.com/boardgame/286735/muffin-time",
+    "pergola": "https://boardgamegeek.com/boardgame/424573/pergola",
 }
 
 BGG_DYNAMIC_INFO_URL = "https://api.geekdo.com/api/dynamicinfo?objecttype=thing&objectid={object_id}"

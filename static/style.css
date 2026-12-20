@@ -3826,6 +3826,8 @@ button.splendor-card {
   border-color: #c4b5fd;
 }
 
+@media all, obg-game-splendor-1 {}
+
 @media all, obg-game-splendor_pokemon-1 {}
 
 

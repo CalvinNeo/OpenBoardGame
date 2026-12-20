@@ -357,12 +357,20 @@ function renderGameState(data) {
     if (typeof window.renderOnitamaGameState === "function") window.renderOnitamaGameState(data);
     return;
   }
+  if (gameType === "r_eco") {
+    if (typeof window.renderREcoGameState === "function") window.renderREcoGameState(data);
+    return;
+  }
   if (gameType === "evergreen") {
     if (typeof window.renderEvergreenGameState === "function") window.renderEvergreenGameState(data);
     return;
   }
   if (gameType === "turn_the_tide") {
     if (typeof window.renderTurnTheTideGameState === "function") window.renderTurnTheTideGameState(data);
+    return;
+  }
+  if (gameType === "cat_sunday") {
+    if (typeof window.renderCatSundayGameState === "function") window.renderCatSundayGameState(data);
     return;
   }
   if (gameType === "sky_team") {
@@ -379,6 +387,10 @@ function renderGameState(data) {
   }
   if (gameType === "harmonies") {
     if (typeof window.renderHarmoniesGameState === "function") window.renderHarmoniesGameState(data);
+    return;
+  }
+  if (gameType === "pergola") {
+    if (typeof window.renderPergolaGameState === "function") window.renderPergolaGameState(data);
     return;
   }
   if (gameType === "cascadia") {
@@ -451,6 +463,10 @@ function renderGameState(data) {
   }
   if (gameType === "exploding_kittens") {
     if (typeof renderExplodingKittensGameState === "function") renderExplodingKittensGameState(data);
+    return;
+  }
+  if (gameType === "muffin_time") {
+    if (typeof renderMuffinTimeGameState === "function") renderMuffinTimeGameState(data);
     return;
   }
   if (gameType === "gloomhaven") {

@@ -1,0 +1,124 @@
+{
+  "dice_count": 3,
+  "zones": [
+    "pink",
+    "green",
+    "yellow",
+    "blue"
+  ],
+  "signs": {
+    "1": [
+      "pink"
+    ],
+    "2": [
+      "pink"
+    ],
+    "3": [
+      "green"
+    ],
+    "4": [
+      "green"
+    ],
+    "5": [
+      "yellow",
+      "blue"
+    ],
+    "6": [
+      "yellow",
+      "blue"
+    ]
+  },
+  "zone_names": {
+    "pink": {
+      "zh": "叠叠区",
+      "en": "Cat tree",
+      "emoji": "🌸"
+    },
+    "green": {
+      "zh": "车车区",
+      "en": "Cars",
+      "emoji": "🚂"
+    },
+    "yellow": {
+      "zh": "罐罐区",
+      "en": "Cans",
+      "emoji": "🥫"
+    },
+    "blue": {
+      "zh": "鲤鱼旗",
+      "en": "Flags",
+      "emoji": "🎏"
+    }
+  },
+  "pink": [
+    {
+      "id": "stack",
+      "name_zh": "叠叠屋",
+      "name_en": "Stack house",
+      "cells": 3,
+      "bonus_type": "add",
+      "bonus": 0,
+      "reward": null
+    },
+    {
+      "id": "ladder",
+      "name_zh": "爬梯",
+      "name_en": "Ladder",
+      "cells": 4,
+      "bonus_type": "add",
+      "bonus": 2,
+      "reward": null
+    },
+    {
+      "id": "house",
+      "name_zh": "猫屋",
+      "name_en": "Cat house",
+      "cells": 4,
+      "bonus_type": "add",
+      "bonus": 0,
+      "reward": "treat"
+    },
+    {
+      "id": "frame",
+      "name_zh": "猫爬架",
+      "name_en": "Cat tree",
+      "cells": 5,
+      "bonus_type": "multiply",
+      "bonus": 2,
+      "reward": null
+    }
+  ],
+  "green": {
+    "cars": 3,
+    "cells": 6,
+    "scores": [
+      0,
+      1,
+      3,
+      6,
+      10,
+      15
+    ]
+  },
+  "yellow": {
+    "groups": 3,
+    "cells": 4,
+    "can_cells": 2,
+    "target_sum": 14,
+    "big_sum": 15,
+    "scores": [
+      5,
+      7,
+      10
+    ],
+    "big_score": 2
+  },
+  "blue": {
+    "flags": 6,
+    "box_positions": [
+      0,
+      2,
+      4
+    ]
+  }
+}

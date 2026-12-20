@@ -1,0 +1,1534 @@
+{
+  "game": {
+    "id": "pergola",
+    "name": "Pergola",
+    "name_zh": "闲庭花语",
+    "publisher": "Rebel Studio (2025)",
+    "bgg": 424573,
+    "rounds": 15,
+    "min_players": 1,
+    "max_players": 4
+  },
+  "notes": "Component counts and board layouts follow the official English rulebook. Tools and leaves marked source=reconstructed could not be read from public photos and were rebuilt to the official totals; see the Pergola design document.",
+  "components": {
+    "holly_yellow": {
+      "kind": "plant",
+      "plant": "hollyhock",
+      "color": "yellow",
+      "zh": "黄蜀葵",
+      "en": "Yellow hollyhock"
+    },
+    "holly_red": {
+      "kind": "plant",
+      "plant": "hollyhock",
+      "color": "red",
+      "zh": "红蜀葵",
+      "en": "Red hollyhock"
+    },
+    "holly_blue": {
+      "kind": "plant",
+      "plant": "hollyhock",
+      "color": "blue",
+      "zh": "蓝蜀葵",
+      "en": "Blue hollyhock"
+    },
+    "mag_single": {
+      "kind": "plant",
+      "plant": "magnolia",
+      "size": "single",
+      "buds": 1,
+      "zh": "木兰（单枝）",
+      "en": "Magnolia (single branch)"
+    },
+    "mag_double": {
+      "kind": "plant",
+      "plant": "magnolia",
+      "size": "double",
+      "buds": 2,
+      "zh": "木兰（双枝）",
+      "en": "Magnolia (double branch)"
+    },
+    "bc_small": {
+      "kind": "plant",
+      "plant": "buttercup",
+      "size": "small",
+      "bee_spots": 1,
+      "zh": "小毛茛（紫）",
+      "en": "Small buttercup (purple)"
+    },
+    "bc_large": {
+      "kind": "plant",
+      "plant": "buttercup",
+      "size": "large",
+      "bee_spots": 2,
+      "zh": "大毛茛（蓝）",
+      "en": "Large buttercup (blue)"
+    },
+    "lav_leaf": {
+      "kind": "plant",
+      "plant": "lavender",
+      "zh": "薰衣草叶",
+      "en": "Lavender leaf"
+    },
+    "lavender_flower": {
+      "kind": "plant",
+      "plant": "lavender_flower",
+      "bee_spots": 3,
+      "zh": "薰衣草花",
+      "en": "Lavender flower"
+    },
+    "lantern_water": {
+      "kind": "lantern",
+      "effect": "water",
+      "zh": "水滴灯笼",
+      "en": "Water lantern"
+    },
+    "lantern_insect": {
+      "kind": "lantern",
+      "effect": "insect",
+      "zh": "昆虫灯笼",
+      "en": "Insect lantern"
+    },
+    "lantern_action": {
+      "kind": "lantern",
+      "effect": "action",
+      "zh": "行动灯笼",
+      "en": "Action lantern"
+    },
+    "lantern_frog": {
+      "kind": "lantern",
+      "effect": "frog",
+      "zh": "青蛙灯笼",
+      "en": "Frog lantern"
+    },
+    "bee": {
+      "kind": "insect",
+      "insect": "bee",
+      "zh": "蜜蜂",
+      "en": "Bee"
+    },
+    "ladybug": {
+      "kind": "insect",
+      "insect": "ladybug",
+      "zh": "瓢虫",
+      "en": "Ladybug"
+    },
+    "butterfly": {
+      "kind": "insect",
+      "insect": "butterfly",
+      "zh": "蝴蝶",
+      "en": "Butterfly"
+    },
+    "dragonfly_small": {
+      "kind": "dragonfly",
+      "size": "small",
+      "zh": "小蜻蜓",
+      "en": "Small dragonfly"
+    },
+    "dragonfly_medium": {
+      "kind": "dragonfly",
+      "size": "medium",
+      "zh": "中蜻蜓",
+      "en": "Medium dragonfly"
+    },
+    "dragonfly_large": {
+      "kind": "dragonfly",
+      "size": "large",
+      "zh": "大蜻蜓",
+      "en": "Large dragonfly"
+    }
+  },
+  "tool_types": [
+    "shovel",
+    "rake",
+    "trowel",
+    "hoe"
+  ],
+  "tool_counts": {
+    "shovel": 15,
+    "rake": 15,
+    "trowel": 15,
+    "hoe": 18
+  },
+  "tool_order": {
+    "1": [
+      "shovel",
+      "hoe"
+    ],
+    "2": [
+      "shovel",
+      "hoe"
+    ],
+    "3": [
+      "shovel",
+      "rake",
+      "hoe"
+    ],
+    "4": [
+      "shovel",
+      "rake",
+      "trowel",
+      "hoe"
+    ]
+  },
+  "actions": [
+    "flutter",
+    "bird",
+    "water",
+    "frog"
+  ],
+  "action_names": {
+    "flutter": {
+      "zh": "昆虫飞舞",
+      "en": "Insect flutter"
+    },
+    "bird": {
+      "zh": "飞鸟",
+      "en": "Bird flight"
+    },
+    "water": {
+      "zh": "水滴",
+      "en": "Water drip"
+    },
+    "frog": {
+      "zh": "青蛙跳",
+      "en": "Frog jump"
+    }
+  },
+  "tool_type_names": {
+    "shovel": {
+      "zh": "铲子",
+      "en": "Shovel"
+    },
+    "rake": {
+      "zh": "耙子",
+      "en": "Rake"
+    },
+    "trowel": {
+      "zh": "小铲",
+      "en": "Trowel"
+    },
+    "hoe": {
+      "zh": "锄头",
+      "en": "Hoe"
+    }
+  },
+  "tools": [
+    {
+      "id": "shovel_01",
+      "type": "shovel",
+      "components": [
+        "mag_double",
+        "bc_large"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "shovel_02",
+      "type": "shovel",
+      "components": [
+        "mag_double",
+        "lantern_insect"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "shovel_03",
+      "type": "shovel",
+      "components": [
+        "mag_single",
+        "bc_small"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "shovel_04",
+      "type": "shovel",
+      "components": [
+        "holly_yellow",
+        "lav_leaf"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "shovel_05",
+      "type": "shovel",
+      "components": [
+        "mag_single",
+        "lav_leaf"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "shovel_06",
+      "type": "shovel",
+      "components": [
+        "holly_blue",
+        "lav_leaf"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "shovel_07",
+      "type": "shovel",
+      "components": [
+        "mag_single",
+        "lantern_water"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "shovel_08",
+      "type": "shovel",
+      "components": [
+        "holly_yellow",
+        "holly_red"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "shovel_09",
+      "type": "shovel",
+      "components": [
+        "lantern_action",
+        "bc_large"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "shovel_10",
+      "type": "shovel",
+      "components": [
+        "mag_double",
+        "mag_single"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "shovel_11",
+      "type": "shovel",
+      "components": [
+        "bc_large",
+        "bc_small"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "shovel_12",
+      "type": "shovel",
+      "components": [
+        "bc_large",
+        "lav_leaf"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "shovel_13",
+      "type": "shovel",
+      "components": [
+        "mag_single",
+        "bee"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "shovel_14",
+      "type": "shovel",
+      "components": [
+        "holly_red",
+        "lantern_insect"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "shovel_15",
+      "type": "shovel",
+      "components": [
+        "lav_leaf",
+        "mag_double"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "rake_01",
+      "type": "rake",
+      "components": [
+        "mag_double",
+        "bee"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "rake_02",
+      "type": "rake",
+      "components": [
+        "holly_red",
+        "bc_large"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "rake_03",
+      "type": "rake",
+      "components": [
+        "mag_double",
+        "lantern_action"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "rake_04",
+      "type": "rake",
+      "components": [
+        "bc_small",
+        "lav_leaf"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "rake_05",
+      "type": "rake",
+      "components": [
+        "mag_single",
+        "lav_leaf"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "rake_06",
+      "type": "rake",
+      "components": [
+        "lantern_insect",
+        "mag_single"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "rake_07",
+      "type": "rake",
+      "components": [
+        "bc_large",
+        "butterfly"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "rake_08",
+      "type": "rake",
+      "components": [
+        "holly_yellow",
+        "lav_leaf"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "rake_09",
+      "type": "rake",
+      "components": [
+        "mag_double",
+        "ladybug"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "rake_10",
+      "type": "rake",
+      "components": [
+        "mag_single",
+        "butterfly"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "rake_11",
+      "type": "rake",
+      "components": [
+        "holly_blue",
+        "lantern_insect"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "rake_12",
+      "type": "rake",
+      "components": [
+        "lantern_frog",
+        "bc_small"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "rake_13",
+      "type": "rake",
+      "components": [
+        "lav_leaf",
+        "holly_red"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "rake_14",
+      "type": "rake",
+      "components": [
+        "mag_double",
+        "bc_small"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "rake_15",
+      "type": "rake",
+      "components": [
+        "mag_single",
+        "holly_yellow"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "trowel_01",
+      "type": "trowel",
+      "components": [
+        "holly_yellow",
+        "bc_large"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "trowel_02",
+      "type": "trowel",
+      "components": [
+        "bc_small",
+        "lav_leaf"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "trowel_03",
+      "type": "trowel",
+      "components": [
+        "bc_large",
+        "lantern_water"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "trowel_04",
+      "type": "trowel",
+      "components": [
+        "mag_double",
+        "holly_blue"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "trowel_05",
+      "type": "trowel",
+      "components": [
+        "lav_leaf",
+        "bee"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "trowel_06",
+      "type": "trowel",
+      "components": [
+        "holly_red",
+        "mag_double"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "trowel_07",
+      "type": "trowel",
+      "components": [
+        "holly_red",
+        "holly_blue"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "trowel_08",
+      "type": "trowel",
+      "components": [
+        "bc_small",
+        "ladybug"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "trowel_09",
+      "type": "trowel",
+      "components": [
+        "holly_red",
+        "bee"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "trowel_10",
+      "type": "trowel",
+      "components": [
+        "holly_blue",
+        "ladybug"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "trowel_11",
+      "type": "trowel",
+      "components": [
+        "lav_leaf",
+        "lantern_water"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "trowel_12",
+      "type": "trowel",
+      "components": [
+        "lantern_frog",
+        "mag_double"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "trowel_13",
+      "type": "trowel",
+      "components": [
+        "mag_double",
+        "holly_yellow"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "trowel_14",
+      "type": "trowel",
+      "components": [
+        "holly_yellow",
+        "bc_small"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "trowel_15",
+      "type": "trowel",
+      "components": [
+        "lav_leaf",
+        "holly_blue"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "hoe_01",
+      "type": "hoe",
+      "components": [
+        "bc_large",
+        "lav_leaf"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "hoe_02",
+      "type": "hoe",
+      "components": [
+        "mag_double",
+        "holly_blue"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "hoe_03",
+      "type": "hoe",
+      "components": [
+        "holly_yellow",
+        "bee"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "hoe_04",
+      "type": "hoe",
+      "components": [
+        "holly_red",
+        "lav_leaf"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "hoe_05",
+      "type": "hoe",
+      "components": [
+        "holly_red",
+        "lantern_action"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "hoe_06",
+      "type": "hoe",
+      "components": [
+        "holly_blue",
+        "lav_leaf"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "hoe_07",
+      "type": "hoe",
+      "components": [
+        "holly_blue",
+        "lantern_water"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "hoe_08",
+      "type": "hoe",
+      "components": [
+        "holly_yellow",
+        "lantern_frog"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "hoe_09",
+      "type": "hoe",
+      "components": [
+        "holly_red",
+        "bc_small"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "hoe_10",
+      "type": "hoe",
+      "components": [
+        "bee",
+        "holly_blue"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "hoe_11",
+      "type": "hoe",
+      "components": [
+        "mag_double",
+        "bc_large"
+      ],
+      "source": "photo"
+    },
+    {
+      "id": "hoe_12",
+      "type": "hoe",
+      "components": [
+        "holly_yellow",
+        "butterfly"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "hoe_13",
+      "type": "hoe",
+      "components": [
+        "mag_single",
+        "lantern_action"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "hoe_14",
+      "type": "hoe",
+      "components": [
+        "lantern_frog",
+        "holly_blue"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "hoe_15",
+      "type": "hoe",
+      "components": [
+        "lav_leaf",
+        "holly_yellow"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "hoe_16",
+      "type": "hoe",
+      "components": [
+        "lav_leaf",
+        "mag_single"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "hoe_17",
+      "type": "hoe",
+      "components": [
+        "lav_leaf",
+        "bc_small"
+      ],
+      "source": "reconstructed"
+    },
+    {
+      "id": "hoe_18",
+      "type": "hoe",
+      "components": [
+        "mag_single",
+        "holly_red"
+      ],
+      "source": "reconstructed"
+    }
+  ],
+  "leaves": [
+    {
+      "id": "leaf_01",
+      "color": "red",
+      "insect": "bee",
+      "flutter": false,
+      "source": "photo"
+    },
+    {
+      "id": "leaf_02",
+      "color": "red",
+      "insect": "bee",
+      "flutter": true,
+      "source": "photo"
+    },
+    {
+      "id": "leaf_03",
+      "color": "red",
+      "insect": "ladybug",
+      "flutter": false,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_04",
+      "color": "red",
+      "insect": "ladybug",
+      "flutter": true,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_05",
+      "color": "red",
+      "insect": "butterfly",
+      "flutter": false,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_06",
+      "color": "red",
+      "insect": "butterfly",
+      "flutter": true,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_07",
+      "color": "orange",
+      "insect": "bee",
+      "flutter": false,
+      "source": "photo"
+    },
+    {
+      "id": "leaf_08",
+      "color": "orange",
+      "insect": "bee",
+      "flutter": true,
+      "source": "photo"
+    },
+    {
+      "id": "leaf_09",
+      "color": "orange",
+      "insect": "ladybug",
+      "flutter": false,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_10",
+      "color": "orange",
+      "insect": "ladybug",
+      "flutter": true,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_11",
+      "color": "orange",
+      "insect": "butterfly",
+      "flutter": false,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_12",
+      "color": "orange",
+      "insect": "butterfly",
+      "flutter": true,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_13",
+      "color": "magenta",
+      "insect": "bee",
+      "flutter": false,
+      "source": "photo"
+    },
+    {
+      "id": "leaf_14",
+      "color": "magenta",
+      "insect": "bee",
+      "flutter": true,
+      "source": "photo"
+    },
+    {
+      "id": "leaf_15",
+      "color": "magenta",
+      "insect": "ladybug",
+      "flutter": false,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_16",
+      "color": "magenta",
+      "insect": "ladybug",
+      "flutter": true,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_17",
+      "color": "magenta",
+      "insect": "butterfly",
+      "flutter": false,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_18",
+      "color": "magenta",
+      "insect": "butterfly",
+      "flutter": true,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_19",
+      "color": "green",
+      "insect": "bee",
+      "flutter": false,
+      "source": "photo"
+    },
+    {
+      "id": "leaf_20",
+      "color": "green",
+      "insect": "bee",
+      "flutter": true,
+      "source": "photo"
+    },
+    {
+      "id": "leaf_21",
+      "color": "green",
+      "insect": "ladybug",
+      "flutter": false,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_22",
+      "color": "green",
+      "insect": "ladybug",
+      "flutter": true,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_23",
+      "color": "green",
+      "insect": "butterfly",
+      "flutter": false,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_24",
+      "color": "green",
+      "insect": "butterfly",
+      "flutter": true,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_25",
+      "color": "yellow",
+      "insect": "bee",
+      "flutter": false,
+      "source": "photo"
+    },
+    {
+      "id": "leaf_26",
+      "color": "yellow",
+      "insect": "bee",
+      "flutter": true,
+      "source": "photo"
+    },
+    {
+      "id": "leaf_27",
+      "color": "yellow",
+      "insect": "ladybug",
+      "flutter": false,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_28",
+      "color": "yellow",
+      "insect": "ladybug",
+      "flutter": true,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_29",
+      "color": "yellow",
+      "insect": "butterfly",
+      "flutter": false,
+      "source": "reconstructed"
+    },
+    {
+      "id": "leaf_30",
+      "color": "yellow",
+      "insect": "butterfly",
+      "flutter": true,
+      "source": "reconstructed"
+    }
+  ],
+  "leaf_colors": [
+    "red",
+    "orange",
+    "magenta",
+    "green",
+    "yellow"
+  ],
+  "pond": {
+    "requirement_min": 4,
+    "lilies": [
+      {
+        "id": "d_tl",
+        "kind": "dragonfly",
+        "requirement": "lavender",
+        "x": 24,
+        "y": 17,
+        "neighbors": [
+          "i_ladybug",
+          "i_bee"
+        ]
+      },
+      {
+        "id": "d_c",
+        "kind": "dragonfly",
+        "requirement": "hollyhock",
+        "x": 48,
+        "y": 39,
+        "neighbors": [
+          "i_ladybug",
+          "i_bee",
+          "i_butterfly"
+        ]
+      },
+      {
+        "id": "d_tr",
+        "kind": "dragonfly",
+        "requirement": "buttercup",
+        "x": 79,
+        "y": 29,
+        "neighbors": [
+          "i_ladybug",
+          "i_butterfly"
+        ]
+      },
+      {
+        "id": "d_bl",
+        "kind": "dragonfly",
+        "requirement": "magnolia",
+        "x": 40,
+        "y": 63,
+        "neighbors": [
+          "i_bee",
+          "i_butterfly"
+        ]
+      },
+      {
+        "id": "i_ladybug",
+        "kind": "insect",
+        "insect": "ladybug",
+        "x": 52,
+        "y": 21,
+        "neighbors": [
+          "d_tl",
+          "d_c",
+          "d_tr"
+        ]
+      },
+      {
+        "id": "i_bee",
+        "kind": "insect",
+        "insect": "bee",
+        "x": 25,
+        "y": 46,
+        "neighbors": [
+          "d_tl",
+          "d_c",
+          "i_butterfly",
+          "d_bl"
+        ]
+      },
+      {
+        "id": "i_butterfly",
+        "kind": "insect",
+        "insect": "butterfly",
+        "x": 62,
+        "y": 51,
+        "neighbors": [
+          "d_tr",
+          "d_c",
+          "i_bee",
+          "d_bl"
+        ]
+      }
+    ],
+    "dragonflies": {
+      "1": {
+        "d_tl": [
+          "medium"
+        ],
+        "d_c": [
+          "large"
+        ],
+        "d_tr": [
+          "medium"
+        ],
+        "d_bl": [
+          "large"
+        ]
+      },
+      "2": {
+        "d_tl": [
+          "large",
+          "medium"
+        ],
+        "d_c": [
+          "large",
+          "medium"
+        ],
+        "d_tr": [
+          "large",
+          "medium"
+        ],
+        "d_bl": [
+          "large",
+          "medium"
+        ]
+      },
+      "3": {
+        "d_tl": [
+          "large",
+          "medium"
+        ],
+        "d_c": [
+          "large",
+          "medium"
+        ],
+        "d_tr": [
+          "large",
+          "medium"
+        ],
+        "d_bl": [
+          "large",
+          "medium"
+        ]
+      },
+      "4": {
+        "d_tl": [
+          "large",
+          "medium",
+          "medium"
+        ],
+        "d_c": [
+          "large",
+          "medium",
+          "medium"
+        ],
+        "d_tr": [
+          "large",
+          "medium",
+          "medium"
+        ],
+        "d_bl": [
+          "large",
+          "medium",
+          "medium"
+        ]
+      }
+    }
+  },
+  "cascade": {
+    "start": {
+      "id": "start",
+      "x": 58,
+      "y": 18,
+      "next": [
+        "b1l",
+        "b1m",
+        "r1"
+      ]
+    },
+    "end": {
+      "id": "end",
+      "x": 52,
+      "y": 88,
+      "next": []
+    },
+    "nodes": [
+      {
+        "id": "b1l",
+        "insect": "butterfly",
+        "x": 35,
+        "y": 33,
+        "next": [
+          "l2"
+        ]
+      },
+      {
+        "id": "l2",
+        "insect": "ladybug",
+        "x": 22,
+        "y": 44,
+        "next": [
+          "l3",
+          "m2a"
+        ]
+      },
+      {
+        "id": "l3",
+        "insect": "bee",
+        "x": 19,
+        "y": 56,
+        "next": [
+          "l4"
+        ]
+      },
+      {
+        "id": "l4",
+        "insect": "butterfly",
+        "x": 17,
+        "y": 69,
+        "next": [
+          "end"
+        ]
+      },
+      {
+        "id": "m2a",
+        "insect": "ladybug",
+        "x": 41,
+        "y": 67,
+        "next": [
+          "end"
+        ]
+      },
+      {
+        "id": "b1m",
+        "insect": "butterfly",
+        "x": 45,
+        "y": 34,
+        "next": [
+          "m1a"
+        ]
+      },
+      {
+        "id": "m1a",
+        "insect": "bee",
+        "x": 39,
+        "y": 45,
+        "next": [
+          "m2a"
+        ]
+      },
+      {
+        "id": "r1",
+        "insect": "bee",
+        "x": 67,
+        "y": 28,
+        "next": [
+          "r2"
+        ]
+      },
+      {
+        "id": "r2",
+        "insect": "ladybug",
+        "x": 69,
+        "y": 41,
+        "next": [
+          "r3",
+          "m1b"
+        ]
+      },
+      {
+        "id": "r3",
+        "insect": "butterfly",
+        "x": 76,
+        "y": 49,
+        "next": [
+          "r4b"
+        ]
+      },
+      {
+        "id": "r4b",
+        "insect": "ladybug",
+        "x": 77,
+        "y": 56,
+        "next": [
+          "r5",
+          "end"
+        ]
+      },
+      {
+        "id": "r5",
+        "insect": "bee",
+        "x": 80,
+        "y": 69,
+        "next": [
+          "end"
+        ]
+      },
+      {
+        "id": "m1b",
+        "insect": "bee",
+        "x": 49,
+        "y": 50,
+        "next": [
+          "r4a"
+        ]
+      },
+      {
+        "id": "r4a",
+        "insect": "ladybug",
+        "x": 60,
+        "y": 58,
+        "next": [
+          "m2b"
+        ]
+      },
+      {
+        "id": "m2b",
+        "insect": "ladybug",
+        "x": 54,
+        "y": 66,
+        "next": [
+          "end"
+        ]
+      }
+    ],
+    "bonuses": [
+      {
+        "id": "insect_sets",
+        "zh": "昆虫组",
+        "en": "Insect sets"
+      },
+      {
+        "id": "dragonflies",
+        "zh": "蜻蜓",
+        "en": "Dragonflies"
+      },
+      {
+        "id": "honey_pots",
+        "zh": "蜜罐",
+        "en": "Honey pots"
+      }
+    ],
+    "max_bonuses": 2
+  },
+  "supply": {
+    "holly_yellow": 11,
+    "holly_red": 11,
+    "holly_blue": 11,
+    "mag_single": 12,
+    "mag_double": 14,
+    "bc_small": 10,
+    "bc_large": 10,
+    "lav_leaf": 19,
+    "lavender_flower": 9,
+    "dragonfly_small": 9,
+    "dragonfly_medium": 8,
+    "dragonfly_large": 4,
+    "bee": 40,
+    "ladybug": 30,
+    "butterfly": 30,
+    "lantern_water": 4,
+    "lantern_insect": 4,
+    "lantern_action": 4,
+    "lantern_frog": 4
+  },
+  "honey_pots": {
+    "thresholds": [
+      4,
+      7,
+      9
+    ],
+    "max_filled": 3,
+    "types": [
+      {
+        "id": "butterfly",
+        "zh": "蝴蝶蜜罐",
+        "en": "Butterfly pot"
+      },
+      {
+        "id": "ladybug",
+        "zh": "瓢虫蜜罐",
+        "en": "Ladybug pot"
+      },
+      {
+        "id": "leaves",
+        "zh": "叶片蜜罐",
+        "en": "Leaves pot"
+      },
+      {
+        "id": "lantern",
+        "zh": "灯笼蜜罐",
+        "en": "Lantern pot"
+      }
+    ]
+  },
+  "scoring": {
+    "hollyhock_sets": {
+      "three": 6,
+      "two": 3,
+      "one": 1
+    },
+    "butterfly_levels": [
+      1,
+      2,
+      2,
+      3
+    ],
+    "magnolia_levels": [
+      1,
+      1,
+      1,
+      2,
+      3
+    ],
+    "ladybug_levels": [
+      1,
+      2,
+      3
+    ],
+    "buttercup_pair": 3,
+    "bee_full": {
+      "buttercup_small": 2,
+      "buttercup_large": 4,
+      "lavender_flower": 8
+    },
+    "lavender_leaf": 2,
+    "dragonfly": {
+      "small": 1,
+      "medium": 3,
+      "large": 5
+    },
+    "leaf_color": 1,
+    "pot": {
+      "butterfly": 1,
+      "ladybug": 1,
+      "leaves_per_two": 1,
+      "lantern": 1
+    },
+    "cascade_bonus": {
+      "insect_sets": 1,
+      "dragonflies": 1,
+      "honey_pots": 2
+    }
+  },
+  "challenges": [
+    {
+      "id": 1,
+      "zh": "每层木兰都有瓢虫",
+      "en": "A ladybug on each magnolia level",
+      "rule_zh": "至少 3 个木兰层上各有至少 1 只瓢虫。",
+      "rule_en": "Have at least 1 ladybug on each of at least 3 magnolia levels.",
+      "przemek": 102,
+      "golab": 100
+    },
+    {
+      "id": 2,
+      "zh": "使用 4 盏灯笼",
+      "en": "Use 4 lanterns",
+      "rule_zh": "整局至少使用 4 盏灯笼。",
+      "rule_en": "Use at least 4 lanterns during the game.",
+      "przemek": 99,
+      "golab": 103
+    },
+    {
+      "id": 3,
+      "zh": "三种昆虫各 4 只",
+      "en": "4 of each insect",
+      "rule_zh": "瓢虫、蜜蜂、蝴蝶各至少 4 只（不含蜻蜓）。",
+      "rule_en": "Have at least 4 ladybugs, 4 bees and 4 butterflies.",
+      "przemek": 102,
+      "golab": 102
+    },
+    {
+      "id": 4,
+      "zh": "瀑布加成 5 分",
+      "en": "5 points from a cascade bonus",
+      "rule_zh": "至少 1 滴水到达瀑布底部，且所选加成至少 5 分。",
+      "rule_en": "Reach the bottom with at least 1 drop and score at least 5 from that bonus.",
+      "przemek": 104,
+      "golab": 105
+    },
+    {
+      "id": 5,
+      "zh": "一个蜜罐 5 分",
+      "en": "5 points for one honey pot",
+      "rule_zh": "至少一个已填满的蜜罐得分不低于 5。",
+      "rule_en": "Score at least 5 points from one flipped honey pot.",
+      "przemek": 106,
+      "golab": 102
+    },
+    {
+      "id": 6,
+      "zh": "4 朵花满员",
+      "en": "4 flowers full of bees",
+      "rule_zh": "至少 4 朵花被蜜蜂占满（薰衣草花或毛茛）。",
+      "rule_en": "Have at least 4 flowers full of bees (lavender flowers or buttercups).",
+      "przemek": 107,
+      "golab": 103
+    },
+    {
+      "id": 7,
+      "zh": "2 只 3 分蝴蝶",
+      "en": "2 butterflies worth 3 points",
+      "rule_zh": "至少 2 只蝴蝶站在 3 分的位置（第 4 层及以上）。",
+      "rule_en": "Have at least 2 butterflies that each score 3 points.",
+      "przemek": 105,
+      "golab": 106
+    },
+    {
+      "id": 8,
+      "zh": "5 色叶片各 1 片",
+      "en": "All 5 leaf colors",
+      "rule_zh": "鸟屋上集齐 5 种颜色的叶片。",
+      "rule_en": "Collect at least 1 leaf of each of the 5 colors.",
+      "przemek": 98,
+      "golab": 101
+    },
+    {
+      "id": 9,
+      "zh": "4 只蜻蜓",
+      "en": "4 dragonflies",
+      "rule_zh": "花园里至少有 4 只任意大小的蜻蜓。",
+      "rule_en": "Have at least 4 dragonflies of any size.",
+      "przemek": 101,
+      "golab": 101
+    },
+    {
+      "id": 10,
+      "zh": "自由局",
+      "en": "Free game",
+      "rule_zh": "标准单人局，没有额外目标。",
+      "rule_en": "Standard solo game without an extra goal.",
+      "przemek": 105,
+      "golab": 104
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+<template data-game-target="pergolaHeaderActions" data-game-mode="contents">
+  <button id="pergolaHintBtn" type="button" title="Hint" aria-label="Hint" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">💡</span></button>
+  <button id="pergolaHelpBtn" type="button">Help</button>
+  <button id="pergolaExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="pergolaConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Pergola · Solo challenge</div>
+  <div class="row"><label for="pergolaChallenge">Challenge</label><select id="pergolaChallenge"></select></div>
+  <p class="pergola-config-note">Used in 1-player games. Try to beat the two reference scores from the rulebook.</p>
+</template>
+<template data-game-target="pergolaPanel" data-game-mode="contents">
+  <div id="pergolaLobby" class="pergola-lobby">
+    <div class="pergola-lobby-art" aria-hidden="true">
+      <svg viewBox="0 0 220 70" focusable="false">
+        <g transform="translate(22 40)"><ellipse cx="0" cy="-12" rx="7" ry="10" fill="#f4c542"/><ellipse cx="0" cy="-12" rx="7" ry="10" fill="#f4c542" transform="rotate(72)"/><ellipse cx="0" cy="-12" rx="7" ry="10" fill="#f4c542" transform="rotate(144)"/><ellipse cx="0" cy="-12" rx="7" ry="10" fill="#f4c542" transform="rotate(216)"/><ellipse cx="0" cy="-12" rx="7" ry="10" fill="#f4c542" transform="rotate(288)"/><circle r="6" fill="#9c6b16"/></g>
+        <g transform="translate(70 40)"><ellipse cx="0" cy="-12" rx="7" ry="10" fill="#e0564e"/><ellipse cx="0" cy="-12" rx="7" ry="10" fill="#e0564e" transform="rotate(72)"/><ellipse cx="0" cy="-12" rx="7" ry="10" fill="#e0564e" transform="rotate(144)"/><ellipse cx="0" cy="-12" rx="7" ry="10" fill="#e0564e" transform="rotate(216)"/><ellipse cx="0" cy="-12" rx="7" ry="10" fill="#e0564e" transform="rotate(288)"/><circle r="6" fill="#7c1d18"/></g>
+        <g transform="translate(118 40)"><ellipse cx="0" cy="-12" rx="7" ry="10" fill="#fff1f4" stroke="#d99aa8"/><ellipse cx="0" cy="-12" rx="7" ry="10" fill="#fff1f4" stroke="#d99aa8" transform="rotate(60)"/><ellipse cx="0" cy="-12" rx="7" ry="10" fill="#fff1f4" stroke="#d99aa8" transform="rotate(120)"/><ellipse cx="0" cy="-12" rx="7" ry="10" fill="#fff1f4" stroke="#d99aa8" transform="rotate(180)"/><ellipse cx="0" cy="-12" rx="7" ry="10" fill="#fff1f4" stroke="#d99aa8" transform="rotate(240)"/><ellipse cx="0" cy="-12" rx="7" ry="10" fill="#fff1f4" stroke="#d99aa8" transform="rotate(300)"/><circle r="6" fill="#e2b04a"/></g>
+        <g transform="translate(166 40)"><path d="M0 26V-18" stroke="#4f8a57" stroke-width="3" stroke-linecap="round"/><ellipse cx="0" cy="-18" rx="8" ry="5" fill="#8a63d2"/><ellipse cx="0" cy="-9" rx="8" ry="5" fill="#8a63d2"/><ellipse cx="0" cy="0" rx="8" ry="5" fill="#8a63d2"/><ellipse cx="0" cy="9" rx="8" ry="5" fill="#8a63d2"/></g>
+        <g transform="translate(202 34)"><ellipse cx="0" cy="4" rx="3" ry="15" fill="#2f7fb8"/><circle cx="0" cy="-12" r="4" fill="#1f5f8b"/><ellipse cx="-12" cy="-5" rx="11" ry="4" fill="#bfe6ff" stroke="#6fb1de" transform="rotate(-18 -12 -5)"/><ellipse cx="12" cy="-5" rx="11" ry="4" fill="#bfe6ff" stroke="#6fb1de" transform="rotate(18 12 -5)"/></g>
+      </svg>
+    </div>
+    <h3>闲庭花语</h3>
+    <p class="pergola-lobby-sub">Pergola · 1–4 players · 15 rounds</p>
+    <p class="pergola-lobby-text">Pick a tool, plant your garden, then let insects, birds, water and frogs bring it to life. The richest garden after 15 rounds wins.</p>
+    <ul class="pergola-lobby-facts">
+      <li>Open gardens: every plant and insect is public.</li>
+      <li>Solo mode adds the rulebook challenge cards.</li>
+      <li>Help, Explain and Hint are in the panel header.</li>
+    </ul>
+  </div>
+  <div id="pergolaTable" class="hidden">
+    <div id="pergolaTopbar" class="pergola-topbar" data-pergola-explain="round"></div>
+    <div class="pergola-statusbar">
+      <div id="pergolaStatus" class="pergola-status" role="status" aria-live="polite"></div>
+      <div id="pergolaPrimary" class="pergola-primary"></div>
+    </div>
+    <div class="pergola-layout">
+      <section id="pergolaActions" class="pergola-col pergola-actions" aria-label="Action board" data-pergola-explain="actions"></section>
+      <section id="pergolaGarden" class="pergola-col pergola-garden" aria-label="Garden" data-pergola-explain="garden"></section>
+      <aside id="pergolaShared" class="pergola-col pergola-shared" aria-label="Shared boards" data-pergola-explain="shared"></aside>
+    </div>
+    <section id="pergolaReview" class="pergola-review hidden" aria-label="Round review" data-pergola-explain="review"></section>
+    <details class="pergola-log"><summary data-pergola-explain="log">Game log</summary><ol id="pergolaLog"></ol></details>
+  </div>
+</template>

@@ -25,8 +25,8 @@ const GAME_ASSETS = {
     "header": "showEvergreenHeaderActions"
   },
   "war_chest": {
-    "scripts": ["/static/games/war_chest.js?v=3"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/war_chest.css?v=3"],
+    "scripts": ["/static/games/war_chest.js?v=4"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/war_chest.css?v=5"],
     "markup": "/static/games/war_chest.html?v=2",
     "panel": "warChestPanel",
     "panelTitle": "⚔️ 战争之匣 · War Chest",
@@ -269,6 +269,14 @@ const GAME_ASSETS = {
     "panelTitle": "💥 爆炸猫",
     "header": "showExplodingKittensHeaderActions"
   },
+  "muffin_time": {
+    "scripts": ["/static/games/muffin_time.js?v=4"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/muffin_time.css?v=4"],
+    "markup": "/static/games/muffin_time.html?v=1",
+    "panel": "muffinTimePanel",
+    "panelTitle": "🧁 吸爆松饼",
+    "header": "showMuffinTimeHeaderActions"
+  },
   "mall_of_horror": {
     "scripts": ["/static/games/mall_of_horror.js?v=3"],
     "styles": ["/static/games/mall_of_horror.css?v=3"],
@@ -396,6 +404,14 @@ const GAME_ASSETS = {
     "panel": "turnTheTidePanel",
     "panelTitle": "🌊 洪水警报",
     "header": "showTurnTheTideHeaderActions"
+  },
+  "cat_sunday": {
+    "scripts": ["/static/games/cat_sunday.js?v=5"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/cat_sunday.css?v=4"],
+    "markup": "/static/games/cat_sunday.html?v=1",
+    "panel": "catSundayPanel",
+    "panelTitle": "🐱 喵星人的星期天",
+    "header": "showCatSundayHeaderActions"
   },
   "ctrl": {
     "scripts": ["/static/vendor/three.min.js?v=1", "/static/games/ctrl_hints.js?v=2", "/static/games/ctrl.js?v=3"],
@@ -631,11 +647,14 @@ const GAME_ASSETS = {
   },
   "splendor": {
     "scripts": [
-      "/static/games/splendor.js?v=app_v4_h1"
+      "/static/games/splendor.js?v=app_v5"
     ],
     "styles": [],
     "panel": "splendorPanel",
-    "markup": "/static/games/splendor.html?v=1_h1"
+    "panelTitle": "💎 Splendor",
+    "header": "showSplendorHeaderActions",
+    "markup": "/static/games/splendor.html?v=2",
+    "styleFragments": "/static/games/splendor.css?v=1"
   },
   "splendor_pokemon": {
     "scripts": [
@@ -1055,6 +1074,14 @@ const GAME_ASSETS = {
     "panel": "harmoniesPanel",
     "panelTitle": "自然和弦 · Harmonies",
     "header": "showHarmoniesHeaderActions"
+  },
+  "pergola": {
+    "scripts": ["/static/games/pergola_hints.js?v=2", "/static/games/pergola.js?v=6"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/pergola.css?v=7"],
+    "markup": "/static/games/pergola.html?v=3",
+    "panel": "pergolaPanel",
+    "panelTitle": "闲庭花语 · Pergola",
+    "header": "showPergolaHeaderActions"
   },
   "cascadia": {
     "scripts": ["/static/games/cascadia.js?v=7"],
@@ -1754,6 +1781,14 @@ const GAME_ASSETS = {
     "panel": "onitamaPanel",
     "panelTitle": "♟️ 形意棋 · Onitama",
     "header": "showOnitamaHeaderActions"
+  },
+  "r_eco": {
+    "scripts": ["/static/games/r_eco_hints.js?v=2", "/static/games/r_eco.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/r_eco.css?v=3"],
+    "markup": "/static/games/r_eco.html?v=3",
+    "panel": "rEcoPanel",
+    "panelTitle": "♻️ 废物利用 · R-Eco",
+    "header": "showREcoHeaderActions"
   }
 };
 

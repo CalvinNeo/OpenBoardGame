@@ -65,6 +65,83 @@
     return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2;
   }
 
+  // Emoji and badge glyphs are placed from their real ink box, measured once
+  // per string on a canvas, so a drawing sits in the middle of its disc on
+  // every platform instead of wherever the font metrics happen to put it.
+  const ICON_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  const ICON_INK = 0.58;
+  const BADGE_OFFSET = 0.45;
+  const TEAM_MARK_R = 0.16;
+  const TEAM_MARK_INK = 0.17;
+  const COIN_BADGE_R = 0.18;
+  const COIN_COUNT_INK = 0.21;
+  const layoutCache = new Map();
+  let uiFontCache = null;
+
+  function uiFont() {
+    if (!uiFontCache) {
+      const node = document.getElementById(PREFIX + "Board") || document.body;
+      uiFontCache = (node && getComputedStyle(node).fontFamily) || "sans-serif";
+    }
+    return uiFontCache;
+  }
+
+  // Returns the font size (board units) and the offset from the wanted ink
+  // centre to the SVG text origin (start anchor, alphabetic baseline).
+  function inkLayout(text, family, weight, target, mode) {
+    const cacheKey = [text, family, weight, target, mode].join("|");
+    if (layoutCache.has(cacheKey)) return layoutCache.get(cacheKey);
+    const px = 96;
+    let layout = { size: target / 0.9, dx: -target * 0.55, dy: target * 0.36, measured: false };
+    try {
+      const side = 384;
+      const originX = 96;
+      const originY = 256;
+      const canvas = document.createElement("canvas");
+      canvas.width = side;
+      canvas.height = side;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (ctx) {
+        ctx.font = weight + " " + px + "px " + family;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "#000";
+        ctx.fillText(text, originX, originY);
+        const data = ctx.getImageData(0, 0, side, side).data;
+        let left = side;
+        let right = -1;
+        let top = side;
+        let bottom = -1;
+        for (let y = 0; y < side; y += 1) {
+          const row = y * side * 4;
+          for (let x = 0; x < side; x += 1) {
+            if (data[row + x * 4 + 3] > 8) {
+              if (x < left) left = x;
+              if (x > right) right = x;
+              if (y < top) top = y;
+              if (y > bottom) bottom = y;
+            }
+          }
+        }
+        if (right >= left && bottom >= top) {
+          const inkW = right - left + 1;
+          const inkH = bottom - top + 1;
+          const scale = target / (mode === "height" ? inkH : Math.max(inkW, inkH));
+          layout = {
+            size: px * scale,
+            dx: -((left + right + 1) / 2 - originX) * scale,
+            dy: -((top + bottom + 1) / 2 - originY) * scale,
+            measured: true,
+          };
+        }
+      }
+    } catch (error) {
+      /* keep the fallback layout */
+    }
+    layoutCache.set(cacheKey, layout);
+    return layout;
+  }
+
   const UNIT_HELP = [
     ["弓兵（🏹）", "Archer (🏹)",
       "战术是攻击距离恰好两格的敌军，中间的格子可以有单位。弓兵不能进行普通攻击。",
@@ -120,7 +197,7 @@
     const zh = language !== "en";
     const rows = UNIT_HELP.map((row) =>
       "<tr><td>" + escape(zh ? row[0] : row[1]) + "</td><td>" + escape(zh ? row[2] : row[3]) + "</td></tr>").join("");
-    return "<table><thead><tr><th>" + (zh ? "兵种" : "Unit") + "</th><th>" + (zh ? "能力" : "Ability")
+    return '<table class="' + CLASS + '-help-table"><thead><tr><th>' + (zh ? "兵种" : "Unit") + "</th><th>" + (zh ? "能力" : "Ability")
       + "</th></tr></thead><tbody>" + rows + "</tbody></table>";
   }
 
@@ -188,20 +265,20 @@
 
   const explanations = {
     board: {
-      zh: "棋盘。深色格子是普通地形，14 个绿色格子是控制点，绳圈颜色表示由哪支队伍控制。单位圆片显示兵种图标和身上的硬币数，左上角的小标记区分队伍。",
-      en: "The board. Dark hexes are open ground and the 14 green hexes are locations. The ring colour shows which team controls a location. Each unit disc shows its icon and coin count, and the small corner mark tells the teams apart.",
+      zh: "棋盘（整体）。深色格子是普通地形，14 个绿色格子是控制点，绳圈颜色表示由哪支队伍控制。点单个格子或单位圆片，可以看那个格子或那个单位的说明。",
+      en: "The board as a whole. Dark hexes are open ground and the 14 green hexes are locations. The ring colour shows which team controls a location. Tap a single space or unit disc to read about that space or unit.",
     },
     status: {
-      zh: "状态栏。显示当前回合、轮到谁、抢先手在谁手里，以及两队已经放上场的控制标记数。",
-      en: "Status bar. Shows the round, whose turn it is, who holds the initiative, and how many Control Markers each team has placed.",
+      zh: "状态栏（整条）。从左到右依次是回合数、行动方、抢先手和两队的控制标记进度，每一项都可以单独点开看。",
+      en: "The whole status bar. From left to right it shows the round, whose turn it is, who holds the initiative and each team's Control Marker progress. Tap an item to read about it.",
     },
     coins: {
-      zh: "你的硬币和行动。点一枚硬币，再点 Deploy、Bolster、Move、Attack、Control、Tactic 等行动，最后在棋盘上点高亮的目标。Pass、Initiative 和 Recruit 会把硬币暗置。",
-      en: "Your coins and actions. Tap a coin, then an action such as Deploy, Bolster, Move, Attack, Control or Tactic, then tap a highlighted target on the board. Pass, Initiative and Recruit spend the coin face-down.",
+      zh: "硬币区（整块）。从上到下依次是你的硬币、步骤提示、可选行动和具体方案，每一项都可以单独点开看。",
+      en: "The whole coin area. From top to bottom it holds your coins, the step prompt, the available actions and the concrete options. Tap an item to read about it.",
     },
     teams: {
-      zh: "两队概况。每位玩家显示手牌数、布袋数、场上硬币、明置和暗置弃牌数，以及每个兵种的供应堆剩余数量。点兵种图标可以看能力说明。",
-      en: "Both teams. Each player shows hand size, bag size, coins on the board, face-up and face-down discards, and how many coins of each unit type remain in supply. Tap a unit chip for its ability.",
+      zh: "两队概况（整块）。每队列出队员、各项数量和每个兵种的供应堆，每一项都可以单独点开看。",
+      en: "Both team summaries. Each team lists its players, their counts and the supply left for every unit type. Tap an item to read about it.",
     },
     log: {
       zh: "本局最近的行动记录，默认折叠。格子用列字母加行号表示，例如 F4。",
@@ -234,6 +311,82 @@
     play_again: {
       zh: "用同样的设置再开一局，座位不变，硬币重新洗过。",
       en: "Start another game with the same settings and seats, and a freshly shuffled set of coins.",
+    },
+    prompt: {
+      zh: "步骤提示。说明现在轮到谁，以及下一步要点硬币、点行动，还是点棋盘上的高亮目标。",
+      en: "Step prompt. Says whose turn it is and whether to tap a coin, an action or a highlighted target on the board next.",
+    },
+    option: {
+      zh: "具体方案。战术和征召会列出每个可选方案，点一个就执行。把鼠标移上去会在棋盘上高亮它涉及的单位和格子。",
+      en: "A concrete option. Tactics and Recruit list every choice, and tapping one performs it. Hovering highlights the units and spaces it involves on the board.",
+    },
+    intent_deploy: {
+      zh: "部署（Deploy）。把选中的硬币放到你控制的空控制点上，生成对应单位。侦察兵 Scout（🦅）还可以部署在友军相邻的空格。",
+      en: "Deploy. Puts the selected coin on an empty location you control and creates that unit. The Scout (🦅) may also deploy onto an empty space next to a friendly unit.",
+    },
+    intent_bolster: {
+      zh: "增援（Bolster）。把选中的硬币叠到场上同名单位身上。身上的硬币越多，单位越难被打掉。",
+      en: "Bolster. Stacks the selected coin on a matching unit already on the board. More coins make the unit harder to remove.",
+    },
+    intent_move: {
+      zh: "移动（Move）。让场上与所选硬币同名的单位移动到相邻的空格。",
+      en: "Move. Moves the unit matching the selected coin to an adjacent empty space.",
+    },
+    intent_attack: {
+      zh: "攻击（Attack）。让场上同名单位攻击相邻敌军，从目标身上移除一枚硬币并移出游戏。最后一枚被移除时单位离场。",
+      en: "Attack. The matching unit attacks an adjacent enemy and removes one coin from it for the rest of the game. A unit that loses its last coin leaves the board.",
+    },
+    intent_control: {
+      zh: "控制（Control）。让站在控制点上的同名单位放一枚控制标记。标记会永久留在那个控制点上。",
+      en: "Control. The matching unit standing on a location places a Control Marker there. The marker stays on that location for the rest of the game.",
+    },
+    intent_tactic: {
+      zh: "战术（Tactic）。发动这个兵种独有的能力。每个兵种只有一种战术，用同名硬币明置发动。",
+      en: "Tactic. Triggers the ability unique to this unit type. Every type has exactly one tactic, used face-up with a matching coin.",
+    },
+    intent_defense: {
+      zh: "王家卫队 Royal Guard（🦁）的防御选择。决定被攻击时从单位身上移除硬币，还是改为从供应堆移除一枚王家卫队硬币。",
+      en: "Royal Guard (🦁) defence choice. Decide whether the attack removes a coin from the unit or one Royal Guard coin from your supply instead.",
+    },
+    intent_recruit: {
+      zh: "征召（Recruit）。暗置这枚硬币，把供应堆里的一枚硬币翻明放进弃牌堆，之后会随洗牌回到布袋。",
+      en: "Recruit. Spends this coin face-down and puts one coin from your supply face-up into your discard, so it returns when the discard is reshuffled.",
+    },
+    intent_initiative: {
+      zh: "抢先手（Initiative）。暗置这枚硬币，拿到下一回合的第一个行动。每回合抢先手只能转移一次。",
+      en: "Claim Initiative. Spends this coin face-down so you act first next round. Initiative can change hands only once per round.",
+    },
+    intent_pass: {
+      zh: "跳过（Pass）。把这枚硬币暗置进弃牌堆，本回合不再用它行动。",
+      en: "Pass. Puts this coin face-down into your discard and ends your action with it.",
+    },
+    intent_skip: {
+      zh: "跳过（Skip）。放弃这次追加行动或奖励行动，继续往下进行。",
+      en: "Skip. Declines this follow-up or bonus action and moves on.",
+    },
+    status_round: {
+      zh: "回合数。当前是第几回合，以及本局的回合上限。",
+      en: "Round counter. Shows the current round and the round limit for this game.",
+    },
+    status_turn: {
+      zh: "行动方。显示现在轮到谁行动，轮到你时会变成红色。",
+      en: "Turn indicator. Shows who acts now, and turns red when it is your turn.",
+    },
+    status_init: {
+      zh: "抢先手。显示谁持有抢先手，也就是下一回合谁先行动。",
+      en: "Initiative. Shows who holds the initiative and therefore acts first next round.",
+    },
+    status_markers: {
+      zh: "控制标记进度。这支队伍已经放上场的控制标记数，全部放完即获胜。",
+      en: "Control Marker progress. How many markers this team has placed. Placing them all wins the game.",
+    },
+    team: {
+      zh: "队伍。同一队的两名玩家共享胜利。队伍的颜色和符号与棋盘上的圆片、绳圈一致。",
+      en: "Team. Both players on a team win together. The team colour and symbol match the discs and rings on the board.",
+    },
+    player: {
+      zh: "玩家概况。显示手牌数、布袋数、场上硬币、明置和暗置弃牌数，以及每个兵种的供应堆剩余。",
+      en: "Player summary. Shows hand size, bag size, coins on the board, face-up and face-down discards, and how many coins of each unit type remain in supply.",
     },
   };
 
@@ -361,10 +514,10 @@
     const playerOf = (pid) => (view ? view.players.find((player) => player.player_id === pid) || null : null);
     const nameOf = (pid) => (playerOf(pid) || {}).name || "Player";
     const teamOf = (team) => (view ? view.teams.find((entry) => entry.team === team) || null : null);
-    const teamName = (team) => {
+    const teamName = (team, isZh) => {
       const entry = teamOf(team);
       if (!entry) return "Team " + (team + 1);
-      return zh() ? entry.name_zh : entry.name;
+      return (isZh === undefined ? zh() : isZh) ? entry.name_zh : entry.name;
     };
     const labelOf = (key) => labels.get(key) || key;
     const cellOfUnit = (uid) => cellByUnit.get(uid) || null;
@@ -525,6 +678,97 @@
       return "";
     }
 
+    // Explain mode: register one entry per concrete element (coin, unit type,
+    // board space, unit on the board, supply chip) so a tap explains that
+    // element instead of the whole panel.
+    function registerExplanations() {
+      if (!view) return;
+      const head = (entry, isZh) => (isZh
+        ? entry.name_zh + " " + entry.name + "（" + entry.icon + "）"
+        : entry.name + " (" + entry.icon + ")");
+      const info = view.unit_info || {};
+      Object.keys(info).forEach((type) => {
+        const entry = info[type];
+        const zhHead = head(entry, true);
+        const enHead = head(entry, false);
+        explanations["unit_" + type] = {
+          zh: zhHead + "。每名玩家有 " + entry.coins + " 枚这种硬币。" + entry.text_zh,
+          en: enHead + ". Each player has " + entry.coins + (entry.coins === 1 ? " coin" : " coins") + " of this type. " + entry.text_en,
+        };
+        explanations["coin_" + type] = type === "royal" ? {
+          zh: zhHead + "。" + entry.text_zh,
+          en: enHead + ". " + entry.text_en,
+        } : {
+          zh: zhHead + "硬币。打出去可以做三件事：部署一个" + entry.name_zh + "；增援场上已有的" + entry.name_zh + "；或指挥场上的"
+            + entry.name_zh + "移动、攻击、控制、发动战术。" + entry.text_zh,
+          en: enHead + " coin. Spend it to deploy a " + entry.name + ", to bolster a " + entry.name + " already on the board, or to order a "
+            + entry.name + " on the board to move, attack, take control or use its tactic. " + entry.text_en,
+        };
+        explanations["bonus_" + type] = {
+          zh: "战斗牧师 Warrior Priest（🔮）的奖励币：" + zhHead + "硬币，必须现在就用掉。" + entry.text_zh,
+          en: "Warrior Priest (🔮) bonus coin: a " + enHead + " coin that must be spent right now. " + entry.text_en,
+        };
+      });
+      (view.players || []).forEach((player) => {
+        const supply = player.supply || {};
+        (player.units || []).forEach((type) => {
+          const entry = unitInfo(type);
+          const left = supply[type] !== undefined ? supply[type] : 0;
+          explanations["supply_" + player.player_id + "_" + type] = {
+            zh: head(entry, true) + "供应堆，还剩 " + left + " 枚。征召时从这里拿一枚翻明放进弃牌堆。",
+            en: head(entry, false) + " supply: " + left + " left. Recruit takes one coin from here and puts it face-up into your discard.",
+          };
+        });
+      });
+      const coinType = selectedCoinType();
+      (view.board || []).forEach((cell) => {
+        const label = labelOf(cell.key);
+        const hexTarget = currentTargets.hex.get(cell.key);
+        let zhNote = "";
+        let enNote = "";
+        if (hexTarget) {
+          zhNote = hexTarget.kind === "deploy" ? "现在点它会把所选硬币部署到这里。" : "现在点它会把所选单位移动到这里。";
+          enNote = hexTarget.kind === "deploy" ? " Tapping it now deploys the selected coin here." : " Tapping it now moves the selected unit here.";
+        } else if (currentTargets.focusHexes.has(cell.key)) {
+          zhNote = "它是当前所选方案会用到的格子。";
+          enNote = " It is a space used by the option you are looking at.";
+        }
+        const controlled = cell.control === 0 || cell.control === 1;
+        const where = (isZh) => (isZh ? (cell.location ? "控制点 " : "空格 ") : (cell.location ? "Location " : "Space ")) + label;
+        explanations["cell_" + cell.key] = cell.location ? {
+          zh: where(true) + "，14 个控制点之一，" + (controlled ? "目前由" + teamName(cell.control, true) + "控制。" : "目前无人控制。")
+            + "站在这里的单位可以用控制行动放上控制标记。" + zhNote,
+          en: where(false) + ", one of the 14 locations, "
+            + (controlled ? "currently controlled by " + teamName(cell.control, false) + ". " : "currently uncontrolled. ")
+            + "A unit standing here can place a Control Marker." + enNote,
+        } : {
+          zh: where(true) + "，普通地形，可以部署或移动到这里。" + zhNote,
+          en: where(false) + ", open ground that a unit can be deployed or moved onto." + enNote,
+        };
+        if (!cell.unit) return;
+        const unit = cell.unit;
+        const entry = unitInfo(unit.type);
+        const owner = playerOf(unit.owner);
+        const ownerName = owner ? owner.name : "";
+        const unitTarget = currentTargets.unit.get(unit.id);
+        let zhUnit = "";
+        let enUnit = "";
+        if (unitTarget) {
+          zhUnit = unitTarget.kind === "attack" ? "现在点它会用所选单位攻击它。" : "现在点它会对它执行增援或控制。";
+          enUnit = unitTarget.kind === "attack" ? " Tapping it now attacks it with the selected unit." : " Tapping it now bolsters it or takes control with it.";
+        } else if (coinType && unit.type === coinType && unit.owner === view.you) {
+          zhUnit = "它由你手里的同名硬币指挥。";
+          enUnit = " It is ordered by the matching coin in your hand.";
+        }
+        explanations["unit_" + unit.id] = {
+          zh: head(entry, true) + "，在 " + label + "，属于" + teamName(unit.team, true) + "的 " + ownerName + "，身上有 " + unit.coins
+            + " 枚硬币。" + entry.text_zh + zhUnit,
+          en: head(entry, false) + " at " + label + ", " + unit.coins + (unit.coins === 1 ? " coin" : " coins") + ", " + ownerName + " ("
+            + teamName(unit.team, false) + "). " + entry.text_en + enUnit,
+        };
+      });
+    }
+
     function coinMarkup(coin, enabled) {
       const info = unitInfo(coin.type);
       const tip = info.icon + " " + info.name + (zh() ? "（" + info.name_zh + "）" : "") + "\n"
@@ -533,8 +777,9 @@
       if (coin.id === selectedCoin) classes.push("is-selected");
       if (coin.bonus) classes.push("is-bonus");
       const tag = enabled ? "button" : "span";
-      return "<" + tag + ' class="' + classes.join(" ") + '" data-wc-coin="' + escape(coin.id) + '" '
-        + TIP + '="' + escape(tip) + '"' + (enabled ? ' type="button"' : "") + '><span class="' + CLASS + '-coin-icon">'
+      const explainKey = (coin.bonus ? "bonus_" : "coin_") + coin.type;
+      return "<" + tag + ' class="' + classes.join(" ") + '" data-wc-coin="' + escape(coin.id) + '" ' + ATTR + '="'
+        + escape(explainKey) + '" ' + TIP + '="' + escape(tip) + '"' + (enabled ? ' type="button"' : "") + '><span class="' + CLASS + '-coin-icon">'
         + escape(info.icon) + '</span><span class="' + CLASS + '-coin-name">' + escape(unitName(coin.type))
         + "</span></" + tag + ">";
     }
@@ -544,8 +789,8 @@
       if (intent === "initiative" || intent === "recruit" || intent === "pass") classes.push("is-face");
       if (intent === "pass" || intent === "skip") classes.push("is-pass");
       if (intent === selectedIntent) classes.push("is-selected");
-      return '<button type="button" class="' + classes.join(" ") + '" data-wc-intent="' + escape(intent) + '">'
-        + escape(INTENT_LABEL[intent] || intent) + "</button>";
+      return '<button type="button" class="' + classes.join(" ") + '" data-wc-intent="' + escape(intent) + '" '
+        + ATTR + '="intent_' + escape(intent) + '">' + escape(INTENT_LABEL[intent] || intent) + "</button>";
     }
 
     function renderCoins() {
@@ -565,13 +810,13 @@
       out.push('<div class="' + CLASS + '-coin-row">' + coins.map((coin) => coinMarkup(coin, myTurn)).join("") + "</div>");
       if (!coins.length) out.push('<p class="' + CLASS + '-note">' + escape(zh() ? "手里没有硬币。" : "No coins in hand.") + "</p>");
       const prompt = promptText(intents);
-      if (prompt) out.push('<p class="' + CLASS + '-prompt" role="status">' + escape(prompt) + "</p>");
+      if (prompt) out.push('<p class="' + CLASS + '-prompt" role="status" ' + ATTR + '="prompt">' + escape(prompt) + "</p>");
       if (myTurn && intents.length) {
         out.push('<div class="' + CLASS + '-intents">' + intents.map(chipMarkup).join("") + "</div>");
       }
       if (myTurn && currentTargets.buttons.length) {
         out.push('<div class="' + CLASS + '-options">' + currentTargets.buttons.map((action, index) =>
-          '<button type="button" class="' + CLASS + '-option" data-wc-option="' + index + '"'
+          '<button type="button" class="' + CLASS + '-option" data-wc-option="' + index + '" ' + ATTR + '="option"'
           + focusAttrs(action) + ">" + escape(describeAction(action)) + "</button>").join("") + "</div>");
       }
       box.innerHTML = out.join("");
@@ -581,7 +826,7 @@
       const box = byId("Status");
       if (!box || !view) return;
       const out = [];
-      out.push("<strong>" + escape("Round " + view.round + " / " + view.max_rounds) + "</strong>");
+      out.push("<strong " + ATTR + '="status_round">' + escape("Round " + view.round + " / " + view.max_rounds) + "</strong>");
       let turn = "";
       let mine = false;
       if (view.game_over) turn = "Game over";
@@ -593,13 +838,21 @@
       else if (isMyTurn()) { turn = "Your turn"; mine = true; }
       else if (botStatus && botStatus.running && botStatus.player_id) turn = nameOf(botStatus.player_id) + " is thinking";
       else turn = "Waiting for " + nameOf(view.current_turn);
-      out.push('<span class="' + CLASS + '-status-turn' + (mine ? " is-me" : "") + '">' + escape(turn) + "</span>");
-      out.push("<span>" + escape("Initiative: " + nameOf(view.initiative)) + "</span>");
-      const score = view.teams.map((team) => '<span data-wc-tip="' + escape(teamName(team.team)) + '"><i class="'
+      out.push('<span class="' + CLASS + '-status-turn' + (mine ? " is-me" : "") + '" ' + ATTR + '="status_turn">' + escape(turn) + "</span>");
+      out.push("<span " + ATTR + '="status_init">' + escape("Initiative: " + nameOf(view.initiative)) + "</span>");
+      const score = view.teams.map((team) => '<span ' + ATTR + '="status_markers" data-wc-tip="' + escape(teamName(team.team)) + '"><i class="'
         + CLASS + '-glyph" style="--wc-team:' + TEAM_STYLE[team.team].fill + '">' + TEAM_STYLE[team.team].glyph
         + "</i>" + escape(team.name) + " " + team.markers_on_board + "/" + team.markers_total + "</span>").join("");
       out.push('<span class="' + CLASS + '-status-score">' + score + "</span>");
       box.innerHTML = out.join("");
+    }
+
+    // SVG text whose origin is computed from the glyph's measured ink box, so
+    // the drawing lands exactly on (cx, cy).
+    function glyphText(cls, text, family, weight, target, mode, cx, cy) {
+      const layout = inkLayout(String(text), family, weight, target, mode);
+      return '<text class="' + CLASS + "-" + cls + '" x="' + fmt(cx + layout.dx) + '" y="' + fmt(cy + layout.dy)
+        + '" font-size="' + layout.size.toFixed(4) + '" font-family="' + escape(family) + '">' + escape(text) + "</text>";
     }
 
     function unitMarkup(cell, center, unitTarget, coinType, focused) {
@@ -609,8 +862,8 @@
       const classes = [CLASS + "-unit", CLASS + "-team-" + unit.team];
       if (coinType && unit.type === coinType && unit.owner === view.you) classes.push("is-match");
       const out = [];
-      out.push('<g class="' + classes.join(" ") + '" data-wc-unit="' + escape(unit.id) + '" ' + TIP + '="'
-        + escape(unitTip(cell)) + '">');
+      out.push('<g class="' + classes.join(" ") + '" data-wc-unit="' + escape(unit.id) + '" ' + ATTR + '="unit_' + escape(unit.id)
+        + '" ' + TIP + '="' + escape(unitTip(cell)) + '">');
       if (unitTarget) {
         out.push('<circle class="' + CLASS + '-target wc-t-' + unitTarget.kind + '" cx="' + fmt(center.x) + '" cy="'
           + fmt(center.y) + '" r="0.8"/>');
@@ -619,16 +872,15 @@
           + '" r="0.8"/>');
       }
       out.push('<circle class="' + CLASS + '-unit-disc" cx="' + fmt(center.x) + '" cy="' + fmt(center.y) + '" r="0.56"/>');
-      out.push('<text class="' + CLASS + '-unit-icon" x="' + fmt(center.x) + '" y="' + fmt(center.y - 0.02) + '">'
-        + escape(info.icon) + "</text>");
-      out.push('<circle class="' + CLASS + '-team-mark-bg" cx="' + fmt(center.x - 0.4) + '" cy="' + fmt(center.y - 0.4)
-        + '" r="0.18"/>');
-      out.push('<text class="' + CLASS + '-team-mark" x="' + fmt(center.x - 0.4) + '" y="' + fmt(center.y - 0.4) + '">'
-        + escape(style.glyph) + "</text>");
-      out.push('<circle class="' + CLASS + '-coin-badge" cx="' + fmt(center.x + 0.4) + '" cy="' + fmt(center.y + 0.4)
-        + '" r="0.23"/>');
-      out.push('<text class="' + CLASS + '-coin-count" x="' + fmt(center.x + 0.4) + '" y="' + fmt(center.y + 0.4) + '">'
-        + unit.coins + "</text>");
+      out.push(glyphText("unit-icon", info.icon, ICON_FONT, "400", ICON_INK, "fit", center.x, center.y));
+      const markX = center.x - BADGE_OFFSET;
+      const markY = center.y - BADGE_OFFSET;
+      out.push('<circle class="' + CLASS + '-team-mark-bg" cx="' + fmt(markX) + '" cy="' + fmt(markY) + '" r="' + TEAM_MARK_R + '"/>');
+      out.push(glyphText("team-mark", style.glyph, uiFont(), "800", TEAM_MARK_INK, "fit", markX, markY));
+      const badgeX = center.x + BADGE_OFFSET;
+      const badgeY = center.y + BADGE_OFFSET;
+      out.push('<circle class="' + CLASS + '-coin-badge" cx="' + fmt(badgeX) + '" cy="' + fmt(badgeY) + '" r="' + COIN_BADGE_R + '"/>');
+      out.push(glyphText("coin-count", String(unit.coins), uiFont(), "800", COIN_COUNT_INK, "height", badgeX, badgeY));
       out.push("</g>");
       return out.join("");
     }
@@ -681,7 +933,14 @@
         } else if (focused && !unitTarget) {
           out.push('<polygon class="' + CLASS + '-target wc-t-focus" points="' + hexPoints(center.x, center.y, 0.82) + '"/>');
         }
-        if (cell.unit) out.push(unitMarkup(cell, center, unitTarget, coinType, focused));
+        if (cell.unit) {
+          out.push(unitMarkup(cell, center, unitTarget, coinType, focused));
+        } else {
+          // Circular explain target: square bounding boxes of neighbouring
+          // hexes overlap at the corners, circles of this radius do not.
+          out.push('<circle class="' + CLASS + '-explain-hit" cx="' + fmt(center.x) + '" cy="' + fmt(center.y)
+            + '" r="0.72" ' + ATTR + '="cell_' + escape(cell.key) + '"/>');
+        }
         // Labels sit inside rings and target outlines instead of crossing them.
         const inset = cell.location || hexTarget || unitTarget || focused;
         const labelY = inset ? (cell.unit ? 0.655 : 0.56) : 0.74;
@@ -710,10 +969,11 @@
         const left = player.supply && player.supply[type] !== undefined ? player.supply[type] : 0;
         const tip = info.icon + " " + info.name + (zh() ? "（" + info.name_zh + "）" : "") + " · "
           + (zh() ? "供应堆剩 " + left + " 枚" : left + " left in supply") + "\n" + unitText(type);
-        return '<span class="' + CLASS + '-unit-chip" ' + TIP + '="' + escape(tip) + '">' + escape(info.icon) + " "
+        return '<span class="' + CLASS + '-unit-chip" ' + ATTR + '="supply_' + escape(player.player_id) + "_" + escape(type)
+          + '" ' + TIP + '="' + escape(tip) + '">' + escape(info.icon) + " "
           + escape(unitName(type)) + " <b>" + left + "</b></span>";
       }).join("");
-      return '<div class="' + CLASS + '-player' + (active ? " is-active" : "") + '">'
+      return '<div class="' + CLASS + '-player' + (active ? " is-active" : "") + '" ' + ATTR + '="player">'
         + '<div class="' + CLASS + '-player-head"><strong>' + escape(player.name) + "</strong>" + tags.join("") + "</div>"
         + '<div class="' + CLASS + '-player-stats">' + stats.map((item) => "<span>" + escape(item) + "</span>").join("") + "</div>"
         + '<div class="' + CLASS + '-player-units">' + units + "</div></div>";
@@ -726,7 +986,7 @@
         const style = TEAM_STYLE[team.team];
         const members = view.players.filter((player) => team.members.includes(player.player_id));
         return '<section class="' + CLASS + '-team ' + CLASS + '-team-' + team.team + '">'
-          + '<h3 class="' + CLASS + '-caption"><span><i class="' + CLASS + '-glyph" style="--wc-team:' + style.fill + '">'
+          + '<h3 class="' + CLASS + '-caption" ' + ATTR + '="team"><span><i class="' + CLASS + '-glyph" style="--wc-team:' + style.fill + '">'
           + style.glyph + "</i>" + escape(teamName(team.team)) + "</span><span>" + team.markers_on_board + " / "
           + team.markers_total + (zh() ? " 枚标记" : " markers") + "</span></h3>"
           + members.map(renderPlayer).join("") + "</section>";
@@ -758,7 +1018,8 @@
       out.push('<div class="' + CLASS + '-draft-grid">');
       draft.pool.forEach((type) => {
         const info = unitInfo(type);
-        out.push('<button type="button" class="' + CLASS + '-draft-card" data-wc-pick="' + escape(type) + '"'
+        out.push('<button type="button" class="' + CLASS + '-draft-card" data-wc-pick="' + escape(type) + '" '
+          + ATTR + '="unit_' + escape(type) + '"'
           + (mine && legal.has(type) && !busy ? "" : " disabled") + ">");
         out.push('<span class="' + CLASS + '-draft-head"><span>' + escape(info.icon) + "</span><span>"
           + escape(unitName(type)) + "</span><small>" + info.coins + escape(zh() ? " 枚硬币" : " coins") + "</small></span>");
@@ -871,6 +1132,7 @@
       indexBoard();
       normalizeSelection();
       currentTargets = computeTargets();
+      registerExplanations();
       renderStatus();
       renderPhase();
       renderBoard();

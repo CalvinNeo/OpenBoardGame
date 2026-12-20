@@ -52,6 +52,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "dnd_starter_set": ("ameritrash", "cooperative", "creative"),
     "the_mind": ("filler", "cooperative"),
     "word_sync": ("filler", "creative"),
+    "duanzhang_quyi": ("filler", "creative"),
     "moshimo_yusha": ("filler", "bluffing"),
     "night_of_the_ninja": ("filler", "bluffing"),
     "exploding_kittens": ("filler", "push_your_luck", "bluffing"),
@@ -195,6 +196,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "cv_life": ("filler", "push_your_luck", "euro"),
     "pandemic": ("cooperative", "euro"),
     "turn_the_tide": ("filler", "auction"),
+    "pack_stack": ("filler", "puzzle", "abstract"),
     "isle_of_cats": ("euro", "abstract", "puzzle"),
     "ctrl": ("abstract", "filler"),
     "gamblers_game": ("filler", "push_your_luck"),
@@ -210,6 +212,10 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "new_york_zoo": ("puzzle", "abstract", "euro"),
     "seti": ("euro",),
     "onitama": ("abstract",),
+    "r_eco": ("filler",),
+    "cat_sunday": ("filler", "push_your_luck"),
+    "muffin_time": ("filler", "push_your_luck", "bluffing"),
+    "pergola": ("puzzle", "abstract", "euro"),
 }
 
 

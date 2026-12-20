@@ -1,0 +1,284 @@
+#pergolaPanel {
+  --pergola-ink: #234033;
+  --pergola-muted: #5b6f63;
+  --pergola-paper: #fbf8ef;
+  --pergola-line: #d5dfcf;
+  --pergola-leaf: #4f7f5c;
+  --pergola-gold: #a67835;
+  --pergola-target: #1f8a55;
+  --pergola-source: #2563a8;
+  color: var(--pergola-ink);
+  min-width: 0;
+}
+
+body:has(#pergolaPanel:not(.hidden)) .game-panel {
+  background: linear-gradient(140deg, #fffdf6, #eef4e6);
+  border-color: #cfdcc8;
+}
+
+#pergolaPanel *, #pergolaConfigBox * { box-sizing: border-box; }
+#pergolaPanel button { font: inherit; color: inherit; cursor: pointer; min-width: 0; touch-action: manipulation; }
+#pergolaPanel button:disabled { cursor: default; opacity: .5; }
+#pergolaPanel button:focus-visible { outline: 3px solid var(--pergola-gold); outline-offset: 2px; }
+#pergolaHeaderActions { flex-wrap: nowrap; gap: 5px; }
+#pergolaHeaderActions button { white-space: nowrap; }
+#pergolaHintBtn { width: 30px; min-width: 30px; height: 30px; min-height: 30px; padding: 0; font-size: 15px; }
+.pergola-config-note { margin: 2px 0 0; font-size: 12px; opacity: .8; }
+
+.pergola-lobby {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  padding: 18px 12px 24px;
+}
+.pergola-lobby-art svg { width: min(100%, 320px); height: auto; }
+.pergola-lobby h3 { margin: 4px 0 0; font-size: 26px; letter-spacing: .04em; }
+.pergola-lobby-sub { margin: 0; font-size: 13px; color: var(--pergola-muted); }
+.pergola-lobby-text { margin: 6px 0 0; max-width: 46ch; line-height: 1.6; }
+.pergola-lobby-facts { margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--pergola-muted); display: grid; gap: 3px; }
+
+.pergola-topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.pergola-round { font-weight: 700; padding: 4px 9px; border-radius: 999px; background: #e3eed9; font-size: 13px; }
+.pergola-solo-flag { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: #f3e6c8; }
+.pergola-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px;
+  padding: 3px 10px; border-radius: 999px; border: 1px solid var(--pergola-line);
+  background: rgba(255, 255, 255, .8); max-width: 100%;
+}
+.pergola-chip.is-turn { border-color: var(--pergola-leaf); box-shadow: 0 0 0 2px rgba(79, 127, 92, .25); }
+.pergola-chip.is-selected { background: #e6f1df; }
+.pergola-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 13ch; font-size: 13px; }
+.pergola-chip-score { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pergola-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+
+.pergola-statusbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; margin-bottom: 8px; padding: 7px 10px; border-radius: 12px;
+  background: rgba(255, 255, 255, .78); border: 1px solid var(--pergola-line);
+}
+.pergola-status { flex: 1 1 220px; min-width: 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.pergola-primary { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.pergola-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) minmax(250px, 330px);
+  gap: 10px;
+  align-items: start;
+}
+.pergola-col { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.pergola-card {
+  min-width: 0; border: 1px solid var(--pergola-line); border-radius: 12px;
+  background: rgba(255, 255, 255, .8); padding: 8px 10px;
+}
+.pergola-card-title { margin: 0 0 6px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.pergola-muted { color: var(--pergola-muted); font-size: 12px; }
+
+.pergola-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 34px; padding: 5px 11px; border-radius: 10px;
+  border: 1px solid var(--pergola-line); background: #fff; font-size: 13px; line-height: 1.2;
+}
+.pergola-btn:hover:not(:disabled) { border-color: var(--pergola-leaf); }
+.pergola-btn-primary { background: var(--pergola-leaf); border-color: var(--pergola-leaf); color: #fff; font-weight: 650; }
+.pergola-btn-ghost { background: #f6f1e2; border-color: #e2d5b5; font-size: 12px; min-height: 30px; padding: 3px 8px; }
+.pergola-btn.is-selected { background: #dff0d8; border-color: var(--pergola-target); }
+
+.pergola-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pergola-tool {
+  min-width: 0; display: flex; flex-direction: column; gap: 5px;
+  padding: 6px; border-radius: 10px; border: 1px solid var(--pergola-line); background: #fcfbf5;
+}
+.pergola-tool.is-empty { opacity: .55; }
+.pergola-tool.is-current { border-color: var(--pergola-gold); box-shadow: 0 0 0 2px rgba(166, 120, 53, .22); }
+.pergola-tool-action { font-size: 12px; font-weight: 650; display: flex; align-items: center; gap: 4px; }
+.pergola-tool-body { display: flex; align-items: center; gap: 6px; }
+.pergola-tool-body .pergola-svg { width: 30px; height: 30px; flex: 0 0 auto; }
+.pergola-tool-name { font-size: 12px; color: var(--pergola-muted); }
+.pergola-tool-comps { display: flex; flex-direction: column; gap: 3px; }
+.pergola-tool-comp { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 12px; }
+.pergola-tool-comp small { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pergola-tool-comp .pergola-svg { width: 24px; height: 24px; flex: 0 0 auto; }
+.pergola-tool-empty { font-size: 12px; color: var(--pergola-muted); padding: 8px 0; text-align: center; }
+.pergola-tool-override { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; border-top: 1px dashed var(--pergola-line); padding-top: 4px; }
+.pergola-tool-override > span { flex: 1 1 100%; font-size: 11px; color: var(--pergola-muted); }
+
+.pergola-svg { width: 34px; height: 34px; display: block; flex: 0 0 auto; }
+.pergola-emoji { font-size: 22px; line-height: 1; display: inline-block; }
+.pergola-lantern { position: relative; display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; flex: 0 0 auto; }
+.pergola-lantern > span { font-size: 22px; line-height: 1; }
+.pergola-lantern > small { position: absolute; right: -2px; bottom: -2px; font-size: 11px; background: #fff; border-radius: 50%; padding: 0 1px; line-height: 1.1; }
+
+.pergola-comps { display: flex; flex-wrap: wrap; gap: 6px; }
+.pergola-comp {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 9px;
+  border-radius: 10px; border: 1px solid var(--pergola-line); background: #fff; font-size: 13px; max-width: 100%;
+}
+.pergola-comp.is-selected { border-color: var(--pergola-target); background: #e2f2e4; box-shadow: 0 0 0 2px rgba(31, 138, 85, .18); }
+.pergola-comp .pergola-svg { width: 28px; height: 28px; }
+.pergola-comp span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pergola-options { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.pergola-step-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pergola-note { margin: 6px 0 0; font-size: 12px; color: var(--pergola-muted); line-height: 1.5; }
+.pergola-subhead { margin: 8px 0 4px; font-size: 12px; font-weight: 650; color: var(--pergola-muted); }
+
+.pergola-player-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.pergola-garden-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; }
+.pergola-zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pergola-zone { min-width: 0; border: 1px solid var(--pergola-line); border-radius: 12px; background: rgba(255, 255, 255, .8); padding: 7px 8px; }
+.pergola-zone[data-pergola-explain="hollyhock"], .pergola-zone[data-pergola-explain="lavender"] { grid-column: 1 / -1; }
+.pergola-zone-title { margin: 0 0 5px; font-size: 13px; font-weight: 700; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.pergola-zone-title small { font-weight: 500; font-size: 11px; color: var(--pergola-muted); text-align: right; }
+.pergola-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.pergola-columns.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pergola-column { min-width: 0; border-radius: 9px; background: #f4f6ec; padding: 4px; }
+.pergola-column-head { font-size: 11px; color: var(--pergola-muted); display: flex; justify-content: space-between; gap: 3px; margin-bottom: 3px; }
+.pergola-column-body { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; min-height: 38px; }
+.pergola-flow { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+.pergola-token {
+  position: relative; width: 36px; height: 36px; padding: 0; border-radius: 10px;
+  border: 1px solid transparent; background: #fff; display: inline-flex;
+  align-items: center; justify-content: center; flex: 0 0 auto;
+}
+.pergola-token .pergola-svg { width: 30px; height: 30px; }
+.pergola-token.is-target { border: 2px dashed var(--pergola-target); background: #e3f4e8; }
+.pergola-token.is-source { border: 2px solid var(--pergola-source); background: #e6f0fb; }
+.pergola-token.is-selected { box-shadow: 0 0 0 3px rgba(37, 99, 168, .35); }
+.pergola-level { position: absolute; left: 0; top: 0; min-width: 14px; height: 14px; padding: 0 2px; border-radius: 7px; background: #2f4a3c; color: #fff; font-size: 10px; line-height: 14px; text-align: center; }
+.pergola-badge { position: absolute; right: 0; top: 0; font-size: 12px; line-height: 1; background: rgba(255, 255, 255, .92); border-radius: 50%; padding: 0; }
+.pergola-bud { position: absolute; bottom: 1px; width: 7px; height: 7px; border-radius: 50%; border: 1px solid #b07b86; background: #fff; }
+.pergola-bud.b0 { left: 8px; }
+.pergola-bud.b1 { right: 8px; }
+.pergola-bud.is-filled { background: #e7a9b6; }
+
+.pergola-widgets { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.pergola-widget { min-width: 0; border: 1px solid var(--pergola-line); border-radius: 12px; background: rgba(255, 255, 255, .8); padding: 6px 8px; }
+.pergola-widget-title { margin: 0 0 4px; font-size: 12px; font-weight: 700; }
+.pergola-widget-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 13px; }
+.pergola-count { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; }
+.pergola-count .pergola-svg { width: 22px; height: 22px; }
+.pergola-pill { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; background: #eef2e6; font-size: 12px; }
+.pergola-pill.is-on { background: #d9ecd3; font-weight: 650; }
+.pergola-leaf { display: inline-block; width: 14px; height: 14px; border-radius: 2px 12px 2px 12px; border: 1px solid rgba(0, 0, 0, .18); }
+.pergola-pot { display: inline-flex; align-items: center; gap: 2px; padding: 2px 6px; border-radius: 8px; background: #f4eee0; font-size: 12px; opacity: .6; }
+.pergola-pot.is-filled { background: #f6dfa5; opacity: 1; font-weight: 650; }
+
+.pergola-board-svg { width: 100%; height: auto; display: block; border-radius: 10px; background: #e8f3f6; }
+.pergola-board-svg .pergola-node { cursor: default; }
+.pergola-board-svg .pergola-node.is-target { cursor: pointer; }
+.pergola-board-svg .pergola-node.is-target .pergola-node-shape { stroke: #1f8a55; stroke-width: 1.6; stroke-dasharray: 2 1.2; }
+.pergola-board-svg text { font-size: 4.4px; fill: #234033; text-anchor: middle; pointer-events: none; }
+.pergola-board-svg .pergola-node-emoji { font-size: 6px; }
+.pergola-piles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pergola-pile {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px;
+  padding: 6px 4px; border-radius: 10px; border: 1px solid var(--pergola-line); background: #eef2e6; font-size: 12px;
+}
+.pergola-pile.is-target { border: 2px dashed var(--pergola-target); background: #e3f4e8; }
+.pergola-pile-face { font-size: 18px; line-height: 1; }
+.pergola-supply { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 4px; font-size: 12px; }
+.pergola-supply-item { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.pergola-supply-item .pergola-svg { width: 20px; height: 20px; }
+.pergola-supply-item span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#pergolaTable.is-review .pergola-layout { display: none; }
+.pergola-review { margin-top: 0; border: 1px solid var(--pergola-gold); border-radius: 12px; background: #fffaf0; padding: 10px 12px; }
+.pergola-review h3 { margin: 0 0 8px; font-size: 16px; }
+.pergola-table-wrap { overflow-x: auto; max-width: 100%; }
+.pergola-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pergola-table th, .pergola-table td { padding: 5px 7px; border-bottom: 1px solid #e6dcc4; text-align: right; font-variant-numeric: tabular-nums; }
+.pergola-table th:first-child, .pergola-table td:first-child { text-align: left; }
+.pergola-table thead th { font-weight: 700; background: #f3ead2; }
+.pergola-table tr.is-total td, .pergola-table tr.is-total th { font-weight: 700; background: #f8f0dc; }
+.pergola-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }
+.pergola-detail { border: 1px solid #e6dcc4; border-radius: 10px; background: #fff; padding: 7px 9px; font-size: 12px; line-height: 1.55; }
+.pergola-detail h4 { margin: 0 0 4px; font-size: 13px; }
+.pergola-detail ul { margin: 0; padding-left: 16px; }
+.pergola-review-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.pergola-ready { font-size: 12px; color: var(--pergola-muted); }
+.pergola-winner { font-weight: 700; font-size: 15px; margin: 6px 0; }
+
+.pergola-log { margin-top: 8px; font-size: 12px; }
+.pergola-log summary { cursor: pointer; color: var(--pergola-muted); }
+.pergola-log ol { margin: 6px 0 0; padding-left: 20px; max-height: 180px; overflow-y: auto; }
+.pergola-log li { margin: 2px 0; }
+
+dialog[data-obg-help-game="pergola"] { width: min(720px, calc(100vw - 16px)); }
+dialog[data-obg-help-game="pergola"] .obg-help-body { line-height: 1.7; }
+dialog[data-obg-help-game="pergola"] h3 { font-size: 14px; margin: 16px 0 5px; }
+dialog[data-obg-help-game="pergola"] p { margin: 0 0 12px; }
+.pergola-help-steps { padding-left: 23px; margin: 8px 0 14px; }
+.pergola-help-steps li { padding-left: 3px; margin: 0 0 9px; }
+.pergola-help-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 10px 0 16px; font-size: 13px; }
+.pergola-help-table caption { text-align: left; font-weight: 650; color: #c2d2c0; padding: 0 0 6px; }
+.pergola-help-table th, .pergola-help-table td { text-align: left; vertical-align: top; border-bottom: 1px solid #344337; padding: 8px; overflow-wrap: anywhere; }
+.pergola-help-table th:first-child { width: 30%; }
+.pergola-help-table thead { background: #24352e; color: #e0ecd9; }
+.pergola-help-table tbody th { color: #dfd5bc; font-weight: 600; }
+.pergola-help-figure { margin: 12px 0 16px; }
+.pergola-help-figure img { display: block; width: min(100%, 344px); height: auto; border: 1px solid #56694f; border-radius: 8px; }
+.pergola-help-figure figcaption { margin-top: 6px; font-size: 12px; color: #bdc9d8; line-height: 1.6; }
+.pergola-hint-dialog { width: min(640px, calc(100vw - 16px)); max-height: calc(100dvh - 24px); padding: 0; color: #e7edf3; }
+.pergola-hint-dialog, .pergola-hint-dialog * { box-sizing: border-box; }
+.pergola-hint-dialog .obg-help-head { flex-wrap: nowrap; }
+.pergola-hint-dialog .obg-help-title { flex: 1 1 auto; min-width: 0; }
+.pergola-hint-dialog .obg-help-lang, .pergola-hint-dialog .obg-help-close { flex: 0 0 auto; }
+.pergola-hint-dialog .obg-help-body { min-height: 0; overflow-y: auto; overflow-wrap: anywhere; padding: 12px 16px; }
+.pergola-hint-dialog .obg-help-body p { margin: 5px 0; line-height: 1.6; }
+.pergola-hint-dialog .obg-help-body h3 { font-size: 14px; margin: 15px 0 8px; }
+.pergola-hint-summary { font-weight: 650; }
+.pergola-hint-situation, .pergola-hint-available { font-size: 12px; color: #c2d2c0; }
+.pergola-hint-notice { border-left: 3px solid #d4ad62; padding: 6px 9px; background: rgba(212, 173, 98, .1); }
+.pergola-hint-list { padding-left: 24px; margin: 8px 0; }
+.pergola-hint-list li { padding: 7px 0 10px 4px; border-top: 1px solid rgba(255, 255, 255, .13); }
+.pergola-hint-list h4 { margin: 0 0 5px; font-size: 14px; color: #dce7d0; }
+.pergola-hint-list p { font-size: 13px; }
+.pergola-hint-priority { margin: 0 0 5px; font-size: 11px; color: #f4cc85; font-weight: 650; }
+.pergola-hint-note { font-size: 12px; color: #c2d2c0; }
+
+@media (min-width: 1024px) and (max-width: 1180px) {
+  .pergola-layout { grid-template-columns: minmax(240px, 270px) minmax(0, 1fr) minmax(240px, 300px); }
+}
+
+@media (max-width: 1023px) {
+  .pergola-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .pergola-card, .pergola-zone, .pergola-widget { padding: 6px 7px; }
+  .pergola-token { width: 32px; height: 32px; }
+  .pergola-token .pergola-svg { width: 26px; height: 26px; }
+  .pergola-svg { width: 30px; height: 30px; }
+  .pergola-chip { min-height: 30px; padding: 2px 8px; }
+  .pergola-btn { min-height: 36px; }
+  .pergola-widgets { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
+  .pergola-statusbar { padding: 6px 8px; }
+  #pergolaHeaderActions { gap: 4px; }
+  #pergolaHintBtn { width: 28px; min-width: 28px; height: 28px; min-height: 28px; font-size: 14px; }
+}
+
+@media (max-width: 379px) {
+  .pergola-zones { grid-template-columns: minmax(0, 1fr); }
+  .pergola-tool-comp small { display: none; }
+  body:has(#pergolaHeaderActions) .game-panel-title h2 { font-size: 15px; }
+}
+
+#pergolaTable.is-your-turn .pergola-statusbar { box-shadow: inset 0 0 0 2px rgba(201, 80, 77, 0.55); }
+
+.pergola-tip {
+  position: fixed;
+  z-index: 60;
+  max-width: min(240px, calc(100vw - 16px));
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(26, 32, 26, 0.95);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+.pergola-tip[hidden] { display: none; }

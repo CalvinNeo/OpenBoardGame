@@ -133,11 +133,24 @@
 .wc-unit.wc-team-0 .wc-unit-disc { fill: var(--wc-raven); }
 .wc-unit.wc-team-1 .wc-unit-disc { fill: var(--wc-wolf); }
 .wc-unit.is-match .wc-unit-disc { stroke: #ffe066; stroke-width: 0.15; }
-.wc-unit-icon { font-size: 0.66px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-.wc-team-mark { font-size: 0.24px; font-weight: 800; text-anchor: middle; dominant-baseline: central; fill: #fff; pointer-events: none; }
+/* Glyph size and position come from inkLayout() in war_chest.js, which sets
+   font-size, font-family, x and y per element. Do not set font-size,
+   text-anchor or dominant-baseline here or the measured centring is lost. */
+.wc-unit-icon { text-anchor: start; dominant-baseline: alphabetic; pointer-events: none; }
+.wc-team-mark { font-weight: 800; text-anchor: start; dominant-baseline: alphabetic; fill: #fff; pointer-events: none; }
 .wc-team-mark-bg { fill: #1f2430; stroke: #fff; stroke-width: 0.03; pointer-events: none; }
 .wc-coin-badge { fill: #fff; stroke: #1f2430; stroke-width: 0.05; pointer-events: none; }
-.wc-coin-count { font-size: 0.34px; font-weight: 800; text-anchor: middle; dominant-baseline: central; fill: #1f2430; pointer-events: none; }
+.wc-coin-count { font-weight: 800; text-anchor: start; dominant-baseline: alphabetic; fill: #1f2430; pointer-events: none; }
+/* Explain targets drawn inside the SVG. The shared dashed outline does not
+   render on SVG elements, so the board marks them itself. */
+.wc-explain-hit { fill: #74c0fc; fill-opacity: 0; stroke: none; pointer-events: none; }
+body.obg-explaining .wc-explain-hit.obg-has-explanation { fill-opacity: .14; stroke: #74c0fc; stroke-width: 0.06; stroke-dasharray: 0.14 0.1; cursor: help; }
+body.obg-explaining .wc-unit.obg-has-explanation { cursor: help; outline: none; }
+body.obg-explaining .wc-unit.obg-has-explanation .wc-unit-disc { stroke: #74c0fc; stroke-width: 0.12; stroke-dasharray: 0.14 0.1; }
+body.obg-explaining .wc-explain-hit.obg-has-explanation { outline: none; }
+/* The board already marks its own hexes and units, so the shared outline on
+   the whole SVG only adds a large empty rectangle. */
+body.obg-explaining #warChestBoard.obg-has-explanation { outline: none; }
 .wc-hex-label { font-size: 0.24px; text-anchor: middle; dominant-baseline: central; fill: rgba(255, 255, 255, .72); paint-order: stroke; stroke: rgba(20, 24, 34, .88); stroke-width: 0.07px; stroke-linejoin: round; pointer-events: none; }
 .wc-hex.is-target .wc-hex-label { fill: #fff; font-weight: 700; font-size: 0.28px; }
 .wc-hex-label.is-compact, .wc-hex.is-target .wc-hex-label.is-compact { font-size: 0.2px; }
@@ -156,4 +169,20 @@
 @media (max-width: 360px) {
   .wc-draft-grid { grid-template-columns: minmax(0, 1fr); }
   .wc-coin-name { font-size: 11px; }
+}
+
+/* Help dialog unit table. The dialog lives on document.body, outside
+   #warChestPanel, so it cannot use the panel's custom properties. */
+.wc-help-table { width: 100%; border-collapse: collapse; margin: 6px 0 2px; font-size: 13px; line-height: 1.45; table-layout: auto; }
+.wc-help-table th, .wc-help-table td { padding: 6px 8px; border-bottom: 1px solid #2a3446; text-align: left; vertical-align: top; }
+.wc-help-table thead th { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: #9fb0cc; white-space: nowrap; }
+.wc-help-table tbody th, .wc-help-table td:first-child { width: 1%; white-space: nowrap; font-weight: 700; color: #f3d9a4; }
+.wc-help-table tbody tr:last-child td { border-bottom: 0; }
+@media (max-width: 560px) {
+  .wc-help-table, .wc-help-table tbody, .wc-help-table tr, .wc-help-table td { display: block; width: 100%; }
+  .wc-help-table thead { display: none; }
+  .wc-help-table tr { padding: 7px 0; border-bottom: 1px solid #2a3446; }
+  .wc-help-table tbody tr:last-child { border-bottom: 0; }
+  .wc-help-table td { padding: 1px 0; border-bottom: 0; white-space: normal; }
+  .wc-help-table td:first-child { width: auto; padding-bottom: 3px; color: #f3d9a4; }
 }
