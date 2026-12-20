@@ -26,7 +26,11 @@
     },
     dealer: {
       zh: "Dealer(🎩) · 庄家：起始玩家明出一张运势牌(🍀)，并且可以在开牌前加注 1 枚筹码(💰)到加一或减一。",
-      en: "Dealer (🎩): the starting player plays a luck card (🍀) face up and may add one chip (💰) to plus one or minus one before the reveal."
+      en: "Dealer (🎩): the starting player plays a luck card (🍀) face up and may add one chip (💰) to plus one or minus one before the reveal.",
+    },
+    raise: {
+      zh: "Raise · 庄家加注：庄家从自己的筹码(💰)里付 1 枚，把总和加一或减一。放了就不能收回，也不能放两枚。",
+      en: "Raise: the dealer pays 1 chip (💰) from their own money to move the total by plus one or minus one. A placed chip cannot be taken back and only one chip may be placed."
     },
     pool: {
       zh: "Risk pool(🎰) · 风险资金池：无人中奖时筹码最多的人把自己筹码的一半放进来。池内金额达到玩家人数时立即平均分给所有人，余数留在池里。",
@@ -466,6 +470,7 @@
       box.classList.add("hidden");
       return;
     }
+    box.append(el("p", "gg-result-title", `Round ${result.round_number} result`));
     // The total line above already reports the total, so the box only lists changes.
     for (const win of result.wins) {
       const effect = win.effect === "income" ? `+${win.income} 💰`
@@ -492,7 +497,8 @@
   function renderTotal() {
     const node = byId("Total");
     if (view.revealed && view.result) {
-      node.textContent = `Total ${view.result.total}${view.result.winning_number == null ? " · nobody holds it" : ` · hits ${view.result.winning_number}`}`;
+      const raised = view.result.raise_delta ? ` · dealer ${view.result.raise_delta > 0 ? "+1" : "−1"}` : "";
+      node.textContent = `Total ${view.result.total}${raised}${view.result.winning_number == null ? " · nobody holds it" : ` · hits ${view.result.winning_number}`}`;
       return;
     }
     const visible = view.players.reduce((sum, row) => sum + (row.played == null ? 0 : row.played), 0);
@@ -599,7 +605,7 @@
     if (view.phase === "round_result") return view.result_ready.includes(view.you)
       ? "Waiting for everyone to confirm"
       : "Round settled: confirm to continue";
-    if (view.phase === "recruit") return turn === view.you ? "Your turn: recruit, flip or pass" : `${waiting} to recruit, flip or pass`;
+    if (view.phase === "recruit") return turn === view.you ? "Your turn: recruit, flip or pass · a flip counts from the next round" : `${waiting} to recruit, flip or pass`;
     return "";
   }
 
@@ -615,6 +621,10 @@
     byId("Round").textContent = `Round ${view.round_number}`;
     byId("Dealer").textContent = `🎩 ${playerName(view.start_player)}`;
     byId("Pool").textContent = `🎰 ${view.risk_pool}`;
+    const raiseTag = byId("Raise");
+    const raiseDelta = view.raise_delta;
+    raiseTag.classList.toggle("hidden", raiseDelta == null);
+    raiseTag.textContent = raiseDelta == null ? "" : `Raise ${raiseDelta > 0 ? "+1" : "−1"}`;
     byId("PlayersNote").textContent = view.game_over ? "Final standings · richest first" : "Chips and gamblers are public";
     renderPlayed();
     renderTotal();
@@ -773,8 +783,8 @@
           const score = !row ? 0 : row.instant_win_on_gamble_win ? 12 : row.flip_on_normal_win ? row.gamble_income - 1 : 0.6 * (row.gamble_income - row.income);
           return { action, score, text: english ? `Flip gambler ${card?.number} to gamble mode` : `把 ${card?.number} 号赌徒牌翻到豪赌模式`,
             why: english
-              ? `After the flip it pays ${row?.instant_win_on_gamble_win ? "an instant win" : row?.gamble_income} when it wins.`
-              : `翻面后中奖得 ${row?.instant_win_on_gamble_win ? "直接获胜" : row?.gamble_income}。` };
+              ? `After the flip it pays ${row?.instant_win_on_gamble_win ? "an instant win" : row?.gamble_income} the next time it wins, not for the round already settled.`
+              : `翻面后下一次命中得 ${row?.instant_win_on_gamble_win ? "直接获胜" : row?.gamble_income}，已经结算的那一轮不受影响。` };
         }
         return { action, score: 0, text: english ? "Pass this round" : "本轮跳过",
           why: english ? "You keep your chips and nothing changes." : "不花钱，牌面也不变。" };

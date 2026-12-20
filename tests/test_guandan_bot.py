@@ -5963,7 +5963,7 @@ class GuandanBotBombAvoidanceTests(unittest.TestCase):
             ),
         }
         state["trick_plays"] = {"zhu": lead}
-        state["seen_cards"] = [card["id"] for card in lead]
+        state.update(visible_card_id=None, known_card_owners={}, seen_cards=[card["id"] for card in deck + lead])
         self._assert_consistent_card_zones(state)
 
         hand_by_label = {guandan._card_label(card): card for card in bot_hand}
@@ -6241,6 +6241,8 @@ class GuandanBotBombAvoidanceTests(unittest.TestCase):
             "combo": guandan._evaluate_combo([lead], state["level_rank"], state.get("config", {})),
         }
         state["trick_plays"] = {"zhu": [lead]}
+        state.update(visible_card_id=None, known_card_owners={}, seen_cards=[card["id"] for card in deck + [lead]])
+        self._assert_consistent_card_zones(state)
 
         hand_map = {guandan._card_label(card): card for card in bot_hand}
         low_response = [hand_map["♣️6"]["id"]]

@@ -204,3 +204,7 @@ button.cs-cell { cursor: pointer; }
   .cs-zone { padding: 10px; }
   .cs-fac-cells .cs-cell { max-width: 52px; }
 }
+
+/* Room Control: naughty rule toggle */
+#catSundayConfigBox .cat-sunday-config-toggle { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+#catSundayConfigBox .cat-sunday-config-toggle input[type="checkbox"] { margin: 0; width: 16px; flex: 0 0 auto; }

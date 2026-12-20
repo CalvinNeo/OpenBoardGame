@@ -3602,6 +3602,7 @@ function resetRoomState() {
   if (typeof updatePonziSchemeConfigRow === "function") updatePonziSchemeConfigRow();
   if (typeof updateCryptidConfigRow === "function") updateCryptidConfigRow();
   if (typeof updateBoomerangAustraliaConfigUI === "function") updateBoomerangAustraliaConfigUI();
+  if (typeof updateCatSundayConfigUI === "function") updateCatSundayConfigUI();
   if (typeof updateTurnTheTideConfigUI === "function") updateTurnTheTideConfigUI();
   if (typeof updateInAGroveConfigRow === "function") updateInAGroveConfigRow();
   if (typeof updateWordSyncConfigRow === "function") updateWordSyncConfigRow();

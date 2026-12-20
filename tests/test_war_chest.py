@@ -11,7 +11,7 @@ from game.war_chest import (
     neighbors, simulate_action, tactic_options,
 )
 from game import war_chest as wc
-from game.war_chest_ai import choose_action
+from game.war_chest_ai import _unit_value, choose_action
 
 
 def make_players(count):
@@ -111,6 +111,7 @@ class BoardDataTests(unittest.TestCase):
 
 class SetupTests(unittest.TestCase):
     def test_rejects_three_players(self):
+        self.assertEqual(tuple(WarChestGame.supported_player_counts), (2, 4))
         with self.assertRaises(ValueError):
             new_state(3)
 
@@ -303,7 +304,8 @@ class CoreRuleTests(unittest.TestCase):
             apply(state, pid, {"type": "pass", "coin": state["players"][pid]["hand"][0]})
         self.assertEqual(state["phase"], "round_end")
         self.assertEqual(WarChestGame.get_legal_actions(state, "p0"), ["next_round"])
-        apply(state, "p0", {"type": "next_round"})
+        events = apply(state, "p0", {"type": "next_round"})
+        self.assertEqual(events, [{"type": "war_chest:next_round", "payload": {"player_id": "p0", "round": 1}}])
         self.assertEqual(state["phase"], "round_end")
         self.assertEqual(state["round_ready"], ["p0"])
         _, err = WarChestGame.apply_action(state, "p0", {"type": "next_round"})
@@ -332,7 +334,8 @@ class CoreRuleTests(unittest.TestCase):
         _, err = WarChestGame.apply_action(state, "p0", {"type": "confirm_end"})
         self.assertTrue(err)
         self.assertEqual(WarChestGame.get_legal_actions(state, "p0"), [])
-        apply(state, "p1", {"type": "confirm_end"})
+        events = apply(state, "p1", {"type": "confirm_end"})
+        self.assertEqual(events, [{"type": "war_chest:confirm_end", "payload": {"player_id": "p1", "round": 1}}])
         self.assertEqual(state["confirmed"], ["p0", "p1"])
         self.assertIsNone(active_player(state))
         self.assertEqual(len(state["result"]["teams"]), 2)
@@ -389,6 +392,26 @@ class UnitTacticTests(unittest.TestCase):
         apply(state, "p0", {"type": "move", "coin": coin, "unit": uid, "to": "5,6"})
         self.assertFalse(state["pending"])
 
+    def test_berserker_checks_knight_after_paying_repeat_cost(self):
+        for stack in (2, 3):
+            with self.subTest(stack=stack):
+                state = sandbox()
+                attacker = place(state, "p0", "berserker", "5,3", coins=stack)
+                knight = place(state, "p1", "knight", "6,3")
+                coin = give_coin(state, "p0", "berserker")
+                apply(state, "p0", {"type": "move", "coin": coin, "unit": attacker, "to": "5,4"})
+                attack = {"type": "resolve", "id": state["pending"][0]["id"],
+                          "maneuver": {"kind": "attack", "target": knight}}
+                if stack == 2:
+                    before = copy.deepcopy(state)
+                    self.assertNotIn(attack, legal_actions(state, "p0"))
+                    self.assertTrue(WarChestGame.apply_action(state, "p0", attack)[1])
+                    self.assertEqual(state, before)
+                else:
+                    apply(state, "p0", attack)
+                    self.assertNotIn(knight, state["units"])
+                    self.assertEqual(len(state["units"][attacker]["coins"]), 2)
+
     def test_warrior_priest_bonus_coin(self):
         state = sandbox()
         uid = place(state, "p0", "warrior_priest", "5,3")
@@ -436,6 +459,42 @@ class UnitTacticTests(unittest.TestCase):
         step = state["pending"][0]["id"]
         apply(state, "p0", {"type": "resolve", "id": step, "maneuver": {"kind": "move", "to": "5,2"}})
         self.assertEqual(state["units"][uid]["hex"], "5,2")
+        self.assertFalse(state["pending"])
+
+    def test_redeploy_footman_preserves_surviving_stack_after_reload(self):
+        state = sandbox()
+        first = place(state, "p0", "footman", "5,3")
+        second = place(state, "p0", "footman", "5,2", coins=2)
+        survivor = copy.deepcopy(state["units"][second])
+        attacker = place(state, "p1", "knight", "6,3")
+        coin = give_coin(state, "p1", "knight")
+        apply(state, "p1", {"type": "attack", "coin": coin, "unit": attacker, "target": first})
+        state = WarChestGame.deserialize(json.loads(json.dumps(WarChestGame.serialize(state))))
+        coin = give_coin(state, "p0", "footman")
+        apply(state, "p0", {"type": "deploy", "coin": coin, "hex": "4,1"})
+        self.assertNotEqual(state["board"]["4,1"], second)
+        self.assertEqual(state["units"][second], survivor)
+        self.assertEqual(state["units"][state["board"]["4,1"]]["coins"], [coin])
+        check_invariants(self, state)
+
+    def test_mobilize_starts_with_selected_footman_then_resumes_after_defense(self):
+        state = sandbox(4)
+        first = place(state, "p0", "footman", "5,2")
+        second = place(state, "p0", "footman", "5,3")
+        guard = place(state, "p1", "royal_guard", "6,3")
+        state["players"]["p1"]["supply"]["royal_guard"] = [wc._new_coin(state, "p1", "royal_guard")]
+        give_coin(state, "p2", "scout")
+        coin = give_coin(state, "p0", "footman")
+        apply(state, "p0", {"type": "tactic", "coin": coin, "unit": second, "params": {"kind": "mobilize"}})
+        self.assertEqual([step["unit"] for step in state["pending"]], [second, first])
+        apply(state, "p0", {"type": "resolve", "id": state["pending"][0]["id"],
+                            "maneuver": {"kind": "attack", "target": guard}})
+        self.assertEqual(active_player(state), "p1")
+        apply(state, "p1", {"type": "resolve", "id": state["pending"][0]["id"], "choice": "supply"})
+        self.assertEqual(active_player(state), "p0")
+        self.assertEqual(state["pending"][0]["unit"], first)
+        apply(state, "p0", {"type": "resolve", "id": state["pending"][0]["id"], "skip": True})
+        self.assertEqual(active_player(state), "p2")
         self.assertFalse(state["pending"])
 
     def test_footman_mobilize_moves_each_unit(self):
@@ -772,6 +831,31 @@ class AiTests(unittest.TestCase):
         random.seed(1)
         action = choose_action(state, "p0")
         self.assertEqual(action, {"type": "control", "coin": coin, "unit": uid})
+
+    def test_hard_bot_wins_instead_of_defending_after_game_over(self):
+        state = sandbox()
+        state["config"]["ai_difficulty"] = "hard"
+        state["team_markers"] = {"0": 3, "1": 3}
+        winner = place(state, "p0", "knight", "4,4")
+        place(state, "p0", "swordsman", "5,2")
+        place(state, "p1", "footman", "6,2")
+        coin = give_coin(state, "p0", "knight")
+        give_coin(state, "p0", "swordsman")
+        self.assertEqual(choose_action(state, "p0"), {"type": "control", "coin": coin, "unit": winner})
+
+    def test_bot_evaluates_only_legal_ranged_threats(self):
+        state = sandbox()
+        target = place(state, "p0", "footman", "5,3")
+        unit = state["units"][target]
+        safe = _unit_value(state, unit)
+        shooter = place(state, "p1", "crossbowman", "7,3")
+        self.assertLess(_unit_value(state, unit), safe)
+        place(state, "p0", "scout", "6,3")
+        self.assertEqual(_unit_value(state, unit), safe)
+        state["units"][shooter]["type"] = "archer"
+        self.assertLess(_unit_value(state, unit), safe)
+        unit["type"] = "knight"
+        self.assertEqual(_unit_value(state, unit), safe)
 
     def test_hard_bot_blocks_an_immediate_loss(self):
         state = sandbox()

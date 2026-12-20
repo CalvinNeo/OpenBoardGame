@@ -58,6 +58,7 @@
   const playersEl = byId("duanzhangQuyiPlayers");
   const bannerEl = byId("duanzhangQuyiBanner");
   const mainEl = byId("duanzhangQuyiMain");
+  const leftEl = byId("duanzhangQuyiLeft");
   const boardsEl = byId("duanzhangQuyiBoards");
   const hintsEl = byId("duanzhangQuyiHints");
   const studioEl = byId("duanzhangQuyiStudio");
@@ -510,7 +511,7 @@
       : "Do these first for the current stage. The reason follows each one.";
     return "<p>" + esc(summary) + "</p>"
       + '<ol class="dzq-hint-list">'
-      + items.map((item) => "<li><strong>" + esc(item.title) + "</strong> " + esc(item.body) + "</li>").join("")
+      + items.map((item) => "<li><strong>" + esc(item.title) + "</strong><span class='dzq-hint-why'>" + esc(item.body) + "</span></li>").join("")
       + "</ol>";
   }
 
@@ -963,11 +964,13 @@
       if (isDrawer()) {
         const proposal = view.proposal;
         if (proposal && proposal.from_partner) {
-          text = (proposal.proposer_name || "Your partner") + ' proposes "' + proposal.text + '". Accept it, or tap another word to counter.';
+          text = (proposal.proposer_name || "Your partner") + ' proposes "' + proposal.text + '": ' + proposalNote(proposal)
+            + '. Accept it, or tap another word to counter.';
           buttons.push({ label: "Accept", action: { type: "accept_word" }, primary: true, explain: "proposal" });
           buttons.push({ label: "Counter", onClick: dismissProposal, explain: "proposal" });
         } else if (proposal) {
-          text = 'You proposed "' + proposal.text + '". Waiting for ' + (partnerNames() || "your partner") + " to accept.";
+          text = 'You proposed "' + proposal.text + '". ' + proposalNote(proposal) + '. Waiting for '
+            + (partnerNames() || "your partner") + " to accept.";
         } else if (soloDrawer()) {
           text = "Pick one word from the 36 below. You will draw both characters.";
         } else {
@@ -1173,42 +1176,44 @@
     const chars = Array.from(entry.text || "");
     const row = el("div", { class: "dzq-mask-row" });
     if (soloDrawer()) {
-      row.appendChild(maskButton("Pick", "draw both characters", "propose", entry.index, 0, true));
+      row.appendChild(maskButton("Pick", "both characters", "propose", entry.index, 0, true));
     } else {
       row.appendChild(maskButton(chars[0] || "1st", "I draw 1st", "propose", entry.index, 0, false));
       row.appendChild(maskButton(chars[1] || "2nd", "I draw 2nd", "propose", entry.index, 1, false));
     }
-    return el("div", { class: "dzq-mask", "data-duanzhang-quyi-explain": "mask" }, [
+    return el("div", { class: "dzq-mask is-selection", "data-duanzhang-quyi-explain": "mask" }, [
       el("span", { class: "dzq-mask-word" }, entry.text),
       row
     ]);
   }
 
-  function proposalMask(proposal) {
+  function proposalNote(proposal) {
     const chars = Array.isArray(proposal.chars) && proposal.chars.length === 2
       ? proposal.chars
       : Array.from(proposal.text || "");
     const mine = proposal.char === 0 ? 1 : 0;
-    const note = proposal.from_partner
-      ? (proposal.proposer_name || "Partner") + " draws " + (chars[proposal.char] || "?") + " · you draw " + (chars[mine] || "?")
-      : "You draw " + (chars[proposal.char] || "?") + " · waiting for your partner";
+    return proposal.from_partner
+      ? (proposal.proposer_name || "Your partner") + " draws " + (chars[proposal.char] || "?") + ", you draw " + (chars[mine] || "?")
+      : "You draw " + (chars[proposal.char] || "?");
+  }
+
+  function proposalMask(proposal) {
     const row = el("div", { class: "dzq-mask-row" });
     if (proposal.from_partner) {
-      row.appendChild(maskButton("Accept", "lock this word", "accept", proposal.word, 0, true));
-      row.appendChild(maskButton("Counter", "pick another word", "dismiss", proposal.word, 0, false));
+      row.appendChild(maskButton("Accept", "lock it in", "accept", proposal.word, 0, true));
+      row.appendChild(maskButton("Counter", "new word", "dismiss", proposal.word, 0, false));
     } else {
-      row.appendChild(maskButton("Change", "pick another word", "dismiss", proposal.word, 0, false));
+      row.appendChild(maskButton("Change", "new word", "dismiss", proposal.word, 0, false));
     }
-    return el("div", { class: "dzq-mask", "data-duanzhang-quyi-explain": "proposal" }, [
+    return el("div", { class: "dzq-mask is-proposal", "data-duanzhang-quyi-explain": "proposal" }, [
       el("span", { class: "dzq-mask-word" }, proposal.text),
-      el("small", { class: "dzq-mask-note" }, note),
       row
     ]);
   }
 
   function guessMask(entry) {
-    const row = el("div", { class: "dzq-mask-row" }, [maskButton("Guess", "lock this word in", "guess", entry.index, 0, true)]);
-    return el("div", { class: "dzq-mask", "data-duanzhang-quyi-explain": "mask" }, [
+    const row = el("div", { class: "dzq-mask-row" }, [maskButton("Guess", "lock it in", "guess", entry.index, 0, true)]);
+    return el("div", { class: "dzq-mask is-guess", "data-duanzhang-quyi-explain": "mask" }, [
       el("span", { class: "dzq-mask-word" }, entry.text),
       row
     ]);
@@ -1459,6 +1464,16 @@
     updateTimerDisplay();
   }
 
+  function syncMainLayout() {
+    if (!mainEl) return;
+    const leftHasContent = !!(boardsEl && boardsEl.childElementCount > 0)
+      || !!(hintsEl && hintsEl.childElementCount > 0)
+      || !!(studioEl && !studioEl.classList.contains("hidden"))
+      || !!(resultEl && !resultEl.classList.contains("hidden"));
+    mainEl.classList.toggle("is-single", !leftHasContent);
+    if (leftEl) leftEl.classList.toggle("hidden", !leftHasContent);
+  }
+
   function renderAll() {
     if (!view) return;
     normalizeActiveSlot();
@@ -1474,6 +1489,7 @@
     renderLog();
     renderResult();
     renderFinal();
+    syncMainLayout();
     if (view.phase === "draw" && drawSeconds() > 0) startTimer();
     else stopTimer();
     if (explainWidget) explainWidget.refresh();
@@ -1482,6 +1498,12 @@
 
   function renderDuanzhangQuyiGameState(data) {
     if (!data || !data.view) return;
+    // A running game never shows the Room Control configuration card.
+    [configBox, lengthRow, timerRow].forEach((node) => {
+      if (!node) return;
+      node.classList.add("hidden");
+      node.setAttribute("aria-hidden", "true");
+    });
     const next = data.view;
     const roomKey = data.room_id || null;
     const roomChanged = renderedRoomId !== roomKey;
@@ -1758,10 +1780,15 @@
     }
 
     document.addEventListener("click", (event) => {
-      if (clearOpen && !(event.target.closest && event.target.closest(".dzq-clear-card, #duanzhangQuyiClearBtn"))) {
+      // The grid re-renders inside its own click handler, so the target may
+      // already be detached: test the path captured when the event was dispatched.
+      const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+      const inside = (selector) => path.some((node) => node && node.matches && node.matches(selector))
+        || !!(event.target && event.target.closest && event.target.closest(selector));
+      if (clearOpen && !inside(".dzq-clear-card, #duanzhangQuyiClearBtn")) {
         closeClearConfirm(true);
       }
-      if (selection != null && !(event.target.closest && event.target.closest("#duanzhangQuyiGrid"))) clearSelection();
+      if (selection != null && !path.includes(gridEl) && !inside("#duanzhangQuyiGrid")) clearSelection();
     });
 
     document.addEventListener("keydown", (event) => {
@@ -1799,8 +1826,10 @@
     if (clearCancelBtn) clearCancelBtn.addEventListener("click", () => closeClearConfirm(true));
     if (clearConfirmBtn) {
       clearConfirmBtn.addEventListener("click", () => {
-        if (canDrawSlot(activeSlot)) prepareCanvas(activeSlot);
+        const slot = activeSlot;
+        // canDrawSlot() refuses while the confirmation is open, so close it first.
         closeClearConfirm(true);
+        if (canDrawSlot(slot)) prepareCanvas(slot);
       });
     }
     if (submitDrawBtn) submitDrawBtn.addEventListener("click", () => submitDrawing(activeSlot));

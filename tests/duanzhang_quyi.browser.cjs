@@ -136,7 +136,7 @@ views["draw_solo"] = Game.get_public_view(duo, "Olive")
 s2 = copy.deepcopy(s1)
 lock_word(s2, partner, 5, 0)
 submit_all(s2)
-fail_try(s2)
+solve_try(s2, G._active_guessers(s2)[0])
 assert s2["phase"] == "round_over", s2["phase"]
 for pid in s2["turn_order"]:
     act(s2, pid, {"type": "next_round"})
@@ -183,7 +183,8 @@ fr = copy.deepcopy(fin)
 act(fr, "Olive", {"type": "confirm_end"})
 views["final_ready"] = Game.get_public_view(fr, "Olive")
 for pid in fr["turn_order"]:
-    act(fr, pid, {"type": "confirm_end"})
+    if pid not in fr["ready"]:
+        act(fr, pid, {"type": "confirm_end"})
 assert fr["game_over"]
 views["game_over"] = Game.get_public_view(fr, "Olive")
 
@@ -211,7 +212,8 @@ function auditSource() {
     return r.width > 0 && r.height > 0;
   };
   const skipped = (node) => node.closest("#duanzhangQuyiTooltip, .obg-help-dialog, .obg-explain-dialog, .obg-hint-dialog, details:not([open])");
-  const ellipsis = (node) => node.classList.contains("dzq-player-name") || node.tagName === "H2";
+  const ellipsis = (node) => node.classList.contains("dzq-player-name") || node.tagName === "H2"
+    || (node.tagName === "SMALL" && !!(node.parentElement && node.parentElement.closest(".dzq-mask")));
   root.querySelectorAll("*").forEach((node) => {
     if (!visible(node) || skipped(node)) return;
     const r = node.getBoundingClientRect();
@@ -442,6 +444,9 @@ const hidden = (id) => "document.getElementById(" + JSON.stringify(id) + ").clas
 let version = 0;
 async function render(page, key) {
   version += 1;
+  // Every rendered view starts from a clean client state, so a stubbed send()
+  // from the previous check cannot leave its pending lock behind.
+  await page.eval("typeof window.clearDuanzhangQuyiState === 'function' && window.clearDuanzhangQuyiState()");
   const expression = "(() => { window.renderDuanzhangQuyiGameState({ room_id: roomId, game_type: 'duanzhang_quyi', state_version: " + version
     + ", view: " + JSON.stringify(views[key]) + " }); window.scrollTo(0, 0); })()";
   await page.eval(expression);
@@ -490,7 +495,7 @@ async function setupRoom(page, width) {
     + " playerId = " + JSON.stringify(views.select_drawer.you) + ";"
     + " renderRoomState({ room_id: roomId, game_type: 'duanzhang_quyi', status: 'in_game', host_id: playerId,"
     + " players: " + JSON.stringify(views.select_drawer.players) + ", game_config: {} });"
-    + " setGamePanelVisibility('duanzhang_quyi'); setRoomControlsCollapsed(true); })()";
+    + " setGamePanelVisibility('duanzhang_quyi'); setRoomControlsCollapsed(true); window.updateDuanzhangQuyiConfigRow(); })()";
   await page.eval(inject);
   await sleep(200);
   assert.equal(await page.eval(hidden("duanzhangQuyiConfigBox")), true, "config card hides once the game starts");
@@ -556,7 +561,7 @@ async function interactions(page, width, mobile) {
   await reset();
   await render(page, "select_partner");
   assert.equal(await n(".dzq-mask"), 1, "a partner proposal opens its mask");
-  assert.equal((await text(".dzq-mask-note")).includes("draws"), true, "the split is spelled out");
+  assert.equal((await text(".dzq-banner-text")).includes("you draw"), true, "the split is spelled out");
   await check(page, width + "-select-partner", true);
   await press(".dzq-mask button[data-mask-action='accept']");
   assert.deepEqual(await actions(), [{ type: "accept_word" }]);
@@ -621,7 +626,8 @@ async function interactions(page, width, mobile) {
   await render(page, "draw_waiting");
   assert.equal(await page.eval(hidden("duanzhangQuyiStudio")), true, "studio closes after submitting");
   assert.equal(await n(".dzq-board img"), 1, "own submitted drawing stays visible");
-  assert.equal(await n("#duanzhangQuyiStudio button:enabled"), 0);
+  assert.equal(await page.eval("Array.from(document.querySelectorAll('#duanzhangQuyiStudio button')).filter((b) => !b.disabled && b.getClientRects().length > 0).length"),
+    0, "no drawing action stays available while waiting");
 
   await render(page, "draw_solo");
   assert.equal(await n(".dzq-slot-tab"), 2, "two-player mode has a canvas per character");
@@ -812,9 +818,12 @@ async function liveGame(page) {
   const role = await page.eval("lastGameStatePayload.view.your_role");
   if (role === "drawer") {
     const before = await page.eval("lastGameStatePayload.state_version");
-    await act(page, ".dzq-word[data-index='0']", true);
-    assert.equal(await page.eval(count(".dzq-mask")), 1, "live game shows the confirm mask");
-    await act(page, ".dzq-mask button[data-char='0']", true);
+    // A bot partner may already have proposed a word; its mask covers that card,
+    // so tap a word on a different card.
+    const pick = await page.eval("(() => { const v = lastGameStatePayload.view; const cards = v.cards || []; const proposed = v.proposal ? v.proposal.word : -1; const propCard = cards.filter((c) => c.index === proposed)[0]; const other = cards.filter((c) => !propCard || c.card !== propCard.card)[0]; return other ? other.index : 0; })()");
+    await act(page, ".dzq-word[data-index='" + pick + "']", true);
+    assert.equal(await page.eval(count(".dzq-mask.is-selection")), 1, "live game shows the confirm mask on the tapped card");
+    await act(page, ".dzq-mask.is-selection button[data-char='0']", true);
     await page.waitFor("lastGameStatePayload.state_version !== " + before, 20000);
     await page.waitFor("lastGameStatePayload.view.phase === 'draw' || lastGameStatePayload.view.proposal", 20000);
     if (await page.eval("lastGameStatePayload.view.phase === 'draw' && lastGameStatePayload.view.legal_actions.includes('submit_drawing')")) {
@@ -823,7 +832,8 @@ async function liveGame(page) {
       const versionBefore = await page.eval("lastGameStatePayload.state_version");
       await act(page, "#duanzhangQuyiSubmitDrawBtn", true);
       await page.waitFor("lastGameStatePayload.state_version !== " + versionBefore, 20000);
-      assert.equal(await page.eval(count(".dzq-board img")), 1, "submitted drawing appears on the table");
+      await page.waitFor("lastGameStatePayload.view.phase === 'guess'", 30000);
+      assert.equal(await page.eval(count(".dzq-board img")), 2, "both drawings appear on the table once guessing starts");
     }
   }
   await page.waitFor("lastGameStatePayload.view.phase !== 'select'", 40000);

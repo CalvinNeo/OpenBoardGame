@@ -147,3 +147,10 @@
 - 段落对应：一轮流程＝出牌图与加注图，开牌结算＝结算图，无人中奖＝无人中奖图，招募与翻面＝招募图，线上操作＝表头按钮图。目标与终局两段界面简单，没有配图。
 - 样式：§static/games/gambler_gamble.css§ 增加 §.gg-help-figure§ / §.gg-help-legend§ / §.gg-help-note§；清单里本游戏 scripts 与 styles 的 §?v=§ 升到 3，首页加载器版本升到 497。
 - 验证：桌面与手机视口下各标签页的图片都能加载（§naturalWidth > 0§）、弹窗内无横向溢出；§python3 -m unittest tests.test_help_contract tests.test_gambler_gamble tests.test_frontend_style_assets§ 47 项通过，§node --check§、§node scripts/smoke_load.cjs gambler_gamble§ 与 §git diff --check§ 通过。
+
+## 2026-12-20 庄家加注显示在牌桌上
+
+- 之前庄家加注后界面上没有任何地方显示 +1 / −1，玩家只看到最终总和。
+- 现在牌桌区庄家(🎩)旁边多一个加注徽标（加注前隐藏），开牌后的总和行也写成「Total N · dealer +1 · hits M」。
+- Explain 增加「Raise」解释项，徽标带 tooltip；样式 §.gg-raise-tag§ 用琥珀色与庄家、风险资金池区分。
+- 验证：真实对局里以庄家身份点 Raise +1，徽标显示「Raise +1」、总和行显示「Total 1 · dealer +1 · hits 1」，桌面与手机视口都无横向溢出；47 项测试、§node --check§、§smoke_load.cjs§ 与 §git diff --check§ 通过。

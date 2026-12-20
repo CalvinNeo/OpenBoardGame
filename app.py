@@ -2428,7 +2428,7 @@ async def on_room_start(sid, data):
         return
     room.status = "in_game"
     room.state_version = room.state_version + 1 if room.game_type == "the_crew" else 1
-    if room.game_type in ("the_crew", "blokus", "word_sync", "dare_words", "ticket_to_ride"):
+    if room.game_type in ("the_crew", "blokus", "word_sync", "dare_words", "ticket_to_ride", "cat_sunday"):
         room.game_config = dict(room.game_state["config"])
     if room.game_type == "draw_guess":
         room.game_config.update({
@@ -2556,6 +2556,9 @@ async def on_room_reopen(sid, data=None):
     config = dict(raw_config) if isinstance(raw_config, dict) else {}
     if room.game_type == "turing_machine" and config.get("scenario_source") == "random":
         config["seed"] = ""
+    if room.game_type == "cat_sunday":
+        # Play Again must roll fresh signboards and dice instead of replaying the seed.
+        config.pop("seed", None)
     ordered_players = sorted(room.players, key=lambda p: p.seat)
     players_meta = [
         {

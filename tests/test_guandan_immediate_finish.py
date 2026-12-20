@@ -5,9 +5,25 @@ from unittest import mock
 
 from game import guandan, guandan_ai
 from tests.guandan_history_fixtures import pick_card_ids, replay_fixture
+from tests.test_guandan_trick_boundary import make_state, play
 
 
 class GuandanImmediateFinishTests(unittest.TestCase):
+    def test_search_width_cannot_displace_a_legal_whole_hand_response(self):
+        for lead in ([3], [3, 3, 3, 3]):
+            state = make_state({"bot": [6] * 6, "opp": [5, 8], "mate": [5, 11], "opp2": lead + [8]})
+            state["current_turn"] = "opp2"
+            opening = play([card["id"] for card in state["players"]["opp2"]["hand"][:-1]])
+            self.assertIsNone(guandan.GuandanGame.apply_action(state, "opp2", opening)[1])
+            expected = {card["id"] for card in state["players"]["bot"]["hand"]}
+            for width in (1, 2, 8):
+                with self.subTest(lead=lead, width=width):
+                    actions = guandan._candidate_actions(state, "bot", width)
+                    self.assertEqual(set(actions[0]["card_ids"]), expected)
+                    self.assertEqual(sum(set(action.get("card_ids", [])) == expected for action in actions), 1)
+                    self.assertIn({"type": "pass"}, actions)
+                    self.assertLessEqual(len(actions), width + 1)
+
     def test_saved_wildcard_pair_finishes_without_search_in_every_mode(self):
         for mode in ("auto", "heuristic", "nn"):
             with self.subTest(mode=mode):

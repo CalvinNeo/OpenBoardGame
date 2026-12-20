@@ -6,6 +6,24 @@
     "yellow",
     "blue"
   ],
+  "signboards": [
+    {
+      "zone": "pink",
+      "numbers": [1, 2]
+    },
+    {
+      "zone": "green",
+      "numbers": [3, 4]
+    },
+    {
+      "zone": "yellow",
+      "numbers": [5, 6]
+    },
+    {
+      "zone": "blue",
+      "numbers": [5, 6]
+    }
+  ],
   "signs": {
     "1": [
       "pink"

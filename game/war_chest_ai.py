@@ -12,9 +12,9 @@ import time
 from typing import Callable, Dict, List, Optional, Tuple
 
 from game.war_chest import (
-    LOCATION_HEXES, NO_NORMAL_ATTACK, UNIT_DATA, _advance, _apply_maneuver,
+    LOCATION_HEXES, NO_NORMAL_ATTACK, _advance, _apply_maneuver, _attackable,
     _distance, _markers_on_board, attack_targets, can_control, legal_actions,
-    move_hexes, neighbors, simulate_action, tactic_options,
+    move_hexes, simulate_action, tactic_options,
 )
 
 
@@ -44,17 +44,15 @@ def _unit_value(state: Dict, unit: Dict) -> float:
                    if loc in state["board"] and state["control"].get(loc) != team), default=99)
     if nearest < 99:
         value += max(0, 6 - nearest) * 5.0
-    for n in neighbors(state, key):
-        uid = state["board"][n]
-        if not uid:
+    for enemy in state["units"].values():
+        if not _attackable(enemy, unit):
             continue
-        enemy = state["units"][uid]
-        if enemy["team"] == team:
-            continue
-        if enemy["type"] not in NO_NORMAL_ATTACK:
+        distance = _distance(key, enemy["hex"])
+        if distance == 1 and enemy["type"] not in NO_NORMAL_ATTACK:
             value -= 16.0 if len(unit["coins"]) < 2 else 7.0
-        if enemy["type"] in ("archer", "crossbowman") and _distance(key, enemy["hex"]) == 2:
-            value -= 8.0 if len(unit["coins"]) < 2 else 3.0
+        elif distance == 2 and enemy["type"] in ("archer", "crossbowman"):
+            if any(option["target"] == unit["id"] for option in tactic_options(state, enemy["owner"], enemy)):
+                value -= 8.0 if len(unit["coins"]) < 2 else 3.0
     return value
 
 
@@ -86,6 +84,8 @@ def evaluate(state: Dict, team: int) -> float:
 
 def _public_replies(state: Dict, enemy_team: int) -> List[Tuple[str, str, Dict]]:
     """Manoeuvres the opposing side could perform with the units on the board."""
+    if state["game_over"]:
+        return []
     replies: List[Tuple[str, str, Dict]] = []
     for uid, unit in sorted(state["units"].items()):
         if unit["team"] != enemy_team:

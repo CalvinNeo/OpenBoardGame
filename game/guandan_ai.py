@@ -4805,6 +4805,23 @@ def _immediate_teammate_backstop_confidence(
     return max(confidence, public_single_confidence)
 
 
+def _public_short_finish_risk(state: Dict, player_id: str, target: str, combo: Dict) -> float:
+    """Use the same public one/two-card hands for passing and every possible cover."""
+    from game import guandan_trick
+
+    profiles = state.setdefault("_ai_eval_cache", {}).setdefault("short_finish_profiles", {})
+    key = (
+        player_id, target, len(state["players"][target]["hand"]), state["level_rank"],
+        tuple(card["id"] for card in state["players"][player_id]["hand"]),
+        tuple(state.get("seen_cards") or ()),
+        tuple((state.get("current_trick") or {}).get("cards") or ()),
+        tuple((state.get("known_card_owners") or {}).items()),
+    )
+    if key not in profiles:
+        profiles[key] = guandan_trick._short_finish_profile(state, player_id, target)
+    return guandan_trick._short_finish_risk(profiles[key], combo)
+
+
 def _next_opponent_closeout_pressure(state: Dict, player_id: str) -> float:
     """Return urgency when the next actor can shed its whole hand on this lane."""
     current_trick = state.get("current_trick")
@@ -4829,8 +4846,15 @@ def _next_opponent_closeout_pressure(state: Dict, player_id: str) -> float:
     if next_left != combo_size:
         return 0.0
 
+    teammate_top = _team_of(state, leader) == _team_of(state, player_id)
     finish_probability = 1.0
-    if _team_of(state, leader) == _team_of(state, player_id):
+    if combo_type in ("single", "pair") and not getattr(_CORE_LOCAL, "legacy_heuristics", False):
+        risk = _public_short_finish_risk(state, player_id, next_pid, current_combo)
+        if risk <= 0.0:
+            return 0.0
+        if teammate_top or combo_type == "single":
+            finish_probability = risk
+    elif teammate_top:
         if combo_type != "single":
             return 0.0
         # A teammate's finish still leaves the remaining seats a response.
@@ -5539,31 +5563,32 @@ def _opponent_one_card_closeout_bonus(
     return max(8.0, bonus)
 
 
-def _next_opponent_closeout_block_bonus(
+def _next_opponent_closeout_response(
     state: Dict,
     player_id: str,
     cards: List[int],
     combo: Dict,
-) -> float:
+) -> Dict[str, float]:
+    """Price the unblocked part like a pass, and credit only the risk removed."""
     current_trick = state.get("current_trick")
     if not current_trick or not cards:
-        return 0.0
+        return {}
 
     pressure = _next_opponent_closeout_pressure(state, player_id)
     if pressure <= 0.0:
-        return 0.0
+        return {}
 
     current_combo = current_trick.get("combo") or {}
     level_rank = state["level_rank"]
     config = state.get("config", {})
     if not _compare_combos(current_combo, combo, level_rank, config):
-        return 0.0
+        return {}
 
     hand = state["players"][player_id]["hand"]
     hand_map = _map_hand_by_id(hand)
     play_cards = [hand_map[cid] for cid in cards if cid in hand_map]
     if len(play_cards) != len(cards):
-        return 0.0
+        return {}
 
     combo_type = combo.get("type") or ""
     current_type = current_combo.get("type") or ""
@@ -5579,11 +5604,23 @@ def _next_opponent_closeout_block_bonus(
     elif combo_type in BOMB_TYPES:
         bonus = pressure * 0.38 - _bomb_tier(combo) * 0.8
     else:
-        return 0.0
+        return {}
 
     if _cards_use_special_material(play_cards, level_rank):
         bonus -= 2.5
-    return max(0.0, bonus)
+    components = {}
+    if (current_type in ("single", "pair") and combo_type == current_type and len(cards) < len(hand)
+            and not getattr(_CORE_LOCAL, "legacy_heuristics", False)):
+        next_pid = _next_active_after(state, player_id)
+        before = _public_short_finish_risk(state, player_id, next_pid, current_combo)
+        after = _public_short_finish_risk(state, player_id, next_pid, combo)
+        if after > 0.0:
+            remaining = after / before
+            components["remaining_closeout_risk"] = -pressure * remaining
+            bonus *= 1.0 - remaining
+    if bonus > 0.001:
+        components["block_next_closeout"] = bonus
+    return components
 
 
 def _teammate_lead_strength(state: Dict, player_id: str) -> float:
@@ -12385,11 +12422,11 @@ def _candidate_actions(state: Dict, player_id: str, limit: int) -> List[Dict]:
         hand = state["players"][player_id]["hand"]
         current_trick = state.get("current_trick")
         current_combo = current_trick["combo"] if current_trick else None
+        play_all = None
         if hand and _can_play_all(hand, state["level_rank"], state.get("config", {}), current_combo):
             play_all = [card["id"] for card in hand]
-            if play_all not in options:
+            if getattr(_CORE_LOCAL, "legacy_heuristics", False) and play_all not in options:
                 options = [play_all] + options
-        current_trick = state.get("current_trick")
         if current_trick and current_trick["combo"]["type"] in BOMB_TYPES:
             bomb_frontier = _bomb_response_frontier(state, player_id)
             if bomb_frontier:
@@ -12398,6 +12435,8 @@ def _candidate_actions(state: Dict, player_id: str, limit: int) -> List[Dict]:
             options = _rank_response_options(state, player_id, options)
         else:
             options = _rank_lead_options(state, player_id, options)
+        if play_all and not getattr(_CORE_LOCAL, "legacy_heuristics", False):
+            options = _dedupe_card_sets([play_all] + options)
         for cards in options[:limit]:
             actions.append({"type": "play", "card_ids": cards})
     if "pass" in legal:
@@ -12577,7 +12616,9 @@ def _heuristic_search_confidence(
         size = int(combo.get("size") or len(current.get("cards") or []))
         if (next_pid and _team_of(state, next_pid) != _team_of(state, bot_id)
                 and size == len(state["players"][next_pid].get("hand", []))):
-            if combo.get("type") == "single":
+            if combo.get("type") in ("single", "pair") and not getattr(_CORE_LOCAL, "legacy_heuristics", False):
+                finish_risk = _public_short_finish_risk(state, bot_id, next_pid, combo)
+            elif combo.get("type") == "single":
                 finish_risk = sum(probability for value, probability in
                                   _target_single_value_distribution(state, bot_id, next_pid)
                                   if value > combo.get("rank_value", 0))
@@ -13612,13 +13653,7 @@ def _should_accept_mcts_override(
         urgent_natural_block = (
             mcts_combo.get("type") == current_combo.get("type")
             and mcts_combo.get("type") not in BOMB_TYPES
-            and _next_opponent_closeout_block_bonus(
-                state,
-                bot_id,
-                mcts_cards,
-                mcts_combo,
-            )
-            > 0.0
+            and "block_next_closeout" in _next_opponent_closeout_response(state, bot_id, mcts_cards, mcts_combo)
         )
     if not urgent_natural_block and heuristic_score >= mcts_score + override_margin:
         return False
@@ -14932,6 +14967,7 @@ def _shared_pass_tactical_components(state: Dict, player_id: str) -> Dict[str, f
         teammate_play_key = ()
     cache_key = (
         player_id,
+        bool(getattr(_CORE_LOCAL, "legacy_heuristics", False)),
         tuple(
             sorted(
                 card["id"]
@@ -18348,7 +18384,9 @@ def _filter_overbomb_options(state: Dict, player_id: str, options: List[List[int
             bombs.append((cards, combo, priority, natural))
         else:
             ordinary.append(cards)
-            if combo:
+            if (combo and not has_structurally_clean_non_bomb
+                    and (getattr(_CORE_LOCAL, "legacy_heuristics", False)
+                         or not _breaks_bomb_shape(hand, cards, level_rank))):
                 fragment_penalty = _group_fragment_penalty(hand, cards, level_rank, combo)
                 control_break = _control_group_break_penalty(hand, cards, level_rank)
                 shape_score = _shape_transition_score(hand, cards, level_rank)
@@ -18621,6 +18659,7 @@ def _shared_response_tactical_components(
     cache_key = (
         player_id,
         _blacklist_value_mode(),
+        bool(getattr(_CORE_LOCAL, "legacy_heuristics", False)),
         tuple(sorted(card["id"] for card in features.get("hand", []))),
         state.get("current_turn"),
         int(state.get("pass_count", 0)),
@@ -18791,9 +18830,7 @@ def _shared_response_tactical_components(
     if lane_deference > 0.001 and relay <= 0.001:
         components["defer_teammate_lane"] = -lane_deference
 
-    next_closeout = _next_opponent_closeout_block_bonus(state, player_id, cards, combo)
-    if next_closeout > 0.001:
-        components["block_next_closeout"] = next_closeout
+    components.update(_next_opponent_closeout_response(state, player_id, cards, combo))
 
     if not _blacklist_value_mode():
         components.update({

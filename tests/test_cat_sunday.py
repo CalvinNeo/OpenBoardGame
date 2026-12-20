@@ -1,8 +1,12 @@
+import random
 import unittest
+from collections import Counter
 
 from game.cat_sunday import (
     BLUE_BOXES,
     CAR_SCORES,
+    SHEET,
+    STANDARD_BOARDS,
     CatSundayGame,
     _apply_erase,
     _apply_place,
@@ -10,7 +14,9 @@ from game.cat_sunday import (
     car_info,
     erase_targets,
     legal_cells,
+    roll_signboards,
     score_sheet,
+    signs_from_boards,
     yellow_candidates,
 )
 
@@ -184,6 +190,56 @@ class CatSundayRulesTest(unittest.TestCase):
         self.assertFalse(result["violation"])
         self.assertEqual(sheet["pending_treats"], 1)
         self.assertNotIn(1, BLUE_BOXES)
+
+    def test_printed_signboards_match_the_sheet_data(self):
+        self.assertEqual(STANDARD_BOARDS, [[1, 2], [3, 4], [5, 6], [5, 6]])
+        self.assertEqual(signs_from_boards(STANDARD_BOARDS), {int(key): value for key, value in SHEET["signs"].items()})
+
+    def test_naughty_signs_variant_rerolls_every_board_but_keeps_all_dice_playable(self):
+        for seed in range(80):
+            boards = roll_signboards(random.Random(seed))
+            flat = [number for board in boards for number in board]
+            self.assertEqual(len(boards), 4)
+            self.assertTrue(all(len(board) == 2 and board[0] != board[1] for board in boards))
+            self.assertEqual(set(flat), {1, 2, 3, 4, 5, 6})
+            self.assertEqual(max(Counter(flat).values()), 2)
+            signs = signs_from_boards(boards)
+            self.assertTrue(all(1 <= len(signs[die]) <= 2 for die in range(1, 7)))
+
+    def test_naughty_signs_variant_is_seed_stable_and_flagged_in_the_view(self):
+        players = _players(3)
+        first = CatSundayGame.init_game({"seed": 4, "naughty_signs": True}, players)
+        again = CatSundayGame.init_game({"seed": 4, "naughty_signs": True}, players)
+        other = CatSundayGame.init_game({"seed": 5, "naughty_signs": True}, players)
+        self.assertEqual(first["signboards"], again["signboards"])
+        self.assertNotEqual(first["signboards"], other["signboards"])
+        view = CatSundayGame.get_public_view(first, "p0")
+        self.assertTrue(view["naughty_signs"])
+        self.assertEqual([board["numbers"] for board in view["signboards"]], first["signboards"])
+        standard = CatSundayGame.init_game({"seed": 4}, players)
+        self.assertEqual(standard["signboards"], STANDARD_BOARDS)
+        self.assertFalse(CatSundayGame.get_public_view(standard, "p0")["naughty_signs"])
+
+    def test_naughty_die_follows_the_rerolled_signboards(self):
+        # pink 3·4, green 1·6, yellow 4·5, blue 2·5 -> a 4 goes to pink or yellow
+        boards = [[3, 4], [1, 6], [4, 5], [2, 5]]
+        state = _game((4, 2, 5), count=2, seed=3)
+        state["signboards"] = boards
+        state["signs"] = signs_from_boards(boards)
+        self.assertIsNone(_act(state, "p0", type="choose_naughty", die=0))
+        self.assertEqual(state["public_dice"], [2, 5])
+        guard = 0
+        while state["stage"] == "public" and guard < 40:
+            guard += 1
+            for pid in ("p0", "p1"):
+                action = CatSundayGame.bot_move(state, pid)
+                if action is not None:
+                    self.assertIsNone(CatSundayGame.apply_action(state, pid, action)[1])
+        self.assertEqual(state["stage"], "designate")
+        self.assertEqual(state["zone_options"], ["pink", "yellow"])
+        self.assertIsNone(_act(state, "p0", type="choose_zone", zone="yellow"))
+        self.assertEqual(state["zone"], "yellow")
+        self.assertEqual(state["stage"], "naughty")
 
 
 class CatSundayFlowTest(unittest.TestCase):

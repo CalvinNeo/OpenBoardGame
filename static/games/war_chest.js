@@ -159,8 +159,8 @@
       "战术是选择两格以内的一名友军，让它执行一次普通移动，落点也要在旗手两格以内。",
       "Its tactic picks a friendly unit within two spaces and gives it a normal one-space move to a space that is also within two spaces of the Ensign."],
     ["步兵（🛡️）", "Footman (🛡️)",
-      "战术是场上每个步兵单位各执行一次行动。步兵可以同时部署两个单位。",
-      "Its tactic gives every Footman unit on the board one manoeuvre. You may have two Footman units deployed at once."],
+      "可以同时部署两个步兵。移动或攻击时，若两队步兵都能行动，先选一队再点目标。发动战术时，指定先行动的步兵，两队各行动一次。",
+      "You may deploy two Footman units. If both can move or attack, pick one before choosing a target. Their tactic lets each manoeuvre once, starting with the one you choose."],
     ["骑士（⚜️）", "Knight (⚜️)",
       "只有叠了两枚及以上硬币的单位才能攻击骑士。",
       "Only a unit with two or more coins on it can attack the Knight."],
@@ -265,8 +265,8 @@
 
   const explanations = {
     board: {
-      zh: "棋盘（整体）。深色格子是普通地形，14 个绿色格子是控制点，绳圈颜色表示由哪支队伍控制。点单个格子或单位圆片，可以看那个格子或那个单位的说明。",
-      en: "The board as a whole. Dark hexes are open ground and the 14 green hexes are locations. The ring colour shows which team controls a location. Tap a single space or unit disc to read about that space or unit.",
+      zh: "棋盘（整体）。深色格子是普通地形，绿色格子是控制点（2 人局 10 个，4 人局 14 个）。绳圈颜色表示由哪支队伍控制。点单个格子或单位圆片，可以看那个格子或那个单位的说明。",
+      en: "Dark hexes are open ground. Green hexes are locations (10 with two players, 14 with four). The ring colour shows which team controls a location. Tap a space or unit disc to read about it.",
     },
     status: {
       zh: "状态栏（整条）。从左到右依次是回合数、行动方、抢先手和两队的控制标记进度，每一项都可以单独点开看。",
@@ -337,12 +337,12 @@
       en: "Attack. The matching unit attacks an adjacent enemy and removes one coin from it for the rest of the game. A unit that loses its last coin leaves the board.",
     },
     intent_control: {
-      zh: "控制（Control）。让站在控制点上的同名单位放一枚控制标记。标记会永久留在那个控制点上。",
-      en: "Control. The matching unit standing on a location places a Control Marker there. The marker stays on that location for the rest of the game.",
+      zh: "控制（Control）。在单位脚下的控制点放置己方标记。如果这里有对手的标记，就把它还给对手。",
+      en: "Control. Place your team's marker on the unit's location. Return any opposing marker there to its team.",
     },
     intent_tactic: {
-      zh: "战术（Tactic）。发动这个兵种独有的能力。每个兵种只有一种战术，用同名硬币明置发动。",
-      en: "Tactic. Triggers the ability unique to this unit type. Every type has exactly one tactic, used face-up with a matching coin.",
+      zh: "战术（Tactic）。明置同名硬币，发动该兵种的战术。王家卫队（🦁）的战术要用王室硬币（👑）。",
+      en: "Tactic. Spend a matching coin face-up to use a unit's tactic. The Royal Guard (🦁) uses the Royal Coin (👑) instead.",
     },
     intent_defense: {
       zh: "王家卫队 Royal Guard（🦁）的防御选择。决定被攻击时从单位身上移除硬币，还是改为从供应堆移除一枚王家卫队硬币。",
@@ -426,6 +426,7 @@
     }
     if (action.type !== "tactic") return;
     const params = action.params || {};
+    if (params.kind === "mobilize") units.add(action.unit);
     if (params.target) units.add(params.target);
     if (params.to) hexes.add(params.to);
     if (params.path && params.path.length) hexes.add(params.path[params.path.length - 1]);
@@ -481,6 +482,7 @@
     let configSignature = null;
     let selectedCoin = null;
     let selectedIntent = null;
+    let selectedSource = null;
     let resultsHidden = false;
     let lastVersion = null;
     let currentTargets = emptyTargets();
@@ -589,6 +591,7 @@
       const coins = handCoins();
       const bonus = coins.find((coin) => coin.bonus);
       if (bonus) selectedCoin = bonus.id;
+      else if (view.pending) selectedCoin = null;
       else if (!coins.some((coin) => coin.id === selectedCoin)) selectedCoin = coins.length === 1 ? coins[0].id : null;
       const intents = intentsOf(currentActions());
       if (!selectedIntent || !intents.includes(selectedIntent)) selectedIntent = autoIntent(intents);
@@ -596,7 +599,16 @@
 
     function computeTargets() {
       if (!selectedIntent) return emptyTargets();
-      return buildTargets(currentActions().filter((action) => intentOf(action) === selectedIntent));
+      const actions = currentActions().filter((action) => intentOf(action) === selectedIntent);
+      if (selectedIntent === "move" || selectedIntent === "attack") {
+        const sources = new Set(actions.map((action) => action.unit).filter(Boolean));
+        if (sources.size > 1) {
+          const targets = buildTargets(actions.filter((action) => action.unit === selectedSource));
+          sources.forEach((source) => targets.unit.set(source, { kind: "own", source }));
+          return targets;
+        }
+      }
+      return buildTargets(actions);
     }
 
     function unitTip(cell) {
@@ -620,16 +632,19 @@
       if (action.type === "recruit") return "Recruit " + shortUnit(action.recruit);
       if (action.type === "tactic" || (action.type === "resolve" && action.maneuver && action.maneuver.kind === "tactic")) {
         const params = action.type === "tactic" ? action.params : action.maneuver.params;
-        if (params.kind === "mobilize") return "Mobilize all Footmen";
+        if (params.kind === "mobilize") return "Mobilize · " + labelOf(hexOfUnit(action.unit)) + " first";
         if (params.kind === "strike") return "Shoot " + shortUnit(typeOfUnit(params.target)) + " at " + labelOf(hexOfUnit(params.target));
         if (params.kind === "charge") {
           const dest = params.to || (params.path ? params.path[params.path.length - 1] : "");
-          return "Charge to " + labelOf(dest) + ", attack " + shortUnit(typeOfUnit(params.target));
+          return "Charge to " + labelOf(dest) + ", attack " + shortUnit(typeOfUnit(params.target)) + " at " + labelOf(hexOfUnit(params.target));
         }
         if (params.kind === "ride") return "Ride to " + labelOf(params.path[params.path.length - 1]);
         if (params.kind === "royal_move") return "Move to " + labelOf(params.path[params.path.length - 1]);
-        if (params.kind === "order_move") return "Order " + shortUnit(typeOfUnit(params.ally)) + " to " + labelOf(params.to);
-        if (params.kind === "order_attack") return "Order " + shortUnit(typeOfUnit(params.ally)) + " to attack " + shortUnit(typeOfUnit(params.target));
+        if (params.kind === "order_move" || params.kind === "order_attack") {
+          const ally = shortUnit(typeOfUnit(params.ally)) + " " + labelOf(hexOfUnit(params.ally));
+          if (params.kind === "order_move") return "Order " + ally + " to " + labelOf(params.to);
+          return "Order " + ally + " to attack " + shortUnit(typeOfUnit(params.target)) + " " + labelOf(hexOfUnit(params.target));
+        }
         return "Tactic";
       }
       if (action.type === "resolve" && action.choice === "unit") return "Lose a coin from the unit";
@@ -666,11 +681,19 @@
         if (kind === "follow_move") return zh() ? "剑士攻击后的追加移动：点一个高亮的格子，或点 Skip 跳过。" : "Swordsman follow-up: tap a highlighted space, or press Skip.";
         if (kind === "berserker_repeat") return zh() ? "狂战士：弃掉一枚硬币再行动一次，或点 Skip 跳过。" : "Berserker: discard one of its coins to act again, or press Skip.";
         if (kind === "free_maneuver") return zh() ? "雇佣兵：选择一次免费行动，或点 Skip 跳过。" : "Mercenary: choose one free maneuver, or press Skip.";
-        if (kind === "footman_maneuver") return zh() ? "步兵：选择一次行动，或点 Skip 跳过。" : "Footman: choose one maneuver, or press Skip.";
+        if (kind === "footman_maneuver") {
+          const origin = labelOf(hexOfUnit(view.pending.unit));
+          return zh() ? origin + " 的步兵：选择一次行动，或点 Skip 跳过。" : "Footman at " + origin + ": choose one maneuver, or press Skip.";
+        }
         if (kind === "defense") return zh() ? "王家卫队被攻击：选择从单位还是供应堆移除一枚硬币。" : "Royal Guard attacked: choose whether to lose a coin from the unit or the supply.";
       }
       if (!selectedCoin) return zh() ? "先点一枚硬币。" : "Pick one of your coins.";
       if (!selectedIntent) return zh() ? "选择这枚硬币要做的行动。" : "Choose what this coin does.";
+      if (Array.from(currentTargets.unit.values()).some((target) => target.source)) {
+        if (!selectedSource) return zh() ? "先点要行动的步兵。" : "Tap the Footman you want to use.";
+        const origin = labelOf(hexOfUnit(selectedSource));
+        return zh() ? "为 " + origin + " 的步兵选择目标，或点另一个步兵切换。" : "Choose a target for the Footman at " + origin + " or tap the other Footman to switch.";
+      }
       if (currentTargets.hex.size || currentTargets.unit.size) {
         return zh() ? "在棋盘上点一个高亮的目标。" : "Tap a highlighted target on the board.";
       }
@@ -736,9 +759,9 @@
         const controlled = cell.control === 0 || cell.control === 1;
         const where = (isZh) => (isZh ? (cell.location ? "控制点 " : "空格 ") : (cell.location ? "Location " : "Space ")) + label;
         explanations["cell_" + cell.key] = cell.location ? {
-          zh: where(true) + "，14 个控制点之一，" + (controlled ? "目前由" + teamName(cell.control, true) + "控制。" : "目前无人控制。")
+          zh: where(true) + "，控制点，" + (controlled ? "目前由" + teamName(cell.control, true) + "控制。" : "目前无人控制。")
             + "站在这里的单位可以用控制行动放上控制标记。" + zhNote,
-          en: where(false) + ", one of the 14 locations, "
+          en: where(false) + ", a location, "
             + (controlled ? "currently controlled by " + teamName(cell.control, false) + ". " : "currently uncontrolled. ")
             + "A unit standing here can place a Control Marker." + enNote,
         } : {
@@ -753,7 +776,10 @@
         const unitTarget = currentTargets.unit.get(unit.id);
         let zhUnit = "";
         let enUnit = "";
-        if (unitTarget) {
+        if (unitTarget && unitTarget.source) {
+          zhUnit = "点它选定这个步兵，再点移动或攻击的目标。";
+          enUnit = " Tap to select this Footman, then choose its destination or attack target.";
+        } else if (unitTarget) {
           zhUnit = unitTarget.kind === "attack" ? "现在点它会用所选单位攻击它。" : "现在点它会对它执行增援或控制。";
           enUnit = unitTarget.kind === "attack" ? " Tapping it now attacks it with the selected unit." : " Tapping it now bolsters it or takes control with it.";
         } else if (coinType && unit.type === coinType && unit.owner === view.you) {
@@ -807,7 +833,7 @@
       const out = [];
       out.push('<h3 class="' + CLASS + '-caption"><span>' + escape(zh() ? "你的硬币" : "Your coins") + "</span><span>"
         + coins.length + escape(zh() ? " 枚在手" : " in hand") + "</span></h3>");
-      out.push('<div class="' + CLASS + '-coin-row">' + coins.map((coin) => coinMarkup(coin, myTurn)).join("") + "</div>");
+      out.push('<div class="' + CLASS + '-coin-row">' + coins.map((coin) => coinMarkup(coin, myTurn && (!view.pending || coin.bonus))).join("") + "</div>");
       if (!coins.length) out.push('<p class="' + CLASS + '-note">' + escape(zh() ? "手里没有硬币。" : "No coins in hand.") + "</p>");
       const prompt = promptText(intents);
       if (prompt) out.push('<p class="' + CLASS + '-prompt" role="status" ' + ATTR + '="prompt">' + escape(prompt) + "</p>");
@@ -860,7 +886,8 @@
       const info = unitInfo(unit.type);
       const style = TEAM_STYLE[unit.team] || TEAM_STYLE[0];
       const classes = [CLASS + "-unit", CLASS + "-team-" + unit.team];
-      if (coinType && unit.type === coinType && unit.owner === view.you) classes.push("is-match");
+      const source = selectedSource || (view.pending && view.pending.unit);
+      if (source ? unit.id === source : coinType && unit.type === coinType && unit.owner === view.you) classes.push("is-match");
       const out = [];
       out.push('<g class="' + classes.join(" ") + '" data-wc-unit="' + escape(unit.id) + '" ' + ATTR + '="unit_' + escape(unit.id)
         + '" ' + TIP + '="' + escape(unitTip(cell)) + '">');
@@ -920,7 +947,7 @@
         const classes = [CLASS + "-hex"];
         if (cell.location) classes.push("wc-loc");
         if (cell.control === 0 || cell.control === 1) classes.push("wc-own-" + cell.control);
-        if (hexTarget || unitTarget) classes.push("is-target");
+        if (hexTarget || unitTarget || focused || (cell.unit && view.pending && cell.unit.id === view.pending.unit)) classes.push("is-target");
         out.push('<g class="' + classes.join(" ") + '" data-wc-hex="' + escape(cell.key) + '" ' + TIP + '="'
           + escape(hexTip(cell)) + '">');
         out.push('<polygon class="' + CLASS + '-hex-shape" points="' + hexPoints(center.x, center.y, 0.97) + '"/>');
@@ -1062,10 +1089,15 @@
       const allConfirmed = view.players.every((player) => confirmed.includes(player.player_id));
       const mine = confirmed.includes(view.you);
       const waiting = view.players.filter((player) => !confirmed.includes(player.player_id)).map((player) => player.name);
+      const tiedMarkers = result.teams[0].markers_on_board === result.teams[1].markers_on_board;
+      const tiebreak = view.winner_team == null
+        ? (zh() ? "控制标记和场上硬币均相同" : "Equal markers and coins on board")
+        : (zh() ? "控制标记相同，场上硬币更多" : "Equal markers, more coins on board");
+      const comparison = tiedMarkers ? tiebreak : (zh() ? "控制标记更多" : "More Control Markers");
       const reasons = {
         all_markers_placed: zh() ? "放完了全部控制标记" : "placed all Control Markers",
-        round_limit: zh() ? "回合上限到达时控制标记更多" : "more Control Markers at the round limit",
-        no_coins: zh() ? "硬币用尽时控制标记更多" : "more Control Markers when no coins were left",
+        round_limit: (zh() ? "达到回合上限：" : "Round limit: ") + comparison,
+        no_coins: (zh() ? "硬币用尽：" : "No coins left: ") + comparison,
       };
       const winner = view.winner_team === null || view.winner_team === undefined
         ? (zh() ? "平局" : "Draw")
@@ -1189,6 +1221,7 @@
     function selectCoin(coinId) {
       if (!isMyTurn() || busy) return;
       selectedCoin = coinId;
+      selectedSource = null;
       selectedIntent = autoIntent(intentsOf(currentActions()));
       render();
     }
@@ -1196,6 +1229,7 @@
     function chooseIntent(intent) {
       if (!isMyTurn() || busy) return;
       selectedIntent = intent;
+      selectedSource = null;
       const subset = currentActions().filter((action) => intentOf(action) === intent);
       if (subset.length === 1 && (DIRECT.has(intent) || intent === "control" || intent === "bolster")) {
         send(subset[0]);
@@ -1222,7 +1256,11 @@
       const unitNode = target.closest("[data-wc-unit]");
       const hexNode = target.closest("[data-wc-hex]");
       if (unitNode && currentTargets.unit.has(unitNode.dataset.wcUnit)) {
-        send(currentTargets.unit.get(unitNode.dataset.wcUnit).action);
+        const choice = currentTargets.unit.get(unitNode.dataset.wcUnit);
+        if (choice.source) {
+          selectedSource = choice.source;
+          render();
+        } else send(choice.action);
         return;
       }
       if (hexNode && currentTargets.hex.has(hexNode.dataset.wcHex)) {
@@ -1275,6 +1313,7 @@
       if (selectedCoin || selectedIntent) {
         selectedCoin = null;
         selectedIntent = null;
+        selectedSource = null;
         render();
       }
     });
@@ -1295,6 +1334,7 @@
       if (selectedCoin || selectedIntent) {
         selectedCoin = null;
         selectedIntent = null;
+        selectedSource = null;
         render();
       }
     });
@@ -1475,10 +1515,12 @@
       if (versionKey !== lastVersion) {
         selectedCoin = null;
         selectedIntent = null;
+        selectedSource = null;
         lastVersion = versionKey;
       }
       activeRoom = data.room_id;
       view = data.view;
+      if (!view.game_over) resultsHidden = false;
       botStatus = data.bot_status || null;
       busy = false;
       clearTimeout(busyTimer);

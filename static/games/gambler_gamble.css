@@ -95,6 +95,7 @@
 .gg-section-head h3 { margin-right: auto; }
 .gg-note { font-size: 11px; color: var(--gg-muted); overflow-wrap: anywhere; }
 .gg-chip-tag { font-size: 12px; padding: 2px 7px; border-radius: 999px; background: #e8ecdc; white-space: nowrap; }
+.gg-raise-tag { background: #fdf0d5; color: #7a4b00; border: 1px solid #e3c27a; font-weight: 600; }
 .gg-center, .gg-you, .gg-market, .gg-players { min-width: 0; }
 .gg-played { display: flex; flex-wrap: wrap; gap: 8px; }
 .gg-played-slot { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 62px; }
@@ -259,6 +260,7 @@
 }
 
 /* Help figures: annotated screenshots that show where each step happens. */
+.gg-result-title { margin: 0 0 4px; font-weight: 600; }
 .gg-help-figure { margin: 12px 0 8px; }
 .gg-help-figure img { display: block; width: 100%; height: auto; border: 1px solid #3a475c; border-radius: 8px; background: #fdfcf6; }
 .gg-help-legend { margin: 8px 0 0; padding-left: 22px; }

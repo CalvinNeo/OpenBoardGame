@@ -153,8 +153,8 @@
         id: "tips",
         label: { zh: "技巧", en: "Tips" },
         html: {
-          zh: "<p>公开骰子只能填合法位置，所以每次填之前先看另一颗骰子还有没有地方放。叠叠区最怕被调皮骰子塞进一个不一样的数字，尽量把还有空格的设施留给相同的数字。</p><p>持骰子玩家能看到所有人的记录纸，藏骰子时要挑一个对手最难受的区域。3 和 4 一定进车车区(🚂)，车上的数字已经很大的玩家最怕它。</p><p>点心(🐟)不要随便用掉，它能把暂停的车或鲤鱼旗救回来。</p>",
-          en: "<p>Public dice only fit legal cells, so before you write one, check that the other die still has somewhere to go. The cat tree suffers most from a naughty die that breaks a matching set, so keep open facilities for the same digit.</p><p>The dice holder can see every sheet, so hide the die that sends everyone to the zone your opponents dread. A 3 or 4 always goes to the cars(🚂), which hurts players whose cars already show large digits.</p><p>Do not spend a treat(🐟) too early, it can rescue a paused car or flag line.</p>",
+          zh: "<p>公开骰子只能填合法位置，所以每次填之前先看另一颗骰子还有没有地方放。叠叠区最怕被调皮骰子塞进一个不一样的数字，尽量把还有空格的设施留给相同的数字。</p><p>持骰子玩家能看到所有人的记录纸，藏骰子时要挑一个对手最难受的区域。3 和 4 一定进车车区(🚂)，车上的数字已经很大的玩家最怕它。</p><p>点心(🐟)不要随便用掉，它能把暂停的车或鲤鱼旗救回来。</p><p>开局前可以在 Room Control 勾选 Naughty rule，这是规则书里的调皮规则。四个招牌上的数字会在开局时重掷，每个点数仍然至少对应一个房间，同一点数出现在两个招牌上时由持骰子玩家二选一。</p>",
+          en: "<p>Public dice only fit legal cells, so before you write one, check that the other die still has somewhere to go. The cat tree suffers most from a naughty die that breaks a matching set, so keep open facilities for the same digit.</p><p>The dice holder can see every sheet, so hide the die that sends everyone to the zone your opponents dread. A 3 or 4 always goes to the cars(🚂), which hurts players whose cars already show large digits.</p><p>Do not spend a treat(🐟) too early, it can rescue a paused car or flag line.</p><p>Before the game you can tick Naughty rule in Room Control, which is the naughty rule from the rulebook. The numbers on the four signboards are rolled again at the start. Every die value still leads to at least one room, and a value shown on two signboards is chosen between by the dice holder.</p>",
         },
       },
     ],
@@ -182,8 +182,8 @@
       en: "The naughty die. The dice holder hides it first and reveals it after everyone has written the public dice. Its value decides which zone everyone must write in.",
     },
     sign: {
-      zh: "调皮骰子指定的区域。1 和 2 进叠叠区，3 和 4 进车车区，5 和 6 由持骰子玩家在罐罐区和鲤鱼旗里选一个。",
-      en: "The zone chosen for the naughty die. A 1 or 2 goes to the cat tree, a 3 or 4 to the cars, and a 5 or 6 lets the dice holder pick between the cans and the flags.",
+      zh: "调皮骰子指定的区域，由招牌上的数字决定。标准招牌是 1·2 / 3·4 / 5·6 / 5·6。开局勾选 Naughty rule 后招牌数字会被重掷，以每个区域标题旁显示的数字为准。",
+      en: "The zone chosen for the naughty die, read from the signboards. The printed boards are 1·2 / 3·4 / 5·6 / 5·6. When Naughty rule is ticked at the start, the numbers are rolled again and the ones next to each zone title apply.",
     },
     choose_zone: {
       zh: "调皮骰子是 5 或 6，它可以进罐罐区或鲤鱼旗。点一个区域再确认 Choose，持骰子玩家的选择对所有人生效。",
@@ -271,6 +271,7 @@
     let tooltipTimer = null;
     let press = null;
     let moved = false;
+    let configSignature = null;
 
     const help = window.obgCreateHelp(HELP);
     const explain = window.obgCreateExplain({
@@ -286,6 +287,11 @@
     const nameOf = (playerId) => (view ? (view.players.find((member) => member.player_id === playerId) || {}).name || "Player" : "Player");
     const can = (kind) => !busy && !!view && view.legal_actions.includes(kind);
     const zoneName = (zone) => (ZONE_META[zone] ? t(ZONE_META[zone].zh, ZONE_META[zone].en) : zone);
+    const signOf = (zone) => {
+      const boards = view && Array.isArray(view.signboards) ? view.signboards : [];
+      const board = boards.find((item) => item.zone === zone);
+      return board && Array.isArray(board.numbers) ? board.numbers.join("·") : ZONE_META[zone].sign;
+    };
     const dot = (seat) => `<span class="${CLASS}-dot" style="--cs-dot:${SEAT_COLORS[(seat || 0) % SEAT_COLORS.length]}" aria-hidden="true"></span>`;
 
     function hideTip() {
@@ -437,6 +443,9 @@
       } else if (view.zone) {
         parts.push(`<div class="${CLASS}-tray-group" ${ATTR}="sign"><span class="${CLASS}-tray-label">Zone</span><span class="${CLASS}-zone-chip">${ZONE_META[view.zone].emoji} ${escape(zoneName(view.zone))}</span></div>`);
       }
+      if (view.naughty_signs) {
+        parts.push(`<div class="${CLASS}-tray-group" ${ATTR}="sign"><span class="${CLASS}-tray-label">Signs</span><span class="${CLASS}-zone-wait">${escape(t("随机招牌", "Random signs"))}</span></div>`);
+      }
       if (player && player.pending_treats > 0 && (stage === "public" || stage === "naughty")) {
         parts.push(`<div class="${CLASS}-tray-group" ${ATTR}="treats"><span class="${CLASS}-tray-label">Treat</span><span class="${CLASS}-treat-chip">🐟 ×${player.pending_treats}</span><button type="button" class="${CLASS}-mini-btn" data-cs-action='{"type":"decline_treat"}' ${ATTR}="skip_treat">Skip Treat</button></div>`);
       }
@@ -485,7 +494,7 @@
       const meta = ZONE_META[zone];
       return `<div class="${CLASS}-zone-head">
         <span class="${CLASS}-zone-title">${meta.emoji} ${escape(zoneName(zone))}${extra || ""}</span>
-        <span class="${CLASS}-zone-sign" data-cs-tip="${escape(t("调皮骰子掷出 " + meta.sign + " 时必须填进这个区域", "The naughty die lands here on " + meta.sign))}">${meta.sign}</span>
+        <span class="${CLASS}-zone-sign" data-cs-tip="${escape(t("调皮骰子掷出 " + signOf(zone) + " 时必须填进这个区域", "The naughty die lands here on " + signOf(zone)))}">${signOf(zone)}</span>
         <span class="${CLASS}-zone-score" data-cs-tip="${escape(t("这个区域目前的得分", "Points in this zone so far"))}">${points}</span>
       </div>`;
     }
@@ -866,7 +875,30 @@
         byId("Table").classList.add("hidden");
       }
       activeRoom = room && room.game_type === GAME_ID ? room.room_id : null;
+      syncRoomConfig(room);
     }
+
+    function syncRoomConfig(room) {
+      const box = byId("NaughtySigns");
+      if (!room || room.game_type !== GAME_ID || !box) return;
+      const next = !!(room.game_config && room.game_config.naughty_signs);
+      const signature = JSON.stringify([room.room_id, next]);
+      if (signature !== configSignature) box.checked = next;
+      configSignature = signature;
+    }
+
+    window.getCatSundayConfig = () => ({
+      naughty_signs: !!(byId("NaughtySigns") && byId("NaughtySigns").checked),
+    });
+    window.updateCatSundayConfigUI = () => {
+      const box = document.getElementById("catSundayConfigBox");
+      if (!box) return;
+      const game = typeof currentGameType !== "undefined" ? currentGameType : null;
+      const room = typeof currentRoomState !== "undefined" ? currentRoomState : null;
+      const visible = game === GAME_ID && !!room && room.status === "lobby";
+      box.classList.toggle("hidden", !visible);
+      box.setAttribute("aria-hidden", String(!visible));
+    };
 
     function toggleCell(key) {
       const mode = currentMode();
@@ -961,6 +993,8 @@
           eraseTargets: (view.erase_targets || []).map(refKey),
           ready: view.ready.slice(),
           gameOver: view.game_over,
+          naughtySigns: !!view.naughty_signs,
+          signboards: (view.signboards || []).map((board) => ({ zone: board.zone, numbers: board.numbers.slice() })),
           endTriggered: view.end_triggered,
           publicDice: view.public_dice.slice(),
           naughtyDie: view.naughty_die,

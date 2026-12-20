@@ -6,6 +6,110 @@ import unittest
 from game import guandan, guandan_ai
 from tests.guandan_history_fixtures import replay_fixture
 from tests.test_guandan_history_policy import CountOnlyHand, UnreadableInitialHands
+from tests.test_guandan_trick_boundary import make_state, pair, play
+
+
+class GuandanShortHandInterceptTests(unittest.TestCase):
+    def response(self, hands, leader, rank, size=1, level=2):
+        state = make_state(hands)
+        state.pop("_ai_sampled_world")
+        state["level_rank"] = level
+        state["current_turn"] = leader
+        if not hands["mate"]:
+            state["players"]["mate"].update(finished=True, finish_rank=1)
+            state["finish_order"] = ["mate"]
+        cards = pair(state, leader, rank)[:size]
+        self.assertIsNone(guandan.GuandanGame.apply_action(state, leader, play(cards))[1])
+        if leader == "mate":
+            self.assertIsNone(guandan.GuandanGame.apply_action(state, "opp2", {"type": "pass"})[1])
+        self.assertEqual(state["current_turn"], "bot")
+        return state
+
+    def call(self, name, state, *args):
+        return guandan_ai.call(guandan, name, state, "bot", *args)
+
+    def test_impossible_pair_finish_does_not_trigger_a_bomb(self):
+        state = self.response({
+            "bot": [3, 3, 3, 3, 5, 5, 8], "opp": [6, 4], "mate": [6, 7, 12, 3],
+            "opp2": [13, 13, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+        }, "opp2", 13, 2)
+        self.assertEqual(self.call("_next_opponent_closeout_pressure", state), 0.0)
+        self.assertEqual(guandan.GuandanGame.bot_move(state, "bot"), {"type": "pass"})
+
+    def test_enemy_big_joker_cannot_feed_a_singleton_and_nn_keeps_legacy_scores(self):
+        state = self.response({"bot": [8, 8, 8, 8, 5, 4], "opp": [6], "mate": [7, 9],
+                               "opp2": [None, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]}, "opp2", None)
+        self.assertEqual(state["current_trick"]["combo"]["rank_value"], 100)
+        bomb = [card["id"] for card in state["players"]["bot"]["hand"] if card["rank"] == 8]
+        for mode in ("heuristic", "nn", "auto"):
+            with self.subTest(mode=mode):
+                state["config"]["bot_mode"] = mode
+                passed = guandan._bot_score_components(state, "bot", None, depth=2)
+                played = guandan._bot_score_components(state, "bot", bomb, depth=2)
+                self.assertEqual("pass_next_enemy_closeout" in passed, mode == "nn")
+                self.assertEqual("block_next_closeout" in played, mode == "nn")
+
+    def test_block_a_known_pair_over_teammate_without_reading_the_deal(self):
+        state = self.response({
+            "bot": [14, 14, 5, 5, 8], "opp": [6, 6], "mate": [3, 3, 4, 7, 7, 8, 8],
+            "opp2": [9, 11, 11, 12, 13, 8, 7, 6, 5, 4, 4, 3, 3, 3],
+        }, "mate", 3, 2)
+        state["known_card_owners"] = {str(card["id"]): "opp" for card in state["players"]["opp"]["hand"]}
+        public = copy.deepcopy(state)
+        for player, data in public["players"].items():
+            if player != "bot":
+                data["hand"] = CountOnlyHand(len(data["hand"]))
+        self.assertGreater(self.call("_next_opponent_closeout_pressure", public), 0.0)
+        for mode in ("auto", "heuristic"):
+            with self.subTest(mode=mode):
+                state["config"]["bot_mode"] = mode
+                action = guandan.GuandanGame.bot_move(state, "bot")
+                self.assertEqual(set(action.get("card_ids", [])), set(pair(state, "bot", 14)))
+                trial = copy.deepcopy(state)
+                self.assertIsNone(guandan.GuandanGame.apply_action(trial, "bot", action)[1])
+                self.assertFalse(guandan._list_hint_options(trial, "opp"))
+
+    def test_covering_teammate_without_stopping_the_finish_gets_no_credit(self):
+        state = self.response({"bot": [5, 4, 8, 8], "opp": [6], "mate": [3, 7, 9], "opp2": [9, 11]},
+                              "mate", 3)
+        state["known_card_owners"] = {state["players"]["opp"]["hand"][0]["id"]: "opp"}
+        passed = guandan._bot_score_components(state, "bot", None, depth=2)
+        low = guandan._bot_score_components(state, "bot", pair(state, "bot", 5), depth=2)
+        high = guandan._bot_score_components(state, "bot", pair(state, "bot", 8)[:1], depth=2)
+        self.assertNotIn("block_next_closeout", low)
+        self.assertEqual(low["remaining_closeout_risk"], passed["pass_next_enemy_closeout"])
+        self.assertGreater(high["block_next_closeout"], 0.0)
+        self.assertNotIn("remaining_closeout_risk", high)
+        for mode in ("heuristic", "auto"):
+            with self.subTest(mode=mode):
+                state["config"]["bot_mode"] = mode
+                action = guandan.GuandanGame.bot_move(state, "bot")
+                self.assertEqual(len(action.get("card_ids", [])), 1)
+                self.assertIn(action["card_ids"][0], pair(state, "bot", 8))
+
+    def test_public_ownership_changes_the_relative_quality_of_two_covers(self):
+        state = self.response({"bot": [5, 8, 9], "opp": [6], "mate": [3, 4, 10], "opp2": [7, 9]},
+                              "mate", 3)
+        low = pair(state, "bot", 5)
+        high = pair(state, "bot", 8)
+        initial = self.call("_next_opponent_closeout_pressure", state)
+        for cards, fraction in ((low, 4 / 5), (high, 2 / 5)):
+            score = guandan._bot_score_components(state, "bot", cards, depth=2)
+            self.assertAlmostEqual(score["remaining_closeout_risk"], -initial * fraction)
+        state["known_card_owners"] = {str(state["players"]["opp"]["hand"][0]["id"]): "opp"}
+        self.assertNotIn("remaining_closeout_risk", guandan._bot_score_components(state, "bot", high, depth=2))
+        self.assertNotIn("block_next_closeout", guandan._bot_score_components(state, "bot", low, depth=2))
+
+    def test_two_intact_bombs_are_not_split_to_feed_a_singleton(self):
+        state = self.response({
+            "bot": [10] * 4 + [14] * 4, "opp": [11], "mate": [],
+            "opp2": [6, 11, 3, 3, 4, 4, 4, 4, 7, 12, 12, 12, 12, 12, 13, 13, 13],
+        }, "opp2", 6, level=14)
+        action = guandan.GuandanGame.bot_move(state, "bot")
+        self.assertEqual(guandan._action_combo(state, "bot", action)["type"], "bomb")
+        remaining = guandan._remove_cards(state["players"]["bot"]["hand"], action["card_ids"])
+        self.assertEqual(guandan._evaluate_combo(remaining, 14, state["config"])["type"], "bomb")
+        self.assertNotIn("soft_overbomb_prior", state["bot_explain"]["bot"]["chosen"]["components"])
 
 
 class GuandanJokerInterceptTests(unittest.TestCase):

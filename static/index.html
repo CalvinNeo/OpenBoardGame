@@ -970,6 +970,11 @@
                     <div class="game-config-title">Boomerang: Australia</div>
                     <label class="boomerang-australia-config-label" for="boomerangAustraliaDirectionVariant"><input id="boomerangAustraliaDirectionVariant" type="checkbox" /><span>Alternate draft direction</span></label>
                   </div>
+                  <div class="game-config-card hidden" id="catSundayConfigBox" aria-hidden="true">
+                    <div class="game-config-title">Cat's Sunday · 喵星人的星期天</div>
+                    <label class="cat-sunday-config-toggle" for="catSundayNaughtySigns"><input id="catSundayNaughtySigns" type="checkbox" /><span>Naughty rule: roll new signboard numbers</span></label>
+                    <p class="hint">Re-rolls the numbers on the four signboards before the game. Off keeps 1·2 / 3·4 / 5·6 / 5·6.</p>
+                  </div>
                   <div class="game-config-card hidden" id="ponziSchemeConfigBox" aria-hidden="true">
                     <div class="game-config-title">Ponzi Scheme · 庞氏骗局</div>
                     <p class="hint">3–5 seats, including bots. 72 funds · 16 bear cards.</p>
@@ -2009,10 +2014,10 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=610" defer></script>
+  <script src="/static/game_assets.js?v=621" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v62" defer></script>
+  <script src="/static/games/shared.js?v=app_v63" defer></script>
   <script src="/static/games/shared_help.js?v=9" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
@@ -2054,6 +2059,6 @@
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
   <script src="/static/app.js?v=app_v100" defer></script>
-  <script src="/static/room.js?v=app_v152" defer></script>
+  <script src="/static/room.js?v=app_v153" defer></script>
 </body>
 </html>

@@ -274,6 +274,40 @@ class RoomSessionTests(unittest.IsolatedAsyncioTestCase):
         reopened = app.ROOMS[app.SESSIONS["sid-ttr-host"]["room_id"]]
         self.assertEqual(reopened.game_config, {"map": "europe"})
 
+    async def test_cat_sunday_start_persists_naughty_signs_and_reopen_rerolls_them(self):
+        room_id = await self._create_room("sid-cs-host", "Alex", game_type="cat_sunday")
+        await app.on_room_join("sid-cs-guest", {"room_id": room_id, "name": "Beatrice"})
+        for player in app.ROOMS[room_id].players:
+            player.ready = True
+        await app.on_room_start("sid-cs-host", {"config": {"naughty_signs": True, "seed": 11}})
+
+        room = app.ROOMS[room_id]
+        self.assertEqual(room.status, "in_game")
+        self.assertTrue(room.game_config["naughty_signs"])
+        self.assertTrue(room.game_state["config"]["naughty_signs"])
+        first_boards = room.game_state["signboards"]
+        self.assertNotEqual(first_boards, [[1, 2], [3, 4], [5, 6], [5, 6]])
+
+        room.game_state["game_over"] = True
+        await app.on_room_reopen("sid-cs-host", {"room_id": room_id})
+
+        reopened = app.ROOMS[app.SESSIONS["sid-cs-host"]["room_id"]]
+        self.assertTrue(reopened.game_config["naughty_signs"])
+        self.assertNotIn("seed", reopened.game_state["config"])
+        self.assertNotEqual(reopened.game_state["signboards"], first_boards)
+
+    async def test_cat_sunday_standard_game_keeps_printed_signboards(self):
+        room_id = await self._create_room("sid-cs2-host", "Alex", game_type="cat_sunday")
+        await app.on_room_join("sid-cs2-guest", {"room_id": room_id, "name": "Beatrice"})
+        for player in app.ROOMS[room_id].players:
+            player.ready = True
+        await app.on_room_start("sid-cs2-host", {"config": {"naughty_signs": False}})
+
+        room = app.ROOMS[room_id]
+        self.assertEqual(room.status, "in_game")
+        self.assertFalse(room.game_config["naughty_signs"])
+        self.assertEqual(room.game_state["signboards"], [[1, 2], [3, 4], [5, 6], [5, 6]])
+
     async def test_ticket_to_ride_start_rejects_unknown_map(self):
         room_id = await self._create_room("sid-ttr-host", "Alex", game_type="ticket_to_ride")
         await app.on_room_join("sid-ttr-guest", {"room_id": room_id, "name": "Beatrice"})

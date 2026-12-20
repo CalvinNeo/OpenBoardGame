@@ -25,9 +25,9 @@ const GAME_ASSETS = {
     "header": "showEvergreenHeaderActions"
   },
   "war_chest": {
-    "scripts": ["/static/games/war_chest.js?v=4"],
+    "scripts": ["/static/games/war_chest.js?v=5"],
     "styles": ["/static/games/compact_help.css?v=1", "/static/games/war_chest.css?v=5"],
-    "markup": "/static/games/war_chest.html?v=2",
+    "markup": "/static/games/war_chest.html?v=3",
     "panel": "warChestPanel",
     "panelTitle": "⚔️ 战争之匣 · War Chest",
     "header": "showWarChestHeaderActions"
@@ -406,8 +406,8 @@ const GAME_ASSETS = {
     "header": "showTurnTheTideHeaderActions"
   },
   "cat_sunday": {
-    "scripts": ["/static/games/cat_sunday.js?v=6"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/cat_sunday.css?v=4"],
+    "scripts": ["/static/games/cat_sunday.js?v=8"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/cat_sunday.css?v=5"],
     "markup": "/static/games/cat_sunday.html?v=1",
     "panel": "catSundayPanel",
     "panelTitle": "🐱 喵星人的星期天",
@@ -1741,9 +1741,9 @@ const GAME_ASSETS = {
   },
   "gambler_gamble": {
     "loadOnStart": true,
-    "scripts": ["/static/games/gambler_gamble.js?v=3"],
-    "styles": ["/static/games/gambler_gamble.css?v=3"],
-    "markup": "/static/games/gambler_gamble.html?v=2",
+    "scripts": ["/static/games/gambler_gamble.js?v=6"],
+    "styles": ["/static/games/gambler_gamble.css?v=5"],
+    "markup": "/static/games/gambler_gamble.html?v=3",
     "panel": "gamblerGamblePanel",
     "panelTitle": "🎲 豪赌之夜",
     "header": "showGamblerGambleHeaderActions"
@@ -1791,8 +1791,8 @@ const GAME_ASSETS = {
     "header": "showREcoHeaderActions"
   },
   "duanzhang_quyi": {
-    "scripts": ["/static/games/duanzhang_quyi.js?v=1"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/duanzhang_quyi.css?v=1"],
+    "scripts": ["/static/games/duanzhang_quyi.js?v=6"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/duanzhang_quyi.css?v=4"],
     "markup": "/static/games/duanzhang_quyi.html?v=1",
     "panel": "duanzhangQuyiPanel",
     "panelTitle": "断章取义 · Duanzhang Quyi",

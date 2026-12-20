@@ -136,6 +136,8 @@ function emitRoomStart() {
     payload.config = getCryptidConfig();
   } else if (currentGameType === "boomerang_australia") {
     payload.config = getBoomerangAustraliaConfig();
+  } else if (currentGameType === "cat_sunday" && typeof getCatSundayConfig === "function") {
+    payload.config = getCatSundayConfig();
   } else if (currentGameType === "in_a_grove") {
     payload.config = getInAGroveConfig();
   } else if (currentGameType === "word_sync") {
@@ -487,6 +489,7 @@ function renderRoomState(state) {
   if (typeof updatePonziSchemeConfigRow === "function") updatePonziSchemeConfigRow();
   if (typeof updateCryptidConfigRow === "function") updateCryptidConfigRow();
   if (typeof updateBoomerangAustraliaConfigUI === "function") updateBoomerangAustraliaConfigUI();
+  if (typeof updateCatSundayConfigUI === "function") updateCatSundayConfigUI();
   if (typeof updateTurnTheTideConfigUI === "function") updateTurnTheTideConfigUI();
   if (typeof updateCatPaletteConfigUI === "function") updateCatPaletteConfigUI();
   if (typeof window.updateNewYorkZooConfigUI === "function") window.updateNewYorkZooConfigUI();

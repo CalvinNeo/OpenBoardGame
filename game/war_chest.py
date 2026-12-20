@@ -175,7 +175,9 @@ def _new_coin(state: Dict, pid: str, coin_type: str) -> str:
 
 
 def _new_unit_id(state: Dict, pid: str, unit_type: str) -> str:
-    index = 1 + sum(1 for uid in state["units"] if uid.startswith(f"{pid}:{unit_type}:"))
+    index = 1
+    while f"{pid}:{unit_type}:{index}" in state["units"]:
+        index += 1
     return f"{pid}:{unit_type}:{index}"
 
 
@@ -419,7 +421,8 @@ def _pending_actions(state: Dict, head: Dict) -> List[Dict]:
     if kind == "berserker_repeat":
         if len(unit["coins"]) < 2:
             return [skip]
-        return [dict(base, maneuver=mv) for mv in maneuver_options(state, pid, unit)] + [skip]
+        after_cost = dict(unit, coins=unit["coins"][:-1])
+        return [dict(base, maneuver=mv) for mv in maneuver_options(state, pid, after_cost)] + [skip]
     if kind in ("free_maneuver", "footman_maneuver"):
         allow_tactic = kind == "free_maneuver"
         return [dict(base, maneuver=mv) for mv in maneuver_options(state, pid, unit, allow_tactic)] + [skip]
@@ -537,8 +540,8 @@ def _apply_tactic(state: Dict, pid: str, unit_id: str, params: Dict) -> None:
     elif kind == "order_attack":
         _attack(state, params["ally"], params["target"], adjacent=True)
     elif kind == "mobilize":
-        steps = [("footman_maneuver", pid, {"unit": uid}) for uid, _ in _own_units(state, pid, "footman")]
-        _push_steps(state, steps)
+        order = [unit_id] + [uid for uid, _ in _own_units(state, pid, "footman") if uid != unit_id]
+        _push_steps(state, [("footman_maneuver", pid, {"unit": uid}) for uid in order])
 
 
 def _apply_maneuver(state: Dict, pid: str, unit_id: str, maneuver: Dict) -> None:
@@ -648,11 +651,6 @@ def _apply_resolve(state: Dict, pid: str, action: Dict) -> None:
     if kind == "berserker_repeat":
         spent = unit["coins"].pop()
         state["players"][pid]["discard_up"].append(spent)
-        if not unit["coins"]:
-            state["board"][unit["hex"]] = None
-            del state["units"][unit["id"]]
-            _log(state, pid, f"discarded the last {label} coin.", "berserker")
-            return
     _log(state, pid, f"{label} performs a free {maneuver['kind']}.", kind, unit=unit["id"], hex=unit["hex"])
     _apply_maneuver(state, pid, unit["id"], maneuver)
 
@@ -808,11 +806,12 @@ class WarChestGame:
     game_id = "war_chest"
     min_players = 2
     max_players = 4
+    supported_player_counts = (2, 4)
 
     @staticmethod
     def init_game(config: Optional[Dict], players: List[Dict]) -> Dict:
         count = len(players)
-        if count not in (2, 4) or len({p["player_id"] for p in players}) != count:
+        if count not in WarChestGame.supported_player_counts or len({p["player_id"] for p in players}) != count:
             raise ValueError("War Chest requires exactly two or four different players")
         config = config or {}
         mode = config.get("units_mode", "recommended")
@@ -900,7 +899,8 @@ class WarChestGame:
         if validate and action not in legal_actions(state, player_id):
             return [], "illegal War Chest action"
         kind = action["type"]
-        entry = None
+        was_over = state["game_over"]
+        action_round = state["round"]
         if kind == "confirm_end":
             if player_id not in state["confirmed"]:
                 state["confirmed"].append(player_id)
@@ -915,12 +915,14 @@ class WarChestGame:
             _apply_resolve(state, player_id, action)
             _advance(state)
         else:
-            entry = _apply_coin_action(state, player_id, action)
+            _apply_coin_action(state, player_id, action)
             _advance(state)
-        events: List[Dict] = []
-        if state["activity"]:
-            events.append({"type": f"war_chest:{kind}", "payload": copy.deepcopy(state["activity"][-1])})
-        if state["game_over"]:
+        if kind in ("next_round", "confirm_end"):
+            payload = {"player_id": player_id, "round": action_round}
+        else:
+            payload = copy.deepcopy(state["activity"][-1])
+        events = [{"type": f"war_chest:{kind}", "payload": payload}]
+        if state["game_over"] and not was_over:
             events.append({"type": "war_chest:game_over",
                            "payload": {"winner": list(state["winner"]), "winner_team": state["winner_team"],
                                        "reason": state["result_reason"]}})

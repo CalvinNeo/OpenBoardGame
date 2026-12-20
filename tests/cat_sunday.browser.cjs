@@ -295,6 +295,18 @@ async function main() {
     await evaluate("void socket.emit('room:start', { room_id: currentRoomState.room_id })");
     await waitFor(`!document.getElementById("catSundayTable").classList.contains("hidden") && window.catSundayDebug && window.catSundayDebug.snapshot() && window.catSundayDebug.snapshot().players.length === 3`, 30000, "cat sunday table");
     check("the game panel shows the themed title", await evaluate(`document.querySelector(".game-panel").dataset.gameTheme === "cat_sunday" && document.querySelector(".game-panel-title h2").textContent.includes("喵星人的星期天")`));
+    const standardSigns = await evaluate(`(() => {
+      const snap = window.catSundayDebug.snapshot();
+      const want = { pink: "1·2", green: "3·4", yellow: "5·6", blue: "5·6" };
+      const shown = Object.keys(want).every((zone) => {
+        const node = document.querySelector("#catSundaySheet .cs-zone.is-" + zone + " .cs-zone-sign");
+        return node && node.textContent.trim() === want[zone];
+      });
+      const variantMark = Array.from(document.querySelectorAll("#catSundayTray .cs-tray-label")).some((node) => node.textContent.trim() === "Signs");
+      return { ok: snap.naughtySigns === false && shown && !variantMark, boards: snap.signboards };
+    })()`);
+    check("the standard game keeps the printed signboards", standardSigns.ok, JSON.stringify(standardSigns.boards));
+
     check("Hint sits left of Help", await evaluate(`(() => {
       const hint = document.getElementById("catSundayHintBtn").getBoundingClientRect();
       const help = document.getElementById("catSundayHelpBtn").getBoundingClientRect();
@@ -383,6 +395,7 @@ async function main() {
       helpText += " " + await evaluate(`document.querySelector("dialog.obg-help-dialog[open] .obg-help-body").textContent`);
     }
     check("Chinese Help names the four zones", ["叠叠区", "车车区", "罐罐区", "鲤鱼旗", "点心", "调皮骰子"].every((word) => helpText.includes(word)));
+    check("Help explains the naughty rule", helpText.includes("Naughty rule"));
     await shot("help-zh");
     await escapeKey();
     check("Escape closes Help", !(await evaluate(`Boolean(document.querySelector('dialog.obg-help-dialog[data-obg-help-game="cat_sunday"][open]'))`)));
@@ -549,6 +562,70 @@ async function main() {
       deskBox.sheet && deskBox.side ? Math.round(deskBox.sheet.right) + " <= " + Math.round(deskBox.side.left) : "missing");
     await shot("desktop-final");
 
+    // Naughty rule: Room Control toggle, start payload and re-rolled signboards.
+    await setViewport(VIEWPORTS[1]);
+    await evaluate(`void socket.emit("room:create", { name: "Tester", game_type: "cat_sunday" })`);
+    await waitFor("currentRoomState && currentRoomState.game_type === 'cat_sunday' && currentRoomState.status === 'lobby'", 10000, "naughty rule room");
+    // A finished game leaves Room Control collapsed (mobile drawer / desktop popover), so open it before measuring.
+    const openRoomControls = async () => {
+      await evaluate(`(() => {
+        const panel = document.getElementById("roomControlsPanel");
+        const toggle = document.getElementById("roomControlsToggleBtn");
+        if (panel && panel.classList.contains("collapsed") && toggle) toggle.click();
+      })()`);
+      await waitFor(`(() => {
+        const box = document.getElementById("catSundayConfigBox");
+        return box && !box.classList.contains("hidden") && box.getClientRects().length > 0 && !!document.getElementById("catSundayNaughtySigns");
+      })()`, 10000, "config box");
+    };
+    await openRoomControls();
+    check("Room Control shows the naughty rule toggle in the lobby", await evaluate(`(() => {
+      const box = document.getElementById("catSundayConfigBox");
+      return box.getClientRects().length > 0 && !box.classList.contains("hidden") && /Naughty rule/.test(box.textContent);
+    })()`));
+    for (const vp of VIEWPORTS) {
+      await setViewport(vp);
+      await openRoomControls();
+      const card = await evaluate(`(() => {
+        const node = document.getElementById("catSundayConfigBox");
+        if (!node || node.getClientRects().length === 0) return null;
+        const r = node.getBoundingClientRect();
+        const label = node.querySelector("label");
+        const lr = label ? label.getBoundingClientRect() : null;
+        return {
+          left: Math.round(r.left), right: Math.round(r.right), innerWidth: window.innerWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+          labelFits: !lr || (lr.left >= r.left - 1 && lr.right <= r.right + 1 && lr.right <= window.innerWidth + 1),
+        };
+      })()`);
+      check(vp.name + " · the naughty rule card fits the Room Control width", card && card.right <= card.innerWidth + 1 && card.left >= -1 && card.scrollWidth <= card.innerWidth && card.labelFits, JSON.stringify(card));
+    }
+    await shot("room-naughty-rule");
+    await setViewport(VIEWPORTS[1]);
+    await openRoomControls();
+    await evaluate(`(() => { const box = document.getElementById("catSundayNaughtySigns"); if (!box.checked) box.click(); })()`);
+    const configPayload = await evaluate(`typeof getCatSundayConfig === "function" ? getCatSundayConfig() : null`);
+    check("the toggle feeds the start payload", configPayload && configPayload.naughty_signs === true, JSON.stringify(configPayload));
+    await evaluate(`void socket.emit("room:add_bot", { name: "Bot 1" })`);
+    await waitFor("currentRoomState.players.length === 2", 10000, "naughty rule two players");
+    await evaluate(`void socket.emit("room:start", { room_id: currentRoomState.room_id, config: getCatSundayConfig() })`);
+    await waitFor(`!document.getElementById("catSundayTable").classList.contains("hidden") && window.catSundayDebug && window.catSundayDebug.snapshot() && window.catSundayDebug.snapshot().players.length === 2`, 30000, "naughty rule table");
+    const variant = await snapshot();
+    const flat = variant.signboards.reduce((all, board) => all.concat(board.numbers), []);
+    const counts = [1, 2, 3, 4, 5, 6].map((die) => flat.filter((number) => number === die).length);
+    check("the naughty rule re-rolls the signboards", variant.naughtySigns === true && variant.signboards.length === 4 && flat.length === 8, JSON.stringify(variant.signboards));
+    check("every re-rolled signboard stays playable", variant.signboards.every((board) => board.numbers.length === 2 && board.numbers[0] !== board.numbers[1]) && counts.every((count) => count >= 1 && count <= 2), JSON.stringify(counts));
+    check("the sheet shows the re-rolled signboards", await evaluate(`(() => {
+      const boards = window.catSundayDebug.snapshot().signboards;
+      return boards.every((board) => {
+        const node = document.querySelector("#catSundaySheet .cs-zone.is-" + board.zone + " .cs-zone-sign");
+        return node && node.textContent.trim() === board.numbers.join("·");
+      });
+    })()`), JSON.stringify(variant.signboards));
+    check("the tray marks the variant", await evaluate(`Array.from(document.querySelectorAll("#catSundayTray .cs-tray-label")).some((node) => node.textContent.trim() === "Signs")`));
+    check("Room Control reports the chosen variant", await evaluate(`currentRoomState.game_config && currentRoomState.game_config.naughty_signs === true`));
+    check("the configuration card hides once the game starts", await evaluate(`document.getElementById("catSundayConfigBox").classList.contains("hidden")`));
+    await shot("naughty-rule-table");
     check("no page errors", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
   } finally {
     cdp.close();

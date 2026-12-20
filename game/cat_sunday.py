@@ -9,6 +9,7 @@ Every player's sheet is open information, as it is on a physical table.
 import copy
 import json
 import random
+from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -32,7 +33,52 @@ YELLOW_SCORES = [int(value) for value in SHEET["yellow"]["scores"]]
 YELLOW_BIG_SCORE = int(SHEET["yellow"]["big_score"])
 BLUE_FLAGS = int(SHEET["blue"]["flags"])
 BLUE_BOXES = frozenset(int(value) for value in SHEET["blue"]["box_positions"])
-ZONES_BY_DIE = {int(key): tuple(value) for key, value in SHEET["signs"].items()}
+SIGNBOARDS: List[Dict[str, Any]] = list(SHEET["signboards"])
+STANDARD_BOARDS: List[List[int]] = [[int(number) for number in board["numbers"]] for board in SIGNBOARDS]
+
+
+def signs_from_boards(boards: Sequence[Sequence[int]]) -> Dict[int, List[str]]:
+    """Map each die value to the rooms whose signboard shows that value."""
+    mapping: Dict[int, List[str]] = {die: [] for die in range(1, 7)}
+    for board, numbers in zip(SIGNBOARDS, boards):
+        for number in numbers:
+            zone = board["zone"]
+            if zone not in mapping[number]:
+                mapping[number].append(zone)
+    return mapping
+
+
+def roll_signboards(rng: random.Random) -> List[List[int]]:
+    """Naughty rule: re-roll every signboard number before the game starts.
+
+    The rulebook says to roll from signboard 1 and replace the printed numbers
+    until the numbers on all signboards do not repeat. Four signboards with two
+    slots each cannot hold eight distinct values, so the rule is implemented in
+    the only way that keeps the game playable: the two numbers on one board
+    never repeat, every value 1-6 appears at least once, and no value appears
+    more than twice. A value that lands on two boards keeps the standard choice
+    where the dice holder picks the room.
+    """
+    while True:
+        boards = [[rng.randint(1, 6) for _ in range(2)] for _ in SIGNBOARDS]
+        flat = [number for board in boards for number in board]
+        if any(board[0] == board[1] for board in boards):
+            continue
+        if set(flat) != {1, 2, 3, 4, 5, 6}:
+            continue
+        if max(Counter(flat).values()) > 2:
+            continue
+        return boards
+
+
+ZONES_BY_DIE = signs_from_boards(STANDARD_BOARDS)
+
+
+def _ensure_signs(state: Dict[str, Any]) -> None:
+    """Saved games from before the naughty rule have no signboards yet."""
+    if "signboards" not in state or "signs" not in state:
+        state["signboards"] = copy.deepcopy(STANDARD_BOARDS)
+        state["signs"] = signs_from_boards(STANDARD_BOARDS)
 
 # A flag box records the round's naughty die. 3.5 is the average of 1-6 and is
 # only used for bot and hint estimates before the die is known.
@@ -47,7 +93,10 @@ ZONE_LABEL = {
 
 CONFIG_SCHEMA = {
     "type": "object",
-    "properties": {"seed": {"type": "integer"}},
+    "properties": {
+        "seed": {"type": "integer"},
+        "naughty_signs": {"type": "boolean"},
+    },
     "additionalProperties": False,
 }
 ACTION_SCHEMA = {
@@ -543,7 +592,7 @@ def _naughty_options(
         candidates = [
             (index, value, [other for i, other in enumerate(state["dice"]) if i != index], zone)
             for index, value in enumerate(state["dice"])
-            for zone in ZONES_BY_DIE[value]
+            for zone in state["signs"][value]
         ]
     else:
         candidates = [(0, state["naughty_die"], None, zone) for zone in state["zone_options"]]
@@ -980,7 +1029,7 @@ def _reveal_naughty(state: Dict[str, Any]) -> None:
     value = state["naughty_die"]
     for pid in state["turn_order"]:
         _fill_blue_boxes(state["players"][pid], value)
-    options = list(ZONES_BY_DIE[value])
+    options = list(state["signs"][value])
     state["zone_options"] = options
     state["zone"] = options[0] if len(options) == 1 else None
     if len(options) == 1:
@@ -1093,9 +1142,14 @@ class CatSundayGame:
         order = [player["player_id"] for player in players]
         if len(set(order)) != len(order):
             raise ValueError("Players must be distinct")
+        seed = config.get("seed")
+        setup_rng = random.Random(seed) if seed is not None else random.Random()
+        boards = roll_signboards(setup_rng) if config.get("naughty_signs") else copy.deepcopy(STANDARD_BOARDS)
         state: Dict[str, Any] = {
             "game_id": "cat_sunday",
             "config": copy.deepcopy(config),
+            "signboards": boards,
+            "signs": signs_from_boards(boards),
             "player_meta": copy.deepcopy(players),
             "turn_order": order,
             "players": {pid: _new_sheet() for pid in order},
@@ -1152,6 +1206,7 @@ class CatSundayGame:
         action: Dict[str, Any],
         rng: Optional[random.Random] = None,
     ) -> Tuple[List[Dict[str, Any]], Optional[str]]:
+        _ensure_signs(state)
         if not isinstance(action, dict) or not Draft7Validator(ACTION_SCHEMA).is_valid(action):
             return [], "Invalid action"
         if player_id not in state["players"]:
@@ -1202,6 +1257,7 @@ class CatSundayGame:
 
     @staticmethod
     def get_public_view(state: Dict[str, Any], viewer_id: str) -> Dict[str, Any]:
+        _ensure_signs(state)
         order = state["turn_order"]
         you = viewer_id if viewer_id in state["players"] else None
         stage = state["stage"]
@@ -1246,6 +1302,11 @@ class CatSundayGame:
             "game_id": "cat_sunday",
             "round": state["round"],
             "stage": stage,
+            "naughty_signs": bool(state["config"].get("naughty_signs")),
+            "signboards": [
+                {"zone": board["zone"], "numbers": list(numbers)}
+                for board, numbers in zip(SIGNBOARDS, state["signboards"])
+            ],
             "step": state["step"],
             "you": you,
             "holder": holder,
@@ -1272,6 +1333,7 @@ class CatSundayGame:
 
     @staticmethod
     def bot_move(state: Dict[str, Any], bot_id: str) -> Optional[Dict[str, Any]]:
+        _ensure_signs(state)
         legal = CatSundayGame.get_legal_actions(state, bot_id)
         if not legal:
             return None
