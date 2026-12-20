@@ -1551,6 +1551,9 @@
       render();
     });
     window.addEventListener("scroll", hideTooltip, true);
+    // A tooltip is placed in viewport coordinates, so a resize would leave it
+    // outside the new viewport until it times out.
+    window.addEventListener("resize", hideTooltip);
     if (typeof socket !== "undefined") {
       socket.on("room:state", syncRoom);
       socket.on("system:error", (payload) => {

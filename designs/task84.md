@@ -1320,3 +1320,50 @@ python -m unittest
 标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
 
 本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。
+
+## 2026-12-21 整体重做验收记录
+
+改动文件：
+
+- 规则与数据：`game/tacta.py`、`game/assets/tacta_cards.json`（`catalog_version: 2`）、`game/definitions.py`（`TACTA_ACTION_SCHEMA` 增加 `confirm_end`）。
+- 前端：`static/games/tacta.html`、`static/games/tacta.css`、`static/games/tacta.js`；删除 `static/games/tacta_help.js`，Help / Hint / Explain 改用 `shared_help.js`。
+- 接线：`static/game_assets.js`（tacta 条目：`tacta.js?v=app_v12`、`tacta.html?v=4`、`tacta.css?v=6`、`panelTitle`、`header`）、`static/index.html`（`tactaHeaderActions`，移除旧 modal 占位，加载器版本）。
+- 测试与工具：`tests/test_tacta.py`、`scripts/smoke_load.cjs`（桩补 `createElementNS`，供所有 SVG 游戏共用）。
+
+检查过的宽度与交互（headless Chrome + CDP，触屏 320 / 390、鼠标 1024 / 1440）：
+
+- 开局、中盘、大厅、轮次小结、终局面板在四个宽度下均无页面横向滚动、无裁切文本、无棋盘与侧栏重叠，面板在视口内。
+- 落牌流程：选外侧牌亮目标 → 点目标出幽灵牌 → 换姿态(↻) / 翻面(⇋) → 落牌(✓)；取消用 ✕、Esc 或点棋盘空白；落牌条位于棋盘内。
+- 版图：＋、－、Fit、1:1；放大后内部拖动平移，Fit 恢复整图与页面滚动，全图可见时禁用内部拖动。
+- Help（5 个标签、中英切换、卡牌示意图、Esc 关闭）、Hint（💡，在 Help 左侧，给出首选 / 其次 / 备选与理由）、Explain（点选元素解释，不触发游戏动作）。
+- 非交互图标提示：鼠标悬停显示，点击显示 3 秒后自动消失。
+- 整局：3 人标准局打到 `final_review`，每人分数等于其可见圆点之和；全员 `confirm_end` 后进入 `game_over`，Play Again 由 Room Control 提供；Limited Space 轮次小结保留终盘，Next Round 清桌重发；Sabotage 选花色遮罩；无连接时的孤立放置。
+- 大厅占位态：Lobby 徽章加等待文案，Hint 说明尚未开局，开局后切换为真实棋盘。
+
+运行的检查：
+
+| 检查 | 结果 |
+| --- | --- |
+| `node --check static/games/tacta.js` | 通过 |
+| `node scripts/smoke_load.cjs tacta` | `LOAD_OK` |
+| `python -m unittest tests.test_tacta` | 27 项通过 |
+| `python -m unittest tests.test_server_hooks` | 28 项通过 |
+| `python -m unittest tests.test_help_contract` | 14 项通过（9 项跳过） |
+| `python -m unittest tests.test_frontend_style_assets tests.test_frontend_script_names` | 3 项通过 |
+| `python -m unittest tests.test_game_dev_order` | 2 项通过 |
+| 浏览器布局与交互巡检 | 72 项通过 |
+| 浏览器整局（标准局 / Limited Space / Sabotage / 孤立放置） | 19 项通过 |
+| 浏览器大厅 | 12 项通过 |
+| bot 压力测试（2–4 人各 10 局，1620 回合） | 0 卡死、0 拒绝；抽查 1458 个候选全部可落 |
+| `git diff --check` | 无输出 |
+
+`DEV_GUIDE.md` 符合性：主板直接实现且无根容器嵌套；无专门 ACTION 区；无 Clear Selection 按钮；头部一行放 Hint(💡) 与 Help(?)，Explain 由共享逻辑停靠到 Room Control；非游戏 UI 用英文，Help / Hint / Explain 中英双语；玩家用颜色 + 符号 + 名字标识；日志可折叠；轮末暂停且 Next Round 不再确认；终局面板列出每张牌的可见圆点并要求全员确认；地图支持缩放、Fit、1:1。
+
+未检查项与已知限制：
+
+- 只在 headless Chrome（桌面与移动端模拟）验证，未在真实 iOS / Android 设备上跑。
+- 5–6 人同屏和断线重连后的版图恢复未做浏览器检查；后端有序列化 / 反序列化与隐私测试。
+- `tests.test_ai_metadata` 当前因另一个游戏（`mythical_dice`）未登记专用策略而失败，与本游戏无关。
+- 卡牌是自制机械兼容几何（`catalog_status: original-compatible-set`），不是官方牌面复刻。
+- CDP 触控偶发挂起属于测试工具问题；脚本加了页面存活探测与鼠标回退，最后一轮未触发。
+- Free Play、Team Up 等扩展仍按“暂缓项”处理。

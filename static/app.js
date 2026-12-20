@@ -561,6 +561,10 @@ function renderGameState(data) {
     if (typeof window.renderKaribaGameState === "function") window.renderKaribaGameState(data);
     return;
   }
+  if (gameType === "stardew_valley") {
+    if (typeof window.renderStardewValleyGameState === "function") window.renderStardewValleyGameState(data);
+    return;
+  }
   if (gameType === "gambler_gamble") {
     if (typeof window.renderGamblerGambleGameState === "function") window.renderGamblerGambleGameState(data);
     return;

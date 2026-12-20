@@ -138,6 +138,19 @@ if (document.readyState === "loading") {
   initCaboHelpExplain();
 }
 
+// The shared panel header owns the game title plus Help / Explain, so the game
+// panel itself no longer renders its own toolbar.
+const caboHeaderActions = document.getElementById("caboHeaderActions");
+
+window.showCaboHeaderActions = (visible) => {
+  if (caboHeaderActions) {
+    caboHeaderActions.style.display = visible ? "flex" : "none";
+  }
+  if (!visible && typeof clearCaboState === "function") {
+    clearCaboState();
+  }
+};
+
 const phaseLabel = document.getElementById("phaseLabel");
 const roundLabel = document.getElementById("roundLabel");
 const turnLabel = document.getElementById("turnLabel");

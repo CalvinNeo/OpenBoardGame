@@ -604,7 +604,7 @@
       ' · <span data-spire-explain="energy" data-spire-tip="' + esc(tip("energy")) + '">⚡ ' + esc(mine.energy) + "</span></h3>";
     html += '<span class="spire-muted">' + esc(t("抽牌堆 ", "Draw ") + mine.draw_count + " · " + t("弃牌堆 ", "Discard ") + mine.discard_count + " · " + t("消耗 ", "Exhaust ") + mine.exhaust_count) + "</span></div>";
     if (ui.target) {
-      html += '<div class="spire-targetbar" role="status"><span>' + esc(ui.target.label) + '</span><button type="button" class="spire-link" data-spire-act="cancel-target">' + esc(t("取消", "Cancel")) + "</button></div>";
+      html += '<div class="spire-targetbar" role="status"><span>' + esc(ui.target.label) + '</span><span class="spire-muted">' + esc(t("点空白处或按 Esc 取消", "Tap empty space or press Esc to cancel")) + "</span></div>";
     }
     if (ui.xPick != null) {
       const card = mine.hand.find((c) => c.uid === ui.xPick);
@@ -613,7 +613,7 @@
         for (let x = 0; x <= mine.energy; x += 1) {
           html += '<button type="button" class="spire-xbtn" data-spire-act="x" data-spire-x="' + x + '">' + x + "</button>";
         }
-        html += '<button type="button" class="spire-link" data-spire-act="cancel-target">' + esc(t("取消", "Cancel")) + "</button></div>";
+        html += '<span class="spire-muted">' + esc(t("点空白处或按 Esc 取消", "Tap empty space or press Esc to cancel")) + "</span></div>";
       }
     }
     html += '<div class="spire-hand">';
@@ -1190,7 +1190,6 @@
     switch (act) {
       case "mask-ok": confirmMask(); break;
       case "mask-cancel": ui.mask = null; render(); break;
-      case "cancel-target": ui.target = null; ui.xPick = null; render(); break;
       case "character": ui.mask = { kind: "character", id: id }; render(); break;
       case "blessing": ui.mask = { kind: "blessing", index: index }; render(); break;
       case "card": onCard(Number(node.getAttribute("data-spire-uid"))); break;

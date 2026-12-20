@@ -1,29 +1,10 @@
 /* Loaded into the matching style.css groups by loadGameStyleFragments. */
 @media all, obg-game-cabo-1 {
 
-.cabo-hand-header {
-  align-items: center;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
-
-.cabo-hand-header h3 {
-  margin: 0;
-}
-
-.cabo-hand-header #clearSelection {
-  margin-left: 0;
-}
-
-.cabo-discard {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.cabo-discard-label {
+.cabo-pile-label {
   font-weight: 600;
-  color: #444;
+  color: #4b5563;
+  font-size: 13px;
 }
 
 .cabo-discard-slot {
@@ -42,11 +23,6 @@
   box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.28);
 }
 
-.cabo-drawn-label {
-  font-weight: 600;
-  color: #444;
-}
-
 .cabo-drawn-slot {
   border-color: #d4af37;
   box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.15);
@@ -54,11 +30,11 @@
   cursor: default;
 }
 
+/* The power prompt is a highlighted strip, not another framed box. */
 .cabo-choice-hint {
-  margin: 8px 0 12px;
-  padding: 9px 11px;
-  border: 1px solid #7c3aed;
-  border-radius: 6px;
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border-left: 4px solid #7c3aed;
   background: #f5f3ff;
   color: #4c1d95;
   font-size: 13px;
@@ -97,5 +73,336 @@
   border-color: #6d28d9;
   background: #ddd6fe;
   box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.28);
+}
+}
+
+@media all, obg-game-cabo-2 {
+
+/* One frame only: the shared Game panel. Nothing inside it adds another box. */
+.game-panel[data-game-theme="cabo"] {
+  --cabo-ink: #1b2a3a;
+  --cabo-muted: #5d6c7b;
+  --cabo-line: #d6e0e6;
+  --cabo-navy: #1e3a8a;
+  --cabo-navy-soft: #e8eefc;
+  --cabo-gold: #c79a2b;
+  --cabo-gold-soft: #fff7df;
+  min-width: 0;
+  padding: clamp(12px, 2vw, 22px);
+  border: 1px solid var(--cabo-line);
+  border-radius: 18px;
+  background:
+    radial-gradient(110% 75% at 0% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(180deg, #f5f9f7 0%, #e9f1ee 100%);
+  color: var(--cabo-ink);
+  overflow-wrap: anywhere;
+}
+
+/* Header: the game name plus Reconnect / Help / Explain never wrap. */
+.game-panel[data-game-theme="cabo"] > .panel-header {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 0;
+  background-image: linear-gradient(90deg, var(--cabo-navy) 0%, var(--cabo-gold) 62%, rgba(199, 154, 43, 0) 100%);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 2px;
+}
+
+.game-panel[data-game-theme="cabo"] .game-panel-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+/* The name is a playing-card badge: game art without a second container. */
+.game-panel[data-game-theme="cabo"] .game-panel-title h2 {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px 12px;
+  border: 2px solid var(--cabo-navy);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ffffff 0%, var(--cabo-gold-soft) 100%);
+  box-shadow: 0 2px 0 rgba(30, 58, 138, 0.2);
+  color: var(--cabo-navy);
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.game-panel[data-game-theme="cabo"] .game-reconnect-btn,
+.game-panel[data-game-theme="cabo"] > .panel-header > .panel-header-actions {
+  flex: 0 0 auto;
+}
+
+.game-panel[data-game-theme="cabo"] > .panel-header > .panel-header-actions {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.game-panel[data-game-theme="cabo"] > .panel-header button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.game-panel[data-game-theme="cabo"] > .panel-header > .panel-header-actions > button {
+  color: var(--cabo-navy);
+  background: #ffffff;
+  border-color: rgba(30, 58, 138, 0.35);
+}
+
+.game-panel[data-game-theme="cabo"] > .panel-header > .panel-header-actions > button[aria-pressed="true"] {
+  border-color: var(--cabo-gold);
+  background: var(--cabo-gold-soft);
+}
+
+/* Compact status captions instead of one row per field. */
+.cabo-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0 0 10px;
+  padding: 0 0 8px;
+  border-bottom: 1px dashed var(--cabo-line);
+  color: var(--cabo-muted);
+  font-size: 13px;
+}
+
+.cabo-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+
+.cabo-stat small {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cabo-muted);
+}
+
+.cabo-stat b {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cabo-ink);
+}
+
+.cabo-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 1fr);
+  gap: 4px 24px;
+  align-items: start;
+}
+
+.cabo-main,
+.cabo-side {
+  min-width: 0;
+}
+
+.cabo-zone-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+  margin: 12px 0 6px;
+}
+
+.cabo-main > .cabo-zone-head:first-child,
+.cabo-side > .cabo-zone-head:first-child {
+  margin-top: 0;
+}
+
+.cabo-zone-head h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cabo-muted);
+}
+
+.cabo-zone-head #clearSelection {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+#caboPanel .cabo-hand {
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+#caboPanel .cabo-hand .slot {
+  min-width: 70px;
+  padding: 14px 10px;
+  border: 2px solid var(--cabo-navy);
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 2px 0 rgba(30, 58, 138, 0.14);
+  color: var(--cabo-ink);
+  font-weight: 700;
+}
+
+#caboPanel .cabo-hand .slot.selected {
+  border-color: var(--cabo-gold);
+  background: var(--cabo-gold-soft);
+  box-shadow: 0 0 0 3px rgba(199, 154, 43, 0.3);
+  transform: translateY(-2px);
+}
+
+.cabo-piles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-bottom: 4px;
+}
+
+.cabo-pile {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+#caboPanel .cabo-drawn-slot,
+#caboPanel .cabo-discard-slot {
+  min-width: 56px;
+  padding: 8px 10px;
+  border-width: 2px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+#caboPanel .cabo-actions {
+  margin-bottom: 0;
+  gap: 8px;
+}
+
+/* Players are flat rows: no outer frame and no boxed cards inside it. */
+#caboPanel #gamePlayers.cabo-players {
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+#caboPanel .cabo-players .player-card {
+  margin: 0;
+  padding: 8px 6px;
+  border: 0;
+  border-top: 1px solid var(--cabo-line);
+  border-radius: 0;
+  background: none;
+}
+
+#caboPanel .cabo-players .player-card:first-child {
+  border-top: 0;
+}
+
+#caboPanel .cabo-players .player-card.current {
+  background: linear-gradient(90deg, rgba(30, 58, 138, 0.1) 0%, rgba(30, 58, 138, 0) 75%);
+  box-shadow: inset 3px 0 0 var(--cabo-navy);
+}
+
+#caboPanel .cabo-players .player-header {
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+#caboPanel .cabo-players .player-hand {
+  gap: 5px;
+  margin-bottom: 2px;
+}
+
+#caboPanel .cabo-players .player-slot {
+  min-width: 44px;
+  padding: 3px 6px;
+  border-color: #c3ced8;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+#caboPanel .cabo-players .player-meta {
+  font-size: 11px;
+  color: var(--cabo-muted);
+}
+
+#caboPanel .cabo-players .badge {
+  background: var(--cabo-navy-soft);
+  color: var(--cabo-navy);
+}
+
+#caboPanel .cabo-players .badge.highlight {
+  background: var(--cabo-navy);
+  color: #ffffff;
+}
+
+@media (max-width: 900px) {
+  .cabo-table {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .game-panel[data-game-theme="cabo"] {
+    padding: 10px;
+    border-radius: 12px;
+  }
+
+  .game-panel[data-game-theme="cabo"] > .panel-header {
+    gap: 4px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+  }
+
+  .game-panel[data-game-theme="cabo"] .game-panel-title {
+    gap: 4px;
+  }
+
+  .game-panel[data-game-theme="cabo"] .game-panel-title h2 {
+    padding: 3px 8px;
+    border-radius: 9px;
+    font-size: 15px;
+  }
+
+  .game-panel[data-game-theme="cabo"] > .panel-header > .panel-header-actions {
+    gap: 3px;
+  }
+
+  .cabo-status {
+    gap: 3px 10px;
+    font-size: 12px;
+  }
+
+  #caboPanel .cabo-hand {
+    gap: 6px;
+  }
+
+  #caboPanel .cabo-hand .slot {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 12px 2px;
+  }
+
+  .cabo-piles {
+    gap: 8px 12px;
+  }
 }
 }

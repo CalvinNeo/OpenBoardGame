@@ -472,6 +472,12 @@
   function myTurn() {
     return Boolean(view) && view.phase === "action" && view.current_turn === view.you && !view.pending && !(view.overflow || {})[view.you]?.length;
   }
+  function awaitingMe() {
+    if (!view || view.game_over) return false;
+    if ((view.overflow || {})[view.you]?.length) return true;
+    if (view.pending && view.pending.player === view.you) return true;
+    return myTurn();
+  }
   function canAct() {
     return myTurn() && can("act");
   }
@@ -748,6 +754,7 @@
     if (view.phase === "setup") return say("开局准备", "Setup");
     if (view.phase === "round_end") return fill(say("第 {r} 轮结束", "Round {r} complete"), { r: view.round });
     if (myTurn()) return say("你的回合", "Your turn");
+    if (awaitingMe()) return say("等你选择", "Your choice");
     const actor = view.pending?.player || view.actor || view.current_turn;
     return actor ? fill(say("等待 {name}", "Waiting for {name}"), { name: playerName(actor) }) : say("结算中…", "Resolving…");
   }
@@ -786,6 +793,17 @@
   }
 
   /* ---------------- renderers ---------------- */
+  function renderLabels() {
+    text("GoalsTitle", say("爷爷遗愿", "Grandpa's Goals"));
+    text("BagTitle", say("背包", "Backpack"));
+    const tabs = {
+      TabValley: say("山谷", "Valley"),
+      TabBundles: say("包裹", "Bundles"),
+      TabYard: say("农场与矿井", "Farm and mine"),
+      TabPlayers: say("玩家", "Players")
+    };
+    Object.keys(tabs).forEach((suffix) => text(suffix, tabs[suffix]));
+  }
   function renderStatus() {
     text("Status", statusText());
     const season = seasonInfo(view.season);
@@ -846,16 +864,21 @@
       const ready = (view.round_ready || []).filter((pid) => !playerRow(pid)?.is_bot).length;
       box.append(el("span", "sv-ready", fill(say("已准备 {r}/{h}", "{r}/{h} ready"), { r: ready, h: humans })));
     }
-    if (legal.includes("confirm_end")) {
-      const confirm = button("Confirm", "sv-btn sv-btn-primary", () => can("confirm_end") && send({ type: "confirm_end" }), "confirm_end");
-      confirm.disabled = !can("confirm_end");
-      box.append(confirm);
+    // At game over Confirm / Play Again live in the final panel; keep one pair of buttons only.
+    if (!view.game_over) {
+      if (legal.includes("confirm_end")) {
+        const confirm = button("Confirm", "sv-btn sv-btn-primary", () => can("confirm_end") && send({ type: "confirm_end" }), "confirm_end");
+        confirm.disabled = !can("confirm_end");
+        box.append(confirm);
+      }
+      if (legal.includes("play_again")) {
+        const again = button("Play Again", "sv-btn sv-btn-primary", () => can("play_again") && send({ type: "play_again" }), "play_again");
+        again.disabled = !can("play_again");
+        box.append(again);
+      }
     }
-    if (legal.includes("play_again")) {
-      const again = button("Play Again", "sv-btn sv-btn-primary", () => can("play_again") && send({ type: "play_again" }), "play_again");
-      again.disabled = !can("play_again");
-      box.append(again);
-    }
+    const actionSection = box.closest(".sv-side-block--actions");
+    if (actionSection) actionSection.style.display = view.game_over ? "none" : "";
   }
   function renderGoals() {
     const box = byId("Goals");
@@ -1073,7 +1096,7 @@
     const faces = view.catalog.die_faces || [];
     const icons = view.catalog.face_icons || {};
     const rewards = view.catalog.mine_rewards || {};
-    const grid = el("div", "sv-mine-grid");
+    const grid = el("div", "sv-mine-grid" + ((options || []).length ? " has-options" : ""));
     grid.dataset.stardewValleyExplain = "mine_grid";
     grid.append(el("span", "sv-mine-corner", ""));
     faces.forEach((face) => grid.append(withTip(el("span", "sv-mine-head", icons[face] || face), say("列骰面：", "Column face: ") + face)));
@@ -1292,6 +1315,7 @@
     const box = byId("Final");
     if (!box) return;
     const show = Boolean(view && view.game_over);
+    const wasHidden = box.classList.contains("hidden");
     box.classList.toggle("hidden", !show);
     box.replaceChildren();
     if (!show) return;
@@ -1381,6 +1405,7 @@
       actions.append(again);
     }
     box.append(actions);
+    if (wasHidden && typeof box.scrollIntoView === "function") box.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function renderMain() {
     const box = byId("TabBody");
@@ -1401,6 +1426,7 @@
       text("Prompt", say("等待开始。", "Waiting to start."));
       return;
     }
+    renderLabels();
     renderStatus();
     renderActions();
     renderGoals();
@@ -1413,8 +1439,8 @@
     text("Prompt", promptText());
     refreshExplain();
     syncModal();
-    panel.classList.toggle("is-your-turn", myTurn());
-    document.getElementById("roomControlsPanel")?.classList.toggle("stardew-valley-turn", myTurn() && connected());
+    panel.classList.toggle("is-your-turn", awaitingMe());
+    document.getElementById("roomControlsPanel")?.classList.toggle("stardew-valley-turn", awaitingMe() && connected());
   }
 
   /* ---------------- modals ---------------- */
@@ -1467,7 +1493,7 @@
     const dialog = byId("Dialog");
     if (!dialog) return;
     if (dialog.open && typeof dialog.close === "function") dialog.close();
-    dialog.replaceChildren();
+    dialog.querySelector(":scope > .sv-dialog-inner")?.remove();
   }
   function pickChip(label, selected, enabled, onClick, title) {
     const node = button(label, "sv-pick" + (selected ? " is-on" : ""), onClick);
@@ -2021,11 +2047,16 @@
     if (!dialog) return;
     if (!modalState) {
       if (dialog.open && typeof dialog.close === "function") dialog.close();
-      dialog.replaceChildren();
+      dialog.querySelector(":scope > .sv-dialog-inner")?.remove();
       return;
     }
     const spec = modalSpec(modalState);
-    dialog.replaceChildren();
+    let inner = dialog.querySelector(":scope > .sv-dialog-inner");
+    if (!inner) {
+      inner = el("div", "sv-dialog-inner");
+      dialog.prepend(inner);
+    }
+    inner.replaceChildren();
     const head = el("div", "sv-dialog-head");
     head.append(el("strong", "sv-dialog-title", spec.title));
     if (!modalState.required) {
@@ -2041,7 +2072,7 @@
     const confirm = button("Confirm", "sv-btn sv-btn-primary", () => { if (spec.confirmEnabled) spec.onConfirm(); }, "modal_confirm");
     confirm.disabled = !spec.confirmEnabled;
     foot.append(confirm);
-    dialog.append(head, body, foot);
+    inner.append(head, body, foot);
     if (!dialog.open) {
       if (typeof dialog.showModal === "function") dialog.showModal();
       else dialog.setAttribute("open", "");
@@ -2127,6 +2158,9 @@
   byId("Dialog")?.addEventListener("cancel", (event) => {
     if (modalState?.required) event.preventDefault();
   });
+  byId("Dialog")?.addEventListener("close", () => {
+    if (modalState && !modalState.required) modalState = null;
+  });
   byId("Dialog")?.addEventListener("click", (event) => {
     if (event.target === event.currentTarget && !modalState?.required) closeModal();
   });
@@ -2143,6 +2177,7 @@
   /* ---------------- room wiring ---------------- */
   function clearState() {
     view = null;
+    renderLabels();
     sending = false;
     modalState = null;
     roleDraft = { profession: null, tool: null };

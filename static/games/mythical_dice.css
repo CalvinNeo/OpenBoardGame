@@ -1,0 +1,226 @@
+.mythical-dice-panel {
+  --md-ink: #2b2118; --md-stone: #35291f; --md-gold: #e0b45a; --md-paper: #fff8ea; --md-line: #dccdb5;
+  color: var(--md-ink); min-width: 0; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.game-panel[data-game-theme="mythical_dice"] > .panel-header { flex-wrap: nowrap; gap: 8px; }
+.game-panel[data-game-theme="mythical_dice"] .game-panel-title { flex: 1; flex-wrap: nowrap; }
+.game-panel[data-game-theme="mythical_dice"] .game-panel-title h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-panel[data-game-theme="mythical_dice"] #gameReconnectBtn, #mythicalDiceHeaderActions { flex-shrink: 0; }
+#mythicalDiceHeaderActions { flex-wrap: nowrap; }
+#mythicalDiceHintBtn { min-height: 36px; padding: 0 10px; font-size: 12px; white-space: nowrap; }
+.mythical-dice-panel *, .mythical-dice-config *, .mythical-dice-hint-dialog * { box-sizing: border-box; min-width: 0; }
+.mythical-dice-panel h2, .mythical-dice-panel h3, .mythical-dice-panel p { margin: 0; }
+.mythical-dice-panel h3 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.mythical-dice-panel button { font: inherit; white-space: normal; overflow-wrap: anywhere; min-height: 44px; border-radius: 9px; touch-action: manipulation; }
+.mythical-dice-panel button:focus-visible, .mythical-dice-panel [tabindex]:focus-visible { outline: 3px solid #c8871f; outline-offset: 2px; }
+.mythical-dice-panel button:disabled { cursor: default; }
+.mythical-dice-statusbar { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; background: #f6ecd9; border-left: 3px solid #9b7a4a; border-radius: 4px 10px 10px 4px; margin-bottom: 14px; }
+.mythical-dice-status-copy { display: grid; gap: 3px; flex: 1 1 180px; }
+.mythical-dice-phase { color: #7a5a2e; font-size: 9px; font-weight: 750; letter-spacing: .16em; }
+.mythical-dice-your-turn .mythical-dice-statusbar { background: #fdf1cf; border-left-color: #c8871f; }
+body.mythical-dice-needs-action #roomControlsPanel.collapsed, body.mythical-dice-needs-action #roomControlsPanel.collapsed #roomControlsToggleBtn { border-color: #b34738; box-shadow: inset 0 0 0 1px #b34738; }
+#mythicalDiceStatus { overflow-wrap: anywhere; font-weight: 650; line-height: 1.45; }
+.mythical-dice-counters { display: flex; flex-wrap: wrap; gap: 7px; font-size: 12px; }
+.mythical-dice-counters span { padding: 6px 9px; background: #ffffffb8; border: 1px solid #00000012; border-radius: 5px; white-space: nowrap; }
+.mythical-dice-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 260px); align-items: start; gap: 20px; }
+.mythical-dice-main { display: grid; gap: 16px; }
+.mythical-dice-section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.mythical-dice-section-heading > span { font-size: 12px; overflow-wrap: anywhere; }
+.mythical-dice-table { background: radial-gradient(ellipse at 50% 0, #55412f, var(--md-stone)); border: 1px solid #5c4735; color: #f8efe0; border-radius: 14px; padding: 18px; box-shadow: inset 0 0 0 4px #ffffff06, 0 4px 12px #2b21180d; }
+.mythical-dice-table .mythical-dice-section-heading { margin-bottom: 14px; }
+.mythical-dice-table .mythical-dice-section-heading > span { color: #f1e2c8; }
+.mythical-dice-lead { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #ffffff24; border-radius: 5px; padding: 4px 8px; }
+.mythical-dice-lead-label { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+.mythical-dice-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid #00000033; background: #9aa3ad; flex: none; }
+.mythical-dice-swatch.k-minotaur { background: #6b3f2a; }
+.mythical-dice-swatch.k-griffin { background: #2f7d4f; }
+.mythical-dice-swatch.k-mermaid { background: #2a6fdb; }
+.mythical-dice-swatch.k-red { background: #d2354a; }
+.mythical-dice-swatch.k-yellow { background: #e3b21c; }
+.mythical-dice-swatch.k-purple { background: #7d4bb5; }
+.mythical-dice-swatch.k-grey { background: #6f7a87; }
+.mythical-dice-swatch.k-none { background: repeating-linear-gradient(135deg, #ffffff40 0 4px, #ffffff10 4px 8px); }
+.mythical-dice-trick-dice { display: grid; grid-template-columns: repeat(var(--md-seats, 4), minmax(0, 1fr)); gap: 10px; align-items: start; }
+.mythical-dice-trick-slot { display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; min-width: 0; }
+.mythical-dice-trick-slot.is-winner .mythical-dice-die { outline: 3px solid var(--md-gold); outline-offset: 2px; }
+.mythical-dice-trick-slot.is-current .mythical-dice-die.is-waiting { border-color: var(--md-gold); color: #ffe6b0; background: #e9bd6c14; }
+.mythical-dice-trick-name { font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mythical-dice-trick-slot.is-you .mythical-dice-trick-name { color: var(--md-gold); font-weight: 750; }
+.mythical-dice-trick-target { color: #e9d9bf; font-size: 11px; }
+.mythical-dice-player-marker { display: inline-grid; place-content: center; width: 16px; height: 16px; margin-right: 5px; border-radius: 4px; font-size: 10px; line-height: 1; color: #fff; background: #6f7a87; vertical-align: -2px; }
+.mythical-dice-player-marker.md-seat-0 { background: #c0392b; }
+.mythical-dice-player-marker.md-seat-1 { background: #2468c9; }
+.mythical-dice-player-marker.md-seat-2 { background: #2f8a4f; }
+.mythical-dice-player-marker.md-seat-3 { background: #c77716; }
+.mythical-dice-player-marker.md-seat-4 { background: #7d4bb5; }
+.mythical-dice-player-marker.md-seat-5 { background: #1f8a8a; }
+.mythical-dice-die {
+  --md-die: #6f7a87; --md-die-ink: #ffffff;
+  display: grid; gap: 6px; align-content: space-between; justify-items: stretch;
+  border: 1px solid #0000001f; border-top: 5px solid var(--md-die); border-radius: 10px;
+  padding: 8px; width: 100%; max-width: 118px; margin: 0; min-height: 96px;
+  background: linear-gradient(160deg, #fffdf7 55%, #f1e7d6); color: var(--md-ink);
+  box-shadow: 0 2px 5px #0000001f; text-align: left;
+}
+.mythical-dice-panel button.mythical-dice-die { max-width: 118px; }
+.mythical-dice-die.k-minotaur { --md-die: #6b3f2a; }
+.mythical-dice-die.k-griffin { --md-die: #2f7d4f; }
+.mythical-dice-die.k-mermaid { --md-die: #2a6fdb; }
+.mythical-dice-die.k-red { --md-die: #d2354a; }
+.mythical-dice-die.k-yellow { --md-die: #e3b21c; --md-die-ink: #3a2a00; }
+.mythical-dice-die.k-purple { --md-die: #7d4bb5; }
+.mythical-dice-die.k-grey { --md-die: #6f7a87; }
+.mythical-dice-die-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; font-size: 11px; line-height: 1.2; }
+.mythical-dice-die-name { font-size: 11px; font-weight: 750; line-height: 1.25; overflow-wrap: anywhere; }
+.mythical-dice-die-tag { font-size: 9px; letter-spacing: .06em; text-transform: uppercase; opacity: .75; white-space: nowrap; }
+.mythical-dice-die-faces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.mythical-dice-face { display: grid; place-items: center; min-height: 22px; border-radius: 5px; background: var(--md-die); color: var(--md-die-ink); font-weight: 800; font-size: 13px; line-height: 1; }
+.mythical-dice-face.is-flag { background: #f3efe6; color: #2b2118; border: 1px dashed #8b7b66; }
+.mythical-dice-face.is-symbol { font-size: 13px; }
+.mythical-dice-panel button.mythical-dice-die:enabled { cursor: pointer; }
+.mythical-dice-panel button.mythical-dice-die:disabled { opacity: .55; }
+.mythical-dice-panel button.mythical-dice-die.is-illegal { opacity: .42; filter: grayscale(.55); }
+.mythical-dice-panel button.mythical-dice-die.is-selected { outline: 3px solid var(--md-gold); outline-offset: 2px; }
+.mythical-dice-die.is-rolled { background: var(--md-die); color: var(--md-die-ink); border: 1px solid #00000033; justify-items: center; text-align: center; min-height: 116px; max-width: 118px; }
+.mythical-dice-die.is-rolled .mythical-dice-die-top { justify-content: center; font-size: 10px; opacity: .9; }
+.mythical-dice-face-big { font-size: 40px; font-weight: 850; line-height: 1; }
+.mythical-dice-die.is-rolled .mythical-dice-die-name { font-size: 11px; font-weight: 650; }
+.mythical-dice-die.is-waiting { background: #ffffff08; color: #d8c8ae; border: 1px dashed #ffffff40; box-shadow: none; justify-items: center; align-content: center; text-align: center; }
+.mythical-dice-die.is-waiting .mythical-dice-face-big { font-size: 28px; opacity: .7; }
+.mythical-dice-bids-reveal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; font-size: 12px; }
+.mythical-dice-bids-reveal strong { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.mythical-dice-bid-chip { padding: 3px 8px; border-radius: 999px; background: #ffffff17; border: 1px solid #ffffff24; overflow-wrap: anywhere; }
+.mythical-dice-bid-chip.is-you { background: #e0b45a33; border-color: var(--md-gold); font-weight: 750; }
+.mythical-dice-trick-result { margin-top: 12px; padding: 8px 10px; border-radius: 6px; background: #ffffff14; border-left: 3px solid var(--md-gold); font-size: 13px; overflow-wrap: anywhere; }
+.mythical-dice-review { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #ffffff12; }
+.mythical-dice-review-copy { display: grid; gap: 2px; font-size: 12px; }
+#mythicalDiceNext { padding: 8px 16px; background: var(--md-gold); color: #2b2118; border: 1px solid #c99a3c; font-weight: 750; }
+#mythicalDiceNext:disabled { background: #ffffff24; color: #e9d9bf; border-color: #ffffff24; }
+.mythical-dice-hand-box, .mythical-dice-round-summary { padding: 0; }
+.mythical-dice-target { padding: 5px 8px; border-radius: 5px; background: #f6ecd9; color: #6a4a1d; }
+.mythical-dice-hand-stage { position: relative; min-height: 104px; }
+.mythical-dice-hand-stage.is-empty { min-height: 0; }
+.mythical-dice-hand { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 118px)); gap: 8px; }
+.mythical-dice-selection { position: absolute; inset: 0; z-index: 3; display: flex; align-items: flex-end; justify-content: center; padding: 8px; background: #2b211847; border-radius: 10px; }
+.mythical-dice-selection-copy { display: none; }
+.mythical-dice-play-actions { display: flex; gap: 8px; width: 100%; max-width: 320px; }
+.mythical-dice-play-actions button { flex: 1; padding: 8px 10px; font-weight: 750; box-shadow: 0 2px 8px #00000038; }
+#mythicalDiceRoll { background: var(--md-stone); color: #fff8ea; border: 1px solid #55412f; }
+#mythicalDiceCancel { background: #fffdf7; color: var(--md-ink); border: 1px solid #bfae95; }
+.mythical-dice-hand-hint { margin-top: 8px !important; font-size: 12px; color: #6a5a48; overflow-wrap: anywhere; }
+.mythical-dice-bid-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--md-line); }
+.mythical-dice-bids { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.mythical-dice-bids button { min-width: 44px; flex: 1 0 44px; max-width: 62px; padding: 8px 5px; background: #fffdf7; color: var(--md-ink); border: 1px solid #cbb99d; font-weight: 750; }
+.mythical-dice-bids button[aria-pressed="true"] { background: var(--md-stone); color: #fff8ea; border-color: var(--md-stone); }
+.mythical-dice-bid-confirm { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 12px; }
+#mythicalDiceConfirmBid { padding: 8px 16px; background: var(--md-stone); color: #fff8ea; border: 1px solid var(--md-stone); font-weight: 750; }
+#mythicalDiceConfirmBid:disabled { background: #e8dfd0; color: #8b7b66; border-color: #d8cbb6; }
+.mythical-dice-score-rows { display: grid; gap: 8px; }
+.mythical-dice-score-row { display: grid; gap: 6px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--md-line); background: #fffdf7; }
+.mythical-dice-score-row.is-exact { border-left: 4px solid #2f8a4f; }
+.mythical-dice-score-row.is-miss { border-left: 4px solid #b34738; }
+.mythical-dice-score-row.is-final { border-left: 4px solid var(--md-gold); }
+.mythical-dice-score-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.mythical-dice-score-head strong { overflow-wrap: anywhere; }
+.mythical-dice-score-total { font-weight: 800; font-size: 15px; }
+.mythical-dice-score-parts { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: #5b4c3b; }
+.mythical-dice-score-parts .is-pos { color: #2f7d4f; font-weight: 700; }
+.mythical-dice-score-parts .is-neg { color: #b34738; font-weight: 700; }
+.mythical-dice-side { display: grid; gap: 14px; border-left: 1px solid var(--md-line); padding-left: 16px; }
+.mythical-dice-side summary, .mythical-dice-history summary { cursor: pointer; font-size: 12px; font-weight: 750; letter-spacing: .04em; display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; }
+.mythical-dice-players { display: grid; gap: 8px; }
+.mythical-dice-player { display: grid; gap: 6px; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--md-line); background: #fffdf7; }
+.mythical-dice-player.is-you { border-color: #c99a3c; background: #fff7e2; }
+.mythical-dice-player.is-current { box-shadow: inset 0 0 0 2px #c8871f; }
+.mythical-dice-player.is-winner { border-color: #2f8a4f; }
+.mythical-dice-player-heading { display: grid; gap: 2px; }
+.mythical-dice-player-heading strong { overflow-wrap: anywhere; }
+.mythical-dice-player-heading small { color: #7a6a57; font-size: 11px; }
+.mythical-dice-player-stats { display: flex; flex-wrap: wrap; gap: 5px 10px; font-size: 12px; }
+.mythical-dice-pile { display: flex; flex-wrap: wrap; gap: 4px; }
+.mythical-dice-pile-trick { display: inline-flex; gap: 2px; padding: 2px; border-radius: 5px; background: #efe6d6; }
+.mythical-dice-pile-trick .mythical-dice-face { min-height: 17px; min-width: 17px; font-size: 10px; border-radius: 3px; }
+.mythical-dice-bag { display: grid; gap: 5px; font-size: 12px; }
+.mythical-dice-bag-row { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 7px; }
+.mythical-dice-bag-name { overflow-wrap: anywhere; }
+.mythical-dice-bag-count { font-weight: 750; }
+.mythical-dice-history { display: grid; gap: 6px; margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--md-line); }
+.mythical-dice-history ol { margin: 0; padding: 0 0 0 20px; max-height: 180px; overflow-y: auto; font-size: 12px; display: grid; gap: 4px; }
+.mythical-dice-history li { overflow-wrap: anywhere; }
+.mythical-dice-history-round { display: grid; gap: 3px; padding: 6px 0; font-size: 12px; border-bottom: 1px dashed var(--md-line); }
+.mythical-dice-history-round:last-child { border-bottom: 0; }
+.mythical-dice-history-chips { display: flex; flex-wrap: wrap; gap: 4px 8px; color: #5b4c3b; }
+.mythical-dice-tooltip { position: fixed; z-index: 60; max-width: min(320px, calc(100vw - 24px)); padding: 8px 10px; border-radius: 8px; background: #2b2118f2; color: #fff8ea; font-size: 12px; line-height: 1.5; pointer-events: none; box-shadow: 0 4px 14px #00000040; }
+.mythical-dice-tooltip.hidden, .hidden { display: none !important; }
+.mythical-dice-config { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.mythical-dice-config select { max-width: 100%; flex: 1 1 180px; }
+@media (hover: hover) and (pointer: fine) {
+  .mythical-dice-panel button.mythical-dice-die:enabled:hover { box-shadow: 0 4px 10px #2b211838; }
+  .mythical-dice-bids button:enabled:hover { border-color: #7a5a2e; }
+}
+@media (max-width: 900px) {
+  .mythical-dice-layout { grid-template-columns: minmax(0, 1fr); }
+  .mythical-dice-side { border-left: 0; border-top: 1px solid var(--md-line); padding: 8px 0 0; }
+  .mythical-dice-players { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .mythical-dice-trick-dice { grid-template-columns: repeat(var(--md-mobile-seats, 3), minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  #mythicalDiceHintBtn { min-height: 28px; padding: 0 7px; }
+  .mythical-dice-statusbar { padding: 9px 10px; margin-bottom: 12px; gap: 8px; }
+  .mythical-dice-status-copy { flex-basis: 100%; }
+  #mythicalDiceStatus { font-size: 13px; }
+  .mythical-dice-counters { gap: 6px; font-size: 11px; }
+  .mythical-dice-counters span { padding: 4px 7px; }
+  .mythical-dice-layout, .mythical-dice-main { gap: 14px; }
+  .mythical-dice-table { padding: 12px 10px; border-radius: 11px; }
+  .mythical-dice-table .mythical-dice-section-heading { margin-bottom: 10px; }
+  .mythical-dice-section-heading { margin-bottom: 10px; }
+  .mythical-dice-trick-dice { gap: 8px 6px; }
+  .mythical-dice-trick-name { font-size: 10px; }
+  .mythical-dice-trick-target { font-size: 10px; }
+  .mythical-dice-die { padding: 6px 5px; gap: 5px; min-height: 84px; }
+  .mythical-dice-die.is-rolled { min-height: 92px; }
+  .mythical-dice-die.is-waiting { min-height: 92px; }
+  .mythical-dice-face-big { font-size: 30px; }
+  .mythical-dice-face { min-height: 19px; font-size: 11px; }
+  .mythical-dice-face.is-symbol { font-size: 11px; }
+  .mythical-dice-die-name { font-size: 10px; }
+  .mythical-dice-die-tag { display: none; }
+  .mythical-dice-hand { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .mythical-dice-panel button.mythical-dice-die, .mythical-dice-die { max-width: none; }
+  .mythical-dice-hand-stage { min-height: 88px; }
+  .mythical-dice-players { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mythical-dice-player { padding: 8px; }
+  .mythical-dice-player-stats { gap: 4px 8px; font-size: 11px; }
+  .mythical-dice-bid-confirm button { flex: 1 1 auto; }
+  .mythical-dice-review { padding: 8px 10px; }
+  #mythicalDiceNext { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mythical-dice-panel button { transition: none; }
+}
+/* Help: annotated screenshots, numbered legends and rule tables (designs/task40.md). */
+.obg-help-dialog .md-help-figure { margin: 10px 0 8px; max-width: 390px; }
+.obg-help-dialog .md-help-figure img { display: block; width: 100%; height: auto; border: 1px solid #3a4761; border-radius: 10px; background: #fff; }
+.obg-help-dialog .md-help-legend { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 7px; counter-reset: md-legend; }
+.obg-help-dialog .md-help-legend li { counter-increment: md-legend; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: start; margin: 0; }
+.obg-help-dialog .md-help-legend li::before { content: counter(md-legend); width: 24px; height: 24px; border-radius: 50%; background: #b83227; color: #fff; font-size: 12px; font-weight: 750; display: grid; place-content: center; }
+.obg-help-dialog .md-help-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 13px; line-height: 1.45; table-layout: fixed; }
+.obg-help-dialog .md-help-table th, .obg-help-dialog .md-help-table td { border: 1px solid #3a4761; padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: break-word; word-break: normal; hyphens: none; }
+.obg-help-dialog .md-help-table thead th { background: #1f2a3c; color: #cfd9ea; font-weight: 650; }
+.obg-help-dialog .md-help-table tbody th { font-weight: 600; }
+.obg-help-dialog .md-help-table tbody td { color: #e6edf8; }
+/* Hint dialog */
+.mythical-dice-hint-dialog { --md-ink: #2b2118; --md-stone: #35291f; background: #fffdf6; font-size: 14px; }
+.mythical-dice-hint-dialog .obg-help-body { padding: 14px; color: var(--md-ink); overflow-y: auto; overscroll-behavior: contain; line-height: 1.65; overflow-wrap: anywhere; }
+.mythical-dice-hint-dialog .obg-help-body * { box-sizing: border-box; min-width: 0; }
+.mythical-dice-hint-step { display: inline-block; margin: 0 0 8px; padding: 3px 10px; border-radius: 999px; background: var(--md-stone); color: #fff8ea; font-size: 12px; font-weight: 750; letter-spacing: .02em; }
+.mythical-dice-hint-summary { margin: 0; font-size: 14px; font-weight: 650; }
+.mythical-dice-hint-list { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 10px; }
+.mythical-dice-hint-item { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 9px; padding: 12px 0; border-top: 1px solid #e3d7c3; }
+.mythical-dice-hint-item:first-child { padding: 12px; border: 1px solid #d6bc80; border-radius: 8px; background: #fbf2da; }
+.mythical-dice-hint-priority { display: grid; place-content: center; align-self: start; width: 26px; height: 26px; border-radius: 50%; background: var(--md-stone); color: #fff8ea; font-size: 12px; font-weight: 750; }
+.mythical-dice-hint-content h3 { margin: 2px 0 7px; font-size: 14px; text-transform: none; letter-spacing: 0; color: inherit; }
+.mythical-dice-hint-content p { margin: 6px 0 0; font-size: 13px; }
+.mythical-dice-hint-note { margin: 9px 0 0; color: #6a5a48; font-size: 12px; }
+.mythical-dice-hint-notice { margin: 10px 0 0; padding: 8px; border-left: 3px solid #c8871f; background: #fbefcd; font-size: 13px; }

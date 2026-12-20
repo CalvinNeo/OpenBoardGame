@@ -64,6 +64,7 @@ const doc = {
   querySelector: () => makeEl(),
   querySelectorAll: () => [],
   createElement: (tag) => makeEl(tag),
+  createElementNS: (namespace, tag) => makeEl(tag),
   createTextNode: () => makeEl("text"),
   addEventListener: noop,
   removeEventListener: noop,

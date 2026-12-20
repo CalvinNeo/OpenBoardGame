@@ -32,6 +32,7 @@ from game.maskmen import MaskmenGame
 from game.startups import StartupsGame
 from game.natsumemo import NatsumemoGame
 from game.skull_king import SkullKingGame
+from game.mythical_dice import MythicalDiceGame
 from game.deception import DeceptionGame
 from game.mind_the_lines import MindTheLinesGame
 from game.power_grid import PowerGridGame
@@ -208,6 +209,7 @@ __all__ = [
     "StartupsGame",
     "NatsumemoGame",
     "SkullKingGame",
+    "MythicalDiceGame",
     "DeceptionGame",
     "MindTheLinesGame",
     "PowerGridGame",

@@ -1,0 +1,94 @@
+<template data-game-target="mythicalDiceConfigBox" data-game-mode="contents">
+  <div class="game-config-title">🐂 Mythical Dice · 神骰鬼脸</div>
+  <div class="mythical-dice-config">
+    <label for="mythicalDiceVariant">Rules</label>
+    <select id="mythicalDiceVariant">
+      <option value="standard">Standard · full scoring</option>
+      <option value="simple">Simplified · no penalties, no bonus</option>
+    </select>
+  </div>
+</template>
+<template data-game-target="mythicalDiceHeaderActions" data-game-mode="contents">
+  <button id="mythicalDiceHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false">💡 Hint</button>
+  <button id="mythicalDiceHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
+  <button id="mythicalDiceExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="mythicalDicePanel" data-game-mode="contents">
+  <div class="mythical-dice-statusbar">
+    <div class="mythical-dice-status-copy">
+      <span id="mythicalDicePhase" class="mythical-dice-phase">WAITING</span>
+      <span id="mythicalDiceStatus" role="status" aria-live="polite">Waiting to start</span>
+    </div>
+    <div class="mythical-dice-counters">
+      <span id="mythicalDiceRound" tabindex="0" data-md-explain="round">Round —</span>
+      <span id="mythicalDiceTrick" tabindex="0" data-md-explain="trick">Trick —</span>
+    </div>
+  </div>
+  <div class="mythical-dice-layout">
+    <div class="mythical-dice-main">
+      <section id="mythicalDiceTable" class="mythical-dice-table" aria-label="Current trick">
+        <div class="mythical-dice-section-heading">
+          <h3>This trick</h3>
+          <span id="mythicalDiceLead" class="mythical-dice-lead" tabindex="0" data-md-explain="lead">Lead —</span>
+        </div>
+        <div id="mythicalDiceTrickDice" class="mythical-dice-trick-dice"></div>
+        <div id="mythicalDiceBidsReveal" class="mythical-dice-bids-reveal hidden" role="status"></div>
+        <div id="mythicalDiceTrickResult" class="mythical-dice-trick-result hidden" role="status"></div>
+        <section id="mythicalDiceReview" class="mythical-dice-review hidden" aria-label="Review results">
+          <div class="mythical-dice-review-copy"><strong id="mythicalDiceReviewTitle"></strong><span id="mythicalDiceReady"></span></div>
+          <button id="mythicalDiceNext" type="button" data-md-explain="next" disabled>Next Round</button>
+        </section>
+      </section>
+      <section id="mythicalDiceHandBox" class="mythical-dice-hand-box" aria-label="Your dice">
+        <div class="mythical-dice-section-heading">
+          <h3 id="mythicalDiceHandTitle">Your dice</h3>
+          <span id="mythicalDiceTarget" class="mythical-dice-target" tabindex="0" data-md-explain="target">🎯 —</span>
+        </div>
+        <div id="mythicalDiceHandStage" class="mythical-dice-hand-stage">
+          <div id="mythicalDiceHand" class="mythical-dice-hand"></div>
+          <div id="mythicalDiceSelection" class="mythical-dice-selection hidden" role="group" aria-labelledby="mythicalDiceSelectedLabel">
+            <div class="mythical-dice-selection-copy"><span id="mythicalDiceSelectionHint">ROLL THIS DIE?</span><strong id="mythicalDiceSelectedLabel"></strong></div>
+            <div class="mythical-dice-play-actions">
+              <button id="mythicalDiceRoll" type="button" data-md-explain="roll">🎲 Roll</button>
+              <button id="mythicalDiceCancel" type="button" data-md-explain="cancel">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <p id="mythicalDiceHandHint" class="mythical-dice-hand-hint">Your dice will appear here.</p>
+        <section id="mythicalDiceBidBox" class="mythical-dice-bid-box hidden" aria-label="Bid controls">
+          <div class="mythical-dice-section-heading">
+            <h3>Your bid</h3>
+            <span id="mythicalDiceBidProgress" tabindex="0" data-md-explain="bid"></span>
+          </div>
+          <div id="mythicalDiceBids" class="mythical-dice-bids" role="group" aria-label="Choose your bid"></div>
+          <div class="mythical-dice-bid-confirm">
+            <span id="mythicalDiceBidHint">Choose how many tricks you will win.</span>
+            <button id="mythicalDiceConfirmBid" type="button" data-md-explain="bid" disabled>Confirm Bid</button>
+          </div>
+        </section>
+      </section>
+      <section id="mythicalDiceRoundSummary" class="mythical-dice-round-summary hidden" aria-label="Round scores">
+        <div class="mythical-dice-section-heading">
+          <h3 id="mythicalDiceSummaryTitle">Round scores</h3>
+          <span tabindex="0" data-md-explain="bonus">✨ Bonus</span>
+        </div>
+        <div id="mythicalDiceScoreRows" class="mythical-dice-score-rows"></div>
+      </section>
+    </div>
+    <aside class="mythical-dice-side" aria-label="Players and bag">
+      <details id="mythicalDiceCrew" open>
+        <summary><span>Players</span><span id="mythicalDiceCrewCount"></span></summary>
+        <div id="mythicalDicePlayers" class="mythical-dice-players"></div>
+      </details>
+      <details id="mythicalDiceBagBox">
+        <summary><span>Bag</span><span id="mythicalDiceBagTotal"></span></summary>
+        <div id="mythicalDiceBag" class="mythical-dice-bag"></div>
+      </details>
+    </aside>
+  </div>
+  <div class="mythical-dice-history">
+    <details><summary>Trick history</summary><ol id="mythicalDiceHistory"></ol></details>
+    <details><summary>Score sheet</summary><div id="mythicalDiceScoreHistory"></div></details>
+  </div>
+  <div id="mythicalDiceTooltip" class="mythical-dice-tooltip hidden" role="tooltip"></div>
+</template>

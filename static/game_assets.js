@@ -920,13 +920,15 @@ const GAME_ASSETS = {
     "styleFragments": "/static/games/guandan.css?v=7"
   },
   "cabo": {
+    "panelTitle": "🃏 Cabo",
     "scripts": [
-      "/static/games/cabo.js?v=app_v9_h1"
+      "/static/games/cabo.js?v=app_v9_h2"
     ],
     "styles": [],
     "panel": "caboPanel",
-    "markup": "/static/games/cabo.html?v=2_h1",
-    "styleFragments": "/static/games/cabo.css?v=1"
+    "header": "showCaboHeaderActions",
+    "markup": "/static/games/cabo.html?v=3",
+    "styleFragments": "/static/games/cabo.css?v=2"
   },
   "flip7": {
     "scripts": [
@@ -1511,14 +1513,14 @@ const GAME_ASSETS = {
   },
   "tacta": {
     "scripts": [
-      "/static/games/tacta.js?v=app_v11"
+      "/static/games/tacta.js?v=app_v12"
     ],
     "styles": [],
     "panel": "tactaPanel",
     "panelTitle": "TACTA · 塔克塔",
     "header": "showTactaHeaderActions",
-    "markup": "/static/games/tacta.html?v=3",
-    "styleFragments": "/static/games/tacta.css?v=5"
+    "markup": "/static/games/tacta.html?v=4",
+    "styleFragments": "/static/games/tacta.css?v=6"
   },
   "subtext": {
     "panelTitle": "Subtext",
@@ -1857,24 +1859,32 @@ const GAME_ASSETS = {
     "header": "showSkyscraperHeaderActions"
   },
   "kariba": {
-    "scripts": ["/static/games/kariba_hints.js?v=1", "/static/games/kariba.js?v=5"],
+    "scripts": ["/static/games/kariba_hints.js?v=1", "/static/games/kariba.js?v=6"],
     "styles": ["/static/games/compact_help.css?v=1", "/static/games/kariba.css?v=4"],
     "markup": "/static/games/kariba.html?v=2",
     "panel": "karibaPanel",
     "panelTitle": "🦒 卡里巴湖 · Kariba",
     "header": "showKaribaHeaderActions"
   },
+  "stardew_valley": {
+    "scripts": ["/static/games/stardew_valley_hints.js?v=1", "/static/games/stardew_valley.js?v=8"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/stardew_valley.css?v=6"],
+    "markup": "/static/games/stardew_valley.html?v=2",
+    "panel": "stardewValleyPanel",
+    "panelTitle": "🌾 星露谷物语 · Stardew Valley",
+    "header": "showStardewValleyHeaderActions"
+  },
   "spire": {
-    "scripts": ["/static/games/spire_hints.js?v=2", "/static/games/spire.js?v=2"],
-    "styles": ["/static/games/spire.css?v=2"],
-    "markup": "/static/games/spire.html?v=1",
+    "scripts": ["/static/games/spire_hints.js?v=2", "/static/games/spire.js?v=4"],
+    "styles": ["/static/games/spire.css?v=5"],
+    "markup": "/static/games/spire.html?v=2",
     "panel": "spirePanel",
     "panelTitle": "🗼 尖塔奇兵 · Slay the Spire",
     "header": "showSpireHeaderActions"
   },
   "embalming_girl": {
-    "scripts": ["/static/games/embalming_girl_hints.js?v=1", "/static/games/embalming_girl.js?v=1"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/embalming_girl.css?v=1"],
+    "scripts": ["/static/games/embalming_girl_hints.js?v=1", "/static/games/embalming_girl.js?v=2"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/embalming_girl.css?v=2"],
     "markup": "/static/games/embalming_girl.html?v=1",
     "panel": "embalmingGirlPanel",
     "panelTitle": "⚗️ 冰冷的她醒来之前",

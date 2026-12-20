@@ -6,7 +6,7 @@ or face down as a suspicion in front of another player. When everybody is down
 to one card the embalming pile and the suspicions are revealed and the victory
 priorities are checked.
 
-Rules sources and interpretive decisions: designs/task251.md.
+Rules sources and interpretive decisions: designs/task255.md.
 """
 
 from __future__ import annotations

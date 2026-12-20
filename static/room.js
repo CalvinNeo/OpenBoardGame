@@ -1868,6 +1868,8 @@ const GAME_WEIGHT = {
   spire: 2.91,
   // BGG boardgame/84732 (Kariba, Reiner Knizia / Helvetiq 2019), averageweight 1.0638（2026-12-20 经 scripts/bgg_weight_scrape.py 读取）。
   kariba: 1.06,
+  // BGG boardgame/332290 (Stardew Valley: The Board Game, Cole Medeiros / Stonemaier Games 2024), averageweight 2.7684 over 177 votes（2026-12-20 经 api.geekdo.com dynamicinfo 读取）。
+  stardew_valley: 2.77,
 };
 
 function getGameWeight(gameId) {

@@ -1,0 +1,1245 @@
+{
+  "rounds": 4,
+  "display_size": 5,
+  "maid_cost": 7,
+  "grades": [
+    {
+      "id": "dai",
+      "rank": 1,
+      "name": "呆",
+      "name_en": "Dull",
+      "emoji": "🪨",
+      "color": "#7a7f87"
+    },
+    {
+      "id": "feng",
+      "rank": 2,
+      "name": "疯",
+      "name_en": "Wild",
+      "emoji": "🔥",
+      "color": "#c2591b"
+    },
+    {
+      "id": "mo",
+      "rank": 3,
+      "name": "魔",
+      "name_en": "Devilish",
+      "emoji": "⚡",
+      "color": "#7b3fb3"
+    },
+    {
+      "id": "xian",
+      "rank": 4,
+      "name": "仙",
+      "name_en": "Immortal",
+      "emoji": "🪷",
+      "color": "#1d7f6b"
+    }
+  ],
+  "categories": [
+    {
+      "id": "yongwu",
+      "name": "咏物",
+      "name_en": "Objects",
+      "emoji": "🌺"
+    },
+    {
+      "id": "huaigu",
+      "name": "怀古",
+      "name_en": "History",
+      "emoji": "🏯"
+    },
+    {
+      "id": "shuqing",
+      "name": "抒情",
+      "name_en": "Lyric",
+      "emoji": "💧"
+    }
+  ],
+  "resources": [
+    {
+      "id": "coins",
+      "name": "铜钱",
+      "name_en": "Coins",
+      "emoji": "💰"
+    },
+    {
+      "id": "ink",
+      "name": "笔墨",
+      "name_en": "Ink",
+      "emoji": "🖋️"
+    },
+    {
+      "id": "nature",
+      "name": "自然灵感",
+      "name_en": "Nature inspiration",
+      "emoji": "🌿"
+    },
+    {
+      "id": "human",
+      "name": "人情往来灵感",
+      "name_en": "Social inspiration",
+      "emoji": "🏮"
+    },
+    {
+      "id": "world",
+      "name": "世俗灵感",
+      "name_en": "Worldly inspiration",
+      "emoji": "🏙️"
+    }
+  ],
+  "heroes": [
+    {
+      "id": "baoyu",
+      "name": "贾宝玉",
+      "name_en": "Jia Baoyu",
+      "emoji": "🪪",
+      "share": {
+        "human": 1
+      },
+      "start": {
+        "coins": 1
+      },
+      "ability": {
+        "id": "compose_ink_discount",
+        "amount": 1,
+        "text": "作诗时笔墨消耗 −1（最低为 0）。",
+        "text_en": "Composing a poem costs 1 less ink (minimum 0)."
+      }
+    },
+    {
+      "id": "daiyu",
+      "name": "林黛玉",
+      "name_en": "Lin Daiyu",
+      "emoji": "🌸",
+      "share": {
+        "nature": 1
+      },
+      "start": {
+        "nature": 1
+      },
+      "ability": {
+        "id": "poetry_coin_discount",
+        "amount": 1,
+        "text": "在海棠诗社取诗词卡少付 1 铜钱。",
+        "text_en": "Take poem cards at the Haitang Poetry Society for 1 fewer coin."
+      }
+    },
+    {
+      "id": "baochai",
+      "name": "薛宝钗",
+      "name_en": "Xue Baochai",
+      "emoji": "🪷",
+      "share": {
+        "coins": 1
+      },
+      "start": {
+        "ink": 1
+      },
+      "ability": {
+        "id": "prepare_coin",
+        "amount": 1,
+        "text": "每轮准备阶段额外获得 1 铜钱。",
+        "text_en": "Gain 1 extra coin in every prepare phase."
+      }
+    },
+    {
+      "id": "xiangyun",
+      "name": "史湘云",
+      "name_en": "Shi Xiangyun",
+      "emoji": "🍶",
+      "share": {
+        "world": 1
+      },
+      "start": {
+        "world": 1
+      },
+      "ability": {
+        "id": "cheap_ink",
+        "amount": 2,
+        "text": "快速行动「买笔墨」只需 2 铜钱（别人 3 铜钱）。",
+        "text_en": "The quick action Buy Ink costs 2 coins instead of 3."
+      }
+    }
+  ],
+  "neutrals": [
+    {
+      "id": "tanchun",
+      "name": "贾探春",
+      "name_en": "Jia Tanchun",
+      "emoji": "📜",
+      "visit": {
+        "coins": 2
+      },
+      "gift": {
+        "coins": 1
+      },
+      "endgame": 6,
+      "ladder": {
+        "1": {
+          "coins": 1
+        },
+        "2": {
+          "coins": 2
+        },
+        "3": {
+          "coins": 3,
+          "points": 1
+        }
+      }
+    },
+    {
+      "id": "miaoyu",
+      "name": "妙玉",
+      "name_en": "Miaoyu",
+      "emoji": "🍵",
+      "visit": {
+        "ink": 1
+      },
+      "gift": {
+        "nature": 1
+      },
+      "endgame": 6,
+      "ladder": {
+        "1": {
+          "nature": 1
+        },
+        "2": {
+          "nature": 1,
+          "ink": 1
+        },
+        "3": {
+          "nature": 2,
+          "points": 1
+        }
+      }
+    },
+    {
+      "id": "xichun",
+      "name": "贾惜春",
+      "name_en": "Jia Xichun",
+      "emoji": "🖼️",
+      "visit": {
+        "nature": 1,
+        "coins": 1
+      },
+      "gift": {
+        "ink": 1
+      },
+      "endgame": 5,
+      "ladder": {
+        "1": {
+          "ink": 1
+        },
+        "2": {
+          "ink": 2
+        },
+        "3": {
+          "ink": 2,
+          "points": 1
+        }
+      }
+    },
+    {
+      "id": "liwan",
+      "name": "李纨",
+      "name_en": "Li Wan",
+      "emoji": "🧵",
+      "visit": {
+        "draw_poem": 1
+      },
+      "gift": {
+        "draw_book": 1
+      },
+      "endgame": 7,
+      "ladder": {
+        "1": {
+          "human": 1
+        },
+        "2": {
+          "human": 1,
+          "coins": 1
+        },
+        "3": {
+          "human": 2,
+          "points": 1
+        }
+      }
+    },
+    {
+      "id": "xifeng",
+      "name": "王熙凤",
+      "name_en": "Wang Xifeng",
+      "emoji": "🧮",
+      "visit": {
+        "coins": 3
+      },
+      "gift": {
+        "coins": 2
+      },
+      "endgame": 5,
+      "ladder": {
+        "1": {
+          "coins": 2
+        },
+        "2": {
+          "coins": 3
+        },
+        "3": {
+          "coins": 4,
+          "points": 1
+        }
+      }
+    }
+  ],
+  "locations": [
+    {
+      "id": "poetry",
+      "name": "海棠诗社",
+      "name_en": "Haitang Poetry Society",
+      "emoji": "📖",
+      "slots": {
+        "2": 2,
+        "3": 3,
+        "4": 4
+      },
+      "options": [
+        "take"
+      ],
+      "text": "从展示区取 1 张诗词卡，按卡面付铜钱（仙品不能取走，只能在作诗时完成）。",
+      "text_en": "Take one poem card from the display and pay its coin cost. Immortal-grade poems cannot be taken, they are only completed while composing."
+    },
+    {
+      "id": "rongguo",
+      "name": "荣国府",
+      "name_en": "Rongguo Mansion",
+      "emoji": "🏮",
+      "slots": {
+        "2": 2,
+        "3": 3,
+        "4": 4
+      },
+      "options": [
+        "stipend",
+        "greet",
+        "maid"
+      ],
+      "text": "三选一：领月例得 3 铜钱；登门问候得 1 铜钱并让自己交情最低的中立角色交情 +1；第 2 轮起可花 7 铜钱解锁第二个丫鬟。",
+      "text_en": "Choose one: Stipend for 3 coins, Greet for 1 coin and +1 friendship with your lowest-friendship neutral, or from round 2 pay 7 coins to unlock your second maid."
+    },
+    {
+      "id": "garden",
+      "name": "大观园",
+      "name_en": "Grand View Garden",
+      "emoji": "🌿",
+      "slots": {
+        "2": 3,
+        "3": 3,
+        "4": 4
+      },
+      "options": [
+        "inspire",
+        "ink"
+      ],
+      "text": "二选一：获得 2 个自然灵感；或 1 个自然灵感加 1 笔墨。",
+      "text_en": "Choose one: gain 2 Nature inspiration, or 1 Nature inspiration plus 1 Ink."
+    },
+    {
+      "id": "ningguo",
+      "name": "宁国府",
+      "name_en": "Ningguo Mansion",
+      "emoji": "🎎",
+      "slots": {
+        "2": 3,
+        "3": 3,
+        "4": 4
+      },
+      "options": [
+        "inspire",
+        "coin"
+      ],
+      "text": "二选一：获得 2 个人情往来灵感；或 1 个人情往来灵感加 1 铜钱。",
+      "text_en": "Choose one: gain 2 Social inspiration, or 1 Social inspiration plus 1 Coin."
+    },
+    {
+      "id": "street",
+      "name": "长街",
+      "name_en": "Long Street",
+      "emoji": "🏙️",
+      "slots": {
+        "2": 3,
+        "3": 3,
+        "4": 4
+      },
+      "options": [
+        "inspire",
+        "single",
+        "ink"
+      ],
+      "text": "三选一：付 2 铜钱得 2 个世俗灵感；付 1 铜钱得 1 个世俗灵感；付 1 笔墨得 2 个世俗灵感。",
+      "text_en": "Choose one: pay 2 coins for 2 Worldly inspiration, pay 1 coin for 1 Worldly inspiration, or pay 1 Ink for 2 Worldly inspiration."
+    }
+  ],
+  "location_options": [
+    {
+      "id": "take",
+      "location": "poetry",
+      "name": "取诗词卡",
+      "name_en": "Take a poem card"
+    },
+    {
+      "id": "stipend",
+      "location": "rongguo",
+      "name": "领月例",
+      "name_en": "Collect stipend"
+    },
+    {
+      "id": "greet",
+      "location": "rongguo",
+      "name": "登门问候",
+      "name_en": "Pay a visit"
+    },
+    {
+      "id": "maid",
+      "location": "rongguo",
+      "name": "添置丫鬟",
+      "name_en": "Hire a maid"
+    },
+    {
+      "id": "inspire",
+      "location": "garden",
+      "name": "采风",
+      "name_en": "Gather inspiration"
+    },
+    {
+      "id": "ink",
+      "location": "garden",
+      "name": "研墨",
+      "name_en": "Grind ink"
+    },
+    {
+      "id": "inspire",
+      "location": "ningguo",
+      "name": "采风",
+      "name_en": "Gather inspiration"
+    },
+    {
+      "id": "coin",
+      "location": "ningguo",
+      "name": "领赏",
+      "name_en": "Collect a tip"
+    },
+    {
+      "id": "inspire",
+      "location": "street",
+      "name": "采买",
+      "name_en": "Buy in bulk"
+    },
+    {
+      "id": "single",
+      "location": "street",
+      "name": "零买",
+      "name_en": "Buy one"
+    },
+    {
+      "id": "ink",
+      "location": "street",
+      "name": "以墨换灵感",
+      "name_en": "Trade ink for inspiration"
+    }
+  ],
+  "gather_rewards": [
+    {
+      "points": 4,
+      "coins": 3
+    },
+    {
+      "points": 3,
+      "coins": 2
+    },
+    {
+      "points": 2,
+      "coins": 1
+    },
+    {
+      "points": 1,
+      "coins": 0
+    }
+  ],
+  "setup_bonus": [
+    {
+      "coins": 1
+    },
+    {
+      "coins": 2
+    },
+    {
+      "coins": 3
+    },
+    {
+      "coins": 2,
+      "ink": 1
+    }
+  ],
+  "start_books": 3,
+  "ink_price": 3,
+  "poems": [
+    {
+      "id": "p01",
+      "name": "咏白海棠·探春",
+      "name_en": "Ode to the White Begonia (Tanchun)",
+      "grade": "dai",
+      "category": "yongwu",
+      "cost": {
+        "nature": 1
+      },
+      "reward": {
+        "coins": 1
+      },
+      "points": 1,
+      "coin": 1
+    },
+    {
+      "id": "p02",
+      "name": "咏菊",
+      "name_en": "Ode to the Chrysanthemum",
+      "grade": "dai",
+      "category": "yongwu",
+      "cost": {
+        "nature": 1,
+        "ink": 1
+      },
+      "reward": {
+        "coins": 1
+      },
+      "points": 1,
+      "coin": 1
+    },
+    {
+      "id": "p03",
+      "name": "春夜即事",
+      "name_en": "Spring Night",
+      "grade": "dai",
+      "category": "shuqing",
+      "cost": {
+        "human": 1,
+        "ink": 1
+      },
+      "reward": {
+        "coins": 2
+      },
+      "points": 1,
+      "coin": 1
+    },
+    {
+      "id": "p04",
+      "name": "夏夜即事",
+      "name_en": "Summer Night",
+      "grade": "dai",
+      "category": "shuqing",
+      "cost": {
+        "world": 1,
+        "ink": 1
+      },
+      "reward": {
+        "coins": 2
+      },
+      "points": 1,
+      "coin": 1
+    },
+    {
+      "id": "p05",
+      "name": "秋夜即事",
+      "name_en": "Autumn Night",
+      "grade": "dai",
+      "category": "shuqing",
+      "cost": {
+        "nature": 1,
+        "ink": 1
+      },
+      "reward": {
+        "coins": 1,
+        "ink": 1
+      },
+      "points": 1,
+      "coin": 1
+    },
+    {
+      "id": "p06",
+      "name": "冬夜即事",
+      "name_en": "Winter Night",
+      "grade": "dai",
+      "category": "shuqing",
+      "cost": {
+        "human": 1,
+        "world": 1
+      },
+      "reward": {
+        "coins": 2
+      },
+      "points": 1,
+      "coin": 1
+    },
+    {
+      "id": "p07",
+      "name": "赤壁怀古",
+      "name_en": "Red Cliffs",
+      "grade": "dai",
+      "category": "huaigu",
+      "cost": {
+        "world": 1,
+        "ink": 1
+      },
+      "reward": {
+        "coins": 1,
+        "ink": 1
+      },
+      "points": 1,
+      "coin": 1
+    },
+    {
+      "id": "p08",
+      "name": "交趾怀古",
+      "name_en": "Jiaozhi",
+      "grade": "dai",
+      "category": "huaigu",
+      "cost": {
+        "world": 1
+      },
+      "reward": {
+        "ink": 1
+      },
+      "points": 1,
+      "coin": 1
+    },
+    {
+      "id": "p09",
+      "name": "钟山怀古",
+      "name_en": "Zhongshan",
+      "grade": "dai",
+      "category": "huaigu",
+      "cost": {
+        "human": 1,
+        "ink": 1
+      },
+      "reward": {
+        "coins": 2
+      },
+      "points": 1,
+      "coin": 1
+    },
+    {
+      "id": "p10",
+      "name": "咏白海棠·宝玉",
+      "name_en": "Ode to the White Begonia (Baoyu)",
+      "grade": "dai",
+      "category": "yongwu",
+      "cost": {
+        "nature": 2
+      },
+      "reward": {
+        "coins": 2
+      },
+      "points": 1,
+      "coin": 1
+    },
+    {
+      "id": "p11",
+      "name": "葬花吟",
+      "name_en": "The Flower-Burial Song",
+      "grade": "feng",
+      "category": "shuqing",
+      "cost": {
+        "nature": 2,
+        "ink": 1
+      },
+      "reward": {
+        "coins": 1,
+        "points": 1
+      },
+      "points": 2,
+      "coin": 2
+    },
+    {
+      "id": "p12",
+      "name": "秋窗风雨夕",
+      "name_en": "Autumn Window, Rainy Evening",
+      "grade": "feng",
+      "category": "shuqing",
+      "cost": {
+        "nature": 2,
+        "human": 1
+      },
+      "reward": {
+        "coins": 2
+      },
+      "points": 2,
+      "coin": 2
+    },
+    {
+      "id": "p13",
+      "name": "桃花行",
+      "name_en": "Song of the Peach Blossoms",
+      "grade": "feng",
+      "category": "yongwu",
+      "cost": {
+        "nature": 2,
+        "ink": 1
+      },
+      "reward": {
+        "ink": 1,
+        "points": 1
+      },
+      "points": 2,
+      "coin": 2
+    },
+    {
+      "id": "p14",
+      "name": "五美吟",
+      "name_en": "Five Beauties",
+      "grade": "feng",
+      "category": "huaigu",
+      "cost": {
+        "world": 2,
+        "ink": 1
+      },
+      "reward": {
+        "coins": 2
+      },
+      "points": 2,
+      "coin": 2
+    },
+    {
+      "id": "p15",
+      "name": "问菊",
+      "name_en": "Asking the Chrysanthemum",
+      "grade": "feng",
+      "category": "yongwu",
+      "cost": {
+        "nature": 1,
+        "human": 1,
+        "ink": 1
+      },
+      "reward": {
+        "coins": 1,
+        "points": 1
+      },
+      "points": 2,
+      "coin": 2
+    },
+    {
+      "id": "p16",
+      "name": "画菊",
+      "name_en": "Painting the Chrysanthemum",
+      "grade": "feng",
+      "category": "yongwu",
+      "cost": {
+        "nature": 2,
+        "world": 1
+      },
+      "reward": {
+        "coins": 2,
+        "ink": 1
+      },
+      "points": 2,
+      "coin": 2
+    },
+    {
+      "id": "p17",
+      "name": "广陵怀古",
+      "name_en": "Guangling",
+      "grade": "feng",
+      "category": "huaigu",
+      "cost": {
+        "human": 1,
+        "world": 1,
+        "ink": 1
+      },
+      "reward": {
+        "coins": 3
+      },
+      "points": 2,
+      "coin": 2
+    },
+    {
+      "id": "p18",
+      "name": "唐多令",
+      "name_en": "Tang Duoling",
+      "grade": "feng",
+      "category": "shuqing",
+      "cost": {
+        "human": 2,
+        "ink": 1
+      },
+      "reward": {
+        "coins": 1,
+        "points": 1
+      },
+      "points": 2,
+      "coin": 2
+    },
+    {
+      "id": "p19",
+      "name": "咏白海棠·黛玉",
+      "name_en": "Ode to the White Begonia (Daiyu)",
+      "grade": "mo",
+      "category": "yongwu",
+      "cost": {
+        "nature": 2,
+        "human": 1,
+        "ink": 2
+      },
+      "reward": {
+        "points": 2
+      },
+      "points": 3,
+      "coin": 3
+    },
+    {
+      "id": "p20",
+      "name": "咏白海棠·宝钗",
+      "name_en": "Ode to the White Begonia (Baochai)",
+      "grade": "mo",
+      "category": "yongwu",
+      "cost": {
+        "nature": 3,
+        "ink": 1
+      },
+      "reward": {
+        "coins": 1,
+        "points": 2
+      },
+      "points": 3,
+      "coin": 3
+    },
+    {
+      "id": "p21",
+      "name": "青冢怀古",
+      "name_en": "Green Mound",
+      "grade": "mo",
+      "category": "huaigu",
+      "cost": {
+        "world": 2,
+        "human": 1,
+        "ink": 2
+      },
+      "reward": {
+        "points": 2
+      },
+      "points": 3,
+      "coin": 3
+    },
+    {
+      "id": "p22",
+      "name": "马嵬怀古",
+      "name_en": "Mawei",
+      "grade": "mo",
+      "category": "huaigu",
+      "cost": {
+        "world": 2,
+        "nature": 1,
+        "ink": 1
+      },
+      "reward": {
+        "coins": 3,
+        "points": 1
+      },
+      "points": 3,
+      "coin": 3
+    },
+    {
+      "id": "p23",
+      "name": "芙蓉女儿诔",
+      "name_en": "Elegy for the Hibiscus Maiden",
+      "grade": "mo",
+      "category": "shuqing",
+      "cost": {
+        "nature": 2,
+        "world": 1,
+        "ink": 2
+      },
+      "reward": {
+        "points": 2
+      },
+      "points": 3,
+      "coin": 3
+    },
+    {
+      "id": "p24",
+      "name": "临江仙",
+      "name_en": "Linjiang Immortal",
+      "grade": "mo",
+      "category": "shuqing",
+      "cost": {
+        "nature": 2,
+        "human": 1,
+        "ink": 1
+      },
+      "reward": {
+        "ink": 1,
+        "points": 2
+      },
+      "points": 3,
+      "coin": 3
+    },
+    {
+      "id": "x01",
+      "name": "咏白海棠·湘云",
+      "name_en": "Ode to the White Begonia (Xiangyun)",
+      "grade": "xian",
+      "category": "yongwu",
+      "cost": {
+        "nature": 3,
+        "ink": 2
+      },
+      "reward": {
+        "points": 5
+      },
+      "points": 5,
+      "coin": 0
+    },
+    {
+      "id": "x02",
+      "name": "姽婳词",
+      "name_en": "The Guihua Ode",
+      "grade": "xian",
+      "category": "huaigu",
+      "cost": {
+        "world": 2,
+        "human": 2,
+        "ink": 2
+      },
+      "reward": {
+        "points": 5
+      },
+      "points": 5,
+      "coin": 0
+    },
+    {
+      "id": "x03",
+      "name": "南柯子",
+      "name_en": "Nanke Zi",
+      "grade": "xian",
+      "category": "shuqing",
+      "cost": {
+        "nature": 2,
+        "human": 2,
+        "ink": 2
+      },
+      "reward": {
+        "points": 5
+      },
+      "points": 5,
+      "coin": 0
+    },
+    {
+      "id": "x04",
+      "name": "中秋月",
+      "name_en": "Mid-Autumn Moon",
+      "grade": "xian",
+      "category": "yongwu",
+      "cost": {
+        "nature": 2,
+        "world": 2,
+        "ink": 2
+      },
+      "reward": {
+        "coins": 2,
+        "points": 4
+      },
+      "points": 5,
+      "coin": 0
+    }
+  ],
+  "books": [
+    {
+      "id": "b01",
+      "name": "诗经",
+      "name_en": "Book of Songs",
+      "ink": 1,
+      "kind": "instant",
+      "effect": {
+        "coins": 2
+      },
+      "condition": {
+        "type": "friend3"
+      }
+    },
+    {
+      "id": "b02",
+      "name": "楚辞",
+      "name_en": "Songs of Chu",
+      "ink": 1,
+      "kind": "instant",
+      "effect": {
+        "human": 1,
+        "nature": 1
+      },
+      "condition": null
+    },
+    {
+      "id": "b03",
+      "name": "唐诗三百首",
+      "name_en": "Three Hundred Tang Poems",
+      "ink": 0,
+      "kind": "instant",
+      "effect": {
+        "ink": 1,
+        "coins": 1
+      },
+      "condition": null
+    },
+    {
+      "id": "b04",
+      "name": "宋词选",
+      "name_en": "Selected Song Lyrics",
+      "ink": 1,
+      "kind": "compose_discount",
+      "effect": {
+        "amount": 1
+      },
+      "condition": null
+    },
+    {
+      "id": "b05",
+      "name": "元曲选",
+      "name_en": "Selected Yuan Plays",
+      "ink": 1,
+      "kind": "endgame",
+      "effect": {
+        "type": "per_poem",
+        "points": 1
+      },
+      "condition": {
+        "type": "poems2"
+      }
+    },
+    {
+      "id": "b06",
+      "name": "古文观止",
+      "name_en": "Classical Prose",
+      "ink": 0,
+      "kind": "instant",
+      "effect": {
+        "draw_book": 1,
+        "coins": 1
+      },
+      "condition": null
+    },
+    {
+      "id": "b07",
+      "name": "西厢记",
+      "name_en": "Romance of the Western Chamber",
+      "ink": 1,
+      "kind": "instant",
+      "effect": {
+        "human": 2
+      },
+      "condition": null
+    },
+    {
+      "id": "b08",
+      "name": "牡丹亭",
+      "name_en": "The Peony Pavilion",
+      "ink": 1,
+      "kind": "instant",
+      "effect": {
+        "nature": 2
+      },
+      "condition": null
+    },
+    {
+      "id": "b09",
+      "name": "三国演义",
+      "name_en": "Romance of the Three Kingdoms",
+      "ink": 1,
+      "kind": "instant",
+      "effect": {
+        "coins": 2,
+        "ink": 1
+      },
+      "condition": null
+    },
+    {
+      "id": "b10",
+      "name": "水浒传",
+      "name_en": "Water Margin",
+      "ink": 1,
+      "kind": "instant",
+      "effect": {
+        "world": 1,
+        "coins": 2
+      },
+      "condition": null
+    },
+    {
+      "id": "b11",
+      "name": "西游记",
+      "name_en": "Journey to the West",
+      "ink": 1,
+      "kind": "instant",
+      "effect": {
+        "world": 2
+      },
+      "condition": null
+    },
+    {
+      "id": "b12",
+      "name": "声律启蒙",
+      "name_en": "Primer on Poetic Meter",
+      "ink": 1,
+      "kind": "prepare",
+      "effect": {
+        "coins": 1
+      },
+      "condition": null
+    },
+    {
+      "id": "b13",
+      "name": "笠翁对韵",
+      "name_en": "Li Weng's Rhymes",
+      "ink": 1,
+      "kind": "prepare",
+      "effect": {
+        "ink": 1
+      },
+      "condition": null
+    },
+    {
+      "id": "b14",
+      "name": "论语",
+      "name_en": "Analects",
+      "ink": 1,
+      "kind": "endgame",
+      "effect": {
+        "type": "per_friend3",
+        "points": 2
+      },
+      "condition": null
+    },
+    {
+      "id": "b15",
+      "name": "庄子",
+      "name_en": "Zhuangzi",
+      "ink": 1,
+      "kind": "endgame",
+      "effect": {
+        "type": "all_inspirations",
+        "points": 3
+      },
+      "condition": null
+    },
+    {
+      "id": "b16",
+      "name": "史记",
+      "name_en": "Records of the Grand Historian",
+      "ink": 2,
+      "kind": "endgame",
+      "effect": {
+        "type": "per_friend5",
+        "points": 3
+      },
+      "condition": {
+        "type": "poems2"
+      }
+    },
+    {
+      "id": "b17",
+      "name": "文心雕龙",
+      "name_en": "The Literary Mind",
+      "ink": 2,
+      "kind": "endgame",
+      "effect": {
+        "type": "per_mid_poem",
+        "points": 1
+      },
+      "condition": {
+        "type": "poems3"
+      }
+    },
+    {
+      "id": "b18",
+      "name": "诗品",
+      "name_en": "Grades of Poetry",
+      "ink": 1,
+      "kind": "instant",
+      "effect": {
+        "points": 2
+      },
+      "condition": null
+    },
+    {
+      "id": "b19",
+      "name": "沧浪诗话",
+      "name_en": "Canglang Poetry Talks",
+      "ink": 1,
+      "kind": "poetry_discount",
+      "effect": {
+        "amount": 1
+      },
+      "condition": null
+    },
+    {
+      "id": "b20",
+      "name": "人间词话",
+      "name_en": "Poetic Remarks in the Human World",
+      "ink": 2,
+      "kind": "endgame",
+      "effect": {
+        "type": "per_high_poem",
+        "points": 2
+      },
+      "condition": null
+    },
+    {
+      "id": "b21",
+      "name": "闲情偶寄",
+      "name_en": "Occasional Pleasures",
+      "ink": 0,
+      "kind": "instant",
+      "effect": {
+        "coins": 1,
+        "ink": 1
+      },
+      "condition": null
+    },
+    {
+      "id": "b22",
+      "name": "随园诗话",
+      "name_en": "Suiyuan Poetry Talks",
+      "ink": 1,
+      "kind": "instant",
+      "effect": {
+        "draw_book": 2
+      },
+      "condition": null
+    }
+  ],
+  "book_kinds": [
+    {
+      "id": "instant",
+      "name": "立即",
+      "name_en": "Instant"
+    },
+    {
+      "id": "prepare",
+      "name": "持续",
+      "name_en": "Ongoing"
+    },
+    {
+      "id": "compose_discount",
+      "name": "持续",
+      "name_en": "Ongoing"
+    },
+    {
+      "id": "poetry_discount",
+      "name": "持续",
+      "name_en": "Ongoing"
+    },
+    {
+      "id": "endgame",
+      "name": "终局计分",
+      "name_en": "Endgame scoring"
+    }
+  ]
+}

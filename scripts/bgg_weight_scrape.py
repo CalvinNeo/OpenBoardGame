@@ -20,6 +20,7 @@ GAME_URLS = {
     "top_ten": "https://boardgamegeek.com/boardgame/300905/top-ten",
     "gambler_gamble": "https://boardgamegeek.com/boardgame/436522/gambler-gamble",
     "hanamikoji": "https://boardgamegeek.com/boardgame/158600/hanamikoji",
+    "embalming_girl": "https://boardgamegeek.com/boardgame/326054/leng-taibi-nu-gamu-jue-meruqian-ni-embalming-girl",
     "r_eco": "https://boardgamegeek.com/boardgame/15290/r-eco",
     "camel_up": "https://boardgamegeek.com/boardgame/260605/camel-up-second-edition",
     "skyscraper": "https://boardgamegeek.com/boardgame/235252/gotown",
@@ -63,6 +64,7 @@ GAME_URLS = {
     "chromino": "https://boardgamegeek.com/boardgame/13328/chromino",
     "patchwork": "https://boardgamegeek.com/boardgame/163412/patchwork",
     "skull_king": "https://boardgamegeek.com/boardgame/150145/skull-king",
+    "mythical_dice": "https://boardgamegeek.com/boardgame/191071/mythical-dice",
     "exploding_kittens": "https://boardgamegeek.com/boardgame/172225/exploding-kittens",
     "gloomhaven": "https://boardgamegeek.com/boardgame/174430/gloomhaven",
     "night_of_the_ninja": "https://boardgamegeek.com/boardgame/306321/night-of-the-ninja",
@@ -150,6 +152,7 @@ GAME_URLS = {
     "pergola": "https://boardgamegeek.com/boardgame/424573/pergola",
     "just_one": "https://boardgamegeek.com/boardgame/254640/just-one",
     "kariba": "https://boardgamegeek.com/boardgame/84732/kariba",
+    "stardew_valley": "https://boardgamegeek.com/boardgame/332290/stardew-valley-the-board-game",
 }
 
 BGG_DYNAMIC_INFO_URL = "https://api.geekdo.com/api/dynamicinfo?objecttype=thing&objectid={object_id}"

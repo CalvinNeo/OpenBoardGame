@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OpenBoardGame</title>
-  <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v168" />
+  <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v169" />
   <link rel="preload" href="/api/games?compact=true" as="fetch" crossorigin="anonymous" />
 </head>
 <body>
@@ -1148,6 +1148,7 @@
                   </div>
                   <div class="game-config-card hidden" id="startupsConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="skullKingConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="mythicalDiceConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="deceptionConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="mindTheLinesConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="powerGridConfigBox" aria-hidden="true"></div>
@@ -1257,6 +1258,7 @@
                   <div class="game-config-card hidden" id="packStackConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="skyscraperConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="karibaConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="stardewValleyConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="justOneConfigBox" aria-hidden="true"></div>
                 </div>
                 <div id="roomActionStatus" class="room-feedback" role="status" aria-live="polite"></div>
@@ -1542,6 +1544,7 @@
             <div class="panel-header-actions" id="maskmenHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="skullKingHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="skullHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="caboHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="deceptionHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="werewolfHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="avalonHeaderActions" style="display: none;"></div>
@@ -1561,6 +1564,7 @@
             <div class="panel-header-actions" id="dnupHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="skyscraperHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="karibaHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="stardewValleyHeaderActions" style="display: none;"></div>
               <div class="panel-header-actions" id="bohnanzaHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="diceThroneHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="orlojHeaderActions" style="display: none;"></div>
@@ -1771,6 +1775,7 @@
             <div id="gloomhavenPanel" class="hidden gloomhaven-panel"></div>
             <div id="maskmenPanel" class="hidden maskmen-panel"></div>
             <div id="skullKingPanel" class="hidden skull-king-panel"></div>
+            <div id="mythicalDicePanel" class="hidden mythical-dice-panel"></div>
             <div id="deceptionPanel" class="hidden deception-panel"></div>
             <div id="werewolfPanel" class="hidden"></div>
             <div id="avalonPanel" class="hidden"></div>
@@ -1791,6 +1796,7 @@
             <div id="dnupPanel" class="hidden dnup-panel"></div>
             <div id="skyscraperPanel" class="hidden skyscraper-panel"></div>
             <div id="karibaPanel" class="hidden kariba-panel"></div>
+            <div id="stardewValleyPanel" class="hidden sv-panel"></div>
             <div id="aceOfSpadesPanel" class="hidden ace-of-spades-panel"></div>
             <div id="bohnanzaPanel" class="hidden"></div>
             <div id="pokemonAdventurePanel" class="hidden pokemon-adventure-panel"></div>
@@ -2031,10 +2037,10 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=686" defer></script>
+  <script src="/static/game_assets.js?v=697" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v68" defer></script>
+  <script src="/static/games/shared.js?v=app_v69" defer></script>
   <script src="/static/games/shared_help.js?v=9" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
@@ -2075,7 +2081,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v106" defer></script>
-  <script src="/static/room.js?v=app_v161" defer></script>
+  <script src="/static/app.js?v=app_v107" defer></script>
+  <script src="/static/room.js?v=app_v162" defer></script>
 </body>
 </html>

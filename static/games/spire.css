@@ -28,6 +28,28 @@
   box-sizing: border-box;
 }
 
+/* Header title: never wrap. Shrink the font first, then trim with an ellipsis,
+   so Reconnect / Hint / Help keep their own line space on narrow screens. */
+.game-panel[data-game-theme="spire"] .game-panel-title {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.game-panel[data-game-theme="spire"] .game-panel-title h2 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-size: clamp(14px, 4.4vw, 24px);
+}
+
+.game-panel[data-game-theme="spire"] .game-reconnect-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .spire-root [hidden] {
   display: none !important;
 }
@@ -42,7 +64,10 @@
 
 .spire-lobby h3 {
   margin: 0;
-  font-size: clamp(18px, 3vw, 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(18px, 5vw, 24px);
 }
 
 .spire-lobby p {
@@ -767,7 +792,7 @@
 }
 
 .spire-actions .spire-pick-inline {
-  flex: 1 1 150px;
+  flex: 1 1 120px;
 }
 
 .spire-potion {
@@ -829,7 +854,8 @@
 }
 
 .spire-link {
-  padding: 4px 2px;
+  min-height: 32px;
+  padding: 6px 4px;
   border: none;
   background: none;
   color: #8fb6ef;

@@ -285,9 +285,10 @@
   }
   // Titles stay on one line: shrink the font until the label fits, then let
   // the CSS ellipsis trim whatever is still too long.
-  function fitLabel(node, maxPx = 13, minPx = 10.5) {
+  function fitLabel(node, minPx = 10.5) {
     if (!node || !node.clientWidth) return; // hidden: nothing to measure yet
-    let size = maxPx;
+    node.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(node).fontSize) || 13;
     node.style.fontSize = size + "px";
     while (size > minPx && node.scrollWidth > node.clientWidth + 1) {
       size -= 0.5;
@@ -296,6 +297,8 @@
   }
   function fitTitles() {
     panel.querySelectorAll(".kariba-name, .kariba-final-heading strong").forEach((node) => fitLabel(node));
+    const heading = panel.closest(".game-panel")?.querySelector(".game-panel-title h2");
+    if (heading) fitLabel(heading, 14);
   }
   let fitFrame = 0;
   function scheduleFit() {
@@ -1100,6 +1103,8 @@
     const observer = new ResizeObserver(() => scheduleFit());
     if (panel) observer.observe(panel);
     if (byId("Players")) observer.observe(byId("Players"));
+    const titleRow = panel?.closest(".game-panel")?.querySelector(".game-panel-title");
+    if (titleRow) observer.observe(titleRow);
   }
   window.addEventListener("resize", scheduleFit);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sync, { once: true });

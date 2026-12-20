@@ -7381,3 +7381,16 @@ register_game(GameDefinition(
     action_schema=STARDEW_VALLEY_ACTION_SCHEMA, config_schema=STARDEW_VALLEY_CONFIG_SCHEMA,
     module=StardewValleyGame, serialize=StardewValleyGame.serialize, deserialize=StardewValleyGame.deserialize,
 ))
+
+from game.mythical_dice import (
+    MythicalDiceGame,
+    ACTION_SCHEMA as MYTHICAL_DICE_ACTION_SCHEMA,
+    CONFIG_SCHEMA as MYTHICAL_DICE_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=MythicalDiceGame.game_id, name="Mythical Dice", name_zh="神骰鬼脸",
+    min_players=MythicalDiceGame.min_players, max_players=MythicalDiceGame.max_players, turn_mode="turn",
+    action_schema=MYTHICAL_DICE_ACTION_SCHEMA, config_schema=MYTHICAL_DICE_CONFIG_SCHEMA,
+    module=MythicalDiceGame, serialize=MythicalDiceGame.serialize, deserialize=MythicalDiceGame.deserialize,
+))

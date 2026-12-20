@@ -1,0 +1,104 @@
+{
+  "source": "Mythical Dice rulebook (IELLO, 2024), page 3: DICE AND DICE SIDES",
+  "note": "7 dice kinds, 36 dice in total. Special dice show their symbol on 4 faces and a white flag on 2. Number dice show numbers, and the grey dice also show white flags.",
+  "dice": [
+    {
+      "kind": "minotaur",
+      "color": "brown",
+      "special": true,
+      "count": 1,
+      "faces": [
+        "minotaur",
+        "minotaur",
+        "minotaur",
+        "minotaur",
+        "flag",
+        "flag"
+      ]
+    },
+    {
+      "kind": "griffin",
+      "color": "green",
+      "special": true,
+      "count": 3,
+      "faces": [
+        "griffin",
+        "griffin",
+        "griffin",
+        "griffin",
+        "flag",
+        "flag"
+      ]
+    },
+    {
+      "kind": "mermaid",
+      "color": "blue",
+      "special": true,
+      "count": 2,
+      "faces": [
+        "mermaid",
+        "mermaid",
+        "mermaid",
+        "mermaid",
+        "flag",
+        "flag"
+      ]
+    },
+    {
+      "kind": "red",
+      "color": "red",
+      "special": false,
+      "count": 7,
+      "faces": [
+        7,
+        7,
+        6,
+        6,
+        5,
+        5
+      ]
+    },
+    {
+      "kind": "yellow",
+      "color": "yellow",
+      "special": false,
+      "count": 7,
+      "faces": [
+        5,
+        5,
+        4,
+        4,
+        3,
+        3
+      ]
+    },
+    {
+      "kind": "purple",
+      "color": "purple",
+      "special": false,
+      "count": 8,
+      "faces": [
+        3,
+        3,
+        2,
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "kind": "grey",
+      "color": "grey",
+      "special": false,
+      "count": 8,
+      "faces": [
+        7,
+        1,
+        1,
+        "flag",
+        "flag",
+        "flag"
+      ]
+    }
+  ]
+}

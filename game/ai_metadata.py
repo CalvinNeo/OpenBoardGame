@@ -111,6 +111,7 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "six_nimmt",
     "skull",
     "skull_king",
+    "mythical_dice",
     "spirit_island",
     "splendor",
     "splendor_pokemon",

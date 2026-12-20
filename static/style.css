@@ -4374,6 +4374,9 @@ body.obg-explaining {
   white-space: nowrap;
 }
 
+@media all, obg-game-cabo-2 {}
+
+
 @media all, obg-game-nine_upper-1 {}
 
 
