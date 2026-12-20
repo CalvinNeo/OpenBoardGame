@@ -3,6 +3,7 @@ from __future__ import annotations
 import random
 import uuid
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
+from game.server_hooks import GameServerHooks
 
 
 Code = Tuple[int, int, int]
@@ -1238,8 +1239,15 @@ def _status_detail(state: Dict, player_id: str) -> str:
     return "-"
 
 
+def _prepare_reopen_config(config: Dict) -> Dict:
+    if config.get("scenario_source") == "random":
+        config["seed"] = ""
+    return config
+
+
 class TuringMachineGame:
     game_id = "turing_machine"
+    SERVER_HOOKS = GameServerHooks(prepare_reopen_config=_prepare_reopen_config)
     min_players = 1
     max_players = 6
 

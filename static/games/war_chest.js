@@ -629,7 +629,6 @@
     }
 
     function describeAction(action) {
-      if (action.type === "recruit") return "Recruit " + shortUnit(action.recruit);
       if (action.type === "tactic" || (action.type === "resolve" && action.maneuver && action.maneuver.kind === "tactic")) {
         const params = action.type === "tactic" ? action.params : action.maneuver.params;
         if (params.kind === "mobilize") return "Mobilize · " + labelOf(hexOfUnit(action.unit)) + " first";
@@ -689,6 +688,7 @@
       }
       if (!selectedCoin) return zh() ? "先点一枚硬币。" : "Pick one of your coins.";
       if (!selectedIntent) return zh() ? "选择这枚硬币要做的行动。" : "Choose what this coin does.";
+      if (selectedIntent === "recruit") return zh() ? "点选兵种，征召一枚硬币到明置弃牌堆。" : "Tap a unit to recruit one coin into your face-up discard.";
       if (Array.from(currentTargets.unit.values()).some((target) => target.source)) {
         if (!selectedSource) return zh() ? "先点要行动的步兵。" : "Tap the Footman you want to use.";
         const origin = labelOf(hexOfUnit(selectedSource));
@@ -738,8 +738,8 @@
           const entry = unitInfo(type);
           const left = supply[type] !== undefined ? supply[type] : 0;
           explanations["supply_" + player.player_id + "_" + type] = {
-            zh: head(entry, true) + "供应堆，还剩 " + left + " 枚。征召时从这里拿一枚翻明放进弃牌堆。",
-            en: head(entry, false) + " supply: " + left + " left. Recruit takes one coin from here and puts it face-up into your discard.",
+            zh: head(entry, true) + "供应堆，还剩 " + left + " 枚。征召时从这里拿一枚翻明放进弃牌堆。" + entry.text_zh,
+            en: head(entry, false) + " supply: " + left + " left. Recruit takes one coin from here and puts it face-up into your discard. " + entry.text_en,
           };
         });
       });
@@ -819,6 +819,12 @@
         + ATTR + '="intent_' + escape(intent) + '">' + escape(INTENT_LABEL[intent] || intent) + "</button>";
     }
 
+    function unitCardContent(type, countLabel) {
+      return '<span class="wc-draft-head"><span>' + escape(unitInfo(type).icon) + "</span><span>"
+        + escape(unitName(type)) + "</span><small>" + escape(countLabel) + "</small></span>"
+        + '<span class="wc-draft-text">' + escape(unitText(type)) + "</span>";
+    }
+
     function renderCoins() {
       const box = byId("Coins");
       if (!box || !view) return;
@@ -840,7 +846,15 @@
       if (myTurn && intents.length) {
         out.push('<div class="' + CLASS + '-intents">' + intents.map(chipMarkup).join("") + "</div>");
       }
-      if (myTurn && currentTargets.buttons.length) {
+      if (myTurn && selectedIntent === "recruit") {
+        out.push('<div class="wc-recruits">' + currentTargets.buttons.map((action, index) => {
+          const type = action.recruit;
+          const left = player.supply[type];
+          return '<button type="button" class="wc-option wc-recruit" data-wc-option="' + index + '" ' + ATTR + '="'
+            + escape("supply_" + player.player_id + "_" + type) + '">'
+            + unitCardContent(type, zh() ? "剩 " + left + " 枚" : left + " left") + "</button>";
+        }).join("") + "</div>");
+      } else if (myTurn && currentTargets.buttons.length) {
         out.push('<div class="' + CLASS + '-options">' + currentTargets.buttons.map((action, index) =>
           '<button type="button" class="' + CLASS + '-option" data-wc-option="' + index + '" ' + ATTR + '="option"'
           + focusAttrs(action) + ">" + escape(describeAction(action)) + "</button>").join("") + "</div>");
@@ -1048,9 +1062,7 @@
         out.push('<button type="button" class="' + CLASS + '-draft-card" data-wc-pick="' + escape(type) + '" '
           + ATTR + '="unit_' + escape(type) + '"'
           + (mine && legal.has(type) && !busy ? "" : " disabled") + ">");
-        out.push('<span class="' + CLASS + '-draft-head"><span>' + escape(info.icon) + "</span><span>"
-          + escape(unitName(type)) + "</span><small>" + info.coins + escape(zh() ? " 枚硬币" : " coins") + "</small></span>");
-        out.push('<span class="' + CLASS + '-draft-text">' + escape(unitText(type)) + "</span>");
+        out.push(unitCardContent(type, info.coins + (zh() ? " 枚硬币" : " coins")));
         out.push("</button>");
       });
       out.push("</div>");
@@ -1256,6 +1268,7 @@
       const unitNode = target.closest("[data-wc-unit]");
       const hexNode = target.closest("[data-wc-hex]");
       if (unitNode && currentTargets.unit.has(unitNode.dataset.wcUnit)) {
+        hideTip();
         const choice = currentTargets.unit.get(unitNode.dataset.wcUnit);
         if (choice.source) {
           selectedSource = choice.source;
@@ -1321,6 +1334,7 @@
       if (event.pointerType !== "mouse") return;
       const option = event.target.closest("[data-wc-option]");
       if (option) setFocus(option.dataset.wcFocusHex || "", option.dataset.wcFocusUnit || "");
+      if (event.target.closest(".wc-hex.is-target")) return;
       const node = event.target.closest("[" + TIP + "]");
       if (node && !node.closest("button")) showTip(node, false);
     });
@@ -1596,6 +1610,7 @@
     byId("HintBtn").addEventListener("click", () => hintWidget.open());
     byId("HelpBtn").addEventListener("click", () => help.open());
     byId("ExplainBtn").addEventListener("click", () => explain.toggle());
+    document.addEventListener("obg:help-lang", () => { if (view) render(); });
 
     window.renderWarChestGameState = renderState;
     socket.on("room:state", syncRoom);

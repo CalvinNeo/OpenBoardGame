@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 ASSET_DIR = Path(__file__).parent / "assets/seti"
@@ -2281,6 +2282,10 @@ def _new_player() -> Dict:
 
 class SetiGame:
     game_id = "seti"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        notify_confirmed_end=True,
+    )
     min_players = 2
     max_players = 4
     supported_player_counts = [2, 3, 4]

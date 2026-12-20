@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 CATALOG = json.loads((Path(__file__).parent / "assets/harmonies/catalog.json").read_text(encoding="utf-8"))
@@ -420,6 +421,18 @@ def _best_token_placement(board: List[Dict], side: str, cards: List[Dict], hand:
 
 class HarmoniesGame:
     game_id = "harmonies"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Harmonies game is still active. Reconnect to the existing room.",
+        room_load_message="This Harmonies game is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+        run_bots_on_reconnect=True,
+        requires_confirmed_end_to_reopen=True,
+        notify_confirmed_end=True,
+    )
     min_players = 1
     max_players = 4
 

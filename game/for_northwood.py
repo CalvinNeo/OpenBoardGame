@@ -7,6 +7,7 @@ from typing import Dict, List, Optional, Tuple
 from jsonschema import Draft7Validator
 
 from game.for_northwood_data import ACTION_SCHEMA, CARDS, CHARACTERS, CONFIG_SCHEMA, RANKS, STARS, SUITS
+from game.server_hooks import GameServerHooks
 
 
 ACTION_VALIDATOR = Draft7Validator(ACTION_SCHEMA)
@@ -344,6 +345,13 @@ def response_wins(statement: str, response: str, trump: str) -> bool:
 
 class ForNorthwoodGame:
     game_id = "for_northwood"
+    SERVER_HOOKS = GameServerHooks(
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This For Northwood! game is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+    )
     min_players = 1
     max_players = 1
 

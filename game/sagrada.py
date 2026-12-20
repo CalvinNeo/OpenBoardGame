@@ -16,6 +16,7 @@ from typing import Dict, List, Optional, Tuple
 from jsonschema import Draft7Validator
 
 from game.sagrada_reference_data import COLORS, OBJECTIVE_CATALOG, PATTERN_CATALOG, TOOL_CATALOG
+from game.server_hooks import GameServerHooks
 
 ROWS, COLS, TOTAL_ROUNDS = 4, 5, 10
 COLOR_EMOJI = dict(zip(COLORS, ("🔴", "🟡", "🟢", "🔵", "🟣")))
@@ -445,6 +446,16 @@ def _apply(state: Dict, pid: str, action: Dict) -> List:
 
 class SagradaGame:
     game_id = "sagrada"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Sagrada game is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+        run_bots_on_reconnect=True,
+    )
     min_players = 2
     max_players = 4
 

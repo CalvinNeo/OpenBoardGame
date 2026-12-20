@@ -14,6 +14,7 @@ from typing import Callable, Dict, List, Optional, Tuple
 from game.decrypto_ai import _load_vocabulary
 from game.semantic_vectors import get_store, startup_checkpoint, startup_work
 from game.semantic_guess_scores import build_score_reference, relative_closeness
+from game.server_hooks import GameServerHooks
 
 
 MAX_WORD_LENGTH = 80
@@ -497,6 +498,15 @@ def deserialize(payload: Dict) -> Dict:
 
 class SemanticGuessGame:
     game_id = "semantic_guess"
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Semantic Guess game is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+        run_bots_on_reconnect=True,
+    )
     min_players = 1
     max_players = 10
     init_game = staticmethod(init_game)

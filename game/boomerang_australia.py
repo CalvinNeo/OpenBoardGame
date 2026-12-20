@@ -15,6 +15,7 @@ from game.boomerang_australia_data import (
     COLLECTION_VALUES,
     REGIONS,
 )
+from game.server_hooks import GameServerHooks
 
 
 def _action_schema(action_type: str, properties: Dict) -> Dict:
@@ -329,6 +330,13 @@ def choose_bot_action(view: Dict) -> Optional[Dict]:
 
 class BoomerangAustraliaGame:
     game_id = "boomerang_australia"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="live",
+        blocks_room_load=True,
+        deserialize_on_load=True,
+    )
     min_players = 2
     max_players = 4
 

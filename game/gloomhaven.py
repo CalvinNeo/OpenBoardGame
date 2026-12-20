@@ -13,6 +13,7 @@ import secrets
 from typing import Dict, List, Optional, Tuple
 
 from game.gloomhaven_data import CARDS, CLASSES, CONDITIONS, ELEMENTS, MONSTER_CARDS, MONSTERS, SCENARIOS, build_map
+from game.server_hooks import GameServerHooks
 
 CONTEXT = ("game_token", "scenario_attempt", "round", "revision")
 DIRECTIONS = ((1, 0), (1, -1), (0, -1), (-1, 0), (-1, 1), (0, 1))
@@ -806,6 +807,16 @@ def _apply(state: Dict, player_id: str, action: Dict) -> None:
 
 class GloomhavenGame:
     game_id = "gloomhaven"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Gloomhaven encounter is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+        run_bots_on_reconnect=True,
+    )
     min_players = 1
     max_players = 4
 

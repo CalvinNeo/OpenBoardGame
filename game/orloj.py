@@ -11,6 +11,7 @@ from game.orloj_data import (
     OUTER, PRESETS, PRIMARY_MULTIPLIER, RESOURCES, ROOSTER_ROUNDS, SCROLLS, TRACKS,
     WORKSHOPS, ZODIAC, effect, gain,
 )
+from game.server_hooks import GameServerHooks
 
 
 def mastery_level(position: int) -> int:
@@ -708,6 +709,10 @@ def _apply(state: Dict, pid: str, move: Dict) -> None:
 
 class OrlojGame:
     game_id = "orloj"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+    )
     min_players = 2
     max_players = 4
 

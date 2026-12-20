@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 CATALOG = json.loads((Path(__file__).parent / "assets/modern_art/catalog.json").read_text())
@@ -384,6 +385,14 @@ def _choose_bot_action(view: Dict) -> Optional[Dict]:
 
 class ModernArtGame:
     game_id = "modern_art"
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Modern Art game is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+    )
     min_players = 3
     max_players = 5
 

@@ -3,6 +3,7 @@ from typing import Dict, List, Optional, Tuple
 
 from game.splendor_ai import SplendorAiRules, choose_splendor_discard, choose_splendor_main_action
 from game.splendor_data import COLORS, NOBLES, TIER_DECKS, TOKEN_COLORS
+from game.server_hooks import GameServerHooks
 
 DEFAULT_CONFIG = {
     "target_score": 15,
@@ -211,8 +212,15 @@ def _finish_game(state: Dict) -> None:
     state["phase"] = "game_over"
 
 
+def _augment_action_events(events: Optional[List[Dict]], action: Dict, state: Dict,
+                           player_id: str, player_name: Optional[str]) -> List[Dict]:
+    payload = {"player_id": player_id, "name": player_name, "action": action}
+    return [{"type": "player:action", "payload": payload}] + (events or [])
+
+
 class SplendorGame:
     game_id = "splendor"
+    SERVER_HOOKS = GameServerHooks(augment_action_events=_augment_action_events)
     min_players = 2
     max_players = 4
 

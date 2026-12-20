@@ -1,5 +1,6 @@
 import random
 from typing import Dict, List, Optional, Set, Tuple
+from game.server_hooks import GameServerHooks
 
 
 TREE_SPECIES = [
@@ -1296,8 +1297,18 @@ def _build_public_tree(tree: Dict) -> Dict:
     }
 
 
+def _finalize_start_config(config: Dict, room_config: Dict) -> Dict:
+    if "language" in room_config:
+        config["language"] = room_config["language"]
+    return config
+
+
 class ForestShuffleGame:
     game_id = "forest_shuffle"
+    SERVER_HOOKS = GameServerHooks(
+        finalize_start_config=_finalize_start_config,
+        notify_confirmed_end=True,
+    )
     min_players = 2
     max_players = 5
 

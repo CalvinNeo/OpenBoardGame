@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 DATA = json.loads((Path(__file__).parent / "assets/bluff_in_zoo/cards.json").read_text(encoding="utf-8"))
@@ -611,6 +612,11 @@ def _fallback_action(view: Dict) -> Optional[Dict]:
 
 class BluffInZooGame:
     game_id = "bluff_in_zoo"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        notify_confirmed_end=True,
+    )
     min_players = 2
     max_players = 6
     supported_player_counts = [2, 3, 4, 5, 6]

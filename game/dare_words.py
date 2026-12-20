@@ -8,6 +8,7 @@ from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 # Room setup picks the phrase-length floor: three keeps the classic rules while
@@ -418,8 +419,17 @@ def _compose_phrase(state: Dict, available: Dict[str, int]) -> Optional[str]:
     return None
 
 
+def _sync_room_config(room_config: Dict, state_config: Dict) -> Dict:
+    return dict(state_config)
+
+
 class DareWordsGame:
     game_id = "dare_words"
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility="type",
+        run_bots_on_reconnect=True,
+        sync_room_config_after_start=_sync_room_config,
+    )
     min_players = 2
     max_players = 8
     supported_player_counts = tuple(range(2, 9))

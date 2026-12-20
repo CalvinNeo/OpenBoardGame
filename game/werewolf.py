@@ -4,6 +4,7 @@ from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 ROLE_INFO = {
@@ -204,6 +205,16 @@ def _resolve_vote(state: Dict) -> None:
 
 class WerewolfGame:
     game_id = "werewolf"
+    SERVER_HOOKS = GameServerHooks(
+        hide_bot_activity=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Werewolf game is still active. Reconnect to the existing room.",
+        deserialize_on_load=True,
+        restore_for_reconnect=True,
+    )
     min_players = 6
     max_players = 16
 

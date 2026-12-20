@@ -3,6 +3,7 @@ import random
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 from urllib.parse import quote
+from game.server_hooks import GameServerHooks
 
 DEFAULT_CONFIG = {
     "deck_root": ".aidixit",
@@ -355,8 +356,28 @@ def _end_round(state: Dict) -> None:
         state["phase"] = "game_over"
 
 
+async def aidixit_decks() -> Dict:
+    return {"decks": list_decks()}
+
+
+async def aidixit_card(deck: str, file: str):
+    from fastapi import HTTPException
+    from fastapi.responses import FileResponse
+
+    card_path = resolve_card_path(deck, file)
+    if not card_path:
+        raise HTTPException(status_code=404, detail="card not found")
+    return FileResponse(card_path)
+
+
+def _register_routes(app) -> None:
+    app.add_api_route("/api/aidixit/decks", aidixit_decks, methods=["GET"])
+    app.add_api_route("/api/aidixit/card", aidixit_card, methods=["GET"])
+
+
 class AiDixitGame:
     game_id = "aidixit"
+    SERVER_HOOKS = GameServerHooks(register_routes=_register_routes)
     min_players = 3
     max_players = 8
 

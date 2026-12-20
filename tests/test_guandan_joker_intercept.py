@@ -1,4 +1,4 @@
-"""Cover a teammate's last single before an opponent can finish over it."""
+"""Defend against an opponent's final single or pair using public evidence."""
 
 import copy
 import unittest
@@ -15,6 +15,9 @@ class GuandanShortHandInterceptTests(unittest.TestCase):
         state.pop("_ai_sampled_world")
         state["level_rank"] = level
         state["current_turn"] = leader
+        for team in state["teams"].values():
+            team["level"] = level
+        guandan._start_round_memory(state)
         if not hands["mate"]:
             state["players"]["mate"].update(finished=True, finish_rank=1)
             state["finish_order"] = ["mate"]
@@ -48,6 +51,33 @@ class GuandanShortHandInterceptTests(unittest.TestCase):
                 played = guandan._bot_score_components(state, "bot", bomb, depth=2)
                 self.assertEqual("pass_next_enemy_closeout" in passed, mode == "nn")
                 self.assertEqual("block_next_closeout" in played, mode == "nn")
+
+    def test_wild_bomb_can_buy_a_final_lead_without_an_intercept_bonus(self):
+        from tests.test_guandan_hand_routes import GuandanHandRouteTests
+
+        for owner, mode in (("mate", "heuristic"), ("opp2", "heuristic"), ("mate", "nn")):
+            with self.subTest(owner=owner, mode=mode):
+                mate, enemy = ("♠️K", "♠️9") if owner == "mate" else ("♠️9", "♠️K")
+                state = GuandanHandRouteTests().make_state(
+                    ["♠️8", "♣️8", "♦️8", "♥️7", "♣️J", "♦️J", "♦️J"],
+                    (["♠️5"], [mate, "♠️10"], ["🃏B", enemy, "♣️K", "♦️K", "♥️K"]), level=7,
+                )
+                state["current_turn"] = "opp2"
+                state["config"]["bot_mode"] = mode
+                joker = state["players"]["opp2"]["hand"][0]["id"]
+                self.assertIsNone(guandan.GuandanGame.apply_action(state, "opp2", play([joker]))[1])
+                bomb = [card["id"] for card in state["players"]["bot"]["hand"][:4]]
+                state["known_card_owners"] = {card["id"]: owner for card in state["players"][owner]["hand"]}
+                score = guandan._bot_score_components(state, "bot", bomb, depth=2)
+                safe = owner == "mate" and mode == "heuristic"
+                self.assertEqual("special_response_overuse" not in score, safe)
+                self.assertLess(score["response_material"], 0)
+                self.assertLess(score["wild_penalty"], 0)
+                if safe:
+                    self.assertGreater(score["bomb_closeout_ev"], 0.0)
+                    self.assertNotIn("block_next_closeout", score)
+                    action = guandan.GuandanGame.bot_move(state, "bot")
+                    self.assertEqual(set(action.get("card_ids", [])), set(bomb))
 
     def test_block_a_known_pair_over_teammate_without_reading_the_deal(self):
         state = self.response({

@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 GEISHAS = json.loads((Path(__file__).parent / "assets/hanamikoji/geishas.json").read_text(encoding="utf-8"))
@@ -665,6 +666,10 @@ def _bot_policy(view: Dict) -> Optional[Dict]:
 
 class HanamikojiGame:
     game_id = "hanamikoji"
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility="type",
+        notify_confirmed_end=True,
+    )
     min_players = 2
     max_players = 2
 

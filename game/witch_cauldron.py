@@ -5,6 +5,7 @@ import random
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 # --- Card catalogue -------------------------------------------------------
@@ -448,6 +449,7 @@ def _validate_saved_state(state: Dict) -> None:
 
 class WitchCauldronGame:
     game_id = "witch_cauldron"
+    SERVER_HOOKS = GameServerHooks(hide_config_seed=True)
     min_players = 2
     max_players = 7
 

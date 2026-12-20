@@ -4,6 +4,7 @@ import random
 from typing import Dict, List, Optional, Tuple
 
 from game.machi_koro_data import CARDS, LANDMARKS
+from game.server_hooks import GameServerHooks
 
 
 CONFIG_SCHEMA = {
@@ -355,6 +356,7 @@ def _start_turn(state: Dict) -> None:
 
 class MachiKoroGame:
     game_id = "machi_koro"
+    SERVER_HOOKS = GameServerHooks(hide_config_seed=True)
     min_players = 2
     max_players = 5
 

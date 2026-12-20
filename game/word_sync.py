@@ -4,6 +4,7 @@ import unicodedata
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 MAX_WORD_LENGTH = 24
@@ -176,8 +177,22 @@ def _bot_word(view: Dict, bot_id: str) -> str:
     return BOT_WORDS[seat % 2]
 
 
+def _sync_room_config(room_config: Dict, state_config: Dict) -> Dict:
+    return dict(state_config)
+
+
 class WordSyncGame:
     game_id = "word_sync"
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Word Sync game is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+        run_bots_on_reconnect=True,
+        sync_room_config_after_start=_sync_room_config,
+    )
     min_players = 2
     max_players = 10
     supported_player_counts = tuple(range(2, 11))

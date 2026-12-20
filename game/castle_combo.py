@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Dict, Iterator, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 CATALOG = json.loads((Path(__file__).parent / "assets/castle_combo/catalog.json").read_text(encoding="utf-8"))
@@ -663,6 +664,11 @@ def _build_hint(state: Dict, player_id: str) -> Dict:
 
 class CastleComboGame:
     game_id = "castle_combo"
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility="type",
+        requires_confirmed_end_to_reopen=True,
+        notify_confirmed_end=True,
+    )
     min_players = 2
     max_players = 5
 

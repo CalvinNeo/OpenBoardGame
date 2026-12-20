@@ -18,6 +18,7 @@ import json
 import random
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 
 ASSET_DIR = Path(__file__).resolve().parent / "assets" / "war_chest"
@@ -804,6 +805,10 @@ def _apply_draft_pick(state: Dict, pid: str, unit_type: str) -> None:
 
 class WarChestGame:
     game_id = "war_chest"
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility="type",
+        notify_confirmed_end=True,
+    )
     min_players = 2
     max_players = 4
     supported_player_counts = (2, 4)

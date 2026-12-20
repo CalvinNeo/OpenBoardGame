@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 DATA = json.loads((Path(__file__).parent / "assets/camel_up/data.json").read_text(encoding="utf-8"))
@@ -472,6 +473,12 @@ def _bot_decide(state: Dict, bot_id: str) -> Dict:
 
 class CamelUpGame:
     game_id = "camel_up"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        requires_confirmed_end_to_reopen=True,
+        notify_confirmed_end=True,
+    )
     min_players = 3
     max_players = 5
     supported_player_counts = [3, 4, 5]

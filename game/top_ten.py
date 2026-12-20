@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 DATA = json.loads((Path(__file__).parent / "assets" / "top_ten" / "topics.json").read_text(encoding="utf-8"))
@@ -188,6 +189,7 @@ def _reveal(state: Dict) -> Dict:
 
 class TopTenGame:
     game_id = "top_ten"
+    SERVER_HOOKS = GameServerHooks(notify_confirmed_end=True)
     min_players = 4
     max_players = 9
     supported_player_counts = (4, 5, 6, 7, 8, 9)

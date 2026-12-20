@@ -139,7 +139,7 @@ class BoomerangAustraliaIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result["ok"])
         restored = app.ROOMS[result["room_id"]]
         self.assertEqual(restored.game_state, room.game_state)
-        self.assertTrue(app._has_live_boomerang_save(room.room_id))
+        self.assertTrue(app._has_live_private_save(room.room_id, "boomerang_australia"))
         restored_response = await app.download_room_save(room.room_id)
         self.assertEqual(restored_response.path, response.path)
 

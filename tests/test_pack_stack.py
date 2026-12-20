@@ -279,6 +279,34 @@ class PlacementTests(unittest.TestCase):
         reject(state, player, "place", size=2, row=0, col=0, axis="x")
         reject(state, player, "undo")
 
+    def test_move_and_remove_keep_the_load_supported(self):
+        state = self._load_state("t28", (1, 2, 0, 0, 0))  # 3x2 footprint, 4 levels
+        player = "player-0"
+        act(state, player, "place", size=2, row=0, col=0, axis="z")
+        base = state["placements"][player][0]["id"]
+        act(state, player, "place", size=1, row=0, col=0, axis="z")
+        top = state["placements"][player][1]["id"]
+        act(state, player, "place", size=2, row=0, col=1, axis="y")
+        free = state["placements"][player][2]["id"]
+        # The 1-bar sits on the upright 2-bar, so that bar can neither move nor leave.
+        error = reject(state, player, "move", id=base, row=0, col=1, axis="z")
+        self.assertIn("resting", error)
+        self.assertIn("resting", reject(state, player, "remove", id=base))
+        reject(state, player, "move", id=base, row=2, col=2, axis="x")  # blocked cell
+        reject(state, player, "move", id=999, row=0, col=1, axis="z")
+        # The top bar can move to the empty column, and the free bar can rotate upright on it.
+        act(state, player, "move", id=top, row=1, col=0, axis="z")
+        moved = next(piece for piece in state["placements"][player] if piece["id"] == top)
+        self.assertEqual((moved["row"], moved["col"], moved["axis"], moved["level"]), (1, 0, "z", 0))
+        act(state, player, "move", id=free, row=1, col=0, axis="z")
+        rotated = next(piece for piece in state["placements"][player] if piece["id"] == free)
+        self.assertEqual((rotated["row"], rotated["col"], rotated["axis"], rotated["level"]), (1, 0, "z", 1))
+        self.assertEqual(remaining_counts(state["cargo"][player], state["placements"][player]), [0, 0, 0, 0, 0])
+        # With nothing resting on it any more, the base bar can be lifted.
+        act(state, player, "remove", id=base)
+        self.assertEqual(remaining_counts(state["cargo"][player], state["placements"][player]), [0, 1, 0, 0, 0])
+        self.assertIn("move", Game.get_legal_actions(state, player))
+
     def test_illegal_actions_are_rejected_without_changing_state(self):
         state = self._load_state("t10", (2, 0, 0, 0, 0))
         player = "player-0"

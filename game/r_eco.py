@@ -17,6 +17,7 @@ import secrets
 from itertools import combinations
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 _DATA = json.loads((Path(__file__).parent / "assets/r_eco/materials.json").read_text(encoding="utf-8"))
 MATERIALS: List[Dict] = list(_DATA["materials"])
@@ -476,6 +477,11 @@ def _bot_discard(state: Dict, player_id: str) -> Dict:
 
 class REcoGame:
     game_id = "r_eco"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        requires_confirmed_end_to_reopen=True,
+        notify_confirmed_end=True,
+    )
     min_players = 2
     max_players = 5
 

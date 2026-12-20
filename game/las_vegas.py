@@ -6,6 +6,7 @@ from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 TOTAL_ROUNDS = 4
@@ -176,6 +177,11 @@ def _advance_turn(state: Dict, actor: str) -> None:
 
 class LasVegasGame:
     game_id = "las_vegas"
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility=frozenset({"royale_choose"}),
+        active_game_guard="live",
+        blocks_room_load=True,
+    )
     min_players = 2
     max_players = 5
 

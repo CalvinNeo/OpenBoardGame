@@ -166,10 +166,10 @@ class SkullKingIntegrationTests(unittest.IsolatedAsyncioTestCase):
                     self.assertFalse(any(message["event"] == "system:error" for message in app.sio.emits))
 
     async def test_invalid_cold_reconnect_is_read_only(self):
-        self.assertIsNone(app._restore_skull_king_for_reconnect("../outside", "id", "token"))
-        self.assertIsNone(app._restore_skull_king_for_reconnect("safe", "id", []))
+        self.assertIsNone(app._restore_room_for_reconnect("../outside", "id", "token"))
+        self.assertIsNone(app._restore_room_for_reconnect("safe", "id", []))
         with patch.object(app, "_load_latest_save", return_value={"game_type": "cabo"}):
-            self.assertIsNone(app._restore_skull_king_for_reconnect("safe", "id", "token"))
+            self.assertIsNone(app._restore_room_for_reconnect("safe", "id", "token"))
         self.assertEqual(app.ROOMS, {})
 
 

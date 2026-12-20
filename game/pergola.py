@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 DATA = json.loads((Path(__file__).parent / "assets/pergola/data.json").read_text(encoding="utf-8"))
@@ -1215,6 +1216,11 @@ def _setup(config: Optional[Dict], players: List[Dict]) -> Dict:
 
 class PergolaGame:
     game_id = "pergola"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        requires_confirmed_end_to_reopen=True,
+        notify_confirmed_end=True,
+    )
     min_players = 1
     max_players = 4
 

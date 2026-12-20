@@ -10862,6 +10862,10 @@ class GuandanBotBombAvoidanceTests(unittest.TestCase):
             "mate": [teammate_lead],
             "opp": [enemy_overcall],
         }
+        played = deck[16:] + [teammate_lead, enemy_overcall]
+        state.update(visible_card_id=None, known_card_owners={}, seen_cards=[card["id"] for card in played])
+        guandan._start_round_memory(state)
+        self._assert_consistent_card_zones(state)
 
         action = guandan.GuandanGame.bot_move(state, "bot")
 

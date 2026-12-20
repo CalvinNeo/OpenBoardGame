@@ -9,6 +9,7 @@ from game.deception_data import (
     CAUSE, CLUES, LOCATIONS, MEANS, SCENES, TILES_BY_ID,
     public_card, public_tile,
 )
+from game.server_hooks import GameServerHooks
 
 CONFIG_SCHEMA = {
     'type': 'object', 'additionalProperties': False,
@@ -93,8 +94,25 @@ def _can_discuss(state: Dict, pid: str) -> bool:
         tile['marker'] is not None for tile in state['scenes'])
 
 
+def _restored_player_ids(state: Dict):
+    return state["roles"]
+
+
 class DeceptionGame:
     game_id = 'deception'
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        hide_bot_activity=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Deception case is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+        restored_player_ids=_restored_player_ids,
+        restore_host_player=False,
+        run_bots_on_reconnect=True,
+    )
     min_players = 4
     max_players = 12
 

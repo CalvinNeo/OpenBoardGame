@@ -19,6 +19,7 @@ from game.memories import (
     render_table,
     section,
 )
+from game.server_hooks import GameServerHooks
 
 
 DEFAULT_CONFIG = {"word_column": 1}
@@ -401,6 +402,10 @@ def _bot_drawing(word: str, bot_id: str) -> List[List[List[float]]]:
 
 class SubtextGame:
     game_id = "subtext"
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility="type",
+        play_again_on_start=True,
+    )
     min_players = 4
     max_players = 8
 

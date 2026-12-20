@@ -5,6 +5,7 @@ import secrets
 from typing import Dict, List, Optional, Tuple
 
 from game.wriggle_roulette_ai import choose_action
+from game.server_hooks import GameServerHooks
 
 
 EEL_COUNT = 51
@@ -515,6 +516,7 @@ def _assert_state(state: Dict) -> None:
 
 class WriggleRouletteGame:
     game_id = "wriggle_roulette"
+    SERVER_HOOKS = GameServerHooks(bot_action_visibility="type")
     min_players = 2
     max_players = 8
 

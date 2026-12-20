@@ -3,7 +3,7 @@ import unittest
 
 from fastapi import HTTPException
 
-from game.bomb_busters import BombBustersGame
+from game.bomb_busters import BombBustersGame, bomb_busters_mission_help
 from game.bomb_busters_campaign import CHALLENGES
 from game.bomb_busters_help import MISSION_HELP, get_mission_help
 from game.bomb_busters_missions import AUDIO_MISSIONS, CONSTRAINTS, MISSION_COUNT, get_mission
@@ -100,19 +100,15 @@ class BombBustersMissionHelpTests(unittest.TestCase):
 
 class BombBustersMissionHelpApiTests(unittest.IsolatedAsyncioTestCase):
     async def test_endpoint_returns_only_requested_public_rules(self):
-        import app
-
-        detail = await app.bomb_busters_mission_help(66, 5)
+        detail = await bomb_busters_mission_help(66, 5)
         self.assertEqual(detail, get_mission_help(66, 5))
         self.assertNotIn("wires", detail)
         self.assertNotIn("players", detail)
 
     async def test_endpoint_rejects_out_of_range_requests(self):
-        import app
-
         for number, count in ((0, 3), (67, 3), (1, 1), (1, 6)):
             with self.subTest(mission=number, players=count), self.assertRaises(HTTPException) as caught:
-                await app.bomb_busters_mission_help(number, count)
+                await bomb_busters_mission_help(number, count)
             self.assertEqual(caught.exception.status_code, 400)
 
 

@@ -3,7 +3,10 @@ import unittest
 from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, patch
 
+from fastapi import HTTPException
+
 import app
+from game.bomb_busters import bomb_busters_mission_catalog
 from game.bomb_busters_help import get_mission_catalog, get_mission_help
 from tests.test_room_session import DummySio
 
@@ -11,7 +14,7 @@ from tests.test_room_session import DummySio
 class BombBustersMissionCatalogTests(unittest.IsolatedAsyncioTestCase):
     async def test_catalog_has_public_bilingual_summaries_for_every_mission(self):
         for count in (2, 3, 4, 5):
-            catalog = await app.bomb_busters_mission_catalog(count)
+            catalog = await bomb_busters_mission_catalog(count)
             self.assertEqual(catalog, get_mission_catalog(count))
             self.assertEqual([mission["id"] for mission in catalog["missions"]], list(range(1, 67)))
             for mission in catalog["missions"]:
@@ -24,8 +27,8 @@ class BombBustersMissionCatalogTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_invalid_counts_and_catalog_mutation(self):
         for count in (1, 6, True, "3", None):
-            with self.subTest(count=count), self.assertRaises(app.HTTPException):
-                await app.bomb_busters_mission_catalog(count)
+            with self.subTest(count=count), self.assertRaises(HTTPException):
+                await bomb_busters_mission_catalog(count)
         catalog = get_mission_catalog()
         catalog["missions"][0]["title"]["en"] = "changed"
         self.assertNotEqual(get_mission_catalog()["missions"][0]["title"]["en"], "changed")
@@ -64,11 +67,11 @@ class BombBustersMissionPickerRoomTests(unittest.IsolatedAsyncioTestCase):
     async def test_lobby_start_restart_and_private_views_preserve_room_identity(self):
         identities = [(player.player_id, player.seat, player.reconnect_token) for player in self.room.players]
         self.assertEqual(self.room.host_player_id, app.SESSIONS["host"]["player_id"])
-        self.assertEqual(await app.on_bomb_busters_select_mission("host", self.payload(1)), {"ok": True})
+        self.assertEqual(await app._handle_game_socket_event("bomb_busters:select_mission", "host", self.payload(1)), {"ok": True})
         original = self.room.game_state
         version = self.room.state_version
         app.sio.emits.clear()
-        self.assertEqual(await app.on_bomb_busters_select_mission("host", self.payload(46)), {"ok": True})
+        self.assertEqual(await app._handle_game_socket_event("bomb_busters:select_mission", "host", self.payload(46)), {"ok": True})
         self.assertEqual(self.room.game_state["mission_id"], 46)
         self.assertNotEqual(original["rng_seed"], self.room.game_state["rng_seed"])
         self.assertEqual(self.room.state_version, version + 1)
@@ -89,27 +92,27 @@ class BombBustersMissionPickerRoomTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(sid=sid, mission=mission):
                 before = copy.deepcopy(self.room.game_state)
                 version = self.room.state_version
-                result = await app.on_bomb_busters_select_mission(sid, self.payload(mission))
+                result = await app._handle_game_socket_event("bomb_busters:select_mission", sid, self.payload(mission))
                 self.assertFalse(result["ok"])
                 self.assertEqual(before, self.room.game_state)
                 self.assertEqual(version, self.room.state_version)
 
     async def test_ready_stale_room_and_duplicate_requests_are_rejected(self):
         self.room.players[1].ready = False
-        self.assertFalse((await app.on_bomb_busters_select_mission("host", self.payload()))["ok"])
+        self.assertFalse((await app._handle_game_socket_event("bomb_busters:select_mission", "host", self.payload()))["ok"])
         self.room.players[1].ready = True
         stale_lobby = self.payload()
-        await app.on_bomb_busters_select_mission("host", self.payload())
-        self.assertFalse((await app.on_bomb_busters_select_mission("host", stale_lobby))["ok"])
+        await app._handle_game_socket_event("bomb_busters:select_mission", "host", self.payload())
+        self.assertFalse((await app._handle_game_socket_event("bomb_busters:select_mission", "host", stale_lobby))["ok"])
         stale = self.payload(9)
-        await app.on_bomb_busters_select_mission("host", stale)
+        await app._handle_game_socket_event("bomb_busters:select_mission", "host", stale)
         before = copy.deepcopy(self.room.game_state)
         for payload in (stale, {**self.payload(), "room_id": "different"}, {**self.payload(), "state_version": None}):
-            self.assertFalse((await app.on_bomb_busters_select_mission("host", payload))["ok"])
+            self.assertFalse((await app._handle_game_socket_event("bomb_busters:select_mission", "host", payload))["ok"])
             self.assertEqual(before, self.room.game_state)
 
     async def test_host_transfer_and_saved_mission_restore(self):
-        await app.on_bomb_busters_select_mission("host", self.payload(9))
+        await app._handle_game_socket_event("bomb_busters:select_mission", "host", self.payload(9))
         host = self.room.players[0]
         app._detach_room_player(self.room, host, preserve_seat=True)
         self.assertEqual(self.room.host_player_id, host.player_id)
@@ -117,7 +120,7 @@ class BombBustersMissionPickerRoomTests(unittest.IsolatedAsyncioTestCase):
         host.socket_id = "host"
         app._detach_room_player(self.room, host)
         self.assertEqual(self.room.host_player_id, app.SESSIONS["guest"]["player_id"])
-        self.assertEqual(await app.on_bomb_busters_select_mission("guest", self.payload(22)), {"ok": True})
+        self.assertEqual(await app._handle_game_socket_event("bomb_busters:select_mission", "guest", self.payload(22)), {"ok": True})
         guest = self.room.players[1]
         credentials = {"room_id": self.room.room_id, "player_id": guest.player_id, "reconnect_token": guest.reconnect_token}
         app.ROOMS.clear()
@@ -128,7 +131,7 @@ class BombBustersMissionPickerRoomTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(restored.host_player_id, guest.player_id)
 
     async def test_result_can_restart_and_old_rooms_keep_a_stable_host(self):
-        await app.on_bomb_busters_select_mission("host", self.payload(1))
+        await app._handle_game_socket_event("bomb_busters:select_mission", "host", self.payload(1))
         self.room.host_player_id = None
         await app._emit_room_state(self.room)
         self.assertEqual(app.sio.emits[-1]["payload"]["host_player_id"], self.room.players[0].player_id)
@@ -137,6 +140,6 @@ class BombBustersMissionPickerRoomTests(unittest.IsolatedAsyncioTestCase):
         await app._emit_room_state(self.room)
         self.assertEqual(self.room.host_player_id, self.room.players[0].player_id)
         self.room.status = "game_over"
-        self.assertEqual(await app.on_bomb_busters_select_mission("host", self.payload(9)), {"ok": True})
+        self.assertEqual(await app._handle_game_socket_event("bomb_busters:select_mission", "host", self.payload(9)), {"ok": True})
         self.assertEqual(self.room.status, "in_game")
         self.assertEqual(self.room.game_state["mission_id"], 9)

@@ -19,6 +19,7 @@ CONTROL_SINGLE_VALUE_MIN = 60
 HIGH_CONTROL_SINGLE_VALUE_MIN = 70
 PREMIUM_SINGLE_VALUE_MIN = 80
 TOP_SINGLE_VALUE_MIN = 90
+BOMB_CLOSEOUT_MIN_VALUE = 8.0
 
 UNKNOWN_PUBLIC_HAND_AFTER = 99.0
 
@@ -9972,6 +9973,8 @@ def _response_special_overuse_penalty(
     player_id: str,
     cards: List[int],
     combo: Dict,
+    *,
+    closeout_value: float = 0.0,
 ) -> float:
     current_trick = state.get("current_trick")
     if not current_trick or not cards:
@@ -9989,6 +9992,9 @@ def _response_special_overuse_penalty(
     natural_alt = _has_natural_same_type_response(state, player_id, combo_type, cards)
     wild_count = sum(1 for card in play_cards if _is_wild(card, state["level_rank"]))
     joker_count = sum(1 for card in play_cards if _is_joker(card))
+    if (wild_count and combo_type in BOMB_TYPES and not natural_alt
+            and closeout_value >= BOMB_CLOSEOUT_MIN_VALUE and not getattr(_CORE_LOCAL, "legacy_heuristics", False)):
+        return 0.0
 
     penalty = wild_count * 1.8 + joker_count * 2.6
     structure_loss = _wild_structure_opportunity_loss(hand, cards, state["level_rank"])
@@ -14854,7 +14860,7 @@ def _strategic_enemy_pass_bonus(state: Dict, player_id: str) -> float:
         if (combo_type in BOMB_TYPES
                 and _bomb_response_closeout_bonus(
                     state, player_id, cards, combo, _remove_cards(hand, cards)
-                ) >= 8.0):
+                ) >= BOMB_CLOSEOUT_MIN_VALUE):
             # A usable bomb plus a final whole hand is already a route out.
             # Enemy hand length alone must not reward waiting with that route.
             return 0.0
@@ -17579,7 +17585,10 @@ def _compute_bot_score_components(
         )
         if response_cost > 0.001:
             components["response_material"] = -response_cost * 0.55
-        special_overuse = _response_special_overuse_penalty(state, bot_id, cards, combo)
+        shared_response = _shared_response_tactical_components(state, bot_id, cards, combo, features)
+        special_overuse = _response_special_overuse_penalty(
+            state, bot_id, cards, combo, closeout_value=shared_response.get("bomb_closeout_ev", 0.0),
+        )
         if special_overuse > 0.001:
             components["special_response_overuse"] = -special_overuse
         level_flex_bonus = _level_response_flexibility_bonus(state, bot_id, cards, combo)
@@ -17591,13 +17600,6 @@ def _compute_bot_score_components(
         clean_single_bonus = _cheap_clean_single_takeover_bonus(state, bot_id, cards, combo)
         if clean_single_bonus > 0.001:
             components["cheap_clean_single_takeover"] = clean_single_bonus
-        shared_response = _shared_response_tactical_components(
-            state,
-            bot_id,
-            cards,
-            combo,
-            features,
-        )
         components.update(shared_response)
         if shared_response.get("natural_structure_takeover", 0.0) > 0.001:
             # The residual hand value already prices the groups left after this

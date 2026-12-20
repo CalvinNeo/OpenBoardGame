@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 CATALOG = json.loads((Path(__file__).parent / "assets/dead_mans_draw/cards.json").read_text())
@@ -345,6 +346,13 @@ def _apply(state: Dict, player_id: str, action: Dict) -> None:
 
 class DeadMansDrawGame:
     game_id = "dead_mans_draw"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        run_bots_on_reconnect=True,
+        requires_confirmed_end_to_reopen=True,
+        notify_confirmed_end=True,
+    )
     min_players = 2
     max_players = 4
 

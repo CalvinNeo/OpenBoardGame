@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 TRACK_DATA = json.loads(
@@ -628,8 +629,22 @@ def _bot_react(state: Dict, player_id: str) -> Dict:
     return {}
 
 
+def _register_routes(app) -> None:
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount(
+        "/static/heat",
+        StaticFiles(directory=str(Path(__file__).parent / "assets" / "heat")),
+        name="heat_assets",
+    )
+
+
 class HeatGame:
     game_id = "heat"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        register_routes=_register_routes,
+    )
     min_players = 1
     max_players = MAX_PLAYERS
 

@@ -8,6 +8,7 @@ from typing import Dict, List, Optional, Tuple
 from jsonschema import Draft7Validator
 
 from game.challengers_data import CARDS, ROBOT_STARTER, ROUND_OPTIONS, SETS, STARTER, TROPHY_VALUES
+from game.server_hooks import GameServerHooks
 
 
 ROBOT_ID = "__challengers_robot__"
@@ -710,8 +711,21 @@ def validate_state(state: Dict) -> None:
         raise ValueError("Invalid Challengers save.") from exc
 
 
+def _load_room_status(state: Dict, status: str) -> Optional[str]:
+    # Resuming an old bot effect can also settle the final match.
+    return "game_over" if state.get("game_over") else None
+
+
 class ChallengersGame:
     game_id = "challengers"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="live",
+        blocks_room_load=True,
+        deserialize_on_load=True,
+        load_room_status=_load_room_status,
+    )
     min_players = 1
     max_players = 8
 

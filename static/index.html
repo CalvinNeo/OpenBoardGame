@@ -712,6 +712,7 @@
                     <option value="castle_combo">Castle Combo · 城堡嘉年华 🤖</option>
                     <option value="bag_of_chips">Bag of Chips · 来包洋芋片</option>
                     <option value="codenames">Codenames · 行动代号 🤖</option>
+                    <option value="codenames_duet">Codenames: Duet · 行动代号：二重奏 🤖</option>
                     <option value="rummikub">Rummikub · 拉密 🤖</option>
                     <option value="cockroach_poker">Cockroach Poker · 德国蟑螂 🤖</option>
                     <option value="bluff_in_zoo">Bluff in Zoo · 动物园吹牛 🤖</option>
@@ -1262,6 +1263,7 @@
                   <div class="game-config-card hidden" id="bluffInZooConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="newYorkZooConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="evergreenConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="packStackConfigBox" aria-hidden="true"></div>
                 </div>
                 <div id="roomActionStatus" class="room-feedback" role="status" aria-live="polite"></div>
                 <div class="room-players-header">
@@ -1291,6 +1293,7 @@
               <template id="takeTimeClockButtonMount"></template>
             </div>
             <div class="panel-header-actions" id="codenamesHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="codenamesDuetHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="drawGuessHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="duanzhangQuyiHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="rebelPrincessHeaderActions" style="display: none;">
@@ -1643,6 +1646,7 @@
             <div class="panel-header-actions" id="catPaletteHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="newYorkZooHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="evergreenHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="packStackHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="warChestHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="topTenHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="ctrlHeaderActions" style="display: none;"></div>
@@ -1774,6 +1778,7 @@
             <div id="theMindPanel" class="hidden tm-panel"></div>
             <div id="wordSyncPanel" class="hidden ws-panel"></div>
             <div id="codenamesPanel" class="hidden cn-panel"></div>
+            <div id="codenamesDuetPanel" class="hidden cnd-panel"></div>
             <div id="nightNinjaPanel" class="hidden nn-panel"></div>
             <div id="explodingKittensPanel" class="hidden ek-panel"></div>
             <div id="muffinTimePanel" class="hidden"></div>
@@ -1935,6 +1940,7 @@
             <div id="cascadiaPanel" class="hidden"></div>
             <div id="castleComboPanel" class="hidden"></div>
             <div id="turnTheTidePanel" class="hidden"></div>
+            <div id="packStackPanel" class="hidden"></div>
             <div id="catSundayPanel" class="hidden"></div>
             <div id="catPalettePanel" class="hidden"></div>
             <div id="newYorkZooPanel" class="hidden"></div>
@@ -2014,10 +2020,10 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=621" defer></script>
+  <script src="/static/game_assets.js?v=634" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v63" defer></script>
+  <script src="/static/games/shared.js?v=app_v65" defer></script>
   <script src="/static/games/shared_help.js?v=9" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
@@ -2058,7 +2064,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v100" defer></script>
-  <script src="/static/room.js?v=app_v153" defer></script>
+  <script src="/static/app.js?v=app_v101" defer></script>
+  <script src="/static/room.js?v=app_v154" defer></script>
 </body>
 </html>

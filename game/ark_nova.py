@@ -18,6 +18,8 @@ from game.ark_nova_maps import (
     map_milestone as _map_milestone,
     map_rewards as _map_rewards,
 )
+from game.ark_nova_events import filter_ark_nova_events
+from game.server_hooks import GameServerHooks
 
 
 ASSET_DIR = Path(__file__).resolve().parent / "assets" / "ark_nova"
@@ -5062,6 +5064,11 @@ def _public_action_availability(
 
 class ArkNovaGame:
     game_id = "ark_nova"
+    SERVER_HOOKS = GameServerHooks(
+        filter_events=filter_ark_nova_events,
+        bot_action_visibility="type",
+        bot_broadcast_raw_action=True,
+    )
     min_players = 2
     max_players = 4
 

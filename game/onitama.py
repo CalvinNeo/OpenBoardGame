@@ -9,6 +9,7 @@ import json
 import random
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 BOARD_SIZE = 5
 COLOR_RED = "red"
@@ -363,6 +364,10 @@ def _result(state: Dict) -> Dict:
 
 class OnitamaGame:
     game_id = "onitama"
+    SERVER_HOOKS = GameServerHooks(
+        requires_confirmed_end_to_reopen=True,
+        notify_confirmed_end=True,
+    )
     min_players = 2
     max_players = 2
 

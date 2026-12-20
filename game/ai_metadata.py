@@ -17,6 +17,7 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "kingdomino",
     "town77",
     "codenames",
+    "codenames_duet",
     "bag_of_chips",
     "modern_art",
     "machi_koro",

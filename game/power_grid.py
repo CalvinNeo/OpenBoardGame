@@ -11,6 +11,7 @@ from game.power_grid_data import (
     CITIES, EDGES, INITIAL_MARKET, PAYMENTS, PLANTS, PLAYER_RULES, REFILL,
     REGIONS, REGION_COLORS, RESOURCES, TOTAL_RESOURCES,
 )
+from game.server_hooks import GameServerHooks
 
 CONFIG_SCHEMA = {
     "type": "object", "properties": {
@@ -417,6 +418,14 @@ def _apply(state: Dict, pid: str, action: Dict, kind: str) -> None:
 
 class PowerGridGame:
     game_id = "power_grid"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="live",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Power Grid game is still active. Reconnect to the existing room.",
+    )
     min_players = 2
     max_players = 6
 

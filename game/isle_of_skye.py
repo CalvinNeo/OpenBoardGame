@@ -4,6 +4,7 @@ from collections import defaultdict, deque
 from functools import lru_cache
 from pathlib import Path
 from typing import DefaultDict, Dict, List, Optional, Set, Tuple
+from game.server_hooks import GameServerHooks
 
 
 EDGE_ORDER = ("N", "E", "S", "W")
@@ -1259,8 +1260,19 @@ def _serialize_tile_defs() -> Dict[str, Dict]:
 SERIALIZED_TILE_DEFS = _serialize_tile_defs()
 
 
+def _register_routes(app) -> None:
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount(
+        "/static/isle_of_skye",
+        StaticFiles(directory=str(REPO_ROOT / "assets" / "skye" / "svg_tiles")),
+        name="isle_of_skye_tiles",
+    )
+
+
 class IsleOfSkyeGame:
     game_id = "isle_of_skye"
+    SERVER_HOOKS = GameServerHooks(register_routes=_register_routes)
     min_players = 2
     max_players = 5
 

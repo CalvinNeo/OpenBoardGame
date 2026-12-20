@@ -70,6 +70,10 @@
 .wc-chip.is-face { background: #eef1f6; }
 .wc-chip.is-pass { margin-left: auto; color: var(--wc-muted); }
 .wc-option { border-radius: 10px; }
+.wc-recruits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 6px; margin-top: 6px; }
+.wc-recruit { flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; padding: 7px 9px; }
+.wc-recruit .wc-draft-head small { color: var(--wc-accent); font-size: 11px; }
+.wc-recruit .wc-draft-text { color: var(--wc-ink); font-size: 12px; line-height: 1.4; }
 .wc-btn { border-radius: 8px; font-weight: 700; justify-content: center; }
 .wc-btn.primary { background: var(--wc-accent); border-color: var(--wc-accent); color: #fff; }
 .wc-coin:hover:not(:disabled), .wc-chip:hover:not(:disabled), .wc-option:hover:not(:disabled), .wc-btn:hover:not(:disabled) { border-color: var(--wc-accent); }

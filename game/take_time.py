@@ -11,6 +11,7 @@ from jsonschema import Draft7Validator
 from game.take_time_data import (
     ACTION_SCHEMA, CLOCK_BY_ID, CLOCK_IDS, CLOCKS, CONFIG_SCHEMA, clock_route, segment_rule_labels,
 )
+from game.server_hooks import GameServerHooks
 
 _ACTION_VALIDATOR = Draft7Validator(ACTION_SCHEMA)
 _CONFIG_VALIDATOR = Draft7Validator(CONFIG_SCHEMA)
@@ -237,6 +238,10 @@ def _select_clock(state: Dict, clock_id: str) -> None:
 
 class TakeTimeGame:
     game_id = "take_time"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+    )
     min_players = 2
     max_players = 4
 

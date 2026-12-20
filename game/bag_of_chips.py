@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 CATALOG = json.loads((Path(__file__).parent / "assets/bag_of_chips/catalog.json").read_text())
@@ -172,6 +173,17 @@ def _settle(state: Dict) -> None:
 
 class BagOfChipsGame:
     game_id = "bag_of_chips"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Bag of Chips game is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+        run_bots_on_reconnect=True,
+        notify_confirmed_end=True,
+    )
     min_players = 2
     max_players = 6
 

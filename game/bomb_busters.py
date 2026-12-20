@@ -7,6 +7,7 @@ from typing import Dict, Iterable, List, Optional, Tuple
 
 from game import bomb_busters_campaign as campaign
 from game.bomb_busters_missions import get_mission
+from game.server_hooks import GameServerHooks
 
 
 PRESET_PATH = Path(__file__).resolve().parent / "assets" / "bomb_busters" / "practice_presets.json"
@@ -627,8 +628,88 @@ def _assert_state_invariants(state: Dict) -> None:
         raise AssertionError("rack sizes differ by more than one wire")
 
 
+async def bomb_busters_mission_catalog(player_count: int = 3) -> Dict:
+    from fastapi import HTTPException
+    from game.bomb_busters_help import get_mission_catalog
+
+    try:
+        return get_mission_catalog(player_count)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+async def bomb_busters_mission_help(mission_number: int, player_count: int = 3) -> Dict:
+    from fastapi import HTTPException
+    from game.bomb_busters_help import get_mission_help
+
+    try:
+        return get_mission_help(mission_number, player_count)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+def _register_routes(app) -> None:
+    app.add_api_route("/api/bomb_busters/missions", bomb_busters_mission_catalog, methods=["GET"])
+    app.add_api_route(
+        "/api/bomb_busters/missions/{mission_number}/help",
+        bomb_busters_mission_help,
+        methods=["GET"],
+    )
+
+
+async def _select_mission(ctx, sid: str, data) -> Dict:
+    session = ctx.sessions.get(sid)
+    room = ctx.get_room(session.get("room_id")) if session else None
+    try:
+        if not room or room.game_type != "bomb_busters":
+            raise ValueError("Bomb Busters room not found.")
+        if session.get("player_id") != ctx.room_host_player_id(room):
+            raise ValueError("Only the host can choose and start a mission.")
+        if room.status not in ("lobby", "in_game", "game_over") or room.game_initializing:
+            raise ValueError("The room is not ready to choose a mission.")
+        if (not isinstance(data, dict) or data.get("room_id") != room.room_id
+                or data.get("status") != room.status):
+            raise ValueError("Room changed. Choose the mission again.")
+        if room.status != "lobby" and (
+                type(data.get("state_version")) is not int
+                or data["state_version"] != room.state_version):
+            raise ValueError("Game changed. Choose the mission again.")
+        if not 2 <= len(room.players) <= 5:
+            raise ValueError("Bomb Busters requires 2 to 5 players.")
+        if room.status == "lobby" and not all(player.ready or player.is_bot for player in room.players):
+            raise ValueError("All players must be ready before starting.")
+        config = {"mission_id": data.get("mission_id")}
+        definition = ctx.get_game_definition("bomb_busters")
+        error = ctx.validate_schema(config, definition.config_schema, "config")
+        if error:
+            raise ValueError(error)
+        players = [{"player_id": player.player_id, "name": player.name,
+                    "seat": player.seat, "is_bot": player.is_bot} for player in room.players]
+        fresh_state = definition.module.init_game(config, players)
+    except (ValueError, TypeError) as error:
+        await ctx.send_error(sid, str(error))
+        return {"ok": False, "message": str(error)}
+    room.game_state = fresh_state
+    room.game_config = dict(fresh_state["config"])
+    room.status = "in_game"
+    room.state_version += 1
+    ctx.save_room(room)
+    await ctx.emit_room_state(room)
+    await ctx.emit_game_state(room, [])
+    await ctx.emit_room_list_update()
+    await ctx.run_bots(room)
+    return {"ok": True}
+
+
 class BombBustersGame:
     game_id = "bomb_busters"
+    SERVER_HOOKS = GameServerHooks(
+        uses_host_player=True,
+        bot_action_visibility="type",
+        restore_for_reconnect=True,
+        register_routes=_register_routes,
+        socket_events={"bomb_busters:select_mission": _select_mission},
+    )
     min_players = 2
     max_players = 5
 

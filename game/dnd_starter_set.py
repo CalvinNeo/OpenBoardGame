@@ -10,6 +10,7 @@ from game.dnd_starter_set_data import (
     ABILITIES, BACKGROUNDS, CLASSES, CONDITIONS, MONSTERS, REGIONS, SCENES,
     SKILLS, SPECIES, SPELLS, WEAPONS,
 )
+from game.server_hooks import GameServerHooks
 
 _STRING = {"type": "string", "minLength": 1, "maxLength": 100}
 _TEXT = {"type": "string", "minLength": 1, "maxLength": 1200}
@@ -706,6 +707,16 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
 
 class DndStarterSetGame:
     game_id = "dnd_starter_set"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        deserialize_on_load=True,
+        restore_for_reconnect=True,
+        run_bots_on_reconnect=True,
+    )
     min_players = 3
     max_players = 5
 

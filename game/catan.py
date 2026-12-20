@@ -10,6 +10,7 @@ import random
 from collections import deque
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 RULES = json.loads((Path(__file__).parent / "assets/catan/rules.json").read_text(encoding="utf-8"))
 
@@ -1832,6 +1833,10 @@ def _bot_move(state: Dict, bot_id: str) -> Optional[Dict]:
 
 class CatanGame:
     game_id = "catan"
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility="type",
+        notify_confirmed_end=True,
+    )
     min_players = 3
     max_players = 4
     supported_player_counts = (3, 4)

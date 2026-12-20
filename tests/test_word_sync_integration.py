@@ -46,7 +46,7 @@ class WordSyncIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(row["name_zh"], "同频共词")
         self.assertEqual(row["player_counts"], list(range(2, 11)))
         self.assertEqual((row["min_players"], row["max_players"]), (2, 10))
-        self.assertEqual({tag["id"] for tag in row["tags"]}, {"filler", "creative"})
+        self.assertEqual({tag["id"] for tag in row["tags"]}, {"filler", "creative", "language"})
         for mode, counts in Game.player_counts_by_mode.items():
             for count in counts:
                 with self.subTest(mode=mode, count=count):

@@ -18,6 +18,7 @@ from game.memories import (
     render_table,
     section,
 )
+from game.server_hooks import GameServerHooks
 TOTAL_ROUNDS = 5
 TOOL_KEYS = [
     "shoelaces",
@@ -346,8 +347,16 @@ def _record_round_history(state: Dict) -> None:
     )
 
 
+def _register_routes(app) -> None:
+    from fastapi.staticfiles import StaticFiles
+
+    _IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+    app.mount("/static/cards", StaticFiles(directory=str(_IMAGE_DIR)), name="cyber_pictures")
+
+
 class CyberPicturesGame:
     game_id = "cyber_pictures"
+    SERVER_HOOKS = GameServerHooks(register_routes=_register_routes)
     min_players = 3
     max_players = 5
 

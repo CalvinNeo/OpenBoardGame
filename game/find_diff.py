@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks, GameTimer, pending_timeout_deadline
 
 
 GAME_ID = "find_diff"
@@ -424,8 +425,23 @@ def _deal_race(state: Dict) -> None:
     _log(state, f"开跑：{count} 张图，每张 {state['config']['diffs']} 处差异")
 
 
+def _resolve_timeout(state: Dict, now_ms: int) -> Optional[List[Dict]]:
+    return FindDiffGame.resolve_timeout(state, now_ms)
+
+
+def _register_routes(app) -> None:
+    from fastapi.staticfiles import StaticFiles
+
+    IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+    app.mount("/static/find_diff", StaticFiles(directory=str(IMAGE_DIR)), name="find_diff_assets")
+
+
 class FindDiffGame:
     game_id = GAME_ID
+    SERVER_HOOKS = GameServerHooks(
+        timers=(GameTimer("pending_timeout", pending_timeout_deadline, _resolve_timeout),),
+        register_routes=_register_routes,
+    )
     min_players = 1
     max_players = 8
 

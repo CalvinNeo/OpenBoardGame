@@ -9,6 +9,7 @@ import secrets
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 CONFIG_SCHEMA = {"type": "object", "properties": {"seed": {"type": "integer"}}, "additionalProperties": False}
 ACTION_SCHEMA = {
@@ -524,6 +525,17 @@ def _choose_bot_action(view: Dict) -> Optional[Dict]:
 
 class ColtExpressGame:
     game_id = "colt_express"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        deserialize_on_load=True,
+        restore_for_reconnect=True,
+        run_bots_on_reconnect=True,
+        bot_delay_ms=500,
+    )
     min_players = 3
     max_players = 6
 

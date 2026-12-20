@@ -13,6 +13,7 @@ from typing import Dict, List, Optional, Tuple
 from jsonschema import Draft7Validator
 
 from game import terra_nova_data as D
+from game.server_hooks import GameServerHooks
 
 CONFIG_SCHEMA = {
     "type": "object", "properties": {"seed": {"type": "integer"}},
@@ -736,6 +737,7 @@ def _perform_action(state: Dict, pid: str, action: Dict) -> None:
 
 class TerraNovaGame:
     game_id = "terra_nova"
+    SERVER_HOOKS = GameServerHooks(hide_config_seed=True)
     min_players = 2
     max_players = 4
 

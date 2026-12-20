@@ -6,6 +6,7 @@ import time
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 MAX_LEVEL = {2: 12, 3: 10, 4: 8}
@@ -132,8 +133,26 @@ def _use_star(state: Dict) -> None:
     _check_end(state)
 
 
+def _bots_still_holding_cards(state: Dict, players) -> bool:
+    return state.get("phase") == "playing" and any(
+        player.is_bot and state["players"].get(player.player_id, {}).get("hand")
+        for player in players
+    )
+
+
 class TheMindGame:
     game_id = "the_mind"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This The Mind game is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+        bot_silent=True,
+        bot_keep_waiting=_bots_still_holding_cards,
+    )
     min_players = 2
     max_players = 4
 

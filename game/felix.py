@@ -1,6 +1,7 @@
 import copy
 import random
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 
 CARD_SPECS = [
@@ -368,6 +369,7 @@ def _refill_mouse_cards(state: Dict) -> None:
 
 class FelixGame:
     game_id = "felix"
+    SERVER_HOOKS = GameServerHooks(bot_action_visibility=frozenset({"choose_card"}))
     min_players = 3
     max_players = 5
 

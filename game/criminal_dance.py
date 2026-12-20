@@ -1,6 +1,7 @@
 import random
 from copy import deepcopy
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 
 CARD_FIRST_FINDER = "first_finder"
@@ -364,6 +365,7 @@ def _same_time_right_draw(state: Dict) -> None:
 
 class CriminalDanceGame:
     game_id = "criminal_dance"
+    SERVER_HOOKS = GameServerHooks(bot_action_visibility="type")
     min_players = 3
     max_players = 8
 

@@ -6,6 +6,7 @@ import secrets
 from typing import Dict, List, Optional, Tuple
 
 from game.natsumemo_data import CARDS, TITLES, activity_reward, study_card, homework_reward
+from game.server_hooks import GameServerHooks
 
 
 CONFIG_SCHEMA = {
@@ -169,6 +170,16 @@ def final_scores(state: Dict) -> Tuple[List[Dict], List[Dict]]:
 
 class NatsumemoGame:
     game_id = "natsumemo"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Natsumemo game is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+        run_bots_on_reconnect=True,
+    )
     min_players = 3
     max_players = 6
 

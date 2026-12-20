@@ -132,8 +132,33 @@
 - 同一个游戏的后端实现，尽量放在一个 py 文件中。
 - 同一个游戏的后端测试，尽量放在一个 py 文件中。
 
-## 按需加载
+## 服务端：游戏专用逻辑放回游戏模块
 
+- `app.py` 只保留通用的房间、会话、存档/加载、重连、Bot 调度和计时器调度。`app.py` 里不允许按 `game_id` 分支，也不允许出现具体游戏的 id 字面量（唯一例外是 `DEFAULT_GAME_TYPE`）。`tests/test_server_hooks.py` 会检查这一点。
+- 具体游戏在服务端的差异（隐私脱敏、存档下载/加载拦截、冷重连恢复、开始/重开守卫、Bot 行为、计时器、HTTP 路由与静态挂载、游戏专用 Socket 事件）统一声明在游戏类上：
+
+  ```python
+  from game.server_hooks import GameServerHooks
+
+  class ExampleGame:
+      game_id = "example"
+      SERVER_HOOKS = GameServerHooks(
+          hide_config_seed=True,
+          bot_action_visibility="type",
+          active_game_guard="unfinished",
+          blocks_save_download=True,
+          blocks_room_load=True,
+          restore_for_reconnect=True,
+      )
+  ```
+
+- 字段说明见 `game/server_hooks.py`。常用项：`hide_config_seed`（房间配置不回传种子）、`uses_host_player`、`hide_bot_activity`、`bot_action_visibility`（`"raw"` / `"type"` / 需要脱敏的动作类型集合 / 可调用对象）、`active_game_guard`（`"none"` / `"live"` / `"unfinished"`）与 `blocks_save_download` / `blocks_room_load`、`restore_for_reconnect`、`run_bots_on_reconnect`、`requires_confirmed_end_to_reopen`、`notify_confirmed_end`。
+- 需要回调的字段（`start_guard`、`prepare_start_config`、`filter_events`、`load_room_status` 等）由游戏模块自己实现；回调需要的房间与广播能力通过 `ServerContext` 获取，不要在游戏模块里 `import app`。
+- 服务端截止时间用 `GameTimer` 声明：`deadline(state)` 返回 `(at_ms, token)` 或 `None`，`resolve(state, now_ms)` 返回要广播的事件（无事发生返回 `None`）。纯通知类计时器设 `bump_state_version=False`。
+- 游戏专用 HTTP 路由和静态挂载通过 `register_routes(fastapi_app)` 注册（必须在共享 `/static` 挂载之前完成）；游戏专用 Socket 事件通过 `socket_events={"<game_id>:<event>": handler}` 注册，handler 签名为 `async def handler(ctx, sid, data)`。
+- 新增或修改这些行为后，运行 `python -m unittest tests.test_server_hooks`。
+
+## 按需加载
 - 首页只引用公共脚本；新游戏的 JS、独立 CSS 和界面片段在 `static/game_assets.js` 的 `GAME_ASSETS` 中注册，不再直接加入首页的 script/link 列表。依赖脚本按顺序列在主脚本前。
 - 游戏主面板保留在 `static/index.html` 中作为空容器，具体内容与弹窗放入 `static/games/<game_id>.html` 的 template 片段；可参考 `cabo.html`。加载器先插入界面并加载样式，再执行游戏脚本。修改资源时更新清单中的版本号；修改清单或加载器时也更新首页对应版本号。
 - 游戏脚本可能在 DOMContentLoaded 之后才执行。初始化应检查 document.readyState；注册 Socket.IO 监听后应同步 currentRoomState，避免错过进入房间时的首个状态。公共代码访问游戏专属变量或函数前，要允许该游戏尚未加载。

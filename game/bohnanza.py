@@ -5,6 +5,7 @@ import secrets
 from collections import Counter
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 
 BEANS = json.loads((Path(__file__).parent / "assets/bohnanza/beans.json").read_text())
@@ -110,6 +111,16 @@ def _available(state: Dict, player_id: str) -> List[str]:
 
 class BohnanzaGame:
     game_id = "bohnanza"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Bohnanza game is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+        notify_confirmed_end=True,
+    )
     min_players = 3
     max_players = 5
 

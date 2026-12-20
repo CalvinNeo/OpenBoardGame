@@ -1082,17 +1082,19 @@ class RoomSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(errors[-1]["payload"]["message"], "auto-save already enabled")
 
     async def test_guandan_checkpoint_api_lists_supported_files(self):
+        from game import guandan
+
         with TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             (root / "alpha.pt").write_text("x", encoding="utf-8")
             (root / "beta.pth").write_text("x", encoding="utf-8")
             (root / "notes.txt").write_text("x", encoding="utf-8")
-            original_dir = app.GUANDAN_CHECKPOINT_DIR
+            original_dir = guandan.GUANDAN_CHECKPOINT_DIR
             try:
-                app.GUANDAN_CHECKPOINT_DIR = root
-                payload = await app.guandan_checkpoints()
+                guandan.GUANDAN_CHECKPOINT_DIR = root
+                payload = await guandan.guandan_checkpoints()
             finally:
-                app.GUANDAN_CHECKPOINT_DIR = original_dir
+                guandan.GUANDAN_CHECKPOINT_DIR = original_dir
 
         self.assertEqual(
             payload,

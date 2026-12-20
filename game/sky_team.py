@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 CATALOG = json.loads((Path(__file__).parent / "assets/sky_team/scenarios.json").read_text(encoding="utf-8"))
 TOKEN_SUPPLY = int(CATALOG["token_supply"])
@@ -607,8 +608,17 @@ def _start_altitude_index(scenario: Dict) -> int:
     raise ValueError("scenario start altitude is not on its altitude track")
 
 
+async def sky_team_scenarios() -> Dict:
+    return scenario_catalog()
+
+
+def _register_routes(app) -> None:
+    app.add_api_route("/api/sky_team/scenarios", sky_team_scenarios, methods=["GET"])
+
+
 class SkyTeamGame:
     game_id = "sky_team"
+    SERVER_HOOKS = GameServerHooks(register_routes=_register_routes)
     min_players = 2
     max_players = 2
     supported_player_counts = (2,)

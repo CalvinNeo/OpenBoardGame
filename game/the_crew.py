@@ -9,6 +9,7 @@ from typing import Dict, List, Optional, Tuple
 
 from game.the_crew_data import SUITS, SEA_TASKS, mission_spec, task_text
 from game.the_crew_tasks import evaluate_task
+from game.server_hooks import GameServerHooks
 
 HELPER = "__the_crew_helper__"
 DEFAULT_CONFIG = {"edition": 1, "mode": "campaign", "mission": 1, "task_count": 3,
@@ -473,8 +474,89 @@ def _deliver_exchange(state: Dict, passed: Dict, direction: int) -> None:
     state["helper_pending"] = []
 
 
+def _start_guard(room, player_id: str, data: Dict, ctx) -> Optional[str]:
+    if player_id != ctx.room_host_player_id(room):
+        return "Only the host can choose and start a mission."
+    if room.status != "lobby":
+        return "Use Restart to choose another mission."
+    if (data or {}).get("room_id", room.room_id) != room.room_id:
+        return "Room changed. Choose the mission again."
+    return None
+
+
+def _prepare_start_config(config: Dict, room_config: Dict) -> Dict:
+    config["edition"] = room_config.get("edition", 1)
+    return config
+
+
+def _sync_room_config(room_config: Dict, state_config: Dict) -> Dict:
+    return dict(state_config)
+
+
+async def _restart_mission(ctx, sid: str, data) -> None:
+    session = ctx.sessions.get(sid)
+    room = ctx.get_room(session.get("room_id")) if session else None
+    if not room or room.game_type != "the_crew":
+        await ctx.send_error(sid, "The Crew room not found.")
+        return
+    if session.get("player_id") != ctx.room_host_player_id(room):
+        await ctx.send_error(sid, "Only the host can restart and choose a mission.")
+        return
+    if room.status not in ("in_game", "game_over") or not room.game_state:
+        await ctx.send_error(sid, "Game not active.")
+        return
+    if (not isinstance(data, dict) or data.get("room_id") != room.room_id
+            or data.get("game_token") != room.game_state.get("game_token")):
+        await ctx.send_error(sid, "Game changed. Choose the mission again.")
+        return
+    selected = data.get("config")
+    if not isinstance(selected, dict) or "mission" not in selected:
+        await ctx.send_error(sid, "Choose a mission before restarting.")
+        return
+    config = {**room.game_state["config"], **selected}
+    config["edition"] = room.game_state["config"]["edition"]
+    config.pop("seed", None)
+    definition = ctx.get_game_definition("the_crew")
+    players = [{"player_id": p.player_id, "name": p.name, "seat": p.seat, "is_bot": p.is_bot}
+               for p in room.players]
+    try:
+        fresh_state = definition.module.init_game(config, players)
+    except (ValueError, TypeError) as exc:
+        await ctx.send_error(sid, str(exc))
+        return
+    # Replacement is atomic and invalidates delayed actions/bot results
+    # from the previous game. Keep versions increasing so cold reconnect
+    # uses this save.
+    room.game_state = fresh_state
+    room.game_config = dict(fresh_state["config"])
+    room.status = "in_game"
+    room.state_version += 1
+    ctx.save_room(room)
+    await ctx.emit_room_state(room)
+    await ctx.emit_game_state(room, [])
+    await ctx.emit_room_list_update()
+    await ctx.run_bots(room)
+
+
 class TheCrewGame:
     game_id, min_players, max_players = "the_crew", 2, 5
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        uses_host_player=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This The Crew mission is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+        run_bots_on_reconnect=True,
+        start_guard=_start_guard,
+        prepare_start_config=_prepare_start_config,
+        sync_room_config_after_start=_sync_room_config,
+        preserve_state_version_on_start=True,
+        handle_reopen=_restart_mission,
+        socket_events={"the_crew:restart": _restart_mission},
+    )
 
     @staticmethod
     def init_game(config: Optional[Dict], players: List[Dict]) -> Dict:

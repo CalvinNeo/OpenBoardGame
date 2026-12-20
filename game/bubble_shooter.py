@@ -13,6 +13,7 @@ import copy
 import math
 import random
 from typing import Dict, List, Optional, Sequence, Tuple
+from game.server_hooks import GameServerHooks
 
 # --- Geometry -------------------------------------------------------------
 # Everything is expressed in bubble diameters, so the browser can scale the
@@ -520,6 +521,7 @@ def _ranking(state: Dict) -> List[Dict]:
 
 class BubbleShooterGame:
     game_id = "bubble_shooter"
+    SERVER_HOOKS = GameServerHooks(hide_config_seed=True)
     min_players = 1
     max_players = MAX_PLAYERS
 

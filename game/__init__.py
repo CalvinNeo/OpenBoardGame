@@ -12,6 +12,7 @@ from game.cv_life import CvLifeGame
 from game.pandemic import PandemicGame
 from game.dead_mans_draw import DeadMansDrawGame
 from game.codenames import CodenamesGame
+from game.codenames_duet import CodenamesDuetGame
 from game.thats_life import ThatsLifeGame
 from game.marrakech import MarrakechGame
 from game.machi_koro import MachiKoroGame
@@ -303,6 +304,7 @@ __all__ = [
     "DareWordsGame",
     "WordSyncGame",
     "CodenamesGame",
+    "CodenamesDuetGame",
     "GiveMeOrHimGame",
     "TicketToRideGame",
     "TwelveRiversGame",

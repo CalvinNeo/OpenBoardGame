@@ -296,14 +296,17 @@ started_ms, deadline_ms, server_now_ms, you, players, ...}`：
 
 ### 计时器
 
-沿用仓库既有的 `pending_timeout` + `_schedule_<game>_timeout` 模式
-（与 `six_nimmt` / `fake_artist` 一致），在 `app.py` 里新增
-`Room.find_diff_timeout_at_ms` 字段与 `_schedule_find_diff_timeout(room)`，
-在 `_emit_game_state` 里调用；游戏模块提供 `FindDiffGame.resolve_timeout(state, now_ms)`。
+沿用仓库既有的 `pending_timeout` 模式（与 `six_nimmt` / `fake_artist` 一致）：
+状态里写入 `pending_timeout = {"at_ms": ...}`，游戏模块提供
+`FindDiffGame.resolve_timeout(state, now_ms)`，并在 `FindDiffGame.SERVER_HOOKS` 里声明
+`GameTimer("pending_timeout", pending_timeout_deadline, _resolve_timeout)`。
+`app.py` 的通用调度器 `_schedule_game_timers` 在每次广播状态时统一装载，
+不再为每个游戏单独维护 `Room.*_timeout_at_ms` 字段和 `_schedule_<game>_timeout` 函数。
 
 ### 素材路由
 
-`app.py` 新增 `/static/find_diff` → `.find_diff/` 的 `StaticFiles` 挂载。
+`FindDiffGame.SERVER_HOOKS.register_routes` 在游戏模块内注册
+`/static/find_diff` → `.find_diff/` 的 `StaticFiles` 挂载（早于共享 `/static` 挂载）。
 
 ## 5. 前端
 

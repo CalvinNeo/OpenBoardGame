@@ -13,6 +13,7 @@ from typing import Dict, List, Optional, Tuple
 from collections import Counter
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 CARD_DEFINITIONS = [
@@ -315,6 +316,15 @@ def _advance(state: Dict) -> None:
 
 class MoshimoYushaGame:
     game_id = "moshimo_yusha"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        restore_for_reconnect=True,
+        run_bots_on_reconnect=True,
+    )
     min_players = 1
     max_players = 7
 

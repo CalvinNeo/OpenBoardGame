@@ -10,6 +10,7 @@ from game.dune_imperium_data import (
     FACTION_NAMES, HAGAL_CARDS, INTRIGUES, LEADERS, MARKET, RESERVE, SPACES, STARTER,
     effect, gain, influence, pay,
 )
+from game.server_hooks import GameServerHooks
 
 
 def _shuffle(state: Dict, items: List) -> None:
@@ -969,6 +970,10 @@ def _finish(state: Dict) -> None:
 
 class DuneImperiumGame:
     game_id = "dune_imperium"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+    )
     min_players = 2
     max_players = 4
 

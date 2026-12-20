@@ -15,6 +15,7 @@ import math
 import os
 import random
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 _DATA_PATH = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
@@ -1002,6 +1003,7 @@ def _bot_pick_bonus(state: Dict, player_id: str) -> Dict:
 
 class AzulSummerPavilionGame:
     game_id = "azul_summer_pavilion"
+    SERVER_HOOKS = GameServerHooks(notify_confirmed_end=True)
     min_players = 2
     max_players = 4
 

@@ -2,6 +2,7 @@ import random
 from typing import Dict, List, Optional, Tuple
 
 from game.incan_gold_ai import choose_decision
+from game.server_hooks import GameServerHooks
 
 TREASURE_VALUES = [1, 2, 3, 4, 5, 5, 7, 7, 9, 11, 11, 13, 14, 15, 17]
 HAZARD_TYPES = ["snake", "spider", "fire", "rockfall", "mummy"]
@@ -281,6 +282,7 @@ def _player_view(state: Dict, player_id: str) -> Dict:
 
 class IncanGoldGame:
     game_id = "incan_gold"
+    SERVER_HOOKS = GameServerHooks(bot_action_visibility="type")
     min_players = 3
     max_players = 8
 

@@ -20,6 +20,7 @@ from game.memories import (
     render_table,
     section,
 )
+from game.server_hooks import GameServerHooks
 
 GAME_ID = "duanzhang_quyi"
 WORDS_PATH = Path(__file__).resolve().parent / "assets" / GAME_ID / "words.json"
@@ -509,6 +510,11 @@ def _final_rows(state: Dict) -> List[Dict]:
 
 class DuanzhangQuyiGame:
     game_id = GAME_ID
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility="type",
+        requires_confirmed_end_to_reopen=True,
+        notify_confirmed_end=True,
+    )
     min_players = 2
     max_players = 6
 

@@ -1,5 +1,6 @@
 import random
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 COLORS = ["red", "blue", "yellow", "green"]
 TRUMP_COLOR = "red"
@@ -267,6 +268,7 @@ def _finish_round(state: Dict) -> None:
 
 class CatInBoxGame:
     game_id = "cat_in_box"
+    SERVER_HOOKS = GameServerHooks(bot_action_visibility=frozenset({"discard"}))
     min_players = 2
     max_players = 5
 

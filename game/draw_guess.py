@@ -20,6 +20,7 @@ from game.memories import (
     render_table,
     section,
 )
+from game.server_hooks import GameServerHooks
 
 DEFAULT_LANGUAGE = "zh"
 GUESS_METHOD_NORMAL = "normal"
@@ -291,8 +292,23 @@ def _apply_round(state: Dict) -> None:
     state["phase"] = "round_over"
 
 
+def _sync_room_config(room_config: Dict, state_config: Dict) -> Dict:
+    updated = dict(room_config)
+    updated.update({
+        key: state_config[key]
+        for key in ("language", "guess_method", "show_answer_length")
+        if key in state_config
+    })
+    return updated
+
+
 class DrawGuessGame:
     game_id = "draw_guess"
+    SERVER_HOOKS = GameServerHooks(
+        sync_room_config_after_start=_sync_room_config,
+        requires_confirmed_end_to_reopen=True,
+        notify_confirmed_end=True,
+    )
     min_players = 3
     max_players = 8
 

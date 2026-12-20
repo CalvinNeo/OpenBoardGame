@@ -9,6 +9,7 @@ from typing import Dict, List, Optional, Tuple
 from functools import lru_cache
 
 from game.mind_the_lines_data import WORD_POOLS, generate_board, word_outline
+from game.server_hooks import GameServerHooks, GameTimer
 
 
 TOTAL_ROUNDS = 4
@@ -146,8 +147,37 @@ def _drawing_error(state: Dict, player_id: str, action: Dict) -> Optional[str]:
     return None
 
 
+def _drawing_deadline(state: Dict) -> Optional[Tuple[int, Optional[str]]]:
+    deadline = state.get("deadline_ms")
+    if state.get("phase") != "drawing" or not isinstance(deadline, int):
+        return None
+    return deadline, state.get("round_token")
+
+
+def _resolve_drawing_timeout(state: Dict, now_ms: int) -> Optional[List[Dict]]:
+    return resolve_timeout(state, now_ms)
+
+
+def _bot_drawing_still_valid(state: Dict, action: Dict) -> bool:
+    # Other artists save drafts continuously. Their updates do not
+    # invalidate this bot's independent drawing in the same round.
+    return (action.get("type") == "submit_drawing"
+            and state.get("phase") == "drawing"
+            and action.get("round_token") == state.get("round_token"))
+
+
 class MindTheLinesGame:
     game_id = "mind_the_lines"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="live",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Mind the Lines game is still active. Reconnect to the existing room.",
+        bot_action_still_valid=_bot_drawing_still_valid,
+        timers=(GameTimer("drawing_deadline", _drawing_deadline, _resolve_drawing_timeout),),
+    )
     min_players = 2
     max_players = 8
 

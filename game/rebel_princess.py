@@ -1,5 +1,6 @@
 import random
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 
 SUITS = ["queen", "fairy", "pet", "prince"]
@@ -660,6 +661,7 @@ def _use_alice(state: Dict, player_id: str) -> None:
 
 class RebelPrincessGame:
     game_id = "rebel_princess"
+    SERVER_HOOKS = GameServerHooks(bot_action_visibility="type")
     min_players = 3
     max_players = 6
 

@@ -10,6 +10,7 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 from game import guandan_ai as _guandan_ai
 from game.memories import build_html_document, esc, format_bool, format_timestamp, render_kv_table, render_table, section
+from game.server_hooks import GameServerHooks
 
 SUITS = ["spades", "hearts", "clubs", "diamonds"]
 SUIT_LABELS = {"spades": "S", "hearts": "H", "clubs": "C", "diamonds": "D"}
@@ -2113,8 +2114,56 @@ def _append_bot_explain_history(
     )
 
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+GUANDAN_CHECKPOINT_DIR = REPO_ROOT / "assets" / "guandan" / "checkpoints"
+GUANDAN_CHECKPOINT_SUFFIXES = {".pt", ".pth", ".ckpt", ".bin"}
+
+
+def _bot_status_extra(state: Dict) -> Dict:
+    config = state.get("config", {}) if isinstance(state, dict) else {}
+    try:
+        think_budget_ms = int(config.get("bot_think_time_ms", 6000))
+    except (TypeError, ValueError):
+        think_budget_ms = 6000
+    think_budget_ms = max(40, think_budget_ms)
+    try:
+        overrun_ratio = float(config.get("bot_think_overrun_ratio", 0.0))
+    except (TypeError, ValueError):
+        overrun_ratio = 0.0
+    overrun_ratio = max(0.0, min(1.0, overrun_ratio))
+    return {
+        "think_budget_ms": think_budget_ms,
+        "think_hard_budget_ms": round(think_budget_ms * (1.0 + overrun_ratio), 3),
+    }
+
+
+async def guandan_checkpoints() -> Dict:
+    directory = Path(GUANDAN_CHECKPOINT_DIR)
+    directory.mkdir(parents=True, exist_ok=True)
+    checkpoints = []
+    for path in sorted(directory.iterdir(), key=lambda item: item.name.lower()):
+        if not path.is_file() or path.name.startswith("."):
+            continue
+        if path.suffix.lower() not in GUANDAN_CHECKPOINT_SUFFIXES:
+            continue
+        try:
+            relative = path.relative_to(REPO_ROOT).as_posix()
+        except ValueError:
+            relative = path.name
+        checkpoints.append({"label": path.name, "path": relative})
+    return {"checkpoints": checkpoints}
+
+
+def _register_routes(app) -> None:
+    app.add_api_route("/api/guandan/checkpoints", guandan_checkpoints, methods=["GET"])
+
+
 class GuandanGame:
     game_id = "guandan"
+    SERVER_HOOKS = GameServerHooks(
+        bot_status_extra=_bot_status_extra,
+        register_routes=_register_routes,
+    )
     min_players = 4
     max_players = 4
 

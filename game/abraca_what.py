@@ -1,5 +1,6 @@
 import random
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 SPELL_NAMES = [
     "Ancient Dragon",
@@ -218,6 +219,7 @@ def _setup_round(state: Dict, start_player_id: Optional[str], increment_round: b
 
 class AbracaWhatGame:
     game_id = "abraca_what"
+    SERVER_HOOKS = GameServerHooks(play_again_on_start=True)
     min_players = 2
     max_players = 5
 

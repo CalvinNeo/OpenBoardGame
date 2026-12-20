@@ -1,0 +1,26 @@
+<template data-game-target="packStackConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Pack &amp; Stack</div>
+  <label class="ps-config-label" for="packStackQuickGame"><input id="packStackQuickGame" type="checkbox" /><span>Quick game: start with 40 points instead of 75</span></label>
+  <p class="hint">3-6 players. Rounds continue until somebody runs out of points.</p>
+</template>
+<template data-game-target="packStackHeaderActions" data-game-mode="contents">
+  <button id="packStackHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" data-ps-explain="hint">💡</button>
+  <button id="packStackHelpBtn" type="button">Help</button>
+  <button id="packStackExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="packStackPanel" data-game-mode="contents">
+  <div id="packStackLobby" class="ps-lobby">
+    <p class="ps-lobby-tag">PACK IT FULL</p>
+    <h3>Pack &amp; Stack</h3>
+    <p>3-6 players · roll for cargo, pick a truck, pack it tight</p>
+    <p>Ready up and use Start in Room Control.</p>
+  </div>
+  <div id="packStackTable" class="ps-table hidden">
+    <div id="packStackStatus" class="ps-status" data-ps-explain="status"></div>
+    <div id="packStackReview" class="ps-review hidden" data-ps-explain="review"></div>
+    <div id="packStackCargo" class="ps-cargo" data-ps-explain="cargo"></div>
+    <div id="packStackMain" class="ps-main" data-ps-explain="main"></div>
+    <div id="packStackPlayers" class="ps-players" data-ps-explain="players"></div>
+    <div id="packStackTooltip" class="ps-tip hidden" role="tooltip"></div>
+  </div>
+</template>

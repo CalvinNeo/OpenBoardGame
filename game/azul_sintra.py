@@ -10,6 +10,7 @@ import json
 import os
 import random
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 _DATA_PATH = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "assets", "azul_sintra", "strips.json"
@@ -662,6 +663,7 @@ def _bot_action_value(state: Dict, bot_id: str, action: Dict) -> Optional[float]
 
 class AzulSintraGame:
     game_id = "azul_sintra"
+    SERVER_HOOKS = GameServerHooks(notify_confirmed_end=True)
     min_players = 2
     max_players = 4
 

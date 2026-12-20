@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from game.memories import build_html_document, esc, format_bool, format_timestamp, render_table, section
+from game.server_hooks import GameServerHooks, GameTimer, pending_timeout_deadline
 
 DEFAULT_CONFIG: Dict = {"guess_time_limit_sec": 0}
 GUESS_TIME_LIMIT_OPTIONS = {0, 60, 120}
@@ -353,8 +354,19 @@ def _player_label(player_meta: Dict, player_id: str) -> str:
     return meta.get("name") or player_id or "-"
 
 
+def _guess_deadline(state: Dict):
+    return pending_timeout_deadline(state, pending_type="guess")
+
+
+def _resolve_guess_timeout(state: Dict, now_ms: int) -> Optional[List[Dict]]:
+    return WordDecodeGame.resolve_guess_timeout(state, now_ms)
+
+
 class WordDecodeGame:
     game_id = "word_decode"
+    SERVER_HOOKS = GameServerHooks(
+        timers=(GameTimer("guess_timeout", _guess_deadline, _resolve_guess_timeout),),
+    )
     min_players = 3
     max_players = 6
 

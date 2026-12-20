@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 SHEET: Dict[str, Any] = json.loads(
@@ -1128,8 +1129,26 @@ def _erase_for_player(state: Dict[str, Any], player_id: str, action: Dict[str, A
     return None
 
 
+def _sync_room_config(room_config: Dict, state_config: Dict) -> Dict:
+    return dict(state_config)
+
+
+def _prepare_reopen_config(config: Dict) -> Dict:
+    # Play Again must roll fresh signboards and dice instead of replaying the seed.
+    config.pop("seed", None)
+    return config
+
+
 class CatSundayGame:
     game_id = "cat_sunday"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        sync_room_config_after_start=_sync_room_config,
+        requires_confirmed_end_to_reopen=True,
+        prepare_reopen_config=_prepare_reopen_config,
+        notify_confirmed_end=True,
+    )
     min_players = 2
     max_players = 8
     supported_player_counts = tuple(range(2, 9))

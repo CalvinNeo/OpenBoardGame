@@ -9,6 +9,7 @@ from typing import Dict, List, Optional, Tuple
 from jsonschema import Draft7Validator
 
 from game.red_doors_data import ACTION_SCHEMA, CARD_DEFS, CONFIG_SCHEMA, ITEMS, KEYS, RULES_VERSION
+from game.server_hooks import GameServerHooks
 
 _ACTION_VALIDATOR = Draft7Validator(ACTION_SCHEMA)
 _CONFIG_VALIDATOR = Draft7Validator(CONFIG_SCHEMA)
@@ -236,8 +237,16 @@ def _target(state: Dict, target_id: str) -> None:
         state["phase"] = "private_result"
 
 
+def _public_bot_action(action: Dict) -> Dict:
+    return {"type": "resolve"}
+
+
 class RedDoorsGame:
     game_id = "red_doors"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility=_public_bot_action,
+    )
     min_players = 4
     max_players = 6
 

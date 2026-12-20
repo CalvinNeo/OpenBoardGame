@@ -11,6 +11,7 @@ from game.ponzi_scheme_data import (
     ACTION_SCHEMA, CONFIG_SCHEMA, INDUSTRIES, INDUSTRY_SUPPLY, LUXURIES,
     build_cards,
 )
+from game.server_hooks import GameServerHooks
 
 _ACTION_VALIDATOR = Draft7Validator(ACTION_SCHEMA)
 _CONFIG_VALIDATOR = Draft7Validator(CONFIG_SCHEMA)
@@ -216,6 +217,10 @@ def _respond(state: Dict, response: str) -> None:
 
 class PonziSchemeGame:
     game_id = "ponzi_scheme"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+    )
     min_players = 3
     max_players = 5
 

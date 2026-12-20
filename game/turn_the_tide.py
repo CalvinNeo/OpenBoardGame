@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 CATALOG = json.loads((Path(__file__).parent / "assets/turn_the_tide/cards.json").read_text(encoding="utf-8"))
@@ -219,6 +220,12 @@ def _choose_card(state: Dict, bot_id: str) -> int:
 
 class TurnTheTideGame:
     game_id = "turn_the_tide"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        requires_confirmed_end_to_reopen=True,
+        notify_confirmed_end=True,
+    )
     min_players = 3
     max_players = 5
     supported_player_counts = (3, 4, 5)

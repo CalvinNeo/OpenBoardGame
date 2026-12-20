@@ -11,6 +11,7 @@ from game.a_feast_for_odin_data import (
     HOUSE_SUPPLY, ISLAND_PAIRS, MOUNTAINS, OCCUPATIONS, SHIPS, SPECIALS, WEAPONS,
     effect, gain,
 )
+from game.server_hooks import GameServerHooks
 
 
 def _tuples(value):
@@ -973,6 +974,10 @@ def _apply(state: Dict, pid: str, move: Dict) -> None:
 
 class AFeastForOdinGame:
     game_id = "a_feast_for_odin"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+    )
     min_players = 1
     max_players = 4
 

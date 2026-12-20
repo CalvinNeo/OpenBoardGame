@@ -9,6 +9,7 @@ import secrets
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 PHASES = ("spy", "mystic", "trickster", "blind_assassin", "shinobi")
 TRICKSTERS = ("shapeshifter", "gravedigger", "troublemaker", "spirit_merchant", "thief", "judge")
@@ -354,6 +355,15 @@ def _validate_fields(state: Dict, actor: str, a: Dict) -> Optional[str]:
 
 class NightOfTheNinjaGame:
     game_id = "night_of_the_ninja"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Ninja game is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+    )
     min_players = 4
     max_players = 11
 

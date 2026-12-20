@@ -5,6 +5,7 @@ import random
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 PROPERTIES = tuple(range(1, 31))
@@ -146,6 +147,11 @@ def _continue_game(state: Dict) -> None:
 
 class ForSaleGame:
     game_id = "for_sale"
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility=frozenset({"sell"}),
+        active_game_guard="live",
+        blocks_room_load=True,
+    )
     min_players = 3
     max_players = 6
 

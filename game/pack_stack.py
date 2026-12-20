@@ -18,6 +18,8 @@ from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
 
+from game.server_hooks import GameServerHooks
+
 
 ASSETS = Path(__file__).resolve().parent / "assets" / "pack_stack"
 _PIECES = json.loads((ASSETS / "pieces.json").read_text(encoding="utf-8"))
@@ -58,8 +60,9 @@ CONFIG_SCHEMA = {
 ACTION_SCHEMA = {
     "type": "object",
     "properties": {
-        "type": {"enum": ["pick_truck", "place", "undo", "clear", "done_loading", "next_round", "confirm_end"]},
+        "type": {"enum": ["pick_truck", "place", "move", "remove", "undo", "clear", "done_loading", "next_round", "confirm_end"]},
         "step": {"type": "integer"},
+        "id": {"type": "integer", "minimum": 1},
         "source": {"enum": ["offer", "deck"]},
         "owner": {"type": "string"},
         "truck": {"type": "string"},
@@ -268,6 +271,56 @@ def _apply_pick(state: Dict, player_id: str, action: Dict, rng: random.Random) -
     return None
 
 
+def columns_supported(truck_id: str, placements: List[Dict]) -> bool:
+    """True when every column is filled from the floor up without gaps or overlaps."""
+    mask = TRUCKS[truck_id]["mask"]
+    levels: Dict[Tuple[int, int], List[int]] = {}
+    for piece in placements:
+        for row, col, level in piece_cells(piece):
+            levels.setdefault((row, col), []).append(level)
+    for row in range(ROWS):
+        for col in range(COLS):
+            if mask[row][col] != "#":
+                continue
+            found = sorted(levels.get((row, col), []))
+            if found != list(range(len(found))):
+                return False
+    return True
+
+
+def _apply_move(state: Dict, player_id: str, action: Dict) -> Optional[str]:
+    placements = state["placements"][player_id]
+    truck_id = state["trucks"].get(player_id)
+    index = next((i for i, piece in enumerate(placements) if piece["id"] == action.get("id")), None)
+    if index is None or not truck_id:
+        return "That bar is no longer on the truck"
+    piece = placements[index]
+    row, col, axis = action.get("row"), action.get("col"), action.get("axis")
+    if axis not in _AXES or not isinstance(row, int) or not isinstance(col, int):
+        return "Invalid placement"
+    others = placements[:index] + placements[index + 1:]
+    if not columns_supported(truck_id, others):
+        return "Another bar is resting on that one"
+    level = find_level(truck_id, others, piece["size"], row, col, axis)
+    if level is None:
+        return "That bar does not fit there"
+    placements[index] = {"id": piece["id"], "size": piece["size"], "row": row, "col": col, "axis": axis, "level": level}
+    return None
+
+
+def _apply_remove(state: Dict, player_id: str, action: Dict) -> Optional[str]:
+    placements = state["placements"][player_id]
+    truck_id = state["trucks"].get(player_id)
+    index = next((i for i, piece in enumerate(placements) if piece["id"] == action.get("id")), None)
+    if index is None or not truck_id:
+        return "That bar is no longer on the truck"
+    others = placements[:index] + placements[index + 1:]
+    if not columns_supported(truck_id, others):
+        return "Another bar is resting on that one"
+    placements.pop(index)
+    return None
+
+
 def _apply_place(state: Dict, player_id: str, action: Dict) -> Optional[str]:
     truck_id = state["trucks"].get(player_id)
     if not truck_id:
@@ -434,8 +487,21 @@ def _next_placement(state: Dict, bot_id: str) -> Optional[Dict]:
 # ---------------------------------------------------------------- game module
 
 
+def _prepare_reopen_config(config: Dict) -> Dict:
+    # Play Again must deal fresh trucks and cargo instead of replaying the seed.
+    config.pop("seed", None)
+    return config
+
+
 class PackStackGame:
     game_id = "pack_stack"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        requires_confirmed_end_to_reopen=True,
+        prepare_reopen_config=_prepare_reopen_config,
+        notify_confirmed_end=True,
+    )
     min_players = 3
     max_players = 6
     supported_player_counts = (3, 4, 5, 6)
@@ -497,7 +563,7 @@ class PackStackGame:
                 return []
             actions = ["place"]
             if state["placements"][player_id]:
-                actions.extend(["undo", "clear"])
+                actions.extend(["move", "remove", "undo", "clear"])
             actions.append("done_loading")
             return actions
         if phase in ("round_end", "final_review"):
@@ -518,6 +584,10 @@ class PackStackGame:
             error = _apply_pick(state, player_id, action, rng or _round_rng(state, "pick"))
         elif kind == "place":
             error = _apply_place(state, player_id, action)
+        elif kind == "move":
+            error = _apply_move(state, player_id, action)
+        elif kind == "remove":
+            error = _apply_remove(state, player_id, action)
         elif kind == "undo":
             state["placements"][player_id].pop()
         elif kind == "clear":
@@ -618,6 +688,6 @@ class PackStackGame:
 __all__ = [
     "ACTION_SCHEMA", "COLS", "CONFIG_SCHEMA", "DICE_FACES", "PIECE_COLORS", "PIECE_SUPPLY",
     "ROUND_BONUS", "ROWS", "SIZES", "STARTING_POINTS", "TRUCKS", "TRUCK_IDS", "PackStackGame",
-    "column_heights", "find_level", "legal_placements", "pack_truck", "pick_options",
+    "column_heights", "columns_supported", "find_level", "legal_placements", "pack_truck", "pick_options",
     "piece_cells", "remaining_counts", "score_load", "truck_view",
 ]

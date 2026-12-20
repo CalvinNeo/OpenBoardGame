@@ -11,6 +11,7 @@ from game.cryptid_data import (
     ACTION_SCHEMA, CONFIG_SCHEMA, TILES, TERRAIN_CODES, TERRAINS, ANIMALS,
     STRUCTURES, COLORS, clue_catalog,
 )
+from game.server_hooks import GameServerHooks
 
 
 _ACTION_VALIDATOR = Draft7Validator(ACTION_SCHEMA)
@@ -208,6 +209,10 @@ def _hint_for(clues: List[Dict]) -> Optional[str]:
 
 class CryptidGame:
     game_id = "cryptid"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+    )
     min_players = 3
     max_players = 5
 

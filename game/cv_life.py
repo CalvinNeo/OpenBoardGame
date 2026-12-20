@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator, validators
+from game.server_hooks import GameServerHooks
 
 
 CATALOG = json.loads((Path(__file__).parent / "assets/cv_life/cards.json").read_text(encoding="utf-8"))
@@ -675,6 +676,7 @@ def _ability_info(state: Dict, player: Dict, turn: Dict) -> List[Dict]:
 
 class CvLifeGame:
     game_id = "cv_life"
+    SERVER_HOOKS = GameServerHooks(bot_action_visibility="type")
     min_players = 2
     max_players = 4
 

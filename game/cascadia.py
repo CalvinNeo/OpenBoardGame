@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 CATALOG = json.loads((Path(__file__).parent / "assets/cascadia/catalog.json").read_text(encoding="utf-8"))
@@ -1019,6 +1020,11 @@ def _bot_place(state: Dict, player_id: str) -> Optional[Dict]:
 
 class CascadiaGame:
     game_id = "cascadia"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        requires_confirmed_end_to_reopen=True,
+        notify_confirmed_end=True,
+    )
     min_players = 1
     max_players = 4
     supported_player_counts = [1, 2, 3, 4]

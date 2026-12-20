@@ -9,6 +9,7 @@ from game.grand_austria_hotel_data import (
     COLORS, EMPERORS, EMPEROR_POINTS, FOOD, GROUP_REWARDS, GUESTS, MARKET_COST,
     OBJECTIVES, ROOMS, ROOM_GROUPS, STAFF, STAFF_EFFECTS, effect, food, hire, prepare,
 )
+from game.server_hooks import GameServerHooks
 
 
 def _log(state: Dict, text: str) -> None:
@@ -694,6 +695,10 @@ def _apply(state: Dict, pid: str, move: Dict) -> None:
 
 class GrandAustriaHotelGame:
     game_id = "grand_austria_hotel"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+    )
     min_players = 2
     max_players = 4
 

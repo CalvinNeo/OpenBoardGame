@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 CONFIG_SCHEMA = {"type": "object", "properties": {}, "additionalProperties": False}
@@ -82,8 +83,32 @@ def _finish(state: Dict, winner: str, reason: str) -> None:
     state["winner"] = [player_id for player_id, member in state["players"].items() if member["team"] == winner]
 
 
+def _register_routes(app) -> None:
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount(
+        "/static/codenames/pictures",
+        StaticFiles(
+            directory=str(Path(__file__).parent / "assets" / "codenames" / "pictures"),
+            check_dir=False,
+        ),
+        name="codenames_pictures",
+    )
+
+
 class CodenamesGame:
     game_id = "codenames"
+    SERVER_HOOKS = GameServerHooks(
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Codenames game is still active. Reconnect to the existing room.",
+        deserialize_on_load=True,
+        restore_for_reconnect=True,
+        run_bots_on_reconnect=True,
+        notify_confirmed_end=True,
+        register_routes=_register_routes,
+    )
     min_players = 4
     max_players = 8
 

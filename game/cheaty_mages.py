@@ -8,6 +8,7 @@ from typing import Dict, List, Optional, Tuple
 from jsonschema import Draft7Validator
 
 from game.cheaty_mages_data import FIGHTERS, JUDGES, SPELLS
+from game.server_hooks import GameServerHooks
 
 
 CONFIG_SCHEMA = {"type": "object", "properties": {}, "additionalProperties": False}
@@ -436,6 +437,11 @@ def _entry_view(entry: Dict, pid: str, known: List[str], reveal: bool) -> Dict:
 
 class CheatyMagesGame:
     game_id = "cheaty_mages"
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility="type",
+        active_game_guard="live",
+        blocks_room_load=True,
+    )
     min_players = 3
     max_players = 6
 

@@ -5,6 +5,7 @@ import math
 import random
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 
 CATALOG = json.loads((Path(__file__).parent / "assets" / "town77" / "catalog.json").read_text(encoding="utf-8"))
@@ -159,6 +160,17 @@ def choose_move(view: Dict) -> Optional[Dict]:
 
 class Town77Game:
     game_id = "town77"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Town 77 game is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+        run_bots_on_reconnect=True,
+        notify_confirmed_end=True,
+    )
     min_players = 1
     max_players = 5
 

@@ -6,6 +6,7 @@ import random
 from typing import Dict, List, Optional, Tuple
 
 from .dice_throne_data import CARDS, DECKS, HEROES, RULES, RULES_NOTE, STATUSES
+from game.server_hooks import GameServerHooks
 
 _ACTIONS = ["choose_hero", "roll", "toggle_keep", "confirm_roll", "use_ability",
             "play_card", "buy_upgrade", "sell_card", "defend", "pass", "end_phase", "next_round"]
@@ -701,6 +702,16 @@ def _play_card(state: Dict, pid: str, action: Dict) -> None:
 
 class DiceThroneGame:
     game_id = "dice_throne"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Dice Throne game is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+        run_bots_on_reconnect=True,
+    )
     min_players = 2
     max_players = 2
 

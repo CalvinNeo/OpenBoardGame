@@ -11,6 +11,7 @@ import random
 from typing import Dict, List, Optional, Tuple
 
 from .spirit_island_data import BOARDS, FEAR_CARDS, POWERS, SPIRITS
+from game.server_hooks import GameServerHooks
 
 ACTION_SCHEMA = {"type": "object", "required": ["type"], "properties": {
     "type": {"type": "string", "enum": ["choose_spirit", "growth", "play_card", "unplay_card", "reclaim_one", "ready", "use_power", "use_innate", "repeat_power", "pass", "choose", "next_round"]},
@@ -1209,6 +1210,10 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
 
 class SpiritIslandGame:
     game_id = "spirit_island"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+    )
     min_players = 1
     max_players = 4
 

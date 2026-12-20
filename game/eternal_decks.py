@@ -12,6 +12,7 @@ from game.eternal_decks_data import (
     ACTION_SCHEMA, COLORS, CONFIG_SCHEMA, ETERNALS, FIELDS, RECIPES, REASONS,
     STARS, deck_manifest,
 )
+from game.server_hooks import GameServerHooks
 
 _ACTION_VALIDATOR = Draft7Validator(ACTION_SCHEMA)
 _CONFIG_VALIDATOR = Draft7Validator(CONFIG_SCHEMA)
@@ -307,6 +308,10 @@ def _use_ability(state: Dict, pid: str, card: Dict, options: Dict) -> bool:
 
 class EternalDecksGame:
     game_id = "eternal_decks"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+    )
     min_players = 2
     max_players = 4
     supported_player_counts = (2, 4)

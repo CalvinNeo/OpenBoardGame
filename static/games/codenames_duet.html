@@ -1,0 +1,96 @@
+<template data-game-target="codenamesDuetHeaderActions" data-game-mode="contents">
+  <button id="codenamesDuetHintBtn" type="button" title="Hint" aria-label="Hint" aria-haspopup="dialog" aria-expanded="false">💡</button>
+  <button id="codenamesDuetHelpBtn" type="button">Help</button>
+  <button id="codenamesDuetExplainBtn" type="button" title="Explain" aria-label="Explain" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="codenamesDuetPanel" data-game-mode="contents">
+  <div id="codenamesDuetWaiting" class="cnd-waiting">
+    <span class="cnd-eyebrow">COOPERATIVE / TWO-SIDED KEY</span>
+    <h3>Two operatives, one key card, fifteen agents.</h3>
+    <p>Waiting to start · 2–4 players</p>
+  </div>
+  <div id="codenamesDuetContent" hidden>
+    <div class="cnd-masthead">
+      <div>
+        <span id="codenamesDuetEyebrow" class="cnd-eyebrow">DUET MISSION</span>
+        <h3 id="codenamesDuetHeadline">Choose your side of the key.</h3>
+      </div>
+      <span id="codenamesDuetTurn" class="cnd-turn"></span>
+    </div>
+    <div id="codenamesDuetSetup" hidden>
+      <div class="cnd-section-heading"><h4>Side assignment</h4><span>Each side shares one half of the key card</span></div>
+      <div id="codenamesDuetSideChoices" class="cnd-side-choices" data-cnd-explain="sides"></div>
+      <div class="cnd-setup-controls">
+        <label for="codenamesDuetEdition">Deck
+          <select id="codenamesDuetEdition" data-cnd-explain="edition"><option value="words">Words · 25 cards</option><option value="pictures">Pictures · 25 cards</option></select>
+        </label>
+        <label for="codenamesDuetLanguage"><span id="codenamesDuetLanguageLabel">Word deck</span>
+          <select id="codenamesDuetLanguage" data-cnd-explain="language"><option value="zh">中文</option><option value="en">English</option></select>
+        </label>
+        <label for="codenamesDuetTokens">Time bank
+          <select id="codenamesDuetTokens" data-cnd-explain="tokens"><option value="9">9 · Standard</option><option value="10">10 · Relaxed</option><option value="11">11 · Easy</option></select>
+        </label>
+        <label for="codenamesDuetFirstSide">First clue
+          <select id="codenamesDuetFirstSide" data-cnd-explain="firstSide"><option value="random">Random</option><option value="dawn">Dawn</option><option value="dusk">Dusk</option></select>
+        </label>
+        <button id="codenamesDuetBegin" type="button" class="cnd-primary" data-cnd-explain="begin">Begin mission</button>
+      </div>
+      <p id="codenamesDuetSetupStatus" class="cnd-muted" aria-live="polite"></p>
+    </div>
+    <div id="codenamesDuetMission" hidden>
+      <div id="codenamesDuetStatus" class="cnd-status"></div>
+      <div class="cnd-briefing">
+        <div class="cnd-section-heading"><h4 id="codenamesDuetRole"></h4><span id="codenamesDuetPhase" aria-live="polite"></span></div>
+        <div id="codenamesDuetClueDisplay" class="cnd-clue-display" data-cnd-explain="clue"></div>
+        <form id="codenamesDuetClueForm" class="cnd-clue-form" autocomplete="off" hidden>
+          <label for="codenamesDuetClueWord">One-word clue
+            <input id="codenamesDuetClueWord" maxlength="32" placeholder="Make the connection…" required data-cnd-explain="clue" />
+          </label>
+          <label for="codenamesDuetClueNumber">Agents
+            <select id="codenamesDuetClueNumber" data-cnd-explain="number"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option value="0">0</option></select>
+          </label>
+          <button type="submit" id="codenamesDuetSendClue" class="cnd-primary" data-cnd-explain="clue">Send clue</button>
+          <button type="button" id="codenamesDuetPass" data-cnd-explain="pass">Pass</button>
+        </form>
+      </div>
+      <div id="codenamesDuetSudden" class="cnd-sudden" hidden data-cnd-explain="sudden">
+        <strong>Sudden death</strong>
+        <span>No more clues. Either side may guess from earlier clues, and any wrong guess ends the mission.</span>
+      </div>
+      <div class="cnd-section-heading cnd-board-caption">
+        <h4 id="codenamesDuetBoardTitle">Word grid</h4>
+        <span id="codenamesDuetKeyLabel" data-cnd-explain="key" tabindex="0"></span>
+      </div>
+      <p id="codenamesDuetLegend" class="cnd-legend" data-cnd-explain="key" tabindex="0"></p>
+      <div id="codenamesDuetBoard" class="cnd-board" aria-label="Codenames Duet word grid" data-cnd-explain="card"></div>
+      <div id="codenamesDuetSelection" class="cnd-selection" hidden>
+        <strong id="codenamesDuetSelectedWord"></strong>
+        <button id="codenamesDuetConfirmGuess" type="button" class="cnd-primary" data-cnd-explain="guess">Confirm guess</button>
+        <button id="codenamesDuetCancelGuess" type="button">Cancel</button>
+      </div>
+      <div class="cnd-turn-controls">
+        <button id="codenamesDuetEndTurn" type="button" data-cnd-explain="end">End turn · take ⏳</button>
+        <button id="codenamesDuetNext" type="button" class="cnd-primary" data-cnd-explain="next" hidden>Next Round</button>
+        <span id="codenamesDuetStatusLine" class="cnd-muted" aria-live="polite"></span>
+      </div>
+      <section id="codenamesDuetResult" class="cnd-result" hidden data-cnd-explain="result">
+        <h4 id="codenamesDuetResultTitle"></h4>
+        <p id="codenamesDuetResultReason"></p>
+        <div id="codenamesDuetResultStats"></div>
+        <div id="codenamesDuetResultPlayers"></div>
+      </section>
+    </div>
+    <details id="codenamesDuetRoster" class="cnd-details" open><summary>Sides</summary><div id="codenamesDuetSides" class="cnd-sides"></div></details>
+    <details id="codenamesDuetHistory" class="cnd-details"><summary data-cnd-explain="history">Mission log</summary><ol id="codenamesDuetHistoryRows" class="cnd-history"></ol></details>
+    <p id="codenamesDuetError" class="cnd-error" role="alert" hidden></p>
+  </div>
+  <div id="codenamesDuetTooltip" class="cnd-tooltip" role="tooltip" hidden></div>
+  <dialog id="codenamesDuetPictureDialog" class="cnd-picture-dialog" aria-labelledby="codenamesDuetPictureTitle" data-cnd-explain="picture">
+    <div class="cnd-picture-heading"><h3 id="codenamesDuetPictureTitle">Image</h3><button id="codenamesDuetPictureClose" type="button">Back to board</button></div>
+    <img id="codenamesDuetPictureLarge" class="cnd-picture-large" alt="" />
+    <div id="codenamesDuetPictureFailure" class="cnd-picture-failure" role="alert" hidden><p>This image could not be loaded.</p><button id="codenamesDuetPictureRetry" type="button" data-cnd-explain="card">Retry image</button></div>
+    <p id="codenamesDuetPictureIdentity" class="cnd-muted"></p>
+    <div class="cnd-picture-navigation"><button id="codenamesDuetPicturePrevious" type="button" aria-label="Previous picture">← Previous</button><button id="codenamesDuetPictureNext" type="button" aria-label="Next picture">Next →</button></div>
+    <button id="codenamesDuetPictureGuess" class="cnd-primary" type="button" data-cnd-explain="guess">Confirm guess</button>
+  </dialog>
+</template>

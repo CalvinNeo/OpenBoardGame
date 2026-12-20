@@ -1,6 +1,7 @@
 import random
 import time
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks, GameTimer
 
 DEFAULT_CONFIG: Dict = {"flip_reveal_delay_ms": 1000, "flip_wait_ms": 3000, "deck_mode": "base"}
 BOT_RING_REACTION_MIN_MS = 600
@@ -335,8 +336,56 @@ def _card_view(card: Optional[Dict]) -> Optional[Dict]:
     return view
 
 
+def _flip_reveal_deadline(state: Dict) -> Optional[Tuple[int, None]]:
+    pending = state.get("pending_flip")
+    if not isinstance(pending, dict):
+        return None
+    try:
+        return int(pending.get("reveal_at_ms")), None
+    except (TypeError, ValueError):
+        return None
+
+
+def _resolve_flip_reveal(state: Dict, now_ms: int) -> Optional[List[Dict]]:
+    if HalliGalliGame.resolve_pending_flip(state, now_ms):
+        return []
+    return None
+
+
+def _flip_wait_deadline(state: Dict) -> Optional[Tuple[int, None]]:
+    try:
+        ready_at_ms = int(state.get("flip_ready_at_ms"))
+    except (TypeError, ValueError):
+        return None
+    if ready_at_ms <= 0:
+        return None
+    return ready_at_ms, None
+
+
+def _notify_flip_wait(state: Dict, now_ms: int) -> Optional[List[Dict]]:
+    return []
+
+
 class HalliGalliGame:
     game_id = "halli_galli"
+    SERVER_HOOKS = GameServerHooks(
+        timers=(
+            GameTimer(
+                "flip_reveal",
+                _flip_reveal_deadline,
+                _resolve_flip_reveal,
+                emit_when_no_events=True,
+            ),
+            GameTimer(
+                "flip_wait",
+                _flip_wait_deadline,
+                _notify_flip_wait,
+                emit_when_no_events=True,
+                bump_state_version=False,
+                schedule_when_past=False,
+            ),
+        ),
+    )
     min_players = 2
     max_players = 6
 

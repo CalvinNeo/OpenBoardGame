@@ -22,6 +22,7 @@ import random
 import secrets
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 
 CATALOG_PATH = Path(__file__).parent / "assets" / "muffin_time" / "cards.json"
@@ -1478,6 +1479,11 @@ def _do_ready(state: Dict, pid: str, kind: str, action: Dict) -> Optional[str]:
 
 class MuffinTimeGame:
     game_id = "muffin_time"
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility="type",
+        requires_confirmed_end_to_reopen=True,
+        notify_confirmed_end=True,
+    )
     min_players = MIN_PLAYERS
     max_players = MAX_PLAYERS
 

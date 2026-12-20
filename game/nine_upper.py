@@ -6,6 +6,7 @@ import secrets
 import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 
 DEFAULT_CONFIG = {"rounds_per_thinker": 1}
@@ -340,6 +341,7 @@ def _bot_statement(state: Dict, bot_id: str) -> str:
 
 class NineUpperGame:
     game_id = "nine_upper"
+    SERVER_HOOKS = GameServerHooks(bot_action_visibility="type")
     min_players = 3
     max_players = 9
 

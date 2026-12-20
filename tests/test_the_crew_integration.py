@@ -140,7 +140,7 @@ class TheCrewIntegrationTests(unittest.IsolatedAsyncioTestCase):
             room.game_state["journal"] = [{"mission": 1, "success": False}]
             room.game_state["attempt"] = 3
             version = room.state_version
-            await app.on_the_crew_restart("s0", {
+            await app._handle_game_socket_event("the_crew:restart", "s0", {
                 "room_id": room.room_id, "game_token": old["game_token"],
                 "config": {"mission": 5, "edition": 3 - edition},
             })
@@ -173,7 +173,7 @@ class TheCrewIntegrationTests(unittest.IsolatedAsyncioTestCase):
             ("s0", None),
         ]
         for sid, data in rejected:
-            await app.on_the_crew_restart(sid, data)
+            await app._handle_game_socket_event("the_crew:restart", sid, data)
             self.assertEqual(app.sio.emits[-1]["event"], "system:error")
             self.assertEqual(room.game_state, before)
             self.assertEqual(room.game_config, config)
@@ -181,9 +181,9 @@ class TheCrewIntegrationTests(unittest.IsolatedAsyncioTestCase):
         for sid in ("s0", "s1"):
             await app.on_room_reopen(sid, {"room_id": room.room_id})
             self.assertEqual(room.game_state, before)
-        await app.on_the_crew_restart("s0", payload)
+        await app._handle_game_socket_event("the_crew:restart", "s0", payload)
         fresh = copy.deepcopy(room.game_state)
-        await app.on_the_crew_restart("s0", payload)
+        await app._handle_game_socket_event("the_crew:restart", "s0", payload)
         self.assertEqual(room.game_state, fresh)
         self.assertEqual(room.state_version, version + 1)
 
@@ -193,7 +193,7 @@ class TheCrewIntegrationTests(unittest.IsolatedAsyncioTestCase):
         room.game_state.update(game_over=True, phase="game_over")
         await app.on_room_start("s0", {"config": {"mission": 3}})
         self.assertEqual(room.status, "game_over")
-        await app.on_the_crew_restart("s0", {
+        await app._handle_game_socket_event("the_crew:restart", "s0", {
             "room_id": room.room_id, "game_token": room.game_state["game_token"],
             "config": {"mode": "custom", "mission": 1, "difficulty": 10, "communication": "none"},
         })
@@ -211,7 +211,7 @@ class TheCrewIntegrationTests(unittest.IsolatedAsyncioTestCase):
         room.state_version = 50
         room.auto_save = True
         app._save_room_state(room)
-        await app.on_the_crew_restart("s0", {
+        await app._handle_game_socket_event("the_crew:restart", "s0", {
             "room_id": room.room_id, "game_token": room.game_state["game_token"], "config": {"mission": 7},
         })
         self.assertEqual(room.state_version, 51)
@@ -237,7 +237,7 @@ class TheCrewIntegrationTests(unittest.IsolatedAsyncioTestCase):
         })
         await app._leave_session("s0-reconnected")
         self.assertEqual(room.host_player_id, room.players[1].player_id)
-        await app.on_the_crew_restart("s1", {
+        await app._handle_game_socket_event("the_crew:restart", "s1", {
             "room_id": room.room_id, "game_token": room.game_state["game_token"], "config": {"mission": 2},
         })
         self.assertEqual(room.game_state["mission"], 2)

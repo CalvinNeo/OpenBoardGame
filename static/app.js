@@ -365,6 +365,10 @@ function renderGameState(data) {
     if (typeof window.renderEvergreenGameState === "function") window.renderEvergreenGameState(data);
     return;
   }
+  if (gameType === "pack_stack") {
+    if (typeof window.renderPackStackGameState === "function") window.renderPackStackGameState(data);
+    return;
+  }
   if (gameType === "turn_the_tide") {
     if (typeof window.renderTurnTheTideGameState === "function") window.renderTurnTheTideGameState(data);
     return;
@@ -407,6 +411,10 @@ function renderGameState(data) {
   }
   if (gameType === "codenames") {
     if (typeof renderCodenamesGameState === "function") renderCodenamesGameState(data);
+    return;
+  }
+  if (gameType === "codenames_duet") {
+    if (typeof window.renderCodenamesDuetGameState === "function") window.renderCodenamesDuetGameState(data);
     return;
   }
   if (gameType === "word_sync") {

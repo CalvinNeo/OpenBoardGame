@@ -1,5 +1,6 @@
 import random
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 DEFAULT_CONFIG = {
     "target_wins": 2,
@@ -171,6 +172,7 @@ def _start_next_round(state: Dict, start_player: Optional[str]) -> None:
 
 class SkullGame:
     game_id = "skull"
+    SERVER_HOOKS = GameServerHooks(bot_action_visibility="type")
     min_players = 3
     max_players = 6
 

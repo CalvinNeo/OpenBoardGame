@@ -17,6 +17,7 @@ import random
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 ASSET_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "entropy_cats", "cards.json")
@@ -1435,6 +1436,10 @@ def _validate_saved_state(state: Dict) -> None:
 
 class EntropyCatsGame:
     game_id = "entropy_cats"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+    )
     min_players = 2
     max_players = 4
 

@@ -3,6 +3,7 @@ import json
 import random
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 
 BOARD_SIZE = 9
@@ -582,8 +583,19 @@ def _bot_action_value(state: Dict, player_id: str, action: Dict) -> Optional[flo
     return _bot_state_value(simulated, player_id)
 
 
+def _register_routes(app) -> None:
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount(
+        "/static/patchwork",
+        StaticFiles(directory=str(ASSET_PATH.parent)),
+        name="patchwork_assets",
+    )
+
+
 class PatchworkGame:
     game_id = "patchwork"
+    SERVER_HOOKS = GameServerHooks(register_routes=_register_routes)
     min_players = 2
     max_players = 2
 

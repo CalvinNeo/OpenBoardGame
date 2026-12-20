@@ -13,6 +13,7 @@ import json
 import random
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 GAME_ID = "gambler_gamble"
 MIN_PLAYERS = 3
@@ -331,6 +332,7 @@ def _public_history(state: Dict, viewer_id: str) -> List[Dict]:
 
 class GamblerGambleGame:
     game_id = GAME_ID
+    SERVER_HOOKS = GameServerHooks(bot_action_visibility="type")
     min_players = MIN_PLAYERS
     max_players = MAX_PLAYERS
 

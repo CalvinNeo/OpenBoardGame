@@ -18,6 +18,7 @@ from game.memories import (
     render_table,
     section,
 )
+from game.server_hooks import GameServerHooks
 
 SIDES = ["N", "E", "S", "W"]
 SIDE_DELTAS = {
@@ -1534,8 +1535,24 @@ def get_carcassonne_template_payload() -> Dict:
     return TEMPLATE_PUBLIC_CACHE
 
 
+async def carcassonne_templates() -> Dict:
+    return get_carcassonne_template_payload()
+
+
+def _register_routes(app) -> None:
+    from fastapi.staticfiles import StaticFiles
+
+    app.add_api_route("/api/carcassonne/templates", carcassonne_templates, methods=["GET"])
+    app.mount(
+        "/static/carcassonne",
+        StaticFiles(directory=str(_root_dir() / "assets" / "task36_tiles_svg")),
+        name="carcassonne_tiles",
+    )
+
+
 class CarcassonneGame:
     game_id = "carcassonne"
+    SERVER_HOOKS = GameServerHooks(register_routes=_register_routes)
     min_players = 2
     max_players = 5
 

@@ -7,6 +7,7 @@ import random
 import secrets
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from game.server_hooks import GameServerHooks
 
 
 CATALOG_PATH = Path(__file__).resolve().parent / "assets" / "kronologic_cases.json"
@@ -784,6 +785,7 @@ def _bot_query(state: Dict, bot_id: str) -> Optional[Dict]:
 
 class KronologicGame:
     game_id = "kronologic"
+    SERVER_HOOKS = GameServerHooks(bot_action_visibility="type")
     min_players = 1
     max_players = 4
 

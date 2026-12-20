@@ -5,6 +5,7 @@ import random
 import secrets
 from collections import Counter
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 
 CARD_TYPES = {
@@ -196,6 +197,15 @@ def _validate_play(state: Dict, player_id: str, action: Dict) -> Optional[str]:
 
 class ExplodingKittensGame:
     game_id = "exploding_kittens"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Exploding Kittens game is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+    )
     min_players = 2
     max_players = 5
 

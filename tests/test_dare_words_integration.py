@@ -50,7 +50,7 @@ class DareWordsRoomTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(row["name"], "Dare to Make Words")
         self.assertEqual(row["player_counts"], list(range(2, 9)))
         self.assertEqual((row["min_players"], row["max_players"]), (2, 8))
-        self.assertEqual({tag["id"] for tag in row["tags"]}, {"filler", "creative"})
+        self.assertEqual({tag["id"] for tag in row["tags"]}, {"filler", "creative", "language"})
 
     async def test_start_applies_deck_config(self):
         room = await self.make_room(config={"deck_size": "short"})

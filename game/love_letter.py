@@ -6,6 +6,7 @@ from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 CARDS = {
@@ -222,6 +223,10 @@ def _resolve_card(state: Dict, actor: str, card: int, target: Optional[str], gue
 
 class LoveLetterGame:
     game_id = "love_letter"
+    SERVER_HOOKS = GameServerHooks(
+        active_game_guard="live",
+        blocks_room_load=True,
+    )
     min_players = 2
     max_players = 4
 

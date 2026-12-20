@@ -31,6 +31,7 @@ from game.catan_starfarers_i18n import (
     SHIP_ZH,
     UPGRADE_ZH,
 )
+from game.server_hooks import GameServerHooks
 
 
 SCHEMA_VERSION = 2
@@ -1800,8 +1801,19 @@ def _shortest_step(state: Dict, start: str, goals: Set[str], first_steps: List[s
     return target
 
 
+def _finalize_start_config(config: Dict, room_config: Dict) -> Dict:
+    for key in ("setup_mode", "language"):
+        if key in room_config:
+            config[key] = room_config[key]
+    return config
+
+
 class CatanStarfarersGame:
     game_id = "catan_starfarers"
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility=frozenset({"discard_resources", "choose_encounter"}),
+        finalize_start_config=_finalize_start_config,
+    )
     min_players = 3
     max_players = 4
 

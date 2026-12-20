@@ -43,6 +43,7 @@ GAME_URLS = {
     "cascadia": "https://boardgamegeek.com/boardgame/295947/cascadia",
     "town77": "https://boardgamegeek.com/boardgame/402310/town-77",
     "codenames": "https://boardgamegeek.com/boardgame/178900/codenames",
+    "codenames_duet": "https://boardgamegeek.com/boardgame/224037/codenames-duet",
     "bag_of_chips": "https://boardgamegeek.com/boardgame/344114/bag-of-chips",
     "modern_art": "https://boardgamegeek.com/boardgame/118/modern-art",
     "cockroach_poker": "https://boardgamegeek.com/boardgame/11971/cockroach-poker",
@@ -130,6 +131,7 @@ GAME_URLS = {
     "power_grid": "https://boardgamegeek.com/boardgame/2651/power-grid",
     "pandemic": "https://boardgamegeek.com/boardgame/30549/pandemic",
     "turn_the_tide": "https://boardgamegeek.com/boardgame/1403/turn-the-tide",
+    "pack_stack": "https://boardgamegeek.com/boardgame/37120/pack-stack",
     "onitama": "https://boardgamegeek.com/boardgame/160477/onitama",
     # dnd_starter_set: BGG boardgame/439848 (Heroes of the Borderlands, 2025) exists but
     # has no weight votes as of 2026-12-16, so the scraper still returns None for it.

@@ -14,6 +14,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 from jsonschema import Draft7Validator
 
 from game import isle_of_cats_data as data
+from game.server_hooks import GameServerHooks
 
 CONFIG_SCHEMA = {"type": "object", "properties": {}, "additionalProperties": False}
 
@@ -1540,6 +1541,10 @@ BOARD_VIEW = {
 
 class IsleOfCatsGame:
     game_id = "isle_of_cats"
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility="type",
+        notify_confirmed_end=True,
+    )
     min_players = 2
     max_players = 4
 

@@ -9,6 +9,7 @@
 - `app.py` is the FastAPI + Socket.IO entry point, including room/session handlers, game actions, bot coordination, and persistence.
 - `game/` contains game rules, game-specific AI/data modules, and assets. `game/registry.py` defines `GameDefinition`; `game/definitions.py` registers games; `game/__init__.py` exposes games and loads registrations.
 - `game/ai_metadata.py` maintains the strategic-AI catalog; `game/dev_order.json` stores generated development-order metadata.
+- `game/server_hooks.py` defines `GameServerHooks`, `GameTimer`, and `ServerContext`. Each game declares its server-side behaviour (privacy, save/load guards, reconnect restore, timers, routes, socket events) on its class as `SERVER_HOOKS`, so `app.py` never branches on game ids.
 - `static/index.html`, `static/app.js`, `static/room.js`, and `static/style.css` provide the shared browser shell and Room Control. Game-specific JS, HTML templates, and CSS live under `static/games/`.
 - `static/game_assets.js` registers versioned, lazy-loaded game resources in `GAME_ASSETS`; `static/assets/`, `assets/`, and `game/assets/` hold game resources.
 - `tests/` contains Python game, AI, room/session, integration, and frontend-contract tests, plus Node/browser checks.
@@ -38,6 +39,7 @@
 ## Adding or Extending a Game
 - Follow neighboring game lifecycle contracts: initialization, legal actions, action application, viewer-specific public state, serialization/deserialization, and bot moves where supported. Validate actions server-side and preserve hidden information in public views.
 - Register new games in `game/definitions.py` and keep imports/exports in `game/__init__.py` consistent. Keep action/config schemas aligned with the implementation and client payloads.
+- Declare any game-specific server behaviour through `SERVER_HOOKS` in the game module instead of adding game-id branches to `app.py`; `tests/test_server_hooks.py` enforces that boundary and covers the hook machinery.
 - Register frontend scripts, styles, and markup in `GAME_ASSETS`; retain an empty game-panel container in `static/index.html` instead of eagerly loading game resources.
 - Regenerate `game/dev_order.json` and keep `tests/test_game_dev_order.py` green. Update BGG weight metadata using the procedure below.
 - When adding or changing a purpose-built AI strategy, review `STRATEGIC_AI_GAME_IDS` in `game/ai_metadata.py` so Select Game shows the correct 🤖 marker. Generic random/first-legal bots do not qualify automatically.

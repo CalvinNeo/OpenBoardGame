@@ -6,6 +6,7 @@ from game.balatro import BalatroGame, ACTION_SCHEMA as BALATRO_ACTION_SCHEMA, CO
 from game.flower_fields import FlowerFieldsGame, ACTION_SCHEMA as FLOWER_FIELDS_ACTION_SCHEMA, CONFIG_SCHEMA as FLOWER_FIELDS_CONFIG_SCHEMA
 from game.castle_combo import CastleComboGame, ACTION_SCHEMA as CASTLE_COMBO_ACTION_SCHEMA, CONFIG_SCHEMA as CASTLE_COMBO_CONFIG_SCHEMA
 from game.codenames import CodenamesGame, ACTION_SCHEMA as CODENAMES_ACTION_SCHEMA, CONFIG_SCHEMA as CODENAMES_CONFIG_SCHEMA
+from game.codenames_duet import CodenamesDuetGame, ACTION_SCHEMA as CODENAMES_DUET_ACTION_SCHEMA, CONFIG_SCHEMA as CODENAMES_DUET_CONFIG_SCHEMA
 from game.cockroach_poker import CockroachPokerGame, ACTION_SCHEMA as COCKROACH_POKER_ACTION_SCHEMA, CONFIG_SCHEMA as COCKROACH_POKER_CONFIG_SCHEMA
 from game.rummikub import RummikubGame, ACTION_SCHEMA as RUMMIKUB_ACTION_SCHEMA, CONFIG_SCHEMA as RUMMIKUB_CONFIG_SCHEMA
 from game.machi_koro import MachiKoroGame, ACTION_SCHEMA as MACHI_KORO_ACTION_SCHEMA, CONFIG_SCHEMA as MACHI_KORO_CONFIG_SCHEMA
@@ -290,6 +291,14 @@ register_game(
         min_players=4, max_players=8, turn_mode="simultaneous",
         action_schema=CODENAMES_ACTION_SCHEMA, config_schema=CODENAMES_CONFIG_SCHEMA,
         module=CodenamesGame, serialize=CodenamesGame.serialize, deserialize=CodenamesGame.deserialize,
+    )
+)
+register_game(
+    GameDefinition(
+        game_id=CodenamesDuetGame.game_id, name="Codenames: Duet", name_zh="行动代号：二重奏",
+        min_players=CodenamesDuetGame.min_players, max_players=CodenamesDuetGame.max_players, turn_mode="turn",
+        action_schema=CODENAMES_DUET_ACTION_SCHEMA, config_schema=CODENAMES_DUET_CONFIG_SCHEMA,
+        module=CodenamesDuetGame, serialize=CodenamesDuetGame.serialize, deserialize=CodenamesDuetGame.deserialize,
     )
 )
 from game.chromino import ChrominoGame, ACTION_SCHEMA as CHROMINO_ACTION_SCHEMA, CONFIG_SCHEMA as CHROMINO_CONFIG_SCHEMA

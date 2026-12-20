@@ -7,6 +7,7 @@ from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
 import jsonschema
+from game.server_hooks import GameServerHooks
 
 
 CHARACTERS = {
@@ -427,6 +428,16 @@ def _setup_options(state: Dict) -> List[int]:
 
 class MallOfHorrorGame:
     game_id, min_players, max_players = "mall_of_horror", 3, 6
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Mall of Horror game is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+        run_bots_on_reconnect=True,
+    )
 
     @staticmethod
     def init_game(config: Optional[Dict], players: List[Dict]) -> Dict:

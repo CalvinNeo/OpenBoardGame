@@ -3,6 +3,7 @@
 import copy
 import random
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 
 NOTE_CARD_COUNT = 8
@@ -162,6 +163,7 @@ def _reset_game(state: Dict) -> None:
 
 class CompressGame:
     game_id = "compress"
+    SERVER_HOOKS = GameServerHooks(bot_action_visibility="type")
     min_players = 1
     max_players = 7
 

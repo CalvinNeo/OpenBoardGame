@@ -4,6 +4,7 @@ import copy
 import random
 import secrets
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 
 MASKS = ("orange", "pink", "grey", "blue", "purple", "green")
@@ -147,6 +148,15 @@ def _advance(state: Dict, actor: str) -> None:
 
 class MaskmenGame:
     game_id = "maskmen"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        active_game_guard="unfinished",
+        blocks_save_download=True,
+        blocks_room_load=True,
+        save_download_message="This Maskmen game is still active. Reconnect to the existing room.",
+        restore_for_reconnect=True,
+        run_bots_on_reconnect=True,
+    )
     min_players = 2
     max_players = 6
 

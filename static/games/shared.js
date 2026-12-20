@@ -312,6 +312,9 @@ function emitRoomStart() {
   if (currentGameType === "top_ten" && typeof window.getTopTenConfig === "function") {
     payload.config = window.getTopTenConfig();
   }
+  if (currentGameType === "pack_stack" && typeof window.getPackStackConfig === "function") {
+    payload.config = window.getPackStackConfig();
+  }
   sendRoomRequest("room:start", payload, "Starting game...");
 }
 
@@ -491,6 +494,7 @@ function renderRoomState(state) {
   if (typeof updateBoomerangAustraliaConfigUI === "function") updateBoomerangAustraliaConfigUI();
   if (typeof updateCatSundayConfigUI === "function") updateCatSundayConfigUI();
   if (typeof updateTurnTheTideConfigUI === "function") updateTurnTheTideConfigUI();
+  if (typeof updatePackStackConfigUI === "function") updatePackStackConfigUI();
   if (typeof updateCatPaletteConfigUI === "function") updateCatPaletteConfigUI();
   if (typeof window.updateNewYorkZooConfigUI === "function") window.updateNewYorkZooConfigUI();
   if (typeof window.updateBluffInZooConfigUI === "function") window.updateBluffInZooConfigUI();

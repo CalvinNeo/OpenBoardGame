@@ -354,6 +354,22 @@ class GuandanGame:
         with self.assertRaisesRegex(RuntimeError, "source changed before loading"):
             bench.PolicyWorker(self.root, "auto", {}, "fixed", 10, expected_identity=expected)
 
+    def test_server_hooks_are_captured_only_for_revisions_that_have_them(self):
+        module = self.root / "game/server_hooks.py"
+        module.write_text('VALUE = "committed-hooks"\n')
+        core = self.root / "game/guandan.py"
+        core.write_text('from game import server_hooks\n' + core.read_text().replace(
+            '_guandan_ai.VALUE + memories.VALUE', 'server_hooks.VALUE',
+        ))
+        self.commit()
+        revision = bench.resolve_revision(self.root, "HEAD")
+        module.write_text('VALUE = "edited-hooks"\n')
+        self.assertNotIn("game/server_hooks.py", bench.source_identity(self.root, self.revision)["files"])
+        with bench.PolicyWorker(self.root, "auto", {}, "fixed", 10, revision) as frozen:
+            self.assertIn("game/server_hooks.py", frozen.identity["files"])
+            self.assertEqual(frozen.choose(self.state, "p0", 1)["action"]["fixture_version"], "committed-hooks")
+            self.assertNotEqual(frozen.identity["files"], bench.source_identity(self.root)["files"])
+
     def test_optional_exact_runtime_is_pinned_fingerprinted_and_uses_worker_clock(self):
         module = self.root / "game/guandan_endgame.py"
         module.write_text('import time\nVALUE = "committed-exact"\n')

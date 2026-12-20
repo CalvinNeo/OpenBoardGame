@@ -4,6 +4,7 @@ import time
 from collections import Counter
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks
 
 Matrix = List[List[int]]
 Coord = Tuple[int, int]
@@ -289,8 +290,19 @@ def _player_by_id(state: Dict, player_id: str) -> Optional[Dict]:
     return state.get("players", {}).get(player_id)
 
 
+def _register_routes(app) -> None:
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount(
+        "/static/project_l",
+        StaticFiles(directory=str(BASE_DIR / "assets" / "project_l")),
+        name="project_l_assets",
+    )
+
+
 class ProjectLGame:
     game_id = "project_l"
+    SERVER_HOOKS = GameServerHooks(register_routes=_register_routes)
     min_players = 2
     max_players = 4
 

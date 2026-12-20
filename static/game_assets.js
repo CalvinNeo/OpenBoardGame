@@ -25,8 +25,8 @@ const GAME_ASSETS = {
     "header": "showEvergreenHeaderActions"
   },
   "war_chest": {
-    "scripts": ["/static/games/war_chest.js?v=5"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/war_chest.css?v=5"],
+    "scripts": ["/static/games/war_chest.js?v=6"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/war_chest.css?v=6"],
     "markup": "/static/games/war_chest.html?v=3",
     "panel": "warChestPanel",
     "panelTitle": "⚔️ 战争之匣 · War Chest",
@@ -117,6 +117,14 @@ const GAME_ASSETS = {
     "panel": "codenamesPanel",
     "panelTitle": "Codenames",
     "header": "showCodenamesHeaderActions"
+  },
+  "codenames_duet": {
+    "scripts": ["/static/games/codenames_duet.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/codenames_duet.css?v=5"],
+    "markup": "/static/games/codenames_duet.html?v=3",
+    "panel": "codenamesDuetPanel",
+    "panelTitle": "行动代号：二重奏",
+    "header": "showCodenamesDuetHeaderActions"
   },
   "town77": {
     "scripts": ["/static/games/town77.js?v=1"],
@@ -1797,6 +1805,14 @@ const GAME_ASSETS = {
     "panel": "duanzhangQuyiPanel",
     "panelTitle": "断章取义 · Duanzhang Quyi",
     "header": "showDuanzhangQuyiHeaderActions"
+  },
+  "pack_stack": {
+    "scripts": ["/static/games/pack_stack.js?v=5"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/pack_stack.css?v=4"],
+    "markup": "/static/games/pack_stack.html?v=1",
+    "panel": "packStackPanel",
+    "panelTitle": "📦 搬家达人 · Pack & Stack",
+    "header": "showPackStackHeaderActions"
   }
 };
 

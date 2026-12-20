@@ -24,6 +24,7 @@ from game.memories import (
     render_table,
     section,
 )
+from game.server_hooks import GameServerHooks
 
 TEAM_IDS = ("white", "black")
 TEAM_LABELS = {"white": "White", "black": "Black"}
@@ -541,8 +542,24 @@ def _resolve_round(state: Dict) -> None:
     state["next_round_ready"] = []
 
 
+async def decrypto_word_packs() -> Dict:
+    return {"packs": get_decrypto_word_packs()}
+
+
+async def decrypto_bot_strategies() -> Dict:
+    from game.decrypto_ai import get_bot_strategies
+
+    return {"strategies": get_bot_strategies()}
+
+
+def _register_routes(app) -> None:
+    app.add_api_route("/api/decrypto/word_packs", decrypto_word_packs, methods=["GET"])
+    app.add_api_route("/api/decrypto/bot_strategies", decrypto_bot_strategies, methods=["GET"])
+
+
 class DecryptoGame:
     game_id = "decrypto"
+    SERVER_HOOKS = GameServerHooks(register_routes=_register_routes)
     min_players = 4
     max_players = 8
 

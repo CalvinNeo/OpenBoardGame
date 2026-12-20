@@ -1,5 +1,6 @@
 import math
 from typing import Callable, Dict, Iterator, List, Optional, Set, Tuple
+from game.server_hooks import GameServerHooks
 
 
 BOARD_SIZE = 20
@@ -753,8 +754,13 @@ def _finalize_game(state: Dict) -> None:
     state["current_turn"] = None
 
 
+def _sync_room_config(room_config: Dict, state_config: Dict) -> Dict:
+    return dict(state_config)
+
+
 class BlokusGame:
     game_id = "blokus"
+    SERVER_HOOKS = GameServerHooks(sync_room_config_after_start=_sync_room_config)
     min_players = 4
     max_players = 4
 

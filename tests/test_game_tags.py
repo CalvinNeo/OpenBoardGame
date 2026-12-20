@@ -18,6 +18,14 @@ class GameTagTests(unittest.IsolatedAsyncioTestCase):
                 f"{game_id} has unknown tags: {set(tag_ids) - set(GAME_TAG_BY_ID)}",
             )
 
+    def test_language_and_drawing_tags_are_registered(self):
+        self.assertEqual(GAME_TAG_BY_ID["language"].label, "语言")
+        self.assertEqual(GAME_TAG_BY_ID["drawing"].label, "画画")
+        self.assertIn("language", GAME_TAG_IDS["codenames"])
+        self.assertIn("drawing", GAME_TAG_IDS["draw_guess"])
+        self.assertEqual(GAME_TAG_IDS["duanzhang_quyi"], ("filler", "creative", "language", "drawing"))
+        self.assertEqual(GAME_TAG_IDS["aidixit"], ("filler", "creative", "language", "drawing"))
+
     def test_every_tag_is_used(self):
         used_tags = {tag_id for tag_ids in GAME_TAG_IDS.values() for tag_id in tag_ids}
 

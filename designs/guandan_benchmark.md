@@ -17,7 +17,7 @@
 
 下方历史命令示例基线为 `68e62abe6b9213ea69d85df044c86732edffd5ad`；2026-10-19 各批固定对手是 `d6d39f243d23f5e2a0da09722bfd6d6a9ccef1ff`，完整结果见主报告。使用 `--baseline-ref` 指定 commit、tag 或分支；启动时将其解析成完整 commit ID，后续只读取这个不可变 ID，即使分支移动也不会切换版本。
 
-实现使用只读 `git cat-file blob COMMIT:path`，把 `game/guandan.py`、`game/guandan_ai.py`、`game/memories.py`，以及该版本存在的 `game/guandan_trick.py`／`game/guandan_endgame.py` 的字节直接加载到独立进程内存。**不 checkout、不建 worktree、不复制历史源码文件**。报告记录请求的 ref、实际 commit ID 和全部源码 SHA-256；`snapshot` 复制命令已移除。
+实现使用只读 `git cat-file blob COMMIT:path`，把 `game/guandan.py`、`game/guandan_ai.py`、`game/memories.py`，以及该版本存在的 `game/guandan_trick.py`、`game/guandan_endgame.py`、`game/guandan_hand.py` 和 `game/server_hooks.py` 的字节直接加载到独立进程内存。**不 checkout、不建 worktree、不复制历史源码文件**。报告记录请求的 ref、实际 commit ID 和全部源码 SHA-256；`snapshot` 复制命令已移除。
 
 候选默认读取当前工作区（包括未提交修改）；`--candidate-ref` 可对称指定历史版本。因此，同一个仓库即可运行“工作区改进 vs 某 commit”或“commit vs commit”。基线和候选分别在独立 Python 进程加载自己的模块，每盘重启；模块只允许使用已捕获的 `game.*` 依赖，缺失依赖直接报错，不会回退到工作区或 `.pyc`。worker 启动时返回实际加载字节的 hash，与报告版本核对。
 

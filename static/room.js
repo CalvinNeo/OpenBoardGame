@@ -1658,6 +1658,7 @@ const GAME_WEIGHT = {
   werewolf: 1.38,
   word_sync: null, // Project-original word game (designs/task183.md); no BGG entry (rechecked 2026-12-16).
   codenames: 1.25,
+  codenames_duet: 1.36,
   // No BGG entry exists yet: 上山捡菌 is an unreleased Chinese original, still in
   // crowdfunding as of 2026-11-10. 1.40 follows the publisher's own 2/10
   // difficulty rating quoted in the Bilibili tutorial (designs/task193.md §2).
@@ -1816,6 +1817,7 @@ const GAME_WEIGHT = {
   dnup: 1.33,
   // BGG averageweight for Turn the Tide (1997, Stefan Dorra).
   turn_the_tide: 1.52,
+  pack_stack: 1.27,
   ctrl: 1.64,
   // BGG boardgame/373106 (Sky Team), averageweight 2.0436 over 802 votes,
   // fetched 2026-12-16.
@@ -3604,6 +3606,7 @@ function resetRoomState() {
   if (typeof updateBoomerangAustraliaConfigUI === "function") updateBoomerangAustraliaConfigUI();
   if (typeof updateCatSundayConfigUI === "function") updateCatSundayConfigUI();
   if (typeof updateTurnTheTideConfigUI === "function") updateTurnTheTideConfigUI();
+  if (typeof updatePackStackConfigUI === "function") updatePackStackConfigUI();
   if (typeof updateInAGroveConfigRow === "function") updateInAGroveConfigRow();
   if (typeof updateWordSyncConfigRow === "function") updateWordSyncConfigRow();
   if (typeof updateYahtzeeConfigRow === "function") updateYahtzeeConfigRow();

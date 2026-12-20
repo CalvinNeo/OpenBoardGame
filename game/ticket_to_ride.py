@@ -27,6 +27,7 @@ from game.ticket_to_ride_data import (
     board_for,
     route_pair_key,
 )
+from game.server_hooks import GameServerHooks
 
 CONFIG_SCHEMA = {
     "type": "object",
@@ -472,8 +473,17 @@ def station_cities(state: Dict, pid: str) -> List[str]:
     return [city for city in board_for(state)["cities"] if city not in occupied]
 
 
+def _sync_room_config(room_config: Dict, state_config: Dict) -> Dict:
+    return dict(state_config)
+
+
 class TicketToRideGame:
     game_id = "ticket_to_ride"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        sync_room_config_after_start=_sync_room_config,
+    )
     min_players = 2
     max_players = 5
     supported_player_counts = (2, 3, 4, 5)

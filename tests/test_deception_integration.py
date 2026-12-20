@@ -161,11 +161,11 @@ class DeceptionIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(p.seat_claimed for p in restored.players))
         self.assertNotIn("solution", expected["private"])
         self.assertEqual(app.SESSIONS["recovered"]["player_id"], player.player_id)
-        self.assertTrue(app._has_unfinished_deception_save(room.room_id))
+        self.assertTrue(app._has_unfinished_private_save(room.room_id, "deception"))
 
     async def test_cold_restore_rejects_other_games_and_unsafe_ids(self):
-        self.assertIsNone(app._restore_deception_for_reconnect("../outside", "pid", "token"))
-        self.assertIsNone(app._restore_deception_for_reconnect("safe", "pid", []))
+        self.assertIsNone(app._restore_room_for_reconnect("../outside", "pid", "token"))
+        self.assertIsNone(app._restore_room_for_reconnect("safe", "pid", []))
         with patch.object(app, "_load_latest_save", return_value={"game_type": "cabo"}):
-            self.assertIsNone(app._restore_deception_for_reconnect("safe", "pid", "token"))
+            self.assertIsNone(app._restore_room_for_reconnect("safe", "pid", "token"))
         self.assertEqual(app.ROOMS, {})

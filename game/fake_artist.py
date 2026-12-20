@@ -16,6 +16,7 @@ from game.memories import (
     render_table,
     section,
 )
+from game.server_hooks import GameServerHooks, GameTimer, pending_timeout_deadline
 DEFAULT_CONFIG = {
     "rounds": 2,
     "turn_time_sec": 8,
@@ -313,8 +314,15 @@ def _finish_voting(state: Dict) -> Tuple[List[Dict], Optional[str]]:
     return [], "invalid vote resolution"
 
 
+def _resolve_timeout(state: Dict, now_ms: int) -> Optional[List[Dict]]:
+    return FakeArtistGame.resolve_timeout(state, now_ms)
+
+
 class FakeArtistGame:
     game_id = "fake_artist"
+    SERVER_HOOKS = GameServerHooks(
+        timers=(GameTimer("pending_timeout", pending_timeout_deadline, _resolve_timeout),),
+    )
     min_players = 4
     max_players = 10
 

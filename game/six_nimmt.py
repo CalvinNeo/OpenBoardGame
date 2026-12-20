@@ -1,6 +1,7 @@
 import random
 import time
 from typing import Dict, List, Optional, Tuple
+from game.server_hooks import GameServerHooks, GameTimer, pending_timeout_deadline
 
 CARDS_PER_PLAYER = 10
 ROW_COUNT = 4
@@ -449,8 +450,16 @@ def _auto_pick_row(state: Dict, player_id: str, card: Dict, events: List[Dict]) 
     _apply_row_choice(state, player_id, best_index, card, events)
 
 
+def _resolve_timeout(state: Dict, now_ms: int) -> Optional[List[Dict]]:
+    return SixNimmtGame.resolve_timeout(state, now_ms)
+
+
 class SixNimmtGame:
     game_id = "six_nimmt"
+    SERVER_HOOKS = GameServerHooks(
+        bot_action_visibility="type",
+        timers=(GameTimer("pending_timeout", pending_timeout_deadline, _resolve_timeout),),
+    )
     min_players = 2
     max_players = 10
 

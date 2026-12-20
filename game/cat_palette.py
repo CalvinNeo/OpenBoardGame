@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
+from game.server_hooks import GameServerHooks
 
 
 DATA = json.loads((Path(__file__).parent / "assets/cat_palette/data.json").read_text(encoding="utf-8"))
@@ -567,6 +568,12 @@ def _bot_photo(state: Dict, player_id: str, must_place: bool):
 
 class CatPaletteGame:
     game_id = "cat_palette"
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        requires_confirmed_end_to_reopen=True,
+        notify_confirmed_end=True,
+    )
     min_players = 2
     max_players = 4
     supported_player_counts = [2, 3, 4]
