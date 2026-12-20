@@ -325,26 +325,27 @@
     }
 
     function easelBody(easel) {
-      if (easel.state === "shown") return '<div class="jo-easel-body">' + escape(easel.text) + "</div>";
+      if (easel.state === "shown") return '<div class="jo-easel-body has-text">' + escape(easel.text) + "</div>";
       if (easel.state === "cancelled") {
         return easel.text
-          ? '<div class="jo-easel-body">' + escape(easel.text) + "</div>"
-          : '<div class="jo-easel-body is-muted">✕ Cancelled</div>';
+          ? '<div class="jo-easel-body has-text">' + escape(easel.text) + "</div>"
+          : '<div class="jo-easel-body is-muted">Cancelled</div>';
       }
       if (easel.state === "written") return '<div class="jo-easel-body is-muted">Written</div>';
       if (easel.state === "hidden") return '<div class="jo-easel-body is-muted">Hidden</div>';
       return '<div class="jo-easel-body is-muted">' + (easel.mine ? "Your easel" : "Empty") + "</div>";
     }
 
-    function easelFoot(easel, voting, marked) {
+    function easelFoot(easel, votable, marked) {
       const votes = easel.votes || 0;
       const tally = '<span data-jo-tip="Votes to cancel this clue">' + votes + "/" + clueGiverCount() + "</span>";
-      if (voting && easel.clue_id !== null && !easel.cancelled) {
+      if (votable) {
         const label = marked ? "✕ Marked to cancel" : "Tap to mark for cancelling";
         return '<div class="jo-easel-foot"><span>' + label + "</span>" + tally + "</div>";
       }
       if (easel.state === "cancelled") {
-        return '<div class="jo-easel-foot"><span>✕ ' + escape(reasonLabel(easel.reason)) + "</span>"
+        const reason = easel.reason ? "✕ " + escape(reasonLabel(easel.reason)) : "";
+        return '<div class="jo-easel-foot"><span>' + reason + "</span>"
           + (view.stage === "compare" ? tally : "") + "</div>";
       }
       if (easel.state === "shown" && view.stage !== "clues") {
@@ -359,7 +360,7 @@
       const color = SEAT_COLORS[((owner && owner.seat) || 0) % SEAT_COLORS.length];
       const voting = view.stage === "compare" && !isGuesser() && can("vote");
       const marked = easel.clue_id !== null && pendingCancels.has(easel.clue_id);
-      const interactive = voting && easel.clue_id !== null && !easel.cancelled;
+      const interactive = voting && easel.clue_id !== null && !easel.cancelled && easel.state !== "cancelled";
       const classes = ["jo-easel"];
       if (easel.mine) classes.push("is-mine");
       if (easel.state === "cancelled") classes.push("is-cancelled");
@@ -371,7 +372,7 @@
         + '<span class="jo-name" title="' + escape(nameOf(easel.player_id)) + '">' + escape(nameOf(easel.player_id)) + slotLabel + "</span>"
         + (easel.mine ? '<span class="jo-you">you</span>' : "") + "</div>";
       return "<" + tag + ' class="' + classes.join(" ") + '" data-jo-explain="easel"' + attrs + ">"
-        + head + easelBody(easel) + easelFoot(easel, voting, marked) + "</" + tag + ">";
+        + head + easelBody(easel) + easelFoot(easel, interactive, marked) + "</" + tag + ">";
     }
 
     function renderEasels() {
@@ -419,6 +420,12 @@
           + '<button type="button" class="jo-btn is-secondary" data-jo-judge="0">Reject</button></div>');
       } else if (stage === "judge") {
         rows.push('<p class="jo-note">The clue writers are voting on the answer.</p>');
+      } else if (stage === "round_end") {
+        rows.push('<p class="jo-note">This round is over. Confirm the result below to continue.</p>');
+      } else if (stage === "final_review") {
+        rows.push('<p class="jo-note">The game is finished. Confirm the final scores below.</p>');
+      } else if (stage === "game_over") {
+        rows.push('<p class="jo-note">Game over. Use Play Again in Room Control.</p>');
       }
       if (errorText) rows.push('<p class="jo-error" role="alert">' + escape(errorText) + "</p>");
       return rows.join("");
@@ -466,7 +473,7 @@
           + '<span class="jo-note">Round ' + entry.round + " · Score " + entry.score + " / " + view.card_count + "</span></div>"
           + '<div class="jo-result-lines"><span>Secret word: <strong>' + escape(entry.target || "") + "</strong></span>"
           + "<span>" + guessLine + "</span><span>" + escape(resultEffect(entry)) + "</span></div>"
-          + '<div class="jo-result-foot"><span class="jo-note">Every clue is now visible below.</span>' + ready + "</div></div>";
+          + '<div class="jo-result-foot"><span class="jo-note">Every clue is now visible on the easels.</span>' + ready + "</div></div>";
       }
       if (view.stage === "final_review" || view.stage === "game_over") {
         const rating = (RATINGS[view.rating] || {}).en || "";
@@ -679,6 +686,7 @@
       byId("Result").innerHTML = renderResult();
       byId("LogBody").innerHTML = renderLog();
       const finished = view.stage === "final_review" || view.stage === "game_over";
+      byId("Board").classList.toggle("hidden", finished);
       byId("Log").classList.toggle("hidden", finished || !view.history.length);
       updateExplanations();
       explain.refresh();

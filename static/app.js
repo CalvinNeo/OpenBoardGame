@@ -545,6 +545,10 @@ function renderGameState(data) {
     if (typeof window.renderSkyscraperGameState === "function") window.renderSkyscraperGameState(data);
     return;
   }
+  if (gameType === "kariba") {
+    if (typeof window.renderKaribaGameState === "function") window.renderKaribaGameState(data);
+    return;
+  }
   if (gameType === "gambler_gamble") {
     if (typeof window.renderGamblerGambleGameState === "function") window.renderGamblerGambleGameState(data);
     return;

@@ -94,6 +94,8 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "ark_nova": ("euro",),
     "azul": ("euro", "abstract"),
     "azul_summer_pavilion": ("euro", "abstract"),
+    "azul_sintra": ("euro", "abstract"),
+    "marrakech": ("abstract", "euro"),
     "sagrada": ("euro", "abstract"),
     "blitz_sketch": ("filler", "creative", "drawing"),
     "blokus": ("abstract",),
@@ -211,6 +213,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "cat_palette": ("filler", "puzzle", "abstract"),
     "camel_up": ("filler", "push_your_luck"),
     "evergreen": ("euro", "abstract"),
+    "everdell": ("euro", "abstract"),
     "war_chest": ("abstract", "euro"),
     "bluff_in_zoo": ("filler", "bluffing"),
     "new_york_zoo": ("puzzle", "abstract", "euro"),
@@ -223,6 +226,8 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "skyscraper": ("filler",),
     "just_one": ("filler", "cooperative", "creative", "language"),
     "embalming_girl": ("filler", "bluffing"),
+    "spire": ("ameritrash", "cooperative"),
+    "kariba": ("filler",),
 }
 
 

@@ -383,6 +383,7 @@ def _easel_views(state: Dict, viewer_id: str) -> List[Dict]:
                 "clue_id": clue["id"] if clue else None,
                 "text": None,
                 "state": "empty",
+                "cancelled": False,
                 "reason": None,
                 "votes": 0,
                 "mine": player_id == viewer_id,
@@ -392,21 +393,22 @@ def _easel_views(state: Dict, viewer_id: str) -> List[Dict]:
                 continue
             cancelled = bool(clue.get("cancelled"))
             if everything_public:
-                entry.update(state="cancelled" if cancelled else "shown", text=clue["text"],
-                             reason=clue.get("reason"), votes=clue.get("votes", 0))
+                entry.update(state="cancelled" if cancelled else "shown", cancelled=cancelled,
+                             text=clue["text"], reason=clue.get("reason"), votes=clue.get("votes", 0))
             elif stage in ("guess", "judge"):
                 if is_guesser:
-                    entry.update(state="cancelled" if cancelled else "shown",
+                    # The guesser learns that an easel was cancelled, never what it said.
+                    entry.update(state="cancelled" if cancelled else "shown", cancelled=cancelled,
                                  text=None if cancelled else clue["text"])
                 elif is_player:
-                    entry.update(state="cancelled" if cancelled else "shown", text=clue["text"],
-                                 reason=clue.get("reason"), votes=clue.get("votes", 0))
+                    entry.update(state="cancelled" if cancelled else "shown", cancelled=cancelled,
+                                 text=clue["text"], reason=clue.get("reason"), votes=clue.get("votes", 0))
                 else:
                     entry.update(state="hidden")
             elif stage == "compare":
                 if is_player and not is_guesser:
-                    entry.update(state="cancelled" if cancelled else "shown", text=clue["text"],
-                                 reason=clue.get("reason"), votes=tally.get(clue["id"], 0))
+                    entry.update(state="cancelled" if cancelled else "shown", cancelled=cancelled,
+                                 text=clue["text"], reason=clue.get("reason"), votes=tally.get(clue["id"], 0))
                 else:
                     entry.update(state="hidden")
             else:

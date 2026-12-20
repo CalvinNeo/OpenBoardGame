@@ -1,0 +1,57 @@
+<template data-game-target="karibaConfigBox" data-game-mode="contents">
+  <div class="game-config-title">🦒 Kariba</div>
+  <div class="kariba-config-row">
+    <label for="karibaRoundsSelect">Rounds</label>
+    <select id="karibaRoundsSelect">
+      <option value="1">1 · Single game</option>
+      <option value="3">3 · Scores add up</option>
+    </select>
+  </div>
+  <label class="kariba-config-check" for="karibaOpenDraw">
+    <input type="checkbox" id="karibaOpenDraw">
+    <span>Experienced mode · draw from 3 open cards</span>
+  </label>
+</template>
+<template data-game-target="karibaHeaderActions" data-game-mode="contents">
+  <button id="karibaHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false">💡</button>
+  <button id="karibaHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
+  <button id="karibaExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="karibaPanel" data-game-mode="contents">
+  <div class="kariba-statusbar">
+    <span id="karibaStatus" class="kariba-status" role="status" aria-live="polite" tabindex="0" data-kariba-explain="status">Waiting to start</span>
+    <div class="kariba-counters">
+      <span id="karibaRound" tabindex="0" data-kariba-explain="round">Round —</span>
+      <span id="karibaDeck" tabindex="0" data-kariba-explain="deck">🂠 —</span>
+    </div>
+  </div>
+  <div id="karibaAnnounce" class="kariba-announce hidden" role="status" aria-live="polite" data-kariba-explain="announce"></div>
+  <div class="kariba-main">
+    <div class="kariba-board">
+      <section class="kariba-hole-section" aria-label="Watering hole">
+        <div id="karibaRing" class="kariba-ring" data-kariba-explain="lake"></div>
+      </section>
+      <section id="karibaDrawSection" class="kariba-draw-section hidden" aria-label="Open cards" data-kariba-explain="open_cards"></section>
+    </div>
+    <div class="kariba-side">
+      <section class="kariba-players-section" aria-label="Players">
+        <div id="karibaPlayers" class="kariba-players"></div>
+      </section>
+      <section id="karibaHandSection" class="kariba-hand-section" aria-label="Your hand" data-kariba-explain="hand">
+        <div class="kariba-section-heading">
+          <h3 id="karibaHandTitle">Your hand</h3>
+        </div>
+        <p id="karibaPrompt" class="kariba-prompt" tabindex="0" data-kariba-explain="prompt">Waiting for the first deal.</p>
+        <div id="karibaHand" class="kariba-hand"></div>
+      </section>
+    </div>
+  </div>
+  <section id="karibaFinal" class="kariba-final hidden" aria-label="Results" data-kariba-explain="final"></section>
+  <footer class="kariba-footer">
+    <details id="karibaLogDetails" class="kariba-log">
+      <summary>Move log <span id="karibaLogCount"></span></summary>
+      <ol id="karibaLog" tabindex="0" data-kariba-explain="log"></ol>
+    </details>
+  </footer>
+  <div id="karibaTooltip" class="kariba-tooltip hidden" role="tooltip"></div>
+</template>

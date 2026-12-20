@@ -156,4 +156,7 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "skyscraper",
     "just_one",
     "embalming_girl",
+    "everdell",
+    "spire",
+    "kariba",
 })

@@ -1795,10 +1795,6 @@
           {
             "cat": "wood",
             "n": 1
-          },
-          {
-            "cat": "forage",
-            "n": 1
           }
         ]
       },
@@ -1807,10 +1803,6 @@
         "en": "Digger's bundle",
         "zh": "掘土包",
         "req": [
-          {
-            "cat": "forage",
-            "n": 1
-          },
           {
             "cat": "artifact",
             "n": 1
@@ -1864,10 +1856,6 @@
           {
             "cat": "crop",
             "n": 1
-          },
-          {
-            "cat": "forage",
-            "n": 1
           }
         ]
       }
@@ -1889,10 +1877,6 @@
         "en": "Crab pot bundle",
         "zh": "蟹笼包",
         "req": [
-          {
-            "cat": "fish",
-            "n": 1
-          },
           {
             "cat": "crab",
             "n": 1
@@ -1965,10 +1949,6 @@
           {
             "cat": "mineral",
             "n": 1
-          },
-          {
-            "cat": "forage",
-            "n": 1
           }
         ]
       },
@@ -2036,10 +2016,6 @@
           {
             "cat": "ore",
             "n": 1
-          },
-          {
-            "cat": "bug",
-            "n": 1
           }
         ]
       },
@@ -2050,10 +2026,6 @@
         "req": [
           {
             "cat": "geode",
-            "n": 1
-          },
-          {
-            "cat": "ore",
             "n": 1
           }
         ]
@@ -2068,7 +2040,7 @@
             "n": 1
           },
           {
-            "cat": "mineral",
+            "cat": "bug",
             "n": 1
           }
         ]
@@ -2080,10 +2052,6 @@
         "req": [
           {
             "cat": "bug",
-            "n": 1
-          },
-          {
-            "cat": "ore",
             "n": 1
           }
         ]
@@ -2568,5 +2536,13 @@
     "goat",
     "sheep",
     "pig"
+  ],
+  "fish_die_faces": [
+    "ocean",
+    "lake",
+    "river",
+    "ocean",
+    "lake",
+    "river"
   ]
 }

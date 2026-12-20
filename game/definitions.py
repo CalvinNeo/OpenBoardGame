@@ -7337,3 +7337,34 @@ register_game(GameDefinition(
     action_schema=EMBALMING_GIRL_ACTION_SCHEMA, config_schema=EMBALMING_GIRL_CONFIG_SCHEMA,
     module=EmbalmingGirlGame, serialize=EmbalmingGirlGame.serialize, deserialize=EmbalmingGirlGame.deserialize,
 ))
+
+from game.everdell import EverdellGame, ACTION_SCHEMA as EVERDELL_ACTION_SCHEMA, CONFIG_SCHEMA as EVERDELL_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=EverdellGame.game_id, name="Everdell", name_zh="仙境幽谷",
+    min_players=EverdellGame.min_players, max_players=EverdellGame.max_players, turn_mode="turn",
+    action_schema=EVERDELL_ACTION_SCHEMA, config_schema=EVERDELL_CONFIG_SCHEMA,
+    module=EverdellGame, serialize=EverdellGame.serialize, deserialize=EverdellGame.deserialize,
+))
+
+from game.spire import SpireGame, ACTION_SCHEMA as SPIRE_ACTION_SCHEMA, CONFIG_SCHEMA as SPIRE_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=SpireGame.game_id, name="Slay the Spire: The Board Game", name_zh="尖塔奇兵",
+    min_players=SpireGame.min_players, max_players=SpireGame.max_players, turn_mode="simultaneous",
+    action_schema=SPIRE_ACTION_SCHEMA, config_schema=SPIRE_CONFIG_SCHEMA,
+    module=SpireGame, serialize=SpireGame.serialize, deserialize=SpireGame.deserialize,
+))
+
+from game.kariba import (
+    KaribaGame,
+    ACTION_SCHEMA as KARIBA_ACTION_SCHEMA,
+    CONFIG_SCHEMA as KARIBA_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=KaribaGame.game_id, name="Kariba", name_zh="卡里巴湖",
+    min_players=KaribaGame.min_players, max_players=KaribaGame.max_players, turn_mode="turn",
+    action_schema=KARIBA_ACTION_SCHEMA, config_schema=KARIBA_CONFIG_SCHEMA,
+    module=KaribaGame, serialize=KaribaGame.serialize, deserialize=KaribaGame.deserialize,
+))

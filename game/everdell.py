@@ -3,7 +3,7 @@
 Rule source: Starling Games official Rules of Play (2nd printing). Card, location
 and event data live in game/assets/everdell/data.json; this module implements the
 turn structure, the card-effect queue, pending choices, scoring and a heuristic
-bot. Interpretive defaults are documented in designs/task250.md.
+bot. Interpretive defaults are documented in designs/task251.md.
 """
 from __future__ import annotations
 
@@ -808,6 +808,10 @@ def _apply_discard_reward(state: Dict, pid: str, eff: Dict, count: int, rng) -> 
                           "title": _title("避风港：选择获得的资源", "Haven: choose resources to gain")})
     elif reward == "draw2":
         _draw_to_hand(state, pid, 2 * count, rng)
+    elif reward == "any_per_card":
+        if count > 0:
+            _push(state, {"op": "gain_any", "pid": pid, "count": count, "min": count,
+                          "title": _title("选择获得的资源", "Choose resources to gain")})
     elif reward == "journey":
         player["journey"] += int(eff.get("points", 0))
     _push(state, *eff.get("then", []))
@@ -1377,6 +1381,10 @@ def _location_ops(state: Dict, pid: str, loc_id: str) -> List[Dict]:
     if loc_id == "for_discard_draw":
         return [{"op": "discard_hand", "pid": pid, "min": 0, "max": 99, "reward": "draw2",
                  "title": _title("弃牌换抽：可弃任意数量的手牌，每弃 1 张抽 2 张", "Discard any number of cards; draw 2 for each")}]
+    if loc_id == "for_discard3_any":
+        return [{"op": "discard_hand", "pid": pid, "min": 0, "max": 3, "reward": "any_per_card",
+                 "title": _title("弃牌换资源：可弃最多 3 张手牌，每弃 1 张获得 1 个任意资源",
+                                 "Discard up to 3 cards; gain 1 of any resource for each")}]
     if loc_id == "for_any2":
         return [{"op": "gain_any", "pid": pid, "count": 2, "min": 2,
                  "title": _title("选择获得的 2 个资源", "Choose 2 resources to gain")}]
@@ -1751,11 +1759,11 @@ def _resolve_play(state: Dict, pid: str, action: Dict, rng) -> Optional[str]:
     if not pending.get("free"):
         payment = action.get("payment") or {}
         paid = payment.get("resources") or {}
-        wanted = payment.get("discount")
-        if wanted is not None:
-            if not _discount_matches(pending.get("discount"), wanted):
-                return "bad_discount"
-            discount = wanted
+        allowed = [pending.get("discount"), None]
+        wanted = payment.get("discount", pending.get("discount"))
+        if not any(_discount_matches(option, wanted) for option in allowed):
+            return "bad_discount"
+        discount = wanted
         error = _validate_payment(state, pid, card, discount, paid)
         if error:
             return error
@@ -2182,6 +2190,29 @@ class EverdellGame:
             return None
         view = {key: copy.deepcopy(value) for key, value in pending.items() if key != "effect"}
         view["for_you"] = pending["player"] == viewer_id
+        if pending["kind"] == "play":
+            # Tell the client what each card would cost under this effect, so it
+            # can show the price and send a matching payment.
+            pid = pending["player"]
+            free = bool(pending.get("free"))
+            base = pending.get("discount")
+            for item in view["items"]:
+                if free:
+                    item["options"] = [{"discount": base, "payment": _res()}]
+                    continue
+                card = CARDS[item["card"]]
+                options: List[Dict] = []
+                seen: List[Optional[Dict]] = []
+                for discount in (base, None):
+                    if any(_discount_matches(discount, other) for other in seen):
+                        continue
+                    seen.append(discount)
+                    if not _can_pay(state, pid, card, discount):
+                        continue
+                    payment = _auto_payment(state, pid, card, discount)
+                    if payment is not None:
+                        options.append({"discount": discount, "payment": payment})
+                item["options"] = options
         return view
 
     @staticmethod

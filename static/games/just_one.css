@@ -49,7 +49,7 @@ button.jo-easel { cursor: pointer; }
 .jo-you { margin-left: auto; font-size: 10px; font-weight: 700; color: #2f7fd1; text-transform: uppercase; }
 .jo-easel-body { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; word-break: break-word; min-height: 28px; }
 .jo-easel-body.is-muted { font-size: 13px; font-weight: 500; color: #8a93a0; }
-.jo-easel.is-cancelled .jo-easel-body { text-decoration: line-through; }
+.jo-easel.is-cancelled .jo-easel-body.has-text { text-decoration: line-through; }
 .jo-easel-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; color: #5b6472; min-height: 16px; }
 
 .jo-action { display: flex; flex-direction: column; gap: 8px; }

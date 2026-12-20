@@ -1486,6 +1486,21 @@
    }
   },
   {
+   "id": "for_discard3_any",
+   "group": "forest",
+   "name": {
+    "zh": "弃 3 换任意资源",
+    "en": "Discard up to 3 Cards"
+   },
+   "shared": false,
+   "gain": {},
+   "spots": 1,
+   "text": {
+    "zh": "森林。弃掉最多 3 张手牌，每弃 1 张获得 1 个任意资源。",
+    "en": "Forest. Discard up to 3 cards from your hand; gain 1 of any resource for each card discarded."
+   }
+  },
+  {
    "id": "for_copy_basic",
    "group": "forest",
    "name": {

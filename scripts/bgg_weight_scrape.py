@@ -23,6 +23,7 @@ GAME_URLS = {
     "r_eco": "https://boardgamegeek.com/boardgame/15290/r-eco",
     "camel_up": "https://boardgamegeek.com/boardgame/260605/camel-up-second-edition",
     "skyscraper": "https://boardgamegeek.com/boardgame/235252/gotown",
+    "spire": "https://boardgamegeek.com/boardgame/338960/slay-the-spire-the-board-game",
     "seti": "https://boardgamegeek.com/boardgame/418059/seti-search-for-extraterrestrial-intelligence",
     "evergreen": "https://boardgamegeek.com/boardgame/363307/evergreen",
     "ctrl": "https://boardgamegeek.com/boardgame/304679/ctrl",
@@ -147,6 +148,7 @@ GAME_URLS = {
     "avalon": "https://boardgamegeek.com/boardgame/128882/the-resistance-avalon",
     "pergola": "https://boardgamegeek.com/boardgame/424573/pergola",
     "just_one": "https://boardgamegeek.com/boardgame/254640/just-one",
+    "kariba": "https://boardgamegeek.com/boardgame/84732/kariba",
 }
 
 BGG_DYNAMIC_INFO_URL = "https://api.geekdo.com/api/dynamicinfo?objecttype=thing&objectid={object_id}"

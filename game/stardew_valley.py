@@ -97,6 +97,7 @@ PROFESSION_IDS: Tuple[str, ...] = tuple(_data()["professions"].keys())
 TOOL_IDS: Tuple[str, ...] = tuple(_data()["tools"].keys())
 DIE_FACES: Tuple[str, ...] = tuple(_data()["die_faces"])
 ANIMAL_FACES: Tuple[str, ...] = tuple(_data()["animal_faces"])
+FISH_FACES: Tuple[str, ...] = tuple(_data().get("fish_die_faces") or _data()["die_faces"])
 ACTION_TYPES = (
     "choose_role", "resolve", "act", "move", "ship", "gift_friend",
     "end_effect", "end_turn", "overflow", "next_round", "confirm_end", "play_again",
@@ -1266,7 +1267,7 @@ def _do_fish(state: Dict, pid: str, action: Dict, events: List[Dict],
     dice_count = 3 + (player["tool_level"] if player["tool"] == "fishing_rod" else 0) \
         + (1 if "angler" in player["upgrades"] else 0)
     rng = _rng(state)
-    faces = [rng.choice(DIE_FACES) for _ in range(dice_count)]
+    faces = [rng.choice(FISH_FACES) for _ in range(dice_count)]
     catches: List[str] = []
 
     def best_index(target_water: str) -> Optional[int]:
@@ -2014,6 +2015,89 @@ def _goals_open(state: Dict) -> List[str]:
     return [goal_id for goal_id in state["goals"] if not _goal_done(state, goal_id)]
 
 
+def _team_hold(state: Dict) -> Dict[str, int]:
+    held: Dict[str, int] = {}
+    for pid in state["turn_order"]:
+        for entry in state["players"][pid]["inventory"]:
+            for cat in _entry_cats(entry):
+                held[cat] = held.get(cat, 0) + 1
+    return held
+
+
+def _net_needs(state: Dict) -> Dict[str, int]:
+    needs = _needs(state)
+    held = _team_hold(state)
+    return {cat: max(0, count - held.get(cat, 0)) for cat, count in needs.items()}
+
+
+def _wants_descent(state: Dict, pid: str) -> bool:
+    goals_open = _goals_open(state)
+    if "mine" in goals_open and state["mine"]["level"] < MINE_BOTTOM:
+        return True
+    if "tools" in goals_open:
+        cost = _tool_upgrade_cost(state, pid)
+        if cost:
+            needed = {"copper_ore": 1, "iron_ore": 5, "gold_ore": 9}.get(cost["res"], 1)
+            if state["mine"]["level"] < needed:
+                return True
+    return False
+
+
+def _animal_need(state: Dict) -> int:
+    need = _net_needs(state).get("animal", 0)
+    if "animals" in _goals_open(state):
+        current, target = _goal_progress(state, "animals")
+        need = max(need, target - current)
+    return need
+
+
+def _wood_wanted(state: Dict) -> bool:
+    return (_net_needs(state).get("wood", 0) > 0
+            or "buildings" in _goals_open(state)
+            or _animal_need(state) > 0)
+
+
+def _stone_demand(state: Dict, pid: str) -> int:
+    need = _player_count(state) if _wants_descent(state, pid) else 0
+    if "buildings" in _goals_open(state):
+        need = max(need, 2)
+    return need
+
+
+def _spot_priority(state: Dict, spot_id: str) -> int:
+    spot = state["forage"].get(spot_id)
+    if not spot or spot["taken"]:
+        return -1
+    if spot["kind"] == "tree":
+        return 3 if _wood_wanted(state) else 1
+    if _net_needs(state).get("forage", 0) > 0:
+        return 2
+    return 1
+
+
+def _edge_forage_value(state: Dict, spots: List[str]) -> int:
+    net = _net_needs(state)
+    goals_open = _goals_open(state)
+    wood_want = _wood_wanted(state)
+    forage_want = net.get("forage", 0) > 0
+    value = 0
+    for spot_id in spots:
+        spot = state["forage"].get(spot_id)
+        if not spot or spot["taken"]:
+            continue
+        if spot["kind"] == "tree":
+            value += 34 if wood_want else 8
+        else:
+            value += 20 if forage_want else 8
+            if "museum" in goals_open:
+                value += 4
+    return min(value, 44)
+
+
+def _late_game(state: Dict) -> bool:
+    return state["round"] >= state["total_rounds"] - 2
+
+
 def _donatable_indices(state: Dict, pid: str) -> List[int]:
     remaining: Dict[str, int] = {}
     for room, bundle in state["bundles"].items():
@@ -2031,29 +2115,33 @@ def _donatable_indices(state: Dict, pid: str) -> List[int]:
     return out
 
 
-def _bot_surplus(state: Dict, pid: str) -> List[int]:
+def _bot_surplus(state: Dict, pid: str) -> List[str]:
     player = state["players"][pid]
     needs = _needs(state)
     goals_open = _goals_open(state)
     hearts_needed = bool(_needs_bundles(state) and _unrevealed_rooms(state))
-    giftable = 0
-    for entry in player["inventory"]:
-        if _meta(entry).get("gift") is not False:
-            giftable += 1
+    giftable = sum(1 for entry in player["inventory"] if _meta(entry).get("gift") is not False)
+    stone_keep = _stone_demand(state, pid)
+    wood_keep = 3 if _wood_wanted(state) else 0
+    ore_keep = 2 if "tools" in goals_open else 0
+    kept = {"stone": 0, "wood": 0, "ore": 0}
+    keep_cap = {"stone": stone_keep, "wood": wood_keep, "ore": ore_keep}
     out: List[str] = []
     crab_on_track = any(_meta(res).get("water") == "crab" for res in state["fish_track"])
     for entry in player["inventory"]:
         meta = _meta(entry)
+        cat = meta["cat"]
         cats = _entry_cats(entry)
-        if any(needs.get(cat, 0) > 0 for cat in cats):
+        if any(needs.get(name, 0) > 0 for name in cats):
             continue
-        if meta["cat"] in ("artifact", "mineral") and ("museum" in goals_open or hearts_needed):
+        if cat in ("artifact", "mineral") and ("museum" in goals_open or hearts_needed):
             continue
-        if meta["cat"] == "geode" and ("museum" in goals_open or hearts_needed):
+        if cat == "geode" and ("museum" in goals_open or hearts_needed or needs.get("geode", 0) > 0):
             continue
-        if meta["cat"] == "bug" and (needs.get("bug", 0) > 0 or crab_on_track):
+        if cat == "bug" and (needs.get("bug", 0) > 0 or crab_on_track):
             continue
-        if meta["cat"] in ("wood", "stone") and ("buildings" in goals_open or "mine" in goals_open):
+        if cat in keep_cap and kept[cat] < keep_cap[cat]:
+            kept[cat] += 1
             continue
         if hearts_needed and meta.get("gift") is not False and giftable <= 2:
             continue
@@ -2066,36 +2154,50 @@ def _giftable_entries(state: Dict, pid: str) -> List[str]:
             if _meta(entry).get("gift") is not False]
 
 
-def _team_hold(state: Dict) -> Dict[str, int]:
-    held: Dict[str, int] = {}
-    for pid in state["turn_order"]:
-        for entry in state["players"][pid]["inventory"]:
-            for cat in _entry_cats(entry):
-                held[cat] = held.get(cat, 0) + 1
-    return held
+def _bot_building_choice(state: Dict, pid: str) -> Optional[str]:
+    built = set(state["buildings"]["built"])
+    buildings = _data()["buildings"]
+    animal_need = _animal_need(state) > 0
+    best: Optional[Tuple[int, str]] = None
+    for building_id in state["buildings"]["available"]:
+        if building_id in built:
+            continue
+        cost = buildings[building_id]["cost"]
+        if state["shared"]["gold"] < int(cost.get("gold", 0)):
+            continue
+        if any(_count_res(state, pid, res) < int(cost.get(res, 0)) for res in ("wood", "stone")):
+            continue
+        priority = 0
+        if building_id in ("coop", "barn") and animal_need:
+            priority = 3
+        elif "buildings" in _goals_open(state):
+            priority = 2
+        elif building_id in ("coop", "barn"):
+            priority = 1
+        total = priority * 100 - int(cost.get("gold", 0))
+        if best is None or total > best[0]:
+            best = (total, building_id)
+    return best[1] if best else None
 
 
-def _net_needs(state: Dict) -> Dict[str, int]:
-    needs = _needs(state)
-    held = _team_hold(state)
-    return {cat: max(0, count - held.get(cat, 0)) for cat, count in needs.items()}
-
-
-def _forage_value(state: Dict) -> int:
-    net = _net_needs(state)
-    goals_open = _goals_open(state)
-    value = 6
-    if net.get("forage", 0) > 0:
-        value += 14
-    if net.get("wood", 0) > 0 or net.get("stone", 0) > 0:
-        value += 12
-    if "buildings" in goals_open or "animals" in goals_open:
-        value += 10
-    if "mine" in goals_open:
-        value += 6
-    if "museum" in goals_open:
-        value += 5
-    return value
+def _bot_animal_choice(state: Dict) -> List[str]:
+    animals = _data()["animals"]
+    built = set(state["buildings"]["built"])
+    gold = state["shared"]["gold"]
+    need = _animal_need(state)
+    if need <= 0:
+        return []
+    options = sorted((int(meta["cost"]), animal_id) for animal_id, meta in animals.items()
+                     if meta["building"] in built)
+    picks: List[str] = []
+    while need > 0 and options and len(picks) < 2:
+        cost, animal_id = options[0]
+        if gold < cost:
+            break
+        picks.append(animal_id)
+        gold -= cost
+        need -= 1
+    return picks
 
 
 def _bot_score(state: Dict, pid: str, location: str, act: str) -> int:
@@ -2109,6 +2211,8 @@ def _bot_score(state: Dict, pid: str, location: str, act: str) -> int:
     unrevealed = _unrevealed_rooms(state) if needs_bundles else []
     hearts_short = max(0, len(unrevealed) * count - shared["hearts"]) if unrevealed else 0
     cats = [_meta(entry)["cat"] for entry in inventory]
+    built = set(state["buildings"]["built"])
+    late = _late_game(state)
 
     def want(*wanted: str) -> int:
         return sum(net.get(cat, 0) for cat in wanted)
@@ -2117,10 +2221,12 @@ def _bot_score(state: Dict, pid: str, location: str, act: str) -> int:
         if not needs_bundles:
             return 0
         donations = len(_donatable_indices(state, pid))
-        if donations:
-            return 96 + min(donations, 6)
+        if donations >= 2:
+            return 98 + min(donations, 6)
         if unrevealed and shared["hearts"] >= count:
-            return 90
+            return 93
+        if donations == 1:
+            return 96 if late else 84
         for room, bundle in state["bundles"].items():
             if bundle["done"] or not bundle["revealed"]:
                 continue
@@ -2131,28 +2237,28 @@ def _bot_score(state: Dict, pid: str, location: str, act: str) -> int:
     if act == "friend":
         if not _giftable_entries(state, pid):
             return 0
-        score = 30
+        score = 34
         if hearts_short > 0:
-            score = 76 + min(10, hearts_short)
+            score = 80 + min(10, hearts_short)
         if "friends" in goals_open:
             current, target = _goal_progress(state, "friends")
             if current < target:
-                score = max(score, 72)
+                score = max(score, 74)
         return score
     if act == "museum":
         items = [cat for cat in cats if cat in ("artifact", "mineral")]
         if not items:
             return 0
         if "museum" in goals_open:
-            return 92 + min(len(items), 6)
+            return 94 + min(len(items), 6)
         if want("mineral", "artifact") > 0:
-            return 30
-        return 60 + 4 * min(len(items), 5)
+            return 28
+        return 62 + 4 * min(len(items), 5)
     if act == "geode":
         geodes = sum(1 for cat in cats if cat == "geode")
         if not geodes:
             return 0
-        score = 60 + 4 * min(geodes, 5)
+        score = 58 + 4 * min(geodes, 5)
         if want("ore", "mineral", "artifact", "geode") > 0 or "museum" in goals_open:
             score += 14
         if "tools" in goals_open:
@@ -2165,73 +2271,69 @@ def _bot_score(state: Dict, pid: str, location: str, act: str) -> int:
         if surplus and (gold_target > shared["gold"] or shared["gold"] < 4):
             score = max(score, 62)
         empty = any(crop is None for crop in state["field"])
+        options = _seed_options(state)
         want_crop = want("crop") > 0 or "gold" in goals_open or "pantry" in unrevealed
-        if shared["gold"] >= 1 and empty and _seed_options(state) and want_crop:
-            score = max(score, 66 if want("crop") > 0 else 48)
+        if shared["gold"] >= 1 and empty and options and want_crop and not late:
+            score = max(score, 76 if want("crop") > 0 else 50)
         return score
     if act == "water":
         crops = [crop for crop in state["field"] if crop is not None]
         if not crops:
             return 0
-        score = 34 + 3 * len(crops)
+        score = 38 + 4 * len(crops)
         if want("crop") > 0:
-            score += 30
+            score += 26
         if "gold" in goals_open:
-            score += 10
+            score += 8
         return score
     if act == "collect_animals":
         if not state["animals"]:
             return 0
-        score = 36
+        score = 30
         if want("animal") > 0:
             score += 36
         if "gold" in goals_open:
-            score += 8
+            score += 6
         return score
     if act == "buy_animals":
+        if _animal_need(state) <= 0:
+            return 0
         animals = _data()["animals"]
         affordable = [meta for meta in animals.values()
-                      if meta["building"] in state["buildings"]["built"]
-                      and shared["gold"] >= int(meta["cost"])]
+                      if meta["building"] in built and shared["gold"] >= int(meta["cost"])]
         if not affordable:
             return 0
         if "animals" in goals_open:
             current, target = _goal_progress(state, "animals")
             if current < target:
-                return 88
-        if want("animal") > 0:
-            return 74
-        return 0
-    if act == "building":
-        buildings = _data()["buildings"]
-        for building_id in state["buildings"]["available"]:
-            if building_id in state["buildings"]["built"]:
-                continue
-            cost = buildings[building_id]["cost"]
-            if shared["gold"] < int(cost.get("gold", 0)):
-                continue
-            if any(_count_res(state, pid, res) < int(cost.get(res, 0)) for res in ("wood", "stone")):
-                continue
-            if "buildings" in goals_open:
                 return 90
-            if "animals" in goals_open and building_id in ("coop", "barn"):
-                return 84
-            if want("animal") > 0 and building_id in ("coop", "barn"):
-                return 70
-        return 0
+        if late:
+            return 20
+        return 82
+    if act == "building":
+        choice = _bot_building_choice(state, pid)
+        if choice is None:
+            return 0
+        if "buildings" in goals_open:
+            return 92
+        if choice in ("coop", "barn"):
+            return 90 if _animal_need(state) > 0 else 40
+        return 40
     if act == "mine":
-        score = 26
+        score = 18
         outputs = want("ore", "geode", "bug", "mineral", "artifact")
         if outputs > 0:
             score += 30 + min(12, 4 * outputs)
         if "mine" in goals_open:
-            score += 34
+            score += 36
         if "museum" in goals_open:
-            score += 18
+            score += 14
         if "tools" in goals_open:
             score += 14
         if "buildings" in goals_open:
-            score += 8
+            score += 6
+        if _wants_descent(state, pid) and _count_res(state, pid, "stone") >= count:
+            score += 6
         return score
     if act.startswith("fish_"):
         water = act.split("_", 1)[1]
@@ -2239,7 +2341,7 @@ def _bot_score(state: Dict, pid: str, location: str, act: str) -> int:
         crabs = [res for res in state["fish_track"] if _meta(res).get("water") == "crab"]
         if not matching and not crabs:
             return 6
-        score = 30
+        score = 34
         if matching and want("fish") > 0:
             score += 34
         if crabs and want("crab") > 0 and _count_res(state, pid, "bug_meat") > 0:
@@ -2264,14 +2366,18 @@ def _bot_action_for(state: Dict, pid: str, location: str, act: str) -> Dict[str,
         base["items"] = [entry for entry in inventory
                          if _meta(entry)["cat"] in ("artifact", "mineral")]
     elif act == "shop":
-        sell = _bot_surplus(state, pid) if (
-            "gold" in _goals_open(state) or state["shared"]["gold"] < 5) else []
+        goals_open = _goals_open(state)
+        sell = _bot_surplus(state, pid) if ("gold" in goals_open or state["shared"]["gold"] < 5) else []
         base["sell"] = sell
         gold = state["shared"]["gold"]
+        crop_need = _net_needs(state).get("crop", 0) > 0
+        limit = 0 if _late_game(state) else (2 if crop_need else 1)
         buy: List[str] = []
-        for crop in _seed_options(state):
+        options = sorted(_seed_options(state),
+                         key=lambda crop: (-int(_meta(crop)["field"]), -int(_meta(crop)["value"])))
+        for crop in options:
             slot = int(_meta(crop)["field"]) - 1
-            if state["field"][slot] is None and gold >= 1 and len(buy) < 3:
+            if state["field"][slot] is None and gold >= 1 and len(buy) < limit:
                 buy.append(crop)
                 gold -= 1
         base["buy"] = buy
@@ -2281,10 +2387,10 @@ def _bot_action_for(state: Dict, pid: str, location: str, act: str) -> Dict[str,
         hearts = state["shared"]["hearts"]
         if _needs_bundles(state):
             for room in _unrevealed_rooms(state):
-                if hearts >= count:
-                    ops.append({"op": "reveal", "room": room})
-                    hearts -= count
-                break
+                if hearts < count:
+                    break
+                ops.append({"op": "reveal", "room": room})
+                hearts -= count
         available = list(inventory)
         for room, bundle in state["bundles"].items():
             if bundle["done"] or not bundle["revealed"]:
@@ -2316,31 +2422,9 @@ def _bot_action_for(state: Dict, pid: str, location: str, act: str) -> Dict[str,
                 ops.append(op)
         base["ops"] = ops
     elif act == "building":
-        buildings = _data()["buildings"]
-        choice = None
-        for building_id in state["buildings"]["available"]:
-            if building_id in state["buildings"]["built"]:
-                continue
-            cost = buildings[building_id]["cost"]
-            if state["shared"]["gold"] < int(cost.get("gold", 0)):
-                continue
-            if any(_count_res(state, pid, res) < int(cost.get(res, 0)) for res in ("wood", "stone")):
-                continue
-            choice = building_id
-            if building_id in ("coop", "barn"):
-                break
-        base["building"] = choice
+        base["building"] = _bot_building_choice(state, pid)
     elif act == "buy_animals":
-        animals = _data()["animals"]
-        gold = state["shared"]["gold"]
-        wanted: List[str] = []
-        for animal_id, meta in animals.items():
-            if meta["building"] in state["buildings"]["built"] and gold >= int(meta["cost"]):
-                wanted.append(animal_id)
-                gold -= int(meta["cost"])
-            if len(wanted) >= 2:
-                break
-        base["animals"] = wanted
+        base["animals"] = _bot_animal_choice(state)
     elif act.startswith("fish_"):
         crab = any(_meta(res).get("water") == "crab" for res in state["fish_track"])
         if crab and _count_res(state, pid, "bug_meat") >= 1 and not _needs(state).get("bug", 0):
@@ -2351,15 +2435,18 @@ def _bot_action_for(state: Dict, pid: str, location: str, act: str) -> Dict[str,
 def _best_mine_option(state: Dict, pid: str, options: List[Dict[str, Any]]) -> int:
     goals_open = _goals_open(state)
     needs = _needs(state)
+    descend = _wants_descent(state, pid)
+    stone_need = _stone_demand(state, pid)
 
     def score(option: Dict[str, Any]) -> int:
         reward = option["reward"]
         if reward == "stairs":
-            return 30 if "mine" in goals_open else 12
+            return 34 if descend else 10
         if reward == "ore":
-            return 24 + (8 if needs.get("ore", 0) else 0)
+            return 24 + (8 if needs.get("ore", 0) or "tools" in goals_open else 0)
         if reward == "gem":
-            return 24 + (8 if "museum" in goals_open else 0)
+            return 24 + (10 if "museum" in goals_open else 0) \
+                + (6 if needs.get("mineral", 0) or needs.get("artifact", 0) else 0)
         if reward == "chest":
             return 20
         if reward == "geode":
@@ -2367,9 +2454,9 @@ def _best_mine_option(state: Dict, pid: str, options: List[Dict[str, Any]]) -> i
         if reward == "event":
             return 15
         if reward == "bug":
-            return 12 + (6 if needs.get("bug", 0) else 0)
+            return 12 + (8 if needs.get("bug", 0) else 0)
         if reward in ("stone", "stone2"):
-            return 10 + (8 if "mine" in goals_open or "buildings" in goals_open else 0)
+            return 10 + (10 if stone_need > 0 else 0)
         return -12
 
     return max(range(len(options)), key=lambda index: score(options[index]))
@@ -2425,9 +2512,13 @@ def _bot_overflow(state: Dict, pid: str) -> Dict[str, Any]:
         value = int(meta["value"]) + (2 if _quality(entry) else 0)
         if any(needs.get(cat, 0) > 0 for cat in _entry_cats(entry)):
             value += 10
-        if meta["cat"] in ("artifact", "mineral") and "museum" in goals_open:
+        if meta["cat"] in ("artifact", "mineral") and ("museum" in goals_open or "museum" in needs):
             value += 8
-        if meta["cat"] == "geode" and "museum" in goals_open:
+        if meta["cat"] == "geode" and ("museum" in goals_open or needs.get("geode", 0) > 0):
+            value += 6
+        if meta["cat"] in ("wood", "stone") and (_wood_wanted(state) or _stone_demand(state, pid) > 0):
+            value += 6
+        if meta["cat"] == "ore" and "tools" in goals_open:
             value += 6
         return value
 
@@ -2447,22 +2538,28 @@ def _bot_role(state: Dict, pid: str) -> Dict[str, Any]:
 def _bot_end_effect(state: Dict, pid: str) -> Optional[Dict[str, Any]]:
     effects = _end_effects(state, pid)
     goals_open = _goals_open(state)
-    if effects.get("staircase") and "mine" in goals_open:
+    shared = state["shared"]
+    if effects.get("staircase") and _wants_descent(state, pid):
         return {"type": "end_effect", "kind": "staircase"}
     if effects.get("upgrade_tool"):
-        if "tools" in goals_open or (state["shared"]["gold"] >= 6 and "gold" not in goals_open):
+        if "tools" in goals_open or (shared["gold"] >= 6 and "gold" not in goals_open):
             return {"type": "end_effect", "kind": "upgrade_tool"}
+    hearts_free = not (_needs_bundles(state) and _unrevealed_rooms(state))
     if effects.get("remove_joja"):
-        blocked = {_catalog()["joja"][tile]["blocks"] for tile in effects["remove_joja"]}
-        important = blocked & {"mine", "shop", "friend", "community", "museum"}
-        if state["config"]["difficulty"] == "artisan" or important:
-            if state["shared"]["hearts"] >= 2:
+        joja = _catalog()["joja"]
+        artisan = state["config"]["difficulty"] == "artisan"
+        important = {"mine", "shop", "friend", "community", "museum",
+                     "building", "buy_animals", "geode"}
+        tiles = [tile for tile in effects["remove_joja"]
+                 if artisan or joja[tile]["blocks"] in important]
+        if tiles:
+            if hearts_free and shared["hearts"] >= 2:
                 return {"type": "end_effect", "kind": "remove_joja",
-                        "tile": effects["remove_joja"][0], "pay": "heart"}
-            if state["shared"]["gold"] >= 5 and "gold" not in goals_open:
+                        "tile": tiles[0], "pay": "heart"}
+            if shared["gold"] >= 8 and "gold" not in goals_open:
                 return {"type": "end_effect", "kind": "remove_joja",
-                        "tile": effects["remove_joja"][0], "pay": "gold"}
-    if effects.get("pet") and state["shared"]["hearts"] >= 3:
+                        "tile": tiles[0], "pay": "gold"}
+    if effects.get("pet") and hearts_free and shared["hearts"] >= 3:
         return {"type": "end_effect", "kind": "pet", "animal": effects["pet"][0]}
     return None
 
@@ -2503,8 +2600,19 @@ def _bot_turn(state: Dict, pid: str) -> Dict[str, Any]:
         best: Optional[Tuple[int, str, str]] = None
         for candidate in LOCATION_IDS:
             score, act = _best_location_score(state, pid, candidate)
-            if act is not None and (best is None or score > best[0]):
-                best = (score, candidate, act)
+            if act is None:
+                continue
+            follow = score
+            for dest in _adjacent(candidate):
+                spots = [spot for spot in _edge_spots(candidate, dest)
+                         if not state["forage"][spot]["taken"]]
+                dest_score, dest_act = _best_location_score(state, pid, dest)
+                if dest_act is None:
+                    continue
+                follow = max(follow, dest_score + _edge_forage_value(state, spots))
+            total = score + follow
+            if best is None or total > best[0]:
+                best = (total, candidate, act)
         if best is None:
             return {"type": "end_turn"}
         return _bot_action_for(state, pid, best[1], best[2])
@@ -2513,14 +2621,15 @@ def _bot_turn(state: Dict, pid: str) -> Dict[str, Any]:
         best_move: Optional[Tuple[int, str, List[str]]] = None
         for dest in _adjacent(location):
             dest_score, dest_act = _best_location_score(state, pid, dest)
-            if dest_act is None:
-                continue
             spots = [spot for spot in _edge_spots(location, dest)
                      if not state["forage"][spot]["taken"]]
-            total = dest_score + (_forage_value(state) if spots else 0)
+            if dest_act is None and (not spots or current_act is not None):
+                continue
+            total = (dest_score if dest_act is not None else 0) + _edge_forage_value(state, spots)
             if best_move is None or total > best_move[0]:
-                best_move = (total, dest, spots[:_forage_limit(state, pid)])
-        if best_move is not None and best_move[0] >= current_score + 10:
+                ranked = sorted(spots, key=lambda spot: _spot_priority(state, spot), reverse=True)
+                best_move = (total, dest, ranked[:_forage_limit(state, pid)])
+        if best_move is not None and best_move[0] >= current_score + 4:
             return {"type": "move", "to": best_move[1], "forage": best_move[2]}
     if current_act is None:
         return {"type": "end_turn"}

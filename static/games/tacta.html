@@ -1,80 +1,59 @@
-<template data-game-target="tactaHelpModal" data-game-mode="replace"><section id="tactaHelpModal" class="modal hidden" aria-hidden="true">
-    <div class="modal-content tacta-help-modal">
-      <div class="modal-header">
-        <h2>TACTA - Game Rules</h2>
-        <button id="tactaHelpCloseBtn" type="button">Close</button>
-      </div>
-      <div id="tactaHelpContent" class="modal-body tacta-help-content"></div>
-    </div>
-  </section></template>
-<template data-game-target="tactaExplainModal" data-game-mode="replace"><section id="tactaExplainModal" class="modal hidden" aria-hidden="true">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2>Button Explanation</h2>
-        <button id="tactaExplainCloseBtn" type="button">Close</button>
-      </div>
-      <div class="modal-body">
-        <div id="tactaExplainContent"></div>
-      </div>
-    </div>
-  </section></template>
+<template data-game-target="tactaHeaderActions" data-game-mode="contents">
+  <button id="tactaHintBtn" class="tacta-icon-btn" type="button" aria-label="Hint" title="Hint">💡</button>
+  <button id="tactaHelpBtn" type="button" aria-label="Help">Help</button>
+  <button id="tactaExplainBtn" type="button" aria-label="Explain" aria-pressed="false">Explain</button>
+</template>
 <template data-game-target="tactaPanel" data-game-mode="contents">
-              <div class="tacta-topbar">
-                <div>
-                  <h2>TACTA</h2>
-                  <div class="tacta-subtitle">
-                    <span id="tactaModeLabel">Standard</span> · Round <span id="tactaRoundLabel">1</span>
-                    · <span id="tactaPhaseLabel">-</span> · Turn <span id="tactaTurnLabel">-</span>
-                  </div>
-                </div>
-                <div id="tactaHeaderActions" class="tacta-header-actions">
-                  <button id="tactaFitBtn" type="button">Fit Board</button>
-                  <button id="tactaHelpBtn" type="button">Help</button>
-                  <button id="tactaExplainBtn" type="button">Explain</button>
-                </div>
-              </div>
+  <div class="tacta-layout">
+    <div class="tacta-status">
+      <span id="tactaTurnBadge" class="tacta-badge tacta-turn-badge" role="status" aria-live="polite" tabindex="0" data-tacta-explain="turn" data-tacta-tip="Whose turn it is right now.">-</span>
+      <span id="tactaModeBadge" class="tacta-badge tacta-mode-badge" tabindex="0" data-tacta-explain="mode" data-tacta-tip="Mode, round and suits in play.">-</span>
+    </div>
 
-              <div id="tactaNotice" class="round-notice hidden" aria-hidden="true">
-                <div id="tactaNoticeTitle" class="round-notice-title">Round Summary</div>
-                <div id="tactaNoticeBody" class="round-notice-body"></div>
-                <button id="tactaNextRoundBtn" type="button">Next Round</button>
-              </div>
+    <section id="tactaBoardWrap" class="tacta-board-wrap" aria-label="TACTA board">
+      <svg id="tactaBoardSvg" class="tacta-board" role="img" aria-label="Card layout" data-tacta-explain="board"></svg>
 
-              <div id="tactaSabotageChoices" class="tacta-sabotage hidden" aria-hidden="true">
-                <strong>Choose one suit to pass left</strong>
-                <span>Your choice locks immediately and stays secret until everyone chooses.</span>
-                <div id="tactaSabotageButtons" class="tacta-sabotage-buttons"></div>
-              </div>
+      <div class="tacta-zoom" role="group" aria-label="Board zoom" data-tacta-explain="zoom">
+        <button id="tactaZoomInBtn" type="button" aria-label="Zoom in">+</button>
+        <button id="tactaZoomOutBtn" type="button" aria-label="Zoom out">−</button>
+        <button id="tactaFitBtn" type="button" aria-label="Fit whole board">Fit</button>
+        <button id="tactaOriginBtn" type="button" aria-label="Original size">1:1</button>
+      </div>
 
-              <div id="tactaPlayers" class="tacta-players"></div>
+      <div id="tactaPlaceBar" class="tacta-place-bar hidden" role="group" aria-label="Placement controls" data-tacta-explain="place_bar">
+        <button id="tactaPoseBtn" type="button" aria-label="Next pose" data-tacta-explain="pose">↻</button>
+        <button id="tactaFlipBtn" type="button" aria-label="Flip card" data-tacta-explain="flip">⇋</button>
+        <button id="tactaPlaceBtn" type="button" class="tacta-primary" data-tacta-explain="place">✓ Place</button>
+        <button id="tactaCancelBtn" type="button" aria-label="Cancel" data-tacta-explain="cancel">✕</button>
+      </div>
 
-              <section class="tacta-action-dock" aria-label="Placement controls">
-                <div class="tacta-hand-heading">
-                  <div>
-                    <strong>Your playable cards</strong>
-                    <span>Match identical edge outlines. Dot counts never need to match.</span>
-                  </div>
-                  <span id="tactaDeckCountLabel" class="tacta-deck-count" aria-live="polite">- cards remaining</span>
-                </div>
-                <div class="tacta-card-legend" aria-label="Card symbol guide">
-                  <span><b class="tacta-outline-mark" aria-hidden="true">△ □ ▭</b> edge outlines match</span>
-                  <span><b class="tacta-dot-mark" aria-hidden="true">●</b> dots are score only</span>
-                </div>
-                <div class="tacta-outer-cards">
-                  <button id="tactaTopCardBtn" class="tacta-outer-card" type="button">Top card</button>
-                  <button id="tactaBottomCardBtn" class="tacta-outer-card" type="button">Bottom card</button>
-                </div>
-                <div id="tactaPlacementStatus" class="tacta-placement-status">Choose an outer card.</div>
-                <div class="tacta-placement-controls">
-                  <button id="tactaPreviousBtn" type="button" aria-label="Previous placement">Previous</button>
-                  <button id="tactaNextBtn" type="button" aria-label="Next placement">Next</button>
-                  <button id="tactaFlipBtn" type="button">Flip</button>
-                  <button id="tactaPlaceBtn" type="button">Place Card</button>
-                  <button id="tactaCancelBtn" type="button">Cancel</button>
-                </div>
-              </section>
+      <section id="tactaOverlay" class="tacta-overlay hidden" aria-live="polite" data-tacta-explain="overlay">
+        <header class="tacta-overlay-head">
+          <h3 id="tactaOverlayTitle">Round complete</h3>
+          <button id="tactaOverlayDockBtn" type="button" aria-expanded="true">Dock</button>
+        </header>
+        <div id="tactaOverlayBody" class="tacta-overlay-body"></div>
+        <footer class="tacta-overlay-foot">
+          <span id="tactaOverlayReady" class="tacta-overlay-ready"></span>
+          <button id="tactaOverlayActionBtn" type="button" class="tacta-primary">Next Round</button>
+          <button id="tactaOverlayCancelBtn" type="button" class="hidden">Cancel</button>
+        </footer>
+      </section>
+    </section>
 
-              <div class="tacta-board-shell">
-                <svg id="tactaBoardSvg" class="tacta-board" role="img" aria-label="TACTA card layout"></svg>
-              </div>
-            </template>
+    <aside class="tacta-side">
+      <div id="tactaHand" class="tacta-hand" role="group" aria-label="Your playable cards" data-tacta-explain="hand">
+        <button id="tactaTopCardBtn" class="tacta-outer" type="button" aria-pressed="false" data-tacta-explain="hand_top">Top card</button>
+        <button id="tactaBottomCardBtn" class="tacta-outer" type="button" aria-pressed="false" data-tacta-explain="hand_bottom">Bottom card</button>
+      </div>
+      <p id="tactaHandHint" class="tacta-hand-hint" role="status" aria-live="polite"></p>
+      <div id="tactaPlayers" class="tacta-players" data-tacta-explain="players"></div>
+      <details id="tactaLog" class="tacta-log" data-tacta-explain="log">
+        <summary>Log <span id="tactaLogCount" class="tacta-log-count"></span></summary>
+        <ol id="tactaLogList" class="tacta-log-list"></ol>
+      </details>
+    </aside>
+  </div>
+  <div id="tactaTooltip" class="tacta-tooltip hidden" role="tooltip"></div>
+</template>
+</html>

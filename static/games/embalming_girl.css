@@ -1,0 +1,182 @@
+/* Embalming Girl — compact, single-screen table. No root frame: the panel
+   itself is the surface, every section sits directly on it. */
+.game-panel[data-game-theme="embalming_girl"] { background: #eef3f8; color: #1d2733; }
+.game-panel[data-game-theme="embalming_girl"] > .panel-header { flex-wrap: nowrap; align-items: center; }
+.game-panel[data-game-theme="embalming_girl"] .game-panel-title { flex: 1; min-width: 0; flex-wrap: nowrap; }
+.game-panel[data-game-theme="embalming_girl"] .game-panel-title h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-panel[data-game-theme="embalming_girl"] #gameReconnectBtn { flex: 0 0 auto; }
+.game-panel[data-game-theme="embalming_girl"] > .panel-header > .panel-header-actions { flex: 0 0 auto; flex-wrap: nowrap; }
+#embalmingGirlHintBtn { min-height: 36px; padding: 5px 10px; border: 1px solid #2f6f9f; border-radius: 7px; background: #e6f0f8; color: #1c4a70; font-size: 13px; white-space: nowrap; cursor: pointer; }
+#embalmingGirlHintBtn:focus-visible { outline: 2px solid #2f6f9f; outline-offset: 2px; }
+
+#embalmingGirlPanel {
+  --eg-ink: #1d2733; --eg-muted: #566779; --eg-line: #c6d3e0; --eg-paper: #ffffff;
+  --eg-accent: #2f6f9f; --eg-accent-soft: #e6f0f8; --eg-danger: #b42318; --eg-danger-soft: #fdecea;
+  --eg-ok: #1f7a4c; --eg-ok-soft: #e7f5ee; --eg-back: #2f5d8a;
+  --eg-row-top: #3b82c4; --eg-row-middle: #2f9e8f; --eg-row-bottom: #7c5bb5;
+  color: var(--eg-ink); min-width: 0; max-width: 1500px; margin: 0 auto;
+}
+#embalmingGirlPanel * { box-sizing: border-box; }
+#embalmingGirlPanel button { min-height: 38px; min-width: 0; border: 1px solid var(--eg-line); border-radius: 9px; background: var(--eg-paper); color: var(--eg-ink); padding: 5px 10px; font: inherit; cursor: pointer; touch-action: manipulation; }
+#embalmingGirlPanel button:focus-visible { outline: 2px solid var(--eg-accent); outline-offset: 2px; }
+#embalmingGirlPanel .eg-primary { background: var(--eg-accent); border-color: var(--eg-accent); color: #fff; font-weight: 700; }
+#embalmingGirlPanel [aria-disabled="true"] { opacity: .5; cursor: default; }
+#embalmingGirlPanel .hidden { display: none; }
+
+.eg-lobby { text-align: center; padding: 44px 12px; }
+.eg-lobby h3 { font-size: 22px; margin: 8px 0 6px; }
+.eg-lobby-art { font-size: 30px; letter-spacing: 4px; }
+.eg-muted { color: var(--eg-muted); font-size: 13px; }
+
+.eg-status { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 2px 0 4px; font-size: 12px; color: var(--eg-muted); }
+.eg-status > span { white-space: nowrap; }
+#embalmingGirlStatus { flex: 1 1 100%; color: var(--eg-ink); font-size: 14px; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
+#embalmingGirlStatus.eg-alert { color: var(--eg-danger); }
+
+/* Embalming pile: ordered face-down cards. */
+.eg-pile { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 0; min-height: 44px; }
+.eg-pile-label { font-size: 12px; color: var(--eg-muted); margin-right: 4px; }
+.eg-pile-empty { font-size: 12px; color: var(--eg-muted); }
+#embalmingGirlPanel button.eg-back { min-height: 0; padding: 0; }
+.eg-back { position: relative; width: 28px; height: 38px; border-radius: 5px; border: 1px solid #1e3f63; background: repeating-linear-gradient(45deg, var(--eg-back), var(--eg-back) 4px, #274e75 4px, #274e75 8px); color: #e6f0f8; font-size: 10px; display: inline-grid; place-items: center; flex: 0 0 auto; }
+.eg-back.eg-back-known { outline: 2px solid var(--eg-ok); outline-offset: 1px; }
+.eg-back.eg-back-picked { outline: 3px solid var(--eg-danger); outline-offset: 1px; }
+.eg-back.eg-back-pickable { cursor: pointer; }
+.eg-back-sub { position: absolute; right: -3px; bottom: -4px; font-size: 11px; line-height: 1; background: #fff; border: 1px solid var(--eg-line); border-radius: 6px; padding: 0 2px; }
+
+/* Players */
+.eg-players { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; padding: 4px 0; }
+.eg-player { display: grid; gap: 3px; padding: 5px 7px; border: 1px solid var(--eg-line); border-radius: 10px; background: var(--eg-paper); min-width: 0; }
+.eg-player.eg-active { border-color: var(--eg-accent); box-shadow: 0 0 0 2px rgba(47, 111, 159, .22); }
+.eg-player.eg-me { background: #f8fbfe; }
+.eg-player.eg-targetable { border-style: dashed; border-color: var(--eg-accent); cursor: pointer; }
+.eg-player.eg-picked { border-style: solid; border-color: var(--eg-danger); box-shadow: 0 0 0 2px rgba(180, 35, 24, .22); }
+.eg-phead { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.eg-marker { font-size: 12px; line-height: 1; flex: 0 0 auto; }
+.eg-pname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; }
+.eg-pname-extra { font-weight: 400; color: var(--eg-muted); }
+.eg-pmeta { margin-left: auto; font-size: 11px; color: var(--eg-muted); white-space: nowrap; }
+.eg-prow { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; font-size: 11px; color: var(--eg-muted); }
+.eg-badge { display: inline-flex; align-items: center; gap: 2px; padding: 1px 5px; border-radius: 999px; border: 1px solid var(--eg-line); background: #f7fafc; white-space: nowrap; }
+.eg-badge-sus { border-color: #e5b5b0; background: var(--eg-danger-soft); color: #8a1c14; }
+.eg-badge-done { border-color: #b9dcc8; background: var(--eg-ok-soft); color: #145c38; }
+.eg-used { display: flex; flex-wrap: wrap; gap: 3px; }
+.eg-chip { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border: 1px solid var(--eg-line); border-radius: 999px; background: #f7fafc; font-size: 11px; white-space: nowrap; }
+.eg-chip-mp { font-weight: 700; color: var(--eg-accent); }
+#embalmingGirlPanel button.eg-chip { min-height: 30px; padding: 2px 8px; }
+.eg-chip.eg-chip-picked { border-color: var(--eg-danger); background: var(--eg-danger-soft); box-shadow: 0 0 0 2px rgba(180, 35, 24, .18); }
+.eg-chip.eg-chip-off { opacity: .45; }
+
+/* Decision tray for ability prompts */
+.eg-tray { display: grid; gap: 6px; padding: 7px 8px; margin: 4px 0; border: 1.5px solid var(--eg-accent); border-radius: 10px; background: var(--eg-accent-soft); }
+.eg-tray-head { font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.eg-tray-sub { font-size: 12px; color: var(--eg-muted); }
+.eg-tray-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.eg-tray-label { font-size: 12px; color: var(--eg-muted); }
+#embalmingGirlPanel button.eg-target { min-height: 34px; padding: 3px 9px; border-radius: 999px; font-size: 12px; }
+#embalmingGirlPanel button.eg-target.eg-picked { border-color: var(--eg-danger); background: var(--eg-danger-soft); font-weight: 700; }
+
+/* My hand */
+.eg-mine { display: grid; gap: 5px; padding: 6px 0 4px; border-top: 1px solid var(--eg-line); }
+.eg-mine-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.eg-me { font-size: 14px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eg-mymeta { font-size: 11px; color: var(--eg-muted); white-space: nowrap; margin-left: auto; }
+.eg-hand-wrap { position: relative; min-height: 152px; }
+.eg-hand { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: stretch; }
+.eg-hand-empty { font-size: 13px; color: var(--eg-muted); padding: 20px 0; }
+.eg-hand-wrap.eg-masked .eg-hand { opacity: .3; }
+
+.eg-card { position: relative; display: grid; grid-template-rows: auto 1fr auto auto; align-items: center; justify-items: center; gap: 1px; flex: 1 1 calc(25% - 6px); max-width: 108px; min-width: 62px; min-height: 96px; padding: 6px 3px 5px; border: 1.5px solid var(--eg-line); border-top: 5px solid var(--eg-row, var(--eg-line)); border-radius: 10px; background: var(--eg-paper); color: var(--eg-ink); text-align: center; }
+#embalmingGirlPanel button.eg-card { min-height: 96px; padding: 5px 3px 4px; }
+.eg-row-top { --eg-row: var(--eg-row-top); }
+.eg-row-middle { --eg-row: var(--eg-row-middle); }
+.eg-row-bottom { --eg-row: var(--eg-row-bottom); }
+.eg-card-top { width: 100%; display: flex; justify-content: space-between; align-items: baseline; padding: 0 3px; font-size: 11px; font-weight: 700; line-height: 1; }
+.eg-card-mp { color: var(--eg-accent); }
+.eg-card-pri { color: var(--eg-muted); font-weight: 600; }
+.eg-card-icon { font-size: clamp(20px, 6.4vw, 30px); line-height: 1.15; }
+.eg-card-name { font-size: clamp(11px, 3.3vw, 14px); font-weight: 700; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eg-card-sub { font-size: clamp(8px, 2.3vw, 10px); color: var(--eg-muted); line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eg-card.eg-selected { outline: 3px solid var(--eg-accent); outline-offset: 1px; }
+.eg-card.eg-tray-picked { outline: 3px solid var(--eg-danger); outline-offset: 1px; }
+.eg-card.eg-blind { border-top-color: #1e3f63; background: repeating-linear-gradient(45deg, #f3f7fb, #f3f7fb 6px, #e4edf6 6px, #e4edf6 12px); }
+.eg-card.eg-unplayable { opacity: .62; }
+
+/* In-place action mask over the whole hand (a card is too small to hold buttons). */
+.eg-actions { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px; border-radius: 10px; background: rgba(255, 255, 255, .93); border: 1px solid var(--eg-line); }
+.eg-actions-head { font-size: 13px; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+.eg-actions-sub { font-size: 11px; color: var(--eg-muted); text-align: center; overflow-wrap: anywhere; }
+.eg-actions-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 100%; }
+#embalmingGirlPanel .eg-actions button { min-height: 36px; padding: 4px 9px; font-size: 13px; }
+#embalmingGirlPanel .eg-actions button.eg-target { border-radius: 999px; }
+
+.eg-notes { display: grid; gap: 2px; font-size: 12px; color: var(--eg-muted); padding: 4px 0 0; }
+.eg-note { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; overflow-wrap: anywhere; }
+.eg-note-icons { font-size: 14px; letter-spacing: 1px; }
+
+/* Result */
+.eg-summary { display: grid; gap: 8px; padding: 8px; margin: 6px 0; border: 1px solid var(--eg-line); border-radius: 10px; background: var(--eg-paper); }
+.eg-summary h3 { margin: 0; font-size: 17px; }
+.eg-summary h4 { margin: 0 0 3px; font-size: 13px; color: var(--eg-muted); }
+.eg-summary p { margin: 0; font-size: 13px; line-height: 1.45; }
+.eg-outcome-ok { color: var(--eg-ok); }
+.eg-outcome-bad { color: var(--eg-danger); }
+.eg-table-wrap { overflow-x: auto; }
+.eg-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.eg-table th, .eg-table td { padding: 3px 5px; border-bottom: 1px solid var(--eg-line); text-align: left; vertical-align: top; }
+.eg-table th { color: var(--eg-muted); font-weight: 600; white-space: nowrap; }
+.eg-table tr.eg-row-win td { background: var(--eg-ok-soft); }
+.eg-table tr.eg-row-prison td:first-child { box-shadow: inset 3px 0 0 var(--eg-danger); }
+.eg-ladder { display: grid; gap: 3px; font-size: 12px; }
+.eg-ladder-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 6px; padding: 3px 6px; border-radius: 7px; background: #f7fafc; }
+.eg-ladder-row.eg-ladder-decided { background: var(--eg-ok-soft); box-shadow: inset 3px 0 0 var(--eg-ok); font-weight: 700; }
+.eg-ladder-pri { font-weight: 700; color: var(--eg-accent); white-space: nowrap; }
+.eg-pile-reveal { display: flex; flex-wrap: wrap; gap: 3px; }
+.eg-summary-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.eg-confirm-progress { font-size: 12px; color: var(--eg-muted); }
+
+.eg-history { font-size: 12px; color: var(--eg-muted); padding: 4px 0; }
+.eg-history summary { cursor: pointer; padding: 3px 0; }
+.eg-history ol { margin: 4px 0 0; padding-left: 20px; max-height: 160px; overflow-y: auto; }
+.eg-history li { padding: 1px 0; }
+.eg-history li.eg-log-mine { color: var(--eg-ink); font-weight: 600; }
+
+.eg-tooltip { position: fixed; z-index: 16000; width: max-content; max-width: min(300px, calc(100vw - 24px)); padding: 8px 11px; background: #1d2733; color: #f4f8fb; border-radius: 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, .25); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; pointer-events: none; }
+.eg-tooltip.hidden { display: none; }
+
+#embalmingGirlPanel [data-embalming-girl-explain].obg-has-explanation { outline: 2px dashed #2f6f9f; outline-offset: 2px; cursor: help; }
+body.eg-needs-action #roomControlsPanel.collapsed, body.eg-needs-action #roomControlsToggleBtn, body.eg-needs-action .room-controls-toggle { border-color: #b63b34 !important; box-shadow: 0 0 0 2px rgba(182, 59, 52, .45); }
+
+@media (min-width: 900px) {
+  .eg-card { flex: 0 1 112px; min-height: 132px; }
+  #embalmingGirlPanel button.eg-card { min-height: 132px; }
+  .eg-hand-wrap { min-height: 160px; }
+  .eg-players { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  #embalmingGirlStatus { font-size: 15px; }
+}
+
+@media (max-width: 650px) {
+  #embalmingGirlHintBtn { min-height: 28px; padding: 3px 7px; font-size: 12px; }
+  #embalmingGirlPanel button { min-height: 36px; padding: 4px 8px; }
+  .eg-status { font-size: 11px; gap: 2px 10px; }
+  #embalmingGirlStatus { font-size: 13px; }
+  .eg-players { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .eg-player { padding: 4px 6px; }
+  .eg-pname { font-size: 12px; }
+  .eg-back { width: 26px; height: 35px; }
+  .eg-hand { gap: 5px; }
+  .eg-card { min-height: 92px; }
+  #embalmingGirlPanel button.eg-card { min-height: 92px; }
+  .eg-hand-wrap { min-height: 150px; }
+  .eg-actions-head { font-size: 12px; }
+  #embalmingGirlPanel .eg-actions button { min-height: 34px; padding: 3px 8px; font-size: 12px; }
+  .eg-summary { padding: 6px; }
+  .eg-table { font-size: 11px; }
+  .eg-table th, .eg-table td { padding: 3px 3px; }
+}
+
+@media (max-width: 359px) {
+  .eg-card-sub { display: none; }
+  .eg-players { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #embalmingGirlPanel .eg-actions button { padding: 3px 6px; font-size: 11px; }
+}

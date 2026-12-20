@@ -422,8 +422,8 @@ const GAME_ASSETS = {
     "header": "showTurnTheTideHeaderActions"
   },
   "just_one": {
-    "scripts": ["/static/games/just_one.js?v=1"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/just_one.css?v=1"],
+    "scripts": ["/static/games/just_one.js?v=2"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/just_one.css?v=2"],
     "markup": "/static/games/just_one.html?v=1",
     "panel": "justOnePanel",
     "panelTitle": "独家暗语 · Just One",
@@ -1847,6 +1847,14 @@ const GAME_ASSETS = {
     "panel": "skyscraperPanel",
     "panelTitle": "🏗️ 摩天大楼 · GoTown",
     "header": "showSkyscraperHeaderActions"
+  },
+  "kariba": {
+    "scripts": ["/static/games/kariba_hints.js?v=1", "/static/games/kariba.js?v=1"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/kariba.css?v=1"],
+    "markup": "/static/games/kariba.html?v=1",
+    "panel": "karibaPanel",
+    "panelTitle": "🦒 卡里巴湖 · Kariba",
+    "header": "showKaribaHeaderActions"
   }
 };
 

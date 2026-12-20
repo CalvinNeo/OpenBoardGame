@@ -4,6 +4,7 @@ from game.cat_palette import CatPaletteGame
 from game.camel_up import CamelUpGame
 from game.cascadia import CascadiaGame
 from game.evergreen import EvergreenGame
+from game.everdell import EverdellGame
 from game.war_chest import WarChestGame
 from game.heat import HeatGame
 from game.balatro import BalatroGame
@@ -175,7 +176,9 @@ from game.muffin_time import MuffinTimeGame
 from game.pergola import PergolaGame
 from game.avalon import AvalonGame
 from game.skyscraper import SkyscraperGame
+from game.spire import SpireGame
 from game.embalming_girl import EmbalmingGirlGame
+from game.kariba import KaribaGame
 from game import definitions as _definitions
 
 __all__ = [
@@ -343,6 +346,7 @@ __all__ = [
     "CatPaletteGame",
     "CamelUpGame",
     "EvergreenGame",
+    "EverdellGame",
     "WarChestGame",
     "BluffInZooGame",
     "NewYorkZooGame",
@@ -354,8 +358,10 @@ __all__ = [
     "MuffinTimeGame",
     "PergolaGame",
     "SkyscraperGame",
+    "SpireGame",
     "EmbalmingGirlGame",
     "JustOneGame",
+    "KaribaGame",
     "get_game",
     "list_games",
 ]

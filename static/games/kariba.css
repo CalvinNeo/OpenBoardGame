@@ -1,0 +1,318 @@
+.game-panel[data-game-theme="kariba"] {
+    --kb-ink: #22303a;
+    --kb-muted: #5d6b75;
+    --kb-paper: #fffdf7;
+    --kb-line: #d9d2c0;
+    --kb-accent: #d9480f;
+    --kb-win: #1f7a55;
+    --kb-lake: #bfe3ee;
+    --kb-lake-deep: #6db6cf;
+    container: kariba / inline-size;
+    background: #f5f1e4;
+    border-color: var(--kb-line);
+    border-radius: 14px;
+    color: var(--kb-ink);
+    font-family: "Work Sans", Arial, sans-serif;
+}
+.game-panel[data-game-theme="kariba"] > .panel-header {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-bottom: 0;
+    padding-bottom: 10px;
+}
+.game-panel[data-game-theme="kariba"] .game-panel-title {
+    flex: 1;
+    flex-wrap: nowrap;
+    gap: 10px;
+    min-width: 0;
+}
+.game-panel[data-game-theme="kariba"] .game-panel-title h2 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    letter-spacing: -.03em;
+    color: #9a5a12;
+}
+.game-panel[data-game-theme="kariba"] #gameReconnectBtn,
+.game-panel[data-game-theme="kariba"] #karibaHeaderActions {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+#karibaExplainBtn[aria-pressed="true"] { background: #22303a; color: #fff; }
+#roomControlsPanel.collapsed.kariba-turn { border-color: #d9480f; box-shadow: 0 0 0 2px #d9480f33; }
+
+.kariba-panel { min-width: 0; display: flex; flex-direction: column; gap: 10px; font-variant-numeric: tabular-nums; }
+.kariba-panel *, #karibaConfigBox * { box-sizing: border-box; min-width: 0; }
+.kariba-panel h3 { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.4; }
+.kariba-panel button { margin: 0; font: inherit; cursor: pointer; touch-action: manipulation; }
+.kariba-panel :focus-visible { outline: 3px solid #2f7d6b; outline-offset: 2px; }
+
+.kariba-a1 { --kb-c: #5e7186; --kb-soft: #e8edf2; --kb-edge: #b9c6d2; }
+.kariba-a2 { --kb-c: #a9651f; --kb-soft: #f8ead6; --kb-edge: #dfb98c; }
+.kariba-a3 { --kb-c: #3f5063; --kb-soft: #e2e8ee; --kb-edge: #aab8c6; }
+.kariba-a4 { --kb-c: #b57a08; --kb-soft: #fdf0cb; --kb-edge: #e3c36c; }
+.kariba-a5 { --kb-c: #b94460; --kb-soft: #fbe2e8; --kb-edge: #e3a9b7; }
+.kariba-a6 { --kb-c: #c45c12; --kb-soft: #fce6d4; --kb-edge: #e6b489; }
+.kariba-a7 { --kb-c: #2f7089; --kb-soft: #dcecf2; --kb-edge: #9cc3d2; }
+.kariba-a8 { --kb-c: #5f52a6; --kb-soft: #e7e3f6; --kb-edge: #b6addd; }
+
+.kariba-statusbar { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; font-size: 13px; }
+.kariba-status { display: flex; align-items: baseline; gap: 8px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.kariba-status::before { content: ""; flex: 0 0 8px; height: 8px; border-radius: 50%; background: #9aa59b; }
+.kariba-panel.is-your-turn .kariba-status { color: var(--kb-accent); }
+.kariba-panel.is-your-turn .kariba-status::before { background: var(--kb-accent); }
+.kariba-counters { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--kb-muted); }
+.kariba-counters span { white-space: nowrap; }
+.kariba-announce { padding: 6px 10px; border-left: 3px solid var(--kb-line); border-radius: 0 6px 6px 0; background: #fbf8ee; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.kariba-announce.is-mine { border-left-color: var(--kb-accent); background: #fff1e6; }
+
+.kariba-main { display: grid; gap: 10px; }
+.kariba-board, .kariba-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.kariba-ring {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: "s1 s2 s3" "s8 lake s4" "s7 s6 s5";
+    gap: 6px;
+}
+.kariba-spot {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1px;
+    min-height: 86px;
+    padding: 22px 4px 5px;
+    border: 2px solid var(--kb-edge);
+    border-radius: 12px;
+    background: var(--kb-soft);
+    color: var(--kb-ink);
+    text-align: center;
+    overflow: hidden;
+}
+.kariba-spot.is-empty { background: #fbf9f2; border-style: dashed; }
+.kariba-spot.is-close { border-color: var(--kb-c); }
+.kariba-spot.is-herd { border-color: var(--kb-c); box-shadow: inset 0 0 0 1px var(--kb-c); }
+.kariba-spot.is-playable { cursor: pointer; }
+.kariba-spot.is-playable:hover { filter: brightness(.98); }
+.kariba-spot.is-chaser { outline: 3px solid var(--kb-ink); outline-offset: 1px; }
+.kariba-spot.is-target { outline: 3px dashed var(--kb-accent); outline-offset: 1px; }
+.kariba-spot-num {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: var(--kb-c);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+}
+.kariba-spot-count {
+    position: absolute;
+    top: 3px;
+    right: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 18px;
+    color: var(--kb-c);
+}
+.kariba-spot-gain {
+    position: absolute;
+    top: 22px;
+    right: 5px;
+    padding: 0 5px;
+    border-radius: 8px;
+    background: var(--kb-accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+}
+.kariba-spot-icon, .kariba-hand-icon, .kariba-draw-icon { display: inline-flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1.1; }
+.kariba-svg { display: inline-flex; width: 1.05em; height: 1.05em; }
+.kariba-svg svg { width: 100%; height: 100%; display: block; }
+.kariba-spot-name { max-width: 100%; font-size: 11px; font-weight: 600; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kariba-spot-state { max-width: 100%; font-size: 10px; line-height: 1.2; color: var(--kb-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kariba-spot.is-herd .kariba-spot-state { color: var(--kb-c); font-weight: 600; }
+.kariba-pips { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 6px; }
+.kariba-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--kb-c); }
+.kariba-lake {
+    grid-area: lake;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 86px;
+    padding: 6px;
+    border: 2px solid #8cc7da;
+    border-radius: 42% 46% 44% 48% / 46% 42% 48% 44%;
+    background: radial-gradient(circle at 50% 38%, #eaf8fc 0%, var(--kb-lake) 58%, var(--kb-lake-deep) 100%);
+    color: #17414f;
+    font-size: 11px;
+    line-height: 1.25;
+    text-align: center;
+}
+.kariba-lake-deck { font-size: 15px; font-weight: 700; }
+.kariba-lake-rule { font-size: 10px; color: #2b5d6d; }
+
+.kariba-draw-section { display: flex; flex-direction: column; gap: 6px; padding: 9px; border: 1px solid var(--kb-line); border-radius: 10px; background: var(--kb-paper); }
+.kariba-draw-section.is-active { border-color: var(--kb-accent); box-shadow: inset 3px 0 var(--kb-accent); }
+.kariba-draw-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.kariba-draw-card, .kariba-draw-deck {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    width: 72px;
+    min-height: 70px;
+    padding: 18px 4px 4px;
+    border: 2px solid var(--kb-edge, var(--kb-line));
+    border-radius: 9px;
+    background: var(--kb-soft, #fff);
+    color: var(--kb-ink);
+    font-size: 11px;
+    text-align: center;
+}
+.kariba-draw-card.is-taken { border-style: dashed; background: #fbf9f2; color: var(--kb-muted); }
+.kariba-draw-deck { margin-left: auto; background: #e8f3f7; border-color: #8cc7da; }
+.kariba-draw-card:disabled, .kariba-draw-deck:disabled { opacity: .6; cursor: default; }
+.kariba-draw-num { position: absolute; top: 3px; left: 4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--kb-c); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; }
+.kariba-draw-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kariba-draw-deck-label { font-size: 18px; font-weight: 700; }
+
+.kariba-players { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 6px; }
+.kariba-player { display: flex; flex-direction: column; gap: 3px; padding: 7px 8px; border: 1px solid var(--kb-line); border-radius: 10px; background: var(--kb-paper); }
+.kariba-player.is-current { border-color: var(--kb-accent); box-shadow: inset 3px 0 var(--kb-accent); }
+.kariba-player.is-you { background: #fffaf0; }
+.kariba-player-heading { display: flex; align-items: center; gap: 6px; }
+.kariba-marker { flex: 0 0 10px; height: 10px; border-radius: 50%; background: #2f7d6b; }
+.kariba-seat-1 > .kariba-player-heading .kariba-marker { background: #c9641c; border-radius: 2px; }
+.kariba-seat-2 > .kariba-player-heading .kariba-marker { background: #4a63c9; border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.kariba-seat-3 > .kariba-player-heading .kariba-marker { background: #a04a9c; border-radius: 2px; transform: rotate(45deg) scale(.85); }
+.kariba-name { flex: 1; font-size: 13px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kariba-badges { display: flex; flex: 0 0 auto; gap: 4px; }
+.kariba-badges span { padding: 1px 5px; border-radius: 4px; background: #ecebe2; font-size: 10px; line-height: 1.4; }
+.kariba-badges .kariba-badge-you { background: #dcefe7; color: #14523d; }
+.kariba-badges .kariba-turn-badge { background: #fde7cf; color: #8a3d0c; }
+.kariba-player-stats { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; color: var(--kb-muted); }
+.kariba-player-stats strong { color: var(--kb-ink); }
+
+.kariba-hand-section { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--kb-line); border-radius: 10px; background: var(--kb-paper); }
+.kariba-panel.is-your-turn .kariba-hand-section { border-color: var(--kb-accent); }
+.kariba-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.kariba-prompt { margin: 0; font-size: 12px; line-height: 1.4; color: var(--kb-muted); overflow-wrap: anywhere; }
+.kariba-hand { display: flex; flex-wrap: wrap; gap: 6px; }
+.kariba-hand-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    width: 72px;
+    min-height: 84px;
+    padding: 22px 4px 6px;
+    border: 2px solid var(--kb-edge);
+    border-radius: 10px;
+    background: var(--kb-soft);
+    color: var(--kb-ink);
+    text-align: center;
+}
+.kariba-hand-card:disabled { opacity: .6; cursor: default; }
+.kariba-hand-card.is-selected { outline: 3px solid var(--kb-ink); outline-offset: 1px; }
+.kariba-hand-num { position: absolute; top: 4px; left: 5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--kb-c); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; }
+.kariba-hand-count { position: absolute; top: 4px; right: 6px; font-size: 13px; font-weight: 700; line-height: 18px; color: var(--kb-c); }
+.kariba-hand-name { max-width: 100%; font-size: 11px; font-weight: 600; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.kariba-mask { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: inherit; background: #22303ae6; color: #fff; text-align: center; }
+.kariba-mask p { max-width: 340px; margin: 0; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.kariba-mask-title { font-weight: 600; }
+.kariba-stepper { display: inline-flex; align-items: center; gap: 8px; }
+.kariba-stepper button { width: 40px; height: 40px; border: 1px solid #fff; border-radius: 8px; background: transparent; color: #fff; font-size: 18px; font-weight: 700; }
+.kariba-stepper button:disabled { opacity: .4; cursor: default; }
+.kariba-stepper-value { min-width: 28px; font-size: 16px; font-weight: 700; }
+.kariba-mask-actions { display: flex; gap: 8px; }
+.kariba-mask-actions button { min-height: 40px; padding: 6px 16px; border: 1px solid #fff; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.kariba-confirm { background: var(--kb-win); border-color: var(--kb-win) !important; color: #fff; }
+.kariba-cancel { background: #fff; color: var(--kb-ink); }
+
+.kariba-final { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--kb-win); border-radius: 10px; background: #eef7f1; }
+.kariba-final-title { font-size: 16px !important; }
+.kariba-final-reason { margin: 0; font-size: 12px; color: var(--kb-muted); }
+.kariba-final-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+.kariba-final-row { display: grid; gap: 6px; padding: 9px; border: 1px solid var(--kb-line); border-radius: 8px; background: var(--kb-paper); }
+.kariba-final-row.is-winner { border-color: var(--kb-win); box-shadow: inset 3px 0 var(--kb-win); }
+.kariba-final-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; }
+.kariba-final-heading strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kariba-final-score { flex: 0 0 auto; font-size: 12px; font-weight: 700; }
+.kariba-final-stats { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; margin: 0; font-size: 11px; }
+.kariba-final-stats dt { color: var(--kb-muted); }
+.kariba-final-stats dd { margin: 0; text-align: right; font-weight: 600; }
+.kariba-final-pile { display: flex; flex-wrap: wrap; gap: 4px; }
+.kariba-pile-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border: 1px solid var(--kb-edge); border-radius: 10px; background: var(--kb-soft); font-size: 11px; font-weight: 600; }
+.kariba-pile-empty { font-size: 11px; color: var(--kb-muted); }
+.kariba-final-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.kariba-final-ready { flex: 1 1 120px; font-size: 12px; color: var(--kb-muted); }
+.kariba-final-actions button { min-height: 40px; padding: 6px 14px; border: 1px solid var(--kb-line); border-radius: 8px; background: #fff; color: var(--kb-ink); font-size: 13px; font-weight: 600; }
+.kariba-final-actions button:disabled { opacity: .45; cursor: default; }
+.kariba-final-actions .kariba-final-go { background: var(--kb-win); border-color: var(--kb-win); color: #fff; }
+
+.kariba-footer { border-top: 1px solid var(--kb-line); }
+.kariba-log { font-size: 12px; color: var(--kb-muted); }
+.kariba-log summary { min-height: 40px; padding: 10px 0; line-height: 1.4; cursor: pointer; }
+.kariba-log ol { max-height: 180px; margin: 0 0 8px; padding: 0 6px 0 22px; overflow-y: auto; overscroll-behavior: contain; }
+.kariba-log li { margin-bottom: 6px; line-height: 1.4; overflow-wrap: anywhere; }
+.kariba-log li.is-mine { color: var(--kb-ink); font-weight: 600; }
+.kariba-panel .obg-has-explanation { outline: 2px dashed #ad5b21; outline-offset: 2px; cursor: help; }
+.kariba-tooltip { position: fixed; z-index: 20000; max-width: min(300px, calc(100vw - 24px)); padding: 8px 10px; border-radius: 8px; background: var(--kb-ink); color: #fffdf7; font-size: 12px; line-height: 1.5; box-shadow: 0 5px 20px #0003; overflow-wrap: anywhere; pointer-events: none; }
+.kariba-rule-example { padding: 10px 12px; background: #f3efe1; border-radius: 8px; }
+.kariba-help-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.kariba-help-table th, .kariba-help-table td { padding: 4px 6px; border-bottom: 1px solid var(--kb-line); text-align: left; }
+
+.kariba-hint-dialog .obg-help-body { line-height: 1.6; overflow-wrap: anywhere; }
+.kariba-hint-summary { margin: 0; font-size: 14px; font-weight: 650; }
+.kariba-hint-list { display: grid; gap: 10px; margin: 12px 0; padding: 0; list-style: none; }
+.kariba-hint-item { display: flex; gap: 10px; }
+.kariba-hint-priority { display: inline-flex; flex: 0 0 24px; align-items: center; justify-content: center; height: 24px; border-radius: 50%; background: #d9480f; color: #fff; font-size: 12px; font-weight: 700; }
+.kariba-hint-content h3 { margin: 0 0 2px; font-size: 14px; }
+.kariba-hint-content p { margin: 2px 0; font-size: 13px; }
+.kariba-hint-note { margin: 6px 0 0; font-size: 12px; color: #5d6b75; }
+
+.kariba-config-row { display: flex; align-items: center; gap: 10px; }
+.kariba-config-row label { flex: 0 0 auto; font-size: 13px; }
+.kariba-config-row select { flex: 1; max-width: 220px; }
+.kariba-config-check { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
+.kariba-config-check input { flex: 0 0 auto; margin: 0; }
+
+@container kariba (min-width: 860px) {
+    .kariba-main { grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.7fr); align-items: start; }
+    .kariba-spot { min-height: 96px; }
+    .kariba-spot-icon { font-size: 26px; }
+    .kariba-lake { min-height: 96px; }
+}
+@container kariba (max-width: 520px) {
+    .kariba-ring { gap: 4px; }
+    .kariba-spot { min-height: 74px; padding: 20px 3px 4px; border-radius: 10px; }
+    .kariba-spot-icon { font-size: 19px; }
+    .kariba-spot-name { font-size: 10px; }
+    .kariba-spot-state { font-size: 9px; }
+    .kariba-lake { min-height: 74px; font-size: 10px; }
+    .kariba-lake-deck { font-size: 13px; }
+    .kariba-hand-card { width: 62px; min-height: 76px; }
+    .kariba-draw-card, .kariba-draw-deck { width: 62px; min-height: 64px; }
+    .kariba-statusbar { font-size: 12px; }
+    .kariba-mask p { font-size: 12px; }
+}
+@media (max-width: 900px) {
+    .game-panel[data-game-theme="kariba"] { padding: 10px; }
+    .game-panel[data-game-theme="kariba"] > .panel-header { padding-bottom: 8px; }
+}

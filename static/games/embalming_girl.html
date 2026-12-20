@@ -1,0 +1,38 @@
+<template data-game-target="embalmingGirlHeaderActions" data-game-mode="contents">
+  <button id="embalmingGirlHintBtn" type="button" title="Rank available choices and explain their priorities" aria-haspopup="dialog" aria-expanded="false">Hint</button>
+  <button id="embalmingGirlHelpBtn" type="button">Help</button>
+  <button id="embalmingGirlExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="embalmingGirlPanel" data-game-mode="contents">
+  <div id="embalmingGirlLobby" class="eg-lobby">
+    <div class="eg-lobby-art" aria-hidden="true">⚗️ 🃏 👽 ☣️ ⛓️</div>
+    <h3>Embalming Girl · 冰冷的她醒来之前</h3>
+    <p>Hidden roles, one card per turn. Embalm together, or frame a suspect.</p>
+    <p class="eg-muted">3–6 players · Standard rules · Ready, then Start in Room Control.</p>
+  </div>
+  <div id="embalmingGirlTable" class="hidden">
+    <div class="eg-status">
+      <span id="embalmingGirlRound" data-embalming-girl-explain="round"></span>
+      <span id="embalmingGirlTarget" data-embalming-girl-explain="target"></span>
+      <span id="embalmingGirlPileCount" data-embalming-girl-explain="pile_count"></span>
+      <span id="embalmingGirlStatus" role="status" aria-live="polite"></span>
+    </div>
+    <section id="embalmingGirlPile" class="eg-pile" aria-label="Embalming pile" data-embalming-girl-explain="pile"></section>
+    <section id="embalmingGirlPlayers" class="eg-players" aria-label="Players" data-embalming-girl-explain="players"></section>
+    <section id="embalmingGirlTray" class="eg-tray hidden" aria-label="Current decision" data-embalming-girl-explain="tray"></section>
+    <section id="embalmingGirlMine" class="eg-mine" aria-label="Your hand">
+      <div class="eg-mine-head">
+        <span id="embalmingGirlMe" class="eg-me" data-embalming-girl-explain="me"></span>
+        <span id="embalmingGirlMyMeta" class="eg-mymeta"></span>
+      </div>
+      <div id="embalmingGirlHandWrap" class="eg-hand-wrap">
+        <div id="embalmingGirlHand" class="eg-hand" data-embalming-girl-explain="hand"></div>
+        <div id="embalmingGirlActions" class="eg-actions hidden" role="group" aria-label="Use this card" data-embalming-girl-explain="actions"></div>
+      </div>
+      <div id="embalmingGirlNotes" class="eg-notes hidden" data-embalming-girl-explain="notes"></div>
+    </section>
+    <section id="embalmingGirlSummary" class="eg-summary hidden" aria-label="Result" data-embalming-girl-explain="summary"></section>
+    <details class="eg-history"><summary>History</summary><ol id="embalmingGirlLog"></ol></details>
+  </div>
+  <div id="embalmingGirlTooltip" class="eg-tooltip hidden" role="tooltip"></div>
+</template>

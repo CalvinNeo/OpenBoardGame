@@ -128,6 +128,8 @@ function emitRoomStart() {
     payload.config = getNoThanksConfig();
   } else if (currentGameType === "skyscraper" && typeof getSkyscraperConfig === "function") {
     payload.config = getSkyscraperConfig();
+  } else if (currentGameType === "kariba" && typeof getKaribaConfig === "function") {
+    payload.config = getKaribaConfig();
   } else if (currentGameType === "a_feast_for_odin" && typeof getOdinConfig === "function") {
     payload.config = getOdinConfig();
   } else if (currentGameType === "hive" && typeof getHiveConfig === "function") {

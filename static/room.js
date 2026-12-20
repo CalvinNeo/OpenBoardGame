@@ -1857,6 +1857,10 @@ const GAME_WEIGHT = {
   // BGG boardgame/235252 (GoTown, Helvetiq 2017; Chinese edition 摩天大楼), averageweight 1.31.
   skyscraper: 1.31,
   just_one: 1.03, // BGG boardgame/254640 (Just One).
+  // BGG boardgame/338960 (Slay the Spire: The Board Game), averageweight 2.9106 over 414 votes（2026-12-20 经 api.geekdo.com dynamicinfo 读取）。
+  spire: 2.91,
+  // BGG boardgame/84732 (Kariba, Reiner Knizia / Helvetiq 2019), averageweight 1.0638（2026-12-20 经 scripts/bgg_weight_scrape.py 读取）。
+  kariba: 1.06,
 };
 
 function getGameWeight(gameId) {
