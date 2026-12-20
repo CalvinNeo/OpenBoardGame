@@ -20,7 +20,7 @@ End
 - The volcano tile ends the game at once and destroys every explorer that has
   not reached a safe island. Survivors are revealed and summed; highest wins.
 
-Documented rule choices live in designs/task255.md (tile-effect mix, die faces,
+Documented rule choices live in designs/task257.md (tile-effect mix, die faces,
 defensive tiles, early end when no explorer is left on the board).
 """
 
@@ -49,7 +49,7 @@ SHARK = "shark"
 WHALE = "whale"
 MONSTER_TYPES = (SERPENT, SHARK, WHALE)
 # The rulebook does not print the die faces. Two of each creature is the mix
-# used here (see designs/task255.md).
+# used here (see designs/task257.md).
 DIE_FACES = (SERPENT, SHARK, WHALE, SERPENT, SHARK, WHALE)
 MONSTER_SPEED = {SERPENT: 1, SHARK: 2, WHALE: 3}
 MONSTER_LABEL = {SERPENT: "sea serpent", SHARK: "shark", WHALE: "whale"}
@@ -1831,7 +1831,7 @@ class SurviveGame:
             raise RuntimeError("tile effect deck must match the number of tiles")
         _rng(state).shuffle(effects)
         # The volcano never sits on a beach tile, so a game cannot end in its
-        # first few turns (documented in designs/task255.md).
+        # first few turns (documented in designs/task257.md).
         deep = [cid for cid in TILE_CELLS if CELLS[cid]["terrain"] in (FOREST, MOUNTAIN)]
         volcano_cell = _rng(state).choice(deep)
         vi = effects.index("volcano")

@@ -3,7 +3,7 @@
 Rules source: the Bilibili tutorial BV1c5Cyz9Ey4. The physical game was shown
 at BGM Shanghai in December 2026 and no official rulebook was reachable online,
 so every rule below comes from that video plus the inferences listed in
-designs/task256.md (time-coded read, confidence table, open questions).
+designs/task258.md (time-coded read, confidence table, open questions).
 
 One round in one paragraph: everybody gets eight cards, secretly keeps one as a
 personal card, puts one face down into a public pool and lays the other six face
@@ -574,7 +574,6 @@ def _apply_place(state: Dict, player_id: str, action: Dict) -> Tuple[List[Dict],
 
 def _apply_ready(state: Dict, player_id: str, kind: str) -> List[Dict]:
     state["ready"].append(player_id)
-    state["turn"] += 1
     events = [{"type": "mf:ready", "player_id": player_id, "stage": state["stage"]}]
     if len(state["ready"]) < len(state["turn_order"]):
         return events
@@ -605,7 +604,7 @@ def _apply_ready(state: Dict, player_id: str, kind: str) -> List[Dict]:
 # A purpose-built inference policy: it tracks which numbers are still unseen,
 # uses the ascending order of every front row to bound a face-down card, and
 # samples completions of its own five-card hand to price each target. See
-# designs/task256.md §8.
+# designs/task258.md §8.
 
 def _bot_setup(state: Dict, bot_id: str, turn: int) -> Dict:
     hand = state["players"][bot_id]["hand"]
@@ -879,6 +878,7 @@ class MushroomFightGame:
             "turn": state["turn"],
             "you": viewer_id,
             "active_player": state["active_player"] if stage == STAGE_PLACING else None,
+            "active_player_id": state["active_player"] if stage == STAGE_PLACING else None,
             "starter": state["starter"],
             "placement": state["placement"] if stage == STAGE_PLACING else None,
             "turn_order": list(state["turn_order"]),

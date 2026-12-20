@@ -214,6 +214,7 @@
     let choiceSig = null;
     let draft = null;
     let docked = false;
+    let choiceScroll = 0;
     let tab = "valley";
     let flashText = null;
     let flashTimer = null;
@@ -785,12 +786,26 @@
     }
 
     // ---- pending choice sheet ---------------------------------------------
+    function pendingFingerprint(pending) {
+      const rows = pending.items || pending.options || [];
+      return JSON.stringify(rows.map((entry) => {
+        if (!entry || typeof entry !== "object") return entry;
+        return [entry.card || null, entry.uid || null, entry.id || null, entry.owner || null, entry.kind || null, entry.source || null];
+      }));
+    }
     function ensureDraft() {
       const pending = view && view.pending;
-      const signature = pending ? JSON.stringify([pending.kind, pending.player, pending.title, pending.min, pending.max, pending.source, pending.items_hidden]) : null;
+      const signature = pending
+        ? JSON.stringify([pending.kind, pending.player, pending.title, pending.min, pending.max, pending.source,
+          pending.items_hidden, pending.to_spend || false, pending.optional === false, pending.resources || null, pendingFingerprint(pending)])
+        : null;
       if (signature === choiceSig) return;
       choiceSig = signature;
       docked = false;
+      // A new choice starts at the top; the DOM node still carries the old scroll.
+      choiceScroll = 0;
+      const node = byId("Choice");
+      if (node) node.scrollTop = 0;
       draft = pending ? { resources: { twig: 0, resin: 0, pebble: 0, berry: 0 }, picks: [], option: 0 } : null;
     }
     function countText(count, min, max) {
@@ -880,14 +895,26 @@
           return '<p class="edl-muted">' + esc(label(pending.title)) + "</p>";
       }
     }
+    // The sheet re-renders its innerHTML on every pick, so remember where the
+    // player scrolled it and which control had focus: a long multi-select list
+    // must not jump back to the top after a tap (DEV_GUIDE).
+    function choiceFocusKey(node) {
+      if (!node || !node.closest || !node.closest("#everdellChoice") || !node.dataset) return null;
+      const d = node.dataset;
+      return [d.edlAct || "", d.edlIndex || "", d.edlRes || "", d.edlDelta || "", d.edlOption || ""].join("|");
+    }
     function renderChoice() {
       const node = byId("Choice");
       const pending = view.pending;
       if (!pending) {
         node.classList.add("hidden");
         node.innerHTML = "";
+        node.scrollTop = 0;
+        choiceScroll = 0;
         return;
       }
+      if (!docked && node.scrollTop) choiceScroll = node.scrollTop;
+      const focusKey = choiceFocusKey(document.activeElement);
       node.classList.remove("hidden");
       node.classList.toggle("is-docked", docked);
       const head = '<div class="edl-choice-head"><strong>' + esc(label(pending.title)) + "</strong>"
@@ -900,6 +927,11 @@
       const body = pending.for_you ? choiceBody(pending)
         : '<p class="edl-muted">' + t("等待 " + playerName(pending.player) + " 做选择…", "Waiting for " + playerName(pending.player) + "…") + "</p>";
       node.innerHTML = head + '<div class="edl-choice-body">' + body + "</div>";
+      if (choiceScroll) node.scrollTop = Math.min(choiceScroll, Math.max(0, node.scrollHeight - node.clientHeight));
+      if (focusKey) {
+        const match = [...node.querySelectorAll("[data-edl-act]")].find((entry) => choiceFocusKey(entry) === focusKey);
+        if (match && !match.disabled && typeof match.focus === "function") match.focus({ preventScroll: true });
+      }
     }
 
     // ---- final scores ------------------------------------------------------

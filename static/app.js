@@ -569,6 +569,14 @@ function renderGameState(data) {
     if (typeof window.renderKaribaGameState === "function") window.renderKaribaGameState(data);
     return;
   }
+  if (gameType === "double_seven") {
+    if (typeof window.renderDoubleSevenGameState === "function") window.renderDoubleSevenGameState(data);
+    return;
+  }
+  if (gameType === "survive") {
+    if (typeof window.renderSurviveGameState === "function") window.renderSurviveGameState(data);
+    return;
+  }
   if (gameType === "stardew_valley") {
     if (typeof window.renderStardewValleyGameState === "function") window.renderStardewValleyGameState(data);
     return;
@@ -871,6 +879,10 @@ function renderGameState(data) {
   }
   if (gameType === "mushroom_picking") {
     if (typeof renderMushroomPickingGameState === "function") renderMushroomPickingGameState(data);
+    return;
+  }
+  if (gameType === "mushroom_fight") {
+    if (typeof renderMushroomFightGameState === "function") renderMushroomFightGameState(data);
     return;
   }
   if (gameType === "find_diff") {

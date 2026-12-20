@@ -35,13 +35,14 @@ Editions, German edition of Double Seven by Michael Schacht):
   double-seven token, 0 for tiles left on the rack. Most points wins. Ties go
   to the tied player holding the double-seven token, otherwise they are shared.
 
-Recorded interpretations where the rulebook leaves room (see designs/task256.md):
+Recorded interpretations where the rulebook leaves room (see designs/task259.md):
 * A seven token is awarded once per family, to whoever makes that family reach
   seven tiles. Swapping for an already-large family never awards a token.
 * The double-seven token goes to the player who receives their second seven
   token, which ends the game.
 """
 import copy
+import hashlib
 import random
 import secrets
 from collections import Counter
@@ -67,7 +68,6 @@ RAINBOW_SPECIES = 5
 SEVEN_SIZE = 7
 SEVEN_TOKENS = 8
 DOUBLE_SEVEN_TOKENS = 1
-MAX_TURN_ACTIONS = 40
 BOT_MAX_ACTIONS = 12
 LOG_LIMIT = 120
 
@@ -83,19 +83,28 @@ ACTION_TYPES = (
     "confirm_end", "play_again",
 )
 
+# A tile reference is either a real id (face-up tile, or a tile on your own
+# rack) or an opaque handle for a face-down centre tile (see _hidden_token).
+_TILE_REF: Dict[str, Any] = {
+    "oneOf": [
+        {"type": "integer", "minimum": 0, "maximum": TILE_COUNT - 1},
+        {"type": "string", "pattern": "^h_[0-9a-f]{20}$"},
+    ]
+}
+
 ACTION_SCHEMA: Dict[str, Any] = {
     "type": "object",
     "properties": {
         "type": {"enum": list(ACTION_TYPES)},
         "tiles": {
             "type": "array",
-            "items": {"type": "integer", "minimum": 0, "maximum": TILE_COUNT - 1},
+            "items": _TILE_REF,
             "minItems": 1,
             "maxItems": TILE_COUNT,
             "uniqueItems": True,
         },
-        "tile": {"type": "integer", "minimum": 0, "maximum": TILE_COUNT - 1},
-        "take": {"type": "integer", "minimum": 0, "maximum": TILE_COUNT - 1},
+        "tile": _TILE_REF,
+        "take": _TILE_REF,
         "group": {"type": "integer", "minimum": 0},
         "other": {"type": "integer", "minimum": 0},
     },
@@ -178,6 +187,52 @@ def _public_groups(state: Dict[str, Any], pid: str) -> List[Dict[str, Any]]:
 
 def _distinct_species(tile_ids: Sequence[int]) -> int:
     return len({_species(tile_id) for tile_id in tile_ids if _species(tile_id) != CLOVER})
+
+
+def _is_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_tile_ref(value: Any) -> bool:
+    return _is_int(value) or (isinstance(value, str) and value.startswith("h_"))
+
+
+def _trusted_actor(state: Dict[str, Any], pid: str) -> bool:
+    return bool(state["player_meta"].get(pid, {}).get("is_bot"))
+
+
+def _hidden_token(state: Dict[str, Any], tile_id: int) -> str:
+    """Opaque, stable handle for a face-down centre tile.
+
+    The public view never publishes the real ids of face-down tiles: a tile id
+    maps straight to its animal, which would reveal the whole face-down supply.
+    """
+    seed = str(state.get("seed", ""))
+    digest = hashlib.sha256(("%s|hidden|%d" % (seed, tile_id)).encode("utf-8")).hexdigest()
+    return "h_" + digest[:20]
+
+
+def _hidden_pool_ids(state: Dict[str, Any]) -> List[int]:
+    face_up = set(state["face_up"])
+    return [tile_id for tile_id in state["pool"] if tile_id not in face_up]
+
+
+def _resolve_pool_ref(state: Dict[str, Any], pid: str, ref: Any) -> Optional[int]:
+    """Map a client tile reference to a real centre tile id, or None.
+
+    Face-up tiles are addressed by id. Face-down tiles are addressed only by
+    their opaque handle, so a browser cannot probe which animal sits where.
+    Bots act on server state and may use ids directly.
+    """
+    if isinstance(ref, str) and ref.startswith("h_"):
+        for tile_id in _hidden_pool_ids(state):
+            if _hidden_token(state, tile_id) == ref:
+                return tile_id
+        return None
+    if _is_int(ref) and ref in state["pool"]:
+        if ref in state["face_up"] or _trusted_actor(state, pid):
+            return ref
+    return None
 
 
 def _human_ids(state: Dict[str, Any]) -> List[str]:
@@ -403,13 +458,15 @@ def _two_for_one_ready(state: Dict[str, Any], pid: str) -> bool:
 
 def _act_draw(state: Dict[str, Any], pid: str, action: Dict[str, Any],
               events: List[Dict[str, Any]]) -> Optional[str]:
-    tile_ids = action.get("tiles")
+    refs = action.get("tiles")
     need = state["draw_need"]
-    if not isinstance(tile_ids, list) or len(tile_ids) != need or len(set(tile_ids)) != need:
+    if (not isinstance(refs, list) or len(refs) != need
+            or not all(_is_tile_ref(ref) for ref in refs)):
         return "Take exactly %d tile(s) from the centre." % need
-    pool = state["pool"]
-    if any(not isinstance(tile_id, int) or tile_id not in pool for tile_id in tile_ids):
+    tile_ids = [_resolve_pool_ref(state, pid, ref) for ref in refs]
+    if None in tile_ids or len(set(tile_ids)) != need:
         return "Those tiles are no longer in the centre."
+    pool = state["pool"]
     face_up = set(state["face_up"])
     taken_public = [_public_tile(tile_id) for tile_id in tile_ids if tile_id in face_up]
     hidden_count = len(tile_ids) - len(taken_public)
@@ -428,10 +485,10 @@ def _act_draw(state: Dict[str, Any], pid: str, action: Dict[str, Any],
 
 def _act_rainbow(state: Dict[str, Any], pid: str, action: Dict[str, Any],
                  events: List[Dict[str, Any]]) -> Optional[str]:
-    tile_id = action.get("tile")
     if not _rainbow_ready(state, pid):
         return "Rainbow needs 5 different animals and is only possible right after taking tiles."
-    if not isinstance(tile_id, int) or tile_id not in state["pool"]:
+    tile_id = _resolve_pool_ref(state, pid, action.get("tile"))
+    if tile_id is None:
         return "That tile is no longer in the centre."
     rack = state["players"][pid]["rack"]
     # Show the rack as it stands before the extra tile arrives.
@@ -573,16 +630,18 @@ def _act_grab_clover(state: Dict[str, Any], pid: str, action: Dict[str, Any],
 def _act_two_for_one(state: Dict[str, Any], pid: str, action: Dict[str, Any],
                      events: List[Dict[str, Any]]) -> Optional[str]:
     tile_ids = action.get("tiles")
-    take = action.get("take")
     rack = state["players"][pid]["rack"]
     if state["turn_flags"]["two_for_one"]:
         return "Two-for-one is only possible once per turn."
-    if (not isinstance(tile_ids, list) or len(tile_ids) != 2 or len(set(tile_ids)) != 2
-            or any(not isinstance(tile_id, int) or tile_id not in rack for tile_id in tile_ids)):
+    if (not isinstance(tile_ids, list) or len(tile_ids) != 2
+            or not all(_is_int(tile_id) for tile_id in tile_ids)
+            or len(set(tile_ids)) != 2
+            or any(tile_id not in rack for tile_id in tile_ids)):
         return "Choose 2 different tiles from your own rack."
     if not state["pool"]:
         return "There is no other tile in the centre to take."
-    if not isinstance(take, int) or take not in state["pool"] or take in tile_ids:
+    take = _resolve_pool_ref(state, pid, action.get("take"))
+    if take is None or take in tile_ids:
         return "Take a different tile from the centre."
     for tile_id in tile_ids:
         rack.remove(tile_id)
@@ -1030,7 +1089,7 @@ class DoubleSevenGame:
             "pool": {
                 "count": len(state["pool"]),
                 "face_up": face_up,
-                "hidden": [tile_id for tile_id in state["pool"] if tile_id not in face_set],
+                "hidden": [_hidden_token(state, tile_id) for tile_id in state["pool"] if tile_id not in face_set],
             },
             "your_rack": [_public_tile(tile_id) for tile_id in own["rack"]] if own else [],
             "rack_species": _distinct_species(own["rack"]) if own else 0,

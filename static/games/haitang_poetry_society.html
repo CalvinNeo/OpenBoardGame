@@ -1,5 +1,5 @@
 <template data-game-target="haitangPoetrySocietyHeaderActions" data-game-mode="contents">
-  <button id="haitangPoetrySocietyHintBtn" type="button" data-hps-explain="hint">Hint</button>
+  <button id="haitangPoetrySocietyHintBtn" type="button" aria-label="Hint" data-hps-explain="hint">💡 Hint</button>
   <button id="haitangPoetrySocietyHelpBtn" type="button">Help</button>
   <button id="haitangPoetrySocietyExplainBtn" type="button" aria-pressed="false">Explain</button>
 </template>
@@ -13,6 +13,7 @@
   <div id="hpsTable" class="hps-table hidden" data-hps-explain="board">
     <div id="hpsTop" class="hps-top"></div>
     <div id="hpsPhase"></div>
+    <div id="hpsTabs" class="hps-tabs hidden" role="tablist"></div>
     <div id="hpsMain" class="hps-main">
       <div id="hpsLeft" class="hps-left"></div>
       <div id="hpsRight" class="hps-right"></div>

@@ -12,6 +12,10 @@
   const HEX_W = Math.sqrt(3) * HEX_R;
   const BOARD_W = 13.5 * HEX_W;
   const BOARD_H = 17 * HEX_R;
+  // Breathing room around the board so the corner safe islands are never clipped.
+  const PAD = 14;
+  const VIEW_W = BOARD_W + PAD * 2;
+  const VIEW_H = BOARD_H + PAD * 2;
   const ZOOMS = [1, 1.5, 2, 3];
 
   const PLAYER_COLORS = ["#d9534f", "#3b82c4", "#3fa55c", "#e0a52b"];
@@ -282,10 +286,10 @@
         id: "online",
         label: { zh: "线上操作", en: "Online notes" },
         html: {
-          zh: "<p>点地图上的探险家、船或怪物，再点亮起的格子完成行动。点空白处取消选择。地图右上角可以放大、缩小和 Fit 显示全图。</p>"
+          zh: "<p>点地图上的探险家、船或怪物，再点亮起的格子完成行动。点空白处取消选择。地图下方可以放大、缩小和 Fit 显示全图。</p>"
             + "<p>移除地块这一步先点地块，再按 Remove tile 确认。摆放阶段可以按 Auto-place remaining 让系统随机摆完你剩下的单位。</p>"
             + "<p>对手的探险家分值、手牌和未翻开的板块背面都是隐藏的。AI 只使用公开信息和自己的分值。</p>",
-          en: "<p>Tap an explorer, boat or creature on the map, then tap a highlighted space. Tap empty space to cancel. The map corner has zoom in, zoom out and Fit.</p>"
+          en: "<p>Tap an explorer, boat or creature on the map, then tap a highlighted space. Tap empty space to cancel. Zoom in, zoom out and Fit sit below the map.</p>"
             + "<p>To remove a tile, tap it and then press Remove tile. During setup you can press Auto-place remaining to place the rest of your units at random.</p>"
             + "<p>Rival explorer values, hands and unrevealed tile backs are hidden. The AI uses only public information and its own values.</p>"
         }
@@ -468,24 +472,26 @@
   function unitsAt(cellId) {
     const out = [];
     const options = view.options || {};
-    if (selection?.type === "tile") {
-      const opts = options.tiles?.[selection.tileId] || {};
+    const tileId = selection?.type === "tile" ? selection.tileId : selection?.tile;
+    if (tileId) {
+      const opts = options.tiles?.[tileId] || {};
+      const effect = selection.effect;
       if (opts.explorers) {
         Object.keys(opts.explorers).forEach((eid) => {
           const explorer = model.explorersById.get(eid);
-          if (explorer && explorer.cell === cellId) out.push({ type: "unit", kind: "explorer", id: eid, cell: cellId, tile: selection.tileId });
+          if (explorer && explorer.cell === cellId) out.push({ type: "unit", kind: "explorer", id: eid, cell: cellId, tile: tileId, effect });
         });
       }
       if (opts.boats) {
         Object.keys(opts.boats).forEach((bid) => {
           const boat = model.boatsById.get(bid);
-          if (boat && boat.cell === cellId) out.push({ type: "unit", kind: "boat", id: bid, cell: cellId, tile: selection.tileId });
+          if (boat && boat.cell === cellId) out.push({ type: "unit", kind: "boat", id: bid, cell: cellId, tile: tileId, effect });
         });
       }
       if (opts.monsters) {
         Object.keys(opts.monsters).forEach((mid) => {
           const monster = model.monstersById.get(mid);
-          if (monster && monster.cell === cellId) out.push({ type: "unit", kind: "monster", id: mid, cell: cellId, tile: selection.tileId });
+          if (monster && monster.cell === cellId) out.push({ type: "unit", kind: "monster", id: mid, cell: cellId, tile: tileId, effect });
         });
       }
       return out;
@@ -669,10 +675,10 @@
   /* ---------------- zoom and pan ---------------- */
   function viewBox() {
     const zoom = ZOOMS[zoomIndex];
-    const width = BOARD_W / zoom;
-    const height = BOARD_H / zoom;
-    const x = Math.max(0, Math.min(BOARD_W - width, panX - width / 2));
-    const y = Math.max(0, Math.min(BOARD_H - height, panY - height / 2));
+    const width = VIEW_W / zoom;
+    const height = VIEW_H / zoom;
+    const x = Math.max(-PAD, Math.min(BOARD_W + PAD - width, panX - width / 2));
+    const y = Math.max(-PAD, Math.min(BOARD_H + PAD - height, panY - height / 2));
     return { x, y, width, height, zoom };
   }
   function applyViewBox() {
@@ -702,7 +708,8 @@
 
   /* ---------------- map rendering ---------------- */
   function tokenPositions(count, cx, cy) {
-    if (count <= 1) return [[cx, cy]];
+    if (count <= 0) return [];
+    if (count === 1) return [[cx, cy]];
     if (count === 2) return [[cx - 6.5, cy], [cx + 6.5, cy]];
     return [[cx - 9, cy + 2], [cx, cy - 5], [cx + 9, cy + 2]];
   }
@@ -946,9 +953,12 @@
       return;
     }
     if (selection.type === "unit") {
+      const tilePrefix = selection.tile && EFFECTS[selection.effect]
+        ? EFFECTS[selection.effect].name + " · "
+        : "";
       if (selection.kind === "explorer") {
         const explorer = model.explorersById.get(selection.id);
-        const label = playerName(explorer?.owner) + "'s explorer"
+        const label = tilePrefix + playerName(explorer?.owner) + "'s explorer"
           + (explorer?.value != null ? " · value " + explorer.value : "");
         box.append(element("span", "survive-selection-text", label + ". Tap a highlighted space."));
         if (!selection.tile) {
@@ -963,11 +973,11 @@
       } else if (selection.kind === "boat") {
         const boat = model.boatsById.get(selection.id);
         box.append(element("span", "survive-selection-text",
-          "Boat with " + (boat ? boat.explorers.length : 0) + "/3 aboard. Tap a highlighted sea space."));
+          tilePrefix + "Boat with " + (boat ? boat.explorers.length : 0) + "/3 aboard. Tap a highlighted sea space."));
       } else {
         const monster = model.monstersById.get(selection.id);
         box.append(element("span", "survive-selection-text",
-          "Moving a " + (monster ? MONSTER_LABEL[monster.type] : "creature") + ". Tap a highlighted sea space."));
+          tilePrefix + "Moving a " + (monster ? MONSTER_LABEL[monster.type] : "creature") + ". Tap a highlighted sea space."));
       }
     }
   }
@@ -1086,6 +1096,7 @@
     const mine = Boolean(playerRow(view.you));
     panel.classList.toggle("is-your-turn", yourTurn());
     panel.classList.toggle("is-spectator", !mine);
+    panel.classList.toggle("is-over", Boolean(view.game_over));
     text("Status", view.game_over ? "Game over"
       : yourTurn() ? "Your turn"
       : "Waiting for " + playerName(actor()));
@@ -1282,7 +1293,7 @@
     text("LogCount", "");
     text("HandTitle", "Your tiles");
     if (byId("LogDetails")) byId("LogDetails").open = false;
-    panel.classList.remove("is-your-turn", "is-spectator");
+    panel.classList.remove("is-your-turn", "is-spectator", "is-over");
     document.getElementById("roomControlsPanel")?.classList.remove("survive-turn");
   }
   function syncConfig(state) {

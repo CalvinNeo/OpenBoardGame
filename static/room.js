@@ -1668,6 +1668,10 @@ const GAME_WEIGHT = {
   // crowdfunding as of 2026-11-10. 1.40 follows the publisher's own 2/10
   // difficulty rating quoted in the Bilibili tutorial (designs/task193.md §2).
   mushroom_picking: 1.40,
+  // No BGG entry was reachable for 菇菌奋战 (BGM Shanghai 2026-12 release). 1.50 is an
+  // estimate from the recovered rules: light hand reading plus a four-placement
+  // token order, about as heavy as a party poker game (designs/task258.md §9).
+  mushroom_fight: 1.50,
   // No BGG entry: 大家来找茬 is a generated picture puzzle, not a published board game.
   find_diff: 1.00,
   // BGG boardgame/183284 (Factory Funner, Corné van Moorsel / Cwali).
@@ -1877,6 +1881,8 @@ const GAME_WEIGHT = {
   stardew_valley: 2.77,
   // BGG boardgame/142057 (Survive: Escape from Atlantis! 30th Anniversary Edition), averageweight 2.2632 over 38 votes（2026-12-20 经 api.geekdo.com dynamicinfo 读取）。
   survive: 2.26,
+  // BGG boardgame/437939 (Double Seven, Michael Schacht / Tiki Editions 2025), averageweight 1.0909 over 11 votes（2026-12-21 经 scripts/bgg_weight_scrape.py 读取）。
+  double_seven: 1.09,
 };
 
 function getGameWeight(gameId) {

@@ -18,19 +18,24 @@
     game_over: ["游戏结束", "Game over"],
   };
   const HELP_FIGURES = {
-    desktop: "/static/assets/haitang_poetry_society/help_desktop.png?v=1",
-    mobile: "/static/assets/haitang_poetry_society/help_mobile.png?v=1",
+    desktop: "/static/assets/haitang_poetry_society/help_desktop.png?v=3",
+    mobile: "/static/assets/haitang_poetry_society/help_mobile.png?v=3",
+    mobileCards: "/static/assets/haitang_poetry_society/help_mobile_cards.png?v=3",
+    mobilePlayers: "/static/assets/haitang_poetry_society/help_mobile_players.png?v=3",
   };
 
   const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
   const el = (id) => document.getElementById(id);
   const text = (zh, en) => (typeof window.obgHelpLang === "function" && window.obgHelpLang() === "en" ? en : zh);
-  const figures = (alt) => `<figure class="hps-help-figure hps-help-desktop"><img src="${HELP_FIGURES.desktop}" alt="${escape(alt)}"></figure><figure class="hps-help-figure hps-help-mobile"><img src="${HELP_FIGURES.mobile}" alt="${escape(alt)}"></figure>`;
+  const figures = (alt) => `<figure class="hps-help-figure hps-help-desktop"><img src="${HELP_FIGURES.desktop}" alt="${escape(alt)}"></figure>`
+    + `<div class="hps-help-mobile"><figure class="hps-help-figure"><img src="${HELP_FIGURES.mobile}" alt="${escape(alt)}"></figure>`
+    + `<figure class="hps-help-figure"><img src="${HELP_FIGURES.mobileCards}" alt="${escape(alt)}"></figure>`
+    + `<figure class="hps-help-figure"><img src="${HELP_FIGURES.mobilePlayers}" alt="${escape(alt)}"></figure></div>`;
 
   const HELP = {
     gameId: GAME_ID,
     compact: true,
-    title: { zh: "红楼梦：海棠诗社", en: "Dream of the Red Chamber: Haitang Poetry Society" },
+    title: { zh: "红楼梦：海棠诗社", en: "Haitang Poetry Society" },
     basic: {
       win: {
         zh: "游戏共进行四轮，四轮结束后总分最高的人夺魁。分数来自完成诗词、诗会名次、交情 5 级的终局分、书籍卡的终局计分，以及剩余资源每 5 个换 1 分。",
@@ -64,7 +69,7 @@
       },
       {
         id: "friendship",
-        label: { zh: "交情与交游", en: "Friendship and socialising" },
+        label: { zh: "交情", en: "Friendship" },
         html: {
           zh: "<p>五位中立角色是贾探春、妙玉、贾惜春、李纨和王熙凤。每位角色有一条 0 到 5 级的交情轨，每位玩家在每位角色上各有一条。开局时每人选 2 位中立角色各加 1 点交情，每轮拜访可以再加 1 点。</p><p>交情到 3 级后，每轮准备阶段都会收到这位角色的赠礼。5 级是独占的，一位角色的 5 级只会属于一位玩家，达成后立刻锁定，并在终局提供这位角色的终局分。</p><p>派丫鬟或主角去某个地点时，可以顺便和同一地点闲逛的中立角色交游，按当前交情等级拿这位角色的交游奖励。派主角时还可以和同一地点里其他玩家的主角交游，双方都得到主动方版图上的交游奖励，主动方额外得到当前轮次减 1 的分数。中立角色立牌本身不能交游。</p>",
           en: "<p>The five neutral characters are Jia Tanchun, Miaoyu, Jia Xichun, Li Wan, and Wang Xifeng. Each has a friendship track from 0 to 5, and every player has a position on each track. At setup you raise two different neutrals by 1, and every visit raises one more.</p><p>At friendship 3 a neutral sends a gift in every prepare phase. Level 5 is exclusive: only one player can hold it per neutral, it locks as soon as it is reached, and it pays that neutral's endgame points.</p><p>When you dispatch a maid or your hero, you may socialise with a neutral wandering at that location and take that neutral's reward for your current friendship tier. Your hero may instead socialise with another player's hero at the same location: both players take the initiator's printed reward, and the initiator also scores the current round number minus 1. Neutral standees never socialise.</p>",
@@ -72,7 +77,7 @@
       },
       {
         id: "poems",
-        label: { zh: "诗词与诗会", en: "Poems and the gathering" },
+        label: { zh: "诗词", en: "Poems" },
         html: {
           zh: "<p>作诗是快速行动，每回合限一次。支付诗词卡上的灵感和笔墨后，这首诗进入你的诗册，你立刻得到卡面右上角的分数和卡面下方的奖励。仙品诗词也可以在作诗时直接完成，要求更高，而且整局每人只能完成一首仙品。</p><p>诗词有呆（🪨）、疯（🔥）、魔（⚡）、仙（🪷）四个品级，品级顺序是魔高于疯、疯高于呆。仙品不能参加诗会。每首诗属于咏物（🌺）、怀古（🏯）、抒情（💧）三类之一。</p><p>前三轮每轮有一个诗会主题，第四轮不设题。排名先看是否切题，不切题的诗词排在所有切题诗词之后，然后比品级，最后比卡面分数，仍然相同则顺位靠前的人优先。第一名得 4 分和 3 铜钱，第二名得 3 分和 2 铜钱，第三名得 2 分和 1 铜钱，第四名得 1 分。没有提交诗词的人没有名次。每首诗只能提交一次。</p>",
           en: "<p>Composing is a quick action, once per turn. Pay the inspirations and ink printed on the poem card and it enters your album. You immediately score the points at its top right and take the reward at the bottom. Immortal-grade poems on display can also be completed while composing: they cost more, and each player may complete only one per game.</p><p>Poems come in four grades: Dull (🪨), Wild (🔥), Devilish (⚡), and Immortal (🪷). Devilish beats Wild and Wild beats Dull. Immortal poems cannot be submitted to the gathering. Every poem belongs to one of three categories: Objects (🌺), History (🏯), or Lyric (💧).</p><p>Rounds 1 to 3 each have a theme, and round 4 has no theme. Ranking checks the theme first, so off-theme poems rank below every on-theme poem, then the grade, then the printed points, and ties go to the earlier seat. First place scores 4 points and 3 coins, second 3 points and 2 coins, third 2 points and 1 coin, fourth 1 point. Players who submit nothing get no rank. Each poem can be submitted once.</p>",
@@ -80,7 +85,7 @@
       },
       {
         id: "books",
-        label: { zh: "书籍卡与快速行动", en: "Books and quick actions" },
+        label: { zh: "书籍与行动", en: "Books" },
         html: {
           zh: "<p>轮到自己时可以先做任意多个快速行动，再派遣或结束回合。</p><ul><li>买笔墨：付 3 铜钱得 1 笔墨，史湘云只需 2 铜钱。</li><li>换灵感：付 1 笔墨得任意 1 个灵感。</li><li>卖书：弃 1 张手牌里的书籍卡，得 1 铜钱。</li><li>打书籍卡：满足卡上的免费条件就不花笔墨，否则支付卡上的笔墨。打出后卡牌留在面前。</li><li>作诗：每回合一次。</li></ul><p>书籍卡分四类。立即类在打出时结算一次。持续类在之后的每轮准备阶段生效，或者持续减少作诗和取卡的费用。终局计分类在四轮结束后计分。四位主角各有一个小专长和自己的交游奖励，开局时按顺位补偿铜钱和笔墨。</p>",
           en: "<p>On your own turn you may take any number of quick actions before you dispatch or end the turn.</p><ul><li>Buy ink: pay 3 coins for 1 Ink. Shi Xiangyun pays 2 coins.</li><li>Trade for inspiration: pay 1 Ink for any 1 inspiration.</li><li>Sell a book: discard a book card from your hand for 1 coin.</li><li>Play a book card: free if you meet its condition, otherwise pay its ink cost. Played cards stay face up in front of you.</li><li>Compose a poem: once per turn.</li></ul><p>Book cards come in four kinds. Instant cards resolve once when played. Ongoing cards pay out in every later prepare phase or permanently reduce composing and card-taking costs. Endgame cards score after round four. Each hero has one small specialty and a socialising reward, and seats receive starting coins and ink by turn order.</p>",
@@ -88,7 +93,7 @@
       },
       {
         id: "scoring",
-        label: { zh: "终局计分", en: "Final scoring" },
+        label: { zh: "终局计分", en: "Scoring" },
         html: {
           zh: "<p>四轮结束后按下面四项相加，总分最高的人夺魁。</p><table><thead><tr><th>来源</th><th>分数</th></tr></thead><tbody><tr><td>游戏过程中</td><td>完成诗词的卡面分、诗会名次分、主角交游分、卡牌奖励分</td></tr><tr><td>交情 5 级</td><td>每位达成 5 级的中立角色给终局分，李纨 7 分，探春和妙玉 6 分，惜春和熙凤 5 分</td></tr><tr><td>书籍卡</td><td>打出的终局计分书籍卡</td></tr><tr><td>剩余资源</td><td>铜钱、笔墨和三种灵感合计，每 5 个换 1 分</td></tr></tbody></table>",
           en: "<p>After round four add the four rows below. The highest total wins.</p><table><thead><tr><th>Source</th><th>Points</th></tr></thead><tbody><tr><td>During play</td><td>Printed poem points, gathering ranks, hero socialising, card rewards</td></tr><tr><td>Friendship level 5</td><td>Each neutral at level 5 pays its endgame value: Li Wan 7, Tanchun and Miaoyu 6, Xichun and Xifeng 5</td></tr><tr><td>Book cards</td><td>Played endgame book cards</td></tr><tr><td>Leftover resources</td><td>Coins, ink, and all three inspirations combined, 1 point per 5</td></tr></tbody></table>",
@@ -96,10 +101,10 @@
       },
       {
         id: "screen",
-        label: { zh: "界面位置", en: "Where things are" },
+        label: { zh: "界面位置", en: "Screen" },
         html: {
-          zh: `<p>下图里的编号对应下面的说明。</p>${figures("界面各区域的编号图")}<ol class="hps-help-legend"><li>顶部状态条，显示轮次、阶段、本轮诗会主题和现在轮到谁。</li><li>阶段面板，开局设置、拜访、诗会、轮末结算和终局计分都出现在这里。</li><li>地点区，五个地点各自的空格、闲逛的中立角色和可以执行的地点行动。</li><li>诗词展示区，海棠诗社可以取走的诗词卡和四张仙品。</li><li>我的区域，可以派遣的棋子、手牌里的诗词卡和书籍卡、快速行动和结束回合。</li><li>玩家区，每位玩家的资源、交情、诗册和得分。</li><li>记录，可以展开查看本局已经发生的事。</li></ol>`,
-          en: `<p>The numbers in the picture below match this list.</p>${figures("Numbered map of the screen")}<ol class="hps-help-legend"><li>The status strip: round, phase, the round's theme, and whose turn it is.</li><li>The phase panel: setup, visiting, the gathering, round review, and final scoring all appear here.</li><li>The locations: slots, wandering neutrals, and the actions you can take at each place.</li><li>The poem display: cards you can take at the Poetry Society and the four immortal poems.</li><li>Your area: meeples to dispatch, poem and book cards in hand, quick actions, and End Turn.</li><li>The players area: resources, friendship, album, and score for everyone.</li><li>The log: expand it to read what has happened so far.</li></ol>`,
+          zh: `<p>下图里的编号对应下面的说明。电脑上所有区域在一张图里，手机上按棋盘、诗词、玩家三个区分成三张图。</p>${figures("界面各区域的编号图")}<ol class="hps-help-legend"><li>顶部状态条，显示轮次、阶段、本轮诗会主题和现在轮到谁。</li><li>阶段面板，开局设置、拜访、诗会、轮末结算和终局计分都出现在这里。</li><li>我的棋子，轮到你时先在这里选棋子，再去下面的地点选行动，右边是结束回合。</li><li>地点区，五个地点各自的空格、闲逛的中立角色和可以执行的地点行动。海棠诗社卡片里直接列出可以取的诗词。</li><li>诗词展示区，海棠诗社可以取走的诗词卡和四张仙品。</li><li>手牌与快速行动，手牌里的诗词卡和书籍卡，以及买笔墨、换灵感等按钮。</li><li>玩家区，每位玩家的资源、交情、诗册和得分。</li><li>记录，可以展开查看本局已经发生的事。</li><li>分区切换，只在手机上出现，用来在棋盘、诗词和玩家三块之间切换。电脑上三块同时显示，没有这一项。</li></ol>`,
+          en: `<p>The numbers in the pictures below match this list. On a computer every area is in one picture. On a phone there are three pictures, one each for the Board, Poems, and Players sections.</p>${figures("Numbered map of the screen")}<ol class="hps-help-legend"><li>The status strip: round, phase, the round's theme, and whose turn it is.</li><li>The phase panel: setup, visiting, the gathering, round review, and final scoring all appear here.</li><li>Your meeples: pick a meeple here, then choose an action at a location below. End Turn sits on the right.</li><li>The locations: slots, wandering neutrals, and the actions you can take at each place. The Poetry Society card lists the poems you can take directly.</li><li>The poem display: cards you can take at the Poetry Society and the four immortal poems.</li><li>Your hand and quick actions: poem and book cards in hand, plus buttons such as buy ink and trade for inspiration.</li><li>The players area: resources, friendship, album, and score for everyone.</li><li>The log: expand it to read what has happened so far.</li><li>The section switch, shown on phones only: it moves between Board, Poems, and Players. On a computer all three are visible at once, so there is no item 9.</li></ol>`,
         },
       },
     ],
@@ -107,8 +112,12 @@
 
   const explanations = {
     board: {
-      zh: "牌桌。上方是状态条和阶段面板，中间是五个地点和诗词展示区，下方是你的棋子与手牌，右侧是所有玩家。",
-      en: "The table. The status strip and phase panel sit on top, the five locations and the poem display are in the middle, your meeples and hand are below, and all players are listed on the side.",
+      zh: "牌桌。上方是状态条和阶段面板，左侧依次是你的棋子、五个地点、诗词展示区和手牌，右侧是所有玩家。手机上用分区按钮在这三块之间切换。",
+      en: "The table. The status strip and phase panel sit on top. On the left are your meeples, the five locations, the poem display, and your hand. All players are listed on the right. On phones, the section buttons switch between those three blocks.",
+    },
+    tabs: {
+      zh: "分区切换，只在手机上出现。棋盘放你的棋子和五个地点，诗词放展示区、仙品和手牌，玩家放所有人的状态。电脑上三块同时显示，不需要切换。",
+      en: "Section switch, shown on phones only. Board holds your meeples and the five locations, Poems holds the display, the immortal poems, and your hand, and Players holds everyone's status. On a computer all three are visible at once.",
     },
     hint: {
       zh: "提示。告诉你现在可以做什么、当前局势下先做哪一步，以及这么做的理由。",
@@ -135,8 +144,12 @@
       en: "Immortal-grade poems. They cannot be taken at the Poetry Society or submitted to the gathering. You complete one while composing on your own turn, and only one per player per game.",
     },
     me: {
-      zh: "你的区域。上面是可以派遣的棋子，中间是手牌里的诗词卡和书籍卡，下面是快速行动和结束回合。",
-      en: "Your area. Meeples you can dispatch are on top, poem and book cards in hand are in the middle, and quick actions plus End Turn are below.",
+      zh: "你的棋子区。轮到你时先在这里选一个棋子，再去下面的地点选一个行动。右边是结束回合。",
+      en: "Your meeples. On your turn pick a meeple here, then choose an action at a location below. End Turn sits on the right.",
+    },
+    hand: {
+      zh: "你的手牌。上半是诗词卡，点开可以作诗；下半是书籍卡，点开可以打出或卖掉。下面是快速行动。",
+      en: "Your hand. Poem cards are on top: tap one to compose it. Book cards are below: tap one to play or sell it. Quick actions sit underneath.",
     },
     meeple: {
       zh: "可以派遣的棋子。每个棋子每轮只能派一次。带勾的是已经派出去的，被灰掉的是现在还不能派的。",
@@ -147,8 +160,8 @@
       en: "Quick actions. On your turn you may use them as often as you like: buy ink, trade ink for inspiration, play a book card, or compose a poem. Composing is limited to once per turn.",
     },
     end_turn: {
-      zh: "结束回合。每个回合必须先派一个棋子才能结束。全部棋子派完后结束回合，你这一轮就不再行动。",
-      en: "End Turn. You must dispatch one meeple before ending the turn. Once every meeple is out, ending the turn finishes your round.",
+      zh: "结束回合。每个回合要先派一个棋子才能结束。如果所有地点都满了、没有任何能派的行动，也可以直接结束。全部棋子派完后结束回合，你这一轮就不再行动。",
+      en: "End Turn. You must dispatch one meeple before ending the turn. If every location is full and no dispatch is possible, you may end the turn directly. Once every meeple is out, ending the turn finishes your round.",
     },
     players: {
       zh: "玩家区。每位玩家依次显示名字、主角、资源、交情、诗册、已打出的书籍卡和当前得分。",
@@ -200,6 +213,7 @@
     let socialPick = {};
     let setupPick = { hero: null, neutrals: [] };
     let logOpen = false;
+    let activeTab = "board";
 
     const help = window.obgCreateHelp(HELP);
     const explain = window.obgCreateExplain({
@@ -373,9 +387,10 @@
         };
       });
       C.raw.locations.forEach((location) => {
+        const slots = view.locations[location.id] || [];
         explanations["location_" + location.id] = {
-          zh: location.name + "（" + location.emoji + "）。" + location.text + "当前空格：" + view.locations[location.id].filter((slot) => !slot).length + " / " + view.locations[location.id].length + "。",
-          en: location.name_en + " (" + location.emoji + "). " + location.text_en + " Free slots: " + view.locations[location.id].filter((slot) => !slot).length + " of " + view.locations[location.id].length + ".",
+          zh: location.name + "（" + location.emoji + "）。" + location.text + "当前空格：" + slots.filter((slot) => !slot).length + " / " + slots.length + "。",
+          en: location.name_en + " (" + location.emoji + "). " + location.text_en + " Free slots: " + slots.filter((slot) => !slot).length + " of " + slots.length + ".",
         };
       });
       view.players.forEach((player) => {
@@ -466,8 +481,9 @@
       if (mode === "display") price = "💰" + view.take_costs[poemId];
       else if (mode === "xian") price = text("仙品", "Immortal");
       else if (mode === "gather") price = onTheme(card) ? text("切题", "On theme") : text("不切题", "Off theme");
+      const offTag = mode === "display" && !onTheme(card) ? `<span class="hps-offtag">${escape(text("不切题", "Off theme"))}</span>` : "";
       const body = `<div class="hps-poem-head"><span class="hps-price">${escape(price)}</span><strong>${escape(poemName(poemId))}</strong><span class="hps-pts">★${card.points}</span></div>`
-        + `<div class="hps-tags"><span class="hps-grade" style="--hps-grade:${grade.color}">${escape(grade.emoji)} ${escape(text(grade.name, grade.name_en))}</span><span class="hps-cat">${escape(category.emoji)} ${escape(text(category.name, category.name_en))}</span></div>`
+        + `<div class="hps-tags"><span class="hps-grade" style="--hps-grade:${grade.color}">${escape(grade.emoji)} ${escape(text(grade.name, grade.name_en))}</span><span class="hps-cat">${escape(category.emoji)} ${escape(text(category.name, category.name_en))}</span>${offTag}</div>`
         + `<div class="hps-cost">${escape(text("作诗", "Compose"))}: ${escape(costTokens(cost))}</div>`
         + `<div class="hps-reward">${escape(text("奖励", "Reward"))}: ${escape(rewardTokens(card.reward))}</div>`;
       const classes = "hps-poem" + (isXian ? " is-xian" : "") + (mode === "display" && !onTheme(card) ? " is-off" : "") + (interactive ? " is-clickable" : "");
@@ -496,7 +512,7 @@
       if (view.stage === "final_review") return view.ready.includes(view.you) ? "Waiting for the table" : "Confirm the final scores";
       if (view.stage === "round_over") return view.ready.includes(view.you) ? "Waiting for the table" : "Review the round";
       if (isMyTurn()) {
-        if (view.stage === "dispatch") return view.dispatch ? "Your turn · pick a meeple, then a location" : "Your turn · take quick actions or End Turn";
+        if (view.stage === "dispatch") return view.dispatch ? (view.dispatch.any_action ? "Your turn · pick a meeple, then a location" : "Your turn · no location can take a meeple, end your turn") : "Your turn · take quick actions or End Turn";
         return "Your turn";
       }
       return view.current_name ? "Waiting for " + view.current_name : "Watching the table";
@@ -504,7 +520,7 @@
 
     function renderTop() {
       return `<div class="hps-round" ${ATTR}="top">${escape(text("第 " + view.round + " / " + view.rounds + " 轮", "Round " + view.round + " / " + view.rounds))} · ${escape(stageLabel())}</div>`
-        + `<div class="hps-theme" ${ATTR}="theme">${escape(text("诗会主题", "Theme"))}: ${escape(themeLabel())}</div>`
+        + (view.theme ? `<div class="hps-theme" ${ATTR}="theme">${escape(text("诗会主题", "Theme"))}: ${escape(themeLabel())}</div>` : "")
         + `<div class="hps-status" aria-live="polite">${escape(statusText())}</div>`;
     }
 
@@ -563,9 +579,18 @@
     function renderRoundOver() {
       const result = view.gather_result;
       const ready = view.ready.includes(view.you);
+      const head = [text("名次", "Rank"), text("诗词", "Poem"), text("品级", "Grade"), text("切题", "On theme"), text("卡面分", "Points"), text("奖励", "Reward")];
       const rows = result ? result.entries.map((entry) => {
         const grade = gradeOf(entry.poem);
-        return `<tr><td>#${entry.rank} ${escape(nameOf(entry.player_id))}</td><td>${escape(poemName(entry.poem))}</td><td>${escape(grade.emoji)} ${escape(text(grade.name, grade.name_en))}</td><td>${entry.on_theme ? "✓" : "✗"}</td><td>★${entry.points}</td><td>${escape(rewardTokens(entry.reward))}</td></tr>`;
+        const cells = [
+          `#${entry.rank} ${escape(nameOf(entry.player_id))}`,
+          escape(poemName(entry.poem)),
+          `${escape(grade.emoji)} ${escape(text(grade.name, grade.name_en))}`,
+          entry.on_theme ? "✓" : "✗",
+          `★${entry.points}`,
+          escape(rewardTokens(entry.reward)),
+        ];
+        return `<tr>${cells.map((cell, index) => `<td data-label="${escape(head[index])}">${cell}</td>`).join("")}</tr>`;
       }).join("") : "";
       const skipped = result && result.skipped.length ? result.skipped.map(nameOf).join(", ") : "";
       return `<section class="hps-phase" ${ATTR}="review"><h3>${escape(text("第 " + view.round + " 轮诗会结果", "Round " + view.round + " gathering"))}</h3>`
@@ -579,10 +604,19 @@
       const final = view.final || {};
       const over = view.stage === "game_over";
       const ready = view.ready.includes(view.you);
+      const head = [text("玩家", "Player"), text("过程分", "During play"), text("交情 5 级", "Level 5"), text("书籍卡", "Books"), text("剩余资源", "Resources"), text("总分", "Total")];
       const rows = view.players.map((player) => {
         const entry = final[player.player_id] || { play: 0, friendship: 0, books: 0, resources: 0, resource_points: 0, total: 0 };
         const winner = view.winners.includes(player.player_id);
-        return `<tr class="${winner ? "is-winner" : ""}"><td>${dot(player.seat)} ${escape(player.name)}${winner ? " 🏆" : ""}</td><td>${entry.play}</td><td>${entry.friendship}</td><td>${entry.books}</td><td>${entry.resources} → ${entry.resource_points}</td><td><strong>${entry.total}</strong></td></tr>`;
+        const cells = [
+          `${dot(player.seat)} ${escape(player.name)}${winner ? " 🏆" : ""}`,
+          entry.play,
+          entry.friendship,
+          entry.books,
+          `${entry.resources} → ${entry.resource_points}`,
+          `<strong>${entry.total}</strong>`,
+        ];
+        return `<tr class="${winner ? "is-winner" : ""}">${cells.map((cell, index) => `<td data-label="${escape(head[index])}">${cell}</td>`).join("")}</tr>`;
       }).join("");
       const winners = view.winners.map(nameOf).join(", ");
       return `<section class="hps-phase" ${ATTR}="final"><h3>${escape(text("终局计分", "Final scoring"))}</h3>`
@@ -617,7 +651,13 @@
         if (info && selectedMeeple) {
           const buttons = [];
           if (location.id === "poetry") {
-            buttons.push(`<div class="hps-hint-line">${escape(text("在下方诗词展示区点一张诗词卡来取卡。", "Tap a poem card in the display below to take it."))}</div>`);
+            const coins = me() ? me().coins : 0;
+            view.display.forEach((poemId) => {
+              const cost = view.take_costs[poemId];
+              const card = C.poems[poemId];
+              const action = { type: "dispatch", meeple: selectedMeeple, location: "poetry", option: "take", card: poemId };
+              buttons.push(`<button type="button" class="hps-opt" data-hps-action='${escape(JSON.stringify(action))}'${cost <= coins ? "" : " disabled"} ${ATTR}="poem_${poemId}">${escape(poemName(poemId))}<span>★${card.points} · 💰${cost}</span></button>`);
+            });
           } else {
             info.options.forEach((option) => {
               if (option.option === "greet") {
@@ -666,7 +706,7 @@
         + `<div class="hps-cards">${xian}</div></section>`;
     }
 
-    function renderHand() {
+    function renderMeeples() {
       const mine = me();
       if (!mine) return "";
       const myTurn = isMyTurn() && view.stage === "dispatch";
@@ -679,24 +719,40 @@
           return `<button type="button" class="hps-meeple${selectedMeeple === item ? " is-selected" : ""}" data-hps-meeple="${item}"${usableNow ? "" : " disabled"} ${ATTR}="meeple">${escape(meepleLabel(item))}${used ? " ✓" : ""}</button>`;
         }).join("")
         : `<span class="hps-hint-line">${escape(text("本阶段没有可派遣的棋子。", "No meeples to dispatch right now."))}</span>`;
+      const blocked = menu && !menu.any_action
+        ? `<p class="hps-hint-line">${escape(text("现在没有可以派遣的地点，请结束回合。", "No location can take a meeple right now, so end your turn."))}</p>`
+        : "";
+      const canEnd = myTurn && !!view.can_end_turn;
+      const summary = text("铜钱 " + mine.coins + " · 笔墨 " + mine.ink + " · 灵感 " + mine.insp.nature + "/" + mine.insp.human + "/" + mine.insp.world, "Coins " + mine.coins + " · Ink " + mine.ink + " · Inspiration " + mine.insp.nature + "/" + mine.insp.human + "/" + mine.insp.world);
+      return `<section class="hps-me" ${ATTR}="me">`
+        + `<div class="hps-caption"><h3>${escape(text("我的棋子", "My meeples"))}</h3><span>${escape(summary)}</span></div>`
+        + `<div class="hps-me-row"><div class="hps-meeples">${meeples}</div>`
+        + `<button type="button" class="hps-end" data-hps-action='{"type":"end_turn"}'${canEnd ? "" : " disabled"} ${ATTR}="end_turn">End Turn</button></div>${blocked}</section>`;
+    }
+
+    const TABS = [["board", "棋盘", "Board"], ["cards", "诗词", "Poems"], ["table", "玩家", "Players"]];
+    function renderTabs() {
+      return TABS.map(([id, zh, en]) => `<button type="button" role="tab" aria-selected="${activeTab === id}" class="hps-tab${activeTab === id ? " is-on" : ""}" data-hps-tab="${id}" ${ATTR}="tabs">${escape(text(zh, en))}</button>`).join("");
+    }
+
+    function renderHand() {
+      const mine = me();
+      if (!mine) return "";
+      const myTurn = isMyTurn() && view.stage === "dispatch";
       const quick = view.quick;
       const quickHtml = quick
         ? `<button type="button" data-hps-action='{"type":"quick","quick":"buy_ink"}'${quick.can_buy_ink ? "" : " disabled"}>${quick.ink_price}💰 → 1🖋️</button>`
           + INSP_KEYS.map((key) => `<button type="button" data-hps-action='{"type":"quick","quick":"trade_insp","resource":"${key}"}'${quick.can_trade ? "" : " disabled"}>1🖋️ → 1${RES[key]}</button>`).join("")
         : "";
-      const remaining = mine.meeples.filter((item) => !mine.dispatched.includes(item));
-      const canEnd = myTurn && (mine.turn.dispatched || !remaining.length);
       const poems = mine.poems.map((poemId) => poemCard(poemId, "hand", myTurn)).join("");
       const books = mine.books.map((bookId) => bookCard(bookId, myTurn)).join("");
-      return `<section class="hps-me" ${ATTR}="me">`
-        + `<div class="hps-caption"><h3>${escape(text("我的棋子", "My meeples"))}</h3><span>${escape(text("铜钱 " + mine.coins + " · 笔墨 " + mine.ink + " · 灵感 " + mine.insp.nature + "/" + mine.insp.human + "/" + mine.insp.world, "Coins " + mine.coins + " · Ink " + mine.ink + " · Inspiration " + mine.insp.nature + "/" + mine.insp.human + "/" + mine.insp.world))}</span></div>`
-        + `<div class="hps-meeples">${meeples}</div>`
+      return `<section class="hps-section" ${ATTR}="hand">`
         + `<div class="hps-caption"><h3>${escape(text("手牌诗词", "Poems in hand"))}</h3><span>${mine.poems.length}</span></div>`
         + `<div class="hps-cards">${poems || `<p class="hps-hint-line">${escape(text("没有诗词手牌。去海棠诗社取一张。", "No poem cards in hand. Take one at the Poetry Society."))}</p>`}</div>`
-        + `<div class="hps-caption"><h3>${escape(text("手牌书籍卡", "Book cards"))}</h3><span>${mine.books.length}</span></div>`
+        + `<div class="hps-caption" style="margin-top:6px"><h3>${escape(text("手牌书籍卡", "Book cards"))}</h3><span>${mine.books.length}</span></div>`
         + `<div class="hps-cards">${books || `<p class="hps-hint-line">${escape(text("没有书籍卡。", "No book cards."))}</p>`}</div>`
-        + `<div class="hps-quick" ${ATTR}="quick">${quickHtml || `<span class="hps-hint-line">${escape(text("快速行动只在你的回合里可用。", "Quick actions are available on your turn."))}</span>`}`
-        + `<button type="button" class="hps-end" data-hps-action='{"type":"end_turn"}'${canEnd ? "" : " disabled"} ${ATTR}="end_turn">End Turn</button></div></section>`;
+        + `<div class="hps-caption" style="margin-top:6px"><h3>${escape(text("快速行动", "Quick actions"))}</h3></div>`
+        + `<div class="hps-quick" ${ATTR}="quick">${quickHtml || `<span class="hps-hint-line">${escape(text("快速行动只在你的回合里可用。", "Quick actions are available on your turn."))}</span>`}</div></section>`;
     }
 
     function renderPlayers() {
@@ -751,9 +807,13 @@
         if (!stillThere) selectedCard = null;
       }
       el("hpsTop").innerHTML = renderTop();
+      el("hpsMain").classList.toggle("hidden", view.stage === "setup");
+      el("hpsTabs").classList.toggle("hidden", view.stage === "setup");
       el("hpsPhase").innerHTML = renderPhase();
-      el("hpsLeft").innerHTML = renderLocations() + renderDisplay() + renderHand();
-      el("hpsRight").innerHTML = renderPlayers() + renderLog();
+      el("hpsTabs").innerHTML = renderTabs();
+      const group = (name, body) => `<div class="hps-group${activeTab === name ? "" : " is-off"}" data-hps-group="${name}">${body}</div>`;
+      el("hpsLeft").innerHTML = group("board", renderMeeples() + renderLocations()) + group("cards", renderDisplay() + renderHand());
+      el("hpsRight").innerHTML = group("table", renderPlayers() + renderLog());
       explain.refresh();
       hintWidget.refresh();
     }
@@ -769,6 +829,7 @@
       if (view.stage === "visit") return isMyTurn() ? text("选一位本轮还没人拜访的中立角色。", "Pick a neutral nobody has visited this round.") : text("等其他玩家拜访时可以看看下一轮想写哪首诗。", "While others visit, decide which poem you want to write next.");
       if (view.stage === "dispatch") {
         if (!isMyTurn()) return text("不是你的回合。可以先看展示区里哪张诗词卡合算。", "Not your turn. Check the poem display for a card worth taking.");
+        if (view.dispatch && !view.dispatch.any_action) return text("现在没有可以派遣的地点，直接结束回合。", "No location can take a meeple right now, so end your turn.");
         if (view.dispatch) return text("先在下面选一个棋子，再点一个地点里的行动。", "Pick a meeple below, then tap an action at a location.");
         return text("这个回合已经派遣过了。可以继续做快速行动，或者结束回合。", "You have dispatched this turn. Take quick actions or end your turn.");
       }
@@ -943,6 +1004,7 @@
       selectedMeeple = null;
       socialPick = {};
       setupPick = { hero: null, neutrals: [] };
+      activeTab = "board";
       busy = false;
       clearTimeout(requestTimer);
       hideTip();
@@ -966,6 +1028,8 @@
       const commitButton = event.target.closest("[data-hps-commit]");
       if (commitButton) { if (!commitButton.disabled) commit(commitButton.dataset.hpsCommit); return; }
       if (event.target.closest("[data-hps-confirm-box]")) return;
+      const tabButton = event.target.closest("[data-hps-tab]");
+      if (tabButton) { activeTab = tabButton.dataset.hpsTab; render(); return; }
       const heroPick = event.target.closest("[data-hps-pick-hero]");
       if (heroPick && !heroPick.disabled) { setupPick.hero = heroPick.dataset.hpsPickHero; render(); return; }
       const neutralPick = event.target.closest("[data-hps-pick-neutral]");

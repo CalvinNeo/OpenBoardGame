@@ -1258,6 +1258,7 @@
                   <div class="game-config-card hidden" id="packStackConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="skyscraperConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="karibaConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="surviveConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="stardewValleyConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="justOneConfigBox" aria-hidden="true"></div>
                 </div>
@@ -1565,6 +1566,8 @@
             <div class="panel-header-actions" id="dnupHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="skyscraperHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="karibaHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="doubleSevenHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="surviveHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="stardewValleyHeaderActions" style="display: none;"></div>
               <div class="panel-header-actions" id="bohnanzaHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="diceThroneHeaderActions" style="display: none;"></div>
@@ -1617,6 +1620,11 @@
             <div class="panel-header-actions" id="mushroomPickingHeaderActions" style="display: none;">
               <button id="mushroomPickingHelpBtn" type="button">Help</button>
               <button id="mushroomPickingExplainBtn" type="button" aria-pressed="false">Explain</button>
+            </div>
+            <div class="panel-header-actions" id="mushroomFightHeaderActions" style="display: none;">
+              <button id="mushroomFightHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false"><span class="mfight-hint-icon" aria-hidden="true">💡</span><span class="mfight-hint-text">Hint</span></button>
+              <button id="mushroomFightHelpBtn" type="button" aria-label="Help">Help</button>
+              <button id="mushroomFightExplainBtn" type="button" aria-label="Explain" aria-pressed="false">Explain</button>
             </div>
             <div class="panel-header-actions" id="spiritIslandHeaderActions" style="display: none;">
               <button id="spiritIslandHelpBtn" type="button">Help</button>
@@ -1756,6 +1764,7 @@
             <div id="trioPanel" class="hidden"></div>
             <div id="entropyCatsPanel" class="hidden"></div>
             <div id="mushroomPickingPanel" class="hidden"></div>
+            <div id="mushroomFightPanel" class="hidden"></div>
             <div id="findDiffPanel" class="hidden"></div>
             <div id="giveMeOrHimDialogs"></div>
             <div id="lasVegasPanel" class="hidden"></div>
@@ -1798,6 +1807,8 @@
             <div id="dnupPanel" class="hidden dnup-panel"></div>
             <div id="skyscraperPanel" class="hidden skyscraper-panel"></div>
             <div id="karibaPanel" class="hidden kariba-panel"></div>
+            <div id="doubleSevenPanel" class="hidden ds-panel"></div>
+            <div id="survivePanel" class="hidden survive-panel"></div>
             <div id="stardewValleyPanel" class="hidden sv-panel"></div>
             <div id="aceOfSpadesPanel" class="hidden ace-of-spades-panel"></div>
             <div id="bohnanzaPanel" class="hidden"></div>
@@ -2040,10 +2051,10 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=704" defer></script>
+  <script src="/static/game_assets.js?v=722" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v70" defer></script>
+  <script src="/static/games/shared.js?v=app_v71" defer></script>
   <script src="/static/games/shared_help.js?v=9" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
@@ -2084,7 +2095,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v109" defer></script>
-  <script src="/static/room.js?v=app_v164" defer></script>
+  <script src="/static/app.js?v=app_v110" defer></script>
+  <script src="/static/room.js?v=app_v165" defer></script>
 </body>
 </html>

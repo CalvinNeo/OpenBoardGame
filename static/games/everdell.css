@@ -202,11 +202,17 @@
 
 /* ---- hint dialog -------------------------------------------------------- */
 .edl-hint-dialog .obg-help-body { font-size: 13px; line-height: 1.45; }
+/* The shared Hint dialog is mounted on <body>, outside #everdellPanel, so the
+   panel variables are not in scope there: give its buttons and muted text
+   explicit colours that read on the dark dialog. */
+.edl-hint-dialog .edl-btn { background: #1f2a3c; border-color: #3a4761; color: #e6eefc; font-size: 13px; }
+.edl-hint-dialog .edl-btn:hover:not(:disabled) { background: #2a3a55; border-color: #8fb6ef; }
 .edl-hint-summary { margin: 0 0 8px; font-weight: 700; }
 .edl-hint-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
 .edl-hint-list h4 { margin: 0 0 2px; font-size: 13px; }
 .edl-hint-list p { margin: 0 0 4px; }
 .edl-hint-caveat { margin: 10px 0 0; font-size: 12px; color: var(--edl-muted); }
+.edl-hint-dialog .edl-hint-caveat { color: #a9b6cc; }
 
 @media (min-width: 560px) {
   .edl-cards, .edl-locs { grid-template-columns: repeat(3, minmax(0, 1fr)); }

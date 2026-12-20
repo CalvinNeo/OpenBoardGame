@@ -1,5 +1,5 @@
 {
-  "source": "Bilibili BV1c5Cyz9Ey4 (rules read from the tutorial video, see designs/task256.md)",
+  "source": "Bilibili BV1c5Cyz9Ey4 (rules read from the tutorial video, see designs/task258.md)",
   "colors": [
     {"code": "r", "id": "red", "zh": "红", "en": "Red", "emoji": "🔴", "hex": "#d94848"},
     {"code": "p", "id": "purple", "zh": "紫", "en": "Purple", "emoji": "🟣", "hex": "#8a5ad6"},

@@ -390,6 +390,11 @@ from game.mushroom_picking import (
     ACTION_SCHEMA as MUSHROOM_PICKING_ACTION_SCHEMA,
     CONFIG_SCHEMA as MUSHROOM_PICKING_CONFIG_SCHEMA,
 )
+from game.mushroom_fight import (
+    MushroomFightGame,
+    ACTION_SCHEMA as MUSHROOM_FIGHT_ACTION_SCHEMA,
+    CONFIG_SCHEMA as MUSHROOM_FIGHT_CONFIG_SCHEMA,
+)
 from game.factory_funner import (
     FactoryFunnerGame,
     ACTION_SCHEMA as FACTORY_FUNNER_ACTION_SCHEMA,
@@ -6908,6 +6913,22 @@ register_game(
         module=MushroomPickingGame,
         serialize=MushroomPickingGame.serialize,
         deserialize=MushroomPickingGame.deserialize,
+    )
+)
+
+register_game(
+    GameDefinition(
+        game_id=MushroomFightGame.game_id,
+        name="Mushroom Fight",
+        name_zh="菇菌奋战",
+        min_players=MushroomFightGame.min_players,
+        max_players=MushroomFightGame.max_players,
+        turn_mode="turn",
+        action_schema=MUSHROOM_FIGHT_ACTION_SCHEMA,
+        config_schema=MUSHROOM_FIGHT_CONFIG_SCHEMA,
+        module=MushroomFightGame,
+        serialize=MushroomFightGame.serialize,
+        deserialize=MushroomFightGame.deserialize,
     )
 )
 

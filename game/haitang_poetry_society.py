@@ -3,7 +3,7 @@
 Worker placement, friendship tracks, and a four-round poetry contest for 2-4
 players. The rule skeleton follows the publisher overview and the rules
 explainer video; the exact card and location numbers are a reconstruction.
-See designs/task256.md for what is sourced and what is rebuilt.
+See designs/task260.md for what is sourced and what is rebuilt.
 """
 
 import copy
@@ -171,7 +171,8 @@ def _gain_friendship(state: Dict, player_id: str, neutral: str) -> int:
 
 
 def _hero_ability(player: Dict) -> Dict[str, Any]:
-    return HEROES[player["hero"]]["ability"]
+    hero = player.get("hero")
+    return HEROES[hero]["ability"] if hero else {"id": None, "amount": 0}
 
 
 def _book_discount(player: Dict, kind: str) -> int:
@@ -636,9 +637,10 @@ def _apply_visit(state: Dict, player_id: str, action: Dict[str, Any]) -> Optiona
 def _advance_dispatch(state: Dict, player_id: str) -> None:
     order = _round_order(state)
     player = state["players"][player_id]
-    if not [item for item in player["meeples"] if item not in player["dispatched"]]:
-        player["done"] = True
     player["turn"] = {"dispatched": False, "composed": False}
+    remaining = [item for item in player["meeples"] if item not in player["dispatched"]]
+    if not remaining or not _has_legal_dispatch(state, player_id):
+        player["done"] = True
     index = order.index(player_id)
     for offset in range(1, len(order) + 1):
         candidate = order[(index + offset) % len(order)]
@@ -653,9 +655,7 @@ def _advance_dispatch(state: Dict, player_id: str) -> None:
 def _end_turn_error(state: Dict, player_id: str) -> Optional[str]:
     if state["stage"] != "dispatch" or state["current"] != player_id:
         return "还没轮到你"
-    player = state["players"][player_id]
-    remaining = [item for item in player["meeples"] if item not in player["dispatched"]]
-    if remaining and not player["turn"]["dispatched"]:
+    if not _can_end_turn(state, player_id):
         return "这个回合还没有派遣棋子"
     return None
 
@@ -827,7 +827,32 @@ def _dispatch_menu(state: Dict, player_id: str) -> Optional[Dict[str, Any]]:
             "options": _location_options(state, player_id, location),
             "socialize": {meeple: _socialize_options(state, player_id, location, meeple) for meeple in usable},
         }
-    return {"meeples": meeples, "usable": usable, "locations": locations}
+    return {
+        "meeples": meeples,
+        "usable": usable,
+        "locations": locations,
+        "any_action": any(
+            info["free"] and any(option["enabled"] for option in info["options"])
+            for info in locations.values()
+        ),
+    }
+
+
+def _has_legal_dispatch(state: Dict, player_id: str) -> bool:
+    """True when the player can still send at least one meeple somewhere."""
+    menu = _dispatch_menu(state, player_id)
+    return bool(menu and menu["any_action"])
+
+
+def _can_end_turn(state: Dict, player_id: str) -> bool:
+    if state["stage"] != "dispatch" or state["current"] != player_id:
+        return False
+    player = state["players"][player_id]
+    remaining = [item for item in player["meeples"] if item not in player["dispatched"]]
+    if not remaining or player["turn"]["dispatched"]:
+        return True
+    # Safety valve: if every location is full or unaffordable, do not trap the turn.
+    return not _has_legal_dispatch(state, player_id)
 
 
 def _quick_menu(state: Dict, player_id: str) -> Optional[Dict[str, Any]]:
@@ -1062,6 +1087,7 @@ class HaitangPoetrySocietyGame:
             "ready": list(state["ready"]),
             "game_over": state["game_over"],
             "legal_actions": HaitangPoetrySocietyGame.get_legal_actions(state, viewer_id),
+            "can_end_turn": _can_end_turn(state, viewer_id),
             "dispatch": _dispatch_menu(state, viewer_id),
             "quick": _quick_menu(state, viewer_id),
             "log": list(state["log"]),

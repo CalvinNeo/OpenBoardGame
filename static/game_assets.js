@@ -1,9 +1,9 @@
 // Game assets are fetched only when entering that game. Keep URLs versioned when assets change.
 const GAME_ASSETS = {
   "haitang_poetry_society": {
-    "scripts": ["/static/games/haitang_poetry_society.js?v=1"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/haitang_poetry_society.css?v=1"],
-    "markup": "/static/games/haitang_poetry_society.html?v=1",
+    "scripts": ["/static/games/haitang_poetry_society.js?v=2"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/haitang_poetry_society.css?v=2"],
+    "markup": "/static/games/haitang_poetry_society.html?v=2",
     "panel": "haitangPoetrySocietyPanel",
     "panelTitle": "🌺 红楼梦：海棠诗社",
     "header": "showHaitangPoetrySocietyHeaderActions"
@@ -33,8 +33,8 @@ const GAME_ASSETS = {
     "header": "showEvergreenHeaderActions"
   },
   "everdell": {
-    "scripts": ["/static/games/everdell_hints.js?v=1", "/static/games/everdell.js?v=2"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/everdell.css?v=1"],
+    "scripts": ["/static/games/everdell_hints.js?v=1", "/static/games/everdell.js?v=4"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/everdell.css?v=2"],
     "markup": "/static/games/everdell.html?v=1",
     "panel": "everdellPanel",
     "panelTitle": "🌲 仙境幽谷 · Everdell",
@@ -354,7 +354,7 @@ const GAME_ASSETS = {
   "mythical_dice": {
     "panelTitle": "🎲 Mythical Dice",
     "scripts": ["/static/games/mythical_dice_hints.js?v=1", "/static/games/mythical_dice.js?v=3"],
-    "styles": ["/static/games/mythical_dice.css?v=3"],
+    "styles": ["/static/games/mythical_dice.css?v=4"],
     "markup": "/static/games/mythical_dice.html?v=1",
     "panel": "mythicalDicePanel",
     "header": "showMythicalDiceHeaderActions"
@@ -1711,6 +1711,14 @@ const GAME_ASSETS = {
     "panelTitle": "🍄 上山捡菌",
     "header": "showMushroomPickingHeaderActions"
   },
+  "mushroom_fight": {
+    "scripts": ["/static/games/mushroom_fight.js?v=5"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/mushroom_fight.css?v=4"],
+    "markup": "/static/games/mushroom_fight.html?v=1",
+    "panel": "mushroomFightPanel",
+    "panelTitle": "🍄 菇菌奋战",
+    "header": "showMushroomFightHeaderActions"
+  },
   "find_diff": {
     "scripts": ["/static/games/find_diff.js?v=1"],
     "styles": ["/static/games/find_diff.css?v=1"],
@@ -1881,6 +1889,22 @@ const GAME_ASSETS = {
     "panel": "karibaPanel",
     "panelTitle": "🦒 卡里巴湖 · Kariba",
     "header": "showKaribaHeaderActions"
+  },
+  "double_seven": {
+    "scripts": ["/static/games/double_seven_hints.js?v=1", "/static/games/double_seven.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/double_seven.css?v=4"],
+    "markup": "/static/games/double_seven.html?v=1",
+    "panel": "doubleSevenPanel",
+    "panelTitle": "☘️ 七开得胜 · Double Seven",
+    "header": "showDoubleSevenHeaderActions"
+  },
+  "survive": {
+    "scripts": ["/static/games/survive_hints.js?v=1", "/static/games/survive.js?v=5"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/survive.css?v=3"],
+    "markup": "/static/games/survive.html?v=2",
+    "panel": "survivePanel",
+    "panelTitle": "🌊 怒海求生 · Survive",
+    "header": "showSurviveHeaderActions"
   },
   "stardew_valley": {
     "scripts": ["/static/games/stardew_valley_hints.js?v=1", "/static/games/stardew_valley.js?v=8"],

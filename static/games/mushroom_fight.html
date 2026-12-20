@@ -1,0 +1,27 @@
+<template data-game-target="mushroomFightPanel" data-game-mode="contents">
+  <div class="mfight-root" id="mfightRoot">
+    <div class="mfight-status" data-mfight-explain="status">
+      <span class="mfight-chip" id="mfightRound">Round 1/4</span>
+      <span class="mfight-chip" id="mfightStage">Setup</span>
+      <span class="mfight-chip" id="mfightTurn">—</span>
+      <span class="mfight-chip" id="mfightReady" hidden>0/2 ready</span>
+    </div>
+
+    <div class="mfight-banner" id="mfightBanner" data-mfight-explain="banner"></div>
+
+    <section class="mfight-hand" id="mfightHandBlock" data-mfight-explain="hand" hidden></section>
+
+    <section class="mfight-pool" id="mfightPoolBlock" data-mfight-explain="pool" hidden></section>
+
+    <section class="mfight-players" id="mfightPlayers" data-mfight-explain="players"></section>
+
+    <section class="mfight-round" id="mfightRoundPanel" data-mfight-explain="round_summary" hidden></section>
+
+    <section class="mfight-final" id="mfightFinalPanel" data-mfight-explain="final_panel" hidden></section>
+
+    <details class="mfight-logbox" id="mfightLogBox" data-mfight-explain="log">
+      <summary>Log</summary>
+      <div id="mfightLog" class="mfight-log"></div>
+    </details>
+  </div>
+</template>

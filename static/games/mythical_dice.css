@@ -204,8 +204,8 @@ body.mythical-dice-needs-action #roomControlsPanel.collapsed, body.mythical-dice
 .obg-help-dialog .md-help-figure { margin: 10px 0 8px; max-width: 390px; }
 .obg-help-dialog .md-help-figure img { display: block; width: 100%; height: auto; border: 1px solid #3a4761; border-radius: 10px; background: #fff; }
 .obg-help-dialog .md-help-legend { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 7px; counter-reset: md-legend; }
-.obg-help-dialog .md-help-legend li { counter-increment: md-legend; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: start; margin: 0; }
-.obg-help-dialog .md-help-legend li::before { content: counter(md-legend); width: 24px; height: 24px; border-radius: 50%; background: #b83227; color: #fff; font-size: 12px; font-weight: 750; display: grid; place-content: center; }
+.obg-help-dialog .md-help-legend li { counter-increment: md-legend; position: relative; padding-left: 32px; margin: 0; }
+.obg-help-dialog .md-help-legend li::before { content: counter(md-legend); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: #b83227; color: #fff; font-size: 12px; font-weight: 750; display: grid; place-content: center; }
 .obg-help-dialog .md-help-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 13px; line-height: 1.45; table-layout: fixed; }
 .obg-help-dialog .md-help-table th, .obg-help-dialog .md-help-table td { border: 1px solid #3a4761; padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: break-word; word-break: normal; hyphens: none; }
 .obg-help-dialog .md-help-table thead th { background: #1f2a3c; color: #cfd9ea; font-weight: 650; }

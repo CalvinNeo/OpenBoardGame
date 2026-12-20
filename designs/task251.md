@@ -234,7 +234,9 @@
 - `static/games/everdell.js`：渲染与交互。桌面端两栏，手机端三个 Tab（河谷 / 牌 / 城市）。派工人与打牌都用**原地确认蒙版**（在目标上出现 Play / Cancel），点空白处取消。
 - 卡面分区：左上费用、右上分数、顶部类型色带（绿/棕/红/蓝/紫）、中部名称与效果、底部类别与标记（唯一/开放/工位）。
 - 选择弹窗可 Dock（收起成一条），方便查看主板再回来确认；Esc 收起。
+- 选择弹窗每次点选都会重绘内部 HTML，重绘时保留滚动位置与键盘焦点，长列表点选后不会跳回顶部；滑动手势（指针移动超过 9px）不会误触发点选。
 - `static/games/everdell_hints.js`：`everdellHintTools.build(view, context, lang)`，只读公开信息与本人手牌，给出带优先级与理由的建议，并可「带我去」高亮对应元素。
+- 共享 Hint 弹窗挂在 `<body>` 上，不在 `#everdellPanel` 作用域内，所以它里面的按钮与弱化文字用显式的深色主题颜色，不依赖面板上定义的 `--edl-*` 变量。
 - Help（`obgCreateHelp`，双语、含「靠什么赢 / 每回合做什么 / 重点」三句与 6 个分节）、Explain（`obgCreateExplain`，静态分区键 + 每张卡/地点/事件的动态键）、Hint 按钮在 Help 左边。
 - 接线：`GAME_ASSETS['everdell']`、`index.html` 的 `everdellHeaderActions` / `everdellPanel`、`app.js` 的 `renderGameState` 分发、`room.js` 的 `GAME_WEIGHT`、`game/tags.py`（`euro`、`abstract`）、`game/ai_metadata.py`（`STRATEGIC_AI_GAME_IDS`）。
 

@@ -195,6 +195,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "trio": ("filler", "puzzle"),
     "entropy_cats": ("filler", "puzzle", "abstract"),
     "mushroom_picking": ("filler", "euro"),
+    "mushroom_fight": ("filler", "puzzle", "bluffing"),
     "find_diff": ("filler", "puzzle"),
     "factory_funner": ("puzzle", "euro", "abstract"),
     "for_northwood": ("puzzle", "trick_taking"),

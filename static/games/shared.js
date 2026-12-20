@@ -132,6 +132,8 @@ function emitRoomStart() {
     payload.config = getSkyscraperConfig();
   } else if (currentGameType === "kariba" && typeof getKaribaConfig === "function") {
     payload.config = getKaribaConfig();
+  } else if (currentGameType === "survive" && typeof window.getSurviveConfig === "function") {
+    payload.config = window.getSurviveConfig();
   } else if (currentGameType === "stardew_valley" && typeof window.getStardewValleyConfig === "function") {
     payload.config = window.getStardewValleyConfig();
   } else if (currentGameType === "a_feast_for_odin" && typeof getOdinConfig === "function") {

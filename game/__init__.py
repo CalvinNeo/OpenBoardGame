@@ -157,6 +157,7 @@ from game.entropy_cats import EntropyCatsGame
 from game.cockroach_poker import CockroachPokerGame
 from game.rummikub import RummikubGame
 from game.mushroom_picking import MushroomPickingGame
+from game.mushroom_fight import MushroomFightGame
 from game.find_diff import FindDiffGame
 from game.factory_funner import FactoryFunnerGame
 from game.for_northwood import ForNorthwoodGame
@@ -327,6 +328,7 @@ __all__ = [
     "EntropyCatsGame",
     "RummikubGame",
     "MushroomPickingGame",
+    "MushroomFightGame",
     "FindDiffGame",
     "AceOfSpadesGame",
     "BalatroGame",

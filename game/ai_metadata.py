@@ -12,6 +12,7 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "cv_life",
     "balatro",
     "sea_salt_paper",
+    "mushroom_fight",
     "coup",
     "faraway",
     "kingdomino",

@@ -71,11 +71,11 @@
 .survive-map {
   position: relative;
   width: 100%;
-  aspect-ratio: 468 / 340;
+  aspect-ratio: 496 / 368;
   max-height: 68vh;
   border-radius: 10px;
   overflow: hidden;
-  background: var(--sv-sea-deep);
+  background: var(--sv-sea);
   touch-action: pan-y;
 }
 .survive-map.is-zoomed { touch-action: none; cursor: grab; }
@@ -105,7 +105,8 @@
 .survive-monster.is-selected { filter: drop-shadow(0 0 2px #ffd54a); }
 .survive-count { font-size: 7px; font-weight: 700; fill: #12303f; text-anchor: middle; pointer-events: none; }
 
-.survive-zoom { position: absolute; top: 6px; right: 6px; display: flex; flex-direction: column; gap: 4px; z-index: 2; }
+.survive-map-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.survive-zoom { display: flex; flex: 0 0 auto; gap: 4px; }
 .survive-zoom button {
   width: 30px;
   height: 28px;
@@ -121,7 +122,7 @@
 .survive-zoom button:disabled { opacity: .45; cursor: default; }
 .survive-zoom #surviveZoomFit { width: 34px; font-size: 10px; }
 
-.survive-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--sv-muted); line-height: 1.3; }
+.survive-legend { display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--sv-muted); line-height: 1.3; }
 .survive-legend-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .survive-swatch { width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(18, 48, 63, .35); flex: 0 0 11px; }
 
@@ -199,6 +200,12 @@
 .survive-pile-empty { font-size: 12px; color: var(--sv-muted); }
 
 .survive-final { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--sv-line); border-radius: 10px; background: #fff; }
+/* At game end the results matter more than the board, so lift them above the map. */
+.survive-panel.is-over .survive-statusbar { order: 0; }
+.survive-panel.is-over .survive-announce { order: 1; }
+.survive-panel.is-over #surviveFinal { order: 2; }
+.survive-panel.is-over .survive-main { order: 3; }
+.survive-panel.is-over .survive-footer { order: 4; }
 .survive-final-title { margin: 0; font-size: 15px; font-weight: 700; }
 .survive-final-reason { margin: 0; font-size: 12px; color: var(--sv-muted); }
 .survive-final-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }

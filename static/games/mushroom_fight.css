@@ -1,0 +1,869 @@
+/* 菇菌奋战 / Mushroom Fight — game styles.
+   Registered standalone through GAME_ASSETS.styles, so it lands after the shared
+   rules in static/style.css. Layout rules: DEV_GUIDE.md. */
+
+.mfight-root {
+  --mfc-w: clamp(34px, 10vw, 56px);
+  --mfc-h: calc(var(--mfc-w) * 1.4);
+  --mfc-gap: 3px;
+  --mf-ink: #1f2a1c;
+  --mf-dim: #5b6956;
+  --mf-line: rgba(31, 42, 28, 0.16);
+  --mf-felt: #f2f6ea;
+  --mf-felt-2: #e4eed8;
+  --mf-gold: #b9830f;
+  --mf-good: #2c8a4b;
+  --mf-highlight: #2563eb;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 2px;
+  overflow-wrap: anywhere;
+  color: var(--mf-ink);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.mfight-root [hidden] {
+  display: none !important;
+}
+
+/* --- status row ------------------------------------------------------- */
+
+.mfight-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+/* A chip never grows past the row: a long player name is ellipsised inside it
+   instead of pushing the status row sideways (DEV_GUIDE: no overflow). */
+.mfight-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 2px 8px;
+  overflow: hidden;
+  border: 1px solid var(--mf-line);
+  border-radius: 999px;
+  background: var(--mf-felt);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.mfight-chip-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mfight-chip-suffix {
+  flex: 0 0 auto;
+}
+
+/* --- banner ----------------------------------------------------------- */
+
+.mfight-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid var(--mf-line);
+  border-radius: 8px;
+  background: var(--mf-felt-2);
+  font-size: 12.5px;
+}
+
+.mfight-banner.is-turn {
+  border-color: var(--mf-good);
+  box-shadow: inset 0 0 0 1px var(--mf-good);
+}
+
+.mfight-banner-text {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+
+.mfight-tokenbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.mfight-token-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 3px 9px;
+  border: 1.5px solid var(--mf-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--mf-ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.mfight-token-btn.is-on {
+  border-color: var(--mf-good);
+  box-shadow: 0 0 0 2px rgba(44, 138, 75, 0.25);
+  font-weight: 700;
+}
+
+.mfight-token-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.mfight-token {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.mfight-token--normal {
+  background: var(--mf-good);
+  color: #fff;
+}
+
+.mfight-token--special {
+  background: #fff;
+  border: 2px dashed var(--mf-good);
+  color: var(--mf-good);
+}
+
+/* --- blocks ----------------------------------------------------------- */
+
+.mfight-pool,
+.mfight-hand,
+.mfight-round,
+.mfight-final {
+  position: relative;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--mf-line);
+  border-radius: 8px;
+  background: var(--mf-felt);
+}
+
+.mfight-block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.mfight-block-title {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.mfight-block-note {
+  color: var(--mf-dim);
+  font-size: 11.5px;
+}
+
+.mfight-cardrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--mfc-gap);
+}
+
+.mfight-cardrow--front {
+  flex-wrap: nowrap;
+}
+
+/* --- cards ------------------------------------------------------------ */
+
+.mfight-card {
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: var(--mfc-w);
+  height: var(--mfc-h);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid rgba(0, 0, 0, 0.28);
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+}
+
+.mfight-card--face {
+  background: #fffdf5;
+}
+
+.mfight-card--back {
+  background: var(--mfc-color);
+}
+
+.mfight-c-red {
+  --mfc-color: #d94848;
+}
+
+.mfight-c-purple {
+  --mfc-color: #8a5ad6;
+}
+
+.mfight-c-yellow {
+  --mfc-color: #e3b92b;
+}
+
+.mfight-c-green {
+  --mfc-color: #34a565;
+}
+
+.mfight-card-num {
+  position: absolute;
+  font-size: calc(var(--mfc-w) * 0.36);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.mfight-card-num--tl {
+  top: 2px;
+  left: 4px;
+}
+
+.mfight-card-num--br {
+  right: 4px;
+  bottom: 2px;
+  transform: rotate(180deg);
+}
+
+.mfight-card-suit {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: calc(var(--mfc-w) * 0.18);
+  height: calc(var(--mfc-w) * 0.18);
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 50%;
+  background: var(--mfc-color);
+}
+
+.mfight-card-art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--mfc-w) * 0.44);
+  pointer-events: none;
+}
+
+.mfight-card-dots {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 5px);
+  grid-template-rows: repeat(2, 5px);
+  place-content: center;
+  gap: 3px;
+}
+
+.mfight-card-dots i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.mfight-card-dots i:first-child {
+  grid-column: 1 / span 2;
+  justify-self: center;
+}
+
+button.mfight-card {
+  cursor: pointer;
+}
+
+.mfight-card.is-target {
+  border-color: var(--mf-good);
+  box-shadow: 0 0 0 2px rgba(44, 138, 75, 0.55);
+}
+
+.mfight-card.is-target:hover,
+.mfight-card.is-target:focus-visible {
+  outline: none;
+  transform: translateY(-2px);
+}
+
+.mfight-card.is-pending {
+  z-index: 7;
+  box-shadow: 0 0 0 3px var(--mf-highlight);
+}
+
+.mfight-card.is-personal {
+  box-shadow: 0 0 0 3px var(--mf-gold);
+}
+
+.mfight-card.is-poolsel {
+  box-shadow: 0 0 0 3px #6b7280;
+}
+
+.mfight-card.is-fresh {
+  animation: mfight-pulse 1.2s ease-out;
+}
+
+@keyframes mfight-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.85);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(37, 99, 235, 0);
+  }
+}
+
+.mfight-card-badge {
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(31, 42, 28, 0.92);
+  color: #fff;
+  font-size: 9px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* --- claims and markers ------------------------------------------------ */
+
+.mfight-mk-0 {
+  --mf-claim: #e05252;
+}
+
+.mfight-mk-1 {
+  --mf-claim: #3b78e0;
+}
+
+.mfight-mk-2 {
+  --mf-claim: #d99416;
+}
+
+.mfight-mk-3 {
+  --mf-claim: #27996a;
+}
+
+.mfight-marker {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  background: var(--mf-claim);
+}
+
+.mfight-marker--0 {
+  border-radius: 50%;
+}
+
+.mfight-marker--1 {
+  border-radius: 2px;
+}
+
+.mfight-marker--2 {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.mfight-marker--3 {
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.mfight-claim {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: calc(var(--mfc-w) * 0.5);
+  height: calc(var(--mfc-w) * 0.5);
+  border-radius: 50%;
+  font-size: calc(var(--mfc-w) * 0.28);
+  line-height: 1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transform: translate(-50%, -50%);
+}
+
+.mfight-claim--normal {
+  border: 1.5px solid #fff;
+  background: var(--mf-claim);
+}
+
+.mfight-claim--special {
+  border: 2px dashed var(--mf-claim);
+  background: #fff;
+}
+
+/* --- players ---------------------------------------------------------- */
+
+.mfight-players {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.mfight-player {
+  position: relative;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid var(--mf-line);
+  border-radius: 8px;
+  background: var(--mf-felt);
+}
+
+.mfight-player.is-you {
+  border-color: var(--mf-gold);
+  box-shadow: inset 0 0 0 1px var(--mf-gold);
+}
+
+.mfight-player.is-active {
+  box-shadow: 0 0 0 2px var(--mf-good);
+}
+
+.mfight-player-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.mfight-player-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mfight-badge {
+  flex: 0 0 auto;
+  font-size: 11px;
+}
+
+.mfight-star {
+  flex: 0 0 auto;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.mfight-star.is-off {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.mfight-score {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f6d77a;
+  color: #4a3500;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.mfight-player-body {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.mfight-personal {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-right: 6px;
+  border-right: 1px dashed var(--mf-line);
+}
+
+.mfight-front {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mfight-slot-label {
+  color: var(--mf-dim);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.mfight-empty-card {
+  display: grid;
+  place-items: center;
+  width: var(--mfc-w);
+  height: var(--mfc-h);
+  border: 1.5px dashed var(--mf-line);
+  border-radius: 6px;
+  color: var(--mf-dim);
+  font-size: 11px;
+}
+
+.mfight-player-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  margin-top: 4px;
+  color: var(--mf-dim);
+  font-size: 11.5px;
+}
+
+.mfight-foot-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mfight-ready {
+  color: var(--mf-good);
+  font-weight: 700;
+}
+
+/* --- in-place confirm mask --------------------------------------------- */
+
+.mfight-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-radius: 8px;
+  background: rgba(24, 34, 20, 0.84);
+}
+
+.mfight-mask-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+}
+
+.mfight-mask-text {
+  flex: 1 1 100%;
+  margin: 0 0 2px;
+}
+
+.mfight-mask-note {
+  flex: 1 1 100%;
+  margin: 0;
+  color: #ffe08a;
+  font-size: 11px;
+}
+
+/* --- buttons and setup bar ---------------------------------------------- */
+
+.mfight-btn {
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--mf-ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mfight-btn--primary {
+  border-color: var(--mf-good);
+  background: var(--mf-good);
+  color: #fff;
+}
+
+.mfight-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.mfight-actionbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--mf-line);
+  font-size: 12px;
+}
+
+.mfight-pick {
+  color: var(--mf-dim);
+}
+
+.mfight-pick b {
+  color: var(--mf-ink);
+}
+
+/* --- round results and final scores ------------------------------------- */
+
+.mfight-round-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mfight-round-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 6px;
+  border: 1px solid var(--mf-line);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.mfight-round-row.is-you {
+  border-color: var(--mf-gold);
+}
+
+.mfight-place {
+  flex: 0 0 auto;
+  min-width: 24px;
+  font-weight: 800;
+}
+
+.mfight-round-name {
+  flex: 1 1 70px;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mfight-round-cards {
+  display: flex;
+  gap: 2px;
+  --mfc-w: 24px;
+}
+
+.mfight-cat {
+  flex: 1 1 96px;
+  font-size: 12px;
+}
+
+.mfight-pts {
+  color: var(--mf-good);
+  font-weight: 800;
+}
+
+.mfight-total {
+  color: var(--mf-dim);
+  font-size: 12px;
+}
+
+.mfight-panel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 6px;
+}
+
+.mfight-foot-note {
+  color: var(--mf-dim);
+  font-size: 12px;
+}
+
+.mfight-final-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  table-layout: fixed;
+}
+
+.mfight-final-table th,
+.mfight-final-table td {
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--mf-line);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.mfight-final-table th:first-child,
+.mfight-final-table td:first-child {
+  width: 30%;
+  text-align: left;
+}
+
+.mfight-final-table tr.is-winner td {
+  background: rgba(246, 215, 122, 0.38);
+  font-weight: 700;
+}
+
+.mfight-final-table tr.is-you td:first-child {
+  color: var(--mf-gold);
+}
+
+/* --- log and tooltip ----------------------------------------------------- */
+
+.mfight-logbox {
+  padding: 4px 8px;
+  border: 1px solid var(--mf-line);
+  border-radius: 8px;
+  background: var(--mf-felt);
+  font-size: 12px;
+}
+
+.mfight-logbox summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.mfight-log {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 120px;
+  margin-top: 4px;
+  overflow-y: auto;
+}
+
+.mfight-log-line {
+  color: var(--mf-dim);
+}
+
+.mfight-tip {
+  position: fixed;
+  z-index: 80;
+  max-width: min(260px, calc(100vw - 16px));
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: rgba(24, 34, 20, 0.96);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+/* --- Help table ---------------------------------------------------------- */
+
+.obg-help-dialog .mfight-help-table {
+  width: 100%;
+  margin: 6px 0;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.obg-help-dialog .mfight-help-table th,
+.obg-help-dialog .mfight-help-table td {
+  padding: 4px 6px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  text-align: center;
+}
+
+.obg-help-dialog .mfight-help-table th:first-child,
+.obg-help-dialog .mfight-help-table td:first-child {
+  text-align: left;
+}
+
+/* --- header Hint button ---------------------------------------------------- */
+
+#mushroomFightHintBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid #d9c98f;
+  border-radius: 6px;
+  background: #fffbe8;
+  color: #4a3a00;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#mushroomFightHintBtn[aria-expanded="true"] {
+  border-color: #e0b53a;
+  background: #fdf0bf;
+}
+
+/* Help / Explain / Hint must stay on one line with Reconnect (DEV_GUIDE). */
+#mushroomFightHeaderActions {
+  flex-wrap: nowrap;
+}
+
+/* --- responsive ---------------------------------------------------------- */
+
+@media (min-width: 760px) {
+  .mfight-players {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .mfight-root {
+    --mfc-w: 60px;
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 560px) {
+  .mfight-root {
+    gap: 5px;
+    font-size: 12.5px;
+  }
+
+  .mfight-banner {
+    padding: 5px 6px;
+  }
+
+  .mfight-player {
+    padding: 5px;
+  }
+
+  #mushroomFightHintBtn {
+    min-height: 28px;
+    padding: 3px 7px;
+    font-size: 12px;
+  }
+
+  #mushroomFightHintBtn .mfight-hint-text {
+    display: none;
+  }
+
+  #mushroomFightHeaderActions {
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+
+  #mushroomFightHeaderActions button {
+    padding: 3px 6px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}

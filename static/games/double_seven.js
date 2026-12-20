@@ -323,6 +323,14 @@
   let explainWidget = null;
   let hintWidget = null;
   const sel = { rack: [], pool: [], hidden: 0 };
+  let logUserToggled = false;
+
+  function syncLogDetails() {
+    const details = byId("LogDetails");
+    if (!details || logUserToggled) return;
+    const wanted = window.innerWidth >= 861;
+    if (details.open !== wanted) details.open = wanted;
+  }
   let mode = null;
   let swapSource = null;
   let pending = null;
@@ -806,11 +814,8 @@
     const box = byId("Actions");
     box.replaceChildren();
     if (!view || !me()) return;
-    if (view.game_over) {
-      box.append(actionButton("confirm_end", view.ready.includes(view.you) ? "Confirmed ✓" : "Confirm", legal("confirm_end"), "confirm_end"));
-      box.append(actionButton("play_again", "Play Again", legal("play_again"), "play_again"));
-      return;
-    }
+    // Confirm / Play Again live in the final scoring panel, not here.
+    if (view.game_over) return;
     if (!myTurn()) return;
     if (legal("draw")) {
       const picked = sel.pool.length + sel.hidden;
@@ -890,6 +895,7 @@
     const count = byId("LogCount");
     const announce = byId("Announce");
     list.replaceChildren();
+    syncLogDetails();
     if (!view) {
       count.textContent = "";
       announce.classList.add("hidden");
@@ -1195,6 +1201,12 @@
     renderStatus();
   }
 
+  const logDetails = byId("LogDetails");
+  if (logDetails) {
+    logDetails.addEventListener("click", (event) => {
+      if (event.target.closest("summary")) logUserToggled = true;
+    });
+  }
   panel.addEventListener("click", (event) => {
     const maskButton = event.target.closest("[data-ds-mask]");
     if (maskButton) {
@@ -1260,7 +1272,10 @@
     if (view) render();
   });
   document.addEventListener("scroll", hideTip, true);
-  window.addEventListener("resize", hideTip);
+  window.addEventListener("resize", () => {
+    hideTip();
+    syncLogDetails();
+  });
   window.addEventListener("blur", hideTip);
 
   window.renderDoubleSevenGameState = (data) => {
