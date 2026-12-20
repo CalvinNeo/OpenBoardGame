@@ -46,7 +46,7 @@
         en: "Write dice numbers on your own sheet, score each of the four zones, and the highest total when the game ends wins.",
       },
       turn: {
-        zh: "每回合持骰玩家掷三颗骰子，藏起一颗当调皮骰子，公开另外两颗。所有人先把公开骰填进合法空格，再把调皮骰子填进它指定的区域。",
+        zh: "每回合持骰子玩家掷三颗骰子，藏起一颗当调皮骰子，公开另外两颗。所有人先把公开骰填进合法空格，再把调皮骰子填进它指定的区域。",
         en: "Each round the dice holder rolls three dice, hides one as the naughty die and shows the other two. Everyone writes the two public dice into legal cells, then writes the naughty die into the zone it points to.",
       },
       key: {
@@ -60,7 +60,7 @@
         label: { zh: "流程", en: "Flow" },
         html: {
           zh: "<p>每个回合按下面三步进行。</p>"
-            + "<p><b>1. 掷骰和藏骰子。</b>持骰玩家掷三颗骰子，用手挡住不让别人看，然后选一颗藏起来，这颗叫调皮骰子，另外两颗公开给所有人。不是持骰玩家时，骰子区只看得到公开的两颗。</p>"
+            + "<p><b>1. 掷骰和藏骰子。</b>持骰子玩家掷三颗骰子，用手挡住不让别人看，然后选一颗藏起来，这颗叫调皮骰子，另外两颗公开给所有人。不是持骰子玩家时，骰子区只看得到公开的两颗。</p>"
             + helpShot(BOARD_IMAGES, "牌桌全貌：骰子区、自己的记录纸和其他玩家的记录纸", [
               "回合数和现在该做什么",
               "公开的两颗骰子，所有人都要填",
@@ -75,7 +75,7 @@
               "Write 2：把 2 写进选中的格子",
               "Cancel：取消选择，点周围空白也可以",
             ], true)
-            + "<p><b>3. 填调皮骰子。</b>公开调皮骰子后，它的点数决定所有人必须填哪个区域：1 或 2 填进叠叠区(🌸)，3 或 4 填进车车区(🚂)，5 或 6 由持骰玩家在罐罐区(🥫)和鲤鱼旗(🎏)里二选一。调皮骰子即使破坏顺序也必须填；指定区域里没有空格时自动跳过。</p>"
+            + "<p><b>3. 填调皮骰子。</b>公开调皮骰子后，它的点数决定所有人必须填哪个区域：1 或 2 填进叠叠区(🌸)，3 或 4 填进车车区(🚂)，5 或 6 由持骰子玩家在罐罐区(🥫)和鲤鱼旗(🎏)里二选一。调皮骰子即使破坏顺序也必须填；指定房间里没有空格时自动跳过。</p>"
             + "<p>所有人填完后，界面会列出每个人这一步填了什么。每个人都点 Next Round 之后，骰子传给左手边的玩家，开始下一回合。</p>"
             + "<p>游戏结束时，终局面板会逐人逐项列出得分。每个人都点 Confirm final scores 之后，才会出现 Play Again。</p>"
             + helpShot([["", HELP_SHOTS.end]], "终局计分面板", [
@@ -113,15 +113,15 @@
         id: "pink",
         label: { zh: "叠叠区", en: "Cat tree" },
         html: {
-          zh: "<p>叠叠区(🌸)有四个设施，分别是叠叠屋、爬梯、猫屋和猫爬架。骰子数字可以填进任意空格，没有顺序要求。一个设施的所有格子都填上相同的数字时才算完成，被小鱼干(🐟)涂掉的格子不算在内。</p><p>完成的设施按这个数字的点数加分，叠叠屋加 0，爬梯加 2，猫爬架乘 2，猫屋没有额外分数但会立刻得到一条小鱼干(🐟)。</p>",
-          en: "<p>The cat tree(🌸) has four facilities: the stack house, the ladder, the cat house and the climbing frame. Any die may go into any empty cell and there is no order. A facility is complete when every cell shows the same digit, and a cell crossed out with a treat(🐟) is ignored.</p><p>A completed facility scores that digit once plus its modifier: the stack house adds 0, the ladder adds 2, and the climbing frame doubles it. The cat house adds no points but gives one treat(🐟) right away.</p>",
+          zh: "<p>叠叠区(🌸)是四座猫塔（规则书里叫游乐设施），这里按样子分别叫叠叠屋、爬梯、猫屋和猫爬架。骰子数字可以填进任意空格，没有顺序要求。一个设施的所有格子都填上相同的数字时才算完成，被点心(🐟)涂掉的格子不算在内。</p><p>完成的设施按这个数字的点数加分，叠叠屋加 0，爬梯加 2，猫爬架乘 2，猫屋没有额外分数但会立刻得到一条点心(🐟)。</p>",
+          en: "<p>The cat tree(🌸) has four cat towers (the rulebook calls them play facilities): the stack house, the ladder, the cat house and the climbing frame. Any die may go into any empty cell and there is no order. A facility is complete when every cell shows the same digit, and a cell crossed out with a treat(🐟) is ignored.</p><p>A completed facility scores that digit once plus its modifier: the stack house adds 0, the ladder adds 2, and the climbing frame doubles it. The cat house adds no points but gives one treat(🐟) right away.</p>",
         },
       },
       {
         id: "green",
         label: { zh: "车车区", en: "Cars" },
         html: {
-          zh: "<p>车车区(🚂)有三列车，每列六格，必须从左到右填，而且后面的数字要比前面的数字大，相同也不行。三列车可以同时填。</p><p>填进 6 时，这一列 6 后面的空格全部杠掉，并立刻得到一条小鱼干(🐟)。这列车不能再填，也不能用小鱼干(🐟)涂改。</p><p>如果调皮骰子让数字相同或变小，这列车暂停，不能再往后填，除非用小鱼干(🐟)把那个违规的数字涂掉。计分只看最后一个符合规则的位置，下面的分值依次是 0、1、3、6、10、15。</p>",
+          zh: "<p>车车区(🚂)有三列车，每列六格，必须从左到右填，而且后面的数字要比前面的数字大，相同也不行。三列车可以同时填。</p><p>填进 6 时，这一列 6 后面的空格全部杠掉，并立刻得到一条点心(🐟)。这列车不能再填，也不能用点心(🐟)涂改。</p><p>如果调皮骰子让数字相同或变小，这列车暂停，不能再往后填，除非用点心(🐟)把那个违规的数字涂掉。计分只看最后一个符合规则的位置，下面的分值依次是 0、1、3、6、10、15。</p>",
           en: "<p>The car zone(🚂) has three cars of six cells. Each car must be filled from left to right and every new digit must be larger than the one before it, equal digits are not allowed. All three cars can be filled at the same time.</p><p>Writing a 6 crosses out every cell to its right and gives one treat(🐟) right away. That car can take no more digits and cannot be changed with a treat(🐟).</p><p>If the naughty die makes the digits equal or smaller, the car pauses and takes no more digits until a treat(🐟) crosses out the offending one. Only the last position that follows the rule scores, and the values under the cells are 0, 1, 3, 6, 10 and 15.</p>",
         },
       },
@@ -129,15 +129,15 @@
         id: "cans_flags",
         label: { zh: "罐罐与鲤鱼旗", en: "Cans and flags" },
         html: {
-          zh: "<p>罐罐区(🥫)有三组罐罐，每组两罐共四格。必须先填最左边的一罐，填满两格后才能填右边那一罐。四格的数字总和是 14 时，三组分别得 5、7、10 分，总和是 15 时得 2 分，被涂掉的格子不计入总和。</p><p>鲤鱼旗(🎏)有六面旗，必须从左到右填，而且后面的数字要比前面的数字小。填完后，如果旗子下面是空格，这个空格就记入本回合调皮骰子的点数作为分数。如果下面是小鱼干(🐟)，就立刻得到一条。</p><p>如果调皮骰子让旗子的数字没有变小，这面旗下面的分数和小鱼干(🐟)都拿不到，鲤鱼旗也会暂停，除非把那个违规的数字涂掉。即使涂掉，违规那面旗下面原本该得的分也拿不回来。</p>",
-          en: "<p>The can zone(🥫) has three groups of two cans, four cells per group. You must fill the left can first and only move to the right can once the left one is full. A group whose four digits add up to 14 scores 5, 7 or 10 points, and a group that adds up to 15 scores 2 points. Crossed-out cells are left out of the sum.</p><p>The flag zone(🎏) has six flags that must be filled from left to right, each digit smaller than the one before it. When a flag has a blank box underneath, that box records this round's naughty die as points. When a flag has a treat(🐟) underneath, you gain one treat(🐟) right away.</p><p>If the naughty die is not smaller than the previous flag, the flag earns neither its box nor its treat(🐟), and the flags pause until a treat(🐟) crosses out the offending digit. Crossing it out does not bring the lost points back.</p>",
+          zh: "<p>罐罐区(🥫)有三组罐罐，每组两罐共四格。必须从最左边一组开始填，这一组四格全部填上（或被点心涂掉）之后才能填右边一组；同一组内的四格没有先后顺序。四格的数字总和是 14 时，三组分别得 5、7、10 分，总和是 15 时得 2 分，被涂掉的格子不计入总和。</p><p>鲤鱼旗(🎏)有六面旗，必须从左到右填，而且后面的数字要比前面的数字小。填完后，如果旗子下面是空格，这个空格就记入本回合调皮骰子的点数作为分数。如果下面是点心(🐟)，就立刻得到一条。</p><p>如果调皮骰子让旗子的数字没有变小，这面旗下面的分数和点心(🐟)都拿不到，鲤鱼旗也会暂停，除非把那个违规的数字涂掉。即使涂掉，违规那面旗下面原本该得的分也拿不回来。</p>",
+          en: "<p>The can zone(🥫) has three groups of two cans, four cells per group. You must start with the leftmost group and fill all four of its cells (or cross them out) before the next group opens. Inside a group the four cells can be filled in any order. A group whose four digits add up to 14 scores 5, 7 or 10 points, and a group that adds up to 15 scores 2 points. Crossed-out cells are left out of the sum.</p><p>The flag zone(🎏) has six flags that must be filled from left to right, each digit smaller than the one before it. When a flag has a blank box underneath, that box records this round's naughty die as points. When a flag has a treat(🐟) underneath, you gain one treat(🐟) right away.</p><p>If the naughty die is not smaller than the previous flag, the flag earns neither its box nor its treat(🐟), and the flags pause until a treat(🐟) crosses out the offending digit. Crossing it out does not bring the lost points back.</p>",
         },
       },
       {
         id: "treat",
-        label: { zh: "小鱼干", en: "Treats" },
+        label: { zh: "点心", en: "Treats" },
         html: {
-          zh: "<p>小鱼干(🐟)用来涂掉一个已经填好的数字，得到后必须立刻用掉，可以放弃但不能留到以后。每个设施整局只能被涂一次，也就是每个叠叠区设施、每列车、每组罐罐、每面鲤鱼旗各一次。</p><p>涂掉数字可以让叠叠区的设施凑成相同数字，也可以让暂停的车或鲤鱼旗恢复。被 6 收尾的车不能再涂改。</p>",
+          zh: "<p>点心(🐟)用来涂掉一个已经填好的数字，得到后必须立刻用掉，可以放弃但不能留到以后。每个设施整局只能被涂一次，也就是每个叠叠区设施、每列车、每组罐罐、每面鲤鱼旗各一次。</p><p>涂掉数字可以让叠叠区的设施凑成相同数字，也可以让暂停的车或鲤鱼旗恢复。被 6 收尾的车不能再涂改。</p>",
           en: "<p>A treat(🐟) crosses out one digit you have already written. It must be used at once, you may give it up but you cannot keep it. Each facility can only be crossed out once per game, that is once per cat-tree facility, once per car, once per can group and once per flag.</p><p>Crossing out a digit can make a cat-tree facility all equal, and it can restart a paused car or flag line. A car closed by a 6 cannot be changed.</p>",
         },
       },
@@ -153,7 +153,7 @@
         id: "tips",
         label: { zh: "技巧", en: "Tips" },
         html: {
-          zh: "<p>公开骰子只能填合法位置，所以每次填之前先看另一颗骰子还有没有地方放。叠叠区最怕被调皮骰子塞进一个不一样的数字，尽量把还有空格的设施留给相同的数字。</p><p>持骰玩家能看到所有人的记录纸，藏骰子时要挑一个对手最难受的区域。3 和 4 一定进车车区(🚂)，车上的数字已经很大的玩家最怕它。</p><p>小鱼干(🐟)不要随便用掉，它能把暂停的车或鲤鱼旗救回来。</p>",
+          zh: "<p>公开骰子只能填合法位置，所以每次填之前先看另一颗骰子还有没有地方放。叠叠区最怕被调皮骰子塞进一个不一样的数字，尽量把还有空格的设施留给相同的数字。</p><p>持骰子玩家能看到所有人的记录纸，藏骰子时要挑一个对手最难受的区域。3 和 4 一定进车车区(🚂)，车上的数字已经很大的玩家最怕它。</p><p>点心(🐟)不要随便用掉，它能把暂停的车或鲤鱼旗救回来。</p>",
           en: "<p>Public dice only fit legal cells, so before you write one, check that the other die still has somewhere to go. The cat tree suffers most from a naughty die that breaks a matching set, so keep open facilities for the same digit.</p><p>The dice holder can see every sheet, so hide the die that sends everyone to the zone your opponents dread. A 3 or 4 always goes to the cars(🚂), which hurts players whose cars already show large digits.</p><p>Do not spend a treat(🐟) too early, it can rescue a paused car or flag line.</p>",
         },
       },
@@ -170,7 +170,7 @@
       en: "The dice tray. The left group holds the two public dice, the naughty die shows a question mark until it is revealed and then shows which zone it points to.",
     },
     dice_roll: {
-      zh: "持骰玩家刚掷出的三颗骰子。点其中一颗并确认 Hide，就把它藏成调皮骰子，另外两颗会公开给所有人。",
+      zh: "持骰子玩家刚掷出的三颗骰子。点其中一颗并确认 Hide，就把它藏成调皮骰子，另外两颗会公开给所有人。",
       en: "The three dice just rolled by the dice holder. Tap one and confirm Hide to make it the naughty die, the other two become public.",
     },
     dice_public: {
@@ -178,23 +178,23 @@
       en: "The two public dice. Everyone must write both into legal cells on their own sheet. Tap a die first, then tap a highlighted cell.",
     },
     dice_naughty: {
-      zh: "调皮骰子。持骰玩家先把它藏起来，等所有人填完公开骰子后再公开，它的点数决定所有人必须填哪个区域。",
+      zh: "调皮骰子。持骰子玩家先把它藏起来，等所有人填完公开骰子后再公开，它的点数决定所有人必须填哪个区域。",
       en: "The naughty die. The dice holder hides it first and reveals it after everyone has written the public dice. Its value decides which zone everyone must write in.",
     },
     sign: {
-      zh: "调皮骰子指定的区域。1 和 2 进叠叠区，3 和 4 进车车区，5 和 6 由持骰玩家在罐罐区和鲤鱼旗里选一个。",
+      zh: "调皮骰子指定的区域。1 和 2 进叠叠区，3 和 4 进车车区，5 和 6 由持骰子玩家在罐罐区和鲤鱼旗里选一个。",
       en: "The zone chosen for the naughty die. A 1 or 2 goes to the cat tree, a 3 or 4 to the cars, and a 5 or 6 lets the dice holder pick between the cans and the flags.",
     },
     choose_zone: {
-      zh: "调皮骰子是 5 或 6，它可以进罐罐区或鲤鱼旗。点一个区域再确认 Choose，持骰玩家的选择对所有人生效。",
+      zh: "调皮骰子是 5 或 6，它可以进罐罐区或鲤鱼旗。点一个区域再确认 Choose，持骰子玩家的选择对所有人生效。",
       en: "The naughty die is a 5 or 6, so it may go to the cans or the flags. Tap a zone and confirm Choose, the dice holder's choice applies to everyone.",
     },
     treats: {
-      zh: "小鱼干。得到后必须立刻涂掉一个已填的数字，或者点 Skip Treat 放弃。每个设施整局只能涂一次。",
+      zh: "点心。得到后必须立刻涂掉一个已填的数字，或者点 Skip Treat 放弃。每个设施整局只能涂一次。",
       en: "A treat. You must cross out one written digit right away, or tap Skip Treat to give it up. Each facility can only be crossed out once per game.",
     },
     skip_treat: {
-      zh: "放弃这条小鱼干。小鱼干不能保留，不用就只能放弃。",
+      zh: "放弃这条点心。点心不能保留，不用就只能放弃。",
       en: "Give up this treat. Treats cannot be kept, so an unused one is lost.",
     },
     give_up: {
@@ -210,15 +210,15 @@
       en: "The cat tree. Any die may go into any empty cell, and a facility only scores when every cell shows the same digit. Crossed-out cells are ignored.",
     },
     zone_green: {
-      zh: "车车区。三列车都从左到右填，数字必须越来越大。填 6 会杠掉后面的格子并给一条小鱼干，违规的数字会让这列车暂停。",
+      zh: "车车区。三列车都从左到右填，数字必须越来越大。填 6 会杠掉后面的格子并给一条点心，违规的数字会让这列车暂停。",
       en: "The cars. Each car fills left to right and digits must keep growing. A 6 crosses out the rest and gives a treat, and a digit that breaks the order pauses the car.",
     },
     zone_yellow: {
-      zh: "罐罐区。每组两罐四格，先填满左边一罐再填右边。四格总和 14 得 5、7、10 分，总和 15 得 2 分。",
-      en: "The cans. Each group has two cans of two cells, fill the left can before the right one. A total of 14 scores 5, 7 or 10, and a total of 15 scores 2.",
+      zh: "罐罐区。每组两罐四格，必须先填满最左边一组（组内四格不分先后），才能填右边一组。四格总和 14 得 5、7、10 分，总和 15 得 2 分。",
+      en: "The cans. Each group has two cans of four cells. You must finish the leftmost group first, in any cell order, before the next group opens. A total of 14 scores 5, 7 or 10, and a total of 15 scores 2.",
     },
     zone_blue: {
-      zh: "鲤鱼旗。六面旗从左到右填，数字必须越来越小。奇数位置的旗子下面记本回合调皮骰子的点数，偶数位置给一条小鱼干。",
+      zh: "鲤鱼旗。六面旗从左到右填，数字必须越来越小。奇数位置的旗子下面记本回合调皮骰子的点数，偶数位置给一条点心。",
       en: "The flags. Six flags fill left to right and digits must keep shrinking. Odd flags record this round's naughty die in the box below, and even flags give a treat.",
     },
     others: {
@@ -497,7 +497,7 @@
         const info = breakdown.pink[fi];
         const modifier = facility.reward === "treat" ? "+🐟" : (facility.bonus_type === "multiply" ? "×" : "+") + facility.bonus;
         const tip = facility.reward === "treat"
-          ? t("四格填成相同数字才得分，得到数字的分数并立刻得到一条小鱼干", "Scores the digit when all cells match and gives a treat right away")
+          ? t("四格填成相同数字才得分，得到数字的分数并立刻得到一条点心", "Scores the digit when all cells match and gives a treat right away")
           : t("全部填成相同数字才得分，得分是数字" + modifier, "Scores the digit " + modifier + " when all cells match");
         return `<div class="${CLASS}-fac${info.same ? " is-scored" : ""}">
           <div class="${CLASS}-fac-name">${escape(t(facility.name_zh, facility.name_en))}</div>
@@ -554,7 +554,7 @@
           const value = flag.box === "void" ? "✕" : typeof flag.box === "number" ? String(flag.box) : "";
           below = `<span class="${CLASS}-box${flag.box === "void" ? " is-void" : ""}${typeof flag.box === "number" ? " is-scored" : ""}" data-cs-tip="${escape(t("这格记入本回合调皮骰子的点数", "This box records this round's naughty die"))}">${value}</span>`;
         } else {
-          below = `<span class="${CLASS}-treat" data-cs-tip="${escape(t("合规填入这面旗子就立刻得到一条小鱼干", "Write a valid digit here to gain a treat right away"))}">🐟</span>`;
+          below = `<span class="${CLASS}-treat" data-cs-tip="${escape(t("合规填入这面旗子就立刻得到一条点心", "Write a valid digit here to gain a treat right away"))}">🐟</span>`;
         }
         return `<div class="${CLASS}-flag">${cellHtml("blue", index, 0, flag, opts, bad)}${below}</div>`;
       }).join("");
@@ -651,7 +651,7 @@
         let result;
         if (flag.v > 0 && !flag.x && !flag.ok) result = t("违规，不计分", "breaks the order");
         else if (box) result = t("下方空格", "box below") + (flag.box === "void" ? " ✕" : typeof flag.box === "number" ? " " + flag.box : "");
-        else result = t("小鱼干", "treat");
+        else result = t("点心", "treat");
         rows.push({
           item: "🎏 " + t("鲤鱼旗 " + (index + 1), "Flag " + (index + 1)),
           written: flag.v > 0 ? String(flag.v) : "·",

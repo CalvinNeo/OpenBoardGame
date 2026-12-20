@@ -406,7 +406,7 @@ const GAME_ASSETS = {
     "header": "showTurnTheTideHeaderActions"
   },
   "cat_sunday": {
-    "scripts": ["/static/games/cat_sunday.js?v=5"],
+    "scripts": ["/static/games/cat_sunday.js?v=6"],
     "styles": ["/static/games/compact_help.css?v=1", "/static/games/cat_sunday.css?v=4"],
     "markup": "/static/games/cat_sunday.html?v=1",
     "panel": "catSundayPanel",
@@ -1789,6 +1789,14 @@ const GAME_ASSETS = {
     "panel": "rEcoPanel",
     "panelTitle": "♻️ 废物利用 · R-Eco",
     "header": "showREcoHeaderActions"
+  },
+  "duanzhang_quyi": {
+    "scripts": ["/static/games/duanzhang_quyi.js?v=1"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/duanzhang_quyi.css?v=1"],
+    "markup": "/static/games/duanzhang_quyi.html?v=1",
+    "panel": "duanzhangQuyiPanel",
+    "panelTitle": "断章取义 · Duanzhang Quyi",
+    "header": "showDuanzhangQuyiHeaderActions"
   }
 };
 

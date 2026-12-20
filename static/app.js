@@ -893,6 +893,10 @@ function renderGameState(data) {
     renderDrawGuessGameState(data);
     return;
   }
+  if (gameType === "duanzhang_quyi") {
+    if (typeof window.renderDuanzhangQuyiGameState === "function") window.renderDuanzhangQuyiGameState(data);
+    return;
+  }
   if (gameType === "gizmos") {
     renderGizmosGameState(data);
     return;

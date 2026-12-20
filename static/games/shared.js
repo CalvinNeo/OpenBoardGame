@@ -62,6 +62,8 @@ function emitRoomStart() {
     payload.config = getTicketToRideConfig();
   } else if (currentGameType === "rummikub" && typeof getRummikubConfig === "function") {
     payload.config = getRummikubConfig();
+  } else if (currentGameType === "duanzhang_quyi" && typeof window.getDuanzhangQuyiConfig === "function") {
+    payload.config = window.getDuanzhangQuyiConfig();
   } else if (currentGameType === "draw_guess") {
     payload.config = getDrawGuessConfig();
   } else if (currentGameType === "cyber_pictures") {

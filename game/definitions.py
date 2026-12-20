@@ -7242,7 +7242,7 @@ from game.duanzhang_quyi import (
 )
 
 register_game(GameDefinition(
-    game_id=DuanzhangQuyiGame.game_id, name="Out of Context", name_zh="断章取义",
+    game_id=DuanzhangQuyiGame.game_id, name="Duanzhang Quyi", name_zh="断章取义",
     min_players=DuanzhangQuyiGame.min_players, max_players=DuanzhangQuyiGame.max_players, turn_mode="simultaneous",
     action_schema=DUANZHANG_QUYI_ACTION_SCHEMA, config_schema=DUANZHANG_QUYI_CONFIG_SCHEMA,
     module=DuanzhangQuyiGame, serialize=DuanzhangQuyiGame.serialize, deserialize=DuanzhangQuyiGame.deserialize,

@@ -479,6 +479,18 @@
   line-height: 1.1;
 }
 
+.dzq-mask-note {
+  max-width: 100%;
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+  opacity: 0.88;
+}
+
+.dzq-history-row .dzq-boards {
+  margin-top: 6px;
+}
+
 .dzq-mask-row {
   display: flex;
   gap: 4px;

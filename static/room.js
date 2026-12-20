@@ -1721,6 +1721,8 @@ const GAME_WEIGHT = {
   cyber_pictures: 1.0340909090909092,
   decrypto: 1.82,
   draw_guess: 1.0698602794411178,
+  // No BGG entry: 断章取义 is a Chinese original party game, so the weight shows N/A.
+  duanzhang_quyi: null,
   semantic_guess: null, // Project-original word game; no BGG entry (rechecked 2026-12-16).
   dare_words: null, // Chinese original party game (designs/task184.md); no BGG entry (rechecked 2026-12-16).
   dumb_questions: 1.00,
@@ -3567,6 +3569,7 @@ function resetRoomState() {
     clearDumbQuestionsState();
   }
   if (typeof clearDrawGuessState === "function") clearDrawGuessState();
+  if (typeof window.clearDuanzhangQuyiState === "function") window.clearDuanzhangQuyiState();
   if (typeof clearBlitzSketchState === "function") clearBlitzSketchState();
   if (typeof clearCyberState === "function") clearCyberState();
   if (typeof clearAidixitState === "function") clearAidixitState();
@@ -3584,6 +3587,7 @@ function resetRoomState() {
   if (typeof clearFangNiaoState === "function") clearFangNiaoState();
   setGamePanelVisibility(null);
   if (typeof updateDrawGuessLanguageRow === "function") updateDrawGuessLanguageRow();
+  if (typeof window.updateDuanzhangQuyiConfigRow === "function") window.updateDuanzhangQuyiConfigRow();
   if (typeof updateCyberPicturesConfigRow === "function") updateCyberPicturesConfigRow();
   if (typeof updateDecryptoPackRow === "function") updateDecryptoPackRow();
   if (typeof updateDecryptoBotRow === "function") updateDecryptoBotRow();

@@ -1,7 +1,7 @@
 """Cat's Sunday (喵星人的星期天): a roll-and-write game for 2-8 players.
 
 Rules are implemented from the published rulebook of the original Chinese
-edition and its re-skin "Tyrannosaurus' Holiday"; see designs/task242.md for
+edition and its re-skin "Tyrannosaurus' Holiday"; see designs/task243.md for
 the rule notes and the few documented assumptions.
 
 Every player's sheet is open information, as it is on a physical table.
@@ -189,16 +189,17 @@ def blue_info(flags: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def yellow_candidates(group: Sequence[Dict[str, Any]]) -> List[int]:
-    """Fillable cells of the first can that still has an empty cell."""
-    for start in range(0, YELLOW_CELLS, YELLOW_CAN_CELLS):
-        empties = [
-            start + offset
-            for offset in range(YELLOW_CAN_CELLS)
-            if group[start + offset]["v"] == 0 and not group[start + offset]["x"]
-        ]
-        if empties:
-            return empties
-    return []
+    """Open cells of one can group.
+
+    The rulebook fills cans group by group from the left: the next group only
+    opens once the current one is full. Inside a group the four cells have no
+    order, so every open cell is fillable.
+    """
+    return [
+        index
+        for index, cell in enumerate(group)
+        if cell["v"] == 0 and not cell["x"]
+    ]
 
 
 def yellow_points(index: int, group: Sequence[Dict[str, Any]]) -> int:
@@ -236,8 +237,10 @@ def legal_cells(sheet: Dict[str, Any], die: int, forced: bool = False, zone: Opt
                     refs.append((current, facility, info["next_index"]))
         elif current == "yellow":
             for facility, group in enumerate(sheet["yellow"]):
-                for cell in yellow_candidates(group):
-                    refs.append((current, facility, cell))
+                cells = yellow_candidates(group)
+                if cells:
+                    refs.extend((current, facility, cell) for cell in cells)
+                    break
         elif current == "blue":
             info = blue_info(sheet["blue"])
             if info["paused"] or info["next_index"] is None:
@@ -606,7 +609,7 @@ def _placement_reason(sheet: Dict[str, Any], die: int, ref: CellRef, in_naughty:
         spec = PINK[facility]
         info = pink_info(facility, sim["pink"][facility])
         if info["same"]:
-            bonus_zh = "，并立刻得到 1 条小鱼干" if spec.get("reward") == "treat" else ""
+            bonus_zh = "，并立刻得到 1 条点心" if spec.get("reward") == "treat" else ""
             bonus_en = " plus a treat right away" if spec.get("reward") == "treat" else ""
             return _bi(
                 f"{label_zh}：{info['digit']} 填满整个设施，得 {info['points']} 分{bonus_zh}。",
@@ -629,7 +632,7 @@ def _placement_reason(sheet: Dict[str, Any], die: int, ref: CellRef, in_naughty:
             )
         if die == 6:
             return _bi(
-                f"{label_zh}：6 收尾，这台车记 {points} 分并得到 1 条小鱼干。",
+                f"{label_zh}：6 收尾，这台车记 {points} 分并得到 1 条点心。",
                 f"{label_en}: a 6 closes the car at {points} points and gives a treat.",
             )
         return _bi(
@@ -665,7 +668,7 @@ def _placement_reason(sheet: Dict[str, Any], die: int, ref: CellRef, in_naughty:
             f"{label_en}: valid, and its box will score this round's naughty die.",
         )
     return _bi(
-        f"{label_zh}：合规，立刻得到 1 条小鱼干。",
+        f"{label_zh}：合规，立刻得到 1 条点心。",
         f"{label_en}: valid, and you gain a treat right away.",
     )
 
@@ -749,7 +752,7 @@ def _build_hint(state: Dict[str, Any], you: Optional[str]) -> Dict[str, Any]:
     if stage == "roll":
         if you != state["holder"]:
             return _hint(
-                _bi("等待持骰玩家", "Waiting for the dice holder"),
+                _bi("等待持骰子玩家", "Waiting for the dice holder"),
                 _bi(
                     f"{holder_name} 正在藏一颗调皮骰子。公开的两颗骰子出来后必须填进合法空格，先看看叠叠区哪个设施最接近凑齐相同数字。",
                     f"{holder_name} is hiding one naughty die. Once the two public dice appear you must write both into legal cells, so look for a cat-tree facility that is close to a full set.",
@@ -776,7 +779,7 @@ def _build_hint(state: Dict[str, Any], you: Optional[str]) -> Dict[str, Any]:
     if stage == "designate":
         if you != state["holder"]:
             return _hint(
-                _bi("等待指定区域", "Waiting for the zone"),
+                _bi("等待指定房间", "Waiting for the zone"),
                 _bi(
                     f"调皮骰子是 {state['naughty_die']}，它可以进罐罐区或鲤鱼旗，{holder_name} 正在二选一。",
                     f"The naughty die is {state['naughty_die']} and may go to the cans or the flags, {holder_name} is choosing between them.",
@@ -804,18 +807,18 @@ def _build_hint(state: Dict[str, Any], you: Optional[str]) -> Dict[str, Any]:
             choice = best_erase(sheet)
             if choice is None:
                 return _hint(
-                    _bi("小鱼干必须现在用", "Use the treat now"),
+                    _bi("点心必须现在用", "Use the treat now"),
                     _bi(
-                        "小鱼干不能留到以后。现在没有哪一格值得涂掉，直接放弃这一条。",
+                        "点心不能留到以后。现在没有哪一格值得涂掉，直接放弃这一条。",
                         "A treat cannot be kept. No cell is worth crossing out right now, so give this one up.",
                     ),
-                    [_bi("点 Skip Treat 放弃这条小鱼干。", "Tap Skip Treat to give it up.")],
+                    [_bi("点 Skip Treat 放弃这条点心。", "Tap Skip Treat to give it up.")],
                 )
             _, ref = choice
             return _hint(
-                _bi("小鱼干必须现在用", "Use the treat now"),
+                _bi("点心必须现在用", "Use the treat now"),
                 _bi(
-                    "小鱼干可以涂掉一个已填的数字，每个设施整局只能用一次，所以先涂掉最碍事的那格。",
+                    "点心可以涂掉一个已填的数字，每个设施整局只能用一次，所以先涂掉最碍事的那格。",
                     "A treat crosses out one written digit and each facility can only be erased once per game, so pick the digit that hurts most.",
                 ),
                 [_erase_reason(sheet, ref)],

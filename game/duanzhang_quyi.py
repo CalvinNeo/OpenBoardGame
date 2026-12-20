@@ -1,4 +1,4 @@
-"""Out of Context / 断章取义 backend.
+"""Duanzhang Quyi / 断章取义 backend.
 
 Two players secretly agree on one two-character word from the 36 words on the
 table, then each draws one character. The other players pick a word from the
@@ -172,7 +172,7 @@ def build_schedule(player_ids: List[str], cycles: int) -> List[List[str]]:
     """
     count = len(player_ids)
     if count < 2:
-        raise ValueError("Out of Context needs at least two players")
+        raise ValueError("Duanzhang Quyi needs at least two players")
     if count == 2:
         return [[player_ids[index % 2]] for index in range(4 * cycles)]
     edges = [(player_ids[i], player_ids[(i + 1) % count]) for i in range(count)]
