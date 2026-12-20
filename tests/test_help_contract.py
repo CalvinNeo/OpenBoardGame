@@ -239,7 +239,9 @@ class HelpContractTest(unittest.TestCase):
     def test_legacy_help_dependencies_belong_to_their_game(self):
         assets = game_assets()
         configs = legacy_help_configs()
-        self.assertGreaterEqual(len(configs), 48)
+        # Migrating a game to obgCreateHelp removes its legacy _help.js, so this
+        # floor only guards against an empty legacy set rather than a fixed count.
+        self.assertGreaterEqual(len(configs), 40)
         for game_id, asset in assets.items():
             with self.subTest(game=game_id):
                 helpers = [url.split("?", 1)[0] for url in asset["scripts"]

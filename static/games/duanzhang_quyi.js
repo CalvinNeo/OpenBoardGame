@@ -38,6 +38,7 @@
 
   const byId = (id) => document.getElementById(id);
 
+  const memoriesBtn = byId("duanzhangQuyiMemoriesBtn");
   const hintButton = byId("duanzhangQuyiHintBtn");
   const helpButton = byId("duanzhangQuyiHelpBtn");
   const explainButton = byId("duanzhangQuyiExplainBtn");
@@ -263,10 +264,10 @@
         html: {
           zh: "<p>第 1 轮猜中得 2 分，第 2、3 轮猜中得 1 分。出题人不参与得分。</p>"
             + "<p>终局面板列出每位玩家的总分、每轮得分明细和每一轮的答案回顾。</p>"
-            + "<p>所有人按 Finish Review 后才能 Play Again。Download Memories 可以把这一局的词、画和猜词记录存成一份可离线打开的 HTML 文件。</p>",
+            + "<p>所有人按 Finish Review 后才能 Play Again。面板顶部的 📜 按钮（Download Memories）可以把这一局的词、画和猜词记录存成一份可离线打开的 HTML 文件。</p>",
           en: "<p>A correct guess on try 1 scores 2 points, and on tries 2 and 3 it scores 1 point. Drawers never score.</p>"
             + "<p>The final panel lists every player's total, their points round by round and the answer of every round.</p>"
-            + "<p>Play Again unlocks only after everyone presses Finish Review. Download Memories saves the words, drawings and guesses of the game as one offline HTML file.</p>"
+            + "<p>Play Again unlocks only after everyone presses Finish Review. The 📜 button in the panel header (Download Memories) saves the words, drawings and guesses of the game as one offline HTML file.</p>"
         }
       }
     ]
@@ -1326,12 +1327,6 @@
       .join(" · ");
   }
 
-  function memoriesButton() {
-    const button = el("button", { type: "button", class: "dzq-btn", "data-duanzhang-quyi-explain": "memories" }, "Download Memories");
-    button.addEventListener("click", () => downloadMemories(button));
-    return button;
-  }
-
   function renderResult() {
     const show = view.phase === "round_over" && !!view.round_result;
     resultEl.classList.toggle("hidden", !show);
@@ -1356,8 +1351,7 @@
     nextButton.addEventListener("click", () => send({ type: "next_round" }));
     const foot = el("div", { class: "dzq-result-foot" }, [
       nextButton,
-      el("span", { class: "dzq-ready" }, readyCount + "/" + players.length + " ready"),
-      memoriesButton()
+      el("span", { class: "dzq-ready" }, readyCount + "/" + players.length + " ready")
     ]);
     resultEl.replaceChildren(
       el("h3", null, "Round " + view.round + " answer"),
@@ -1421,7 +1415,6 @@
       actions.appendChild(el("span", { class: "dzq-ready" },
         players.filter((player) => player.ready).length + "/" + players.length + " finished reviewing"));
     }
-    actions.appendChild(memoriesButton());
 
     const history = el("div", { class: "dzq-history", "data-duanzhang-quyi-explain": "history" });
     const historyRows = Array.isArray(view.history) ? view.history : [];
@@ -1494,6 +1487,7 @@
     else stopTimer();
     if (explainWidget) explainWidget.refresh();
     if (hintWidget) hintWidget.refresh();
+    syncMemoriesButton();
   }
 
   function renderDuanzhangQuyiGameState(data) {
@@ -1678,6 +1672,7 @@
     applyPen();
     lobbyEl.classList.remove("hidden");
     tableEl.classList.add("hidden");
+    syncMemoriesButton();
   }
 
   function updateDuanzhangQuyiConfigRow() {
@@ -1717,6 +1712,17 @@
     }
   }
 
+  // Download Memories lives in the panel header, never in the board: it is a
+  // room-level export, so it stays out of the round and final panels.
+  function syncMemoriesButton() {
+    if (!memoriesBtn) return;
+    const available = !!view && !!activeRoomId();
+    const label = available ? "Download Memories" : "Memories available once the game starts";
+    memoriesBtn.disabled = !available;
+    memoriesBtn.title = label;
+    memoriesBtn.setAttribute("aria-label", label);
+  }
+
   function downloadMemories(button) {
     if (typeof window.downloadMemoriesFile !== "function") return;
     const room = roomState();
@@ -1754,6 +1760,7 @@
   }
 
   function setupEvents() {
+    if (memoriesBtn) memoriesBtn.addEventListener("click", () => downloadMemories(memoriesBtn));
     if (gridEl) {
       gridEl.addEventListener("click", (event) => {
         const target = event.target;

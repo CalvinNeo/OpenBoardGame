@@ -160,6 +160,7 @@ def _next_round_setup(state: Dict) -> None:
     state["pending_card_id"] = None
     state["placements"] = {}
     state["last_round_summary"] = None
+    state["ready_player_ids"] = []
 
 
 def _move_card(placements: Dict[int, str], slot: int, direction: str) -> bool:
@@ -216,10 +217,13 @@ def _score_current_round(state: Dict) -> Dict:
         }
         for pid in _round_answerer_ids(state)
     ]
+    guesser_name = state.get("player_meta", {}).get(guesser_id, {}).get("name", guesser_id)
     summary = {
+        "round": int(state.get("round", 1)),
         "category": state.get("selected_category"),
         "category_label": CATEGORY_LABELS.get(state.get("selected_category"), state.get("selected_category", "-")),
         "guesser_id": guesser_id,
+        "guesser_name": guesser_name,
         "target_card_id": target_card_id,
         "target_question": state.get("target_question"),
         "guessed_slot": guessed_slot,
@@ -228,6 +232,7 @@ def _score_current_round(state: Dict) -> Dict:
         "answers": answers,
     }
     state["last_round_summary"] = summary
+    state.setdefault("round_history", []).append(summary)
     return summary
 
 
@@ -238,8 +243,9 @@ def _finish_or_advance_game(state: Dict) -> None:
         best = max(scores.values()) if scores else 0
         winners = [pid for pid, score in scores.items() if score == best]
         state["winner_ids"] = winners
-        state["game_over"] = True
-        state["phase"] = "game_over"
+        state["game_over"] = False
+        state["phase"] = "final_review"
+        state["game_over_confirmed_ids"] = []
         return
     state["phase"] = "reveal"
 
@@ -290,6 +296,9 @@ class DumbQuestionsGame:
             "pending_card_id": None,
             "placements": {},
             "last_round_summary": None,
+            "round_history": [],
+            "ready_player_ids": [],
+            "game_over_confirmed_ids": [],
             "winner_ids": [],
             "game_over": False,
         }
@@ -303,6 +312,9 @@ class DumbQuestionsGame:
         if state.get("game_over"):
             return ["play_again"]
         phase = state.get("phase")
+        if phase == "final_review":
+            confirmed = set(state.get("game_over_confirmed_ids") or [])
+            return [] if player_id in confirmed else ["confirm_end"]
         guesser_id = state.get("guesser_id")
         if phase == "category_selection":
             return ["select_category"] if player_id == guesser_id else []
@@ -323,8 +335,9 @@ class DumbQuestionsGame:
             ):
                 actions.append("finish_ranking")
             return actions
-        if phase == "reveal" and player_id == guesser_id:
-            return ["continue_next_round"]
+        if phase == "reveal":
+            ready = set(state.get("ready_player_ids") or [])
+            return [] if player_id in ready else ["continue_next_round"]
         return []
 
     @staticmethod
@@ -340,8 +353,34 @@ class DumbQuestionsGame:
         if action_type == "play_again":
             if not state.get("game_over"):
                 return [], "game not over"
+            confirmed = set(state.get("game_over_confirmed_ids") or [])
+            all_ids = _sorted_player_ids(state)
+            if all_ids and not all(pid in confirmed for pid in all_ids):
+                return [], "every player must confirm the result first"
             _reset_game_state(state)
             events.append({"type": "dumb_questions:play_again", "payload": {"player_id": player_id}})
+            return events, None
+
+        if action_type == "confirm_end":
+            if state.get("game_over") or phase != "final_review":
+                return [], "final review is not active"
+            confirmed_ids = state.setdefault("game_over_confirmed_ids", [])
+            if player_id not in confirmed_ids:
+                confirmed_ids.append(player_id)
+            all_ids = _sorted_player_ids(state)
+            if all_ids and all(pid in confirmed_ids for pid in all_ids):
+                state["game_over"] = True
+                state["phase"] = "game_over"
+            events.append(
+                {
+                    "type": "dumb_questions:confirm_end",
+                    "payload": {
+                        "player_id": player_id,
+                        "confirmed": list(confirmed_ids),
+                        "game_over": bool(state.get("game_over")),
+                    },
+                }
+            )
             return events, None
 
         if state.get("game_over"):
@@ -471,11 +510,20 @@ class DumbQuestionsGame:
         if action_type == "continue_next_round":
             if phase != "reveal":
                 return [], "invalid phase"
-            if player_id != guesser_id:
-                return [], "not guesser"
             order = _sorted_player_ids(state)
             if not order:
                 return [], "no players"
+            ready_ids = state.setdefault("ready_player_ids", [])
+            if player_id not in ready_ids:
+                ready_ids.append(player_id)
+            if not all(pid in ready_ids for pid in order):
+                events.append(
+                    {
+                        "type": "dumb_questions:round_ready",
+                        "payload": {"player_id": player_id, "ready": list(ready_ids)},
+                    }
+                )
+                return events, None
             state["round"] = int(state.get("round", 1)) + 1
             state["guesser_index"] = (int(state.get("guesser_index", 0)) + 1) % len(order)
             _next_round_setup(state)
@@ -490,6 +538,8 @@ class DumbQuestionsGame:
         players = []
         answers = state.get("answers", {})
         guesser_id = state.get("guesser_id")
+        ready_ids = set(state.get("ready_player_ids") or [])
+        confirmed_ids = set(state.get("game_over_confirmed_ids") or [])
         for pid in player_ids:
             meta = state["player_meta"][pid]
             players.append(
@@ -501,6 +551,8 @@ class DumbQuestionsGame:
                     "score": state["players"][pid]["score"],
                     "is_guesser": pid == guesser_id,
                     "answered": bool(answers.get(pid)),
+                    "ready": pid in ready_ids,
+                    "confirmed": pid in confirmed_ids,
                 }
             )
 
@@ -514,7 +566,7 @@ class DumbQuestionsGame:
                     "slot": slot,
                     "card_id": card_id,
                     "question_text": card.get("question_text"),
-                    "is_target": bool(card_id and card_id == state.get("target_card_id") and state.get("phase") in ("reveal", "game_over")),
+                    "is_target": bool(card_id and card_id == state.get("target_card_id") and state.get("phase") in ("reveal", "final_review", "game_over")),
                     "can_move_up": bool(card_id and slot > 0),
                     "can_move_down": bool(card_id and slot < 4),
                 }
@@ -530,13 +582,16 @@ class DumbQuestionsGame:
             }
 
         visible_answers: List[Dict] = []
-        if state.get("phase") in ("guessing", "reveal", "game_over"):
-            visible_answers = [{"answer_text": answers.get(pid, "")} for pid in _round_answerer_ids(state)]
+        if state.get("phase") in ("guessing", "reveal", "final_review", "game_over"):
+            visible_answers = [
+                {"answer_text": answers.get(pid, ""), "is_mine": pid == viewer_id}
+                for pid in _round_answerer_ids(state)
+            ]
 
         prompt_question = None
         if state.get("phase") == "answering" and viewer_id != guesser_id:
             prompt_question = state.get("target_question")
-        elif state.get("phase") in ("reveal", "game_over"):
+        elif state.get("phase") in ("reveal", "final_review", "game_over"):
             prompt_question = state.get("target_question")
 
         status_text = ""
@@ -548,7 +603,9 @@ class DumbQuestionsGame:
         elif phase == "guessing":
             status_text = "Guesser reveals one card at a time and locks each card into one score slot."
         elif phase == "reveal":
-            status_text = "Round scored. Guesser can continue."
+            status_text = "Round scored. Every player confirms to start the next round."
+        elif phase == "final_review":
+            status_text = "Final scores. Every player confirms before Play Again."
         elif phase == "game_over":
             status_text = "Game over."
 
@@ -574,6 +631,9 @@ class DumbQuestionsGame:
             "total_cards": 5,
             "status_text": status_text,
             "last_round_summary": state.get("last_round_summary"),
+            "round_history": state.get("round_history", []),
+            "ready_player_ids": [pid for pid in player_ids if pid in ready_ids],
+            "confirmed_player_ids": [pid for pid in player_ids if pid in confirmed_ids],
             "winner_ids": state.get("winner_ids", []),
             "game_over": state.get("game_over", False),
             "config": {"rounds_per_guesser": state["config"]["rounds_per_guesser"]},
@@ -582,11 +642,16 @@ class DumbQuestionsGame:
 
     @staticmethod
     def bot_move(state: Dict, bot_id: str) -> Optional[Dict]:
-        if state.get("game_over"):
-            return None
         if bot_id not in state.get("players", {}):
             return None
+        if state.get("game_over"):
+            return None
         phase = state.get("phase")
+        if phase == "final_review":
+            confirmed = set(state.get("game_over_confirmed_ids") or [])
+            if bot_id not in confirmed:
+                return {"type": "confirm_end", "delay_ms": random.randint(500, 900)}
+            return None
         guesser_id = state.get("guesser_id")
         if phase == "category_selection" and bot_id == guesser_id:
             return {
@@ -617,8 +682,10 @@ class DumbQuestionsGame:
                 return {"type": "reveal_next_card", "delay_ms": random.randint(400, 900)}
             if len(state.get("placements", {})) >= 5:
                 return {"type": "finish_ranking", "delay_ms": random.randint(600, 1000)}
-        if phase == "reveal" and bot_id == guesser_id:
-            return {"type": "continue_next_round", "delay_ms": random.randint(700, 1200)}
+        if phase == "reveal":
+            ready = set(state.get("ready_player_ids") or [])
+            if bot_id not in ready:
+                return {"type": "continue_next_round", "delay_ms": random.randint(700, 1200)}
         return None
 
     @staticmethod

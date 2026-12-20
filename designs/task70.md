@@ -88,3 +88,38 @@
 标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
 
 本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。
+
+## 2026-12-20 UI 大改（按 DEV_GUIDE）
+
+### 布局
+- 去掉原来的多张信息卡、常驻状态卡和独立操作区，改为“一条状态条 + 按阶段切换的主舞台 + 底部玩家条”。五个舞台依次是选类别、答题、猜题放置、轮末结算、终局，同一时刻只显示一个。
+- 状态条：`Round x/y`、本轮类别、猜测者（🎯 + 颜色形状标记 + 全名）、自己的身份、当前状态文案。
+- 分数板改为 4→0 阶梯，4 表示最像秘密问题。选类别、放牌、结算都用原地确认蒙版（确认 / 取消），点空白处取消，避免误触。
+- 已放好的牌用 ▲▼ 调序，▲ 移向更高分、▼ 移向更低分，结算前可任意调整。
+- 玩家统一用颜色 + 形状标记 + 全名，不再出现 P1 / P2。
+- 响应式断点 900 / 600 / 520 / 360px；手机端页头 💡 收成图标按钮，Help 与 Reconnect 保持同一行。
+
+### 轮末与终局确认
+- 轮末：任意玩家点 `Next Round`，全员确认后才进入下一轮（事件 `dumb_questions:round_ready` / `dumb_questions:next_round`）。
+- 终局：最后一轮结算后进入 `final_review`，每位玩家点 `Confirm Result`（动作 `confirm_end`），全员确认后才置 `game_over` 并解锁 `play_again`。
+- 这里必须沿用共享层的约定：动作用 `confirm_end`，且 `game_over` 只能在全员确认后置位。共享 bot 调度在 `game_over` 为真时不再运行，共享房间层在 `game_over` 状态下只放行 `play_again` / `confirm_end`；过早置位会让机器人永远无法确认。
+- 新增 `round_history`，终局面板显示总分、每位猜测者逐轮得分来源和逐轮明细。机器人会在轮末和终局自动确认。
+
+### Help / Explain / Hint
+- 从旧式 `obgRegisterGameHelp` / `obgOpenGameHelp` 迁到共享 `obgCreateHelp` / `obgCreateExplain` / `obgCreateHint`，删除 `static/games/dumb_questions_help.js`。
+- 页头顺序：💡 Hint、Help、Explain。Room Control 抽屉折叠时，Explain 由共享层停靠到 Room Controls 头部。
+- Help 双语 4 个 section；“分数板”章节内嵌两张带编号截图 `static/assets/dumb_questions/help_board_mobile.png`、`help_board_desktop.png`，由 `scripts/gen_dumb_questions_help_figures.cjs` 生成。
+- Explain 覆盖 23 个静态锚点以及类别、玩家、回答、槽位等动态锚点；非交互元素悬停或点击显示 3 秒提示。
+
+### 修改文件
+- 服务端与动作 schema：`game/dumb_questions.py`、`game/definitions.py`
+- 前端：`static/games/dumb_questions.html`、`static/games/dumb_questions.css`、`static/games/dumb_questions.js`、`static/game_assets.js`、`static/index.html`
+- 资源：`static/assets/dumb_questions/help_board_mobile.png`、`static/assets/dumb_questions/help_board_desktop.png`、`scripts/gen_dumb_questions_help_figures.cjs`
+- 测试：`tests/test_dumb_questions.py`、`tests/dumb_questions.browser.cjs`、`tests/test_help_contract.py`（旧式 `_help.js` 配置数下限由 48 调整为 40）
+
+### 检查记录
+- `python3 -m unittest tests.test_dumb_questions tests.test_frontend_style_assets tests.test_help_contract`
+- `node --check static/games/dumb_questions.js`、`node scripts/smoke_load.cjs dumb_questions`
+- `ROOM_TEST_URL=http://127.0.0.1:8841 node tests/dumb_questions.browser.cjs`：三真人客户端跑完整局，覆盖 320 / 390 / 1024 / 1440px 的溢出与重叠检查、Explain / Hint / tooltip、原地确认与取消、轮末全员确认、终局确认门槛与 Play Again，以及 Help 两张配图能正常加载。
+- 配图生成命令：`ROOM_TEST_URL=http://127.0.0.1:8841 node scripts/gen_dumb_questions_help_figures.cjs`。
+- 未覆盖：真实触屏设备、Safari / Firefox。

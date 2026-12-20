@@ -46,7 +46,7 @@ async function checkBounds(page, label) {
       if (!node.checkVisibility() || node.closest('#cyberPicturesTooltip')) return;
       const bounds = node.getBoundingClientRect();
       if (bounds.width && (bounds.left < -1 || bounds.right > innerWidth + 1)) issues.push(node.id || node.className || node.tagName);
-      if (node.matches('button, select, .score-name, .cyber-player-name, .cyber-work-header, .cyber-reveal-header') && node.scrollWidth > node.clientWidth + 2) {
+      if (node.matches('button, select, .score-name, .cyber-player-name, .cyber-player-ready, .cyber-work-header, .cyber-reveal-header') && node.scrollWidth > node.clientWidth + 2) {
         if (!node.closest('.cyber-icon-palette')) issues.push('content: ' + (node.id || node.className));
       }
     });
@@ -147,6 +147,152 @@ async function swipe(page) {
       assert.equal(await page.evaluate(() => cyberShoelaceDrawing), false, 'pointercancel ends drawing');
       await page.locator('#cyberShoelaceClearBtn').click();
 
+      // Shoelace length budget: a long stroke is cut off at the shared limit.
+      assert.match(await page.locator('#cyberShoelaceMeterLabel').textContent(), /100%/);
+      await page.locator('#cyberToolShoelaces').screenshot({ path: `${output}/shoelace-full-${width}.png` });
+      const strokeStartX = drawingCanvas.x + 8;
+      const strokeStartY = drawingCanvas.y + 20;
+      await page.mouse.move(strokeStartX, strokeStartY);
+      await page.mouse.down();
+      for (let lap = 0; lap < 6; lap += 1) {
+        await page.mouse.move(drawingCanvas.x + drawingCanvas.width - 8, strokeStartY + lap * 8, { steps: 6 });
+        await page.mouse.move(strokeStartX, strokeStartY + (lap + 1) * 8, { steps: 6 });
+      }
+      await page.mouse.up();
+      const budget = await page.evaluate(() => ({
+        used: getCyberShoelaceUsedLength(),
+        max: CYBER_SHOELACE_MAX_LENGTH,
+        drawing: cyberShoelaceDrawing,
+        paths: cyberShoelacePaths.length,
+      }));
+      assert.ok(budget.used <= budget.max + 0.5, `shoelace length ${budget.used} exceeds ${budget.max}`);
+      assert.ok(budget.used > budget.max - 1, `shoelace length ${budget.used} never reaches ${budget.max}`);
+      assert.equal(budget.drawing, false, 'the stroke ends when the length runs out');
+      assert.equal(await page.locator('#cyberShoelaceMeterLabel').textContent(), 'No shoelace left');
+      const meterLayout = await page.evaluate(() => {
+        const meter = document.getElementById('cyberShoelaceMeter').getBoundingClientRect();
+        const box = document.getElementById('cyberShoelaceMeterLabel').getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById('cyberShoelaceMeterLabel'));
+        const text = range.getBoundingClientRect();
+        return { overflow: text.width - box.width, meterLeft: meter.left, meterRight: meter.right, boxLeft: box.left, boxRight: box.right };
+      });
+      assert.ok(meterLayout.overflow <= 1, `shoelace label overflows its box at ${width}: ${meterLayout.overflow}px`);
+      assert.ok(meterLayout.boxLeft >= meterLayout.meterLeft - 1 && meterLayout.boxRight <= meterLayout.meterRight + 1, `shoelace label leaves the meter row at ${width}`);
+      await page.locator('#cyberToolShoelaces').screenshot({ path: `${output}/shoelace-empty-${width}.png` });
+      await checkBounds(page, 'shoelace empty ' + width);
+      await page.mouse.move(drawingCanvas.x + 40, drawingCanvas.y + 200);
+      await page.mouse.down();
+      await page.mouse.move(drawingCanvas.x + 80, drawingCanvas.y + 220, { steps: 3 });
+      await page.mouse.up();
+      assert.equal(await page.evaluate(() => cyberShoelacePaths.length), budget.paths, 'no extra path once the length is spent');
+      await page.locator('#cyberShoelaceUndoBtn').click();
+      assert.match(await page.locator('#cyberShoelaceMeterLabel').textContent(), /Shoelace left: 100%/);
+      await page.locator('#cyberShoelaceClearBtn').click();
+      await page.evaluate(() => cyberPicturesExplainWidget.enter());
+      await page.locator('#cyberShoelaceMeter').click();
+      assert.match(await page.locator('.obg-explain-dialog[open]').textContent(), /remaining Shoelace length|剩余长度条/);
+      await page.keyboard.press('Escape');
+
+      // Submitted works are locked: no tool may change the creation any more.
+      await render(page, { your_tool: 0, submitted: true });
+      assert.equal(await page.locator('#cyberCraftLocked').isVisible(), true);
+      assert.match(await page.locator('#cyberCraftLocked').textContent(), /Editing is locked/);
+      assert.equal(await page.locator('#cyberShoelaceUndoBtn').isDisabled(), true);
+      assert.equal(await page.locator('#cyberShoelaceClearBtn').isDisabled(), true);
+      assert.equal(await page.locator('#cyberSubmitBtn').isDisabled(), true);
+      await checkBounds(page, 'locked ' + width);
+      await page.locator('#cyberCraftArea').screenshot({ path: `${output}/locked-${width}.png` });
+      const lockedCanvas = await page.locator('#cyberShoelaceCanvas').boundingBox();
+      await page.mouse.move(lockedCanvas.x + 30, lockedCanvas.y + 30);
+      await page.mouse.down();
+      await page.mouse.move(lockedCanvas.x + 140, lockedCanvas.y + 140, { steps: 5 });
+      await page.mouse.up();
+      assert.equal(await page.evaluate(() => cyberShoelacePaths.length), 0, 'no shoelace path after submit');
+      await page.evaluate(() => cyberPicturesExplainWidget.enter());
+      await page.locator('#cyberShoelaceCanvas').click();
+      assert.match(await page.locator('.obg-explain-dialog[open]').textContent(), /Shoelaces canvas|鞋带线/);
+      await page.keyboard.press('Escape');
+
+      const snapshot = () => page.evaluate(() => ({
+        shoelace: JSON.stringify(cyberShoelacePaths),
+        pixel: JSON.stringify(cyberPixelCells),
+        pixelColor: cyberPixelSelectedColor,
+        icons: JSON.stringify(cyberIconItems),
+        letters: JSON.stringify(cyberLetterItems),
+        shapes: JSON.stringify(cyberShapeItems),
+        thruster: cyberThrusterPaths.length,
+        attempts: cyberThrusterAttemptsLeft,
+        synth: JSON.stringify(cyberSynthValues),
+        actions: cyberQAActions.length,
+      }));
+      for (let tool = 0; tool < 7; tool += 1) {
+        await render(page, { your_tool: tool, submitted: true });
+        assert.equal(await page.evaluate(() => document.querySelectorAll('#cyberCraftArea button:not(:disabled), #cyberCraftArea input:not(:disabled)').length), 0, `tool ${tool} leaves no enabled control after submit`);
+        const before = await snapshot();
+        await page.evaluate(() => {
+          clearCyberShoelace();
+          undoCyberShoelace();
+          addCyberIcon('😀');
+          removeCyberIcon();
+          clearCyberIcons();
+          addCyberLetter('A');
+          setCyberLetterRotation(90);
+          rotateSelectedCyberLetter();
+          removeSelectedCyberLetter();
+          clearCyberLetters();
+          addCyberShape('square');
+          setCyberShapeRotation(90);
+          removeSelectedCyberShape();
+          clearCyberShapes();
+          startCyberThrusterLaunch();
+          undoCyberThrusterRun();
+          const click = (node) => node.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+          document.querySelectorAll('.cyber-pixel-cell').forEach(click);
+          document.querySelectorAll('.cyber-pixel-color').forEach(click);
+          document.querySelectorAll('.cyber-synth-slider').forEach((slider) => {
+            slider.value = '77';
+            slider.dispatchEvent(new Event('input', { bubbles: true }));
+          });
+          click(document.querySelector('#cyberShoelaceClearBtn'));
+          click(document.querySelector('#cyberSubmitBtn'));
+        });
+        if (tool === 5) {
+          await page.locator('#cyberThrusterCanvas').click({ force: true });
+          await page.keyboard.press('Space');
+        }
+        const after = await snapshot();
+        assert.deepEqual(after, before, `tool ${tool} state unchanged after submit`);
+      }
+
+      // The lock lifts in the next round.
+      await render(page, { your_tool: 1, submitted: false, round: 2 });
+      assert.equal(await page.locator('#cyberCraftLocked').isVisible(), false);
+      assert.equal(await page.locator('.cyber-pixel-cell').first().isDisabled(), false);
+      await page.locator('.cyber-pixel-cell').first().click();
+      assert.equal(await page.evaluate(() => cyberPixelCells.filter(Boolean).length), 1, 'tools work again in a new round');
+
+      // Submitting locks immediately, before the server broadcast arrives.
+      await render(page, { your_tool: 0, submitted: false, round: 3 });
+      const pendingCanvas = await page.locator('#cyberShoelaceCanvas').boundingBox();
+      await page.mouse.move(pendingCanvas.x + 20, pendingCanvas.y + 20);
+      await page.mouse.down();
+      await page.mouse.move(pendingCanvas.x + 120, pendingCanvas.y + 60, { steps: 4 });
+      await page.mouse.up();
+      await page.locator('#cyberSubmitBtn').click();
+      assert.match(await page.locator('#cyberCraftLocked').textContent(), /Submitting/);
+      assert.equal(await page.evaluate(() => document.querySelectorAll('#cyberCraftArea button:not(:disabled), #cyberCraftArea input:not(:disabled)').length), 0, 'a pending submit disables every control');
+      await page.evaluate(() => document.querySelector('#cyberSubmitBtn').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+      assert.equal(await page.evaluate(() => cyberQAActions.filter(action => action.type === 'submit_crafting').length), 1, 'only one submit action is sent');
+      const pathsBefore = await page.evaluate(() => cyberShoelacePaths.length);
+      await page.mouse.move(pendingCanvas.x + 40, pendingCanvas.y + 200);
+      await page.mouse.down();
+      await page.mouse.move(pendingCanvas.x + 120, pendingCanvas.y + 240, { steps: 4 });
+      await page.mouse.up();
+      assert.equal(await page.evaluate(() => cyberShoelacePaths.length), pathsBefore, 'no drawing while the submit is pending');
+      await render(page, { your_tool: 0, submitted: true, round: 3 });
+      assert.match(await page.locator('#cyberCraftLocked').textContent(), /Submitted/);
+
       await page.locator('#cyberPicturesHelpBtn').click();
       await page.locator('[data-obg-help-lang="en"]').click();
       await page.locator('[data-obg-help-tab="matrix"]').click();
@@ -211,13 +357,34 @@ async function swipe(page) {
 
       const roundScores = longPlayers.map(player => ({ player_id: player.player_id, name: player.name, guess_points: 1, artist_points: 2, total_score: 7 }));
       const reveal = longPlayers.map(player => ({ owner_id: player.player_id, owner_name: player.name, target: 'B2', submission, guesses: longPlayers.filter(other => other.player_id !== player.player_id).map(other => ({ name: other.name, guess: 'B2', correct: true })) }));
-      await render(page, { phase: 'scoring', round_scores: roundScores, reveal, allow_next_round: true });
+      const waitingPlayers = longPlayers.map((player, index) => ({ ...player, ready: index === 1 }));
+      await render(page, {
+        phase: 'scoring', round_scores: roundScores, reveal, allow_next_round: true, you_ready: false,
+        next_round_ready: ['beatrice'], next_round_total: 3, players: waitingPlayers,
+      });
       await checkBounds(page, 'score ' + width);
       await page.locator('#cyberScoreArea').scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${output}/score-${width}.png` });
+      assert.equal(await page.locator('#cyberNextRoundStatus').textContent(), '1 / 3 ready');
+      assert.deepEqual(await page.locator('#cyberPlayers .cyber-player-ready').evaluateAll(nodes => nodes.map(node => node.textContent)), ['Waiting…', 'Ready ✓', 'Waiting…']);
       assert.deepEqual(await page.evaluate(() => cyberQAActions), [], 'round review does not advance automatically');
       await page.locator('#cyberNextRoundBtn').click();
       assert.deepEqual(await page.evaluate(() => cyberQAActions), [{ type: 'next_round' }]);
+      assert.equal(await page.locator('#cyberNextRoundBtn').isDisabled(), true, 'button locks after confirming');
+      await page.locator('#cyberNextRoundBtn').dispatchEvent('click');
+      assert.deepEqual(await page.evaluate(() => cyberQAActions), [{ type: 'next_round' }], 'double click sends one action');
+
+      const confirmedPlayers = longPlayers.map(player => ({ ...player, ready: player.player_id !== 'charlie' }));
+      await render(page, {
+        phase: 'scoring', round_scores: roundScores, reveal, allow_next_round: false, you_ready: true,
+        next_round_ready: ['alice', 'beatrice'], next_round_total: 3, players: confirmedPlayers,
+      }, false);
+      await checkBounds(page, 'score waiting ' + width);
+      assert.equal(await page.locator('#cyberNextRoundBtn').isDisabled(), true);
+      assert.equal(await page.locator('#cyberNextRoundBtn').textContent(), 'Ready ✓');
+      assert.equal(await page.locator('#cyberNextRoundStatus').textContent(), 'Waiting for others · 2 / 3 ready');
+      await page.locator('#cyberNextRoundBtn').dispatchEvent('click');
+      assert.deepEqual(await page.evaluate(() => cyberQAActions), [], 'confirmed player cannot confirm twice');
       await render(page, { phase: 'ended', round: 5, round_scores: roundScores, reveal, allow_next_round: false });
       await checkBounds(page, 'ended ' + width);
       assert.equal(await page.locator('#cyberNextRoundBtn').isDisabled(), true);

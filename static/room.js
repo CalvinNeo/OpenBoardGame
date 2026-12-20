@@ -31,6 +31,10 @@ let roomFeedbackMessage = "";
 let roomFeedbackIsError = false;
 let roomFeedbackTooltipTimer = null;
 const ROOM_REQUEST_TIMEOUT = 15000;
+// Download bodies can be several MB on a slow link. Response headers still have to
+// arrive within ROOM_REQUEST_TIMEOUT; after that every body chunk re-arms this budget,
+// so a slow but progressing download is not aborted.
+const ROOM_DOWNLOAD_IDLE_TIMEOUT = 180000;
 const GAME_LIST_CACHE_TTL = 5 * 60 * 1000;
 const roomStorageCache = new Map();
 const roomConnectionLog = [];
@@ -1628,6 +1632,7 @@ function renderGameTypeFilters(games) {
 }
 
 const GAME_WEIGHT = {
+  avalon: 1.74,
   flower_fields: 2.00,
   heat: 2.20,
   // BGG videogame/412996 (Balatro is a video game; BGG files it under /videogame/),
@@ -2335,13 +2340,36 @@ async function downloadSaveFile(sourceRoomId) {
   await downloadRoomFile(`/api/room/save?source_room_id=${encodeURIComponent(sourceRoomId)}`, "application/json");
 }
 
+async function readDownloadBlob(response, onProgress) {
+  if (!response.body || typeof response.body.getReader !== "function") {
+    return response.blob();
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let received = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (!value) continue;
+    chunks.push(value);
+    received += value.byteLength;
+    if (onProgress) onProgress(received);
+  }
+  return new Blob(chunks, { type: response.headers.get("Content-Type") || "application/octet-stream" });
+}
+
 async function downloadRoomFile(url, expectedType) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ROOM_REQUEST_TIMEOUT);
+  let timer = setTimeout(() => controller.abort(), ROOM_REQUEST_TIMEOUT);
+  const armTimeout = (ms) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => controller.abort(), ms);
+  };
   const status = document.getElementById("loadDownloadStatus");
   status.textContent = "Preparing download...";
   try {
     const response = await fetch(url, { signal: controller.signal });
+    armTimeout(ROOM_DOWNLOAD_IDLE_TIMEOUT);
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
       throw new Error(error.detail || `Request failed (${response.status})`);
@@ -2350,7 +2378,11 @@ async function downloadRoomFile(url, expectedType) {
     if (response.redirected || !filename || !response.headers.get("Content-Type")?.includes(expectedType)) {
       throw new Error("The server did not return a download file. Please try again.");
     }
-    const blob = await response.blob();
+    const blob = await readDownloadBlob(response, (receivedBytes) => {
+      armTimeout(ROOM_DOWNLOAD_IDLE_TIMEOUT);
+      // No percentage: the response is gzipped, so Content-Length is not the body size.
+      status.textContent = `Downloading... ${(receivedBytes / 1048576).toFixed(1)} MB`;
+    });
     if (expectedType === "application/json") {
       try {
         const save = JSON.parse(await blob.text());

@@ -65,8 +65,44 @@ class GoldRushGameTests(unittest.TestCase):
 
         events, error = GoldRushGame.apply_action(state, "p2", {"type": "play_card", "hand_index": 0})
         self.assertIsNone(error)
+        self.assertEqual(state["phase"], "final_review")
+        self.assertFalse(state["game_over"])
+        self.assertEqual(state["final_ready"], [])
+        self.assertIsNone(state["current_turn"])
+        self.assertEqual(GoldRushGame.get_legal_actions(state, "p1"), ["confirm_end"])
+        self.assertEqual(GoldRushGame.get_legal_actions(state, "p2"), ["confirm_end"])
+
+        for player_id in ("p1", "p2"):
+            _, error = GoldRushGame.apply_action(state, player_id, {"type": "confirm_end"})
+            self.assertIsNone(error)
         self.assertTrue(state["game_over"])
         self.assertEqual(state["phase"], "game_over")
+        self.assertEqual(GoldRushGame.get_legal_actions(state, "p1"), ["play_again"])
+
+    def test_play_again_waits_for_every_player(self):
+        state = self._make_state()
+        _finalize_game(state)
+
+        _, error = GoldRushGame.apply_action(state, "p1", {"type": "play_again"})
+        self.assertEqual(error, "game not over")
+
+        _, error = GoldRushGame.apply_action(state, "p1", {"type": "confirm_end"})
+        self.assertIsNone(error)
+        self.assertEqual(state["final_ready"], ["p1"])
+        self.assertEqual(GoldRushGame.get_legal_actions(state, "p1"), [])
+        self.assertFalse(state["game_over"])
+
+        _, error = GoldRushGame.apply_action(state, "p1", {"type": "confirm_end"})
+        self.assertEqual(error, "already confirmed")
+
+        _, error = GoldRushGame.apply_action(state, "p2", {"type": "confirm_end"})
+        self.assertIsNone(error)
+        self.assertTrue(state["game_over"])
+
+        _, error = GoldRushGame.apply_action(state, "p1", {"type": "play_again"})
+        self.assertIsNone(error)
+        self.assertFalse(state["game_over"])
+        self.assertEqual(state["phase"], "turn")
 
     def test_burn_gold_when_full(self):
         state = self._make_state(mode="hand")
@@ -86,6 +122,21 @@ class GoldRushGameTests(unittest.TestCase):
         state["players"]["p2"]["tokens_available"] = 1
         _finalize_game(state)
         self.assertEqual(state["winner"], ["p1"])
+
+    def test_public_view_exposes_gold_values_and_final_ready(self):
+        state = self._make_state()
+        mine = state["mines"][0]
+        mine["gold"] = [{"type": "gold", "value": 5}, {"type": "gold", "value": 0}]
+        _finalize_game(state)
+
+        view = GoldRushGame.get_public_view(state, "p1")
+        self.assertEqual(view["mines"][0]["gold_values"], [5, 0])
+        self.assertEqual(view["mines"][0]["gold_total"], 5)
+        self.assertEqual(view["final_ready"], [])
+        self.assertEqual(view["phase"], "final_review")
+        self.assertFalse(view["game_over"])
+        self.assertIn("confirm_end", view["legal_actions"])
+        self.assertIsNone(view["pending_mine_id"])
 
 
 if __name__ == "__main__":

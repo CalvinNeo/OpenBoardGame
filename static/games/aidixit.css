@@ -221,6 +221,10 @@
   line-height: 1;
 }
 
+.aidixit-seat-vote.is-pending {
+  animation: aidixit-pulse 1.4s ease-in-out infinite;
+}
+
 /* ---------------------------------------------------------------- stage
    The stage is the game board itself, so it carries no extra frame. */
 
@@ -995,6 +999,10 @@
   .aidixit-result-chevron,
   .aidixit-fold-chevron {
     transition: none;
+  }
+
+  .aidixit-seat-vote.is-pending {
+    animation: none;
   }
 
   .aidixit-composer.needs-clue {

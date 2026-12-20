@@ -23,13 +23,18 @@
     <div class="cyber-workspace">
       <section id="cyberCraftArea" aria-labelledby="cyberCraftTitle">
         <div class="cyber-section-heading"><h3 id="cyberCraftTitle">Craft</h3><span id="cyberCraftTool"></span></div>
+        <div id="cyberCraftLocked" class="cyber-craft-locked hidden" role="status" data-cyber-pictures-explain="craft_locked"></div>
         <div id="cyberToolShoelaces" class="cyber-tool hidden">
           <canvas id="cyberShoelaceCanvas" width="360" height="360" data-cyber-pictures-explain="shoelace_canvas"></canvas>
           <div class="row actions">
             <button id="cyberShoelaceUndoBtn" type="button" data-cyber-pictures-explain="shoelace_undo">Undo Path</button>
             <button id="cyberShoelaceClearBtn" type="button" data-cyber-pictures-explain="shoelace_clear">Clear</button>
           </div>
-          <div class="hint" data-cyber-pictures-explain="shoelace_hint">Draw up to 2 paths.</div>
+          <div id="cyberShoelaceMeter" class="cyber-shoelace-meter" role="status" data-cyber-pictures-explain="shoelace_meter">
+            <div class="cyber-shoelace-track"><div id="cyberShoelaceMeterFill" class="cyber-shoelace-fill"></div></div>
+            <span id="cyberShoelaceMeterLabel" class="cyber-shoelace-label">Shoelace left: 100%</span>
+          </div>
+          <div class="hint" data-cyber-pictures-explain="shoelace_hint">Draw up to 2 paths. Both paths share one fixed length.</div>
         </div>
         <div id="cyberToolPixel" class="cyber-tool hidden">
           <div id="cyberPixelGrid" class="cyber-pixel-grid" data-cyber-pictures-explain="pixel_grid"></div>
@@ -108,8 +113,9 @@
           <summary>Works &amp; guesses</summary>
           <div id="cyberReveal" class="cyber-reveal-list" data-cyber-pictures-explain="reveal"></div>
         </details>
-        <div class="row actions">
+        <div class="row actions cyber-next-round-row">
           <button id="cyberNextRoundBtn" class="cyber-primary" type="button" data-cyber-pictures-explain="next_round">Next Round</button>
+          <span id="cyberNextRoundStatus" class="hint" role="status" data-cyber-pictures-explain="next_round_status"></span>
         </div>
         <div id="cyberGameOverNotice" class="hint hidden" data-cyber-pictures-explain="game_over">Game over.</div>
       </section>

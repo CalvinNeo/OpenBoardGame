@@ -1,6 +1,8 @@
 import random
 from typing import Dict, List, Optional, Tuple
 
+from game.server_hooks import GameServerHooks
+
 DEFAULT_CONFIG = {
     "slider_count": 3,
 }
@@ -212,10 +214,25 @@ def _setup_round(state: Dict) -> None:
     state["guess_order"] = 0
     state["phase"] = "leader_set"
     state["leader_id"] = _leader_id(state)
+    state["ready"] = []
 
 
 def _player_order(state: Dict) -> List[str]:
     return list(state.get("turn_order", []))
+
+
+def _ready_ids(state: Dict) -> List[str]:
+    """Players who confirmed the current round result or the final scores."""
+    ready = state.get("ready")
+    if not isinstance(ready, list):
+        ready = []
+        state["ready"] = ready
+    return ready
+
+
+def _all_players_ready(state: Dict) -> bool:
+    ready = set(_ready_ids(state))
+    return all(pid in ready for pid in _player_order(state))
 
 
 def _score_round(state: Dict) -> Dict:
@@ -263,6 +280,7 @@ def _score_round(state: Dict) -> Dict:
         state["players"][leader_id]["score"] += leader_delta
 
     return {
+        "round": state.get("round"),
         "leader_id": leader_id,
         "target_index": target_index,
         "target_word": state["current_card"]["words"][target_index],
@@ -274,19 +292,21 @@ def _score_round(state: Dict) -> Dict:
     }
 
 
-def _maybe_finish_game(state: Dict) -> None:
+def _compute_winners(state: Dict) -> Optional[List[str]]:
     order = _player_order(state)
     if not order:
-        state["game_over"] = True
-        state["phase"] = "game_over"
-        state["winner"] = None
-        return
+        return None
     scores = {pid: state["players"][pid]["score"] for pid in order}
-    max_score = max(scores.values()) if scores else 0
-    winners = [pid for pid, score in scores.items() if score == max_score]
-    state["winner"] = winners
-    state["game_over"] = True
-    state["phase"] = "game_over"
+    max_score = max(scores.values())
+    return [pid for pid, score in scores.items() if score == max_score]
+
+
+def _enter_final_review(state: Dict) -> None:
+    """The last round is scored: show the breakdown and wait for everyone."""
+    state["winner"] = _compute_winners(state)
+    state["phase"] = "final_review"
+    state["ready"] = []
+    state["game_over"] = False
 
 
 def _reset_game_state(state: Dict) -> None:
@@ -305,6 +325,12 @@ def _reset_game_state(state: Dict) -> None:
 
 class PerfectMismatchGame:
     game_id = "perfect_mismatch"
+    # Final scores stay in review until every player confirms, so Room Control
+    # must not reopen the room before the game is actually over.
+    SERVER_HOOKS = GameServerHooks(
+        requires_confirmed_end_to_reopen=True,
+        notify_confirmed_end=True,
+    )
     min_players = 2
     max_players = 8
 
@@ -333,6 +359,8 @@ class PerfectMismatchGame:
             "guess_order": 0,
             "phase": "leader_set",
             "leader_id": None,
+            "ready": [],
+            "score_history": [],
             "last_round_summary": None,
             "winner": None,
             "game_over": False,
@@ -346,9 +374,13 @@ class PerfectMismatchGame:
             return []
         if state.get("game_over"):
             return ["play_again"]
+        phase = state.get("phase")
+        if phase in ("reveal", "final_review"):
+            if player_id in _ready_ids(state):
+                return []
+            return ["next_round"] if phase == "reveal" else ["confirm_end"]
         leader_id = state.get("leader_id")
         actions = []
-        phase = state.get("phase")
         sliders = state.get("sliders", [])
 
         if phase in ("leader_set", "guessing") and player_id == leader_id:
@@ -360,9 +392,6 @@ class PerfectMismatchGame:
         if phase == "guessing" and player_id != leader_id:
             if player_id not in state.get("guesses", {}):
                 actions.append("submit_guess")
-
-        if phase == "reveal" and player_id == leader_id:
-            actions.append("next_round")
 
         return actions
 
@@ -451,22 +480,46 @@ class PerfectMismatchGame:
                 return [], "sliders not complete"
             summary = _score_round(state)
             state["last_round_summary"] = summary
+            history = list(state.get("score_history") or [])
+            history.append(summary)
+            state["score_history"] = history
+            state["ready"] = []
             if state.get("leader_index", 0) + 1 >= len(_player_order(state)):
-                _maybe_finish_game(state)
+                _enter_final_review(state)
             else:
                 state["phase"] = "reveal"
             events.append({"type": "mismatch:reveal", "payload": summary})
             return events, None
 
         if action_type == "next_round":
-            if player_id != leader_id:
-                return [], "not leader"
             if phase != "reveal":
                 return [], "invalid phase"
+            ready = _ready_ids(state)
+            if player_id in ready:
+                return [], "already confirmed"
+            ready.append(player_id)
+            if not _all_players_ready(state):
+                events.append({"type": "mismatch:round_confirmed", "payload": {"player_id": player_id}})
+                return events, None
             state["leader_index"] = int(state.get("leader_index", 0)) + 1
             state["round"] = int(state.get("round", 1)) + 1
             _setup_round(state)
             events.append({"type": "mismatch:next_round", "payload": {"round": state["round"]}})
+            return events, None
+
+        if action_type == "confirm_end":
+            if phase != "final_review":
+                return [], "invalid phase"
+            ready = _ready_ids(state)
+            if player_id in ready:
+                return [], "already confirmed"
+            ready.append(player_id)
+            if not _all_players_ready(state):
+                events.append({"type": "mismatch:end_confirming", "payload": {"player_id": player_id}})
+                return events, None
+            state["game_over"] = True
+            state["phase"] = "game_over"
+            events.append({"type": "mismatch:end_confirmed", "payload": {"player_id": player_id}})
             return events, None
 
         return [], "invalid action"
@@ -480,6 +533,7 @@ class PerfectMismatchGame:
         leader_id = state.get("leader_id")
         players_view = []
         guess_map = state.get("guesses", {})
+        ready = set(_ready_ids(state))
         for pid in player_ids:
             meta = state["player_meta"][pid]
             players_view.append(
@@ -491,11 +545,12 @@ class PerfectMismatchGame:
                     "score": state["players"][pid]["score"],
                     "guessed": pid in guess_map,
                     "guess_order": guess_map.get(pid, {}).get("order"),
+                    "ready": pid in ready,
                 }
             )
 
         target_index = None
-        if viewer_id == leader_id or state.get("phase") in ("reveal", "game_over"):
+        if viewer_id == leader_id or state.get("phase") in ("reveal", "final_review", "game_over"):
             target_index = state["current_card"]["target_index"]
 
         your_guess = guess_map.get(viewer_id)
@@ -520,6 +575,9 @@ class PerfectMismatchGame:
             "active_slider_index": state.get("active_slider_index", 0),
             "target_index": target_index,
             "your_guess": your_guess,
+            "ready": list(ready),
+            "total_rounds": len(state.get("turn_order", [])),
+            "score_history": list(state.get("score_history") or []),
             "last_round_summary": state.get("last_round_summary"),
             "winner": state.get("winner"),
             "game_over": state.get("game_over", False),
@@ -535,6 +593,12 @@ class PerfectMismatchGame:
             return None
         phase = state.get("phase")
         leader_id = state.get("leader_id")
+
+        legal = PerfectMismatchGame.get_legal_actions(state, bot_id)
+        if "next_round" in legal:
+            return {"type": "next_round", "delay_ms": random.randint(700, 1200)}
+        if "confirm_end" in legal:
+            return {"type": "confirm_end", "delay_ms": random.randint(700, 1200)}
 
         if phase in ("leader_set", "guessing") and bot_id == leader_id:
             slider_index = state.get("active_slider_index", 0)
@@ -558,9 +622,6 @@ class PerfectMismatchGame:
                     "choice_index": random.randrange(len(words)),
                     "delay_ms": random.randint(500, 1500),
                 }
-
-        if phase == "reveal" and bot_id == leader_id:
-            return {"type": "next_round", "delay_ms": random.randint(700, 1200)}
 
         return None
 

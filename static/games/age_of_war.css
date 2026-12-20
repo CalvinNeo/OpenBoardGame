@@ -244,6 +244,70 @@
   opacity: 0.75;
 }
 
+/* Clan colors follow the physical castle cards: Tokugawa grey, Oda yellow,
+   Mori red, Uesugi purple, Chosokabe black, Shimazu green. */
+.age-of-war-clan-tokugawa {
+  --aow-clan-bg: #e8edf2;
+  --aow-clan-border: #97a3b0;
+  --aow-clan-band: #7f8b98;
+}
+
+.age-of-war-clan-oda {
+  --aow-clan-bg: #fff3b8;
+  --aow-clan-border: #d8ac12;
+  --aow-clan-band: #c99a00;
+}
+
+.age-of-war-clan-mori {
+  --aow-clan-bg: #fde1db;
+  --aow-clan-border: #d26854;
+  --aow-clan-band: #c24a35;
+}
+
+.age-of-war-clan-uesugi {
+  --aow-clan-bg: #eee2fb;
+  --aow-clan-border: #9b6fd0;
+  --aow-clan-band: #7e4fc0;
+}
+
+.age-of-war-clan-chosokabe {
+  --aow-clan-bg: #d5dae1;
+  --aow-clan-border: #3a424d;
+  --aow-clan-band: #1f242c;
+}
+
+.age-of-war-clan-shimazu {
+  --aow-clan-bg: #ddf3e3;
+  --aow-clan-border: #5aa877;
+  --aow-clan-band: #338a57;
+}
+
+.age-of-war-castle-clan::before,
+#ageOfWarTarget.has-clan::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 2px;
+  background: var(--aow-clan-band, #9ba58a);
+  border: 1px solid var(--aow-clan-border, #dbd5c4);
+  vertical-align: -1px;
+}
+
+.age-of-war-clan-chip {
+  display: inline-block;
+  margin: 1px 4px 1px 0;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--aow-clan-bg, #fffcf5);
+  border: 1px solid var(--aow-clan-border, #dbd5c4);
+  color: #1f2937;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
 .age-of-war-castle-title {
   font-weight: 700;
   color: #111827;
@@ -797,14 +861,21 @@ body.age-of-war-explain-mode button.has-explanation:hover {
 .age-of-war-castle-card {
   position: relative;
   min-width: 0;
-  background: #fffcf5;
-  border-color: #dbd5c4;
-  border-top: 3px solid #9ba58a;
+  background: var(--aow-clan-bg, #fffcf5);
+  border-color: var(--aow-clan-border, #dbd5c4);
+  border-top: 3px solid var(--aow-clan-band, #9ba58a);
 }
 
 .age-of-war-castle-card.selectable {
-  border-color: #83a58e;
-  box-shadow: none;
+  border-color: var(--aow-clan-border, #dbd5c4);
+  border-top-color: var(--aow-clan-band, #9ba58a);
+  box-shadow: 0 0 0 2px rgba(60, 112, 92, 0.16);
+}
+
+.age-of-war-castle-card.selected {
+  border-color: var(--aow-clan-border, #dbd5c4);
+  border-top-color: var(--aow-clan-band, #9ba58a);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #f59e0b;
 }
 
 .age-of-war-castle-card:focus-visible {
@@ -814,6 +885,7 @@ body.age-of-war-explain-mode button.has-explanation:hover {
 
 .age-of-war-castle-line {
   overflow-wrap: anywhere;
+  background: rgba(255, 255, 255, 0.78);
 }
 
 .age-of-war-confirm {

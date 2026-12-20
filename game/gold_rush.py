@@ -1,6 +1,8 @@
 import random
 from typing import Dict, List, Optional, Tuple
 
+from game.server_hooks import GameServerHooks
+
 DEFAULT_CONFIG = {
     "mode": "hand",
 }
@@ -167,8 +169,12 @@ def _finalize_game(state: Dict) -> None:
     state["score_breakdown"] = breakdown
     state["pending_card"] = None
     state["pending_mine_id"] = None
-    state["game_over"] = True
-    state["phase"] = "game_over"
+    # Scoring is final, but the table still has to acknowledge it. Every player
+    # confirms the breakdown before Play Again becomes available.
+    state["final_ready"] = []
+    state["current_turn"] = None
+    state["game_over"] = False
+    state["phase"] = "final_review"
 
 
 def _finish_turn(state: Dict) -> bool:
@@ -226,6 +232,10 @@ def _mine_majority_owner(mine: Dict) -> Optional[str]:
 
 class GoldRushGame:
     game_id = "gold_rush"
+    SERVER_HOOKS = GameServerHooks(
+        notify_confirmed_end=True,
+        requires_confirmed_end_to_reopen=True,
+    )
     min_players = 2
     max_players = 6
 
@@ -266,6 +276,7 @@ class GoldRushGame:
             "max_gold_cards": MAX_GOLD_CARDS,
             "winner": [],
             "score_breakdown": None,
+            "final_ready": [],
             "game_over": False,
         }
 
@@ -275,10 +286,12 @@ class GoldRushGame:
             return []
         if state.get("game_over"):
             return ["play_again"]
+        phase = state.get("phase")
+        if phase == "final_review":
+            return [] if player_id in state.get("final_ready", []) else ["confirm_end"]
         if player_id != state.get("current_turn"):
             return []
 
-        phase = state.get("phase")
         mode = state.get("config", {}).get("mode")
         if phase == "turn":
             if mode == "hand":
@@ -305,6 +318,20 @@ class GoldRushGame:
                 return [], "game not over"
             _reset_game_state(state)
             events.append({"type": "gold_rush:play_again", "payload": {"player_id": player_id}})
+            return events, None
+
+        if action_type == "confirm_end":
+            if state.get("game_over") or state.get("phase") != "final_review":
+                return [], "final results are not awaiting confirmation"
+            ready = state.setdefault("final_ready", [])
+            if player_id in ready:
+                return [], "already confirmed"
+            ready.append(player_id)
+            events.append({"type": "gold_rush:confirm_end", "payload": {"player_id": player_id}})
+            if all(pid in ready for pid in state.get("turn_order", [])):
+                state["phase"] = "game_over"
+                state["game_over"] = True
+                events.append({"type": "gold_rush:game_over"})
             return events, None
 
         if state.get("game_over"):
@@ -447,6 +474,7 @@ class GoldRushGame:
                     "miners_count": len(mine.get("miners", [])),
                     "gold_count": len(mine.get("gold", [])),
                     "gold_total": _mine_gold_total(mine),
+                    "gold_values": [int(card.get("value", 0)) for card in mine.get("gold", [])],
                     "tokens_by_player": tokens_by_player,
                 }
             )
@@ -462,6 +490,8 @@ class GoldRushGame:
             "players": players_view,
             "mines": mines_view,
             "pending_card": state.get("pending_card"),
+            "pending_mine_id": state.get("pending_mine_id"),
+            "final_ready": list(state.get("final_ready", []) or []),
             "legal_actions": GoldRushGame.get_legal_actions(state, viewer_id),
             "game_over": state.get("game_over", False),
             "winner": state.get("winner"),
@@ -473,10 +503,13 @@ class GoldRushGame:
     def bot_move(state: Dict, bot_id: str) -> Optional[Dict]:
         if state.get("game_over"):
             return None
+        phase = state.get("phase")
+        if phase == "final_review":
+            legal = GoldRushGame.get_legal_actions(state, bot_id)
+            return {"type": "confirm_end"} if "confirm_end" in legal else None
         if bot_id != state.get("current_turn"):
             return None
 
-        phase = state.get("phase")
         mode = state.get("config", {}).get("mode")
         if phase == "turn":
             if mode == "hand":

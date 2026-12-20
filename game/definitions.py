@@ -3073,6 +3073,7 @@ GOLD_RUSH_ACTION_SCHEMA = {
             "required": ["type", "mine_id"],
             "additionalProperties": False,
         },
+        {"type": "object", "properties": {"type": {"const": "confirm_end"}}, "required": ["type"], "additionalProperties": False},
         {"type": "object", "properties": {"type": {"const": "play_again"}}, "required": ["type"], "additionalProperties": False},
     ],
 }
@@ -3230,6 +3231,7 @@ IMPRESSION_FLOWER_ACTION_SCHEMA = {
         },
         {"type": "object", "properties": {"type": {"const": "continue_game"}}, "required": ["type"], "additionalProperties": False},
         {"type": "object", "properties": {"type": {"const": "end_game"}}, "required": ["type"], "additionalProperties": False},
+        {"type": "object", "properties": {"type": {"const": "confirm_end"}}, "required": ["type"], "additionalProperties": False},
     ],
 }
 
@@ -3679,6 +3681,12 @@ PERFECT_MISMATCH_ACTION_SCHEMA = {
         },
         {
             "type": "object",
+            "properties": {"type": {"const": "confirm_end"}},
+            "required": ["type"],
+            "additionalProperties": False,
+        },
+        {
+            "type": "object",
             "properties": {"type": {"const": "play_again"}},
             "required": ["type"],
             "additionalProperties": False,
@@ -3732,6 +3740,7 @@ DUMB_QUESTIONS_ACTION_SCHEMA = {
         },
         {"type": "object", "properties": {"type": {"const": "finish_ranking"}}, "required": ["type"], "additionalProperties": False},
         {"type": "object", "properties": {"type": {"const": "continue_next_round"}}, "required": ["type"], "additionalProperties": False},
+        {"type": "object", "properties": {"type": {"const": "confirm_end"}}, "required": ["type"], "additionalProperties": False},
         {"type": "object", "properties": {"type": {"const": "play_again"}}, "required": ["type"], "additionalProperties": False},
     ],
 }
@@ -7277,4 +7286,13 @@ register_game(GameDefinition(
     min_players=MuffinTimeGame.min_players, max_players=MuffinTimeGame.max_players, turn_mode="turn",
     action_schema=MUFFIN_TIME_ACTION_SCHEMA, config_schema=MUFFIN_TIME_CONFIG_SCHEMA,
     module=MuffinTimeGame, serialize=MuffinTimeGame.serialize, deserialize=MuffinTimeGame.deserialize,
+))
+
+from game.avalon import AvalonGame, ACTION_SCHEMA as AVALON_ACTION_SCHEMA, CONFIG_SCHEMA as AVALON_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=AvalonGame.game_id, name="The Resistance: Avalon", name_zh="阿瓦隆",
+    min_players=AvalonGame.min_players, max_players=AvalonGame.max_players, turn_mode="simultaneous",
+    action_schema=AVALON_ACTION_SCHEMA, config_schema=AVALON_CONFIG_SCHEMA,
+    module=AvalonGame, serialize=AvalonGame.serialize, deserialize=AvalonGame.deserialize,
 ))

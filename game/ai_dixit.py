@@ -551,6 +551,11 @@ class AiDixitGame:
             "vote_card_id": state.get("votes", {}).get(viewer_id),
             "pool_cards": pool_cards,
             "votes_cast": len(state.get("votes", {})),
+            # Who has voted, never for what. The choices stay private until the
+            # round settles, but the table still needs to show who is still thinking.
+            "voted_ids": [
+                pid for pid in state.get("turn_order", []) if pid in state.get("votes", {})
+            ],
             "votes_by_card": {},
             "target_score": state.get("config", {}).get("target_score"),
             "deck_count": len(state.get("deck", [])),

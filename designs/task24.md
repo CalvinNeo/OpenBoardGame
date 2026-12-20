@@ -203,3 +203,108 @@
 - 前端样式合约与限定 Cyber Pictures 的 Help 合约共 13 项、修改 JS / 测试脚本语法、Cyber Pictures stub smoke、`git diff --check` 通过。整组前端合约早期运行通过，最后重跑时其他并行开发的 `cv_life` 在 `test_explain_keys_covered_in_markup` 中缺少 `discount` 的可解析解释而失败，未修改其代码或断言。UI-only 未运行游戏逻辑或全量 Python 测试。
 - 既有 `tests/game_assets.browser.cjs:50` 因首页脚本白名单漏掉已存在的 `shared_help.js`、`shared_effects.js` 失败，未修改该无关断言；本游戏浏览器回归已验证本游戏的真实按需加载和样式安装。
 - 未检查 / 保留例外：实体 iOS / Android / Windows 未实测，本地 `.cyber_pictures/` 为空，使用测试脚本内生成的横向图片验收，未写入图库或下载资源。原后端允许任意玩家点击 Next Round 推进，且终局没有全员确认后 Play Again 的流程，本次仅保留轮末展示与手动推进，不扩大到规则改造。因此本次相关布局与新增交互验收通过，不宣称 DEV_GUIDE 全部验收通过。
+
+## 8. 下一轮全员确认（2026-12-20）
+
+取代 §7 验收记录里「任意玩家点击 Next Round 即可推进」的说明。
+
+### 规则
+
+- Scoring 阶段改为**全员确认**：每位玩家都要按下一次 `Next Round`，全部确认后才进入下一轮并重新发牌（§4 阶段 5）。
+- 已确认的玩家记在状态 `next_round_ready`（按确认先后）。同一轮内重复确认返回 `already ready`，不能撤销。
+- **Bot 默认立即确认**：`bot_move` 在 Scoring 阶段返回 `{"type": "next_round", "delay_ms": 0}`，不加思考延迟；已确认的 bot 之后 `bot_move` 与 `get_legal_actions` 都返回空。bot 不会卡住真人，真人也不需要等 bot。
+- 第五轮结算后直接进入 `ended`，没有 `Next Round`，本次不改终局重开。
+- `next_round_ready` 随状态存档。旧存档没有这个字段时按空列表处理，第一位确认的玩家会补上字段。
+
+### 视图
+
+`get_public_view` 在 Scoring / Ended 阶段新增：
+
+| 字段 | 含义 |
+| --- | --- |
+| `next_round_ready` | 已确认的玩家 id 列表 |
+| `next_round_total` | 本局玩家总数 |
+| `you_ready` | 查看者是否已确认 |
+| `players[].ready` | 每位玩家是否已确认 |
+| `allow_next_round` | 处于 Scoring、非末轮、查看者是玩家且尚未确认时才为 true，旁观者与已确认者为 false |
+
+### 前端
+
+- `Next Round` 旁新增状态行：未确认时显示 `x / y ready`，已确认后按钮变为禁用的 `Ready ✓`，状态行显示 `Waiting for others · x / y ready`。
+- Players 列表在 Scoring 阶段给每位玩家标出 `Ready ✓` 或 `Waiting…`。
+- 确认请求加本地防连点锁：点击后按钮立即禁用，收到新状态或 3 秒后解锁，避免重复发送。
+- Help「回合流程」章节和 Explain 的 `next_round`、`next_round_status`、`players` 文案同步说明全员确认与 bot 自动确认。
+
+### 文件与验收
+
+- 修改：`game/cyber_pictures.py`、`static/games/cyber_pictures.{html,js,css}`、`static/game_assets.js`（本游戏脚本 / 模板 / 样式版本）、`static/index.html`（清单版本 v637 → v638）、`tests/cyber_pictures.browser.cjs`、本文件。新增 `tests/test_cyber_pictures.py`。
+- 逻辑：`python3 -m unittest tests.test_cyber_pictures` 10 项通过，覆盖单人确认不推进、重复确认被拒、全员确认才推进、视图按查看者区分、bot 立即确认（`delay_ms: 0`）、bot 不卡真人、存档往返、旧存档无 `next_round_ready`、非 Scoring 阶段拒绝、末轮直接结束、bot 打完五轮，以及真实房间（DummySio）里经 app 的 bot 调度器确认后仍等真人点。
+- 前端：`node --check static/games/cyber_pictures.js`、`node scripts/smoke_load.cjs cyber_pictures` 通过；`tests/cyber_pictures.browser.cjs` 在 320 / 390 / 1024 / 1440px 通过，新增断言覆盖确认进度、玩家标记、确认后禁用与防连点；目视复核 320px 与 1440px 结算截图，按钮与状态行、玩家标记无重叠或溢出。
+- 合约：`python3 -m unittest tests.test_help_contract tests.test_frontend_style_assets` 通过（16 项，8 项跳过）；`python3 -m unittest tests.test_server_hooks` 28 项通过；`git diff --check` 通过。
+- 未检查 / 保留例外：没有跑真实双浏览器 Socket.IO 整局，只验证到 app 层 DummySio 集成。`tests.test_game_tags` 报 `azul_sintra`、`marrakech` 缺标签，与本次改动无关，未修。`tests/game_assets.browser.cjs` 的既有脚本白名单问题未重跑。实体手机 / Safari / Windows 未实测。`game/updated_at.json` 未重新生成，本次只改规则，不涉及注册。
+
+## 9. Download Memories 导出缩略图（2026-12-20）
+
+- 现象：线上点击 📜 报 `Download timed out. Please try again.`。导出把每局 16 张目标照片的原图以 base64 内嵌，5 局共 80 张约 11.6 MB（gzip 8.7 MB），而前端给整个下载只有 15 秒预算。
+- `game/cyber_pictures.py`：回忆导出改为内嵌缩略图（最长边 360 px、JPEG 质量 72，按 EXIF 方向摆正，透明图铺白底）；缩略图不比原图小时保留原图；同一次导出内相同文件只编码一次，并保留 256 项进程内缓存（路径 + mtime + 大小作为键）；无 Pillow 时回退原图，文件名非法或缺失时显示 `No image` 占位。
+- `app.py`：`/api/room/memories` 先做状态快照，再在 `run_in_threadpool` 中构建，不阻塞事件循环，也不会读到进行中对局正在修改的状态。
+- `static/room.js`：响应头仍用 15 秒，正文改用 180 秒空闲预算并按数据块续期，同时流式显示已下载体积。
+- 实测（线上 106 张素材、5 局 80 张）：11.63 MB → 1.56 MB，gzip 8.74 MB → 1.15 MB；首次构建 1.8 秒，缓存后 0.01 秒。
+- 房间级通用说明见 [25.1.md](25.1.md) 的 “Export size and download timeout”。
+- 测试：`python3 -m unittest tests.test_cyber_pictures_memories`（9 项）、`node tests/room_download.node.cjs`（3 项）。
+
+## 10. 鞋带线长度限制（2026-12-20）
+
+### 规则
+
+- 鞋带线(Shoelaces)的两条路径**共用一段固定长度**，总长上限 `720` 画布单位，也就是 360 px 画布边长的 2 倍；原来「最多 2 条路径」的规则不变。
+- 长度按折线累加，即相邻采样点之间的欧氏距离之和。绘制时如果下一段会超出剩余长度，就把这一段按比例截断到恰好用完，然后本次笔画结束，长度条显示 `No shoelace left`。
+- 剩余长度为 0 时不能再起笔。Undo Path 撤销最后一条并归还它用掉的长度，Clear 清空并归还全部长度。
+- 长度按画布尺寸归一化到 360 单位，放大画布坐标不会换来更长的线。
+
+### 服务端
+
+- `game/cyber_pictures.py` 新增 `SHOELACE_MAX_LENGTH = 720`（与前端 `CYBER_SHOELACE_MAX_LENGTH` 一致，有测试锁定）、`SHOELACE_REFERENCE_SIZE = 360`、`SHOELACE_LENGTH_EPSILON = 0.5`。
+- `apply_action` 在 `submit_crafting` 且工具是 `shoelaces` 时调用 `_validate_shoelace_submission`：结构非法返回 `invalid shoelace paths`，总长超限返回 `shoelace too long`，该作品不会入库。
+- `_bot_submission("shoelaces")` 用 `_trim_shoelace_paths` 把随机生成的路径裁到预算内，避免 bot 被拒后卡住整轮。
+- 只校验新提交，旧存档里已有的作品不受影响。
+
+### 前端
+
+- 画布下方新增剩余长度条 `#cyberShoelaceMeter`，实时显示 `Shoelace left: N%`，用完时变红并显示 `No shoelace left`。
+- Explain 新增 `shoelace_meter`，更新 `shoelace_canvas`、`shoelace_undo`、`shoelace_hint`；Help「线条类工具」同步说明长度上限和撤销归还长度。
+
+### 文件与验收
+
+- 修改：`game/cyber_pictures.py`、`static/games/cyber_pictures.{js,html,css}`、`static/game_assets.js`（脚本 / 模板 / 样式版本）、`static/index.html`（清单版本）、`tests/test_cyber_pictures.py`、`tests/cyber_pictures.browser.cjs`、本文件。
+- 逻辑：`python3 -m unittest tests.test_cyber_pictures` 18 项通过，新增 8 项覆盖预算内通过、超预算拒绝、两条路径共用预算、按画布归一化、结构非法拒绝、裁剪函数、bot 作品不超预算、前后端常量一致。
+- 前端：`node --check`、`node scripts/smoke_load.cjs cyber_pictures`、`tests/cyber_pictures.browser.cjs`（320 / 390 / 1024 / 1440px）通过，新增断言覆盖画满即停、用完后不能起笔、Undo 归还长度、长度条文字不溢出、长度条 Explain；目视复核四档宽度的长度条满 / 空截图，位置在 `tmp/cyber-pictures-ui-qa/shoelace-*.png`。
+- 合约：`python3 -m unittest tests.test_help_contract tests.test_frontend_style_assets`（16 项，8 项跳过）、`tests.test_cyber_pictures_memories`（9 项）、`tests.test_server_hooks`（28 项）通过，`git diff --check` 通过。
+- 未检查 / 保留例外：实体手机和 Safari 未实测；预算按画布边长 2 倍设定，需要更紧或更松时只改前后端同名常量即可。
+
+## 11. 提交后锁定创作区（2026-12-20）
+
+### 问题
+
+- 提交作品后前端只禁用了 Submit Creation 按钮，各工具的绘制和编辑处理函数没有拦截，玩家仍能继续修改自己的作品。
+
+### 规则
+
+- 按下 Submit Creation 后创作区立即锁定，不等服务端广播：所有会改动作品的入口（画布绘制、拖动、旋转、撤销、清空、调色板、滑块、推进器发射与撤销）一律拦截。
+- 锁定期间创作区内所有按钮和输入控件置灰，画布和舞台显示禁用光标，并出现提示条 `Submitting… Editing is locked.`，服务端确认后变成 `Submitted. Editing is locked.`。
+- 锁定不影响照片放大预览，也不影响 Explain：锁定的画布和禁用的按钮仍然可以点出解释。
+- 新一轮开始后自动解锁。提交请求 5 秒内没有等到服务端确认时也会自动解锁，避免玩家被卡住。
+- 服务端规则不变：同一玩家第二次 `submit_crafting` 仍返回 `already submitted`，已存作品不会被覆盖。
+
+### 实现
+
+- `static/games/cyber_pictures.js` 新增 `isCyberCraftingLocked()`、`applyCyberCraftingLock()`、`beginCyberSubmitPending()`、`resetCyberSubmitPending()`，在 24 个会改动作品的函数和事件处理开头加锁，并在每次渲染后重新计算锁定状态。
+- `static/games/cyber_pictures.html`、`static/games/cyber_pictures.css` 新增提示条 `#cyberCraftLocked` 和锁定样式。Explain 新增 `craft_locked`，更新 `submit_craft`，Help「回合流程」补充锁定说明。
+- `static/game_assets.js`、`static/index.html` 升版本：脚本 `app_v9`、模板 `v5`、样式 `v6`、清单加载器 `v643`。
+
+### 文件与验收
+
+- `tests/test_cyber_pictures.py` 新增 `test_second_submission_cannot_replace_the_first`（该模块共 19 项）。
+- `tests/cyber_pictures.browser.cjs` 新增断言：提交后所有创作控件禁用、七种工具的状态在直接调用修改函数后不变、真实拖动不再产生路径、锁定的画布仍可 Explain、新一轮解锁、提交请求发出后立即锁定且只发一次 `submit_crafting`。
+- 结果：`python3 -m unittest tests.test_cyber_pictures tests.test_cyber_pictures_memories` 28 项通过，`tests.test_help_contract` + `tests.test_frontend_style_assets` 16 项通过（8 项跳过），浏览器回归在 320 / 390 / 1024 / 1440px 通过且页内无报错，`git diff --check` 通过。锁定状态截图在 `tmp/cyber-pictures-ui-qa/locked-*.png`。
+- 未检查 / 保留例外：实体手机和 Safari 未实测。提交后刷新或重连时，创作区不会用 `your_submission` 还原已提交的画面，只会显示空白的锁定工具，这是已有行为，本次没有改。

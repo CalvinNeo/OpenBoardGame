@@ -132,6 +132,7 @@ class AiDixitTests(unittest.TestCase):
             with self.subTest(viewer=viewer_id):
                 view = AiDixitGame.get_public_view(state, viewer_id)
                 self.assertEqual(view["votes_cast"], 0)
+                self.assertEqual(view["voted_ids"], [])
                 self.assertEqual(view["votes_by_card"], {})
                 self.assertFalse(view["voted"])
                 self.assertIsNone(view["vote_card_id"])
@@ -155,6 +156,7 @@ class AiDixitTests(unittest.TestCase):
                         [card["card_id"] for card in view["pool_cards"]], state["pool_cards"]
                     )
                     self.assertIsNone(view["last_result"])
+                    self.assertEqual(view["voted_ids"], ["p2"])
                     for private_field in ("votes", "vote_counts", "story_card", "submissions", "card_owners"):
                         self.assertNotIn(private_field, view)
             self.assertEqual(state["votes"], {"p2": card_id})

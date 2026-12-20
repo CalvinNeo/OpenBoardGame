@@ -465,6 +465,10 @@ function renderGameState(data) {
     if (typeof renderWerewolfGameState === "function") renderWerewolfGameState(data);
     return;
   }
+  if (gameType === "avalon") {
+    if (typeof renderAvalonGameState === "function") renderAvalonGameState(data);
+    return;
+  }
   if (gameType === "mall_of_horror") {
     if (typeof renderMallOfHorrorGameState === "function") renderMallOfHorrorGameState(data);
     return;

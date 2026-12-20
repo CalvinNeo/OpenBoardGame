@@ -1,325 +1,165 @@
-/* Loaded into the matching style.css groups by loadGameStyleFragments. */
+/* Loaded into the matching style.css group by loadGameStyleFragments. */
 @media all, obg-game-impression_flower-1 {
 
-.impression-toolbar,
-.impression-tools {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+/* Header: Hint / Help / Explain stay on one line; the game title gives way first. */
+#impressionFlowerHeaderActions { flex-wrap: nowrap; flex-shrink: 0; gap: 6px; }
+.game-panel[data-game-theme="impression_flower"] .game-panel-title { flex: 1 1 auto; min-width: 0; }
+.game-panel[data-game-theme="impression_flower"] .game-panel-title h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-panel[data-game-theme="impression_flower"] #gameReconnectBtn { flex-shrink: 0; white-space: nowrap; }
+#impressionFlowerHintBtn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 36px; min-height: 36px; padding: 0 10px; }
 
-.impression-toolbar {
-  justify-content: space-between;
-  flex-wrap: nowrap;
-  margin-bottom: 10px;
-}
+.impression-lobby { text-align: center; padding: 24px 12px; color: #475569; }
+.impression-lobby-art { font-size: 40px; line-height: 1; margin-bottom: 6px; }
+.impression-lobby h3 { margin: 0 0 6px; color: #0f172a; }
+.impression-lobby p { margin: 4px 0; }
+.impression-muted { color: #64748b; font-size: 13px; }
 
-.impression-toolbar h3 {
-  margin: 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+.impression-table { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.impression-status { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: #475569; }
+.impression-chip { display: inline-flex; align-items: baseline; gap: 4px; max-width: 100%; min-width: 0; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0; }
+.impression-chip b { color: #0f172a; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.impression-chip-label { font-size: 11px; color: #64748b; }
 
-.impression-tools {
-  flex: 0 0 auto;
-}
+.impression-prompt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 10px; border-radius: 8px; background: #fef3c7; border: 1px solid #fde68a; color: #78350f; }
+.impression-prompt-label { font-size: 12px; }
+.impression-prompt strong { font-size: 18px; color: #451a03; overflow-wrap: anywhere; }
+.impression-stamps { margin-left: auto; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.impression-stamps b { font-size: 16px; }
+.impression-wait-note { margin: 0; padding: 8px 10px; border-radius: 8px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155; font-size: 13px; }
 
-.impression-tools button {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
+.impression-draw { display: grid; gap: 8px; min-width: 0; }
+.impression-canvas-wrap { position: relative; width: min(100%, 520px); margin: 0 auto; aspect-ratio: 1 / 1; touch-action: none; }
+#impressionCanvas { display: block; width: 100%; height: 100%; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; cursor: crosshair; touch-action: none; }
+#impressionCanvas.is-readonly { cursor: default; }
+.impression-mask { position: absolute; z-index: 2; border: 2px dashed #f59e0b; background: rgba(245, 158, 11, 0.12); border-radius: 4px; transform-origin: center; cursor: move; touch-action: none; }
+.impression-rotate { position: absolute; z-index: 3; display: flex; gap: 4px; pointer-events: none; }
+.impression-rotate.hidden { display: none; }
+.impression-rotate-btn { pointer-events: auto; width: 32px; height: 32px; min-width: 32px; padding: 0; border-radius: 999px; border: 1px solid #94a3b8; background: rgba(255, 255, 255, 0.96); color: #0f172a; font-size: 13px; line-height: 1; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2); cursor: pointer; touch-action: manipulation; }
+.impression-rotate-btn:disabled { opacity: 0.5; cursor: default; }
+.impression-press-meter { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 2; height: 6px; border-radius: 999px; background: rgba(15, 23, 42, 0.18); overflow: hidden; pointer-events: none; }
+.impression-press-meter span { display: block; height: 100%; width: 0; background: #0f172a; }
 
-.impression-canvas-wrapper {
-  position: relative;
-  display: inline-block;
-  overflow: hidden;
-}
+.impression-tools { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.impression-palette { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.impression-shapes { display: flex; gap: 6px; }
+.impression-shape-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; padding: 0; border: 2px solid #cbd5e1; border-radius: 8px; background: #fff; cursor: pointer; }
+.impression-shape-btn.active { border-color: #0f172a; box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.16); }
+.impression-shape-btn:disabled { opacity: 0.5; cursor: default; }
+.impression-glyph { display: block; width: 22px; height: 22px; background: var(--impression-shape-color, #111827); }
+.impression-shape-btn[data-shape="circle"] .impression-glyph { border-radius: 50%; }
+.impression-shape-btn[data-shape="triangle"] .impression-glyph { clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
+.impression-shape-btn[data-shape="bar"] .impression-glyph { height: 8px; border-radius: 2px; }
+.impression-shape-caption { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; }
+.impression-swatch { flex: 0 0 12px; width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(15, 23, 42, 0.2); }
+@media (max-width: 420px) { .impression-shape-note { display: none; } }
 
-#impressionCanvas {
-  border: 1px solid #ccc;
-  background: #fff;
-  border-radius: 4px;
-  cursor: crosshair;
-  max-width: 100%;
-  height: auto;
-  touch-action: none;
-}
+.impression-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.impression-actions button { min-height: 36px; }
+.impression-primary { background: #1f6feb; border-color: #1f6feb; color: #fff; font-weight: 600; }
+.impression-primary:disabled { background: #cbd5e1; border-color: #cbd5e1; color: #64748b; }
+.impression-danger { background: #dc2626; border-color: #dc2626; color: #fff; font-weight: 600; }
+#impressionMaskBtn.tool-active { background: #f59e0b; border-color: #d97706; color: #fff; }
 
-.impression-mask {
-  position: absolute;
-  border: 2px dashed #f59e0b;
-  background: rgba(245, 158, 11, 0.08);
-  border-radius: 4px;
-  transform-origin: center;
-  cursor: move;
-}
+.impression-mask-controls { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12px; color: #475569; }
+.impression-mask-controls label { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.impression-mask-controls input[type="range"] { flex: 1 1 120px; min-width: 100px; max-width: 200px; margin: 0; }
 
-.impression-rotate-controls {
-  position: absolute;
-  display: flex;
-  gap: 6px;
-  padding: 2px;
-  z-index: 2;
-  pointer-events: none;
-}
+.impression-guess { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.impression-bank { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: rgba(248, 250, 252, 0.98); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
+.impression-bank-label { font-size: 12px; font-weight: 600; color: #475569; }
+.impression-word-bank { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 32px; }
+.impression-word { min-height: 32px; padding: 5px 12px; border-radius: 999px; background: #e0f2fe; border: 1px solid #7dd3fc; color: #0c4a6e; font-size: 14px; line-height: 1.2; cursor: pointer; touch-action: manipulation; user-select: none; overflow-wrap: anywhere; }
+.impression-word.selected { background: #0284c7; border-color: #0369a1; color: #fff; font-weight: 600; }
+.impression-word.assigned { background: #e5e7eb; border-color: #d1d5db; color: #6b7280; text-decoration: line-through; }
+.impression-guess-status { font-size: 13px; color: #475569; }
+.impression-drawings { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.impression-drawing { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+.impression-drawing-head { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; color: #334155; }
+.impression-drawing-author { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.impression-drawing-tag { margin-left: auto; padding: 1px 6px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 11px; white-space: nowrap; }
+.impression-drawing img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 6px; background: #fff; }
+.impression-dropzone { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 40px; padding: 6px 8px; border: 2px dashed #cbd5e1; border-radius: 8px; background: #f8fafc; color: #64748b; font-size: 13px; cursor: pointer; touch-action: manipulation; overflow-wrap: anywhere; }
+.impression-dropzone.active, .impression-dropzone.is-target { border-color: #0284c7; background: #e0f2fe; color: #0369a1; }
+.impression-dropzone.filled { border-style: solid; border-color: #7dd3fc; background: #e0f2fe; color: #0c4a6e; font-weight: 600; }
+.impression-dropzone:disabled { cursor: default; opacity: 0.75; }
+.impression-guess-actions { justify-content: flex-end; }
 
-.impression-rotate-controls.hidden {
-  display: none;
-}
+.impression-round-end, .impression-final { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.impression-summary-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.impression-summary-head h3 { margin: 0; font-size: 16px; }
+.impression-round-result { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: #334155; }
+.impression-delta { padding: 1px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 12px; font-weight: 600; }
+.impression-delta.is-you { background: #bfdbfe; color: #1e3a8a; }
+.impression-review-card.correct { border-color: #22c55e; }
+.impression-review-card.incorrect { border-color: #f87171; }
+.impression-review-card.is-mine { box-shadow: 0 0 0 2px rgba(31, 111, 235, 0.25); }
+.impression-review-words { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #374151; }
+.impression-review-words strong { color: #111827; overflow-wrap: anywhere; }
+.impression-review-badge { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.impression-review-badge.ok { background: #dcfce7; color: #166534; }
+.impression-review-badge.miss { background: #fee2e2; color: #991b1b; }
+.impression-review-votes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
+.impression-review-vote-btn { min-height: 30px; padding: 2px 8px; font-size: 13px; }
+.impression-review-vote-btn.active { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+.impression-review-vote-count { font-size: 12px; color: #4b5563; }
+.impression-next { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid #e2e8f0; }
+.impression-ready-status { font-size: 13px; color: #475569; }
+.impression-inline-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; }
+.impression-breakdown { display: flex; flex-direction: column; gap: 6px; }
+.impression-score-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+.impression-score-row.is-mine { border-color: #93c5fd; background: #eff6ff; }
+.impression-score-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.impression-score-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.impression-score-total { font-size: 18px; font-weight: 700; color: #0f172a; }
+.impression-score-sources { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; color: #475569; }
+.impression-details { padding: 6px 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; }
+.impression-details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #334155; }
+.impression-rounds { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; font-size: 13px; color: #334155; }
+.impression-round-row { display: flex; flex-wrap: wrap; gap: 2px 8px; padding: 4px 0; border-top: 1px solid #e2e8f0; }
 
-.impression-rotate-controls .impression-rotate-btn {
-  pointer-events: auto;
-}
+.impression-players { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px solid #e2e8f0; }
+.impression-player { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 3px 8px; border-radius: 999px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 12px; color: #334155; }
+.impression-player.is-you { border-color: #93c5fd; background: #eff6ff; }
+.impression-player-name { max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.impression-player-score { font-weight: 700; color: #0f172a; }
+.impression-player-tag { font-size: 11px; color: #64748b; }
+.impression-marker { display: inline-block; flex: 0 0 12px; width: 12px; height: 12px; background: var(--impression-player-color, #64748b); }
+.impression-marker[data-shape="circle"] { border-radius: 50%; }
+.impression-marker[data-shape="square"] { border-radius: 2px; }
+.impression-marker[data-shape="diamond"] { border-radius: 2px; transform: rotate(45deg) scale(0.8); }
+.impression-marker[data-shape="triangle"] { clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
+.impression-tooltip { position: fixed; z-index: 60; max-width: min(280px, calc(100vw - 16px)); padding: 6px 10px; border-radius: 8px; background: #0f172a; color: #f8fafc; font-size: 12px; line-height: 1.4; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25); pointer-events: none; }
 
-.impression-rotate-controls.dragging {
-  opacity: 0.7;
-  pointer-events: none;
-}
+/* Help table and Hint list live in the shared dark dialog. */
+.obg-help-dialog[data-obg-help-game="impression_flower"] table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 13px; }
+.obg-help-dialog[data-obg-help-game="impression_flower"] th,
+.obg-help-dialog[data-obg-help-game="impression_flower"] td { padding: 4px 8px; border: 1px solid #2a3446; text-align: left; vertical-align: top; }
+.obg-help-dialog[data-obg-help-game="impression_flower"] th { background: #182131; color: #cfd9ea; font-weight: 600; }
+.obg-hint-dialog.impression-hint-dialog .impression-hint-summary { margin: 0 0 8px; font-weight: 600; color: #e8edf6; }
+.obg-hint-dialog.impression-hint-dialog .impression-hint-list { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
+.obg-hint-dialog.impression-hint-dialog .impression-hint-list li { margin: 0; padding: 6px 8px; border: 1px solid #2a3446; border-radius: 8px; background: #182131; }
+.obg-hint-dialog.impression-hint-dialog .impression-hint-list h4 { margin: 0 0 2px; font-size: 13px; color: #8fb6ef; }
+.obg-hint-dialog.impression-hint-dialog .impression-hint-list p { margin: 0; font-size: 13px; color: #cbd5e1; }
+.obg-hint-dialog.impression-hint-dialog .impression-hint-caveat { margin: 8px 0 0; font-size: 12px; color: #94a3b8; }
 
-.impression-rotate-controls.dragging .impression-rotate-btn {
-  pointer-events: none;
-}
-
-.impression-controls {
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.impression-shapes,
-.impression-colors {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.impression-shape-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  border: 1px solid #cbd5e1;
-  border-radius: 4px;
-  background: #fff;
-  cursor: pointer;
-  font-size: 12px;
-}
-
-.impression-shape-swatch {
-  width: 12px;
-  height: 12px;
-  border-radius: 2px;
-  border: 1px solid rgba(15, 23, 42, 0.2);
-}
-
-.impression-shape-btn[data-shape="circle"] .impression-shape-swatch {
-  border-radius: 999px;
-}
-
-.impression-shape-btn[data-shape="triangle"] .impression-shape-swatch {
-  border-radius: 0;
-  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
-}
-
-.impression-shape-btn[data-shape="bar"] .impression-shape-swatch {
-  height: 6px;
-  border-radius: 3px;
-}
-
-.impression-rotate-btn {
-  padding: 2px 6px;
-  font-size: 12px;
-  line-height: 1;
-  min-width: 28px;
-}
-
-.impression-shape-btn.active {
-  background: #1f6feb;
-  border-color: #1f6feb;
-  color: #fff;
-}
-
-.impression-color-btn {
-  width: 32px;
-  height: 32px;
-  border: 2px solid #cbd5e1;
-  border-radius: 999px;
-  padding: 0;
-  cursor: pointer;
-}
-
-.impression-color-btn.active {
-  border-color: #111827;
-  box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.15);
-}
-
-.impression-word-bank {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  border: 1px solid #eee;
-  background: #fafafa;
-  padding: 8px;
-  border-radius: 4px;
-  min-height: 44px;
-}
-
-.impression-word {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #e0f2fe;
-  border: 1px solid #bae6fd;
-  cursor: grab;
-  touch-action: manipulation;
-  user-select: none;
-}
-
-.impression-word.selected {
-  background: #bfdbfe;
-  border-color: #60a5fa;
-  color: #1e3a8a;
-}
-
-.impression-word.assigned {
-  opacity: 0.5;
-  cursor: not-allowed;
-  background: #e5e7eb;
-  border-color: #e5e7eb;
-}
-
-.impression-drawings {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
+@media (min-width: 900px) {
+  .impression-draw { grid-template-columns: minmax(0, 600px) 240px; justify-content: center; gap: 16px; align-items: start; }
+  .impression-canvas-wrap { grid-column: 1; grid-row: 1 / span 3; width: min(100%, 600px); }
+  .impression-tools, .impression-mask-controls { grid-column: 2; }
 }
 
 @media (max-width: 600px) {
-  .impression-drawings {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .impression-toolbar {
-    gap: 6px;
-    margin-bottom: 8px;
-  }
-
-  .impression-tools button {
-    padding: 4px 8px;
-    font-size: 12px;
-  }
-}
-
-.impression-drawing {
-  border: 1px solid #e5e7eb;
-  background: #fff;
-  border-radius: 6px;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.impression-drawing-media {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.impression-drawing img {
-  max-width: 100%;
-  width: 100%;
-  display: block;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  background: #fff;
-}
-
-.impression-dropzone {
-  border: 1px dashed #cbd5e1;
-  border-radius: 6px;
-  padding: 6px;
-  min-height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  color: #6b7280;
-  background: #f8fafc;
-}
-
-.impression-dropzone.active {
-  border-color: #1f6feb;
-  color: #1f6feb;
-  background: #eff6ff;
-}
-
-
-.impression-assigned-word {
-  font-weight: 600;
-  color: #1f2937;
-  cursor: pointer;
-}
-
-#impressionReview {
-  margin-top: 12px;
-}
-
-#impressionReview h3 {
-  margin-top: 0;
-}
-
-.impression-review-card.correct {
-  border-color: #22c55e;
-  background: #f0fdf4;
-}
-
-.impression-review-card.incorrect {
-  border-color: #ef4444;
-  background: #fef2f2;
-}
-
-.impression-review-words {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 12px;
-  color: #374151;
-}
-
-.impression-review-words strong {
-  color: #111827;
-}
-
-.impression-review-votes {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-top: 4px;
-}
-
-.impression-review-vote-btn {
-  padding: 2px 6px;
-  font-size: 12px;
-}
-
-.impression-review-vote-btn.active {
-  background: #1f6feb;
-  border-color: #1f6feb;
-  color: #fff;
-}
-
-.impression-review-vote-count {
-  font-size: 12px;
-  color: #4b5563;
-}
-
-#impressionPlayers {
-  border: 1px solid #eee;
-  padding: 8px;
-  border-radius: 4px;
-  background: #fafafa;
+  .impression-drawings { grid-template-columns: minmax(0, 1fr); }
+  .impression-status { gap: 4px; font-size: 12px; }
+  .impression-chip { padding: 1px 6px; }
+  .impression-prompt { padding: 4px 8px; }
+  .impression-prompt strong { font-size: 16px; }
+  .impression-review img { max-height: 220px; }
+  .impression-canvas-wrap { width: 100%; }
+  .impression-shape-btn { width: 40px; height: 40px; min-width: 40px; }
+  .impression-actions button { min-height: 38px; }
+  #impressionFlowerHeaderActions { gap: 4px; }
+  #impressionFlowerHintBtn { width: 28px; min-width: 28px; height: 28px; min-height: 28px; padding: 0; justify-content: center; }
+  #impressionFlowerHintBtn .impression-hint-text { display: none; }
 }
 }

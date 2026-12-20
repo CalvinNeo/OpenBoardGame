@@ -50,6 +50,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "cockroach_poker": ("filler", "bluffing"),
     "machi_koro": ("filler", "euro", "push_your_luck"),
     "werewolf": ("bluffing",),
+    "avalon": ("bluffing",),
     "dice_throne": ("ameritrash", "push_your_luck"),
     "colt_express": ("ameritrash", "bluffing"),
     "dnd_starter_set": ("ameritrash", "cooperative", "creative"),

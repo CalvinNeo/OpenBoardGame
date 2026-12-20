@@ -424,17 +424,24 @@ async function main() {
     await pressButton("#topTenResults [data-tt-play-again]", phone);
     await waitFor("window.topTenDebug.snapshot().gameOver === false && window.topTenDebug.snapshot().round === 1", 25000, "new game");
     check("Play Again deals a fresh game", (await snapshot()).remainingCards === 3);
-    // A seeded deck makes the captain-sits-out path deterministic.
-    await evaluate("void socket.emit('room:create', { name: 'Tester', game_type: 'top_ten', config: { rounds: 3, language: 'zh', seed: 2 } })");
-    await waitFor("currentRoomState && currentRoomState.game_type === 'top_ten' && currentRoomState.status === 'lobby'", 15000, "seeded room");
-    for (let index = 1; index <= 3; index += 1) {
-      await evaluate("void socket.emit('room:add_bot', { name: 'Bot " + index + "' })");
-      await waitFor("currentRoomState.players.length === " + (index + 1), 10000, "seeded bot " + index);
+    // A seeded deck makes the captain-sits-out path deterministic. Walk seeds until the
+    // first dealt card offers a captain-sits-out question, so editing the deck cannot break this.
+    let staleRoomId = await evaluate("currentRoomState ? currentRoomState.room_id : ''");
+    let seededSitsOut = false;
+    for (let seed = 1; seed <= 40 && !seededSitsOut; seed += 1) {
+      await evaluate("void socket.emit('room:create', { name: 'Tester', game_type: 'top_ten', config: { rounds: 3, language: 'zh', seed: " + seed + " } })");
+      await waitFor("currentRoomState && currentRoomState.game_type === 'top_ten' && currentRoomState.status === 'lobby' && currentRoomState.room_id !== " + JSON.stringify(staleRoomId), 15000, "seeded room " + seed);
+      staleRoomId = await evaluate("currentRoomState.room_id");
+      for (let index = 1; index <= 3; index += 1) {
+        await evaluate("void socket.emit('room:add_bot', { name: 'Bot " + index + "' })");
+        await waitFor("currentRoomState.players.length === " + (index + 1), 10000, "seeded bot " + index);
+      }
+      await evaluate("void socket.emit('room:ready', { ready: true })");
+      await sleep(200);
+      await evaluate("void socket.emit('room:start', { room_id: currentRoomState.room_id, config: { rounds: 3, language: 'zh', seed: " + seed + " } })");
+      await waitFor("currentRoomState.status !== 'lobby' && window.topTenDebug && window.topTenDebug.snapshot().stage === 'topic_pick' && window.topTenDebug.snapshot().remainingCards === 3", 30000, "seeded game " + seed);
+      seededSitsOut = await evaluate("/captain sits out/.test(document.getElementById('topTenTopic').textContent)");
     }
-    await evaluate("void socket.emit('room:ready', { ready: true })");
-    await sleep(200);
-    await evaluate("void socket.emit('room:start', { room_id: currentRoomState.room_id, config: { rounds: 3, language: 'zh', seed: 2 } })");
-    await waitFor("window.topTenDebug && window.topTenDebug.snapshot().stage === 'topic_pick' && window.topTenDebug.snapshot().remainingCards === 3", 30000, "seeded game");
     check("a captain-sits-out question is marked on the topic card",
       await evaluate("/captain sits out/.test(document.getElementById('topTenTopic').textContent)"));
     const pickedSitsOut = await pickQuestion(phone, true);

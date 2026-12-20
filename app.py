@@ -22,6 +22,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 from jsonschema import Draft7Validator, ValidationError
 
 from game import GameDefinition, get_game, list_games
@@ -167,8 +168,15 @@ async def download_room_memories(room_id: str):
         builder = getattr(game_def.module, "build_memories_html", None)
     if not callable(builder):
         raise HTTPException(status_code=400, detail="not supported")
-    html = builder(room.game_state, room.room_id)
-    filename = _format_memories_filename(game_def.game_id, room.room_id, room.game_state.get("game_start_time"))
+    # Snapshot before leaving the event loop so a live game cannot mutate the state
+    # while the builder reads it, then build off the loop: some exports read and
+    # re-encode dozens of photos, which would otherwise freeze every other room.
+    try:
+        snapshot = copy.deepcopy(room.game_state)
+    except Exception:
+        snapshot = room.game_state
+    html = await run_in_threadpool(builder, snapshot, room.room_id)
+    filename = _format_memories_filename(game_def.game_id, room.room_id, snapshot.get("game_start_time"))
     headers = {"Content-Disposition": f"attachment; filename={filename}"}
     return Response(content=html, media_type="text/html; charset=utf-8", headers=headers)
 

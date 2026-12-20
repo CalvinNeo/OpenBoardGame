@@ -71,6 +71,14 @@ async function auditLayout(page, width, label) {
       poolTop: rect('#aidixitPoolBlock') ? rect('#aidixitPoolBlock').y : 0,
       handBlockTop: rect('#aidixitHandBlock') ? rect('#aidixitHandBlock').y : 0,
       handHidden: !document.getElementById('aidixitHand').getClientRects().length,
+      poolNote: (document.getElementById('aidixitPoolNote')?.textContent || '').trim(),
+      voteTags: Array.from(document.querySelectorAll('#aidixitPlayers .aidixit-seat-vote'))
+        .map(node => ({ done: node.classList.contains('is-done'), text: node.textContent.trim() })),
+      myName: (() => {
+        const me = lastGameStatePayload?.view?.you;
+        const player = (lastGameStatePayload?.view?.players || []).find(item => item.player_id === me);
+        return player ? player.name : '';
+      })(),
       stage: rect('#aidixitStage'),
       rootBottom: Math.round(document.getElementById('aidixitRoot').getBoundingClientRect().bottom),
       viewport: window.innerHeight,
@@ -245,6 +253,7 @@ async function auditLayout(page, width, label) {
           pool_cards: pool,
           your_submission: pool[0].card_id,
           votes_cast: 1,
+          voted_ids: [players[2].player_id],
           votes_by_card: {},
           voted: false,
           game_over: false,
@@ -292,7 +301,13 @@ async function auditLayout(page, width, label) {
       unvoted: phases.vote,
       voted: {
         ...phases.vote,
-        view: { ...phases.vote.view, voted: true, vote_card_id: phases.vote.view.pool_cards[1].card_id },
+        view: {
+          ...phases.vote.view,
+          voted: true,
+          vote_card_id: phases.vote.view.pool_cards[1].card_id,
+          votes_cast: 2,
+          voted_ids: [phases.vote.view.you, ...phases.vote.view.voted_ids],
+        },
       },
       storyteller: {
         ...phases.vote,
@@ -300,7 +315,11 @@ async function auditLayout(page, width, label) {
       },
       legacy: {
         ...phases.vote,
-        view: { ...phases.vote.view, votes_by_card: phases.result.view.last_result.votes_by_card },
+        view: {
+          ...phases.vote.view,
+          voted_ids: undefined,
+          votes_by_card: phases.result.view.last_result.votes_by_card,
+        },
       },
     };
     for (const [width, height] of WIDTHS) {
@@ -310,8 +329,25 @@ async function auditLayout(page, width, label) {
         await settle(page);
         const expected = payload.view.players.length - 1;
         const prefix = name === 'storyteller' ? '' : `${payload.view.voted ? '✅ Voted' : '⏳ Not voted'} · `;
-        assert.equal(await page.locator('#aidixitPoolNote').textContent(), `${prefix}1/${expected} votes in`,
+        const votedIds = Array.isArray(payload.view.voted_ids)
+          ? payload.view.voted_ids
+          : Object.values(payload.view.votes_by_card || {}).flat().map(vote => vote.player_id);
+        const pending = payload.view.players
+          .filter(player => player.player_id !== payload.view.storyteller_id && !votedIds.includes(player.player_id))
+          .map(player => player.name);
+        const waiting = pending.length ? ` · waiting for ${pending.join(', ')}` : '';
+        assert.equal(await page.locator('#aidixitPoolNote').textContent(),
+          `${prefix}${payload.view.votes_cast}/${expected} votes in${waiting}`,
           `${name}: voting progress is wrong at ${width}px`);
+        const markers = await page.locator('#aidixitPlayers .aidixit-seat-vote').evaluateAll(nodes =>
+          nodes.map(node => ({ done: node.classList.contains('is-done'), text: node.textContent.trim() })));
+        assert.equal(markers.filter(marker => !marker.done).length, pending.length,
+          `${name}: pending markers are wrong at ${width}px`);
+        const voters = votedIds.filter(id => id !== payload.view.storyteller_id);
+        assert.equal(markers.filter(marker => marker.done).length, voters.length,
+          `${name}: voted markers are wrong at ${width}px`);
+        assert(markers.every(marker => marker.text === (marker.done ? '✅' : '⏳')),
+          `${name}: vote markers use the wrong glyph at ${width}px`);
         assert.equal(await page.locator('#aidixitPool .aidixit-votes, #aidixitPool .aidixit-card-votes, #aidixitPool .aidixit-card-owner').count(), 0,
           `${name}: voting results leaked at ${width}px`);
         assert.equal(await page.locator('#aidixitPool .aidixit-card-story').count(), 0,
@@ -494,6 +530,15 @@ async function auditLayout(page, width, label) {
         if (width >= 1080) {
           assert(report.scores.x >= report.stage.right - 1,
             `${name}: scoreboard is not in the side rail at ${width}px`);
+        }
+        if (name === 'vote') {
+          // Who has voted and who has not must be readable at a glance.
+          assert(report.voteTags.some(tag => tag.done), `no voted marker at ${width}px`);
+          assert(report.voteTags.some(tag => !tag.done), `no pending marker at ${width}px`);
+          assert.match(report.poolNote, /waiting for/,
+            `pool header does not name the pending voters at ${width}px: "${report.poolNote}"`);
+          assert(report.poolNote.includes(report.myName),
+            `pending list does not include this player at ${width}px: "${report.poolNote}"`);
         }
         assert.equal(report.title, '🖼️ AI 画物语', `${name}: panel title lost at ${width}px`);
         await page.screenshot({ path: `${output}/${name}-${width}px.png`, fullPage: true });

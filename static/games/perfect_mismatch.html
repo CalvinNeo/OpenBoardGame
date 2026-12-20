@@ -1,43 +1,48 @@
+<template data-game-target="mismatchHeaderActions" data-game-mode="contents">
+  <button id="mismatchHintBtn" type="button" aria-label="Hint" aria-expanded="false">
+    <span class="mismatch-header-icon" aria-hidden="true">💡</span><span class="mismatch-header-label">Hint</span>
+  </button>
+  <button id="mismatchHelpBtn" type="button" aria-label="Help">
+    <span class="mismatch-header-icon" aria-hidden="true">?</span><span class="mismatch-header-label">Help</span>
+  </button>
+  <button id="mismatchExplainBtn" type="button" aria-label="Explain" aria-pressed="false">
+    <span class="mismatch-header-icon" aria-hidden="true">🔍</span><span class="mismatch-header-label">Explain</span>
+  </button>
+</template>
+
 <template data-game-target="mismatchPanel" data-game-mode="contents">
-              <div class="mismatch-toolbar">
-                <h3>🎯 Perfect Mismatch</h3>
-                <div class="mismatch-tools">
-                  <button id="mismatchHelpBtn" type="button">Help</button>
-                  <button id="mismatchExplainBtn" type="button" aria-pressed="false">Explain</button>
-                </div>
-              </div>
-              <div class="row">
-                <div data-mismatch-explain="phase">Phase: <span id="mismatchPhase">-</span></div>
-                <div data-mismatch-explain="round">Round: <span id="mismatchRound">-</span></div>
-                <div data-mismatch-explain="leader">Leader: <span id="mismatchLeader">-</span></div>
-                <div data-mismatch-explain="target">Target: <span id="mismatchTarget">-</span></div>
-              </div>
-              <div class="row">
-                <div data-mismatch-explain="guessing">Guessing: <span id="mismatchGuessing">-</span></div>
-                <div data-mismatch-explain="winner">Winner: <span id="mismatchWinner">-</span></div>
-              </div>
+  <div id="mismatchStatus" class="mismatch-status" data-mismatch-explain="status">
+    <span id="mismatchRound" class="mismatch-chip" data-mismatch-explain="round">Round -</span>
+    <span id="mismatchLeader" class="mismatch-chip" data-mismatch-explain="leader">Leader: -</span>
+    <span id="mismatchPhase" class="mismatch-chip" data-mismatch-explain="phase">-</span>
+  </div>
 
-              <h3>Words</h3>
-              <div id="mismatchWords" class="mismatch-words"></div>
-              <div class="row">
-                <div data-mismatch-explain="your_guess">Your Guess: <span id="mismatchYourGuess">-</span></div>
-              </div>
+  <p id="mismatchPrompt" class="mismatch-prompt" data-mismatch-explain="prompt" role="status" aria-live="polite">-</p>
 
-              <h3>Sliders</h3>
-              <div id="mismatchSliders" class="mismatch-sliders"></div>
+  <section class="mismatch-section" aria-labelledby="mismatchCluesTitle">
+    <div class="mismatch-caption">
+      <h3 id="mismatchCluesTitle">Clues</h3>
+      <span id="mismatchClueCount" data-mismatch-explain="clue_count">-</span>
+    </div>
+    <div id="mismatchSliders" class="mismatch-sliders" data-mismatch-explain="sliders"></div>
+  </section>
 
-              <div class="row actions">
-                <button id="mismatchRevealBtn" data-mismatch-explain="reveal">Reveal</button>
-                <button id="mismatchNextRoundBtn" data-mismatch-explain="next_round">Next Round</button>
-                <button id="mismatchPlayAgainBtn" data-mismatch-explain="play_again">Play Again</button>
-              </div>
+  <section class="mismatch-section" aria-labelledby="mismatchWordsTitle">
+    <div class="mismatch-caption">
+      <h3 id="mismatchWordsTitle">Words</h3>
+      <span id="mismatchGuessCount" data-mismatch-explain="guess_count">-</span>
+    </div>
+    <div id="mismatchWords" class="mismatch-words"></div>
+  </section>
 
-              <div id="mismatchRoundSummary" class="round-notice hidden" data-mismatch-explain="round_summary">
-                <div class="round-notice-title">Round Summary</div>
-                <div id="mismatchRoundSummaryBody" class="round-notice-body">-</div>
-                <div id="mismatchRoundSummaryGuesses" class="mismatch-summary-list"></div>
-              </div>
+  <div id="mismatchActions" class="mismatch-actions hidden"></div>
 
-              <h3>Players</h3>
-              <div id="mismatchPlayers" data-mismatch-explain="players"></div>
-            </template>
+  <section class="mismatch-section" aria-labelledby="mismatchPlayersTitle">
+    <div class="mismatch-caption">
+      <h3 id="mismatchPlayersTitle">Players</h3>
+    </div>
+    <div id="mismatchPlayers" class="mismatch-players" data-mismatch-explain="players"></div>
+  </section>
+
+  <div id="mismatchTip" class="mismatch-tip hidden" role="tooltip"></div>
+</template>

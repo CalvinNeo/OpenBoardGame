@@ -91,6 +91,18 @@ async function bounds(page, label) {
       await render(page, 'select');
       const cards = page.locator('#ageOfWarCentral .age-of-war-castle-card:visible');
       assert.equal(await cards.count(), 14);
+      const clanColors = await page.evaluate(() => {
+        const seen = {};
+        for (const card of document.querySelectorAll('#ageOfWarCentral .age-of-war-castle-card')) {
+          if (!card.dataset.clan) continue;
+          const style = getComputedStyle(card);
+          seen[card.dataset.clan] = { background: style.backgroundColor, band: style.borderTopColor };
+        }
+        return seen;
+      });
+      assert.deepEqual(Object.keys(clanColors).sort(), ['chosokabe', 'mori', 'oda', 'shimazu', 'tokugawa', 'uesugi'], `${width}: every clan has a castle color`);
+      assert.equal(new Set(Object.values(clanColors).map(color => color.background)).size, 6, `${width}: clan backgrounds differ`);
+      assert.equal(new Set(Object.values(clanColors).map(color => color.band)).size, 6, `${width}: clan bands differ`);
       assert.equal(await page.locator('.age-of-war-pager').count(), 0);
       const supply = page.locator('.age-of-war-supply-scroll');
       assert(await supply.evaluate(element => element.scrollHeight <= element.clientHeight + 1), `${width}: castles have no nested vertical scrolling`);
@@ -131,10 +143,14 @@ async function bounds(page, label) {
       await page.locator('#ageOfWarPlayersTab').click();
       await bounds(page, `${width}: player castles`);
       assert.equal(await page.locator('#ageOfWarPlayers .age-of-war-castle-card:visible').count(), 9);
+      const chipColors = await page.evaluate(() => [...document.querySelectorAll('#ageOfWarPlayers .age-of-war-clan-chip')].map(chip => getComputedStyle(chip).backgroundColor));
+      assert.equal(chipColors.length, 3, `${width}: locked clan chips`);
+      assert.equal(new Set(chipColors).size, 3, `${width}: locked clan chips keep clan colors`);
       assert.equal(await page.locator('#ageOfWarCentral').isVisible(), false);
       await page.screenshot({ path: `${output}/players-${width}.png`, fullPage: true });
       await page.locator('#ageOfWarCentralTab').click();
       await render(page, 'assign');
+      assert.match(await page.locator('#ageOfWarTarget').getAttribute('class'), /has-clan age-of-war-clan-tokugawa/, `${width}: target label shows the clan swatch`);
       if (width <= 640) {
         assert.equal(await page.locator('.age-of-war-supply').isVisible(), false);
         await page.locator('#ageOfWarBrowseBtn').click();
@@ -184,6 +200,12 @@ async function bounds(page, label) {
     assert.equal(await page.locator('#ageOfWarHelpModal').isVisible(), false);
     await render(page, 'select');
     await page.locator('#ageOfWarCentralTab').click();
+    await page.locator('#ageOfWarExplainBtn').click();
+    await page.locator('#ageOfWarCentral .age-of-war-castle-card:visible').first().click();
+    await page.locator('#ageOfWarExplainModal').waitFor({ state: 'visible' });
+    assert.match(await page.locator('#ageOfWarExplainContent').innerText(), /grey clan cards/);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#ageOfWarExplainModal').isVisible(), false);
     const card = page.locator('#ageOfWarCentral .age-of-war-castle-card:visible').first();
     await card.dispatchEvent('pointerdown', { pointerType: 'touch', clientX: 100, clientY: 500 });
     await card.dispatchEvent('pointermove', { pointerType: 'touch', clientX: 100, clientY: 420 });

@@ -1,5 +1,7 @@
+import importlib.util
 import json
 import unittest
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
@@ -94,6 +96,46 @@ class WordBankTests(unittest.TestCase):
         self.assertEqual(len(set(words)), 400)
         for word in words:
             self.assertEqual(len(word), 2, word)
+
+    def test_no_card_repeats_a_character(self):
+        for index, card in enumerate(load_word_cards()):
+            seen = set()
+            for word in card:
+                self.assertFalse(set(word) & seen, "card %d shares a character: %r" % (index, card))
+                seen |= set(word)
+
+    def test_bank_has_no_reversed_or_lookalike_pairs(self):
+        words = set(word for card in load_word_cards() for word in card)
+        self.assertEqual(sorted(word for word in words if word[::-1] in words and word < word[::-1]), [])
+        for pair in (
+            ("计算", "算计"), ("眼镜", "眼睛"), ("包子", "馒头"), ("铅笔", "钢笔"), ("石头", "岩石"),
+            ("外套", "大衣"), ("信箱", "邮筒"), ("喷泉", "泉水"), ("雪糕", "冰棍"), ("面具", "口罩"),
+            ("台灯", "吊灯"), ("闹钟", "挂钟"), ("滑雪", "滑冰"), ("金牌", "银牌"), ("书包", "背包"),
+            ("唢呐", "喇叭"), ("梯子", "楼梯"), ("刷子", "牙刷"), ("扇子", "风扇"), ("轮船", "油轮"),
+            ("月饼", "饼干"), ("榴莲", "石榴"), ("樱桃", "樱花"), ("熊猫", "小猫"), ("毛衣", "大衣"),
+        ):
+            self.assertFalse(pair[0] in words and pair[1] in words, "both words of %r are in the bank" % (pair,))
+
+    def test_bank_has_no_homophones(self):
+        try:
+            from pypinyin import Style, lazy_pinyin
+        except ImportError:
+            self.skipTest("pypinyin is not installed")
+        seen = {}
+        for word in (word for card in load_word_cards() for word in card):
+            key = tuple(lazy_pinyin(word, style=Style.TONE3, neutral_tone_with_five=True))
+            self.assertNotIn(key, seen, "%s and %s sound the same" % (seen.get(key), word))
+            seen[key] = word
+
+    def test_word_bank_matches_generator_rules(self):
+        path = Path(__file__).resolve().parents[1] / "scripts" / "gen_duanzhang_quyi_words.py"
+        spec = importlib.util.spec_from_file_location("gen_duanzhang_quyi_words", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        cards, selected, _seed = module.build_cards(module.parse_pool())
+        self.assertEqual(cards, load_word_cards(), "words.json is out of sync with the generator")
+        stats = module.validate(load_word_cards(), selected)
+        self.assertEqual((stats["cards"], stats["words"]), (100, 400))
 
 
 class ScheduleTests(unittest.TestCase):

@@ -161,3 +161,23 @@
 标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
 
 本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。
+
+## 10. 家族底色（2026-12-20）
+
+### 配色来源
+- 依据 Fantasy Flight Games 实体版《Age of War》城池卡的家族配色，并用实物照片逐张核对：德川家灰色（犬山城、清洲城、江户城）、织田家黄色（松本城、小谷城、岐阜城、安土城）、毛利家红色（月山富田城、备中高松城）、上杉家紫色（北之庄城、春日山城）、长宗我部家黑色（丸龟城、松山城，家族背面为 4 分）、岛津家绿色（熊本城）。
+- 实体卡是"彩色边框 + 羊皮纸画面"。电子版用"家族色浅底 + 同色边框 + 3px 顶部色带"表达同样的归属关系，正文保持深色以保证对比度。
+
+### 实现
+- `static/games/age_of_war.css` 新增六个家族类（`age-of-war-clan-*`），通过 `--aow-clan-bg / --aow-clan-border / --aow-clan-band` 三个变量驱动城池卡底色、边框与顶部色带；未知家族回退到原有米白底色。战线行改为半透明白底，保证在深浅底色上都清晰。
+- `static/games/age_of_war.js` 新增 `AGE_OF_WAR_CLAN_COLORS`，在城池卡上写入家族类与 `data-clan`。家族名前加同色色块，当前目标标签显示家族色块，玩家已锁定家族改为同色胶囊标签。
+- 可攻击与已选中的状态改用外圈光环表示，不再覆盖家族边框，避免织田家的黄色边框与橙色选中框混淆。
+- Help 的 Details 章节（中英）新增"家族底色 / Clan colors"说明，Explain 的城池卡说明包含家族底色名称。
+- 规则、服务端、AI 与存档结构均未改动。
+
+### 验收记录
+- 修改文件：`static/games/age_of_war.css`、`static/games/age_of_war.js`、`static/game_assets.js`、`static/index.html`、`tests/age_of_war.browser.cjs` 和本设计文档。共享文件只更新本游戏资源版本与首页加载器版本（`game_assets.js?v=646`）。
+- Chrome 检查 320×668、390×844、1024×900、1440×1000：14 座中央城池、玩家城池、锁定家族标签、目标标签色块、原地确认与取消、放置与弃骰、Help 中英文章节、Explain、Escape、滑动防误触、真实 Socket.IO Bot 回合与刷新重连。目视复核截图，六个家族底色互相可辨，无横向溢出或文字溢出。
+- 新增浏览器断言：六个家族底色与顶部色带两两不同、锁定家族胶囊保留家族色、目标标签带家族色块、Explain 的城池卡说明包含家族底色名称。
+- 运行 `node --check static/games/age_of_war.js`、`node scripts/smoke_load.cjs age_of_war`、`python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract`、`tests/age_of_war.browser.cjs` 与 `git diff --check`。
+- 未验证：真实 iOS / Android 设备，以及 Chrome 以外的浏览器。截图保存在忽略目录 `tmp/age-of-war-ui/`。

@@ -54,6 +54,9 @@ const AGE_OF_WAR_HELP_TEXT = `
 <h3>Clan Lock</h3>
 <p>When you own all castles of a clan, that clan locks (🔒) and cannot be attacked. Locked clans score their set bonus instead of the sum of castle points.</p>
 
+<h3>Clan colors</h3>
+<p>Castle cards keep the clan colors of the physical game: Tokugawa grey, Oda yellow, Mori red, Uesugi purple, Chosokabe black, Shimazu green. Castles of one clan share a color, so you can see which ones you still need to complete a set.</p>
+
 <h3>Game End</h3>
 <p>The game ends immediately when the last central castle is captured.</p>
 `;
@@ -75,6 +78,7 @@ const AGE_OF_WAR_HELP_DETAILS_ZH = `<h3>骰子与战线</h3>
   <p>步兵（⚔️）有 1、2、3 点战力，多颗可以相加，达到或超过战线要求即可。弓箭（🏹）、骑兵（🐎）和大名（👑）必须精确匹配数量。预选组合优先使用最少颗骰子。</p>
   <p>每次只能完成一条战线，使用的骰子移出本回合，剩余骰子需要重新掷。也可以主动弃掉一颗骰子后重掷。目标选定后，本回合不能更换。</p>
   <h3>夺城与锁定</h3><p>攻击对手未锁定的城池，需要额外完成一条大名（👑）战线。集齐家族后立即锁定（🔒），不能再被夺取。该家族按整套奖励总分计分，取代其单卡分数。</p>
+  <h3>家族底色</h3><p>城池卡沿用实体版的家族底色：德川家灰色、织田家黄色、毛利家红色、上杉家紫色、长宗我部家黑色、岛津家绿色。同一家族的城池底色相同，可以一眼看出还差哪几座才能集齐。</p>
   <h3>终局与 AI</h3><p>中央最后一座城被攻占时立即计分，同分玩家共同获胜。AI 先掷骰再选择目标，比较攻城概率、家族奖励与夺取领先玩家城池的收益。</p>`;
 
 const AGE_OF_WAR_BUTTON_EXPLANATIONS = {
@@ -105,6 +109,21 @@ const AGE_OF_WAR_ICONS = {
   cavalry: "🐎",
   daimyo: "👑",
 };
+
+// Clan colors match the physical castle cards (Tokugawa grey, Oda yellow,
+// Mori red, Uesugi purple, Chosokabe black, Shimazu green).
+const AGE_OF_WAR_CLAN_COLORS = {
+  tokugawa: { className: "age-of-war-clan-tokugawa", en: "grey", zh: "灰色" },
+  oda: { className: "age-of-war-clan-oda", en: "yellow", zh: "黄色" },
+  mori: { className: "age-of-war-clan-mori", en: "red", zh: "红色" },
+  uesugi: { className: "age-of-war-clan-uesugi", en: "purple", zh: "紫色" },
+  chosokabe: { className: "age-of-war-clan-chosokabe", en: "black", zh: "黑色" },
+  shimazu: { className: "age-of-war-clan-shimazu", en: "green", zh: "绿色" },
+};
+
+function getAgeOfWarClanColor(clanId) {
+  return AGE_OF_WAR_CLAN_COLORS[clanId] || null;
+}
 
 const AGE_OF_WAR_PHASE_LABELS = {
   select_target: "Select Target",
@@ -339,24 +358,24 @@ function buildAgeOfWarClanLookup(view) {
   return lookup;
 }
 
+function formatAgeOfWarLockedClan(clanId, clanLookup) {
+  const meta = clanLookup[clanId];
+  if (!meta) {
+    return clanId;
+  }
+  const zh = meta.name_zh ? String(meta.name_zh).trim() : "";
+  const en = meta.name ? String(meta.name).trim() : "";
+  if (zh && en && zh !== en) {
+    return `${zh} (${en})`;
+  }
+  return zh || en || clanId;
+}
+
 function formatAgeOfWarLockedClans(lockedClans, clanLookup) {
   if (!Array.isArray(lockedClans) || !lockedClans.length) {
     return "None";
   }
-  return lockedClans
-    .map((clanId) => {
-      const meta = clanLookup[clanId];
-      if (!meta) {
-        return clanId;
-      }
-      const zh = meta.name_zh ? String(meta.name_zh).trim() : "";
-      const en = meta.name ? String(meta.name).trim() : "";
-      if (zh && en && zh !== en) {
-        return `${zh} (${en})`;
-      }
-      return zh || en || clanId;
-    })
-    .join(", ");
+  return lockedClans.map((clanId) => formatAgeOfWarLockedClan(clanId, clanLookup)).join(", ");
 }
 
 function isAgeOfWarActionAvailable(actionType) {
@@ -404,6 +423,7 @@ function clearAgeOfWarState() {
   }
   if (ageOfWarTargetLabel) {
     ageOfWarTargetLabel.textContent = "-";
+    ageOfWarTargetLabel.className = "";
   }
   if (ageOfWarDiceLeftLabel) {
     ageOfWarDiceLeftLabel.textContent = "-";
@@ -654,9 +674,14 @@ function buildAgeOfWarCastleCard(castle, options = {}) {
   if (castle.locked) {
     card.classList.add("locked");
   }
+  const clanColor = getAgeOfWarClanColor(castle.clan);
+  if (clanColor) {
+    card.classList.add(clanColor.className);
+    card.dataset.clan = castle.clan;
+  }
 
   card.dataset.ageOfWarExplanationTitle = formatAgeOfWarCastleLabel(castle);
-  card.dataset.ageOfWarExplanationBody = `${formatAgeOfWarClanLabel(castle)} · ${castle.points} points. Battle lines: ${(castle.battle_lines || []).map((line) => line.map(formatAgeOfWarRequirementTitle).join(" + ")).join(" / ")}. ${castle.locked ? "This clan is locked (🔒) and cannot be attacked." : castle.owner_id ? "Attacking this castle requires an extra Daimyo (👑) line." : "Capturing the last central castle ends the game."}`;
+  card.dataset.ageOfWarExplanationBody = `${formatAgeOfWarClanLabel(castle)}${clanColor ? ` (${clanColor.en} clan cards)` : ""} · ${castle.points} points. Battle lines: ${(castle.battle_lines || []).map((line) => line.map(formatAgeOfWarRequirementTitle).join(" + ")).join(" / ")}. ${castle.locked ? "This clan is locked (🔒) and cannot be attacked." : castle.owner_id ? "Attacking this castle requires an extra Daimyo (👑) line." : "Capturing the last central castle ends the game."}`;
 
   const title = document.createElement("div");
   title.className = "age-of-war-castle-title";
@@ -843,11 +868,20 @@ function renderAgeOfWarPlayers(view) {
 
     const locked = document.createElement("div");
     locked.className = "age-of-war-player-locked";
-    locked.classList.toggle(
-      "is-empty",
-      !Array.isArray(player.locked_clans) || !player.locked_clans.length,
-    );
-    locked.textContent = `Locked clans: ${formatAgeOfWarLockedClans(player.locked_clans, clanLookup)}`;
+    const lockedClans = Array.isArray(player.locked_clans) ? player.locked_clans : [];
+    locked.classList.toggle("is-empty", !lockedClans.length);
+    locked.append("Locked clans: ");
+    if (!lockedClans.length) {
+      locked.append("None");
+    } else {
+      lockedClans.forEach((clanId) => {
+        const chip = document.createElement("span");
+        const clanColor = getAgeOfWarClanColor(clanId);
+        chip.className = `age-of-war-clan-chip${clanColor ? ` ${clanColor.className}` : ""}`;
+        chip.textContent = formatAgeOfWarLockedClan(clanId, clanLookup);
+        locked.appendChild(chip);
+      });
+    }
     card.appendChild(locked);
 
     const castlesWrap = document.createElement("div");
@@ -909,6 +943,8 @@ function renderAgeOfWarGameState(data) {
   }
   if (ageOfWarTargetLabel) {
     ageOfWarTargetLabel.textContent = formatAgeOfWarTarget(view);
+    const targetClanColor = view && view.target ? getAgeOfWarClanColor(view.target.clan) : null;
+    ageOfWarTargetLabel.className = targetClanColor ? `has-clan ${targetClanColor.className}` : "";
   }
   if (ageOfWarDiceLeftLabel) {
     ageOfWarDiceLeftLabel.textContent = Number.isFinite(view.dice_remaining) ? view.dice_remaining : "-";

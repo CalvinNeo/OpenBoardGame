@@ -718,8 +718,9 @@
 }
 
 .dzq-color {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
   padding: 0;
   border-radius: 50%;
   border: 2px solid #fff;
@@ -730,9 +731,15 @@
 
 .dzq-color.is-active {
   box-shadow: 0 0 0 2px var(--dzq-ink);
+  transform: scale(1.12);
 }
 
-.dzq-tool-group button {
+.dzq-color:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.dzq-tool-group button:not(.dzq-color) {
   font: inherit;
   cursor: pointer;
   min-height: 30px;
@@ -745,11 +752,16 @@
   font-weight: 600;
 }
 
-.dzq-tool-group button.is-active,
-.dzq-tool-group button[aria-pressed="true"] {
+.dzq-tool-group button:not(.dzq-color).is-active,
+.dzq-tool-group button:not(.dzq-color)[aria-pressed="true"] {
   background: var(--dzq-ink);
   border-color: var(--dzq-ink);
   color: #fff;
+}
+
+.dzq-tool-group button:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
 .dzq-studio .dzq-primary {

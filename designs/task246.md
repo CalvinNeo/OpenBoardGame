@@ -5,10 +5,10 @@
 在 OpenBoardGame 中实现聚会作画猜词桌游《断章取义》（game_id `duanzhang_quyi`，2–6 人，同时行动）。本任务包含：
 
 - 后端规则引擎 `game/duanzhang_quyi.py`（单文件）与词库 `game/assets/duanzhang_quyi/words.json`（100 张词卡、400 个二字词，由 `scripts/gen_duanzhang_quyi_words.py` 生成）。
-- 前端 `static/games/duanzhang_quyi.{html,css,js}`：词卡原地蒙版确认、双画板作画与 2 人局 slot tabs、猜词与 Pass、提示、轮末结算、终局详尽计分与全员确认、Download Memories、Help / Explain / Hint、非交互图标 tooltip。
+- 前端 `static/games/duanzhang_quyi.{html,css,js}`：词卡原地蒙版确认、双画板作画与 2 人局 slot tabs、猜词与 Pass、提示、轮末结算、终局详尽计分与全员确认、Download Memories（面板头部，不进游戏主体）、Help / Explain / Hint、非交互图标 tooltip。
 - 开局配置只放在 Room Control 的 `duanzhangQuyiConfigBox`，游戏面板内不放配置。
 - 简单 bot（可打完整局），不计入 `STRATEGIC_AI_GAME_IDS`，Select Game 不显示 🤖。
-- 单元测试 `tests/test_duanzhang_quyi.py`（28 项）与浏览器验收 `tests/duanzhang_quyi.browser.cjs`（320 / 390 / 1024 / 1440 四个宽度，加一次真实开房 + 2 个 bot 的 live 局与重连恢复）。
+- 单元测试 `tests/test_duanzhang_quyi.py`（32 项）与浏览器验收 `tests/duanzhang_quyi.browser.cjs`（320 / 390 / 1024 / 1440 四个宽度，加一次真实开房 + 2 个 bot 的 live 局与重连恢复）。
 
 英文名使用 Duanzhang Quyi：BGG 的 boardgame/2196 Out of Context 是 1985 年的无关游戏，本作没有 BGG 条目，`static/room.js` 的 `GAME_WEIGHT.duanzhang_quyi` 为 `null`。
 
@@ -31,6 +31,22 @@
 - 每个词占一个角标颜色槽位（蓝 / 黄 / 粉 / 橙），提示二会用到。
 - 词库 100 张卡、400 个词；发牌时避开已经用过的词（`used_words`）。
 
+### 词库规则
+
+`scripts/gen_duanzhang_quyi_words.py` 确定性生成 `game/assets/duanzhang_quyi/words.json`（种子 246），规则如下：
+
+- 100 张卡 × 4 个二字词 = 400 个不重复的词，全部是常见的具体事物（能画出来），不收抽象词、虚词和酒类词。
+- 候选池按 28 个细分主题组织（食物、哺乳动物、水果、蔬菜、交通工具、工具、鸟类、水生动物、昆虫、家居、服饰、天空、风景、建筑、配饰、文具、家具、餐具、身体、球类、运动动作、植物、玩具、家电、乐器、节庆、矿物、城市），每个主题有配额（合计 400），主题内按「熟悉、好画」排序取词。
+- 同一张卡的 4 个词来自 4 个不同主题，且 4 个词之间不共用任何汉字（叠词如「星星」只在词内重复）。
+- 用字上限：主题内同一个词根字最多出现 2 次（后缀字「子 / 头」最多 4 次）；全库同一个词根字最多 7 次（后缀字最多 40 次）。
+- 全库不出现：重复词、反序词对（计算 / 算计）、带声调完全同音的词对，以及 `BANNED_PAIRS`（95 对）里的近义词与形近词，例如 外套 / 大衣、信箱 / 邮筒、喷泉 / 泉水、雪糕 / 冰棍、面具 / 口罩、台灯 / 吊灯、闹钟 / 挂钟、滑雪 / 滑冰、金牌 / 银牌、书包 / 背包、唢呐 / 喇叭、梯子 / 楼梯、刷子 / 牙刷、扇子 / 风扇、榴莲 / 石榴、樱桃 / 樱花、熊猫 / 小猫、轮船 / 油轮、月饼 / 饼干、毛衣 / 大衣、石头 / 岩石、包子 / 馒头。互斥对全库生效（不只是同一张卡），因为每轮随机上桌 9 张卡。
+- 同音检查用 `pypinyin`（带声调），未安装时生成器与测试自动降级。
+
+原因：两位出题人各画一个字，猜词者要从 36 个词里选。如果两个候选词的两幅画可以互相解释（近义、反序、形近，或共用一个字且东西本身相近），这两幅画就无法指向唯一答案。上一版词库里存在「算计 / 计算」这类组合，所以整库重做，并换掉了鹌鹑、泥鳅、玛瑙、唢呐、战鼓、茅屋、粮仓等偏冷僻或难画的词。
+
+当前统计：400 词、535 个不同汉字、非后缀共字词对 356 对、单字最多出现 38 次（「子」）。
+
+`tests/test_duanzhang_quyi.py` 的 `WordBankTests` 覆盖：100 卡 / 400 词 / 全为二字词、卡内词与词之间不共字、无反序对与常见互斥对、无同音对、`words.json` 与生成器一致（重新 build 后比对并调用 `validate()`）。
 ### 轮数与出题人配对
 
 - 3 人以上：按座位连成环，相邻两人组成一轮的两位出题人（`build_schedule`）。`draw_cycles = 1` 时每人作画 2 次，轮数等于人数；`draw_cycles = 2` 时每人作画 4 次，轮数等于人数 × 2。每个 cycle 轮换出场顺序并翻转配对方向。
@@ -91,7 +107,7 @@
 - 词卡蒙版：点词后原地弹出确认；出题人的两个按钮是词的两个字（选画哪个字），猜词者是 Guess，搭档提议是 Accept / Counter。点空白处或按 Esc 取消。窄屏（≤ 520px）按钮纵向排列并隐藏副标题，保证内容不溢出卡片。
 - 画板：canvas 640×400，8 色、3 档笔刷、橡皮、画布内清空确认、Submit Drawing；计时归零自动交卷。
 - Help：基本规则 + 5 个标签页，中英双语；Explain：34 个解释键，覆盖面板中所有带 `data-duanzhang-quyi-explain` 的元素；Hint：💡 位于 Help 左侧，按当前阶段给出带理由的优先级列表；非交互图标桌面悬停、手机点击显示 3 秒 tooltip。
-- Download Memories：轮末与终局面板各有一个按钮，后端 `download_memories` / `build_memories_html` 生成离线 HTML，文件名 `{game_id}-YYYYMMDD-HHMMSS-{room_id}.html`。
+- Download Memories：📜 图标按钮放在面板头部操作区（Hint 左侧），不属于游戏主体；轮末结算面板和终局面板里都不出现。大厅阶段禁用（title 提示游戏开始后可用），对局中随时可点。后端 `download_memories` / `build_memories_html` 生成离线 HTML，文件名 `{game_id}-YYYYMMDD-HHMMSS-{room_id}.html`。
 
 ## 接线清单
 
@@ -104,12 +120,13 @@
 
 ## 测试与验收
 
-- 单元测试：`python3 -m unittest tests.test_duanzhang_quyi`，28 项通过。
+- 单元测试：`python3 -m unittest tests.test_duanzhang_quyi`，32 项通过（含 4 项词库规则测试）。
 - 合约与元数据：`tests.test_help_contract`、`tests.test_hint_contract`、`tests.test_frontend_style_assets`、`tests.test_game_dev_order`、`tests.test_ai_metadata`、`tests.test_game_updated_at` 全部通过。
 - 前端检查：`node --check static/games/duanzhang_quyi.js`、`node scripts/smoke_load.cjs duanzhang_quyi`（LOAD_OK）。
 - 浏览器验收：`ROOM_TEST_URL=http://127.0.0.1:8791 CHROME_DEBUG_PORT=9347 node tests/duanzhang_quyi.browser.cjs` 通过。检查内容：
   - 320 / 390 / 1024 / 1440 四个宽度下 20 个阶段的视图：页面与面板无横向溢出、无裁切、无重叠、画布比例正确、Help 与 Reconnect 同行、Hint 在 Help 左侧。
-  - 交互：蒙版打开与 Esc / 空白取消、Accept / Counter、作画 / 清空 / 交卷、2 人局 slot tabs、计时 chip、猜词 / Pass、提示、轮末 Next Round、终局确认与 Play Again 门槛、Download Memories、Hint / Help / Explain、tooltip。
+  - 交互：蒙版打开与 Esc / 空白取消、Accept / Counter、作画 / 清空 / 交卷、2 人局 slot tabs、计时 chip、猜词 / Pass、提示、轮末 Next Round、终局确认与 Play Again 门槛、Download Memories（头部按钮、面板内为 0 个）、Hint / Help / Explain、tooltip。
+  - 回归断言：8 个画笔色块计算后的背景色两两不同（防止被工具栏通用样式覆盖成同色）。
   - 大厅：配置只在 Room Control，开局后隐藏。
   - live：真实开房 + 2 个 bot 打一轮，画作上桌，刷新后座位与牌桌恢复。
 - 截图：`tmp/duanzhang-quyi-ui/` 共 131 张，已逐宽度目检关键画面。
@@ -122,6 +139,9 @@
 4. 清空画布确认无效：确认按钮先调用了会在确认框打开时返回 false 的 `canDrawSlot()`，画布没有被清空。改为先关确认框再判定并清空。
 5. 1440px 终局历史里最后一轮的画被拉到约 670px 宽：把历史画作条限制为 480px 以内的缩略图。
 6. Hint 条目的粗体标题与理由连成一行：理由改为标题下单独一行。
+7. 8 个画笔色块全部显示成同一种颜色：`.dzq-tool-group button` 的特异度高于 `.dzq-color`，把色块的 `background` 覆盖成了卡片底色，选中态又盖了一层墨色。通用规则改为 `.dzq-tool-group button:not(.dzq-color)`，色块保留各自的 `--pen` 颜色，选中态改为描边加轻微放大。
+8. Download Memories 原来放在轮末与终局面板里，占了游戏主体的位置。改为面板头部的 📜 按钮（`#duanzhangQuyiMemoriesBtn`），面板主体内不再出现。
+9. 词库里存在「算计 / 计算」这类近义、反序、形近词同卡或同库的情况，两幅单字画作无法区分；另有鹌鹑、泥鳅、玛瑙、唢呐等偏冷僻的词。按「词库规则」整库重做：互斥对扩到 95 对并全库生效，换掉冷僻词，补入小狗、公鸡、龙虾、琵琶、相机、书店、药店等更熟悉的词。
 
 ## 已知限制
 

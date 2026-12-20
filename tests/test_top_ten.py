@@ -134,16 +134,27 @@ class TopTenSetupTests(unittest.TestCase):
         topic_ids = [topic["id"] for card in TOPIC_CARDS for topic in card["topics"]]
         self.assertEqual(len(card_ids), len(set(card_ids)))
         self.assertEqual(len(topic_ids), len(set(topic_ids)))
-        self.assertGreaterEqual(len(card_ids), 7)
+        topics = [topic for card in TOPIC_CARDS for topic in card["topics"]]
+        self.assertGreaterEqual(len(card_ids), 80)
+        self.assertGreaterEqual(len(topic_ids), 160)
         for card in TOPIC_CARDS:
             self.assertGreaterEqual(len(card["topics"]), 2)
             for topic in card["topics"]:
                 for field in ("prompt", "low", "high"):
                     self.assertEqual(set(topic[field]), {"zh", "en"})
                     self.assertTrue(all(topic[field].values()))
+                # Prompts and scale labels stay short enough for the topic card at 320px.
+                for lang, prompt_limit, label_limit in (("zh", 30, 8), ("en", 90, 24)):
+                    self.assertLessEqual(len(topic["prompt"][lang]), prompt_limit)
+                    self.assertLessEqual(len(topic["low"][lang]), label_limit)
+                    self.assertLessEqual(len(topic["high"][lang]), label_limit)
+                    self.assertNotEqual(topic["low"][lang], topic["high"][lang])
                 self.assertIsInstance(topic["captain_sits_out"], bool)
-        self.assertTrue(any(topic["captain_sits_out"] for card in TOPIC_CARDS for topic in card["topics"]))
-        self.assertTrue(any(not topic["captain_sits_out"] for card in TOPIC_CARDS for topic in card["topics"]))
+        for lang in ("zh", "en"):
+            prompts = [topic["prompt"][lang] for topic in topics]
+            self.assertEqual(len(prompts), len(set(prompts)), f"duplicate {lang} prompts")
+        self.assertTrue(any(topic["captain_sits_out"] for topic in topics))
+        self.assertTrue(any(not topic["captain_sits_out"] for topic in topics))
         self.assertTrue(all(set(entry) == {"zh", "en"} for entry in BOT_ANSWERS))
 
 

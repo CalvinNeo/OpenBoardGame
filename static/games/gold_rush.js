@@ -1,818 +1,1082 @@
-let currentGoldRushView = null;
-let goldRushSelectedHandIndex = null;
+/* Gold Rush board UI. Rules and layout notes: designs/19.1.md. */
+(function () {
+  "use strict";
 
-const goldRushHeaderActions = document.getElementById("goldRushHeaderActions");
-const goldRushHelpBtn = document.getElementById("goldRushHelpBtn");
-const goldRushExplainBtn = document.getElementById("goldRushExplainBtn");
-const goldRushHelpModal = document.getElementById("goldRushHelpModal");
-const goldRushHelpModalCloseBtn = document.getElementById("goldRushHelpModalCloseBtn");
-const goldRushExplainModal = document.getElementById("goldRushExplainModal");
-const goldRushExplainModalCloseBtn = document.getElementById("goldRushExplainModalCloseBtn");
-const goldRushHelpContent = document.getElementById("goldRushHelpContent");
-const goldRushExplainContent = document.getElementById("goldRushExplainContent");
+  const GAME_ID = "gold_rush";
+  const EXPLAIN_ATTR = "data-gold-rush-explain";
+  const TIP_ATTR = "data-gold-rush-tip";
+  const MAX_ACTIVITY = 2;
+  const TAP_SLOP = 10;
+  const STARTING_TOKENS = 3;
 
-const GOLD_RUSH_COLOR_PALETTE = {
-  red: "#d14343",
-  brown: "#8b5e34",
-  blue: "#2563eb",
-  gray: "#6b7280",
-  green: "#2f9e44",
-  gold: "#d4a017",
-};
-const GOLD_RUSH_LIGHT_TEXT = "#f9fafb";
-const GOLD_RUSH_DARK_TEXT = "#111827";
+  const MINE_EMOJI = { 0: "🦁", 1: "🐻", 2: "🐴", 3: "🐘" };
+  const MINE_COLORS = { red: "#d14343", brown: "#8b5e34", blue: "#2563eb", gray: "#6b7280", green: "#2f9e44" };
+  const GOLD_COLOR = "#d4a017";
+  const PLAYER_COLORS = ["#e11d48", "#2563eb", "#16a34a", "#9333ea", "#ea580c", "#0d9488"];
+  const PLAYER_SHAPES = ["●", "■", "▲", "◆", "★", "✚"];
 
-const goldRushPhaseLabel = document.getElementById("goldRushPhase");
-const goldRushModeLabel = document.getElementById("goldRushMode");
-const goldRushTurnLabel = document.getElementById("goldRushTurn");
-const goldRushDeckLabel = document.getElementById("goldRushDeck");
-const goldRushWinnerLabel = document.getElementById("goldRushWinner");
-const goldRushHand = document.getElementById("goldRushHand");
-const goldRushSelectedCardLabel = document.getElementById("goldRushSelectedCard");
-const goldRushClearSelectionBtn = document.getElementById("goldRushClearSelection");
-const goldRushPlayCardBtn = document.getElementById("goldRushPlayCardBtn");
-const goldRushDrawCardBtn = document.getElementById("goldRushDrawCardBtn");
-const goldRushInvestYesBtn = document.getElementById("goldRushInvestYesBtn");
-const goldRushInvestNoBtn = document.getElementById("goldRushInvestNoBtn");
-const goldRushPlayAgainBtn = document.getElementById("goldRushPlayAgainBtn");
-const goldRushMines = document.getElementById("goldRushMines");
-const goldRushPlayers = document.getElementById("goldRushPlayers");
-const goldRushScoreBreakdown = document.getElementById("goldRushScoreBreakdown");
+  const el = (id) => document.getElementById(id);
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+  const tipLang = () => (typeof window.obgHelpLang === "function" && window.obgHelpLang() === "en" ? "en" : "zh");
+  const pick = (value) => {
+    if (value == null) return "";
+    if (typeof value === "string") return value;
+    return value[tipLang()] ?? value.zh ?? value.en ?? "";
+  };
 
-const GOLD_RUSH_HELP_TEXT = `
-  <h3>Goal</h3>
-  <p>Score the most gold when the deck runs out.</p>
+  let view = null;
+  let selectedHandIndex = null;
+  let pending = null; // { kind: "card", index } | { kind: "mine", mineId }
+  let activity = [];
+  let reviewEl = null;
+  let reviewDismissed = false;
+  let wasInReview = false;
+  let closingReview = false;
+  let tooltipEl = null;
+  let tipTimer = null;
+  let gesture = null;
+  let suppressClickUntil = 0;
+  let widgetsReady = false;
+  let explainWidget = null;
+  let hintWidget = null;
 
-  <h3>Turn</h3>
-  <ul>
-    <li>Classic mode: draw the top card and resolve it.</li>
-    <li>Hand mode: play one card from your hand.</li>
-  </ul>
-  <p>Card types:</p>
-  <ul>
-    <li><strong>Miner</strong>: place it in its matching mine. You may invest a token in that mine.</li>
-    <li><strong>Gold</strong>: choose any mine with space (max 6 gold cards) and place it.</li>
-  </ul>
+  const EXPLANATIONS = {
+    hint: {
+      zh: "提示(💡)。按当前局势列出你现在最该做的事，并说明理由。只使用你看得见的信息。",
+      en: "Hint(💡). Lists what you should do right now, in priority order, with the reason for each step. It only uses what you can see."
+    },
+    turn: {
+      zh: "当前行动的玩家。形状加颜色的标记代表不同玩家，不会只用座位号。",
+      en: "Whose turn it is. Each player has a shape and color marker, so nobody is reduced to a seat number."
+    },
+    deck: {
+      zh: "牌库(🎴)剩余张数。牌库抽完后，所有人打完手牌就进入结算。",
+      en: "Cards left in the deck(🎴). When it runs out and every hand is empty, the game goes to final scoring."
+    },
+    mode: {
+      zh: "本局模式。手牌模式每回合选一张手牌打出，经典模式每回合直接抽牌。这里只是显示，开局配置在 Room Control。",
+      en: "The mode of this game. Hand mode lets you choose a hand card each turn, Classic mode draws straight from the deck. This is display only; the choice lives in Room Control."
+    },
+    tokens: {
+      zh: "你还没用掉的所有权标记(●)。只有刚往某座矿放了矿工牌(⛏️)才能在那里投资一个标记，用掉就拿不回来。",
+      en: "Ownership tokens(●) you have not spent. You can invest one only right after placing a Miner(⛏️) card in that mine, and a spent token never comes back."
+    },
+    prompt: {
+      zh: "当前这一步要做什么。轮到别人时会显示他们正在做什么。",
+      en: "What this step needs. When it is someone else's turn it shows what they are doing."
+    },
+    activity: {
+      zh: "最近两步操作，方便你看到别人刚才做了什么。",
+      en: "The last two moves, so you can see what other players just did."
+    },
+    draw: {
+      zh: "从牌库(🎴)顶抽一张牌并立刻结算。矿工牌(⛏️)放进对应矿，黄金牌(💰)由你选矿。",
+      en: "Draw the top card of the deck(🎴) and resolve it. A Miner(⛏️) card goes to its mine, a Gold(💰) card is placed by you."
+    },
+    invest: {
+      zh: "在刚放入矿工牌(⛏️)的矿里投一个所有权标记(●)。结算时这座矿的黄金按标记数分，标记越多分得越多。",
+      en: "Spend one ownership token(●) on the mine where you just placed a Miner(⛏️) card. At scoring that mine's gold is split by token count, so more tokens means a bigger share."
+    },
+    skip: {
+      zh: "这次不投资，保留所有权标记(●)。标记很珍贵，以后遇到更肥的矿还能用。",
+      en: "Do not invest this time and keep your ownership token(●). Tokens are scarce, so you can save it for a richer mine."
+    },
+    play_card: {
+      zh: "打出选中的手牌。矿工牌(⛏️)进对应矿并触发投资选择，黄金牌(💰)接下来由你选矿。",
+      en: "Play the selected hand card. A Miner(⛏️) card goes to its mine and opens the invest choice, a Gold(💰) card asks you to pick a mine next."
+    },
+    place_gold: {
+      zh: "把这张黄金牌(💰)放进这座矿。每座矿最多放 6 张，放进去之后不能拿回。",
+      en: "Put this Gold(💰) card into this mine. A mine holds at most 6 gold cards, and placed cards cannot be taken back."
+    },
+    cancel: {
+      zh: "取消这次选择。点击周围空白处也可以取消。",
+      en: "Cancel this choice. Clicking empty space around the board does the same."
+    },
+    confirm_end: {
+      zh: "确认终局得分明细。每位玩家都确认之后，才会出现 Play Again。",
+      en: "Confirm the final score breakdown. Play Again appears only after every player has confirmed."
+    },
+    play_again: {
+      zh: "用同样的玩家重新开一局。",
+      en: "Start a fresh game with the same players."
+    },
+    review_open: {
+      zh: "打开终局得分明细，查看每座矿的黄金是怎么分的。",
+      en: "Open the final score breakdown to see how each mine's gold was shared."
+    },
+    review_close: {
+      zh: "关闭得分明细，回到矿场。可以用 Score breakdown 按钮再打开。",
+      en: "Close the breakdown and look at the mines. The Score breakdown button reopens it."
+    },
+    totals: {
+      zh: "每位玩家的总分和没用掉的标记。总分最高者胜，平手时比较剩余标记。",
+      en: "Each player's total and unused tokens. The highest total wins, and ties break by unused tokens."
+    },
+    breakdown: {
+      zh: "每座矿的分账：黄金总值除以标记总数并向下取整，每个标记拿一份，余数作废。",
+      en: "Each mine's split: total gold divided by total tokens, rounded down. Every token earns one share and the remainder is discarded."
+    }
+  };
 
-  <h3>Investing</h3>
-  <p>Each player starts with 3 ownership tokens. You can only invest right after placing a miner in that mine.</p>
+  const TIPS = {
+    turn: { zh: "现在轮到谁。形状和颜色区分玩家。", en: "Whose turn it is. Shape and color identify players." },
+    deck: { zh: "牌库(🎴)剩余张数。", en: "Cards left in the deck(🎴)." },
+    mode: { zh: "本局是手牌模式还是经典模式。", en: "Whether this game is Hand or Classic mode." },
+    tokens: { zh: "你还没用掉的所有权标记(●)。", en: "Ownership tokens(●) you have not spent." },
+    prompt: { zh: "当前这一步要做什么。", en: "What this step needs." },
+    pot: { zh: "这座矿里黄金卡(💰)的总值，结算时按标记数分。", en: "Total value of the gold cards(💰) here. It is shared by token count at scoring." },
+    miners: { zh: "放进这座矿的矿工牌(⛏️)数量。放矿工才有投资机会。", en: "Miner cards(⛏️) placed here. Placing one is the only way to invest." },
+    gold_slots: { zh: "黄金卡(💰)格子。每矿最多 6 张，放满就不能再放。", en: "Gold card(💰) slots. A mine holds at most 6 cards." },
+    mine_tokens: { zh: "谁在这座矿投了所有权标记(●)，各投了几个。", en: "Who invested ownership tokens(●) here and how many." },
+    flag_safe: { zh: "你在这座矿占优，放金卡对你有利。", en: "You lead this mine, so adding gold helps you." },
+    flag_danger: { zh: "对手在这座矿占优，放金卡多半便宜了他们。", en: "A rival leads this mine, so adding gold mostly helps them." },
+    flag_tied: { zh: "这座矿的标记数打平，放进去大家分。", en: "Tokens are tied here, so the gold gets shared." },
+    flag_neutral: { zh: "还没人投资这座矿。", en: "Nobody has invested in this mine yet." }
+  };
 
-  <h3>Scoring</h3>
-  <ul>
-    <li>For each mine, total gold is divided by total tokens (floor).</li>
-    <li>Each player gains (tokens in mine) × (share per token).</li>
-    <li>Remainders are discarded.</li>
-    <li>Highest total score wins (ties break by most unused tokens).</li>
-  </ul>
-`;
+  // ---- view helpers ----
 
-const GOLD_RUSH_BUTTON_EXPLANATIONS = {
-  goldRushMine: {
-    name: "Mine",
-    description: "Place a gold card into the selected mine during gold placement.",
-    note: "Only available when you are placing gold and the mine has space.",
-  },
-  goldRushClearSelection: {
-    name: "Clear",
-    description: "Clear the selected card from your hand.",
-  },
-  goldRushPlayCardBtn: {
-    name: "Play Card",
-    description: "Play the selected card from your hand.",
-    note: "Miner cards may trigger an Invest decision. Gold cards must be placed in a mine.",
-  },
-  goldRushDrawCardBtn: {
-    name: "Draw Card",
-    description: "Draw the top card (Classic mode) and resolve it.",
-  },
-  goldRushInvestYesBtn: {
-    name: "Invest",
-    description: "Place one ownership token in the current mine.",
-  },
-  goldRushInvestNoBtn: {
-    name: "Skip",
-    description: "Skip investing this time and end the decision.",
-  },
-  goldRushPlayAgainBtn: {
-    name: "Play Again",
-    description: "Restart the game after scoring.",
-  },
-};
-
-function getGoldRushHand(view) {
-  if (!view || !Array.isArray(view.players)) {
-    return [];
+  function ownHand() {
+    if (!view || !Array.isArray(view.players)) return [];
+    const me = view.players.find((player) => player.player_id === view.you);
+    return me && Array.isArray(me.hand) ? me.hand : [];
   }
-  const you = view.players.find((player) => player.player_id === view.you);
-  return you && Array.isArray(you.hand) ? you.hand : [];
-}
 
-function resolveGoldRushColor(color) {
-  if (!color) {
-    return null;
+  function playerInfo(playerId) {
+    const players = Array.isArray(view?.players) ? view.players : [];
+    const index = players.findIndex((player) => player.player_id === playerId);
+    const slot = index >= 0 ? index : 0;
+    const player = index >= 0 ? players[index] : null;
+    return {
+      id: playerId,
+      index,
+      name: player?.name || playerId || "Player",
+      color: PLAYER_COLORS[slot % PLAYER_COLORS.length],
+      shape: PLAYER_SHAPES[slot % PLAYER_SHAPES.length],
+      isYou: Boolean(view) && playerId === view.you,
+      isTurn: Boolean(view) && playerId === view.current_turn && view.phase !== "final_review" && !view.game_over
+    };
   }
-  const key = String(color).trim().toLowerCase();
-  return GOLD_RUSH_COLOR_PALETTE[key] || color;
-}
 
-function parseGoldRushHexColor(color) {
-  if (typeof color !== "string") {
-    return null;
+  function markerHtml(info) {
+    return `<i class="gold-rush-marker" style="color:${info.color}" aria-hidden="true">${info.shape}</i>`;
   }
-  let hex = color.trim();
-  if (!hex.startsWith("#")) {
-    return null;
+
+  function mineById(mineId) {
+    if (!view || !Array.isArray(view.mines)) return null;
+    return view.mines.find((mine) => mine.id === mineId) || null;
   }
-  hex = hex.slice(1);
-  if (hex.length === 3) {
-    hex = hex
-      .split("")
-      .map((char) => `${char}${char}`)
+
+  function mineInfo(mine) {
+    const maxGold = Number(view?.max_gold_cards) || 6;
+    const tokens = mine.tokens_by_player || {};
+    const players = Array.isArray(view?.players) ? view.players : [];
+    const entries = players
+      .map((player) => ({ id: player.player_id, count: Number(tokens[player.player_id]) || 0 }))
+      .filter((entry) => entry.count > 0);
+    const total = entries.reduce((sum, entry) => sum + entry.count, 0);
+    const top = entries.reduce((best, entry) => Math.max(best, entry.count), 0);
+    const leaders = entries.filter((entry) => entry.count === top).map((entry) => entry.id);
+    let flag = "neutral";
+    if (total > 0) {
+      if (leaders.length > 1) flag = "tied";
+      else flag = leaders[0] === view?.you ? "safe" : "danger";
+    }
+    const values = Array.isArray(mine.gold_values) ? mine.gold_values : [];
+    const goldCount = Number(mine.gold_count ?? values.length) || 0;
+    return {
+      id: mine.id,
+      name: mine.name || "Mine " + mine.id,
+      emoji: MINE_EMOJI[mine.id] || "",
+      color: MINE_COLORS[mine.color] || mine.color || "#6b7280",
+      maxGold,
+      goldCount,
+      goldTotal: Number(mine.gold_total) || 0,
+      values,
+      miners: Number(mine.miners_count) || 0,
+      entries,
+      total,
+      myTokens: Number(tokens[view?.you]) || 0,
+      flag,
+      full: goldCount >= maxGold
+    };
+  }
+
+  function myTurn() {
+    return Boolean(view) && view.current_turn === view.you && !view.game_over && view.phase !== "final_review";
+  }
+
+  function canPlayCards() {
+    return myTurn() && Array.isArray(view.legal_actions) && view.legal_actions.includes("play_card");
+  }
+
+  function placingActive() {
+    return myTurn() && view.phase === "awaiting_gold_placement" && Array.isArray(view.legal_actions) && view.legal_actions.includes("place_gold");
+  }
+
+  function canPlaceGold(mineId) {
+    const mine = mineById(mineId);
+    if (!mine || !placingActive()) return false;
+    return mineInfo(mine).goldCount < (Number(view.max_gold_cards) || 6);
+  }
+
+  function pendingMine() {
+    if (!view) return null;
+    const mineId = view.pending_mine_id != null ? view.pending_mine_id : view.pending_card?.mine_id;
+    return mineId != null ? mineById(mineId) : null;
+  }
+
+  function tokenPips(count) {
+    const total = Math.max(STARTING_TOKENS, count);
+    let html = '<span class="gold-rush-pips" aria-hidden="true">';
+    for (let index = 0; index < total; index += 1) {
+      html += `<i class="gold-rush-pip${index < count ? " is-on" : ""}"></i>`;
+    }
+    return html + "</span>";
+  }
+
+  function chipHtml(key, label, valueHtml) {
+    return `<span class="gold-rush-chip" ${EXPLAIN_ATTR}="${key}" ${TIP_ATTR}="${key}"><span class="gold-rush-chip-label">${label}</span><b class="gold-rush-chip-value">${valueHtml}</b></span>`;
+  }
+
+  // ---- dynamic Explain / tip text ----
+
+  function mineExplanation(info) {
+    const names = info.entries.map((entry) => `${playerInfo(entry.id).name} ${entry.count}`).join(", ");
+    const zhTokens = info.entries.length ? `标记(●)：${names}（共 ${info.total} 个）` : "还没有人投资";
+    const enTokens = info.entries.length ? `Tokens(●): ${names} (${info.total} in total)` : "nobody has invested yet";
+    const zh = `${info.name}矿：已放 ${info.miners} 张矿工牌(⛏️)，黄金卡(💰) ${info.goldCount}/${info.maxGold} 张，总值 💰${info.goldTotal}。${zhTokens}。结算时这座矿的黄金按标记数平分。`;
+    const en = `${info.name} mine: ${info.miners} Miner(⛏️) card(s) placed, Gold(💰) cards ${info.goldCount}/${info.maxGold} worth 💰${info.goldTotal} in total. ${enTokens}. At scoring this mine's gold is shared by token count.`;
+    if (info.full) {
+      return { zh: zh + "这座矿已经放满，不能再放金卡。", en: en + " This mine is full, so no more gold can go in." };
+    }
+    if (placingActive()) {
+      return { zh: zh + "现在可以把金卡放进来。", en: en + " You can place a gold card here right now." };
+    }
+    return { zh, en };
+  }
+
+  function cardExplanation(card) {
+    if (card.type === "gold") {
+      const value = Number(card.value) || 0;
+      return {
+        zh: `黄金牌(💰${value})。打出后选择任意一座没放满的矿放进去。${value >= 3 ? "高分卡适合放进你占优的矿。" : "低分卡可以用来堵对手的矿。"}`,
+        en: `Gold card(💰${value}). After you play it, pick any mine that still has space. ${value >= 3 ? "Big gold belongs in a mine you lead." : "Small gold is useful for blocking a rival's mine."}`
+      };
+    }
+    const mine = mineById(card.mine_id);
+    const name = mine ? mine.name : "Mine " + card.mine_id;
+    return {
+      zh: `${name}的矿工牌(⛏️)。打出后自动进入${name}矿，随后你可以花一个所有权标记(●)投资这座矿。`,
+      en: `Miner card(⛏️) for ${name}. It goes straight into the ${name} mine, and then you may spend one ownership token(●) to invest there.`
+    };
+  }
+
+  function playerExplanation(player) {
+    const info = playerInfo(player.player_id);
+    return {
+      zh: `${info.name}${info.isYou ? "（你）" : ""}：还有 ${player.tokens_available ?? 0} 个所有权标记(●)，手牌 ${player.hand_count ?? 0} 张。标记投得越多，结算时能分到的黄金越多。`,
+      en: `${info.name}${info.isYou ? " (you)" : ""}: ${player.tokens_available ?? 0} ownership token(s)(●) left and ${player.hand_count ?? 0} card(s) in hand. More tokens in a mine means a bigger share of its gold.`
+    };
+  }
+
+  function refreshTexts() {
+    (view?.mines || []).forEach((mine) => {
+      const info = mineInfo(mine);
+      EXPLANATIONS["mine_" + info.id] = mineExplanation(info);
+      TIPS["mine_" + info.id] = {
+        zh: `${info.name}矿：💰${info.goldTotal}，标记 ${info.total} 个`,
+        en: `${info.name} mine: 💰${info.goldTotal}, ${info.total} token(s)`
+      };
+      info.entries.forEach((entry) => {
+        const player = playerInfo(entry.id);
+        TIPS["token_" + info.id + "_" + player.index] = {
+          zh: `${player.name} 在这座矿有 ${entry.count} 个所有权标记(●)。`,
+          en: `${player.name} holds ${entry.count} ownership token(s)(●) in this mine.`
+        };
+      });
+    });
+    ownHand().forEach((card, index) => {
+      EXPLANATIONS["card_" + index] = cardExplanation(card);
+    });
+    (view?.players || []).forEach((player, index) => {
+      EXPLANATIONS["player_" + index] = playerExplanation(player);
+      const info = playerInfo(player.player_id);
+      TIPS["player_" + index] = {
+        zh: `${info.name}：标记 ${player.tokens_available ?? 0} 个 · 手牌 ${player.hand_count ?? 0} 张`,
+        en: `${info.name}: ${player.tokens_available ?? 0} token(s), ${player.hand_count ?? 0} card(s)`
+      };
+    });
+  }
+
+  // ---- activity feed ----
+
+  function describeEvent(event) {
+    const payload = event.payload || {};
+    const name = payload.player_id ? playerInfo(payload.player_id).name : "";
+    switch (event.type) {
+      case "gold_rush:play_card": {
+        const card = payload.card || {};
+        if (card.type === "miner") {
+          const mine = mineById(card.mine_id);
+          return `${name} played a Miner(⛏️) into ${mine ? mine.name : "a mine"}`;
+        }
+        return `${name} played Gold(💰${card.value ?? 0})`;
+      }
+      case "gold_rush:invest": {
+        const mine = payload.mine_id != null ? mineById(payload.mine_id) : null;
+        return payload.invest
+          ? `${name} invested a token(●) in ${mine ? mine.name : "a mine"}`
+          : `${name} skipped investing`;
+      }
+      case "gold_rush:place_gold": {
+        const mine = payload.mine_id != null ? mineById(payload.mine_id) : null;
+        return `${name} placed gold in ${mine ? mine.name : "a mine"}`;
+      }
+      case "gold_rush:burn_gold":
+        return `${name}'s gold was discarded (all mines full)`;
+      case "gold_rush:confirm_end":
+        return `${name} confirmed the results`;
+      case "gold_rush:game_over":
+        return "Final scoring is ready";
+      case "gold_rush:confirmed_all":
+        return "All players confirmed the results";
+      case "gold_rush:play_again":
+        return "A new game started";
+      default:
+        return "";
+    }
+  }
+
+  function pushActivity(data) {
+    const events = Array.isArray(data?.events) ? data.events : [];
+    events.forEach((event) => {
+      if (event.type === "gold_rush:play_again") activity = [];
+      const text = describeEvent(event);
+      if (!text) return;
+      activity.unshift(text);
+      if (typeof log === "function") log(text);
+    });
+    activity = activity.slice(0, MAX_ACTIVITY);
+  }
+
+  // ---- rendering ----
+
+  function renderStatus() {
+    const host = el("goldRushStatus");
+    if (!host) return;
+    if (!view) {
+      host.innerHTML = "";
+      return;
+    }
+    const turn = playerInfo(view.current_turn);
+    const me = (view.players || []).find((player) => player.player_id === view.you);
+    const idle = view.game_over || view.phase === "final_review";
+    const turnValue = idle
+      ? "—"
+      : `${markerHtml(turn)}<span class="gold-rush-chip-name">${esc(turn.name)}${turn.isYou ? " (you)" : ""}</span>`;
+    host.innerHTML = [
+      chipHtml("turn", "Turn", turnValue),
+      chipHtml("deck", "Deck", `<span aria-hidden="true">🎴</span> ${view.deck_count ?? 0}`),
+      chipHtml("mode", "Mode", view.mode === "classic" ? "Classic" : "Hand"),
+      chipHtml("tokens", "Your tokens", tokenPips(me?.tokens_available ?? 0))
+    ].join("");
+  }
+
+  function promptText() {
+    if (!view) return "Ready up and press Start in Room Control.";
+    if (view.game_over) return "All results confirmed. Review the breakdown or play again.";
+    if (view.phase === "final_review") return "Final scoring is ready. Every player must confirm the results.";
+    const turn = playerInfo(view.current_turn);
+    const who = turn.isYou ? "You" : turn.name;
+    if (view.phase === "awaiting_invest") {
+      const mine = pendingMine();
+      const name = mine ? mine.name : "this mine";
+      return turn.isYou
+        ? `You placed a Miner(⛏️) in ${name}. Invest one ownership token(●)?`
+        : `${who} is deciding whether to invest in ${name}.`;
+    }
+    if (view.phase === "awaiting_gold_placement") {
+      const value = view.pending_card?.value ?? 0;
+      return turn.isYou
+        ? `Place your Gold(💰${value}) in a mine that still has space.`
+        : `${who} is placing Gold(💰${value}).`;
+    }
+    if (view.mode === "classic") return turn.isYou ? "Your turn: draw the top card." : `Waiting for ${who}…`;
+    return turn.isYou ? "Your turn: play a card from your hand." : `Waiting for ${who}…`;
+  }
+
+  function renderPrompt() {
+    const host = el("goldRushPrompt");
+    if (host) host.textContent = promptText();
+  }
+
+  function renderActivity() {
+    const host = el("goldRushActivity");
+    if (!host) return;
+    if (!activity.length) {
+      host.classList.add("hidden");
+      host.innerHTML = "";
+      return;
+    }
+    host.classList.remove("hidden");
+    host.innerHTML = `<span class="gold-rush-activity-label">Last moves</span>` + activity
+      .map((text, index) => `<span class="gold-rush-activity-item${index ? " is-old" : ""}">${esc(text)}</span>`)
       .join("");
   }
-  if (hex.length !== 6) {
-    return null;
-  }
-  const value = Number.parseInt(hex, 16);
-  if (Number.isNaN(value)) {
-    return null;
-  }
-  return {
-    r: (value >> 16) & 255,
-    g: (value >> 8) & 255,
-    b: value & 255,
-  };
-}
 
-function goldRushIsDarkColor(color) {
-  const rgb = parseGoldRushHexColor(color);
-  if (!rgb) {
-    return false;
-  }
-  const luminance = 0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b;
-  return luminance < 140;
-}
-
-function goldRushSoftColor(color) {
-  const rgb = parseGoldRushHexColor(color);
-  if (!rgb) {
-    return null;
-  }
-  return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.16)`;
-}
-
-function applyGoldRushColorStyles(element, color) {
-  if (!element) {
-    return;
-  }
-  const resolved = resolveGoldRushColor(color);
-  if (!resolved) {
-    element.style.removeProperty("--gold-rush-color");
-    element.style.removeProperty("--gold-rush-color-contrast");
-    element.style.removeProperty("--gold-rush-color-soft");
-    return;
-  }
-  element.style.setProperty("--gold-rush-color", resolved);
-  const contrast = goldRushIsDarkColor(resolved) ? GOLD_RUSH_LIGHT_TEXT : GOLD_RUSH_DARK_TEXT;
-  element.style.setProperty("--gold-rush-color-contrast", contrast);
-  const soft = goldRushSoftColor(resolved);
-  if (soft) {
-    element.style.setProperty("--gold-rush-color-soft", soft);
-  } else {
-    element.style.removeProperty("--gold-rush-color-soft");
-  }
-}
-
-function getGoldRushMineColors(view) {
-  const colors = {};
-  if (!view || !Array.isArray(view.mines)) {
-    return colors;
-  }
-  view.mines.forEach((mine) => {
-    const resolved = resolveGoldRushColor(mine.color);
-    if (resolved) {
-      colors[mine.id] = resolved;
-    }
-  });
-  return colors;
-}
-
-function getGoldRushSelectedMineId(view) {
-  const hand = getGoldRushHand(view);
-  if (Number.isInteger(goldRushSelectedHandIndex)) {
-    const selected = hand[goldRushSelectedHandIndex];
-    if (selected && selected.type === "miner" && Number.isInteger(selected.mine_id)) {
-      return selected.mine_id;
-    }
-  }
-  const pending = view && view.pending_card;
-  if (pending && pending.type === "miner" && Number.isInteger(pending.mine_id)) {
-    return pending.mine_id;
-  }
-  return null;
-}
-
-function getGoldRushCardColor(card, mineColors) {
-  if (!card) {
-    return null;
-  }
-  if (card.type === "miner" && Number.isInteger(card.mine_id)) {
-    return mineColors[card.mine_id] || null;
-  }
-  if (card.type === "gold") {
-    return GOLD_RUSH_COLOR_PALETTE.gold;
-  }
-  return null;
-}
-
-function goldRushCardLabel(card, mineNames) {
-  if (!card) {
-    return "-";
-  }
-  if (card.type === "gold") {
-    return `$${card.value ?? 0}`;
-  }
-  if (card.type === "miner") {
-    const mineName = mineNames && Number.isInteger(card.mine_id) ? mineNames[card.mine_id] : null;
-    return mineName ? `${mineName} Miner` : `Miner ${card.mine_id ?? "-"}`;
-  }
-  return "Unknown";
-}
-
-function goldRushMineHighlight(view, mine) {
-  if (!view || view.phase !== "awaiting_gold_placement") {
-    return null;
-  }
-  if (view.current_turn !== view.you) {
-    return null;
-  }
-  if (mine.gold_count >= (view.max_gold_cards ?? 6)) {
-    return null;
-  }
-  const tokens = mine.tokens_by_player || {};
-  const entries = Object.entries(tokens).map(([pid, count]) => [pid, Number(count) || 0]);
-  const total = entries.reduce((sum, [, count]) => sum + count, 0);
-  if (total === 0) {
-    return { className: "gold-rush-highlight-neutral", icon: "-" };
-  }
-  const maxTokens = Math.max(...entries.map(([, count]) => count));
-  const leaders = entries.filter(([, count]) => count === maxTokens && count > 0).map(([pid]) => pid);
-  if (leaders.length > 1) {
-    return { className: "gold-rush-highlight-contested", icon: "=" };
-  }
-  if (leaders[0] === view.you) {
-    return { className: "gold-rush-highlight-safe", icon: "OK" };
-  }
-  return { className: "gold-rush-highlight-danger", icon: "X" };
-}
-
-function renderGoldRushHand(view, mineNames) {
-  if (!goldRushHand) {
-    return;
-  }
-  goldRushHand.innerHTML = "";
-  const hand = getGoldRushHand(view);
-  const mineColors = getGoldRushMineColors(view);
-  if (!hand.length) {
-    const empty = document.createElement("div");
-    empty.className = "gold-rush-empty";
-    empty.textContent = view.mode === "classic" ? "Classic mode (no hand)" : "No cards";
-    goldRushHand.appendChild(empty);
-    return;
-  }
-  hand.forEach((card, index) => {
+  function actionButton(label, explainKey, onClick, secondary) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "gold-rush-card";
-    if (index === goldRushSelectedHandIndex) {
-      button.classList.add("selected");
+    button.className = secondary ? "gold-rush-btn gold-rush-btn-secondary" : "gold-rush-btn";
+    button.textContent = label;
+    if (explainKey) button.setAttribute(EXPLAIN_ATTR, explainKey);
+    button.addEventListener("click", onClick);
+    return button;
+  }
+
+  function renderDecision() {
+    const host = el("goldRushDecision");
+    if (!host) return;
+    host.innerHTML = "";
+    if (!view) {
+      host.classList.add("hidden");
+      return;
     }
-    button.textContent = goldRushCardLabel(card, mineNames);
-    applyGoldRushColorStyles(button, getGoldRushCardColor(card, mineColors));
-    button.addEventListener("click", () => {
-      goldRushSelectedHandIndex = index;
-      renderGoldRushHand(view, mineNames);
-      updateGoldRushSelectionLabel(view, mineNames);
-      renderGoldRushMines(view);
-      updateGoldRushActionButtons();
+    const text = document.createElement("span");
+    text.className = "gold-rush-decision-text";
+    const legal = Array.isArray(view.legal_actions) ? view.legal_actions : [];
+
+    if (view.game_over) {
+      text.textContent = "Everyone confirmed the final results.";
+      host.append(text,
+        actionButton("Score breakdown", "review_open", openReview, true),
+        actionButton("Play Again", "play_again", () => sendAction({ type: "play_again" })));
+    } else if (view.phase === "final_review") {
+      const ready = Array.isArray(view.final_ready) ? view.final_ready : [];
+      const total = (view.players || []).length;
+      text.textContent = `Confirmed ${ready.length}/${total}`;
+      host.append(text, actionButton("Score breakdown", "review_open", openReview, true));
+      if (legal.includes("confirm_end")) {
+        host.append(actionButton("Confirm results", "confirm_end", () => sendAction({ type: "confirm_end" })));
+      } else {
+        const waiting = document.createElement("span");
+        waiting.className = "gold-rush-decision-note";
+        waiting.textContent = "You confirmed. Waiting for the table…";
+        host.append(waiting);
+      }
+    } else if (myTurn() && legal.includes("invest")) {
+      const mine = pendingMine();
+      const me = (view.players || []).find((player) => player.player_id === view.you);
+      const name = mine ? mine.name : "this mine";
+      text.textContent = `Invest a token(●) in ${name}? You have ${me?.tokens_available ?? 0} left.`;
+      host.append(text,
+        actionButton("Invest", "invest", () => sendAction({ type: "invest", invest: true })),
+        actionButton("Skip", "skip", () => sendAction({ type: "invest", invest: false }), true));
+    } else if (myTurn() && legal.includes("draw_card")) {
+      text.textContent = "Take the top card of the deck(🎴).";
+      host.append(text, actionButton("Draw card", "draw", () => sendAction({ type: "draw_card" })));
+    } else {
+      host.classList.add("hidden");
+      return;
+    }
+    host.classList.remove("hidden");
+  }
+
+  function goldSlotsHtml(info) {
+    const slots = [];
+    for (let index = 0; index < info.maxGold; index += 1) {
+      const filled = index < info.goldCount;
+      const value = info.values[index];
+      slots.push(filled
+        ? `<span class="gold-rush-slot is-filled${value === 0 ? " is-zero" : ""}">${value == null ? "•" : value}</span>`
+        : '<span class="gold-rush-slot"></span>');
+    }
+    return slots.join("");
+  }
+
+  function flagLabel(flag) {
+    if (flag === "safe") return "✔ Yours";
+    if (flag === "danger") return "✖ Rival";
+    if (flag === "tied") return "= Tied";
+    return "– No tokens";
+  }
+
+  function buildConfirm(question, yesLabel, yesKey, onYes) {
+    const overlay = document.createElement("div");
+    overlay.className = "gold-rush-confirm";
+    const text = document.createElement("p");
+    text.textContent = question;
+    const actions = document.createElement("div");
+    actions.className = "gold-rush-confirm-actions";
+    const yes = actionButton(yesLabel, yesKey, (event) => { event.stopPropagation(); onYes(); });
+    yes.className = "gold-rush-confirm-yes";
+    const no = actionButton("Cancel", "cancel", (event) => { event.stopPropagation(); clearSelection(); });
+    no.className = "gold-rush-confirm-no";
+    actions.append(yes, no);
+    overlay.append(text, actions);
+    return overlay;
+  }
+
+  function renderMines() {
+    const host = el("goldRushMines");
+    if (!host) return;
+    host.innerHTML = "";
+    if (!view || !Array.isArray(view.mines)) return;
+    const placing = placingActive();
+    const target = view.phase === "awaiting_invest" ? pendingMine() : null;
+    view.mines.forEach((raw) => {
+      const info = mineInfo(raw);
+      const placeable = canPlaceGold(info.id);
+      const wrap = document.createElement("div");
+      wrap.className = "gold-rush-mine-wrap";
+      const card = document.createElement("div");
+      card.className = "gold-rush-mine";
+      card.dataset.goldRushMine = String(info.id);
+      card.setAttribute(EXPLAIN_ATTR, "mine_" + info.id);
+      card.style.setProperty("--mine-color", info.color);
+      if (placeable) {
+        card.classList.add("is-placeable");
+        card.classList.add("flag-" + info.flag);
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+      }
+      if (info.full) card.classList.add("is-full");
+      if (target && target.id === info.id) card.classList.add("is-target");
+      if (pending?.kind === "mine" && pending.mineId === info.id) card.classList.add("is-pending");
+
+      const tokensHtml = info.entries.length
+        ? info.entries.map((entry) => {
+            const player = playerInfo(entry.id);
+            const tipKey = "token_" + info.id + "_" + player.index;
+            return `<span class="gold-rush-token-chip" ${TIP_ATTR}="${tipKey}">${markerHtml(player)}<span class="gold-rush-token-name">${esc(player.name)}</span><b>${entry.count}</b></span>`;
+          }).join("")
+        : '<span class="gold-rush-muted">No tokens yet</span>';
+      const flagHtml = placing && !info.full
+        ? `<span class="gold-rush-flag flag-${info.flag}" ${TIP_ATTR}="flag_${info.flag}">${flagLabel(info.flag)}</span>`
+        : "";
+
+      card.innerHTML =
+        `<div class="gold-rush-mine-head">`
+        + `<span class="gold-rush-mine-id"><i class="gold-rush-dot" aria-hidden="true"></i>${info.emoji ? `<span aria-hidden="true">${info.emoji}</span>` : ""}<span class="gold-rush-mine-name">${esc(info.name)}</span></span>`
+        + `<span class="gold-rush-mine-pot" ${TIP_ATTR}="pot"><span aria-hidden="true">💰</span> <b>${info.goldTotal}</b></span>`
+        + "</div>"
+        + `<div class="gold-rush-mine-mid">`
+        + `<span class="gold-rush-mine-miners" ${TIP_ATTR}="miners"><span aria-hidden="true">⛏️</span> <b>${info.miners}</b></span>`
+        + `<span class="gold-rush-mine-slots" ${TIP_ATTR}="gold_slots">Gold <b>${info.goldCount}</b>/${info.maxGold}</span>`
+        + "</div>"
+        + `<div class="gold-rush-mine-tokens" ${TIP_ATTR}="mine_tokens">${tokensHtml}</div>`
+        + `<div class="gold-rush-mine-gold" ${TIP_ATTR}="gold_slots" aria-label="Gold cards">${goldSlotsHtml(info)}</div>`
+        + flagHtml;
+
+      if (placeable) {
+        const choose = () => {
+          pending = { kind: "mine", mineId: info.id };
+          renderMines();
+          explainWidget?.refresh();
+        };
+        card.addEventListener("click", choose);
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            choose();
+          }
+        });
+      }
+      wrap.appendChild(card);
+      if (pending?.kind === "mine" && pending.mineId === info.id) {
+        const value = view.pending_card?.value ?? 0;
+        wrap.appendChild(buildConfirm(`Place 💰${value} in ${info.name}?`, "Place here", "place_gold", () => {
+          sendAction({ type: "place_gold", mine_id: info.id });
+          clearSelection();
+        }));
+      }
+      host.appendChild(wrap);
     });
-    goldRushHand.appendChild(button);
-  });
-}
+  }
 
-function updateGoldRushSelectionLabel(view, mineNames) {
-  if (!goldRushSelectedCardLabel) {
-    return;
-  }
-  let resolvedMineNames = mineNames;
-  if (!resolvedMineNames && view && Array.isArray(view.mines)) {
-    resolvedMineNames = {};
-    view.mines.forEach((mine) => {
-      resolvedMineNames[mine.id] = mine.name;
-    });
-  }
-  const hand = getGoldRushHand(view);
-  if (
-    !Number.isInteger(goldRushSelectedHandIndex) ||
-    goldRushSelectedHandIndex < 0 ||
-    goldRushSelectedHandIndex >= hand.length
-  ) {
-    goldRushSelectedHandIndex = null;
-    goldRushSelectedCardLabel.textContent = "-";
-    return;
-  }
-  goldRushSelectedCardLabel.textContent = goldRushCardLabel(hand[goldRushSelectedHandIndex], resolvedMineNames);
-}
-
-function renderGoldRushMines(view) {
-  if (!goldRushMines) {
-    return;
-  }
-  goldRushMines.innerHTML = "";
-  if (!view || !Array.isArray(view.mines)) {
-    return;
-  }
-  const players = Array.isArray(view.players) ? view.players : [];
-  const mineNames = {};
-  const selectedMineId = getGoldRushSelectedMineId(view);
-  view.mines.forEach((mine) => {
-    mineNames[mine.id] = mine.name;
-  });
-  view.mines.forEach((mine) => {
-    const canPlace =
-      view.legal_actions &&
-      view.legal_actions.includes("place_gold") &&
-      view.current_turn === view.you &&
-      mine.gold_count < (view.max_gold_cards ?? 6);
-    const wrapper = document.createElement("button");
-    wrapper.type = "button";
-    wrapper.className = "gold-rush-mine";
-    wrapper.disabled = !canPlace;
-    applyGoldRushColorStyles(wrapper, mine.color);
-    if (Number.isInteger(selectedMineId) && mine.id === selectedMineId) {
-      wrapper.classList.add("selected");
+  function cardFace(card) {
+    if (card.type === "gold") {
+      return { kind: "Gold", value: `💰${card.value ?? 0}`, color: GOLD_COLOR };
     }
+    const mine = mineById(card.mine_id);
+    const emoji = MINE_EMOJI[card.mine_id] || "";
+    return {
+      kind: "Miner",
+      value: `${emoji ? emoji + " " : ""}${mine ? mine.name : "Mine " + card.mine_id}`,
+      color: mine ? (MINE_COLORS[mine.color] || mine.color || "#6b7280") : "#6b7280"
+    };
+  }
 
-    const highlight = goldRushMineHighlight(view, mine);
-    if (highlight) {
-      wrapper.classList.add(highlight.className);
-      const icon = document.createElement("div");
-      icon.className = "gold-rush-highlight-icon";
-      icon.textContent = highlight.icon;
-      wrapper.appendChild(icon);
+  function renderHand() {
+    const row = el("goldRushHandRow");
+    const host = el("goldRushHand");
+    if (!row || !host) return;
+    host.innerHTML = "";
+    if (!view || view.mode === "classic") {
+      row.classList.add("hidden");
+      return;
     }
-
-    const title = document.createElement("div");
-    title.className = "gold-rush-mine-title";
-    title.textContent = mine.name || `Mine ${mine.id}`;
-    wrapper.appendChild(title);
-
-    const miners = document.createElement("div");
-    miners.className = "gold-rush-mine-row";
-    miners.textContent = `Miners: ${mine.miners_count ?? 0}`;
-    wrapper.appendChild(miners);
-
-    const gold = document.createElement("div");
-    gold.className = "gold-rush-mine-row";
-    const maxGold = view.max_gold_cards ?? 6;
-    gold.textContent = `Gold: ${mine.gold_count ?? 0}/${maxGold} (Total ${mine.gold_total ?? 0})`;
-    wrapper.appendChild(gold);
-
-    const tokensRow = document.createElement("div");
-    tokensRow.className = "gold-rush-mine-row";
-    const tokens = mine.tokens_by_player || {};
-    const tokenEntries = players
-      .map((player) => {
-        const count = tokens[player.player_id] || 0;
-        if (!count) {
-          return null;
-        }
-        return `${player.name || player.player_id}: ${count}`;
-      })
-      .filter(Boolean);
-    tokensRow.textContent = tokenEntries.length ? `Tokens: ${tokenEntries.join(", ")}` : "Tokens: -";
-    wrapper.appendChild(tokensRow);
-
-    if (canPlace) {
-      wrapper.classList.add("action-allowed");
-      wrapper.addEventListener("click", () => {
-        sendAction({ type: "place_gold", mine_id: mine.id });
+    row.classList.remove("hidden");
+    const hand = ownHand();
+    if (!hand.length) {
+      host.innerHTML = '<span class="gold-rush-muted">No cards in hand</span>';
+      return;
+    }
+    const playable = canPlayCards();
+    hand.forEach((card, index) => {
+      const face = cardFace(card);
+      const wrap = document.createElement("div");
+      wrap.className = "gold-rush-card-wrap";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "gold-rush-card";
+      button.style.setProperty("--card-color", face.color);
+      button.setAttribute(EXPLAIN_ATTR, "card_" + index);
+      button.disabled = !playable;
+      if (pending?.kind === "card" && pending.index === index) button.classList.add("is-selected");
+      button.innerHTML = `<span class="gold-rush-card-kind">${face.kind}</span><span class="gold-rush-card-value">${esc(face.value)}</span>`;
+      button.addEventListener("click", () => {
+        if (!playable) return;
+        selectedHandIndex = index;
+        pending = { kind: "card", index };
+        renderHand();
+        explainWidget?.refresh();
       });
-    }
+      wrap.appendChild(button);
+      if (pending?.kind === "card" && pending.index === index) {
+        wrap.appendChild(buildConfirm(`Play ${face.kind}?`, "Play", "play_card", () => {
+          sendAction({ type: "play_card", hand_index: index });
+          clearSelection();
+        }));
+      }
+      host.appendChild(wrap);
+    });
+  }
 
-    goldRushMines.appendChild(wrapper);
-  });
-  if (goldRushExplainMode) {
-    updateGoldRushExplainModeClasses(true);
+  function renderPlayers() {
+    const host = el("goldRushPlayers");
+    if (!host) return;
+    host.innerHTML = "";
+    if (!view || !Array.isArray(view.players)) return;
+    const scored = view.game_over || view.phase === "final_review";
+    view.players.forEach((player, index) => {
+      const info = playerInfo(player.player_id);
+      const chip = document.createElement("span");
+      chip.className = "gold-rush-player" + (info.isTurn ? " is-turn" : "");
+      chip.setAttribute(EXPLAIN_ATTR, "player_" + index);
+      chip.setAttribute(TIP_ATTR, "player_" + index);
+      chip.innerHTML =
+        markerHtml(info)
+        + `<span class="gold-rush-player-name">${esc(info.name)}${info.isYou ? " (you)" : ""}</span>`
+        + `<span class="gold-rush-player-meta">${tokenPips(player.tokens_available ?? 0)} · Hand ${player.hand_count ?? 0}`
+        + (scored ? ` · <b>💰 ${player.score ?? 0}</b>` : "")
+        + "</span>";
+      host.appendChild(chip);
+    });
   }
-}
 
-function renderGoldRushPlayers(view) {
-  if (!goldRushPlayers) {
-    return;
+  function renderEmpty() {
+    ["goldRushStatus", "goldRushActivity", "goldRushDecision", "goldRushMines", "goldRushHand", "goldRushPlayers"].forEach((id) => {
+      const node = el(id);
+      if (node) node.innerHTML = "";
+    });
+    el("goldRushDecision")?.classList.add("hidden");
+    el("goldRushActivity")?.classList.add("hidden");
+    el("goldRushHandRow")?.classList.add("hidden");
+    const prompt = el("goldRushPrompt");
+    if (prompt) prompt.textContent = promptText();
   }
-  goldRushPlayers.innerHTML = "";
-  if (!view || !Array.isArray(view.players)) {
-    return;
-  }
-  view.players.forEach((player) => {
-    const card = document.createElement("div");
-    card.className = "gold-rush-player-card";
-    const name = document.createElement("div");
-    name.className = "gold-rush-player-name";
-    name.textContent = player.name || player.player_id;
-    card.appendChild(name);
 
-    const meta = document.createElement("div");
-    meta.className = "gold-rush-player-meta";
-    const tags = [
-      `score ${player.score ?? 0}`,
-      `tokens ${player.tokens_available ?? 0}`,
-      `hand ${player.hand_count ?? 0}`,
-    ];
-    if (player.player_id === view.current_turn) {
-      tags.push("turn");
-    }
-    if (player.player_id === view.you) {
-      tags.push("you");
-    }
-    if (player.is_bot) {
-      tags.push("bot");
-    }
-    meta.textContent = tags.join(" · ");
-    card.appendChild(meta);
-    goldRushPlayers.appendChild(card);
-  });
-}
+  // ---- end-of-game review dialog ----
 
-function renderGoldRushScoreBreakdown(view) {
-  if (!goldRushScoreBreakdown) {
-    return;
-  }
-  goldRushScoreBreakdown.innerHTML = "";
-  if (!view || !view.game_over || !Array.isArray(view.score_breakdown)) {
-    goldRushScoreBreakdown.textContent = "-";
-    return;
-  }
-  const players = Array.isArray(view.players) ? view.players : [];
-  view.score_breakdown.forEach((entry) => {
-    const line = document.createElement("div");
-    line.className = "gold-rush-score-line";
-    const gains = entry.gains_by_player || {};
-    const gainsText = players
-      .map((player) => `${player.name || player.player_id}: ${gains[player.player_id] || 0}`)
-      .join(", ");
-    line.textContent = `${entry.mine_name || `Mine ${entry.mine_id}`}: pot ${entry.total_gold ?? 0}, tokens ${
-      entry.total_tokens ?? 0
-    }, share ${entry.share ?? 0}, remainder ${entry.remainder ?? 0}, gains ${gainsText}`;
-    goldRushScoreBreakdown.appendChild(line);
-  });
-}
-
-function isGoldRushActionAvailable(actionType) {
-  if (!currentGoldRushView || !Array.isArray(currentGoldRushView.legal_actions)) {
-    return false;
-  }
-  if (!currentGoldRushView.legal_actions.includes(actionType)) {
-    return false;
-  }
-  if (actionType === "play_card") {
-    const hand = getGoldRushHand(currentGoldRushView);
-    return (
-      Number.isInteger(goldRushSelectedHandIndex) &&
-      goldRushSelectedHandIndex >= 0 &&
-      goldRushSelectedHandIndex < hand.length
-    );
-  }
-  return true;
-}
-
-function updateGoldRushActionButtons() {
-  const buttons = [
-    { type: "play_card", el: goldRushPlayCardBtn },
-    { type: "draw_card", el: goldRushDrawCardBtn },
-    { type: "invest", el: goldRushInvestYesBtn },
-    { type: "invest", el: goldRushInvestNoBtn },
-    { type: "play_again", el: goldRushPlayAgainBtn },
-  ];
-  if (currentGameType !== "gold_rush") {
-    buttons.forEach(({ el }) => {
-      if (!el) {
+  function ensureReview() {
+    if (reviewEl) return reviewEl;
+    reviewEl = document.createElement("dialog");
+    reviewEl.id = "goldRushReview";
+    reviewEl.className = "gold-rush-review";
+    reviewEl.innerHTML =
+      '<div class="gold-rush-review-head">'
+      + '<strong id="goldRushReviewTitle">Final scoring</strong>'
+      + `<button type="button" class="gold-rush-review-close" data-gold-rush-review-close ${EXPLAIN_ATTR}="review_close">Close</button>`
+      + "</div>"
+      + `<div class="gold-rush-review-body" id="goldRushReviewBody" ${EXPLAIN_ATTR}="breakdown"></div>`
+      + '<div class="gold-rush-review-foot" id="goldRushReviewFoot"></div>';
+    document.body.appendChild(reviewEl);
+    reviewEl.addEventListener("click", (event) => {
+      if (event.target.closest("[data-gold-rush-review-close]")) {
+        closeReview();
         return;
       }
-      el.classList.remove("action-allowed");
-      el.disabled = true;
+      const action = event.target.closest("[data-gold-rush-review-action]");
+      if (!action) return;
+      const kind = action.getAttribute("data-gold-rush-review-action");
+      if (kind === "confirm_end" || kind === "play_again") sendAction({ type: kind });
     });
-    return;
+    reviewEl.addEventListener("close", () => {
+      if (!closingReview) reviewDismissed = true;
+      closingReview = false;
+    });
+    return reviewEl;
   }
-  buttons.forEach(({ type, el }) => {
-    if (!el) {
+
+  function openReview() {
+    if (!view || !(view.game_over || view.phase === "final_review")) return;
+    const dialog = ensureReview();
+    fillReview();
+    reviewDismissed = false;
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function closeReview() {
+    if (!reviewEl?.open) return;
+    reviewDismissed = true;
+    reviewEl.close();
+  }
+
+  function fillReview() {
+    const body = el("goldRushReviewBody");
+    const foot = el("goldRushReviewFoot");
+    if (!body || !foot || !view) return;
+    const players = Array.isArray(view.players) ? view.players : [];
+    const winners = Array.isArray(view.winner) ? view.winner : [];
+    const winnerNames = winners.map((playerId) => playerInfo(playerId).name).join(", ");
+    const ranked = [...players].sort((first, second) =>
+      (second.score ?? 0) - (first.score ?? 0) || (second.tokens_available ?? 0) - (first.tokens_available ?? 0));
+
+    const totals = ranked.map((player) => {
+      const info = playerInfo(player.player_id);
+      const isWinner = winners.includes(player.player_id);
+      return `<li class="${isWinner ? "is-winner" : ""}">${markerHtml(info)}<span class="gold-rush-review-name">${esc(info.name)}${info.isYou ? " (you)" : ""}${isWinner ? " 🏆" : ""}</span><b>💰 ${player.score ?? 0}</b><span class="gold-rush-review-meta">${player.tokens_available ?? 0} unused token(s)</span></li>`;
+    }).join("");
+
+    const mines = (Array.isArray(view.score_breakdown) ? view.score_breakdown : []).map((entry) => {
+      const raw = mineById(entry.mine_id) || { id: entry.mine_id, name: entry.mine_name, tokens_by_player: entry.tokens_by_player || {} };
+      const info = mineInfo({ ...raw, gold_total: entry.total_gold, gold_count: 0, gold_values: [] });
+      const totalTokens = Number(entry.total_tokens) || 0;
+      const tokenLine = info.entries.length
+        ? info.entries.map((tokenEntry) => `${markerHtml(playerInfo(tokenEntry.id))}${esc(playerInfo(tokenEntry.id).name)} ${tokenEntry.count}`).join(" · ")
+        : "none";
+      const gains = entry.gains_by_player || {};
+      const gainLine = players
+        .filter((player) => (gains[player.player_id] || 0) > 0)
+        .map((player) => `${esc(playerInfo(player.player_id).name)} +${gains[player.player_id]}`).join(" · ");
+      const shareLine = totalTokens
+        ? `Each token earns 💰${entry.share ?? 0} · 💰${entry.remainder ?? 0} left over (discarded)`
+        : "No tokens here, so nobody scores from this mine";
+      return `<div class="gold-rush-breakdown-mine">`
+        + `<div class="gold-rush-breakdown-head"><span>${info.emoji ? info.emoji + " " : ""}${esc(info.name)}</span><b>Pot 💰${entry.total_gold ?? 0}</b></div>`
+        + `<div class="gold-rush-breakdown-line">Tokens: ${tokenLine}${totalTokens ? ` (total ${totalTokens})` : ""}</div>`
+        + `<div class="gold-rush-breakdown-line">${shareLine}</div>`
+        + `<div class="gold-rush-breakdown-gains">${gainLine ? "Gains: " + gainLine : "Nobody gains"}</div>`
+        + "</div>";
+    }).join("");
+
+    body.innerHTML =
+      `<p class="gold-rush-review-winner">${winnerNames ? `🏆 Winner: ${esc(winnerNames)}` : "Final scoring"}</p>`
+      + `<section class="gold-rush-review-section" ${EXPLAIN_ATTR}="totals"><h4>Totals</h4><ol class="gold-rush-review-totals">${totals}</ol></section>`
+      + `<section class="gold-rush-review-section" ${EXPLAIN_ATTR}="breakdown"><h4>Mine by mine</h4>${mines}</section>`;
+
+    foot.innerHTML = "";
+    const status = document.createElement("span");
+    status.className = "gold-rush-review-status";
+    const ready = Array.isArray(view.final_ready) ? view.final_ready : [];
+    if (view.game_over) {
+      status.textContent = "All results confirmed.";
+      const again = actionButton("Play Again", "play_again", () => sendAction({ type: "play_again" }));
+      again.setAttribute("data-gold-rush-review-action", "play_again");
+      foot.append(status, again);
       return;
     }
-    const allowed = isGoldRushActionAvailable(type);
-    if (allowed) {
-      el.classList.add("action-allowed");
+    status.textContent = `Confirmed ${ready.length}/${players.length}`;
+    foot.appendChild(status);
+    if (Array.isArray(view.legal_actions) && view.legal_actions.includes("confirm_end")) {
+      const confirm = actionButton("Confirm results", "confirm_end", () => sendAction({ type: "confirm_end" }));
+      confirm.setAttribute("data-gold-rush-review-action", "confirm_end");
+      foot.appendChild(confirm);
     } else {
-      el.classList.remove("action-allowed");
-    }
-    el.disabled = !allowed;
-  });
-}
-
-function clearGoldRushState() {
-  currentGoldRushView = null;
-  goldRushSelectedHandIndex = null;
-  if (goldRushPhaseLabel) {
-    goldRushPhaseLabel.textContent = "-";
-  }
-  if (goldRushModeLabel) {
-    goldRushModeLabel.textContent = "-";
-  }
-  if (goldRushTurnLabel) {
-    goldRushTurnLabel.textContent = "-";
-  }
-  if (goldRushDeckLabel) {
-    goldRushDeckLabel.textContent = "-";
-  }
-  if (goldRushWinnerLabel) {
-    goldRushWinnerLabel.textContent = "-";
-  }
-  if (goldRushHand) {
-    goldRushHand.innerHTML = "";
-  }
-  if (goldRushSelectedCardLabel) {
-    goldRushSelectedCardLabel.textContent = "-";
-  }
-  if (goldRushMines) {
-    goldRushMines.innerHTML = "";
-  }
-  if (goldRushPlayers) {
-    goldRushPlayers.innerHTML = "";
-  }
-  if (goldRushScoreBreakdown) {
-    goldRushScoreBreakdown.innerHTML = "";
-  }
-  updateGoldRushActionButtons();
-}
-
-function renderGoldRushGameState(data) {
-  const view = data.view;
-  currentGoldRushView = view;
-  if (currentGameType !== "gold_rush") {
-    currentGameType = "gold_rush";
-    setGamePanelVisibility("gold_rush");
-  }
-
-  if (goldRushPhaseLabel) {
-    goldRushPhaseLabel.textContent = view.phase || "-";
-  }
-  if (goldRushModeLabel) {
-    goldRushModeLabel.textContent = view.mode || "-";
-  }
-  if (goldRushTurnLabel) {
-    const currentPlayer = view.players.find((p) => p.player_id === view.current_turn);
-    goldRushTurnLabel.textContent = currentPlayer ? currentPlayer.name : view.current_turn || "-";
-  }
-  if (goldRushDeckLabel) {
-    goldRushDeckLabel.textContent = view.deck_count ?? "-";
-  }
-  if (goldRushWinnerLabel) {
-    if (Array.isArray(view.winner) && view.winner.length) {
-      const names = view.winner.map((pid) => findPlayerName(view, pid));
-      goldRushWinnerLabel.textContent = names.join(", ");
-    } else {
-      goldRushWinnerLabel.textContent = "-";
+      const note = document.createElement("span");
+      note.className = "gold-rush-review-note";
+      note.textContent = "You confirmed. Waiting for the table…";
+      foot.appendChild(note);
     }
   }
 
-  const mineNames = {};
-  if (Array.isArray(view.mines)) {
-    view.mines.forEach((mine) => {
-      mineNames[mine.id] = mine.name;
+  function syncReview() {
+    const inReview = Boolean(view) && (view.game_over || view.phase === "final_review");
+    if (!inReview) {
+      if (wasInReview) {
+        wasInReview = false;
+        reviewDismissed = false;
+        if (reviewEl?.open) {
+          closingReview = true;
+          reviewEl.close();
+        }
+      }
+      return;
+    }
+    ensureReview();
+    fillReview();
+    if (!wasInReview) {
+      wasInReview = true;
+      reviewDismissed = false;
+    }
+    if (!reviewDismissed && !reviewEl.open) reviewEl.showModal();
+  }
+
+  // ---- tooltips for labels that are not interactive ----
+
+  function tipNode() {
+    if (!tooltipEl) {
+      tooltipEl = document.createElement("div");
+      tooltipEl.id = "goldRushTooltip";
+      tooltipEl.className = "gold-rush-tooltip hidden";
+      tooltipEl.setAttribute("role", "tooltip");
+      document.body.appendChild(tooltipEl);
+    }
+    return tooltipEl;
+  }
+
+  function hideTip() {
+    clearTimeout(tipTimer);
+    tipTimer = null;
+    if (tooltipEl) tooltipEl.classList.add("hidden");
+  }
+
+  function showTip(node, autoHide) {
+    if (!node || explainWidget?.isActive?.()) return;
+    const key = node.getAttribute(TIP_ATTR);
+    const entry = key ? TIPS[key] : null;
+    const text = entry ? pick(entry) : "";
+    if (!text) {
+      hideTip();
+      return;
+    }
+    const tip = tipNode();
+    tip.textContent = text;
+    tip.classList.remove("hidden");
+    const anchor = node.getBoundingClientRect();
+    const box = tip.getBoundingClientRect();
+    let left = anchor.left + anchor.width / 2 - box.width / 2;
+    left = Math.max(8, Math.min(left, window.innerWidth - box.width - 8));
+    let top = anchor.bottom + 6;
+    if (top + box.height > window.innerHeight - 8) top = Math.max(8, anchor.top - box.height - 6);
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+    clearTimeout(tipTimer);
+    tipTimer = autoHide ? setTimeout(hideTip, 3000) : null;
+  }
+
+  // ---- selection and gestures ----
+
+  function clearSelection() {
+    if (selectedHandIndex === null && !pending) return;
+    selectedHandIndex = null;
+    pending = null;
+    renderHand();
+    renderMines();
+    explainWidget?.refresh();
+  }
+
+  function bindGestures() {
+    const root = el("goldRushPanel");
+    if (!root || root.dataset.goldRushBound === "1") return;
+    root.dataset.goldRushBound = "1";
+    root.addEventListener("pointerdown", (event) => {
+      gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, touch: event.pointerType === "touch" };
+    });
+    document.addEventListener("pointermove", (event) => {
+      if (!gesture || gesture.id !== event.pointerId) return;
+      if (Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > TAP_SLOP) gesture.moved = true;
+    }, true);
+    document.addEventListener("pointerup", (event) => {
+      if (!gesture || gesture.id !== event.pointerId) return;
+      const press = gesture;
+      gesture = null;
+      if (press.moved) {
+        suppressClickUntil = Date.now() + 250;
+        hideTip();
+        return;
+      }
+      if (press.touch) {
+        const node = event.target.closest?.("[" + TIP_ATTR + "]");
+        if (node && root.contains(node) && !node.closest(".is-placeable, button")) showTip(node, true);
+      }
+    }, true);
+    document.addEventListener("pointercancel", () => { gesture = null; }, true);
+    root.addEventListener("pointerover", (event) => {
+      if (event.pointerType === "touch") return;
+      const node = event.target.closest?.("[" + TIP_ATTR + "]");
+      if (node) showTip(node, false);
+    });
+    root.addEventListener("pointerout", (event) => {
+      if (event.pointerType === "touch") return;
+      const node = event.target.closest?.("[" + TIP_ATTR + "]");
+      if (node && !node.contains(event.relatedTarget)) hideTip();
+    });
+    root.addEventListener("focusin", (event) => {
+      const node = event.target.closest?.("[" + TIP_ATTR + "]");
+      if (node) showTip(node, false);
+    });
+    root.addEventListener("focusout", hideTip);
+    // A drag never selects a card or a mine. Clicking empty space cancels the
+    // current choice, which is why there is no Clear Selection button.
+    root.addEventListener("click", (event) => {
+      if (Date.now() < suppressClickUntil) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+      if (event.target.closest("button, .gold-rush-mine, .gold-rush-confirm")) return;
+      clearSelection();
+    }, true);
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      if (explainWidget?.isActive?.() || hintWidget?.isOpen?.() || reviewEl?.open) return;
+      hideTip();
+      clearSelection();
     });
   }
 
-  const hand = getGoldRushHand(view);
-  if (goldRushSelectedHandIndex !== null && goldRushSelectedHandIndex >= hand.length) {
-    goldRushSelectedHandIndex = null;
+  // ---- shared Help / Explain / Hint widgets ----
+
+  function renderHint(lang) {
+    const tools = window.goldRushHintTools;
+    if (!tools || typeof tools.build !== "function") return "<p>Hints are unavailable.</p>";
+    const advice = tools.build(view, {}, lang);
+    const items = advice.items
+      .map((item, index) => `<li><h4>${index + 1}. ${esc(item.title)}</h4><p>${esc(item.reason)}</p></li>`)
+      .join("");
+    return `<p class="gold-rush-hint-summary">${esc(advice.summary)}</p>`
+      + `<ol class="gold-rush-hint-list">${items}</ol>`
+      + `<p class="gold-rush-hint-caveat">${esc(advice.caveat)}</p>`;
   }
 
-  renderGoldRushHand(view, mineNames);
-  updateGoldRushSelectionLabel(view, mineNames);
-  renderGoldRushMines(view);
-  renderGoldRushPlayers(view);
-  renderGoldRushScoreBreakdown(view);
-  logGameEvents(data);
-  updateGoldRushActionButtons();
-}
+  function openHelp() {
+    if (typeof window.obgOpenGameHelp === "function") window.obgOpenGameHelp(GAME_ID);
+  }
 
-if (goldRushClearSelectionBtn) {
-  goldRushClearSelectionBtn.addEventListener("click", () => {
-    goldRushSelectedHandIndex = null;
-    updateGoldRushSelectionLabel(currentGoldRushView || {});
-    renderGoldRushMines(currentGoldRushView || {});
-    updateGoldRushActionButtons();
-  });
-}
+  function initWidgets() {
+    if (widgetsReady) return;
+    widgetsReady = true;
+    if (typeof window.obgCreateExplain === "function") {
+      explainWidget = window.obgCreateExplain({
+        gameId: GAME_ID,
+        attribute: EXPLAIN_ATTR,
+        explanations: EXPLANATIONS,
+        button: el("goldRushExplainBtn"),
+        root: () => document,
+        bypass: ["#goldRushHelpBtn", "#goldRushExplainBtn", ".obg-hint-dialog", ".obg-help-dialog", "[data-gold-rush-review-close]"],
+        onChange: () => hideTip()
+      });
+    }
+    if (typeof window.obgCreateHint === "function") {
+      hintWidget = window.obgCreateHint({
+        gameId: GAME_ID,
+        button: el("goldRushHintBtn"),
+        className: "gold-rush-hint-dialog",
+        onOpen: () => { explainWidget?.exit(); hideTip(); },
+        render: renderHint
+      });
+    }
+    el("goldRushHelpBtn")?.addEventListener("click", () => {
+      explainWidget?.exit();
+      hintWidget?.close();
+      hideTip();
+      openHelp();
+    });
+    el("goldRushExplainBtn")?.addEventListener("click", () => {
+      hintWidget?.close();
+      explainWidget?.toggle();
+    });
+    el("goldRushHintBtn")?.addEventListener("click", () => {
+      hideTip();
+      hintWidget?.open();
+    });
+  }
 
-if (goldRushPlayCardBtn) {
-  goldRushPlayCardBtn.addEventListener("click", () => {
-    const hand = getGoldRushHand(currentGoldRushView);
-    if (!Number.isInteger(goldRushSelectedHandIndex) || goldRushSelectedHandIndex < 0 || goldRushSelectedHandIndex >= hand.length) {
-      log("Select a card to play");
+  function render() {
+    if (!view) {
+      renderEmpty();
       return;
     }
-    sendAction({ type: "play_card", hand_index: goldRushSelectedHandIndex });
-    goldRushSelectedHandIndex = null;
-    updateGoldRushSelectionLabel(currentGoldRushView || {});
-    renderGoldRushMines(currentGoldRushView || {});
-    updateGoldRushActionButtons();
-  });
-}
-
-if (goldRushDrawCardBtn) {
-  goldRushDrawCardBtn.addEventListener("click", () => {
-    sendAction({ type: "draw_card" });
-  });
-}
-
-if (goldRushInvestYesBtn) {
-  goldRushInvestYesBtn.addEventListener("click", () => {
-    sendAction({ type: "invest", invest: true });
-  });
-}
-
-if (goldRushInvestNoBtn) {
-  goldRushInvestNoBtn.addEventListener("click", () => {
-    sendAction({ type: "invest", invest: false });
-  });
-}
-
-if (goldRushPlayAgainBtn) {
-  goldRushPlayAgainBtn.addEventListener("click", () => {
-    sendAction({ type: "play_again" });
-  });
-}
-
-let goldRushExplainMode = false;
-
-function showGoldRushHeaderActions(show) {
-  if (goldRushHeaderActions) {
-    goldRushHeaderActions.style.display = show ? "flex" : "none";
+    refreshTexts();
+    renderStatus();
+    renderPrompt();
+    renderActivity();
+    renderDecision();
+    renderHand();
+    renderMines();
+    renderPlayers();
+    syncReview();
+    hintWidget?.refresh();
+    explainWidget?.refresh();
   }
-  if (!show) {
-    exitGoldRushExplainMode();
-    closeGoldRushHelpModal();
-    closeGoldRushExplainModal();
-  }
-}
 
-function showGoldRushHelpModal() {
-  exitGoldRushExplainMode();
-  window.obgOpenGameHelp("gold_rush", { en: GOLD_RUSH_HELP_TEXT });
-}
+  // ---- public entry points used by app.js / room.js ----
 
-function closeGoldRushHelpModal() {
-  if (goldRushHelpModal) {
-    setModalVisible(goldRushHelpModal, false);
-  }
-}
-
-function updateGoldRushExplainModeClasses(enabled) {
-  Object.keys(GOLD_RUSH_BUTTON_EXPLANATIONS).forEach((buttonId) => {
-    if (buttonId === "goldRushMine") {
-      return;
+  window.renderGoldRushGameState = function (data) {
+    if (typeof currentGameType !== "undefined" && currentGameType !== GAME_ID) {
+      currentGameType = GAME_ID;
+      if (typeof setGamePanelVisibility === "function") setGamePanelVisibility(GAME_ID);
     }
-    const btn = document.getElementById(buttonId);
-    if (btn) {
-      btn.classList.toggle("has-explanation", enabled);
+    const nextView = data && data.view ? data.view : null;
+    if (nextView) {
+      const leavingReview = view && (view.game_over || view.phase === "final_review")
+        && !(nextView.game_over || nextView.phase === "final_review");
+      if (!view || leavingReview) {
+        selectedHandIndex = null;
+        pending = null;
+      }
+      view = nextView;
+      const hand = ownHand();
+      if (selectedHandIndex !== null && selectedHandIndex >= hand.length) {
+        selectedHandIndex = null;
+        pending = null;
+      }
+      if (pending?.kind === "mine" && !canPlaceGold(pending.mineId)) pending = null;
+      if (pending?.kind === "card" && !canPlayCards()) pending = null;
+      pushActivity(data);
     }
-  });
-  document.querySelectorAll(".gold-rush-mine").forEach((btn) => {
-    btn.classList.toggle("has-explanation", enabled);
-  });
-}
+    initWidgets();
+    bindGestures();
+    render();
+  };
 
-function findGoldRushButtonAtPoint(x, y) {
-  for (const buttonId of Object.keys(GOLD_RUSH_BUTTON_EXPLANATIONS)) {
-    if (buttonId === "goldRushMine") {
-      continue;
+  window.clearGoldRushState = function () {
+    view = null;
+    selectedHandIndex = null;
+    pending = null;
+    activity = [];
+    reviewDismissed = false;
+    wasInReview = false;
+    hideTip();
+    hintWidget?.close();
+    explainWidget?.exit();
+    if (reviewEl?.open) {
+      closingReview = true;
+      reviewEl.close();
     }
-    const btn = document.getElementById(buttonId);
-    if (!btn) continue;
-    const rect = btn.getBoundingClientRect();
-    if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
-      return buttonId;
+    renderEmpty();
+  };
+
+  window.showGoldRushHeaderActions = function (show) {
+    const host = el("goldRushHeaderActions");
+    if (host) host.style.display = show ? "flex" : "none";
+    if (!show) {
+      hintWidget?.close();
+      explainWidget?.exit();
+      hideTip();
     }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => { initWidgets(); bindGestures(); }, { once: true });
+  } else {
+    initWidgets();
+    bindGestures();
   }
-  const mines = Array.from(document.querySelectorAll(".gold-rush-mine"));
-  for (const mine of mines) {
-    const rect = mine.getBoundingClientRect();
-    if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
-      return "goldRushMine";
-    }
-  }
-  return null;
-}
-
-function toggleGoldRushExplainMode() {
-  goldRushExplainMode = !goldRushExplainMode;
-  document.body.classList.toggle("gold-rush-explain-mode", goldRushExplainMode);
-  updateGoldRushExplainModeClasses(goldRushExplainMode);
-  if (goldRushExplainBtn) {
-    goldRushExplainBtn.classList.toggle("active", goldRushExplainMode);
-  }
-}
-
-function exitGoldRushExplainMode() {
-  if (!goldRushExplainMode) {
-    return;
-  }
-  goldRushExplainMode = false;
-  document.body.classList.remove("gold-rush-explain-mode");
-  updateGoldRushExplainModeClasses(false);
-  if (goldRushExplainBtn) {
-    goldRushExplainBtn.classList.remove("active");
-  }
-}
-
-function showGoldRushButtonExplanation(buttonId) {
-  const explanation = GOLD_RUSH_BUTTON_EXPLANATIONS[buttonId];
-  if (!explanation || !goldRushExplainContent || !goldRushExplainModal) {
-    return;
-  }
-  const note = explanation.note ? `<div class="hint">${explanation.note}</div>` : "";
-  goldRushExplainContent.innerHTML = `
-    <h4>${explanation.name}</h4>
-    <p>${explanation.description}</p>
-    ${note}
-  `;
-  setModalVisible(goldRushExplainModal, true);
-}
-
-function closeGoldRushExplainModal() {
-  if (goldRushExplainModal) {
-    setModalVisible(goldRushExplainModal, false);
-  }
-}
-
-if (goldRushHelpBtn) {
-  goldRushHelpBtn.addEventListener("click", () => {
-    showGoldRushHelpModal();
-  });
-}
-
-if (goldRushHelpModalCloseBtn) {
-  goldRushHelpModalCloseBtn.addEventListener("click", closeGoldRushHelpModal);
-}
-
-if (goldRushExplainBtn) {
-  goldRushExplainBtn.addEventListener("click", () => {
-    toggleGoldRushExplainMode();
-  });
-}
-
-if (goldRushExplainModalCloseBtn) {
-  goldRushExplainModalCloseBtn.addEventListener("click", closeGoldRushExplainModal);
-}
-
-document.addEventListener("pointerdown", (e) => {
-  if (!goldRushExplainMode) return;
-
-  const buttonId = findGoldRushButtonAtPoint(e.clientX, e.clientY);
-  if (buttonId) {
-    e.preventDefault();
-    e.stopPropagation();
-    showGoldRushButtonExplanation(buttonId);
-    exitGoldRushExplainMode();
-    return;
-  }
-
-  const button = e.target.closest("button");
-  if (button === goldRushExplainBtn || button === goldRushHelpBtn) return;
-  if (button === goldRushHelpModalCloseBtn || button === goldRushExplainModalCloseBtn) return;
-
-  if (button) {
-    e.preventDefault();
-    e.stopPropagation();
-  }
-}, true);
-
-document.addEventListener("click", (e) => {
-  if (!goldRushExplainMode) return;
-
-  const button = e.target.closest("button");
-  if (!button) return;
-
-  if (button === goldRushExplainBtn || button === goldRushHelpBtn) return;
-  if (button === goldRushHelpModalCloseBtn || button === goldRushExplainModalCloseBtn) return;
-
-  e.preventDefault();
-  e.stopPropagation();
-}, true);
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && goldRushExplainMode) {
-    exitGoldRushExplainMode();
-  }
-});
+})();

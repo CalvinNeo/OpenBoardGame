@@ -143,6 +143,7 @@ GAME_URLS = {
     # same design by the same studio under a dinosaur theme.
     "cat_sunday": "https://boardgamegeek.com/boardgame/289916/tyrannosauruss-holiday",
     "muffin_time": "https://boardgamegeek.com/boardgame/286735/muffin-time",
+    "avalon": "https://boardgamegeek.com/boardgame/128882/the-resistance-avalon",
     "pergola": "https://boardgamegeek.com/boardgame/424573/pergola",
 }
 

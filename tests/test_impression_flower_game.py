@@ -124,9 +124,8 @@ class ImpressionFlowerGameTests(unittest.TestCase):
         self.assertEqual(view["phase"], "guess")
         self.assertEqual(view["word_bank"], state["word_bank"])
 
-    def test_continue_advances_guesser(self):
-        config = {"rounds_per_guesser": 1}
-        state = ImpressionFlowerGame.init_game(config, _players(3))
+    def _reach_round_end(self, config=None, count=3):
+        state = ImpressionFlowerGame.init_game(config or {}, _players(count))
         _submit_drawings(state)
         matches = [
             {"drawing_id": setter_id, "word": word}
@@ -138,28 +137,104 @@ class ImpressionFlowerGameTests(unittest.TestCase):
             {"type": "submit_matches", "matches": matches},
         )
         self.assertIsNone(error)
+        self.assertEqual(state["phase"], "round_end")
+        return state
+
+    def test_continue_needs_every_player(self):
+        state = self._reach_round_end({"rounds_per_guesser": 1})
         events, error = ImpressionFlowerGame.apply_action(state, "p0", {"type": "continue_game"})
         self.assertIsNone(error)
+        self.assertEqual(state["phase"], "round_end")
+        self.assertEqual(state["round_ready"], ["p0"])
+        self.assertEqual(ImpressionFlowerGame.get_legal_actions(state, "p0"), [])
+        events, error = ImpressionFlowerGame.apply_action(state, "p0", {"type": "continue_game"})
+        self.assertEqual(error, "already ready")
+
+        view = ImpressionFlowerGame.get_public_view(state, "p1")
+        ready = {player["player_id"]: player["ready"] for player in view["players"]}
+        self.assertEqual(ready, {"p0": True, "p1": False, "p2": False})
+        self.assertEqual(view["round_ready"], ["p0"])
+
+        for pid in ("p1", "p2"):
+            events, error = ImpressionFlowerGame.apply_action(state, pid, {"type": "continue_game"})
+            self.assertIsNone(error)
         self.assertEqual(state["phase"], "draw")
         self.assertEqual(state["round"], 1)
         self.assertEqual(state["guesser_id"], "p1")
+        self.assertEqual(state["round_ready"], [])
 
-    def test_end_game(self):
-        state = ImpressionFlowerGame.init_game({}, _players(3))
-        _submit_drawings(state)
-        matches = [
-            {"drawing_id": setter_id, "word": word}
-            for setter_id, word in state["assignments"].items()
-        ]
-        ImpressionFlowerGame.apply_action(
-            state,
-            state["guesser_id"],
-            {"type": "submit_matches", "matches": matches},
-        )
+    def test_end_game_opens_final_review_then_game_over(self):
+        state = self._reach_round_end()
         events, error = ImpressionFlowerGame.apply_action(state, "p1", {"type": "end_game"})
         self.assertIsNone(error)
+        self.assertEqual(state["phase"], "final_review")
+        self.assertFalse(state["game_over"])
+        self.assertEqual(ImpressionFlowerGame.get_legal_actions(state, "p1"), ["confirm_end"])
+
+        events, error = ImpressionFlowerGame.apply_action(state, "p1", {"type": "confirm_end"})
+        self.assertIsNone(error)
+        self.assertFalse(state["game_over"])
+        self.assertEqual(ImpressionFlowerGame.get_legal_actions(state, "p1"), [])
+        for pid in ("p0", "p2"):
+            events, error = ImpressionFlowerGame.apply_action(state, pid, {"type": "confirm_end"})
+            self.assertIsNone(error)
         self.assertTrue(state["game_over"])
         self.assertEqual(state["phase"], "game_over")
+        self.assertEqual(ImpressionFlowerGame.get_legal_actions(state, "p0"), [])
+
+    def test_last_guesser_finishes_in_final_review(self):
+        state = self._reach_round_end({"rounds_per_guesser": 1}, count=3)
+        for pid in ("p0", "p1", "p2"):
+            ImpressionFlowerGame.apply_action(state, pid, {"type": "continue_game"})
+        for expected_guesser in ("p1", "p2"):
+            self.assertEqual(state["guesser_id"], expected_guesser)
+            self.assertEqual(state["phase"], "draw")
+            _submit_drawings(state)
+            matches = [
+                {"drawing_id": setter_id, "word": word}
+                for setter_id, word in state["assignments"].items()
+            ]
+            ImpressionFlowerGame.apply_action(
+                state, state["guesser_id"], {"type": "submit_matches", "matches": matches}
+            )
+            self.assertEqual(state["phase"], "round_end")
+            for pid in ("p0", "p1", "p2"):
+                ImpressionFlowerGame.apply_action(state, pid, {"type": "continue_game"})
+        self.assertEqual(state["phase"], "final_review")
+        self.assertFalse(state["game_over"])
+
+    def test_final_breakdown_lists_score_sources(self):
+        state = self._reach_round_end({"rounds_per_guesser": 1, "allow_review_votes": True})
+        setter_id = next(iter(state["assignments"].keys()))
+        events, error = ImpressionFlowerGame.apply_action(
+            state, "p0", {"type": "review_vote", "drawing_id": setter_id, "vote": 1}
+        )
+        self.assertIsNone(error)
+        ImpressionFlowerGame.apply_action(state, "p2", {"type": "end_game"})
+        view = ImpressionFlowerGame.get_public_view(state, "p0")
+        breakdown = {row["player_id"]: row for row in view["score_breakdown"]}
+        self.assertEqual(breakdown["p0"]["guesser_points"], 2)
+        self.assertEqual(breakdown["p0"]["setter_points"], 0)
+        self.assertEqual(breakdown["p0"]["correct_guesses"], 2)
+        self.assertEqual(breakdown["p0"]["pairs_total"], 2)
+        self.assertEqual(breakdown[setter_id]["setter_points"], 1)
+        self.assertEqual(breakdown[setter_id]["correct_as_setter"], 1)
+        self.assertEqual(breakdown[setter_id]["drawings_total"], 1)
+        self.assertEqual(breakdown[setter_id]["vote_points"], 1)
+        self.assertEqual(breakdown[setter_id]["total"], state["players"][setter_id]["score"])
+        self.assertEqual(len(view["final_rounds"]), 1)
+        self.assertEqual(view["final_rounds"][0]["correct"], 2)
+        self.assertEqual(view["final_rounds"][0]["total"], 2)
+
+    def test_bots_confirm_round_end_and_final_review(self):
+        state = self._reach_round_end()
+        self.assertEqual(ImpressionFlowerGame.bot_move(state, "p1"), {"type": "continue_game"})
+        ImpressionFlowerGame.apply_action(state, "p1", {"type": "continue_game"})
+        self.assertIsNone(ImpressionFlowerGame.bot_move(state, "p1"))
+        ImpressionFlowerGame.apply_action(state, "p2", {"type": "end_game"})
+        self.assertEqual(ImpressionFlowerGame.bot_move(state, "p1"), {"type": "confirm_end"})
+        ImpressionFlowerGame.apply_action(state, "p1", {"type": "confirm_end"})
+        self.assertIsNone(ImpressionFlowerGame.bot_move(state, "p1"))
 
     def test_word_pool_refill(self):
         config = {"word_pool": ["only"], "rounds_per_guesser": 1}

@@ -358,10 +358,6 @@
 
   <template id="wavelengthExplainModal"></template>
 
-  <template id="dumbQuestionsHelpModal"></template>
-
-  <template id="dumbQuestionsExplainModal"></template>
-
   <template id="nineUpperHelpModal"></template>
 
   <template id="nineUpperExplainModal"></template>
@@ -637,6 +633,7 @@
                     <option value="skull_king">Skull King · 骷髅王</option>
                     <option value="deception">Deception: Murder in Hong Kong · 犯罪现场</option>
                     <option value="werewolf">Werewolf · 狼人杀</option>
+                    <option value="avalon">The Resistance: Avalon · 阿瓦隆</option>
                     <option value="mind_the_lines">Mind the Lines · 出神入画</option>
                     <option value="subtext">Subtext</option>
                     <option value="tucano">Tucano</option>
@@ -1437,8 +1434,9 @@
               <button id="wavelengthExplainBtn" class="wavelength-header-btn" type="button">Explain</button>
             </div>
             <div class="panel-header-actions" id="dumbQuestionsHeaderActions" style="display: none;">
+              <button id="dumbQuestionsHintBtn" class="dumb-questions-header-btn" type="button" aria-label="Hint" aria-expanded="false"><span aria-hidden="true">💡</span><span class="dq-header-label">Hint</span></button>
               <button id="dumbQuestionsHelpBtn" class="dumb-questions-header-btn" type="button">Help</button>
-              <button id="dumbQuestionsExplainBtn" class="dumb-questions-header-btn" type="button">Explain</button>
+              <button id="dumbQuestionsExplainBtn" class="dumb-questions-header-btn" type="button" aria-pressed="false">Explain</button>
             </div>
             <div class="panel-header-actions" id="nineUpperHeaderActions" style="display: none;">
               <button id="nineUpperHelpBtn" class="nine-upper-header-btn" type="button">Help</button>
@@ -1480,6 +1478,7 @@
               <button id="fakeArtistHelpBtn" class="fake-artist-header-btn" type="button">Help</button>
               <button id="fakeArtistExplainBtn" class="fake-artist-header-btn" type="button">Explain</button>
             </div>
+            <div class="panel-header-actions" id="impressionFlowerHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="thingsInRingsHeaderActions" style="display: none;">
               <button id="thingsInRingsHelpBtn" class="things-rings-header-btn" type="button">Help</button>
               <button id="thingsInRingsExplainBtn" class="things-rings-header-btn" type="button">Explain</button>
@@ -1547,6 +1546,7 @@
             <div class="panel-header-actions" id="skullKingHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="deceptionHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="werewolfHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="avalonHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="mindTheLinesHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="compressHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="powerGridHeaderActions" style="display: none;"></div>
@@ -1769,6 +1769,7 @@
             <div id="skullKingPanel" class="hidden skull-king-panel"></div>
             <div id="deceptionPanel" class="hidden deception-panel"></div>
             <div id="werewolfPanel" class="hidden"></div>
+            <div id="avalonPanel" class="hidden"></div>
             <div id="mindTheLinesPanel" class="hidden mind-the-lines-panel"></div>
             <div id="compressPanel" class="hidden"></div>
             <div id="bubbleShooterPanel" class="hidden"></div>
@@ -2020,7 +2021,7 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=634" defer></script>
+  <script src="/static/game_assets.js?v=648" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
   <script src="/static/games/shared.js?v=app_v65" defer></script>
@@ -2065,6 +2066,6 @@
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
   <script src="/static/app.js?v=app_v101" defer></script>
-  <script src="/static/room.js?v=app_v154" defer></script>
+  <script src="/static/room.js?v=app_v155" defer></script>
 </body>
 </html>

@@ -42,11 +42,13 @@ const CYBER_PICTURES_HELP_CONFIG = {
       html: {
         zh: "<p>一轮分三步：Crafting 创作、Guessing 竞猜、Scoring 结算，三个阶段里所有玩家都是同时行动的。</p>"
           + "<p>创作阶段要等所有人都按了 Submit Creation 才进入竞猜，竞猜阶段要等所有人都按了 Submit Guesses 才结算。</p>"
-          + "<p>结算界面按 Next Round 进入下一轮，工具会轮换给下家，第五轮结束后直接进入 Game over。</p>"
+          + "<p>按下 Submit Creation 之后创作区会锁定，不能再修改作品，只有点击照片放大查看不受影响。</p>"
+          + "<p>结算界面按 Next Round 确认继续，所有玩家都按下之后才会进入下一轮，机器人会自动确认。下一轮工具会轮换给下家，第五轮结束后直接进入 Game over。</p>"
           + "<p>Submitted 和 Guessed 告诉你自己这一轮走到哪一步了。</p>",
         en: "<p>A round has three steps: Crafting, Guessing and Scoring, and every player acts at the same time in all three.</p>"
           + "<p>The guessing step only starts once everyone has pressed Submit Creation, and scoring only happens once everyone has pressed Submit Guesses.</p>"
-          + "<p>Press Next Round on the scoring screen to move on. Tools rotate to the next player, and the fifth round runs straight into Game over.</p>"
+          + "<p>Pressing Submit Creation locks the craft area, so your work can no longer be edited. Enlarging photos still works.</p>"
+          + "<p>Press Next Round on the scoring screen to confirm. The next round only starts once every player has pressed it, and bots confirm automatically. Tools rotate to the next player, and the fifth round runs straight into Game over.</p>"
           + "<p>Submitted and Guessed tell you how far you personally have got in the current round.</p>"
       }
     },
@@ -54,11 +56,11 @@ const CYBER_PICTURES_HELP_CONFIG = {
       id: "tools_line",
       label: { zh: "线条类工具", en: "Line tools" },
       html: {
-        zh: "<p>鞋带线(Shoelaces)：在画布上按住拖动就能拉出一条线，整轮最多画 2 条路径，Undo Path 撤销最后一条，Clear 全部清空。</p>"
+        zh: "<p>鞋带线(Shoelaces)：在画布上按住拖动就能拉出一条线，整轮最多画 2 条路径，两条路径共用一段固定的长度，用完就画不动了。画布下面的长度条会显示还剩多少，Undo Path 撤销最后一条并把它的长度还回来，Clear 全部清空。</p>"
           + "<p>推进器(Thruster)：火箭点(🟠)从左边匀速向右飞，重力一直把它往下拉，你按住鼠标、手指或空格键点火就能把它往上推，飞出来的轨迹就是你的作品。</p>"
           + "<p>推进器整轮只有 3 次尝试，飞出画布就算这次结束，Undo 可以删掉上一次轨迹并把这次机会还给你。</p>"
           + "<p>合成器(Synthesizer)：10 根取值为 0 到 100 的整数滑块决定 10 根柱子的高度，作品会被画成深色背景上的十根绿色柱子。</p>",
-        en: "<p>Shoelaces: press and drag on the canvas to pull out a line. You may lay at most 2 paths in a round, Undo Path removes the last one and Clear removes them all.</p>"
+        en: "<p>Shoelaces: press and drag on the canvas to pull out a line. You may lay at most 2 paths in a round and both share one fixed length, so the line stops once that length runs out. The bar under the canvas shows how much is left, Undo Path removes the last path and gives its length back, and Clear removes them all.</p>"
           + "<p>Thruster: a rocket dot (🟠) flies from the left edge at a constant speed while gravity pulls it down. Holding the mouse, a finger or the space bar fires the engine and pushes it up, and the trail it leaves behind is your artwork.</p>"
           + "<p>The thruster gives you only 3 attempts per round. Leaving the canvas ends an attempt, and Undo deletes the last trail and hands that attempt back.</p>"
           + "<p>Synthesizer: 10 integer sliders from 0 to 100 set the height of 10 bars, and the finished work is drawn as ten green bars on a dark background.</p>"
@@ -118,10 +120,11 @@ const CYBER_PICTURES_EXPLAIN = {
   submitted: { zh: "你本轮是否已经提交作品，要等所有人提交完才进入竞猜。", en: "Whether you have submitted your work. Guessing starts once everyone has." },
   guessed: { zh: "你本轮是否已经提交猜测，要等所有人提交完才结算。", en: "Whether you have submitted your guesses. Scoring starts once everyone has." },
   matrix: { zh: "本轮的 4×4 照片矩阵(🖼️)，行是 A 到 D，列是 1 到 4，你的目标坐标会用高亮框标出来。点击照片可以放大查看，不会更改或提交猜测。", en: "This round's 4×4 photo matrix (🖼️) with rows A to D and columns 1 to 4. Your target coordinate is highlighted. Tap a photo to enlarge it without changing or submitting a guess." },
-  shoelace_canvas: { zh: "鞋带线(Shoelaces)的画布，按住拖动就拉出一条线，整轮最多两条路径。", en: "The Shoelaces canvas. Press and drag to pull out a line, with at most two paths per round." },
-  shoelace_undo: { zh: "撤销最后画的那条路径，只剩一条时按它就等于清空。", en: "Remove the path you drew last. Pressing it with a single path left empties the canvas." },
+  shoelace_canvas: { zh: "鞋带线(Shoelaces)的画布，按住拖动就拉出一条线，整轮最多两条路径，两条路径共用一段固定长度。", en: "The Shoelaces canvas. Press and drag to pull out a line, with at most two paths per round that share one fixed length." },
+  shoelace_undo: { zh: "撤销最后画的那条路径，它用掉的长度会还回来，只剩一条时按它就等于清空。", en: "Remove the path you drew last and get its length back. Pressing it with a single path left empties the canvas." },
   shoelace_clear: { zh: "清空鞋带线(Shoelaces)画布上的全部路径，重新开始画。", en: "Wipe every path from the Shoelaces canvas and start again." },
-  shoelace_hint: { zh: "提醒你鞋带线(Shoelaces)最多只能画 2 条路径。", en: "A reminder that Shoelaces allows at most 2 paths." },
+  shoelace_meter: { zh: "鞋带线(Shoelaces)的剩余长度条。两条路径共用一段固定长度，每画一笔都会变短，用完就画不动了，撤销或清空会把长度还回来。", en: "The remaining Shoelace length. Both paths share one fixed length, every stroke shortens it, drawing stops once it runs out, and Undo or Clear gives the length back." },
+  shoelace_hint: { zh: "提醒你鞋带线(Shoelaces)最多只能画 2 条路径，而且两条路径共用一段固定长度。", en: "A reminder that Shoelaces allows at most 2 paths and that both paths share one fixed length." },
   pixel_grid: { zh: "像素网格(Pixel Grid)的 3×3 九个格子，点一下就用当前选中的颜色填满这一格。", en: "The nine cells of the 3×3 Pixel Grid. Clicking one fills it with the colour currently selected." },
   pixel_color: { zh: "像素网格(Pixel Grid)九色调色板里的一种颜色，先选中它，再去点九宫格就能把那一格填成这个颜色。", en: "One colour from the nine-swatch Pixel Grid palette. Select it first, then click a cell to fill that cell with it." },
   icon_pick: { zh: "图标组合(Icon Set)图标库里的一个图标，点一下就把它加到画布中央，之后可以拖动位置、轻点旋转。", en: "One icon from the Icon Set library. Clicking it adds it to the middle of the canvas, where you can drag and rotate it." },
@@ -152,7 +155,8 @@ const CYBER_PICTURES_EXPLAIN = {
   thruster_hint: { zh: "提醒你按住鼠标、手指或空格键就能点火推进。", en: "A reminder that holding the mouse, a finger or the space bar fires the thruster." },
   synth_grid: { zh: "合成器(Synthesizer)的 10 根滑块，每根取 0 到 100 的整数，决定对应柱子的高度。", en: "The 10 Synthesizer sliders. Each takes an integer from 0 to 100 and sets the height of its bar." },
   synth_hint: { zh: "提醒你合成器(Synthesizer)要调 10 根整数滑块来决定柱子的高度。", en: "A reminder that the Synthesizer uses 10 integer sliders to set bar heights." },
-  submit_craft: { zh: "提交你的作品。工具的完成条件没满足时按钮会保持禁用，提示会说明还差什么。", en: "Submit your work. The button stays disabled until your tool's requirements are met, and the hint says what is missing." },
+  craft_locked: { zh: "创作区已锁定。提交作品后不能再修改，等所有人都提交完就进入竞猜。", en: "The craft area is locked. A work cannot be edited after it is submitted, and guessing starts once everyone has submitted." },
+  submit_craft: { zh: "提交你的作品。工具的完成条件没满足时按钮会保持禁用，提示会说明还差什么。提交之后创作区会锁定，不能再修改。", en: "Submit your work. The button stays disabled until your tool's requirements are met, and the hint says what is missing. Submitting locks the craft area." },
   submission_hint: { zh: "提交状态提示，告诉你作品是否已经交上去，或者还差哪一步才能提交。", en: "The submission status, telling you whether the work is in or what still has to be done." },
   work_label: { zh: "这件作品的编号，作者名字被隐藏起来，只有 Work #1 这样的编号，Your Work 才是你自己那件。", en: "The label of this work. Authors are hidden behind numbers like Work #1, and only Your Work is your own." },
   work_preview: { zh: "这件作品的画面，别人就是靠它去猜目标坐标的。", en: "The picture of this work, which is all the other players get when they guess its target coordinate." },
@@ -161,9 +165,10 @@ const CYBER_PICTURES_EXPLAIN = {
   submit_guesses: { zh: "提交你对所有其他作品的坐标猜测，必须每件都选好才能按。", en: "Submit your coordinate guesses for every other work. It unlocks only when all of them are chosen." },
   round_scores: { zh: "本轮每个人的得分明细，Guess 是猜对别人的加分，Artist 是被别人猜对的加分，Total 是累计总分。", en: "This round's score breakdown for each player: Guess for the works you identified, Artist for the players who identified yours, and Total for the running score." },
   reveal: { zh: "本轮答案揭晓，每件作品都会标出作者、目标坐标，以及每个人猜的坐标是对是错。", en: "The round's reveal. Each work shows its author, the target coordinate, and whether every guess was right or wrong." },
-  next_round: { zh: "进入下一轮，工具会轮换给下家，矩阵和目标重新分配。", en: "Move to the next round. Tools rotate to the next player and the matrix and targets are dealt again." },
+  next_round: { zh: "确认进入下一轮，所有玩家都按下之后才会开始，机器人会自动确认。下一轮里工具会轮换给下家，矩阵和目标重新分配。", en: "Confirm you are ready for the next round. It starts only after every player has pressed it, and bots confirm automatically. Tools then rotate to the next player and the matrix and targets are dealt again." },
+  next_round_status: { zh: "下一轮确认进度，写着已经按下 Next Round 的人数和本局总人数。", en: "The ready count for the next round: how many players have pressed Next Round out of the total." },
   game_over: { zh: "五轮全部打完，游戏结束，总分最高的人获胜。", en: "All five rounds are done and the game is over. The highest total score wins." },
-  players: { zh: "所有玩家的总分和本轮拿到的工具，你自己那一行会高亮。", en: "Every player with their total score and the tool they hold this round. Your own row is highlighted." }
+  players: { zh: "所有玩家的总分、本轮拿到的工具和下一轮确认状态，你自己那一行会高亮。", en: "Every player with their total score, the tool they hold this round and whether they are ready for the next round. Your own row is highlighted." }
 };
 
 let cyberPicturesHelpWidget = null;
@@ -219,6 +224,11 @@ const CYBER_COORDS = ["A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4", "C1", "C2"
 const CYBER_PIXEL_COLORS = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6", "#8b5cf6", "#000000", "#ffffff", "#8b5e34"];
 const CYBER_ICON_SET = ["😀", "😺", "🌳", "🌞", "🏠", "🚗", "✈️", "⭐", "⚽", "🎧", "📚", "🍎", "🧩", "🎈", "🎮", "🎹", "🎲", "🧠", "🧸", "🕯️", "💡", "🔧", "🪜", "🔑", "📷", "🖌️", "📌", "🧭", "🌙", "☁️", "🔥", "💧", "🐶", "🐱", "🐦", "🐟", "🦋", "🐢", "🌻", "🌵", "🍕", "🍞", "🍩", "🍓", "☕", "🫖", "🚀", "🛸"];
 const CYBER_CANVAS_SIZE = 360;
+// Shoelaces: both paths share one fixed length, measured in canvas units (the 360 px
+// canvas side). Keep in sync with SHOELACE_MAX_LENGTH in game/cyber_pictures.py.
+const CYBER_SHOELACE_MAX_PATHS = 2;
+const CYBER_SHOELACE_MAX_LENGTH = 720;
+const CYBER_SHOELACE_EPSILON = 0.5;
 const CYBER_TEXT_SIZE = 36;
 const CYBER_SHAPE_SPECS = {
   square: { w: 70, h: 70 },
@@ -258,12 +268,16 @@ const cyberSubmittedLabel = document.getElementById("cyberSubmitted");
 const cyberGuessedLabel = document.getElementById("cyberGuessed");
 const cyberMatrixEl = document.getElementById("cyberMatrix");
 const cyberCraftArea = document.getElementById("cyberCraftArea");
+const cyberCraftLocked = document.getElementById("cyberCraftLocked");
 const cyberGuessArea = document.getElementById("cyberGuessArea");
 const cyberScoreArea = document.getElementById("cyberScoreArea");
 const cyberToolShoelaces = document.getElementById("cyberToolShoelaces");
 const cyberShoelaceCanvas = document.getElementById("cyberShoelaceCanvas");
 const cyberShoelaceUndoBtn = document.getElementById("cyberShoelaceUndoBtn");
 const cyberShoelaceClearBtn = document.getElementById("cyberShoelaceClearBtn");
+const cyberShoelaceMeter = document.getElementById("cyberShoelaceMeter");
+const cyberShoelaceMeterFill = document.getElementById("cyberShoelaceMeterFill");
+const cyberShoelaceMeterLabel = document.getElementById("cyberShoelaceMeterLabel");
 const cyberToolPixel = document.getElementById("cyberToolPixel");
 const cyberPixelGrid = document.getElementById("cyberPixelGrid");
 const cyberPixelPalette = document.getElementById("cyberPixelPalette");
@@ -302,6 +316,7 @@ const cyberSubmitGuessBtn = document.getElementById("cyberSubmitGuessBtn");
 const cyberRoundScores = document.getElementById("cyberRoundScores");
 const cyberReveal = document.getElementById("cyberReveal");
 const cyberNextRoundBtn = document.getElementById("cyberNextRoundBtn");
+const cyberNextRoundStatus = document.getElementById("cyberNextRoundStatus");
 const cyberGameOverNotice = document.getElementById("cyberGameOverNotice");
 const cyberPlayers = document.getElementById("cyberPlayers");
 const cyberPicturesRoot = document.getElementById("cyberPicturesPanel");
@@ -320,6 +335,8 @@ const cyberShoelaceCtx = cyberShoelaceCanvas ? cyberShoelaceCanvas.getContext("2
 const cyberThrusterCtx = cyberThrusterCanvas ? cyberThrusterCanvas.getContext("2d") : null;
 
 let currentCyberView = null;
+let cyberNextRoundPending = false;
+let cyberNextRoundPendingTimer = null;
 
 let cyberLastRound = null;
 let cyberLastPhase = null;
@@ -327,6 +344,9 @@ let cyberLastToolIndex = null;
 let cyberShoelacePaths = [];
 let cyberShoelaceCurrentPath = null;
 let cyberShoelaceDrawing = false;
+let cyberShoelaceFlashTimer = null;
+let cyberSubmitPending = false;
+let cyberSubmitPendingTimer = null;
 let cyberPixelCells = [];
 let cyberPixelSelectedColor = null;
 let cyberIconItems = [];
@@ -537,13 +557,91 @@ function renderCyberShoelaceCanvas() {
     points.slice(1).forEach((pt) => cyberShoelaceCtx.lineTo(pt.x, pt.y));
     cyberShoelaceCtx.stroke();
   });
+  updateCyberShoelaceMeter();
+}
+
+function getCyberShoelacePathLength(points) {
+  let total = 0;
+  for (let index = 1; index < points.length; index += 1) {
+    const prev = points[index - 1];
+    const next = points[index];
+    total += Math.hypot(next.x - prev.x, next.y - prev.y);
+  }
+  return total;
+}
+
+function getCyberShoelaceUsedLength() {
+  return cyberShoelacePaths.reduce(
+    (sum, path) => sum + getCyberShoelacePathLength(path.points || []),
+    0
+  );
+}
+
+function getCyberShoelaceRemainingLength() {
+  return Math.max(0, CYBER_SHOELACE_MAX_LENGTH - getCyberShoelaceUsedLength());
+}
+
+function updateCyberShoelaceMeter() {
+  if (!cyberShoelaceMeter) {
+    return;
+  }
+  const remaining = getCyberShoelaceRemainingLength();
+  const empty = remaining <= CYBER_SHOELACE_EPSILON;
+  const percent = Math.round(
+    clampCyberValue(remaining / CYBER_SHOELACE_MAX_LENGTH, 0, 1) * 100
+  );
+  if (cyberShoelaceMeterFill) {
+    cyberShoelaceMeterFill.style.width = `${empty ? 0 : percent}%`;
+  }
+  if (cyberShoelaceMeterLabel) {
+    cyberShoelaceMeterLabel.textContent = empty
+      ? "No shoelace left"
+      : `Shoelace left: ${percent}%`;
+  }
+  cyberShoelaceMeter.classList.toggle("empty", empty);
+}
+
+function flashCyberShoelaceMeter() {
+  updateCyberShoelaceMeter();
+  if (!cyberShoelaceMeter) {
+    return;
+  }
+  cyberShoelaceMeter.classList.add("flash");
+  if (cyberShoelaceFlashTimer) {
+    window.clearTimeout(cyberShoelaceFlashTimer);
+  }
+  cyberShoelaceFlashTimer = window.setTimeout(() => {
+    cyberShoelaceMeter.classList.remove("flash");
+    cyberShoelaceFlashTimer = null;
+  }, 600);
+}
+
+function releaseCyberShoelaceCapture(pointerId) {
+  if (!cyberShoelaceCanvas || !Number.isFinite(pointerId)) {
+    return;
+  }
+  try {
+    cyberShoelaceCanvas.releasePointerCapture?.(pointerId);
+  } catch (_) {
+    // The pointer was already released.
+  }
 }
 
 function startCyberShoelaceDraw(event) {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   if (!cyberShoelaceCanvas || !cyberShoelaceCtx) {
     return;
   }
-  if (event.button !== 0 || event.isPrimary === false || cyberShoelaceDrawing || cyberShoelacePaths.length >= 2) {
+  if (event.button !== 0 || event.isPrimary === false || cyberShoelaceDrawing) {
+    return;
+  }
+  if (cyberShoelacePaths.length >= CYBER_SHOELACE_MAX_PATHS) {
+    return;
+  }
+  if (getCyberShoelaceRemainingLength() <= CYBER_SHOELACE_EPSILON) {
+    flashCyberShoelaceMeter();
     return;
   }
   event.preventDefault();
@@ -560,7 +658,26 @@ function moveCyberShoelaceDraw(event) {
     return;
   }
   const pos = getCyberCanvasPos(event, cyberShoelaceCanvas);
-  cyberShoelaceCurrentPath.points.push(pos);
+  const points = cyberShoelaceCurrentPath.points;
+  const last = points[points.length - 1];
+  const segment = Math.hypot(pos.x - last.x, pos.y - last.y);
+  if (segment <= 0) {
+    return;
+  }
+  const remaining = getCyberShoelaceRemainingLength();
+  if (segment > remaining) {
+    const ratio = remaining / segment;
+    points.push({
+      x: last.x + (pos.x - last.x) * ratio,
+      y: last.y + (pos.y - last.y) * ratio,
+    });
+    renderCyberShoelaceCanvas();
+    endCyberShoelaceDraw();
+    releaseCyberShoelaceCapture(event.pointerId);
+    flashCyberShoelaceMeter();
+    return;
+  }
+  points.push(pos);
   renderCyberShoelaceCanvas();
   updateCyberSubmitButton(currentCyberView);
 }
@@ -572,6 +689,9 @@ function endCyberShoelaceDraw() {
 }
 
 function clearCyberShoelace() {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   cyberShoelacePaths = [];
   cyberShoelaceCurrentPath = null;
   cyberShoelaceDrawing = false;
@@ -580,6 +700,12 @@ function clearCyberShoelace() {
 }
 
 function undoCyberShoelace() {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
+  if (cyberShoelaceDrawing) {
+    endCyberShoelaceDraw();
+  }
   cyberShoelacePaths = cyberShoelacePaths.slice(0, -1);
   renderCyberShoelaceCanvas();
   updateCyberSubmitButton(currentCyberView);
@@ -608,6 +734,9 @@ function renderCyberPixelPalette() {
     button.setAttribute("aria-label", `Paint ${color}`);
     button.title = color;
     button.addEventListener("click", () => {
+      if (isCyberCraftingLocked()) {
+        return;
+      }
       cyberPixelSelectedColor = color;
       updateCyberPixelPaletteHighlight();
     });
@@ -640,6 +769,9 @@ function initCyberPixelGrid() {
     cell.setAttribute("aria-label", `Paint row ${Math.floor(idx / 3) + 1}, column ${idx % 3 + 1}`);
     cell.dataset.index = `${idx}`;
     cell.addEventListener("click", () => {
+      if (isCyberCraftingLocked()) {
+        return;
+      }
       ensureCyberPixelCells();
       cyberPixelCells[idx] = cyberPixelSelectedColor;
       renderCyberPixelGrid();
@@ -682,6 +814,9 @@ function renderCyberIconPalette() {
 }
 
 function addCyberIcon(emoji) {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   if (!cyberIconCanvas) {
     return;
   }
@@ -726,6 +861,9 @@ function renderCyberIconCanvas() {
 }
 
 function startCyberIconDrag(event) {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   if (!cyberIconCanvas) {
     return;
   }
@@ -790,6 +928,9 @@ function onCyberIconDragEnd(event) {
 }
 
 function removeCyberIcon() {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   const removed = cyberIconItems[cyberIconItems.length - 1];
   cyberIconItems = cyberIconItems.slice(0, -1);
   if (removed && removed.id === cyberIconSelectedId) {
@@ -800,6 +941,9 @@ function removeCyberIcon() {
 }
 
 function clearCyberIcons() {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   cyberIconItems = [];
   cyberIconSelectedId = null;
   renderCyberIconCanvas();
@@ -821,6 +965,9 @@ function renderCyberLetterPalette() {
 }
 
 function addCyberLetter(char) {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   if (!cyberLetterCanvas) {
     return;
   }
@@ -877,6 +1024,9 @@ function updateCyberLetterRotationControl() {
 }
 
 function setCyberLetterRotation(value) {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   const item = cyberLetterItems.find((entry) => entry.id === cyberLetterSelectedId);
   if (!item) {
     return;
@@ -889,6 +1039,9 @@ function setCyberLetterRotation(value) {
 }
 
 function startCyberLetterDrag(event) {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   if (!cyberLetterCanvas) {
     return;
   }
@@ -955,6 +1108,9 @@ function onCyberLetterDragEnd(event) {
 }
 
 function rotateSelectedCyberLetter() {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   if (!cyberLetterSelectedId) {
     return;
   }
@@ -969,6 +1125,9 @@ function rotateSelectedCyberLetter() {
 }
 
 function removeSelectedCyberLetter() {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   if (!cyberLetterSelectedId) {
     return;
   }
@@ -980,6 +1139,9 @@ function removeSelectedCyberLetter() {
 }
 
 function clearCyberLetters() {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   cyberLetterItems = [];
   cyberLetterSelectedId = null;
   updateCyberLetterRotationControl();
@@ -1011,6 +1173,9 @@ function renderCyberShapePalette() {
 }
 
 function addCyberShape(shape) {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   if (!cyberShapeCanvas) {
     return;
   }
@@ -1161,6 +1326,9 @@ function renderCyberShapeCanvas() {
 }
 
 function startCyberShapeDrag(event) {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   if (!cyberShapeCanvas) {
     return;
   }
@@ -1223,6 +1391,9 @@ function updateCyberShapeRotationControl() {
 }
 
 function setCyberShapeRotation(value) {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   const item = cyberShapeItems.find((entry) => entry.id === cyberShapeSelectedId);
   if (!item) {
     return;
@@ -1235,6 +1406,9 @@ function setCyberShapeRotation(value) {
 }
 
 function removeSelectedCyberShape() {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   if (!cyberShapeSelectedId) {
     return;
   }
@@ -1246,6 +1420,9 @@ function removeSelectedCyberShape() {
 }
 
 function clearCyberShapes() {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   cyberShapeItems = [];
   cyberShapeSelectedId = null;
   updateCyberShapeRotationControl();
@@ -1422,6 +1599,9 @@ function renderCyberThrusterCanvas() {
 }
 
 function startCyberThrusterLaunch() {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   if (!cyberThrusterCanvas || !cyberThrusterCtx) {
     return;
   }
@@ -1507,6 +1687,9 @@ function endCyberThrusterRun() {
 }
 
 function undoCyberThrusterRun() {
+  if (isCyberCraftingLocked()) {
+    return;
+  }
   if (cyberThrusterPaths.length === 0) {
     return;
   }
@@ -1535,6 +1718,9 @@ function setCyberThrusterThrusting(active) {
 }
 
 function isCyberThrusterToolActive() {
+  if (isCyberCraftingLocked()) {
+    return false;
+  }
   if (!currentCyberView || currentGameType !== "cyber_pictures") {
     return false;
   }
@@ -1619,6 +1805,9 @@ function initCyberSynthGrid() {
     slider.className = "cyber-synth-slider";
     slider.setAttribute("aria-label", `Bar ${i + 1} height`);
     slider.addEventListener("input", () => {
+      if (isCyberCraftingLocked()) {
+        return;
+      }
       cyberSynthValues[i] = Number(slider.value);
       renderCyberSynthGrid();
       updateCyberSubmitButton(currentCyberView);
@@ -1990,6 +2179,68 @@ function canSubmitCyber(toolKey) {
   return false;
 }
 
+function isCyberCraftingLocked() {
+  const view = currentCyberView;
+  if (!view || view.phase !== "crafting" || !Number.isFinite(view.your_tool)) {
+    return true;
+  }
+  return Boolean(view.submitted) || cyberSubmitPending;
+}
+
+function resetCyberSubmitPending() {
+  cyberSubmitPending = false;
+  if (cyberSubmitPendingTimer) {
+    window.clearTimeout(cyberSubmitPendingTimer);
+    cyberSubmitPendingTimer = null;
+  }
+}
+
+function beginCyberSubmitPending() {
+  cyberSubmitPending = true;
+  if (cyberSubmitPendingTimer) {
+    window.clearTimeout(cyberSubmitPendingTimer);
+  }
+  cyberSubmitPendingTimer = window.setTimeout(() => {
+    cyberSubmitPendingTimer = null;
+    cyberSubmitPending = false;
+    applyCyberCraftingLock();
+  }, 5000);
+  applyCyberCraftingLock();
+}
+
+function applyCyberCraftingLock() {
+  const locked = isCyberCraftingLocked();
+  if (locked) {
+    endCyberShoelaceDraw();
+    onCyberIconDragEnd({ type: "pointercancel" });
+    onCyberLetterDragEnd({ type: "pointercancel" });
+    onCyberShapeDragEnd();
+    setCyberThrusterThrusting(false);
+    if (cyberThrusterActive) {
+      endCyberThrusterRun();
+    }
+  } else {
+    updateCyberThrusterAttempts();
+  }
+  if (cyberCraftArea) {
+    cyberCraftArea.classList.toggle("locked", locked);
+    cyberCraftArea.querySelectorAll("button, input").forEach((control) => {
+      control.disabled = locked;
+    });
+  }
+  if (cyberCraftLocked) {
+    cyberCraftLocked.classList.toggle("hidden", !locked);
+    if (currentCyberView?.submitted) {
+      cyberCraftLocked.textContent = "Submitted. Editing is locked.";
+    } else if (cyberSubmitPending) {
+      cyberCraftLocked.textContent = "Submitting… Editing is locked.";
+    } else {
+      cyberCraftLocked.textContent = "Editing is locked.";
+    }
+  }
+  updateCyberSubmitButton(currentCyberView);
+}
+
 function updateCyberSubmitButton(view) {
   if (!cyberSubmitBtn) {
     return;
@@ -1998,10 +2249,10 @@ function updateCyberSubmitButton(view) {
     cyberSubmitBtn.disabled = true;
     return;
   }
-  if (view.submitted) {
+  if (view.submitted || cyberSubmitPending) {
     cyberSubmitBtn.disabled = true;
     if (cyberSubmissionHint) {
-      cyberSubmissionHint.textContent = "Submitted.";
+      cyberSubmissionHint.textContent = view.submitted ? "Submitted." : "Submitting…";
     }
     return;
   }
@@ -2068,6 +2319,12 @@ function renderCyberPlayers(view) {
     detail.textContent = `${player.score ?? 0} pts · ${toolLabel}`;
     row.appendChild(name);
     row.appendChild(detail);
+    if (view.phase === "scoring") {
+      const badge = document.createElement("span");
+      badge.className = player.ready ? "cyber-player-ready is-ready" : "cyber-player-ready";
+      badge.textContent = player.ready ? "Ready ✓" : "Waiting…";
+      row.appendChild(badge);
+    }
     if (player.player_id === view.you) {
       row.classList.add("player-you");
     }
@@ -2232,6 +2489,40 @@ function renderCyberScoreArea(view) {
   }
 }
 
+function resetCyberNextRoundPending() {
+  cyberNextRoundPending = false;
+  if (cyberNextRoundPendingTimer) {
+    window.clearTimeout(cyberNextRoundPendingTimer);
+    cyberNextRoundPendingTimer = null;
+  }
+}
+
+function renderCyberNextRound(view) {
+  if (!cyberNextRoundBtn) {
+    return;
+  }
+  const isScoring = view.phase === "scoring";
+  const youReady = Boolean(view.you_ready);
+  if (youReady || !isScoring) {
+    resetCyberNextRoundPending();
+  }
+  const players = Array.isArray(view.players) ? view.players : [];
+  const readyCount = Array.isArray(view.next_round_ready)
+    ? view.next_round_ready.length
+    : players.filter((player) => player.ready).length;
+  const total = Number.isFinite(view.next_round_total) ? view.next_round_total : players.length;
+  cyberNextRoundBtn.disabled = !view.allow_next_round || cyberNextRoundPending;
+  cyberNextRoundBtn.textContent = youReady ? "Ready ✓" : "Next Round";
+  if (cyberNextRoundStatus) {
+    let text = "";
+    if (isScoring && total > 0) {
+      const progress = `${readyCount} / ${total} ready`;
+      text = youReady ? `Waiting for others · ${progress}` : progress;
+    }
+    cyberNextRoundStatus.textContent = text;
+  }
+}
+
 function clearCyberState() {
   cyberMatrixDialog.close();
   cyberPicturesHelpWidget?.close();
@@ -2244,6 +2535,8 @@ function clearCyberState() {
   cyberMatrixSignature = null;
   cyberMatrixPhotoId = null;
   cyberMatrixGesture = null;
+  resetCyberNextRoundPending();
+  resetCyberSubmitPending();
   currentCyberView = null;
   cyberLastRound = null;
   cyberLastPhase = null;
@@ -2291,7 +2584,11 @@ function clearCyberState() {
   if (cyberRoundScores) cyberRoundScores.innerHTML = "";
   if (cyberReveal) cyberReveal.innerHTML = "";
   if (cyberPlayers) cyberPlayers.innerHTML = "";
-  if (cyberCraftArea) cyberCraftArea.classList.add("hidden");
+  if (cyberCraftArea) {
+    cyberCraftArea.classList.add("hidden");
+    cyberCraftArea.classList.remove("locked");
+  }
+  if (cyberCraftLocked) cyberCraftLocked.classList.add("hidden");
   if (cyberGuessArea) cyberGuessArea.classList.add("hidden");
   if (cyberScoreArea) cyberScoreArea.classList.add("hidden");
   if (cyberGameOverNotice) cyberGameOverNotice.classList.add("hidden");
@@ -2315,6 +2612,12 @@ function renderCyberPicturesGameState(data) {
   }
   if (cyberLastRound !== view.round) cyberMatrixDialog.close();
   currentCyberView = view;
+  if (view.submitted || view.round !== cyberLastRound || view.phase !== cyberLastPhase) {
+    resetCyberSubmitPending();
+  }
+  if (view.phase !== "scoring") {
+    resetCyberNextRoundPending();
+  }
   if (currentGameType !== "cyber_pictures") {
     currentGameType = "cyber_pictures";
     setGamePanelVisibility("cyber_pictures");
@@ -2349,6 +2652,7 @@ function renderCyberPicturesGameState(data) {
   if (view.phase !== "crafting" && cyberThrusterActive) {
     endCyberThrusterRun();
   }
+  applyCyberCraftingLock();
 
   if (view.phase === "crafting") {
     if (cyberCraftArea) cyberCraftArea.classList.remove("hidden");
@@ -2377,9 +2681,7 @@ function renderCyberPicturesGameState(data) {
       cyberGameOverNotice.classList.toggle("hidden", view.phase !== "ended");
     }
     renderCyberScoreArea(view);
-    if (cyberNextRoundBtn) {
-      cyberNextRoundBtn.disabled = !view.allow_next_round;
-    }
+    renderCyberNextRound(view);
   }
 
   cyberLastRound = view.round;
@@ -2486,11 +2788,15 @@ if (cyberSubmitBtn) {
     if (!currentCyberView || !Number.isFinite(currentCyberView.your_tool)) {
       return;
     }
+    if (isCyberCraftingLocked()) {
+      return;
+    }
     const toolKey = CYBER_TOOL_KEYS[currentCyberView.your_tool];
     if (!canSubmitCyber(toolKey)) {
       return;
     }
     const submission = buildCyberSubmission(currentCyberView.your_tool);
+    beginCyberSubmitPending();
     sendAction({ type: "submit_crafting", submission });
   });
 }
@@ -2511,6 +2817,18 @@ if (cyberSubmitGuessBtn) {
 
 if (cyberNextRoundBtn) {
   cyberNextRoundBtn.addEventListener("click", () => {
+    if (cyberNextRoundPending || !currentCyberView || !currentCyberView.allow_next_round) {
+      return;
+    }
+    cyberNextRoundPending = true;
+    cyberNextRoundBtn.disabled = true;
+    cyberNextRoundPendingTimer = window.setTimeout(() => {
+      cyberNextRoundPendingTimer = null;
+      cyberNextRoundPending = false;
+      if (currentCyberView) {
+        renderCyberNextRound(currentCyberView);
+      }
+    }, 3000);
     sendAction({ type: "next_round" });
   });
 }

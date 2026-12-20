@@ -172,6 +172,7 @@ from game.r_eco import REcoGame
 from game.cat_sunday import CatSundayGame
 from game.muffin_time import MuffinTimeGame
 from game.pergola import PergolaGame
+from game.avalon import AvalonGame
 from game import definitions as _definitions
 
 __all__ = [
@@ -324,6 +325,7 @@ __all__ = [
     "SkyTeamGame",
     "CtrlGame",
     "WerewolfGame",
+    "AvalonGame",
     "GamblersGame",
     "GamblerGambleGame",
     "HanamikojiGame",

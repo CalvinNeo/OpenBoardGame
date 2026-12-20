@@ -246,6 +246,14 @@ const GAME_ASSETS = {
     "panelTitle": "狼人杀",
     "header": "showWerewolfHeaderActions"
   },
+  "avalon": {
+    "scripts": ["/static/games/avalon_hints.js?v=1", "/static/games/avalon.js?v=1"],
+    "styles": ["/static/games/avalon.css?v=1"],
+    "markup": "/static/games/avalon.html?v=1",
+    "panel": "avalonPanel",
+    "panelTitle": "阿瓦隆",
+    "header": "showAvalonHeaderActions"
+  },
   "night_of_the_ninja": {
     "scripts": ["/static/games/night_of_the_ninja.js?v=3"],
     "styles": ["/static/games/night_of_the_ninja.css?v=4"],
@@ -581,14 +589,14 @@ const GAME_ASSETS = {
   },
   "cyber_pictures": {
     "scripts": [
-      "/static/games/cyber_pictures.js?v=app_v5"
+      "/static/games/cyber_pictures.js?v=app_v9"
     ],
     "styles": [],
     "panel": "cyberPicturesPanel",
     "panelTitle": "Cyber Pictures",
     "header": "showCyberPicturesHeaderActions",
-    "markup": "/static/games/cyber_pictures.html?v=2",
-    "styleFragments": "/static/games/cyber_pictures.css?v=2"
+    "markup": "/static/games/cyber_pictures.html?v=5",
+    "styleFragments": "/static/games/cyber_pictures.css?v=6"
   },
   "blitz_sketch": {
     "scripts": [
@@ -623,12 +631,15 @@ const GAME_ASSETS = {
   },
   "impression_flower": {
     "scripts": [
-      "/static/games/impression_flower.js?v=app_v4_h1"
+      "/static/games/impression_flower_hints.js?v=1",
+      "/static/games/impression_flower.js?v=app_v5"
     ],
     "styles": [],
     "panel": "impressionFlowerPanel",
-    "markup": "/static/games/impression_flower.html?v=1_h1",
-    "styleFragments": "/static/games/impression_flower.css?v=1"
+    "panelTitle": "🌸 印象花语",
+    "header": "showImpressionFlowerHeaderActions",
+    "markup": "/static/games/impression_flower.html?v=2",
+    "styleFragments": "/static/games/impression_flower.css?v=2"
   },
   "gizmos": {
     "scripts": [
@@ -711,14 +722,14 @@ const GAME_ASSETS = {
   },
   "dumb_questions": {
     "scripts": [
-      "/static/games/dumb_questions_help.js?v=1",
-      "/static/games/dumb_questions.js?v=app_v2"
+      "/static/games/dumb_questions.js?v=6"
     ],
     "styles": [],
     "panel": "dumbQuestionsPanel",
+    "panelTitle": "问非所答",
     "header": "showDumbQuestionsHeaderActions",
-    "markup": "/static/games/dumb_questions.html?v=1",
-    "styleFragments": "/static/games/dumb_questions.css?v=1"
+    "markup": "/static/games/dumb_questions.html?v=2",
+    "styleFragments": "/static/games/dumb_questions.css?v=4"
   },
   "nine_upper": {
     "scripts": [
@@ -755,10 +766,10 @@ const GAME_ASSETS = {
   },
   "aidixit": {
     "scripts": [
-      "/static/games/aidixit.js?v=app_v4_h8"
+      "/static/games/aidixit.js?v=app_v4_h9"
     ],
     "styles": [
-      "/static/games/aidixit.css?v=8"
+      "/static/games/aidixit.css?v=9"
     ],
     "panel": "aidixitPanel",
     "panelTitle": "🖼️ AI 画物语",
@@ -785,8 +796,8 @@ const GAME_ASSETS = {
     "styles": [],
     "panel": "theGangPanel",
     "header": "showGangHeaderActions",
-    "markup": "/static/games/the_gang.html?v=2",
-    "styleFragments": "/static/games/the_gang.css?v=2"
+    "markup": "/static/games/the_gang.html?v=3",
+    "styleFragments": "/static/games/the_gang.css?v=3"
   },
   "cat_in_box": {
     "scripts": [
@@ -1181,13 +1192,13 @@ const GAME_ASSETS = {
   "age_of_war": {
     "panelTitle": "Age of War",
     "scripts": [
-      "/static/games/age_of_war.js?v=app_v7"
+      "/static/games/age_of_war.js?v=app_v8"
     ],
     "styles": [],
     "panel": "ageOfWarPanel",
     "header": "showAgeOfWarHeaderActions",
     "markup": "/static/games/age_of_war.html?v=4",
-    "styleFragments": "/static/games/age_of_war.css?v=4"
+    "styleFragments": "/static/games/age_of_war.css?v=5"
   },
   "wandering_towers": {
     "scripts": [
@@ -1799,9 +1810,9 @@ const GAME_ASSETS = {
     "header": "showREcoHeaderActions"
   },
   "duanzhang_quyi": {
-    "scripts": ["/static/games/duanzhang_quyi.js?v=6"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/duanzhang_quyi.css?v=4"],
-    "markup": "/static/games/duanzhang_quyi.html?v=1",
+    "scripts": ["/static/games/duanzhang_quyi.js?v=7"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/duanzhang_quyi.css?v=5"],
+    "markup": "/static/games/duanzhang_quyi.html?v=2",
     "panel": "duanzhangQuyiPanel",
     "panelTitle": "断章取义 · Duanzhang Quyi",
     "header": "showDuanzhangQuyiHeaderActions"

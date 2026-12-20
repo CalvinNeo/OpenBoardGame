@@ -1109,6 +1109,1856 @@
           }
         }
       ]
+    },
+    {
+      "id": "c31",
+      "topics": [
+        {
+          "id": "c31a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在超市收银台排队，前面的人买了什么？",
+            "en": "What did the person ahead of you buy at the supermarket till?"
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most ordinary"
+          },
+          "high": {
+            "zh": "最离谱",
+            "en": "Most bizarre"
+          }
+        },
+        {
+          "id": "c31b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你搬进新家，发现上一任房客留下了什么？",
+            "en": "You move into a new flat. What did the last tenant leave behind?"
+          },
+          "low": {
+            "zh": "最没用",
+            "en": "Least useful"
+          },
+          "high": {
+            "zh": "最值钱",
+            "en": "Most valuable"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c32",
+      "topics": [
+        {
+          "id": "c32a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在公园长椅上捡到一本日记，第一页写了什么？",
+            "en": "You find a diary on a park bench. What is on the first page?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最惊人",
+            "en": "Most astonishing"
+          }
+        },
+        {
+          "id": "c32b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "给一碗白米饭起一个菜名。",
+            "en": "Name a dish that is really just a bowl of plain rice."
+          },
+          "low": {
+            "zh": "最没食欲",
+            "en": "Least appetizing"
+          },
+          "high": {
+            "zh": "最想点",
+            "en": "Most tempting"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c33",
+      "topics": [
+        {
+          "id": "c33a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "猜猜我手机里最常用的表情是什么。",
+            "en": "Guess the emoji I use the most."
+          },
+          "low": {
+            "zh": "最不像我",
+            "en": "Least like me"
+          },
+          "high": {
+            "zh": "最像我",
+            "en": "Most like me"
+          }
+        },
+        {
+          "id": "c33b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你最想怎么度过一个完美的周末？",
+            "en": "How would you spend your ideal weekend?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最充实",
+            "en": "Most fulfilling"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c34",
+      "topics": [
+        {
+          "id": "c34a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在电梯里看到一则小广告，是做什么的？",
+            "en": "You see a small ad in the lift. What is it advertising?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最离谱",
+            "en": "Most outrageous"
+          }
+        },
+        {
+          "id": "c34b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在外太空给家里打电话，第一句说什么？",
+            "en": "You call home from outer space. What are your first words?"
+          },
+          "low": {
+            "zh": "最冷淡",
+            "en": "Most indifferent"
+          },
+          "high": {
+            "zh": "最感人",
+            "en": "Most moving"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c35",
+      "topics": [
+        {
+          "id": "c35a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "我要上台演讲，替我写第一句话。",
+            "en": "I am giving a speech. Write my opening line."
+          },
+          "low": {
+            "zh": "最冷场",
+            "en": "Most underwhelming"
+          },
+          "high": {
+            "zh": "全场鼓掌",
+            "en": "Biggest applause"
+          }
+        },
+        {
+          "id": "c35b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "你觉得我最适合养什么宠物？",
+            "en": "Which pet suits me best?"
+          },
+          "low": {
+            "zh": "最不适合",
+            "en": "Worst match"
+          },
+          "high": {
+            "zh": "最适合",
+            "en": "Best match"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c36",
+      "topics": [
+        {
+          "id": "c36a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你养了一盆会说话的植物，它每天对你说什么？",
+            "en": "Your houseplant can talk. What does it say to you every day?"
+          },
+          "low": {
+            "zh": "最丧",
+            "en": "Most depressing"
+          },
+          "high": {
+            "zh": "最治愈",
+            "en": "Most comforting"
+          }
+        },
+        {
+          "id": "c36b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在学校门口开一家小店，卖什么？",
+            "en": "You open a shop outside a school gate. What do you sell?"
+          },
+          "low": {
+            "zh": "最冷清",
+            "en": "Fewest customers"
+          },
+          "high": {
+            "zh": "天天排队",
+            "en": "A queue every day"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c37",
+      "topics": [
+        {
+          "id": "c37a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在二手市场买到一个旧盒子，里面是什么？",
+            "en": "You buy an old box at a flea market. What is inside?"
+          },
+          "low": {
+            "zh": "最不值钱",
+            "en": "Most worthless"
+          },
+          "high": {
+            "zh": "最值钱",
+            "en": "Most valuable"
+          }
+        },
+        {
+          "id": "c37b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你给一阵风起个名字，它会带来什么？",
+            "en": "Name a wind. What does it bring?"
+          },
+          "low": {
+            "zh": "最烦人",
+            "en": "Most annoying"
+          },
+          "high": {
+            "zh": "最舒服",
+            "en": "Most pleasant"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c38",
+      "topics": [
+        {
+          "id": "c38a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "模仿我接电话时的语气。",
+            "en": "Imitate the way I answer the phone."
+          },
+          "low": {
+            "zh": "完全不像",
+            "en": "Nothing like me"
+          },
+          "high": {
+            "zh": "一模一样",
+            "en": "Spot on"
+          }
+        },
+        {
+          "id": "c38b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你怎么向邻居解释昨晚的噪音？",
+            "en": "How do you explain last night's noise to your neighbour?"
+          },
+          "low": {
+            "zh": "最像掩饰",
+            "en": "Most suspicious"
+          },
+          "high": {
+            "zh": "最可信",
+            "en": "Most believable"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c39",
+      "topics": [
+        {
+          "id": "c39a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你发明了一台机器，它能替你做什么家务？",
+            "en": "You invent a machine. Which chore does it do for you?"
+          },
+          "low": {
+            "zh": "最没必要",
+            "en": "Least needed"
+          },
+          "high": {
+            "zh": "最解放双手",
+            "en": "Most freeing"
+          }
+        },
+        {
+          "id": "c39b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在深夜便利店遇到一只猫，它在做什么？",
+            "en": "You meet a cat in a convenience store at midnight. What is it doing?"
+          },
+          "low": {
+            "zh": "最正常",
+            "en": "Most normal"
+          },
+          "high": {
+            "zh": "最诡异",
+            "en": "Most eerie"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c40",
+      "topics": [
+        {
+          "id": "c40a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你给自己的乐队起什么名字？",
+            "en": "What do you name your band?"
+          },
+          "low": {
+            "zh": "最土",
+            "en": "Most cheesy"
+          },
+          "high": {
+            "zh": "最酷",
+            "en": "Most rock and roll"
+          }
+        },
+        {
+          "id": "c40b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "火车上对面坐着一个人，你猜他是做什么工作的？",
+            "en": "Someone sits across from you on the train. What is their job?"
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most ordinary"
+          },
+          "high": {
+            "zh": "最传奇",
+            "en": "Most legendary"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c41",
+      "topics": [
+        {
+          "id": "c41a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "给我选一个发型。",
+            "en": "Pick a hairstyle for me."
+          },
+          "low": {
+            "zh": "最灾难",
+            "en": "Worst choice"
+          },
+          "high": {
+            "zh": "最适合我",
+            "en": "Best match"
+          }
+        },
+        {
+          "id": "c41b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "在我的简历上帮我写一句自我评价。",
+            "en": "Write one line about me for my CV."
+          },
+          "low": {
+            "zh": "最假",
+            "en": "Most fake"
+          },
+          "high": {
+            "zh": "最可信",
+            "en": "Most believable"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c42",
+      "topics": [
+        {
+          "id": "c42a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你写了一首儿歌，第一句是什么？",
+            "en": "You write a nursery rhyme. What is the first line?"
+          },
+          "low": {
+            "zh": "最难听",
+            "en": "Most awful"
+          },
+          "high": {
+            "zh": "最洗脑",
+            "en": "Most catchy"
+          }
+        },
+        {
+          "id": "c42b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你被缩小到一厘米，你会去哪里探险？",
+            "en": "You shrink to one centimetre. Where do you explore?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最危险",
+            "en": "Most dangerous"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c43",
+      "topics": [
+        {
+          "id": "c43a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在婚礼上抢到捧花，旁边有人对你说了什么？",
+            "en": "You catch the bouquet at a wedding. What does someone say to you?"
+          },
+          "low": {
+            "zh": "最扫兴",
+            "en": "Most deflating"
+          },
+          "high": {
+            "zh": "最甜蜜",
+            "en": "Sweetest"
+          }
+        },
+        {
+          "id": "c43b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你开一家深夜食堂，招牌菜是什么？",
+            "en": "You open a late-night diner. What is the signature dish?"
+          },
+          "low": {
+            "zh": "最没人点",
+            "en": "Least ordered"
+          },
+          "high": {
+            "zh": "每晚售罄",
+            "en": "Sells out nightly"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c44",
+      "topics": [
+        {
+          "id": "c44a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "猜猜我包里现在装了什么。",
+            "en": "Guess what is in my bag right now."
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most ordinary"
+          },
+          "high": {
+            "zh": "最出人意料",
+            "en": "Most surprising"
+          }
+        },
+        {
+          "id": "c44b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "给妈妈写一条生日祝福。",
+            "en": "Write a birthday message to your mother."
+          },
+          "low": {
+            "zh": "最敷衍",
+            "en": "Most perfunctory"
+          },
+          "high": {
+            "zh": "最暖心",
+            "en": "Most heartfelt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c45",
+      "topics": [
+        {
+          "id": "c45a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你向猫解释为什么今天这么晚回家，你会说什么？",
+            "en": "Explain to your cat why you came home so late. What do you say?"
+          },
+          "low": {
+            "zh": "最敷衍",
+            "en": "Most half-hearted"
+          },
+          "high": {
+            "zh": "最愧疚",
+            "en": "Most apologetic"
+          }
+        },
+        {
+          "id": "c45b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在沙漠里开一家旅馆，最大的卖点是什么？",
+            "en": "You run a hotel in the desert. What is its biggest selling point?"
+          },
+          "low": {
+            "zh": "最劝退",
+            "en": "Biggest turn-off"
+          },
+          "high": {
+            "zh": "最诱人",
+            "en": "Most tempting"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c46",
+      "topics": [
+        {
+          "id": "c46a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你的邻居是一头熊，它最常找你借什么？",
+            "en": "Your neighbour is a bear. What does it borrow most often?"
+          },
+          "low": {
+            "zh": "最没用",
+            "en": "Least useful"
+          },
+          "high": {
+            "zh": "最离谱",
+            "en": "Most outrageous"
+          }
+        },
+        {
+          "id": "c46b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你写了一部侦探小说，凶手是谁？",
+            "en": "You write a detective novel. Who is the culprit?"
+          },
+          "low": {
+            "zh": "最好猜",
+            "en": "Most obvious"
+          },
+          "high": {
+            "zh": "最意外",
+            "en": "Most unexpected"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c47",
+      "topics": [
+        {
+          "id": "c47a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "描述我第一次尝试做饭时的样子。",
+            "en": "Describe my first attempt at cooking."
+          },
+          "low": {
+            "zh": "最平淡",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最灾难",
+            "en": "Most disastrous"
+          }
+        },
+        {
+          "id": "c47b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "给我推荐一部电影。",
+            "en": "Recommend a film to me."
+          },
+          "low": {
+            "zh": "我最不想看",
+            "en": "Least likely to watch"
+          },
+          "high": {
+            "zh": "我必看",
+            "en": "A must-watch"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c48",
+      "topics": [
+        {
+          "id": "c48a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你捡到一把钥匙，它能打开哪扇门？",
+            "en": "You find a key. Which door does it open?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最神秘",
+            "en": "Most mysterious"
+          }
+        },
+        {
+          "id": "c48b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你给一个外星人起名字。",
+            "en": "Give an alien a name."
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most ordinary"
+          },
+          "high": {
+            "zh": "最有辨识度",
+            "en": "Most memorable"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c49",
+      "topics": [
+        {
+          "id": "c49a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你过生日时许的愿望是什么？",
+            "en": "What do you wish for on your birthday?"
+          },
+          "low": {
+            "zh": "最渺小",
+            "en": "Smallest"
+          },
+          "high": {
+            "zh": "最贪心",
+            "en": "Most greedy"
+          }
+        },
+        {
+          "id": "c49b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你被困在电梯里两个小时，你会做什么？",
+            "en": "You are stuck in a lift for two hours. What do you do?"
+          },
+          "low": {
+            "zh": "最浪费时间",
+            "en": "Biggest waste of time"
+          },
+          "high": {
+            "zh": "最有收获",
+            "en": "Most rewarding"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c50",
+      "topics": [
+        {
+          "id": "c50a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "你觉得我在朋友圈里最常发什么？",
+            "en": "What do I post most on social media?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最精彩",
+            "en": "Most exciting"
+          }
+        },
+        {
+          "id": "c50b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "给十年后的自己带一句话。",
+            "en": "Leave one message for yourself ten years from now."
+          },
+          "low": {
+            "zh": "最没用",
+            "en": "Least useful"
+          },
+          "high": {
+            "zh": "最有用",
+            "en": "Most useful"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c51",
+      "topics": [
+        {
+          "id": "c51a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你家的冰箱贴上写着一句什么话？",
+            "en": "What does the fridge magnet in your home say?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最有道理",
+            "en": "Wisest"
+          }
+        },
+        {
+          "id": "c51b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你主演一部动作片，片名是什么？",
+            "en": "You star in an action film. What is the title?"
+          },
+          "low": {
+            "zh": "最没人看",
+            "en": "Biggest flop"
+          },
+          "high": {
+            "zh": "票房冠军",
+            "en": "A box-office hit"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c52",
+      "topics": [
+        {
+          "id": "c52a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "猜猜我最怕什么。",
+            "en": "Guess what I am most afraid of."
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most ordinary"
+          },
+          "high": {
+            "zh": "最离谱",
+            "en": "Most bizarre"
+          }
+        },
+        {
+          "id": "c52b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "替我婉拒一个推销电话。",
+            "en": "Turn down a sales call for me."
+          },
+          "low": {
+            "zh": "最生硬",
+            "en": "Bluntest"
+          },
+          "high": {
+            "zh": "最让对方心服",
+            "en": "Most disarming"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c53",
+      "topics": [
+        {
+          "id": "c53a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在海边开一家冰淇淋店，最受欢迎的口味是什么？",
+            "en": "You run an ice-cream shop by the sea. What is the most popular flavour?"
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most ordinary"
+          },
+          "high": {
+            "zh": "最猎奇",
+            "en": "Most adventurous"
+          }
+        },
+        {
+          "id": "c53b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你的口袋里掉出一张旧票根，是去看什么的？",
+            "en": "An old ticket stub falls out of your pocket. What was it for?"
+          },
+          "low": {
+            "zh": "最平淡",
+            "en": "Most mundane"
+          },
+          "high": {
+            "zh": "最浪漫",
+            "en": "Most romantic"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c54",
+      "topics": [
+        {
+          "id": "c54a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你教鹦鹉说一句话，它会说什么？",
+            "en": "You teach a parrot one sentence. What is it?"
+          },
+          "low": {
+            "zh": "最没劲",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最爆笑",
+            "en": "Most hilarious"
+          }
+        },
+        {
+          "id": "c54b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你设计一款香水，名字和味道是什么？",
+            "en": "Design a perfume. What is its name and scent?"
+          },
+          "low": {
+            "zh": "最难闻",
+            "en": "Worst smell"
+          },
+          "high": {
+            "zh": "最迷人",
+            "en": "Most alluring"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c55",
+      "topics": [
+        {
+          "id": "c55a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "用一个词形容我笑起来的样子。",
+            "en": "Describe my laugh in one word."
+          },
+          "low": {
+            "zh": "最难听",
+            "en": "Least flattering"
+          },
+          "high": {
+            "zh": "最好听",
+            "en": "Most flattering"
+          }
+        },
+        {
+          "id": "c55b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你明天的早餐吃什么？",
+            "en": "What will you have for breakfast tomorrow?"
+          },
+          "low": {
+            "zh": "最敷衍",
+            "en": "Most careless"
+          },
+          "high": {
+            "zh": "最讲究",
+            "en": "Most elaborate"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c56",
+      "topics": [
+        {
+          "id": "c56a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在森林里迷路，遇到一位老人，他对你说什么？",
+            "en": "Lost in a forest, you meet an old man. What does he say?"
+          },
+          "low": {
+            "zh": "最没用",
+            "en": "Least helpful"
+          },
+          "high": {
+            "zh": "最有用",
+            "en": "Most helpful"
+          }
+        },
+        {
+          "id": "c56b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你给自己的咖啡店起什么名字？",
+            "en": "What do you name your coffee shop?"
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most generic"
+          },
+          "high": {
+            "zh": "最有格调",
+            "en": "Most stylish"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c57",
+      "topics": [
+        {
+          "id": "c57a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在地铁上听到旁边的人在打电话，他说了什么？",
+            "en": "You overhear a phone call on the metro. What do they say?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最劲爆",
+            "en": "Most dramatic"
+          }
+        },
+        {
+          "id": "c57b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你发明了一个新节日，人们在这一天做什么？",
+            "en": "Invent a new holiday. What do people do on it?"
+          },
+          "low": {
+            "zh": "最冷清",
+            "en": "Most ignored"
+          },
+          "high": {
+            "zh": "最盛大",
+            "en": "Most celebrated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c58",
+      "topics": [
+        {
+          "id": "c58a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "猜猜我最近一次网购了什么。",
+            "en": "Guess the last thing I ordered online."
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most ordinary"
+          },
+          "high": {
+            "zh": "最离谱",
+            "en": "Most unexpected"
+          }
+        },
+        {
+          "id": "c58b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "给我的新公司起个名字。",
+            "en": "Name my new company."
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most generic"
+          },
+          "high": {
+            "zh": "最有记忆点",
+            "en": "Most memorable"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c59",
+      "topics": [
+        {
+          "id": "c59a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你站在山顶上大喊一句话，是什么？",
+            "en": "You shout one sentence from a mountain top. What is it?"
+          },
+          "low": {
+            "zh": "最没气势",
+            "en": "Most timid"
+          },
+          "high": {
+            "zh": "最有气势",
+            "en": "Most epic"
+          }
+        },
+        {
+          "id": "c59b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你收到一封没有署名的信，写了什么？",
+            "en": "You get an unsigned letter. What does it say?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最吓人",
+            "en": "Most unsettling"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c60",
+      "topics": [
+        {
+          "id": "c60a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在夜市摆摊卖什么？",
+            "en": "What do you sell at a night market stall?"
+          },
+          "low": {
+            "zh": "最没人买",
+            "en": "Fewest buyers"
+          },
+          "high": {
+            "zh": "被抢光",
+            "en": "Sells out instantly"
+          }
+        },
+        {
+          "id": "c60b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你跟三岁的自己解释什么是上班，你会说什么？",
+            "en": "Explain work to your three-year-old self. What do you say?"
+          },
+          "low": {
+            "zh": "最绝望",
+            "en": "Most bleak"
+          },
+          "high": {
+            "zh": "最有盼头",
+            "en": "Most hopeful"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c61",
+      "topics": [
+        {
+          "id": "c61a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "模仿我走路的样子。",
+            "en": "Imitate the way I walk."
+          },
+          "low": {
+            "zh": "完全不像",
+            "en": "Nothing like me"
+          },
+          "high": {
+            "zh": "惟妙惟肖",
+            "en": "Uncanny"
+          }
+        },
+        {
+          "id": "c61b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "给自己选一句座右铭。",
+            "en": "Pick a motto for yourself."
+          },
+          "low": {
+            "zh": "最敷衍",
+            "en": "Most generic"
+          },
+          "high": {
+            "zh": "最贴切",
+            "en": "Most fitting"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c62",
+      "topics": [
+        {
+          "id": "c62a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你开一辆冰淇淋车，车里放什么音乐？",
+            "en": "You drive an ice-cream van. What song does it play?"
+          },
+          "low": {
+            "zh": "最难听",
+            "en": "Most annoying"
+          },
+          "high": {
+            "zh": "最洗脑",
+            "en": "Most catchy"
+          }
+        },
+        {
+          "id": "c62b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在博物馆看到一幅画，画的是什么？",
+            "en": "You see a painting in a museum. What does it show?"
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most ordinary"
+          },
+          "high": {
+            "zh": "最震撼",
+            "en": "Most breathtaking"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c63",
+      "topics": [
+        {
+          "id": "c63a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在电梯里遇到一只狗，它叼着什么？",
+            "en": "You meet a dog in the lift. What is it carrying?"
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most ordinary"
+          },
+          "high": {
+            "zh": "最离谱",
+            "en": "Most outrageous"
+          }
+        },
+        {
+          "id": "c63b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你给数学课编一道应用题。",
+            "en": "Make up a word problem for a maths class."
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最搞笑",
+            "en": "Funniest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c64",
+      "topics": [
+        {
+          "id": "c64a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "猜猜我最喜欢什么类型的歌。",
+            "en": "Guess my favourite kind of music."
+          },
+          "low": {
+            "zh": "最不像我的口味",
+            "en": "Least my taste"
+          },
+          "high": {
+            "zh": "最像我的口味",
+            "en": "Most my taste"
+          }
+        },
+        {
+          "id": "c64b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "给我写一句道歉的话。",
+            "en": "Write an apology for me."
+          },
+          "low": {
+            "zh": "最敷衍",
+            "en": "Most half-hearted"
+          },
+          "high": {
+            "zh": "最真诚",
+            "en": "Most sincere"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c65",
+      "topics": [
+        {
+          "id": "c65a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在月球上开一家纪念品店，卖什么？",
+            "en": "You run a souvenir shop on the moon. What do you sell?"
+          },
+          "low": {
+            "zh": "最没人买",
+            "en": "Least wanted"
+          },
+          "high": {
+            "zh": "人手一个",
+            "en": "Everyone buys one"
+          }
+        },
+        {
+          "id": "c65b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你家的扫地机器人写了一篇日记，第一句是什么？",
+            "en": "Your robot vacuum writes a diary. What is the first line?"
+          },
+          "low": {
+            "zh": "最平淡",
+            "en": "Most mundane"
+          },
+          "high": {
+            "zh": "最心酸",
+            "en": "Most poignant"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c66",
+      "topics": [
+        {
+          "id": "c66a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你向一位中世纪骑士介绍手机，你会怎么说？",
+            "en": "Introduce a smartphone to a medieval knight. What do you say?"
+          },
+          "low": {
+            "zh": "最没说服力",
+            "en": "Least convincing"
+          },
+          "high": {
+            "zh": "最让他震惊",
+            "en": "Most mind-blowing"
+          }
+        },
+        {
+          "id": "c66b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在雨天开一家书店，最畅销的是什么类型的书？",
+            "en": "You run a bookshop on rainy days. What is the bestseller?"
+          },
+          "low": {
+            "zh": "最冷门",
+            "en": "Most niche"
+          },
+          "high": {
+            "zh": "最畅销",
+            "en": "Most popular"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c67",
+      "topics": [
+        {
+          "id": "c67a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "你觉得我最适合演什么角色？",
+            "en": "Which role should I play?"
+          },
+          "low": {
+            "zh": "最违和",
+            "en": "Least suitable"
+          },
+          "high": {
+            "zh": "最本色",
+            "en": "Most natural"
+          }
+        },
+        {
+          "id": "c67b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "发一条朋友圈宣布一件小事。",
+            "en": "Write a social post announcing something small."
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最有梗",
+            "en": "Funniest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c68",
+      "topics": [
+        {
+          "id": "c68a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你捡到一瓶魔法药水，喝下去会怎样？",
+            "en": "You find a magic potion. What happens when you drink it?"
+          },
+          "low": {
+            "zh": "最没用",
+            "en": "Least useful"
+          },
+          "high": {
+            "zh": "最厉害",
+            "en": "Most powerful"
+          }
+        },
+        {
+          "id": "c68b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你给一只流浪猫写一段领养介绍。",
+            "en": "Write an adoption profile for a stray cat."
+          },
+          "low": {
+            "zh": "最劝退",
+            "en": "Least appealing"
+          },
+          "high": {
+            "zh": "最想领养",
+            "en": "Most irresistible"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c69",
+      "topics": [
+        {
+          "id": "c69a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在火车上卖盒饭，喊一句什么广告词？",
+            "en": "You sell lunch boxes on a train. What is your sales pitch?"
+          },
+          "low": {
+            "zh": "最没人理",
+            "en": "Most ignored"
+          },
+          "high": {
+            "zh": "全车抢购",
+            "en": "Everyone buys"
+          }
+        },
+        {
+          "id": "c69b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你的口袋里有一张藏宝图，上面画的是什么地方？",
+            "en": "You have a treasure map in your pocket. What place does it show?"
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most ordinary"
+          },
+          "high": {
+            "zh": "最危险",
+            "en": "Most dangerous"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c70",
+      "topics": [
+        {
+          "id": "c70a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "描述我生气时的样子。",
+            "en": "Describe what I look like when I am angry."
+          },
+          "low": {
+            "zh": "最温和",
+            "en": "Mildest"
+          },
+          "high": {
+            "zh": "最吓人",
+            "en": "Most terrifying"
+          }
+        },
+        {
+          "id": "c70b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "替我决定这个周末去哪儿玩。",
+            "en": "Decide where I should go this weekend."
+          },
+          "low": {
+            "zh": "我最不想去",
+            "en": "Least appealing to me"
+          },
+          "high": {
+            "zh": "我最想去",
+            "en": "Most appealing to me"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c71",
+      "topics": [
+        {
+          "id": "c71a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你设计一款新游戏，名字和玩法是什么？",
+            "en": "Design a new game. What is its name and how is it played?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最上瘾",
+            "en": "Most addictive"
+          }
+        },
+        {
+          "id": "c71b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你的航班延误了十个小时，你会做什么？",
+            "en": "Your flight is delayed by ten hours. What do you do?"
+          },
+          "low": {
+            "zh": "最折磨",
+            "en": "Most painful"
+          },
+          "high": {
+            "zh": "最享受",
+            "en": "Most enjoyable"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c72",
+      "topics": [
+        {
+          "id": "c72a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你给一只章鱼起名字，并给它安排一份工作。",
+            "en": "Name an octopus and give it a job."
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most ordinary"
+          },
+          "high": {
+            "zh": "最离谱",
+            "en": "Most bizarre"
+          }
+        },
+        {
+          "id": "c72b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你穿越到一百年后，看到的第一样东西是什么？",
+            "en": "You travel a hundred years ahead. What is the first thing you see?"
+          },
+          "low": {
+            "zh": "最失望",
+            "en": "Most disappointing"
+          },
+          "high": {
+            "zh": "最惊喜",
+            "en": "Most amazing"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c73",
+      "topics": [
+        {
+          "id": "c73a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "猜猜我小时候梦想做什么职业。",
+            "en": "Guess what I wanted to be as a child."
+          },
+          "low": {
+            "zh": "最离谱",
+            "en": "Least likely"
+          },
+          "high": {
+            "zh": "最准",
+            "en": "Most accurate"
+          }
+        },
+        {
+          "id": "c73b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "写一句相亲网站上的自我介绍。",
+            "en": "Write a dating-profile bio."
+          },
+          "low": {
+            "zh": "最劝退",
+            "en": "Biggest turn-off"
+          },
+          "high": {
+            "zh": "最吸引人",
+            "en": "Most attractive"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c74",
+      "topics": [
+        {
+          "id": "c74a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在荒野里开一辆餐车，菜单上只有一道菜，是什么？",
+            "en": "Your food truck in the wilderness serves one dish. What is it?"
+          },
+          "low": {
+            "zh": "最难吃",
+            "en": "Most disgusting"
+          },
+          "high": {
+            "zh": "最治愈",
+            "en": "Most comforting"
+          }
+        },
+        {
+          "id": "c74b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你给自己的侦探社起什么名字？",
+            "en": "What do you name your detective agency?"
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most generic"
+          },
+          "high": {
+            "zh": "最响亮",
+            "en": "Most dramatic"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c75",
+      "topics": [
+        {
+          "id": "c75a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在生日派对上变一个魔术，是什么？",
+            "en": "Perform a magic trick at a birthday party. What is it?"
+          },
+          "low": {
+            "zh": "最冷场",
+            "en": "Most underwhelming"
+          },
+          "high": {
+            "zh": "全场惊呼",
+            "en": "Biggest gasp"
+          }
+        },
+        {
+          "id": "c75b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你听到隔壁邻居在练乐器，是什么乐器？",
+            "en": "You hear your neighbour practising. Which instrument is it?"
+          },
+          "low": {
+            "zh": "最折磨",
+            "en": "Most painful"
+          },
+          "high": {
+            "zh": "最动听",
+            "en": "Most beautiful"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c76",
+      "topics": [
+        {
+          "id": "c76a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "给我想一个既拒绝借钱又不伤感情的理由。",
+            "en": "Give me a reason to refuse a loan without hurting any feelings."
+          },
+          "low": {
+            "zh": "最生硬",
+            "en": "Bluntest"
+          },
+          "high": {
+            "zh": "最圆滑",
+            "en": "Smoothest"
+          }
+        },
+        {
+          "id": "c76b",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "猜猜我手机相册里最新的一张照片是什么。",
+            "en": "Guess the newest photo in my camera roll."
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most ordinary"
+          },
+          "high": {
+            "zh": "最离谱",
+            "en": "Most unexpected"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c77",
+      "topics": [
+        {
+          "id": "c77a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在海边捡到一部手机，屏幕上最后一条消息是什么？",
+            "en": "You find a phone on the beach. What is the last message on the screen?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最惊人",
+            "en": "Most shocking"
+          }
+        },
+        {
+          "id": "c77b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你设计一个游乐园项目，最刺激的部分是什么？",
+            "en": "Design a theme-park ride. What is the most thrilling part?"
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "吓到尖叫",
+            "en": "Most terrifying"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c78",
+      "topics": [
+        {
+          "id": "c78a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你跟一只鸽子做朋友，它带你去哪里？",
+            "en": "You befriend a pigeon. Where does it take you?"
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most ordinary"
+          },
+          "high": {
+            "zh": "最遥远",
+            "en": "Farthest away"
+          }
+        },
+        {
+          "id": "c78b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你给自己的播客起什么名字，第一期讲什么？",
+            "en": "Name your podcast and its first episode."
+          },
+          "low": {
+            "zh": "最没人听",
+            "en": "Fewest listeners"
+          },
+          "high": {
+            "zh": "全网爆火",
+            "en": "Goes viral"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c79",
+      "topics": [
+        {
+          "id": "c79a",
+          "captain_sits_out": true,
+          "prompt": {
+            "zh": "用一句话劝我早点睡觉。",
+            "en": "Talk me into going to bed early in one sentence."
+          },
+          "low": {
+            "zh": "最没用",
+            "en": "Least convincing"
+          },
+          "high": {
+            "zh": "最有用",
+            "en": "Most convincing"
+          }
+        },
+        {
+          "id": "c79b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "向刚认识的人介绍自己的三个优点。",
+            "en": "Tell a stranger three of your strengths."
+          },
+          "low": {
+            "zh": "最敷衍",
+            "en": "Most generic"
+          },
+          "high": {
+            "zh": "最有说服力",
+            "en": "Most persuasive"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c80",
+      "topics": [
+        {
+          "id": "c80a",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你在雪山上开一家温泉旅馆，房间里最特别的东西是什么？",
+            "en": "You run a hot-spring inn in the snow. What is special in the rooms?"
+          },
+          "low": {
+            "zh": "最普通",
+            "en": "Most ordinary"
+          },
+          "high": {
+            "zh": "最奢华",
+            "en": "Most luxurious"
+          }
+        },
+        {
+          "id": "c80b",
+          "captain_sits_out": false,
+          "prompt": {
+            "zh": "你给一只树懒起名字，并解释它为什么这么慢。",
+            "en": "Name a sloth and explain why it is so slow."
+          },
+          "low": {
+            "zh": "最无聊",
+            "en": "Most boring"
+          },
+          "high": {
+            "zh": "最有哲理",
+            "en": "Most philosophical"
+          }
+        }
+      ]
     }
   ],
   "bot_answers": [

@@ -1,74 +1,118 @@
+<template data-game-target="impressionFlowerHeaderActions" data-game-mode="contents">
+  <button id="impressionFlowerHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false" data-impression-flower-explain="hint"><span class="impression-hint-icon" aria-hidden="true">💡</span><span class="impression-hint-text">Hint</span></button>
+  <button id="impressionFlowerHelpBtn" type="button" aria-label="Help">Help</button>
+  <button id="impressionFlowerExplainBtn" type="button" aria-label="Explain" aria-pressed="false">Explain</button>
+</template>
 <template data-game-target="impressionFlowerPanel" data-game-mode="contents">
-              <div class="impression-toolbar">
-                <h3>🌸 Impression Flower</h3>
-                <div class="impression-tools">
-                  <button id="impressionFlowerHelpBtn" type="button">Help</button>
-                  <button id="impressionFlowerExplainBtn" type="button" aria-pressed="false">Explain</button>
-                </div>
-              </div>
-              <div class="row">
-                <div data-impression-flower-explain="phase">Phase: <span id="impressionPhase">-</span></div>
-                <div data-impression-flower-explain="round">Round: <span id="impressionRound">-</span>/<span id="impressionRoundsPerGuesser">-</span></div>
-                <div data-impression-flower-explain="guesser">Guesser: <span id="impressionGuesser">-</span></div>
-              </div>
-              <div class="row">
-                <div data-impression-flower-explain="role">Your Role: <span id="impressionRole">-</span></div>
-                <div data-impression-flower-explain="stamps_left">Stamps Left: <span id="impressionStampsLeft">-</span></div>
-                <div data-impression-flower-explain="score">Your Score: <span id="impressionScore">-</span></div>
-              </div>
+  <div id="impressionLobby" class="impression-lobby">
+    <div class="impression-lobby-art" aria-hidden="true">🌸</div>
+    <h3>Impression Flower</h3>
+    <p>Stamp a picture of your secret word while one guesser pairs words with the drawings.</p>
+    <p class="impression-muted">3–6 players · Ready, then Start in Room Control.</p>
+  </div>
 
-              <div class="row hidden" id="impressionPromptRow">
-                <div data-impression-flower-explain="prompt">Prompt: <span id="impressionPrompt">-</span></div>
-              </div>
+  <div id="impressionTable" class="impression-table hidden">
+    <div class="impression-status" role="status" aria-live="polite">
+      <span class="impression-chip" data-impression-flower-explain="phase" data-impression-flower-tip="phase"><span class="impression-chip-label">Phase</span><b id="impressionPhase">-</b></span>
+      <span class="impression-chip" data-impression-flower-explain="round" data-impression-flower-tip="round"><span class="impression-chip-label">Round</span><b><span id="impressionRound">-</span>/<span id="impressionRoundsPerGuesser">-</span></b></span>
+      <span class="impression-chip" data-impression-flower-explain="guesser" data-impression-flower-tip="guesser"><span class="impression-chip-label">Guesser</span><b id="impressionGuesser">-</b></span>
+      <span class="impression-chip" data-impression-flower-explain="role" data-impression-flower-tip="role"><span class="impression-chip-label">You</span><b id="impressionRole">-</b></span>
+      <span class="impression-chip" data-impression-flower-explain="score" data-impression-flower-tip="score"><span class="impression-chip-label">Score</span><b id="impressionScore">-</b></span>
+    </div>
 
-              <div id="impressionDrawArea" class="hidden">
-                <div class="impression-canvas-wrapper">
-                  <div id="impressionMask" class="impression-mask hidden" data-impression-flower-explain="mask_overlay"></div>
-                  <div id="impressionRotateControls" class="impression-rotate-controls hidden" aria-label="Rotation controls">
-                    <button id="impressionRotateLeftBtn" type="button" class="impression-rotate-btn" aria-label="Rotate left" data-impression-flower-explain="rotate_left">◀</button>
-                    <button id="impressionRotateRightBtn" type="button" class="impression-rotate-btn" aria-label="Rotate right" data-impression-flower-explain="rotate_right">▶</button>
-                  </div>
-                  <canvas id="impressionCanvas" width="600" height="600" data-impression-flower-explain="canvas"></canvas>
-                </div>
-                <div class="row impression-controls">
-                  <div id="impressionShapeButtons" class="impression-shapes"></div>
-                  <span class="hint impression-color-hint" data-impression-flower-explain="color_hint">Colors are tied to shapes.</span>
-                  <button id="impressionUndoBtn" data-impression-flower-explain="undo">Undo</button>
-                  <button id="impressionMaskBtn" data-impression-flower-explain="mask_toggle">Mask</button>
-                  <button id="impressionSubmitDrawBtn" data-impression-flower-explain="submit_drawing">Submit Drawing</button>
-                </div>
-                <div id="impressionMaskControls" class="row impression-mask-controls hidden">
-                  <label for="impressionMaskRotation" data-impression-flower-explain="mask_rotation">Mask Rotation</label>
-                  <input id="impressionMaskRotation" type="range" min="0" max="360" value="0" data-impression-flower-explain="mask_rotation" />
-                  <label for="impressionMaskScale" data-impression-flower-explain="mask_scale">Mask Scale</label>
-                  <input id="impressionMaskScale" type="range" min="0.5" max="2" step="0.1" value="1" data-impression-flower-explain="mask_scale" />
-                </div>
-              </div>
+    <div id="impressionPromptRow" class="impression-prompt hidden" data-impression-flower-explain="prompt">
+      <span class="impression-prompt-label">Your word</span>
+      <strong id="impressionPrompt">-</strong>
+      <span class="impression-stamps" data-impression-flower-explain="stamps_left" data-impression-flower-tip="stamps_left"><b id="impressionStampsLeft">-</b> stamps left</span>
+    </div>
 
-              <div id="impressionGuessArea" class="hidden">
-                <h3 data-impression-flower-explain="word_bank">Word Bank</h3>
-                <div id="impressionWordBank" class="impression-word-bank"></div>
-                <h3 data-impression-flower-explain="drawings">Drawings</h3>
-                <div id="impressionDrawings" class="impression-drawings"></div>
-                <div class="row actions">
-                  <button id="impressionSubmitMatchesBtn" data-impression-flower-explain="submit_matches">Submit Matches</button>
-                </div>
-              </div>
+    <p id="impressionWaitNote" class="impression-wait-note hidden" role="status" aria-live="polite" data-impression-flower-explain="wait_note"></p>
 
-              <div id="impressionRoundEnd" class="round-notice hidden">
-                <div class="round-notice-title" data-impression-flower-explain="round_notice">Last Round</div>
-                <div id="impressionRoundResult" class="round-notice-body" data-impression-flower-explain="round_result">-</div>
-                <div class="row actions">
-                  <button id="impressionContinueBtn" data-impression-flower-explain="continue_game">Continue</button>
-                  <button id="impressionEndBtn" data-impression-flower-explain="end_game">End Game</button>
-                </div>
-              </div>
+    <div id="impressionDrawArea" class="impression-draw hidden">
+      <div class="impression-canvas-wrap" id="impressionCanvasWrap">
+        <canvas id="impressionCanvas" width="600" height="600" aria-label="Drawing canvas" data-impression-flower-explain="canvas"></canvas>
+        <div id="impressionMask" class="impression-mask hidden" data-impression-flower-explain="mask_overlay"></div>
+        <div id="impressionRotateControls" class="impression-rotate hidden" aria-label="Rotate the selected stamp">
+          <button id="impressionRotateLeftBtn" type="button" class="impression-rotate-btn" aria-label="Rotate left" data-impression-flower-explain="rotate_left">◀</button>
+          <button id="impressionRotateRightBtn" type="button" class="impression-rotate-btn" aria-label="Rotate right" data-impression-flower-explain="rotate_right">▶</button>
+        </div>
+        <div id="impressionPressMeter" class="impression-press-meter hidden" aria-hidden="true"><span id="impressionPressFill"></span></div>
+      </div>
+      <div class="impression-tools">
+        <div class="impression-palette">
+          <div id="impressionShapeButtons" class="impression-shapes" role="radiogroup" aria-label="Stamp shape"></div>
+          <span id="impressionShapeCaption" class="impression-shape-caption" data-impression-flower-explain="color_hint" data-impression-flower-tip="color_hint"></span>
+        </div>
+        <div class="impression-actions">
+          <button id="impressionUndoBtn" type="button" data-impression-flower-explain="undo">↩ Undo</button>
+          <button id="impressionMaskBtn" type="button" data-impression-flower-explain="mask_toggle">🧻 Mask</button>
+          <button id="impressionSubmitDrawBtn" type="button" class="impression-primary" data-impression-flower-explain="submit_drawing">Submit Drawing</button>
+        </div>
+      </div>
+      <div id="impressionMaskControls" class="impression-mask-controls hidden">
+        <label for="impressionMaskRotation" data-impression-flower-explain="mask_rotation">🧻 Angle</label>
+        <input id="impressionMaskRotation" type="range" min="0" max="360" step="5" value="0" />
+        <label for="impressionMaskScale" data-impression-flower-explain="mask_scale">🧻 Size</label>
+        <input id="impressionMaskScale" type="range" min="0.5" max="2" step="0.1" value="1" />
+      </div>
+    </div>
 
-              <div id="impressionReview" class="hidden">
-                <h3 data-impression-flower-explain="review">Review</h3>
-                <div id="impressionReviewList" class="impression-drawings"></div>
-              </div>
+    <div id="impressionGuessArea" class="impression-guess hidden">
+      <div class="impression-bank" data-impression-flower-explain="word_bank" data-impression-flower-tip="word_bank">
+        <span class="impression-bank-label">Word bank</span>
+        <div id="impressionWordBank" class="impression-word-bank"></div>
+      </div>
+      <div id="impressionGuessStatus" class="impression-guess-status" role="status" aria-live="polite"></div>
+      <div id="impressionDrawings" class="impression-drawings" data-impression-flower-explain="drawings"></div>
+      <div class="impression-actions impression-guess-actions">
+        <button id="impressionSubmitMatchesBtn" type="button" class="impression-primary" data-impression-flower-explain="submit_matches">Submit Matches</button>
+      </div>
+    </div>
 
-              <h3 data-impression-flower-explain="players">Players</h3>
-              <div id="impressionPlayers"></div>
-            </template>
+    <div id="impressionRoundEnd" class="impression-round-end hidden" data-impression-flower-explain="round_notice">
+      <div class="impression-summary-head">
+        <h3 id="impressionRoundTitle">Round results</h3>
+        <div id="impressionRoundResult" class="impression-round-result" data-impression-flower-explain="round_result"></div>
+      </div>
+      <div id="impressionReviewList" class="impression-drawings impression-review"></div>
+      <div class="impression-next">
+        <div id="impressionReadyStatus" class="impression-ready-status" role="status" aria-live="polite" data-impression-flower-explain="ready_status" data-impression-flower-tip="ready_status"></div>
+        <div class="impression-actions" id="impressionRoundActions">
+          <button id="impressionContinueBtn" type="button" class="impression-primary" data-impression-flower-explain="continue_game">Next Round</button>
+          <button id="impressionEndBtn" type="button" data-impression-flower-explain="end_game">End Game</button>
+        </div>
+        <div id="impressionEndConfirm" class="impression-inline-confirm hidden" role="group" aria-label="Confirm ending the game">
+          <span>End the whole game now?</span>
+          <button id="impressionEndConfirmBtn" type="button" class="impression-danger" data-impression-flower-explain="end_confirm">End Game</button>
+          <button id="impressionEndCancelBtn" type="button" data-impression-flower-explain="end_cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="impressionFinal" class="impression-final hidden" data-impression-flower-explain="final_panel">
+      <div class="impression-summary-head">
+        <h3>Final scores</h3>
+        <div id="impressionFinalWinner" class="impression-round-result" data-impression-flower-explain="final_winner" data-impression-flower-tip="final_winner"></div>
+      </div>
+      <div id="impressionBreakdown" class="impression-breakdown" data-impression-flower-explain="breakdown"></div>
+      <details class="impression-details">
+        <summary>Round by round</summary>
+        <div id="impressionFinalRounds" class="impression-rounds" data-impression-flower-explain="round_table"></div>
+      </details>
+      <details class="impression-details">
+        <summary>Drawings from the last round</summary>
+        <div id="impressionFinalReview" class="impression-drawings impression-review"></div>
+      </details>
+      <div class="impression-next">
+        <div id="impressionFinalStatus" class="impression-ready-status" role="status" aria-live="polite" data-impression-flower-explain="ready_status" data-impression-flower-tip="ready_status"></div>
+        <div class="impression-actions">
+          <button id="impressionConfirmEndBtn" type="button" class="impression-primary" data-impression-flower-explain="confirm_end">Confirm Results</button>
+          <button id="impressionPlayAgainBtn" type="button" class="impression-primary hidden" data-impression-flower-explain="play_again">Play Again</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="impressionPlayers" class="impression-players" aria-label="Players" data-impression-flower-explain="players" data-impression-flower-tip="players"></div>
+  </div>
+  <div id="impressionTooltip" class="impression-tooltip hidden" role="tooltip"></div>
+</template>

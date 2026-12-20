@@ -1,9 +1,12 @@
 import base64
 import copy
+import io
 import json
+import math
 import random
 import time
 import uuid
+from collections import OrderedDict
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -52,6 +55,21 @@ _IMAGE_MIME = {
     ".png": "image/png",
     ".webp": "image/webp",
 }
+
+# Shoelaces: both paths share one fixed length, measured in canvas units (the 360 px
+# canvas side). Keep in sync with CYBER_SHOELACE_MAX_LENGTH in static/games/cyber_pictures.js.
+SHOELACE_REFERENCE_SIZE = 360.0
+SHOELACE_MAX_LENGTH = 720.0
+SHOELACE_LENGTH_EPSILON = 0.5
+
+# Download Memories embeds every round's 16 target photos into one HTML file. With five
+# rounds of full-size photos that file was ~11 MB, which could not finish inside the client
+# download timeout on a slow link. The export therefore embeds downscaled copies (see
+# designs/25.1.md) and keeps them in a small bounded cache.
+_MEMORIES_THUMB_MAX = 360
+_MEMORIES_THUMB_QUALITY = 72
+_MEMORIES_THUMB_CACHE_LIMIT = 256
+_memories_thumb_cache: "OrderedDict[Tuple[str, int, int], str]" = OrderedDict()
 
 
 def _normalize_disabled_tools(value: object) -> List[str]:
@@ -103,8 +121,65 @@ def _image_data_url(filename: Optional[str]) -> Optional[str]:
         raw = path.read_bytes()
     except OSError:
         return None
-    encoded = base64.b64encode(raw).decode("ascii")
-    return f"data:{mime};base64,{encoded}"
+def _thumbnail_bytes(path: Path) -> Optional[bytes]:
+    """Return a small JPEG copy of an image, or None when Pillow cannot make one."""
+    try:
+        from PIL import Image, ImageOps
+    except Exception:
+        return None
+    try:
+        with Image.open(path) as source:
+            image = ImageOps.exif_transpose(source) or source
+            if image.mode != "RGB":
+                if image.mode in ("RGBA", "LA", "P"):
+                    rgba = image.convert("RGBA")
+                    flattened = Image.new("RGB", rgba.size, (255, 255, 255))
+                    flattened.paste(rgba, mask=rgba.split()[-1])
+                    image = flattened
+                else:
+                    image = image.convert("RGB")
+            resample = getattr(getattr(Image, "Resampling", Image), "LANCZOS", 1)
+            image.thumbnail((_MEMORIES_THUMB_MAX, _MEMORIES_THUMB_MAX), resample)
+            buffer = io.BytesIO()
+            image.save(buffer, format="JPEG", quality=_MEMORIES_THUMB_QUALITY, optimize=True)
+            return buffer.getvalue()
+    except Exception:
+        return None
+
+
+def _memories_image_src(filename: Optional[str]) -> Optional[str]:
+    """Data URL for one target photo in the memories export.
+
+    Uses a downscaled copy when Pillow is available and it is smaller than the
+    original, and keeps a bounded cache so repeated exports stay cheap.
+    """
+    if not filename or Path(filename).name != filename or filename.startswith("."):
+        return None
+    path = _IMAGE_DIR / filename
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+    if not path.is_file():
+        return None
+    cache_key = (str(path), stat.st_mtime_ns, stat.st_size)
+    cached = _memories_thumb_cache.get(cache_key)
+    if cached is not None:
+        _memories_thumb_cache.move_to_end(cache_key)
+        return cached
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return None
+    mime = _IMAGE_MIME.get(path.suffix.lower(), "application/octet-stream")
+    src = f"data:{mime};base64,{base64.b64encode(raw).decode('ascii')}"
+    thumb = _thumbnail_bytes(path)
+    if thumb and len(thumb) < len(raw):
+        src = f"data:image/jpeg;base64,{base64.b64encode(thumb).decode('ascii')}"
+    _memories_thumb_cache[cache_key] = src
+    while len(_memories_thumb_cache) > _MEMORIES_THUMB_CACHE_LIMIT:
+        _memories_thumb_cache.popitem(last=False)
+    return src
 
 
 def _build_pool(all_images: List[str]) -> List[str]:
@@ -200,6 +275,12 @@ def _reset_round_state(state: Dict) -> None:
     state["owner_work"] = {}
     state["reveal"] = []
     state["round_scores"] = []
+    state["next_round_ready"] = []
+
+
+def _ready_players(state: Dict) -> List[str]:
+    """Players who already confirmed Next Round for the current round."""
+    return list(state.get("next_round_ready") or [])
 
 
 def _deal_round(state: Dict) -> None:
@@ -402,6 +483,7 @@ class CyberPicturesGame:
             "owner_work": {},
             "reveal": [],
             "round_scores": [],
+            "next_round_ready": [],
             "round_history": [],
             "game_over": False,
             "game_start_time": time.time(),
@@ -425,7 +507,7 @@ class CyberPicturesGame:
                 return []
             return ["submit_guesses"]
         if phase == "scoring":
-            if state.get("round", 1) < TOTAL_ROUNDS:
+            if state.get("round", 1) < TOTAL_ROUNDS and player_id not in _ready_players(state):
                 return ["next_round"]
         return []
 
@@ -454,6 +536,10 @@ class CyberPicturesGame:
             expected = TOOL_KEYS[tool_index] if tool_index is not None else None
             if tool != expected:
                 return [], "tool mismatch"
+            if tool == "shoelaces":
+                error = _validate_shoelace_submission(submission)
+                if error:
+                    return [], error
             state["submissions"][player_id] = submission
             if len(state["submissions"]) == len(state.get("turn_order", [])):
                 _start_guessing(state)
@@ -490,6 +576,12 @@ class CyberPicturesGame:
                 return [], "invalid action"
             if state.get("round", 1) >= TOTAL_ROUNDS:
                 return [], "game over"
+            ready = state.setdefault("next_round_ready", [])
+            if player_id in ready:
+                return [], "already ready"
+            ready.append(player_id)
+            if not all(pid in ready for pid in state.get("turn_order", [])):
+                return [], None
             state["round"] += 1
             queue = state.get("tool_queue", [])
             if queue:
@@ -503,6 +595,7 @@ class CyberPicturesGame:
     def get_public_view(state: Dict, viewer_id: str) -> Dict:
         order = state.get("turn_order", [])
         player_meta = state.get("player_meta", {})
+        ready_players = _ready_players(state)
         players_view = []
         for pid in order:
             pdata = state["players"][pid]
@@ -516,6 +609,7 @@ class CyberPicturesGame:
                     "tool_index": pdata.get("tool_index"),
                     "submitted": pid in state.get("submissions", {}),
                     "guessed": pid in state.get("guesses", {}),
+                    "ready": pid in ready_players,
                 }
             )
 
@@ -555,7 +649,15 @@ class CyberPicturesGame:
         if state.get("phase") in ("scoring", "ended"):
             view["reveal"] = state.get("reveal", [])
             view["round_scores"] = state.get("round_scores", [])
-            view["allow_next_round"] = state.get("phase") == "scoring" and state.get("round", 1) < TOTAL_ROUNDS
+            view["next_round_ready"] = ready_players
+            view["next_round_total"] = len(order)
+            view["you_ready"] = viewer_id in ready_players
+            view["allow_next_round"] = (
+                state.get("phase") == "scoring"
+                and state.get("round", 1) < TOTAL_ROUNDS
+                and viewer_id in state.get("players", {})
+                and viewer_id not in ready_players
+            )
 
         return view
 
@@ -584,8 +686,9 @@ class CyberPicturesGame:
                 guesses[work_id] = random.choice(coords)
             return {"type": "submit_guesses", "guesses": guesses, "delay_ms": random.randint(400, 900)}
         if phase == "scoring":
-            if state.get("round", 1) < TOTAL_ROUNDS:
-                return {"type": "next_round", "delay_ms": random.randint(500, 1000)}
+            if state.get("round", 1) < TOTAL_ROUNDS and bot_id not in _ready_players(state):
+                # Bots confirm Next Round immediately so they never hold the table up.
+                return {"type": "next_round", "delay_ms": 0}
         return None
 
     @staticmethod
@@ -599,6 +702,86 @@ class CyberPicturesGame:
     @staticmethod
     def download_memories(state: Dict, room_id: Optional[str] = None) -> str:
         return build_memories_html(state, room_id)
+
+
+def _finite_number(value: object) -> Optional[float]:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    number = float(value)
+    if math.isnan(number) or math.isinf(number):
+        return None
+    return number
+
+
+def _shoelace_length(submission: Dict) -> Optional[float]:
+    """Total path length in 360-unit canvas units, or None when the paths are malformed."""
+    width = _finite_number(submission.get("width"))
+    height = _finite_number(submission.get("height"))
+    if width is None or height is None or width <= 0 or height <= 0:
+        return None
+    scale = SHOELACE_REFERENCE_SIZE / max(width, height)
+    paths = submission.get("paths")
+    if not isinstance(paths, list) or not paths:
+        return None
+    total = 0.0
+    for path in paths:
+        if not isinstance(path, dict):
+            return None
+        points = path.get("points")
+        if not isinstance(points, list):
+            return None
+        prev: Optional[Tuple[float, float]] = None
+        for point in points:
+            if not isinstance(point, dict):
+                return None
+            x = _finite_number(point.get("x"))
+            y = _finite_number(point.get("y"))
+            if x is None or y is None:
+                return None
+            if prev is not None:
+                total += math.hypot(x - prev[0], y - prev[1]) * scale
+            prev = (x, y)
+    return total
+
+
+def _validate_shoelace_submission(submission: Dict) -> Optional[str]:
+    length = _shoelace_length(submission)
+    if length is None:
+        return "invalid shoelace paths"
+    if length > SHOELACE_MAX_LENGTH + SHOELACE_LENGTH_EPSILON:
+        return "shoelace too long"
+    return None
+
+
+def _trim_shoelace_paths(paths: List[Dict], budget: float) -> List[Dict]:
+    """Cut generated paths so their combined length never exceeds the budget."""
+    trimmed: List[Dict] = []
+    remaining = budget
+    for path in paths:
+        points = path.get("points") or []
+        kept: List[Dict] = []
+        prev: Optional[Dict] = None
+        for point in points:
+            if prev is not None:
+                segment = math.hypot(point["x"] - prev["x"], point["y"] - prev["y"])
+                if segment > remaining:
+                    if remaining > 0:
+                        ratio = remaining / segment
+                        kept.append(
+                            {
+                                "x": prev["x"] + (point["x"] - prev["x"]) * ratio,
+                                "y": prev["y"] + (point["y"] - prev["y"]) * ratio,
+                            }
+                        )
+                    remaining = 0
+                    break
+                remaining -= segment
+            kept.append(point)
+            prev = point
+        trimmed.append({**path, "points": kept})
+        if remaining <= 0:
+            break
+    return trimmed
 
 
 def _bot_submission(tool_key: str) -> Dict:
@@ -619,6 +802,7 @@ def _bot_submission(tool_key: str) -> Dict:
                     }
                 )
             paths.append({"points": points, "color": "#111111", "width": 4})
+        paths = _trim_shoelace_paths(paths, SHOELACE_MAX_LENGTH)
         return {"tool": "shoelaces", "width": width, "height": height, "paths": paths}
     if tool_key == "pixel_grid":
         palette = [
@@ -739,6 +923,13 @@ def build_memories_html(state: Dict, room_id: Optional[str] = None) -> str:
     config_section = section("Config", render_kv_table(config_rows))
 
     render_jobs: List[Dict] = []
+    image_cache: Dict[str, Optional[str]] = {}
+
+    def matrix_image_src(filename: Optional[str]) -> Optional[str]:
+        key = filename or ""
+        if key not in image_cache:
+            image_cache[key] = _memories_image_src(filename)
+        return image_cache[key]
 
     def add_submission_canvas(submission: Optional[Dict]) -> str:
         canvas_id = f"cyber-canvas-{len(render_jobs)}"
@@ -749,7 +940,7 @@ def build_memories_html(state: Dict, room_id: Optional[str] = None) -> str:
         cells = []
         for cell in matrix:
             filename = cell.get("filename")
-            image_src = _image_data_url(filename)
+            image_src = matrix_image_src(filename)
             coord = cell.get("id") or "-"
             url = cell.get("url") or "-"
             cell_html = (

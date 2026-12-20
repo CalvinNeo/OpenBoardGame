@@ -105,7 +105,9 @@ const AIDIXIT_EXPLAIN = {
   deck: { zh: "牌库 Deck(🃏)里还剩多少张可以发的牌。", en: "How many cards are left in the Deck(🃏) to deal." },
   discard: { zh: "弃牌堆 Discard(🗑️)里已经用过的牌，牌库抽空时可能会被洗回去。", en: "Cards already used this game, held in the Discard(🗑️) pile. They may be shuffled back once the deck runs out." },
   submitted: { zh: "你本轮是否已经交出牌。", en: "Whether you have already submitted a card this round." },
-  voted: { zh: "你本轮是否已经投票，投完之后不能改票。右边的数字是本轮已经投出的票数。", en: "Whether you have already voted this round. A vote cannot be changed. The number beside it counts the votes cast so far." },
+  voted: { zh: "你本轮是否已经投票，投完之后不能改票。右边的数字是本轮已经投出的票数，后面会列出还没投票的人。", en: "Whether you have already voted this round. A vote cannot be changed. The number beside it counts the votes cast so far, followed by everyone who still has to vote." },
+  vote_done: { zh: "对勾(✅)，表示这位玩家本轮已经投出票了。", en: "The tick(✅) means this player has already cast their vote this round." },
+  vote_pending: { zh: "沙漏(⏳)，表示这位玩家本轮还没有投票。", en: "The hourglass(⏳) means this player has not voted yet this round." },
   winner: { zh: "整局游戏的获胜者，分数并列时会一起显示。", en: "The winners of the whole game. Tied players are listed together." },
   clue_input: { zh: "在这里写下你的线索，可以是单词、句子或者一个梗，只有轮到你当讲述者(🗣️)时才能输入。", en: "Write your clue here. It can be a word, a sentence, or an inside joke, and only the Storyteller(🗣️) may type in it." },
   hand: { zh: "你的手牌，每轮结束时会被补回 6 张。", en: "Your hand, which is refilled to 6 cards at the end of every round." },
@@ -685,12 +687,46 @@ function renderAidixitClue(view) {
   }
 }
 
+// Votes are public, so votes_by_card already tells us who has voted and who
+// has not. Nothing here needs a change on the server.
+function aidixitVotedIds(view) {
+  const ids = new Set();
+  if (!view || view.phase !== "vote") {
+    return ids;
+  }
+  if (Array.isArray(view.voted_ids)) {
+    view.voted_ids.forEach((pid) => ids.add(pid));
+    return ids;
+  }
+  // Older payloads only carried votes_by_card, which the server now blanks out.
+  Object.values(view.votes_by_card || {}).forEach((list) => {
+    (list || []).forEach((vote) => {
+      if (vote && vote.player_id) {
+        ids.add(vote.player_id);
+      }
+    });
+  });
+  return ids;
+}
+
+function aidixitPendingVoters(view) {
+  if (!view || view.phase !== "vote") {
+    return [];
+  }
+  const voted = aidixitVotedIds(view);
+  return (view.players || [])
+    .filter((player) => player.player_id !== view.storyteller_id && !voted.has(player.player_id))
+    .map((player) => player.name || "?");
+}
+
 function renderAidixitScores(view) {
   if (!aidixitPlayers) {
     return;
   }
   aidixitPlayers.innerHTML = "";
   const target = view.target_score ?? "-";
+  const inVote = view.phase === "vote" && !view.game_over;
+  const votedIds = aidixitVotedIds(view);
   (view.players || []).forEach((player) => {
     const seat = document.createElement("div");
     seat.className = "aidixit-seat";
@@ -728,6 +764,14 @@ function renderAidixitScores(view) {
       tag.className = "aidixit-seat-tag";
       tag.textContent = "🤖";
       tag.title = "Bot";
+      seat.appendChild(tag);
+    }
+    if (inVote && !isStoryteller) {
+      const hasVoted = votedIds.has(player.player_id);
+      const tag = document.createElement("span");
+      tag.className = "aidixit-seat-tag aidixit-seat-vote" + (hasVoted ? " is-done" : " is-pending");
+      tag.dataset.aidixitExplain = hasVoted ? "vote_done" : "vote_pending";
+      tag.textContent = hasVoted ? "✅" : "⏳";
       seat.appendChild(tag);
     }
     aidixitPlayers.appendChild(seat);
@@ -791,7 +835,11 @@ function renderAidixitPool(view) {
   const expected = Math.max(0, (view.players?.length || 1) - 1);
   if (aidixitPoolNote) {
     const progress = `${cast}/${expected} votes in`;
-    aidixitPoolNote.textContent = mine ? progress : `${view.voted ? "✅ Voted" : "⏳ Not voted"} · ${progress}`;
+    const pending = aidixitPendingVoters(view);
+    const waiting = pending.length ? ` · waiting for ${pending.join(", ")}` : "";
+    aidixitPoolNote.textContent = mine
+      ? `${progress}${waiting}`
+      : `${view.voted ? "✅ Voted" : "⏳ Not voted"} · ${progress}${waiting}`;
   }
   if (!pool.length) {
     aidixitPool.appendChild(aidixitEmptyNote("Waiting for the cards to be revealed."));

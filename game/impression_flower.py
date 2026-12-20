@@ -17,6 +17,8 @@ from game.memories import (
     render_table,
     section,
 )
+from game.server_hooks import GameServerHooks
+
 DEFAULT_CONFIG = {
     "word_pool": ["mystery"],
     "rounds_per_guesser": 2,
@@ -253,11 +255,11 @@ def _start_round(state: Dict) -> None:
     state["drawing_order"] = []
     state["word_bank"] = []
     state["round_end_by"] = None
+    state["round_ready"] = []
     state["review_votes"] = {}
 
     if not guesser_id:
-        state["phase"] = "game_over"
-        state["game_over"] = True
+        _enter_final_review(state)
         return
 
     setters = [pid for pid in state["turn_order"] if pid != guesser_id]
@@ -364,6 +366,14 @@ def _all_drawings_submitted(state: Dict) -> bool:
     return len(state.get("drawings", {})) >= len(state.get("assignments", {}))
 
 
+def _enter_final_review(state: Dict) -> None:
+    """Pause on the final score breakdown until every player confirms it."""
+    state["phase"] = "final_review"
+    state["final_ready"] = []
+    state["round_ready"] = []
+    state["round_end_by"] = None
+
+
 def _advance_round(state: Dict) -> None:
     rounds_per_guesser = int(state.get("config", {}).get("rounds_per_guesser") or 1)
     if state.get("round", 1) < rounds_per_guesser:
@@ -373,11 +383,81 @@ def _advance_round(state: Dict) -> None:
 
     state["guesser_index"] = int(state.get("guesser_index") or 0) + 1
     if state["guesser_index"] >= len(state.get("turn_order", [])):
-        state["phase"] = "game_over"
-        state["game_over"] = True
+        _enter_final_review(state)
         return
     state["round"] = 1
     _start_round(state)
+
+
+def _build_score_breakdown(state: Dict) -> List[Dict]:
+    """Per-player score sources, for the final breakdown panel."""
+    meta = state.get("player_meta", {})
+    rows: Dict[str, Dict] = {}
+    for pid in state.get("turn_order", []):
+        rows[pid] = {
+            "player_id": pid,
+            "name": meta.get(pid, {}).get("name"),
+            "seat": meta.get(pid, {}).get("seat"),
+            "guesser_points": 0,
+            "setter_points": 0,
+            "vote_points": 0,
+            "correct_guesses": 0,
+            "pairs_total": 0,
+            "correct_as_setter": 0,
+            "drawings_total": 0,
+            "total": state.get("players", {}).get(pid, {}).get("score", 0),
+        }
+    history = state.get("round_history", [])
+    for entry in history if isinstance(history, list) else []:
+        if not isinstance(entry, dict):
+            continue
+        guesser_id = entry.get("guesser_id")
+        assignments = entry.get("assignments", {}) or {}
+        correct = set(entry.get("correct", []) or [])
+        for pid, delta in (entry.get("scores_delta", {}) or {}).items():
+            if pid not in rows:
+                continue
+            key = "guesser_points" if pid == guesser_id else "setter_points"
+            rows[pid][key] += int(delta or 0)
+        if guesser_id in rows:
+            rows[guesser_id]["correct_guesses"] += len(correct)
+            rows[guesser_id]["pairs_total"] += len(assignments)
+        for setter_id in assignments:
+            if setter_id not in rows:
+                continue
+            rows[setter_id]["drawings_total"] += 1
+            if setter_id in correct:
+                rows[setter_id]["correct_as_setter"] += 1
+        for drawing_id, votes in (entry.get("review_votes", {}) or {}).items():
+            if drawing_id in rows and isinstance(votes, dict):
+                rows[drawing_id]["vote_points"] += sum(int(value or 0) for value in votes.values())
+    result = list(rows.values())
+    result.sort(key=lambda row: (-int(row["total"] or 0), row["seat"] if row["seat"] is not None else 0))
+    return result
+
+
+def _build_final_rounds(state: Dict) -> List[Dict]:
+    """One summary row per scored round, for the round-by-round table."""
+    meta = state.get("player_meta", {})
+    rows: List[Dict] = []
+    history = state.get("round_history", [])
+    for index, entry in enumerate(history if isinstance(history, list) else [], start=1):
+        if not isinstance(entry, dict):
+            continue
+        guesser_id = entry.get("guesser_id")
+        assignments = entry.get("assignments", {}) or {}
+        rows.append(
+            {
+                "index": index,
+                "round": entry.get("round"),
+                "guesser_id": guesser_id,
+                "guesser_name": meta.get(guesser_id, {}).get("name") if guesser_id else None,
+                "correct": len(entry.get("correct", []) or []),
+                "total": len(assignments),
+                "scores_delta": dict(entry.get("scores_delta", {}) or {}),
+            }
+        )
+    return rows
 
 
 def _stamps_this_round(state: Dict) -> int:
@@ -439,6 +519,10 @@ class ImpressionFlowerGame:
     game_id = "impression_flower"
     min_players = 3
     max_players = 6
+    SERVER_HOOKS = GameServerHooks(
+        requires_confirmed_end_to_reopen=True,
+        notify_confirmed_end=True,
+    )
 
     @staticmethod
     def init_game(config: Optional[Dict], players: List[Dict]) -> Dict:
@@ -463,6 +547,8 @@ class ImpressionFlowerGame:
             "last_result": None,
             "word_bag": [],
             "round_end_by": None,
+            "round_ready": [],
+            "final_ready": [],
             "review_votes": {},
             "round_history": [],
             "config": cfg,
@@ -491,11 +577,17 @@ class ImpressionFlowerGame:
             if player_id == guesser_id:
                 return ["submit_matches"]
             return []
-        if phase == "round_end" and not state.get("round_end_by"):
-            actions = ["continue_game", "end_game"]
+        if phase == "round_end":
+            actions: List[str] = []
+            if player_id not in state.get("round_ready", []):
+                actions = ["continue_game", "end_game"]
             if state.get("config", {}).get("allow_review_votes"):
                 actions.append("review_vote")
             return actions
+        if phase == "final_review":
+            if player_id in state.get("final_ready", []):
+                return []
+            return ["confirm_end"]
         return []
 
     @staticmethod
@@ -593,8 +685,6 @@ class ImpressionFlowerGame:
             if action_type == "review_vote":
                 if not state.get("config", {}).get("allow_review_votes"):
                     return [], "review votes disabled"
-                if state.get("round_end_by"):
-                    return [], "round already decided"
                 drawing_id = action.get("drawing_id")
                 vote = action.get("vote")
                 if drawing_id not in state.get("assignments", {}):
@@ -618,15 +708,29 @@ class ImpressionFlowerGame:
                 return [], None
             if action_type not in ("continue_game", "end_game"):
                 return [], "invalid action"
-            if state.get("round_end_by"):
-                return [], "round already decided"
-            state["round_end_by"] = player_id
-            _refresh_round_history_scores(state)
+            ready = state.setdefault("round_ready", [])
+            if player_id in ready:
+                return [], "already ready"
             if action_type == "end_game":
+                _refresh_round_history_scores(state)
+                _enter_final_review(state)
+                return [], None
+            ready.append(player_id)
+            if all(pid in ready for pid in state.get("turn_order", [])):
+                _refresh_round_history_scores(state)
+                _advance_round(state)
+            return [], None
+
+        if phase == "final_review":
+            if action_type != "confirm_end":
+                return [], "invalid action"
+            ready = state.setdefault("final_ready", [])
+            if player_id in ready:
+                return [], "already ready"
+            ready.append(player_id)
+            if all(pid in ready for pid in state.get("turn_order", [])):
                 state["phase"] = "game_over"
                 state["game_over"] = True
-            else:
-                _advance_round(state)
             return [], None
 
         return [], "invalid phase"
@@ -634,6 +738,9 @@ class ImpressionFlowerGame:
     @staticmethod
     def get_public_view(state: Dict, viewer_id: str) -> Dict:
         guesser_id = state.get("guesser_id")
+        phase = state.get("phase")
+        ready_key = "round_ready" if phase == "round_end" else "final_ready"
+        ready_ids = set(state.get(ready_key, []) or [])
         player_ids = list(state.get("turn_order", []))
         meta_map = state.get("player_meta", {})
         players_view = []
@@ -653,6 +760,7 @@ class ImpressionFlowerGame:
                     "score": score,
                     "submitted": submitted if pid in state.get("assignments", {}) else False,
                     "is_guesser": pid == guesser_id,
+                    "ready": pid in ready_ids,
                 }
             )
 
@@ -662,10 +770,10 @@ class ImpressionFlowerGame:
 
         phase = state.get("phase")
         show_drawings = phase == "guess" or (
-            viewer_id == guesser_id and phase in ("round_end", "game_over")
+            viewer_id == guesser_id and phase in ("round_end", "final_review", "game_over")
         )
         show_word_bank = phase == "guess" or (
-            viewer_id == guesser_id and phase in ("round_end", "game_over")
+            viewer_id == guesser_id and phase in ("round_end", "final_review", "game_over")
         )
         drawings = None
         word_bank = None
@@ -688,8 +796,13 @@ class ImpressionFlowerGame:
                 )
         if show_word_bank:
             word_bank = list(state.get("word_bank", []))
-        if phase in ("round_end", "game_over"):
+        if phase in ("round_end", "final_review", "game_over"):
             review_drawings = _build_review_drawings(state, viewer_id)
+        score_breakdown = None
+        final_rounds = None
+        if phase in ("final_review", "game_over"):
+            score_breakdown = _build_score_breakdown(state)
+            final_rounds = _build_final_rounds(state)
 
         cfg = state.get("config", {})
         config_view = {
@@ -721,7 +834,10 @@ class ImpressionFlowerGame:
             "word_bank": word_bank,
             "review_drawings": review_drawings,
             "last_result": state.get("last_result"),
-            "round_end_by": state.get("round_end_by"),
+            "round_ready": list(state.get("round_ready", []) or []),
+            "final_ready": list(state.get("final_ready", []) or []),
+            "score_breakdown": score_breakdown,
+            "final_rounds": final_rounds,
             "stamps_this_round": _stamps_this_round(state),
             "config": config_view,
             "legal_actions": ImpressionFlowerGame.get_legal_actions(state, viewer_id),
@@ -769,12 +885,14 @@ class ImpressionFlowerGame:
             return {"type": "submit_matches", "matches": matches}
 
         if phase == "round_end":
-            meta = state.get("player_meta", {})
-            order = state.get("turn_order", [])
-            has_human = any(not meta.get(pid, {}).get("is_bot") for pid in order)
-            if has_human:
+            if bot_id in state.get("round_ready", []):
                 return None
             return {"type": "continue_game"}
+
+        if phase == "final_review":
+            if bot_id in state.get("final_ready", []):
+                return None
+            return {"type": "confirm_end"}
 
         return None
 
