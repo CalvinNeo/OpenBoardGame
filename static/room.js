@@ -1834,6 +1834,11 @@ const GAME_WEIGHT = {
   gambler_gamble: 2.00,
   // BGG boardgame/158600 (Hanamikoji, Kota Nakayama / EmperorS4 2013), averageweight 1.6706.
   hanamikoji: 1.67,
+  // BGG boardgame/326054 (冷たい彼女が目覚める前に / Embalming Girl, 2020), averageweight 1.64.
+  // The value comes from the BGG page content through a search index. A direct scrape is
+  // blocked by Cloudflare verification on this machine, so re-run scripts/bgg_weight_scrape.py
+  // once the site is reachable to refresh it.
+  embalming_girl: 1.64,
   // BGG boardgame/260605 (Camel Up (Second Edition), Steffen Bogen / eggertspiele 2018), averageweight 1.5122.
   camel_up: 1.51,
   // BGG boardgame/300905 (Top Ten, Aurélien Picolet / Cocktail Games 2020), averageweight 1.08.

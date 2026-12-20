@@ -313,6 +313,9 @@ function emitRoomStart() {
   if (currentGameType === "evergreen" && typeof window.getEvergreenConfig === "function") {
     payload.config = window.getEvergreenConfig();
   }
+  if (currentGameType === "spire" && typeof window.getSpireConfig === "function") {
+    payload.config = window.getSpireConfig();
+  }
   if (currentGameType === "sky_team" && typeof window.getSkyTeamConfig === "function") {
     payload.config = window.getSkyTeamConfig();
   }

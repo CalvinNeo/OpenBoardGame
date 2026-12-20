@@ -223,7 +223,7 @@
 
   function collect() {
     [
-      "tactaPanel", "tactaBoardWrap", "tactaBoardSvg",
+      "tactaPanel", "tactaBoardWrap", "tactaBoardSvg", "tactaZoomBar",
       "tactaZoomInBtn", "tactaZoomOutBtn", "tactaFitBtn", "tactaOriginBtn",
       "tactaPlaceBar", "tactaPoseBtn", "tactaFlipBtn", "tactaPlaceBtn", "tactaCancelBtn",
       "tactaOverlay", "tactaOverlayTitle", "tactaOverlayDockBtn", "tactaOverlayBody",
@@ -401,6 +401,7 @@
       els.tactaConfigBox.setAttribute("aria-hidden", (!visible).toString());
     }
     updateTactaConfigControls();
+    if (!currentTactaView) renderLobby();
   }
 
   function getTactaRoomConfig() {
@@ -419,6 +420,50 @@
       config.active_suits = activeSuits;
     }
     return config;
+  }
+
+  /* ------------------------------------------------------- lobby state */
+
+  function lobbyModeText() {
+    const mode = els.tactaModeSelect ? els.tactaModeSelect.value || "standard" : "standard";
+    let detail = "";
+    if (mode === "quick" || mode === "sabotage") {
+      const suits = (els.suitToggles || []).filter((toggle) => toggle.checked).map((toggle) => SUIT_SYMBOLS[toggle.value] || toggle.value);
+      detail = suits.length ? " · " + suits.join(" + ") : "";
+    }
+    return (MODE_LABELS[mode] || "Standard") + detail;
+  }
+
+  // The shared shell shows the game panel while the room is still in the lobby,
+  // so paint a calm waiting state instead of an empty board with placeholders.
+  function renderLobby() {
+    collect();
+    if (currentTactaView) return;
+    if (els.tactaTurnBadge) {
+      els.tactaTurnBadge.textContent = "Lobby";
+      els.tactaTurnBadge.classList.remove("is-you");
+    }
+    if (els.tactaModeBadge) els.tactaModeBadge.textContent = lobbyModeText();
+    if (els.tactaHand) els.tactaHand.classList.add("hidden");
+    if (els.tactaLog) els.tactaLog.classList.add("hidden");
+    if (els.tactaZoomBar) els.tactaZoomBar.classList.add("hidden");
+    if (els.tactaPlaceBar) els.tactaPlaceBar.classList.add("hidden");
+    if (els.tactaOverlay) els.tactaOverlay.classList.add("hidden");
+    if (els.tactaPlayers) els.tactaPlayers.replaceChildren();
+    if (els.tactaHandHint) {
+      els.tactaHandHint.textContent = "Waiting for the game to start. Add players and press Start in Room Control.";
+      els.tactaHandHint.classList.remove("is-alert");
+    }
+    const svg = els.tactaBoardSvg;
+    if (!svg) return;
+    svg.replaceChildren();
+    svg.classList.remove("is-zoomed");
+    svg.setAttribute("viewBox", "-150 -90 300 180");
+    const title = svgEl("text", { x: 0, y: -6, "text-anchor": "middle", class: "tacta-lobby-title" });
+    title.textContent = "Waiting for the game to start";
+    const sub = svgEl("text", { x: 0, y: 16, "text-anchor": "middle", class: "tacta-lobby-sub" });
+    sub.textContent = "Choose the mode in Room Control, then press Start.";
+    svg.append(title, sub);
   }
 
   /* ----------------------------------------------------- selection model */
@@ -805,7 +850,10 @@
       y -= (nextH - h) / 2;
       h = nextH;
     }
-    return [x, y, w, h];
+    // Keep a band free at the top so shapes never sit under the zoom bar.
+    const scale = rect.width > 0 ? rect.width / w : 1;
+    const band = 46 / (scale || 1);
+    return [x, y - band, w, h + band];
   }
 
   function updateViewBox() {
@@ -925,9 +973,10 @@
     w = Math.max(w, MIN_VIEW_WIDTH);
     h = w / aspect;
     if (fitBox && w >= fitBox[2] * 0.97) return;
+    const band = 46 / ((rect.width / w) || 1);
     const cx = (bounds.minX + bounds.maxX) / 2;
     const cy = (bounds.minY + bounds.maxY) / 2;
-    viewBox = [cx - w / 2, cy - h / 2, w, h];
+    viewBox = [cx - w / 2, cy - h / 2 - band, w, h + band];
     zoomMode = "manual";
     applyViewBox();
   }
@@ -1522,8 +1571,12 @@
 
   function buildHintHtml(lang) {
     const view = currentTactaView;
-    if (!view) return "";
     const zh = lang !== "en";
+    if (!view) {
+      return zh
+        ? "<p>对局还没开始。开局后这里会给出当前局面下最值得考虑的一步。</p>"
+        : "<p>The game has not started yet. Once it does, this shows the best move to consider right now.</p>";
+    }
     const lines = [];
     let lead = "";
     if (view.phase === "sabotage_choose") {
@@ -1619,6 +1672,9 @@
     if (!view) return;
     ensureWidgets();
     currentTactaView = view;
+    [els.tactaHand, els.tactaLog, els.tactaZoomBar].forEach((node) => {
+      if (node) node.classList.remove("hidden");
+    });
     submitting = false;
     if (!panelShown) {
       panelShown = true;
@@ -1669,6 +1725,7 @@
     if (els.tactaLogList) els.tactaLogList.replaceChildren();
     if (els.tactaOverlay) els.tactaOverlay.classList.add("hidden");
     hidePlaceBar();
+    renderLobby();
   }
 
   function bind() {
@@ -1773,6 +1830,7 @@
     ensureWidgets();
     bind();
     updateTactaConfigControls();
+    renderLobby();
   }
 
   window.updateTactaConfigRow = updateTactaConfigRow;

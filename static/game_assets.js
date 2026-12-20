@@ -25,7 +25,7 @@ const GAME_ASSETS = {
     "header": "showEvergreenHeaderActions"
   },
   "everdell": {
-    "scripts": ["/static/games/everdell_hints.js?v=1", "/static/games/everdell.js?v=1"],
+    "scripts": ["/static/games/everdell_hints.js?v=1", "/static/games/everdell.js?v=2"],
     "styles": ["/static/games/compact_help.css?v=1", "/static/games/everdell.css?v=1"],
     "markup": "/static/games/everdell.html?v=1",
     "panel": "everdellPanel",
@@ -1511,14 +1511,14 @@ const GAME_ASSETS = {
   },
   "tacta": {
     "scripts": [
-      "/static/games/tacta.js?v=app_v10"
+      "/static/games/tacta.js?v=app_v11"
     ],
     "styles": [],
     "panel": "tactaPanel",
     "panelTitle": "TACTA · 塔克塔",
     "header": "showTactaHeaderActions",
-    "markup": "/static/games/tacta.html?v=2",
-    "styleFragments": "/static/games/tacta.css?v=4"
+    "markup": "/static/games/tacta.html?v=3",
+    "styleFragments": "/static/games/tacta.css?v=5"
   },
   "subtext": {
     "panelTitle": "Subtext",
@@ -1857,12 +1857,28 @@ const GAME_ASSETS = {
     "header": "showSkyscraperHeaderActions"
   },
   "kariba": {
-    "scripts": ["/static/games/kariba_hints.js?v=1", "/static/games/kariba.js?v=3"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/kariba.css?v=3"],
+    "scripts": ["/static/games/kariba_hints.js?v=1", "/static/games/kariba.js?v=5"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/kariba.css?v=4"],
     "markup": "/static/games/kariba.html?v=2",
     "panel": "karibaPanel",
     "panelTitle": "🦒 卡里巴湖 · Kariba",
     "header": "showKaribaHeaderActions"
+  },
+  "spire": {
+    "scripts": ["/static/games/spire_hints.js?v=2", "/static/games/spire.js?v=2"],
+    "styles": ["/static/games/spire.css?v=2"],
+    "markup": "/static/games/spire.html?v=1",
+    "panel": "spirePanel",
+    "panelTitle": "🗼 尖塔奇兵 · Slay the Spire",
+    "header": "showSpireHeaderActions"
+  },
+  "embalming_girl": {
+    "scripts": ["/static/games/embalming_girl_hints.js?v=1", "/static/games/embalming_girl.js?v=1"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/embalming_girl.css?v=1"],
+    "markup": "/static/games/embalming_girl.html?v=1",
+    "panel": "embalmingGirlPanel",
+    "panelTitle": "⚗️ 冰冷的她醒来之前",
+    "header": "showEmbalmingGirlHeaderActions"
   }
 };
 

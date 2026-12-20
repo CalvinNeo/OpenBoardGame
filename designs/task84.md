@@ -1,12 +1,26 @@
 # Task 84: 《TACTA》规则与电子版实现规格
 
-## 实现状态（2026-09-12）
+## 实现状态（2026-12-21 整体重做）
 
-首版现已落地：2-6 人 Standard、Quick Round、Limited Space 和 Sabotage 均已接入房间、服务器规则、bot、存档/public view、SVG 前端与自动化测试。Free Play 和 7-12 人 Team Up 仍按本文暂缓。
+本节记录按 `DEV_GUIDE.md` 整体重做后的现状。下文其余章节仍是规则与实现规格，与本节不一致处以本节为准。
 
-当前 `game/assets/tacta_cards.json` 明确标记为 `original-compatible-set`：它是 18 张自制机械测试牌，不是官方牌面扫描或经官方逐张校对的数据。因此本实现可以完整游玩和验证状态机、计分、任意斜角吸附与碰撞，但不宣称复刻实体版每张牌的精确接口坐标。拿到可合法核对的完整牌表后，应提升 `catalog_version` 并替换这份目录。
+后端 `game/tacta.py` 已整体重写：
 
-自制牌表的矩形牌框会在已匹配接口周围产生空白区域重叠；当前裁定是“接口必须完整重合、新牌只可与目标牌产生非完整重叠、不得与第二条非祖先分支产生正面积相交”。这替代了下文理想正式牌表所要求的“交集面积恰好等于接口 cover polygon”。更换为校对牌表时，应恢复严格 cover polygon 判定并更新几何夹具。
+- 牌表升级为 `catalog_version: 2`（`game/assets/tacta_cards.json`）：18 个玩家牌模板、12 个接口槽位、4 种 `shape_id`，起始牌带 8 个接口。目录仍标记为 `original-compatible-set`，是自制机械测试牌，不是官方牌面数据；拿到可合法核对的完整牌表后应提升 `catalog_version` 并替换，存档在版本不一致时会明确报错，而不是静默用新目录解释旧版图。
+- 落牌校验改为严格几何：新牌必须完整盖住目标接口；除目标牌及其覆盖链上的祖先外，不得与任何已放置牌产生正面积重叠（`AREA_EPSILON = 0.08`）；不得压到其他未覆盖接口；整张完全重叠非法；坐标超出 `WORLD_LIMIT = 20000` 非法。
+- 计分改为几何可见性：按落牌先后（`z_index`）判断每个圆点是否被后放的牌遮住，再按牌面印色汇总；`_round_card_report` 给出每张牌的可见/总数明细。
+- 流程为 `playing` → `round_summary`（仅 Limited Space 中间轮，全员 `next_round`）→ `final_review`（全员 `confirm_end`）→ `game_over`。终局计分面板列出每张牌的可见圆点，全员确认后 Room Control 才提供 Play Again。
+- `SERVER_HOOKS` 声明 `hide_config_seed`、`bot_action_visibility="type"`、`requires_confirmed_end_to_reopen`、`notify_confirmed_end` 和 `prepare_reopen_config`。bot 用启发式选牌（优先盖对手的圆点、避免盖自己的圆点）并自动 `next_round` / `confirm_end`。
+
+前端 `static/games/tacta.html`、`tacta.css`、`tacta.js` 已重写：
+
+- 棋盘占主区域，侧栏放两张外侧牌、玩家条和可折叠日志；没有专门的 ACTION 区，也没有 Clear Selection 按钮（点空白处或按 Esc 取消）。
+- 落牌流程为“点外侧牌 → 点亮起的目标接口 → 幽灵预览 + 原地控件（换姿态 ↻ / 翻面 ⇋ / 落牌 ✓ / 取消 ✕）”。
+- 棋盘支持缩放、Fit、1:1；全图可见时不接管拖动，放大后才在棋盘内平移。
+- Help、Hint、Explain 全部迁到 `shared_help.js`；Hint(💡) 位于 Help 左侧并结合当前局面给出建议；Explain 覆盖棋盘、目标接口、每张牌、每位玩家和所有操作控件；旧的 `static/games/tacta_help.js` 已删除。
+- 小局小结、终局计分和 Sabotage 选花色共用可 Dock 的覆盖层面板，轮末暂停保留最终版图。
+
+Free Play 和 7-12 人 Team Up 仍按本文暂缓。
 
 ## 实现结论与范围
 
@@ -352,12 +366,15 @@ One suit (very quick)
 | 最终起始玩家仍平手 | 用本局 seed 在并列者中随机选，并记录日志 |
 | 其他玩家外侧牌是否可见 | 默认仅本人可见，其他人只看剩余张数；Help 标明此数字版裁定 |
 | 轻微碰触 | 非目标牌只允许零面积边/角接触，正面积重叠一律拒绝 |
-| 部分遮点 | 卡牌目录把点绑定到接口；接口被合法覆盖时，该接口的点全部隐藏 |
+| 部分遮点 | 按几何遮挡判定：圆点只要被后放的牌盖住就不计分，接口是否在覆盖链上不改变结果 |
 | 标准桌面大小 | 使用足够大的技术坐标范围和可平移视口，不把未标准化桌边当作主要机制 |
 | 无合法连接 | 必须对 top、bottom、正反面、全部来源接口和接口对称姿态做穷举后才开放单独放置 |
 | 非法牌争议 | 服务器预校验，正式状态不允许非法牌 |
 | Limited Space 顺序 | seed 随机排序并开局公开 |
 | 多小局起始玩家 | 每小局重新按外侧牌点数确定 |
+| 终局确认 | 标准、Quick Round、Sabotage 结束后先进入 `final_review`，全员 `confirm_end` 后才 `game_over` 并解锁 Play Again |
+| 取消选择 | 点棋盘空白处或按 Esc 取消当前选择，不提供 Clear Selection 按钮 |
+| 落牌控件 | 落牌控件就地显示在预览牌旁，不设独立 ACTION 区 |
 
 如果之后获得官方 FAQ 与这些裁定冲突，应更新本文、规则 Help 和相应测试，不能只修改前端表现。
 
@@ -475,6 +492,7 @@ GameState:
     sabotage_choose
     playing
     round_summary
+    final_review
     game_over
 
   config:
@@ -757,6 +775,8 @@ finish_game():
 
 最终状态必须保留完整版图和各接口/圆点的可见状态，方便玩家查看与存档回放。
 
+电子版在真正进入 `game_over` 之前插入 `final_review` 阶段：先计算 `final_results`（各轮得分、排名、每张牌的可见/总圆点）并展示终局计分面板，所有非旁观玩家点击 `Confirm Results`（动作 `confirm_end`）后才把 `phase` 置为 `game_over` 并允许 Play Again。bot 自动确认，但不会替真人确认。
+
 ## Action Schema
 
 建议在 `game/definitions.py` 中增加：
@@ -789,6 +809,10 @@ TACTA_ACTION_SCHEMA oneOf:
 
   {
     type: "next_round"
+  }
+
+  {
+    type: "confirm_end"
   }
 ```
 
@@ -889,15 +913,15 @@ tacta:game_finished
 
 ### 页面布局
 
-桌面端建议：
+已实现的布局（2026-12-21）：
 
-1. 顶栏：`TACTA`、模式、小局、当前玩家、Help、Explain。
-2. 主区域：可平移缩放的 SVG 游戏桌面，占最大空间。
-3. 右侧：玩家列表、实时可见点数、剩余牌数、滚动日志。
-4. 底部固定操作坞：自己的 Top/Bottom 外侧牌、Flip、Turn、候选切换、Place。
-5. 小局暂停时：版图上方显示不遮挡关键内容的结算卡片，移动端改为底部抽屉。
+1. 面板头部（共享外壳）：标题 `TACTA · 塔克塔`、Reconnect，以及 Hint(💡)、Help、Explain 三个头部动作。Explain 在 Room Control 折叠或移动端时由共享逻辑停靠到 RC。
+2. 状态条：当前回合徽章 + 模式、小局、花色徽章。
+3. 主区域：SVG 游戏桌面，占最大空间；右上角是缩放条（＋、−、Fit、1:1）；落牌控件是就地显示的小条（换姿态、翻面、落牌、取消），不是独立操作区。
+4. 侧栏：自己的两张外侧牌按钮、手牌提示、玩家条（颜色 + 符号 + 名字 + 分数 + 剩余牌数）、可折叠日志。
+5. 小局小结、终局计分、Sabotage 选花色：可 Dock 的覆盖层面板，默认浮在棋盘上方，Dock 后只保留标题条，方便查看最终版图。
 
-不要让版图、操作坞、日志互相覆盖。日志高度受限并可滚动。
+版图、侧栏、日志互不覆盖；日志默认折叠并限制高度。
 
 ### 卡牌视觉
 
@@ -912,47 +936,35 @@ tacta:game_finished
 
 ### 推荐操作流程
 
-1. 点击底部 `Top` 或 `Bottom` 牌。
-2. 场上所有可匹配且不会碰撞的目标接口高亮。
-3. 点击一个目标接口，显示首个吸附候选幽灵。
-4. 如果同一目标有多个合法来源接口/姿态，用紧凑的 `◀ / ▶` 或 `Turn` 切换；`Turn` 表示“下一个能与该接口完全重合的刚体姿态”，不是固定转 90 度。`Flip` 切换镜像面。
-5. 点击 `Place` 提交。
-6. 点击游戏桌面空白处或按 Esc 取消当前选择，不提供多余的 Clear Selection 按钮。
+已实现的流程：
 
-可增加快捷键：
+1. 点侧栏里的 `Top of deck` 或 `Bottom of deck`。
+2. 棋盘上所有可连接的目标接口亮起；如果当前缩放过小，会自动放大到能看清接口的范围。
+3. 点一个目标接口，半透明预览牌吸附到该处，旁边出现落牌控件。
+4. `↻`（Pose）在该目标的多个合法姿态间切换，表示“下一个能与该接口完全重合的刚体姿态”，不是固定转 90 度；`⇋`（Flip）切换镜像面。
+5. 点 `✓ Place` 提交。
+6. 点棋盘空白处、按 Esc 或点 `✕` 取消当前选择，不提供 Clear Selection 按钮。
 
-```text
-R = Next legal orientation
-F = Flip
-Enter = Place
-Esc = Cancel / Close modal / Exit Explain
-```
-
-快捷键只在焦点不位于 input/button 时生效，并为触屏提供等价按钮。
+键盘目前只实现 Esc（取消选择、关闭弹窗、退出 Explain）；触屏有等价按钮。
 
 ### 没有连接时
 
-- 服务器确认两张外侧牌均无合法连接后，显示 `Place Separately`。
-- 点击后显示 8 个预生成空槽，不允许自由输入 x/y。
-- 选择槽位后可选择 Flip；整体角度由空槽规范化，Help 中说明这个数字版裁定。
-- Explain 文案应明确“只有当前两张外侧牌都无法连接时才可使用”。
+- 服务器确认两张外侧牌均无合法连接后，棋盘四周显示预生成的空槽（虚线牌位），不允许自由输入 x/y。
+- 选外侧牌后点一个空槽即出现预览，再点 `✓ Place` 提交；`⇋` 仍可切换镜像面，整体角度由空槽规范化。
+- Explain 对空槽的说明明确“只有当前两张外侧牌都无法连接时才可使用”。
 
 ### 版图浏览
 
-- 鼠标拖空白处平移，滚轮缩放。
-- 触屏使用单指拖移、双指缩放；只在 SVG 版图区设置合适的 `touch-action`，不要破坏页面其余滚动。
-- 提供 `Fit Board` 与 `Center Last Move`。
-- 缩放范围应保证既能看全局，也能看清接口和圆点。
-- 当前玩家切换时不要强行重置用户视口；只在最后一步超出屏幕时温和移到可见范围。
+- 缩放条提供 ＋、−、Fit、1:1；鼠标滚轮也可缩放。
+- 全图可见（Fit）时不接管拖动，`touch-action: pan-y`，页面滚动不受影响；放大后 `touch-action: none`，单指或鼠标拖动在棋盘内平移。
+- 缩放范围保证既能看全局，也能看清接口和圆点。
+- 双指缩放和 `Center Last Move` 尚未实现；选中目标后若牌太小会自动放大到预览牌附近。
 
 ### 移动端
 
-- Top/Bottom 两张牌并排，牌只剩一张时居中。
-- `Flip + Turn` 同行，`Previous + Next` 同行，`Place` 占一行或与次要按钮同行。
-- 玩家分数和日志放入可折叠底部区域。
-- 保持按钮间合理 padding，不把整张版图缩得过小。
-- 长按接口显示说明，短按选择。
-- Modal 支持 Esc；移动端提供显眼的 Close。
+- 单列布局：状态条、棋盘、两张外侧牌（并排）、玩家条、可折叠日志。
+- 落牌控件仍是就地小条，按钮最小 34px；缩放条按钮在窄屏下最小 34px。
+- 点按带说明的元素显示 3 秒提示；Help/Hint/Explain 弹窗支持 Esc 和显眼的 Close。
 
 ### Help
 
@@ -971,28 +983,12 @@ Esc = Cancel / Close modal / Exit Explain
 
 ### Explain
 
-Explain 模式至少解释：
+Explain 模式已覆盖：
 
-- Top Card / Bottom Card。
-- Flip。
-- Turn / Next Orientation。
-- Previous Placement / Next Placement。
-- Place。
-- Place Separately。
-- Fit Board。
-- Center Last Move。
-- Next Round。
+- 静态控件：两张外侧牌按钮、手牌区、棋盘、缩放条、落牌控件（换姿态、翻面、落牌、取消）、状态徽章、玩家条、日志、覆盖层面板。
+- 动态元素：每张已放置牌（印色、点数、可见/总圆点、谁打出的）、每个亮起的目标接口、每位玩家、Sabotage 的每个花色选项、单独放置空位。
 
-动态不可用原因应具体，例如：
-
-- `Not your turn.`
-- `This shape is a different size.`
-- `That connector is already covered.`
-- `This placement overlaps a second card.`
-- `A legal connection exists, so the card cannot be placed separately.`
-- `This preview is stale because another move changed the board.`
-
-解释模式下拦截所有游戏按钮原功能；没有说明的按钮不触发；disabled 按钮仍能查看说明；点击说明后或按 Esc 退出。
+Explain 开启时会拦截所有游戏按钮的原功能；点带说明的元素后显示说明并自动退出 Explain，按 Esc 也可退出。
 
 ## Bot 建议
 
@@ -1020,14 +1016,10 @@ move_score =
 ```text
 game/tacta.py
 game/assets/tacta_cards.json
+static/games/tacta.html
+static/games/tacta.css
 static/games/tacta.js
 tests/test_tacta.py
-```
-
-可选新增：
-
-```text
-scripts/validate_tacta_cards.py
 ```
 
 ### 修改
@@ -1037,20 +1029,21 @@ game/__init__.py
   import/export TactaGame
 
 game/definitions.py
-  TACTA_ACTION_SCHEMA
+  TACTA_ACTION_SCHEMA（含 confirm_end）
   TACTA_CONFIG_SCHEMA
   register_game(GameDefinition(..., game_id="tacta", turn_mode="turn"))
 
 static/index.html
-  房间配置项
-  tactaPanel
-  Help/Explain modal
-  引入 /static/games/tacta.js
+  房间配置项（tactaConfigBox）
+  tactaPanel 与 tactaHeaderActions 容器
+  移除旧的 tactaHelpModal / tactaExplainModal 占位
+
+static/game_assets.js
+  tacta 条目：脚本、模板、样式片段版本与 panelTitle
 
 static/app.js
-  缓存 tactaPanel
   游戏切换时显示/隐藏面板
-  调用 renderTactaGame(state.game)
+  调用 renderTactaGameState(data)
   游戏切换时 clearTactaState()
 
 static/room.js
@@ -1058,26 +1051,28 @@ static/room.js
   GAME_WEIGHT 增加 tacta: 1.34
 
 static/style.css
-  所有样式使用 tacta- 前缀
-  桌面/移动端 SVG、操作坞、玩家区、modal、explain 高亮
+  保留 obg-game-tacta-1 / obg-game-tacta-2 两个空占位媒体组
 
 game/dev_order.json
   注册完成后运行 python scripts/gen_dev_order.py 自动刷新
 ```
 
+已删除：`static/games/tacta_help.js`（旧的 `obgRegisterGameHelp` 注册，Help 已迁到 `shared_help.js`）。
+
 不需要在 `app.py` 中新增专用 Socket.IO handler；沿用注册表与通用 `game:action`。
 
-浏览器全局作用域里的函数和变量全部使用 `tacta`/`Tacta` 独有前缀，例如：
+浏览器全局作用域里的函数全部使用 `tacta`/`Tacta` 独有前缀，当前导出：
 
 ```text
-tactaSelectedDeckEnd
-tactaPreviewCandidate
-renderTactaGame
-clearTactaState
+updateTactaConfigRow
+getTactaRoomConfig
 showTactaHeaderActions
+renderTactaGameState
+clearTactaState
+getTactaDebugState   // 只读快照，供浏览器测试与诊断
 ```
 
-不得声明 `selectedCard`、`renderBoard`、`clearState` 之类容易与其他游戏冲突的顶层名称。
+模块内部状态（当前视图、选择、缩放视口）都封闭在 IIFE 内；不得声明 `selectedCard`、`renderBoard`、`clearState` 之类容易与其他游戏冲突的顶层名称。
 
 ## 推荐后端函数拆分
 

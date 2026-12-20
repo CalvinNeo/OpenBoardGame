@@ -301,6 +301,10 @@ function renderGameState(data) {
     if (typeof window.renderHanamikojiGameState === "function") window.renderHanamikojiGameState(data);
     return;
   }
+  if (gameType === "embalming_girl") {
+    if (typeof window.renderEmbalmingGirlGameState === "function") window.renderEmbalmingGirlGameState(data);
+    return;
+  }
   if (gameType === "camel_up") {
     if (typeof window.renderCamelUpGameState === "function") window.renderCamelUpGameState(data);
     return;
@@ -363,6 +367,10 @@ function renderGameState(data) {
   }
   if (gameType === "evergreen") {
     if (typeof window.renderEvergreenGameState === "function") window.renderEvergreenGameState(data);
+    return;
+  }
+  if (gameType === "spire") {
+    if (typeof window.renderSpireGameState === "function") window.renderSpireGameState(data);
     return;
   }
   if (gameType === "everdell") {

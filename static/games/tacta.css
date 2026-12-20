@@ -86,6 +86,17 @@
   cursor: grab;
 }
 
+.tacta-lobby-title {
+  fill: #f1f5f9;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tacta-lobby-sub {
+  fill: #94a3b8;
+  font-size: 6.5px;
+}
+
 .tacta-board.is-panning {
   cursor: grabbing;
 }
@@ -171,6 +182,7 @@
   right: 6px;
   z-index: 2;
   display: flex;
+  pointer-events: none;
   gap: 3px;
   padding: 3px;
   border-radius: 8px;
@@ -178,6 +190,7 @@
 }
 
 .tacta-zoom button {
+  pointer-events: auto;
   min-width: 32px;
   height: 32px;
   padding: 0 6px;

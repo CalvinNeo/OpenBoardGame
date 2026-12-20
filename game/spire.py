@@ -283,9 +283,22 @@ def _potion_limit(state: Dict[str, Any]) -> int:
     return 2 if state.get("ascension", 0) >= 2 else 3
 
 
-def _heal_player(player: Dict[str, Any], amount: int) -> None:
-    if amount > 0:
-        player["hp"] = min(player["max_hp"], player["hp"] + amount)
+def _bump(state: Dict[str, Any], key: str, player_id: Optional[str] = None, amount: int = 1) -> None:
+    """Add to a run statistic; per-player buckets are created on demand."""
+    stats = state.setdefault("stats", {})
+    if player_id is None:
+        stats[key] = int(stats.get(key, 0)) + amount
+        return
+    bucket = stats.setdefault(key, {})
+    bucket[player_id] = int(bucket.get(player_id, 0)) + amount
+
+
+def _heal_player(state: Dict[str, Any], player: Dict[str, Any], amount: int) -> None:
+    if amount <= 0:
+        return
+    before = player["hp"]
+    player["hp"] = min(player["max_hp"], player["hp"] + amount)
+    _bump(state, "healed", player["player_id"], player["hp"] - before)
 
 
 # ---------------------------------------------------------------------------
@@ -335,16 +348,18 @@ def _damage_enemy(state: Dict[str, Any], enemy: Dict[str, Any], amount: int, *,
         state["stats"]["damage"][by] = state["stats"]["damage"].get(by, 0) + amount
     if enemy["hp"] <= 0:
         enemy["hp"] = 0
-        _kill_enemy(state, enemy)
+        _kill_enemy(state, enemy, by=by)
     return amount
 
 
-def _kill_enemy(state: Dict[str, Any], enemy: Dict[str, Any]) -> None:
+def _kill_enemy(state: Dict[str, Any], enemy: Dict[str, Any], by: Optional[str] = None) -> None:
     if enemy.get("dead"):
         return
     enemy["dead"] = True
     enemy["block"] = 0
-    state["stats"]["kills"] += 1
+    _bump(state, "kills")
+    if by:
+        _bump(state, "kills_by", by)
     explosion = enemy.get("corpse_explosion", 0)
     if explosion:
         enemy["corpse_explosion"] = 0
@@ -366,6 +381,7 @@ def _damage_player(state: Dict[str, Any], player: Dict[str, Any], amount: int,
     blocked = min(player["block"], amount)
     player["block"] -= blocked
     player["hp"] -= amount - blocked
+    _bump(state, "damage_taken", player["player_id"], amount - blocked)
     thorns = _relic_int(player, "thorns")
     if thorns and source is not None and not source.get("dead"):
         _damage_enemy(state, source, thorns, pierce=True, by=player["player_id"])
@@ -377,6 +393,7 @@ def _lose_player_hp(state: Dict[str, Any], player: Dict[str, Any], amount: int) 
     if amount <= 0:
         return
     player["hp"] -= amount
+    _bump(state, "damage_taken", player["player_id"], amount)
     if player["hp"] <= 0:
         _player_down(state, player)
 
@@ -464,7 +481,7 @@ def _apply_meta_effect(state: Dict[str, Any], player: Dict[str, Any], effect: Di
     if op == "gold":
         player["gold"] = max(0, player["gold"] + amount)
     elif op == "heal":
-        _heal_player(player, amount)
+        _heal_player(state, player, amount)
     elif op == "lose_hp":
         _lose_player_hp(state, player, amount)
     elif op == "max_hp":
@@ -761,7 +778,7 @@ def _start_combat_relics(state: Dict[str, Any], player: Dict[str, Any]) -> None:
         if hook.get("strength"):
             player["strength"] = min(STRENGTH_MAX, player["strength"] + int(hook["strength"]))
         if hook.get("heal"):
-            _heal_player(player, int(hook["heal"]))
+            _heal_player(state, player, int(hook["heal"]))
         if hook.get("draw"):
             _draw_cards(state, player, int(hook["draw"]))
         if hook.get("vulnerable_all"):
@@ -914,7 +931,7 @@ def _apply_effects(state: Dict[str, Any], player: Dict[str, Any], effects: List[
         elif op == "lose_hp":
             _lose_player_hp(state, player, int(effect["amount"]))
         elif op == "heal":
-            _heal_player(player, int(effect["amount"]))
+            _heal_player(state, player, int(effect["amount"]))
         elif op == "strength":
             player["strength"] = min(STRENGTH_MAX, player["strength"] + int(effect["amount"]))
         elif op in ("weak", "vulnerable", "poison"):
@@ -1012,6 +1029,7 @@ def _play_card(state: Dict[str, Any], player_id: str, action: Dict[str, Any]) ->
     _log(state, f"{player['name']} 打出「{defn['name']['zh']}」。", f"{player['name']} plays {defn['name']['en']}.")
     combat["round_plays"].setdefault(player_id, []).append(
         {"zh": defn["name"]["zh"], "en": defn["name"]["en"], "upgraded": bool(card.get("upgraded"))})
+    _bump(state, "plays", player_id)
     _check_combat_end(state)
     return None
 
@@ -1052,6 +1070,7 @@ def _use_potion(state: Dict[str, Any], player_id: str, action: Dict[str, Any]) -
             return "Choose an enemy target."
         targets = [enemy]
     player["potions"].remove(potion)
+    _bump(state, "potions", player_id)
     if in_combat:
         _apply_effects(state, player, data["effects"], targets)
     else:
@@ -1240,10 +1259,10 @@ def _end_combat(state: Dict[str, Any]) -> None:
     kind = state["combat"]["kind"]
     for player_id in state["turn_order"]:
         player = state["players"][player_id]
-        _heal_player(player, _relic_int(player, "end_combat_heal"))
+        _heal_player(state, player, _relic_int(player, "end_combat_heal"))
         low = _relic_int(player, "end_combat_heal_low")
         if low and player["hp"] * 2 <= player["max_hp"]:
-            _heal_player(player, low)
+            _heal_player(state, player, low)
         player["draw"] = []
         player["hand"] = []
         player["discard"] = []
@@ -1258,7 +1277,11 @@ def _end_combat(state: Dict[str, Any]) -> None:
         player["shivs"] = 0
         player["ended"] = False
         player["no_draw"] = False
-    state["stats"]["combats"] += 1
+    _bump(state, "combats")
+    if kind == "elite":
+        _bump(state, "elites")
+    elif kind == "boss":
+        _bump(state, "bosses")
     _log(state, "战斗胜利。", "Combat won.")
     _enter_rewards(state, kind)
 
@@ -1487,7 +1510,7 @@ def _campfire(state: Dict[str, Any], player_id: str, action: Dict[str, Any]) -> 
     if choice == "rest":
         if _relic_flag(player, "no_rest"):
             return "You cannot Rest at campfires."
-        _heal_player(player, 2 if state.get("ascension", 0) >= 2 else CAMPFIRE_HEAL)
+        _heal_player(state, player, 2 if state.get("ascension", 0) >= 2 else CAMPFIRE_HEAL)
     elif choice == "smith":
         card = next((item for item in player["deck"] if item["uid"] == action.get("card_uid")), None)
         if card is None:
@@ -2332,7 +2355,15 @@ class SpireGame:
             "game_over": False,
             "winner": [],
             "scores": {},
-            "stats": {"combats": 0, "kills": 0, "floors": 0, "damage": {pid: 0 for pid in order}},
+            "stats": {
+                "combats": 0, "kills": 0, "floors": 0, "elites": 0, "bosses": 0,
+                "damage": {pid: 0 for pid in order},
+                "damage_taken": {pid: 0 for pid in order},
+                "healed": {pid: 0 for pid in order},
+                "plays": {pid: 0 for pid in order},
+                "potions": {pid: 0 for pid in order},
+                "kills_by": {pid: 0 for pid in order},
+            },
             "log": [],
         }
         state["decks"] = _build_decks(state)

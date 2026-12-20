@@ -1,0 +1,72 @@
+<template data-game-target="stardewValleyConfigBox" data-game-mode="contents">
+  <div class="game-config-title">🌾 Stardew Valley</div>
+  <div class="sv-config-row">
+    <label for="stardewValleyLengthSelect">Game length</label>
+    <select id="stardewValleyLengthSelect">
+      <option value="standard">Standard · 16 rounds</option>
+      <option value="short">Short · 8 rounds</option>
+    </select>
+  </div>
+  <div class="sv-config-row">
+    <label for="stardewValleyDifficultySelect">Difficulty</label>
+    <select id="stardewValleyDifficultySelect">
+      <option value="sprout">Seedling · goals only</option>
+      <option value="honest">Honest Farmer · goals and all bundles</option>
+      <option value="artisan">Artisan · also no Joja tiles</option>
+    </select>
+  </div>
+</template>
+<template data-game-target="stardewValleyHeaderActions" data-game-mode="contents">
+  <button id="stardewValleyHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false">💡</button>
+  <button id="stardewValleyHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
+  <button id="stardewValleyExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="stardewValleyPanel" data-game-mode="contents">
+  <div class="sv-statusbar">
+    <span id="stardewValleyStatus" class="sv-status" role="status" aria-live="polite" tabindex="0" data-stardew-valley-explain="status">Waiting to start</span>
+    <div class="sv-counters">
+      <span id="stardewValleyRound" tabindex="0" data-stardew-valley-explain="round">🗓️ —</span>
+      <span id="stardewValleySeason" tabindex="0" data-stardew-valley-explain="season">—</span>
+      <span id="stardewValleyGold" tabindex="0" data-stardew-valley-explain="gold">💰 —</span>
+      <span id="stardewValleyHearts" tabindex="0" data-stardew-valley-explain="hearts">❤️ —</span>
+      <span id="stardewValleyMine" tabindex="0" data-stardew-valley-explain="mine_level">⛏️ —</span>
+    </div>
+  </div>
+  <p id="stardewValleyPrompt" class="sv-prompt" tabindex="0" data-stardew-valley-explain="prompt">Waiting to start.</p>
+  <div class="sv-main">
+    <aside class="sv-side">
+      <section class="sv-side-block sv-side-block--actions" aria-label="Turn buttons" data-stardew-valley-explain="actions">
+        <div id="stardewValleyActions" class="sv-actions"></div>
+      </section>
+      <section class="sv-side-block sv-side-block--goals" aria-labelledby="stardewValleyGoalsTitle" data-stardew-valley-explain="goals">
+        <h3 id="stardewValleyGoalsTitle" class="sv-h3">Grandpa's Goals</h3>
+        <div id="stardewValleyGoals" class="sv-goals"></div>
+      </section>
+      <section class="sv-side-block sv-side-block--bag" aria-labelledby="stardewValleyBagTitle" data-stardew-valley-explain="bag">
+        <h3 class="sv-h3"><span id="stardewValleyBagTitle">Backpack</span> <span id="stardewValleyBagCount" class="sv-count"></span></h3>
+        <div id="stardewValleyBag" class="sv-bag"></div>
+      </section>
+      <section class="sv-side-block sv-side-block--season" aria-label="Season card" data-stardew-valley-explain="season_card">
+        <div id="stardewValleySeasonCard" class="sv-season-card"></div>
+      </section>
+    </aside>
+    <div class="sv-board">
+      <div class="sv-tabs" role="tablist" aria-label="Board views">
+        <button id="stardewValleyTabValley" type="button" role="tab" data-sv-tab="valley" data-stardew-valley-explain="tab_valley">Valley</button>
+        <button id="stardewValleyTabBundles" type="button" role="tab" data-sv-tab="bundles" data-stardew-valley-explain="tab_bundles">Bundles</button>
+        <button id="stardewValleyTabYard" type="button" role="tab" data-sv-tab="yard" data-stardew-valley-explain="tab_yard">Farm and mine</button>
+        <button id="stardewValleyTabPlayers" type="button" role="tab" data-sv-tab="players" data-stardew-valley-explain="tab_players">Players</button>
+      </div>
+      <div id="stardewValleyTabBody" class="sv-tab-body" role="tabpanel"></div>
+    </div>
+  </div>
+  <section id="stardewValleyFinal" class="sv-final hidden" aria-label="Results" data-stardew-valley-explain="final"></section>
+  <footer class="sv-footer">
+    <details id="stardewValleyLogDetails" class="sv-log">
+      <summary>Move log <span id="stardewValleyLogCount"></span></summary>
+      <ol id="stardewValleyLog" tabindex="0" data-stardew-valley-explain="log"></ol>
+    </details>
+  </footer>
+  <dialog id="stardewValleyDialog" class="sv-dialog" aria-label="Action"></dialog>
+  <div id="stardewValleyTooltip" class="sv-tooltip hidden" role="tooltip"></div>
+</template>

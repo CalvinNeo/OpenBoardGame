@@ -225,44 +225,60 @@
     "watering_can": {
       "en": "Watering can",
       "zh": "喷壶",
-      "icon": "🚿"
+      "icon": "🚿",
+      "desc_en": "Level 1: watering also flips one crop to quality. Level 2: crops advance one extra slot.",
+      "desc_zh": "1 级：浇水时额外把 1 株作物翻为优质。2 级：浇水时作物多前进 1 格。"
     },
     "pickaxe": {
       "en": "Pickaxe",
       "zh": "十字镐",
-      "icon": "⛏️"
+      "icon": "⛏️",
+      "desc_en": "Each level rolls 1 extra die in the mine.",
+      "desc_zh": "每升 1 级，探索矿井多掷 1 颗骰子。"
     },
     "fishing_rod": {
       "en": "Fishing rod",
       "zh": "钓竿",
-      "icon": "🎣"
+      "icon": "🎣",
+      "desc_en": "Each level rolls 1 extra die when fishing.",
+      "desc_zh": "每升 1 级，钓鱼多掷 1 颗骰子。"
     },
     "hoe": {
       "en": "Hoe",
       "zh": "锄头",
-      "icon": "🪓"
+      "icon": "🪓",
+      "desc_en": "Level 1: take 1 extra forage or tree tile when you move.",
+      "desc_zh": "1 级：移动时可以多拾取 1 个采集或树木版块。"
     }
   },
   "professions": {
     "farmer": {
       "en": "Farmer",
       "zh": "农夫",
-      "icon": "🌾"
+      "icon": "🌾",
+      "desc_en": "Watering moves crops one extra slot.",
+      "desc_zh": "浇水时作物多前进 1 格。"
     },
     "fisher": {
       "en": "Fisher",
       "zh": "渔夫",
-      "icon": "🎣"
+      "icon": "🎣",
+      "desc_en": "Roll 1 extra die whenever you fish.",
+      "desc_zh": "每次钓鱼多掷 1 颗骰子。"
     },
     "forager": {
       "en": "Forager",
       "zh": "采集者",
-      "icon": "🌿"
+      "icon": "🌿",
+      "desc_en": "Take 1 extra forage or tree tile when you move.",
+      "desc_zh": "移动时可以多拾取 1 个采集或树木版块。"
     },
     "miner": {
       "en": "Miner",
       "zh": "矿工",
-      "icon": "⛏️"
+      "icon": "⛏️",
+      "desc_en": "Gain 1 extra ore whenever the mine gives ore.",
+      "desc_zh": "矿井给出矿石时额外获得 1 个。"
     }
   },
   "resources": {

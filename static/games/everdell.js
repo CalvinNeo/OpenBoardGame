@@ -947,7 +947,7 @@
     }
     function refreshFinal() {
       const dialog = byId("Final");
-      if (dialog && dialog.open) dialog.innerHTML = finalHTML();
+      if (dialog && dialog.open && view && view.final) dialog.innerHTML = finalHTML();
     }
 
     // ---- help / explain / hint --------------------------------------------
@@ -1258,10 +1258,18 @@
       syncInfo();
       ensureDraft();
       render();
-      const sig = incoming.final ? JSON.stringify((incoming.final.scores || []).map((row) => [row.player_id, row.total])) : null;
-      if (sig && sig !== finalSig && (incoming.phase === "final_review" || incoming.phase === "game_over")) {
-        finalSig = sig;
-        openFinal();
+      const finalPhase = incoming.phase === "final_review" || incoming.phase === "game_over";
+      const dialog = byId("Final");
+      if (!incoming.final || !finalPhase) {
+        // A new game (or any non-final state) must never leave the scores dialog modal on the board.
+        finalSig = null;
+        if (dialog && dialog.open) dialog.close();
+      } else {
+        const sig = JSON.stringify((incoming.final.scores || []).map((row) => [row.player_id, row.total]));
+        if (sig !== finalSig) {
+          finalSig = sig;
+          openFinal();
+        }
       }
       hintWidget.refresh();
     }

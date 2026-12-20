@@ -81,8 +81,8 @@
 .eg-mine-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .eg-me { font-size: 14px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eg-mymeta { font-size: 11px; color: var(--eg-muted); white-space: nowrap; margin-left: auto; }
-.eg-hand-wrap { position: relative; min-height: 152px; }
-.eg-hand { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: stretch; }
+.eg-hand-wrap { position: relative; display: grid; min-height: 152px; }
+.eg-hand { grid-area: 1 / 1; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: stretch; align-content: start; }
 .eg-hand-empty { font-size: 13px; color: var(--eg-muted); padding: 20px 0; }
 .eg-hand-wrap.eg-masked .eg-hand { opacity: .3; }
 
@@ -103,7 +103,9 @@
 .eg-card.eg-unplayable { opacity: .62; }
 
 /* In-place action mask over the whole hand (a card is too small to hold buttons). */
-.eg-actions { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px; border-radius: 10px; background: rgba(255, 255, 255, .93); border: 1px solid var(--eg-line); }
+/* The mask shares one grid cell with the hand, so a tall mask grows the
+   wrapper instead of overlapping the sections above or below it. */
+.eg-actions { grid-area: 1 / 1; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px; border-radius: 10px; background: rgba(255, 255, 255, .93); border: 1px solid var(--eg-line); }
 .eg-actions-head { font-size: 13px; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
 .eg-actions-sub { font-size: 11px; color: var(--eg-muted); text-align: center; overflow-wrap: anywhere; }
 .eg-actions-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 100%; }
@@ -145,7 +147,18 @@
 .eg-tooltip.hidden { display: none; }
 
 #embalmingGirlPanel [data-embalming-girl-explain].obg-has-explanation { outline: 2px dashed #2f6f9f; outline-offset: 2px; cursor: help; }
-body.eg-needs-action #roomControlsPanel.collapsed, body.eg-needs-action #roomControlsToggleBtn, body.eg-needs-action .room-controls-toggle { border-color: #b63b34 !important; box-shadow: 0 0 0 2px rgba(182, 59, 52, .45); }
+body.eg-needs-action #roomControlsPanel.collapsed, body.eg-needs-action.room-controls-drawer-closed #roomControlsPanel { border-color: #b63b34 !important; box-shadow: 0 0 0 2px rgba(182, 59, 52, .45); }
+
+/* Hint and Help dialogs live on <body>, outside the panel's custom properties. */
+.eg-hint-summary { color: #1d2733; font-weight: 600; }
+.eg-hint-list { padding: 0; list-style: none; margin: 0; }
+.eg-hint-list li { padding: 10px 0; border-top: 1px solid #c6d3e0; }
+.eg-hint-list h4 { margin: 0 0 4px; font-size: 14px; }
+.eg-hint-list p { margin: 0; color: #3c4a59; }
+.eg-hint-caveat { margin: 10px 0 0; font-size: 12px; color: #566779; }
+.obg-help-dialog[data-obg-help-game="embalming_girl"] .obg-help-body table { font-size: 13px; }
+.obg-help-dialog[data-obg-help-game="embalming_girl"] .obg-help-body th,
+.obg-help-dialog[data-obg-help-game="embalming_girl"] .obg-help-body td { padding: 4px 8px; text-align: left; vertical-align: top; }
 
 @media (min-width: 900px) {
   .eg-card { flex: 0 1 112px; min-height: 132px; }

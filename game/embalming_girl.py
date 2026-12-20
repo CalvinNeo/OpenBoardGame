@@ -138,12 +138,17 @@ def _build_deck(player_count: int) -> List[str]:
 
 
 def _card_modes(state: Dict, card_id: str) -> List[str]:
-    """Ways the holder may use a card. A face-down hand card stays blind."""
+    """Ways the holder may use a card.
+
+    A face-down hand card stays blind, but the Criminal can never be played:
+    the card text says it cannot be used face up or face down, so the only way
+    it leaves a hand is through another card's ability.
+    """
     card = state["cards"][card_id]
-    if card["concealed"]:
-        return ["embalm", "suspect"]
     if card["kind"] == "criminal":
         return []
+    if card["concealed"]:
+        return ["embalm", "suspect"]
     return ["skill", "embalm", "suspect"]
 
 

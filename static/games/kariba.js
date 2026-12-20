@@ -283,6 +283,25 @@
     const node = byId(suffix);
     if (node) node.textContent = value;
   }
+  // Titles stay on one line: shrink the font until the label fits, then let
+  // the CSS ellipsis trim whatever is still too long.
+  function fitLabel(node, maxPx = 13, minPx = 10.5) {
+    if (!node || !node.clientWidth) return; // hidden: nothing to measure yet
+    let size = maxPx;
+    node.style.fontSize = size + "px";
+    while (size > minPx && node.scrollWidth > node.clientWidth + 1) {
+      size -= 0.5;
+      node.style.fontSize = size + "px";
+    }
+  }
+  function fitTitles() {
+    panel.querySelectorAll(".kariba-name, .kariba-final-heading strong").forEach((node) => fitLabel(node));
+  }
+  let fitFrame = 0;
+  function scheduleFit() {
+    if (fitFrame || typeof requestAnimationFrame !== "function") return;
+    fitFrame = requestAnimationFrame(() => { fitFrame = 0; fitTitles(); });
+  }
   function lang() {
     try {
       return typeof window.obgHelpLang === "function" && window.obgHelpLang() === "en" ? "en" : "zh";
@@ -644,6 +663,9 @@
       node.append(stats);
       box.append(node);
     });
+    // Fit only after every card is in the grid: auto-fit collapses empty
+    // tracks, so the first card spans the whole row until siblings exist.
+    fitTitles();
   }
   function renderHand() {
     const box = byId("Hand");
@@ -840,6 +862,7 @@
       actions.append(confirm, again);
     }
     box.append(actions);
+    box.querySelectorAll(".kariba-final-heading strong").forEach((node) => fitLabel(node));
   }
   function render() {
     if (!view) return;
@@ -873,6 +896,7 @@
     renderPending();
     refreshExplain();
     document.getElementById("roomControlsPanel")?.classList.toggle("kariba-turn", yourTurn() && connected());
+    scheduleFit();
   }
 
   /* ---------------- help, explain, hint ---------------- */
@@ -1072,6 +1096,12 @@
     }
   }
   initHelpExplainHint();
+  if (typeof ResizeObserver === "function") {
+    const observer = new ResizeObserver(() => scheduleFit());
+    if (panel) observer.observe(panel);
+    if (byId("Players")) observer.observe(byId("Players"));
+  }
+  window.addEventListener("resize", scheduleFit);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sync, { once: true });
   else sync();
 })();

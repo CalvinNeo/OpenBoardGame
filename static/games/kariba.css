@@ -198,12 +198,12 @@
 .kariba-player { display: flex; flex-direction: column; gap: 3px; padding: 7px 8px; border: 1px solid var(--kb-line); border-radius: 10px; background: var(--kb-paper); }
 .kariba-player.is-current { border-color: var(--kb-accent); box-shadow: inset 3px 0 var(--kb-accent); }
 .kariba-player.is-you { background: #fffaf0; }
-.kariba-player-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.kariba-player-heading { display: flex; align-items: center; gap: 6px; }
 .kariba-marker { flex: 0 0 10px; height: 10px; border-radius: 50%; background: #2f7d6b; }
 .kariba-seat-1 > .kariba-player-heading .kariba-marker { background: #c9641c; border-radius: 2px; }
 .kariba-seat-2 > .kariba-player-heading .kariba-marker { background: #4a63c9; border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .kariba-seat-3 > .kariba-player-heading .kariba-marker { background: #a04a9c; border-radius: 2px; transform: rotate(45deg) scale(.85); }
-.kariba-name { flex: 1 1 72px; min-width: 0; font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+.kariba-name { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kariba-badges { display: flex; flex: 0 0 auto; gap: 4px; }
 .kariba-badges span { padding: 1px 5px; border-radius: 4px; background: #ecebe2; font-size: 10px; line-height: 1.4; }
 .kariba-badges .kariba-badge-you { background: #dcefe7; color: #14523d; }

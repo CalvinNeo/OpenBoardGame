@@ -14,6 +14,11 @@
     discipline: 0.8, talent: 1.2, health: 1.0, accomplice: 0.9, infected: 0.6,
     president: -0.3, alien: -1.5
   };
+  const PENDING_KIND = {
+    class_swap: "class_committee", lady_give: "lady", newspaper_pass: "newspaper",
+    homecoming_swap: "homecoming", infected_take: "infected", health_take: "health",
+    accomplice_move: "accomplice", talent_response: "talent"
+  };
 
   function build(view, context, lang) {
     const zh = lang === "zh";
@@ -102,9 +107,16 @@
     }
 
     function kindOfPending() {
-      const used = (own.used || []).concat(...players.map((player) => player.used || []));
-      const match = used.find((row) => row.id === pending.card_id);
-      return match ? match.kind : "library";
+      return PENDING_KIND[pending.type] || "library";
+    }
+
+    function isHiddenCriminal(card) {
+      return Boolean(card.concealed && !card.kind && card.modes && card.modes.length === 0);
+    }
+
+    function valueOf(card) {
+      if (isHiddenCriminal(card)) return wantsHarmony >= 0 ? 0.2 : 3.2;
+      return keepValue(card.kind);
     }
 
     function keepValue(kind) {
@@ -118,7 +130,7 @@
     }
 
     function leastWanted(cards) {
-      return cards.slice().sort((first, second) => keepValue(first.kind) - keepValue(second.kind) || first.id.localeCompare(second.id))[0];
+      return cards.slice().sort((first, second) => valueOf(first) - valueOf(second) || first.id.localeCompare(second.id))[0];
     }
 
     function pendingSummary(current) {
@@ -154,16 +166,27 @@
       if (current.type === "class_swap" || current.type === "lady_give" || current.type === "newspaper_pass") {
         const pick = leastWanted(hand);
         const who = current.type === "newspaper_pass" ? tr("下家", "your left neighbour") : target;
-        return [
-          item(pick ? tr(`给出 ${label(pick.kind)}`, `Give ${label(pick.kind)}`) : tr("选一张手牌", "Pick a hand card"),
+        const pickName = pick ? (pick.kind ? label(pick.kind) : tr("一张背面牌", "a face-down card")) : "";
+        const items = [
+          item(pick ? tr(`给出 ${pickName}`, `Give ${pickName}`) : tr("选一张手牌", "Pick a hand card"),
             tr(`这张牌对你的胜利条件帮助最小，背面交给 ${who} 后你就不用再管它。`,
               `This card helps your win condition the least. Once it is handed to ${who} face down you no longer own it.`), { type: "respond" }),
           item(tr("背面牌优先送出去", "Pass face-down cards first"),
             tr("你自己都不知道牌面的牌，留着只会增加不确定性。", "A card whose face you cannot see only adds uncertainty, so it is a good one to pass on."))
         ];
+        if (hand.some(isHiddenCriminal)) {
+          items.unshift(wantsHarmony >= 0
+            ? item(tr("把打不出去的背面牌送走", "Give away the unplayable face-down card"),
+              tr("这张牌就是犯人。你要靠调和成功才赢，犯人留在别人手里比留在你手里好。",
+                "That card is the Criminal. You win through the embalming, so the Criminal is better off in someone else's hand."))
+            : item(tr("留下那张打不出去的背面牌", "Keep the unplayable face-down card"),
+              tr("这张牌就是犯人。犯人没被监禁时优先级 3 很高，别把它送人。",
+                "That card is the Criminal. An un-imprisoned Criminal wins at priority 3, so do not give it away.")));
+        }
+        return items;
       }
       if (current.type === "homecoming_swap") {
-        const criminal = hand.find((card) => card.kind === "criminal");
+        const criminal = hand.find((card) => card.kind === "criminal" || isHiddenCriminal(card));
         const pile = knownPile();
         const known = pile.filter(Boolean);
         const items = [];
@@ -311,9 +334,10 @@
       });
       const items = picked.map((candidate) => item(candidate.title, candidate.reason, candidate.action));
       if (hand.length === 2) {
-        const keep = hand.slice().sort((first, second) => keepValue(second.kind) - keepValue(first.kind))[0];
-        if (keep && keep.kind) {
-          items.push(item(tr(`留下 ${label(keep.kind)}`, `Keep ${label(keep.kind)}`),
+        const keep = hand.slice().sort((first, second) => valueOf(second) - valueOf(first))[0];
+        if (keep) {
+          const keepName = keep.kind ? label(keep.kind) : tr("一张背面牌", "a face-down card");
+          items.push(item(tr(`留下 ${keepName}`, `Keep ${keepName}`),
             tr("这张牌的胜利条件和你手里的其他牌最合拍，适合留到最后当身份。", "Its win condition fits the rest of your hand best, so it is the right final identity.")));
         }
       }

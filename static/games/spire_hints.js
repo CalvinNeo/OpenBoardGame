@@ -103,6 +103,21 @@
         }
         break;
       }
+      case "round_end": {
+        const recap = view.round_summary;
+        summary = en ? "Round recap. Confirm it to start the next round." : "回合回顾。确认后进入下一回合。";
+        const mineEntry = recap && (recap.players || []).find((entry) => entry.player_id === view.you);
+        if (mineEntry && mineEntry.hp_after < mineEntry.hp_before) {
+          add(en ? "You lost HP" : "你这回合掉血了", en
+            ? `You went from ${mineEntry.hp_before} to ${mineEntry.hp_after} HP. Keep more Energy for Block next round.`
+            : `生命从 ${mineEntry.hp_before} 掉到 ${mineEntry.hp_after}，下回合多留点能量防御。`);
+        } else {
+          add(en ? "Read the next intents" : "看下一回合的意图", en
+            ? "Enemy cards already show what they will do next round."
+            : "敌人卡上已经写着下一回合要做的事。");
+        }
+        break;
+      }
       case "map": {
         const map = view.map;
         const votes = (map && map.votes) || {};

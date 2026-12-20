@@ -1266,6 +1266,7 @@ def _do_fish(state: Dict, pid: str, action: Dict, events: List[Dict],
     player = state["players"][pid]
     track = state["fish_track"]
     dice_count = 3 + (player["tool_level"] if player["tool"] == "fishing_rod" else 0) \
+        + (1 if player["profession"] == "fisher" else 0) \
         + (1 if "angler" in player["upgrades"] else 0)
     rng = _rng(state)
     faces = [rng.choice(FISH_FACES) for _ in range(dice_count)]
