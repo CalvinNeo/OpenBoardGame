@@ -1,0 +1,36 @@
+<template data-game-target="justOneConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Just One</div>
+  <label class="jo-config-label" for="justOneShortGame"><input id="justOneShortGame" type="checkbox" /><span>Short game (7 cards instead of 13)</span></label>
+  <p class="hint">3–7 players · one team · two clues each with 3–4 players, one each with 5–7.</p>
+</template>
+<template data-game-target="justOneHeaderActions" data-game-mode="contents">
+  <button id="justOneHintBtn" type="button" data-jo-explain="hint" aria-haspopup="dialog" aria-expanded="false">💡 Hint</button>
+  <button id="justOneHelpBtn" type="button">Help</button>
+  <button id="justOneExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="justOnePanel" data-game-mode="contents">
+  <div id="justOneLobby" class="jo-lobby">
+    <p class="jo-lobby-tag">ONE WORD EACH · NO REPEATS</p>
+    <h3>Just One</h3>
+    <p>3–7 players · 13 word cards · one team</p>
+    <p>Ready up and use Start in Room Control.</p>
+  </div>
+  <div id="justOneTable" class="jo-table hidden">
+    <div class="jo-status" data-jo-explain="status">
+      <span id="justOneRound" class="jo-round"></span>
+      <span id="justOneState" class="jo-state" aria-live="polite"></span>
+    </div>
+    <div id="justOneTrack" class="jo-track" data-jo-explain="track"></div>
+    <div id="justOneBoard" class="jo-board">
+      <section id="justOneCard" class="jo-card" data-jo-explain="card" aria-label="Word card"></section>
+      <section id="justOneEasels" class="jo-easels" data-jo-explain="easels" aria-label="Clue easels"></section>
+    </div>
+    <div id="justOneAction" class="jo-action" data-jo-explain="action"></div>
+    <div id="justOneResult" class="jo-result-slot"></div>
+    <details id="justOneLog" class="jo-log">
+      <summary>Round log</summary>
+      <div id="justOneLogBody" class="jo-log-body"></div>
+    </details>
+  </div>
+  <div id="justOneTooltip" class="jo-tip hidden" role="tooltip"></div>
+</template>

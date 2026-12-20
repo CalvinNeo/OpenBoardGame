@@ -54,6 +54,7 @@
 .skyscraper-counters span { white-space: nowrap; }
 .skyscraper-announce { padding: 6px 10px; border-left: 3px solid var(--sky-line); border-radius: 0 6px 6px 0; background: #fbf8ee; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
 .skyscraper-announce.is-mine { border-left-color: var(--sky-accent); background: #fff3e4; }
+.skyscraper-waiting { margin: 6px 0 0; color: var(--sky-muted); font-size: 12px; line-height: 1.4; }
 .skyscraper-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .skyscraper-small { font-size: 11px; color: var(--sky-muted); line-height: 1.4; }
 .skyscraper-towers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr)); gap: 8px; margin-top: 6px; }
@@ -103,14 +104,14 @@
 #skyscraperEndTurn:disabled { opacity: .45; cursor: default; }
 .skyscraper-prompt { margin: 6px 0 8px; font-size: 12px; line-height: 1.4; color: var(--sky-muted); overflow-wrap: anywhere; }
 .skyscraper-hand { display: flex; flex-wrap: wrap; gap: 6px; }
-.skyscraper-hand-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 62px; min-height: 76px; padding: 6px 4px; border: 1px solid var(--sky-line); border-radius: 8px; background: #fff; color: var(--sky-ink); text-align: center; }
+.skyscraper-hand-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 66px; min-height: 76px; padding: 6px 3px; border: 1px solid var(--sky-line); border-radius: 8px; background: #fff; color: var(--sky-ink); text-align: center; }
 .skyscraper-hand-card:disabled { opacity: .55; cursor: default; }
 .skyscraper-hand-card .skyscraper-tile-value { font-size: 26px; }
 .skyscraper-hand-card .skyscraper-tile-icon { font-size: 22px; }
-.skyscraper-hand-card .skyscraper-tile-sub { font-size: 10px; }
+.skyscraper-hand-card .skyscraper-tile-sub { font-size: 9px; overflow-wrap: normal; word-break: normal; }
 .skyscraper-hand-card.is-selected { outline: 3px solid var(--sky-ink); outline-offset: 1px; transform: translateY(-2px); }
 .skyscraper-hand-card.is-target { outline: 3px dashed var(--sky-build); outline-offset: 1px; }
-.skyscraper-mask { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: inherit; background: #1e2a32e6; color: #fff; text-align: center; }
+.skyscraper-mask { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: inherit; background: #1e2a32f5; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); color: #fff; text-align: center; }
 .skyscraper-mask p { max-width: 320px; margin: 0; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
 .skyscraper-mask-actions { display: flex; gap: 8px; }
 .skyscraper-mask button { min-height: 40px; padding: 6px 16px; border: 1px solid #fff; border-radius: 8px; font-size: 13px; font-weight: 600; }
@@ -157,7 +158,7 @@
 @container skyscraper (max-width: 520px) {
     .skyscraper-towers { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 6px; }
     .skyscraper-tower { padding: 7px; }
-    .skyscraper-hand-card { width: 56px; min-height: 70px; }
+    .skyscraper-hand-card { width: 62px; min-height: 72px; }
     .skyscraper-tile { width: 36px; min-height: 34px; }
     .skyscraper-tile-value { font-size: 16px; }
     .skyscraper-statusbar { font-size: 12px; }

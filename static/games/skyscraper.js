@@ -88,8 +88,8 @@
       en: "Master thief (🎩): take one random card from every opponent's hand. Stolen cards may be played this turn or kept."
     },
     hand: {
-      zh: "Your hand · 你的手牌：点一张牌，合法目标会高亮，再点目标后在原地确认。点空白处取消选择。",
-      en: "Your hand: tap a card to highlight its legal targets, tap a target, then confirm in place. Tap empty space to cancel."
+      zh: "Your hand · 你的手牌：点一张牌，合法目标会高亮，再点目标后在原地确认。点其他位置取消选择。",
+      en: "Your hand: tap a card to highlight its legal targets, tap a target, then confirm in place. Tap anywhere else to cancel."
     },
     end_turn: {
       zh: "End turn · 结束回合：一个回合里可以先打出任意数量的牌。手牌少于 3 张时，回合结束会补到 3 张。",
@@ -191,8 +191,8 @@
         id: "online",
         label: { zh: "线上操作", en: "Online notes" },
         html: {
-          zh: "<p>点一张手牌，合法目标会高亮，再点目标后在原地按 Confirm 或 Cancel。点空白处取消选择。End turn 结束回合。</p><p>对手的手牌内容是隐藏的，只显示张数。AI 只看自己的手牌和桌面上的公开信息，不会偷看暗牌。</p><p>终局面板会列出每位玩家的楼层和统计，所有真人确认后才会出现 Play Again。轮到你时收起的房间控制会显示红边。</p>",
-          en: "<p>Tap a hand card to highlight its legal targets, tap a target, then press Confirm or Cancel in place. Tap empty space to clear the selection. End turn finishes your turn.</p><p>Opponents' hands are hidden and only their card counts are shown. The AI reads only its own hand and public table information.</p><p>The final panel lists every player's floors and statistics, and Play Again appears once all human players have confirmed. The collapsed room controls show a red edge on your turn.</p>"
+          zh: "<p>点一张手牌，合法目标会高亮，再点目标后在原地按 Confirm 或 Cancel。点其他位置取消选择。End turn 结束回合。</p><p>对手的手牌内容是隐藏的，只显示张数。AI 只看自己的手牌和桌面上的公开信息，不会偷看暗牌。</p><p>终局面板会列出每位玩家的楼层和统计，所有真人确认后才会出现 Play Again。轮到你时收起的房间控制会显示红边。</p>",
+          en: "<p>Tap a hand card to highlight its legal targets, tap a target, then press Confirm or Cancel in place. Tap anywhere else to clear the selection. End turn finishes your turn.</p><p>Opponents' hands are hidden and only their card counts are shown. The AI reads only its own hand and public table information.</p><p>The final panel lists every player's floors and statistics, and Play Again appears once all human players have confirmed. The collapsed room controls show a red edge on your turn.</p>"
         }
       }
     ]
@@ -205,7 +205,7 @@
   let sending = false;
   let sendTimer = null;
   let tipTimer = null;
-  let configSignature = null;
+  let configDirty = false;
   let helpWidget = null;
   let explainWidget = null;
   let hintWidget = null;
@@ -601,7 +601,7 @@
     if (pending) return pending.label;
     if (selectedCardId != null) {
       return targetCount()
-        ? "Tap a highlighted target, or tap empty space to cancel."
+        ? "Tap a highlighted target, or tap anywhere else to cancel."
         : "This card has no legal target right now. Pick another card or end your turn.";
     }
     return "Your turn: tap a card to play it, or end your turn.";
@@ -669,6 +669,7 @@
   }
   function render() {
     if (!view) return;
+    byId("Waiting")?.classList.add("hidden");
     const playing = view.phase === "playing";
     const mine = Boolean(playerRow(view.you));
     panel.classList.toggle("is-your-turn", yourTurn());
@@ -752,7 +753,14 @@
     const maskButton = event.target.closest("[data-sky-mask]");
     if (maskButton) {
       if (maskButton.dataset.skyMask === "confirm") confirmPending();
-      else { pending = null; hideTip(); render(); }
+      else {
+        // Cards that need no target leave nothing to pick, so Cancel drops the selection.
+        const card = handCard(selectedCardId);
+        pending = null;
+        if (!card || card.kind === "donut" || card.kind === "master_thief") clearSelection();
+        hideTip();
+        render();
+      }
       return;
     }
     if (pending) { clearSelection(); hideTip(); render(); return; }
@@ -782,9 +790,9 @@
       return;
     }
     const tipNode = event.target.closest("[data-skyscraper-tip]");
-    if (tipNode) { showTip(tipNode, true); return; }
-    hideTip();
-    if (selectedCardId != null || pending) { clearSelection(); render(); }
+    if (tipNode) showTip(tipNode, true);
+    else hideTip();
+    if (selectedCardId != null) { clearSelection(); render(); }
   });
   panel.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== " ") return;
@@ -830,6 +838,8 @@
     byId("Final")?.replaceChildren();
     byId("Final")?.classList.add("hidden");
     byId("Announce")?.classList.add("hidden");
+    byId("Waiting")?.classList.remove("hidden");
+    byId("HandSection")?.classList.add("hidden");
     panel.querySelectorAll(".skyscraper-mask").forEach((node) => node.remove());
     ["Status", "Prompt"].forEach((suffix) => text(suffix, "Waiting to start"));
     text("Target", "🏗️ Target —");
@@ -847,11 +857,9 @@
     configBox.classList.toggle("hidden", !visible);
     configBox.setAttribute("aria-hidden", String(!visible));
     if (state?.game_type !== GAME_ID) return;
-    const signature = JSON.stringify([state.room_id, state.game_config]);
-    if (signature !== configSignature) {
-      byId("TargetSelect").value = String(state.game_config?.target_floors === 4 ? 4 : 5);
-      configSignature = signature;
-    }
+    // A room update must never overwrite a choice the host already made in the lobby.
+    if (!visible) configDirty = false;
+    if (!configDirty) byId("TargetSelect").value = String(state.game_config?.target_floors === 4 ? 4 : 5);
     if (visible && view) clearState();
   }
   window.getSkyscraperConfig = () => (
@@ -885,6 +893,7 @@
     }
   };
   function sync() {
+    byId("TargetSelect")?.addEventListener("change", () => { configDirty = true; });
     socket.on("room:state", syncConfig);
     socket.on("system:error", () => { sending = false; clearTimeout(sendTimer); render(); });
     socket.on("disconnect", () => { sending = false; clearTimeout(sendTimer); hideTip(); render(); });

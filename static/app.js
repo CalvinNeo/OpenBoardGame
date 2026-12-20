@@ -373,6 +373,10 @@ function renderGameState(data) {
     if (typeof window.renderTurnTheTideGameState === "function") window.renderTurnTheTideGameState(data);
     return;
   }
+  if (gameType === "just_one") {
+    if (typeof window.renderJustOneGameState === "function") window.renderJustOneGameState(data);
+    return;
+  }
   if (gameType === "cat_sunday") {
     if (typeof window.renderCatSundayGameState === "function") window.renderCatSundayGameState(data);
     return;

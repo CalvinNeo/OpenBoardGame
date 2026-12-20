@@ -1,0 +1,370 @@
+{
+  "events": [
+    {
+      "id": "beggar",
+      "name": {
+        "zh": "乞丐",
+        "en": "The Beggar"
+      },
+      "text": {
+        "zh": "一个衣衫褴褛的乞丐向你伸出手。",
+        "en": "A ragged beggar holds out a hand."
+      },
+      "options": [
+        {
+          "label": {
+            "zh": "给他 3 金币(💰)，换取一件遗物",
+            "en": "Give 3 gold (💰) for a relic"
+          },
+          "effects": [
+            {
+              "op": "gold",
+              "amount": -3
+            },
+            {
+              "op": "relic"
+            }
+          ],
+          "requires_gold": 3,
+          "bot": 3
+        },
+        {
+          "label": {
+            "zh": "转身离开",
+            "en": "Walk away"
+          },
+          "effects": [],
+          "bot": 0
+        }
+      ]
+    },
+    {
+      "id": "dark_forest",
+      "name": {
+        "zh": "幽暗森林",
+        "en": "The Dark Forest"
+      },
+      "text": {
+        "zh": "林间有东西在闪光，但树丛里危机四伏。",
+        "en": "Something glints between the trees, but the undergrowth hides danger."
+      },
+      "options": [
+        {
+          "label": {
+            "zh": "深入搜索：失去 2 点生命，获得 4 金币(💰)",
+            "en": "Search deep: lose 2 HP, gain 4 gold (💰)"
+          },
+          "effects": [
+            {
+              "op": "lose_hp",
+              "amount": 2
+            },
+            {
+              "op": "gold",
+              "amount": 4
+            }
+          ],
+          "bot": 1
+        },
+        {
+          "label": {
+            "zh": "在树洞里翻找：获得 1 张随机罕见牌",
+            "en": "Rummage in a hollow: gain 1 random uncommon card"
+          },
+          "effects": [
+            {
+              "op": "random_uncommon"
+            }
+          ],
+          "bot": 2
+        },
+        {
+          "label": {
+            "zh": "原路返回",
+            "en": "Turn back"
+          },
+          "effects": [],
+          "bot": 0
+        }
+      ]
+    },
+    {
+      "id": "ancient_shrine",
+      "name": {
+        "zh": "古老神殿",
+        "en": "Ancient Shrine"
+      },
+      "text": {
+        "zh": "一座积灰的神殿静静立在岔路尽头。",
+        "en": "A dust-covered shrine stands at the end of the path."
+      },
+      "options": [
+        {
+          "label": {
+            "zh": "虔诚祈祷：随机升级 1 张牌",
+            "en": "Pray: upgrade 1 random card"
+          },
+          "effects": [
+            {
+              "op": "upgrade_random",
+              "amount": 1
+            }
+          ],
+          "bot": 2
+        },
+        {
+          "label": {
+            "zh": "亵渎神殿：获得遗物，牌组加入诅咒「疼痛」",
+            "en": "Desecrate it: gain a relic and the curse Pain"
+          },
+          "effects": [
+            {
+              "op": "cursed_relic"
+            }
+          ],
+          "bot": 3
+        },
+        {
+          "label": {
+            "zh": "离开",
+            "en": "Leave"
+          },
+          "effects": [],
+          "bot": 0
+        }
+      ]
+    },
+    {
+      "id": "wandering_trader",
+      "name": {
+        "zh": "游荡商人",
+        "en": "Wandering Trader"
+      },
+      "text": {
+        "zh": "一个背着大包的神秘商人拦住了去路。",
+        "en": "A mysterious trader with a huge pack blocks the way."
+      },
+      "options": [
+        {
+          "label": {
+            "zh": "花 2 金币(💰)买一瓶药水",
+            "en": "Pay 2 gold (💰) for a potion"
+          },
+          "effects": [
+            {
+              "op": "gold",
+              "amount": -2
+            },
+            {
+              "op": "potion"
+            }
+          ],
+          "requires_gold": 2,
+          "bot": 2
+        },
+        {
+          "label": {
+            "zh": "卖血换钱：失去 2 点生命，获得 5 金币(💰)",
+            "en": "Sell blood: lose 2 HP, gain 5 gold (💰)"
+          },
+          "effects": [
+            {
+              "op": "lose_hp",
+              "amount": 2
+            },
+            {
+              "op": "gold",
+              "amount": 5
+            }
+          ],
+          "bot": 1
+        },
+        {
+          "label": {
+            "zh": "谢绝交易",
+            "en": "Decline"
+          },
+          "effects": [],
+          "bot": 0
+        }
+      ]
+    },
+    {
+      "id": "cursed_statue",
+      "name": {
+        "zh": "诅咒雕像",
+        "en": "Cursed Statue"
+      },
+      "text": {
+        "zh": "雕像手中托着一件遗物，底座刻着不祥的符文。",
+        "en": "The statue holds a relic above runes of ill omen."
+      },
+      "options": [
+        {
+          "label": {
+            "zh": "取走遗物：获得遗物，牌组加入诅咒「疼痛」",
+            "en": "Take it: gain a relic and the curse Pain"
+          },
+          "effects": [
+            {
+              "op": "cursed_relic"
+            }
+          ],
+          "bot": 2
+        },
+        {
+          "label": {
+            "zh": "砸碎雕像：失去 3 点生命，获得 5 金币(💰)",
+            "en": "Smash it: lose 3 HP, gain 5 gold (💰)"
+          },
+          "effects": [
+            {
+              "op": "lose_hp",
+              "amount": 3
+            },
+            {
+              "op": "gold",
+              "amount": 5
+            }
+          ],
+          "bot": 1
+        },
+        {
+          "label": {
+            "zh": "绕开它",
+            "en": "Walk around it"
+          },
+          "effects": [],
+          "bot": 0
+        }
+      ]
+    },
+    {
+      "id": "hot_spring",
+      "name": {
+        "zh": "温泉",
+        "en": "Hot Spring"
+      },
+      "text": {
+        "zh": "一汪冒着热气的泉水出现在岩壁旁。",
+        "en": "A steaming spring bubbles beside the rock wall."
+      },
+      "options": [
+        {
+          "label": {
+            "zh": "泡温泉：回复 4 点生命",
+            "en": "Bathe: heal 4 HP"
+          },
+          "effects": [
+            {
+              "op": "heal",
+              "amount": 4
+            }
+          ],
+          "bot": 3
+        },
+        {
+          "label": {
+            "zh": "装一瓶泉水：获得 1 瓶药水",
+            "en": "Bottle the water: gain a potion"
+          },
+          "effects": [
+            {
+              "op": "potion"
+            }
+          ],
+          "bot": 1
+        }
+      ]
+    },
+    {
+      "id": "mushroom_fields",
+      "name": {
+        "zh": "蘑菇丛",
+        "en": "Mushroom Fields"
+      },
+      "text": {
+        "zh": "色彩鲜艳的蘑菇铺满了整片空地。",
+        "en": "Bright mushrooms carpet the clearing."
+      },
+      "options": [
+        {
+          "label": {
+            "zh": "吃下蘑菇：回复 3 点生命，最大生命值 +1",
+            "en": "Eat: heal 3 HP and gain +1 Max HP"
+          },
+          "effects": [
+            {
+              "op": "heal",
+              "amount": 3
+            },
+            {
+              "op": "max_hp",
+              "amount": 1
+            }
+          ],
+          "bot": 3
+        },
+        {
+          "label": {
+            "zh": "研究菌丝：随机升级 1 张牌",
+            "en": "Study the spores: upgrade 1 random card"
+          },
+          "effects": [
+            {
+              "op": "upgrade_random",
+              "amount": 1
+            }
+          ],
+          "bot": 2
+        }
+      ]
+    },
+    {
+      "id": "forgotten_library",
+      "name": {
+        "zh": "遗忘图书馆",
+        "en": "Forgotten Library"
+      },
+      "text": {
+        "zh": "书架上散落着被遗弃的卷轴与卡片。",
+        "en": "Abandoned scrolls and cards litter the shelves."
+      },
+      "options": [
+        {
+          "label": {
+            "zh": "研读卷轴：获得 1 张随机罕见牌",
+            "en": "Read: gain 1 random uncommon card"
+          },
+          "effects": [
+            {
+              "op": "random_uncommon"
+            }
+          ],
+          "bot": 2
+        },
+        {
+          "label": {
+            "zh": "撕掉旧页：随机移除牌组中的 1 张牌",
+            "en": "Tear out pages: remove 1 random card from your deck"
+          },
+          "effects": [
+            {
+              "op": "remove_random",
+              "amount": 1
+            }
+          ],
+          "bot": 2
+        },
+        {
+          "label": {
+            "zh": "离开",
+            "en": "Leave"
+          },
+          "effects": [],
+          "bot": 0
+        }
+      ]
+    }
+  ]
+}

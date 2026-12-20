@@ -653,5 +653,182 @@ class IndependentComparisonTests(unittest.TestCase):
                          [trick.world_id(world) for world in repeated])
 
 
+class MidgameComparisonTests(unittest.TestCase):
+    def setUp(self):
+        self.state = make_state({"bot": [4, 4, 13, 13, 9], "opp": [10, 10, 3, 5, 11, 14, 8],
+                                 "mate": [6, 6, 8, 10, 13, 5, 3], "opp2": [3, 3, 11, 7, 8, 10, 12]})
+        self.state.pop("_ai_sampled_world")
+        self.state["config"].update(bot_mode="auto", bot_mcts_root_width=2, bot_mcts_sims=8,
+                                    bot_mcts_gate_score_gap=10000, bot_think_time_ms=10000)
+        self.low = pair(self.state, "bot", 4)
+        self.high = pair(self.state, "bot", 13)
+        self.scored = [(self.low, 1000.0, {}), (self.high, -900.0, {})]
+
+    def follow(self):
+        self.state["current_turn"] = "opp2"
+        _, error = guandan.GuandanGame.apply_action(self.state, "opp2", play(pair(self.state, "opp2", 3)))
+        self.assertIsNone(error)
+
+    def test_two_tricks_replay_forced_passes_inheritance_and_actual_settlement(self):
+        state = make_state({"bot": [2, 2], "opp": [7, 11], "mate": [13, 13], "opp2": [3, 9]})
+        before = copy.deepcopy(state)
+        with mock.patch.object(trick, "expected_payoff", side_effect=AssertionError("already settled")):
+            plan = trick.trace_plan(state, "bot", play(pair(state, "bot", 2)), None,
+                                    trick.TrickBudget(), 20, {}, horizon=2)
+        self.assertEqual(state, before)
+        self.assertEqual([action["type"] for action in plan.actions], ["play", "pass", "pass", "pass", "play"])
+        for action in plan.actions:
+            self.assertEqual(action["player_id"], state["current_turn"])
+            _, error = guandan.GuandanGame.apply_action(state, action["player_id"], action)
+            self.assertIsNone(error)
+        self.assertEqual(plan.finish_order, state["finish_order"])
+        self.assertEqual(plan.finish_order[:2], ["bot", "mate"])
+        self.assertEqual((plan.boundary, plan.value), ("round_settled", 300.0))
+
+    def test_second_boundary_cannot_hide_a_certain_finish(self):
+        state = make_state({"bot": [2, 2, 14, 14, 4, 4], "opp": [7, 11], "mate": [13, 9], "opp2": [3, 9]})
+        opening = play(pair(state, "bot", 2))
+        with self.assertRaisesRegex(trick.IncompleteTrick, "action_limit"):
+            trick.trace_plan(state, "bot", opening, None, trick.TrickBudget(), 8, {}, horizon=2)
+        plan = trick.trace_plan(state, "bot", opening, None, trick.TrickBudget(), 30, {}, horizon=2)
+        self.assertEqual(plan.finish_order, ["bot"])
+        self.assertEqual(plan.next_leader, "mate")
+        self.assertEqual(plan.remaining["bot"], [])
+        self.assertTrue(100.0 <= plan.value <= 300.0)
+
+    def test_finish_order_utility_preserves_places_teams_and_passing_ace(self):
+        state = self.state
+        state.update(dealer_team="A", level_rank=14, finish_order=["bot"])
+        state["teams"]["A"]["level"] = 14
+        state["players"]["bot"].update(hand=[], finished=True, finish_rank=1)
+        state["current_turn"] = "opp"
+        state["config"]["require_partner_not_last_for_a"] = True
+        rows = trick.race_choices(state, {})
+        self.assertNotIn("bot", rows)
+        self.assertEqual({len(row) for row in rows.values()}, {len(trick.RACE_FEATURES), len(trick.RACE)})
+        values = {}
+        for actor in state["turn_order"]:
+            payoffs = trick.finish_payoffs(state, actor)
+            self.assertEqual(len(payoffs), 6)
+            values[actor] = trick.expected_payoff(rows, ("bot",), payoffs)
+        self.assertTrue(100.0 < values["bot"] < 1000.0)
+        self.assertEqual(values["bot"], values["mate"])
+        self.assertEqual(values["bot"], -values["opp"])
+        state["config"]["require_partner_not_last_for_a"] = False
+        self.assertAlmostEqual(trick.expected_payoff(rows, ("bot",), trick.finish_payoffs(state, "bot")), 1000.0)
+
+    def test_opening_panel_is_invariant_to_real_hidden_hands(self):
+        panels = []
+        for seed in (0, 17):
+            state = make_opening_61559c(seed)
+            state["config"].update(bot_mode="auto", bot_mcts_sims=8, bot_mcts_root_width=2)
+            choices = guandan._list_hint_options(state, "bot")
+            before = copy.deepcopy(state)
+            panel = trick.compare_leads(state, "bot", [(choices[0], 50, {}), (choices[-1], 0, {})], horizon=2)
+            self.assertEqual(state, before)
+            self.assertEqual((panel["status"], panel["root"], panel["distinct_worlds"]), ("complete", "lead", 4))
+            panel.pop("elapsed_ms")
+            panels.append(panel)
+        self.assertEqual(panels[0], panels[1])
+        for record in panels[0]["candidates"]:
+            self.assertNotIn("plans", record)
+            self.assertEqual(len(record["world_values"]), 4)
+
+    def test_auto_compares_same_worlds_then_confirms_on_new_ones_for_leads_and_replies(self):
+        for root in ("lead", "follow"):
+            if root == "follow":
+                self.follow()
+                self.state["config"]["bot_endgame_threshold"] = 20
+            visits = []
+
+            def trace(world, observer, action, rng, *args, horizon):
+                self.assertEqual(horizon, 2)
+                visits.append((action, trick.world_id(world), rng.random() if rng else None))
+                return SimpleNamespace(value=0.0 if action == visits[0][0] else 150.0, boundary="trick_closed")
+
+            with self.subTest(root=root), mock.patch.object(trick, "trace_plan", side_effect=trace), \
+                    mock.patch.object(guandan, "_should_use_mcts", return_value=False), \
+                    mock.patch.object(guandan, "_prefer_bomb_closeout_upgrade", side_effect=AssertionError("rewrite")):
+                action = guandan.GuandanGame.bot_move(self.state, "bot")
+                explanation = self.state["bot_explain"]["bot"]
+                self.assertEqual(explanation["method"], "trick_boundary")
+                self.assertEqual(explanation["score_model"], "finish_order_logit")
+                self.assertEqual(explanation["chosen"]["components"], {"expected_team_value": 150.0})
+                panel = explanation["method_details"]["trick_boundary"]
+                self.assertEqual(panel["root"], root)
+                self.assertTrue(panel["verification"]["passed"])
+                self.assertEqual(panel["selected"], action)
+                self.assertNotEqual(panel["reference"], action)
+                if root == "follow":
+                    self.assertIn({"type": "pass"}, panel["ranking"])
+                self.assertEqual(len(visits), 16)
+                draws = [visit[1:] for visit in visits]
+                self.assertEqual(draws[:4], draws[4:8])
+                self.assertEqual(draws[8:12], draws[12:])
+                self.assertEqual(len({assignment for assignment, _draw in draws}), 8)
+                self.assertTrue(all(draw is None for _assignment, draw in draws[:8]))
+                self.assertTrue(all(draw is not None for _assignment, draw in draws[8:]))
+
+    def test_reversal_deadline_and_repeated_worlds_never_override(self):
+        for failure in ("reversal", "deadline", "repeated_world"):
+            def trace(world, observer, action, rng, *args, **kwargs):
+                if rng and failure == "deadline":
+                    raise trick.IncompleteTrick("deadline")
+                gain = -20.0 if rng else 30.0
+                return SimpleNamespace(value=gain if action == play(self.high) else 0.0, boundary="trick_closed")
+
+            sampler = trick.public_worlds
+
+            def worlds(state, observer, count, budget, phase):
+                return sampler(state, observer, count, budget, "selection" if failure == "repeated_world" else phase)
+
+            with self.subTest(failure=failure), mock.patch.object(trick, "public_worlds", side_effect=worlds), \
+                    mock.patch.object(trick, "trace_plan", side_effect=trace):
+                panel = trick.compare_leads(self.state, "bot", self.scored, horizon=2)
+                self.assertFalse(panel["applied"])
+                if failure == "reversal":
+                    self.assertEqual(panel["selected"], play(self.low))
+                    self.assertEqual(panel["verification"]["paired_gain"], -20.0)
+                else:
+                    self.assertEqual(panel["reason"], failure)
+                    self.assertEqual(panel["candidates"], [])
+                    self.assertNotIn("ranking", panel)
+
+    def test_determined_hands_do_not_count_as_four_independent_samples(self):
+        self.state["known_card_owners"] = {card["id"]: pid for pid, player in self.state["players"].items()
+                                           for card in player["hand"]}
+        with mock.patch.object(trick, "trace_plan", side_effect=AssertionError("duplicated samples")):
+            panel = trick.compare_leads(self.state, "bot", self.scored, horizon=2)
+        self.assertEqual((panel["reason"], panel["distinct_worlds"]), ("repeated_world", 1))
+        self.assertFalse(panel["applied"])
+
+    def test_prior_is_separate_from_both_paired_comparisons(self):
+        self.follow()
+        scored = [(None, 20.0, {}), (self.high, 10.0, {"soft_candidate_prior": -10.0})]
+
+        def trace(world, observer, action, rng, *args, **kwargs):
+            gain = 20.0 if rng else 50.0
+            return SimpleNamespace(value=0.0 if action["type"] == "pass" else gain, boundary="trick_closed")
+
+        with mock.patch.object(trick, "trace_plan", side_effect=trace):
+            panel = trick.compare_leads(self.state, "bot", scored, horizon=2)
+        self.assertEqual(panel["paired_gain_lower"], 50.0)
+        self.assertAlmostEqual(panel["decision_paired_gain_lower"], 12.0)
+        self.assertEqual(panel["verification"]["paired_gain_lower"], 20.0)
+        self.assertAlmostEqual(panel["verification"]["decision_paired_gain_lower"], -18.0)
+        self.assertFalse(panel["applied"])
+        self.assertEqual(panel["selected"], {"type": "pass"})
+
+    def test_no_planning_for_other_modes_nested_worlds_or_disabled_search(self):
+        with mock.patch.object(trick, "compare_leads", side_effect=AssertionError("unexpected planning")), \
+                mock.patch.object(guandan, "_should_use_mcts", return_value=False), \
+                mock.patch.object(guandan, "_nn_pick_action", return_value=(None, [], {})):
+            for mode, nested, depth in (("heuristic", False, 2), ("nn", False, 2), ("auto", True, 2), ("auto", False, 0)):
+                state = copy.deepcopy(self.state)
+                state["config"].update(bot_mode=mode, bot_midgame_tricks=depth)
+                state["_ai_sampled_world"] = nested
+                self.assertIsNotNone(guandan.GuandanGame.bot_move(state, "bot"))
+
+
 if __name__ == "__main__":
     unittest.main()

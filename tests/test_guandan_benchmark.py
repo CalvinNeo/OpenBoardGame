@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from game import guandan
+from game import guandan, guandan_trick
 from scripts import benchmark_guandan as bench
 
 
@@ -218,6 +218,52 @@ class GuandanBenchmarkTests(unittest.TestCase):
         ])
         with self.assertRaisesRegex(ValueError, "pair-start must be nonnegative"):
             bench.run_benchmark(guandan, args)
+
+
+class GuandanCalibrationTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / "round.trace.jsonl"
+        state = bench.make_deal(guandan, 123, 7)
+        self.rows = []
+        rng = random.Random(0)
+        while state["phase"] == "playing":
+            actor = state["current_turn"]
+            action = bench.simple_action(guandan, state, actor, "greedy", rng)
+            self.rows.append({"deal_seed": 123, "candidate_team": "A", "step": len(self.rows),
+                              "level": 7, "actor": actor, "action": action})
+            _, error = guandan.GuandanGame.apply_action(state, actor, action)
+            self.assertIsNone(error)
+        self.net = bench.round_outcome(state, "A")["net_points"]
+
+    def write(self, rows):
+        self.path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+
+    def test_one_trajectory_per_deal_and_no_overlap_with_validation(self):
+        self.write([{**row, "candidate_team": "B"} for row in self.rows] + self.rows)
+        samples, deals = bench._training_examples(guandan, guandan_trick, [self.path, self.path])
+        self.assertEqual(list(deals), [123])
+        self.assertEqual(deals[123][2], self.net)
+        self.assertEqual(list(bench._training_rounds([self.path, self.path])), [(123, self.rows)])
+        for name, weights in (("lead", guandan_trick.LEAD), ("reply", guandan_trick.REPLY),
+                              ("race", guandan_trick.RACE)):
+            self.assertTrue(samples[name][123])
+            for rows, choice in samples[name][123]:
+                self.assertTrue(0 <= choice < len(rows))
+                self.assertEqual({len(row) for row in rows}, {len(weights)})
+        args = bench.build_parser().parse_args(["fit", "--train", str(self.path), "--validate", str(self.path)])
+        with self.assertRaisesRegex(ValueError, "share a deal"):
+            bench._fit_trick_model(guandan, args)
+
+    def test_reject_incomplete_or_illegal_trajectories(self):
+        first = self.rows[0]
+        for changes, reason in (({}, "incomplete trajectory"), ({"step": 1}, "invalid trajectory"),
+                                ({"actor": "unknown"}, "invalid trajectory"), ({"action": None}, "invalid action"),
+                                ({"action": {"type": "play", "card_ids": [-1]}}, "invalid action")):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, reason):
+                self.write([{**first, **changes}])
+                bench._training_examples(guandan, guandan_trick, [self.path])
 
 
 class GitPolicySourceTests(unittest.TestCase):

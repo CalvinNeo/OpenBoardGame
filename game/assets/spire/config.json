@@ -1,0 +1,230 @@
+{
+  "characters": {
+    "ironclad": {
+      "name": {
+        "zh": "铁甲战士",
+        "en": "Ironclad"
+      },
+      "icon": "🛡️",
+      "max_hp": 14,
+      "starter": [
+        "strike",
+        "strike",
+        "strike",
+        "strike",
+        "strike",
+        "defend",
+        "defend",
+        "defend",
+        "defend",
+        "bash"
+      ],
+      "relic": "burning_blood",
+      "blurb": {
+        "zh": "高生命、力量成长与消耗体系。",
+        "en": "High HP, Strength growth and Exhaust synergies."
+      }
+    },
+    "silent": {
+      "name": {
+        "zh": "静默猎手",
+        "en": "Silent"
+      },
+      "icon": "🗡️",
+      "max_hp": 12,
+      "starter": [
+        "strike",
+        "strike",
+        "strike",
+        "strike",
+        "strike",
+        "defend",
+        "defend",
+        "defend",
+        "defend",
+        "defend",
+        "neutralize",
+        "survivor"
+      ],
+      "relic": "ring_of_the_snake",
+      "blurb": {
+        "zh": "中毒叠层、小刀连击与过牌。",
+        "en": "Poison stacking, Shiv combos and card draw."
+      }
+    }
+  },
+  "reward_copies": {
+    "common": 2,
+    "uncommon": 2
+  },
+  "prices": {
+    "common": 3,
+    "uncommon": 5,
+    "rare": 7,
+    "remove": 3,
+    "remove_ascension": 4
+  },
+  "room_types": {
+    "encounter": {
+      "zh": "战斗",
+      "en": "Encounter",
+      "icon": "⚔️"
+    },
+    "elite": {
+      "zh": "精英",
+      "en": "Elite",
+      "icon": "💀"
+    },
+    "event": {
+      "zh": "事件",
+      "en": "Event",
+      "icon": "❓"
+    },
+    "merchant": {
+      "zh": "商人",
+      "en": "Merchant",
+      "icon": "💰"
+    },
+    "campfire": {
+      "zh": "篝火",
+      "en": "Campfire",
+      "icon": "🔥"
+    },
+    "treasure": {
+      "zh": "宝藏",
+      "en": "Treasure",
+      "icon": "💎"
+    },
+    "boss": {
+      "zh": "首领",
+      "en": "Boss",
+      "icon": "👑"
+    }
+  },
+  "blessings": [
+    {
+      "id": "gold",
+      "name": {
+        "zh": "金币",
+        "en": "Gold"
+      },
+      "text": {
+        "zh": "获得 5 金币(💰)。",
+        "en": "Gain 5 gold (💰)."
+      },
+      "effect": {
+        "op": "gold",
+        "amount": 5
+      },
+      "bot": 2
+    },
+    {
+      "id": "upgrade",
+      "name": {
+        "zh": "锻造",
+        "en": "Smith"
+      },
+      "text": {
+        "zh": "随机升级牌组中的 1 张牌。",
+        "en": "Upgrade 1 random card in your deck."
+      },
+      "effect": {
+        "op": "upgrade_random",
+        "amount": 1
+      },
+      "bot": 3
+    },
+    {
+      "id": "remove",
+      "name": {
+        "zh": "精简",
+        "en": "Remove"
+      },
+      "text": {
+        "zh": "随机移除牌组中的 1 张牌。",
+        "en": "Remove 1 random card from your deck."
+      },
+      "effect": {
+        "op": "remove_random",
+        "amount": 1
+      },
+      "bot": 2
+    },
+    {
+      "id": "relic",
+      "name": {
+        "zh": "遗物",
+        "en": "Relic"
+      },
+      "text": {
+        "zh": "获得 1 件普通遗物。",
+        "en": "Gain a common relic."
+      },
+      "effect": {
+        "op": "relic"
+      },
+      "bot": 4
+    },
+    {
+      "id": "potion",
+      "name": {
+        "zh": "药水",
+        "en": "Potion"
+      },
+      "text": {
+        "zh": "获得 1 瓶药水。",
+        "en": "Gain a potion."
+      },
+      "effect": {
+        "op": "potion"
+      },
+      "bot": 1
+    },
+    {
+      "id": "max_hp",
+      "name": {
+        "zh": "强健",
+        "en": "Vitality"
+      },
+      "text": {
+        "zh": "最大生命值 +2。",
+        "en": "+2 Max HP."
+      },
+      "effect": {
+        "op": "max_hp",
+        "amount": 2
+      },
+      "bot": 3
+    },
+    {
+      "id": "uncommon",
+      "name": {
+        "zh": "战利品",
+        "en": "Spoils"
+      },
+      "text": {
+        "zh": "随机获得 1 张罕见牌加入牌组。",
+        "en": "Add 1 random uncommon card to your deck."
+      },
+      "effect": {
+        "op": "random_uncommon"
+      },
+      "bot": 3
+    },
+    {
+      "id": "cursed_relic",
+      "name": {
+        "zh": "禁忌遗物",
+        "en": "Cursed Relic"
+      },
+      "text": {
+        "zh": "获得 1 件普通遗物，牌组加入 1 张诅咒「疼痛」。",
+        "en": "Gain a common relic and add the curse Pain to your deck."
+      },
+      "effect": {
+        "op": "cursed_relic"
+      },
+      "bot": 1
+    }
+  ]
+}

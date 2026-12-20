@@ -290,6 +290,9 @@ function emitRoomStart() {
   if (currentGameType === "turn_the_tide" && typeof window.getTurnTheTideConfig === "function") {
     payload.config = window.getTurnTheTideConfig();
   }
+  if (currentGameType === "just_one" && typeof window.getJustOneConfig === "function") {
+    payload.config = window.getJustOneConfig();
+  }
   if (currentGameType === "cat_palette" && typeof window.getCatPaletteConfig === "function") {
     payload.config = window.getCatPaletteConfig();
   }
@@ -496,6 +499,7 @@ function renderRoomState(state) {
   if (typeof updateBoomerangAustraliaConfigUI === "function") updateBoomerangAustraliaConfigUI();
   if (typeof updateCatSundayConfigUI === "function") updateCatSundayConfigUI();
   if (typeof updateTurnTheTideConfigUI === "function") updateTurnTheTideConfigUI();
+  if (typeof window.updateJustOneConfigUI === "function") window.updateJustOneConfigUI();
   if (typeof updatePackStackConfigUI === "function") updatePackStackConfigUI();
   if (typeof updateCatPaletteConfigUI === "function") updateCatPaletteConfigUI();
   if (typeof window.updateNewYorkZooConfigUI === "function") window.updateNewYorkZooConfigUI();

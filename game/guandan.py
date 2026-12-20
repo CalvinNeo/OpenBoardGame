@@ -100,6 +100,7 @@ DEFAULT_CONFIG = {
     "bot_heuristic_min_lead_deep_candidates": 3,
     "bot_heuristic_min_lead_rank_candidates": 16,
     "bot_heuristic_time_check_batch": 2,
+    "bot_midgame_tricks": 2,
     # Shadow evaluates paired whole-trick plans without changing the decision.
     # Replace is experimental and selects only from a complete paired panel.
     "bot_trick_boundary_mode": "off",
@@ -3117,23 +3118,24 @@ class GuandanGame:
                         else:
                             chosen = []
                             chosen_action_type = "pass"
+                horizon = min(int(config.get("bot_midgame_tricks", DEFAULT_CONFIG["bot_midgame_tricks"])),
+                              int(config.get("bot_mcts_depth", 8)), 4)
                 if (not decided and not mcts_attempted and total_left > endgame_threshold
-                        and not state.get("_ai_sampled_world") and heuristic_action
+                        and horizon >= 2 and not state.get("_ai_sampled_world") and heuristic_action
                         and (not state.get("current_trick") or not heuristic_confidence["confident"])
-                        and heuristic_status.get("stop_reason") == "candidates_exhausted"
-                        and config.get("bot_mcts_depth", 8) >= 2
-                        and config.get("bot_trick_boundary_mode", "off") == "off"):
+                        and heuristic_confidence["reason"] not in ("incomplete_heuristic", "incumbent_changed")
+                        and config.get("bot_trick_boundary_mode") not in ("shadow", "replace")):
                     from game import guandan_trick
 
+                    started_at = time.perf_counter()
                     available_ms = _adaptive_search_budget_ms(
-                        config.get("bot_mcts_time_ms", default_mcts_budget_ms), config.get("bot_mcts_max_time_ms")
+                        int(config.get("bot_mcts_time_ms", default_mcts_budget_ms)), config.get("bot_mcts_max_time_ms")
                     )
                     if available_ms > 0:
-                        started_at = time.perf_counter()
-                        _progress("trick_boundary", 0.24, "Comparing team outcomes across two tricks")
+                        _progress("trick_boundary", 0.24, f"Comparing team outcomes across {horizon} tricks")
                         panel = guandan_trick.compare_leads(
-                            state, bot_id, [], deadline=started_at + available_ms / 1000.0,
-                            horizon=2, reference_action=heuristic_action,
+                            state, bot_id, deadline=started_at + available_ms / 1000.0,
+                            horizon=horizon, reference_action=heuristic_action,
                         )
                         _record_stage("trick_boundary", started_at)
                         state["_ai_eval_cache"]["trick_boundary"] = panel

@@ -1761,6 +1761,12 @@ TACTA_ACTION_SCHEMA = {
             "required": ["type"],
             "additionalProperties": False,
         },
+        {
+            "type": "object",
+            "properties": {"type": {"const": "confirm_end"}},
+            "required": ["type"],
+            "additionalProperties": False,
+        },
     ],
 }
 
@@ -7308,4 +7314,26 @@ register_game(GameDefinition(
     min_players=SkyscraperGame.min_players, max_players=SkyscraperGame.max_players, turn_mode="turn",
     action_schema=SKYSCRAPER_ACTION_SCHEMA, config_schema=SKYSCRAPER_CONFIG_SCHEMA,
     module=SkyscraperGame, serialize=SkyscraperGame.serialize, deserialize=SkyscraperGame.deserialize,
+))
+
+from game.just_one import JustOneGame, ACTION_SCHEMA as JUST_ONE_ACTION_SCHEMA, CONFIG_SCHEMA as JUST_ONE_CONFIG_SCHEMA
+
+register_game(GameDefinition(
+    game_id=JustOneGame.game_id, name="Just One", name_zh="独家暗语",
+    min_players=JustOneGame.min_players, max_players=JustOneGame.max_players, turn_mode="simultaneous",
+    action_schema=JUST_ONE_ACTION_SCHEMA, config_schema=JUST_ONE_CONFIG_SCHEMA,
+    module=JustOneGame, serialize=JustOneGame.serialize, deserialize=JustOneGame.deserialize,
+))
+
+from game.embalming_girl import (
+    EmbalmingGirlGame,
+    ACTION_SCHEMA as EMBALMING_GIRL_ACTION_SCHEMA,
+    CONFIG_SCHEMA as EMBALMING_GIRL_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=EmbalmingGirlGame.game_id, name="Embalming Girl", name_zh="冰冷的她醒来之前",
+    min_players=EmbalmingGirlGame.min_players, max_players=EmbalmingGirlGame.max_players, turn_mode="turn",
+    action_schema=EMBALMING_GIRL_ACTION_SCHEMA, config_schema=EMBALMING_GIRL_CONFIG_SCHEMA,
+    module=EmbalmingGirlGame, serialize=EmbalmingGirlGame.serialize, deserialize=EmbalmingGirlGame.deserialize,
 ))

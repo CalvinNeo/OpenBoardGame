@@ -111,6 +111,12 @@ def _blacklist_action_components(
     return {BLACKLIST_COMPONENTS[name]: -penalty for name, penalty in penalties.items()}
 
 
+def _blacklist_search_scale(values: List[float]) -> float:
+    center = sum(values) / max(1, len(values))
+    scale = max(1.0, max((abs(value - center) for value in values), default=0.0))
+    return (3.8 if len(values) <= 2 else 2.2) / scale
+
+
 def _blacklist_search_costs(
     state: Dict, player_id: str, actions: List[Dict],
     budget_check: Optional[Callable[[], None]] = None,
@@ -146,11 +152,9 @@ def _blacklist_search_costs(
             components = _blacklist_action_components(state, player_id, cards)
         values.append(value)
         costs[_action_identity(action)] = {"penalty": -sum(components.values())}
-    center = sum(values) / max(1, len(values))
-    scale = max(1.0, max((abs(value - center) for value in values), default=0.0))
-    weight = 3.8 if len(actions) <= 2 else 2.2
+    scale = _blacklist_search_scale(values)
     for cost in costs.values():
-        cost.update(score_penalty=cost["penalty"] * weight / scale, scale=weight / scale)
+        cost.update(score_penalty=cost["penalty"] * scale, scale=scale)
     if budget_check:
         budget_check()
     return costs

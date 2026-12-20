@@ -162,6 +162,39 @@ class TrickResponsePolicyTests(unittest.TestCase):
 
 
 class ContinuationPolicyTests(unittest.TestCase):
+    def test_fitted_policy_only_reads_actor_faces_and_can_act_on_both_sides(self):
+        state = make_state({'bot': [3, 5, 9, 13], 'opp': [6, 8, 10], 'mate': [3, 4], 'opp2': [7, 9]})
+        cache = {}
+        for actor, names, weights in (('bot', trick.MOVE_FEATURES, trick.LEAD),
+                                      ('opp', trick.REPLY_FEATURES, trick.REPLY)):
+            view = copy.deepcopy(state)
+            for player, data in view['players'].items():
+                if player != actor:
+                    data['hand'] = CountOnlyHand(data['hand'])
+            hand = view['players'][actor]['hand']
+            context = trick.public_context(view, actor)
+            choices = trick.move_choices(hand, 2, context[2], False)
+            features = trick.move_features(hand, 2, choices, *context)
+            self.assertEqual(len(names), len(weights))
+            self.assertEqual({len(row) for row in features}, {len(weights)})
+            if actor == 'opp':
+                self.assertEqual(features[-1], (0.0,) * len(weights))
+            for rng in (random.Random(5), None):
+                action = trick._policy_action(hand, 2, context, False, rng, cache)
+                _, error = guandan.GuandanGame.apply_action(copy.deepcopy(state), actor, action)
+                self.assertIsNone(error)
+            _, error = guandan.GuandanGame.apply_action(state, actor, action)
+            self.assertIsNone(error)
+        self.assertEqual(len(cache), 2)
+
+    def test_straight_flush_features_use_sequence_high_not_rank_value(self):
+        hand = [card for card in guandan._full_deck() if card['suit'] == 'spades' and card['id'] < 54]
+        choices = trick.move_choices(hand, 2, None, False)
+        rows = trick.move_features(hand, 2, choices, 13, 13, None, False, 0, False)
+        strengths = {combo['high_value']: row[trick.MOVE_FEATURES.index('strength')]
+                     for (_, _, combo, _), row in zip(choices, rows) if combo['type'] == 'straight_flush'}
+        self.assertLess(strengths[5], strengths[14])
+
     def test_continuation_never_accesses_other_hands(self):
         state = make_state({'bot': [3, 3, 14, 5], 'opp': [4, 6, 9],
                             'mate': [7, 8, 10], 'opp2': [12, 13, 11]})
@@ -353,6 +386,8 @@ class ContinuationRootTests(unittest.TestCase):
         scored = [([sixes[0]['id']], 10.0, {}), ([sixes[1]['id']], 9.0, {})]
         finalists = trick._panel_candidates(state, 'bot', scored, 4, trick.TrickBudget())
         self.assertEqual(finalists, scored[:1])
+        state['known_card_owners'] = {str(sixes[0]['id']): 'bot'}
+        self.assertEqual(trick._panel_candidates(state, 'bot', scored, 4, trick.TrickBudget()), scored)
 
     def test_candidates_distinguish_jokers_and_sort_mixed_faces(self):
         state = make_state({'bot': [6, 6, 6, 6, 9], 'opp': [3, 8],

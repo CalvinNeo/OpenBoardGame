@@ -826,6 +826,7 @@ class SkyscraperGame:
         restore_for_reconnect=True,
         run_bots_on_reconnect=True,
         notify_confirmed_end=True,
+        requires_confirmed_end_to_reopen=True,
     )
 
     @staticmethod

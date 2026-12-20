@@ -1,0 +1,1950 @@
+{
+ "resources": [
+  "twig",
+  "resin",
+  "pebble",
+  "berry"
+ ],
+ "seasons": [
+  "winter",
+  "spring",
+  "summer",
+  "autumn"
+ ],
+ "season_workers": {
+  "winter": 2,
+  "spring": 1,
+  "summer": 1,
+  "autumn": 2
+ },
+ "season_bonus": {
+  "spring": {
+   "zh": "新工人 +1，并激活全部收获牌",
+   "en": "+1 worker and activate all Production cards"
+  },
+  "summer": {
+   "zh": "新工人 +1，并可从草地拿最多 2 张牌",
+   "en": "+1 worker and take up to 2 Meadow cards"
+  },
+  "autumn": {
+   "zh": "新工人 +2，并激活全部收获牌",
+   "en": "+2 workers and activate all Production cards"
+  }
+ },
+ "hand_limit": 8,
+ "city_limit": 15,
+ "meadow_size": 8,
+ "start_hands": [
+  5,
+  6,
+  7,
+  8
+ ],
+ "forest_by_players": {
+  "1": 3,
+  "2": 3,
+  "3": 4,
+  "4": 4
+ },
+ "cards": [
+  {
+   "id": "farm",
+   "name": {
+    "zh": "农场",
+    "en": "Farm"
+   },
+   "kind": "construction",
+   "type": "production",
+   "unique": false,
+   "copies": 8,
+   "cost": {
+    "twig": 2,
+    "resin": 1
+   },
+   "vp": 1,
+   "assoc": "husband_or_wife",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时及每次生产：获得 1 浆果。",
+    "en": "When played and during Production: gain 1 berry."
+   }
+  },
+  {
+   "id": "barge_toad",
+   "name": {
+    "zh": "蟾蜍货船",
+    "en": "Barge Toad"
+   },
+   "kind": "critter",
+   "type": "production",
+   "unique": false,
+   "copies": 3,
+   "cost": {
+    "berry": 2
+   },
+   "vp": 1,
+   "assoc": "twig_barge",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时及每次生产：你城市中每有 1 座农场，获得 2 树枝。",
+    "en": "When played and during Production: gain 2 twigs for each Farm in your city."
+   }
+  },
+  {
+   "id": "chip_sweep",
+   "name": {
+    "zh": "扫片工",
+    "en": "Chip Sweep"
+   },
+   "kind": "critter",
+   "type": "production",
+   "unique": false,
+   "copies": 3,
+   "cost": {
+    "berry": 3
+   },
+   "vp": 2,
+   "assoc": "resin_refinery",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时及每次生产：激活你城市中的任意 1 张生产牌。",
+    "en": "When played and during Production: activate any 1 green Production card in your city."
+   }
+  },
+  {
+   "id": "doctor",
+   "name": {
+    "zh": "医生",
+    "en": "Doctor"
+   },
+   "kind": "critter",
+   "type": "production",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "berry": 4
+   },
+   "vp": 4,
+   "assoc": "university",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时及每次生产：可支付最多 3 浆果，每支付 1 个获得 1 分。",
+    "en": "When played and during Production: you may pay up to 3 berries to gain 1 point token for each."
+   }
+  },
+  {
+   "id": "fair_grounds",
+   "name": {
+    "zh": "游乐场",
+    "en": "Fair Grounds"
+   },
+   "kind": "construction",
+   "type": "production",
+   "unique": true,
+   "copies": 3,
+   "cost": {
+    "twig": 1,
+    "resin": 2,
+    "pebble": 1
+   },
+   "vp": 3,
+   "assoc": "fool",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时及每次生产：抽 2 张牌。",
+    "en": "When played and during Production: draw 2 cards."
+   }
+  },
+  {
+   "id": "general_store",
+   "name": {
+    "zh": "杂货店",
+    "en": "General Store"
+   },
+   "kind": "construction",
+   "type": "production",
+   "unique": false,
+   "copies": 3,
+   "cost": {
+    "resin": 1,
+    "pebble": 1
+   },
+   "vp": 1,
+   "assoc": "shopkeeper",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时及每次生产：获得 1 浆果；若城中有农场则获得 2 浆果。",
+    "en": "When played and during Production: gain 1 berry, or 2 berries if you have a Farm in your city."
+   }
+  },
+  {
+   "id": "husband",
+   "name": {
+    "zh": "丈夫",
+    "en": "Husband"
+   },
+   "kind": "critter",
+   "type": "production",
+   "unique": false,
+   "copies": 4,
+   "cost": {
+    "berry": 3
+   },
+   "vp": 2,
+   "assoc": "farm",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "可与 1 位妻子共用一个城市格位。若城中有农场且已与妻子配对，打出时及每次生产获得 1 个任意资源。",
+    "en": "Shares a space with a Wife. If you have a Farm and this Husband is paired with a Wife, gain 1 of any resource when played and during Production."
+   }
+  },
+  {
+   "id": "mine",
+   "name": {
+    "zh": "矿场",
+    "en": "Mine"
+   },
+   "kind": "construction",
+   "type": "production",
+   "unique": false,
+   "copies": 3,
+   "cost": {
+    "twig": 1,
+    "resin": 1,
+    "pebble": 1
+   },
+   "vp": 2,
+   "assoc": "miner_mole",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时及每次生产：获得 1 鹅卵石。",
+    "en": "When played and during Production: gain 1 pebble."
+   }
+  },
+  {
+   "id": "miner_mole",
+   "name": {
+    "zh": "鼹鼠矿工",
+    "en": "Miner Mole"
+   },
+   "kind": "critter",
+   "type": "production",
+   "unique": false,
+   "copies": 3,
+   "cost": {
+    "berry": 3
+   },
+   "vp": 1,
+   "assoc": "mine",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时及每次生产：复制任意对手城市中的 1 张生产牌。",
+    "en": "When played and during Production: copy any 1 green Production card in an opponent's city."
+   }
+  },
+  {
+   "id": "monk",
+   "name": {
+    "zh": "僧侣",
+    "en": "Monk"
+   },
+   "kind": "critter",
+   "type": "production",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "berry": 1
+   },
+   "vp": 0,
+   "assoc": "monastery",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时及每次生产：可给对手最多 2 个浆果，每给 1 个得 2 分。同时解锁修道院的第 2 个房间。",
+    "en": "When played and during Production: you may give up to 2 berries to an opponent to gain 2 point tokens for each. Also unlocks the 2nd Monastery room."
+   }
+  },
+  {
+   "id": "peddler",
+   "name": {
+    "zh": "小贩",
+    "en": "Peddler"
+   },
+   "kind": "critter",
+   "type": "production",
+   "unique": false,
+   "copies": 3,
+   "cost": {
+    "berry": 2
+   },
+   "vp": 1,
+   "assoc": "ruins",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时及每次生产：可将最多 2 个资源换成等量的任意资源。",
+    "en": "When played and during Production: you may trade up to 2 of your resources for 2 of any kind."
+   }
+  },
+  {
+   "id": "resin_refinery",
+   "name": {
+    "zh": "树脂精炼厂",
+    "en": "Resin Refinery"
+   },
+   "kind": "construction",
+   "type": "production",
+   "unique": false,
+   "copies": 3,
+   "cost": {
+    "resin": 1,
+    "pebble": 1
+   },
+   "vp": 1,
+   "assoc": "chip_sweep",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时及每次生产：获得 1 树脂。",
+    "en": "When played and during Production: gain 1 resin."
+   }
+  },
+  {
+   "id": "storehouse",
+   "name": {
+    "zh": "仓库",
+    "en": "Storehouse"
+   },
+   "kind": "construction",
+   "type": "production",
+   "unique": false,
+   "copies": 3,
+   "cost": {
+    "twig": 1,
+    "resin": 1,
+    "pebble": 1
+   },
+   "vp": 2,
+   "assoc": "woodcarver",
+   "open": false,
+   "spots": 1,
+   "text": {
+    "zh": "打出时及每次生产：选择 3 树枝、2 树脂、1 鹅卵石或 2 浆果放到此卡上。也可派工人来取走卡上的全部资源。",
+    "en": "When played and during Production: place 3 twigs, 2 resin, 1 pebble, or 2 berries on this card. Also works as a location: place a worker here to take all the resources on it."
+   }
+  },
+  {
+   "id": "teacher",
+   "name": {
+    "zh": "教师",
+    "en": "Teacher"
+   },
+   "kind": "critter",
+   "type": "production",
+   "unique": false,
+   "copies": 3,
+   "cost": {
+    "berry": 2
+   },
+   "vp": 2,
+   "assoc": "school",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时及每次生产：抽 2 张牌，保留 1 张，把另 1 张给任意对手。",
+    "en": "When played and during Production: draw 2 cards, keep 1 and give the other to any opponent."
+   }
+  },
+  {
+   "id": "twig_barge",
+   "name": {
+    "zh": "树枝驳船",
+    "en": "Twig Barge"
+   },
+   "kind": "construction",
+   "type": "production",
+   "unique": false,
+   "copies": 3,
+   "cost": {
+    "twig": 1,
+    "pebble": 1
+   },
+   "vp": 1,
+   "assoc": "barge_toad",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时及每次生产：获得 2 树枝。",
+    "en": "When played and during Production: gain 2 twigs."
+   }
+  },
+  {
+   "id": "woodcarver",
+   "name": {
+    "zh": "木雕匠",
+    "en": "Woodcarver"
+   },
+   "kind": "critter",
+   "type": "production",
+   "unique": false,
+   "copies": 3,
+   "cost": {
+    "berry": 2
+   },
+   "vp": 2,
+   "assoc": "storehouse",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时及每次生产：可支付最多 3 树枝，每支付 1 个获得 1 分。",
+    "en": "When played and during Production: you may pay up to 3 twigs to gain 1 point token for each."
+   }
+  },
+  {
+   "id": "clock_tower",
+   "name": {
+    "zh": "钟楼",
+    "en": "Clock Tower"
+   },
+   "kind": "construction",
+   "type": "governance",
+   "unique": true,
+   "copies": 3,
+   "cost": {
+    "twig": 3,
+    "pebble": 1
+   },
+   "vp": 0,
+   "assoc": "historian",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时在此卡上放 3 分。换季收回工人前，可移除 1 分并激活一个你派有工人的基础或森林地点。剩余分数终局计入总分。",
+    "en": "When played, place 3 point tokens here. Before bringing back workers in Prepare for Season, you may remove 1 token to activate a basic or Forest location where you have a worker. Tokens left count at game end."
+   }
+  },
+  {
+   "id": "courthouse",
+   "name": {
+    "zh": "法院",
+    "en": "Courthouse"
+   },
+   "kind": "construction",
+   "type": "governance",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "twig": 1,
+    "resin": 1,
+    "pebble": 2
+   },
+   "vp": 2,
+   "assoc": "judge",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "每当你打出 1 张建造物后，获得 1 树枝、1 树脂或 1 鹅卵石（打出本卡不触发）。",
+    "en": "Gain 1 twig, 1 resin, or 1 pebble every time you play a Construction into your city (not for playing this Courthouse)."
+   }
+  },
+  {
+   "id": "crane",
+   "name": {
+    "zh": "起重机",
+    "en": "Crane"
+   },
+   "kind": "construction",
+   "type": "governance",
+   "unique": true,
+   "copies": 3,
+   "cost": {
+    "pebble": 1
+   },
+   "vp": 1,
+   "assoc": "architect",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出建造物时，可弃掉起重机，使费用减少 3 个任意资源。不可与其他打牌能力叠加。",
+    "en": "When playing a Construction, you may discard this Crane to decrease its cost by 3 of any resource. Cannot be combined with other card-playing abilities."
+   }
+  },
+  {
+   "id": "dungeon",
+   "name": {
+    "zh": "地牢",
+    "en": "Dungeon"
+   },
+   "kind": "construction",
+   "type": "governance",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "resin": 1,
+    "pebble": 2
+   },
+   "vp": 0,
+   "assoc": "ranger",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打牌时，可把城市中的 1 张小动物牌关入地牢，使费用减少 3 个任意资源。最多关押 2 张，第 2 格需有游侠解锁。不可与其他打牌能力叠加。",
+    "en": "When playing a card, you may place a Critter from your city beneath this Dungeon to decrease the cost by 3 of any resource. Up to 2 prisoners; the second cell needs a Ranger. Cannot be combined with other card-playing abilities."
+   }
+  },
+  {
+   "id": "historian",
+   "name": {
+    "zh": "历史学家",
+    "en": "Historian"
+   },
+   "kind": "critter",
+   "type": "governance",
+   "unique": true,
+   "copies": 3,
+   "cost": {
+    "berry": 2
+   },
+   "vp": 1,
+   "assoc": "clock_tower",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "每当你打出 1 张小动物牌或建造物后，抽 1 张牌（打出本卡不触发）。",
+    "en": "Draw 1 card after you play a Critter or Construction into your city (not for playing this Historian)."
+   }
+  },
+  {
+   "id": "innkeeper",
+   "name": {
+    "zh": "客栈老板",
+    "en": "Innkeeper"
+   },
+   "kind": "critter",
+   "type": "governance",
+   "unique": true,
+   "copies": 3,
+   "cost": {
+    "berry": 1
+   },
+   "vp": 1,
+   "assoc": "inn",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出小动物牌时，可弃掉旅店老板，使浆果费用减少 3。不可与其他打牌能力叠加。",
+    "en": "When playing a Critter, you may discard this Innkeeper to decrease its berry cost by 3. Cannot be combined with other card-playing abilities."
+   }
+  },
+  {
+   "id": "judge",
+   "name": {
+    "zh": "法官",
+    "en": "Judge"
+   },
+   "kind": "critter",
+   "type": "governance",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "berry": 3
+   },
+   "vp": 2,
+   "assoc": "courthouse",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打牌时，可用 1 个你拥有的其他资源替换费用中的 1 个资源。",
+    "en": "When playing a card, you may replace 1 resource in the cost with 1 of any other resource you have."
+   }
+  },
+  {
+   "id": "shopkeeper",
+   "name": {
+    "zh": "店主",
+    "en": "Shopkeeper"
+   },
+   "kind": "critter",
+   "type": "governance",
+   "unique": true,
+   "copies": 3,
+   "cost": {
+    "berry": 2
+   },
+   "vp": 1,
+   "assoc": "general_store",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "每当你打出 1 张小动物牌后，获得 1 浆果（打出本卡不触发）。",
+    "en": "Gain 1 berry after you play a Critter into your city (not for playing this Shopkeeper)."
+   }
+  },
+  {
+   "id": "cemetery",
+   "name": {
+    "zh": "墓地",
+    "en": "Cemetery"
+   },
+   "kind": "construction",
+   "type": "destination",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "pebble": 2
+   },
+   "vp": 0,
+   "assoc": "undertaker",
+   "open": false,
+   "spots": 2,
+   "text": {
+    "zh": "派工人来：从牌库或弃牌堆亮出 4 张牌，免费打出其中 1 张，其余弃掉。工人永久留在此处。最多 2 个工人，第 2 格需有掘墓人解锁。",
+    "en": "Place a worker here: reveal 4 cards from the draw or discard pile and play 1 of them for free. Discard the others. Your worker stays here permanently. Up to 2 workers; the second spot needs an Undertaker."
+   }
+  },
+  {
+   "id": "chapel",
+   "name": {
+    "zh": "礼拜堂",
+    "en": "Chapel"
+   },
+   "kind": "construction",
+   "type": "destination",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "twig": 2,
+    "resin": 1,
+    "pebble": 1
+   },
+   "vp": 2,
+   "assoc": "shepherd",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "派工人来：在此卡上放 1 分，然后此卡上每有 1 分抽 2 张牌。",
+    "en": "Place a worker here: put 1 point token on the Chapel, then draw 2 cards for each point token on it."
+   }
+  },
+  {
+   "id": "inn",
+   "name": {
+    "zh": "客栈",
+    "en": "Inn"
+   },
+   "kind": "construction",
+   "type": "destination",
+   "unique": false,
+   "copies": 3,
+   "cost": {
+    "twig": 2,
+    "resin": 1
+   },
+   "vp": 2,
+   "assoc": "innkeeper",
+   "open": true,
+   "spots": 0,
+   "text": {
+    "zh": "派工人来：从草地打出 1 张牌，费用减少 3 个任意资源。对手来访时你获得 1 分。开放。",
+    "en": "Place a worker here: play a card from the Meadow for 3 fewer resources. You gain 1 point token if an opponent visits. Open."
+   }
+  },
+  {
+   "id": "lookout",
+   "name": {
+    "zh": "瞭望塔",
+    "en": "Lookout"
+   },
+   "kind": "construction",
+   "type": "destination",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "twig": 1,
+    "resin": 1,
+    "pebble": 1
+   },
+   "vp": 2,
+   "assoc": "wanderer",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "派工人来：复制任意 1 个基础或森林地点的效果（即使上面已有你的工人）。",
+    "en": "Place a worker here: copy any 1 basic or Forest location, even if it is occupied by one of your workers."
+   }
+  },
+  {
+   "id": "monastery",
+   "name": {
+    "zh": "修道院",
+    "en": "Monastery"
+   },
+   "kind": "construction",
+   "type": "destination",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "twig": 1,
+    "resin": 1,
+    "pebble": 1
+   },
+   "vp": 1,
+   "assoc": "monk",
+   "open": false,
+   "spots": 2,
+   "text": {
+    "zh": "派工人来：给对手 2 个任意资源，然后获得 4 分。工人永久留在此处。最多 2 个工人，第 2 格需有僧侣解锁。",
+    "en": "Place a worker here: give 2 of any resources to an opponent, then gain 4 points. Your worker stays here permanently. Up to 2 workers; the second spot needs a Monk."
+   }
+  },
+  {
+   "id": "post_office",
+   "name": {
+    "zh": "邮局",
+    "en": "Post Office"
+   },
+   "kind": "construction",
+   "type": "destination",
+   "unique": false,
+   "copies": 3,
+   "cost": {
+    "twig": 1,
+    "resin": 2
+   },
+   "vp": 2,
+   "assoc": "postal_pigeon",
+   "open": true,
+   "spots": 0,
+   "text": {
+    "zh": "派工人来：给对手 2 张手牌，然后可弃任意数量的手牌，再从牌库抽牌至手牌上限。对手来访时你获得 1 分。开放。",
+    "en": "Place a worker here: give an opponent 2 cards from your hand, then discard any number of cards, then draw up to your hand limit. You gain 1 point token if an opponent visits. Open."
+   }
+  },
+  {
+   "id": "queen",
+   "name": {
+    "zh": "皇后",
+    "en": "Queen"
+   },
+   "kind": "critter",
+   "type": "destination",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "berry": 5
+   },
+   "vp": 4,
+   "assoc": "palace",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "派工人来：免费打出 1 张手牌或草地中面值不超过 3 分的牌。",
+    "en": "Place a worker here: play any card from your hand or the Meadow worth up to 3 base points for free."
+   }
+  },
+  {
+   "id": "university",
+   "name": {
+    "zh": "大学",
+    "en": "University"
+   },
+   "kind": "construction",
+   "type": "destination",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "resin": 1,
+    "pebble": 2
+   },
+   "vp": 3,
+   "assoc": "doctor",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "派工人来：弃掉城市中的 1 张牌，返还其费用，再获得 1 个任意资源和 1 分。",
+    "en": "Place a worker here: discard 1 card from your city and get its cost back, plus gain 1 of any resource and 1 point."
+   }
+  },
+  {
+   "id": "bard",
+   "name": {
+    "zh": "吟游诗人",
+    "en": "Bard"
+   },
+   "kind": "critter",
+   "type": "traveler",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "berry": 3
+   },
+   "vp": 0,
+   "assoc": "theatre",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "可弃掉最多 5 张手牌，每弃 1 张获得 1 分。",
+    "en": "You may discard up to 5 cards from your hand to gain 1 point token for each card."
+   }
+  },
+  {
+   "id": "fool",
+   "name": {
+    "zh": "傻瓜",
+    "en": "Fool"
+   },
+   "kind": "critter",
+   "type": "traveler",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "berry": 3
+   },
+   "vp": -2,
+   "assoc": "fair_grounds",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打入对手城市的一个空位，占用对方 1 个城市格位并使对方减 2 分。",
+    "en": "Play into an empty space in an opponent's city. It takes a space there and is worth -2 points to that city."
+   }
+  },
+  {
+   "id": "postal_pigeon",
+   "name": {
+    "zh": "信鸽",
+    "en": "Postal Pigeon"
+   },
+   "kind": "critter",
+   "type": "traveler",
+   "unique": false,
+   "copies": 3,
+   "cost": {
+    "berry": 2
+   },
+   "vp": 0,
+   "assoc": "post_office",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "亮出牌库顶 2 张牌，可立即免费打出其中 1 张面值不超过 3 分的牌，另 1 张弃掉。",
+    "en": "Reveal 2 cards from the deck. You may immediately play 1 of them worth up to 3 base points for free. Discard the other."
+   }
+  },
+  {
+   "id": "ranger",
+   "name": {
+    "zh": "游侠",
+    "en": "Ranger"
+   },
+   "kind": "critter",
+   "type": "traveler",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "berry": 2
+   },
+   "vp": 1,
+   "assoc": "dungeon",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时：将你已部署的任意 1 个工人移动到新地点（遵循正常放置规则）。同时解锁地牢的第 2 个牢房。",
+    "en": "When played: move any 1 of your deployed workers to a new location, following normal placement rules. Also unlocks the 2nd Dungeon cell."
+   }
+  },
+  {
+   "id": "ruins",
+   "name": {
+    "zh": "废墟",
+    "en": "Ruins"
+   },
+   "kind": "construction",
+   "type": "traveler",
+   "unique": false,
+   "copies": 3,
+   "cost": {},
+   "vp": 0,
+   "assoc": "peddler",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "弃掉你城市中的 1 张建造物并把废墟放在该位置，返还那张建造物的费用，再抽 2 张牌。",
+    "en": "Discard a Construction from your city and place this card in that spot. Get that Construction's cost back, then draw 2 cards."
+   }
+  },
+  {
+   "id": "shepherd",
+   "name": {
+    "zh": "牧羊人",
+    "en": "Shepherd"
+   },
+   "kind": "critter",
+   "type": "traveler",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "berry": 3
+   },
+   "vp": 1,
+   "assoc": "chapel",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "获得 3 浆果；你的礼拜堂上每有 1 分，再获得 1 分。",
+    "en": "Gain 3 berries. Also gain 1 point token for each point token on your Chapel."
+   }
+  },
+  {
+   "id": "undertaker",
+   "name": {
+    "zh": "掘墓人",
+    "en": "Undertaker"
+   },
+   "kind": "critter",
+   "type": "traveler",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "berry": 2
+   },
+   "vp": 1,
+   "assoc": "cemetery",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "打出时：弃掉 3 张草地牌并补充，然后从草地拿 1 张牌加入手牌。同时解锁墓地的第 2 个墓位。",
+    "en": "When played: discard 3 Meadow cards, replenish them, then draw 1 card from the Meadow into your hand. Also unlocks the 2nd Cemetery plot."
+   }
+  },
+  {
+   "id": "wanderer",
+   "name": {
+    "zh": "漫游者",
+    "en": "Wanderer"
+   },
+   "kind": "critter",
+   "type": "traveler",
+   "unique": false,
+   "copies": 3,
+   "cost": {
+    "berry": 2
+   },
+   "vp": 1,
+   "assoc": "lookout",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "抽 3 张牌。不占用城市格位。",
+    "en": "Draw 3 cards. Does not take up one of the 15 spaces in your city."
+   }
+  },
+  {
+   "id": "architect",
+   "name": {
+    "zh": "建筑师",
+    "en": "Architect"
+   },
+   "kind": "critter",
+   "type": "prosperity",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "berry": 4
+   },
+   "vp": 2,
+   "assoc": "crane",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "终局：每有 1 个剩余的树脂或鹅卵石得 1 分，最多 6 分。",
+    "en": "At game end, worth 1 point for each of your leftover resin and pebbles, up to 6."
+   }
+  },
+  {
+   "id": "castle",
+   "name": {
+    "zh": "城堡",
+    "en": "Castle"
+   },
+   "kind": "construction",
+   "type": "prosperity",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "twig": 2,
+    "resin": 3,
+    "pebble": 3
+   },
+   "vp": 4,
+   "assoc": "king",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "终局：你城市中每有 1 张普通建造物得 1 分。",
+    "en": "At game end, worth 1 point for each Common Construction in your city."
+   }
+  },
+  {
+   "id": "ever_tree",
+   "name": {
+    "zh": "永恒之树",
+    "en": "Ever Tree"
+   },
+   "kind": "construction",
+   "type": "prosperity",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "twig": 3,
+    "resin": 3,
+    "pebble": 3
+   },
+   "vp": 5,
+   "assoc": "ANY",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "可免费打出任意 1 张小动物牌（限一次）。终局：你城市中每有 1 张繁荣牌（含本卡）得 1 分。",
+    "en": "Lets you play any 1 Critter for free (once). At game end, worth 1 point for each purple Prosperity card in your city, including this one."
+   }
+  },
+  {
+   "id": "king",
+   "name": {
+    "zh": "国王",
+    "en": "King"
+   },
+   "kind": "critter",
+   "type": "prosperity",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "berry": 6
+   },
+   "vp": 4,
+   "assoc": "castle",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "终局：每达成 1 个基础事件得 1 分，每达成 1 个特殊事件得 2 分。",
+    "en": "At game end, worth 1 point for each basic Event and 2 points for each special Event you achieved."
+   }
+  },
+  {
+   "id": "palace",
+   "name": {
+    "zh": "宫殿",
+    "en": "Palace"
+   },
+   "kind": "construction",
+   "type": "prosperity",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "twig": 2,
+    "resin": 3,
+    "pebble": 3
+   },
+   "vp": 4,
+   "assoc": "queen",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "终局：你城市中每有 1 张独有建造物（含本卡）得 1 分。",
+    "en": "At game end, worth 1 point for each Unique Construction in your city, including this Palace."
+   }
+  },
+  {
+   "id": "school",
+   "name": {
+    "zh": "学校",
+    "en": "School"
+   },
+   "kind": "construction",
+   "type": "prosperity",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "twig": 2,
+    "resin": 2
+   },
+   "vp": 2,
+   "assoc": "teacher",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "终局：你城市中每有 1 张普通小动物牌得 1 分。",
+    "en": "At game end, worth 1 point for each Common Critter in your city."
+   }
+  },
+  {
+   "id": "theatre",
+   "name": {
+    "zh": "剧院",
+    "en": "Theatre"
+   },
+   "kind": "construction",
+   "type": "prosperity",
+   "unique": true,
+   "copies": 2,
+   "cost": {
+    "twig": 3,
+    "resin": 1,
+    "pebble": 1
+   },
+   "vp": 3,
+   "assoc": "bard",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "终局：你城市中每有 1 张独有小动物牌得 1 分。",
+    "en": "At game end, worth 1 point for each Unique Critter in your city."
+   }
+  },
+  {
+   "id": "wife",
+   "name": {
+    "zh": "妻子",
+    "en": "Wife"
+   },
+   "kind": "critter",
+   "type": "prosperity",
+   "unique": false,
+   "copies": 4,
+   "cost": {
+    "berry": 2
+   },
+   "vp": 2,
+   "assoc": "farm",
+   "open": false,
+   "spots": 0,
+   "text": {
+    "zh": "可与 1 位丈夫共用一个城市格位。终局：若与丈夫配对，额外得 3 分。",
+    "en": "Shares a space with a Husband. At game end, worth 3 extra points if paired with a Husband."
+   }
+  }
+ ],
+ "locations": [
+  {
+   "id": "loc_twigs3",
+   "group": "basic",
+   "name": {
+    "zh": "3 树枝",
+    "en": "3 Twigs"
+   },
+   "shared": false,
+   "gain": {
+    "twig": 3
+   },
+   "spots": 1,
+   "text": {
+    "zh": "独占。获得 3 树枝。",
+    "en": "Exclusive. Gain 3 twigs."
+   }
+  },
+  {
+   "id": "loc_twigs2_card",
+   "group": "basic",
+   "name": {
+    "zh": "2 树枝 + 1 牌",
+    "en": "2 Twigs + 1 Card"
+   },
+   "shared": true,
+   "gain": {
+    "twig": 2,
+    "cards": 1
+   },
+   "spots": 1,
+   "text": {
+    "zh": "共享。获得 2 树枝并抽 1 张牌。",
+    "en": "Shared. Gain 2 twigs and draw 1 card."
+   }
+  },
+  {
+   "id": "loc_resin2",
+   "group": "basic",
+   "name": {
+    "zh": "2 树脂",
+    "en": "2 Resin"
+   },
+   "shared": false,
+   "gain": {
+    "resin": 2
+   },
+   "spots": 1,
+   "text": {
+    "zh": "独占。获得 2 树脂。",
+    "en": "Exclusive. Gain 2 resin."
+   }
+  },
+  {
+   "id": "loc_resin_card",
+   "group": "basic",
+   "name": {
+    "zh": "1 树脂 + 1 牌",
+    "en": "1 Resin + 1 Card"
+   },
+   "shared": true,
+   "gain": {
+    "resin": 1,
+    "cards": 1
+   },
+   "spots": 1,
+   "text": {
+    "zh": "共享。获得 1 树脂并抽 1 张牌。",
+    "en": "Shared. Gain 1 resin and draw 1 card."
+   }
+  },
+  {
+   "id": "loc_pebble",
+   "group": "basic",
+   "name": {
+    "zh": "1 鹅卵石",
+    "en": "1 Pebble"
+   },
+   "shared": false,
+   "gain": {
+    "pebble": 1
+   },
+   "spots": 1,
+   "text": {
+    "zh": "独占。获得 1 鹅卵石。",
+    "en": "Exclusive. Gain 1 pebble."
+   }
+  },
+  {
+   "id": "loc_berry_card",
+   "group": "basic",
+   "name": {
+    "zh": "1 浆果 + 1 牌",
+    "en": "1 Berry + 1 Card"
+   },
+   "shared": false,
+   "gain": {
+    "berry": 1,
+    "cards": 1
+   },
+   "spots": 1,
+   "text": {
+    "zh": "独占。获得 1 浆果并抽 1 张牌。",
+    "en": "Exclusive. Gain 1 berry and draw 1 card."
+   }
+  },
+  {
+   "id": "loc_berry",
+   "group": "basic",
+   "name": {
+    "zh": "1 浆果",
+    "en": "1 Berry"
+   },
+   "shared": true,
+   "gain": {
+    "berry": 1
+   },
+   "spots": 1,
+   "text": {
+    "zh": "共享。获得 1 浆果。",
+    "en": "Shared. Gain 1 berry."
+   }
+  },
+  {
+   "id": "loc_cards2_vp",
+   "group": "basic",
+   "name": {
+    "zh": "2 牌 + 1 分",
+    "en": "2 Cards + 1 Point"
+   },
+   "shared": true,
+   "gain": {
+    "cards": 2,
+    "points": 1
+   },
+   "spots": 1,
+   "text": {
+    "zh": "共享。抽 2 张牌并获得 1 分。",
+    "en": "Shared. Draw 2 cards and gain 1 point token."
+   }
+  },
+  {
+   "id": "loc_haven",
+   "group": "haven",
+   "name": {
+    "zh": "避风港",
+    "en": "Haven"
+   },
+   "shared": true,
+   "gain": {},
+   "spots": 1,
+   "text": {
+    "zh": "共享。可弃掉任意数量的手牌，每弃 2 张获得 1 个任意资源。",
+    "en": "Shared. Discard any number of cards from your hand; gain 1 of any resource for every 2 cards discarded."
+   }
+  },
+  {
+   "id": "loc_journey5",
+   "group": "journey",
+   "name": {
+    "zh": "旅程 5",
+    "en": "Journey 5"
+   },
+   "shared": false,
+   "gain": {},
+   "spots": 1,
+   "text": {
+    "zh": "仅秋季。独占。弃 5 张手牌，终局得 5 分。",
+    "en": "Autumn only. Exclusive. Discard 5 cards; worth 5 points at game end."
+   }
+  },
+  {
+   "id": "loc_journey4",
+   "group": "journey",
+   "name": {
+    "zh": "旅程 4",
+    "en": "Journey 4"
+   },
+   "shared": false,
+   "gain": {},
+   "spots": 1,
+   "text": {
+    "zh": "仅秋季。独占。弃 4 张手牌，终局得 4 分。",
+    "en": "Autumn only. Exclusive. Discard 4 cards; worth 4 points at game end."
+   }
+  },
+  {
+   "id": "loc_journey3",
+   "group": "journey",
+   "name": {
+    "zh": "旅程 3",
+    "en": "Journey 3"
+   },
+   "shared": false,
+   "gain": {},
+   "spots": 1,
+   "text": {
+    "zh": "仅秋季。独占。弃 3 张手牌，终局得 3 分。",
+    "en": "Autumn only. Exclusive. Discard 3 cards; worth 3 points at game end."
+   }
+  },
+  {
+   "id": "loc_journey2",
+   "group": "journey",
+   "name": {
+    "zh": "旅程 2",
+    "en": "Journey 2"
+   },
+   "shared": true,
+   "gain": {},
+   "spots": 1,
+   "text": {
+    "zh": "仅秋季。共享。弃 2 张手牌，终局得 2 分。",
+    "en": "Autumn only. Shared. Discard 2 cards; worth 2 points at game end."
+   }
+  },
+  {
+   "id": "for_berries2_card",
+   "group": "forest",
+   "name": {
+    "zh": "2 浆果 + 1 牌",
+    "en": "2 Berries + 1 Card"
+   },
+   "shared": false,
+   "gain": {
+    "berry": 2,
+    "cards": 1
+   },
+   "spots": 1,
+   "text": {
+    "zh": "森林。获得 2 浆果并抽 1 张牌。",
+    "en": "Forest. Gain 2 berries and draw 1 card."
+   }
+  },
+  {
+   "id": "for_berries3",
+   "group": "forest",
+   "name": {
+    "zh": "3 浆果",
+    "en": "3 Berries"
+   },
+   "shared": false,
+   "gain": {
+    "berry": 3
+   },
+   "spots": 1,
+   "text": {
+    "zh": "森林。获得 3 浆果。",
+    "en": "Forest. Gain 3 berries."
+   }
+  },
+  {
+   "id": "for_pebble_cards3",
+   "group": "forest",
+   "name": {
+    "zh": "1 鹅卵石 + 3 牌",
+    "en": "1 Pebble + 3 Cards"
+   },
+   "shared": false,
+   "gain": {
+    "pebble": 1,
+    "cards": 3
+   },
+   "spots": 1,
+   "text": {
+    "zh": "森林。获得 1 鹅卵石并抽 3 张牌。",
+    "en": "Forest. Gain 1 pebble and draw 3 cards."
+   }
+  },
+  {
+   "id": "for_resin2_twig",
+   "group": "forest",
+   "name": {
+    "zh": "2 树脂 + 1 树枝",
+    "en": "2 Resin + 1 Twig"
+   },
+   "shared": false,
+   "gain": {
+    "resin": 2,
+    "twig": 1
+   },
+   "spots": 1,
+   "text": {
+    "zh": "森林。获得 2 树脂和 1 树枝。",
+    "en": "Forest. Gain 2 resin and 1 twig."
+   }
+  },
+  {
+   "id": "for_twig_resin_berry",
+   "group": "forest",
+   "name": {
+    "zh": "树枝 树脂 浆果",
+    "en": "Twig, Resin, Berry"
+   },
+   "shared": false,
+   "gain": {
+    "twig": 1,
+    "resin": 1,
+    "berry": 1
+   },
+   "spots": 1,
+   "text": {
+    "zh": "森林。获得 1 树枝、1 树脂和 1 浆果。",
+    "en": "Forest. Gain 1 twig, 1 resin and 1 berry."
+   }
+  },
+  {
+   "id": "for_cards2_any",
+   "group": "forest",
+   "name": {
+    "zh": "2 牌 + 1 任意资源",
+    "en": "2 Cards + Any"
+   },
+   "shared": false,
+   "gain": {},
+   "spots": 1,
+   "text": {
+    "zh": "森林。抽 2 张牌并获得 1 个任意资源。",
+    "en": "Forest. Draw 2 cards and gain 1 of any resource."
+   }
+  },
+  {
+   "id": "for_any2",
+   "group": "forest",
+   "name": {
+    "zh": "2 个任意资源",
+    "en": "2 Any Resources"
+   },
+   "shared": false,
+   "gain": {},
+   "spots": 1,
+   "text": {
+    "zh": "森林。获得 2 个任意资源。",
+    "en": "Forest. Gain 2 of any resource."
+   }
+  },
+  {
+   "id": "for_discard_draw",
+   "group": "forest",
+   "name": {
+    "zh": "弃牌换抽",
+    "en": "Discard and Draw"
+   },
+   "shared": false,
+   "gain": {},
+   "spots": 1,
+   "text": {
+    "zh": "森林。弃掉任意数量的手牌，每弃 1 张抽 2 张牌。",
+    "en": "Forest. Discard any number of cards, then draw 2 cards for each card discarded."
+   }
+  },
+  {
+   "id": "for_copy_basic",
+   "group": "forest",
+   "name": {
+    "zh": "复制基础地点 + 1 牌",
+    "en": "Copy a Basic Location + 1 Card"
+   },
+   "shared": false,
+   "gain": {},
+   "spots": 1,
+   "text": {
+    "zh": "森林。复制任意 1 个基础地点的效果，并抽 1 张牌。",
+    "en": "Forest. Copy any 1 basic location and draw 1 card."
+   }
+  },
+  {
+   "id": "for_meadow_play",
+   "group": "forest",
+   "name": {
+    "zh": "草地抽 2 减费打 1",
+    "en": "Meadow Draw and Play"
+   },
+   "shared": false,
+   "gain": {},
+   "spots": 1,
+   "text": {
+    "zh": "森林。从草地拿 2 张牌加入手牌，然后可少付 1 个任意资源打出其中 1 张。",
+    "en": "Forest. Take 2 Meadow cards into your hand, then you may play 1 of them for 1 fewer resource."
+   }
+  }
+ ],
+ "events": [
+  {
+   "id": "ev_production",
+   "kind": "basic",
+   "name": {
+    "zh": "基础事件 · 4 张生产牌",
+    "en": "Basic Event · 4 Production"
+   },
+   "vp": 3,
+   "requires": {
+    "types": {
+     "production": 4
+    }
+   },
+   "text": {
+    "zh": "城市中至少有 4 张生产牌时可达成，终局 3 分。",
+    "en": "Requires 4 Production cards in your city. Worth 3 points."
+   }
+  },
+  {
+   "id": "ev_destination",
+   "kind": "basic",
+   "name": {
+    "zh": "大巡游",
+    "en": "Grand Tour"
+   },
+   "vp": 3,
+   "requires": {
+    "types": {
+     "destination": 3
+    }
+   },
+   "text": {
+    "zh": "城市中至少有 3 张目的地牌时可达成，终局 3 分。",
+    "en": "Requires 3 Destination cards in your city. Worth 3 points."
+   }
+  },
+  {
+   "id": "ev_governance",
+   "kind": "basic",
+   "name": {
+    "zh": "基础事件 · 3 张治理牌",
+    "en": "Basic Event · 3 Governance"
+   },
+   "vp": 3,
+   "requires": {
+    "types": {
+     "governance": 3
+    }
+   },
+   "text": {
+    "zh": "城市中至少有 3 张治理牌时可达成，终局 3 分。",
+    "en": "Requires 3 Governance cards in your city. Worth 3 points."
+   }
+  },
+  {
+   "id": "ev_traveler",
+   "kind": "basic",
+   "name": {
+    "zh": "基础事件 · 3 张旅行者牌",
+    "en": "Basic Event · 3 Traveler"
+   },
+   "vp": 3,
+   "requires": {
+    "types": {
+     "traveler": 3
+    }
+   },
+   "text": {
+    "zh": "城市中至少有 3 张旅行者牌时可达成，终局 3 分。",
+    "en": "Requires 3 Traveler cards in your city. Worth 3 points."
+   }
+  },
+  {
+   "id": "ev_marketing",
+   "kind": "special",
+   "name": {
+    "zh": "绝妙营销计划",
+    "en": "A Brilliant Marketing Plan"
+   },
+   "vp": 0,
+   "requires": {
+    "cards": [
+     "shopkeeper",
+     "post_office"
+    ]
+   },
+   "text": {
+    "zh": "达成时可给对手最多 3 个任意资源，每给 1 个得 2 分。",
+    "en": "When achieved, give opponents up to 3 resources in total; gain 2 points for each."
+   }
+  },
+  {
+   "id": "ev_wee_city",
+   "kind": "special",
+   "name": {
+    "zh": "小城亦可为",
+    "en": "A Wee Run City"
+   },
+   "vp": 4,
+   "requires": {
+    "cards": [
+     "chip_sweep",
+     "clock_tower"
+    ]
+   },
+   "text": {
+    "zh": "达成时收回 1 个已派出的工人，终局 4 分。",
+    "en": "When achieved, bring back 1 of your deployed workers. Worth 4 points."
+   }
+  },
+  {
+   "id": "ev_fireworks",
+   "kind": "special",
+   "name": {
+    "zh": "烟花之夜",
+    "en": "An Evening of Fireworks"
+   },
+   "vp": 0,
+   "requires": {
+    "cards": [
+     "lookout",
+     "miner_mole"
+    ]
+   },
+   "text": {
+    "zh": "达成时可在此放最多 3 树枝，每个 2 分。",
+    "en": "When achieved, place up to 3 twigs here; worth 2 points each."
+   }
+  },
+  {
+   "id": "ev_scrolls",
+   "kind": "special",
+   "name": {
+    "zh": "古卷重现",
+    "en": "Ancient Scrolls Discovered"
+   },
+   "vp": 0,
+   "requires": {
+    "cards": [
+     "historian",
+     "ruins"
+    ]
+   },
+   "text": {
+    "zh": "达成时亮出 5 张牌，可把任意张收入手牌，其余压在此事件下，每张 1 分。",
+    "en": "When achieved, reveal 5 cards. Draw any of them or place them beneath this Event; worth 1 point each beneath it."
+   }
+  },
+  {
+   "id": "ev_acorn",
+   "kind": "special",
+   "name": {
+    "zh": "擒获橡果盗贼",
+    "en": "Capture of the Acorn Thieves"
+   },
+   "vp": 0,
+   "requires": {
+    "cards": [
+     "courthouse",
+     "ranger"
+    ]
+   },
+   "text": {
+    "zh": "达成时可把城市中最多 2 张小动物牌压在此事件下，每张 3 分。",
+    "en": "When achieved, place up to 2 Critters from your city beneath this Event; worth 3 points each."
+   }
+  },
+  {
+   "id": "ev_croak",
+   "kind": "special",
+   "name": {
+    "zh": "蟾蜍疣疗法",
+    "en": "Croak Wart Cure"
+   },
+   "vp": 6,
+   "requires": {
+    "cards": [
+     "undertaker",
+     "barge_toad"
+    ]
+   },
+   "text": {
+    "zh": "达成时支付 2 浆果并弃掉城市中的 2 张牌，终局 6 分。",
+    "en": "When achieved, pay 2 berries and discard 2 cards from your city. Worth 6 points."
+   }
+  },
+  {
+   "id": "ev_doctor",
+   "kind": "special",
+   "name": {
+    "zh": "飞行医生服务",
+    "en": "Flying Doctor Service"
+   },
+   "vp": 0,
+   "requires": {
+    "cards": [
+     "doctor",
+     "postal_pigeon"
+    ]
+   },
+   "text": {
+    "zh": "每个城市中每有 1 对夫妻得 3 分。",
+    "en": "Worth 3 points for each Husband/Wife pair in every city."
+   }
+  },
+  {
+   "id": "ev_scholars",
+   "kind": "special",
+   "name": {
+    "zh": "学者毕业",
+    "en": "Graduation of Scholars"
+   },
+   "vp": 0,
+   "requires": {
+    "cards": [
+     "teacher",
+     "university"
+    ]
+   },
+   "text": {
+    "zh": "达成时可把手牌中最多 3 张小动物牌压在此事件下，每张 2 分。",
+    "en": "When achieved, place up to 3 Critters from your hand beneath this Event; worth 2 points each."
+   }
+  },
+  {
+   "id": "ev_miscreants",
+   "kind": "special",
+   "name": {
+    "zh": "安抚不良分子",
+    "en": "Ministering to Miscreants"
+   },
+   "vp": 0,
+   "requires": {
+    "cards": [
+     "monk",
+     "dungeon"
+    ]
+   },
+   "text": {
+    "zh": "你的地牢中每有 1 名囚犯得 3 分。",
+    "en": "Worth 3 points for each prisoner in your Dungeon."
+   }
+  },
+  {
+   "id": "ev_pilgrims",
+   "kind": "special",
+   "name": {
+    "zh": "朝圣者之路",
+    "en": "Path of the Pilgrims"
+   },
+   "vp": 0,
+   "requires": {
+    "cards": [
+     "monastery",
+     "wanderer"
+    ]
+   },
+   "text": {
+    "zh": "你的修道院中每有 1 个工人得 3 分。",
+    "en": "Worth 3 points for each worker in your Monastery."
+   }
+  },
+  {
+   "id": "ev_performer",
+   "kind": "special",
+   "name": {
+    "zh": "驻地表演者",
+    "en": "Performer in Residence"
+   },
+   "vp": 0,
+   "requires": {
+    "cards": [
+     "inn",
+     "bard"
+    ]
+   },
+   "text": {
+    "zh": "达成时可在此放最多 3 浆果，每个 2 分。",
+    "en": "When achieved, place up to 3 berries here; worth 2 points each."
+   }
+  },
+  {
+   "id": "ev_chapel",
+   "kind": "special",
+   "name": {
+    "zh": "礼拜堂天花板",
+    "en": "Pristine Chapel Ceiling"
+   },
+   "vp": 0,
+   "requires": {
+    "cards": [
+     "woodcarver",
+     "chapel"
+    ]
+   },
+   "text": {
+    "zh": "达成时按礼拜堂上的分数每分抽 1 张牌并获得 1 个任意资源；每分 2 分。",
+    "en": "When achieved, draw 1 card and gain 1 of any resource per point token on your Chapel; worth 2 points per token."
+   }
+  },
+  {
+   "id": "ev_fallen",
+   "kind": "special",
+   "name": {
+    "zh": "缅怀逝者",
+    "en": "Remembering the Fallen"
+   },
+   "vp": 0,
+   "requires": {
+    "cards": [
+     "cemetery",
+     "shepherd"
+    ]
+   },
+   "text": {
+    "zh": "你的墓地中每有 1 个工人得 3 分。",
+    "en": "Worth 3 points for each worker in your Cemetery."
+   }
+  },
+  {
+   "id": "ev_tax",
+   "kind": "special",
+   "name": {
+    "zh": "税收减免",
+    "en": "Tax Relief"
+   },
+   "vp": 3,
+   "requires": {
+    "cards": [
+     "judge",
+     "queen"
+    ]
+   },
+   "text": {
+    "zh": "达成时进行一次生产（激活所有生产牌），终局 3 分。",
+    "en": "When achieved, activate Production. Worth 3 points."
+   }
+  },
+  {
+   "id": "ev_games",
+   "kind": "special",
+   "name": {
+    "zh": "仙境奥运会",
+    "en": "The Everdell Games"
+   },
+   "vp": 9,
+   "requires": {
+    "types": {
+     "production": 2,
+     "traveler": 2,
+     "governance": 2,
+     "prosperity": 2,
+     "destination": 2
+    }
+   },
+   "text": {
+    "zh": "城市中五类牌各至少 2 张时可达成，终局 9 分。",
+    "en": "Requires 2 of each card type in your city. Worth 9 points."
+   }
+  },
+  {
+   "id": "ev_management",
+   "kind": "special",
+   "name": {
+    "zh": "改换门庭",
+    "en": "Under New Management"
+   },
+   "vp": 0,
+   "requires": {
+    "cards": [
+     "peddler",
+     "general_store"
+    ]
+   },
+   "text": {
+    "zh": "达成时可在此放最多 3 个任意资源；每个浆果或树枝 1 分，每个树脂或鹅卵石 2 分。",
+    "en": "When achieved, place up to 3 resources here; each berry or twig is worth 1 point, each resin or pebble 2 points."
+   }
+  }
+ ],
+ "type_labels": {
+  "traveler": {
+   "zh": "旅行者",
+   "en": "Traveler"
+  },
+  "production": {
+   "zh": "生产",
+   "en": "Production"
+  },
+  "destination": {
+   "zh": "目的地",
+   "en": "Destination"
+  },
+  "governance": {
+   "zh": "治理",
+   "en": "Governance"
+  },
+  "prosperity": {
+   "zh": "繁荣",
+   "en": "Prosperity"
+  }
+ },
+ "kind_labels": {
+  "critter": {
+   "zh": "小动物",
+   "en": "Critter"
+  },
+  "construction": {
+   "zh": "建造物",
+   "en": "Construction"
+  }
+ },
+ "resource_labels": {
+  "twig": {
+   "zh": "树枝",
+   "en": "Twig"
+  },
+  "resin": {
+   "zh": "树脂",
+   "en": "Resin"
+  },
+  "pebble": {
+   "zh": "鹅卵石",
+   "en": "Pebble"
+  },
+  "berry": {
+   "zh": "浆果",
+   "en": "Berry"
+  }
+ }
+}

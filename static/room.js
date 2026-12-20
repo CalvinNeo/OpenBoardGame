@@ -1856,6 +1856,7 @@ const GAME_WEIGHT = {
   cat_sunday: 2.20,
   // BGG boardgame/235252 (GoTown, Helvetiq 2017; Chinese edition 摩天大楼), averageweight 1.31.
   skyscraper: 1.31,
+  just_one: 1.03, // BGG boardgame/254640 (Just One).
 };
 
 function getGameWeight(gameId) {

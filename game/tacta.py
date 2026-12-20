@@ -1,15 +1,41 @@
+"""TACTA — card geometry, legal placements, scoring, public view, and bot.
+
+Rules implemented (official rulebook, The Op Games):
+
+* Every player holds an 18-card deck in their own colour and may only play
+  one of the two outermost cards (top or bottom of the stack).
+* A played card is flipped/rotated freely and must cover one matching edge
+  shape on the board completely, so the outline of the card underneath keeps
+  going.  Only one card is connected per turn; card edges may touch slightly
+  but must not overlap other shapes or dots.
+* If no legal connection exists, the player places the card away from every
+  other card.
+* When all decks are empty the game ends; every player scores the dots of
+  their own colour that are still visible.
+* Variants: Quick Round (one or two suits), Limited Space (three rounds, one
+  suit each, scores add up) and Sabotage (two suits; pass one suit to the
+  left and score only your own printed colour).
+
+The card geometry lives in ``game/assets/tacta_cards.json``.
+"""
+
 import copy
 import itertools
 import json
 import math
 import random
+from collections import OrderedDict
+from functools import lru_cache
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from game.server_hooks import GameServerHooks
 
 
 Point = Tuple[float, float]
 Matrix = Tuple[float, float, float, float, float, float]
 
+CATALOG_VERSION = 2
 COLORS = ["blue", "green", "orange", "pink", "purple", "red"]
 COLOR_SYMBOLS = {
     "blue": "◆",
@@ -21,9 +47,11 @@ COLOR_SYMBOLS = {
 }
 SUITS = ["circle", "square", "triangle"]
 FACES = ["front", "back"]
+MODES = ("standard", "quick", "limited_space", "sabotage")
 AREA_EPSILON = 0.08
 POINT_EPSILON = 0.02
 WORLD_LIMIT = 20000.0
+ISOLATED_GAP = 55.0
 
 
 def _load_catalog() -> Dict:
@@ -35,17 +63,25 @@ def _load_catalog() -> Dict:
 
 
 def _validate_catalog(catalog: Dict) -> None:
+    if int(catalog.get("catalog_version", 0)) != CATALOG_VERSION:
+        raise ValueError(f"TACTA catalog must be version {CATALOG_VERSION}")
     templates = catalog.get("templates", [])
     slots = catalog.get("slots", {})
+    shapes = catalog.get("shapes", {})
     if len(templates) != 18:
         raise ValueError("TACTA catalog must contain exactly 18 card templates")
     ids = [item.get("template_id") for item in templates]
     if len(set(ids)) != len(ids):
         raise ValueError("TACTA template ids must be unique")
-    expected = {(suit, value) for suit in ("circle", "square", "triangle") for value in range(1, 7)}
+    expected = {(suit, value) for suit in SUITS for value in range(1, 7)}
     actual = {(item.get("suit"), item.get("value")) for item in templates}
     if actual != expected:
         raise ValueError("TACTA catalog must contain values 1-6 in all three suits")
+    for slot_id, slot in slots.items():
+        if slot.get("shape_id") not in shapes:
+            raise ValueError(f"TACTA slot references an unknown shape: {slot_id}")
+        if len(slot.get("polygon", [])) < 3:
+            raise ValueError(f"TACTA slot has no polygon: {slot_id}")
     for template in templates + [catalog.get("starting_card", {})]:
         connectors = template.get("connectors", [])
         if not connectors:
@@ -66,8 +102,11 @@ def _validate_catalog(catalog: Dict) -> None:
 CATALOG = _load_catalog()
 CARD_WIDTH = float(CATALOG["card_size"]["width"])
 CARD_HEIGHT = float(CATALOG["card_size"]["height"])
-TEMPLATES = {item["template_id"]: item for item in CATALOG["templates"]}
+TEMPLATES: Dict[str, Dict] = {item["template_id"]: item for item in CATALOG["templates"]}
 TEMPLATES["start"] = CATALOG["starting_card"]
+
+
+# ---------------------------------------------------------------- geometry
 
 
 def _round_number(value: float) -> float:
@@ -75,7 +114,7 @@ def _round_number(value: float) -> float:
     return 0.0 if abs(rounded) < 0.0000005 else rounded
 
 
-def _matrix_list(matrix: Matrix) -> List[float]:
+def _matrix_list(matrix: Sequence[float]) -> List[float]:
     return [_round_number(value) for value in matrix]
 
 
@@ -155,6 +194,38 @@ def _intersection_area(first: Sequence[Point], second: Sequence[Point]) -> float
     return _polygon_area(_intersection_polygon(first, second))
 
 
+def _bbox(points: Sequence[Point]) -> Tuple[float, float, float, float]:
+    xs = [point[0] for point in points]
+    ys = [point[1] for point in points]
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def _bbox_overlap(first: Tuple[float, float, float, float], second: Tuple[float, float, float, float]) -> bool:
+    return (
+        first[0] < second[2] - 1e-9
+        and second[0] < first[2] - 1e-9
+        and first[1] < second[3] - 1e-9
+        and second[1] < first[3] - 1e-9
+    )
+
+
+def _point_in_convex_polygon(point: Point, polygon: Sequence[Point]) -> bool:
+    sign = 0
+    count = len(polygon)
+    for index in range(count):
+        ax, ay = polygon[index]
+        bx, by = polygon[(index + 1) % count]
+        cross = (bx - ax) * (point[1] - ay) - (by - ay) * (point[0] - ax)
+        if abs(cross) <= 1e-6:
+            continue
+        current = 1 if cross > 0 else -1
+        if sign == 0:
+            sign = current
+        elif current != sign:
+            return False
+    return True
+
+
 def _card_polygon(matrix: Sequence[float]) -> List[Point]:
     return [
         _apply_matrix(matrix, point)
@@ -162,7 +233,13 @@ def _card_polygon(matrix: Sequence[float]) -> List[Point]:
     ]
 
 
-def _template_connectors(template_id: str, face: str = "front") -> List[Dict]:
+@lru_cache(maxsize=None)
+def _template_connectors(template_id: str, face: str = "front") -> Tuple[Dict, ...]:
+    """Return the card-local connectors of ``template_id``.
+
+    The returned tuple is cached and shared; callers must not mutate it.
+    """
+
     template = TEMPLATES[template_id]
     connectors = []
     for index, spec in enumerate(template["connectors"]):
@@ -179,24 +256,7 @@ def _template_connectors(template_id: str, face: str = "front") -> List[Dict]:
                 ],
             }
         )
-    return connectors
-
-
-def _connector(template_id: str, connector_id: str, face: str = "front") -> Optional[Dict]:
-    return next(
-        (item for item in _template_connectors(template_id, face) if item["connector_id"] == connector_id),
-        None,
-    )
-
-
-def _world_connector(card: Dict, connector_id: str) -> Optional[Dict]:
-    connector = _connector(card["template_id"], connector_id, card.get("face", "front"))
-    if not connector:
-        return None
-    result = dict(connector)
-    result["polygon"] = [_apply_matrix(card["matrix"], point) for point in connector["polygon"]]
-    result["dot_positions"] = [_apply_matrix(card["matrix"], point) for point in connector["dot_positions"]]
-    return result
+    return tuple(connectors)
 
 
 def _point_distance(first: Point, second: Point) -> float:
@@ -204,6 +264,8 @@ def _point_distance(first: Point, second: Point) -> float:
 
 
 def _matching_matrices(source_polygon: Sequence[Point], target_polygon: Sequence[Point]) -> List[Matrix]:
+    """Every rotation that maps ``source_polygon`` onto ``target_polygon``."""
+
     if len(source_polygon) != len(target_polygon) or len(source_polygon) < 2:
         return []
     source = list(source_polygon)
@@ -230,43 +292,138 @@ def _matching_matrices(source_polygon: Sequence[Point], target_polygon: Sequence
             permutation[0][0] - cosine * source[0][0] + sine * source[0][1],
             permutation[0][1] - sine * source[0][0] - cosine * source[0][1],
         )
-        if all(_point_distance(_apply_matrix(matrix, source[index]), permutation[index]) <= POINT_EPSILON for index in range(len(source))):
+        if all(
+            _point_distance(_apply_matrix(matrix, source[index]), permutation[index]) <= POINT_EPSILON
+            for index in range(len(source))
+        ):
             key = tuple(_round_number(value) for value in matrix)
             results[key] = matrix
     return [results[key] for key in sorted(results)]
 
 
+# ------------------------------------------------------------- board index
+
+
+def _build_index(placed_cards: Sequence[Dict]) -> Dict:
+    items: List[Dict] = []
+    by_id: Dict[str, Dict] = {}
+    for card in placed_cards:
+        matrix = tuple(card["matrix"])
+        face = card.get("face", "front")
+        polygon = _card_polygon(matrix)
+        covered = card.get("covered_connectors", {})
+        connectors = []
+        for connector in _template_connectors(card["template_id"], face):
+            world_polygon = [_apply_matrix(matrix, point) for point in connector["polygon"]]
+            connectors.append(
+                {
+                    "connector_id": connector["connector_id"],
+                    "slot": connector["slot"],
+                    "shape_id": connector["shape_id"],
+                    "dots": connector["dots"],
+                    "polygon": world_polygon,
+                    "bbox": _bbox(world_polygon),
+                    "area": _polygon_area(world_polygon),
+                    "dot_positions": [_apply_matrix(matrix, point) for point in connector["dot_positions"]],
+                    "covered": connector["connector_id"] in covered,
+                    "covered_by": covered.get(connector["connector_id"]),
+                }
+            )
+        item = {
+            "id": card["card_id"],
+            "card": card,
+            "matrix": matrix,
+            "poly": polygon,
+            "bbox": _bbox(polygon),
+            "conns": connectors,
+        }
+        items.append(item)
+        by_id[card["card_id"]] = item
+    return {"items": items, "by_id": by_id}
+
+
+# The index is derived data and must never live inside the game state, because
+# app.py saves the state with a plain json.dump.  Entries keep a reference to
+# the placed-card list so its id cannot be reused while the entry is cached.
+_INDEX_CACHE: "OrderedDict[int, Tuple[List[Dict], int, int, Dict]]" = OrderedDict()
+_INDEX_CACHE_LIMIT = 64
+
+
+def _board_index(state: Dict) -> Dict:
+    placed = state.get("placed_cards", [])
+    revision = int(state.get("board_revision", 0))
+    key = id(placed)
+    entry = _INDEX_CACHE.get(key)
+    if entry is not None and entry[0] is placed and entry[1] == revision and entry[2] == len(placed):
+        _INDEX_CACHE.move_to_end(key)
+        return entry[3]
+    index = _build_index(placed)
+    _INDEX_CACHE[key] = (placed, revision, len(placed), index)
+    _INDEX_CACHE.move_to_end(key)
+    while len(_INDEX_CACHE) > _INDEX_CACHE_LIMIT:
+        _INDEX_CACHE.popitem(last=False)
+    return index
+
+
+def _ancestor_ids(index: Dict, target_item: Dict, target_connector_id: str) -> set:
+    """Cards underneath the target whose body a new card may overlap.
+
+    When the covered shape is the one the target card itself used to attach,
+    the new card necessarily lies over the target's parents as well.
+    """
+
+    allowed = set()
+    card = target_item["card"]
+    if target_connector_id == card.get("source_connector_id"):
+        ancestor_id = card.get("parent_card_id")
+        while ancestor_id and ancestor_id not in allowed:
+            allowed.add(ancestor_id)
+            ancestor = index["by_id"].get(ancestor_id)
+            ancestor_id = ancestor["card"].get("parent_card_id") if ancestor else None
+    return allowed
+
+
+def _placement_is_valid(
+    index: Dict,
+    matrix: Sequence[float],
+    target_item: Dict,
+    target_conn: Dict,
+    allowed_ancestors: set,
+) -> bool:
+    candidate = _card_polygon(matrix)
+    if any(abs(coordinate) > WORLD_LIMIT for point in candidate for coordinate in point):
+        return False
+    candidate_box = _bbox(candidate)
+    full_area = CARD_WIDTH * CARD_HEIGHT
+    target_found = False
+    for item in index["items"]:
+        if not _bbox_overlap(candidate_box, item["bbox"]):
+            continue
+        overlap = _intersection_area(candidate, item["poly"])
+        if item["id"] == target_item["id"]:
+            target_found = True
+            # The printed shape must be covered completely, and a card may
+            # never lie completely on top of another card.
+            if overlap < target_conn["area"] - AREA_EPSILON or overlap >= full_area - AREA_EPSILON:
+                return False
+        elif overlap > AREA_EPSILON and item["id"] not in allowed_ancestors:
+            return False
+        if overlap <= AREA_EPSILON:
+            continue
+        for connector in item["conns"]:
+            if connector["covered"]:
+                continue
+            if item["id"] == target_item["id"] and connector["connector_id"] == target_conn["connector_id"]:
+                continue
+            if _bbox_overlap(candidate_box, connector["bbox"]) and (
+                _intersection_area(candidate, connector["polygon"]) > AREA_EPSILON
+            ):
+                return False
+    return target_found
+
+
 def _placed_lookup(state: Dict) -> Dict[str, Dict]:
     return {card["card_id"]: card for card in state.get("placed_cards", [])}
-
-
-def _placement_is_valid(state: Dict, matrix: Matrix, target_card_id: str, target_connector: Dict) -> bool:
-    candidate_polygon = _card_polygon(matrix)
-    if any(abs(coordinate) > WORLD_LIMIT for point in candidate_polygon for coordinate in point):
-        return False
-    connector_area = _polygon_area(target_connector["polygon"])
-    target_found = False
-    allowed_ancestors = set()
-    lookup = _placed_lookup(state)
-    target_card = lookup.get(target_card_id)
-    if target_card and target_connector.get("connector_id") == target_card.get("source_connector_id"):
-        ancestor_id = target_card.get("parent_card_id")
-        while ancestor_id and ancestor_id not in allowed_ancestors:
-            allowed_ancestors.add(ancestor_id)
-            ancestor = lookup.get(ancestor_id)
-            ancestor_id = ancestor.get("parent_card_id") if ancestor else None
-    for placed in state.get("placed_cards", []):
-        overlap = _intersection_area(candidate_polygon, _card_polygon(placed["matrix"]))
-        if placed["card_id"] == target_card_id:
-            target_found = True
-            # The printed connector must be completely covered.  Rectangular
-            # cards also overlap in the blank area around that connector; a
-            # complete card-on-card overlap is never a legal placement.
-            if overlap < connector_area - AREA_EPSILON or overlap >= CARD_WIDTH * CARD_HEIGHT - AREA_EPSILON:
-                return False
-        elif overlap > AREA_EPSILON and placed["card_id"] not in allowed_ancestors:
-            return False
-    return target_found
 
 
 def _outer_cards(state: Dict, player_id: str) -> List[Tuple[str, Dict]]:
@@ -277,16 +434,6 @@ def _outer_cards(state: Dict, player_id: str) -> List[Tuple[str, Dict]]:
     if len(deck) > 1:
         cards.append(("bottom", deck[-1]))
     return cards
-
-
-def _exposed_targets(state: Dict) -> Iterable[Tuple[Dict, Dict]]:
-    for card in state.get("placed_cards", []):
-        covered = card.get("covered_connectors", {})
-        for connector in _template_connectors(card["template_id"], card.get("face", "front")):
-            if connector["connector_id"] not in covered:
-                world = _world_connector(card, connector["connector_id"])
-                if world:
-                    yield card, world
 
 
 def _candidate_key(candidate: Dict) -> Tuple:
@@ -300,24 +447,57 @@ def _candidate_key(candidate: Dict) -> Tuple:
     )
 
 
+# Enumeration results are cached too: bot_move, apply_action and the public
+# view all ask for the same list within one turn.  Entries keep a reference to
+# the state so its id cannot be reused while the entry is cached.
+_ENUM_CACHE: "OrderedDict[Tuple, Tuple[Dict, List[Dict]]]" = OrderedDict()
+_ENUM_CACHE_LIMIT = 32
+
+
 def enumerate_legal_placements(state: Dict, player_id: str) -> List[Dict]:
+    """All legal connected placements for ``player_id`` on the current board."""
+
     if state.get("phase") != "playing" or state.get("current_turn") != player_id:
         return []
+    outer = _outer_cards(state, player_id)
+    cache_key = (
+        id(state),
+        int(state.get("board_revision", 0)),
+        player_id,
+        tuple(card["card_id"] for _, card in outer),
+    )
+    cached = _ENUM_CACHE.get(cache_key)
+    if cached is not None and cached[0] is state:
+        _ENUM_CACHE.move_to_end(cache_key)
+        return [dict(candidate) for candidate in cached[1]]
+    index = _board_index(state)
+    by_shape: Dict[str, List[Tuple[Dict, Dict]]] = {}
+    for item in index["items"]:
+        for connector in item["conns"]:
+            if not connector["covered"]:
+                by_shape.setdefault(connector["shape_id"], []).append((item, connector))
     candidates: List[Dict] = []
     seen = set()
-    target_items = list(_exposed_targets(state))
-    for deck_end, card in _outer_cards(state, player_id):
+    for deck_end, card in outer:
         for face in FACES:
             for source in _template_connectors(card["template_id"], face):
-                for target_card, target in target_items:
-                    if source["shape_id"] != target["shape_id"]:
-                        continue
+                for item, target in by_shape.get(source["shape_id"], []):
                     matrices = _matching_matrices(source["polygon"], target["polygon"])
+                    if not matrices:
+                        continue
+                    allowed = _ancestor_ids(index, item, target["connector_id"])
                     for symmetry_index, matrix in enumerate(matrices):
-                        if not _placement_is_valid(state, matrix, target_card["card_id"], target):
+                        if not _placement_is_valid(index, matrix, item, target, allowed):
                             continue
                         matrix_key = tuple(_round_number(value) for value in matrix)
-                        unique = (card["card_id"], face, source["connector_id"], target_card["card_id"], target["connector_id"], matrix_key)
+                        unique = (
+                            card["card_id"],
+                            face,
+                            source["connector_id"],
+                            item["id"],
+                            target["connector_id"],
+                            matrix_key,
+                        )
                         if unique in seen:
                             continue
                         seen.add(unique)
@@ -327,20 +507,28 @@ def enumerate_legal_placements(state: Dict, player_id: str) -> List[Dict]:
                                 "deck_end": deck_end,
                                 "card_id": card["card_id"],
                                 "template_id": card["template_id"],
-                                "owner_color": card["owner_color"],
+                                "owner_color": card.get("owner_color"),
                                 "face": face,
                                 "source_connector_id": source["connector_id"],
-                                "target_card_id": target_card["card_id"],
+                                "source_slot": source["slot"],
+                                "source_dots": int(source["dots"]),
+                                "target_card_id": item["id"],
                                 "target_connector_id": target["connector_id"],
+                                "target_slot": target["slot"],
+                                "target_owner_color": item["card"].get("owner_color"),
                                 "symmetry_index": symmetry_index,
                                 "matrix": _matrix_list(matrix),
                                 "covered_dots": int(target["dots"]),
                             }
                         )
     candidates.sort(key=_candidate_key)
-    for index, candidate in enumerate(candidates):
-        candidate["candidate_id"] = f"p{index}"
-    return candidates
+    for index_number, candidate in enumerate(candidates):
+        candidate["candidate_id"] = f"p{index_number}"
+    _ENUM_CACHE[cache_key] = (state, candidates)
+    _ENUM_CACHE.move_to_end(cache_key)
+    while len(_ENUM_CACHE) > _ENUM_CACHE_LIMIT:
+        _ENUM_CACHE.popitem(last=False)
+    return [dict(candidate) for candidate in candidates]
 
 
 def _board_bounds(state: Dict) -> Tuple[float, float, float, float]:
@@ -356,8 +544,10 @@ def _board_bounds(state: Dict) -> Tuple[float, float, float, float]:
 
 
 def isolated_slots(state: Dict) -> List[Dict]:
+    """Upright spots around the board that touch no other card."""
+
     minimum_x, minimum_y, maximum_x, maximum_y = _board_bounds(state)
-    gap = 55.0
+    gap = ISOLATED_GAP
     positions = [
         (minimum_x, minimum_y - CARD_HEIGHT - gap),
         (maximum_x - CARD_WIDTH, minimum_y - CARD_HEIGHT - gap),
@@ -378,23 +568,106 @@ def isolated_slots(state: Dict) -> List[Dict]:
     ]
 
 
-def calculate_scores(state: Dict) -> Dict[str, int]:
-    score_by_color = {color: 0 for color in COLORS}
-    for card in state.get("placed_cards", []):
-        owner_color = card.get("owner_color")
-        if owner_color not in score_by_color or card.get("template_id") == "start":
+# ----------------------------------------------------------------- scoring
+
+
+def _dot_is_covered(point: Point, later_items: Sequence[Dict]) -> bool:
+    for item in later_items:
+        box = item["bbox"]
+        if point[0] < box[0] or point[0] > box[2] or point[1] < box[1] or point[1] > box[3]:
             continue
-        covered = card.get("covered_connectors", {})
-        for connector in _template_connectors(card["template_id"], card.get("face", "front")):
-            if connector["connector_id"] not in covered:
-                score_by_color[owner_color] += int(connector["dots"])
+        if _point_in_convex_polygon(point, item["poly"]):
+            return True
+    return False
+
+
+def _dot_visibility(index: Dict) -> Dict[str, Dict]:
+    """Per placed card: how many of its printed dots are still visible."""
+
+    cached = index.get("visibility")
+    if cached is not None:
+        return cached
+    items = index["items"]
+    visibility: Dict[str, Dict] = {}
+    for position, item in enumerate(items):
+        later = items[position + 1:]
+        connectors = []
+        visible_total = 0
+        total = 0
+        for connector in item["conns"]:
+            visible = sum(1 for point in connector["dot_positions"] if not _dot_is_covered(point, later))
+            total += connector["dots"]
+            visible_total += visible
+            connectors.append(
+                {
+                    "connector_id": connector["connector_id"],
+                    "slot": connector["slot"],
+                    "shape_id": connector["shape_id"],
+                    "dots": connector["dots"],
+                    "visible": visible,
+                    "covered_by": connector["covered_by"],
+                }
+            )
+        visibility[item["id"]] = {"visible": visible_total, "total": total, "connectors": connectors}
+    index["visibility"] = visibility
+    return visibility
+
+
+def _score_by_color(state: Dict) -> Dict[str, int]:
+    index = _board_index(state)
+    visibility = _dot_visibility(index)
+    by_color = {color: 0 for color in COLORS}
+    for item in index["items"]:
+        card = item["card"]
+        color = card.get("owner_color")
+        if card["template_id"] == "start" or color not in by_color:
+            continue
+        by_color[color] += visibility[item["id"]]["visible"]
+    return by_color
+
+
+def calculate_scores(state: Dict) -> Dict[str, int]:
+    """Visible dots per player (dots printed in the player's own colour)."""
+
+    by_color = _score_by_color(state)
     return {
-        player_id: score_by_color.get(player.get("color"), 0)
+        player_id: by_color.get(player.get("color"), 0)
         for player_id, player in state.get("players", {}).items()
     }
 
 
-def _seeded_rng(state_or_seed, suffix: str) -> random.Random:
+def _round_card_report(state: Dict) -> Dict[str, List[Dict]]:
+    """Per player, the cards they own with visible/hidden dot counts."""
+
+    index = _board_index(state)
+    visibility = _dot_visibility(index)
+    color_to_player = {pdata["color"]: player_id for player_id, pdata in state.get("players", {}).items()}
+    report: Dict[str, List[Dict]] = {player_id: [] for player_id in state.get("turn_order", [])}
+    for item in index["items"]:
+        card = item["card"]
+        player_id = color_to_player.get(card.get("owner_color"))
+        if card["template_id"] == "start" or player_id is None:
+            continue
+        template = TEMPLATES[card["template_id"]]
+        info = visibility[item["id"]]
+        report[player_id].append(
+            {
+                "card_id": card["card_id"],
+                "template_id": card["template_id"],
+                "suit": template["suit"],
+                "value": int(template["value"]),
+                "visible": info["visible"],
+                "total": info["total"],
+                "connectors": info["connectors"],
+            }
+        )
+    return report
+
+
+# ------------------------------------------------------------ round set-up
+
+
+def _seeded_rng(state_or_seed: Any, suffix: str) -> random.Random:
     seed = state_or_seed.get("seed") if isinstance(state_or_seed, dict) else state_or_seed
     return random.Random(f"tacta:{seed}:{suffix}")
 
@@ -413,6 +686,8 @@ def _build_deck(owner_color: str, controller_id: str, suits: Sequence[str], roun
 
 
 def _choose_start_player(state: Dict) -> Optional[str]:
+    """Lowest value on either outer card starts; ties use the combined value."""
+
     choices = []
     for player_id in state.get("turn_order", []):
         outer = _outer_cards(state, player_id)
@@ -453,14 +728,15 @@ def _round_suits(state: Dict) -> List[str]:
 
 def _start_round(state: Dict) -> None:
     suits = _round_suits(state)
+    round_index = int(state["round_index"])
     for player_id in state.get("turn_order", []):
         color = state["players"][player_id]["color"]
-        deck = _build_deck(color, player_id, suits, int(state["round_index"]))
-        _seeded_rng(state, f"deck:{state['round_index']}:{player_id}").shuffle(deck)
+        deck = _build_deck(color, player_id, suits, round_index)
+        _seeded_rng(state, f"deck:{round_index}:{player_id}").shuffle(deck)
         state["players"][player_id]["deck"] = deck
         state["players"][player_id]["pass_suit"] = None
-    state["placed_cards"] = [_start_card(int(state["round_index"]))]
-    state["board_revision"] = 0
+    state["placed_cards"] = [_start_card(round_index)]
+    state["board_revision"] = int(state.get("board_revision", 0)) + 1
     state["live_scores"] = {player_id: 0 for player_id in state.get("turn_order", [])}
     state["next_ready"] = []
     state["last_round_summary"] = None
@@ -490,45 +766,85 @@ def _finalize_sabotage_setup(state: Dict) -> None:
     state["phase"] = "playing"
 
 
-def _finish_game(state: Dict) -> None:
+def _player_names(state: Dict) -> Dict[str, str]:
+    return {
+        player_id: state.get("player_meta", {}).get(player_id, {}).get("name", player_id)
+        for player_id in state.get("turn_order", [])
+    }
+
+
+def _enter_final_review(state: Dict) -> None:
     scores = state.get("cumulative_scores", {})
+    names = _player_names(state)
     maximum = max(scores.values(), default=0)
     winners = [player_id for player_id in state.get("turn_order", []) if scores.get(player_id, 0) == maximum]
-    state["phase"] = "game_over"
-    state["current_turn"] = None
-    state["winner"] = winners
-    state["game_over"] = True
-    state["final_results"] = sorted(
-        [
+    cards_by_round = [entry.get("cards", {}) for entry in state.get("round_scores", [])]
+    standings = []
+    for player_id in state.get("turn_order", []):
+        cards: List[Dict] = []
+        for round_number, round_cards in enumerate(cards_by_round, start=1):
+            for card in round_cards.get(player_id, []):
+                cards.append(dict(card, round=round_number))
+        standings.append(
             {
                 "player_id": player_id,
-                "score": int(scores.get(player_id, 0)),
+                "name": names.get(player_id, player_id),
                 "color": state["players"][player_id]["color"],
+                "symbol": state["players"][player_id]["symbol"],
+                "score": int(scores.get(player_id, 0)),
+                "round_scores": [
+                    int(entry["scores"].get(player_id, 0)) for entry in state.get("round_scores", [])
+                ],
+                "cards": cards,
             }
-            for player_id in state.get("turn_order", [])
-        ],
-        key=lambda item: (-item["score"], state["player_meta"].get(item["player_id"], {}).get("seat", 0)),
+        )
+    standings.sort(
+        key=lambda item: (
+            -item["score"],
+            state.get("player_meta", {}).get(item["player_id"], {}).get("seat", 0),
+        )
     )
+    for rank, item in enumerate(standings, start=1):
+        item["rank"] = rank
+    state["phase"] = "final_review"
+    state["current_turn"] = None
+    state["end_ready"] = []
+    state["winner"] = winners
+    state["final_results"] = {
+        "rounds": [
+            {
+                "round": entry["round"],
+                "suit": entry.get("suit"),
+                "scores": dict(entry["scores"]),
+            }
+            for entry in state.get("round_scores", [])
+        ],
+        "standings": standings,
+        "winner": list(winners),
+    }
 
 
 def _finish_round(state: Dict) -> None:
     scores = calculate_scores(state)
     state["live_scores"] = scores
-    state["round_scores"].append(dict(scores))
     for player_id, score in scores.items():
         state["cumulative_scores"][player_id] = int(state["cumulative_scores"].get(player_id, 0)) + int(score)
-    state["last_round_summary"] = {
+    suits = _round_suits(state)
+    summary = {
         "round": int(state["round_index"]) + 1,
-        "suit": _round_suits(state)[0] if state["mode"] == "limited_space" else None,
+        "suit": suits[0] if state["mode"] == "limited_space" else None,
         "scores": dict(scores),
         "cumulative_scores": dict(state["cumulative_scores"]),
+        "cards": _round_card_report(state),
     }
+    state["round_scores"].append(summary)
+    state["last_round_summary"] = summary
     if state["mode"] == "limited_space" and int(state["round_index"]) + 1 < len(state["suit_schedule"]):
         state["phase"] = "round_summary"
         state["current_turn"] = None
         state["next_ready"] = []
     else:
-        _finish_game(state)
+        _enter_final_review(state)
 
 
 def _next_player_with_cards(state: Dict, player_id: str) -> Optional[str]:
@@ -541,6 +857,9 @@ def _next_player_with_cards(state: Dict, player_id: str) -> Optional[str]:
         if state["players"][candidate].get("deck"):
             return candidate
     return None
+
+
+# ------------------------------------------------------------ public views
 
 
 def _public_template(template: Dict) -> Dict:
@@ -572,6 +891,23 @@ def _public_card(card: Dict) -> Dict:
     }
 
 
+def _public_placed_cards(state: Dict) -> List[Dict]:
+    index = _board_index(state)
+    visibility = _dot_visibility(index)
+    cards = []
+    for card in state.get("placed_cards", []):
+        entry = copy.deepcopy(card)
+        template = TEMPLATES.get(card["template_id"], {})
+        entry["suit"] = template.get("suit")
+        entry["value"] = int(template.get("value", 0))
+        info = visibility.get(card["card_id"], {"visible": 0, "total": 0, "connectors": []})
+        entry["visible_dots"] = info["visible"]
+        entry["total_dots"] = info["total"]
+        entry["connector_visibility"] = {item["connector_id"]: item["visible"] for item in info["connectors"]}
+        cards.append(entry)
+    return cards
+
+
 def _action_from_candidate(candidate: Dict, board_revision: int) -> Dict:
     return {
         "type": "place_card",
@@ -585,10 +921,24 @@ def _action_from_candidate(candidate: Dict, board_revision: int) -> Dict:
     }
 
 
+def _prepare_reopen_config(config: Dict) -> Dict:
+    # Play Again must deal fresh decks instead of replaying the previous seed.
+    prepared = dict(config or {})
+    prepared.pop("seed", None)
+    return prepared
+
+
 class TactaGame:
     game_id = "tacta"
     min_players = 2
     max_players = 6
+    SERVER_HOOKS = GameServerHooks(
+        hide_config_seed=True,
+        bot_action_visibility="type",
+        requires_confirmed_end_to_reopen=True,
+        notify_confirmed_end=True,
+        prepare_reopen_config=_prepare_reopen_config,
+    )
 
     @staticmethod
     def init_game(config: Optional[Dict], players: List[Dict]) -> Dict:
@@ -596,25 +946,30 @@ class TactaGame:
             raise ValueError("TACTA requires 2-6 players")
         config = dict(config or {})
         mode = config.get("mode", "standard")
-        if mode not in ("standard", "quick", "limited_space", "sabotage"):
+        if mode not in MODES:
             raise ValueError("invalid TACTA mode")
         requested_suits = config.get("active_suits")
-        active_suits = list(dict.fromkeys(requested_suits or SUITS))
+        if mode == "standard" or mode == "limited_space":
+            active_suits = list(SUITS)
+        elif requested_suits:
+            active_suits = list(dict.fromkeys(requested_suits))
+        else:
+            active_suits = list(SUITS[:2])
         if any(suit not in SUITS for suit in active_suits):
             raise ValueError("invalid TACTA suit")
         if mode == "quick" and len(active_suits) not in (1, 2):
             raise ValueError("Quick Round requires one or two suits")
         if mode == "sabotage" and len(active_suits) != 2:
             raise ValueError("Sabotage requires exactly two suits")
-        if mode in ("standard", "limited_space"):
-            active_suits = list(SUITS)
         ordered_players = sorted(players, key=lambda item: item.get("seat", 0))
         player_ids = [item["player_id"] for item in ordered_players]
         seed = config.get("seed", random.SystemRandom().randrange(1, 2**63))
         schedule = list(SUITS)
         _seeded_rng(seed, "limited_schedule").shuffle(schedule)
-        state = {
+        state: Dict[str, Any] = {
+            "catalog_version": CATALOG_VERSION,
             "seed": seed,
+            "config": {"mode": mode, "active_suits": list(active_suits)},
             "mode": mode,
             "active_suits": active_suits,
             "suit_schedule": schedule if mode == "limited_space" else [],
@@ -633,13 +988,15 @@ class TactaGame:
             "start_player": None,
             "current_turn": None,
             "phase": "setup",
-            "placed_cards": [_start_card(0)],
-            "board_revision": 0,
+            "placed_cards": [],
+            "board_revision": -1,
             "live_scores": {player_id: 0 for player_id in player_ids},
             "round_scores": [],
             "cumulative_scores": {player_id: 0 for player_id in player_ids},
             "next_ready": [],
+            "end_ready": [],
             "last_round_summary": None,
+            "log": [],
             "winner": [],
             "final_results": None,
             "game_over": False,
@@ -647,7 +1004,11 @@ class TactaGame:
         if mode == "sabotage":
             for player_id in player_ids:
                 color = state["players"][player_id]["color"]
-                state["players"][player_id]["deck"] = _build_deck(color, player_id, active_suits, 0)
+                deck = _build_deck(color, player_id, active_suits, 0)
+                _seeded_rng(state, f"sabotage_deal:{player_id}").shuffle(deck)
+                state["players"][player_id]["deck"] = deck
+            state["placed_cards"] = [_start_card(0)]
+            state["board_revision"] = 0
             state["phase"] = "sabotage_choose"
         else:
             _start_round(state)
@@ -662,6 +1023,8 @@ class TactaGame:
             return ["choose_pass_suit"]
         if phase == "round_summary" and player_id not in state.get("next_ready", []):
             return ["next_round"]
+        if phase == "final_review" and player_id not in state.get("end_ready", []):
+            return ["confirm_end"]
         if phase == "playing" and player_id == state.get("current_turn"):
             return ["place_card"] if enumerate_legal_placements(state, player_id) else ["place_isolated"]
         return []
@@ -703,6 +1066,18 @@ class TactaGame:
                 events.append({"type": "tacta:round_started", "payload": {"round": int(state["round_index"]) + 1}})
             return events, None
 
+        if phase == "final_review":
+            if action_type != "confirm_end":
+                return [], "invalid action"
+            if player_id not in state["end_ready"]:
+                state["end_ready"].append(player_id)
+            events.append({"type": "tacta:final_ready", "payload": {"player_id": player_id}})
+            if set(state["end_ready"]) >= set(state.get("turn_order", [])):
+                state["phase"] = "game_over"
+                state["game_over"] = True
+                events.append({"type": "tacta:game_over", "payload": {"winner": list(state.get("winner", []))}})
+            return events, None
+
         if phase != "playing":
             return [], "invalid phase"
         if player_id != state.get("current_turn"):
@@ -711,7 +1086,7 @@ class TactaGame:
             return [], "board changed; choose a placement again"
 
         candidates = enumerate_legal_placements(state, player_id)
-        placement = None
+        placement: Optional[Dict] = None
         deck_end = action.get("deck_end")
         face = action.get("face")
         if action_type == "place_card":
@@ -746,11 +1121,16 @@ class TactaGame:
                 return [], "invalid isolated slot"
             placement = {
                 "deck_end": deck_end,
+                "card_id": _outer_cards(state, player_id)[0][1]["card_id"]
+                if deck_end == "top"
+                else _outer_cards(state, player_id)[-1][1]["card_id"],
                 "face": face,
                 "matrix": slot["matrix"],
                 "target_card_id": None,
                 "target_connector_id": None,
+                "target_owner_color": None,
                 "source_connector_id": None,
+                "source_dots": 0,
                 "covered_dots": 0,
             }
         else:
@@ -758,8 +1138,9 @@ class TactaGame:
 
         deck = state["players"][player_id]["deck"]
         card = deck.pop(0 if deck_end == "top" else -1)
-        if action_type == "place_card" and card["card_id"] != placement["card_id"]:
+        if card["card_id"] != placement["card_id"]:
             return [], "deck changed"
+        template = TEMPLATES[card["template_id"]]
         placed = {
             "card_id": card["card_id"],
             "template_id": card["template_id"],
@@ -780,16 +1161,37 @@ class TactaGame:
         state["placed_cards"].append(placed)
         state["board_revision"] = int(state.get("board_revision", 0)) + 1
         state["live_scores"] = calculate_scores(state)
-        template = TEMPLATES[card["template_id"]]
+        covered_dots = int(placement.get("covered_dots", 0))
+        state["log"].append(
+            {
+                "seq": len(state["log"]) + 1,
+                "round": int(state["round_index"]) + 1,
+                "player_id": player_id,
+                "card_id": card["card_id"],
+                "template_id": card["template_id"],
+                "owner_color": card["owner_color"],
+                "suit": template["suit"],
+                "value": int(template["value"]),
+                "deck_end": deck_end,
+                "face": face,
+                "isolated": placement.get("target_card_id") is None,
+                "target_card_id": placement.get("target_card_id"),
+                "target_connector_id": placement.get("target_connector_id"),
+                "target_owner_color": placement.get("target_owner_color"),
+                "covered_dots": covered_dots,
+            }
+        )
         events.append(
             {
                 "type": "tacta:card_placed",
                 "payload": {
                     "player_id": player_id,
+                    "card_id": card["card_id"],
                     "owner_color": card["owner_color"],
                     "suit": template["suit"],
-                    "value": template["value"],
-                    "covered_dots": placement.get("covered_dots", 0),
+                    "value": int(template["value"]),
+                    "covered_dots": covered_dots,
+                    "isolated": placement.get("target_card_id") is None,
                 },
             }
         )
@@ -810,20 +1212,13 @@ class TactaGame:
             and not legal_placements
         )
         viewer = state.get("players", {}).get(viewer_id)
-        legal_actions: List[str] = []
-        if viewer and not state.get("game_over"):
-            if state.get("phase") == "sabotage_choose" and not viewer.get("pass_suit"):
-                legal_actions = ["choose_pass_suit"]
-            elif state.get("phase") == "round_summary" and viewer_id not in state.get("next_ready", []):
-                legal_actions = ["next_round"]
-            elif state.get("phase") == "playing" and state.get("current_turn") == viewer_id:
-                legal_actions = ["place_card"] if legal_placements else ["place_isolated"]
+        legal_actions = TactaGame.get_legal_actions(state, viewer_id) if viewer else []
         players = []
         sabotage_revealed = state.get("mode") == "sabotage" and state.get("phase") != "sabotage_choose"
         for player_id in state.get("turn_order", []):
             pdata = state["players"][player_id]
             meta = state["player_meta"].get(player_id, {})
-            controlled = {}
+            controlled: Dict[str, int] = {}
             if sabotage_revealed:
                 for card in pdata.get("deck", []):
                     key = f"{card['owner_color']}:{TEMPLATES[card['template_id']]['suit']}"
@@ -854,49 +1249,83 @@ class TactaGame:
             "suit_schedule": list(state.get("suit_schedule", [])),
             "current_suit": _round_suits(state)[0] if state.get("mode") == "limited_space" else None,
             "current_turn": state.get("current_turn"),
+            "turn_order": list(state.get("turn_order", [])),
             "start_player": state.get("start_player"),
             "board_revision": int(state.get("board_revision", 0)),
             "card_size": dict(CATALOG["card_size"]),
             "slots": copy.deepcopy(CATALOG["slots"]),
+            "shapes": copy.deepcopy(CATALOG["shapes"]),
             "templates": [_public_template(item) for item in CATALOG["templates"]] + [_public_template(CATALOG["starting_card"])],
             "players": players,
-            "placed_cards": copy.deepcopy(state.get("placed_cards", [])),
+            "placed_cards": _public_placed_cards(state),
             "outer_cards": outer_cards,
             "legal_actions": legal_actions,
             "legal_placements": legal_placements,
             "isolated_slots": isolated_slots(state) if no_connection else [],
             "your_pass_suit": viewer.get("pass_suit") if viewer else None,
             "next_ready": list(state.get("next_ready", [])),
-            "round_scores": copy.deepcopy(state.get("round_scores", [])),
+            "end_ready": list(state.get("end_ready", [])),
+            "round_scores": [
+                {
+                    "round": entry["round"],
+                    "suit": entry.get("suit"),
+                    "scores": dict(entry["scores"]),
+                    "cumulative_scores": dict(entry.get("cumulative_scores", {})),
+                }
+                for entry in state.get("round_scores", [])
+            ],
             "last_round_summary": copy.deepcopy(state.get("last_round_summary")),
+            "log": copy.deepcopy(state.get("log", [])),
             "winner": list(state.get("winner", [])),
             "final_results": copy.deepcopy(state.get("final_results")),
             "game_over": bool(state.get("game_over")),
             "catalog_status": CATALOG.get("catalog_status"),
+            "catalog_version": CATALOG_VERSION,
         }
 
     @staticmethod
     def bot_move(state: Dict, bot_id: str) -> Optional[Dict]:
         if state.get("game_over") or bot_id not in state.get("players", {}):
             return None
-        if state.get("phase") == "sabotage_choose" and not state["players"][bot_id].get("pass_suit"):
-            return {"type": "choose_pass_suit", "suit": state["active_suits"][0]}
-        if state.get("phase") == "round_summary" and bot_id not in state.get("next_ready", []):
-            return {"type": "next_round"}
-        if state.get("phase") != "playing" or state.get("current_turn") != bot_id:
+        phase = state.get("phase")
+        if phase == "sabotage_choose":
+            if state["players"][bot_id].get("pass_suit"):
+                return None
+            deck = state["players"][bot_id].get("deck", [])
+            totals = {
+                suit: sum(
+                    int(TEMPLATES[card["template_id"]]["value"])
+                    for card in deck
+                    if TEMPLATES[card["template_id"]]["suit"] == suit
+                )
+                for suit in state.get("active_suits", [])
+            }
+            if not totals:
+                return None
+            lowest = min(totals.values())
+            tied = sorted(suit for suit, total in totals.items() if total == lowest)
+            suit = _seeded_rng(state, f"pass:{bot_id}").choice(tied)
+            return {"type": "choose_pass_suit", "suit": suit}
+        if phase == "round_summary":
+            return None if bot_id in state.get("next_ready", []) else {"type": "next_round"}
+        if phase == "final_review":
+            return None if bot_id in state.get("end_ready", []) else {"type": "confirm_end"}
+        if phase != "playing" or state.get("current_turn") != bot_id:
             return None
         candidates = enumerate_legal_placements(state, bot_id)
+        own_color = state["players"][bot_id]["color"]
         if candidates:
-            own_color = state["players"][bot_id]["color"]
-            lookup = _placed_lookup(state)
-            candidates.sort(
-                key=lambda candidate: (
-                    -(candidate["covered_dots"] if lookup[candidate["target_card_id"]].get("owner_color") != own_color else 0),
-                    candidate["covered_dots"] if lookup[candidate["target_card_id"]].get("owner_color") == own_color else 0,
-                    _candidate_key(candidate),
-                )
-            )
-            return _action_from_candidate(candidates[0], int(state["board_revision"]))
+            def utility(candidate: Dict) -> Tuple[float, Tuple]:
+                covered = int(candidate["covered_dots"])
+                attack = covered if candidate.get("target_owner_color") != own_color else 0
+                self_loss = covered if candidate.get("target_owner_color") == own_color else 0
+                value = int(TEMPLATES[candidate["template_id"]]["value"])
+                card_gain = value if candidate.get("owner_color") == own_color else -value
+                score = 4.0 * attack - 4.0 * self_loss + card_gain + 0.1 * int(candidate.get("source_dots", 0))
+                return (-score, _candidate_key(candidate))
+
+            best = min(candidates, key=utility)
+            return _action_from_candidate(best, int(state["board_revision"]))
         outer = _outer_cards(state, bot_id)
         slots = isolated_slots(state)
         if outer and slots:
@@ -915,4 +1344,7 @@ class TactaGame:
 
     @staticmethod
     def deserialize(payload: Dict) -> Dict:
-        return copy.deepcopy(payload)
+        state = copy.deepcopy(payload)
+        if int(state.get("catalog_version", 0)) != CATALOG_VERSION:
+            raise ValueError("saved TACTA game uses an incompatible card catalog")
+        return state

@@ -733,7 +733,10 @@ def _policy_example(rules, trick, state: Dict, actor: str, action: Dict) -> Tupl
     index = len(choices)
     if action["type"] == "play":
         cards = [card for card in hand if card["id"] in action["card_ids"]]
-        key = trick.move_key(cards, rules._evaluate_play_combo(state, cards), level)
+        combo = rules._evaluate_play_combo(state, cards)
+        if not combo:
+            return [], 0
+        key = trick.move_key(cards, combo, level)
         index = next((pos for pos, choice in enumerate(choices) if choice[3] == key), -1)
         if index < 0:
             return [], 0
@@ -749,15 +752,20 @@ def _training_examples(rules, trick, paths: List[Path]) -> Tuple[Dict, Dict]:
         positions = []
         for index, row in enumerate(rows):
             actor = row["actor"]
-            if row["step"] != index or actor != state["current_turn"] or state["phase"] != "playing":
+            if (row["step"] != index or actor != state["current_turn"] or state["phase"] != "playing"
+                    or row["level"] != state["level_rank"]):
                 raise ValueError(f"invalid trajectory: {seed}/{index}")
+            action = row.get("action")
+            if (not isinstance(action, dict) or action.get("type") not in ("play", "pass")
+                    or (action["type"] == "play" and not isinstance(action.get("card_ids"), list))):
+                raise ValueError(f"invalid action: {seed}/{index}")
             if not state["current_trick"]:
                 positions.append((trick.race_choices(state, cache), tuple(state["finish_order"])))
-            options, selected = _policy_example(rules, trick, state, actor, row["action"])
+            options, selected = _policy_example(rules, trick, state, actor, action)
             if options:
                 name = "reply" if state["current_trick"] else "lead"
                 samples[name][seed].append((options, selected))
-            _, error = rules.GuandanGame.apply_action(state, actor, row["action"])
+            _, error = rules.GuandanGame.apply_action(state, actor, action)
             if error:
                 raise ValueError(f"invalid action: {seed}/{index}: {error}")
         if state["phase"] not in ("round_end", "game_over"):
@@ -820,6 +828,8 @@ def _fit_logits(np, examples_by_deal: Dict, ridge: float = 2.0) -> Tuple[float, 
 
 
 def _logit_metrics(np, samples: Dict, coefficients: Tuple) -> Dict:
+    if not samples:
+        raise ValueError("no validation choices")
     deals = []
     for positions in samples.values():
         results = []
@@ -847,16 +857,16 @@ def _team_rmse(trick, deals: Dict, coefficients: Tuple) -> float:
 
 def _fit_trick_model(rules, args) -> None:
     """Calibrate simulation policies and the finish-order model, never the root heuristic."""
-    try:
-        import numpy as np
-    except ImportError as exc:
-        raise RuntimeError("Only the offline fit subcommand requires NumPy") from exc
     from game import guandan_trick as trick
 
     training, train_deals = _training_examples(rules, trick, args.train)
     validation, validation_deals = _training_examples(rules, trick, args.validate)
     if train_deals.keys() & validation_deals.keys():
         raise ValueError("training and validation share a deal")
+    try:
+        import numpy as np
+    except ImportError as exc:
+        raise RuntimeError("Only the offline fit subcommand requires NumPy") from exc
     print(f"training deals: {len(train_deals)}, validation deals: {len(validation_deals)}")
     for name, samples in training.items():
         coefficients = _fit_logits(np, samples)

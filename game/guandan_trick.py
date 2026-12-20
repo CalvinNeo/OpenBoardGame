@@ -48,7 +48,7 @@ RACE_FEATURES = HAND_FEATURES + ("leading", "lead_urgency", "seat_delay")
 MOVE_FEATURES = (
     "single", "pair", "three", "full_house", "straight", "three_pairs", "steel_plate",
     "bomb", "bomb_tier", "strength", "level", "wilds", "jokers", "split_rank",
-    "split_bomb", "split_flush", "one_play_left", "partner_size", "enemy_size",
+    "split_bomb", "split_flush", "one_play_left", "matches_partner_size", "matches_enemy_size",
 )
 REPLY_FEATURES = MOVE_FEATURES + (
     "partner_top", "partner_finished", "top_urgency", "last_reply", "bomb_top",
@@ -59,15 +59,15 @@ RACE = (
     0.104175, 0.178751, 0.437386, 0.654961, -0.628917, -0.318802, 3.965355, -0.013693,
 )
 LEAD = (
-    0.462218, 0.262121, -1.223321, -0.891233, 3.389770, 0.458788, 0.140822,
-    -2.599165, 0.199728, -2.421620, -0.586554, -2.860554, -1.519607, -3.670351,
-    -1.030047, -0.710552, 4.062473, 0.592045, -0.923828,
+    0.467240, 0.268950, -1.216027, -0.883917, 3.389133, 0.466622, 0.149328,
+    -2.641330, 0.247529, -2.411816, -0.587144, -2.855807, -1.525510, -3.668558,
+    -1.028672, -0.716174, 4.067230, 0.587273, -0.923084,
 )
 REPLY = (
-    4.665454, 4.250024, 4.305247, 4.346522, 5.695588, 4.550263, 3.396019,
-    -0.833877, -0.456470, -2.895575, -0.546856, -3.915337, -2.283410, -3.395819,
-    -2.018757, -0.468091, 1.776740, 0.744020, 0.758170, -6.320700, 1.470778,
-    3.309748, -0.257955, 0.776274, 5.362658, 2.870615, -0.562445, 2.356128,
+    4.567966, 4.163926, 4.215666, 4.260377, 5.655389, 4.491738, 3.349357,
+    -0.906352, -0.411716, -2.804890, -0.561196, -3.909726, -2.299157, -3.380847,
+    -2.019745, -0.464761, 1.770352, 0.705983, 0.698520, -6.345528, 1.411628,
+    3.236507, -0.260545, 0.751147, 5.229378, 2.900083, -0.835548, 2.903992,
 )
 
 
@@ -124,12 +124,17 @@ def expected_payoff(rows: Dict[str, Tuple], prefix: Tuple, payoffs: Dict[Tuple, 
                     coefficients: Tuple = RACE) -> float:
     """Integrate the finish-order distribution, conditional on already awarded places."""
     rates = {pid: math.exp(_logit(features, coefficients)) for pid, features in rows.items()}
+    return _finish_expectation(rates, prefix, payoffs)
+
+
+def _finish_expectation(rates: Dict[str, float], prefix: Tuple, payoffs: Dict[Tuple, float]) -> float:
     expected = 0.0
+    total = sum(rates.values())
     for order, payoff in payoffs.items():
         if order[:len(prefix)] != prefix:
             continue
         probability = 1.0
-        remaining = sum(rates.values())
+        remaining = total
         for player in order[len(prefix):-1]:
             probability *= rates[player] / remaining
             remaining -= rates[player]
@@ -177,8 +182,10 @@ def move_features(hand: List[Dict], level: int, choices: List[Tuple], partner_si
     for ids, cards, combo, _key in choices:
         kind = combo["type"]
         bomb = int(kind in rules.BOMB_TYPES)
-        power = rules._combo_value(combo)
-        strength = (power - 5) / 9 if "high_value" in combo else (max(49, min(power, 60)) - 49) / 11
+        if "high_value" in combo:
+            strength = (combo["high_value"] - 5) / 9
+        else:
+            strength = (max(49, min(combo["rank_value"], 60)) - 49) / 11
         counts = {}
         wilds = jokers = 0
         for card in cards:
@@ -226,7 +233,7 @@ def public_context(state: Dict, actor: str) -> Tuple:
 
 
 def _policy_action(hand: List[Dict], level: int, context: Tuple, hard_bombs: bool,
-                 rng: Optional[random.Random], cache: Dict) -> Dict:
+                   rng: Optional[random.Random], cache: Dict) -> Dict:
     """Sample or take the mode of a policy conditioned only on the actor's view."""
     target = context[2]
     if len(hand) <= 10 and rules._can_play_all(hand, level, {"hard_bomb_beats_soft": hard_bombs}, target):
@@ -494,14 +501,7 @@ def team_value(state: Dict, observer: str, budget: TrickBudget, plans: Dict) -> 
         # finish event the top play is still contestable; invent no winner.
         delay = rotated.index(pid) / len(active) if leader in active else 0.0
         weights[pid] = math.exp(-(plans[key]["pace"] + delay) / 2.0)
-    total = 0.0
-    projected = dict(state)
-    for tail in itertools.permutations(active):
-        probability = 1.0
-        for index, pid in enumerate(tail[:-1]):
-            probability *= weights[pid] / sum(weights[other] for other in tail[index:])
-        projected["finish_order"] = prefix + list(tail)
-        total += probability * _call("_settled_round_value", projected, observer)
+    total = _finish_expectation(weights, tuple(prefix), finish_payoffs(state, observer))
     budget.check()
     return total
 
@@ -843,7 +843,7 @@ def _panel_candidates(state: Dict, observer: str, scored: List[Tuple], width: in
                                 key=lambda row: (-row[1], tuple(sorted(row[0] or []))))
 
 
-def compare_leads(state: Dict, observer: str, scored: List[Tuple], deadline: Optional[float] = None,
+def compare_leads(state: Dict, observer: str, scored: Optional[List[Tuple]] = None, deadline: Optional[float] = None,
                   *, horizon: Optional[int] = None, reference_action: Optional[Dict] = None) -> Dict:
     """Publish only complete paired panels; shadow mode never changes selection."""
     config = state.get("config", {})
@@ -852,30 +852,33 @@ def compare_leads(state: Dict, observer: str, scored: List[Tuple], deadline: Opt
     result = {"mode": mode, "status": "disabled", "applied": False, "candidates": []}
     if planning and (state.get("_ai_sampled_world") or config.get("bot_mode", "auto") != "auto"):
         return result
-    if planning and reference_action is not None:
+    if planning and scored is None:
         scored = _call("_get_cached_heuristic_scored_candidates", state, observer, config.get("bot_search_depth", 2))
-        if not scored or sorted(max(scored, key=lambda row: row[1])[0] or []) != sorted(reference_action.get("card_ids") or []):
+    if planning and reference_action is not None:
+        incumbent = max(scored, key=lambda row: row[1])[0] if scored else None
+        if not scored or sorted(incumbent or []) != sorted(reference_action.get("card_ids") or []):
             result.update(status="skipped", reason="incumbent_changed")
             return result
-    if len(scored) < 2 or (not planning and mode not in ("shadow", "replace")):
+    if not scored or len(scored) < 2 or (not planning and mode not in ("shadow", "replace")):
         return result
     total_cards = sum(len(data["hand"]) for data in state["players"].values())
     if not planning and total_cards > _ROUND_ROLLOUT_CARDS:
         result.update(status="skipped", reason="outside_round_rollout_scope", hand_cards=total_cards)
         return result
-    count = max(2, min(16, int(config.get("bot_trick_boundary_worlds", 4))))
     width = max(2, min(8, int(config.get("bot_trick_boundary_candidates", 4))))
     max_actions = max(1, min(128, int(config.get("bot_trick_boundary_max_actions", 40))))
     started = time.perf_counter()
-    stop = started + max(0.0, float(config.get("bot_trick_boundary_time_ms", 250))) / 1000.0
     if planning:
         width = min(width, max(2, int(config.get("bot_mcts_root_width", 5))))
         count = min(16, int(config.get("bot_mcts_sims", 96)) // width)
         if count < max(4, int(config.get("bot_mcts_confidence_min_pairs", 3))):
             result.update(status="skipped", reason="insufficient_world_budget")
             return result
-        stop = deadline
-    budget = TrickBudget(min(stop, deadline) if deadline is not None else stop)
+    else:
+        count = max(2, min(16, int(config.get("bot_trick_boundary_worlds", 4))))
+        stop = started + max(0.0, float(config.get("bot_trick_boundary_time_ms", 250))) / 1000.0
+        deadline = min(stop, deadline) if deadline is not None else stop
+    budget = TrickBudget(deadline)
     result.update(status="incomplete", candidate_count=0, requested_worlds=count,
                   scope="heuristic_endgame_finalists", policy="actor_local_heuristic_v1", value_model="terminal_round_v1",
                   comparison="independent_confirmation_v1", sampling="public_position_paired_v2",
@@ -883,21 +886,33 @@ def compare_leads(state: Dict, observer: str, scored: List[Tuple], deadline: Opt
     if planning:
         result.update(scope="auto_midgame", policy="actor_local_logit", value_model="finish_order_logit",
                       horizon=horizon, completed_worlds=0, verification_policy="sampled_logit")
-    public_key = _call("_heuristic_score_cache_key", state, observer, 0)
+    public_key = _call("_heuristic_position_cache_key" if planning else "_heuristic_score_cache_key", state, observer, 0)
     plans = {}
+    seen_worlds = set()
+
+    def sample(phase: str, details: Dict) -> List[Dict]:
+        worlds = public_worlds(state, observer, count, budget, phase=phase)
+        if planning:
+            assignments = {world_id(world) for world in worlds}
+            details["distinct_worlds"] = len(assignments)
+            if len(assignments - seen_worlds) < count:
+                raise IncompleteTrick("repeated_world")
+            seen_worlds.update(assignments)
+        return worlds
 
     def evaluate(action: Dict, worlds: List[Dict], phase: str) -> Dict:
         traces = []
         for index, world in enumerate(worlds):
-            seed_key = (public_key, "trick_response", phase, index)
-            seed = int.from_bytes(hashlib.blake2b(repr(seed_key).encode(), digest_size=8).digest(), "big")
+            rng = None
+            if not planning or phase == "verification":
+                seed_key = (public_key, "trick_response", phase, index)
+                seed = int.from_bytes(hashlib.blake2b(repr(seed_key).encode(), digest_size=8).digest(), "big")
+                rng = random.Random(seed)
             if planning:
-                rng = random.Random(seed) if phase == "verification" else None
                 traces.append(trace_plan(world, observer, action, rng, budget,
                                          max_actions * horizon, plans, horizon=horizon))
             else:
-                traces.append(trace_plan(world, observer, action, random.Random(seed), budget,
-                                         max_actions * 4, plans, finish_round=True))
+                traces.append(trace_plan(world, observer, action, rng, budget, max_actions * 4, plans, finish_round=True))
         values = [trace.value for trace in traces]
         if planning:
             return {"action": action, "value": sum(values) / len(values), "world_values": values,
@@ -912,36 +927,48 @@ def compare_leads(state: Dict, observer: str, scored: List[Tuple], deadline: Opt
             result.update(status="skipped", reason="equivalent_candidates",
                           elapsed_ms=(time.perf_counter() - started) * 1000)
             return result
-        worlds = public_worlds(state, observer, count, budget)
-        for cards, old_score, _components in candidates:
+        worlds = sample("selection", result)
+        separate_costs = planning and state.get("current_trick") and ai._blacklist_separate_value(state)
+        if separate_costs:
+            scale = ai._blacklist_search_scale([score + ai._blacklist_component_penalty(components)
+                                                for _cards, score, components in candidates])
+            result["blacklist_policy"] = {"status": "applied", "model": "normalized_root_prior_v1"}
+        for cards, old_score, components in candidates:
             action = {"type": "pass"} if cards is None else {"type": "play", "card_ids": list(cards)}
-            result["candidates"].append({**evaluate(action, worlds, "selection"), "heuristic_score": old_score})
+            record = evaluate(action, worlds, "selection")
+            record["heuristic_score"] = old_score
+            if separate_costs:
+                penalty = ai._blacklist_component_penalty(components)
+                record.update(blacklist_penalty=penalty, blacklist_score_penalty=penalty * scale,
+                              decision_value=record["value"] - penalty * scale)
+            result["candidates"].append(record)
         records = result["candidates"]
         if planning:
-            result.update(completed_worlds=count, distinct_worlds=len({world_id(world) for world in worlds}))
+            result["completed_worlds"] = count
         reference = records[0]
-        best = max(records, key=lambda row: row["value"])
-        if best["value"] <= reference["value"] + _VALUE_EPSILON:
+        ranked = sorted(records, key=lambda row: row.get("decision_value", row["value"]), reverse=True)
+        best = ranked[0]
+        cost_delta = best.get("blacklist_score_penalty", 0.0) - reference.get("blacklist_score_penalty", 0.0)
+        if best["value"] - reference["value"] <= max(0.0, cost_delta) + _VALUE_EPSILON:
             best = reference
+            cost_delta = 0.0
         mean, lower = _paired_gain(reference["world_values"], best["world_values"])
         result["verification"] = {"status": "not_needed"}
         verified = best is reference
-        if best is not reference and count >= 4 and lower > _VALUE_EPSILON:
+        if best is not reference and count >= 4 and lower > max(0.0, cost_delta) + _VALUE_EPSILON:
             result["verification"] = {"status": "incomplete", "requested_worlds": count}
-            verification_worlds = public_worlds(state, observer, count, budget, phase="verification")
+            verification_worlds = sample("verification", result["verification"])
             verification_reference = evaluate(reference["action"], verification_worlds, "verification")
             verification_best = evaluate(best["action"], verification_worlds, "verification")
             verification_mean, verification_lower = _paired_gain(
                 verification_reference["world_values"], verification_best["world_values"],
             )
-            verified = verification_lower > _VALUE_EPSILON
-            result["verification"] = {
-                "status": "complete", "requested_worlds": count, "passed": verified,
-                "paired_gain": verification_mean, "paired_gain_lower": verification_lower,
-                "candidates": [verification_reference, verification_best],
-            }
-            if planning:
-                result["verification"]["distinct_worlds"] = len({world_id(world) for world in verification_worlds})
+            verified = verification_lower > max(0.0, cost_delta) + _VALUE_EPSILON
+            result["verification"].update(status="complete", passed=verified,
+                                          paired_gain=verification_mean, paired_gain_lower=verification_lower,
+                                          candidates=[verification_reference, verification_best])
+            if separate_costs:
+                result["verification"]["decision_paired_gain_lower"] = verification_lower - cost_delta
         budget.check()
     except IncompleteTrick as exc:
         if planning:
@@ -954,8 +981,10 @@ def compare_leads(state: Dict, observer: str, scored: List[Tuple], deadline: Opt
         applied = (mode == "replace" and config.get("bot_mode") == "heuristic"
                    and count >= 4 and verified)
     selected = best if applied else reference
+    if separate_costs:
+        result["decision_paired_gain_lower"] = lower - cost_delta
     result.update(status="complete", applied=applied, paired_gain=mean, paired_gain_lower=lower,
                   reference=reference["action"], proposed=best["action"], selected=selected["action"],
-                  ranking=[row["action"] for row in sorted(records, key=lambda row: row["value"], reverse=True)],
+                  ranking=[row["action"] for row in ranked],
                   elapsed_ms=(time.perf_counter() - started) * 1000)
     return result

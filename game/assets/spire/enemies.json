@@ -1,0 +1,1091 @@
+{
+  "enemies": {
+    "cultist": {
+      "name": {
+        "zh": "邪教徒",
+        "en": "Cultist"
+      },
+      "hp": [
+        10,
+        12,
+        14,
+        15
+      ],
+      "pattern": "single",
+      "actions": [
+        {
+          "damage": 3
+        }
+      ],
+      "special": {
+        "round_strength": {
+          "from_round": 2,
+          "amount": 1
+        }
+      },
+      "gold": 2,
+      "text": {
+        "zh": "仪式：第 2 回合起，每回合开始时获得 1 点力量。",
+        "en": "Ritual: from round 2, gain 1 Strength at the start of each round."
+      }
+    },
+    "jaw_worm": {
+      "name": {
+        "zh": "颚虫",
+        "en": "Jaw Worm"
+      },
+      "hp": [
+        14,
+        15,
+        17,
+        19
+      ],
+      "pattern": "die",
+      "actions": [
+        {
+          "damage": 3
+        },
+        {
+          "damage": 3
+        },
+        {
+          "damage": 2,
+          "block": 2
+        },
+        {
+          "damage": 2,
+          "block": 2
+        },
+        {
+          "damage": 4
+        },
+        {
+          "damage": 4
+        }
+      ],
+      "gold": 2,
+      "text": {
+        "zh": "根据共享骰子的结果行动。",
+        "en": "Acts on the shared die result."
+      }
+    },
+    "fungi_beast": {
+      "name": {
+        "zh": "真菌兽",
+        "en": "Fungi Beast"
+      },
+      "hp": [
+        10,
+        12,
+        14,
+        15
+      ],
+      "pattern": "single",
+      "actions": [
+        {
+          "damage": 3
+        }
+      ],
+      "special": {
+        "on_death_vulnerable": 1
+      },
+      "gold": 2,
+      "text": {
+        "zh": "孢子云：死亡时给同排玩家 1 层易伤。",
+        "en": "Spore Cloud: on death, give the player in its row 1 Vulnerable."
+      }
+    },
+    "acid_slime": {
+      "name": {
+        "zh": "酸液史莱姆",
+        "en": "Acid Slime"
+      },
+      "hp": [
+        12,
+        14,
+        15,
+        17
+      ],
+      "pattern": "die",
+      "actions": [
+        {
+          "damage": 3
+        },
+        {
+          "damage": 3
+        },
+        {
+          "damage": 3
+        },
+        {
+          "damage": 2,
+          "status": "slimed",
+          "status_to": "discard"
+        },
+        {
+          "damage": 2,
+          "status": "slimed",
+          "status_to": "discard"
+        },
+        {
+          "damage": 2,
+          "status": "slimed",
+          "status_to": "discard"
+        }
+      ],
+      "gold": 2,
+      "text": {
+        "zh": "骰子 4-6 时把黏液塞进你的弃牌堆。",
+        "en": "On a die of 4-6 it slips Slimed into your discard pile."
+      }
+    },
+    "gremlin": {
+      "name": {
+        "zh": "地精",
+        "en": "Gremlin"
+      },
+      "hp": [
+        8,
+        10,
+        12,
+        14
+      ],
+      "pattern": "die",
+      "actions": [
+        {
+          "damage": 3
+        },
+        {
+          "damage": 3
+        },
+        {
+          "block": 2
+        },
+        {
+          "block": 2
+        },
+        {
+          "damage": 4
+        },
+        {
+          "damage": 4
+        }
+      ],
+      "gold": 1,
+      "text": {
+        "zh": "根据共享骰子的结果行动。",
+        "en": "Acts on the shared die result."
+      }
+    },
+    "gremlin_nob": {
+      "name": {
+        "zh": "地精大块头",
+        "en": "Gremlin Nob"
+      },
+      "hp": [
+        18,
+        27,
+        33,
+        38
+      ],
+      "pattern": "cube",
+      "actions": [
+        {
+          "damage": 4
+        },
+        {
+          "damage": 4,
+          "strength": 1
+        },
+        {
+          "damage": 5
+        }
+      ],
+      "special": {
+        "enraged_from_round": 2
+      },
+      "gold": 5,
+      "elite": true,
+      "text": {
+        "zh": "狂怒：第 2 回合起，同排玩家每打出一张技能牌，它获得 1 点力量。",
+        "en": "Enraged: from round 2, it gains 1 Strength whenever the player in its row plays a Skill."
+      }
+    },
+    "lagavulin": {
+      "name": {
+        "zh": "乐加维林",
+        "en": "Lagavulin"
+      },
+      "hp": [
+        20,
+        30,
+        35,
+        41
+      ],
+      "pattern": "cube",
+      "actions": [
+        {
+          "damage": 4
+        },
+        {
+          "damage": 3,
+          "aoe": true
+        },
+        {
+          "damage": 5
+        }
+      ],
+      "special": {
+        "round_block": 4
+      },
+      "gold": 5,
+      "elite": true,
+      "text": {
+        "zh": "金属外壳：每回合开始时获得 4 点格挡。",
+        "en": "Metallic Shell: gains 4 Block at the start of each round."
+      }
+    },
+    "guardian": {
+      "name": {
+        "zh": "守护者",
+        "en": "The Guardian"
+      },
+      "hp": [
+        43,
+        68,
+        85,
+        102
+      ],
+      "pattern": "cube",
+      "actions": [
+        {
+          "damage": 4
+        },
+        {
+          "damage": 4,
+          "block": 2
+        },
+        {
+          "damage": 5
+        },
+        {
+          "damage": 3,
+          "aoe": true
+        }
+      ],
+      "boss": true,
+      "gold": 8,
+      "text": {
+        "zh": "首领：视为位于所有行。单体攻击打向当前生命最高的玩家。",
+        "en": "Boss: counts as being in every row. Single-target attacks hit the player with the highest HP."
+      }
+    },
+    "hexaghost": {
+      "name": {
+        "zh": "六火亡魂",
+        "en": "Hexaghost"
+      },
+      "hp": [
+        43,
+        68,
+        85,
+        102
+      ],
+      "pattern": "cube",
+      "actions": [
+        {
+          "damage": 3,
+          "status": "daze",
+          "status_to": "draw"
+        },
+        {
+          "damage": 3
+        },
+        {
+          "damage": 3,
+          "aoe": true,
+          "status": "daze",
+          "status_to": "draw"
+        },
+        {
+          "damage": 5
+        }
+      ],
+      "boss": true,
+      "gold": 8,
+      "text": {
+        "zh": "首领：会把晕眩放到你的抽牌堆顶。",
+        "en": "Boss: places Daze on top of your draw pile."
+      }
+    },
+    "slime_boss": {
+      "name": {
+        "zh": "史莱姆老大",
+        "en": "Slime Boss"
+      },
+      "hp": [
+        46,
+        71,
+        88,
+        105
+      ],
+      "pattern": "cube",
+      "actions": [
+        {
+          "damage": 4
+        },
+        {
+          "damage": 2,
+          "status": "slimed",
+          "status_to": "discard",
+          "status_count": 2
+        },
+        {
+          "damage": 3,
+          "aoe": true
+        },
+        {
+          "damage": 5
+        }
+      ],
+      "boss": true,
+      "gold": 8,
+      "text": {
+        "zh": "首领：会往弃牌堆塞入黏液。",
+        "en": "Boss: slips Slimed into discard piles."
+      }
+    },
+    "snake_plant": {
+      "name": {
+        "zh": "蛇草",
+        "en": "Snake Plant"
+      },
+      "hp": [
+        19,
+        20,
+        22,
+        24
+      ],
+      "pattern": "die",
+      "actions": [
+        {
+          "damage": 4,
+          "weak": 1
+        },
+        {
+          "damage": 4,
+          "weak": 1
+        },
+        {
+          "damage": 5
+        },
+        {
+          "damage": 5
+        },
+        {
+          "block": 3,
+          "strength": 1
+        },
+        {
+          "block": 3,
+          "strength": 1
+        }
+      ],
+      "gold": 3,
+      "text": {
+        "zh": "根据共享骰子的结果行动。",
+        "en": "Acts on the shared die result."
+      }
+    },
+    "snecko": {
+      "name": {
+        "zh": "蛇眼怪",
+        "en": "Snecko"
+      },
+      "hp": [
+        19,
+        20,
+        22,
+        24
+      ],
+      "pattern": "die",
+      "actions": [
+        {
+          "damage": 4
+        },
+        {
+          "damage": 4
+        },
+        {
+          "damage": 4
+        },
+        {
+          "damage": 4
+        },
+        {
+          "vulnerable": 2,
+          "status": "daze",
+          "status_to": "draw"
+        },
+        {
+          "vulnerable": 2,
+          "status": "daze",
+          "status_to": "draw"
+        }
+      ],
+      "gold": 3,
+      "text": {
+        "zh": "骰子 5-6 时施加易伤并塞入晕眩。",
+        "en": "On a die of 5-6 it applies Vulnerable and adds a Daze."
+      }
+    },
+    "chosen": {
+      "name": {
+        "zh": "选民",
+        "en": "The Chosen"
+      },
+      "hp": [
+        20,
+        22,
+        24,
+        26
+      ],
+      "pattern": "die",
+      "actions": [
+        {
+          "damage": 4,
+          "weak": 1
+        },
+        {
+          "damage": 4,
+          "weak": 1
+        },
+        {
+          "damage": 4,
+          "weak": 1
+        },
+        {
+          "damage": 3,
+          "block": 3
+        },
+        {
+          "damage": 3,
+          "block": 3
+        },
+        {
+          "damage": 3,
+          "block": 3
+        }
+      ],
+      "gold": 3,
+      "text": {
+        "zh": "根据共享骰子的结果行动。",
+        "en": "Acts on the shared die result."
+      }
+    },
+    "spheric_guardian": {
+      "name": {
+        "zh": "球形守卫",
+        "en": "Spheric Guardian"
+      },
+      "hp": [
+        17,
+        19,
+        20,
+        22
+      ],
+      "pattern": "die",
+      "actions": [
+        {
+          "damage": 3,
+          "block": 3
+        },
+        {
+          "damage": 3,
+          "block": 3
+        },
+        {
+          "damage": 3,
+          "block": 3
+        },
+        {
+          "damage": 5
+        },
+        {
+          "damage": 5
+        },
+        {
+          "damage": 5
+        }
+      ],
+      "gold": 3,
+      "text": {
+        "zh": "根据共享骰子的结果行动。",
+        "en": "Acts on the shared die result."
+      }
+    },
+    "gremlin_brute": {
+      "name": {
+        "zh": "地精打手",
+        "en": "Gremlin Brute"
+      },
+      "hp": [
+        14,
+        15,
+        17,
+        19
+      ],
+      "pattern": "single",
+      "actions": [
+        {
+          "damage": 4
+        }
+      ],
+      "gold": 1,
+      "text": {
+        "zh": "每回合固定攻击。",
+        "en": "Takes the same action every round."
+      }
+    },
+    "book_of_stabbing": {
+      "name": {
+        "zh": "刺击之书",
+        "en": "Book of Stabbing"
+      },
+      "hp": [
+        26,
+        41,
+        49,
+        57
+      ],
+      "pattern": "cube",
+      "actions": [
+        {
+          "damage": 3,
+          "hits": 2
+        },
+        {
+          "damage": 3,
+          "hits": 3
+        },
+        {
+          "damage": 4,
+          "hits": 2
+        }
+      ],
+      "gold": 6,
+      "elite": true,
+      "text": {
+        "zh": "多段连击：整段攻击只消耗一层易伤。",
+        "en": "Multi-hit: the whole attack removes only one Vulnerable."
+      }
+    },
+    "gremlin_leader": {
+      "name": {
+        "zh": "地精头领",
+        "en": "Gremlin Leader"
+      },
+      "hp": [
+        28,
+        43,
+        52,
+        60
+      ],
+      "pattern": "cube",
+      "actions": [
+        {
+          "damage": 5
+        },
+        {
+          "damage": 4,
+          "block": 3
+        },
+        {
+          "damage": 3,
+          "aoe": true,
+          "weak": 1
+        }
+      ],
+      "gold": 6,
+      "elite": true,
+      "text": {
+        "zh": "精英：按方块轨道循环行动。",
+        "en": "Elite: cycles along its cube track."
+      }
+    },
+    "collector": {
+      "name": {
+        "zh": "收藏家",
+        "en": "The Collector"
+      },
+      "hp": [
+        64,
+        95,
+        116,
+        136
+      ],
+      "pattern": "cube",
+      "actions": [
+        {
+          "damage": 5
+        },
+        {
+          "weak": 2,
+          "vulnerable": 2,
+          "aoe": true
+        },
+        {
+          "damage": 4,
+          "aoe": true
+        },
+        {
+          "damage": 6
+        }
+      ],
+      "boss": true,
+      "gold": 10,
+      "text": {
+        "zh": "首领：会削弱全体玩家。",
+        "en": "Boss: debuffs every player."
+      }
+    },
+    "bronze_automaton": {
+      "name": {
+        "zh": "青铜自动机",
+        "en": "Bronze Automaton"
+      },
+      "hp": [
+        66,
+        99,
+        119,
+        139
+      ],
+      "pattern": "cube",
+      "actions": [
+        {
+          "damage": 4,
+          "block": 4
+        },
+        {
+          "damage": 6
+        },
+        {
+          "damage": 3,
+          "aoe": true,
+          "status": "daze",
+          "status_to": "draw"
+        },
+        {
+          "damage": 5
+        }
+      ],
+      "boss": true,
+      "gold": 10,
+      "text": {
+        "zh": "首领：会叠加格挡并塞入晕眩。",
+        "en": "Boss: stacks Block and adds Daze cards."
+      }
+    },
+    "darkling": {
+      "name": {
+        "zh": "黑暗之主",
+        "en": "Darkling"
+      },
+      "hp": [
+        24,
+        26,
+        27,
+        29
+      ],
+      "pattern": "die",
+      "actions": [
+        {
+          "damage": 5
+        },
+        {
+          "damage": 5
+        },
+        {
+          "damage": 5
+        },
+        {
+          "damage": 3,
+          "block": 3
+        },
+        {
+          "damage": 3,
+          "block": 3
+        },
+        {
+          "damage": 3,
+          "block": 3
+        }
+      ],
+      "gold": 4,
+      "text": {
+        "zh": "根据共享骰子的结果行动。",
+        "en": "Acts on the shared die result."
+      }
+    },
+    "orb_walker": {
+      "name": {
+        "zh": "球体行者",
+        "en": "Orb Walker"
+      },
+      "hp": [
+        26,
+        27,
+        29,
+        31
+      ],
+      "pattern": "die",
+      "actions": [
+        {
+          "damage": 4,
+          "weak": 1
+        },
+        {
+          "damage": 4,
+          "weak": 1
+        },
+        {
+          "damage": 4,
+          "weak": 1
+        },
+        {
+          "damage": 6
+        },
+        {
+          "damage": 6
+        },
+        {
+          "damage": 6
+        }
+      ],
+      "gold": 4,
+      "text": {
+        "zh": "根据共享骰子的结果行动。",
+        "en": "Acts on the shared die result."
+      }
+    },
+    "spire_growth": {
+      "name": {
+        "zh": "尖塔增生体",
+        "en": "Spire Growth"
+      },
+      "hp": [
+        27,
+        29,
+        31,
+        32
+      ],
+      "pattern": "single",
+      "actions": [
+        {
+          "damage": 5
+        }
+      ],
+      "special": {
+        "round_strength": {
+          "from_round": 1,
+          "amount": 1
+        }
+      },
+      "gold": 4,
+      "text": {
+        "zh": "增生：每回合开始时获得 1 点力量。",
+        "en": "Growth: gains 1 Strength at the start of each round."
+      }
+    },
+    "the_maw": {
+      "name": {
+        "zh": "巨口",
+        "en": "The Maw"
+      },
+      "hp": [
+        34,
+        37,
+        41,
+        44
+      ],
+      "pattern": "cube",
+      "actions": [
+        {
+          "damage": 6
+        },
+        {
+          "damage": 3,
+          "aoe": true
+        },
+        {
+          "damage": 7
+        }
+      ],
+      "gold": 4,
+      "text": {
+        "zh": "按方块轨道循环行动。",
+        "en": "Cycles along its cube track."
+      }
+    },
+    "spire_eye": {
+      "name": {
+        "zh": "尖塔之眼",
+        "en": "Spire Eye"
+      },
+      "hp": [
+        17,
+        19,
+        20,
+        22
+      ],
+      "pattern": "single",
+      "actions": [
+        {
+          "damage": 4,
+          "weak": 1
+        }
+      ],
+      "gold": 1,
+      "text": {
+        "zh": "每回合固定攻击并施加虚弱。",
+        "en": "Takes the same action every round."
+      }
+    },
+    "giant_head": {
+      "name": {
+        "zh": "巨首",
+        "en": "Giant Head"
+      },
+      "hp": [
+        33,
+        52,
+        62,
+        74
+      ],
+      "pattern": "cube",
+      "actions": [
+        {
+          "damage": 5
+        },
+        {
+          "damage": 6
+        },
+        {
+          "damage": 8
+        }
+      ],
+      "gold": 7,
+      "elite": true,
+      "text": {
+        "zh": "精英：越往后伤害越高。",
+        "en": "Elite: its hits grow each round."
+      }
+    },
+    "nemesis": {
+      "name": {
+        "zh": "复仇女神",
+        "en": "Nemesis"
+      },
+      "hp": [
+        30,
+        49,
+        60,
+        70
+      ],
+      "pattern": "cube",
+      "actions": [
+        {
+          "damage": 6
+        },
+        {
+          "weak": 2,
+          "vulnerable": 2,
+          "aoe": true
+        },
+        {
+          "damage": 4,
+          "aoe": true
+        }
+      ],
+      "gold": 7,
+      "elite": true,
+      "text": {
+        "zh": "精英：会削弱全体玩家。",
+        "en": "Elite: debuffs every player."
+      }
+    },
+    "time_eater": {
+      "name": {
+        "zh": "时间吞噬者",
+        "en": "Time Eater"
+      },
+      "hp": [
+        78,
+        116,
+        139,
+        163
+      ],
+      "pattern": "cube",
+      "actions": [
+        {
+          "damage": 5,
+          "weak": 2
+        },
+        {
+          "damage": 7
+        },
+        {
+          "damage": 4,
+          "aoe": true
+        }
+      ],
+      "boss": true,
+      "gold": 12,
+      "text": {
+        "zh": "首领：重击并施加虚弱。",
+        "en": "Boss: heavy hits plus Weak."
+      }
+    },
+    "awakened_one": {
+      "name": {
+        "zh": "觉醒者",
+        "en": "The Awakened One"
+      },
+      "hp": [
+        81,
+        119,
+        143,
+        167
+      ],
+      "pattern": "cube",
+      "actions": [
+        {
+          "damage": 6
+        },
+        {
+          "damage": 5,
+          "hits": 2
+        },
+        {
+          "damage": 4,
+          "aoe": true
+        }
+      ],
+      "special": {
+        "round_strength": {
+          "from_round": 1,
+          "amount": 1
+        }
+      },
+      "boss": true,
+      "gold": 12,
+      "text": {
+        "zh": "首领：每回合开始时获得 1 点力量。",
+        "en": "Boss: gains 1 Strength at the start of each round."
+      }
+    }
+  },
+  "acts": {
+    "1": {
+      "first": [
+        "cultist",
+        "gremlin"
+      ],
+      "encounters": [
+        "cultist",
+        "jaw_worm",
+        "fungi_beast",
+        "acid_slime",
+        "gremlin"
+      ],
+      "elites": [
+        [
+          "gremlin_nob",
+          "gremlin"
+        ],
+        [
+          "lagavulin",
+          "gremlin"
+        ]
+      ],
+      "bosses": [
+        [
+          "guardian",
+          "gremlin"
+        ],
+        [
+          "hexaghost",
+          "gremlin"
+        ],
+        [
+          "slime_boss",
+          "gremlin"
+        ]
+      ]
+    },
+    "2": {
+      "first": [
+        "snake_plant",
+        "chosen"
+      ],
+      "encounters": [
+        "snake_plant",
+        "snecko",
+        "chosen",
+        "spheric_guardian"
+      ],
+      "elites": [
+        [
+          "book_of_stabbing",
+          "gremlin_brute"
+        ],
+        [
+          "gremlin_leader",
+          "gremlin_brute"
+        ]
+      ],
+      "bosses": [
+        [
+          "collector",
+          "gremlin_brute"
+        ],
+        [
+          "bronze_automaton",
+          "gremlin_brute"
+        ]
+      ]
+    },
+    "3": {
+      "first": [
+        "darkling",
+        "orb_walker"
+      ],
+      "encounters": [
+        "darkling",
+        "orb_walker",
+        "spire_growth",
+        "the_maw"
+      ],
+      "elites": [
+        [
+          "giant_head",
+          "spire_eye"
+        ],
+        [
+          "nemesis",
+          "spire_eye"
+        ]
+      ],
+      "bosses": [
+        [
+          "time_eater",
+          "spire_eye"
+        ],
+        [
+          "awakened_one",
+          "spire_eye"
+        ]
+      ]
+    }
+  }
+}

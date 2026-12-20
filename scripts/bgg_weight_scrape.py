@@ -146,6 +146,7 @@ GAME_URLS = {
     "muffin_time": "https://boardgamegeek.com/boardgame/286735/muffin-time",
     "avalon": "https://boardgamegeek.com/boardgame/128882/the-resistance-avalon",
     "pergola": "https://boardgamegeek.com/boardgame/424573/pergola",
+    "just_one": "https://boardgamegeek.com/boardgame/254640/just-one",
 }
 
 BGG_DYNAMIC_INFO_URL = "https://api.geekdo.com/api/dynamicinfo?objecttype=thing&objectid={object_id}"

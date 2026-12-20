@@ -1,0 +1,2572 @@
+{
+  "locations": {
+    "farm": {
+      "en": "Farm",
+      "zh": "农场",
+      "icon": "🏡",
+      "actions": [
+        "water",
+        "collect_animals"
+      ]
+    },
+    "town": {
+      "en": "Town",
+      "zh": "小镇",
+      "icon": "🏘️",
+      "actions": [
+        "community",
+        "shop",
+        "friend"
+      ]
+    },
+    "mountain": {
+      "en": "Mountain",
+      "zh": "深山",
+      "icon": "⛰️",
+      "actions": [
+        "mine",
+        "building",
+        "fish_lake"
+      ]
+    },
+    "forest": {
+      "en": "Forest",
+      "zh": "森林",
+      "icon": "🌲",
+      "actions": [
+        "fish_river"
+      ]
+    },
+    "beach": {
+      "en": "Beach",
+      "zh": "海滩",
+      "icon": "🏖️",
+      "actions": [
+        "fish_ocean"
+      ]
+    },
+    "ranch": {
+      "en": "Ranch",
+      "zh": "牧场",
+      "icon": "🐄",
+      "actions": [
+        "buy_animals"
+      ]
+    },
+    "forge": {
+      "en": "Forge & Museum",
+      "zh": "铁匠铺与博物馆",
+      "icon": "⚒️",
+      "actions": [
+        "geode",
+        "museum"
+      ]
+    }
+  },
+  "edges": [
+    {
+      "a": "farm",
+      "b": "forest",
+      "forage": [
+        "f1"
+      ],
+      "trees": [
+        "t1"
+      ]
+    },
+    {
+      "a": "farm",
+      "b": "town",
+      "forage": [
+        "f2"
+      ],
+      "trees": []
+    },
+    {
+      "a": "farm",
+      "b": "ranch",
+      "forage": [
+        "f3"
+      ],
+      "trees": []
+    },
+    {
+      "a": "farm",
+      "b": "beach",
+      "forage": [
+        "f4"
+      ],
+      "trees": [
+        "t2"
+      ]
+    },
+    {
+      "a": "town",
+      "b": "mountain",
+      "forage": [
+        "f5"
+      ],
+      "trees": []
+    },
+    {
+      "a": "town",
+      "b": "forge",
+      "forage": [
+        "f6"
+      ],
+      "trees": []
+    },
+    {
+      "a": "town",
+      "b": "beach",
+      "forage": [
+        "f7"
+      ],
+      "trees": []
+    },
+    {
+      "a": "mountain",
+      "b": "forest",
+      "forage": [
+        "f8"
+      ],
+      "trees": [
+        "t3"
+      ]
+    },
+    {
+      "a": "mountain",
+      "b": "forge",
+      "forage": [
+        "f9"
+      ],
+      "trees": []
+    },
+    {
+      "a": "forest",
+      "b": "beach",
+      "forage": [
+        "f10",
+        "f11"
+      ],
+      "trees": [
+        "t4"
+      ]
+    }
+  ],
+  "actions": {
+    "water": {
+      "en": "Water crops",
+      "zh": "浇水",
+      "icon": "💧"
+    },
+    "collect_animals": {
+      "en": "Collect from animals",
+      "zh": "采集动物产品",
+      "icon": "🥛"
+    },
+    "community": {
+      "en": "Community Center",
+      "zh": "社区中心",
+      "icon": "🏛️"
+    },
+    "shop": {
+      "en": "Pierre's store",
+      "zh": "皮埃尔杂货店",
+      "icon": "🏪"
+    },
+    "friend": {
+      "en": "Make a friend",
+      "zh": "交朋友",
+      "icon": "🤝"
+    },
+    "mine": {
+      "en": "Explore the mine",
+      "zh": "探索矿井",
+      "icon": "⛏️"
+    },
+    "building": {
+      "en": "Build (Robin)",
+      "zh": "建造（罗宾）",
+      "icon": "🔨"
+    },
+    "fish_lake": {
+      "en": "Fish at the lake",
+      "zh": "湖钓",
+      "icon": "🏞️"
+    },
+    "fish_river": {
+      "en": "Fish at the river",
+      "zh": "河钓",
+      "icon": "🌿"
+    },
+    "fish_ocean": {
+      "en": "Fish at the ocean",
+      "zh": "海钓",
+      "icon": "🌊"
+    },
+    "buy_animals": {
+      "en": "Buy animals (Marnie)",
+      "zh": "购买动物（玛妮）",
+      "icon": "🐔"
+    },
+    "geode": {
+      "en": "Open geodes (Clint)",
+      "zh": "打磨晶球（克林特）",
+      "icon": "🔮"
+    },
+    "museum": {
+      "en": "Donate to museum (Gunther)",
+      "zh": "捐赠博物馆（冈瑟）",
+      "icon": "🏺"
+    }
+  },
+  "tools": {
+    "watering_can": {
+      "en": "Watering can",
+      "zh": "喷壶",
+      "icon": "🚿"
+    },
+    "pickaxe": {
+      "en": "Pickaxe",
+      "zh": "十字镐",
+      "icon": "⛏️"
+    },
+    "fishing_rod": {
+      "en": "Fishing rod",
+      "zh": "钓竿",
+      "icon": "🎣"
+    },
+    "hoe": {
+      "en": "Hoe",
+      "zh": "锄头",
+      "icon": "🪓"
+    }
+  },
+  "professions": {
+    "farmer": {
+      "en": "Farmer",
+      "zh": "农夫",
+      "icon": "🌾"
+    },
+    "fisher": {
+      "en": "Fisher",
+      "zh": "渔夫",
+      "icon": "🎣"
+    },
+    "forager": {
+      "en": "Forager",
+      "zh": "采集者",
+      "icon": "🌿"
+    },
+    "miner": {
+      "en": "Miner",
+      "zh": "矿工",
+      "icon": "⛏️"
+    }
+  },
+  "resources": {
+    "wood": {
+      "cat": "wood",
+      "en": "Wood",
+      "zh": "木材",
+      "icon": "🪵",
+      "value": 1
+    },
+    "stone": {
+      "cat": "stone",
+      "en": "Stone",
+      "zh": "石头",
+      "icon": "🪨",
+      "value": 1
+    },
+    "bug_meat": {
+      "cat": "bug",
+      "en": "Bug meat",
+      "zh": "虫肉",
+      "icon": "🐛",
+      "value": 1,
+      "gift": false
+    },
+    "geode": {
+      "cat": "geode",
+      "en": "Geode",
+      "zh": "晶球",
+      "icon": "🔮",
+      "value": 1,
+      "gift": false
+    },
+    "copper_ore": {
+      "cat": "ore",
+      "en": "Copper ore",
+      "zh": "铜矿石",
+      "icon": "🟠",
+      "value": 2
+    },
+    "iron_ore": {
+      "cat": "ore",
+      "en": "Iron ore",
+      "zh": "铁矿石",
+      "icon": "⚪",
+      "value": 3
+    },
+    "gold_ore": {
+      "cat": "ore",
+      "en": "Gold ore",
+      "zh": "金矿石",
+      "icon": "🟡",
+      "value": 5
+    },
+    "dandelion": {
+      "cat": "forage",
+      "en": "Dandelion",
+      "zh": "蒲公英",
+      "icon": "🌼",
+      "value": 1
+    },
+    "daffodil": {
+      "cat": "forage",
+      "en": "Daffodil",
+      "zh": "黄水仙",
+      "icon": "🌷",
+      "value": 1
+    },
+    "leek": {
+      "cat": "forage",
+      "en": "Leek",
+      "zh": "韭葱",
+      "icon": "🧅",
+      "value": 2
+    },
+    "wild_horseradish": {
+      "cat": "forage",
+      "en": "Wild horseradish",
+      "zh": "野山葵",
+      "icon": "🥬",
+      "value": 2
+    },
+    "spice_berry": {
+      "cat": "forage",
+      "en": "Spice berry",
+      "zh": "香料莓",
+      "icon": "🫐",
+      "value": 2
+    },
+    "grape": {
+      "cat": "forage",
+      "en": "Grape",
+      "zh": "葡萄",
+      "icon": "🍇",
+      "value": 2
+    },
+    "sweet_pea": {
+      "cat": "forage",
+      "en": "Sweet pea",
+      "zh": "香豌豆",
+      "icon": "🌺",
+      "value": 1
+    },
+    "common_mushroom": {
+      "cat": "forage",
+      "en": "Common mushroom",
+      "zh": "普通蘑菇",
+      "icon": "🍄",
+      "value": 2
+    },
+    "blackberry": {
+      "cat": "forage",
+      "en": "Blackberry",
+      "zh": "黑莓",
+      "icon": "🫐",
+      "value": 2
+    },
+    "hazelnut": {
+      "cat": "forage",
+      "en": "Hazelnut",
+      "zh": "榛子",
+      "icon": "🌰",
+      "value": 2
+    },
+    "winter_root": {
+      "cat": "forage",
+      "en": "Winter root",
+      "zh": "冬根",
+      "icon": "🥕",
+      "value": 2
+    },
+    "crocus": {
+      "cat": "forage",
+      "en": "Crocus",
+      "zh": "番红花",
+      "icon": "🌸",
+      "value": 1
+    },
+    "crystal_fruit": {
+      "cat": "forage",
+      "en": "Crystal fruit",
+      "zh": "水晶果",
+      "icon": "🧊",
+      "value": 3
+    },
+    "parsnip": {
+      "cat": "crop",
+      "en": "Parsnip",
+      "zh": "防风草",
+      "icon": "🥕",
+      "value": 2,
+      "season": "spring",
+      "field": 2
+    },
+    "potato": {
+      "cat": "crop",
+      "en": "Potato",
+      "zh": "土豆",
+      "icon": "🥔",
+      "value": 3,
+      "season": "spring",
+      "field": 2
+    },
+    "cauliflower": {
+      "cat": "crop",
+      "en": "Cauliflower",
+      "zh": "花椰菜",
+      "icon": "🥦",
+      "value": 5,
+      "season": "spring",
+      "field": 1
+    },
+    "strawberry": {
+      "cat": "crop",
+      "en": "Strawberry",
+      "zh": "草莓",
+      "icon": "🍓",
+      "value": 6,
+      "season": "spring",
+      "field": 1
+    },
+    "blueberry": {
+      "cat": "crop",
+      "en": "Blueberry",
+      "zh": "蓝莓",
+      "icon": "🫐",
+      "value": 3,
+      "season": "summer",
+      "field": 3
+    },
+    "tomato": {
+      "cat": "crop",
+      "en": "Tomato",
+      "zh": "番茄",
+      "icon": "🍅",
+      "value": 4,
+      "season": "summer",
+      "field": 3
+    },
+    "melon": {
+      "cat": "crop",
+      "en": "Melon",
+      "zh": "甜瓜",
+      "icon": "🍈",
+      "value": 6,
+      "season": "summer",
+      "field": 1
+    },
+    "starfruit": {
+      "cat": "crop",
+      "en": "Starfruit",
+      "zh": "杨桃",
+      "icon": "⭐",
+      "value": 8,
+      "season": "summer",
+      "field": 1
+    },
+    "cranberry": {
+      "cat": "crop",
+      "en": "Cranberry",
+      "zh": "蔓越莓",
+      "icon": "🍒",
+      "value": 3,
+      "season": "fall",
+      "field": 3
+    },
+    "yam": {
+      "cat": "crop",
+      "en": "Yam",
+      "zh": "山药",
+      "icon": "🍠",
+      "value": 4,
+      "season": "fall",
+      "field": 2
+    },
+    "pumpkin": {
+      "cat": "crop",
+      "en": "Pumpkin",
+      "zh": "南瓜",
+      "icon": "🎃",
+      "value": 5,
+      "season": "fall",
+      "field": 2
+    },
+    "sweet_gem_berry": {
+      "cat": "crop",
+      "en": "Sweet gem berry",
+      "zh": "甜宝石莓",
+      "icon": "💎",
+      "value": 8,
+      "season": "fall",
+      "field": 1
+    },
+    "sunfish": {
+      "cat": "fish",
+      "en": "Sunfish",
+      "zh": "太阳鱼",
+      "icon": "🐟",
+      "value": 1,
+      "water": "river"
+    },
+    "chub": {
+      "cat": "fish",
+      "en": "Chub",
+      "zh": "鲢鱼",
+      "icon": "🐟",
+      "value": 2,
+      "water": "river"
+    },
+    "shad": {
+      "cat": "fish",
+      "en": "Shad",
+      "zh": "西鲱",
+      "icon": "🐟",
+      "value": 3,
+      "water": "river"
+    },
+    "catfish": {
+      "cat": "fish",
+      "en": "Catfish",
+      "zh": "鲶鱼",
+      "icon": "🐡",
+      "value": 4,
+      "water": "river"
+    },
+    "carp": {
+      "cat": "fish",
+      "en": "Carp",
+      "zh": "鲤鱼",
+      "icon": "🐟",
+      "value": 1,
+      "water": "lake"
+    },
+    "perch": {
+      "cat": "fish",
+      "en": "Perch",
+      "zh": "鲈鱼",
+      "icon": "🐟",
+      "value": 2,
+      "water": "lake"
+    },
+    "largemouth_bass": {
+      "cat": "fish",
+      "en": "Largemouth bass",
+      "zh": "大嘴鲈",
+      "icon": "🐟",
+      "value": 3,
+      "water": "lake"
+    },
+    "sturgeon": {
+      "cat": "fish",
+      "en": "Sturgeon",
+      "zh": "鲟鱼",
+      "icon": "🐡",
+      "value": 5,
+      "water": "lake"
+    },
+    "sardine": {
+      "cat": "fish",
+      "en": "Sardine",
+      "zh": "沙丁鱼",
+      "icon": "🐟",
+      "value": 1,
+      "water": "ocean"
+    },
+    "red_snapper": {
+      "cat": "fish",
+      "en": "Red snapper",
+      "zh": "红鲷鱼",
+      "icon": "🐠",
+      "value": 3,
+      "water": "ocean"
+    },
+    "tuna": {
+      "cat": "fish",
+      "en": "Tuna",
+      "zh": "金枪鱼",
+      "icon": "🐠",
+      "value": 4,
+      "water": "ocean"
+    },
+    "octopus": {
+      "cat": "fish",
+      "en": "Octopus",
+      "zh": "章鱼",
+      "icon": "🐙",
+      "value": 5,
+      "water": "ocean"
+    },
+    "crayfish": {
+      "cat": "fish",
+      "en": "Crayfish",
+      "zh": "小龙虾",
+      "icon": "🦐",
+      "value": 1,
+      "water": "crab"
+    },
+    "crab": {
+      "cat": "fish",
+      "en": "Crab",
+      "zh": "螃蟹",
+      "icon": "🦀",
+      "value": 2,
+      "water": "crab"
+    },
+    "lobster": {
+      "cat": "fish",
+      "en": "Lobster",
+      "zh": "龙虾",
+      "icon": "🦞",
+      "value": 4,
+      "water": "crab"
+    },
+    "crimson_fish": {
+      "cat": "fish",
+      "en": "Crimsonfish",
+      "zh": "绯红鱼",
+      "icon": "🔴",
+      "value": 6,
+      "water": "ocean",
+      "legendary": true
+    },
+    "glacierfish": {
+      "cat": "fish",
+      "en": "Glacierfish",
+      "zh": "冰川鱼",
+      "icon": "🔵",
+      "value": 6,
+      "water": "lake",
+      "legendary": true
+    },
+    "legend_fish": {
+      "cat": "fish",
+      "en": "Legend",
+      "zh": "传说之鱼",
+      "icon": "🟣",
+      "value": 6,
+      "water": "lake",
+      "legendary": true
+    },
+    "anglerfish": {
+      "cat": "fish",
+      "en": "Angler",
+      "zh": "鮟鱇鱼",
+      "icon": "🟠",
+      "value": 6,
+      "water": "ocean",
+      "legendary": true
+    },
+    "egg": {
+      "cat": "animal",
+      "en": "Egg",
+      "zh": "鸡蛋",
+      "icon": "🥚",
+      "value": 2
+    },
+    "duck_egg": {
+      "cat": "animal",
+      "en": "Duck egg",
+      "zh": "鸭蛋",
+      "icon": "🥚",
+      "value": 3
+    },
+    "milk": {
+      "cat": "animal",
+      "en": "Milk",
+      "zh": "牛奶",
+      "icon": "🥛",
+      "value": 3
+    },
+    "goat_milk": {
+      "cat": "animal",
+      "en": "Goat milk",
+      "zh": "羊奶",
+      "icon": "🥛",
+      "value": 4
+    },
+    "wool": {
+      "cat": "animal",
+      "en": "Wool",
+      "zh": "羊毛",
+      "icon": "🧶",
+      "value": 4
+    },
+    "truffle": {
+      "cat": "animal",
+      "en": "Truffle",
+      "zh": "松露",
+      "icon": "🍄",
+      "value": 6
+    },
+    "ancient_doll": {
+      "cat": "artifact",
+      "en": "Ancient doll",
+      "zh": "古代玩偶",
+      "icon": "🪆",
+      "value": 3,
+      "col": 0
+    },
+    "ancient_drum": {
+      "cat": "artifact",
+      "en": "Ancient drum",
+      "zh": "古代手鼓",
+      "icon": "🥁",
+      "value": 3,
+      "col": 1
+    },
+    "ancient_seed": {
+      "cat": "artifact",
+      "en": "Ancient seed",
+      "zh": "古代种子",
+      "icon": "🌱",
+      "value": 3,
+      "col": 0
+    },
+    "dwarf_gadget": {
+      "cat": "artifact",
+      "en": "Dwarf gadget",
+      "zh": "矮人小工具",
+      "icon": "⚙️",
+      "value": 3,
+      "col": 1
+    },
+    "golden_relic": {
+      "cat": "artifact",
+      "en": "Golden relic",
+      "zh": "金色遗物",
+      "icon": "🏺",
+      "value": 4,
+      "col": 0
+    },
+    "rusty_spur": {
+      "cat": "artifact",
+      "en": "Rusty spur",
+      "zh": "生锈马刺",
+      "icon": "🥾",
+      "value": 3,
+      "col": 1
+    },
+    "bone_flute": {
+      "cat": "artifact",
+      "en": "Bone flute",
+      "zh": "骨笛",
+      "icon": "🪈",
+      "value": 3,
+      "col": 0
+    },
+    "glass_shards": {
+      "cat": "artifact",
+      "en": "Glass shards",
+      "zh": "玻璃碎片",
+      "icon": "🔷",
+      "value": 3,
+      "col": 1
+    },
+    "quartz": {
+      "cat": "mineral",
+      "en": "Quartz",
+      "zh": "石英",
+      "icon": "🔸",
+      "value": 3,
+      "col": 1
+    },
+    "amethyst": {
+      "cat": "mineral",
+      "en": "Amethyst",
+      "zh": "紫水晶",
+      "icon": "🟣",
+      "value": 4,
+      "col": 0
+    },
+    "topaz": {
+      "cat": "mineral",
+      "en": "Topaz",
+      "zh": "黄玉",
+      "icon": "🟡",
+      "value": 4,
+      "col": 1
+    },
+    "emerald": {
+      "cat": "mineral",
+      "en": "Emerald",
+      "zh": "绿宝石",
+      "icon": "🟢",
+      "value": 5,
+      "col": 0
+    },
+    "ruby": {
+      "cat": "mineral",
+      "en": "Ruby",
+      "zh": "红宝石",
+      "icon": "🔴",
+      "value": 5,
+      "col": 1
+    },
+    "diamond": {
+      "cat": "mineral",
+      "en": "Diamond",
+      "zh": "钻石",
+      "icon": "💎",
+      "value": 6,
+      "col": 0
+    },
+    "aquamarine": {
+      "cat": "mineral",
+      "en": "Aquamarine",
+      "zh": "海蓝宝石",
+      "icon": "🔹",
+      "value": 4,
+      "col": 1
+    },
+    "jade": {
+      "cat": "mineral",
+      "en": "Jade",
+      "zh": "翡翠",
+      "icon": "🟢",
+      "value": 5,
+      "col": 0
+    }
+  },
+  "seeds": {
+    "spring": [
+      "parsnip",
+      "potato",
+      "cauliflower",
+      "strawberry"
+    ],
+    "summer": [
+      "blueberry",
+      "tomato",
+      "melon",
+      "starfruit"
+    ],
+    "fall": [
+      "cranberry",
+      "yam",
+      "pumpkin",
+      "sweet_gem_berry"
+    ],
+    "winter": []
+  },
+  "forage_pools": {
+    "spring": [
+      {
+        "res": "dandelion"
+      },
+      {
+        "res": "dandelion"
+      },
+      {
+        "res": "dandelion"
+      },
+      {
+        "res": "daffodil"
+      },
+      {
+        "res": "daffodil"
+      },
+      {
+        "res": "daffodil"
+      },
+      {
+        "res": "leek"
+      },
+      {
+        "res": "leek"
+      },
+      {
+        "res": "wild_horseradish"
+      },
+      {
+        "res": "daffodil",
+        "bonus": "gold"
+      },
+      {
+        "res": "leek",
+        "bonus": "worm"
+      }
+    ],
+    "summer": [
+      {
+        "res": "spice_berry"
+      },
+      {
+        "res": "spice_berry"
+      },
+      {
+        "res": "spice_berry"
+      },
+      {
+        "res": "grape"
+      },
+      {
+        "res": "grape"
+      },
+      {
+        "res": "grape"
+      },
+      {
+        "res": "sweet_pea"
+      },
+      {
+        "res": "sweet_pea"
+      },
+      {
+        "res": "spice_berry"
+      },
+      {
+        "res": "grape",
+        "bonus": "gold"
+      },
+      {
+        "res": "sweet_pea",
+        "bonus": "worm"
+      }
+    ],
+    "fall": [
+      {
+        "res": "common_mushroom"
+      },
+      {
+        "res": "common_mushroom"
+      },
+      {
+        "res": "common_mushroom"
+      },
+      {
+        "res": "blackberry"
+      },
+      {
+        "res": "blackberry"
+      },
+      {
+        "res": "blackberry"
+      },
+      {
+        "res": "hazelnut"
+      },
+      {
+        "res": "hazelnut"
+      },
+      {
+        "res": "common_mushroom"
+      },
+      {
+        "res": "blackberry",
+        "bonus": "gold"
+      },
+      {
+        "res": "hazelnut",
+        "bonus": "worm"
+      }
+    ],
+    "winter": [
+      {
+        "res": "winter_root"
+      },
+      {
+        "res": "winter_root"
+      },
+      {
+        "res": "winter_root"
+      },
+      {
+        "res": "crocus"
+      },
+      {
+        "res": "crocus"
+      },
+      {
+        "res": "crocus"
+      },
+      {
+        "res": "crystal_fruit"
+      },
+      {
+        "res": "crystal_fruit"
+      },
+      {
+        "res": "winter_root"
+      },
+      {
+        "res": "crocus",
+        "bonus": "gold"
+      },
+      {
+        "res": "crystal_fruit",
+        "bonus": "worm"
+      }
+    ]
+  },
+  "fish_bag": [
+    "sunfish",
+    "sunfish",
+    "chub",
+    "chub",
+    "shad",
+    "catfish",
+    "carp",
+    "carp",
+    "perch",
+    "perch",
+    "largemouth_bass",
+    "sturgeon",
+    "sardine",
+    "sardine",
+    "red_snapper",
+    "red_snapper",
+    "tuna",
+    "octopus",
+    "crayfish",
+    "crayfish",
+    "crab",
+    "crab",
+    "lobster",
+    "crimson_fish",
+    "glacierfish",
+    "legend_fish",
+    "anglerfish"
+  ],
+  "artifact_bag": [
+    "ancient_doll",
+    "ancient_drum",
+    "ancient_seed",
+    "dwarf_gadget",
+    "golden_relic",
+    "rusty_spur",
+    "bone_flute",
+    "glass_shards",
+    "quartz",
+    "amethyst",
+    "topaz",
+    "emerald",
+    "ruby",
+    "diamond",
+    "aquamarine",
+    "jade"
+  ],
+  "buildings": {
+    "coop": {
+      "en": "Coop",
+      "zh": "鸡舍",
+      "icon": "🏠",
+      "cost": {
+        "wood": 2,
+        "gold": 3
+      },
+      "always": true,
+      "effect_en": "Lets you buy coop animals.",
+      "effect_zh": "可以购买鸡舍动物。"
+    },
+    "barn": {
+      "en": "Barn",
+      "zh": "畜棚",
+      "icon": "🏚️",
+      "cost": {
+        "wood": 3,
+        "stone": 1,
+        "gold": 4
+      },
+      "always": true,
+      "effect_en": "Lets you buy barn animals.",
+      "effect_zh": "可以购买畜棚动物。"
+    },
+    "farmhouse": {
+      "en": "Farmhouse",
+      "zh": "农舍",
+      "icon": "🏡",
+      "cost": {
+        "wood": 3,
+        "stone": 1,
+        "gold": 10
+      },
+      "effect_en": "Gain the Mermaid's Pendant epic item (marry a friend).",
+      "effect_zh": "获得史诗物品人鱼吊坠（可与朋友结婚）。"
+    },
+    "greenhouse": {
+      "en": "Greenhouse",
+      "zh": "温室",
+      "icon": "🌿",
+      "cost": {
+        "wood": 4,
+        "stone": 2,
+        "gold": 8
+      },
+      "effect_en": "Crops advance 1 slot at each season end and any crop may be planted in winter.",
+      "effect_zh": "每季结束时作物前进 1 格，冬天也能种植任意季节的作物。"
+    },
+    "silo": {
+      "en": "Silo",
+      "zh": "筒仓",
+      "icon": "🗼",
+      "cost": {
+        "wood": 2,
+        "stone": 1,
+        "gold": 4
+      },
+      "effect_en": "Animal products sell for +1 gold.",
+      "effect_zh": "动物产品售价 +1 金币。"
+    },
+    "well": {
+      "en": "Well",
+      "zh": "水井",
+      "icon": "⛲",
+      "cost": {
+        "stone": 2,
+        "gold": 4
+      },
+      "effect_en": "Watering crops also flips one crop to quality.",
+      "effect_zh": "浇水时额外把 1 株作物翻为优质。"
+    }
+  },
+  "animals": {
+    "chicken": {
+      "en": "Chicken",
+      "zh": "鸡",
+      "icon": "🐔",
+      "building": "coop",
+      "cost": 3,
+      "product": "egg",
+      "face": "chicken"
+    },
+    "duck": {
+      "en": "Duck",
+      "zh": "鸭",
+      "icon": "🦆",
+      "building": "coop",
+      "cost": 4,
+      "product": "duck_egg",
+      "face": "duck"
+    },
+    "cow": {
+      "en": "Cow",
+      "zh": "奶牛",
+      "icon": "🐄",
+      "building": "barn",
+      "cost": 6,
+      "product": "milk",
+      "face": "cow"
+    },
+    "goat": {
+      "en": "Goat",
+      "zh": "山羊",
+      "icon": "🐐",
+      "building": "barn",
+      "cost": 5,
+      "product": "goat_milk",
+      "face": "goat"
+    },
+    "sheep": {
+      "en": "Sheep",
+      "zh": "绵羊",
+      "icon": "🐑",
+      "building": "barn",
+      "cost": 6,
+      "product": "wool",
+      "face": "sheep"
+    },
+    "pig": {
+      "en": "Pig",
+      "zh": "猪",
+      "icon": "🐖",
+      "building": "barn",
+      "cost": 8,
+      "product": "truffle",
+      "face": "pig"
+    }
+  },
+  "items": {
+    "backpack": {
+      "en": "Backpack",
+      "zh": "背包",
+      "icon": "🎒",
+      "desc_en": "Carry 2 more resources.",
+      "desc_zh": "背包上限 +2。"
+    },
+    "magnet_ring": {
+      "en": "Magnet ring",
+      "zh": "磁铁戒指",
+      "icon": "🧲",
+      "desc_en": "+1 ore whenever you gain ore.",
+      "desc_zh": "每次获得矿石时额外 +1。"
+    },
+    "crab_pot": {
+      "en": "Crab pot",
+      "zh": "蟹笼",
+      "icon": "🦀",
+      "desc_en": "Gain 1 bug meat each time you fish.",
+      "desc_zh": "每次钓鱼获得 1 虫肉。"
+    },
+    "iridium_band": {
+      "en": "Iridium band",
+      "zh": "铱环",
+      "icon": "💍",
+      "desc_en": "+1 heart when you make a friend.",
+      "desc_zh": "交朋友时额外 +1 爱心。"
+    },
+    "galaxy_sword": {
+      "en": "Galaxy sword",
+      "zh": "银河之剑",
+      "icon": "⚔️",
+      "desc_en": "Monsters in the mine never hurt you.",
+      "desc_zh": "矿井里的怪物不再造成损失。"
+    },
+    "sturdy_boots": {
+      "en": "Sturdy boots",
+      "zh": "结实的靴子",
+      "icon": "🥾",
+      "desc_en": "Move twice per turn.",
+      "desc_zh": "每回合可以移动 2 次。"
+    },
+    "seed_satchel": {
+      "en": "Seed satchel",
+      "zh": "种子袋",
+      "icon": "👜",
+      "desc_en": "The first seed you buy each store visit is free.",
+      "desc_zh": "每次逛杂货店第一份种子免费。"
+    },
+    "milk_pail": {
+      "en": "Milk pail",
+      "zh": "挤奶桶",
+      "icon": "🪣",
+      "desc_en": "Roll 1 extra animal die.",
+      "desc_zh": "采集动物产品时多掷 1 颗动物骰。"
+    },
+    "treasure_chest": {
+      "en": "Treasure chest",
+      "zh": "宝箱",
+      "icon": "🧰",
+      "desc_en": "Gain 3 gold immediately.",
+      "desc_zh": "立即获得 3 金币。"
+    },
+    "miners_treat": {
+      "en": "Miner's treat",
+      "zh": "矿工特餐",
+      "icon": "🍫",
+      "desc_en": "Gain 1 stone and 1 wood immediately.",
+      "desc_zh": "立即获得 1 石头和 1 木材。"
+    }
+  },
+  "epic_items": {
+    "mermaid_pendant": {
+      "en": "Mermaid's pendant",
+      "zh": "人鱼吊坠",
+      "icon": "📿",
+      "desc_en": "Marry a friend you can marry: +1 action every turn.",
+      "desc_zh": "可以与一位可结婚的朋友结婚：每回合 +1 行动。"
+    },
+    "dwarven_tech": {
+      "en": "Dwarven technology",
+      "zh": "矮人科技",
+      "icon": "🔧",
+      "desc_en": "Roll 1 extra die in the mine.",
+      "desc_zh": "探索矿井时多掷 1 颗骰子。"
+    },
+    "golden_scythe": {
+      "en": "Golden scythe",
+      "zh": "金镰刀",
+      "icon": "🌙",
+      "desc_en": "Crops you harvest are always quality.",
+      "desc_zh": "你收获的作物总是优质。"
+    },
+    "return_scepter": {
+      "en": "Return scepter",
+      "zh": "归途权杖",
+      "icon": "🪄",
+      "desc_en": "Move one extra time each turn.",
+      "desc_zh": "每回合多移动 1 次。"
+    },
+    "treasure_totem": {
+      "en": "Treasure totem",
+      "zh": "宝藏图腾",
+      "icon": "🗿",
+      "desc_en": "Gain 2 gold at each season end.",
+      "desc_zh": "每季结束时获得 2 金币。"
+    },
+    "ancient_fruit": {
+      "en": "Ancient fruit",
+      "zh": "古代水果",
+      "icon": "🍇",
+      "desc_en": "Your harvests sell for +2 gold.",
+      "desc_zh": "你卖出的作物与渔获 +2 金币。"
+    }
+  },
+  "upgrades": {
+    "green_thumb": {
+      "profession": "farmer",
+      "en": "Green thumb",
+      "zh": "绿手指",
+      "icon": "🌱",
+      "desc_en": "When you water, also flip one crop to quality.",
+      "desc_zh": "浇水时额外把 1 株作物翻为优质。"
+    },
+    "rancher": {
+      "profession": "farmer",
+      "en": "Rancher",
+      "zh": "牧场主",
+      "icon": "🐄",
+      "desc_en": "Roll 1 extra animal die.",
+      "desc_zh": "采集动物产品时多掷 1 颗骰子。"
+    },
+    "harvest_moon": {
+      "profession": "farmer",
+      "en": "Harvest moon",
+      "zh": "丰收月",
+      "icon": "🌕",
+      "desc_en": "Your crops sell for +1 gold each.",
+      "desc_zh": "你卖出的作物每件 +1 金币。"
+    },
+    "angler": {
+      "profession": "fisher",
+      "en": "Angler",
+      "zh": "垂钓者",
+      "icon": "🎣",
+      "desc_en": "Roll 1 extra fishing die.",
+      "desc_zh": "钓鱼时多掷 1 颗骰子。"
+    },
+    "bait_master": {
+      "profession": "fisher",
+      "en": "Bait master",
+      "zh": "饵料大师",
+      "icon": "🪱",
+      "desc_en": "Gain 1 bug meat each time you fish.",
+      "desc_zh": "每次钓鱼获得 1 虫肉。"
+    },
+    "fish_monger": {
+      "profession": "fisher",
+      "en": "Fish monger",
+      "zh": "鱼贩",
+      "icon": "🐟",
+      "desc_en": "Fish you sell are worth +1 gold.",
+      "desc_zh": "你卖出的鱼每件 +1 金币。"
+    },
+    "lumberjack": {
+      "profession": "forager",
+      "en": "Lumberjack",
+      "zh": "伐木工",
+      "icon": "🪓",
+      "desc_en": "Tree tiles give 2 wood.",
+      "desc_zh": "树木版块获得 2 木材。"
+    },
+    "botanist": {
+      "profession": "forager",
+      "en": "Botanist",
+      "zh": "植物学家",
+      "icon": "🌿",
+      "desc_en": "Forage tiles also give 1 gold.",
+      "desc_zh": "采集版块额外获得 1 金币。"
+    },
+    "tracker": {
+      "profession": "forager",
+      "en": "Tracker",
+      "zh": "追踪者",
+      "icon": "🧭",
+      "desc_en": "Take 2 forage or tree tiles when you move.",
+      "desc_zh": "移动时可以拾取 2 个采集或树木版块。"
+    },
+    "prospector": {
+      "profession": "miner",
+      "en": "Prospector",
+      "zh": "探矿者",
+      "icon": "⛏️",
+      "desc_en": "+1 ore whenever the mine gives ore.",
+      "desc_zh": "矿井给出矿石时额外 +1。"
+    },
+    "geologist": {
+      "profession": "miner",
+      "en": "Geologist",
+      "zh": "地质学家",
+      "icon": "🔮",
+      "desc_en": "Opening a geode also gives 1 gold.",
+      "desc_zh": "每打磨 1 个晶球额外获得 1 金币。"
+    },
+    "spelunker": {
+      "profession": "miner",
+      "en": "Spelunker",
+      "zh": "洞穴探险家",
+      "icon": "🪜",
+      "desc_en": "Descending in the mine also gives 1 stone.",
+      "desc_zh": "在矿井下降一层时额外获得 1 石头。"
+    }
+  },
+  "villagers": [
+    {
+      "id": "lewis",
+      "en": "Lewis",
+      "zh": "刘易斯",
+      "loves": "artifact",
+      "hates": "fish",
+      "birthday": "winter",
+      "gift": "gold1",
+      "marry": false
+    },
+    {
+      "id": "marnie",
+      "en": "Marnie",
+      "zh": "玛妮",
+      "loves": "animal",
+      "hates": "forage",
+      "birthday": "fall",
+      "gift": "gold1",
+      "marry": false
+    },
+    {
+      "id": "clint",
+      "en": "Clint",
+      "zh": "克林特",
+      "loves": "ore",
+      "hates": "forage",
+      "birthday": "winter",
+      "gift": "upgrade_tool",
+      "marry": false
+    },
+    {
+      "id": "gunther",
+      "en": "Gunther",
+      "zh": "冈瑟",
+      "loves": "artifact",
+      "hates": "bug",
+      "birthday": "fall",
+      "gift": "heart1",
+      "marry": false
+    },
+    {
+      "id": "gus",
+      "en": "Gus",
+      "zh": "格斯",
+      "loves": "crop",
+      "hates": "ore",
+      "birthday": "summer",
+      "gift": "gold2",
+      "marry": false
+    },
+    {
+      "id": "robin",
+      "en": "Robin",
+      "zh": "罗宾",
+      "loves": "wood",
+      "hates": "fish",
+      "birthday": "fall",
+      "gift": "wood2",
+      "marry": false
+    },
+    {
+      "id": "willy",
+      "en": "Willy",
+      "zh": "威利",
+      "loves": "fish",
+      "hates": "forage",
+      "birthday": "summer",
+      "gift": "fish_refill",
+      "marry": false
+    },
+    {
+      "id": "emily",
+      "en": "Emily",
+      "zh": "艾米丽",
+      "loves": "mineral",
+      "hates": "stone",
+      "birthday": "spring",
+      "gift": "heart1",
+      "marry": false
+    },
+    {
+      "id": "sebastian",
+      "en": "Sebastian",
+      "zh": "塞巴斯蒂安",
+      "loves": "mineral",
+      "hates": "crop",
+      "birthday": "winter",
+      "gift": "remove_joja",
+      "marry": true
+    },
+    {
+      "id": "abigail",
+      "en": "Abigail",
+      "zh": "阿比盖尔",
+      "loves": "mineral",
+      "hates": "animal",
+      "birthday": "fall",
+      "gift": "item",
+      "marry": true
+    },
+    {
+      "id": "leah",
+      "en": "Leah",
+      "zh": "莉亚",
+      "loves": "forage",
+      "hates": "fish",
+      "birthday": "winter",
+      "gift": "crop_advance",
+      "marry": true
+    },
+    {
+      "id": "pam",
+      "en": "Pam",
+      "zh": "潘姆",
+      "loves": "crop",
+      "hates": "mineral",
+      "birthday": "spring",
+      "gift": "gold2",
+      "marry": false
+    },
+    {
+      "id": "george",
+      "en": "George",
+      "zh": "乔治",
+      "loves": "forage",
+      "hates": "fish",
+      "birthday": "summer",
+      "gift": "remove_joja",
+      "marry": false
+    },
+    {
+      "id": "demetrius",
+      "en": "Demetrius",
+      "zh": "德米特里厄斯",
+      "loves": "artifact",
+      "hates": "animal",
+      "birthday": "summer",
+      "gift": "item",
+      "marry": false
+    },
+    {
+      "id": "maru",
+      "en": "Maru",
+      "zh": "玛鲁",
+      "loves": "mineral",
+      "hates": "forage",
+      "birthday": "summer",
+      "gift": "upgrade_tool",
+      "marry": true
+    },
+    {
+      "id": "elliott",
+      "en": "Elliott",
+      "zh": "艾利奥特",
+      "loves": "fish",
+      "hates": "ore",
+      "birthday": "fall",
+      "gift": "gold2",
+      "marry": true
+    },
+    {
+      "id": "haley",
+      "en": "Haley",
+      "zh": "海莉",
+      "loves": "crop",
+      "hates": "bug",
+      "birthday": "spring",
+      "gift": "heart1",
+      "marry": true
+    },
+    {
+      "id": "alex",
+      "en": "Alex",
+      "zh": "亚历克斯",
+      "loves": "animal",
+      "hates": "forage",
+      "birthday": "summer",
+      "gift": "gold1",
+      "marry": true
+    },
+    {
+      "id": "sam",
+      "en": "Sam",
+      "zh": "萨姆",
+      "loves": "fish",
+      "hates": "mineral",
+      "birthday": "fall",
+      "gift": "gold1",
+      "marry": true
+    },
+    {
+      "id": "shane",
+      "en": "Shane",
+      "zh": "肖恩",
+      "loves": "crop",
+      "hates": "mineral",
+      "birthday": "spring",
+      "gift": "gold2",
+      "marry": true
+    },
+    {
+      "id": "vincent",
+      "en": "Vincent",
+      "zh": "文森特",
+      "loves": "forage",
+      "hates": "fish",
+      "birthday": "spring",
+      "gift": "heart1",
+      "marry": false
+    },
+    {
+      "id": "kent",
+      "en": "Kent",
+      "zh": "肯特",
+      "loves": "ore",
+      "hates": "animal",
+      "birthday": "winter",
+      "gift": "stone2",
+      "marry": false
+    },
+    {
+      "id": "linus",
+      "en": "Linus",
+      "zh": "莱纳斯",
+      "loves": "forage",
+      "hates": "mineral",
+      "birthday": "winter",
+      "gift": "wood2",
+      "marry": false
+    },
+    {
+      "id": "jodi",
+      "en": "Jodi",
+      "zh": "乔迪",
+      "loves": "crop",
+      "hates": "bug",
+      "birthday": "fall",
+      "gift": "heart1",
+      "marry": false
+    }
+  ],
+  "goals": [
+    {
+      "id": "gold",
+      "en": "Save gold",
+      "zh": "攒下金币",
+      "icon": "💰",
+      "per_player": 10,
+      "desc_en": "Have {n} gold at the end of the game.",
+      "desc_zh": "游戏结束时共有 {n} 金币。"
+    },
+    {
+      "id": "museum",
+      "en": "Restore the museum",
+      "zh": "重建博物馆",
+      "icon": "🏺",
+      "per_player": 2,
+      "desc_en": "Donate {n} artifacts or minerals to the museum.",
+      "desc_zh": "向博物馆捐赠 {n} 件古物或矿物。"
+    },
+    {
+      "id": "mine",
+      "en": "Reach the mine bottom",
+      "zh": "到达矿井底层",
+      "icon": "⛏️",
+      "fixed": 12,
+      "desc_en": "Reach mine level 12.",
+      "desc_zh": "到达矿井第 12 层。"
+    },
+    {
+      "id": "animals",
+      "en": "Raise animals",
+      "zh": "饲养牲畜",
+      "icon": "🐄",
+      "per_player": 2,
+      "desc_en": "Own {n} animals.",
+      "desc_zh": "拥有 {n} 只动物。"
+    },
+    {
+      "id": "legendary",
+      "en": "Catch legendary fish",
+      "zh": "钓起传说之鱼",
+      "icon": "🐟",
+      "per_player": 1,
+      "desc_en": "Catch {n} legendary fish during the game.",
+      "desc_zh": "本局累计钓起 {n} 条传说之鱼。"
+    },
+    {
+      "id": "friends",
+      "en": "Make friends",
+      "zh": "广交朋友",
+      "icon": "🤝",
+      "per_player": 3,
+      "desc_en": "Have {n} friends in total.",
+      "desc_zh": "累计结交 {n} 位朋友。"
+    },
+    {
+      "id": "buildings",
+      "en": "Build buildings",
+      "zh": "建造建筑",
+      "icon": "🏠",
+      "per_player": 1,
+      "desc_en": "Build {n} buildings.",
+      "desc_zh": "建成 {n} 座建筑。"
+    },
+    {
+      "id": "tools",
+      "en": "Upgrade tools",
+      "zh": "升级工具",
+      "icon": "🔧",
+      "per_player": 2,
+      "desc_en": "Upgrade starting tools {n} times in total.",
+      "desc_zh": "累计升级起始工具 {n} 次。"
+    }
+  ],
+  "bundle_rooms": [
+    {
+      "id": "crafts",
+      "en": "Crafts Room",
+      "zh": "工艺室",
+      "icon": "🧺"
+    },
+    {
+      "id": "pantry",
+      "en": "Pantry",
+      "zh": "食品储藏室",
+      "icon": "🥫"
+    },
+    {
+      "id": "fish_tank",
+      "en": "Fish Tank",
+      "zh": "鱼缸",
+      "icon": "🐠"
+    },
+    {
+      "id": "bulletin",
+      "en": "Bulletin Board",
+      "zh": "公告栏",
+      "icon": "📌"
+    },
+    {
+      "id": "vault",
+      "en": "Vault",
+      "zh": "金库",
+      "icon": "🏦"
+    },
+    {
+      "id": "boiler",
+      "en": "Boiler Room",
+      "zh": "锅炉房",
+      "icon": "🔥"
+    }
+  ],
+  "bundles": {
+    "crafts": [
+      {
+        "id": "crafts_a",
+        "en": "Forager's bundle",
+        "zh": "采集包",
+        "req": [
+          {
+            "cat": "forage",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "crafts_b",
+        "en": "Builder's bundle",
+        "zh": "工匠包",
+        "req": [
+          {
+            "cat": "wood",
+            "n": 1
+          },
+          {
+            "cat": "stone",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "crafts_c",
+        "en": "Woodcutter's bundle",
+        "zh": "伐木包",
+        "req": [
+          {
+            "cat": "wood",
+            "n": 1
+          },
+          {
+            "cat": "forage",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "crafts_d",
+        "en": "Digger's bundle",
+        "zh": "掘土包",
+        "req": [
+          {
+            "cat": "forage",
+            "n": 1
+          },
+          {
+            "cat": "artifact",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "pantry": [
+      {
+        "id": "pantry_a",
+        "en": "Crop bundle",
+        "zh": "农作物包",
+        "req": [
+          {
+            "cat": "crop",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "pantry_b",
+        "en": "Farmer's bundle",
+        "zh": "农夫包",
+        "req": [
+          {
+            "cat": "crop",
+            "n": 1
+          },
+          {
+            "cat": "animal",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "pantry_c",
+        "en": "Rancher's bundle",
+        "zh": "牧场包",
+        "req": [
+          {
+            "cat": "animal",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "pantry_d",
+        "en": "Harvest bundle",
+        "zh": "丰收包",
+        "req": [
+          {
+            "cat": "crop",
+            "n": 1
+          },
+          {
+            "cat": "forage",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "fish_tank": [
+      {
+        "id": "fish_a",
+        "en": "River fish bundle",
+        "zh": "河鱼包",
+        "req": [
+          {
+            "cat": "fish",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "fish_b",
+        "en": "Crab pot bundle",
+        "zh": "蟹笼包",
+        "req": [
+          {
+            "cat": "fish",
+            "n": 1
+          },
+          {
+            "cat": "crab",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "fish_c",
+        "en": "Angler's bundle",
+        "zh": "垂钓包",
+        "req": [
+          {
+            "cat": "fish",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "fish_d",
+        "en": "Legend bundle",
+        "zh": "传说包",
+        "req": [
+          {
+            "cat": "fish",
+            "n": 1
+          },
+          {
+            "cat": "crab",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "bulletin": [
+      {
+        "id": "bulletin_a",
+        "en": "Picnic bundle",
+        "zh": "野餐包",
+        "req": [
+          {
+            "cat": "forage",
+            "n": 1
+          },
+          {
+            "cat": "crop",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "bulletin_b",
+        "en": "Chef's bundle",
+        "zh": "厨师包",
+        "req": [
+          {
+            "cat": "forage",
+            "n": 1
+          },
+          {
+            "cat": "fish",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "bulletin_c",
+        "en": "Collector's bundle",
+        "zh": "收藏包",
+        "req": [
+          {
+            "cat": "mineral",
+            "n": 1
+          },
+          {
+            "cat": "forage",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "bulletin_d",
+        "en": "Homestead bundle",
+        "zh": "家园包",
+        "req": [
+          {
+            "cat": "animal",
+            "n": 1
+          },
+          {
+            "cat": "forage",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "vault": [
+      {
+        "id": "vault_a",
+        "en": "Savings bundle",
+        "zh": "储蓄包",
+        "req": [
+          {
+            "cat": "gold",
+            "n": 2
+          }
+        ]
+      },
+      {
+        "id": "vault_b",
+        "en": "Big savings bundle",
+        "zh": "大额储蓄包",
+        "req": [
+          {
+            "cat": "gold",
+            "n": 3
+          }
+        ]
+      },
+      {
+        "id": "vault_c",
+        "en": "Gem vault bundle",
+        "zh": "宝石金库包",
+        "req": [
+          {
+            "cat": "gold",
+            "n": 2
+          },
+          {
+            "cat": "mineral",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "boiler": [
+      {
+        "id": "boiler_a",
+        "en": "Miner's bundle",
+        "zh": "矿工包",
+        "req": [
+          {
+            "cat": "ore",
+            "n": 1
+          },
+          {
+            "cat": "bug",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "boiler_b",
+        "en": "Geode bundle",
+        "zh": "晶球包",
+        "req": [
+          {
+            "cat": "geode",
+            "n": 1
+          },
+          {
+            "cat": "ore",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "boiler_c",
+        "en": "Smelter's bundle",
+        "zh": "冶炼包",
+        "req": [
+          {
+            "cat": "ore",
+            "n": 1
+          },
+          {
+            "cat": "mineral",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "boiler_d",
+        "en": "Monster bundle",
+        "zh": "怪物包",
+        "req": [
+          {
+            "cat": "bug",
+            "n": 1
+          },
+          {
+            "cat": "ore",
+            "n": 1
+          }
+        ]
+      }
+    ]
+  },
+  "bundle_rewards": [
+    "backpack",
+    "magnet_ring",
+    "crab_pot",
+    "iridium_band",
+    "seed_satchel",
+    "milk_pail"
+  ],
+  "joja_tiles": [
+    {
+      "id": "joja_ocean",
+      "location": "beach",
+      "blocks": "fish_ocean",
+      "en": "No ocean fishing",
+      "zh": "禁止海钓"
+    },
+    {
+      "id": "joja_river",
+      "location": "forest",
+      "blocks": "fish_river",
+      "en": "No river fishing",
+      "zh": "禁止河钓"
+    },
+    {
+      "id": "joja_lake",
+      "location": "mountain",
+      "blocks": "fish_lake",
+      "en": "No lake fishing",
+      "zh": "禁止湖钓"
+    },
+    {
+      "id": "joja_mine",
+      "location": "mountain",
+      "blocks": "mine",
+      "en": "Mine entrance closed",
+      "zh": "矿井入口关闭"
+    },
+    {
+      "id": "joja_shop",
+      "location": "town",
+      "blocks": "shop",
+      "en": "General store closed",
+      "zh": "杂货店关门"
+    },
+    {
+      "id": "joja_friend",
+      "location": "town",
+      "blocks": "friend",
+      "en": "Stardrop Saloon closed",
+      "zh": "星之果实餐吧关门"
+    },
+    {
+      "id": "joja_community",
+      "location": "town",
+      "blocks": "community",
+      "en": "Community Center closed",
+      "zh": "社区中心关闭"
+    },
+    {
+      "id": "joja_museum",
+      "location": "forge",
+      "blocks": "museum",
+      "en": "Museum closed",
+      "zh": "博物馆关闭"
+    },
+    {
+      "id": "joja_ranch",
+      "location": "ranch",
+      "blocks": "buy_animals",
+      "en": "Marnie's ranch closed",
+      "zh": "玛妮牧场关门"
+    }
+  ],
+  "season_cards": {
+    "spring": [
+      [
+        "quality",
+        "pet",
+        "shipping"
+      ],
+      [
+        "rain",
+        "shipping",
+        "event"
+      ],
+      [
+        "crow_green",
+        "gift",
+        "shipping"
+      ],
+      [
+        "fish_move",
+        "pet",
+        "shipping"
+      ],
+      [
+        "joja",
+        "quality",
+        "shipping"
+      ],
+      [
+        "rain",
+        "fish_move",
+        "event"
+      ],
+      [
+        "crow_red",
+        "pet",
+        "gift",
+        "shipping"
+      ],
+      [
+        "event",
+        "quality",
+        "shipping"
+      ],
+      [
+        "joja",
+        "fish_move",
+        "shipping"
+      ],
+      [
+        "gift",
+        "rain",
+        "shipping"
+      ]
+    ],
+    "summer": [
+      [
+        "rain",
+        "quality",
+        "shipping"
+      ],
+      [
+        "joja",
+        "gift",
+        "event"
+      ],
+      [
+        "fish_move",
+        "quality",
+        "pet",
+        "shipping"
+      ],
+      [
+        "crow_green",
+        "rain",
+        "shipping"
+      ],
+      [
+        "event",
+        "gift",
+        "shipping"
+      ],
+      [
+        "crow_red",
+        "fish_move",
+        "quality"
+      ],
+      [
+        "joja",
+        "rain",
+        "pet",
+        "shipping"
+      ],
+      [
+        "quality",
+        "event",
+        "gift"
+      ],
+      [
+        "fish_move",
+        "joja",
+        "shipping"
+      ],
+      [
+        "rain",
+        "pet",
+        "event",
+        "shipping"
+      ]
+    ],
+    "fall": [
+      [
+        "crow_red",
+        "quality",
+        "shipping"
+      ],
+      [
+        "rain",
+        "gift",
+        "event"
+      ],
+      [
+        "joja",
+        "fish_move",
+        "shipping"
+      ],
+      [
+        "crow_green",
+        "quality",
+        "pet"
+      ],
+      [
+        "event",
+        "rain",
+        "shipping"
+      ],
+      [
+        "gift",
+        "fish_move",
+        "quality",
+        "shipping"
+      ],
+      [
+        "joja",
+        "crow_red",
+        "shipping"
+      ],
+      [
+        "quality",
+        "pet",
+        "event"
+      ],
+      [
+        "rain",
+        "joja",
+        "gift",
+        "shipping"
+      ],
+      [
+        "fish_move",
+        "crow_green",
+        "shipping"
+      ]
+    ],
+    "winter": [
+      [
+        "joja",
+        "quality",
+        "shipping"
+      ],
+      [
+        "fish_move",
+        "gift",
+        "event"
+      ],
+      [
+        "crow_red",
+        "pet",
+        "shipping"
+      ],
+      [
+        "event",
+        "quality",
+        "gift",
+        "shipping"
+      ],
+      [
+        "joja",
+        "fish_move",
+        "quality"
+      ],
+      [
+        "crow_green",
+        "gift",
+        "shipping"
+      ],
+      [
+        "fish_move",
+        "event",
+        "pet"
+      ],
+      [
+        "joja",
+        "gift",
+        "shipping"
+      ],
+      [
+        "quality",
+        "fish_move",
+        "shipping"
+      ],
+      [
+        "event",
+        "joja",
+        "pet",
+        "shipping"
+      ]
+    ]
+  },
+  "events": [
+    {
+      "id": "ev_gold",
+      "en": "A gift from the valley",
+      "zh": "山谷的礼物",
+      "effect": "gold2"
+    },
+    {
+      "id": "ev_quality",
+      "en": "Bountiful harvest",
+      "zh": "丰收",
+      "effect": "quality"
+    },
+    {
+      "id": "ev_rain",
+      "en": "Gentle rain",
+      "zh": "细雨",
+      "effect": "rain"
+    },
+    {
+      "id": "ev_fish",
+      "en": "Lucky catch",
+      "zh": "好运上钩",
+      "effect": "fish_refill"
+    },
+    {
+      "id": "ev_heart",
+      "en": "Helpful Junimo",
+      "zh": "乐于助人的祝尼魔",
+      "effect": "heart1"
+    },
+    {
+      "id": "ev_item",
+      "en": "Wandering merchant",
+      "zh": "流浪商人",
+      "effect": "item"
+    },
+    {
+      "id": "ev_wood",
+      "en": "Fallen branches",
+      "zh": "落枝",
+      "effect": "wood2"
+    },
+    {
+      "id": "ev_ore",
+      "en": "Exposed vein",
+      "zh": "露头矿脉",
+      "effect": "ore1"
+    },
+    {
+      "id": "ev_hearts",
+      "en": "Community spirit",
+      "zh": "社区精神",
+      "effect": "heart2"
+    },
+    {
+      "id": "ev_stone",
+      "en": "Loose rocks",
+      "zh": "散落的石块",
+      "effect": "stone2"
+    }
+  ],
+  "mine_events": [
+    {
+      "id": "me_stone",
+      "en": "Loose rocks",
+      "zh": "松动的岩石",
+      "effect": "stone2"
+    },
+    {
+      "id": "me_ore",
+      "en": "Rich vein",
+      "zh": "富矿脉",
+      "effect": "ore1"
+    },
+    {
+      "id": "me_wood",
+      "en": "Old support beams",
+      "zh": "旧支柱",
+      "effect": "wood2"
+    },
+    {
+      "id": "me_geode",
+      "en": "Geode cluster",
+      "zh": "晶球簇",
+      "effect": "geode1"
+    },
+    {
+      "id": "me_glow",
+      "en": "Glowing mushrooms",
+      "zh": "发光蘑菇",
+      "effect": "heart1"
+    },
+    {
+      "id": "me_gem",
+      "en": "Crystal pocket",
+      "zh": "水晶矿袋",
+      "effect": "gem1"
+    },
+    {
+      "id": "me_bug",
+      "en": "Bug nest",
+      "zh": "虫巢",
+      "effect": "bug2"
+    },
+    {
+      "id": "me_stone3",
+      "en": "Rockfall",
+      "zh": "落石",
+      "effect": "stone3"
+    }
+  ],
+  "mine_rewards": {
+    "stone": {
+      "en": "Stone",
+      "zh": "石头",
+      "icon": "🪨"
+    },
+    "stone2": {
+      "en": "2 stones",
+      "zh": "2 石头",
+      "icon": "🪨"
+    },
+    "ore": {
+      "en": "Ore",
+      "zh": "矿石",
+      "icon": "⛏️"
+    },
+    "geode": {
+      "en": "Geode",
+      "zh": "晶球",
+      "icon": "🔮"
+    },
+    "bug": {
+      "en": "Bug meat",
+      "zh": "虫肉",
+      "icon": "🐛"
+    },
+    "gem": {
+      "en": "Artifact or mineral",
+      "zh": "古物或矿物",
+      "icon": "💎"
+    },
+    "chest": {
+      "en": "Chest (item)",
+      "zh": "宝箱（物品）",
+      "icon": "🧰"
+    },
+    "stairs": {
+      "en": "Stairs down",
+      "zh": "下层楼梯",
+      "icon": "🪜"
+    },
+    "monster": {
+      "en": "Monster",
+      "zh": "怪物",
+      "icon": "💀"
+    },
+    "event": {
+      "en": "Mine event",
+      "zh": "矿井事件",
+      "icon": "❓"
+    }
+  },
+  "die_faces": [
+    "ocean",
+    "lake",
+    "river",
+    "ore",
+    "stairs",
+    "monster"
+  ],
+  "face_icons": {
+    "ocean": "🌊",
+    "lake": "🏞️",
+    "river": "🌿",
+    "ore": "⛏️",
+    "stairs": "🪜",
+    "monster": "💀"
+  },
+  "animal_faces": [
+    "chicken",
+    "duck",
+    "cow",
+    "goat",
+    "sheep",
+    "pig"
+  ]
+}

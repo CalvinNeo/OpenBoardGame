@@ -1,0 +1,106 @@
+/* Just One (独家暗语) — standalone game styles */
+.jo-lobby { text-align: center; padding: 28px 16px; }
+.jo-lobby-tag { letter-spacing: .18em; font-size: 11px; opacity: .7; margin: 0 0 6px; }
+.jo-lobby h3 { margin: 0 0 8px; }
+.jo-lobby p { margin: 4px 0; }
+
+.jo-config-label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+
+.jo-table { display: flex; flex-direction: column; gap: 10px; padding: 8px 10px 16px; width: 100%; max-width: 1180px; margin: 0 auto; box-sizing: border-box; }
+.jo-status { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; font-size: 12px; color: #5b6472; }
+.jo-round { font-weight: 700; letter-spacing: .04em; }
+.jo-state { font-weight: 600; color: #1f2937; }
+
+.jo-track { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.jo-slot { width: 15px; height: 9px; border-radius: 3px; background: #eef1f5; border: 1px solid #cbd5e1; box-sizing: border-box; }
+.jo-slot.is-success { background: #2f9e62; border-color: #237a4b; }
+.jo-slot.is-lost { background: #e7a29b; border-color: #c84c3b; }
+.jo-slot.is-current { background: #fff; border: 2px solid #2f7fd1; }
+.jo-track-caption { font-size: 12px; color: #5b6472; margin-left: 6px; }
+
+.jo-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 860px) {
+  .jo-board { grid-template-columns: minmax(230px, 300px) minmax(0, 1fr); align-items: start; }
+}
+
+.jo-card { background: #fffdf7; border: 1px solid #e6dcc6; border-radius: 14px; padding: 10px; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); min-width: 0; }
+.jo-card-title { font-size: 12px; font-weight: 700; color: #7a6a4f; margin-bottom: 6px; }
+.jo-card-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; min-width: 0; }
+.jo-card-row.is-target { background: #ffe9a8; font-weight: 700; }
+.jo-num { flex: 0 0 22px; height: 22px; border-radius: 50%; background: #efe6d2; color: #5b4a2c; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+.jo-card-row.is-target .jo-num { background: #d99a1c; color: #fff; }
+.jo-word { font-size: 16px; overflow-wrap: anywhere; }
+.jo-card-note { margin: 8px 0 0; font-size: 12px; color: #6b7280; }
+.jo-card-back { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.jo-picks { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.jo-num-btn { flex: 1 1 44px; min-width: 44px; height: 44px; border-radius: 10px; border: 1px solid #c9b993; background: #fff; color: #3d2f14; font-size: 18px; font-weight: 700; cursor: pointer; }
+.jo-num-btn.is-picked { background: #d99a1c; border-color: #b67c10; color: #fff; }
+.jo-num-btn:disabled { opacity: .6; cursor: default; }
+
+.jo-easels { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; min-width: 0; }
+.jo-easel { display: flex; flex-direction: column; gap: 4px; min-height: 88px; padding: 8px 10px; border-radius: 12px; border: 1px solid #d7dce3; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .06); text-align: left; font: inherit; color: inherit; min-width: 0; box-sizing: border-box; }
+.jo-easel.is-mine { border-color: #2f7fd1; }
+.jo-easel.is-cancelled { background: #f6f6f7; color: #8a93a0; }
+.jo-easel.is-marked { border-color: #c84c3b; box-shadow: 0 0 0 2px rgba(200, 76, 59, .25); }
+button.jo-easel { cursor: pointer; }
+.jo-easel-head { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; min-width: 0; }
+.jo-dot { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--jo-dot, #888); }
+.jo-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jo-you { margin-left: auto; font-size: 10px; font-weight: 700; color: #2f7fd1; text-transform: uppercase; }
+.jo-easel-body { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; word-break: break-word; min-height: 28px; }
+.jo-easel-body.is-muted { font-size: 13px; font-weight: 500; color: #8a93a0; }
+.jo-easel.is-cancelled .jo-easel-body { text-decoration: line-through; }
+.jo-easel-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; color: #5b6472; min-height: 16px; }
+
+.jo-action { display: flex; flex-direction: column; gap: 8px; }
+.jo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.jo-label { font-size: 13px; font-weight: 600; color: #374151; white-space: nowrap; }
+.jo-input { flex: 1 1 160px; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; box-sizing: border-box; background: #fff; color: #111827; }
+.jo-btn { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #1f6fc4; background: #2f7fd1; color: #fff; font-weight: 700; cursor: pointer; }
+.jo-btn.is-secondary { background: #fff; color: #1f2937; border-color: #cbd5e1; }
+.jo-btn:disabled { opacity: .55; cursor: default; }
+.jo-error { margin: 0; color: #c84c3b; font-size: 12px; }
+.jo-note { margin: 0; font-size: 13px; color: #4b5563; }
+
+.jo-result { border-radius: 12px; border: 2px solid #cbd5e1; background: #fff; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.jo-result.is-correct { border-color: #2f9e62; }
+.jo-result.is-wrong { border-color: #c84c3b; }
+.jo-result-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.jo-result-title { font-size: 16px; font-weight: 800; }
+.jo-result-lines { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #374151; }
+.jo-result-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+.jo-final { border-radius: 12px; border: 2px solid #d99a1c; background: #fffdf7; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.jo-final h3 { margin: 0; font-size: 16px; }
+.jo-final-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.jo-final-score { font-size: 26px; font-weight: 800; color: #7a4f06; }
+.jo-final-rating { font-size: 14px; font-weight: 700; color: #7a6a4f; }
+.jo-round-list { display: flex; flex-direction: column; gap: 6px; }
+.jo-round-item { border: 1px solid #e5e7eb; border-radius: 10px; padding: 6px 8px; font-size: 13px; background: #fff; }
+.jo-round-line { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.jo-round-num { font-weight: 700; color: #6b7280; }
+.jo-round-outcome { font-weight: 700; }
+.jo-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.jo-chip { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px 8px; border-radius: 999px; border: 1px solid #d7dce3; background: #f8fafc; font-size: 12px; max-width: 100%; overflow-wrap: anywhere; }
+.jo-chip em { font-style: normal; color: #6b7280; font-size: 11px; }
+.jo-chip.is-cancelled { border-color: #e7a29b; background: #fff5f4; color: #8a5a55; }
+.jo-chip.is-kept { border-color: #a9d8bd; background: #f2fbf6; }
+
+.jo-log { font-size: 12px; color: #4b5563; }
+.jo-log summary { cursor: pointer; font-weight: 600; }
+.jo-log-body { margin-top: 6px; }
+
+.jo-tip { position: fixed; z-index: 60; max-width: 260px; padding: 6px 8px; border-radius: 8px; background: #111827; color: #fff; font-size: 12px; pointer-events: none; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+
+.jo-help-figure { margin: 8px 0; }
+.jo-help-figure img { max-width: 100%; height: auto; border-radius: 10px; border: 1px solid #e5e7eb; }
+.jo-help-desktop { display: none; }
+@media (min-width: 860px) {
+  .jo-help-mobile { display: none; }
+  .jo-help-desktop { display: block; }
+}
+.jo-help-legend { margin: 6px 0 10px 20px; padding: 0; }
+.jo-help-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.jo-help-table th, .jo-help-table td { border: 1px solid #e5e7eb; padding: 4px 6px; text-align: left; }
+
+body.just-one-needs-action #roomControlsPanel.collapsed { border-color: #c84c3b; box-shadow: inset 0 0 0 2px #c84c3b; }

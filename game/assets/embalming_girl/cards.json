@@ -1,0 +1,186 @@
+{
+  "cards": [
+    {
+      "kind": "lady",
+      "row": "top",
+      "count": 3,
+      "mp": 1,
+      "priority": 4,
+      "icon": "🎀",
+      "name": {"zh": "大小姐", "en": "Lady"},
+      "ability": {
+        "zh": "随机抽另一名玩家的 1 张手牌，再背面给他 1 张（可以给刚抽到的那张）。",
+        "en": "Randomly draw 1 card from another player's hand, then give that player 1 card face down (you may return the card you drew)."
+      },
+      "win": {"zh": "调和成功则胜", "en": "Win if the embalming succeeds"}
+    },
+    {
+      "kind": "library",
+      "row": "top",
+      "count": 3,
+      "mp": 1,
+      "priority": 4,
+      "icon": "📚",
+      "name": {"zh": "图书委员", "en": "Library Committee"},
+      "ability": {
+        "zh": "查看调和堆里的全部牌（顺序不变）。",
+        "en": "Look at every card in the embalming pile (their order does not change)."
+      },
+      "win": {"zh": "调和成功则胜", "en": "Win if the embalming succeeds"}
+    },
+    {
+      "kind": "newspaper",
+      "row": "top",
+      "count": 3,
+      "mp": 1,
+      "priority": 4,
+      "icon": "📰",
+      "name": {"zh": "新闻部", "en": "Newspaper Club"},
+      "ability": {
+        "zh": "每名还没结束的玩家各选 1 张手牌，背面传给左手边还没结束的玩家。",
+        "en": "Every unfinished player picks 1 hand card and passes it face down to the next unfinished player on the left."
+      },
+      "win": {"zh": "调和成功则胜", "en": "Win if the embalming succeeds"}
+    },
+    {
+      "kind": "homecoming",
+      "row": "top",
+      "count": 3,
+      "mp": 0,
+      "priority": 5,
+      "icon": "🏠",
+      "name": {"zh": "归宅部", "en": "Homecoming Club"},
+      "ability": {
+        "zh": "把调和堆里的 1 张牌和自己手牌里的 1 张交换。",
+        "en": "Swap 1 card in the embalming pile with 1 card in your hand."
+      },
+      "win": {"zh": "没有人获胜时获胜", "en": "Win if nobody else wins"}
+    },
+    {
+      "kind": "class_committee",
+      "row": "middle",
+      "count": 2,
+      "mp": 2,
+      "priority": 4,
+      "icon": "📋",
+      "name": {"zh": "班长", "en": "Class Committee"},
+      "ability": {
+        "zh": "选另一名玩家，你和他各选 1 张手牌，背面交换。",
+        "en": "Choose another player. You each pick 1 hand card and exchange them face down."
+      },
+      "win": {"zh": "调和成功则胜", "en": "Win if the embalming succeeds"}
+    },
+    {
+      "kind": "discipline",
+      "row": "middle",
+      "count": 2,
+      "mp": 1,
+      "priority": 4,
+      "icon": "🛡️",
+      "name": {"zh": "风纪委员", "en": "Disciplinary Committee"},
+      "ability": {
+        "zh": "查看另一名玩家的全部手牌。",
+        "en": "Look at all the cards in another player's hand."
+      },
+      "win": {"zh": "调和成功则胜", "en": "Win if the embalming succeeds"}
+    },
+    {
+      "kind": "talent",
+      "row": "middle",
+      "count": 2,
+      "mp": 2,
+      "priority": 4,
+      "icon": "🎓",
+      "name": {"zh": "优等生", "en": "Talent"},
+      "ability": {
+        "zh": "其他玩家闭眼，持有犯人的人吐舌头，再睁眼。你会知道谁吐了舌头，外星人可以假装成犯人。",
+        "en": "Everyone else closes their eyes and whoever holds the Criminal sticks out their tongue. You learn who did, and the Alien may pretend to be the Criminal."
+      },
+      "win": {"zh": "调和成功则胜", "en": "Win if the embalming succeeds"}
+    },
+    {
+      "kind": "health",
+      "row": "middle",
+      "count": 2,
+      "mp": 1,
+      "priority": 4,
+      "icon": "💉",
+      "name": {"zh": "保健委员", "en": "Health Committee"},
+      "ability": {
+        "zh": "从另一名玩家已正面使用的牌里选 1 张（不能是保健委员），加入自己的手牌。",
+        "en": "Take 1 face-up used card from another player (not a Health Committee card) into your hand."
+      },
+      "win": {"zh": "调和成功则胜", "en": "Win if the embalming succeeds"}
+    },
+    {
+      "kind": "president",
+      "row": "bottom",
+      "count": 1,
+      "mp": 3,
+      "priority": 4,
+      "icon": "🏅",
+      "name": {"zh": "学生会长", "en": "Student President"},
+      "ability": {
+        "zh": "没有效果。开局持有这张牌的人是起始玩家，需要公开声明。",
+        "en": "No effect. Whoever holds this card at the start is the first player and must say so."
+      },
+      "win": {"zh": "调和成功则胜", "en": "Win if the embalming succeeds"}
+    },
+    {
+      "kind": "criminal",
+      "row": "bottom",
+      "count": 1,
+      "mp": 0,
+      "priority": 3,
+      "icon": "⛓️",
+      "name": {"zh": "犯人", "en": "Criminal"},
+      "ability": {
+        "zh": "不能正面或背面使用，只能被其他能力移动。",
+        "en": "Cannot be used face up or face down. It only moves through abilities."
+      },
+      "win": {"zh": "没有被监禁则胜", "en": "Win if you are not imprisoned"}
+    },
+    {
+      "kind": "accomplice",
+      "row": "bottom",
+      "count": 1,
+      "mp": 0,
+      "priority": 3,
+      "icon": "🎭",
+      "name": {"zh": "共犯", "en": "Accomplice"},
+      "ability": {
+        "zh": "把某名玩家面前的 1 张质疑牌，移到另一名玩家（不能是自己）面前。",
+        "en": "Move 1 suspicion card from one player to another player (not yourself)."
+      },
+      "win": {"zh": "犯人获胜则胜", "en": "Win if the Criminal wins"}
+    },
+    {
+      "kind": "alien",
+      "row": "bottom",
+      "count": 1,
+      "mp": -1,
+      "priority": 1,
+      "icon": "👽",
+      "name": {"zh": "外星人", "en": "Alien"},
+      "ability": {
+        "zh": "没有效果。优等生发动时，你可以假装成犯人吐舌头。",
+        "en": "No effect. When the Talent is used you may pretend to be the Criminal and stick out your tongue."
+      },
+      "win": {"zh": "被监禁则胜", "en": "Win if you are imprisoned"}
+    },
+    {
+      "kind": "infected",
+      "row": "bottom",
+      "count": 1,
+      "mp": 0,
+      "priority": 2,
+      "icon": "☣️",
+      "name": {"zh": "感染者", "en": "Infected"},
+      "ability": {
+        "zh": "下个回合开始时，如果这张牌还在已使用区，就从调和堆拿 1 张加入手牌（打出后至少还要剩 2 张手牌才有效）。",
+        "en": "At the start of your next turn, if this card is still among your used cards, take 1 card from the embalming pile into your hand (you must still hold at least 2 cards after playing it)."
+      },
+      "win": {"zh": "调和失败则胜", "en": "Win if the embalming fails"}
+    }
+  ]
+}

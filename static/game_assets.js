@@ -421,6 +421,14 @@ const GAME_ASSETS = {
     "panelTitle": "🌊 洪水警报",
     "header": "showTurnTheTideHeaderActions"
   },
+  "just_one": {
+    "scripts": ["/static/games/just_one.js?v=1"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/just_one.css?v=1"],
+    "markup": "/static/games/just_one.html?v=1",
+    "panel": "justOnePanel",
+    "panelTitle": "独家暗语 · Just One",
+    "header": "showJustOneHeaderActions"
+  },
   "cat_sunday": {
     "scripts": ["/static/games/cat_sunday.js?v=8"],
     "styles": ["/static/games/compact_help.css?v=1", "/static/games/cat_sunday.css?v=5"],
@@ -1833,9 +1841,9 @@ const GAME_ASSETS = {
     "header": "showPackStackHeaderActions"
   },
   "skyscraper": {
-    "scripts": ["/static/games/skyscraper_hints.js?v=1", "/static/games/skyscraper.js?v=1"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/skyscraper.css?v=1"],
-    "markup": "/static/games/skyscraper.html?v=1",
+    "scripts": ["/static/games/skyscraper_hints.js?v=1", "/static/games/skyscraper.js?v=5"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/skyscraper.css?v=4"],
+    "markup": "/static/games/skyscraper.html?v=2",
     "panel": "skyscraperPanel",
     "panelTitle": "🏗️ 摩天大楼 · GoTown",
     "header": "showSkyscraperHeaderActions"

@@ -1,0 +1,569 @@
+{
+  "relics": {
+    "burning_blood": {
+      "name": {
+        "zh": "燃烧之血",
+        "en": "Burning Blood"
+      },
+      "tier": "starter",
+      "character": "ironclad",
+      "icon": "🩸",
+      "cost": 0,
+      "text": {
+        "zh": "战斗结束时回复 1 点生命。",
+        "en": "At the end of combat, heal 1 HP."
+      },
+      "hooks": {
+        "end_combat_heal": 1
+      }
+    },
+    "ring_of_the_snake": {
+      "name": {
+        "zh": "蛇之戒指",
+        "en": "Ring of the Snake"
+      },
+      "tier": "starter",
+      "character": "silent",
+      "icon": "🐍",
+      "cost": 0,
+      "text": {
+        "zh": "每场战斗开始时多抽 2 张牌。",
+        "en": "At the start of combat, draw 2 additional cards."
+      },
+      "hooks": {
+        "start_combat": {
+          "draw": 2
+        }
+      }
+    },
+    "vajra": {
+      "name": {
+        "zh": "金刚杵",
+        "en": "Vajra"
+      },
+      "tier": "common",
+      "icon": "🔱",
+      "cost": 7,
+      "text": {
+        "zh": "每场战斗开始时获得 1 点力量。",
+        "en": "At the start of combat, gain 1 Strength."
+      },
+      "hooks": {
+        "start_combat": {
+          "strength": 1
+        }
+      }
+    },
+    "anchor": {
+      "name": {
+        "zh": "船锚",
+        "en": "Anchor"
+      },
+      "tier": "common",
+      "icon": "⚓",
+      "cost": 6,
+      "text": {
+        "zh": "每场战斗开始时获得 4 点格挡。",
+        "en": "At the start of combat, gain 4 Block."
+      },
+      "hooks": {
+        "start_combat": {
+          "block": 4
+        }
+      }
+    },
+    "lantern": {
+      "name": {
+        "zh": "提灯",
+        "en": "Lantern"
+      },
+      "tier": "common",
+      "icon": "🏮",
+      "cost": 6,
+      "text": {
+        "zh": "每场战斗的第一回合获得 1 点额外能量。",
+        "en": "Gain 1 additional Energy on the first turn of combat."
+      },
+      "hooks": {
+        "start_combat": {
+          "energy": 1
+        }
+      }
+    },
+    "bag_of_marbles": {
+      "name": {
+        "zh": "弹珠袋",
+        "en": "Bag of Marbles"
+      },
+      "tier": "common",
+      "icon": "🔮",
+      "cost": 6,
+      "text": {
+        "zh": "每场战斗开始时给予所有敌人 1 层易伤。",
+        "en": "At the start of combat, apply 1 Vulnerable to ALL enemies."
+      },
+      "hooks": {
+        "start_combat": {
+          "vulnerable_all": 1
+        }
+      }
+    },
+    "bag_of_preparation": {
+      "name": {
+        "zh": "准备背包",
+        "en": "Bag of Preparation"
+      },
+      "tier": "common",
+      "icon": "🎒",
+      "cost": 7,
+      "text": {
+        "zh": "每场战斗开始时多抽 2 张牌。",
+        "en": "At the start of combat, draw 2 additional cards."
+      },
+      "hooks": {
+        "start_combat": {
+          "draw": 2
+        }
+      }
+    },
+    "blood_vial": {
+      "name": {
+        "zh": "血瓶",
+        "en": "Blood Vial"
+      },
+      "tier": "common",
+      "icon": "🧪",
+      "cost": 6,
+      "text": {
+        "zh": "每场战斗开始时回复 1 点生命。",
+        "en": "At the start of combat, heal 1 HP."
+      },
+      "hooks": {
+        "start_combat": {
+          "heal": 1
+        }
+      }
+    },
+    "bronze_scales": {
+      "name": {
+        "zh": "铜鳞",
+        "en": "Bronze Scales"
+      },
+      "tier": "common",
+      "icon": "🐉",
+      "cost": 6,
+      "text": {
+        "zh": "被敌人攻击时，对攻击者造成 1 点伤害。",
+        "en": "When an enemy attacks you, deal 1 damage to it."
+      },
+      "hooks": {
+        "thorns": 1
+      }
+    },
+    "orichalcum": {
+      "name": {
+        "zh": "奥利哈钢",
+        "en": "Orichalcum"
+      },
+      "tier": "common",
+      "icon": "🪨",
+      "cost": 7,
+      "text": {
+        "zh": "回合结束时若你没有格挡，获得 3 点格挡。",
+        "en": "If you end your turn with no Block, gain 3 Block."
+      },
+      "hooks": {
+        "end_turn_block_if_zero": 3
+      }
+    },
+    "pen_nib": {
+      "name": {
+        "zh": "钢笔尖",
+        "en": "Pen Nib"
+      },
+      "tier": "common",
+      "icon": "🖋️",
+      "cost": 8,
+      "text": {
+        "zh": "每打出第 10 张攻击牌，那张牌伤害翻倍。",
+        "en": "Every 10th Attack you play deals double damage."
+      },
+      "hooks": {
+        "attack_counter": {
+          "every": 10
+        }
+      }
+    },
+    "meat_on_the_bone": {
+      "name": {
+        "zh": "骨头肉",
+        "en": "Meat on the Bone"
+      },
+      "tier": "common",
+      "icon": "🍖",
+      "cost": 7,
+      "text": {
+        "zh": "战斗结束时若生命不高于一半，回复 3 点生命。",
+        "en": "At the end of combat, if your HP is at or below half, heal 3 HP."
+      },
+      "hooks": {
+        "end_combat_heal_low": 3
+      }
+    },
+    "strawberry": {
+      "name": {
+        "zh": "草莓",
+        "en": "Strawberry"
+      },
+      "tier": "common",
+      "icon": "🍓",
+      "cost": 7,
+      "text": {
+        "zh": "获得时：最大生命值 +2。",
+        "en": "On pickup: +2 Max HP."
+      },
+      "hooks": {
+        "on_pickup": {
+          "max_hp": 2
+        }
+      }
+    },
+    "mercury_hourglass": {
+      "name": {
+        "zh": "水银沙漏",
+        "en": "Mercury Hourglass"
+      },
+      "tier": "common",
+      "icon": "⏳",
+      "cost": 8,
+      "text": {
+        "zh": "每回合开始时对所有敌人造成 1 点伤害。",
+        "en": "At the start of your turn, deal 1 damage to ALL enemies."
+      },
+      "hooks": {
+        "start_turn_damage_all": 1
+      }
+    },
+    "happy_flower": {
+      "name": {
+        "zh": "开心小花",
+        "en": "Happy Flower"
+      },
+      "tier": "common",
+      "icon": "🌼",
+      "cost": 7,
+      "text": {
+        "zh": "每 3 个回合获得 1 点额外能量。",
+        "en": "Every 3 turns, gain 1 additional Energy."
+      },
+      "hooks": {
+        "every_n_turns_energy": {
+          "turns": 3,
+          "energy": 1
+        }
+      }
+    },
+    "sun_dial": {
+      "name": {
+        "zh": "日晷",
+        "en": "Sun Dial"
+      },
+      "tier": "common",
+      "icon": "☀️",
+      "cost": 8,
+      "text": {
+        "zh": "骰子掷出 6 时，本回合获得 2 点能量。",
+        "en": "When the die shows 6, gain 2 Energy this turn."
+      },
+      "hooks": {
+        "die_energy": {
+          "faces": [
+            6
+          ],
+          "energy": 2
+        }
+      }
+    },
+    "die_totem": {
+      "name": {
+        "zh": "骰子图腾",
+        "en": "Die Totem"
+      },
+      "tier": "common",
+      "icon": "🎲",
+      "cost": 7,
+      "text": {
+        "zh": "骰子掷出 1 或 2 时，本回合获得 1 点能量。",
+        "en": "When the die shows 1 or 2, gain 1 Energy this turn."
+      },
+      "hooks": {
+        "die_energy": {
+          "faces": [
+            1,
+            2
+          ],
+          "energy": 1
+        }
+      }
+    },
+    "broken_core": {
+      "name": {
+        "zh": "破碎核心",
+        "en": "Broken Core"
+      },
+      "tier": "boss",
+      "icon": "💠",
+      "cost": 0,
+      "text": {
+        "zh": "每回合获得 1 点额外能量。",
+        "en": "Gain 1 additional Energy each turn."
+      },
+      "hooks": {
+        "each_turn_energy": 1
+      }
+    },
+    "philosophers_stone": {
+      "name": {
+        "zh": "贤者之石",
+        "en": "Philosopher's Stone"
+      },
+      "tier": "boss",
+      "icon": "♦️",
+      "cost": 0,
+      "text": {
+        "zh": "每回合获得 1 点额外能量。所有敌人在战斗开始时获得 1 点力量。",
+        "en": "Gain 1 additional Energy each turn. All enemies gain 1 Strength at the start of combat."
+      },
+      "hooks": {
+        "each_turn_energy": 1,
+        "all_enemies_start_strength": 1
+      }
+    },
+    "astrolabe": {
+      "name": {
+        "zh": "星盘",
+        "en": "Astrolabe"
+      },
+      "tier": "boss",
+      "icon": "🧭",
+      "cost": 0,
+      "text": {
+        "zh": "获得时：随机升级牌组中的 3 张牌，最大生命值 +1。",
+        "en": "On pickup: upgrade 3 random cards in your deck and gain +1 Max HP."
+      },
+      "hooks": {
+        "on_pickup": {
+          "upgrade_random": 3,
+          "max_hp": 1
+        }
+      }
+    },
+    "empty_cage": {
+      "name": {
+        "zh": "空鸟笼",
+        "en": "Empty Cage"
+      },
+      "tier": "boss",
+      "icon": "🪶",
+      "cost": 0,
+      "text": {
+        "zh": "获得时：随机移除牌组中的 2 张牌。",
+        "en": "On pickup: remove 2 random cards from your deck."
+      },
+      "hooks": {
+        "on_pickup": {
+          "remove_random": 2
+        }
+      }
+    },
+    "coffee_dripper": {
+      "name": {
+        "zh": "咖啡滴滤器",
+        "en": "Coffee Dripper"
+      },
+      "tier": "boss",
+      "icon": "☕",
+      "cost": 0,
+      "text": {
+        "zh": "每回合获得 1 点额外能量。你不能在篝火处休息。",
+        "en": "Gain 1 additional Energy each turn. You cannot Rest at campfires."
+      },
+      "hooks": {
+        "each_turn_energy": 1,
+        "no_rest": true
+      }
+    }
+  },
+  "potions": {
+    "block_potion": {
+      "name": {
+        "zh": "格挡药水",
+        "en": "Block Potion"
+      },
+      "icon": "🛡️",
+      "cost": 3,
+      "target": "none",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 4
+        }
+      ],
+      "text": {
+        "zh": "获得 4 点格挡。",
+        "en": "Gain 4 Block."
+      }
+    },
+    "fire_potion": {
+      "name": {
+        "zh": "火焰药水",
+        "en": "Fire Potion"
+      },
+      "icon": "🔥",
+      "cost": 3,
+      "target": "enemy",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 5
+        }
+      ],
+      "text": {
+        "zh": "对一个敌人造成 5 点伤害。",
+        "en": "Deal 5 damage to one enemy."
+      }
+    },
+    "strength_potion": {
+      "name": {
+        "zh": "力量药水",
+        "en": "Strength Potion"
+      },
+      "icon": "💪",
+      "cost": 3,
+      "target": "none",
+      "effects": [
+        {
+          "op": "strength",
+          "amount": 1
+        }
+      ],
+      "text": {
+        "zh": "获得 1 点力量。",
+        "en": "Gain 1 Strength."
+      }
+    },
+    "weak_potion": {
+      "name": {
+        "zh": "虚弱药水",
+        "en": "Weak Potion"
+      },
+      "icon": "😵",
+      "cost": 3,
+      "target": "enemy",
+      "effects": [
+        {
+          "op": "weak",
+          "amount": 2,
+          "scope": "target"
+        }
+      ],
+      "text": {
+        "zh": "给予一个敌人 2 层虚弱。",
+        "en": "Apply 2 Weak to one enemy."
+      }
+    },
+    "energy_potion": {
+      "name": {
+        "zh": "能量药水",
+        "en": "Energy Potion"
+      },
+      "icon": "⚡",
+      "cost": 3,
+      "target": "none",
+      "effects": [
+        {
+          "op": "energy",
+          "amount": 2
+        }
+      ],
+      "text": {
+        "zh": "获得 2 点能量。",
+        "en": "Gain 2 Energy."
+      }
+    },
+    "swift_potion": {
+      "name": {
+        "zh": "迅捷药水",
+        "en": "Swift Potion"
+      },
+      "icon": "💨",
+      "cost": 3,
+      "target": "none",
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 3
+        }
+      ],
+      "text": {
+        "zh": "抽 3 张牌。",
+        "en": "Draw 3 cards."
+      }
+    },
+    "poison_potion": {
+      "name": {
+        "zh": "毒药水",
+        "en": "Poison Potion"
+      },
+      "icon": "☠️",
+      "cost": 3,
+      "target": "enemy",
+      "effects": [
+        {
+          "op": "poison",
+          "amount": 4,
+          "scope": "target"
+        }
+      ],
+      "text": {
+        "zh": "给予一个敌人 4 层中毒。",
+        "en": "Apply 4 Poison to one enemy."
+      }
+    },
+    "blood_potion": {
+      "name": {
+        "zh": "血液药水",
+        "en": "Blood Potion"
+      },
+      "icon": "🩸",
+      "cost": 3,
+      "target": "none",
+      "outside_combat": true,
+      "effects": [
+        {
+          "op": "heal",
+          "amount": 3
+        }
+      ],
+      "text": {
+        "zh": "回复 3 点生命。可以在战斗外使用。",
+        "en": "Heal 3 HP. Can be used outside combat."
+      }
+    },
+    "fairy_in_a_bottle": {
+      "name": {
+        "zh": "瓶中精灵",
+        "en": "Fairy in a Bottle"
+      },
+      "icon": "🧚",
+      "cost": 4,
+      "target": "none",
+      "passive": true,
+      "effects": [],
+      "text": {
+        "zh": "当你将要死亡时，自动消耗并回复 5 点生命。",
+        "en": "When you would die, this is consumed automatically and heals 5 HP."
+      }
+    }
+  }
+}

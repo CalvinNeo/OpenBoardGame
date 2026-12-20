@@ -1,3 +1,4 @@
+from game.just_one import JustOneGame
 from game.ace_of_spades import AceOfSpadesGame
 from game.cat_palette import CatPaletteGame
 from game.camel_up import CamelUpGame
@@ -174,6 +175,7 @@ from game.muffin_time import MuffinTimeGame
 from game.pergola import PergolaGame
 from game.avalon import AvalonGame
 from game.skyscraper import SkyscraperGame
+from game.embalming_girl import EmbalmingGirlGame
 from game import definitions as _definitions
 
 __all__ = [
@@ -352,6 +354,8 @@ __all__ = [
     "MuffinTimeGame",
     "PergolaGame",
     "SkyscraperGame",
+    "EmbalmingGirlGame",
+    "JustOneGame",
     "get_game",
     "list_games",
 ]
