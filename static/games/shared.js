@@ -118,6 +118,8 @@ function emitRoomStart() {
     payload.config = getStartupsConfig();
   } else if (currentGameType === "skull_king" && typeof getSkullKingConfig === "function") {
     payload.config = getSkullKingConfig();
+  } else if (currentGameType === "mythical_dice" && typeof getMythicalDiceConfig === "function") {
+    payload.config = getMythicalDiceConfig();
   } else if (currentGameType === "deception" && typeof getDeceptionConfig === "function") {
     payload.config = getDeceptionConfig();
   } else if (currentGameType === "mind_the_lines" && typeof getMindTheLinesConfig === "function") {

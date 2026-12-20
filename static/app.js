@@ -385,6 +385,10 @@ function renderGameState(data) {
     if (typeof window.renderTurnTheTideGameState === "function") window.renderTurnTheTideGameState(data);
     return;
   }
+  if (gameType === "haitang_poetry_society") {
+    if (typeof window.renderHaitangPoetrySocietyGameState === "function") window.renderHaitangPoetrySocietyGameState(data);
+    return;
+  }
   if (gameType === "just_one") {
     if (typeof window.renderJustOneGameState === "function") window.renderJustOneGameState(data);
     return;
@@ -519,6 +523,10 @@ function renderGameState(data) {
   }
   if (gameType === "skull_king") {
     if (typeof renderSkullKingGameState === "function") renderSkullKingGameState(data);
+    return;
+  }
+  if (gameType === "mythical_dice") {
+    if (typeof renderMythicalDiceGameState === "function") renderMythicalDiceGameState(data);
     return;
   }
   if (gameType === "deception") {

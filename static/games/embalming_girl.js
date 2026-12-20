@@ -14,7 +14,7 @@
         zh: "随机抽另一名玩家的 1 张手牌，再背面给他 1 张（可以给刚抽到的那张）。",
         en: "Randomly draw 1 card from another player's hand, then give that player 1 card face down (you may return the card you drew)."
       },
-      win: { zh: "调和成功则胜", en: "Win if the embalming succeeds" }
+      win: { zh: "没有被监禁则胜（与调和成败无关）", en: "Win if you are not imprisoned (whatever happens to the embalming)" }
     },
     {
       kind: "library", row: "top", count: 3, mp: 1, priority: 4, icon: "📚",
@@ -128,6 +128,24 @@
   const REFERENCE = {};
   CARD_REFERENCE.forEach((entry) => { REFERENCE[entry.kind] = entry; });
 
+  // Compact win labels for the small card face. The full sentence stays in the
+  // tooltip, Explain and Help, where there is room for it.
+  const WIN_SHORT = {
+    lady: { zh: "未被监禁即胜", en: "Win if not imprisoned" },
+    library: { zh: "调和成功则胜", en: "Win if embalming works" },
+    newspaper: { zh: "调和成功则胜", en: "Win if embalming works" },
+    homecoming: { zh: "无人获胜则胜", en: "Win if nobody wins" },
+    class_committee: { zh: "调和成功则胜", en: "Win if embalming works" },
+    discipline: { zh: "调和成功则胜", en: "Win if embalming works" },
+    talent: { zh: "调和成功则胜", en: "Win if embalming works" },
+    health: { zh: "调和成功则胜", en: "Win if embalming works" },
+    president: { zh: "调和成功则胜", en: "Win if embalming works" },
+    criminal: { zh: "未被监禁即胜", en: "Win if not imprisoned" },
+    accomplice: { zh: "犯人获胜则胜", en: "Win with the Criminal" },
+    alien: { zh: "被监禁则胜", en: "Win if imprisoned" },
+    infected: { zh: "调和失败则胜", en: "Win if embalming fails" }
+  };
+
   const TARGETED_SKILLS = ["lady", "class_committee", "discipline", "health"];
   const PENDING_KIND = {
     class_swap: "class_committee",
@@ -150,7 +168,7 @@
     1: { zh: "外星人 (👽) 被监禁", en: "Alien (👽) is imprisoned" },
     2: { zh: "感染者 (☣️) 且调和失败", en: "Infected (☣️) and the embalming fails" },
     3: { zh: "犯人 (⛓️) 没被监禁，共犯 (🎭) 一起赢", en: "Criminal (⛓️) is not imprisoned, Accomplice (🎭) wins with them" },
-    4: { zh: "调和成功", en: "The embalming succeeds" },
+    4: { zh: "调和成功，或大小姐 (🎀) 没被监禁", en: "The embalming succeeds, or the Lady (🎀) is not imprisoned" },
     5: { zh: "前面没有人赢", en: "No earlier priority produced a winner" }
   };
 
@@ -204,8 +222,8 @@
         id: "scoring",
         label: { zh: "结算与胜利", en: "Scoring and winning" },
         html: {
-          zh: "<h3>三步结算</h3><ol><li><strong>调和堆。</strong>翻开全部牌，MP 相加，外星人 (👽) 是 -1。总和达到目标值就是调和成功。</li><li><strong>质疑牌。</strong>每人面前的质疑牌 MP 相加，小于 1 按 0 算。合计最高的人被监禁，并列最高就一起监禁。所有人相同则无人被指控。被监禁的人仍然参与胜利判定。</li><li><strong>优先级。</strong>从 1 到 5 依次检查，第一个有人达成的优先级就是赢家。没人达成则全员失败。</li></ol><table><thead><tr><th>优先级</th><th>条件</th></tr></thead><tbody><tr><td>1</td><td>外星人 (👽) 被监禁</td></tr><tr><td>2</td><td>感染者 (☣️) 持有且调和失败</td></tr><tr><td>3</td><td>犯人 (⛓️) 没被监禁，犯人赢，共犯 (🎭) 跟着赢</td></tr><tr><td>4</td><td>调和成功，大小姐 (🎀)、班长 (📋) 等调和阵营持有者赢</td></tr><tr><td>5</td><td>前面没有人赢，归宅部 (🏠) 持有者赢</td></tr></tbody></table>",
-          en: "<h3>Scoring in three steps</h3><ol><li><strong>Embalming pile.</strong> Reveal every card and add the MP values, where the Alien (👽) is -1. Reaching the target means the embalming succeeds.</li><li><strong>Suspicions.</strong> Add the MP of the suspicion cards in front of each player, treating any total below 1 as 0. The highest total is imprisoned, and a tie imprisons everyone at the top. If every total is the same nobody is charged. Imprisoned players still take part in the victory check.</li><li><strong>Priorities.</strong> Check 1 to 5 in order. The first priority somebody satisfies produces the winners. If nobody satisfies one, everyone loses.</li></ol><table><thead><tr><th>Priority</th><th>Condition</th></tr></thead><tbody><tr><td>1</td><td>The Alien (👽) is imprisoned</td></tr><tr><td>2</td><td>An Infected (☣️) holder and the embalming fails</td></tr><tr><td>3</td><td>The Criminal (⛓️) is not imprisoned, and the Accomplice (🎭) wins with them</td></tr><tr><td>4</td><td>The embalming succeeds, so holders such as the Lady (🎀) and Class Committee (📋) win</td></tr><tr><td>5</td><td>Nobody won earlier, so Homecoming Club (🏠) holders win</td></tr></tbody></table>"
+          zh: "<h3>三步结算</h3><ol><li><strong>调和堆。</strong>翻开全部牌，MP 相加，外星人 (👽) 是 -1。总和达到目标值就是调和成功。</li><li><strong>质疑牌。</strong>每人面前的质疑牌 MP 相加，小于 1 按 0 算。合计最高的人被监禁，并列最高就一起监禁。所有人相同则无人被指控。被监禁的人仍然参与胜利判定。</li><li><strong>优先级。</strong>从 1 到 5 依次检查，第一个有人达成的优先级就是赢家。没人达成则全员失败。</li></ol><table><thead><tr><th>优先级</th><th>条件</th></tr></thead><tbody><tr><td>1</td><td>外星人 (👽) 被监禁</td></tr><tr><td>2</td><td>感染者 (☣️) 持有且调和失败</td></tr><tr><td>3</td><td>犯人 (⛓️) 没被监禁，犯人赢，共犯 (🎭) 跟着赢</td></tr><tr><td>4</td><td>调和成功，班长 (📋)、图书委员 (📚) 等 7 种持有者赢；大小姐 (🎀) 只要没被监禁就赢，与调和成败无关</td></tr><tr><td>5</td><td>前面没有人赢，归宅部 (🏠) 持有者赢</td></tr></tbody></table>",
+          en: "<h3>Scoring in three steps</h3><ol><li><strong>Embalming pile.</strong> Reveal every card and add the MP values, where the Alien (👽) is -1. Reaching the target means the embalming succeeds.</li><li><strong>Suspicions.</strong> Add the MP of the suspicion cards in front of each player, treating any total below 1 as 0. The highest total is imprisoned, and a tie imprisons everyone at the top. If every total is the same nobody is charged. Imprisoned players still take part in the victory check.</li><li><strong>Priorities.</strong> Check 1 to 5 in order. The first priority somebody satisfies produces the winners. If nobody satisfies one, everyone loses.</li></ol><table><thead><tr><th>Priority</th><th>Condition</th></tr></thead><tbody><tr><td>1</td><td>The Alien (👽) is imprisoned</td></tr><tr><td>2</td><td>An Infected (☣️) holder and the embalming fails</td></tr><tr><td>3</td><td>The Criminal (⛓️) is not imprisoned, and the Accomplice (🎭) wins with them</td></tr><tr><td>4</td><td>The embalming succeeds, so the 7 harmony holders such as Class Committee (📋) and Library Committee (📚) win; the Lady (🎀) wins whenever she is not imprisoned, whatever happens to the embalming</td></tr><tr><td>5</td><td>Nobody won earlier, so Homecoming Club (🏠) holders win</td></tr></tbody></table>"
         }
       },
       {
@@ -915,7 +933,7 @@
       return `<span class="eg-card-top"><span class="eg-card-mp">MP ${entry.mp}</span><span class="eg-card-pri">P${entry.priority}</span></span>`
         + `<span class="eg-card-icon" aria-hidden="true">${entry.icon}</span>`
         + `<span class="eg-card-name">${esc(cardName(card.kind))}</span>`
-        + `<span class="eg-card-sub">${esc(tr(entry.win.zh, entry.win.en))}</span>`;
+        + `<span class="eg-card-sub">${esc(tr(WIN_SHORT[card.kind]?.zh || entry.win.zh, WIN_SHORT[card.kind]?.en || entry.win.en))}</span>`;
     }
 
     function handExplain(card, context) {

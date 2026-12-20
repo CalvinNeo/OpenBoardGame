@@ -1677,6 +1677,7 @@ const GAME_WEIGHT = {
   pokemon_adventure: 1.17,
   chromino: 1.24,
   skull_king: 1.73,
+  mythical_dice: 1.58, // BGG boardgame/191071 (Mythical Dice, IELLO / Manfred Reindl).
   exploding_kittens: 1.08,
   muffin_time: 1.03, // BGG boardgame/286735 (Muffin Time, Big Potato Games / TomSka).
   gloomhaven: 3.92,
@@ -1843,6 +1844,10 @@ const GAME_WEIGHT = {
   camel_up: 1.51,
   // BGG boardgame/300905 (Top Ten, Aurélien Picolet / Cocktail Games 2020), averageweight 1.08.
   top_ten: 1.08,
+  // BGG boardgame/452014 (红楼梦：海棠诗社, 徐晨鸥 / YOKA Games 2024), averageweight 3.50 over 11 ratings.
+  // The value comes from the BGG page content through a search index; a direct scrape is blocked
+  // by Cloudflare on this machine, so re-run scripts/bgg_weight_scrape.py once the site is reachable.
+  haitang_poetry_society: 3.50,
   // 国产原创桌游（摩点 2026 众筹），BGG 无收录（2026-12-16 复查），规则按公开简介重建，见 designs/task232.md。
   cat_palette: null,
   // BGG boardgame/249259 (War Chest, Trevor Benjamin & David Thompson / AEG 2018), averageweight 2.32.
@@ -1870,6 +1875,8 @@ const GAME_WEIGHT = {
   kariba: 1.06,
   // BGG boardgame/332290 (Stardew Valley: The Board Game, Cole Medeiros / Stonemaier Games 2024), averageweight 2.7684 over 177 votes（2026-12-20 经 api.geekdo.com dynamicinfo 读取）。
   stardew_valley: 2.77,
+  // BGG boardgame/142057 (Survive: Escape from Atlantis! 30th Anniversary Edition), averageweight 2.2632 over 38 votes（2026-12-20 经 api.geekdo.com dynamicinfo 读取）。
+  survive: 2.26,
 };
 
 function getGameWeight(gameId) {

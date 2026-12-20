@@ -34,6 +34,7 @@ GAME_URLS = {
     "castle_combo": "https://boardgamegeek.com/boardgame/416851/castle-combo",
     "sky_team": "https://boardgamegeek.com/boardgame/373106/sky-team",
     "isle_of_cats": "https://boardgamegeek.com/boardgame/281259/the-isle-of-cats",
+    "haitang_poetry_society": "https://boardgamegeek.com/boardgame/452014/elder-sign",
     "dnup": "https://boardgamegeek.com/boardgame/432456/dnup",
     "heat": "https://boardgamegeek.com/boardgame/366013/heat-pedal-to-the-metal",
     "flower_fields": "https://boardgamegeek.com/boardgame/424577/flower-fields",
@@ -153,6 +154,7 @@ GAME_URLS = {
     "just_one": "https://boardgamegeek.com/boardgame/254640/just-one",
     "kariba": "https://boardgamegeek.com/boardgame/84732/kariba",
     "stardew_valley": "https://boardgamegeek.com/boardgame/332290/stardew-valley-the-board-game",
+    "survive": "https://boardgamegeek.com/boardgame/142057/survive-escape-from-atlantis",
 }
 
 BGG_DYNAMIC_INFO_URL = "https://api.geekdo.com/api/dynamicinfo?objecttype=thing&objectid={object_id}"

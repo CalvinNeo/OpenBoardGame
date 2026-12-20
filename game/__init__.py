@@ -181,9 +181,13 @@ from game.spire import SpireGame
 from game.embalming_girl import EmbalmingGirlGame
 from game.kariba import KaribaGame
 from game.stardew_valley import StardewValleyGame
+from game.survive import SurviveGame
+from game.haitang_poetry_society import HaitangPoetrySocietyGame
+from game.double_seven import DoubleSevenGame
 from game import definitions as _definitions
 
 __all__ = [
+    "SurviveGame",
     "CascadiaGame",
     "FlowerFieldsGame",
     "CastleComboGame",
@@ -366,6 +370,8 @@ __all__ = [
     "JustOneGame",
     "KaribaGame",
     "StardewValleyGame",
+    "HaitangPoetrySocietyGame",
+    "DoubleSevenGame",
     "get_game",
     "list_games",
 ]

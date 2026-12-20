@@ -53,7 +53,7 @@
 .eg-player.eg-picked { border-style: solid; border-color: var(--eg-danger); box-shadow: 0 0 0 2px rgba(180, 35, 24, .22); }
 .eg-phead { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .eg-marker { font-size: 12px; line-height: 1; flex: 0 0 auto; }
-.eg-pname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; }
+.eg-pname { min-width: 0; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: 13px; font-weight: 700; line-height: 1.2; }
 .eg-pname-extra { font-weight: 400; color: var(--eg-muted); }
 .eg-pmeta { margin-left: auto; font-size: 11px; color: var(--eg-muted); white-space: nowrap; }
 .eg-prow { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; font-size: 11px; color: var(--eg-muted); }
@@ -79,7 +79,7 @@
 /* My hand */
 .eg-mine { display: grid; gap: 5px; padding: 6px 0 4px; border-top: 1px solid var(--eg-line); }
 .eg-mine-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.eg-me { font-size: 14px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eg-me { font-size: 14px; font-weight: 700; min-width: 0; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.2; }
 .eg-mymeta { font-size: 11px; color: var(--eg-muted); white-space: nowrap; margin-left: auto; }
 .eg-hand-wrap { position: relative; display: grid; min-height: 152px; }
 .eg-hand { grid-area: 1 / 1; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: stretch; align-content: start; }
@@ -95,8 +95,10 @@
 .eg-card-mp { color: var(--eg-accent); }
 .eg-card-pri { color: var(--eg-muted); font-weight: 600; }
 .eg-card-icon { font-size: clamp(20px, 6.4vw, 30px); line-height: 1.15; }
-.eg-card-name { font-size: clamp(11px, 3.3vw, 14px); font-weight: 700; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.eg-card-sub { font-size: clamp(8px, 2.3vw, 10px); color: var(--eg-muted); line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Names and win labels wrap to two lines instead of being cut off. */
+.eg-card-name, .eg-card-sub { max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.eg-card-name { font-size: clamp(11px, 3.3vw, 14px); font-weight: 700; line-height: 1.15; }
+.eg-card-sub { font-size: clamp(8px, 2.3vw, 10px); color: var(--eg-muted); line-height: 1.15; }
 .eg-card.eg-selected { outline: 3px solid var(--eg-accent); outline-offset: 1px; }
 .eg-card.eg-tray-picked { outline: 3px solid var(--eg-danger); outline-offset: 1px; }
 .eg-card.eg-blind { border-top-color: #1e3f63; background: repeating-linear-gradient(45deg, #f3f7fb, #f3f7fb 6px, #e4edf6 6px, #e4edf6 12px); }
@@ -187,6 +189,13 @@ body.eg-needs-action #roomControlsPanel.collapsed, body.eg-needs-action.room-con
   .eg-summary { padding: 6px; }
   .eg-table { font-size: 11px; }
   .eg-table th, .eg-table td { padding: 3px 3px; }
+  /* Long English labels and card chips must wrap instead of pushing the
+     settlement tables past a 320px viewport. Chips become small boxes so a
+     wrapped chip does not turn into a tall pill. */
+  .eg-table th { white-space: normal; overflow-wrap: break-word; }
+  .eg-table td { overflow-wrap: break-word; }
+  .eg-table .eg-chip { display: inline-block; white-space: normal; border-radius: 8px; padding: 2px 6px; max-width: 100%; }
+  .eg-table .eg-chip > span { margin-right: 3px; }
 }
 
 @media (max-width: 359px) {

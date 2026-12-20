@@ -6,7 +6,7 @@
 
   const ROLE_WEIGHT = {
     president: 1.0, class_committee: 1.0, talent: 1.0, discipline: 1.0,
-    health: 1.0, lady: 1.0, library: 1.0, newspaper: 1.0,
+    health: 1.0, lady: 0.4, library: 1.0, newspaper: 1.0,
     homecoming: 0.2, alien: -0.2, accomplice: -0.7, criminal: -0.6, infected: -1.4
   };
   const SKILL_VALUE = {
@@ -125,6 +125,7 @@
       if (kind === "infected") return wantsHarmony < 0 ? 1.8 : 0.7;
       if (kind === "accomplice" || kind === "alien") return 1.3;
       if (kind === "homecoming") return 1.4;
+      if (kind === "lady") return 1.5;
       if (types[kind] && types[kind].priority === 4) return wantsHarmony >= 0 ? 1.1 : 0.5;
       return 0.8;
     }
@@ -338,7 +339,10 @@
         if (keep) {
           const keepName = keep.kind ? label(keep.kind) : tr("一张背面牌", "a face-down card");
           items.push(item(tr(`留下 ${keepName}`, `Keep ${keepName}`),
-            tr("这张牌的胜利条件和你手里的其他牌最合拍，适合留到最后当身份。", "Its win condition fits the rest of your hand best, so it is the right final identity.")));
+            keep.kind === "lady"
+              ? tr("大小姐只要最后没被监禁就能赢，和调和成败无关。别让自己面前的质疑牌变成最多。",
+                "The Lady wins as long as she is not imprisoned, whatever happens to the embalming. Do not let the most suspicions land on you.")
+              : tr("这张牌的胜利条件和你手里的其他牌最合拍，适合留到最后当身份。", "Its win condition fits the rest of your hand best, so it is the right final identity.")));
         }
       }
       return items.length ? items : [item(tr("重新选牌", "Pick again"), tr("这张牌现在没有可用的用法。", "This card has no legal use right now."))];

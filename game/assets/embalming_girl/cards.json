@@ -12,7 +12,7 @@
         "zh": "随机抽另一名玩家的 1 张手牌，再背面给他 1 张（可以给刚抽到的那张）。",
         "en": "Randomly draw 1 card from another player's hand, then give that player 1 card face down (you may return the card you drew)."
       },
-      "win": {"zh": "调和成功则胜", "en": "Win if the embalming succeeds"}
+      "win": {"zh": "没有被监禁则胜（与调和成败无关）", "en": "Win if you are not imprisoned (whatever happens to the embalming)"}
     },
     {
       "kind": "library",

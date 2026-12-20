@@ -1,0 +1,56 @@
+<template data-game-target="surviveConfigBox" data-game-mode="contents">
+  <div class="game-config-title">🌊 Survive: Escape from Atlantis!</div>
+  <label class="survive-config-check" for="surviveMemoryAid">
+    <input type="checkbox" id="surviveMemoryAid" checked>
+    <span>Memory aid · show the values on your own explorers</span>
+  </label>
+</template>
+<template data-game-target="surviveHeaderActions" data-game-mode="contents">
+  <button id="surviveHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false">💡</button>
+  <button id="surviveHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
+  <button id="surviveExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="survivePanel" data-game-mode="contents">
+  <div class="survive-statusbar">
+    <span id="surviveStatus" class="survive-status" role="status" aria-live="polite" tabindex="0" data-survive-explain="status">Waiting to start</span>
+    <div class="survive-counters">
+      <span id="surviveTiles" tabindex="0" data-survive-explain="tiles_left">🏝️ —</span>
+      <span id="surviveMoves" tabindex="0" data-survive-explain="moves">👣 —</span>
+      <span id="surviveDie" tabindex="0" data-survive-explain="die">🎲 —</span>
+    </div>
+  </div>
+  <div id="surviveAnnounce" class="survive-announce hidden" role="status" aria-live="polite" data-survive-explain="announce"></div>
+  <div class="survive-main">
+    <div class="survive-map-wrap">
+      <div id="surviveMap" class="survive-map" data-survive-explain="map"></div>
+      <div class="survive-zoom" role="group" aria-label="Map zoom" data-survive-explain="zoom">
+        <button type="button" id="surviveZoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+        <button type="button" id="surviveZoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+        <button type="button" id="surviveZoomFit" aria-label="Fit map" title="Fit the whole map">Fit</button>
+      </div>
+      <div id="surviveLegend" class="survive-legend" data-survive-explain="legend"></div>
+    </div>
+    <div class="survive-side">
+      <section class="survive-players-section" aria-label="Players" data-survive-explain="players">
+        <div id="survivePlayers" class="survive-players"></div>
+      </section>
+      <section id="surviveHandSection" class="survive-hand-section" aria-label="Your tiles" data-survive-explain="hand">
+        <div class="survive-section-heading">
+          <h3 id="surviveHandTitle">Your tiles</h3>
+          <div id="surviveTrivial" class="survive-trivial"></div>
+        </div>
+        <p id="survivePrompt" class="survive-prompt" tabindex="0" data-survive-explain="prompt">Waiting to start.</p>
+        <div id="surviveSelection" class="survive-selection hidden"></div>
+        <div id="surviveHand" class="survive-hand"></div>
+      </section>
+    </div>
+  </div>
+  <section id="surviveFinal" class="survive-final hidden" aria-label="Results" data-survive-explain="final"></section>
+  <footer class="survive-footer">
+    <details id="surviveLogDetails" class="survive-log">
+      <summary>Move log <span id="surviveLogCount"></span></summary>
+      <ol id="surviveLog" tabindex="0" data-survive-explain="log"></ol>
+    </details>
+  </footer>
+  <div id="surviveTooltip" class="survive-tooltip hidden" role="tooltip"></div>
+</template>

@@ -835,8 +835,10 @@ def _enter_move(state: Dict, events: List[Dict]) -> None:
 
 
 def _enter_remove(state: Dict, events: List[Dict]) -> None:
-    state["turn_step"] = "remove_tile"
     state["moves_left"] = 0
+    if _check_game_end(state, events):
+        return
+    state["turn_step"] = "remove_tile"
     if not _removable_tiles(state):
         _finish_game(state, "island_sunk", events)
 

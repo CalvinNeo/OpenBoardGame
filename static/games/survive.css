@@ -1,0 +1,263 @@
+.game-panel[data-game-theme="survive"] {
+  --sv-ink: #12303f;
+  --sv-muted: #4d6675;
+  --sv-sea: #2c7aa8;
+  --sv-sea-deep: #1d5c86;
+  --sv-beach: #ecd9a0;
+  --sv-forest: #6fae62;
+  --sv-mountain: #9aa0aa;
+  --sv-safe: #f6c85f;
+  --sv-line: #cfe0ea;
+  --sv-accent: #d9480f;
+  --sv-paper: #f7fbfd;
+  --sv-soft: #eaf3f8;
+  container: survive / inline-size;
+  background: var(--sv-paper);
+  border-color: var(--sv-line);
+  border-radius: 14px;
+  color: var(--sv-ink);
+  font-family: "Work Sans", Arial, sans-serif;
+}
+.game-panel[data-game-theme="survive"] > .panel-header {
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-bottom: 0;
+  padding-bottom: 8px;
+}
+.game-panel[data-game-theme="survive"] .game-panel-title {
+  flex: 1;
+  flex-wrap: nowrap;
+  gap: 10px;
+  min-width: 0;
+}
+.game-panel[data-game-theme="survive"] .game-panel-title h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  color: #175676;
+}
+.game-panel[data-game-theme="survive"] #gameReconnectBtn,
+.game-panel[data-game-theme="survive"] #surviveHeaderActions {
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+#surviveExplainBtn[aria-pressed="true"] { background: #12303f; color: #fff; }
+#roomControlsPanel.collapsed.survive-turn { border-color: #d9480f; box-shadow: 0 0 0 2px #d9480f33; }
+
+.survive-config-check { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.4; }
+.survive-config-check input { flex: 0 0 auto; margin: 0; }
+
+.survive-panel { min-width: 0; display: flex; flex-direction: column; gap: 8px; font-variant-numeric: tabular-nums; }
+.survive-panel *, #surviveConfigBox * { box-sizing: border-box; min-width: 0; }
+.survive-panel h3 { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.4; }
+:where(.survive-panel) button { margin: 0; font: inherit; cursor: pointer; touch-action: manipulation; }
+.survive-panel :focus-visible { outline: 3px solid #175676; outline-offset: 2px; }
+
+.survive-statusbar { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; font-size: 13px; }
+.survive-status { display: flex; align-items: baseline; gap: 8px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.survive-status::before { content: ""; flex: 0 0 8px; height: 8px; border-radius: 50%; background: #9aa59b; }
+.survive-panel.is-your-turn .survive-status { color: var(--sv-accent); }
+.survive-panel.is-your-turn .survive-status::before { background: var(--sv-accent); }
+.survive-counters { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--sv-muted); }
+.survive-counters span { white-space: nowrap; }
+.survive-announce { padding: 5px 10px; border-left: 3px solid var(--sv-line); border-radius: 0 6px 6px 0; background: var(--sv-soft); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.survive-announce.is-mine { border-left-color: var(--sv-accent); background: #fff1e6; }
+
+.survive-main { display: grid; gap: 10px; }
+.survive-map-wrap { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.survive-map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 468 / 340;
+  max-height: 68vh;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--sv-sea-deep);
+  touch-action: pan-y;
+}
+.survive-map.is-zoomed { touch-action: none; cursor: grab; }
+.survive-map.is-dragging { cursor: grabbing; }
+.survive-svg { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.survive-hex { stroke: rgba(255, 255, 255, .28); stroke-width: 1; }
+.survive-hex.t-sea { fill: var(--sv-sea); }
+.survive-hex.t-lagoon { fill: var(--sv-sea-deep); }
+.survive-hex.t-beach { fill: var(--sv-beach); stroke: #cdb877; }
+.survive-hex.t-forest { fill: var(--sv-forest); stroke: #4f8a45; }
+.survive-hex.t-mountain { fill: var(--sv-mountain); stroke: #747b86; }
+.survive-hex.t-safe { fill: var(--sv-safe); stroke: #b98a1f; stroke-width: 1.6; }
+.survive-hex-mark { font-size: 7px; font-weight: 700; fill: rgba(18, 48, 63, .62); pointer-events: none; text-anchor: middle; }
+.survive-safe-label { font-size: 11px; pointer-events: none; text-anchor: middle; }
+.survive-landing-mark { font-size: 8px; fill: rgba(255, 255, 255, .72); pointer-events: none; text-anchor: middle; }
+.survive-hl { fill: rgba(255, 255, 255, .3); stroke: #ffd54a; stroke-width: 2.4; pointer-events: none; }
+.survive-hl.is-danger { stroke: #ff8a65; }
+.survive-hl.is-selected { fill: rgba(255, 255, 255, .5); stroke: #ffffff; stroke-width: 3; }
+.survive-hl.is-removable { fill: rgba(217, 72, 15, .22); stroke: #d9480f; stroke-width: 2.4; stroke-dasharray: 4 2; }
+.survive-token { stroke: #fff; stroke-width: 1.1; }
+.survive-token.is-own { stroke: #12303f; stroke-width: 1.6; }
+.survive-token.is-selected { stroke: #ffd54a; stroke-width: 2.4; }
+.survive-token-text { font-size: 7px; font-weight: 700; fill: #fff; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.survive-swim-ring { fill: none; stroke: rgba(255, 255, 255, .85); stroke-width: 1; stroke-dasharray: 2 1.5; pointer-events: none; }
+.survive-boat { stroke: #12303f; stroke-width: 1; }
+.survive-monster { font-size: 11px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.survive-monster.is-selected { filter: drop-shadow(0 0 2px #ffd54a); }
+.survive-count { font-size: 7px; font-weight: 700; fill: #12303f; text-anchor: middle; pointer-events: none; }
+
+.survive-zoom { position: absolute; top: 6px; right: 6px; display: flex; flex-direction: column; gap: 4px; z-index: 2; }
+.survive-zoom button {
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 7px;
+  background: rgba(18, 48, 63, .72);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+.survive-zoom button:disabled { opacity: .45; cursor: default; }
+.survive-zoom #surviveZoomFit { width: 34px; font-size: 10px; }
+
+.survive-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--sv-muted); line-height: 1.3; }
+.survive-legend-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.survive-swatch { width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(18, 48, 63, .35); flex: 0 0 11px; }
+
+.survive-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.survive-players { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 6px; }
+.survive-player {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 8px;
+  border: 1px solid var(--sv-line);
+  border-radius: 9px;
+  background: #fff;
+  font-size: 12px;
+}
+.survive-player.is-current { border-color: var(--sv-accent); box-shadow: inset 0 0 0 1px var(--sv-accent); }
+.survive-player-heading { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.survive-marker { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(18, 48, 63, .5); }
+.survive-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.survive-badges { display: flex; gap: 3px; flex: 0 0 auto; }
+.survive-badges span { padding: 0 5px; border-radius: 7px; background: var(--sv-soft); font-size: 10px; line-height: 15px; }
+.survive-badges .survive-turn-badge { background: var(--sv-accent); color: #fff; }
+.survive-player-stats { display: flex; flex-wrap: wrap; gap: 2px 8px; color: var(--sv-muted); font-size: 11.5px; }
+.survive-stat { white-space: nowrap; }
+
+.survive-hand-section { display: flex; flex-direction: column; gap: 6px; }
+.survive-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.survive-trivial { display: flex; flex-wrap: wrap; gap: 6px; }
+.survive-trivial button, .survive-selection button {
+  padding: 5px 10px;
+  border: 1px solid var(--sv-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--sv-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.survive-trivial button.is-primary, .survive-selection button.is-primary { border-color: var(--sv-accent); background: var(--sv-accent); color: #fff; }
+.survive-trivial button:disabled, .survive-selection button:disabled { opacity: .5; cursor: default; }
+.survive-prompt { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--sv-ink); overflow-wrap: anywhere; }
+.survive-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--sv-line);
+  border-radius: 9px;
+  background: var(--sv-soft);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.survive-selection-text { flex: 1 1 150px; overflow-wrap: anywhere; }
+.survive-hand { display: flex; flex-wrap: wrap; gap: 6px; }
+.survive-tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--sv-line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--sv-ink);
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: left;
+}
+.survive-tile.is-playable { border-color: var(--sv-accent); box-shadow: inset 0 0 0 1px var(--sv-accent); }
+.survive-tile.is-selected { background: #fff1e6; border-color: var(--sv-accent); }
+.survive-tile.is-idle { opacity: .72; }
+.survive-tile-emoji { flex: 0 0 auto; font-size: 14px; }
+.survive-tile-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.survive-pile-empty { font-size: 12px; color: var(--sv-muted); }
+
+.survive-final { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--sv-line); border-radius: 10px; background: #fff; }
+.survive-final-title { margin: 0; font-size: 15px; font-weight: 700; }
+.survive-final-reason { margin: 0; font-size: 12px; color: var(--sv-muted); }
+.survive-final-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.survive-final-row { display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--sv-line); border-radius: 9px; }
+.survive-final-row.is-winner { border-color: #b98a1f; background: #fff8e1; }
+.survive-final-heading { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.survive-final-score { font-weight: 700; white-space: nowrap; }
+.survive-final-values { display: flex; flex-wrap: wrap; gap: 4px; }
+.survive-value-chip { padding: 1px 6px; border-radius: 8px; background: var(--sv-soft); font-size: 11.5px; }
+.survive-final-stats { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 0; font-size: 11.5px; color: var(--sv-muted); }
+.survive-final-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.survive-final-actions button { padding: 6px 12px; border: 1px solid var(--sv-line); border-radius: 8px; background: #fff; font-size: 12.5px; font-weight: 600; }
+.survive-final-actions button.is-primary { border-color: var(--sv-accent); background: var(--sv-accent); color: #fff; }
+.survive-final-actions button:disabled { opacity: .5; cursor: default; }
+
+.survive-footer { font-size: 12px; }
+.survive-log summary { cursor: pointer; font-weight: 600; color: var(--sv-muted); }
+.survive-log ol { max-height: 180px; margin: 6px 0 0; padding: 0 0 0 18px; overflow-y: auto; line-height: 1.45; }
+.survive-log li.is-mine { color: var(--sv-accent); font-weight: 600; }
+
+.survive-tooltip {
+  position: fixed;
+  z-index: 60;
+  max-width: 240px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: rgba(18, 48, 63, .95);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+
+.survive-hint-summary { margin: 0 0 8px; font-size: 13px; line-height: 1.5; }
+.survive-hint-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.survive-hint-item { display: flex; gap: 8px; }
+.survive-hint-priority { flex: 0 0 22px; height: 22px; border-radius: 50%; background: #175676; color: #fff; font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
+.survive-hint-content h3 { margin: 0 0 2px; font-size: 13px; }
+.survive-hint-content p { margin: 0 0 2px; font-size: 12.5px; line-height: 1.45; }
+.survive-hint-note { margin: 8px 0 0; font-size: 12px; color: #4d6675; }
+
+@media (min-width: 900px) {
+  .survive-main { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+  .survive-players { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .survive-panel { gap: 6px; }
+  .survive-statusbar { font-size: 12px; }
+  .survive-counters { font-size: 11px; gap: 2px 8px; }
+  .survive-players { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .survive-player { padding: 4px 6px; font-size: 11px; }
+  .survive-name { font-size: 11.5px; }
+  .survive-player-stats { font-size: 10.5px; gap: 1px 6px; }
+  .survive-prompt { font-size: 12px; }
+  .survive-tile { padding: 4px 6px; font-size: 11.5px; }
+  .survive-legend { font-size: 10px; gap: 2px 8px; }
+  .survive-zoom button { width: 28px; height: 26px; }
+  .survive-final { padding: 8px; }
+  .survive-final-rows { grid-template-columns: minmax(0, 1fr); }
+}

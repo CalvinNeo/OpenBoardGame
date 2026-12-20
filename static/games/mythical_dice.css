@@ -63,13 +63,13 @@ body.mythical-dice-needs-action #roomControlsPanel.collapsed, body.mythical-dice
   box-shadow: 0 2px 5px #0000001f; text-align: left;
 }
 .mythical-dice-panel button.mythical-dice-die { max-width: 118px; }
-.mythical-dice-die.k-minotaur { --md-die: #6b3f2a; }
-.mythical-dice-die.k-griffin { --md-die: #2f7d4f; }
-.mythical-dice-die.k-mermaid { --md-die: #2a6fdb; }
-.mythical-dice-die.k-red { --md-die: #d2354a; }
-.mythical-dice-die.k-yellow { --md-die: #e3b21c; --md-die-ink: #3a2a00; }
-.mythical-dice-die.k-purple { --md-die: #7d4bb5; }
-.mythical-dice-die.k-grey { --md-die: #6f7a87; }
+.mythical-dice-panel .k-minotaur, .mythical-dice-die.k-minotaur { --md-die: #6b3f2a; }
+.mythical-dice-panel .k-griffin, .mythical-dice-die.k-griffin { --md-die: #2f7d4f; }
+.mythical-dice-panel .k-mermaid, .mythical-dice-die.k-mermaid { --md-die: #2a6fdb; }
+.mythical-dice-panel .k-red, .mythical-dice-die.k-red { --md-die: #d2354a; }
+.mythical-dice-panel .k-yellow, .mythical-dice-die.k-yellow { --md-die: #e3b21c; --md-die-ink: #3a2a00; }
+.mythical-dice-panel .k-purple, .mythical-dice-die.k-purple { --md-die: #7d4bb5; }
+.mythical-dice-panel .k-grey, .mythical-dice-die.k-grey { --md-die: #6f7a87; }
 .mythical-dice-die-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; font-size: 11px; line-height: 1.2; }
 .mythical-dice-die-name { font-size: 11px; font-weight: 750; line-height: 1.25; overflow-wrap: anywhere; }
 .mythical-dice-die-tag { font-size: 9px; letter-spacing: .06em; text-transform: uppercase; opacity: .75; white-space: nowrap; }
@@ -150,6 +150,7 @@ body.mythical-dice-needs-action #roomControlsPanel.collapsed, body.mythical-dice
 .mythical-dice-history-round { display: grid; gap: 3px; padding: 6px 0; font-size: 12px; border-bottom: 1px dashed var(--md-line); }
 .mythical-dice-history-round:last-child { border-bottom: 0; }
 .mythical-dice-history-chips { display: flex; flex-wrap: wrap; gap: 4px 8px; color: #5b4c3b; }
+.mythical-dice-history-round strong, .mythical-dice-history-chips span { overflow-wrap: anywhere; }
 .mythical-dice-tooltip { position: fixed; z-index: 60; max-width: min(320px, calc(100vw - 24px)); padding: 8px 10px; border-radius: 8px; background: #2b2118f2; color: #fff8ea; font-size: 12px; line-height: 1.5; pointer-events: none; box-shadow: 0 4px 14px #00000040; }
 .mythical-dice-tooltip.hidden, .hidden { display: none !important; }
 .mythical-dice-config { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }

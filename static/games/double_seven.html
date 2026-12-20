@@ -1,0 +1,52 @@
+<template data-game-target="doubleSevenHeaderActions" data-game-mode="contents">
+  <button id="doubleSevenHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false">💡</button>
+  <button id="doubleSevenHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
+  <button id="doubleSevenExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="doubleSevenPanel" data-game-mode="contents">
+  <div class="ds-statusbar">
+    <span id="doubleSevenStatus" class="ds-status" role="status" aria-live="polite" tabindex="0" data-double-seven-explain="status">Waiting to start</span>
+    <div class="ds-counters">
+      <span id="doubleSevenPoolCount" tabindex="0" data-double-seven-explain="pool_count">Centre —</span>
+      <span id="doubleSevenTokens" tabindex="0" data-double-seven-explain="tokens">7 tokens —</span>
+    </div>
+  </div>
+  <div id="doubleSevenAnnounce" class="ds-announce hidden" role="status" aria-live="polite" data-double-seven-explain="announce"></div>
+  <section id="doubleSevenFinal" class="ds-final hidden" aria-label="Final scoring" data-double-seven-explain="final"></section>
+  <div class="ds-main">
+    <div class="ds-left">
+      <section class="ds-section ds-centre" aria-label="Table centre" data-double-seven-explain="pool">
+        <div class="ds-section-head">
+          <h3>Table centre</h3>
+          <span id="doubleSevenDrawInfo" class="ds-draw-info" data-double-seven-explain="draw_info"></span>
+        </div>
+        <div id="doubleSevenPool" class="ds-pool"></div>
+      </section>
+      <section id="doubleSevenHandSection" class="ds-section ds-hand" aria-label="Your rack" data-double-seven-explain="rack">
+        <div class="ds-section-head">
+          <h3 id="doubleSevenRackTitle">Your rack</h3>
+          <span id="doubleSevenRackInfo" class="ds-rack-info"></span>
+        </div>
+        <p id="doubleSevenPrompt" class="ds-prompt" tabindex="0" data-double-seven-explain="prompt">Waiting for the first deal.</p>
+        <div id="doubleSevenRack" class="ds-rack"></div>
+        <div id="doubleSevenActions" class="ds-actions" data-double-seven-explain="actions"></div>
+      </section>
+    </div>
+    <div class="ds-right">
+      <section class="ds-section ds-players-section" aria-label="Players" data-double-seven-explain="players">
+        <div class="ds-section-head">
+          <h3>Players</h3>
+          <span id="doubleSevenRoundInfo" class="ds-round-info"></span>
+        </div>
+        <div id="doubleSevenPlayers" class="ds-players"></div>
+      </section>
+      <footer class="ds-footer">
+        <details id="doubleSevenLogDetails" class="ds-log">
+          <summary>Move log <span id="doubleSevenLogCount"></span></summary>
+          <ol id="doubleSevenLog" tabindex="0" data-double-seven-explain="log"></ol>
+        </details>
+      </footer>
+    </div>
+  </div>
+  <div id="doubleSevenTooltip" class="ds-tooltip hidden" role="tooltip"></div>
+</template>

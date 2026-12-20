@@ -1,0 +1,25 @@
+{
+  "source": "Bilibili BV1c5Cyz9Ey4 (rules read from the tutorial video, see designs/task256.md)",
+  "colors": [
+    {"code": "r", "id": "red", "zh": "红", "en": "Red", "emoji": "🔴", "hex": "#d94848"},
+    {"code": "p", "id": "purple", "zh": "紫", "en": "Purple", "emoji": "🟣", "hex": "#8a5ad6"},
+    {"code": "y", "id": "yellow", "zh": "黄", "en": "Yellow", "emoji": "🟡", "hex": "#e3b92b"},
+    {"code": "g", "id": "green", "zh": "绿", "en": "Green", "emoji": "🟢", "hex": "#34a565"}
+  ],
+  "numbers": [1, 2, 3, 4, 5, 6, 7, 8],
+  "hand_ranks": [
+    {"id": "four_kind", "tier": 7, "zh": "四张", "en": "Four of a Kind", "first": 5, "second": 4, "pattern_zh": "1 1 1 1", "pattern_en": "1 1 1 1"},
+    {"id": "full_house", "tier": 6, "zh": "葫芦", "en": "Full House", "first": 4, "second": 2, "pattern_zh": "1 1 1 和 2 2", "pattern_en": "1 1 1 plus 2 2"},
+    {"id": "straight", "tier": 5, "zh": "顺子", "en": "Straight", "first": 3, "second": 2, "pattern_zh": "2 3 4 5 6", "pattern_en": "2 3 4 5 6"},
+    {"id": "three_kind", "tier": 4, "zh": "三条", "en": "Three of a Kind", "first": 3, "second": 2, "pattern_zh": "1 1 1", "pattern_en": "1 1 1"},
+    {"id": "two_pair", "tier": 3, "zh": "两对", "en": "Two Pair", "first": 3, "second": 1, "pattern_zh": "1 1 和 2 2", "pattern_en": "1 1 plus 2 2"},
+    {"id": "four_run", "tier": 3, "zh": "四连", "en": "Four in a Row", "first": 3, "second": 1, "pattern_zh": "4 5 6 7", "pattern_en": "4 5 6 7"},
+    {"id": "one_pair", "tier": 2, "zh": "一对", "en": "One Pair", "first": 2, "second": 1, "pattern_zh": "1 1", "pattern_en": "1 1"},
+    {"id": "high_card", "tier": 1, "zh": "高牌", "en": "High Card", "first": 2, "second": 1, "pattern_zh": "1", "pattern_en": "1"}
+  ],
+  "rounds": 4,
+  "hand_size": 8,
+  "front_size": 6,
+  "placements": 4,
+  "tokens": {"normal": 3, "special": 1}
+}

@@ -7382,6 +7382,19 @@ register_game(GameDefinition(
     module=StardewValleyGame, serialize=StardewValleyGame.serialize, deserialize=StardewValleyGame.deserialize,
 ))
 
+from game.survive import (
+    SurviveGame,
+    ACTION_SCHEMA as SURVIVE_ACTION_SCHEMA,
+    CONFIG_SCHEMA as SURVIVE_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=SurviveGame.game_id, name="Survive: Escape from Atlantis!", name_zh="怒海求生",
+    min_players=SurviveGame.min_players, max_players=SurviveGame.max_players, turn_mode="turn",
+    action_schema=SURVIVE_ACTION_SCHEMA, config_schema=SURVIVE_CONFIG_SCHEMA,
+    module=SurviveGame, serialize=SurviveGame.serialize, deserialize=SurviveGame.deserialize,
+))
+
 from game.mythical_dice import (
     MythicalDiceGame,
     ACTION_SCHEMA as MYTHICAL_DICE_ACTION_SCHEMA,
@@ -7393,4 +7406,37 @@ register_game(GameDefinition(
     min_players=MythicalDiceGame.min_players, max_players=MythicalDiceGame.max_players, turn_mode="turn",
     action_schema=MYTHICAL_DICE_ACTION_SCHEMA, config_schema=MYTHICAL_DICE_CONFIG_SCHEMA,
     module=MythicalDiceGame, serialize=MythicalDiceGame.serialize, deserialize=MythicalDiceGame.deserialize,
+))
+
+from game.haitang_poetry_society import (
+    HaitangPoetrySocietyGame,
+    ACTION_SCHEMA as HAITANG_POETRY_SOCIETY_ACTION_SCHEMA,
+    CONFIG_SCHEMA as HAITANG_POETRY_SOCIETY_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=HaitangPoetrySocietyGame.game_id,
+    name="Dream of the Red Chamber: Haitang Poetry Society",
+    name_zh="红楼梦：海棠诗社",
+    min_players=HaitangPoetrySocietyGame.min_players,
+    max_players=HaitangPoetrySocietyGame.max_players,
+    turn_mode="turn",
+    action_schema=HAITANG_POETRY_SOCIETY_ACTION_SCHEMA,
+    config_schema=HAITANG_POETRY_SOCIETY_CONFIG_SCHEMA,
+    module=HaitangPoetrySocietyGame,
+    serialize=HaitangPoetrySocietyGame.serialize,
+    deserialize=HaitangPoetrySocietyGame.deserialize,
+))
+
+from game.double_seven import (
+    DoubleSevenGame,
+    ACTION_SCHEMA as DOUBLE_SEVEN_ACTION_SCHEMA,
+    CONFIG_SCHEMA as DOUBLE_SEVEN_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=DoubleSevenGame.game_id, name="Double Seven", name_zh="七开得胜",
+    min_players=DoubleSevenGame.min_players, max_players=DoubleSevenGame.max_players, turn_mode="turn",
+    action_schema=DOUBLE_SEVEN_ACTION_SCHEMA, config_schema=DOUBLE_SEVEN_CONFIG_SCHEMA,
+    module=DoubleSevenGame, serialize=DoubleSevenGame.serialize, deserialize=DoubleSevenGame.deserialize,
 ))

@@ -229,7 +229,10 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "spire": ("ameritrash", "cooperative"),
     "kariba": ("filler",),
     "stardew_valley": ("cooperative", "euro"),
+    "survive": ("filler", "push_your_luck", "ameritrash"),
     "mythical_dice": ("filler", "push_your_luck", "trick_taking"),
+    "haitang_poetry_society": ("euro",),
+    "double_seven": ("filler", "abstract"),
 }
 
 

@@ -161,4 +161,7 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "spire",
     "kariba",
     "stardew_valley",
+    "survive",
+    "haitang_poetry_society",
+    "double_seven",
 })

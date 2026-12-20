@@ -32,6 +32,24 @@ KINDS: List[str] = [entry["kind"] for entry in _CARD_DATA["cards"]]
 MP: Dict[str, int] = {kind: int(entry["mp"]) for kind, entry in CARD_TYPES.items()}
 PRIORITY: Dict[str, int] = {kind: int(entry["priority"]) for kind, entry in CARD_TYPES.items()}
 CARD_COUNT: Dict[str, int] = {kind: int(entry["count"]) for kind, entry in CARD_TYPES.items()}
+# Victory rule of each card as the last card in hand. The rulebook gives the
+# priority-4 cards two different conditions: the seven harmony cards win when
+# the embalming succeeds, while the Lady wins when she is not imprisoned.
+WIN_RULE: Dict[str, str] = {
+    "alien": "imprisoned",
+    "infected": "harmony_fails",
+    "criminal": "free",
+    "accomplice": "with_criminal",
+    "lady": "free",
+    "library": "harmony_succeeds",
+    "newspaper": "harmony_succeeds",
+    "homecoming": "nobody_else",
+    "class_committee": "harmony_succeeds",
+    "discipline": "harmony_succeeds",
+    "talent": "harmony_succeeds",
+    "health": "harmony_succeeds",
+    "president": "harmony_succeeds",
+}
 
 # Target value of the embalming pile = TARGET_BASE - number of players.
 TARGET_BASE = 12
@@ -542,23 +560,34 @@ def _score_game(state: Dict) -> None:
     harmony_kinds = {row["kind"] for row in harmony_rows}
     criminal_absent = "criminal" not in {kind for kinds in roles.values() for kind in kinds}
     groups = []
-    alien_winners = [pid for pid in holders("alien") if pid in imprisoned]
-    infected_winners = holders("infected") if not success else []
     criminal_winners = [pid for pid in holders("criminal") if pid not in imprisoned]
-    if criminal_winners:
-        criminal_winners = criminal_winners + holders("accomplice")
-    harmony_winners = [pid for pid in order if any(PRIORITY[kind] == 4 for kind in roles[pid])] if success else []
     homecoming_winners = holders("homecoming")
-    group_winners = {
-        1: alien_winners, 2: infected_winners, 3: criminal_winners, 4: harmony_winners,
-    }
+
+    def rule_met(rule: str, pid: str) -> bool:
+        if rule == "imprisoned":
+            return pid in imprisoned
+        if rule == "free":
+            return pid not in imprisoned
+        if rule == "harmony_succeeds":
+            return success
+        if rule == "harmony_fails":
+            return not success
+        if rule == "with_criminal":
+            return bool(criminal_winners)
+        return False
+
+    group_winners: Dict[int, List[str]] = {}
     for priority in (1, 2, 3, 4):
         members = [pid for pid in order if any(PRIORITY[kind] == priority for kind in roles[pid])]
+        winners = [pid for pid in members
+                   if any(rule_met(WIN_RULE[kind], pid) for kind in roles[pid]
+                          if PRIORITY[kind] == priority)]
+        group_winners[priority] = winners
         groups.append({
             "priority": priority,
             "holders": members,
-            "met": bool(group_winners[priority]),
-            "winners": group_winners[priority][:],
+            "met": bool(winners),
+            "winners": winners[:],
         })
     deciding = next((priority for priority in (1, 2, 3, 4) if group_winners[priority]), None)
     if deciding is not None:
@@ -610,9 +639,11 @@ def _score_game(state: Dict) -> None:
 # Bot (view-only heuristics)                                                  #
 # --------------------------------------------------------------------------- #
 
+# The Lady wins at priority 4 whenever she is not imprisoned, so she is neutral
+# about the embalming itself but worth keeping (see _keep_value).
 ROLE_WEIGHT = {
     "president": 1.0, "class_committee": 1.0, "talent": 1.0, "discipline": 1.0,
-    "health": 1.0, "lady": 1.0, "library": 1.0, "newspaper": 1.0,
+    "health": 1.0, "lady": 0.4, "library": 1.0, "newspaper": 1.0,
     "homecoming": 0.2, "alien": -0.2, "accomplice": -0.7, "criminal": -0.6, "infected": -1.4,
 }
 SKILL_VALUE = {
@@ -640,6 +671,8 @@ def _keep_value(kind: Optional[str], wants_harmony: int) -> float:
         return 1.3
     if kind == "homecoming":
         return 1.4
+    if kind == "lady":
+        return 1.5
     if PRIORITY[kind] == 4:
         return 1.1 if wants_harmony >= 0 else 0.5
     return 0.8

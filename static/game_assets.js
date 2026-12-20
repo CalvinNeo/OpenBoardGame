@@ -1,5 +1,13 @@
 // Game assets are fetched only when entering that game. Keep URLs versioned when assets change.
 const GAME_ASSETS = {
+  "haitang_poetry_society": {
+    "scripts": ["/static/games/haitang_poetry_society.js?v=1"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/haitang_poetry_society.css?v=1"],
+    "markup": "/static/games/haitang_poetry_society.html?v=1",
+    "panel": "haitangPoetrySocietyPanel",
+    "panelTitle": "🌺 红楼梦：海棠诗社",
+    "header": "showHaitangPoetrySocietyHeaderActions"
+  },
   "top_ten": {
     "scripts": ["/static/games/top_ten.js?v=3"],
     "styles": ["/static/games/compact_help.css?v=1", "/static/games/top_ten.css?v=3"],
@@ -342,6 +350,14 @@ const GAME_ASSETS = {
     "markup": "/static/games/skull_king.html?v=7",
     "panel": "skullKingPanel",
     "header": "showSkullKingHeaderActions"
+  },
+  "mythical_dice": {
+    "panelTitle": "🎲 Mythical Dice",
+    "scripts": ["/static/games/mythical_dice_hints.js?v=1", "/static/games/mythical_dice.js?v=3"],
+    "styles": ["/static/games/mythical_dice.css?v=3"],
+    "markup": "/static/games/mythical_dice.html?v=1",
+    "panel": "mythicalDicePanel",
+    "header": "showMythicalDiceHeaderActions"
   },
   "deception": {
     "scripts": ["/static/games/deception.js?v=3_h3"],
@@ -1883,8 +1899,8 @@ const GAME_ASSETS = {
     "header": "showSpireHeaderActions"
   },
   "embalming_girl": {
-    "scripts": ["/static/games/embalming_girl_hints.js?v=1", "/static/games/embalming_girl.js?v=2"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/embalming_girl.css?v=2"],
+    "scripts": ["/static/games/embalming_girl_hints.js?v=2", "/static/games/embalming_girl.js?v=4"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/embalming_girl.css?v=6"],
     "markup": "/static/games/embalming_girl.html?v=1",
     "panel": "embalmingGirlPanel",
     "panelTitle": "⚗️ 冰冷的她醒来之前",
