@@ -38,7 +38,6 @@
 
   const byId = (id) => document.getElementById(id);
 
-  const memoriesBtn = byId("duanzhangQuyiMemoriesBtn");
   const hintButton = byId("duanzhangQuyiHintBtn");
   const helpButton = byId("duanzhangQuyiHelpBtn");
   const explainButton = byId("duanzhangQuyiExplainBtn");
@@ -264,10 +263,10 @@
         html: {
           zh: "<p>第 1 轮猜中得 2 分，第 2、3 轮猜中得 1 分。出题人不参与得分。</p>"
             + "<p>终局面板列出每位玩家的总分、每轮得分明细和每一轮的答案回顾。</p>"
-            + "<p>所有人按 Finish Review 后才能 Play Again。面板顶部的 📜 按钮（Download Memories）可以把这一局的词、画和猜词记录存成一份可离线打开的 HTML 文件。</p>",
+            + "<p>所有人按 Finish Review 后才能 Play Again。对局开始后，在 Room Control 的房间列表里点本房间那一行的 📜（Download Memories），可以把这一局的词、画和猜词记录存成一份可离线打开的 HTML 文件；游戏面板里不放这个按钮。</p>",
           en: "<p>A correct guess on try 1 scores 2 points, and on tries 2 and 3 it scores 1 point. Drawers never score.</p>"
             + "<p>The final panel lists every player's total, their points round by round and the answer of every round.</p>"
-            + "<p>Play Again unlocks only after everyone presses Finish Review. The 📜 button in the panel header (Download Memories) saves the words, drawings and guesses of the game as one offline HTML file.</p>"
+            + "<p>Play Again unlocks only after everyone presses Finish Review. Once the game has started, the 📜 button on this room's row in the Room Control room list (Download Memories) saves the words, drawings and guesses of the game as one offline HTML file. The game panel itself never shows that button.</p>"
         }
       }
     ]
@@ -412,10 +411,6 @@
     confirm_end: {
       zh: "确认看完终局复盘。所有玩家确认后才能 Play Again。",
       en: "Confirm you have read the final review. Play Again unlocks once every player has confirmed."
-    },
-    memories: {
-      zh: "下载这一局的回忆文件，包含每轮的词、两幅画、猜词记录和得分，可离线打开。",
-      en: "Download this game's memories: every word, both drawings, the guesses and the scores, in one offline file."
     },
     play_again: {
       zh: "在同一房间再开一局，沿用刚才的房间设置。",
@@ -1487,7 +1482,6 @@
     else stopTimer();
     if (explainWidget) explainWidget.refresh();
     if (hintWidget) hintWidget.refresh();
-    syncMemoriesButton();
   }
 
   function renderDuanzhangQuyiGameState(data) {
@@ -1672,7 +1666,6 @@
     applyPen();
     lobbyEl.classList.remove("hidden");
     tableEl.classList.add("hidden");
-    syncMemoriesButton();
   }
 
   function updateDuanzhangQuyiConfigRow() {
@@ -1712,25 +1705,6 @@
     }
   }
 
-  // Download Memories lives in the panel header, never in the board: it is a
-  // room-level export, so it stays out of the round and final panels.
-  function syncMemoriesButton() {
-    if (!memoriesBtn) return;
-    const available = !!view && !!activeRoomId();
-    const label = available ? "Download Memories" : "Memories available once the game starts";
-    memoriesBtn.disabled = !available;
-    memoriesBtn.title = label;
-    memoriesBtn.setAttribute("aria-label", label);
-  }
-
-  function downloadMemories(button) {
-    if (typeof window.downloadMemoriesFile !== "function") return;
-    const room = roomState();
-    const id = activeRoomId() || (room && room.room_id);
-    if (!id) return;
-    window.downloadMemoriesFile(id, button);
-  }
-
   // --- event wiring --------------------------------------------------------
 
   function handleMaskAction(button) {
@@ -1760,7 +1734,6 @@
   }
 
   function setupEvents() {
-    if (memoriesBtn) memoriesBtn.addEventListener("click", () => downloadMemories(memoriesBtn));
     if (gridEl) {
       gridEl.addEventListener("click", (event) => {
         const target = event.target;

@@ -5,7 +5,7 @@
 在 OpenBoardGame 中实现聚会作画猜词桌游《断章取义》（game_id `duanzhang_quyi`，2–6 人，同时行动）。本任务包含：
 
 - 后端规则引擎 `game/duanzhang_quyi.py`（单文件）与词库 `game/assets/duanzhang_quyi/words.json`（100 张词卡、400 个二字词，由 `scripts/gen_duanzhang_quyi_words.py` 生成）。
-- 前端 `static/games/duanzhang_quyi.{html,css,js}`：词卡原地蒙版确认、双画板作画与 2 人局 slot tabs、猜词与 Pass、提示、轮末结算、终局详尽计分与全员确认、Download Memories（面板头部，不进游戏主体）、Help / Explain / Hint、非交互图标 tooltip。
+- 前端 `static/games/duanzhang_quyi.{html,css,js}`：词卡原地蒙版确认、双画板作画与 2 人局 slot tabs、猜词与 Pass、提示、轮末结算、终局详尽计分与全员确认、Download Memories（入口只在 Room Control 房间列表，不进游戏面板）、Help / Explain / Hint、非交互图标 tooltip。
 - 开局配置只放在 Room Control 的 `duanzhangQuyiConfigBox`，游戏面板内不放配置。
 - 简单 bot（可打完整局），不计入 `STRATEGIC_AI_GAME_IDS`，Select Game 不显示 🤖。
 - 单元测试 `tests/test_duanzhang_quyi.py`（32 项）与浏览器验收 `tests/duanzhang_quyi.browser.cjs`（320 / 390 / 1024 / 1440 四个宽度，加一次真实开房 + 2 个 bot 的 live 局与重连恢复）。
@@ -107,7 +107,7 @@
 - 词卡蒙版：点词后原地弹出确认；出题人的两个按钮是词的两个字（选画哪个字），猜词者是 Guess，搭档提议是 Accept / Counter。点空白处或按 Esc 取消。窄屏（≤ 520px）按钮纵向排列并隐藏副标题，保证内容不溢出卡片。
 - 画板：canvas 640×400，8 色、3 档笔刷、橡皮、画布内清空确认、Submit Drawing；计时归零自动交卷。
 - Help：基本规则 + 5 个标签页，中英双语；Explain：34 个解释键，覆盖面板中所有带 `data-duanzhang-quyi-explain` 的元素；Hint：💡 位于 Help 左侧，按当前阶段给出带理由的优先级列表；非交互图标桌面悬停、手机点击显示 3 秒 tooltip。
-- Download Memories：📜 图标按钮放在面板头部操作区（Hint 左侧），不属于游戏主体；轮末结算面板和终局面板里都不出现。大厅阶段禁用（title 提示游戏开始后可用），对局中随时可点。后端 `download_memories` / `build_memories_html` 生成离线 HTML，文件名 `{game_id}-YYYYMMDD-HHMMSS-{room_id}.html`。
+- Download Memories：游戏面板（含头部）内不出现任何下载按钮。下载入口只保留在共享的 Room Control 房间列表里——本房间那一行的 📜（`static/room.js` 的 `room-memories-btn`），大厅阶段禁用（title 提示游戏开始后可用），对局中可点。Help 文案指向 Room Control。后端 `download_memories` / `build_memories_html` 生成离线 HTML，文件名 `{game_id}-YYYYMMDD-HHMMSS-{room_id}.html`。
 
 ## 接线清单
 
@@ -125,7 +125,7 @@
 - 前端检查：`node --check static/games/duanzhang_quyi.js`、`node scripts/smoke_load.cjs duanzhang_quyi`（LOAD_OK）。
 - 浏览器验收：`ROOM_TEST_URL=http://127.0.0.1:8791 CHROME_DEBUG_PORT=9347 node tests/duanzhang_quyi.browser.cjs` 通过。检查内容：
   - 320 / 390 / 1024 / 1440 四个宽度下 20 个阶段的视图：页面与面板无横向溢出、无裁切、无重叠、画布比例正确、Help 与 Reconnect 同行、Hint 在 Help 左侧。
-  - 交互：蒙版打开与 Esc / 空白取消、Accept / Counter、作画 / 清空 / 交卷、2 人局 slot tabs、计时 chip、猜词 / Pass、提示、轮末 Next Round、终局确认与 Play Again 门槛、Download Memories（头部按钮、面板内为 0 个）、Hint / Help / Explain、tooltip。
+  - 交互：蒙版打开与 Esc / 空白取消、Accept / Counter、作画 / 清空 / 交卷、2 人局 slot tabs、计时 chip、猜词 / Pass、提示、轮末 Next Round、终局确认与 Play Again 门槛、Download Memories（只在 Room Control 房间列表；游戏面板内为 0 个，且 `/api/room/memories` 仍可生成离线文件）、Hint / Help / Explain、tooltip。
   - 回归断言：8 个画笔色块计算后的背景色两两不同（防止被工具栏通用样式覆盖成同色）。
   - 大厅：配置只在 Room Control，开局后隐藏。
   - live：真实开房 + 2 个 bot 打一轮，画作上桌，刷新后座位与牌桌恢复。
@@ -140,8 +140,9 @@
 5. 1440px 终局历史里最后一轮的画被拉到约 670px 宽：把历史画作条限制为 480px 以内的缩略图。
 6. Hint 条目的粗体标题与理由连成一行：理由改为标题下单独一行。
 7. 8 个画笔色块全部显示成同一种颜色：`.dzq-tool-group button` 的特异度高于 `.dzq-color`，把色块的 `background` 覆盖成了卡片底色，选中态又盖了一层墨色。通用规则改为 `.dzq-tool-group button:not(.dzq-color)`，色块保留各自的 `--pen` 颜色，选中态改为描边加轻微放大。
-8. Download Memories 原来放在轮末与终局面板里，占了游戏主体的位置。改为面板头部的 📜 按钮（`#duanzhangQuyiMemoriesBtn`），面板主体内不再出现。
+8. Download Memories 原来放在轮末与终局面板里，占了游戏主体的位置；第一次只把它挪到面板头部（`#duanzhangQuyiMemoriesBtn`），但头部仍属于游戏主界面。
 9. 词库里存在「算计 / 计算」这类近义、反序、形近词同卡或同库的情况，两幅单字画作无法区分；另有鹌鹑、泥鳅、玛瑙、唢呐等偏冷僻的词。按「词库规则」整库重做：互斥对扩到 95 对并全库生效，换掉冷僻词，补入小狗、公鸡、龙虾、琵琶、相机、书店、药店等更熟悉的词。
+10. Download Memories 仍未离开主界面：面板头部的 📜 被指出还在游戏主界面里。已把游戏面板（含头部）里的下载按钮、Explain 键和点击接线全部删除，入口只保留在共享的 Room Control 房间列表（本房间那一行的 📜）。浏览器验收改为断言游戏面板内 0 个下载控件，并检查 Room Control 房间列表的 📜 在大厅禁用、对局中可用，且 `/api/room/memories` 仍能生成离线文件。
 
 ## 已知限制
 

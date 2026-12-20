@@ -161,3 +161,50 @@
     4.  **概念**：资本主义
     5.  **生物**：蟑螂
 * **原因**：不同类型的词在面对“物理属性”（如：硬的）和“社会属性”（如：违法的）时，会产生完全不同的映射逻辑。
+
+---
+
+## 8. UI 优化记录（按 DEV_GUIDE.md 验收）
+
+本节记录 2026-12-20 的界面优化实现，覆盖前端、必要的服务端确认逻辑和验收方式。
+
+### 8.1 界面结构
+- **面板标题**："🎯 绝妙误解 · Perfect Mismatch"。Help / Reconnect 始终同一行，空间不足时先压缩标题。
+- **头部按钮**：Hint(💡) 在 Help 左边，Explain 在 Help 右边。Help / Explain 直接使用共享图标按钮样式（`static/style.css` 的 `*HelpBtn` / `*ExplainBtn` 规则），Hint 做成同样尺寸的 💡 图标按钮。Explain 按钮会被共享 Room Control 外壳停靠到 RC 顶栏的 `#mobileExplainSlot`，这是全局行为，游戏侧只需保证按钮 id 以 `ExplainBtn` 结尾。
+- **面板内容**：状态条（轮次 / 队长 / 阶段）→ 一句话行动提示 → Clues 滑块区 → Words 词卡区 → 上下文动作栏 → Players 玩家条。不再嵌套额外的大框，小标题用 11px caption。
+- **玩家标识**：颜色 + 形状标记 + 全名。放不下时省略显示，桌面端悬停或手机端点按弹出浮动提示（3 秒自动消失）。不使用 P1/P2。
+- **滑块**：左红右蓝渐变轨道，未设置的滑块用虚线轨道并显示 "?"。
+
+### 8.2 交互
+- **原地确认**：猜词者点选词卡后，卡片上覆盖半透明蒙版，只有 `🔒 Lock in` 和 `Cancel`。Esc、点 Cancel 或点周围空白都会取消选择。滑动（指针移动超过 10px）不会选中词卡。
+- **提示（Hint）**：中英双语，按当前阶段给出"现在做什么 + 优先级 + 理由"，并列出当前每条线索的读数。
+- **Help**：中英双语，1 个 Basics 页签 + 6 个章节（任务卡与目标词 / 线索滑块 / 猜测与抢答 / 计分规则 / 轮换与终局确认 / 图标对照）。主板不放规则长文。
+- **Explain**：按 `designs/task40.md`，可解释元素带虚线高亮。无解释元素点击不触发功能。disabled 元素也能解释。Esc 退出。
+- **非交互图标**：🎯 / 🔒 / 👑 / 滑块数值 / 玩家条状态都提供简短说明。有交互功能的词卡点击后不弹浮动提示。
+
+### 8.3 轮末与终局确认（服务端）
+- 状态新增 `ready` 集合与 `score_history`。Reveal 之后进入 `reveal`（最后一轮为 `final_review`）并暂停。
+- `next_round` / `confirm_end` 是逐人确认动作：所有玩家都确认后才开始下一轮或置 `game_over=True`。Bot 也会自动确认。
+- 终局得分面板按人列出 Leader 得分、猜词得分、总分，以及每一轮的明细（队长、目标词、每个人的选择 / 顺位 / 结果 / 得分）。全员确认之前 `Play Again` 不可用。
+- 类上声明 `SERVER_HOOKS = GameServerHooks(requires_confirmed_end_to_reopen=True, notify_confirmed_end=True)`，Room Control 在全员确认前不能重开房间。
+- 动作 schema 增加 `confirm_end`。
+
+### 8.4 规则澄清（以实现为准）
+- 第一条滑块提交后猜测即开放，猜词者不必等队长设完全部滑块。
+- Reveal 要求全部滑块已设置，但队长不必等所有人锁定。未锁定的人失去本轮得分机会。
+- 猜词者得分按**锁定顺序**计算：第 1 个锁定猜中得 3 分，第 2 个得 2 分，之后各得 1 分。
+- 本次未实现设计文档第 3 节的"表情吐槽"环节。
+
+### 8.5 涉及文件
+- 服务端：`game/perfect_mismatch.py`、`game/definitions.py`
+- 前端：`static/games/perfect_mismatch.html`、`static/games/perfect_mismatch.js`、`static/games/perfect_mismatch.css`
+- 接线：`static/game_assets.js`（header / panelTitle / 版本号）、`static/index.html`（`#mismatchHeaderActions` 挂载点与版本号）、`static/style.css`（只保留空的 `obg-game-perfect_mismatch-1/-2` 占位组）
+- 测试：`tests/test_perfect_mismatch.py`、`tests/perfect_mismatch_browser_fixtures.py`、`tests/perfect_mismatch.browser.cjs`
+
+### 8.6 验证方式
+```
+python3 -m unittest tests.test_perfect_mismatch tests.test_frontend_style_assets tests.test_help_contract tests.test_frontend_script_names tests.test_server_hooks
+node --check static/games/perfect_mismatch.js && node scripts/smoke_load.cjs perfect_mismatch
+PLAYWRIGHT_MODULE=<playwright-core> ROOM_TEST_URL=http://127.0.0.1:8766 node tests/perfect_mismatch.browser.cjs
+```
+浏览器脚本先跑一局真实双人对抗（设滑块、锁定、Reveal、全员 Next Round、终局全员确认、Play Again），再用夹具视图在 320 / 390 / 1024 / 1440 四档宽度检查溢出、重叠、头部换行和弹窗可达性，并断言原地确认、Explain、Hint / Help 双语、tooltip 与触摸行为。截图输出到 `tmp/perfect-mismatch-ui/`。

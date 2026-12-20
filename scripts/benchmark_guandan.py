@@ -2,7 +2,7 @@
 
 Only the referee sees real hidden cards in public-information mode. Policies run
 in separate, fresh processes for each game; Git versions load directly from blobs.
-This module and its worker protocol use only the Python standard library.
+Playing matches uses only the standard library. Offline fitting requires NumPy.
 """
 
 import argparse
@@ -12,6 +12,7 @@ import hashlib
 import importlib
 import importlib.abc
 import importlib.util
+import itertools
 import json
 import math
 import os
@@ -25,7 +26,7 @@ import tempfile
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -706,6 +707,173 @@ def run_benchmark(core, args) -> Dict:
     return report
 
 
+def _training_rounds(paths: List[Path]) -> Iterable[Tuple[int, List[Dict]]]:
+    """Use one predetermined leg per deal, independent of the played outcome."""
+    seen = set()
+    for path in sorted(paths):
+        with path.open() as stream:
+            events = (json.loads(line) for line in stream)
+            for (seed, team), group in itertools.groupby(events, lambda row: (row["deal_seed"], row["candidate_team"])):
+                if team != "A" or seed in seen:
+                    continue
+                seen.add(seed)
+                yield seed, list(group)
+
+
+def _policy_example(rules, trick, state: Dict, actor: str, action: Dict) -> Tuple[List, int]:
+    level = state["level_rank"]
+    hand = sorted(state["players"][actor]["hand"], key=lambda card: card["id"])
+    context = trick.public_context(state, actor)
+    target = context[2]
+    if len(hand) <= 10 and rules._can_play_all(hand, level, state["config"], target):
+        return [], 0
+    choices = trick.move_choices(hand, level, target, state["config"]["hard_bomb_beats_soft"])
+    if len(choices) + int(bool(target)) <= 1:
+        return [], 0
+    index = len(choices)
+    if action["type"] == "play":
+        cards = [card for card in hand if card["id"] in action["card_ids"]]
+        key = trick.move_key(cards, rules._evaluate_play_combo(state, cards), level)
+        index = next((pos for pos, choice in enumerate(choices) if choice[3] == key), -1)
+        if index < 0:
+            return [], 0
+    return trick.move_features(hand, level, choices, *context), index
+
+
+def _training_examples(rules, trick, paths: List[Path]) -> Tuple[Dict, Dict]:
+    samples = {name: defaultdict(list) for name in ("lead", "reply", "race")}
+    boundaries = {}
+    for seed, rows in _training_rounds(paths):
+        state = make_deal(rules, seed, rows[0]["level"])
+        cache = {}
+        positions = []
+        for index, row in enumerate(rows):
+            actor = row["actor"]
+            if row["step"] != index or actor != state["current_turn"] or state["phase"] != "playing":
+                raise ValueError(f"invalid trajectory: {seed}/{index}")
+            if not state["current_trick"]:
+                positions.append((trick.race_choices(state, cache), tuple(state["finish_order"])))
+            options, selected = _policy_example(rules, trick, state, actor, row["action"])
+            if options:
+                name = "reply" if state["current_trick"] else "lead"
+                samples[name][seed].append((options, selected))
+            _, error = rules.GuandanGame.apply_action(state, actor, row["action"])
+            if error:
+                raise ValueError(f"invalid action: {seed}/{index}: {error}")
+        if state["phase"] not in ("round_end", "game_over"):
+            raise ValueError(f"incomplete trajectory: {seed}")
+        outcome = round_outcome(state, "A")
+        final = outcome["finish_order"]
+        length = 2 if abs(outcome["net_points"]) == 3 else 3
+        boundaries[seed] = (positions, state["player_teams"], outcome["net_points"])
+        for features, prefix in positions:
+            remaining = list(features)
+            for pid in final[len(prefix):length]:
+                samples["race"][seed].append(([features[seat] for seat in remaining], remaining.index(pid)))
+                remaining.remove(pid)
+    if not boundaries:
+        raise ValueError("no complete A legs")
+    return samples, boundaries
+
+
+def _fit_logits(np, examples_by_deal: Dict, ridge: float = 2.0) -> Tuple[float, ...]:
+    """Newton steps on the regularized conditional likelihood; equal mass per deal."""
+    options = []
+    labels = []
+    weights = []
+    sizes = []
+    for samples in examples_by_deal.values():
+        for rows, choice in samples:
+            labels.append(len(options) + choice)
+            options.extend(rows)
+            sizes.append(len(rows))
+            weights.append(1 / len(samples))
+    if not options:
+        raise ValueError("no trainable choices")
+    starts = np.cumsum([0] + sizes[:-1])
+    matrix = np.asarray(options, dtype=float)
+    mass = np.array(weights) / np.mean(weights)
+    observed = matrix[labels].T @ mass
+    coefficients = np.zeros(matrix.shape[1])
+
+    def evaluate(vector):
+        scores = matrix @ vector
+        scores -= np.repeat(np.maximum.reduceat(scores, starts), sizes)
+        exponent = np.exp(scores)
+        totals = np.add.reduceat(exponent, starts)
+        loss = mass @ (np.log(totals) - scores[labels]) + 0.5 * ridge * (vector @ vector)
+        return loss, exponent / np.repeat(totals, sizes)
+
+    for _iteration in range(30):
+        loss, probabilities = evaluate(coefficients)
+        expected = np.add.reduceat(matrix * probabilities[:, None], starts, axis=0)
+        gradient = expected.T @ mass - observed + ridge * coefficients
+        if np.linalg.norm(gradient) < 1e-6:
+            break
+        hessian = matrix.T @ (matrix * (probabilities * np.repeat(mass, sizes))[:, None])
+        hessian -= expected.T @ (expected * mass[:, None])
+        step = np.linalg.solve(hessian + ridge * np.eye(len(gradient)), gradient)
+        while evaluate(coefficients - step)[0] > loss and np.linalg.norm(step) > 1e-8:
+            step *= 0.5
+        coefficients -= step
+    return tuple(np.round(coefficients, 6).tolist())
+
+
+def _logit_metrics(np, samples: Dict, coefficients: Tuple) -> Dict:
+    deals = []
+    for positions in samples.values():
+        results = []
+        for rows, selected in positions:
+            logits = np.asarray(rows) @ coefficients
+            logits -= max(logits)
+            results.append((np.argmax(logits) == selected, np.log(np.exp(logits).sum()) - logits[selected]))
+        deals.append(np.mean(results, axis=0))
+    accuracy, loss = np.mean(deals, axis=0)
+    return {"choices": sum(map(len, samples.values())), "top1": round(float(accuracy), 5),
+            "log_loss": round(float(loss), 5)}
+
+
+def _team_rmse(trick, deals: Dict, coefficients: Tuple) -> float:
+    """Per-deal mean squared net-upgrade error at pre-lead, non-endgame positions."""
+    losses = []
+    for positions, teams, result in deals.values():
+        payoffs = {order: round_outcome({"player_teams": teams, "finish_order": order}, "A")["net_points"]
+                   for order in itertools.permutations(teams)}
+        errors = [(trick.expected_payoff(rows, prefix, payoffs, coefficients) - result) ** 2
+                  for rows, prefix in positions if sum(row[0] for row in rows.values()) > 24]
+        losses.append(statistics.mean(errors))
+    return math.sqrt(statistics.mean(losses))
+
+
+def _fit_trick_model(rules, args) -> None:
+    """Calibrate simulation policies and the finish-order model, never the root heuristic."""
+    try:
+        import numpy as np
+    except ImportError as exc:
+        raise RuntimeError("Only the offline fit subcommand requires NumPy") from exc
+    from game import guandan_trick as trick
+
+    training, train_deals = _training_examples(rules, trick, args.train)
+    validation, validation_deals = _training_examples(rules, trick, args.validate)
+    if train_deals.keys() & validation_deals.keys():
+        raise ValueError("training and validation share a deal")
+    print(f"training deals: {len(train_deals)}, validation deals: {len(validation_deals)}")
+    for name, samples in training.items():
+        coefficients = _fit_logits(np, samples)
+        print(name, coefficients)
+        print("train", _logit_metrics(np, samples, coefficients),
+              "validation", _logit_metrics(np, validation[name], coefficients))
+        if name == "race":
+            columns = [trick.RACE_FEATURES.index(key) for key in ("cards", "leading", "seat_delay")]
+            counts_only = {seed: [([[row[index] for index in columns] for row in rows], choice)
+                                  for rows, choice in positions] for seed, positions in samples.items()}
+            baseline = [0.0] * len(coefficients)
+            for index, weight in zip(columns, _fit_logits(np, counts_only)):
+                baseline[index] = weight
+            print("validation net-upgrade RMSE", {"counts_and_seat": _team_rmse(trick, validation_deals, tuple(baseline)),
+                                                  "full": _team_rmse(trick, validation_deals, coefficients)})
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -731,6 +899,9 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--output", type=Path, required=True)
     run.add_argument("--trace", action="store_true")
     run.add_argument("--quiet", action="store_true")
+    fit = commands.add_parser("fit", help="fit continuation logits to complete benchmark traces (NumPy)")
+    fit.add_argument("--train", type=Path, nargs="+", required=True)
+    fit.add_argument("--validate", type=Path, nargs="+", required=True)
     worker = commands.add_parser("_worker", help=argparse.SUPPRESS)
     worker.add_argument("--root", type=Path, required=True)
     worker.add_argument("--revision", help=argparse.SUPPRESS)
@@ -742,6 +913,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         if args.command == "_worker":
             return _worker_main(args.root, args.revision)
+        if args.command == "fit":
+            _fit_trick_model(_install_runtime(REPO_ROOT), args)
+            return 0
         report = run_benchmark(_install_runtime(REPO_ROOT), args)
         if report["status"] == "failed":
             print(report["failure"]["error"], file=sys.stderr)

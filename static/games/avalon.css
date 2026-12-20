@@ -85,7 +85,7 @@
 .av-option small { color: var(--av-muted); font-size: 12px; line-height: 1.5; }
 .av-deck { font-size: 13px; line-height: 1.6; color: #c9d0de; margin: 8px 0; }
 .av-error { color: #ffbdb5; font-size: 13px; min-height: 20px; margin: 4px 0; }
-.av-tooltip { position: fixed; z-index: 10020; bottom: 18px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 30px); padding: 10px 14px; background: #0f1522; color: #fff; border: 1px solid #e3bd74; border-radius: 7px; font-size: 13px; pointer-events: none; }
+.av-tooltip { position: fixed; z-index: 10020; top: 0; left: 0; width: max-content; max-width: calc(100vw - 16px); padding: 8px 12px; background: #0f1522; color: #fff; border: 1px solid #e3bd74; border-radius: 7px; font-size: 13px; line-height: 1.5; pointer-events: none; }
 body.av-needs-action.room-controls-docked #roomControlsPanel { border-color: #d36a60; }
 .obg-hint-dialog[data-obg-hint-game="avalon"] .av-hint-summary { font-weight: 700; margin: 0 0 10px; }
 .obg-hint-dialog[data-obg-hint-game="avalon"] .av-hint-list { margin: 0; padding-left: 20px; }

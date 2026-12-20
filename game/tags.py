@@ -220,6 +220,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "cat_sunday": ("filler", "push_your_luck"),
     "muffin_time": ("filler", "push_your_luck", "bluffing"),
     "pergola": ("puzzle", "abstract", "euro"),
+    "skyscraper": ("filler",),
 }
 
 

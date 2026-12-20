@@ -661,12 +661,6 @@ body.room-controls-dragging * {
 @media all, obg-game-perfect_mismatch-1 {}
 
 
-.mismatch-word-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
 @media all, obg-game-perfect_mismatch-2 {}
 
 

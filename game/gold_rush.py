@@ -331,7 +331,7 @@ class GoldRushGame:
             if all(pid in ready for pid in state.get("turn_order", [])):
                 state["phase"] = "game_over"
                 state["game_over"] = True
-                events.append({"type": "gold_rush:game_over"})
+                events.append({"type": "gold_rush:confirmed_all"})
             return events, None
 
         if state.get("game_over"):
@@ -409,7 +409,10 @@ class GoldRushGame:
                 state["players"][player_id]["tokens_available"] -= 1
                 mine["tokens"][player_id] = mine["tokens"].get(player_id, 0) + 1
             events.append(
-                {"type": "gold_rush:invest", "payload": {"player_id": player_id, "invest": invest_flag}}
+                {
+                    "type": "gold_rush:invest",
+                    "payload": {"player_id": player_id, "invest": invest_flag, "mine_id": mine_id},
+                }
             )
             ended = _finish_turn(state)
             if ended:

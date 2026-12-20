@@ -474,3 +474,16 @@ if (skullRevealBtn) {
     updateSkullActionButtons();
   });
 }
+
+// The shared panel header owns the game title plus Help / Explain, so the game
+// panel itself no longer renders its own toolbar.
+const skullHeaderActions = document.getElementById("skullHeaderActions");
+
+window.showSkullHeaderActions = (visible) => {
+  if (skullHeaderActions) {
+    skullHeaderActions.style.display = visible ? "flex" : "none";
+  }
+  if (!visible) {
+    clearSkullState();
+  }
+};

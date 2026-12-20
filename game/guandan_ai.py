@@ -19426,23 +19426,31 @@ def _build_bot_explain_details(
     if route_cache.get("exact_endgame"):
         method_meta = dict(method_meta or {})
         method_meta["exact_endgame"] = copy.deepcopy(route_cache["exact_endgame"])
-    if method == "exact_endgame":
-        panel = route_cache["exact_endgame"]
+    if method in ("exact_endgame", "trick_boundary"):
+        panel = route_cache[method]
         records = panel["candidates"]
         proven = panel.get("scope") in ("public_determined_endgame", "proven_public_runout")
         component = "proven_terminal_team_value" if proven else "sampled_terminal_team_value"
+        score_model = "proven_terminal" if proven else "sampled_terminal"
+        if method == "trick_boundary":
+            method_meta = dict(method_meta or {})
+            method_meta[method] = copy.deepcopy(panel)
+            component = "expected_team_value"
+            score_model = panel["value_model"]
+            if route_cache.get("hand_route_status"):
+                method_meta["hand_route_status"] = dict(route_cache["hand_route_status"])
         chosen_key = _action_identity({"type": chosen_action_type, "card_ids": chosen_cards})
         selected = next(row for row in records if _action_identity(row["action"]) == chosen_key)
 
-        def exact_row(row: Dict) -> Dict:
+        def outcome_row(row: Dict) -> Dict:
             action = row["action"]
             return {"cards": label_action(action["type"], action.get("card_ids") or []),
                     "score": row.get("decision_value", row["value"]), "components": {component: row["value"]}}
 
-        return {"method": method, "score_model": "proven_terminal" if proven else "sampled_terminal", "method_details": method_meta,
-                "timing": timing_meta or {}, "chosen": exact_row(selected), "decision": decision,
+        return {"method": method, "score_model": score_model, "method_details": method_meta,
+                "timing": timing_meta or {}, "chosen": outcome_row(selected), "decision": decision,
                 "hand_before": hand_before_labels, "hand": hand_labels_for(chosen_action_type),
-                "top": [exact_row(row) for row in sorted(records, key=lambda row: row.get("decision_value", row["value"]), reverse=True)[:3]]}
+                "top": [outcome_row(row) for row in sorted(records, key=lambda row: row.get("decision_value", row["value"]), reverse=True)[:3]]}
     if route_cache.get("trick_boundary"):
         method_meta = dict(method_meta or {})
         method_meta["trick_boundary"] = copy.deepcopy(route_cache["trick_boundary"])
@@ -19726,8 +19734,8 @@ def _build_bot_explain(
                      for cid in action.get("card_ids", []))
 
     search_rows = {labels(action): (action, stats) for action, _, _, stats in (method_scores or [])}
-    exact = state.get("_ai_eval_cache", {}).get("exact_endgame", {})
-    exact_rows = {labels(row["action"]): row for row in exact.get("candidates", [])}
+    panel = state.get("_ai_eval_cache", {}).get(method, {})
+    panel_rows = {labels(row["action"]): row for row in panel.get("candidates", [])}
     for row in [explanation["chosen"]] + explanation.get("top", []):
         components = row.get("components", {})
         rule_costs = {rule: max(0.0, -components.get(component, 0.0))
@@ -19761,17 +19769,17 @@ def _build_bot_explain(
                     rule_costs.pop("response_material_prior", None)  # Clean relay exemption.
                 scale = score_penalty / raw_penalty if raw_penalty > 0.0 else 0.0
                 scope = "mcts_value_plus_normalized_prior"
-        elif method == "exact_endgame":
-            exact_row = exact_rows.get(tuple(row.get("cards", [])), {})
-            value_score = exact_row.get("value", decision_score)
-            raw_penalty = exact_row.get("blacklist_penalty", 0.0)
-            score_penalty = exact_row.get("blacklist_score_penalty", 0.0)
-            decision_score = exact_row.get("decision_value", value_score)
+        elif method in ("exact_endgame", "trick_boundary"):
+            outcome = panel_rows.get(tuple(row.get("cards", [])), {})
+            value_score = outcome.get("value", decision_score)
+            raw_penalty = outcome.get("blacklist_penalty", 0.0)
+            score_penalty = outcome.get("blacklist_score_penalty", 0.0)
+            decision_score = outcome.get("decision_value", value_score)
             scale = score_penalty / raw_penalty if raw_penalty > 0.0 else 0.0
             scope = explanation.get("score_model")
-            exception = exact.get("blacklist_policy", {}).get("reason")
+            exception = panel.get("blacklist_policy", {}).get("reason")
             rule_costs = _candidate_blacklist_penalties(
-                state, bot_id, exact_row.get("action", {}).get("card_ids"),
+                state, bot_id, outcome.get("action", {}).get("card_ids"),
             )
             if not exception and sum(rule_costs.values()) > raw_penalty + 1e-9:
                 rule_costs.pop("response_material_prior", None)

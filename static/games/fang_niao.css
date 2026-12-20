@@ -1,287 +1,828 @@
 /* Loaded into the matching style.css groups by loadGameStyleFragments. */
 @media all, obg-game-fang_niao-1 {
 
-.fang-niao-rows {
+#fangNiaoPanel {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-bottom: 10px;
+  min-width: 0;
 }
 
-.fang-niao-row {
+/* ---- status bar ---- */
+.fn-status {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  padding: 6px 8px;
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  background: #fff;
+  gap: 6px 10px;
+  padding: 6px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 13px;
 }
 
-.fang-niao-row.selected {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.3);
+.fn-turn {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.fang-niao-row-label {
+.fn-turn.is-yours {
+  background: #dbeafe;
+  color: #1d4ed8;
+  box-shadow: inset 0 0 0 1px #93c5fd;
+}
+
+.fn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: help;
+}
+
+.fn-pill strong {
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+.fn-phase {
+  margin-left: auto;
+  color: #334155;
   font-weight: 600;
-  min-width: 48px;
+  white-space: nowrap;
+  cursor: help;
 }
 
-.fang-niao-row-cards {
+.fn-last {
+  color: #64748b;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  cursor: help;
+}
+
+.fn-result {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  flex: 1 1 160px;
-}
-
-.fang-niao-side-btn {
-  border: 1px solid #d1d5db;
-  background: #f8fafc;
-  border-radius: 6px;
-  padding: 2px 6px;
-  cursor: pointer;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 8px 10px;
+  border: 1px solid #fcd34d;
+  border-radius: 10px;
+  background: #fffbeb;
+  color: #92400e;
   font-size: 14px;
 }
 
-.fang-niao-side-btn.selected {
-  border-color: #2563eb;
-  background: #eff6ff;
+.fn-result-name {
+  font-weight: 800;
 }
 
-.fang-niao-card {
+/* ---- section captions (small, with room for buttons on the right) ---- */
+.fn-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+  margin-top: 2px;
+}
+
+.fn-caption {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fn-count {
+  color: #94a3b8;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.fn-caption-note {
+  color: #64748b;
+  font-size: 12px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.fn-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- fence rows ---- */
+.fang-niao-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fn-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.fn-row.is-recent {
+  border-color: #cbd5e1;
+  background: #fcfdff;
+}
+
+.fn-row.is-armed {
+  min-height: 64px;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+}
+
+.fn-row-num {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fn-row-cards {
+  flex: 1 1 180px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fn-row-empty {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.fn-chip {
+  --fn-color: #cbd5e1;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 6px;
+  padding: 3px 8px 3px 6px;
+  border: 1px solid #cbd5e1;
+  border-color: color-mix(in srgb, var(--fn-color) 55%, #cbd5e1);
+  border-left: 4px solid var(--fn-color);
   border-radius: 999px;
+  background: #f8fafc;
+  background: color-mix(in srgb, var(--fn-color) 22%, #fff);
+  color: #0f172a;
   font-size: 13px;
   font-weight: 600;
-  color: #111827;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  line-height: 1.25;
+  cursor: help;
 }
 
-.fang-niao-card.fang-niao-card-end {
-  border-color: #f59e0b;
-  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+.fn-chip-emoji {
+  font-size: 16px;
+  line-height: 1;
 }
 
-.fang-niao-card.fang-niao-card-capture {
-  outline: 2px dashed #10b981;
+.fn-chip.is-captured {
+  outline: 2px dashed #059669;
   outline-offset: 1px;
-}
-
-.fang-niao-capture-preview {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 6px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  border: 1px dashed #94a3b8;
-  color: #475569;
-  background: #f8fafc;
-}
-
-.fang-niao-capture-preview.ok {
-  border-color: #10b981;
-  color: #065f46;
   background: #ecfdf5;
 }
 
-.fang-niao-capture-preview.none {
-  border-color: #f97316;
-  color: #9a3412;
-  background: #fff7ed;
+.fn-chip.is-match {
+  box-shadow: 0 0 0 2px #f59e0b;
 }
 
-.fang-niao-hand {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-
-.fang-niao-hand-btn {
-  border: 1px solid #d1d5db;
-  background: #fff;
-  border-radius: 8px;
-  padding: 4px 8px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  font-weight: 600;
-  text-align: left;
-}
-
-.fang-niao-hand-title {
-  line-height: 1.2;
-}
-
-.fang-niao-hand-threshold {
-  font-size: 12px;
-  font-weight: 500;
-  color: #6b7280;
-  line-height: 1.2;
-}
-
-.fang-niao-hand-btn.selected {
-  border-color: #2563eb;
-  background: #eff6ff;
-}
-
-.fang-niao-hand-btn.bankable {
-  border-color: #16a34a;
-  box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.2);
-}
-
-.fang-niao-player {
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  padding: 6px 8px;
-  margin-bottom: 6px;
-  background: #fff;
-}
-
-.fang-niao-player.current {
-  border-color: #2563eb;
-  background: #eff6ff;
-}
-
-.fang-niao-player-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-weight: 600;
-}
-
-.fang-niao-collection {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
-}
-
-.fang-niao-collection-chip {
+/* ---- row end buttons ---- */
+.fn-side {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 6px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  background: #f3f4f6;
+  min-height: 32px;
+  padding: 3px 8px;
+  border: 1px dashed #94a3b8;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-.fang-niao-actions button {
-  padding: 4px 8px;
+.fn-side-right {
+  flex-direction: row-reverse;
+}
+
+.fn-side.is-idle {
+  opacity: 0.6;
+}
+
+.fn-side.has-capture {
+  border-style: solid;
+  border-color: #059669;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.fn-side.no-capture .fn-outcome {
+  color: #b45309;
+}
+
+.fn-side.is-armed {
+  border-style: solid;
+  border-color: #2563eb;
+  background: #dbeafe;
+  color: #1d4ed8;
+  opacity: 1;
+}
+
+.fn-outcome {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- hand ---- */
+.fang-niao-hand {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px;
+}
+
+.fang-niao-hand.is-armed {
+  min-height: 76px;
+}
+
+.fn-hand-empty {
+  grid-column: 1 / -1;
+  padding: 10px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  color: #64748b;
+  font-size: 13px;
+  text-align: center;
+}
+
+.fn-bird {
+  --fn-color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+  border-color: color-mix(in srgb, var(--fn-color) 60%, #cbd5e1);
+  border-left: 5px solid var(--fn-color);
+  border-radius: 10px;
+  background: #fff;
+  background: color-mix(in srgb, var(--fn-color) 12%, #fff);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fn-bird.is-selectable:hover,
+.fn-bird.is-bankable:hover {
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+}
+
+.fn-bird.is-selected {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px #2563eb;
+}
+
+.fn-bird.is-dim {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.fn-bird-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fn-bird-emoji {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.fn-bird-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.fn-bird-count {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #fff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.fn-bird-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.fn-thr {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fn-thr.is-met {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.fn-bank-tag {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #059669;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ---- in-place confirmation masks ---- */
+.fn-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 6px 10px;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: inset 0 0 0 2px rgba(37, 99, 235, 0.35);
+}
+
+.fn-mask-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: #0f172a;
+  font-size: 13px;
+}
+
+.fn-mask-title {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.fn-mask-detail {
+  color: #475569;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.fn-mask-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.fn-btn {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fn-btn-primary {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+
+.fn-end-btn {
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fn-end-btn:hover {
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+
+.fn-prompt {
+  min-height: 20px;
+  padding: 2px;
+  color: #475569;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.fn-prompt.is-flash {
+  color: #b45309;
+  font-weight: 600;
+}
+
+/* ---- players ---- */
+.fang-niao-players {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 6px;
+}
+
+.fn-player {
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.fn-player.is-current {
+  border-color: #2563eb;
+  background: #f8fbff;
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.25);
+}
+
+.fn-player.is-winner {
+  border-color: #d97706;
+  background: #fffbeb;
+}
+
+.fn-player-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 13px;
+}
+
+.fn-mark {
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  background: var(--fn-mark, #64748b);
+}
+
+.fn-mark-circle {
+  border-radius: 50%;
+}
+
+.fn-mark-square {
+  border-radius: 2px;
+}
+
+.fn-mark-triangle {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.fn-mark-diamond {
+  border-radius: 2px;
+  transform: rotate(45deg) scale(0.82);
+}
+
+.fn-mark-hexagon {
+  clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%);
+}
+
+.fn-player-name {
+  color: #0f172a;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.fn-you-tag,
+.fn-turn-tag,
+.fn-bot-tag,
+.fn-hand-count {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fn-you-tag {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.fn-turn-tag {
+  background: #2563eb;
+  color: #fff;
+}
+
+.fn-bot-tag {
+  padding: 0 2px;
+  background: transparent;
+}
+
+.fn-hand-count {
+  margin-left: auto;
+}
+
+.fn-player-meters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 5px;
+}
+
+.fn-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: help;
+}
+
+.fn-segs {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.fn-seg {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: #e2e8f0;
+}
+
+.fn-seg.is-on {
+  background: #10b981;
+}
+
+.fn-meter-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.fn-collection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.fn-coll {
+  --fn-color: #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border: 1px solid #cbd5e1;
+  border-color: color-mix(in srgb, var(--fn-color) 55%, #cbd5e1);
+  border-radius: 999px;
+  background: #f8fafc;
+  background: color-mix(in srgb, var(--fn-color) 20%, #fff);
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: help;
+}
+
+.fn-coll-emoji {
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* ---- passive tooltip ---- */
+.fn-tip {
+  position: fixed;
+  z-index: 60;
+  max-width: min(300px, calc(100vw - 16px));
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
+  pointer-events: none;
+}
+
+/* ---- phones ---- */
+@media (max-width: 560px) {
+  #fangNiaoPanel {
+    gap: 6px;
+  }
+
+  .fn-status {
+    gap: 4px 8px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .fn-row {
+    align-items: flex-start;
+  }
+
+  .fn-row.is-armed {
+    min-height: 84px;
+  }
+
+  .fn-row-num {
+    order: 1;
+    min-width: 24px;
+    padding: 0 6px;
+  }
+
+  .fn-row-word {
+    display: none;
+  }
+
+  .fn-side-left {
+    order: 2;
+  }
+
+  .fn-side-right {
+    order: 3;
+    margin-left: auto;
+  }
+
+  .fn-row-cards {
+    order: 4;
+    flex: 1 1 100%;
+  }
+
+  .fn-chip {
+    padding: 4px 7px;
+  }
+
+  .fn-chip-name {
+    display: none;
+  }
+
+  .fn-mask {
+    align-content: center;
+  }
+
+  .fn-mask-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .fang-niao-hand {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fang-niao-hand.is-armed {
+    min-height: 88px;
+  }
+
+  .fang-niao-players {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 }
 
 @media all, obg-game-fang_niao-2 {
 
-/* Fang Niao (Square Bird) Help/Explain */
+/* ---- header buttons ---- */
 .fang-niao-header-btn {
-  padding: 4px 10px;
-  font-size: 13px;
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
-  background: #f9fafb;
-  cursor: pointer;
+  align-self: stretch;
+  white-space: nowrap;
 }
 
-.fang-niao-header-btn:hover {
-  background: #f3f4f6;
+#fangNiaoHintBtn {
+  min-width: 34px;
+  padding: 4px 8px;
+  font-size: 15px;
+  line-height: 1;
 }
 
-.fang-niao-header-btn.active {
-  background: #dbeafe;
-  border-color: #3b82f6;
-  color: #1d4ed8;
+#fangNiaoHintBtn[aria-expanded="true"] {
+  border-color: #f59e0b;
+  background: #fef3c7;
 }
 
-body.fang-niao-explain-mode button.has-explanation {
-  outline: 2px dashed #3b82f6;
-  outline-offset: 2px;
-  cursor: help;
+/* Red border on the docked Room Control while the viewer has to act. */
+body.fang-niao-needs-action #roomControlsPanel.collapsed,
+body.fang-niao-needs-action #roomControlsToggleBtn {
+  border-color: #c94333;
+  box-shadow: 0 0 0 2px #c9433355;
 }
 
-body.fang-niao-explain-mode button.has-explanation:hover {
-  outline-color: #1d4ed8;
-  outline-style: solid;
+/* ---- hint dialog ---- */
+.fn-hint-dialog .fn-hint-summary {
+  margin: 0 0 8px;
+  font-weight: 700;
 }
 
-.fang-niao-help-modal {
-  max-width: 720px;
+.fn-hint-dialog .fn-hint-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
 }
 
-.fang-niao-help-content {
-  max-height: 70vh;
-  overflow-y: auto;
-  line-height: 1.6;
+.fn-hint-dialog .fn-hint-item {
+  padding: 8px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
 }
 
-.fang-niao-help-content h3 {
-  margin: 16px 0 8px;
-  font-size: 16px;
-  color: #111827;
-}
-
-.fang-niao-help-content h3:first-child {
-  margin-top: 0;
-}
-
-.fang-niao-help-content h4 {
-  margin: 12px 0 6px;
-  font-size: 14px;
-  color: #374151;
-}
-
-.fang-niao-help-content ul {
-  margin: 8px 0;
-  padding-left: 20px;
-}
-
-.fang-niao-help-content ol {
-  margin: 8px 0;
-  padding-left: 20px;
-}
-
-.fang-niao-help-content li {
+.fn-hint-dialog .fn-hint-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
   margin-bottom: 4px;
 }
 
-.fang-niao-help-content p {
-  margin: 8px 0;
+.fn-hint-dialog .fn-hint-head h4 {
+  margin: 0;
+  font-size: 14px;
 }
 
-.fang-niao-explain-modal {
-  max-width: 520px;
+.fn-hint-dialog .fn-hint-pri {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-#fangNiaoExplainContent {
-  line-height: 1.6;
+.fn-hint-dialog .fn-hint-reason {
+  margin: 0;
+  color: #334155;
 }
 
-#fangNiaoExplainContent h4 {
-  margin: 0 0 8px;
-  font-size: 15px;
-  color: #111827;
+.fn-hint-dialog .fn-hint-go {
+  margin: 6px 0 0;
 }
 
-#fangNiaoExplainContent p {
-  margin: 6px 0;
-  color: #374151;
-}
-
-#fangNiaoExplainContent .hint {
-  color: #6b7280;
+.fn-hint-dialog .fn-hint-caveat {
+  margin: 0;
+  color: #64748b;
   font-size: 12px;
+}
+
+@media (max-width: 560px) {
+  #fangNiaoHintBtn {
+    min-width: 30px;
+    padding: 3px 6px;
+    font-size: 14px;
+  }
 }
 }

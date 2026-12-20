@@ -537,6 +537,10 @@ function renderGameState(data) {
     if (typeof renderNoThanksGameState === "function") renderNoThanksGameState(data);
     return;
   }
+  if (gameType === "skyscraper") {
+    if (typeof window.renderSkyscraperGameState === "function") window.renderSkyscraperGameState(data);
+    return;
+  }
   if (gameType === "gambler_gamble") {
     if (typeof window.renderGamblerGambleGameState === "function") window.renderGamblerGambleGameState(data);
     return;

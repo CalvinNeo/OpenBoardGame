@@ -276,18 +276,16 @@ function auditSource() {
   }
   const helpBtn = document.getElementById("duanzhangQuyiHelpBtn");
   const hintBtn = document.getElementById("duanzhangQuyiHintBtn");
-  const memoriesBtn = document.getElementById("duanzhangQuyiMemoriesBtn");
   const explainBtn = document.getElementById("duanzhangQuyiExplainBtn");
   const reconnectBtn = document.getElementById("gameReconnectBtn");
   const headerAligned = helpBtn && reconnectBtn && visible(helpBtn) && visible(reconnectBtn)
     ? Math.abs(helpBtn.getBoundingClientRect().top - reconnectBtn.getBoundingClientRect().top) < 8 : null;
   const hintLeftOfHelp = hintBtn && helpBtn && visible(hintBtn) && visible(helpBtn)
     ? hintBtn.getBoundingClientRect().right <= helpBtn.getBoundingClientRect().left + 1 : null;
-  const memoriesLeftOfHint = memoriesBtn && hintBtn && visible(memoriesBtn) && visible(hintBtn)
-    ? memoriesBtn.getBoundingClientRect().right <= hintBtn.getBoundingClientRect().left + 1 : null;
-  const boardRoot = document.getElementById("duanzhangQuyiPanel");
-  if (memoriesBtn && boardRoot && boardRoot.contains(memoriesBtn)) issues.push(["memories-in-panel"]);
-  const headerRight = Math.max(...[helpBtn, hintBtn, explainBtn, reconnectBtn, memoriesBtn].filter(Boolean).map((b) => b.getBoundingClientRect().right));
+  // Download Memories must not appear anywhere in the game panel, header included.
+  const memoriesInPanel = root.querySelectorAll("#duanzhangQuyiMemoriesBtn, [data-duanzhang-quyi-explain='memories'], .room-memories-btn").length;
+  if (memoriesInPanel) issues.push(["memories-in-panel", memoriesInPanel]);
+  const headerRight = Math.max(...[helpBtn, hintBtn, explainBtn, reconnectBtn].filter(Boolean).map((b) => b.getBoundingClientRect().right));
   if (headerRight > window.innerWidth + 1) issues.push(["header-outside-viewport", headerRight]);
   return {
     issues,
@@ -296,7 +294,7 @@ function auditSource() {
     panelHeight: Math.round(rr.height),
     headerAligned,
     hintLeftOfHelp,
-    memoriesLeftOfHint,
+    memoriesInPanel,
   };
 })()
 */
@@ -471,7 +469,7 @@ async function check(page, label, screenshot) {
   assert.deepEqual(result.issues, [], label + ": " + JSON.stringify(result.issues));
   assert.equal(result.headerAligned, true, label + ": Help and Reconnect are not on one line");
   assert.equal(result.hintLeftOfHelp, true, label + ": Hint must sit left of Help");
-  assert.equal(result.memoriesLeftOfHint, true, label + ": Download Memories must sit left of Hint in the header");
+  assert.equal(result.memoriesInPanel, 0, label + ": Download Memories must not appear in the game panel");
   return result;
 }
 
@@ -493,10 +491,13 @@ async function setupRoom(page, width) {
   assert.equal(await page.eval("document.getElementById('duanzhangQuyiConfigBox').getBoundingClientRect().right <= window.innerWidth + 1"), true,
     "config card fits the viewport");
   assert.deepEqual(await page.eval("window.getDuanzhangQuyiConfig()"), { draw_cycles: 1, draw_seconds: 0 });
-  assert.equal(await page.eval("document.getElementById('duanzhangQuyiMemoriesBtn').disabled"), true,
-    "Download Memories is disabled before the game starts");
-  assert.equal(await page.eval("document.getElementById('duanzhangQuyiPanel').contains(document.getElementById('duanzhangQuyiMemoriesBtn'))"), false,
+  assert.equal(await page.eval("document.getElementById('duanzhangQuyiMemoriesBtn') === null"), true,
+    "the game panel header has no Download Memories button");
+  assert.equal(await page.eval(count(".game-panel #duanzhangQuyiMemoriesBtn, .game-panel [data-duanzhang-quyi-explain='memories'], .game-panel .room-memories-btn")), 0,
     "Download Memories must stay out of the game panel");
+  await page.waitFor("!!Array.from(document.querySelectorAll('.room-memories-btn')).find((n) => n.closest('.room-item') && n.closest('.room-item').dataset.roomId === roomId)", 15000);
+  assert.deepEqual(await page.eval("(() => { const b = Array.from(document.querySelectorAll('.room-memories-btn')).find((n) => n.closest('.room-item') && n.closest('.room-item').dataset.roomId === roomId); return b ? [b.disabled, b.title] : null; })()"),
+    [true, "Memories available once the game starts"], "Room Control owns Download Memories and keeps it disabled in the lobby");
   await page.eval("(() => { const a = document.getElementById('duanzhangQuyiLengthSelect'); a.value = '2'; a.dispatchEvent(new Event('change', { bubbles: true })); const b = document.getElementById('duanzhangQuyiTimerSelect'); b.value = '90'; b.dispatchEvent(new Event('change', { bubbles: true })); })()");
   assert.deepEqual(await page.eval("window.getDuanzhangQuyiConfig()"), { draw_cycles: 2, draw_seconds: 90 });
   await page.eval("(() => { const a = document.getElementById('duanzhangQuyiLengthSelect'); a.value = '1'; const b = document.getElementById('duanzhangQuyiTimerSelect'); b.value = '0'; })()");
@@ -535,8 +536,7 @@ async function interactions(page, width, mobile) {
   const n = (selector) => page.eval(count(selector));
   const text = (selector) => page.eval(textOf(selector));
   const nextSel = "#duanzhangQuyiResult button[data-duanzhang-quyi-explain='next_round']";
-  const memoriesSel = "#duanzhangQuyiMemoriesBtn";
-  const memoriesInBoard = "#duanzhangQuyiPanel [data-duanzhang-quyi-explain='memories']";
+  const memoriesInBoard = ".game-panel #duanzhangQuyiMemoriesBtn, .game-panel [data-duanzhang-quyi-explain='memories'], .game-panel .room-memories-btn";
   const confirmSel = "button[data-duanzhang-quyi-explain='confirm_end']";
   const againSel = "button[data-duanzhang-quyi-explain='play_again']";
   const helpDialog = ".obg-help-dialog[data-obg-help-game='duanzhang_quyi']";
@@ -712,11 +712,7 @@ async function interactions(page, width, mobile) {
   assert.equal(await page.eval(q(nextSel) + ".disabled"), true, "Next Round locks once you are ready");
   await reset();
   await render(page, "round_over");
-  assert.equal(await n(memoriesInBoard), 0, "round summary has no Download Memories button");
-  assert.equal(await page.eval("document.getElementById('duanzhangQuyiMemoriesBtn').disabled"), false, "Download Memories is live during the game");
-  await page.eval("window.dzqMemories = []; window.downloadMemoriesFile = (id, button) => window.dzqMemories.push([id, !!button]); true");
-  await press(memoriesSel);
-  assert.deepEqual(await page.eval("window.dzqMemories"), [[await page.eval("roomId"), true]]);
+  assert.equal(await n(memoriesInBoard), 0, "the game panel has no Download Memories control");
 
   // --- final panel ---
   step("final");
@@ -798,19 +794,6 @@ async function interactions(page, width, mobile) {
   await page.press("Escape");
   await sleep(80);
   assert.equal(await page.eval(explainOpen), false);
-  // The header Download Memories button is explainable too, and explaining it never downloads.
-  await act(page, "#duanzhangQuyiExplainBtn", false);
-  assert.equal(await page.eval("document.body.classList.contains('obg-explaining')"), true);
-  await page.eval("window.dzqMemories = []; true");
-  const memoriesPoint = await pointOf(page, "#duanzhangQuyiMemoriesBtn");
-  await page.click(memoriesPoint.x, memoriesPoint.y);
-  await sleep(120);
-  assert.equal(await page.eval(explainOpen), true, "explain opens on the header Download Memories button");
-  assert.deepEqual(await page.eval("window.dzqMemories"), [], "explain never downloads the file");
-  await page.press("Escape");
-  await sleep(80);
-  assert.equal(await page.eval(explainOpen), false);
-
   // --- tooltips ---
   step("tooltip");
   await render(page, "guess_guesser");
@@ -845,6 +828,14 @@ async function liveGame(page) {
   await page.eval("document.getElementById('startBtn').click()");
   await page.waitFor("lastGameStatePayload && lastGameStatePayload.view && lastGameStatePayload.view.phase === 'select'", 40000);
   assert.equal(await page.eval(count(".dzq-word")), 36, "live game deals 36 words");
+  // Download Memories lives in Room Control's room list, never in the game panel.
+  await page.waitFor("!!Array.from(document.querySelectorAll('.room-memories-btn')).find((n) => n.closest('.room-item') && n.closest('.room-item').dataset.roomId === roomId)", 15000);
+  assert.deepEqual(await page.eval("(() => { const b = Array.from(document.querySelectorAll('.room-memories-btn')).find((n) => n.closest('.room-item') && n.closest('.room-item').dataset.roomId === roomId); return b ? [b.disabled, b.title] : null; })()"),
+    [false, "Download Memories"], "Room Control room list offers Download Memories while the game runs");
+  assert.equal(await page.eval(count(".game-panel #duanzhangQuyiMemoriesBtn, .game-panel [data-duanzhang-quyi-explain='memories'], .game-panel .room-memories-btn")), 0,
+    "the live game panel has no Download Memories control");
+  assert.deepEqual(await page.eval("fetch('/api/room/memories?room_id=' + encodeURIComponent(roomId)).then(async (r) => [r.status, (r.headers.get('content-type') || '').indexOf('text/html') >= 0, (await r.text()).length > 200])"),
+    [200, true, true], "the memories endpoint still builds the offline file");
   const role = await page.eval("lastGameStatePayload.view.your_role");
   if (role === "drawer") {
     const before = await page.eval("lastGameStatePayload.state_version");

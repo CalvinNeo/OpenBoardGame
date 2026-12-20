@@ -393,6 +393,7 @@
 
   function render() {
     if (!view) return;
+    hideTip();
     const key = focusKey();
     const records = surface.querySelector(".av-records");
     const logScroll = records?.scrollTop || 0;
@@ -470,9 +471,20 @@
     clearTimeout(tipTimer);
     tooltip.textContent = target.dataset.avTip;
     tooltip.hidden = false;
+    const box = target.getBoundingClientRect();
+    const width = tooltip.offsetWidth;
+    const height = tooltip.offsetHeight;
+    const left = Math.max(8, Math.min(window.innerWidth - width - 8, box.left + box.width / 2 - width / 2));
+    let top = box.bottom + 6;
+    if (top + height > window.innerHeight - 8) top = Math.max(8, box.top - height - 6);
+    tooltip.style.left = left + "px";
+    tooltip.style.top = top + "px";
     tipTimer = setTimeout(hideTip, 3000);
   }
   surface.addEventListener("pointerover", event => { if (event.pointerType === "mouse") showTip(event); });
+  surface.addEventListener("pointerout", event => {
+    if (event.pointerType === "mouse" && !event.relatedTarget?.closest?.("[data-av-tip]")) hideTip();
+  });
   surface.addEventListener("click", showTip);
   document.addEventListener("visibilitychange", () => { if (document.hidden) { revealed = false; hideTip(); render(); } });
   helpButton?.addEventListener("click", () => { explain?.exit(); help?.open(); });

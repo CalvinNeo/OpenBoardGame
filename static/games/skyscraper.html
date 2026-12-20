@@ -1,0 +1,50 @@
+<template data-game-target="skyscraperConfigBox" data-game-mode="contents">
+  <div class="game-config-title">🏗️ Skyscraper · GoTown</div>
+  <div class="skyscraper-config-row">
+    <label for="skyscraperTargetSelect">Target floors</label>
+    <select id="skyscraperTargetSelect">
+      <option value="5">5 · Standard game</option>
+      <option value="4">4 · Short game</option>
+    </select>
+  </div>
+  <p class="hint">First player to finish the target number of floors wins.</p>
+</template>
+<template data-game-target="skyscraperHeaderActions" data-game-mode="contents">
+  <button id="skyscraperHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false">💡</button>
+  <button id="skyscraperHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
+  <button id="skyscraperExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="skyscraperPanel" data-game-mode="contents">
+  <div class="skyscraper-statusbar">
+    <span id="skyscraperStatus" class="skyscraper-status" role="status" aria-live="polite" tabindex="0" data-skyscraper-explain="status">Waiting to start</span>
+    <div class="skyscraper-counters">
+      <span id="skyscraperTarget" tabindex="0" data-skyscraper-explain="target" data-skyscraper-tip="Target 🏗️：先建到目标层数的玩家立刻获胜。">🏗️ Target —</span>
+      <span id="skyscraperDeck" tabindex="0" data-skyscraper-explain="deck" data-skyscraper-tip="Deck 🂠：抽牌堆剩余张数，牌堆空了会把弃牌堆洗回去。">🂠 —</span>
+      <span id="skyscraperDiscard" tabindex="0" data-skyscraper-explain="deck" data-skyscraper-tip="Discard ♻️：弃牌堆张数。">♻️ —</span>
+    </div>
+  </div>
+  <div id="skyscraperAnnounce" class="skyscraper-announce hidden" role="status" aria-live="polite"></div>
+  <section class="skyscraper-towers-section" aria-label="Towers">
+    <div class="skyscraper-section-heading">
+      <h3>Towers</h3>
+      <span class="skyscraper-small" tabindex="0" data-skyscraper-explain="floor" data-skyscraper-tip="Floor 🧱：每层是两张相加等于 9 的牌，只有顶楼会被偷或被拆。">🧱 Two cards per floor = 9</span>
+    </div>
+    <div id="skyscraperTowers" class="skyscraper-towers"></div>
+  </section>
+  <section id="skyscraperHandSection" class="skyscraper-hand-section" data-sky-anchor="hand" data-skyscraper-explain="hand" aria-label="Your hand">
+    <div class="skyscraper-section-heading">
+      <h3 id="skyscraperHandTitle">Your hand</h3>
+      <button id="skyscraperEndTurn" type="button" data-skyscraper-explain="end_turn" disabled>End turn</button>
+    </div>
+    <p id="skyscraperPrompt" class="skyscraper-prompt" tabindex="0" data-skyscraper-explain="prompt">Waiting for the first deal.</p>
+    <div id="skyscraperHand" class="skyscraper-hand"></div>
+  </section>
+  <section id="skyscraperFinal" class="skyscraper-final hidden" aria-label="Final results" data-skyscraper-explain="final"></section>
+  <footer class="skyscraper-footer">
+    <details id="skyscraperLogDetails" class="skyscraper-log">
+      <summary>Move log <span id="skyscraperLogCount"></span></summary>
+      <ol id="skyscraperLog" tabindex="0" data-skyscraper-explain="log"></ol>
+    </details>
+  </footer>
+  <div id="skyscraperTooltip" class="skyscraper-tooltip hidden" role="tooltip"></div>
+</template>

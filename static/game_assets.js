@@ -247,8 +247,8 @@ const GAME_ASSETS = {
     "header": "showWerewolfHeaderActions"
   },
   "avalon": {
-    "scripts": ["/static/games/avalon_hints.js?v=1", "/static/games/avalon.js?v=1"],
-    "styles": ["/static/games/avalon.css?v=1"],
+    "scripts": ["/static/games/avalon_hints.js?v=1", "/static/games/avalon.js?v=2"],
+    "styles": ["/static/games/avalon.css?v=2"],
     "markup": "/static/games/avalon.html?v=1",
     "panel": "avalonPanel",
     "panelTitle": "阿瓦隆",
@@ -797,7 +797,7 @@ const GAME_ASSETS = {
     "panel": "theGangPanel",
     "header": "showGangHeaderActions",
     "markup": "/static/games/the_gang.html?v=3",
-    "styleFragments": "/static/games/the_gang.css?v=3"
+    "styleFragments": "/static/games/the_gang.css?v=4"
   },
   "cat_in_box": {
     "scripts": [
@@ -868,12 +868,14 @@ const GAME_ASSETS = {
     "styleFragments": "/static/games/six_nimmt.css?v=3"
   },
   "skull": {
+    "panelTitle": "💀 Skull",
     "scripts": [
-      "/static/games/skull.js?v=app_v5_h1"
+      "/static/games/skull.js?v=app_v5_h2"
     ],
     "styles": [],
     "panel": "skullPanel",
-    "markup": "/static/games/skull.html?v=2_h1"
+    "header": "showSkullHeaderActions",
+    "markup": "/static/games/skull.html?v=2_h2"
   },
   "rebel_princess": {
     "scripts": [
@@ -957,23 +959,26 @@ const GAME_ASSETS = {
   },
   "fang_niao": {
     "scripts": [
-      "/static/games/fang_niao_help.js?v=1",
-      "/static/games/fang_niao.js?v=app_v5"
+      "/static/games/fang_niao_hints.js?v=1",
+      "/static/games/fang_niao.js?v=app_v8"
     ],
     "styles": [],
     "panel": "fangNiaoPanel",
+    "panelTitle": "方鸟",
     "header": "showFangNiaoHeaderActions",
-    "markup": "/static/games/fang_niao.html?v=1",
-    "styleFragments": "/static/games/fang_niao.css?v=1"
+    "markup": "/static/games/fang_niao.html?v=2",
+    "styleFragments": "/static/games/fang_niao.css?v=3"
   },
   "perfect_mismatch": {
     "scripts": [
-      "/static/games/perfect_mismatch.js?v=app_v4_h1"
+      "/static/games/perfect_mismatch.js?v=app_v6"
     ],
     "styles": [],
     "panel": "mismatchPanel",
-    "markup": "/static/games/perfect_mismatch.html?v=1_h1",
-    "styleFragments": "/static/games/perfect_mismatch.css?v=1"
+    "panelTitle": "🎯 绝妙误解 · Perfect Mismatch",
+    "header": "showMismatchHeaderActions",
+    "markup": "/static/games/perfect_mismatch.html?v=3",
+    "styleFragments": "/static/games/perfect_mismatch.css?v=4"
   },
   "compress": {
     "scripts": [
@@ -1179,15 +1184,17 @@ const GAME_ASSETS = {
     "styleFragments": "/static/games/istanbul.css?v=1"
   },
   "gold_rush": {
+    "panelTitle": "Gold Rush",
     "scripts": [
-      "/static/games/gold_rush_help.js?v=1",
-      "/static/games/gold_rush.js?v=app_v5"
+      "/static/games/gold_rush_help.js?v=2",
+      "/static/games/gold_rush_hints.js?v=2",
+      "/static/games/gold_rush.js?v=app_v9"
     ],
     "styles": [],
     "panel": "goldRushPanel",
     "header": "showGoldRushHeaderActions",
-    "markup": "/static/games/gold_rush.html?v=1",
-    "styleFragments": "/static/games/gold_rush.css?v=1"
+    "markup": "/static/games/gold_rush.html?v=2",
+    "styleFragments": "/static/games/gold_rush.css?v=4"
   },
   "age_of_war": {
     "panelTitle": "Age of War",
@@ -1810,9 +1817,9 @@ const GAME_ASSETS = {
     "header": "showREcoHeaderActions"
   },
   "duanzhang_quyi": {
-    "scripts": ["/static/games/duanzhang_quyi.js?v=7"],
+    "scripts": ["/static/games/duanzhang_quyi.js?v=8"],
     "styles": ["/static/games/compact_help.css?v=1", "/static/games/duanzhang_quyi.css?v=5"],
-    "markup": "/static/games/duanzhang_quyi.html?v=2",
+    "markup": "/static/games/duanzhang_quyi.html?v=3",
     "panel": "duanzhangQuyiPanel",
     "panelTitle": "断章取义 · Duanzhang Quyi",
     "header": "showDuanzhangQuyiHeaderActions"
@@ -1824,6 +1831,14 @@ const GAME_ASSETS = {
     "panel": "packStackPanel",
     "panelTitle": "📦 搬家达人 · Pack & Stack",
     "header": "showPackStackHeaderActions"
+  },
+  "skyscraper": {
+    "scripts": ["/static/games/skyscraper_hints.js?v=1", "/static/games/skyscraper.js?v=1"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/skyscraper.css?v=1"],
+    "markup": "/static/games/skyscraper.html?v=1",
+    "panel": "skyscraperPanel",
+    "panelTitle": "🏗️ 摩天大楼 · GoTown",
+    "header": "showSkyscraperHeaderActions"
   }
 };
 

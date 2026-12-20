@@ -109,7 +109,7 @@
         color: #b5cdbd;
     }
     .gang-card.is-placeholder { background: #092c2529; box-shadow: none; border-style: dashed; }
-    .gang-card-back { font-size: clamp(14px, 48cqi, 30px); opacity: .65; }
+    .gang-card-back { font-size: clamp(14px, 48cqi, 30px); line-height: 1.2; opacity: .65; }
     .gang-card.highlight { border-color: var(--gang-gold); box-shadow: 0 0 0 2px var(--gang-gold), 0 4px 8px #0002; }
     .gang-street-labels { display: grid; grid-template-columns: 3fr 1fr 1fr; gap: 9px; width: 100%; max-width: 470px; margin: 10px auto 28px; color: #afc6b6; font-size: 9px; letter-spacing: 1.5px; text-align: center; }
     .gang-street-labels > span { padding-top: 6px; border-top: 1px solid #87ac943f; }

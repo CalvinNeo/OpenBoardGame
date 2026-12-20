@@ -7296,3 +7296,16 @@ register_game(GameDefinition(
     action_schema=AVALON_ACTION_SCHEMA, config_schema=AVALON_CONFIG_SCHEMA,
     module=AvalonGame, serialize=AvalonGame.serialize, deserialize=AvalonGame.deserialize,
 ))
+
+from game.skyscraper import (
+    SkyscraperGame,
+    ACTION_SCHEMA as SKYSCRAPER_ACTION_SCHEMA,
+    CONFIG_SCHEMA as SKYSCRAPER_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=SkyscraperGame.game_id, name="GoTown", name_zh="摩天大楼",
+    min_players=SkyscraperGame.min_players, max_players=SkyscraperGame.max_players, turn_mode="turn",
+    action_schema=SKYSCRAPER_ACTION_SCHEMA, config_schema=SKYSCRAPER_CONFIG_SCHEMA,
+    module=SkyscraperGame, serialize=SkyscraperGame.serialize, deserialize=SkyscraperGame.deserialize,
+))

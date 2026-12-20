@@ -3117,6 +3117,36 @@ class GuandanGame:
                         else:
                             chosen = []
                             chosen_action_type = "pass"
+                if (not decided and not mcts_attempted and total_left > endgame_threshold
+                        and not state.get("_ai_sampled_world") and heuristic_action
+                        and (not state.get("current_trick") or not heuristic_confidence["confident"])
+                        and heuristic_status.get("stop_reason") == "candidates_exhausted"
+                        and config.get("bot_mcts_depth", 8) >= 2
+                        and config.get("bot_trick_boundary_mode", "off") == "off"):
+                    from game import guandan_trick
+
+                    available_ms = _adaptive_search_budget_ms(
+                        config.get("bot_mcts_time_ms", default_mcts_budget_ms), config.get("bot_mcts_max_time_ms")
+                    )
+                    if available_ms > 0:
+                        started_at = time.perf_counter()
+                        _progress("trick_boundary", 0.24, "Comparing team outcomes across two tricks")
+                        panel = guandan_trick.compare_leads(
+                            state, bot_id, [], deadline=started_at + available_ms / 1000.0,
+                            horizon=2, reference_action=heuristic_action,
+                        )
+                        _record_stage("trick_boundary", started_at)
+                        state["_ai_eval_cache"]["trick_boundary"] = panel
+                        if panel.get("applied"):
+                            decided = True
+                            method = "trick_boundary"
+                            chosen_action_type = panel["selected"]["type"]
+                            chosen = list(panel["selected"].get("card_ids") or [])
+                        elif panel.get("reason") == "deadline":
+                            _record_deadline_event(
+                                "trick_boundary", "paired continuation", "heuristic baseline",
+                                "The team comparison did not finish; no partial scores were used.",
+                            )
                 if minimax_status.get("deadline_limited"):
                     target = "last completed minimax depth" if decided and method == "minimax" else "heuristic baseline"
                     if minimax_status.get("used_initial_incumbent"):

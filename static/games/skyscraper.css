@@ -1,0 +1,169 @@
+.game-panel[data-game-theme="skyscraper"] {
+    --sky-ink: #1e2a32;
+    --sky-muted: #5c6a73;
+    --sky-paper: #fffdf8;
+    --sky-line: #d8d4c4;
+    --sky-accent: #c9641c;
+    --sky-build: #1e7a5a;
+    container: skyscraper / inline-size;
+    background: #f4f1e6;
+    border-color: #d8d4c4;
+    border-radius: 14px;
+    color: var(--sky-ink);
+    font-family: "Work Sans", Arial, sans-serif;
+}
+.game-panel[data-game-theme="skyscraper"] > .panel-header {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-bottom: 0;
+    padding-bottom: 10px;
+}
+.game-panel[data-game-theme="skyscraper"] .game-panel-title {
+    flex: 1;
+    flex-wrap: nowrap;
+    gap: 10px;
+    min-width: 0;
+}
+.game-panel[data-game-theme="skyscraper"] .game-panel-title h2 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    letter-spacing: -.03em;
+    color: var(--sky-accent);
+}
+.game-panel[data-game-theme="skyscraper"] #gameReconnectBtn,
+.game-panel[data-game-theme="skyscraper"] #skyscraperHeaderActions {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+#skyscraperExplainBtn[aria-pressed="true"] { background: #1e2a32; color: #fff; }
+#roomControlsPanel.collapsed.skyscraper-turn { border-color: #c9641c; box-shadow: 0 0 0 2px #c9641c33; }
+.skyscraper-panel { min-width: 0; display: flex; flex-direction: column; gap: 10px; font-variant-numeric: tabular-nums; }
+.skyscraper-panel *, #skyscraperConfigBox * { box-sizing: border-box; min-width: 0; }
+.skyscraper-panel h3 { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.4; }
+.skyscraper-panel button { margin: 0; font: inherit; cursor: pointer; touch-action: manipulation; }
+.skyscraper-panel :focus-visible { outline: 3px solid #2f7d6b; outline-offset: 2px; }
+.skyscraper-statusbar { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; font-size: 13px; }
+.skyscraper-status { display: flex; align-items: baseline; gap: 8px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.skyscraper-status::before { content: ""; flex: 0 0 8px; height: 8px; border-radius: 50%; background: #9aa59b; }
+.skyscraper-panel.is-your-turn .skyscraper-status { color: var(--sky-accent); }
+.skyscraper-panel.is-your-turn .skyscraper-status::before { background: var(--sky-accent); }
+.skyscraper-counters { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--sky-muted); }
+.skyscraper-counters span { white-space: nowrap; }
+.skyscraper-announce { padding: 6px 10px; border-left: 3px solid var(--sky-line); border-radius: 0 6px 6px 0; background: #fbf8ee; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.skyscraper-announce.is-mine { border-left-color: var(--sky-accent); background: #fff3e4; }
+.skyscraper-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.skyscraper-small { font-size: 11px; color: var(--sky-muted); line-height: 1.4; }
+.skyscraper-towers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr)); gap: 8px; margin-top: 6px; }
+.skyscraper-tower { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 9px; border: 1px solid var(--sky-line); border-radius: 10px; background: var(--sky-paper); }
+.skyscraper-tower.is-current { border-color: var(--sky-accent); box-shadow: inset 3px 0 var(--sky-accent); }
+.skyscraper-tower.is-you { background: #fffaf0; }
+.skyscraper-tower.is-winner { border-color: var(--sky-build); background: #eef7f1; }
+.skyscraper-tower.is-target, .skyscraper-floor.is-target { outline: 2px dashed var(--sky-accent); outline-offset: 1px; cursor: pointer; }
+.skyscraper-tower-heading { display: flex; align-items: center; gap: 6px; }
+.skyscraper-name { flex: 1; font-size: 13px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.skyscraper-marker { flex: 0 0 10px; height: 10px; border-radius: 50%; background: #2f7d6b; }
+.skyscraper-seat-1 > .skyscraper-tower-heading .skyscraper-marker { background: #c9641c; border-radius: 2px; }
+.skyscraper-seat-2 > .skyscraper-tower-heading .skyscraper-marker { background: #4a63c9; border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.skyscraper-seat-3 > .skyscraper-tower-heading .skyscraper-marker { background: #a04a9c; border-radius: 2px; transform: rotate(45deg) scale(.85); }
+.skyscraper-badges { display: flex; flex: 0 0 auto; gap: 4px; }
+.skyscraper-badges span { padding: 1px 5px; border-radius: 4px; background: #ecebe2; font-size: 10px; line-height: 1.4; }
+.skyscraper-badges .skyscraper-badge-you { background: #dcefe7; color: #14523d; }
+.skyscraper-badges .skyscraper-turn-badge { background: #fde7cf; color: #8a3d0c; }
+.skyscraper-tower-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 11px; color: var(--sky-muted); }
+.skyscraper-floor-count { font-weight: 600; color: var(--sky-ink); }
+.skyscraper-chip { padding: 0 5px; border-radius: 4px; background: #fde7cf; color: #8a3d0c; }
+.skyscraper-floors { display: grid; gap: 4px; }
+.skyscraper-empty { padding: 6px 0; font-size: 11px; color: var(--sky-muted); }
+.skyscraper-floor { position: relative; display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--sky-line); border-radius: 7px; background: #f7f5ec; }
+.skyscraper-floor.is-top { border-color: #e0b050; background: #fff6dd; }
+.skyscraper-floor-tag { flex: 0 0 auto; min-width: 26px; font-size: 10px; font-weight: 600; color: var(--sky-muted); }
+.skyscraper-floor.is-top .skyscraper-floor-tag { color: #8a5a00; }
+.skyscraper-floor-cards { display: flex; flex: 1; gap: 4px; }
+.skyscraper-dog { flex: 0 0 auto; font-size: 14px; line-height: 1; }
+.skyscraper-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 40px; min-height: 38px; padding: 3px 2px; border: 1px solid var(--sky-line); border-radius: 6px; background: #fff; color: var(--sky-ink); text-align: center; }
+.skyscraper-tile-value { font-size: 18px; font-weight: 700; line-height: 1; }
+.skyscraper-tile-sub { font-size: 9px; line-height: 1.1; overflow-wrap: anywhere; }
+.skyscraper-tile-icon { font-size: 16px; line-height: 1.1; }
+.skyscraper-tile-floor[data-value="1"] { background: #e85d4a; border-color: #c94837; color: #fff; }
+.skyscraper-tile-floor[data-value="2"] { background: #f08a3c; border-color: #cf6f24; color: #fff; }
+.skyscraper-tile-floor[data-value="3"] { background: #e6b422; border-color: #c1920d; color: #2b2100; }
+.skyscraper-tile-floor[data-value="4"] { background: #7bb661; border-color: #5b9343; color: #10240a; }
+.skyscraper-tile-floor[data-value="5"] { background: #3aa6a0; border-color: #25837e; color: #fff; }
+.skyscraper-tile-floor[data-value="6"] { background: #3b82c4; border-color: #26639e; color: #fff; }
+.skyscraper-tile-floor[data-value="7"] { background: #6b63c7; border-color: #4d45a3; color: #fff; }
+.skyscraper-tile-floor[data-value="8"] { background: #b0529c; border-color: #8c3a7a; color: #fff; }
+.skyscraper-tile-wild { background: linear-gradient(135deg, #7a5bd6, #b0529c); border-color: #5b43a8; color: #fff; }
+.skyscraper-tile.is-target { outline: 2px dashed var(--sky-accent); outline-offset: 1px; cursor: pointer; }
+.skyscraper-hand-section { position: relative; padding: 10px; border: 1px solid var(--sky-line); border-radius: 10px; background: var(--sky-paper); }
+.skyscraper-panel.is-your-turn .skyscraper-hand-section { border-color: var(--sky-accent); }
+#skyscraperEndTurn { min-height: 40px; padding: 6px 14px; border: 1px solid var(--sky-ink); border-radius: 8px; background: var(--sky-ink); color: #fff; font-size: 13px; font-weight: 600; }
+#skyscraperEndTurn:disabled { opacity: .45; cursor: default; }
+.skyscraper-prompt { margin: 6px 0 8px; font-size: 12px; line-height: 1.4; color: var(--sky-muted); overflow-wrap: anywhere; }
+.skyscraper-hand { display: flex; flex-wrap: wrap; gap: 6px; }
+.skyscraper-hand-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 62px; min-height: 76px; padding: 6px 4px; border: 1px solid var(--sky-line); border-radius: 8px; background: #fff; color: var(--sky-ink); text-align: center; }
+.skyscraper-hand-card:disabled { opacity: .55; cursor: default; }
+.skyscraper-hand-card .skyscraper-tile-value { font-size: 26px; }
+.skyscraper-hand-card .skyscraper-tile-icon { font-size: 22px; }
+.skyscraper-hand-card .skyscraper-tile-sub { font-size: 10px; }
+.skyscraper-hand-card.is-selected { outline: 3px solid var(--sky-ink); outline-offset: 1px; transform: translateY(-2px); }
+.skyscraper-hand-card.is-target { outline: 3px dashed var(--sky-build); outline-offset: 1px; }
+.skyscraper-mask { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: inherit; background: #1e2a32e6; color: #fff; text-align: center; }
+.skyscraper-mask p { max-width: 320px; margin: 0; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.skyscraper-mask-actions { display: flex; gap: 8px; }
+.skyscraper-mask button { min-height: 40px; padding: 6px 16px; border: 1px solid #fff; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.skyscraper-confirm { background: #1e7a5a; border-color: #1e7a5a !important; color: #fff; }
+.skyscraper-cancel { background: #fff; color: #1e2a32; }
+.skyscraper-final { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--sky-build); border-radius: 10px; background: #eef7f1; }
+.skyscraper-final-title { font-size: 16px !important; }
+.skyscraper-final-reason { margin: 0; font-size: 12px; color: var(--sky-muted); }
+.skyscraper-final-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+.skyscraper-final-row { padding: 9px; border: 1px solid var(--sky-line); border-radius: 8px; background: var(--sky-paper); }
+.skyscraper-final-row.is-winner { border-color: var(--sky-build); box-shadow: inset 3px 0 var(--sky-build); }
+.skyscraper-final-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; }
+.skyscraper-final-heading strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.skyscraper-final-floors { flex: 0 0 auto; font-size: 12px; font-weight: 600; }
+.skyscraper-final-stats { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; margin: 6px 0 0; font-size: 11px; }
+.skyscraper-final-stats > div { display: contents; }
+.skyscraper-final-stats dt { color: var(--sky-muted); }
+.skyscraper-final-stats dd { margin: 0; text-align: right; font-weight: 600; }
+.skyscraper-final-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.skyscraper-final-ready { flex: 1 1 120px; font-size: 12px; color: var(--sky-muted); }
+.skyscraper-final-actions button { min-height: 40px; padding: 6px 14px; border: 1px solid var(--sky-line); border-radius: 8px; background: #fff; color: var(--sky-ink); font-size: 13px; font-weight: 600; }
+.skyscraper-final-actions button:disabled { opacity: .45; cursor: default; }
+.skyscraper-final-actions .skyscraper-final-again { background: var(--sky-build); border-color: var(--sky-build); color: #fff; }
+.skyscraper-footer { border-top: 1px solid var(--sky-line); }
+.skyscraper-log { font-size: 12px; color: var(--sky-muted); }
+.skyscraper-log summary { min-height: 40px; padding: 10px 0; line-height: 1.4; cursor: pointer; }
+.skyscraper-log ol { max-height: 180px; margin: 0 0 8px; padding: 0 6px 0 22px; overflow-y: auto; overscroll-behavior: contain; }
+.skyscraper-log li { margin-bottom: 6px; line-height: 1.4; overflow-wrap: anywhere; }
+.skyscraper-log li.is-mine { color: var(--sky-ink); font-weight: 600; }
+.skyscraper-panel .obg-has-explanation { outline: 2px dashed #ad5b21; outline-offset: 2px; cursor: help; }
+.skyscraper-tooltip { position: fixed; z-index: 20000; max-width: min(300px, calc(100vw - 24px)); padding: 8px 10px; border-radius: 8px; background: #1e2a32; color: #fffdf8; font-size: 12px; line-height: 1.5; box-shadow: 0 5px 20px #0003; overflow-wrap: anywhere; pointer-events: none; }
+.skyscraper-rule-example { padding: 10px 12px; background: #f3efe1; border-radius: 8px; }
+.skyscraper-hint-dialog .obg-help-body { line-height: 1.6; overflow-wrap: anywhere; }
+.skyscraper-hint-summary { margin: 0; font-size: 14px; font-weight: 650; }
+.skyscraper-hint-list { display: grid; gap: 10px; margin: 12px 0; padding: 0; list-style: none; }
+.skyscraper-hint-item { display: flex; gap: 10px; }
+.skyscraper-hint-priority { display: inline-flex; flex: 0 0 24px; align-items: center; justify-content: center; height: 24px; border-radius: 50%; background: #c9641c; color: #fff; font-size: 12px; font-weight: 700; }
+.skyscraper-hint-content h3 { margin: 0 0 2px; font-size: 14px; }
+.skyscraper-hint-content p { margin: 2px 0; font-size: 13px; }
+.skyscraper-hint-note { margin: 6px 0 0; font-size: 12px; color: #5c6a73; }
+.skyscraper-config-row { display: flex; align-items: center; gap: 10px; }
+.skyscraper-config-row label { flex: 0 0 auto; font-size: 13px; }
+.skyscraper-config-row select { flex: 1; max-width: 220px; }
+@container skyscraper (max-width: 520px) {
+    .skyscraper-towers { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 6px; }
+    .skyscraper-tower { padding: 7px; }
+    .skyscraper-hand-card { width: 56px; min-height: 70px; }
+    .skyscraper-tile { width: 36px; min-height: 34px; }
+    .skyscraper-tile-value { font-size: 16px; }
+    .skyscraper-statusbar { font-size: 12px; }
+    .skyscraper-mask p { font-size: 12px; }
+}
+@media (max-width: 900px) {
+    .game-panel[data-game-theme="skyscraper"] { padding: 10px; }
+    .game-panel[data-game-theme="skyscraper"] > .panel-header { padding-bottom: 8px; }
+}

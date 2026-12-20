@@ -107,7 +107,7 @@
 
 ### Help / Explain / Hint
 - 从旧式 `obgRegisterGameHelp` / `obgOpenGameHelp` 迁到共享 `obgCreateHelp` / `obgCreateExplain` / `obgCreateHint`，删除 `static/games/dumb_questions_help.js`。
-- 页头顺序：💡 Hint、Help、Explain。Room Control 抽屉折叠时，Explain 由共享层停靠到 Room Controls 头部。
+- 页头顺序：💡 Hint、Help、Explain。Explain 实际由共享层停靠到 Room Controls 头部（视口 ≤ 900px、Room Control 折叠、桌面 popover 三种情况都会停靠），所以游戏页头通常只看到 💡 和 Help。
 - Help 双语 4 个 section；“分数板”章节内嵌两张带编号截图 `static/assets/dumb_questions/help_board_mobile.png`、`help_board_desktop.png`，由 `scripts/gen_dumb_questions_help_figures.cjs` 生成。
 - Explain 覆盖 23 个静态锚点以及类别、玩家、回答、槽位等动态锚点；非交互元素悬停或点击显示 3 秒提示。
 

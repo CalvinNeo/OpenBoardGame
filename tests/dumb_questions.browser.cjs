@@ -53,6 +53,15 @@ async function layout(page, label) {
     if (reconnect && help && reconnect.width && help.width
         && Math.abs(reconnect.top + reconnect.height / 2 - help.top - help.height / 2) > 3) bad.push('Help/Reconnect line break');
     if (hint && help && hint.width && help.width && hint.left > help.left) bad.push('Hint is not left of Help');
+    // When Room Controls is expanded the shared layer puts Explain back into the
+    // game header; it must stay on the same line as Help.
+    const header = document.getElementById('gameReconnectBtn')?.closest('.panel-header');
+    const explain = document.getElementById('dumbQuestionsExplainBtn');
+    if (header && explain && header.contains(explain)) {
+      const explainBox = explain.getBoundingClientRect();
+      if (explainBox.width && help && help.width
+          && Math.abs(explainBox.top + explainBox.height / 2 - help.top - help.height / 2) > 3) bad.push('Explain/Help line break');
+    }
     return { pageOverflow: document.documentElement.scrollWidth > innerWidth, bad };
   });
   await page.screenshot({ path: `${output}/${label}.png`, fullPage: true });
@@ -157,6 +166,15 @@ async function playRoundFast(pages, guesser) {
     assert.equal(await answerers[0].locator('#dqCategoryGrid .dq-category-card.is-selectable').count(), 0);
     await sweep(guesser, 'category-guesser');
     await sweep(answerers[0], 'category-answerer');
+    // Room Controls expanded: the shared layer docks Explain into the Room Controls
+    // header at every width (<= 900px, collapsed, or desktop popover), so the
+    // game header only carries Hint + Help.
+    await guesser.setViewportSize({ width: 1024, height: 900 });
+    await guesser.evaluate(() => setRoomControlsCollapsed(false));
+    await guesser.waitForTimeout(250);
+    assert.equal(await guesser.locator('#mobileExplainSlot #dumbQuestionsExplainBtn').count(), 1);
+    await sweep(guesser, 'category-guesser-rc-open');
+    await guesser.evaluate(() => setRoomControlsCollapsed(true));
     await guesser.locator('#dqCategoryGrid .dq-category-card[data-dq-category="player"]').click();
     assert.equal(await guesser.locator('#dqCategoryGrid .dq-category-card.is-armed').count(), 1);
     await guesser.locator('[data-dq-cancel-category]').click();

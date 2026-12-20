@@ -298,11 +298,13 @@
         add(tr("等服务器处理这张金卡", "Let the server resolve this card"), tr("所有矿都满了，金卡会被弃掉。", "Every mine is full, so the gold card is discarded."), 100);
       }
       targets.slice(0, 3).forEach((entry, index) => {
-        add(
-          tr(`放进 ${entry.mine.name}（现有 💰${entry.mine.pot}）`, `Place it in ${entry.mine.name} (holds 💰${entry.mine.pot})`),
-          entry.reason,
-          entry.score - index
-        );
+        const where = tr(`${entry.mine.name}（现有 💰${entry.mine.pot}）`, `${entry.mine.name} (holds 💰${entry.mine.pot})`);
+        const title = entry.score >= 90
+          ? tr(`首选：放进 ${where}`, `Best: place it in ${where}`)
+          : entry.score >= 40
+            ? tr(`备选：放进 ${where}`, `Alternative: place it in ${where}`)
+            : tr(`不建议放进 ${where}`, `Not advised: ${where}`);
+        add(title, entry.reason, entry.score - index);
       });
       return finish(tr(`轮到你：把 💰${value} 放进一座矿。`, `Your turn: place 💰${value} in a mine.`));
     }

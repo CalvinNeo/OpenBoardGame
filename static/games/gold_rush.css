@@ -1,220 +1,156 @@
 /* Loaded into the matching style.css groups by loadGameStyleFragments. */
 @media all, obg-game-gold_rush-1 {
 
-.gold-rush-mines {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 8px;
-}
+/* Header: Hint / Help / Explain stay on one line; the game title gives way first. */
+#goldRushHeaderActions { flex-wrap: nowrap; flex-shrink: 0; gap: 6px; }
+.game-panel[data-game-theme="gold_rush"] .game-panel-title { flex: 1 1 auto; min-width: 0; }
+.game-panel[data-game-theme="gold_rush"] .game-panel-title h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#goldRushHintBtn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 36px; min-height: 36px; padding: 0 10px; white-space: nowrap; }
 
-.gold-rush-mine {
-  border: 3px solid var(--gold-rush-color, #d1d5db);
-  border-radius: 8px;
-  padding: 8px 10px;
-  min-width: 160px;
-  background: #f9fafb;
-  text-align: left;
-  position: relative;
-  box-shadow: var(--gold-rush-highlight-shadow, none);
-  color: #111827;
-}
+.gold-rush-board { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.gold-rush-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: #475569; }
+.gold-rush-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-width: 0; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0; }
+.gold-rush-chip-label { font-size: 11px; color: #64748b; }
+.gold-rush-chip-value { display: inline-flex; align-items: center; gap: 4px; min-width: 0; color: #0f172a; font-weight: 600; }
+.gold-rush-chip-name { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gold-rush-marker { font-style: normal; font-size: 12px; line-height: 1; }
+.gold-rush-pips { display: inline-flex; align-items: center; gap: 2px; }
+.gold-rush-pip { width: 8px; height: 8px; border-radius: 50%; border: 1px solid #94a3b8; background: transparent; }
+.gold-rush-pip.is-on { background: #f59e0b; border-color: #b45309; }
+.gold-rush-prompt { margin: 0; padding: 6px 10px; border-radius: 8px; background: #fef3c7; border: 1px solid #fde68a; color: #78350f; font-size: 14px; line-height: 1.35; }
+.gold-rush-activity { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #475569; }
+.gold-rush-activity-label { font-size: 11px; color: #64748b; }
+.gold-rush-activity-item { max-width: 100%; padding: 1px 8px; border-radius: 999px; background: #f8fafc; border: 1px solid #e2e8f0; overflow-wrap: anywhere; }
+.gold-rush-activity-item.is-old { opacity: 0.7; }
 
-.gold-rush-mine:disabled {
-  background: #f3f4f6;
-}
+/* Stacked by default: the current decision and the hand sit above the mines. */
+.gold-rush-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.gold-rush-side { display: contents; }
+#goldRushDecision { order: 1; }
+#goldRushHandRow { order: 2; }
+.gold-rush-mines { order: 3; }
+#goldRushPlayers { order: 4; }
 
-.gold-rush-mine.action-allowed {
-  background: #f9fafb;
-  border-color: var(--gold-rush-color, #d1d5db);
-  color: #111827;
-}
-
-.gold-rush-mine.selected {
-  background: var(--gold-rush-color, #f9fafb);
-  color: var(--gold-rush-color-contrast, #111827);
-}
-
-.gold-rush-mine.selected .gold-rush-mine-title,
-.gold-rush-mine.selected .gold-rush-mine-row,
-.gold-rush-mine.selected .gold-rush-highlight-icon {
-  color: var(--gold-rush-color-contrast, #111827);
-}
-
-.gold-rush-mine-title {
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-
-.gold-rush-mine-row {
-  font-size: 12px;
-  color: #374151;
-  margin-bottom: 2px;
-}
-
-.gold-rush-highlight-icon {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.gold-rush-highlight-safe {
-  --gold-rush-highlight-shadow: 0 0 0 2px #2e7d32;
-}
-
-.gold-rush-highlight-danger {
-  --gold-rush-highlight-shadow: 0 0 0 2px #c62828;
-}
-
-.gold-rush-highlight-contested {
-  --gold-rush-highlight-shadow: 0 0 0 2px #f9a825;
-}
-
-.gold-rush-highlight-neutral {
-  --gold-rush-highlight-shadow: 0 0 0 2px #90a4ae;
-}
-
-.gold-rush-card {
-  border: 2px solid var(--gold-rush-color, #d1d5db);
-  border-radius: 6px;
-  padding: 6px 10px;
-  background: var(--gold-rush-color-soft, #fff);
-  cursor: pointer;
-  color: #111827;
-}
-
-.gold-rush-card.selected {
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
-}
+.gold-rush-mines { display: grid; grid-template-columns: repeat(auto-fit, minmax(126px, 1fr)); gap: 8px; min-width: 0; }
+.gold-rush-mine-wrap { position: relative; min-width: 0; }
+.gold-rush-mine { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 6px 8px; border: 2px solid var(--mine-color, #d1d5db); border-left-width: 6px; border-radius: 10px; background: #fff; color: #111827; }
+.gold-rush-mine.is-full { background: #f3f4f6; }
+.gold-rush-mine.is-placeable { cursor: pointer; }
+.gold-rush-mine.is-placeable.flag-safe { box-shadow: 0 0 0 2px #22c55e; }
+.gold-rush-mine.is-placeable.flag-danger { box-shadow: 0 0 0 2px #ef4444; }
+.gold-rush-mine.is-placeable.flag-tied { box-shadow: 0 0 0 2px #eab308; }
+.gold-rush-mine.is-placeable.flag-neutral { box-shadow: 0 0 0 2px #94a3b8; }
+.gold-rush-mine.is-target { box-shadow: 0 0 0 3px #f59e0b; }
+.gold-rush-mine.is-pending { box-shadow: 0 0 0 3px #2563eb; }
+.gold-rush-mine-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.gold-rush-mine-id { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-weight: 700; }
+.gold-rush-dot { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--mine-color, #6b7280); }
+.gold-rush-mine-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gold-rush-mine-pot { flex-shrink: 0; font-size: 14px; }
+.gold-rush-mine-mid { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; color: #4b5563; }
+.gold-rush-mine-tokens { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 20px; }
+.gold-rush-token-chip { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; padding: 1px 6px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0; font-size: 12px; }
+.gold-rush-token-name { max-width: 9ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gold-rush-mine-gold { display: flex; align-items: center; gap: 3px; }
+.gold-rush-slot { flex: 1 1 0; min-width: 0; height: 24px; display: grid; place-items: center; border: 1px dashed #cbd5e1; border-radius: 4px; background: #fffbeb; font-size: 12px; font-weight: 700; color: #78350f; }
+.gold-rush-slot.is-filled { border-style: solid; border-color: #f59e0b; background: #fde68a; }
+.gold-rush-slot.is-zero { border-color: #9ca3af; background: #e5e7eb; color: #4b5563; }
+.gold-rush-flag { align-self: flex-start; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.gold-rush-flag.flag-safe { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.gold-rush-flag.flag-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.gold-rush-flag.flag-tied { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+.gold-rush-flag.flag-neutral { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+.gold-rush-muted { font-size: 12px; color: #6b7280; }
 }
 
 @media all, obg-game-gold_rush-2 {
 
-.gold-rush-player-card {
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  padding: 6px 8px;
-  background: #fafafa;
-  margin-bottom: 6px;
-}
+.gold-rush-decision { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+.gold-rush-decision-text { flex: 1 1 160px; min-width: 0; font-size: 13px; font-weight: 600; }
+.gold-rush-decision-note { font-size: 12px; color: #475569; }
+.gold-rush-btn { min-height: 36px; padding: 6px 12px; border-radius: 8px; border: 1px solid #2563eb; background: #2563eb; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+.gold-rush-btn-secondary { background: #fff; color: #1e3a8a; }
+.gold-rush-btn:disabled { opacity: 0.55; cursor: default; }
 
-.gold-rush-player-name {
-  font-weight: 600;
-  margin-bottom: 2px;
-}
+.gold-rush-hand-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gold-rush-section-label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; }
+.gold-rush-hand { display: flex; flex-wrap: wrap; gap: 8px; }
+.gold-rush-card-wrap { position: relative; }
+.gold-rush-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 78px; min-height: 88px; padding: 6px 8px; border: 2px solid var(--card-color, #d1d5db); border-left-width: 6px; border-radius: 10px; background: #fff; color: #111827; cursor: pointer; }
+.gold-rush-card:disabled { cursor: default; opacity: 0.72; }
+.gold-rush-card.is-selected { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35); }
+.gold-rush-card-kind { font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.04em; }
+.gold-rush-card-value { font-size: 15px; font-weight: 700; text-align: center; }
 
-.gold-rush-player-meta {
-  font-size: 12px;
-  color: #4b5563;
-}
+.gold-rush-confirm { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px; border-radius: 10px; background: rgba(15, 23, 42, 0.74); color: #fff; text-align: center; }
+.gold-rush-confirm p { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.25; }
+.gold-rush-confirm.is-compact { padding: 4px; gap: 4px; background: rgba(15, 23, 42, 0.62); }
+.gold-rush-confirm-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.gold-rush-confirm.is-compact .gold-rush-confirm-actions { flex-direction: column; align-items: stretch; gap: 4px; width: 100%; }
+.gold-rush-confirm.is-compact .gold-rush-confirm-actions button { width: 100%; min-height: 30px; padding: 2px 6px; }
+.gold-rush-confirm-actions button { min-height: 32px; padding: 4px 10px; border: 0; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.gold-rush-confirm-yes { background: #4ade80; color: #052e16; }
+.gold-rush-confirm-no { background: #e2e8f0; color: #0f172a; }
 
-.gold-rush-score-line {
-  font-size: 12px;
-  color: #374151;
-  margin-bottom: 4px;
-}
+.gold-rush-players { display: flex; flex-wrap: wrap; gap: 6px; }
+.gold-rush-player { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; padding: 3px 8px; border-radius: 999px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 12px; color: #334155; }
+.gold-rush-player.is-turn { border-color: #2563eb; background: #eff6ff; }
+.gold-rush-player-name { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: #0f172a; }
+.gold-rush-player-meta { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+dialog.gold-rush-review { width: min(640px, 94vw); max-height: 88vh; margin: auto; padding: 0; border: 0; border-radius: 12px; color: #0f172a; background: #fff; }
+dialog.gold-rush-review::backdrop { background: rgba(15, 23, 42, 0.45); }
+dialog.gold-rush-review[open] { display: flex; flex-direction: column; }
+.gold-rush-review-head, .gold-rush-review-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; flex-shrink: 0; }
+.gold-rush-review-head { border-bottom: 1px solid #e2e8f0; }
+.gold-rush-review-foot { border-top: 1px solid #e2e8f0; flex-wrap: wrap; }
+.gold-rush-review-close { min-height: 30px; padding: 4px 10px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; cursor: pointer; }
+.gold-rush-review-body { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px; overflow-y: auto; }
+.gold-rush-review-winner { margin: 0; font-size: 16px; font-weight: 700; }
+.gold-rush-review-section h4 { margin: 0 0 6px; font-size: 13px; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; }
+.gold-rush-review-totals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.gold-rush-review-totals li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; }
+.gold-rush-review-totals li.is-winner { background: #fef9c3; border-color: #fde047; }
+.gold-rush-review-name { font-weight: 600; }
+.gold-rush-review-meta { margin-left: auto; font-size: 12px; color: #64748b; }
+.gold-rush-breakdown-mine { padding: 6px 8px; margin-bottom: 6px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; }
+.gold-rush-breakdown-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+.gold-rush-breakdown-line, .gold-rush-breakdown-gains { margin-top: 2px; font-size: 12px; color: #475569; overflow-wrap: anywhere; }
+.gold-rush-breakdown-gains { color: #0f172a; font-weight: 600; }
+.gold-rush-review-status, .gold-rush-review-note { font-size: 13px; color: #334155; }
 }
 
 @media all, obg-game-gold_rush-3 {
 
-/* Gold Rush Help/Explain */
-.gold-rush-header-btn {
-  padding: 4px 10px;
-  font-size: 13px;
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
-  background: #f9fafb;
-  cursor: pointer;
+.gold-rush-tooltip { position: fixed; z-index: 80; max-width: min(260px, 90vw); padding: 6px 8px; border-radius: 6px; background: #0f172a; color: #f8fafc; font-size: 12px; line-height: 1.4; pointer-events: none; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25); }
+.gold-rush-tooltip.hidden { display: none; }
+.gold-rush-hint-summary { margin: 0 0 8px; font-weight: 600; }
+.gold-rush-hint-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.gold-rush-hint-list h4 { margin: 0 0 2px; font-size: 14px; }
+.gold-rush-hint-list p { margin: 0; font-size: 13px; color: #475569; }
+.gold-rush-hint-caveat { margin: 10px 0 0; font-size: 12px; color: #64748b; }
+
+/* Wide screens: mines take the room, decision / hand / players sit beside them. */
+@media (min-width: 1100px) {
+  .gold-rush-main { flex-direction: row; align-items: flex-start; gap: 12px; }
+  .gold-rush-mines { flex: 1 1 auto; order: 1; }
+  .gold-rush-side { display: flex; flex-direction: column; gap: 8px; flex: 0 0 260px; min-width: 0; order: 2; }
+  #goldRushDecision, #goldRushHandRow, #goldRushPlayers { order: 0; }
 }
 
-.gold-rush-header-btn:hover {
-  background: #f3f4f6;
-}
-
-.gold-rush-header-btn.active {
-  background: #dbeafe;
-  border-color: #3b82f6;
-  color: #1d4ed8;
-}
-
-body.gold-rush-explain-mode button.has-explanation {
-  outline: 2px dashed #3b82f6;
-  outline-offset: 2px;
-  cursor: help;
-}
-
-body.gold-rush-explain-mode button.has-explanation:hover {
-  outline-color: #1d4ed8;
-  outline-style: solid;
-}
-
-.gold-rush-help-modal {
-  max-width: 720px;
-}
-
-.gold-rush-help-content {
-  max-height: 70vh;
-  overflow-y: auto;
-  line-height: 1.6;
-}
-
-.gold-rush-help-content h3 {
-  margin: 16px 0 8px;
-  font-size: 16px;
-  color: #111827;
-}
-
-.gold-rush-help-content h3:first-child {
-  margin-top: 0;
-}
-
-.gold-rush-help-content h4 {
-  margin: 12px 0 6px;
-  font-size: 14px;
-  color: #374151;
-}
-
-.gold-rush-help-content ul {
-  margin: 8px 0;
-  padding-left: 20px;
-}
-
-.gold-rush-help-content ol {
-  margin: 8px 0;
-  padding-left: 20px;
-}
-
-.gold-rush-help-content li {
-  margin-bottom: 4px;
-}
-
-.gold-rush-help-content p {
-  margin: 8px 0;
-}
-
-.gold-rush-explain-modal {
-  max-width: 520px;
-}
-
-#goldRushExplainContent {
-  line-height: 1.6;
-}
-
-#goldRushExplainContent h4 {
-  margin: 0 0 8px;
-  font-size: 15px;
-  color: #111827;
-}
-
-#goldRushExplainContent p {
-  margin: 6px 0;
-  color: #374151;
-}
-
-#goldRushExplainContent .hint {
-  color: #6b7280;
-  font-size: 12px;
+@media (max-width: 600px) {
+  #goldRushHeaderActions { gap: 4px; }
+  #goldRushHintBtn { width: 28px; min-width: 28px; height: 28px; min-height: 28px; padding: 0; }
+  #goldRushHintBtn .gold-rush-hint-text { display: none; }
+  .gold-rush-mines { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .gold-rush-mine { padding: 5px 6px; }
+  .gold-rush-slot { height: 22px; font-size: 11px; }
+  .gold-rush-mine-pot { font-size: 13px; }
+  .gold-rush-chip { padding: 1px 6px; }
+  .gold-rush-prompt { padding: 5px 8px; font-size: 13px; }
+  .gold-rush-card { min-width: 72px; min-height: 84px; }
+  .gold-rush-review-totals li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .gold-rush-review-totals li .gold-rush-review-name { min-width: 0; overflow-wrap: anywhere; }
+  .gold-rush-review-meta { grid-column: 1 / -1; margin-left: 0; }
 }
 }

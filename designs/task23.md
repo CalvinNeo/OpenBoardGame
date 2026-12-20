@@ -173,3 +173,11 @@ class GameRound:
 标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
 
 本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。
+
+## 2026-12-20 手机端重叠修复
+
+- 根因：工具区类名 `gang-tools` 命中共享样式 `[class$="-tools"]`（`display: flex; flex: 0 0 auto` 以及 `> button { white-space: nowrap }`），网格被改成单行，"TEAM TOOLS" 标签被挤成 0 宽，Mulligan 按钮盖住标签并左右溢出面板。改名为 `.gang-teamkit` / `.gang-teamkit-label` 后恢复网格布局（static/games/the_gang.html、static/games/the_gang.css）。
+- 卡牌：`.gang-card` 改为自身查询容器，角标点数与中央花色按卡牌自身宽度（cqi）缩放，不再跟随面板宽度；消除大屏手牌区角标小花色与中央花色的重叠，以及手机端中央花色超出自身行框的问题。
+- 结算列表：面板宽度 ≤720px 时取消 `max-height: 360px` 的内滚动，改为随页面滚动，避免一屏只显示两手牌的内滚动区。
+- 测试：tests/the_gang.browser.cjs 新增 `overlaps()`（盒与盒、文字与盒、文字与文字重叠、挤压、溢出）与 `helpDialogBounds()`，在 320/360/393/768/1024/1440px × 15 个视图上执行；Help 断言改为共享 `dialog.obg-help-dialog[open]`；实盘流程先展开 Room Controls 再点击 Start。
+- 资源版本：static/game_assets.js 中 `the_gang` 的 markup 与 styleFragments 升至 `?v=3` / `?v=4`，首页加载器版本同步提升。

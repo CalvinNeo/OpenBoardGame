@@ -79,6 +79,68 @@ async function bounds(page, label) {
     assert.deepEqual(issues, { overflow: false, bad: [] }, label);
 }
 
+async function overlaps(page, label) {
+    const issues = await page.evaluate(() => {
+        const panel = document.getElementById('theGangPanel');
+        const bad = [];
+        const name = el => `${el.id || el.className}: ${el.textContent.trim().slice(0, 40)}`;
+        const visible = el => {
+            const style = getComputedStyle(el);
+            if (style.display === 'none' || style.visibility === 'hidden' || style.position === 'fixed') return false;
+            if (el.classList.contains('sr-only') || el.classList.contains('hidden') || el.closest('.hidden')) return false;
+            const rect = el.getBoundingClientRect();
+            return rect.width > 0.5 && rect.height > 0.5;
+        };
+        const textRects = el => [...el.childNodes].flatMap(node => {
+            if (node.nodeType !== 3 || !node.textContent.trim()) return [];
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            return [...range.getClientRects()].filter(rect => rect.width > 0.5 && rect.height > 0.5);
+        });
+        const area = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
+            Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+        const parts = [...panel.querySelectorAll('*')].filter(visible).map(el => ({ el, rect: el.getBoundingClientRect(), texts: textRects(el) }));
+        const leaves = parts.filter(part => part.el.children.length === 0 || ['BUTTON', 'SELECT'].includes(part.el.tagName) ||
+            part.el.classList.contains('gang-card') || part.el.classList.contains('gang-slot'));
+        for (let i = 0; i < leaves.length; i++) for (let j = i + 1; j < leaves.length; j++) {
+            const a = leaves[i], b = leaves[j];
+            if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+            if (area(a.rect, b.rect) > 2) bad.push(`Overlap: ${name(a.el)} / ${name(b.el)}`);
+        }
+        for (const part of parts) for (const text of part.texts) for (const box of leaves) {
+            if (box.el === part.el || box.el.contains(part.el) || part.el.contains(box.el)) continue;
+            if (area(text, box.rect) > 2) bad.push(`Text over box: ${name(part.el)} / ${name(box.el)}`);
+        }
+        for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
+            const a = parts[i], b = parts[j];
+            if (!a.texts.length || !b.texts.length || a.el.contains(b.el) || b.el.contains(a.el)) continue;
+            if (a.texts.some(t1 => b.texts.some(t2 => area(t1, t2) > 2))) bad.push(`Text over text: ${name(a.el)} / ${name(b.el)}`);
+        }
+        for (const part of parts) {
+            // Text still rendering while its own box is crushed is the visible symptom of a collision.
+            if (part.texts.length && (part.rect.width < 6 || part.rect.height < 6) && !part.el.matches('.gang-card-corner small')) bad.push(`Squeezed: ${name(part.el)}`);
+            const style = getComputedStyle(part.el);
+            if (!['auto', 'hidden', 'scroll', 'clip'].includes(style.overflowX) && part.el.clientWidth && part.el.scrollWidth > part.el.clientWidth + 1) bad.push(`Overflow: ${name(part.el)}`);
+            if (part.rect.left < -1 || part.rect.right > innerWidth + 1) bad.push(`Outside viewport: ${name(part.el)}`);
+        }
+        return bad;
+    });
+    assert.deepEqual(issues, [], label);
+}
+
+// Help now opens the shared dialog; its content must stay inside the viewport too.
+async function helpDialogBounds(page, label) {
+    const issues = await page.evaluate(() => {
+        const dialog = document.querySelector('dialog.obg-help-dialog[open]');
+        if (!dialog) return ['Help dialog is not open'];
+        return [...dialog.querySelectorAll('*')].filter(el => {
+            const rect = el.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && (rect.left < -1 || rect.right > innerWidth + 1);
+        }).map(el => `${el.id || el.className}: ${el.textContent.slice(0, 40)}`);
+    });
+    assert.deepEqual(issues, [], label);
+}
+
 async function pointClick(page, locator) {
     await locator.scrollIntoViewIfNeeded();
     const box = await locator.boundingBox();
@@ -109,6 +171,8 @@ async function exerciseLiveRoom(browser) {
         }
         await page.evaluate(() => socket.emit('room:ready', { room_id: roomId, ready: true }));
         await page.waitForFunction(() => !document.getElementById('startBtn').disabled);
+        // Room Controls can start collapsed; Start lives inside that panel.
+        await page.evaluate(() => setRoomControlsCollapsed(false));
         await page.locator('#startBtn').click();
         await botsReady('preflop');
         assert.equal(await page.locator('#gangRanking select:enabled').count(), 4);
@@ -163,6 +227,7 @@ async function exerciseLiveRoom(browser) {
             for (const key of Object.keys(views)) {
                 await render(page, key);
                 await bounds(page, `${width}px / ${key}`);
+                await overlaps(page, `${width}px / ${key}`);
             }
         }
         await render(page, 'river');
@@ -240,10 +305,11 @@ async function exerciseLiveRoom(browser) {
         assert.deepEqual(await page.evaluate(() => gangTestActions), []);
         await page.keyboard.press('Escape');
         await page.locator('#gangHelpBtn').click();
-        assert.equal(await page.locator('#gangHelpModal').isVisible(), true);
+        assert.equal(await page.locator('dialog.obg-help-dialog[open]').count(), 1);
         await bounds(page, 'Help');
+        await helpDialogBounds(page, 'Help');
         await page.keyboard.press('Escape');
-        assert.equal(await page.locator('#gangHelpModal').isVisible(), false);
+        assert.equal(await page.locator('dialog.obg-help-dialog[open]').count(), 0);
 
         await page.setViewportSize({ width: 393, height: 852 });
         await render(page, 'river');
@@ -258,6 +324,7 @@ async function exerciseLiveRoom(browser) {
         assert.equal(await page.locator('#gangTooltip').isVisible(), false);
         await page.locator('#gangHelpBtn').click();
         await bounds(page, 'Mobile Help');
+        await helpDialogBounds(page, 'Mobile Help');
         await page.keyboard.press('Escape');
 
         await render(page, 'spectator');

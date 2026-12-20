@@ -1854,6 +1854,8 @@ const GAME_WEIGHT = {
   onitama: 1.66,
   // BGG boardgame/289916 (T-Rex's Holiday, the same design as 喵星人的星期天), averageweight 2.2 over 5 votes（2026-12-19 经 api.geekdo.com dynamicinfo 读取）。
   cat_sunday: 2.20,
+  // BGG boardgame/235252 (GoTown, Helvetiq 2017; Chinese edition 摩天大楼), averageweight 1.31.
+  skyscraper: 1.31,
 };
 
 function getGameWeight(gameId) {

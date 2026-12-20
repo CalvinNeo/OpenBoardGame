@@ -22,6 +22,7 @@ GAME_URLS = {
     "hanamikoji": "https://boardgamegeek.com/boardgame/158600/hanamikoji",
     "r_eco": "https://boardgamegeek.com/boardgame/15290/r-eco",
     "camel_up": "https://boardgamegeek.com/boardgame/260605/camel-up-second-edition",
+    "skyscraper": "https://boardgamegeek.com/boardgame/235252/gotown",
     "seti": "https://boardgamegeek.com/boardgame/418059/seti-search-for-extraterrestrial-intelligence",
     "evergreen": "https://boardgamegeek.com/boardgame/363307/evergreen",
     "ctrl": "https://boardgamegeek.com/boardgame/304679/ctrl",

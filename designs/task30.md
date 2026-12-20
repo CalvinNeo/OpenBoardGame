@@ -280,3 +280,37 @@ function checkEmptyHand(player) {
 标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
 
 本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。
+
+
+## 2026-12-20 UI 优化（保持整体布局）
+
+保持「状态行 → Fence 四行 → 手牌 → 玩家」的骨架不变，按 `DEV_GUIDE.md` 清理交互与信息层级：
+
+- **放鸟**：选手牌 → 四行两端的角标即时预览（`+N` 或 `Draw 2`）→ 点行端出现行内半透明蒙版 `Place / Cancel`。点空白处或按 Escape 取消选择，不再有 `Clear Selection` 按钮，也没有独立的 ACTION 区。
+- **收藏**：点已达门槛的鸟群，在手牌区原地出现 `Bank / Cancel` 蒙版；`End Turn` 放在 `Your Hand` 标题行右侧。
+- **状态栏**：turn / Deck / Discard / 当前步骤；下方一行 `Last action`；终局显示赢家与达成的胜利条件，并在玩家区高亮胜者。
+- **玩家区**：用颜色 + 形状标记加全名区分玩家（不使用 P1/P2），显示手牌数、Types / 3+ 两排进度格和收藏 chips。
+- **被动 tooltip**：桌面悬停、手机点击或聚焦都显示，3 秒后自动隐藏，连续点击显示最新内容。
+- **Help / Hint / Explain**：迁移到共享组件 `obgCreateHelp` / `obgCreateHint` / `obgCreateExplain`，删除旧的 `static/games/fang_niao_help.js`。Hint（💡）位于 Help 左侧；Explain 覆盖状态栏、牌库、弃牌堆、行、每张鸟牌、行端、手牌、玩家、终局等元素。
+- **Hint 内容**：新增 `static/games/fang_niao_hints.js`，只用公开信息和自己的手牌，按得分排序给出放鸟 / 收藏 / 等待 / 终局建议与理由，带「定位到这里」按钮（只选中，不代为出牌）。
+- **手机端（≤560px）**：围栏行内的鸟名隐藏为 emoji-only chips，行号与两端按钮占第一行、鸟牌占第二行。
+- **提示轮到行动**：轮到自己时给 `body` 加 `fang-niao-needs-action`，收起的 Room Control 描红边。
+
+修改文件：
+
+- `static/games/fang_niao.js`、`static/games/fang_niao.html`、`static/games/fang_niao.css`、`static/games/fang_niao_hints.js`（新增）
+- 删除 `static/games/fang_niao_help.js`
+- `static/game_assets.js`（fang_niao 条目：脚本顺序、`panelTitle`、markup / style 版本）、`static/index.html`（header 容器与加载器版本）
+- `tests/fang_niao.browser.cjs`（新增，CDP 驱动 headless Chrome 的浏览器验收）
+
+验证：
+
+- `node scripts/smoke_load.cjs fang_niao`
+- `python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract`
+- `ROOM_TEST_URL=http://127.0.0.1:8794 node tests/fang_niao.browser.cjs`（320 / 390 / 1024 / 1440 布局与放鸟、收藏、取消、tooltip、Explain、Help、Hint、等待、终局、桌面悬停交互）
+
+已知缺口：
+
+- 终局「玩家确认后才 Play Again」需要服务端 hook，本次只做前端，未实现。
+- Explain 按钮在 Room Control 收起时会被共享 Room Control 移入 dock，这是既有行为，不是本游戏独有。
+

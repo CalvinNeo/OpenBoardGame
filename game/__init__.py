@@ -173,6 +173,7 @@ from game.cat_sunday import CatSundayGame
 from game.muffin_time import MuffinTimeGame
 from game.pergola import PergolaGame
 from game.avalon import AvalonGame
+from game.skyscraper import SkyscraperGame
 from game import definitions as _definitions
 
 __all__ = [
@@ -350,6 +351,7 @@ __all__ = [
     "CatSundayGame",
     "MuffinTimeGame",
     "PergolaGame",
+    "SkyscraperGame",
     "get_game",
     "list_games",
 ]

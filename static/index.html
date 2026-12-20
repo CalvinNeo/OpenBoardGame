@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OpenBoardGame</title>
-  <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v167" />
+  <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v168" />
   <link rel="preload" href="/api/games?compact=true" as="fetch" crossorigin="anonymous" />
 </head>
 <body>
@@ -284,9 +284,9 @@
 
   <template id="abracaExplainModal"></template>
 
-  <template id="goldRushHelpModal"></template>
 
-  <template id="goldRushExplainModal"></template>
+
+
 
   <section id="inAGroveHelpModal" class="modal hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="inAGroveHelpTitle">
     <div class="modal-content in-a-grove-help-modal">
@@ -323,10 +323,6 @@
   <template id="trekkingHelpModal"></template>
 
   <template id="trekkingExplainModal"></template>
-
-  <template id="fangNiaoHelpModal"></template>
-
-  <template id="fangNiaoExplainModal"></template>
 
   <template id="pointSaladHelpModal"></template>
 
@@ -1261,6 +1257,7 @@
                   <div class="game-config-card hidden" id="newYorkZooConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="evergreenConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="packStackConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="skyscraperConfigBox" aria-hidden="true"></div>
                 </div>
                 <div id="roomActionStatus" class="room-feedback" role="status" aria-live="polite"></div>
                 <div class="room-players-header">
@@ -1289,6 +1286,7 @@
               <button id="gameReconnectBtn" class="game-reconnect-btn" type="button">Reconnect</button>
               <template id="takeTimeClockButtonMount"></template>
             </div>
+            <div class="panel-header-actions" id="mismatchHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="codenamesHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="codenamesDuetHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="drawGuessHeaderActions" style="display: none;"></div>
@@ -1376,8 +1374,9 @@
               <button id="istanbulExplainBtn" class="istanbul-header-btn" type="button">Explain</button>
             </div>
             <div class="panel-header-actions" id="goldRushHeaderActions" style="display: none;">
-              <button id="goldRushHelpBtn" class="gold-rush-header-btn" type="button">Help</button>
-              <button id="goldRushExplainBtn" class="gold-rush-header-btn" type="button">Explain</button>
+              <button id="goldRushHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false" data-gold-rush-explain="hint"><span class="gold-rush-hint-icon" aria-hidden="true">💡</span><span class="gold-rush-hint-text">Hint</span></button>
+              <button id="goldRushHelpBtn" type="button" aria-label="Help">Help</button>
+              <button id="goldRushExplainBtn" type="button" aria-label="Explain" aria-pressed="false">Explain</button>
             </div>
             <div class="panel-header-actions" id="ageOfWarHeaderActions" style="display: none;">
               <button id="ageOfWarHelpBtn" class="age-of-war-header-btn" type="button">Help</button>
@@ -1404,10 +1403,7 @@
               <button id="trekkingHelpBtn" class="trekking-header-btn" type="button">Help</button>
               <button id="trekkingExplainBtn" class="trekking-header-btn" type="button">Explain</button>
             </div>
-            <div class="panel-header-actions" id="fangNiaoHeaderActions" style="display: none;">
-              <button id="fangNiaoHelpBtn" class="fang-niao-header-btn" type="button">Help</button>
-              <button id="fangNiaoExplainBtn" class="fang-niao-header-btn" type="button">Explain</button>
-            </div>
+            <div class="panel-header-actions" id="fangNiaoHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="pointSaladHeaderActions" style="display: none;">
               <button id="pointSaladHelpBtn" class="point-salad-header-btn" type="button">Help</button>
               <button id="pointSaladExplainBtn" class="point-salad-header-btn" type="button">Explain</button>
@@ -1544,6 +1540,7 @@
             <div class="panel-header-actions" id="gloomhavenHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="maskmenHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="skullKingHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="skullHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="deceptionHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="werewolfHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="avalonHeaderActions" style="display: none;"></div>
@@ -1561,6 +1558,7 @@
               <div class="panel-header-actions" id="noThanksHeaderActions" style="display: none;"></div>
               <div class="panel-header-actions" id="aceOfSpadesHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="dnupHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="skyscraperHeaderActions" style="display: none;"></div>
               <div class="panel-header-actions" id="bohnanzaHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="diceThroneHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="orlojHeaderActions" style="display: none;"></div>
@@ -1785,6 +1783,7 @@
             <div id="muffinTimePanel" class="hidden"></div>
             <div id="noThanksPanel" class="hidden no-thanks-panel"></div>
             <div id="dnupPanel" class="hidden dnup-panel"></div>
+            <div id="skyscraperPanel" class="hidden skyscraper-panel"></div>
             <div id="aceOfSpadesPanel" class="hidden ace-of-spades-panel"></div>
             <div id="bohnanzaPanel" class="hidden"></div>
             <div id="pokemonAdventurePanel" class="hidden pokemon-adventure-panel"></div>
@@ -2021,10 +2020,10 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=648" defer></script>
+  <script src="/static/game_assets.js?v=664" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v65" defer></script>
+  <script src="/static/games/shared.js?v=app_v66" defer></script>
   <script src="/static/games/shared_help.js?v=9" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
@@ -2065,7 +2064,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v101" defer></script>
-  <script src="/static/room.js?v=app_v155" defer></script>
+  <script src="/static/app.js?v=app_v102" defer></script>
+  <script src="/static/room.js?v=app_v156" defer></script>
 </body>
 </html>

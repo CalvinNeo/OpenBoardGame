@@ -434,7 +434,7 @@
     button.className = secondary ? "gold-rush-btn gold-rush-btn-secondary" : "gold-rush-btn";
     button.textContent = label;
     if (explainKey) button.setAttribute(EXPLAIN_ATTR, explainKey);
-    button.addEventListener("click", onClick);
+    if (onClick) button.addEventListener("click", onClick);
     return button;
   }
 
@@ -505,11 +505,9 @@
     return "– No tokens";
   }
 
-  function buildConfirm(question, yesLabel, yesKey, onYes) {
+  function buildConfirm(question, yesLabel, yesKey, onYes, compact) {
     const overlay = document.createElement("div");
-    overlay.className = "gold-rush-confirm";
-    const text = document.createElement("p");
-    text.textContent = question;
+    overlay.className = "gold-rush-confirm" + (compact ? " is-compact" : "");
     const actions = document.createElement("div");
     actions.className = "gold-rush-confirm-actions";
     const yes = actionButton(yesLabel, yesKey, (event) => { event.stopPropagation(); onYes(); });
@@ -517,7 +515,12 @@
     const no = actionButton("Cancel", "cancel", (event) => { event.stopPropagation(); clearSelection(); });
     no.className = "gold-rush-confirm-no";
     actions.append(yes, no);
-    overlay.append(text, actions);
+    if (question) {
+      const text = document.createElement("p");
+      text.textContent = question;
+      overlay.appendChild(text);
+    }
+    overlay.appendChild(actions);
     return overlay;
   }
 
@@ -648,10 +651,11 @@
       });
       wrap.appendChild(button);
       if (pending?.kind === "card" && pending.index === index) {
-        wrap.appendChild(buildConfirm(`Play ${face.kind}?`, "Play", "play_card", () => {
+        // A hand card is small, so its mask only carries the two buttons.
+        wrap.appendChild(buildConfirm("", "Play", "play_card", () => {
           sendAction({ type: "play_card", hand_index: index });
           clearSelection();
-        }));
+        }, true));
       }
       host.appendChild(wrap);
     });
@@ -758,7 +762,7 @@
       const info = mineInfo({ ...raw, gold_total: entry.total_gold, gold_count: 0, gold_values: [] });
       const totalTokens = Number(entry.total_tokens) || 0;
       const tokenLine = info.entries.length
-        ? info.entries.map((tokenEntry) => `${markerHtml(playerInfo(tokenEntry.id))}${esc(playerInfo(tokenEntry.id).name)} ${tokenEntry.count}`).join(" · ")
+        ? info.entries.map((tokenEntry) => `${markerHtml(playerInfo(tokenEntry.id))} ${esc(playerInfo(tokenEntry.id).name)} ${tokenEntry.count}`).join(" · ")
         : "none";
       const gains = entry.gains_by_player || {};
       const gainLine = players
@@ -786,7 +790,8 @@
     const ready = Array.isArray(view.final_ready) ? view.final_ready : [];
     if (view.game_over) {
       status.textContent = "All results confirmed.";
-      const again = actionButton("Play Again", "play_again", () => sendAction({ type: "play_again" }));
+      // The dialog's delegated click listener sends the action once.
+      const again = actionButton("Play Again", "play_again", null);
       again.setAttribute("data-gold-rush-review-action", "play_again");
       foot.append(status, again);
       return;
@@ -794,7 +799,7 @@
     status.textContent = `Confirmed ${ready.length}/${players.length}`;
     foot.appendChild(status);
     if (Array.isArray(view.legal_actions) && view.legal_actions.includes("confirm_end")) {
-      const confirm = actionButton("Confirm results", "confirm_end", () => sendAction({ type: "confirm_end" }));
+      const confirm = actionButton("Confirm results", "confirm_end", null);
       confirm.setAttribute("data-gold-rush-review-action", "confirm_end");
       foot.appendChild(confirm);
     } else {
@@ -935,7 +940,14 @@
     }, true);
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
-      if (explainWidget?.isActive?.() || hintWidget?.isOpen?.() || reviewEl?.open) return;
+      if (reviewEl?.open) {
+        // The native dialog closes on Escape. Record the dismissal here, because
+        // the dialog "close" event is queued and a state update arriving before
+        // it would otherwise reopen the review.
+        reviewDismissed = true;
+        return;
+      }
+      if (explainWidget?.isActive?.() || hintWidget?.isOpen?.()) return;
       hideTip();
       clearSelection();
     });
@@ -948,7 +960,7 @@
     if (!tools || typeof tools.build !== "function") return "<p>Hints are unavailable.</p>";
     const advice = tools.build(view, {}, lang);
     const items = advice.items
-      .map((item, index) => `<li><h4>${index + 1}. ${esc(item.title)}</h4><p>${esc(item.reason)}</p></li>`)
+      .map((item) => `<li><h4>${esc(item.title)}</h4><p>${esc(item.reason)}</p></li>`)
       .join("");
     return `<p class="gold-rush-hint-summary">${esc(advice.summary)}</p>`
       + `<ol class="gold-rush-hint-list">${items}</ol>`

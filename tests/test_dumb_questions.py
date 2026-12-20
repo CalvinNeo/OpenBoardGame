@@ -20,25 +20,37 @@ def _new_game(count: int = 3, config: dict | None = None) -> dict:
         return DumbQuestionsGame.init_game(config, _players(count))
 
 
+def _apply_ok(state: dict, player_id: str, action: dict) -> None:
+    _, error = DumbQuestionsGame.apply_action(state, player_id, action)
+    if error:
+        raise AssertionError(f"{player_id} {action}: {error}")
+
+
 def _play_round_to_reveal(state: dict, target_slot: int = 4) -> None:
-    """Drive one round from category selection to the scored reveal pause."""
+    """Drive one round from category selection to the scored reveal pause.
+
+    The card order is shuffled, so the target slot is kept free for the target
+    card and every other card takes one of the remaining slots.
+    """
     guesser_id = state["guesser_id"]
     answerers = [pid for pid in state["turn_order"] if pid != guesser_id]
-    DumbQuestionsGame.apply_action(state, guesser_id, {"type": "select_category", "category": "player"})
+    _apply_ok(state, guesser_id, {"type": "select_category", "category": "player"})
     for index, player_id in enumerate(answerers, start=1):
-        DumbQuestionsGame.apply_action(state, player_id, {"type": "submit_answer", "answer_text": f"answer {index}"})
+        _apply_ok(state, player_id, {"type": "submit_answer", "answer_text": f"answer {index}"})
     target_card_id = state["target_card_id"]
     while state["phase"] == "guessing" and state["revealed_count"] < len(state["shuffled_card_order"]):
-        DumbQuestionsGame.apply_action(state, guesser_id, {"type": "reveal_next_card"})
+        _apply_ok(state, guesser_id, {"type": "reveal_next_card"})
         pending_card_id = state["pending_card_id"]
         if pending_card_id == target_card_id:
             slot = target_slot
         else:
-            slot = next(open_slot for open_slot in range(5) if open_slot not in state["placements"])
-        DumbQuestionsGame.apply_action(
-            state, guesser_id, {"type": "place_card", "slot": slot, "card_id": pending_card_id}
-        )
-    DumbQuestionsGame.apply_action(state, guesser_id, {"type": "finish_ranking"})
+            slot = next(
+                open_slot
+                for open_slot in range(5)
+                if open_slot != target_slot and open_slot not in state["placements"]
+            )
+        _apply_ok(state, guesser_id, {"type": "place_card", "slot": slot, "card_id": pending_card_id})
+    _apply_ok(state, guesser_id, {"type": "finish_ranking"})
 
 
 class DumbQuestionsGameTests(unittest.TestCase):

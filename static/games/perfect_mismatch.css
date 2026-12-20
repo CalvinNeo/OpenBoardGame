@@ -20,10 +20,9 @@
 
 #mismatchPanel *, .mismatch-dialog * { min-width: 0; }
 
-#mismatchHeaderActions { flex: 0 0 auto; flex-wrap: nowrap; gap: 5px; }
-#mismatchHeaderActions button { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-#mismatchHeaderActions .mismatch-header-icon { line-height: 1; }
-.room-controls-mobile-explain .mismatch-header-icon { display: none; }
+/* Help / Explain are drawn as icon buttons by the shared stylesheet; Hint matches them. */
+#mismatchHeaderActions { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
+#mismatchHintBtn { width: 36px; min-width: 36px; height: 36px; min-height: 36px; padding: 0; font-size: 16px; line-height: 1; }
 
 /* Keep Help / Reconnect on one line and let the game name shrink first. */
 .game-panel[data-game-theme="perfect_mismatch"] > .panel-header { flex-wrap: nowrap; }
@@ -49,22 +48,22 @@
 .mismatch-player:focus-visible { outline: 3px solid var(--mm-accent, #7c3aed); outline-offset: 2px; }
 
 .mismatch-words { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
-.mismatch-word { position: relative; display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 10px; border: 1px solid var(--mm-line); border-radius: 8px; background: var(--mm-surface); overflow: hidden; }
+.mismatch-word { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-height: 46px; padding: 8px 10px; border: 1px solid var(--mm-line); border-radius: 8px; background: var(--mm-surface); overflow: hidden; }
 .mismatch-word[role="button"] { cursor: pointer; }
 .mismatch-word[role="button"]:hover { border-color: var(--mm-accent); }
 .mismatch-word.is-target { border-color: #16a34a; background: #f0fdf4; }
 .mismatch-word.is-mine { border-color: #0284c7; background: #f0f9ff; }
 .mismatch-word.is-selected { border-color: var(--mm-accent); box-shadow: 0 0 0 2px var(--mm-accent-soft); }
 .mismatch-word-num { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1px solid var(--mm-line); border-radius: 50%; background: var(--mm-wash); color: var(--mm-muted); font-size: 12px; font-weight: 700; }
-.mismatch-word-text { flex: 1 1 auto; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
-.mismatch-word-tags { flex: 0 0 auto; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; max-width: 100%; }
+.mismatch-word-text { flex: 1 1 120px; min-width: 0; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.mismatch-word-tags { flex: 0 1 auto; min-width: 0; margin-left: auto; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; max-width: 100%; }
 .mismatch-word-tags:empty { display: none; }
-.mismatch-tag, .mismatch-pick { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; padding: 2px 6px; border: 1px solid var(--mm-line); border-radius: 999px; background: var(--mm-wash); font-size: 11px; font-weight: 600; }
+.mismatch-tag, .mismatch-pick { display: inline-flex; align-items: center; gap: 3px; min-width: 0; max-width: 100%; padding: 2px 6px; border: 1px solid var(--mm-line); border-radius: 999px; background: var(--mm-wash); font-size: 11px; font-weight: 600; }
 .mismatch-tag.is-target { border-color: #86efac; background: #dcfce7; }
 .mismatch-tag.is-lock { border-color: #7dd3fc; background: #e0f2fe; }
 .mismatch-pick.is-correct { border-color: #86efac; background: #dcfce7; }
 .mismatch-pick.is-wrong { border-color: #fca5a5; background: #fee2e2; }
-.mismatch-pick-name { max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mismatch-pick-name { flex: 0 1 auto; min-width: 0; max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mismatch-word-confirm { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px; background: rgba(255, 255, 255, 0.9); }
 
 .mismatch-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -154,8 +153,7 @@
 .mismatch-hint-list li { margin-bottom: 6px; }
 
 @media (max-width: 900px) {
-  #mismatchHeaderActions .mismatch-header-label { display: none; }
-  #mismatchHeaderActions button { justify-content: center; }
+  #mismatchHintBtn { width: 28px; min-width: 28px; height: 28px; min-height: 28px; font-size: 14px; }
 }
 
 @media (max-width: 600px) {
@@ -166,6 +164,7 @@
   .mismatch-words { grid-template-columns: 1fr; gap: 5px; }
   .mismatch-word { min-height: 42px; padding: 6px 8px; }
   .mismatch-word-text { font-size: 15px; }
+  .mismatch-pick-name { max-width: 64px; }
   .mismatch-slider-row { gap: 4px; padding: 6px 8px; }
   .mismatch-attr { font-size: 13px; }
   .mismatch-players { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
@@ -175,7 +174,8 @@
   .mismatch-dialog-head, .mismatch-dialog-foot { padding: 8px 10px; }
   .mismatch-dialog-body { padding: 10px; }
   .mismatch-result-row { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .mismatch-result-pick { grid-column: 2 / -1; }
+  .mismatch-result-pick { grid-column: 2 / -1; grid-row: 2; }
+  .mismatch-result-meta { grid-column: 3; grid-row: 1; }
 }
 
 @media (max-width: 380px) {
