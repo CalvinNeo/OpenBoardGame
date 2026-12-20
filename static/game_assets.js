@@ -24,6 +24,14 @@ const GAME_ASSETS = {
     "panelTitle": "🌲 苍翠之星 · Evergreen",
     "header": "showEvergreenHeaderActions"
   },
+  "everdell": {
+    "scripts": ["/static/games/everdell_hints.js?v=1", "/static/games/everdell.js?v=1"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/everdell.css?v=1"],
+    "markup": "/static/games/everdell.html?v=1",
+    "panel": "everdellPanel",
+    "panelTitle": "🌲 仙境幽谷 · Everdell",
+    "header": "showEverdellHeaderActions"
+  },
   "war_chest": {
     "scripts": ["/static/games/war_chest.js?v=6"],
     "styles": ["/static/games/compact_help.css?v=1", "/static/games/war_chest.css?v=6"],
@@ -1503,14 +1511,14 @@ const GAME_ASSETS = {
   },
   "tacta": {
     "scripts": [
-      "/static/games/tacta_help.js?v=1",
-      "/static/games/tacta.js?v=app_v8"
+      "/static/games/tacta.js?v=app_v10"
     ],
     "styles": [],
     "panel": "tactaPanel",
+    "panelTitle": "TACTA · 塔克塔",
     "header": "showTactaHeaderActions",
-    "markup": "/static/games/tacta.html?v=1",
-    "styleFragments": "/static/games/tacta.css?v=1"
+    "markup": "/static/games/tacta.html?v=2",
+    "styleFragments": "/static/games/tacta.css?v=4"
   },
   "subtext": {
     "panelTitle": "Subtext",
@@ -1849,9 +1857,9 @@ const GAME_ASSETS = {
     "header": "showSkyscraperHeaderActions"
   },
   "kariba": {
-    "scripts": ["/static/games/kariba_hints.js?v=1", "/static/games/kariba.js?v=1"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/kariba.css?v=1"],
-    "markup": "/static/games/kariba.html?v=1",
+    "scripts": ["/static/games/kariba_hints.js?v=1", "/static/games/kariba.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/kariba.css?v=3"],
+    "markup": "/static/games/kariba.html?v=2",
     "panel": "karibaPanel",
     "panelTitle": "🦒 卡里巴湖 · Kariba",
     "header": "showKaribaHeaderActions"

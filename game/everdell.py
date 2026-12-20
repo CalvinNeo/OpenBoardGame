@@ -1815,16 +1815,20 @@ def _do_place_worker(state: Dict, pid: str, action: Dict) -> Optional[str]:
     error = _place_on_target(state, pid, target, ignore_workers=False)
     if error:
         return error
-    label = target["id"]
+    zh_name = en_name = target["id"]
     if target["kind"] == "destination":
         owner = target.get("owner") or pid
         slot = _slot_by_uid(state["players"][owner], int(target["id"]))
-        label = slot["cards"][0] if slot else label
+        if slot:
+            zh_name = CARDS[slot["cards"][0]]["name"]["zh"]
+            en_name = CARDS[slot["cards"][0]]["name"]["en"]
     elif target["kind"] == "location":
-        label = LOCATIONS[label]["name"]["en"]
+        zh_name = LOCATIONS[zh_name]["name"]["zh"]
+        en_name = LOCATIONS[en_name]["name"]["en"]
     elif target["kind"] == "event":
-        label = EVENTS[label]["name"]["en"]
-    _log(state, pid, f"派工人前往 {label}", f"placed a worker on {label}")
+        zh_name = EVENTS[zh_name]["name"]["zh"]
+        en_name = EVENTS[en_name]["name"]["en"]
+    _log(state, pid, f"派工人前往 {zh_name}", f"placed a worker on {en_name}")
     return None
 
 
@@ -2213,6 +2217,13 @@ class EverdellGame:
                     if payment is not None:
                         options.append({"discount": discount, "payment": payment})
                 item["options"] = options
+        if not view["for_you"]:
+            # Others may see that a choice is pending, never the cards it
+            # involves (hand cards, revealed cards, payment details).
+            if isinstance(view.get("items"), list) and view["items"]:
+                view["items_hidden"] = len(view["items"])
+            view.pop("items", None)
+            view.pop("revealed", None)
         return view
 
     @staticmethod

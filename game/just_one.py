@@ -1,6 +1,6 @@
 """Just One (独家暗语): a cooperative word game for 3-7 players.
 
-Rules implemented (see designs/task251.md):
+Rules implemented (see designs/task31.md):
 - 13 word cards are used per game (7 in a short game); each card lists 5 words.
 - One guesser per round picks a number 1-5 without seeing the card. Every other
   player writes one clue (two clues each with 3-4 players).
@@ -329,16 +329,18 @@ def _bot_cancels(state: Dict, bot_id: str) -> List[int]:
 def _bot_guess(state: Dict, rng: random.Random) -> Optional[str]:
     """Infer the target from the surviving clues, or pass with no evidence."""
     surviving = [clue for clue in state["clues"] if not clue["cancelled"]]
-    if not surviving:
+    if len(surviving) < 2:
+        # One clue alone is not enough to risk burning an extra card.
         return None
     used = {entry["target"] for entry in state["history"]}
     scores: Counter = Counter()
+    support: Counter = Counter()
     for clue in surviving:
         norm = clue["norm"]
-        for target, score, rank in REVERSE_ASSOCIATIONS.get(norm, ()):
-            if target in used:
-                continue
+        hits = [(target, score, rank) for target, score, rank in REVERSE_ASSOCIATIONS.get(norm, ()) if target not in used]
+        for target, score, rank in hits:
             scores[target] += score * (1.0 - rank / 40.0)
+            support[target] += 1
         for word in ALL_WORDS:
             if word in used:
                 continue
@@ -347,19 +349,24 @@ def _bot_guess(state: Dict, rng: random.Random) -> Optional[str]:
                 scores[word] += 0.12 * shared
     if not scores:
         return None
-    best_score = max(scores.values())
-    if best_score < 0.2:
+    ranked = sorted(scores.items(), key=lambda item: (-item[1], item[0]))
+    best, best_score = ranked[0]
+    if best_score < 0.2 or support[best] < 2:
         return None
-    shortlist = sorted(word for word, score in scores.items() if score >= best_score - 0.02)
-    return shortlist[rng.randrange(len(shortlist))]
+    if len(ranked) > 1 and ranked[1][1] >= best_score * 0.75 and rng.random() < 0.3:
+        # A close second idea sometimes wins the bot over, like a human second-guessing.
+        return ranked[1][0]
+    return best
 
 
 def _bot_accepts(state: Dict) -> bool:
-    guess = state.get("guess")
-    target = _target_word(state)
-    if not guess or not target:
+    """Only the secret word or a homophone counts, and the game already accepts those."""
+    guess = state.get("guess") or {}
+    target = normalize_word(_target_word(state))
+    text = normalize_word(guess.get("text"))
+    if not text or not target:
         return False
-    return clue_rule_problem(guess["text"], target) is None
+    return text == target or pinyin_key(text) == pinyin_key(target)
 
 
 def _easel_views(state: Dict, viewer_id: str) -> List[Dict]:

@@ -71,6 +71,7 @@ ACTION_TYPES = (
     "use_shiv",
     "use_potion",
     "end_turn",
+    "ack_round",
     "claim_reward",
     "skip_reward",
     "buy_item",
@@ -138,7 +139,13 @@ VIEW_CATALOG = {
             "icon": data.get("icon", ""),
             "blurb": data.get("blurb"),
             "max_hp": data["max_hp"],
-            "relic": data["relic"],
+            "relic": {
+                "id": data["relic"],
+                "name": RELICS[data["relic"]]["name"],
+                "text": RELICS[data["relic"]].get("text"),
+                "icon": RELICS[data["relic"]].get("icon", "🔮"),
+                "tier": RELICS[data["relic"]]["tier"],
+            },
         }
         for key, data in CHARACTERS.items()
     },
@@ -211,7 +218,17 @@ def _card_def(card: Dict[str, Any]) -> Dict[str, Any]:
 
 def _public_card(card: Dict[str, Any]) -> Dict[str, Any]:
     defn = _card_def(card)
-    return {"uid": card["uid"], "id": card["id"], "upgraded": bool(card.get("upgraded")), **defn}
+    base = CARDS[card["id"]]
+    upgradable = bool(base.get("plus")) and base["type"] not in ("curse", "status") and not card.get("upgraded")
+    return {
+        "uid": card["uid"],
+        "id": card["id"],
+        "upgraded": bool(card.get("upgraded")),
+        "can_upgrade": upgradable,
+        "upgrade_text": base.get("text_plus") if upgradable else None,
+        "upgrade_cost": (base.get("plus") or {}).get("cost", base["cost"]) if upgradable else None,
+        **defn,
+    }
 
 
 def _row_of(state: Dict[str, Any], player_id: str) -> int:
@@ -703,8 +720,14 @@ def _start_combat(state: Dict[str, Any], kind: str, node: Dict[str, Any]) -> Non
         "die": 1,
         "attacks_played": 0,
         "enemies": enemies,
+        "round_plays": {},
+        "round_enemy_actions": [],
+        "hp_start": {},
+        "damage_start": {},
     }
     state["room"] = None
+    state["round_summary"] = None
+    state["round_ack"] = {}
     state["phase"] = "combat"
     _log(state, f"第 {state['act']} 幕：{name['zh']}开始。", f"Act {state['act']}: {name['en']} begins.")
     _start_round(state)
@@ -779,6 +802,10 @@ def _start_round(state: Dict[str, Any]) -> None:
     combat["attacks_played"] = 0
     combat["die"] = _randint(state, 1, 6)
     round_no = combat["round"]
+    combat["round_plays"] = {pid: [] for pid in state["turn_order"]}
+    combat["round_enemy_actions"] = []
+    combat["hp_start"] = {pid: state["players"][pid]["hp"] for pid in state["turn_order"]}
+    combat["damage_start"] = {pid: int(state["stats"]["damage"].get(pid, 0)) for pid in state["turn_order"]}
     for player_id in state["turn_order"]:
         player = state["players"][player_id]
         if not _has_power(player, "barricade"):
@@ -983,6 +1010,8 @@ def _play_card(state: Dict[str, Any], player_id: str, action: Dict[str, Any]) ->
                 continue
             enemy["strength"] = min(STRENGTH_MAX, enemy["strength"] + 1)
     _log(state, f"{player['name']} 打出「{defn['name']['zh']}」。", f"{player['name']} plays {defn['name']['en']}.")
+    combat["round_plays"].setdefault(player_id, []).append(
+        {"zh": defn["name"]["zh"], "en": defn["name"]["en"], "upgraded": bool(card.get("upgraded"))})
     _check_combat_end(state)
     return None
 
@@ -1000,6 +1029,7 @@ def _use_shiv(state: Dict[str, Any], player_id: str, action: Dict[str, Any]) -> 
     _damage_enemy(state, enemy, _hit_damage(player, enemy, 1, 1, bonus), by=player_id)
     _finish_attack(player, [enemy])
     _log(state, f"{player['name']} 投出一把小刀。", f"{player['name']} throws a Shiv.")
+    state["combat"]["round_plays"].setdefault(player_id, []).append({"zh": "小刀", "en": "Shiv", "upgraded": False})
     _check_combat_end(state)
     return None
 
@@ -1029,6 +1059,9 @@ def _use_potion(state: Dict[str, Any], player_id: str, action: Dict[str, Any]) -
             _apply_meta_effect(state, player, effect)
     _log(state, f"{player['name']} 使用了「{data['name']['zh']}」。",
          f"{player['name']} uses {data['name']['en']}.")
+    if in_combat:
+        state["combat"]["round_plays"].setdefault(player_id, []).append(
+            {"zh": data["name"]["zh"], "en": data["name"]["en"], "upgraded": False, "potion": True})
     if in_combat:
         _check_combat_end(state)
     return None
@@ -1063,6 +1096,12 @@ def _perform_enemy_action(state: Dict[str, Any], enemy: Dict[str, Any], action: 
     if not action:
         return
     targets = _enemy_targets(state, enemy, action)
+    state["combat"]["round_enemy_actions"].append({
+        "uid": enemy["uid"],
+        "name": ENEMIES[enemy["id"]]["name"],
+        "text": {"zh": _intent_text(action, "zh"), "en": _intent_text(action, "en")},
+        "targets": [player["player_id"] for player in targets],
+    })
     base = int(action.get("damage", 0))
     hits = int(action.get("hits", 1))
     if base > 0:
@@ -1147,13 +1186,45 @@ def _resolve_round_end(state: Dict[str, Any]) -> None:
     for enemy in combat["enemies"]:
         if not enemy["dead"]:
             enemy["cube"] += 1
-    _start_round(state)
+    # Pause after every round so the table can read what happened. The next
+    # round starts only once every player has acknowledged the recap.
+    state["round_summary"] = {
+        "round": combat["round"],
+        "die": combat["die"],
+        "players": [
+            {
+                "player_id": pid,
+                "name": state["players"][pid]["name"],
+                "plays": copy.deepcopy(combat["round_plays"].get(pid, [])),
+                "hp_before": combat["hp_start"].get(pid, state["players"][pid]["hp"]),
+                "hp_after": state["players"][pid]["hp"],
+                "damage": int(state["stats"]["damage"].get(pid, 0)) - combat["damage_start"].get(pid, 0),
+            }
+            for pid in state["turn_order"]
+        ],
+        "enemies": copy.deepcopy(combat["round_enemy_actions"]),
+    }
+    state["round_ack"] = {}
+    state["phase"] = "round_end"
 
 
 def _end_turn(state: Dict[str, Any], player_id: str) -> None:
     state["players"][player_id]["ended"] = True
     if all(state["players"][pid]["ended"] for pid in state["turn_order"]):
         _resolve_round_end(state)
+
+
+def _ack_round(state: Dict[str, Any], player_id: str) -> Optional[str]:
+    if state["phase"] != "round_end":
+        return "There is no round recap to confirm."
+    ack = state.setdefault("round_ack", {})
+    ack[player_id] = True
+    if all(ack.get(pid) for pid in state["turn_order"]):
+        state["phase"] = "combat"
+        state["round_summary"] = None
+        state["round_ack"] = {}
+        _start_round(state)
+    return None
 
 
 def _check_combat_end(state: Dict[str, Any]) -> bool:
@@ -1575,6 +1646,8 @@ def _finish_run(state: Dict[str, Any], won: bool, reason: str = "") -> None:
     state["room"] = None
     state["transition_votes"] = {}
     state["ready"] = {pid: False for pid in state["turn_order"]}
+    state["round_summary"] = None
+    state["round_ack"] = {}
     _log(state, "队伍胜利！" if won else "队伍失败。", "The party wins!" if won else "The party is defeated.")
 
 
@@ -1643,6 +1716,8 @@ def get_legal_actions(state: Dict[str, Any], player_id: Optional[str]) -> List[s
         if _usable_potion(state, player):
             actions.append("use_potion")
         return actions
+    if phase == "round_end":
+        return [] if state.get("round_ack", {}).get(player_id) else ["ack_round"]
     if phase == "reward":
         if state["room"]["done"].get(player_id):
             return []
@@ -1846,6 +1921,8 @@ def _dispatch(state: Dict[str, Any], player_id: str, action: Dict[str, Any]) -> 
     if kind == "end_turn":
         _end_turn(state, player_id)
         return None
+    if kind == "ack_round":
+        return _ack_round(state, player_id)
     if kind == "claim_reward":
         return _claim_reward(state, player_id, action)
     if kind == "skip_reward":
@@ -2147,6 +2224,8 @@ def _bot_action(state: Dict[str, Any], bot_id: str) -> Optional[Dict[str, Any]]:
         return {"type": "choose_blessing", "index": best}
     if phase == "combat":
         return _bot_combat(state, player)
+    if phase == "round_end":
+        return {"type": "ack_round"}
     if phase == "reward":
         return _bot_reward(state, player)
     if phase == "map":
@@ -2247,6 +2326,8 @@ class SpireGame:
             "version": 0,
             "ready": {},
             "transition_votes": {},
+            "round_summary": None,
+            "round_ack": {},
             "won": False,
             "game_over": False,
             "winner": [],
@@ -2341,6 +2422,8 @@ class SpireGame:
             "room": _public_room(state),
             "ready": dict(state.get("ready", {})),
             "transition_votes": dict(state.get("transition_votes", {})),
+            "round_summary": copy.deepcopy(state.get("round_summary")),
+            "round_ack": dict(state.get("round_ack", {})),
             "legal_actions": get_legal_actions(state, viewer_id),
             "potion_limit": _potion_limit(state),
             "game_over": state["game_over"],

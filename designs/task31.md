@@ -1,200 +1,130 @@
-# 《秒懂心领神会》(Just One) 游戏规则与电子化实现设计文档
+# Just One（独家暗语）规则与实现设计
 
-## 1. 游戏概述 (Overview)
-《秒懂心领神会》是一款**多人合作**的派对猜词游戏。所有玩家作为一个团队，目标是尽可能获得高分。
-* **玩家人数**：3 - 7人
-* **游戏目标**：在一局游戏中（通常为13张牌），尽可能多地猜对单词。
-* **核心机制**：一名玩家猜词，其他玩家每人提供一个线索词。**核心规则是：如果有两个或以上的玩家提供了相同的线索，这些线索会被互相“抵消”（抹去），猜词者将无法看到这些线索。**
+> 本文件原为《秒懂心领神会》(Just One) 的实现计划，现按仓库中的实际实现重写。
+> 游戏 id：`just_one`。实现入口：`game/just_one.py`、`static/games/just_one.{html,css,js}`。
 
----
+## 1. 游戏身份
 
-## 2. 核心数据结构 (Data Structures)
+- 实体桌游：**Just One**（2018，设计师 Ludovic Roudy / Bruno Sautter），3–7 人合作猜词。
+- 中文正式译名：《独家暗语》（旧文档里的「秒懂心领神会」不是官方译名）。
+- BGG：https://boardgamegeek.com/boardgame/254640/just-one ，重度 1.03（写入 `static/room.js` 的 `GAME_WEIGHT`）。
+- 规则参考：https://186996.com/Rule/JustOne.html 。
+- 人数 3–7 人，全员一队。一局 13 张词卡（短局 7 张），每张卡 5 个词。
 
-为了实现电子版，需要定义以下核心对象：
+## 2. 规则摘要
 
-### 2.1 词库 (Card Database)
-每一张卡牌包含5个备选词（通常对应数字1-5）。
-```json
-{
-  "card_id": 1001,
-  "words": {
-    "1": "巧克力",
-    "2": "金字塔",
-    "3": "蝙蝠侠",
-    "4": "过山车",
-    "5": "企鹅"
-  }
-}
-```
+### 回合流程
 
-### 2.2 游戏状态 (Game State)
-```typescript
-enum GamePhase {
-  SETUP,           // 设置阶段
-  PICK_WORD,       // 猜词者选号阶段
-  GIVE_CLUES,      // 线索提供阶段
-  FILTER_CLUES,    // 系统/玩家查重阶段 (核心逻辑)
-  GUESS_WORD,      // 猜词阶段
-  RESULT,          // 单轮结算
-  GAME_OVER        // 终局结算
-}
+1. 猜词者抽牌（自己看不到卡面），报一个 1–5 的数字。只要还没有人写下线索，猜词者可以改数字。
+2. 其他玩家各写一个词。3–4 人时每人写两个不同的词，5–7 人时每人写一个。
+3. 线索同时亮给写线索的人看。完全相同的词、违规线索自动作废；其余由写线索的人投票，严格过半数同意才作废。
+4. 留下的线索给猜词者看。猜词者猜一次，或放弃。
+5. 全员确认结果后进入下一回合，猜词者按座位轮换。
 
-interface GameRoom {
-  deck: Card[];          // 剩余牌库 (通常13张)
-  score: number;         // 当前得分
-  current_round: number;
-  players: Player[];
-  active_player_index: number; // 当前猜词者
-  target_word: string;   // 本轮目标词
-  clues: Map<PlayerId, string>; // 玩家提交的线索
-  valid_clues: string[]; // 经过筛选后展示给猜词者的线索
-}
-```
+### 线索规则
 
----
+- 一条线索只能是一个词：不允许空格，最长 12 个字符，必须含汉字、字母或数字。
+- 不能写目标词本身、目标词的同音词，也不能写包含目标词或被目标词包含的词。
+- 系统自动作废标准化后完全相同的线索。其余情况（同词族、单复数、明显错拼、翻译、自造词）由写线索的人判断并投票。
+- 猜词者在比较线索时看不到任何线索内容，也看不到被作废线索的文字。
 
-## 3. 详细游戏流程与逻辑 (Game Loop & Logic)
+### 计分
 
-### 阶段一：回合开始 (Round Start)
-1.  从牌库中抽取一张卡牌。
-2.  指定一名玩家为**“猜词者” (Guesser)**。
-3.  其他玩家为**“线索者” (Clue Givers)**。
-4.  **UI逻辑**：
-    * 猜词者屏幕：显示“等待选择数字1-5”或随机盲选。不可见卡牌内容。
-    * 线索者屏幕：显示卡牌正面（但不知道具体是哪个词，直到猜词者选择）。
+| 结果 | 卡牌变化 |
+| --- | --- |
+| 猜对 | 保留当前卡，得 1 分 |
+| 猜错 | 作废当前卡，并再作废牌堆顶一张；牌堆为空时退回一张已得卡 |
+| 放弃 | 只作废当前卡 |
+| 线索全部作废 | 只作废当前卡，不猜词 |
 
-### 阶段二：选择目标词 (Target Selection)
-1.  猜词者从 1-5 中选择一个数字。
-2.  系统锁定该卡牌对应数字的单词为 `target_word`。
-3.  **UI逻辑**：
-    * 猜词者屏幕：显示“你选择了数字X，请等待队友提供线索”。
-    * 线索者屏幕：显示目标单词（例如：“巧克力”）。
+等级（13 张卡）：13 满分、11–12 优秀、9–10 良好、7–8 平均、4–6 有进步、0–3 再挑战一次。短局按同一比例换算，阈值写在 `game/just_one.py` 的 `_RATING_LEVELS`。
 
-### 阶段三：提供线索 (Submission)
-1.  所有线索者必须输入**一个**线索词。
-2.  **线索限制规则**（需在前端提示或后端校验）：
-    * 只能写一个词（不能是句子）。
-    * 不能包含目标词本身或其变体（如：目标“王子”，不能提示“王”）。
-    * 不能是目标词的翻译。
-    * 不能是方言或同音异义词的直接发音提示。
-3.  **系统逻辑**：等待所有线索者提交完毕 `InputState` 变为 `Done`。
+### 答案判定
 
-### 阶段四：线索查重与抵消 (Clue Comparison & Cancellation) —— **核心开发难点**
-这是游戏最关键的步骤。电子版可以自动处理，也可以增加人工仲裁环节。
+与目标词完全相同，或无声调拼音一致（`pypinyin`），直接判对。其余答案进入写线索者投票，严格过半数同意才算对。
 
-**算法逻辑**：
-1.  收集所有提交的线索 `raw_clues`。
-2.  **标准化处理 (Normalization)**：
-    * 去除首尾空格。
-    * 统一大小写（英文环境）。
-    * （可选）中文简繁转换统一。
-3.  **查重比较 (Duplicate Detection)**：
-    * 遍历所有线索。
-    * 如果有 >= 2 个线索在标准化后相同，标记为 `INVALID`。
-    * **模糊匹配规则（进阶实现）**：
-        * 同词根判定：例如 "Prince" 和 "Princess" 在严格规则下算重复。
-        * 包含关系：例如 "苹果" 和 "红苹果" 在严格规则下通常算重复。
-    * *电子版建议实现方式*：自动检测完全相同的词。对于“相似但不完全相同”的词，展示给线索者确认是否算作重复（投票机制）。
-4.  **生成有效线索列表**：
-    * `valid_clues = all_clues - duplicate_clues - illegal_clues`
-5.  **特殊情况**：如果所有线索都被抵消，`valid_clues` 为空。
+## 3. 后端设计（`game/just_one.py`）
 
-### 阶段五：猜词 (Guessing)
-1.  **UI逻辑**：
-    * 线索者屏幕：显示哪些线索被保留了，哪些被抵消了（显示被划掉的效果）。
-    * 猜词者屏幕：**只显示** `valid_clues`。如果为空，提示“所有线索都重复了，你只能盲猜”。
-2.  猜词者有一次输入机会。
-3.  **操作选项**：
-    * **回答**：输入猜测的词。
-    * **跳过 (Pass)**：不确定答案，选择放弃。
+状态是纯嵌套 dict，`serialize` / `deserialize` 为深拷贝。
 
-### 阶段六：结算 (Resolution)
-系统将玩家输入与 `target_word` 进行比对（支持一定的容错，如错别字或同义词库）。
+- 阶段：`pick → clues → compare → guess → judge → round_end → final_review → game_over`
+- 动作（`ACTION_SCHEMA`）：`pick(number)`、`clue(clue)`、`vote(cancels)`、`guess(text)`、`pass`、`judge(accept)`、`next_round`、`confirm_end`。每个动作带 `step`，与服务端不一致时拒绝。
+- 配置（`CONFIG_SCHEMA`）：`seed`（整数，隐藏）、`short_game`（布尔，7 张卡）。
 
-* **情况 A：猜对 (Correct)**
-    * 结果：成功。
-    * 计分：`Score += 1`。
-    * 卡牌处理：该卡牌移入“成功堆”。
+### 隐藏信息
 
-* **情况 B：猜错 (Wrong)**
-    * 结果：失败。
-    * 计分：不加分。
-    * **惩罚机制**：该卡牌移入“弃牌堆”，**并且**还需要从牌库中额外移除一张牌（或从成功堆扣除一张，取决于具体变体规则，标准规则是牌库移除）。即猜错一次实际上损失了2张牌的机会。
+全部在 `get_public_view` 强制执行，并有单元测试覆盖：
 
-* **情况 C：跳过 (Pass)**
-    * 结果：跳过。
-    * 计分：不加分。
-    * 卡牌处理：仅将当前卡牌移入“弃牌堆”，**不**额外扣除卡牌。
+- 猜词者在回合结束前拿不到词卡和线索；
+- 写线索的人在亮牌前互相看不到线索内容；
+- 猜词者看不到作废线索的文字，只能看到该线索架被作废；
+- 观战者看不到任何隐藏信息；
+- 线索架视图带 `cancelled` 布尔值，前端据此禁止对已自动作废的线索再投票。
 
-### 阶段七：终局 (Game Over)
-当牌库耗尽（通常13轮）后，显示总得分。
-* **评分标准**：
-    * 13分：神级默契！
-    * 11-12分：非常优秀。
-    * 7-10分：一般水平。
-    * 0-6分：如果在古代，你们可能已经被狮子吃了。
+### 服务端钩子
 
----
+`SERVER_HOOKS = GameServerHooks(hide_config_seed=True, bot_action_visibility="type", requires_confirmed_end_to_reopen=True, notify_confirmed_end=True)`
 
-## 4. 电子版特色功能建议 (Digital Features)
+终局需要全员 `confirm_end` 后才进入 `game_over`。`app.py` 没有按游戏 id 分支的改动。
 
-为了优化电子版体验，建议增加以下模块：
+## 4. 机器人策略
 
-1.  **自动/手动仲裁模式切换**：
-    * *自动*：仅系统判断完全一致的字符串为重复。
-    * *手动*：在线索提交后，展示给所有“线索者”（不给猜词者看）。线索者可以点击标记哪两个词意思太近算重复，或者哪个词违规了（如包含目标字）。
+机器人只读公开线索和历史记录，不使用任何隐藏信息。
 
-2.  **词库编辑器**：
-    * 允许玩家导入自定义词库（JSON/CSV格式）。
+- **写线索**：从目标词的关联表取词，按写线索者的座位错开取词位置以减少撞车，优先使用人工核对过的常用线索词。
+- **投票作废**：标记与目标词违规的线索，以及与其他线索同词族的线索。
+- **猜词**：用反向关联索引（线索词 → 候选目标词）累加得分，并给与线索共享汉字的候选加分。要求至少 2 条存活线索、且最佳候选被至少 2 条线索支持，否则放弃。最佳与次佳接近时，有小概率改猜次佳。
+- **判定**：只接受目标词本身或同音词。这类答案已被系统自动判对，所以进入投票阶段的答案机器人一律判错。
+- 机器人在 `clues` 阶段不会改选数字，改选只留给真人。
 
-3.  **防作弊机制**：
-    * 当非猜词者输入线索时，系统实时检测是否包含了目标词，如果包含直接前端拦截报警。
+## 5. 数据与生成脚本
 
-4.  **计时器 (Timer)**：
-    * 为写线索和猜词设置倒计时，增加紧张感。
+- `game/assets/just_one/cards.json`：110 张卡 × 5 个词 = 550 个不重复词。词来自仓库自有词包 `game/assets/ext2words.json`，并补了 55 个从 `basicwords.json` / `ext1words.json` 手工核对的词。不是实体版词卡的原文，也没有占位词。
+- `game/assets/just_one/associations.json`：每个目标词 20 条关联词（约 211 KB），由本地词向量离线计算，运行时不依赖词向量文件。过滤条件：仅简体、不与目标词共享汉字、非目标词同音、相似度 ≥ 0.30。另附 1096 个已核对的常用线索词。
+- 重新生成：`python3 scripts/gen_just_one_assets.py`（需要 `.decrypto/decrypto_vectors.vec`、numpy、opencc、pypinyin）。只改词卡可加 `--cards-only`。
 
----
+## 6. 前端（`static/games/just_one.*`）
 
-## 5. 伪代码示例 (Pseudocode)
+- 面板结构：状态栏、卡牌进度条、词卡区、线索架、操作区、结算或终局面板、回合记录。视口 ≥ 860px 时词卡与线索架并排，手机端纵向堆叠。
+- 开局配置只出现在 Room Control 的配置卡（`justOneConfigBox`），开局后隐藏。
+- **Explain**：属性 `data-jo-explain`，键为 `hint / status / track / card / pick / easels / easel / action / result / final`，文案随阶段和身份动态更新。
+- **Hint**：使用共享 `obgCreateHint`，按当前阶段、身份和局势给出「现在能做什么 / 当前局势 / 优先级和理由」。
+- **Help**：双语，含带编号的桌面端与手机端界面图（`static/assets/just_one/help_desktop.png`、`help_mobile.png`），图上编号与图例一一对应。界面图由真实页面截图后标注生成，布局改动后需要重新生成。
+- 轮到我方行动时，收起态 Room Control 显示红框提醒（`body.just-one-needs-action`）。
+- 进度条与结算面板的提示气泡 3 秒后自动消失。拖动或滚动不会误触按钮。
 
-```python
-def process_round(target_word, clues_dict):
-    """
-    处理线索并返回给猜词者可见的列表
-    clues_dict: {player_id: clue_string}
-    """
-    # 1. 预处理
-    normalized_clues = {}
-    for pid, clue in clues_dict.items():
-        normalized_clues[pid] = clue.strip().lower()
+## 7. 接线清单
 
-    # 2. 统计频率
-    clue_counts = Counter(normalized_clues.values())
-    
-    # 3. 过滤重复和违规
-    visible_clues = []
-    eliminated_info = [] # 用于赛后复盘展示
+| 位置 | 改动 |
+| --- | --- |
+| `game/definitions.py` | 注册 `GameDefinition(game_id="just_one", name="Just One", name_zh="独家暗语", min_players=3, max_players=7, turn_mode="simultaneous")` |
+| `game/__init__.py` | 导出 `JustOneGame` |
+| `game/tags.py` | `just_one` 标签：filler / cooperative / creative / language |
+| `game/ai_metadata.py` | `STRATEGIC_AI_GAME_IDS` 加入 `just_one` |
+| `game/dev_order.json` | 运行 `python3 scripts/gen_dev_order.py` 重新生成 |
+| `scripts/bgg_weight_scrape.py`、`static/room.js` | BGG 链接与重度 1.03 |
+| `static/game_assets.js` | 注册 scripts / styles / markup / panel / panelTitle / header |
+| `static/index.html` | `justOneConfigBox`、`justOneHeaderActions`、`justOnePanel` 三处挂载点 |
+| `static/app.js` | `renderGameState` 分发到 `renderJustOneGameState` |
+| `static/games/shared.js` | `emitRoomStart` 读取 `getJustOneConfig()`；`renderRoomState` 调用 `updateJustOneConfigUI()` |
 
-    for pid, original_clue in clues_dict.items():
-        norm_clue = normalized_clues[pid]
-        
-        # 规则：重复即消除
-        if clue_counts[norm_clue] > 1:
-            eliminated_info.append({
-                "clue": original_clue, 
-                "reason": "Duplicate"
-            })
-            continue
-            
-        # 规则：不能包含目标词 (简单的子串检查)
-        if target_word in norm_clue:
-             eliminated_info.append({
-                "clue": original_clue, 
-                "reason": "Contains Target"
-            })
-             continue
-             
-        visible_clues.append(original_clue)
-        
-    return visible_clues, eliminated_info
-```
+## 8. 测试与验收
+
+- `tests/test_just_one.py`：32 个单元测试，覆盖规则、计分、投票、隐藏信息、机器人、数据完整性和整局模拟。
+- 前端契约：`tests.test_frontend_style_assets`、`tests.test_help_contract`、`tests.test_hint_contract`。
+- 注册相关：`tests.test_ai_metadata`、`tests.test_game_dev_order`、`tests.test_game_updated_at`、`tests.test_server_hooks`、`tests.test_game_catalog`。
+- 浏览器验收：用无头 Chrome + CDP 跑真实流程（建房、加机器人、开局、写线索、比较、猜词、判定、确认下一回合），并在 320 / 390 / 1024 / 1440 四个宽度下对每个阶段截图检查。结果：无横向滚动、无元素越出面板、无重叠，控制台无报错。
+
+### 验收中发现并修复的问题
+
+1. 线索架视图缺少 `cancelled` 字段，比较阶段里自动作废的重复线索仍可被点击投票。
+2. 机器人判定方向写反，会把任意错误答案判成对，猜错不扣卡。
+3. 猜词者看到作废线索架时，「✕ Cancelled」重复显示，占位文字还被划掉。
+4. 终局阶段仍显示上一回合的词卡和线索架，现改为只显示终局面板。
+
+## 9. 未做与已知限制
+
+- 词卡不是实体版词卡原文，使用仓库自有词包。
+- 没有写线索和猜词的倒计时。
+- 没有自定义存读档逻辑，沿用默认深拷贝。
+- 本机没有 Playwright，浏览器验收用 CDP 脚本完成。脚本放在 `tmp/`（已被 git 忽略），不在交付内。

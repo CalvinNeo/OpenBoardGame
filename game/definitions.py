@@ -7368,3 +7368,16 @@ register_game(GameDefinition(
     action_schema=KARIBA_ACTION_SCHEMA, config_schema=KARIBA_CONFIG_SCHEMA,
     module=KaribaGame, serialize=KaribaGame.serialize, deserialize=KaribaGame.deserialize,
 ))
+
+from game.stardew_valley import (
+    StardewValleyGame,
+    ACTION_SCHEMA as STARDEW_VALLEY_ACTION_SCHEMA,
+    CONFIG_SCHEMA as STARDEW_VALLEY_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=StardewValleyGame.game_id, name="Stardew Valley: The Board Game", name_zh="星露谷物语",
+    min_players=StardewValleyGame.min_players, max_players=StardewValleyGame.max_players, turn_mode="turn",
+    action_schema=STARDEW_VALLEY_ACTION_SCHEMA, config_schema=STARDEW_VALLEY_CONFIG_SCHEMA,
+    module=StardewValleyGame, serialize=StardewValleyGame.serialize, deserialize=StardewValleyGame.deserialize,
+))

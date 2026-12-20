@@ -57,16 +57,16 @@
       en: "Round: which round you are in. With three rounds, every round's score adds to the total."
     },
     deck: {
-      zh: "Deck(🂠) · 牌堆：还能抽的牌数。牌堆摸空后不再补牌，谁先打空手牌并结束回合，这一局就结束。",
-      en: "Deck (🂠): cards left to draw. Once it is empty nobody draws, and the round ends when a player plays their last card and finishes the turn."
+      zh: "Deck(🎴) · 牌堆：还能抽的牌数。牌堆摸空后不再补牌，谁先打空手牌并结束回合，这一局就结束。",
+      en: "Deck (🎴): cards left to draw. Once it is empty nobody draws, and the round ends when a player plays their last card and finishes the turn."
     },
     announce: {
       zh: "Announcement · 最新行动：上一位玩家做了什么。和你有关的条目会高亮。",
       en: "Announcement: what the last player did. Entries that involve you are highlighted."
     },
     lake: {
-      zh: "Watering hole · 水潭：8 个编号位置围成一圈，编号越大越强。每种动物只待在自己编号的位置。中间显示牌堆(🂠)剩余张数。",
-      en: "Watering hole: eight numbered spots in a ring, where a higher number is stronger. Each animal stays on its own number. The centre shows the deck (🂠)."
+      zh: "Watering hole · 水潭：8 个编号位置围成一圈，编号越大越强。每种动物只待在自己编号的位置。中间显示牌堆(🎴)剩余张数。",
+      en: "Watering hole: eight numbered spots in a ring, where a higher number is stronger. Each animal stays on its own number. The centre shows the deck (🎴)."
     },
     open_cards: {
       zh: "Open cards · 明牌：进阶模式下牌堆旁有 3 张明牌。补牌时可以拿明牌，也可以抽牌堆。",
@@ -97,8 +97,8 @@
       en: "Hand group: tap to choose this animal, then pick how many to play. Playing several at once makes three cards easier to reach but spends more of your hand."
     },
     draw_deck: {
-      zh: "Deck(🂠) · 从牌堆补牌：点一下把还缺的牌一次补满。",
-      en: "Deck (🂠): tap to fill the rest of your hand from the deck."
+      zh: "Deck(🎴) · 从牌堆补牌：点一下把还缺的牌一次补满。",
+      en: "Deck (🎴): tap to fill the rest of your hand from the deck."
     },
     draw_open: {
       zh: "Open card · 明牌：补牌阶段可以拿走任意一张明牌。回合结束时这个位置会补上新牌。",
@@ -179,7 +179,7 @@
             + "<tr><td>7</td><td>犀牛(🦏)</td><td>编号更小的动物</td></tr>"
             + "<tr><td>8</td><td>大象(🐘)</td><td>编号更小的动物</td></tr></tbody></table>"
             + "<p>狐獴和鸵鸟没有通用的表情符号，游戏里用自绘的小图标表示。</p>"
-            + "<p>开局每人 5 张手牌，其余组成牌堆(🂠)放在水潭中央。按座位顺序轮流行动。</p>",
+            + "<p>开局每人 5 张手牌，其余组成牌堆(🎴)放在水潭中央。按座位顺序轮流行动。</p>",
           en: "<p>For 2 to 4 players. The deck has 64 cards: eight each of eight animals, numbered 1 to 8, where a higher number is stronger.</p>"
             + "<table class='kariba-help-table'><thead><tr><th>No.</th><th>Animal</th><th>Chases</th></tr></thead><tbody>"
             + "<tr><td>1</td><td>Mouse(🐭)</td><td>Only the elephant(🐘)</td></tr>"
@@ -191,7 +191,7 @@
             + "<tr><td>7</td><td>Rhino(🦏)</td><td>Any lower number</td></tr>"
             + "<tr><td>8</td><td>Elephant(🐘)</td><td>Any lower number</td></tr></tbody></table>"
             + "<p>The meerkat and the ostrich have no cross-platform emoji, so the game draws its own small icons for them.</p>"
-            + "<p>Everyone starts with 5 cards and the rest forms the deck(🂠) in the middle of the lake. Turns follow seat order.</p>"
+            + "<p>Everyone starts with 5 cards and the rest forms the deck(🎴) in the middle of the lake. Turns follow seat order.</p>"
         }
       },
       {
@@ -200,11 +200,11 @@
         html: {
           zh: "<p>1. 从手里打出 1 张或多张同种动物牌，放到对应编号的位置。</p>"
             + "<p>2. 如果这个位置现在有 3 张或更多，这种动物会赶走最近的更弱动物，你把那一堆牌全部收进计分堆(🏆)。</p>"
-            + "<p>3. 从牌堆(🂠)补牌到手牌回到 5 张，然后轮到下一位。</p>"
+            + "<p>3. 从牌堆(🎴)补牌到手牌回到 5 张，然后轮到下一位。</p>"
             + "<p>一个回合只打一种动物，可以一次打多张。一次打多张能稳稳凑到 3 张，分开打则可能被对手抢先触发。</p>",
           en: "<p>1. Play 1 or more cards of one animal from your hand onto its numbered spot.</p>"
             + "<p>2. If that spot now holds 3 or more cards, the herd chases the nearest weaker animal and you take all of those cards into your pile(🏆).</p>"
-            + "<p>3. Draw from the deck(🂠) until your hand is back to 5 cards, then play passes on.</p>"
+            + "<p>3. Draw from the deck(🎴) until your hand is back to 5 cards, then play passes on.</p>"
             + "<p>You play only one animal per turn, but you may play several of it. Several at once reach three safely, while splitting them lets a rival trigger first.</p>"
         }
       },
@@ -228,10 +228,10 @@
         id: "ending",
         label: { zh: "结束与计分", en: "End and scoring" },
         html: {
-          zh: "<p>牌堆(🂠)摸空后照常出牌，只是不再补牌。当有玩家打出最后一张手牌并结束回合时，这一局立刻结束。</p>"
+          zh: "<p>牌堆(🎴)摸空后照常出牌，只是不再补牌。当有玩家打出最后一张手牌并结束回合时，这一局立刻结束。</p>"
             + "<p>每人计分堆(🏆)里有几张牌就得几分，留在手里和水潭边的牌都不算。最多的人获胜，平手则并列获胜。</p>"
             + "<p>规则建议打 3 局并把每局得分相加。开局前可以在 Room Control 里把 Rounds 设为 3。</p>",
-          en: "<p>When the deck(🂠) is empty, play continues without drawing. The round ends the moment a player plays their last card and finishes their turn.</p>"
+          en: "<p>When the deck(🎴) is empty, play continues without drawing. The round ends the moment a player plays their last card and finishes their turn.</p>"
             + "<p>Each card in your pile(🏆) scores one point. Cards left in hands or at the lake score nothing. The most cards wins, and a tie is shared.</p>"
             + "<p>The rulebook suggests three rounds with the scores added up. Set Rounds to 3 in Room Control before starting.</p>"
         }
@@ -241,10 +241,10 @@
         label: { zh: "进阶变体", en: "Experienced mode" },
         html: {
           zh: "<p>在 Room Control 勾选 Experienced mode 后，牌堆旁会翻开 3 张明牌。</p>"
-            + "<p>出完牌进入补牌阶段时，你可以从牌堆(🂠)抽，也可以点明牌拿走。拿走的明牌会在回合结束时补上新牌。</p>"
+            + "<p>出完牌进入补牌阶段时，你可以从牌堆(🎴)抽，也可以点明牌拿走。拿走的明牌会在回合结束时补上新牌。</p>"
             + "<p>明牌让你更有把握凑齐想要的那一种动物，其余规则都不变。</p>",
           en: "<p>Tick Experienced mode in Room Control to reveal 3 open cards beside the deck.</p>"
-            + "<p>After you play, your draw step lets you take from the deck(🂠) or tap an open card. Any open card you take is replaced at the end of your turn.</p>"
+            + "<p>After you play, your draw step lets you take from the deck(🎴) or tap an open card. Any open card you take is replaced at the end of your turn.</p>"
             + "<p>Open cards make it easier to find the animal you need. Every other rule stays the same.</p>"
         }
       },
@@ -542,7 +542,7 @@
   }
   function renderLake() {
     const lake = element("div", "kariba-lake");
-    lake.append(element("span", "kariba-lake-deck", "🂠 " + view.deck_count));
+    lake.append(element("span", "kariba-lake-deck", "🎴 " + view.deck_count));
     lake.append(element("span", "", "deck"));
     lake.append(element("span", "kariba-lake-rule", "3+ chases the nearest lower"));
     return lake;
@@ -563,7 +563,7 @@
   }
   function renderDraw() {
     const section = byId("DrawSection");
-    const enabled = Boolean(view.config.open_draw);
+    const enabled = Boolean(view.config.open_draw) && view.phase === "playing";
     section.classList.toggle("hidden", !enabled);
     section.replaceChildren();
     if (!enabled) return;
@@ -598,11 +598,11 @@
     deck.dataset.karibaDeck = "1";
     deck.dataset.karibaExplain = "draw_deck";
     deck.dataset.karibaTip = say(
-      "牌堆(🂠)：还剩 " + view.deck_count + " 张。补牌阶段点它，把缺的牌一次补满。",
-      "Deck(🂠): " + view.deck_count + " left. Tap it during your draw step to fill the rest of your hand."
+      "牌堆(🎴)：还剩 " + view.deck_count + " 张。补牌阶段点它，把缺的牌一次补满。",
+      "Deck(🎴): " + view.deck_count + " left. Tap it during your draw step to fill the rest of your hand."
     );
     deck.setAttribute("aria-disabled", String(!can("draw_deck")));
-    deck.append(element("span", "kariba-draw-deck-label", "🂠"));
+    deck.append(element("span", "kariba-draw-deck-label", "🎴"));
     deck.append(element("span", "kariba-draw-name", "Deck " + view.deck_count));
     row.append(deck);
     section.append(row);
@@ -642,6 +642,7 @@
         stats.append(statChip("Σ", player.total_score, "Total across finished rounds."));
       }
       node.append(stats);
+      box.append(node);
     });
   }
   function renderHand() {
@@ -856,7 +857,7 @@
     roundNode.dataset.karibaTip = "Round " + view.round + " of " + view.config.rounds
       + (view.config.rounds > 1 ? ". Scores from every round add up." : ".");
     const deckNode = byId("Deck");
-    deckNode.textContent = "🂠 " + view.deck_count;
+    deckNode.textContent = "🎴 " + view.deck_count;
     deckNode.dataset.karibaTip = "Deck: " + view.deck_count + " cards left. Once it is empty nobody draws.";
     renderRing();
     renderDraw();
@@ -1007,7 +1008,7 @@
     text("Status", "Waiting to start");
     text("Prompt", "Waiting for the first deal.");
     text("Round", "Round —");
-    text("Deck", "🂠 —");
+    text("Deck", "🎴 —");
     text("LogCount", "");
     text("HandTitle", "Your hand");
     if (byId("LogDetails")) byId("LogDetails").open = false;

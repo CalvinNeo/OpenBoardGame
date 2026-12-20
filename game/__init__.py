@@ -179,6 +179,7 @@ from game.skyscraper import SkyscraperGame
 from game.spire import SpireGame
 from game.embalming_girl import EmbalmingGirlGame
 from game.kariba import KaribaGame
+from game.stardew_valley import StardewValleyGame
 from game import definitions as _definitions
 
 __all__ = [
@@ -362,6 +363,7 @@ __all__ = [
     "EmbalmingGirlGame",
     "JustOneGame",
     "KaribaGame",
+    "StardewValleyGame",
     "get_game",
     "list_games",
 ]

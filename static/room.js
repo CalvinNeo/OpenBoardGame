@@ -1844,6 +1844,8 @@ const GAME_WEIGHT = {
   war_chest: 2.32,
   // BGG boardgame/363307 (Evergreen, Hjalmar Hach / Horrible Guild 2022), averageweight 2.14（2026-12-16 经网页检索读取）。
   evergreen: 2.14,
+  // BGG boardgame/199792 (Everdell, James A. Wilson / Starling Games 2018), averageweight 2.8351（2026-12-20 经 scripts/bgg_weight_scrape.py 读取）。
+  everdell: 2.84,
   // 街机玩法，平台原创（designs/task195.md）；BGG 没有对应桌游条目。
   bubble_shooter: null,
   // BGG boardgame/300877 (New York Zoo, Uwe Rosenberg / Feuerland Spiele 2020), averageweight 1.96（2026-12-16 经网页检索读取；BGG 直连被 Cloudflare 拦截）。

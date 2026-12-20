@@ -6,7 +6,7 @@ locations, two actions per turn with one optional move (foraging along the
 path), crops, fishing, the mine, animals and buildings, villagers and hearts,
 the museum, Grandpa's Goals and the Community Center bundles.
 
-Deviations from the printed rules are documented in designs/task251.md:
+Deviations from the printed rules are documented in designs/task252.md:
 - the planning phase is merged into the turn (start anywhere, two actions, one
   optional move in between);
 - gold and hearts are shared, inventories are per player;
@@ -140,7 +140,7 @@ CONFIG_SCHEMA: Dict[str, Any] = {
     "type": "object",
     "properties": {
         "length": {"type": "string", "enum": list(LENGTHS), "default": "standard"},
-        "difficulty": {"type": "string", "enum": list(DIFFICULTIES), "default": "honest"},
+        "difficulty": {"type": "string", "enum": list(DIFFICULTIES), "default": "sprout"},
         "seed": {
             "oneOf": [
                 {"type": "integer"},
@@ -161,7 +161,7 @@ def _config(config: Optional[Dict]) -> Dict[str, Any]:
     if not isinstance(config, dict) or set(config) - {"length", "difficulty", "seed"}:
         raise ValueError("invalid Stardew Valley configuration")
     length = config.get("length", "standard")
-    difficulty = config.get("difficulty", "honest")
+    difficulty = config.get("difficulty", "sprout")
     if length not in LENGTHS or difficulty not in DIFFICULTIES:
         raise ValueError("invalid Stardew Valley configuration")
     result: Dict[str, Any] = {"length": length, "difficulty": difficulty}
@@ -1025,7 +1025,8 @@ def _legal_actions(state: Dict, pid: str) -> List[str]:
         return ["choose_role"]
     if state["current_turn"] != pid:
         return []
-    out = ["act", "end_turn"]
+    out = (["act", "end_turn"] if state["turn_stage"] == "act" and state["actions_left"] >= 1
+           else ["end_turn"])
     if _can_move(state, pid):
         out.append("move")
     if _can_ship(state, pid):
@@ -2320,16 +2321,16 @@ def _bot_score(state: Dict, pid: str, location: str, act: str) -> int:
             return 90 if _animal_need(state) > 0 else 40
         return 40
     if act == "mine":
-        score = 18
+        score = 16
         outputs = want("ore", "geode", "bug", "mineral", "artifact")
         if outputs > 0:
-            score += 30 + min(12, 4 * outputs)
+            score += 24 + min(9, 3 * outputs)
         if "mine" in goals_open:
             score += 36
         if "museum" in goals_open:
-            score += 14
+            score += 12
         if "tools" in goals_open:
-            score += 14
+            score += 12
         if "buildings" in goals_open:
             score += 6
         if _wants_descent(state, pid) and _count_res(state, pid, "stone") >= count:
@@ -2391,6 +2392,23 @@ def _bot_action_for(state: Dict, pid: str, location: str, act: str) -> Dict[str,
                     break
                 ops.append({"op": "reveal", "room": room})
                 hearts -= count
+            if not _unrevealed_rooms(state) or hearts >= 2 * count:
+                built = set(state["buildings"]["built"])
+                bug_ready = any(_count_res(state, pid, "bug_meat") > 0 for pid in state["turn_order"])
+                for room, bundle in state["bundles"].items():
+                    if hearts < count:
+                        break
+                    if bundle["done"] or not bundle["revealed"] or bundle["donated"]:
+                        continue
+                    if not state["bundle_pool"].get(room):
+                        continue
+                    remaining = _bundle_remaining(state, room)
+                    hard = ("animal" in remaining and not ({"coop", "barn"} & built)) \
+                        or ("crab" in remaining and not bug_ready)
+                    if hard:
+                        ops.append({"op": "replace", "room": room})
+                        hearts -= count
+                        break
         available = list(inventory)
         for room, bundle in state["bundles"].items():
             if bundle["done"] or not bundle["revealed"]:
@@ -2462,6 +2480,20 @@ def _best_mine_option(state: Dict, pid: str, options: List[Dict[str, Any]]) -> i
     return max(range(len(options)), key=lambda index: score(options[index]))
 
 
+_UPGRADE_PRIORITY = (
+    "tracker", "angler", "rancher", "prospector", "lumberjack", "green_thumb",
+    "spelunker", "bait_master", "botanist", "fish_monger", "geologist", "harvest_moon",
+)
+
+
+def _bot_upgrade(state: Dict, pid: str, cards: List[str]) -> str:
+    owned = set(state["players"][pid]["upgrades"])
+    for key in _UPGRADE_PRIORITY:
+        if key in cards and key not in owned:
+            return key
+    return cards[0]
+
+
 def _bot_resolve(state: Dict, pid: str, pending: Dict[str, Any]) -> Dict[str, Any]:
     kind = pending["kind"]
     if kind == "quality":
@@ -2473,7 +2505,8 @@ def _bot_resolve(state: Dict, pid: str, pending: Dict[str, Any]) -> Dict[str, An
         worst = min(slots, key=lambda slot: int(_meta(state["field"][slot]["res"])["value"]))
         return {"type": "resolve", "kind": "crow", "slot": worst}
     if kind == "upgrade":
-        return {"type": "resolve", "kind": "upgrade", "card": pending["cards"][0]}
+        return {"type": "resolve", "kind": "upgrade",
+                "card": _bot_upgrade(state, pid, pending["cards"])}
     if kind == "mine":
         return {"type": "resolve", "kind": "mine",
                 "option": _best_mine_option(state, pid, pending["options"])}

@@ -1,0 +1,56 @@
+<template data-game-target="everdellHeaderActions" data-game-mode="contents">
+  <button id="everdellHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false">💡 Hint</button>
+  <button id="everdellHelpBtn" type="button">Help</button>
+  <button id="everdellExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="everdellPanel" data-game-mode="contents">
+  <div id="everdellLobby" class="edl-lobby">
+    <div class="edl-lobby-art" aria-hidden="true">🌲 🐿️ 🏡 🍂</div>
+    <h3>仙境幽谷 · Everdell</h3>
+    <p>Build a woodland city across four seasons: place workers on valley locations, play critters and constructions, and score the most points by autumn's end.</p>
+    <p class="edl-muted">1–4 players · Four seasons · Ready up, then press Start in Room Control.</p>
+  </div>
+  <div id="everdellTable" class="edl-table hidden">
+    <div class="edl-status" data-edl-explain="status">
+      <span id="everdellStatus" role="status" aria-live="polite"></span>
+      <span class="edl-status-actions">
+        <button id="everdellPrepareBtn" type="button" class="edl-btn hidden" data-edl-act="prepare" data-edl-explain="prepare_btn">Prepare</button>
+        <button id="everdellFinishBtn" type="button" class="edl-btn hidden" data-edl-act="finish" data-edl-explain="finish_btn">Finish</button>
+        <button id="everdellResultsBtn" type="button" class="edl-btn hidden" data-edl-act="results" data-edl-explain="results_btn">Scores</button>
+      </span>
+    </div>
+    <div id="everdellPlayers" class="edl-players" data-edl-explain="players"></div>
+    <div id="everdellTabs" class="edl-tabs" role="tablist" data-edl-explain="tabs"></div>
+    <div id="everdellMain" class="edl-main">
+      <div class="edl-col">
+        <section class="edl-section" data-edl-tab="valley" aria-label="Valley">
+          <div class="edl-caption"><span class="edl-cap-title" data-edl-i18n="valley">河谷</span><span id="everdellValleyMeta" class="edl-cap-meta"></span></div>
+          <div id="everdellValley" data-edl-explain="valley"></div>
+        </section>
+        <section class="edl-section" data-edl-tab="cards" aria-label="Meadow and hand">
+          <div class="edl-caption"><span class="edl-cap-title" data-edl-i18n="meadow">草地</span><span id="everdellMeadowMeta" class="edl-cap-meta"></span></div>
+          <div id="everdellMeadow" class="edl-cards" data-edl-explain="meadow"></div>
+          <div class="edl-caption edl-cap-gap"><span class="edl-cap-title" data-edl-i18n="hand">手牌</span><span id="everdellHandMeta" class="edl-cap-meta"></span></div>
+          <div id="everdellHand" class="edl-cards" data-edl-explain="hand"></div>
+        </section>
+      </div>
+      <div class="edl-col">
+        <section class="edl-section" data-edl-tab="city" aria-label="Your city">
+          <div class="edl-caption"><span class="edl-cap-title" data-edl-i18n="city">我的城市</span><span id="everdellCityMeta" class="edl-cap-meta"></span></div>
+          <div id="everdellCity" class="edl-cards" data-edl-explain="city"></div>
+        </section>
+        <section class="edl-section" data-edl-tab="city" aria-label="Open destinations">
+          <div class="edl-caption edl-cap-gap"><span class="edl-cap-title" data-edl-i18n="others">对手的开放目的地</span></div>
+          <div id="everdellOthers" class="edl-cards" data-edl-explain="others"></div>
+        </section>
+        <details id="everdellLogDetails" class="edl-section edl-log" data-edl-tab="city" data-edl-explain="log">
+          <summary data-edl-i18n="log">日志</summary>
+          <ol id="everdellLog"></ol>
+        </details>
+      </div>
+    </div>
+  </div>
+  <div id="everdellChoice" class="edl-choice hidden" role="dialog" aria-label="Choice" data-edl-explain="choice"></div>
+  <dialog id="everdellFinal" class="edl-final" aria-label="Final scores" data-edl-explain="final"></dialog>
+  <div id="everdellTip" class="edl-tip hidden" role="tooltip"></div>
+</template>

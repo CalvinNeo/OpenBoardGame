@@ -1,0 +1,1142 @@
+/* Slay the Spire: The Board Game (尖塔奇兵) — board styles.
+   Mobile first. Every container uses min-width: 0 so nothing can push the page wider
+   than the viewport, and text wraps instead of overflowing. */
+
+.spire-root {
+  --sp-bg: #12151d;
+  --sp-surface: #1a1f2e;
+  --sp-surface-2: #232a3d;
+  --sp-line: #303a55;
+  --sp-text: #e9edf7;
+  --sp-muted: #9aa6c2;
+  --sp-gold: #f0c05a;
+  --sp-hp: #e2574c;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  background: var(--sp-bg);
+  color: var(--sp-text);
+}
+
+.spire-root *,
+.spire-root *::before,
+.spire-root *::after {
+  box-sizing: border-box;
+}
+
+.spire-root [hidden] {
+  display: none !important;
+}
+
+/* ---- lobby ---- */
+.spire-lobby {
+  display: grid;
+  gap: 8px;
+  padding: 18px 12px;
+  text-align: center;
+}
+
+.spire-lobby h3 {
+  margin: 0;
+  font-size: clamp(18px, 3vw, 24px);
+}
+
+.spire-lobby p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.spire-lobby-art {
+  font-size: 28px;
+  letter-spacing: 6px;
+}
+
+/* ---- status bar ---- */
+.spire-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--sp-surface);
+  font-size: 13px;
+}
+
+.spire-status-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.spire-status-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.spire-tool-btn {
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid var(--sp-line);
+  border-radius: 6px;
+  background: var(--sp-surface-2);
+  color: var(--sp-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.spire-tool-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.spire-recent {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 2px;
+  font-size: 12px;
+  color: var(--sp-muted);
+}
+
+.spire-recent-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spire-main {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* ---- shared blocks ---- */
+.spire-section {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.spire-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--sp-muted);
+}
+
+.spire-subcaption {
+  margin: 0;
+  font-size: 12px;
+  color: var(--sp-muted);
+}
+
+.spire-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sp-muted);
+  overflow-wrap: anywhere;
+}
+
+.spire-event-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.spire-muted {
+  font-size: 12px;
+  color: var(--sp-muted);
+}
+
+.spire-empty {
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+  color: var(--sp-muted);
+}
+
+.spire-stack {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.spire-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.spire-reward-group {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.spire-pick {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.spire-pick > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.spire-pick-inline {
+  flex: 0 1 auto;
+}
+
+/* ---- players and markers ---- */
+.spire-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.spire-marker {
+  flex: 0 0 auto;
+  color: var(--sp-marker, #4fa3ff);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.spire-pname {
+  overflow-wrap: anywhere;
+}
+
+.spire-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--sp-surface-2);
+  font-size: 11px;
+}
+
+.spire-tag-boss {
+  color: var(--sp-gold);
+}
+
+/* ---- bars and chips ---- */
+.spire-hpbar {
+  position: relative;
+  display: block;
+  height: 16px;
+  overflow: hidden;
+  border: 1px solid var(--sp-line);
+  border-radius: 8px;
+  background: #2a2230;
+}
+
+.spire-hpbar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--sp-hp);
+}
+
+.spire-hpbar-text {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 11px;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+.spire-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.spire-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  border: 1px solid var(--sp-line);
+  border-radius: 999px;
+  background: var(--sp-surface-2);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.spire-chip-block {
+  border-color: #5bb0f0;
+}
+
+.spire-chip-poison {
+  border-color: #6cc070;
+}
+
+.spire-chip-incoming {
+  border-color: #ffb347;
+  color: #ffd9a0;
+}
+
+/* ---- enemies ---- */
+.spire-enemies {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.spire-enemy {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--sp-line);
+  border-radius: 10px;
+  background: var(--sp-surface);
+  color: var(--sp-text);
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.spire-enemy.is-boss {
+  grid-column: 1 / -1;
+  border-color: var(--sp-gold);
+}
+
+.spire-enemy.is-targetable {
+  border-color: var(--sp-gold);
+  box-shadow: 0 0 0 2px rgba(240, 192, 90, 0.35);
+  cursor: pointer;
+}
+
+.spire-enemy.is-targetable:hover,
+.spire-enemy.is-targetable:focus-visible {
+  background: var(--sp-surface-2);
+}
+
+.spire-enemy-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.spire-enemy-head strong {
+  overflow-wrap: anywhere;
+}
+
+.spire-intent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  font-size: 12px;
+  color: #ffd9a0;
+}
+
+.spire-intent-targets {
+  color: var(--sp-text);
+}
+
+/* ---- party ---- */
+.spire-party {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+
+.spire-player {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--sp-line);
+  border-radius: 10px;
+  background: var(--sp-surface);
+}
+
+.spire-player.is-me {
+  border-color: var(--sp-gold);
+}
+
+.spire-player-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.spire-char {
+  font-size: 12px;
+  color: var(--sp-muted);
+}
+
+.spire-ended {
+  font-size: 11px;
+  color: #8ee0a1;
+}
+
+.spire-relics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.spire-relic {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--sp-surface-2);
+  font-size: 11px;
+}
+
+.spire-relic-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- combat layout ---- */
+.spire-combat {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .spire-combat {
+    grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .spire-combat > .spire-party-wrap {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .spire-combat > .spire-enemies-wrap {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .spire-combat > .spire-recap,
+  .spire-combat > .spire-hand-wrap {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- hand ---- */
+.spire-hand-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.spire-hand {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+
+@media (min-width: 720px) {
+  .spire-hand {
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  }
+
+  .spire-choices {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
+}
+
+.spire-targetbar,
+.spire-xpick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--sp-gold);
+  border-radius: 8px;
+  background: rgba(240, 192, 90, 0.14);
+  font-size: 13px;
+}
+
+.spire-targetbar {
+  justify-content: space-between;
+}
+
+.spire-xbtn {
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid var(--sp-line);
+  border-radius: 8px;
+  background: var(--sp-surface-2);
+  color: var(--sp-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ---- cards ---- */
+.spire-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  align-content: start;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  min-height: 118px;
+  padding: 6px;
+  border: 2px solid var(--sp-line);
+  border-radius: 10px;
+  background: var(--sp-surface);
+  color: var(--sp-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.spire-card-attack {
+  border-color: #a8484a;
+}
+
+.spire-card-skill {
+  border-color: #3f6fa3;
+}
+
+.spire-card-power {
+  border-color: #7d58b3;
+}
+
+.spire-card-status,
+.spire-card-curse {
+  border-style: dashed;
+}
+
+.spire-card:disabled,
+.spire-card.is-disabled,
+.spire-item:disabled,
+.spire-potion:disabled,
+.spire-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.spire-card.is-selected {
+  border-color: var(--sp-gold);
+  box-shadow: 0 0 0 2px rgba(240, 192, 90, 0.4);
+}
+
+.spire-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.spire-card-cost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #f5d547;
+  color: #1b1b1b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.spire-card-type {
+  font-size: 10px;
+  color: var(--sp-muted);
+  white-space: nowrap;
+}
+
+.spire-rarity-uncommon .spire-card-type {
+  color: #8fc2ff;
+}
+
+.spire-rarity-rare .spire-card-type {
+  color: var(--sp-gold);
+}
+
+.spire-card-name {
+  font-size: 13px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.spire-card.is-upgraded .spire-card-name {
+  color: #8ee0a1;
+}
+
+.spire-card-text {
+  font-size: 11px;
+  line-height: 1.35;
+  color: #cdd5e8;
+  overflow-wrap: anywhere;
+}
+
+.spire-card-foot {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sp-gold);
+  overflow-wrap: anywhere;
+}
+
+/* ---- items (relics, potions, choices) ---- */
+.spire-item {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  align-content: start;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  min-height: 104px;
+  padding: 8px;
+  border: 1px solid var(--sp-line);
+  border-radius: 10px;
+  background: var(--sp-surface);
+  color: var(--sp-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.spire-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.spire-item-icon {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.spire-item-price {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sp-gold);
+}
+
+.spire-item-name {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.spire-item-text {
+  font-size: 11px;
+  line-height: 1.35;
+  color: #cdd5e8;
+  overflow-wrap: anywhere;
+}
+
+/* ---- in-place confirm ---- */
+.spire-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(10, 14, 22, 0.88);
+  text-align: center;
+}
+
+.spire-mask-ok,
+.spire-mask-cancel {
+  max-width: 100%;
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid var(--sp-line);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.spire-mask-ok {
+  border-color: var(--sp-gold);
+  background: var(--sp-gold);
+  color: #1b1b1b;
+  font-weight: 700;
+}
+
+.spire-mask-cancel {
+  background: transparent;
+  color: var(--sp-text);
+}
+
+.spire-mask-note {
+  font-size: 11px;
+  color: var(--sp-muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---- actions ---- */
+.spire-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+.spire-potion {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 6px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid var(--sp-line);
+  border-radius: 8px;
+  background: var(--sp-surface-2);
+  color: var(--sp-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.spire-potion-icon {
+  grid-row: 1 / span 2;
+  font-size: 18px;
+}
+
+.spire-potion-name {
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.spire-potion-text {
+  grid-column: 2;
+  font-size: 10px;
+  color: var(--sp-muted);
+  overflow-wrap: anywhere;
+}
+
+.spire-btn {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--sp-line);
+  border-radius: 8px;
+  background: var(--sp-surface-2);
+  color: var(--sp-text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.spire-btn-primary {
+  border-color: var(--sp-gold);
+  background: var(--sp-gold);
+  color: #1b1b1b;
+  font-weight: 700;
+}
+
+.spire-endturn {
+  margin-left: auto;
+}
+
+.spire-link {
+  padding: 4px 2px;
+  border: none;
+  background: none;
+  color: #8fb6ef;
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---- map ---- */
+.spire-map {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 8px 4px;
+}
+
+.spire-map-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.spire-map-lines line {
+  stroke: var(--sp-line);
+  stroke-width: 2;
+}
+
+.spire-map-lines line.is-active {
+  stroke: var(--sp-gold);
+  stroke-width: 3;
+}
+
+.spire-map-floor {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
+  gap: 6px;
+}
+
+.spire-node-wrap {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  max-width: 132px;
+  min-width: 0;
+}
+
+.spire-node-wrap.spire-node-solo {
+  grid-column: 1 / -1;
+}
+
+.spire-node {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 4px;
+  border: 1px solid var(--sp-line);
+  border-radius: 10px;
+  background: var(--sp-surface);
+  color: var(--sp-muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: default;
+}
+
+.spire-node:disabled {
+  opacity: 0.55;
+}
+
+.spire-node-icon {
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.spire-node-label {
+  overflow-wrap: anywhere;
+}
+
+.spire-node.is-current {
+  border-color: #8fb6ef;
+  color: var(--sp-text);
+  box-shadow: 0 0 0 2px rgba(143, 182, 239, 0.35);
+}
+
+.spire-node.is-visited {
+  opacity: 0.45;
+}
+
+.spire-node.is-reachable,
+.spire-node.is-reachable:disabled {
+  border-color: var(--sp-gold);
+  color: var(--sp-text);
+  opacity: 1;
+  box-shadow: 0 0 0 2px rgba(240, 192, 90, 0.3);
+}
+
+.spire-node.is-reachable:not(:disabled) {
+  cursor: pointer;
+}
+
+.spire-node.is-voted {
+  border-color: #8ee0a1;
+}
+
+.spire-node-voters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 11px;
+}
+
+/* ---- round recap ---- */
+.spire-recap {
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--sp-gold);
+  border-radius: 10px;
+  background: var(--sp-surface);
+}
+
+.spire-recap-players {
+  display: grid;
+  gap: 6px;
+}
+
+.spire-recap-player {
+  display: grid;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--sp-surface-2);
+}
+
+.spire-recap-player.is-me {
+  outline: 1px solid var(--sp-gold);
+}
+
+.spire-recap-plays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.spire-play-chip {
+  padding: 1px 6px;
+  border: 1px solid var(--sp-line);
+  border-radius: 999px;
+  background: var(--sp-bg);
+  font-size: 11px;
+}
+
+.spire-recap-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+
+.spire-recap-nums .is-hurt {
+  color: #ff9c94;
+}
+
+.spire-recap-nums .is-heal {
+  color: #8ee0a1;
+}
+
+.spire-recap-enemies {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+}
+
+.spire-recap-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+/* ---- results ---- */
+.spire-banner {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--sp-line);
+  border-radius: 10px;
+  background: var(--sp-surface);
+  text-align: center;
+}
+
+.spire-banner h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.spire-banner p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sp-muted);
+}
+
+.spire-banner.is-win {
+  border-color: #8ee0a1;
+}
+
+.spire-banner.is-loss {
+  border-color: #ff9c94;
+}
+
+.spire-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ---- modal ---- */
+.spire-modal {
+  width: min(860px, 96vw);
+  max-height: 90dvh;
+  padding: 0;
+  border: 1px solid #303a55;
+  border-radius: 12px;
+  background: #12151d;
+  color: #e9edf7;
+}
+
+.spire-modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.spire-modal::backdrop {
+  background: rgba(6, 10, 16, 0.7);
+}
+
+.spire-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #303a55;
+}
+
+.spire-modal-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.spire-modal-close {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid #303a55;
+  border-radius: 6px;
+  background: #232a3d;
+  color: #e9edf7;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.spire-modal-body {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.spire-deck-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+
+.spire-log-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+}
+
+/* ---- toast and tooltip ---- */
+.spire-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 60;
+  max-width: min(92vw, 420px);
+  padding: 8px 12px;
+  border: 1px solid #ff9c94;
+  border-radius: 8px;
+  background: #3a1f26;
+  color: #ffe1de;
+  font-size: 13px;
+  transform: translateX(-50%);
+}
+
+.spire-tip {
+  position: absolute;
+  z-index: 70;
+  max-width: min(280px, 88vw);
+  padding: 6px 8px;
+  border: 1px solid #303a55;
+  border-radius: 6px;
+  background: #0b0e15;
+  color: #e9edf7;
+  font-size: 12px;
+  line-height: 1.35;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+/* ---- hint dialog ---- */
+.spire-hint-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spire-hint-list li {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.spire-hint-list strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.spire-hint-list p {
+  margin: 0;
+}

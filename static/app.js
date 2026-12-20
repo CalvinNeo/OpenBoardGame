@@ -365,6 +365,10 @@ function renderGameState(data) {
     if (typeof window.renderEvergreenGameState === "function") window.renderEvergreenGameState(data);
     return;
   }
+  if (gameType === "everdell") {
+    if (typeof window.renderEverdellGameState === "function") window.renderEverdellGameState(data);
+    return;
+  }
   if (gameType === "pack_stack") {
     if (typeof window.renderPackStackGameState === "function") window.renderPackStackGameState(data);
     return;

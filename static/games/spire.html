@@ -1,0 +1,53 @@
+<template data-game-target="spireConfigBox" data-game-mode="contents">
+  <div class="game-config-title">🗼 Slay the Spire: The Board Game</div>
+  <div class="row compact-row">
+    <label for="spireAscensionSelect">Ascension</label>
+    <select id="spireAscensionSelect">
+      <option value="0" selected>0 · Standard</option>
+      <option value="1">1 · Tougher Elites</option>
+      <option value="2">2 · Harsh</option>
+    </select>
+  </div>
+  <div class="row compact-row">
+    <label for="spireActsSelect">Length</label>
+    <select id="spireActsSelect">
+      <option value="3" selected>3 Acts · Full climb</option>
+      <option value="1">1 Act · Quick game</option>
+    </select>
+  </div>
+  <p class="hint">1–4 players co-op. Everyone climbs together and one defeat ends the run.</p>
+</template>
+<template data-game-target="spireHeaderActions" data-game-mode="contents">
+  <button id="spireHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false">💡 Hint</button>
+  <button id="spireHelpBtn" type="button">Help</button>
+  <button id="spireExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="spirePanel" data-game-mode="contents">
+  <div id="spireRoot" class="spire-root">
+    <div id="spireLobby" class="spire-lobby">
+      <div class="spire-lobby-art" aria-hidden="true">🗼 ⚔️ 🛡️ 🔮 🧪</div>
+      <h3>Slay the Spire: The Board Game · 尖塔奇兵</h3>
+      <p>Climb the Spire together: build your deck, collect relics and beat the Boss of each Act.</p>
+      <p class="spire-muted">1–4 players · Ready up, then press Start in Room Control.</p>
+    </div>
+    <div id="spireStatus" class="spire-status" data-spire-explain="status">
+      <span id="spireStatusText" class="spire-status-text" role="status" aria-live="polite">Waiting to start</span>
+      <div class="spire-status-tools">
+        <button id="spireMapBtn" type="button" class="spire-tool-btn" data-spire-explain="map_btn" disabled>🗺️ Map</button>
+        <button id="spireDeckBtn" type="button" class="spire-tool-btn" data-spire-explain="deck_btn" disabled>🃏 Deck</button>
+        <button id="spireLogBtn" type="button" class="spire-tool-btn" data-spire-explain="log_btn" disabled>📜 Log</button>
+      </div>
+    </div>
+    <div id="spireRecent" class="spire-recent" data-spire-explain="recent"></div>
+    <div id="spireMain" class="spire-main"></div>
+    <div id="spireToast" class="spire-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+  <dialog id="spireModal" class="spire-modal" aria-labelledby="spireModalTitle">
+    <div class="spire-modal-head">
+      <h3 id="spireModalTitle"></h3>
+      <button id="spireModalClose" type="button" class="spire-modal-close">Close</button>
+    </div>
+    <div id="spireModalBody" class="spire-modal-body"></div>
+  </dialog>
+  <div id="spireTip" class="spire-tip" role="tooltip" hidden></div>
+</template>

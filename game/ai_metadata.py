@@ -159,4 +159,5 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "everdell",
     "spire",
     "kariba",
+    "stardew_valley",
 })

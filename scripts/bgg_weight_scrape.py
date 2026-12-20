@@ -26,6 +26,7 @@ GAME_URLS = {
     "spire": "https://boardgamegeek.com/boardgame/338960/slay-the-spire-the-board-game",
     "seti": "https://boardgamegeek.com/boardgame/418059/seti-search-for-extraterrestrial-intelligence",
     "evergreen": "https://boardgamegeek.com/boardgame/363307/evergreen",
+    "everdell": "https://boardgamegeek.com/boardgame/199792/everdell",
     "ctrl": "https://boardgamegeek.com/boardgame/304679/ctrl",
     "azul_sintra": "https://boardgamegeek.com/boardgame/256226/azul-stained-glass-of-sintra",
     "azul_summer_pavilion": "https://boardgamegeek.com/boardgame/287954/azul-summer-pavilion",
