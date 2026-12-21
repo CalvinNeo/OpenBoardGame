@@ -37,16 +37,16 @@
         id: "clues",
         label: { zh: "线索规则", en: "Clue rules" },
         html: {
-          zh: "<p>比较线索时，下面这些情况要把相关线索全部作废。</p><ul><li>完全相同的词。</li><li>同一词族的不同写法，例如「日本」和「日本人」。</li><li>单复数变化，或者明显是同一个词的错别字。</li><li>目标词的翻译、同音词、临时编造的词。</li><li>用几个词或一整句话来解释。</li><li>线索里直接包含目标词。</li></ul><p>人名、地名、品牌名、复合词、数字、拟声词、缩写和符号都可以单独作为线索。系统会自动作废完全相同的线索和明显违规的线索。剩下的线索由写线索的人判断，点一下线索架就能标记作废，超过一半的人同意就作废。</p><p>猜词者在比较线索时不能看。如果所有线索都被作废，这张卡直接移出游戏，不猜词。</p>",
-          en: "<p>When clues are compared, cancel every clue that falls into one of these cases.</p><ul><li>Exactly the same word.</li><li>Different forms of the same word family, such as Japan and Japanese.</li><li>A plural, or a misspelling that clearly means the same word.</li><li>A translation of the secret word, a homophone, or an invented word.</li><li>Several words or a whole sentence used as an explanation.</li><li>A clue that contains the secret word itself.</li></ul><p>A single name, place, brand, compound word, number, sound word, abbreviation or symbol is fine as a clue. The game cancels exact duplicates and clear rule breaks automatically. The writers judge the rest by tapping an easel to mark a clue for cancelling, and it is cancelled when more than half of the writers agree.</p><p>The guesser must not look while clues are compared. If every clue is cancelled, the card leaves the game with no guess.</p>",
+          zh: "<p>比较线索时，下面这些情况要把相关线索全部作废。</p><ul><li>完全相同的词。</li><li>同一词族的不同写法，例如「日本」和「日本人」。</li><li>单复数变化，或者明显是同一个词的错别字。</li><li>目标词的翻译、同音词、临时编造的词。</li><li>用几个词或一整句话来解释。</li><li>线索里直接包含目标词。</li></ul><p>人名、地名、品牌名、复合词、数字、拟声词、缩写和符号都可以单独作为线索。系统会自动作废完全相同的线索和明显违规的线索。剩下的线索由写线索的人判断，点一下线索架就能标记作废，超过一半的人同意就作废。房间设置里选了 Agent 判定时，这一步改由 Agent 判断，并给出一句理由。</p><p>猜词者在比较线索时不能看。如果所有线索都被作废，这张卡直接移出游戏，不猜词。</p>",
+          en: "<p>When clues are compared, cancel every clue that falls into one of these cases.</p><ul><li>Exactly the same word.</li><li>Different forms of the same word family, such as Japan and Japanese.</li><li>A plural, or a misspelling that clearly means the same word.</li><li>A translation of the secret word, a homophone, or an invented word.</li><li>Several words or a whole sentence used as an explanation.</li><li>A clue that contains the secret word itself.</li></ul><p>A single name, place, brand, compound word, number, sound word, abbreviation or symbol is fine as a clue. The game cancels exact duplicates and clear rule breaks automatically. The writers judge the rest by tapping an easel to mark a clue for cancelling, and it is cancelled when more than half of the writers agree. With Agent judging chosen in the room settings, the Agent makes this call instead and gives a one-line reason.</p><p>The guesser must not look while clues are compared. If every clue is cancelled, the card leaves the game with no guess.</p>",
         },
       },
       {
         id: "scoring",
         label: { zh: "猜词与计分", en: "Guessing and scoring" },
         html: {
-          zh: "<p>猜词者只有一次机会。答对得 1 张卡。答错除了丢掉当前卡，还要再丢掉牌堆顶的下一张卡。牌堆已经空了的话，就从已经得到的卡里退回一张。放弃只丢当前卡。</p><table class='jo-help-table'><thead><tr><th>结果</th><th>卡牌变化</th></tr></thead><tbody><tr><td>猜对</td><td>保留当前卡，得 1 分</td></tr><tr><td>猜错</td><td>作废当前卡，再作废牌堆顶一张，牌堆为空时退回一张已得卡</td></tr><tr><td>放弃</td><td>只作废当前卡</td></tr><tr><td>线索全部作废</td><td>只作废当前卡</td></tr></tbody></table><p>13 张卡全部处理完就结束。13 张是满分，11 到 12 张是优秀，9 到 10 张是良好，7 到 8 张是平均水平，4 到 6 张是有进步，0 到 3 张需要再挑战一次。房间选项里的短局用 7 张卡，等级按同样比例计算。</p><p>答案和目标词完全相同或同音时系统直接判对。其他情况由写线索的人投票，超过一半同意才算对。</p>",
-          en: "<p>The guesser has one try. A correct answer keeps the card for 1 point. A wrong answer discards the current card and also burns the next card on the deck. When the deck is empty, a card you already kept is lost instead. Passing only loses the current card.</p><table class='jo-help-table'><thead><tr><th>Result</th><th>Cards</th></tr></thead><tbody><tr><td>Correct</td><td>Keep the card for 1 point</td></tr><tr><td>Wrong</td><td>Lose the current card and the top card of the deck, or a kept card if the deck is empty</td></tr><tr><td>Pass</td><td>Lose only the current card</td></tr><tr><td>All clues cancelled</td><td>Lose only the current card</td></tr></tbody></table><p>The game ends when all 13 cards have been played. 13 is a perfect score, 11 to 12 is excellent, 9 to 10 is good, 7 to 8 is average, 4 to 6 is getting there and 0 to 3 means try again. The short game in the room options uses 7 cards and scales the grades by the same ratio.</p><p>An answer that matches the secret word exactly, or sounds the same, is accepted automatically. Any other answer goes to a vote of the clue writers and needs more than half of them to accept.</p>",
+          zh: "<p>猜词者只有一次机会。答对得 1 张卡。答错除了丢掉当前卡，还要再丢掉牌堆顶的下一张卡。牌堆已经空了的话，就从已经得到的卡里退回一张。放弃只丢当前卡。</p><table class='jo-help-table'><thead><tr><th>结果</th><th>卡牌变化</th></tr></thead><tbody><tr><td>猜对</td><td>保留当前卡，得 1 分</td></tr><tr><td>猜错</td><td>作废当前卡，再作废牌堆顶一张，牌堆为空时退回一张已得卡</td></tr><tr><td>放弃</td><td>只作废当前卡</td></tr><tr><td>线索全部作废</td><td>只作废当前卡</td></tr></tbody></table><p>13 张卡全部处理完就结束。13 张是满分，11 到 12 张是优秀，9 到 10 张是良好，7 到 8 张是平均水平，4 到 6 张是有进步，0 到 3 张需要再挑战一次。房间选项里的短局用 7 张卡，等级按同样比例计算。</p><p>答案和目标词完全相同或同音时系统直接判对。其他情况由写线索的人投票，超过一半同意才算对。房间设置里选了 Agent 判定时，答案也由 Agent 判定。</p>",
+          en: "<p>The guesser has one try. A correct answer keeps the card for 1 point. A wrong answer discards the current card and also burns the next card on the deck. When the deck is empty, a card you already kept is lost instead. Passing only loses the current card.</p><table class='jo-help-table'><thead><tr><th>Result</th><th>Cards</th></tr></thead><tbody><tr><td>Correct</td><td>Keep the card for 1 point</td></tr><tr><td>Wrong</td><td>Lose the current card and the top card of the deck, or a kept card if the deck is empty</td></tr><tr><td>Pass</td><td>Lose only the current card</td></tr><tr><td>All clues cancelled</td><td>Lose only the current card</td></tr></tbody></table><p>The game ends when all 13 cards have been played. 13 is a perfect score, 11 to 12 is excellent, 9 to 10 is good, 7 to 8 is average, 4 to 6 is getting there and 0 to 3 means try again. The short game in the room options uses 7 cards and scales the grades by the same ratio.</p><p>An answer that matches the secret word exactly, or sounds the same, is accepted automatically. Any other answer goes to a vote of the clue writers and needs more than half of them to accept. With Agent judging chosen in the room settings, the Agent decides instead.</p>",
         },
       },
       {
@@ -93,6 +93,10 @@
       zh: "操作区。",
       en: "The action area.",
     },
+    agent: {
+      zh: "Agent 判定。Agent 会说明哪些线索被作废、为什么，以及答案算不算对。",
+      en: "Agent judgement. The Agent explains which clues were cancelled and why, and whether the answer counts.",
+    },
     result: {
       zh: "回合结算。显示目标词、猜词者的答案和卡牌变化，所有人确认后才进入下一回合。",
       en: "Round result. Shows the secret word, the guess and how the cards changed. The next round starts only after every player confirms.",
@@ -113,6 +117,7 @@
     duplicate: "Same as another clue",
     vote: "Cancelled by vote",
     invalid: "Breaks a clue rule",
+    agent: "Cancelled by the Agent",
   };
   const RATINGS = {
     perfect: { zh: "满分", en: "Perfect score" },
@@ -121,6 +126,11 @@
     average: { zh: "平均水平", en: "Average" },
     progress: { zh: "有进步", en: "Getting there" },
     low: { zh: "再挑战一次", en: "Try again" },
+  };
+  const JUDGE_CHOICES = ["vote", "agent"];
+  const judgeModeValue = (config) => {
+    const value = String((config && config.judge_mode) ?? "");
+    return JUDGE_CHOICES.includes(value) ? value : "vote";
   };
 
   function init() {
@@ -143,6 +153,10 @@
     let pendingKey = null;
     const drafts = { clue: ["", ""], guess: "" };
     const pendingCancels = new Set();
+    let agentEnablePending = false;
+    let agentEnableError = "";
+    let judgeTouched = false;
+    let configRoom = null;
 
     const help = window.obgCreateHelp(HELP);
     const explain = window.obgCreateExplain({
@@ -167,6 +181,7 @@
     const can = (kind) => !busy && !!view && view.legal_actions.includes(kind);
     const clueGiverCount = () => (view ? view.players.filter((member) => !member.is_guesser).length : 0);
     const reasonLabel = (reason) => REASONS[reason] || "Cancelled";
+    const agentJudge = () => !!view && judgeModeValue(view) === "agent";
 
     function captureFocus() {
       const active = document.activeElement;
@@ -256,11 +271,13 @@
           if (guesser) return "Others are writing clues";
           return can("clue") ? "Write your clue" : "Waiting for clues";
         case "compare":
+          if (agentJudge()) return guesser ? "Eyes closed while the Agent compares clues" : "The Agent is comparing the clues";
           if (guesser) return "Eyes closed while clues are compared";
           return can("vote") ? "Compare the clues" : "Waiting for the comparison";
         case "guess":
           return guesser ? "Make your guess" : who + " is guessing";
         case "judge":
+          if (agentJudge()) return "The Agent is judging the answer";
           if (guesser) return "The others are judging your answer";
           return can("judge") ? "Judge the answer" : "Waiting for the vote";
         case "round_end":
@@ -338,7 +355,8 @@
 
     function easelFoot(easel, votable, marked) {
       const votes = easel.votes || 0;
-      const tally = '<span data-jo-tip="Votes to cancel this clue">' + votes + "/" + clueGiverCount() + "</span>";
+      const agent = agentJudge();
+      const tally = agent ? "" : '<span data-jo-tip="Votes to cancel this clue">' + votes + "/" + clueGiverCount() + "</span>";
       if (votable) {
         const label = marked ? "✕ Marked to cancel" : "Tap to mark for cancelling";
         return '<div class="jo-easel-foot"><span>' + label + "</span>" + tally + "</div>";
@@ -349,7 +367,8 @@
           + (view.stage === "compare" ? tally : "") + "</div>";
       }
       if (easel.state === "shown" && view.stage !== "clues") {
-        return '<div class="jo-easel-foot"><span>✓ Kept</span>'
+        const label = agent && view.stage === "compare" ? "Checking…" : "✓ Kept";
+        return '<div class="jo-easel-foot"><span>' + label + "</span>"
           + (view.stage === "compare" ? tally : "") + "</div>";
       }
       return '<div class="jo-easel-foot"></div>';
@@ -397,6 +416,13 @@
         rows.push('<p class="jo-note">' + (view.can_repick
           ? "Nobody has written a clue yet, so you can still change the number on the card."
           : "The others are writing their clues. Keep your eyes off their screens.") + "</p>");
+      } else if (stage === "compare" && agentJudge()) {
+        rows.push('<p class="jo-note jo-agent-note">🤖 ' + (guesser
+          ? "Keep your eyes closed while the Agent checks the clues."
+          : "The Agent is checking the clues for same-word duplicates and rule breaks.") + "</p>");
+      } else if (stage === "judge" && agentJudge()) {
+        rows.push('<p class="jo-note jo-agent-note">🤖 The Agent is judging the answer <strong>'
+          + escape((view.guess || {}).text || "") + "</strong>.</p>");
       } else if (stage === "compare" && can("vote")) {
         rows.push('<div class="jo-row"><p class="jo-note">Tap a clue to mark it for cancelling. Same words and rule-breaking clues must go.</p>'
           + '<button type="button" class="jo-btn" data-jo-confirm-votes="1">'
@@ -431,6 +457,17 @@
       return rows.join("");
     }
 
+    function agentNoteHtml(entry) {
+      const notes = [];
+      const compare = entry && entry.agent_compare;
+      const judge = entry && entry.agent_judge;
+      if (compare && compare.reason) notes.push("🤖 Clues: " + compare.reason);
+      if (judge && judge.reason) notes.push("🤖 Answer " + (judge.accept ? "accepted" : "rejected") + ": " + judge.reason);
+      if (!notes.length) return "";
+      return '<div class="jo-agent-notes" data-jo-explain="agent">'
+        + notes.map((note) => "<span>" + escape(note) + "</span>").join("") + "</div>";
+    }
+
     function roundItem(entry) {
       const outcome = OUTCOMES[entry.outcome] || { icon: "", text: entry.outcome, cls: "" };
       const chips = (entry.clues || []).map((clue) => {
@@ -445,7 +482,8 @@
       return '<div class="jo-round-item"><div class="jo-round-line"><span class="jo-round-num">#' + entry.round + "</span>"
         + "<span>" + escape(nameOf(entry.guesser)) + '</span><span>Word: <strong>' + escape(entry.target || "") + "</strong></span>"
         + "<span>" + guess + '</span><span class="jo-round-outcome">' + outcome.icon + " " + escape(outcome.text) + "</span>"
-        + "<span>Score " + entry.score + '</span></div><div class="jo-chips">' + chips + "</div></div>";
+        + "<span>Score " + entry.score + '</span></div><div class="jo-chips">' + chips + "</div>"
+        + agentNoteHtml(entry) + "</div>";
     }
 
     function resultEffect(entry) {
@@ -472,7 +510,8 @@
           + '<div class="jo-result-head"><span class="jo-result-title">' + outcome.icon + " " + escape(outcome.text) + "</span>"
           + '<span class="jo-note">Round ' + entry.round + " · Score " + entry.score + " / " + view.card_count + "</span></div>"
           + '<div class="jo-result-lines"><span>Secret word: <strong>' + escape(entry.target || "") + "</strong></span>"
-          + "<span>" + guessLine + "</span><span>" + escape(resultEffect(entry)) + "</span></div>"
+          + "<span>" + guessLine + "</span><span>" + escape(resultEffect(entry)) + "</span>"
+          + agentNoteHtml(entry) + "</div>"
           + '<div class="jo-result-foot"><span class="jo-note">Every clue is now visible on the easels.</span>' + ready + "</div></div>";
       }
       if (view.stage === "final_review" || view.stage === "game_over") {
@@ -516,8 +555,10 @@
         };
       }
       explanations.easel = {
-        zh: "一块线索架，对应一位玩家的一条线索。亮出的文字是线索内容，划掉的是作废的线索，Hidden 表示还没到亮给你看的时候，Empty 表示这位玩家还没写。比较线索时点它可以标记作废。",
-        en: "One clue easel holding a single clue from one player. A visible word is the clue, a struck word is a cancelled clue, Hidden means it is not revealed to you yet and Empty means that player has not written. During the comparison you can tap it to mark it for cancelling.",
+        zh: "一块线索架，对应一位玩家的一条线索。亮出的文字是线索内容，划掉的是作废的线索，Hidden 表示还没到亮给你看的时候，Empty 表示这位玩家还没写。"
+          + (agentJudge() ? "Agent 判定时不用点线索架，由 Agent 决定哪些作废。" : "比较线索时点它可以标记作废。"),
+        en: "One clue easel holding a single clue from one player. A visible word is the clue, a struck word is a cancelled clue, Hidden means it is not revealed to you yet and Empty means that player has not written. "
+          + (agentJudge() ? "With Agent judging you do not tap easels, because the Agent decides which clues are cancelled." : "During the comparison you can tap it to mark it for cancelling."),
       };
       const actionText = {
         pick: ["操作区。猜词者选号后，其他人在这里写线索。", "The action area. After the guesser picks a number, the other players write their clues here."],
@@ -529,7 +570,19 @@
         final_review: ["操作区。本局已经结束，请看下面的终局计分面板。", "The action area. The game is finished, see the final score panel below."],
         game_over: ["操作区。本局已经结束。", "The action area. The game is over."],
       }[stage] || ["操作区。", "The action area."];
-      explanations.action = { zh: actionText[0], en: actionText[1] };
+      if (agentJudge() && stage === "compare") {
+        explanations.action = {
+          zh: "操作区。Agent 正在检查线索里有没有意思相同的词，并决定哪些作废。",
+          en: "The action area. The Agent is checking the clues for same-word duplicates and deciding which ones are cancelled.",
+        };
+      } else if (agentJudge() && stage === "judge") {
+        explanations.action = {
+          zh: "操作区。Agent 正在判断猜词者的答案算不算对。",
+          en: "The action area. The Agent is deciding whether the guesser's answer counts.",
+        };
+      } else {
+        explanations.action = { zh: actionText[0], en: actionText[1] };
+      }
     }
 
     function hintSection(title, body) {
@@ -600,6 +653,11 @@
           priorities = [
             { title: t("等线索亮出来", "Wait for the reveal"), why: t("被作废的线索不会给你看。", "Cancelled clues are never shown to you.") },
           ];
+        } else if (agentJudge()) {
+          now = t("等 Agent 检查线索，不用点任何东西。", "Wait while the Agent checks the clues. There is nothing to tap.");
+          priorities = [
+            { title: t("准备下一回合", "Get ready for the next round"), why: t("Agent 判定后，留下的线索才会给猜词者看。", "Only the clues the Agent keeps are shown to the guesser.") },
+          ];
         } else if (view.legal_actions.includes("vote")) {
           now = t("逐条检查线索，点线索架标记作废，然后确认。", "Check each clue, tap an easel to mark it for cancelling, then confirm.");
           priorities = [
@@ -627,7 +685,9 @@
         }
       } else if (stage === "judge") {
         const answer = (view.guess || {}).text || "";
-        if (guesser) {
+        if (agentJudge()) {
+          now = t("等 Agent 判定答案「" + answer + "」算不算对。", "Wait while the Agent decides whether \"" + answer + "\" counts.");
+        } else if (guesser) {
           now = t("等其他人判定你的答案。", "Wait while the others judge your answer.");
         } else if (view.legal_actions.includes("judge")) {
           now = t(who + " 的答案是「" + answer + "」。判断它算不算对。", who + " answered \"" + answer + "\". Decide whether it counts.");
@@ -721,13 +781,98 @@
       render();
     }
 
+    function selectedJudgeMode() {
+      return judgeModeValue({ judge_mode: (document.getElementById("justOneJudgeSelect") || {}).value });
+    }
+
+    // The judge hint doubles as the Agent readiness line for the lobby: it says
+    // whether the room's Agent is on, configured, or still waiting on settings.
+    function renderJudgeHint(room) {
+      const hint = document.getElementById("justOneJudgeHint");
+      const settings = document.getElementById("justOneJudgeSettingsBtn");
+      if (!hint || !settings) return;
+      const mode = selectedJudgeMode();
+      const agent = room && room.agent ? room.agent : null;
+      const lobby = !!room && room.status === "lobby";
+      let text = mode === "agent"
+        ? "The Agent cancels same-word clues and judges close answers, with a one-line reason."
+        : "Clue writers vote on same-word clues and close answers.";
+      let showSettings = false;
+      let ready = false;
+      if (mode === "agent" && lobby) {
+        const local = Boolean(window.obgRoomAgent && window.obgRoomAgent.hasLocalConfig && window.obgRoomAgent.hasLocalConfig());
+        if (agent && agent.enabled && agent.configured) {
+          text += " Agent ready ✓";
+          ready = true;
+        } else if (!local) {
+          text = "Save Agent settings in Settings → Agent first.";
+          showSettings = true;
+        } else if (!(agent && agent.enabled)) {
+          text = agentEnableError || (agentEnablePending
+            ? "Turning on the room's Agent…"
+            : "The room's Agent must be turned on before the game starts.");
+        } else {
+          text = "Sending Agent settings to the room…";
+        }
+      }
+      hint.textContent = text;
+      hint.classList.toggle("is-ready", ready);
+      settings.hidden = !showSettings;
+    }
+
+    // The judge select drives the room's Agent switch both ways: picking Agent
+    // judging turns it on, picking player voting turns it off.
+    function syncJudgeAgent() {
+      const api = window.obgRoomAgent;
+      const room = typeof currentRoomState === "undefined" ? null : currentRoomState;
+      const agent = room && room.agent ? room.agent : null;
+      agentEnableError = "";
+      if (!room || room.status !== "lobby" || !api || typeof api.setEnabled !== "function") {
+        renderJudgeHint(room);
+        return;
+      }
+      const wantsAgent = selectedJudgeMode() === "agent";
+      if (Boolean(agent && agent.enabled) === wantsAgent || agentEnablePending) {
+        renderJudgeHint(room);
+        return;
+      }
+      agentEnablePending = true;
+      renderJudgeHint(room);
+      api.setEnabled(wantsAgent).then((response) => {
+        agentEnablePending = false;
+        agentEnableError = response && response.ok
+          ? ""
+          : ((response && response.message) || (wantsAgent ? "Could not turn on the Agent." : "Could not turn off the Agent."));
+        renderJudgeHint(typeof currentRoomState === "undefined" ? null : currentRoomState);
+      });
+    }
+
     function syncRoomConfig(room) {
       const checkbox = document.getElementById("justOneShortGame");
+      const judgeSelect = document.getElementById("justOneJudgeSelect");
       if (!room || room.game_type !== GAME_ID || !checkbox) return;
-      const value = !!(room.game_config && room.game_config.short_game);
-      const signature = JSON.stringify([room.room_id, value]);
-      if (configSignature !== signature) checkbox.checked = value;
-      configSignature = signature;
+      const lobby = room.status === "lobby";
+      const config = room.game_config || {};
+      const value = !!config.short_game;
+      if (configRoom !== room.room_id) {
+        configRoom = room.room_id;
+        judgeTouched = false;
+      }
+      // In the lobby the judge mode is the room's Agent switch, so every player
+      // sees the same choice. While a player's own choice is still being applied
+      // the room state has not caught up and must not overwrite the select.
+      const judgeValue = lobby ? (room.agent && room.agent.enabled ? "agent" : "vote") : judgeModeValue(config);
+      const signature = JSON.stringify([room.room_id, value, judgeValue]);
+      if (configSignature !== signature) {
+        checkbox.checked = value;
+        if (judgeSelect && !judgeTouched) judgeSelect.value = judgeValue;
+        configSignature = signature;
+      }
+      if (judgeSelect && judgeSelect.value === judgeValue) judgeTouched = false;
+      const locked = !lobby;
+      checkbox.disabled = locked;
+      if (judgeSelect) judgeSelect.disabled = locked;
+      renderJudgeHint(room);
     }
 
     function syncRoom(room) {
@@ -824,7 +969,26 @@
         document.body.classList.remove("just-one-needs-action");
       }
     };
-    window.getJustOneConfig = () => ({ short_game: !!(document.getElementById("justOneShortGame") || {}).checked });
+    document.addEventListener("change", (event) => {
+      if (!event.target || event.target.id !== PREFIX + "JudgeSelect") return;
+      judgeTouched = true;
+      if (typeof updateRoomActionButtons === "function") updateRoomActionButtons();
+      syncJudgeAgent();
+    });
+    document.addEventListener("click", (event) => {
+      const target = event.target && event.target.closest ? event.target.closest("#" + PREFIX + "JudgeSettingsBtn") : null;
+      if (target && window.obgRoomAgent && window.obgRoomAgent.openSettings) window.obgRoomAgent.openSettings();
+    });
+    window.getJustOneConfig = () => ({
+      short_game: !!(document.getElementById("justOneShortGame") || {}).checked,
+      judge_mode: selectedJudgeMode(),
+    });
+    window.obgOnAgentSettingsChanged = () => {
+      const room = typeof currentRoomState === "undefined" ? null : currentRoomState;
+      if (!room || room.game_type !== GAME_ID) return;
+      if (selectedJudgeMode() === "agent") syncJudgeAgent();
+      else renderJudgeHint(room);
+    };
     window.updateJustOneConfigUI = () => {
       const box = document.getElementById("justOneConfigBox");
       if (!box) return;

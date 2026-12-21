@@ -466,6 +466,7 @@ function nineUpperRenderResult(view) {
       const points = Number((summary.round_points || {})[statement.player_id] || 0);
       const badges = [];
       badges.push(isHonest ? "📜 Truth-teller" : "🎭 Bluffer");
+      if (statement.agent) badges.push("🤖 Agent");
       if (statement.player_id === summary.selected_player_id) badges.push("Thinker's pick");
       const card = nineUpperCreateStatementCard(view, statement, {
         honest: isHonest,

@@ -601,10 +601,7 @@ SCENES: List[Dict[str, str]] = [
     {
         "id": "wine_cellar",
         "title": "酒窖木架",
-        "prompt": "一张写实风格的实拍照片：酒窖的整面木架与地面。"
-        "左侧木架上彼此留有空隙地摆着：五瓶不同颜色的葡萄酒、一把开瓶器、一只醒酒器和一只酒杯；"
-        "右侧地面上放着一只小型橡木桶和一只装满软木塞的玻璃罐；中间立着一只铁艺三头烛台。"
-        "三组物件明显分开。",
+        "prompt":         "一张写实风格的实拍照片：从正上方俯拍的酒窖收藏平铺图，背景是一整块深灰色石板台面。台面上彼此留有空隙地整齐摆着十二件物件：五瓶不同颜色、封着锡帽的葡萄酒瓶、一把开瓶器、一只圆形醒酒器、一只高脚酒杯、一只小型橡木桶、一只装满软木塞的陶罐和一把葡萄剪。每件物件都完整独立、彼此不接触。",
     },
     {
         "id": "beer_crates",
@@ -662,10 +659,7 @@ SCENES: List[Dict[str, str]] = [
     {
         "id": "mushroom_basket",
         "title": "林间采菇",
-        "prompt": "一张写实风格的实拍照片：林间空地上的采菇收获。"
-        "苔藓地面上彼此留有空隙地摆着：两只装满牛肝菌的藤篮、一只装满红蘑菇的小竹篮、"
-        "一把小折刀、一把木柄刷子、一本硬壳图鉴、一只铜指南针和一只保温杯。"
-        "背景是树干与蕨类。",
+        "prompt":         "一张写实风格的实拍照片：从正上方俯拍的采菇收获平铺图，背景是一整块浅棕色粗麻布。麻布上彼此留有空隙地整齐摆着十二件物件：两只装满牛肝菌的藤篮、一只装满红蘑菇的小竹篮、三朵完整的大牛肝菌、一把小折刀、一把木柄刷子、一本硬壳图鉴、一只铜指南针和一只保温杯。每件物件都完整独立、彼此不接触。",
     },
     {
         "id": "tide_pool",
@@ -694,10 +688,7 @@ SCENES: List[Dict[str, str]] = [
     {
         "id": "aquarium_shop",
         "title": "水族店",
-        "prompt": "一张写实风格的实拍照片：水族店的陈列架。"
-        "分格架上彼此留有空隙地摆着：一只圆形玻璃鱼缸、一只长方形小鱼缸、"
-        "一只装满彩色观赏鱼的大鱼缸、一袋鱼食、一只过滤器、一根加热棒、一只捞鱼网和一只氧气泵。"
-        "背景是深蓝色墙面。",
+        "prompt":         "一张写实风格的实拍照片：从正上方俯拍的水族用品平铺图，背景是一整块深蓝色绒布。绒布上彼此留有空隙地整齐摆着十二件物件：一罐鱼食、一只黑色过滤器、一台小型氧气泵、一把捞鱼网、一根加热棒、一袋彩色底砂、一瓶水质稳定剂、一座陶瓷城堡摆件、一只潜水灯、一卷滤棉、一只黄色小鱼桶和一块磁力刷。每件物件都完整独立、彼此不接触。",
     },
     {
         "id": "bird_cage_wall",
@@ -710,9 +701,7 @@ SCENES: List[Dict[str, str]] = [
     {
         "id": "horse_tack",
         "title": "马具间",
-        "prompt": "一张写实风格的实拍照片：马具间的整面木墙与地面。"
-        "木墙上彼此留有空隙地挂着：一只棕色马鞍、一副马笼头、一条盘起的缰绳、一把马刷和一只马蹄铁；"
-        "地面靠墙摆着：一只皮靴、一桶燕麦、一把干草叉和一只草料袋。三组物件明显分开。",
+        "prompt":         "一张写实风格的实拍照片：马具间的整面浅色木墙与地面。木墙上彼此留有空隙地挂着：一只棕色马鞍、一只黑色马术头盔、一条皮缰绳、一把马刷和一只马蹄铁；地面靠墙摆着：一双皮靴、一桶燕麦、一只草料袋、一只皮质马具箱、一把干草叉和一只金属水桶。三组物件明显分开。",
     },
     {
         "id": "dog_grooming",
@@ -778,18 +767,18 @@ SCENES: List[Dict[str, str]] = [
     {
         "id": "bookbinding_bench",
         "title": "装帧工作台",
-        "prompt": "一张写实风格的实拍照片：手工装帧工作台与墙面。"
-        "墙上彼此留有空隙地挂着：一把锥子、一把骨刀、一卷麻线、一把裁皮刀和一块木压板；"
-        "木工作台上摆着：三本素面硬壳书、一只黄铜压书器、一罐浆糊、一把排刷和几张大理石纹纸。"
-        "三组物件明显分开。",
+        "prompt": "一张写实风格的实拍照片：从正上方俯拍的装帧工具平铺图，背景是一整块浅米色亚麻布。"
+        "布面上彼此留有空隙地整齐摆着十二件物件：三本不同颜色的素面硬壳书、一罐浆糊、一只黄铜镇纸、"
+        "一卷布面书皮、一叠裁好的纸板、一只装满刷子的陶罐、一块木压板、一卷棉线和一把宽排刷。"
+        "每件物件都完整独立、彼此不接触。",
     },
     {
         "id": "mosaic_bench",
         "title": "马赛克工作台",
-        "prompt": "一张写实风格的实拍照片：马赛克艺术家的工作台与墙面。"
-        "白墙上彼此留有空隙地挂着：两只圆形和方形的马赛克挂盘；"
-        "工作台上摆着：一盘彩色玻璃碎片、一把瓷砖钳、一把小锤、一罐白胶、一把镊子、"
-        "一块木板底托和一块海绵。三组物件明显分开。",
+        "prompt": "一张写实风格的实拍照片：从正上方俯拍的马赛克材料平铺图，背景是一整块浅灰色毡布。"
+        "毡布上彼此留有空隙地整齐摆着十二件物件：三只装满不同颜色玻璃碎片的小碗、一把小锤、一罐白胶、"
+        "一块海绵、三块方形木质底托、一只完成的圆形马赛克杯垫和一卷美纹纸。"
+        "每件物件都完整独立、彼此不接触。",
     },
     {
         "id": "hat_shop",
@@ -818,10 +807,10 @@ SCENES: List[Dict[str, str]] = [
     {
         "id": "barber_tools",
         "title": "理发工具台",
-        "prompt": "一张写实风格的实拍照片：老式理发店的整面墙与工具台。"
-        "白色瓷砖墙上彼此留有空隙地挂着：一面圆镜、一把剃刀、一条折叠毛巾和一把发梳；"
-        "大理石台面上摆着：一把黄铜吹风机、一只喷雾瓶、一罐发蜡、一把理发剪、一把推子和一只白色搪瓷盆。"
-        "三组物件明显分开。",
+        "prompt": "一张写实风格的实拍照片：从正上方俯拍的理发工具平铺图，背景是一整块深绿色绒布。"
+        "绒布上彼此留有空隙地整齐摆着十二件物件：一台黄铜吹风机、一只喷雾瓶、一罐发蜡、一把电动推子、"
+        "一只剃须刷、一把大木梳、一叠折叠毛巾、一只白色搪瓷盆、一只剃须皂杯、一罐爽身粉和一把剪刀。"
+        "每件物件都完整独立、彼此不接触。",
     },
     {
         "id": "apothecary",
@@ -856,10 +845,7 @@ SCENES: List[Dict[str, str]] = [
     {
         "id": "darkroom",
         "title": "暗房",
-        "prompt": "一张写实风格的实拍照片：胶片暗房的整面墙与水槽台。"
-        "墙上彼此留有空隙地挂着：一卷晾晒的胶片、一台放大机、一只红色安全灯和一把裁纸刀；"
-        "水槽台上摆着：三只显影药液瓶、一只显影盘、一只玻璃量筒、一把竹夹和一只计时器。"
-        "三组物件明显分开。",
+        "prompt":         "一张写实风格的实拍照片：从正上方俯拍的胶片冲洗工具平铺图，背景是一整块浅灰色水泥台面。台面上彼此留有空隙地整齐摆着十二件物件：三只棕色显影药液瓶、一只黑色显影盘、一只不锈钢冲洗罐、一只玻璃量筒、一把竹夹、一只机械计时器、一卷胶卷、一只暗房温度计、一把裁纸刀和一副防溅护目镜。每件物件都完整独立、彼此不接触。",
     },
     {
         "id": "radio_repair",
@@ -881,9 +867,9 @@ SCENES: List[Dict[str, str]] = [
         "id": "drone_kit",
         "title": "无人机装备",
         "prompt": "一张写实风格的实拍照片：航拍爱好者的整面墙与桌面。"
-        "洞洞板墙上彼此留有空隙地挂着：两架不同大小的四轴无人机、一副螺旋桨和一只遥控器；"
-        "木桌面上摆着：一只飞行箱、一块备用电池、一副飞行眼镜、一把螺丝刀和一只工具包。"
-        "三组物件明显分开。",
+        "浅灰色抹灰墙上彼此留有空隙地挂着：两架不同大小的四轴无人机和一只遥控器；"
+        "木桌面上彼此留有空隙地摆着：一只飞行箱、一块备用电池、一副飞行眼镜、一只工具包和一卷螺旋桨。"
+        "两组物件都很大，彼此明显分开。",
     },
     {
         "id": "robot_lab",
@@ -1009,10 +995,7 @@ SCENES: List[Dict[str, str]] = [
     {
         "id": "car_boot_sale",
         "title": "后备箱集市",
-        "prompt": "一张写实风格的实拍照片：停车场里的后备箱集市。"
-        "一辆银色旅行车敞开的后备箱里彼此留有空隙地摆着：一只台灯、一台旧收音机、"
-        "一摞硬皮书、一只花瓶、一把吉他、一盒玩具和一只藤篮；"
-        "车旁地面上放着一只折叠椅和一只纸箱。",
+        "prompt":         "一张写实风格的实拍照片：停车场里汽车后备箱集市的摊位。一张铺着素色桌布的折叠桌上彼此留有空隙地摆着：一盏台灯、一台旧收音机、一摞硬皮书、一只陶瓷花瓶、一把木吉他、一盒积木玩具、一只藤篮和一只玻璃糖罐；桌子旁的地面放着一把折叠椅、一只纸箱和一只毛绒玩具熊。背景是停在远处的银色旅行车。",
     },
     {
         "id": "motorcycle_garage",
@@ -1032,19 +1015,24 @@ def build_prompt(scene: Dict[str, str]) -> str:
 # Proposals a human reviewer rejected after looking at the finished level.
 # The automatic mask checks catch most slabs of background, but a slab whose
 # outline happens to run along real scene edges (a shelf lip, a tray rim) is
-# indistinguishable from an object to them. Names are matched exactly per scene,
-# so they must be unique within that scene.
+# indistinguishable from an object to them. Names are matched per scene; a name
+# the vision model gave to two proposals skips both, which is what we want when
+# both boxes name the same object.
 MANUAL_SKIPS: Dict[str, List[str]] = {
     "aquarium_shop": ["round_fishbowl"],              # a strip of shelf under the bowl
     "bag_shop": ["blue tote bag", "straw backpack"],  # shelf frame; half a backpack
-    "chocolate_shop": ["right glass handle"],         # a vertical band across tray and bowl
-    "car_boot_sale": ["white car (background)"],   # a sliver of the hatch frame
-    "chocolate_shop": ["right glass handle"],         # a vertical band across tray and bowl
-    "clock_shop": ["octagonal wall clock"],           # lower half of a clock face
-    "darkroom": ["paper trimmer", "enlarger top cap"],  # tray rim strip; a strip of the post
+    "bowling_lane": ["black ball"],                  # the copy is cut off flat at the bottom
+    "car_boot_sale": ["white car (background)", "wicker basket"],  # hatch frame sliver; a panel of car paint
+    "chocolate_shop": ["right glass handle", "wooden scoop"],  # a band across tray and bowl; a block on the gold box
+    "clock_shop": ["octagonal wall clock", "brass mantle clock", "square wall clock"],  # half a face; a block over the dial; mask chopped by the box
+    "darkroom": ["paper trimmer", "enlarger top cap", "black tray"],  # tray rim strip; a strip of the post; tray plus the enlarger post
     "desert_camp": ["kettle"],                        # a corner of a tent, pasted on sand
-    "dog_grooming": ["yellow bottle"],                # a rectangle of towel
-    "lantern_shop": ["red paper roll"],               # a triangular fragment of a lantern
+    "dog_grooming": ["yellow bottle", "red ball", "towel"],  # a rectangle of towel; a block over the ball; the table apron
+    "lantern_shop": ["red paper roll", "yellow lantern"],  # a triangular fragment; a block over the lantern
     "mushroom_basket": ["Tree trunk"],                # a fern plus a rectangle of background
+    "noodle_kitchen": ["kitchen cleaver"],           # a shelf strip plus a fragment of the egg basket
+    "orchard_crates": ["woven basket"],              # a rectangle over half the basket
+    "weather_station": ["telescope tripod"],          # a patch of the mountain behind it
+    "wine_cellar": ["bottle_white_wine", "wine barrel", "bottle_olive_wine"],  # rack panel; box on the barrel; rack post
     "yarn_shop": ["burgundy yarn ball"],              # a chunk of the knitted blanket edge
 }

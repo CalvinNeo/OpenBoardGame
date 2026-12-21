@@ -7461,3 +7461,18 @@ register_game(GameDefinition(
     action_schema=DOUBLE_SEVEN_ACTION_SCHEMA, config_schema=DOUBLE_SEVEN_CONFIG_SCHEMA,
     module=DoubleSevenGame, serialize=DoubleSevenGame.serialize, deserialize=DoubleSevenGame.deserialize,
 ))
+
+from game.blood_clocktower import (
+    BloodClocktowerGame,
+    ACTION_SCHEMA as BLOOD_CLOCKTOWER_ACTION_SCHEMA,
+    CONFIG_SCHEMA as BLOOD_CLOCKTOWER_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=BloodClocktowerGame.game_id, name="Blood on the Clocktower", name_zh="血染钟楼",
+    min_players=BloodClocktowerGame.min_players, max_players=BloodClocktowerGame.max_players,
+    turn_mode="simultaneous",
+    action_schema=BLOOD_CLOCKTOWER_ACTION_SCHEMA, config_schema=BLOOD_CLOCKTOWER_CONFIG_SCHEMA,
+    module=BloodClocktowerGame, serialize=BloodClocktowerGame.serialize,
+    deserialize=BloodClocktowerGame.deserialize,
+))

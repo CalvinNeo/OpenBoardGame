@@ -1,0 +1,137 @@
+<template data-game-target="bloodClocktowerHeaderActions" data-game-mode="contents">
+  <button id="bloodClocktowerHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false">Hint</button>
+  <button id="bloodClocktowerHelpBtn" type="button">Help</button>
+  <button id="bloodClocktowerExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="bloodClocktowerConfigBox" data-game-mode="contents">
+  <div class="game-config-title">血染钟楼 · Blood on the Clocktower</div>
+  <div class="row">
+    <label for="bloodClocktowerStorytellerSelect">说书人 Storyteller</label>
+    <select id="bloodClocktowerStorytellerSelect" aria-describedby="bloodClocktowerStorytellerHint">
+      <option value="rules" selected>规则说书人 · Rules</option>
+      <option value="agent">Agent 说书人 · Agent</option>
+    </select>
+  </div>
+  <div class="hint" id="bloodClocktowerStorytellerHint">规则说书人由规则引擎直接裁决，开局即玩，不需要任何额外设置。</div>
+  <button id="bloodClocktowerAgentSettingsBtn" class="boc-config-btn" type="button" hidden>Agent settings</button>
+  <div class="row">
+    <label for="bloodClocktowerDaySecondsSelect">白天讨论 Day</label>
+    <select id="bloodClocktowerDaySecondsSelect">
+      <option value="180">3 分钟</option>
+      <option value="300">5 分钟</option>
+      <option value="480" selected>8 分钟</option>
+      <option value="720">12 分钟</option>
+      <option value="0">不限时</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="bloodClocktowerNightSecondsSelect">夜晚行动 Night</label>
+    <select id="bloodClocktowerNightSecondsSelect">
+      <option value="60">1 分钟</option>
+      <option value="120" selected>2 分钟</option>
+      <option value="240">4 分钟</option>
+      <option value="0">不限时</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="bloodClocktowerVoteSecondsSelect">表决 Vote</label>
+    <select id="bloodClocktowerVoteSecondsSelect">
+      <option value="30">30 秒</option>
+      <option value="60" selected>1 分钟</option>
+      <option value="120">2 分钟</option>
+      <option value="0">不限时</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="bloodClocktowerReviewSecondsSelect">黎明/黄昏复核 Review</label>
+    <select id="bloodClocktowerReviewSecondsSelect">
+      <option value="30">30 秒</option>
+      <option value="180" selected>3 分钟</option>
+      <option value="600">10 分钟</option>
+      <option value="0">等待全员确认</option>
+    </select>
+  </div>
+</template>
+<template data-game-target="bloodClocktowerPanel" data-game-mode="contents">
+  <div class="boc-root">
+    <div class="boc-status" role="status" aria-live="polite" data-boc-explain="status">
+      <strong id="bloodClocktowerPhase">等待开始</strong>
+      <span id="bloodClocktowerClock" class="boc-pill"></span>
+      <span id="bloodClocktowerAlive" class="boc-pill"></span>
+      <span id="bloodClocktowerThreshold" class="boc-pill"></span>
+      <span id="bloodClocktowerStoryteller" class="boc-pill"></span>
+    </div>
+
+    <section class="boc-me" data-boc-explain="role">
+      <div class="boc-me-head">
+        <span id="bloodClocktowerRoleEmoji" class="boc-role-emoji" aria-hidden="true">🎭</span>
+        <div class="boc-me-title">
+          <strong id="bloodClocktowerRoleName">—</strong>
+          <span id="bloodClocktowerRoleTeam" class="boc-team-badge"></span>
+        </div>
+        <span id="bloodClocktowerGhost" class="boc-pill" hidden></span>
+      </div>
+      <p id="bloodClocktowerRoleAbility" class="boc-ability"></p>
+      <div id="bloodClocktowerEvilInfo" class="boc-evil" data-boc-explain="evil" hidden></div>
+      <div class="boc-claim-row" data-boc-explain="claim">
+        <label for="bloodClocktowerClaimSelect" id="bloodClocktowerClaimLabel">公开声称 Public claim</label>
+        <select id="bloodClocktowerClaimSelect"></select>
+        <button id="bloodClocktowerClaimBtn" type="button" data-boc-explain="claim_btn">Claim</button>
+        <button id="bloodClocktowerRetractBtn" type="button" data-boc-explain="retract">Retract</button>
+      </div>
+    </section>
+
+    <section class="boc-circle" aria-labelledby="bloodClocktowerCircleTitle" data-boc-explain="circle">
+      <div class="boc-section-head">
+        <strong id="bloodClocktowerCircleTitle">城镇席位 Town seats</strong>
+        <span id="bloodClocktowerCircleHint" class="boc-muted"></span>
+      </div>
+      <div id="bloodClocktowerSeats" class="boc-seats" role="group" aria-labelledby="bloodClocktowerCircleTitle"></div>
+    </section>
+
+    <section class="boc-actions" data-boc-explain="actions">
+      <div class="boc-section-head">
+        <strong id="bloodClocktowerActionTitle">你的行动 Your move</strong>
+        <span id="bloodClocktowerCountdown" class="boc-pill" hidden></span>
+      </div>
+      <p id="bloodClocktowerPrompt" class="boc-prompt"></p>
+      <div id="bloodClocktowerActionButtons" class="boc-action-buttons"></div>
+      <p id="bloodClocktowerFeedback" class="boc-feedback" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="bloodClocktowerVote" class="boc-vote" data-boc-explain="vote" hidden>
+      <div class="boc-section-head">
+        <strong id="bloodClocktowerVoteTitle">表决 Vote</strong>
+        <span id="bloodClocktowerVoteMeta" class="boc-muted"></span>
+      </div>
+      <div id="bloodClocktowerVoteBody" class="boc-vote-body"></div>
+    </section>
+
+    <div class="boc-columns">
+      <section class="boc-info" data-boc-explain="info">
+        <div class="boc-section-head">
+          <strong id="bloodClocktowerInfoTitle">你的情报 Your info</strong>
+        </div>
+        <ul id="bloodClocktowerInfoList" class="boc-list"></ul>
+      </section>
+      <section class="boc-log" data-boc-explain="log">
+        <div class="boc-section-head">
+          <strong id="bloodClocktowerLogTitle">公开记录 Public log</strong>
+        </div>
+        <ol id="bloodClocktowerLogList" class="boc-list"></ol>
+      </section>
+    </div>
+
+    <section id="bloodClocktowerOver" class="boc-over" data-boc-explain="result" hidden>
+      <div class="boc-over-head">
+        <strong id="bloodClocktowerOverTitle"></strong>
+        <p id="bloodClocktowerOverReason"></p>
+      </div>
+      <div id="bloodClocktowerGrimoire" class="boc-grimoire" data-boc-explain="grimoire"></div>
+      <details id="bloodClocktowerStorytellerDetails" class="boc-storyteller" data-boc-explain="storyteller">
+        <summary id="bloodClocktowerStorytellerSummary">说书人裁决记录 Storyteller log</summary>
+        <ol id="bloodClocktowerStorytellerList" class="boc-list"></ol>
+      </details>
+    </section>
+  </div>
+</template>

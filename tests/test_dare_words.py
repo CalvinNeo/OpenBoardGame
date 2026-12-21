@@ -780,6 +780,68 @@ class DareWordsAgentJudgeTests(unittest.TestCase):
         self.assertEqual(request.context["min_chars"], 3)
         self.assertIn(state["game_token"], request.key)
 
+    def test_agent_rules_use_the_strict_common_phrase_standard(self):
+        hooks = Game.SERVER_HOOKS
+        for snippet in ("只认常见词句", "语法通顺不等于成立", "拿不准时判不成立",
+                        "previous_verdicts", "常见词句：", "生造："):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, hooks.agent_rules)
+        self.assertNotIn("有创意但读得通", hooks.agent_rules)
+        self.assertIn("常见", hooks.agent_roles[0].responsibility)
+
+    def test_agent_request_carries_previous_verdicts_for_consistency(self):
+        hooks = Game.SERVER_HOOKS
+        state = self.agent_state(flips=6)
+        self.claim(state)
+        first = hooks.agent_request(state, [])
+        self.assertEqual(first.context["previous_verdicts"], [])
+        hooks.agent_apply(state, first, {"valid": True, "reason": "常见词句：结构固定。"})
+        self.assertEqual([(entry["phrase"], entry["accepted"]) for entry in state["history"]],
+                         [("的了的", True)])
+
+        # The next claim in the same game sees the earlier verdict as precedent.
+        for player_id in state["turn_order"]:
+            Game.apply_action(state, player_id, action(state, "next_round"))
+        self.assertEqual(state["phase"], "flipping")
+        phrase = "".join(card["char"] for card in state["row"][:3])
+        events, error = Game.apply_action(state, "p1", action(state, "claim", phrase=phrase))
+        self.assertIsNone(error, error)
+        second = hooks.agent_request(state, [])
+        self.assertEqual(second.context["phrase"], phrase)
+        self.assertEqual(second.context["previous_verdicts"],
+                         [{"phrase": "的了的", "valid": True}])
+
+    def test_previous_verdicts_are_capped_and_agent_only(self):
+        hooks = Game.SERVER_HOOKS
+        state = self.agent_state()
+        state["history"] = [
+            {"phrase": f"词{index}", "accepted": index % 2 == 0, "judge": "agent"}
+            for index in range(10)
+        ] + [
+            {"phrase": "投票词", "accepted": True, "judge": "vote"},
+            {"phrase": "", "accepted": False, "judge": "agent", "ended": True},
+        ]
+        self.claim(state)
+        request = hooks.agent_request(state, [])
+        self.assertEqual(request.context["previous_verdicts"],
+                         [{"phrase": f"词{index}", "valid": index % 2 == 0}
+                          for index in range(2, 10)])
+
+    def test_phrase_and_precedents_travel_as_data(self):
+        from game.agent_runtime import build_messages
+
+        hooks = Game.SERVER_HOOKS
+        state = self.agent_state()
+        self.claim(state)
+        request = hooks.agent_request(state, [])
+        messages = build_messages(hooks.agent_roles[0], hooks.agent_rules, request)
+        system, user = messages[0]["content"], messages[1]["content"]
+        self.assertIn("只认常见词句", system)
+        self.assertNotIn("的了的", system)
+        self.assertNotIn("的了的", request.prompt)
+        self.assertIn("的了的", user)
+        self.assertIn("previous_verdicts", user)
+
     def test_agent_verdict_settles_the_claim(self):
         hooks = Game.SERVER_HOOKS
         state = self.agent_state()

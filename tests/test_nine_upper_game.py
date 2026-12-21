@@ -1,12 +1,24 @@
+import asyncio
 import json
 import re
+import threading
 import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from jsonschema import Draft7Validator
 
 import app
-from game.nine_upper import NineUpperGame, _load_terms
+from game.agent_runtime import AgentConfig, build_messages
+from game.nine_upper import (
+    BLUFFER_ROLE,
+    BLUFFER_RULES,
+    NineUpperGame,
+    _clean_agent_statement,
+    _load_terms,
+)
 from game.registry import get_game
 
 
@@ -460,6 +472,390 @@ class NineUpperGameTests(unittest.TestCase):
         self.assertIn("clearNineUpperState", shared_script)
         self.assertIn("function renderNineUpperGameState", game_script)
         self.assertIn("function showNineUpperHeaderActions", game_script)
+
+
+class NineUpperAgentTests(unittest.TestCase):
+    """The room's Agent writes bluffs for bot seats and must not see secrets."""
+
+    def setUp(self) -> None:
+        self.players = [
+            {"player_id": "p1", "name": "Player 1", "seat": 0, "is_bot": False},
+            {"player_id": "p2", "name": "Player 2", "seat": 1, "is_bot": False},
+            {"player_id": "p3", "name": "Bot 3", "seat": 2, "is_bot": True},
+            {"player_id": "p4", "name": "Bot 4", "seat": 3, "is_bot": True},
+            {"player_id": "p5", "name": "Bot 5", "seat": 4, "is_bot": True},
+        ]
+        self.state = NineUpperGame.init_game({"seed": "nine-upper-agent"}, self.players)
+        # Fix the roles so p1 thinks, p3 (a bot) is honest and p4/p5 must bluff.
+        self.state["thinker_id"] = "p1"
+        self.state["honest_id"] = "p3"
+        self.hooks = NineUpperGame.SERVER_HOOKS
+
+    def enter_statements(self, difficulty: int = 2) -> None:
+        events, error = NineUpperGame.apply_action(
+            self.state,
+            self.state["thinker_id"],
+            {"type": "select_difficulty", "difficulty": difficulty},
+        )
+        self.assertIsNone(error)
+        self.assertTrue(events)
+        self.assertEqual(self.state["phase"], "statements")
+
+    def submit(self, player_id: str, statement: str) -> None:
+        events, error = NineUpperGame.apply_action(
+            self.state, player_id, {"type": "submit_statement", "statement": statement}
+        )
+        self.assertIsNone(error)
+        self.assertTrue(events)
+
+    def request(self):
+        return self.hooks.agent_request(self.state, self.players)
+
+    def apply(self, request, statement: str):
+        return self.hooks.agent_apply(
+            self.state, request, {"domain": "测试", "angle": "测试", "statement": statement}
+        )
+
+    def test_agent_role_is_declared_and_removable(self) -> None:
+        self.assertEqual([role.name for role in self.hooks.agent_roles], ["bluffer"])
+        self.assertIs(self.hooks.agent_roles[0], BLUFFER_ROLE)
+        self.assertEqual(BLUFFER_ROLE.output, "structured")
+        self.assertFalse(BLUFFER_ROLE.required)
+        self.assertTrue(BLUFFER_ROLE.removable)
+        self.assertTrue(callable(BLUFFER_ROLE.fallback))
+        self.assertTrue(BLUFFER_RULES)
+        self.assertTrue(self.hooks.agent_keeps_result_on_state_change)
+
+    def test_schema_demands_a_plan_then_one_statement(self) -> None:
+        validator = Draft7Validator(BLUFFER_ROLE.schema)
+        good = {
+            "domain": "地理",
+            "angle": "从成因切入",
+            "statement": "旧时船工在浅滩立下的木桩，用来标记枯水期可以通行的航道。",
+        }
+        self.assertEqual(list(validator.iter_errors(good)), [])
+        self.assertTrue(list(validator.iter_errors({"domain": "地理", "angle": "x"})))
+        self.assertTrue(list(validator.iter_errors({**good, "extra": 1})))
+        self.assertTrue(list(validator.iter_errors({**good, "statement": "短"})))
+
+    def test_rules_cover_style_length_and_difficulty(self) -> None:
+        for snippet in ("22 到 42 个字", "真实释义", "1 分", "2 分", "3 分",
+                        "your_earlier_statements", "不要写真实释义"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, BLUFFER_RULES)
+
+    def test_statement_cleanup_trims_model_wrappers(self) -> None:
+        self.assertEqual(_clean_agent_statement("释义：这是一条说法"), "这是一条说法。")
+        self.assertEqual(_clean_agent_statement("  “带引号的说法”  "), "带引号的说法。")
+        self.assertEqual(_clean_agent_statement(None), "")
+
+    def test_request_only_targets_pending_bot_bluffers(self) -> None:
+        self.assertIsNone(self.request())  # not in the statements phase yet
+        self.enter_statements()
+        request = self.request()
+        self.assertIsNotNone(request)
+        self.assertEqual(request.role, "bluffer")
+        seat = request.context["seat_id"]
+        self.assertIn(seat, {"p4", "p5"})
+        self.assertNotEqual(seat, self.state["honest_id"])
+        self.assertNotEqual(seat, self.state["thinker_id"])
+        self.assertIn(self.state["term"], request.prompt)
+
+    def test_no_request_without_bot_bluffers(self) -> None:
+        self.enter_statements()
+        humans_only = [dict(player, is_bot=False) for player in self.players]
+        self.assertIsNone(self.hooks.agent_request(self.state, humans_only))
+        # A room whose only bot is the honest seat has nothing for the agent.
+        honest_only = [dict(player, is_bot=player["player_id"] == "p3") for player in self.players]
+        self.assertIsNone(self.hooks.agent_request(self.state, honest_only))
+
+    def test_prompt_never_leaks_hidden_information(self) -> None:
+        self.enter_statements(3)  # difficulty 3 hides the category
+        request = self.request()
+        self.assertEqual(request.context["category_options"], [])
+        self.assertNotIn("category", request.context)
+        self.assertNotIn("definition", request.context)
+        self.assertNotIn("honest_id", request.context)
+        self.assertNotIn(self.state["definition"], json.dumps(request.context, ensure_ascii=False))
+
+        messages = build_messages(BLUFFER_ROLE, self.hooks.agent_rules, request)
+        blob = json.dumps(messages, ensure_ascii=False)
+        self.assertNotIn(self.state["definition"], blob)
+        self.assertIn(self.state["term"], blob)
+        self.assertEqual(messages[0]["role"], "system")
+        self.assertEqual(messages[1]["role"], "user")
+
+    def test_visible_category_hints_reach_the_agent(self) -> None:
+        self.enter_statements(1)
+        request = self.request()
+        self.assertEqual(request.context["category_options"], [self.state["category"]])
+
+    def test_three_category_options_reach_the_agent(self) -> None:
+        self.enter_statements(2)
+        request = self.request()
+        self.assertEqual(len(request.context["category_options"]), 3)
+        self.assertIn(self.state["category"], request.context["category_options"])
+
+    def test_key_tracks_game_round_term_and_seat(self) -> None:
+        self.enter_statements()
+        first = self.request()
+        first_key, first_seat = first.key, first.context["seat_id"]
+        self.apply(first, "旧时船工在浅滩立下的木桩，用来标记枯水期可以通行的航道。")
+        second = self.request()
+        self.assertNotEqual(second.context["seat_id"], first_seat)
+        self.assertNotEqual(second.key, first_key)
+        self.apply(second, "冬季湖面下由温水上升凝成的一层悬浮冰晶，会随水流缓慢漂移。")
+        self.assertIsNone(self.request())  # every bot bluffer has submitted
+
+        # A new round must not replay last round's bluff.
+        self.state["round"] = int(self.state["round"]) + 1
+        self.state["statements"] = {}
+        self.assertNotEqual(self.request().key, first_key)
+
+    def test_skipping_the_term_invalidates_a_pending_request(self) -> None:
+        self.enter_statements()
+        request = self.request()
+        old_key = request.key
+        events, error = NineUpperGame.apply_action(self.state, "p2", {"type": "skip_term"})
+        self.assertIsNone(error)
+        self.assertTrue(events)
+        self.assertEqual(self.state["statements"], {})
+        self.assertEqual(self.state["agent_seats"], [])
+        self.assertNotEqual(self.request().key, old_key)
+        # The stale result is dropped instead of landing on the new term.
+        self.assertEqual(self.apply(request, "一条过期的说法，不应该写进新的词条里。"), [])
+        self.assertEqual(self.state["statements"], {})
+
+    def test_apply_records_the_bluff_and_advances_the_phase(self) -> None:
+        self.enter_statements()
+        self.submit("p2", "人类玩家的说法")
+        self.submit("p3", self.state["definition"])
+        first = self.request()
+        seat = first.context["seat_id"]
+        text = "旧时船工在浅滩立下的木桩，用来标记枯水期可以通行的航道。"
+        events = self.apply(first, text)
+        self.assertEqual(
+            events,
+            [{"type": "nine_upper:statement_submitted", "payload": {"player_id": seat}}],
+        )
+        self.assertEqual(self.state["statements"][seat], text)
+        self.assertIn(seat, self.state["agent_seats"])
+        self.assertEqual(self.state["phase"], "statements")
+
+        second = self.request()
+        self.assertEqual(second.context["your_earlier_statements"], [text])
+        self.apply(second, "冬季湖面下由温水上升凝成的一层悬浮冰晶，会随水流缓慢漂移。")
+        self.assertEqual(self.state["phase"], "guessing")
+
+    def test_unusable_output_falls_back_to_the_rule_based_bluff(self) -> None:
+        long_statement = "这" * 80
+        cases = {
+            "empty": "",
+            "refusal": "我不知道这个词是什么意思。",
+            "truth": None,  # filled in per state: the real definition
+            "too_long": long_statement,
+            "duplicate": "和别的玩家一字不差的说法。",
+        }
+        for name, statement in cases.items():
+            with self.subTest(case=name):
+                self.setUp()
+                self.enter_statements()
+                if name == "truth":
+                    statement = self.state["definition"]
+                if name == "duplicate":
+                    self.submit("p2", statement)
+                request = self.request()
+                seat = request.context["seat_id"]
+                self.apply(request, statement)
+                recorded = self.state["statements"][seat]
+                self.assertTrue(recorded)
+                self.assertNotEqual(recorded, self.state["definition"])
+                self.assertNotIn(seat, self.state["agent_seats"])
+                self.assertEqual(self.state["agent_bluffs"], {})
+
+    def test_fallback_returns_a_rule_based_bluff(self) -> None:
+        self.enter_statements()
+        request = self.request()
+        fallback = BLUFFER_ROLE.fallback(self.state, request)
+        self.assertTrue(fallback["statement"])
+        self.assertNotEqual(fallback["statement"], self.state["definition"])
+        honest_request = type(request)(
+            role="bluffer", key="k", context={"seat_id": self.state["honest_id"]}
+        )
+        self.assertEqual(BLUFFER_ROLE.fallback(self.state, honest_request)["statement"], "")
+
+    def test_round_summary_marks_agent_statements(self) -> None:
+        self.enter_statements()
+        self.submit("p2", "人类玩家的说法")
+        self.submit("p3", self.state["definition"])
+        first = self.request()
+        self.apply(first, "旧时船工在浅滩立下的木桩，用来标记枯水期可以通行的航道。")
+        second = self.request()
+        self.apply(second, "冬季湖面下由温水上升凝成的一层悬浮冰晶，会随水流缓慢漂移。")
+        self.assertEqual(self.state["phase"], "guessing")
+
+        events, error = NineUpperGame.apply_action(
+            self.state, "p1", {"type": "choose_honest", "player_id": second.context["seat_id"]}
+        )
+        self.assertIsNone(error)
+        self.assertTrue(events)
+        summary = self.state["last_round_summary"]
+        self.assertFalse(summary["correct"])
+        by_player = {item["player_id"]: item for item in summary["statements"]}
+        self.assertTrue(by_player[first.context["seat_id"]]["agent"])
+        self.assertTrue(by_player[second.context["seat_id"]]["agent"])
+        self.assertFalse(by_player["p2"]["agent"])
+        self.assertFalse(by_player["p3"]["agent"])
+
+        view = NineUpperGame.get_public_view(self.state, "p1")
+        revealed = {item["player_id"]: item for item in view["last_round_summary"]["statements"]}
+        self.assertTrue(revealed[second.context["seat_id"]]["agent"])
+
+    def test_start_guard_requires_a_configured_agent(self) -> None:
+        guard = self.hooks.start_guard
+        self.assertIsNotNone(guard(SimpleNamespace(agent_enabled=True, agent_config=None), "p1", {}, None))
+        self.assertIsNone(guard(SimpleNamespace(agent_enabled=True, agent_config=object()), "p1", {}, None))
+        self.assertIsNone(guard(SimpleNamespace(agent_enabled=False, agent_config=None), "p1", {}, None))
+
+    def test_frontend_reveals_agent_statements_after_the_round(self) -> None:
+        game_script = (ROOT / "static" / "games" / "nine_upper.js").read_text(encoding="utf-8")
+        self.assertIn('if (statement.agent) badges.push("🤖 Agent");', game_script)
+
+
+class _FakeChatServer:
+    """Minimal OpenAI-compatible endpoint that records what the harness sends."""
+
+    def __init__(self, reply_content: str) -> None:
+        self.requests = []
+        self.reply_content = reply_content
+        outer = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):  # noqa: N802 - BaseHTTPRequestHandler API
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length)
+                outer.requests.append({
+                    "path": self.path,
+                    "body": json.loads(raw.decode("utf-8")),
+                    "authorization": self.headers.get("Authorization"),
+                })
+                payload = {"choices": [{"message": {"role": "assistant", "content": outer.reply_content}}]}
+                data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def log_message(self, *_args):
+                return
+
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.httpd.daemon_threads = True
+        self.port = self.httpd.server_address[1]
+        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+
+    def start(self) -> None:
+        self.thread.start()
+
+    def stop(self) -> None:
+        self.httpd.shutdown()
+        self.httpd.server_close()
+        self.thread.join(timeout=5)
+
+
+class NineUpperAgentRoomTests(unittest.IsolatedAsyncioTestCase):
+    """End to end: the room driver calls a real chat-completions endpoint."""
+
+    async def asyncSetUp(self) -> None:
+        self.bluff = "旧时船工在浅滩立下的木桩，用来标记枯水期可以通行的航道。"
+        self.server = _FakeChatServer(json.dumps(
+            {"domain": "地理", "angle": "从成因切入", "statement": self.bluff},
+            ensure_ascii=False,
+        ))
+        self.server.start()
+        self.old_rooms = dict(app.ROOMS)
+        app.ROOMS.clear()
+        self.patches = [
+            patch.object(app, "sio", MagicMock(emit=AsyncMock())),
+            patch.object(app, "_emit_game_state", AsyncMock()),
+            patch.object(app, "_emit_room_state", AsyncMock()),
+            patch.object(app, "_sync_game_over_status", AsyncMock()),
+            patch.object(app, "_save_room_state", MagicMock()),
+            patch.object(app, "_maybe_run_bots", AsyncMock()),
+        ]
+        for item in self.patches:
+            item.start()
+
+    async def asyncTearDown(self) -> None:
+        for room in list(app.ROOMS.values()):
+            app._destroy_room_agents(room)
+        await asyncio.sleep(0)
+        for item in reversed(self.patches):
+            item.stop()
+        app.ROOMS.clear()
+        app.ROOMS.update(self.old_rooms)
+        self.server.stop()
+
+    async def test_agent_bluffs_through_a_real_chat_completions_call(self) -> None:
+        seats = [
+            app.Player(player_id="p1", name="Alice", seat=0, socket_id="sid-0",
+                       connected=True, seat_claimed=True, reconnect_token="tok-0"),
+            app.Player(player_id="p2", name="Bot Honest", seat=1, socket_id=None, is_bot=True),
+            app.Player(player_id="p3", name="Bot Bluffer", seat=2, socket_id=None, is_bot=True),
+        ]
+        state = NineUpperGame.init_game(
+            {"seed": "nine-upper-e2e"},
+            [{"player_id": seat.player_id, "name": seat.name, "seat": seat.seat,
+              "is_bot": seat.is_bot} for seat in seats],
+        )
+        state["thinker_id"] = "p1"
+        state["honest_id"] = "p2"
+        events, error = NineUpperGame.apply_action(
+            state, "p1", {"type": "select_difficulty", "difficulty": 2}
+        )
+        self.assertIsNone(error)
+        self.assertTrue(events)
+
+        room = app.Room(
+            room_id="nine-agent-e2e",
+            game_type="nine_upper",
+            status="in_game",
+            state_version=1,
+            game_state=state,
+            players=seats,
+            agent_enabled=True,
+        )
+        room.agent_config = AgentConfig.from_payload({
+            "url": f"http://127.0.0.1:{self.server.port}/v1",
+            "api_key": "sk-test-local",
+            "model": "fake-model",
+        })
+        app.ROOMS[room.room_id] = room
+
+        await app._maybe_run_agents(room)
+        await room.agent_task
+
+        self.assertIsNone(room.agent_blocked)
+        self.assertEqual(len(self.server.requests), 1)
+        request = self.server.requests[0]
+        self.assertEqual(request["path"], "/v1/chat/completions")
+        self.assertEqual(request["authorization"], "Bearer sk-test-local")
+        self.assertEqual(request["body"]["model"], "fake-model")
+
+        messages = request["body"]["messages"]
+        blob = json.dumps(messages, ensure_ascii=False)
+        self.assertIn(state["term"], blob)
+        self.assertIn("22 到 42 个字", blob)
+        self.assertIn("不要写真实释义", blob)
+        self.assertNotIn(state["definition"], blob)
+
+        self.assertEqual(state["statements"].get("p3"), self.bluff)
+        self.assertEqual(state["agent_seats"], ["p3"])
+        self.assertEqual(state["phase"], "statements")
+        self.assertIn("bluff:1:1:" + str(state["term_id"]) + ":p3",
+                      room.agent_sessions["bluffer"].decisions)
+        self.assertNotIn("sk-test-local", json.dumps(room.agent_sessions["bluffer"].to_payload()))
 
 
 if __name__ == "__main__":

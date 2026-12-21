@@ -713,6 +713,23 @@ def _room_agent_blocked(room: Room) -> bool:
     return room.agent_blocked is not None
 
 
+def _room_agent_request(room: Room, hooks) -> Optional[AgentRequest]:
+    """Build the next agent request for a room.
+
+    A game may declare an optional ``sponsor_id`` parameter on its hook to
+    learn which player supplied the room's Agent credentials, so it can keep
+    anything that seat is not allowed to see out of the prompt.
+    """
+    hook = hooks.agent_request
+    try:
+        parameters = inspect.signature(hook).parameters
+    except (TypeError, ValueError):
+        parameters = {}
+    if "sponsor_id" in parameters:
+        return hook(room.game_state, room.players, sponsor_id=room.agent_sponsor_id)
+    return hook(room.game_state, room.players)
+
+
 def _room_agent_busy(room: Room) -> bool:
     """True while an agent owns the next move: blocked, running, or pending."""
     if room.agent_blocked is not None or room.agent_running:
@@ -721,7 +738,7 @@ def _room_agent_busy(room: Room) -> bool:
     if not room.agent_enabled or not hooks.agent_roles or not hooks.agent_request or not room.game_state:
         return False
     try:
-        return hooks.agent_request(room.game_state, room.players) is not None
+        return _room_agent_request(room, hooks) is not None
     except Exception:
         logger.exception("agent_request failed room=%s game=%s", room.room_id, room.game_type)
         return False
@@ -806,7 +823,7 @@ async def _maybe_run_agents(room: Room) -> None:
         # Nobody is online: do not start new agent work.
         return
     try:
-        request = hooks.agent_request(room.game_state, room.players)
+        request = _room_agent_request(room, hooks)
     except Exception:
         logger.exception("agent_request failed room=%s game=%s", room.room_id, room.game_type)
         return
@@ -838,7 +855,9 @@ async def _maybe_run_agents(room: Room) -> None:
                     run_agent, room.agent_config, role, hooks.agent_rules, request,
                     restore_note=restore_note,
                 )
-                if ROOMS.get(room.room_id) is not room or room.state_version != version:
+                if ROOMS.get(room.room_id) is not room:
+                    return
+                if room.state_version != version and not hooks.agent_keeps_result_on_state_change:
                     return  # The game moved on while the model was thinking.
                 session.record(request.key, request.round, output)
             room.agent_error_reported = False

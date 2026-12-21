@@ -799,6 +799,82 @@ class FindDiffPipelineHelpersTest(unittest.TestCase):
         self.assertGreater(info["edge_q25"], 40.0)
         self.assertGreater(info["box_ratio"], 0.5)
 
+    def test_flip_cover_is_high_for_a_symmetric_silhouette_and_low_for_a_diagonal(self):
+        import numpy as np
+
+        gen = self.gen
+        disc = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
+        ImageDraw.Draw(disc).ellipse([20, 20, 80, 80], fill=(200, 40, 40, 255))
+        bar = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
+        ImageDraw.Draw(bar).line([(6, 6), (94, 94)], fill=(200, 40, 40, 255), width=14)
+        disc_alpha = np.asarray(disc)[:, :, 3].astype(np.float32) / 255.0
+        bar_alpha = np.asarray(bar)[:, :, 3].astype(np.float32) / 255.0
+        self.assertGreater(gen.flip_cover(disc_alpha), 0.95)
+        self.assertLess(gen.flip_cover(bar_alpha), 0.5)
+        self.assertEqual(gen.flip_cover(np.zeros((10, 10), np.float32)), 0.0)
+
+    def test_flip_is_refused_when_the_mirror_leaves_the_original_showing(self):
+        import numpy as np
+
+        gen = self.gen
+        base = Image.new("RGB", (200, 200), (120, 120, 120))
+        base_arr = np.asarray(base)
+
+        def cand_for(img):
+            alpha = np.asarray(img)[:, :, 3].astype(np.float32) / 255.0
+            return {"rgba": img, "alpha": alpha, "box": (20, 20, 120, 120),
+                    "stats": {"asym": 40.0}}
+
+        bar = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
+        ImageDraw.Draw(bar).line([(6, 6), (94, 94)], fill=(200, 40, 40, 255), width=14)
+        self.assertIsNone(gen.try_op(
+            "flip", cand_for(bar), base, base, base_arr, None, [], 200, 200, []))
+
+        disc = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
+        ImageDraw.Draw(disc).ellipse([20, 20, 80, 80], fill=(200, 40, 40, 255))
+        attempt = gen.try_op(
+            "flip", cand_for(disc), base, base, base_arr, None, [], 200, 200, [])
+        self.assertIsNotNone(attempt)
+        self.assertEqual(attempt[3], "flip")
+
+    def test_scale_cover_is_high_for_a_solid_object_and_low_for_a_frame(self):
+        import numpy as np
+
+        gen = self.gen
+        disc = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
+        ImageDraw.Draw(disc).ellipse([20, 20, 80, 80], fill=(200, 40, 40, 255))
+        frame = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
+        ImageDraw.Draw(frame).rectangle([20, 20, 80, 80], outline=(200, 40, 40, 255), width=6)
+        disc_alpha = np.asarray(disc)[:, :, 3].astype(np.float32) / 255.0
+        frame_alpha = np.asarray(frame)[:, :, 3].astype(np.float32) / 255.0
+        self.assertGreater(gen.scale_cover(disc_alpha), 0.95)
+        self.assertLess(gen.scale_cover(frame_alpha), 0.2)
+        self.assertEqual(gen.scale_cover(np.zeros((10, 10), np.float32)), 0.0)
+
+    def test_scale_is_refused_when_the_original_shows_through_the_holes(self):
+        import numpy as np
+
+        gen = self.gen
+        base = Image.new("RGB", (300, 300), (120, 120, 120))
+        base_arr = np.asarray(base)
+
+        def cand_for(img):
+            alpha = np.asarray(img)[:, :, 3].astype(np.float32) / 255.0
+            return {"rgba": img, "alpha": alpha, "box": (50, 50, 150, 150),
+                    "stats": {"asym": 40.0}}
+
+        frame = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
+        ImageDraw.Draw(frame).rectangle([20, 20, 80, 80], outline=(200, 40, 40, 255), width=6)
+        self.assertIsNone(gen.try_op(
+            "scale", cand_for(frame), base, base, base_arr, None, [], 300, 300, []))
+
+        disc = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
+        ImageDraw.Draw(disc).ellipse([20, 20, 80, 80], fill=(200, 40, 40, 255))
+        attempt = gen.try_op(
+            "scale", cand_for(disc), base, base, base_arr, None, [], 300, 300, [])
+        self.assertIsNotNone(attempt)
+        self.assertEqual(attempt[3], "scale")
+
     def test_parse_proposals_skips_malformed_entries_and_normalises_boxes(self):
         gen = self.gen
         text = ('noise [{"name":"mug","box":[100,200,300,400],"note":"x"},'

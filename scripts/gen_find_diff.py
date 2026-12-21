@@ -116,6 +116,16 @@ MASK_MIN_LOW_CONTRAST = 8.0
 MASK_CLIP_CUT = 0.20
 # Extra cutouts taken when the clean ones are short of five.
 CLEAN_HUNT_EXTRA = 6
+# flip pastes the mirrored cutout over the original; whatever the mirror does not
+# cover stays visible. On a silhouette that is not nearly symmetric (a spyglass
+# lying diagonally, a boot, a basket) that reads as two overlapping objects rather
+# than a mirrored one, so a flip needs this much of the silhouette covered.
+FLIP_MIN_COVER = 0.88
+# scale pastes a 1.42x copy of the cutout over the original. A solid object is
+# covered completely; a frame (stool, stirrup, reins) has holes the original
+# shows through, which reads as a doubled object rather than a bigger one.
+SCALE_FACTOR = 1.42
+SCALE_MIN_COVER = 0.60
 # The same idea applied by `verify` to finished pictures, where the changed
 # region is only an approximation of the object footprint. Conservative.
 VERIFY_MIN_CONTRAST = 8.0
@@ -865,6 +875,45 @@ def object_stats(rgba: Image.Image, alpha: np.ndarray) -> Dict[str, float]:
     return {"sat": sat, "asym": asym}
 
 
+def flip_cover(alpha: np.ndarray) -> float:
+    """Share of the silhouette that the mirrored cutout covers.
+
+    `alpha` is the mask cropped to the silhouette's bounding box, which is what
+    flip mirrors. 1.0 means the mirror lands exactly on the original outline.
+    """
+    sel = alpha > 0.5
+    total = float(sel.sum())
+    if total <= 0.0:
+        return 0.0
+    return float((sel & sel[:, ::-1]).sum()) / total
+
+
+def scale_cover(alpha: np.ndarray, factor: float = SCALE_FACTOR) -> float:
+    """Share of the silhouette that the enlarged copy covers.
+
+    Mirrors try_op: the copy is resized by `factor` and centred on the original.
+    """
+    sel = alpha > 0.5
+    total = float(sel.sum())
+    if total <= 0.0:
+        return 0.0
+    oh, ow = sel.shape
+    nw, nh = int(ow * factor), int(oh * factor)
+    if nw < 2 or nh < 2:
+        return 0.0
+    big = np.asarray(Image.fromarray((sel * 255).astype(np.uint8)).resize(
+        (nw, nh), Image.LANCZOS)) > 127
+    canvas = np.zeros((nh, nw), bool)
+    dx, dy = int(round((nw - ow) / 2.0)), int(round((nh - oh) / 2.0))
+    sx, sy = max(0, -dx), max(0, -dy)
+    cx, cy = max(0, dx), max(0, dy)
+    hh, ww = min(oh - sy, nh - cy), min(ow - sx, nw - cx)
+    if hh <= 0 or ww <= 0:
+        return 0.0
+    canvas[cy:cy + hh, cx:cx + ww] = sel[sy:sy + hh, sx:sx + ww]
+    return float((canvas & big).sum()) / total
+
+
 def circular_hue(hsv: np.ndarray, sel: np.ndarray) -> float:
     if not sel.any():
         return 0.0
@@ -1335,7 +1384,7 @@ def try_op(op, cand, base, current, base_arr, edges, occupied, w, h, used_hues):
     ow, oh = box[2] - box[0], box[3] - box[1]
 
     if op == "flip":
-        if cand["stats"]["asym"] < 16:
+        if cand["stats"]["asym"] < 16 or flip_cover(alpha) < FLIP_MIN_COVER:
             return None
         patch = rgba.transpose(Image.FLIP_LEFT_RIGHT)
         pos = (box[0], box[1])
@@ -1349,7 +1398,9 @@ def try_op(op, cand, base, current, base_arr, edges, occupied, w, h, used_hues):
         return out, fp, pos, "recolor", box, hue
 
     if op == "scale":
-        factor = 1.42
+        if scale_cover(alpha) < SCALE_MIN_COVER:
+            return None
+        factor = SCALE_FACTOR
         nw, nh = int(ow * factor), int(oh * factor)
         if nw < 8 or nh < 8:
             return None

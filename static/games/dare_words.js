@@ -25,7 +25,7 @@ const DARE_WORDS_HELP_CONFIG = {
           + "<ol>"
           + "<li>翻牌权按座位顺时针轮转，轮到的人翻 1 张字卡(🀄)，接到桌面字列末尾。</li>"
           + "<li>任何人包括刚刚翻牌的人都可以随时发起抢答(🗣)。</li>"
-          + "<li>判定方式由房间设置决定。玩家投票时，抢答者以外的所有玩家投认可(✅)或不认可(❌)。Agent 判定时，由 Agent 判断词句是否成立。</li>"
+          + "<li>判定方式由房间设置决定。玩家投票时，抢答者以外的所有玩家投认可(✅)或不认可(❌)。Agent 判定时只认常见词句：常见词语、成语、俗语和固定短语才算成立，自己生造的句子即使通顺也不算。</li>"
           + "<li>结算(📣)之后所有人点 Next 才进入下一轮。</li>"
           + "</ol>"
           + "<p>牌堆可以选择 Short 共 60 张、Full 共 100 张、Extended 共 200 张，或 Endless 无尽模式。无尽模式每翻完一批自动续牌，桌面字卡和分数保留，可在翻牌阶段点击结束本局(🏁)。</p>"
@@ -35,7 +35,7 @@ const DARE_WORDS_HELP_CONFIG = {
           + "<ol>"
           + "<li>The flipping duty rotates clockwise, and the player on duty flips one character card (🀄) onto the end of the table row.</li>"
           + "<li>Anyone, including the player who just flipped, may start a claim (🗣) at any moment.</li>"
-          + "<li>The room settings pick the judge. With player voting, every player except the claimer votes accept (✅) or reject (❌). With Agent judging, the Agent decides whether the phrase is valid.</li>"
+          + "<li>The room settings pick the judge. With player voting, every player except the claimer votes accept (✅) or reject (❌). With Agent judging only common words, idioms, sayings and fixed phrases pass, and an invented sentence fails even when it reads smoothly.</li>"
           + "<li>After the result (📣) everyone presses Next before the next round begins.</li>"
           + "</ol>"
           + "<p>Choose Short with 60 cards, Full with 100, Extended with 200, or Endless. Endless automatically refills the deck after each batch, keeping table cards and scores. During flipping, anyone may press Finish (🏁).</p>"
@@ -67,12 +67,12 @@ const DARE_WORDS_HELP_CONFIG = {
           + "<p>抢答成立时，抢答者收走词句用到的全部字卡，每张记 1 分。</p>"
           + "<p>抢答不成立时，字卡留在桌上，抢答者必须等桌面上再翻出 1 张新牌之后才能再次抢答。</p>"
           + "<p>投票期间只显示已投人数，结算(📣)之后才公开每个人的票。结算画面会一直保留到所有人点 Next。</p>"
-          + "<p>选择 Agent 判定时不再投票：抢答后由 Agent 判断词句是否成立并给出一句理由，结算(📣)里会显示判定结果和理由。Agent 暂时无法判定时游戏会暂停，按提示点 Retry 继续。</p>",
+          + "<p>选择 Agent 判定时不再投票：抢答后由 Agent 判断词句是不是常见词句并给出一句理由，只有常见词语、成语、俗语和固定短语才算成立，自己生造的句子即使通顺也不算。结算(📣)里会显示判定结果和理由。Agent 暂时无法判定时游戏会暂停，按提示点 Retry 继续。</p>",
         en: "<p>Every player except the claimer casts a vote. The claim succeeds only when accept (✅) votes outnumber reject (❌) votes, and a tie counts as a failure.</p>"
           + "<p>A successful claim lets the claimer take every card the phrase used, scoring one point for each.</p>"
           + "<p>A failed claim leaves the cards on the table, and the claimer must wait until one more card is flipped before claiming again.</p>"
           + "<p>During voting only the number of votes cast is visible. Individual votes are revealed in the result (📣), which stays on screen until everyone presses Next.</p>"
-          + "<p>With Agent judging nobody votes: the Agent decides whether the phrase is valid and gives a one-line reason, and the result (📣) shows that verdict and reason. If the Agent cannot answer, the game pauses until someone taps Retry.</p>"
+          + "<p>With Agent judging nobody votes: the Agent decides whether the phrase is a common word, idiom, saying or fixed phrase and gives a one-line reason. An invented sentence fails even when it reads smoothly. The result (📣) shows that verdict and reason. If the Agent cannot answer, the game pauses until someone taps Retry.</p>"
       }
     },
     {
@@ -122,8 +122,8 @@ const DARE_WORDS_EXPLAIN = {
     en: "End and score a finite game after its deck runs out, or end Endless at any time during flipping. Unavailable during voting and the result pause."
   },
   claim: {
-    zh: "凑出房间设置要求的最少字数（3、4 或 5 个字）、只用桌面上的字的词语、短语或短句，就可以抢答。是否通顺由其他玩家投票决定。",
-    en: "Claim with a word, phrase or short sentence that reaches the minimum length chosen in the room settings (three, four or five characters) and uses only characters from the table. The other players vote on whether it reads well, unless the room settings hand judging to the Agent."
+    zh: "凑出房间设置要求的最少字数（3、4 或 5 个字）、只用桌面上的字的词语、短语或短句，就可以抢答。是否通顺由其他玩家投票决定，Agent 判定时只认常见词句。",
+    en: "Claim with a word, phrase or short sentence that reaches the minimum length chosen in the room settings (three, four or five characters) and uses only characters from the table. The other players vote on whether it reads well. With Agent judging, only common words and phrases pass."
   },
   phrase: {
     zh: "已选字卡区。点桌面字卡按顺序拼词，这里按顺序显示你选的字和序号；再点一次桌面上的同一张卡、或点这里的字都能取回，点面板空白处清空全部。",
@@ -150,8 +150,8 @@ const DARE_WORDS_EXPLAIN = {
     en: "The result of this round. It shows the phrase, every vote or the Agent's reason, and the score change, and the game continues only after everyone presses Next."
   },
   judge: {
-    zh: "Agent 判定。Agent 会判断抢答的词句是否是一句成立的汉语，并给出一句理由；成立时抢答者收走字卡，不成立时字卡留在桌上。",
-    en: "Agent judging. The Agent decides whether the claimed phrase is a valid Chinese word, phrase or short sentence and gives a one-line reason. A valid claim takes the cards; an invalid one leaves them on the table."
+    zh: "Agent 判定。Agent 只认常见词语、成语、俗语、惯用语和固定短语，自己生造的句子即使通顺也不算成立，并会给出一句理由。成立时抢答者收走字卡，不成立时字卡留在桌上。",
+    en: "Agent judging. The Agent only accepts common words, idioms, sayings and fixed phrases, so an invented sentence fails even when it reads smoothly. It gives a one-line reason. A valid claim takes the cards; an invalid one leaves them on the table."
   },
   next: {
     zh: "确认看完结算。所有玩家都点过之后才进入下一轮。",
@@ -316,7 +316,7 @@ if (document.readyState === "loading") {
     const mode = selectedJudgeMode();
     const agent = state?.agent || null;
     let text = mode === "agent"
-      ? "抢答后由 Agent 判断词句是否成立，并给出一句理由。"
+      ? "抢答后由 Agent 判定，只认常见词句，并给出一句理由。"
       : "抢答后由其他玩家投票决定词句是否成立。";
     let showSettings = false;
     let ready = false;
@@ -324,18 +324,21 @@ if (document.readyState === "loading") {
       // Readiness is a room property: once any player has configured the
       // room's Agent, the others do not need their own settings.
       const local = Boolean(window.obgRoomAgent?.hasLocalConfig?.());
+      // Every lobby state keeps the judging standard in view, because the
+      // Agent is stricter than a table vote.
+      const strict = "Agent 判定只认常见词句。";
       if (agent?.enabled && agent.configured) {
-        text = "抢答后由 Agent 判断词句是否成立，并给出一句理由。Agent 已就绪 ✓";
+        text = "抢答后由 Agent 判定，只认常见词句，并给出一句理由。Agent 已就绪 ✓";
         ready = true;
       } else if (!local) {
-        text = "需要先在 Settings → Agent 里保存 Agent 设置。";
+        text = `${strict}需要先在 Settings → Agent 里添加 Agent 设置。`;
         showSettings = true;
       } else if (!agent?.enabled) {
         text = agentEnableError || (agentEnablePending
-          ? "正在为本房间开启 Agent…"
-          : "开局前需要为本房间开启 Agent。");
+          ? `${strict}正在为本房间开启 Agent…`
+          : `${strict}开局前需要为本房间开启 Agent。`);
       } else {
-        text = "正在把 Agent 设置发送到房间…";
+        text = `${strict}正在把 Agent 设置发送到房间…`;
       }
     }
     hint.textContent = text;

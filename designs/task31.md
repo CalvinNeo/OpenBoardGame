@@ -49,7 +49,7 @@
 
 - 阶段：`pick → clues → compare → guess → judge → round_end → final_review → game_over`
 - 动作（`ACTION_SCHEMA`）：`pick(number)`、`clue(clue)`、`vote(cancels)`、`guess(text)`、`pass`、`judge(accept)`、`next_round`、`confirm_end`。每个动作带 `step`，与服务端不一致时拒绝。
-- 配置（`CONFIG_SCHEMA`）：`seed`（整数，隐藏）、`short_game`（布尔，7 张卡）。
+- 配置（`CONFIG_SCHEMA`）：`seed`（整数，隐藏）、`short_game`（布尔，7 张卡）、`judge_mode`（`vote` 或 `agent`，见第 10 节）。
 
 ### 隐藏信息
 
@@ -63,7 +63,7 @@
 
 ### 服务端钩子
 
-`SERVER_HOOKS = GameServerHooks(hide_config_seed=True, bot_action_visibility="type", requires_confirmed_end_to_reopen=True, notify_confirmed_end=True)`
+`SERVER_HOOKS = GameServerHooks(hide_config_seed=True, bot_action_visibility="type", requires_confirmed_end_to_reopen=True, notify_confirmed_end=True, sync_room_config_after_start=_sync_room_config, start_guard=_start_guard, agent_roles=(CLUE_JUDGE_ROLE, ANSWER_JUDGE_ROLE), agent_rules=JUDGE_RULES, agent_request=_agent_request, agent_apply=_agent_apply)`
 
 终局需要全员 `confirm_end` 后才进入 `game_over`。`app.py` 没有按游戏 id 分支的改动。
 
@@ -128,3 +128,52 @@
 - 没有写线索和猜词的倒计时。
 - 没有自定义存读档逻辑，沿用默认深拷贝。
 - 本机没有 Playwright，浏览器验收用 CDP 脚本完成。脚本放在 `tmp/`（已被 git 忽略），不在交付内。
+
+## 10. Agent 判定（2026-12-21）
+
+房间可以在 Room Control 的配置卡里选择判定方式（`judge_mode`）：
+
+- `vote`（默认）：保持原有流程，写线索的人在 `compare` 阶段投票作废线索，在 `judge` 阶段投票决定答案算不算对。
+- `agent`：这两个裁决点交给房间的 Agent，配置卡的下拉框同时驱动房间的 Agent 开关（`agent:enable`）。
+
+### 角色与触发
+
+| 角色 | 触发阶段 | 输出 | 作用 |
+| --- | --- | --- | --- |
+| `clue_judge` | `compare`（所有线索写出后） | `{cancel: [clue_id...], reason}` | 找出意思相同、应互相作废的线索 |
+| `answer_judge` | `judge`（答案与目标词不完全一致时） | `{accept: bool, reason}` | 判断答案算不算对 |
+
+- 两个角色都是必需角色，没有 fallback：选择 Agent 判定后不会退回玩家投票。调用失败时房间阻塞，游戏面板显示蒙版，只提供 Retry。
+- `start_guard` 在选择 Agent 判定但房间尚未开启或配置 Agent 时拒绝开局。
+- Agent 判定模式下，`compare` 与 `judge` 阶段对所有玩家和 bot 都不再提供 `vote` / `judge` 动作；若所有线索在亮牌时已被自动作废，则直接结算为「线索全部作废」，不调用 Agent。
+- 服务器继续负责确定性部分：完全相同的线索、目标词本身、同音词、包含目标词的线索仍由服务端自动作废；答案与目标词完全相同或同音时仍直接判对。Agent 只裁决语义部分。
+
+### 视角与隐私
+
+- 裁判看到的是写线索者的视角：目标词、全部线索文本、哪些线索已被自动作废，不包含写线索者看不到的信息。
+- Agent 给出的理由可能引用被作废的线索或目标词，所以 `agent_compare` / `agent_judge` 只对写线索的玩家显示，猜词者要到回合结束（`round_end` 及之后）才能看到。线索架上 `reason="agent"` 的线索对猜词者仍然只显示「已作废」，不显示文字。
+
+### 决策键与存读档
+
+- 决策键为 `just_one:<kind>:<game_token>:<round>`。`game_token` 在 `init_game` 里每局随机生成，保证同一房间重开一局不会回放上一局的裁决；同一局的同一裁决在重试和读档时直接回放已记录的决策。
+- `sync_room_config_after_start` 把开局后的 `room.game_config` 同步为状态里的配置（含 `judge_mode`）。
+
+### 前端
+
+- 配置卡（`justOneConfigBox`）新增 `Judge` 下拉框、就绪提示和 `Agent settings` 按钮。下拉框变化时调用 `window.obgRoomAgent.setEnabled()`，本机 Agent 设置变化时通过 `window.obgOnAgentSettingsChanged` 重新同步。
+- Agent 判定时，`compare` / `judge` 阶段不显示投票和 Accept/Reject 按钮，操作区显示「🤖 …」等待提示；线索架底部不显示票数，未被自动作废的线索显示 `Checking…`。
+- 结算面板与回合记录显示 Agent 的理由（🤖），线索架的作废原因新增 `Cancelled by the Agent`。
+- Help / Explain / Hint 文案补充了 Agent 判定分支。
+- 资源版本：`just_one.js?v=3`、`just_one.css?v=4`、`just_one.html?v=2`。首页加载器 `static/index.html` 里的 `game_assets.js?v=` 与仓库其他改动共用，每次改资源时同步递增，以该文件里的值为准。
+
+### 测试
+
+- `tests/test_just_one.py`：新增 `JustOneAgentTests`，覆盖配置与钩子声明、Agent 模式下无投票动作、比较裁决、全部作废、答案裁决、理由对猜词者隐藏、过期输出忽略、决策键唯一、开局守卫。
+- `tests/test_just_one_agent_room.py`：房间级流程，覆盖目录 `supports_agent`、开局守卫、两个角色的完整流程、失败阻塞与 Retry、凭据不外泄。
+- `tests/just_one_agent.browser.cjs`：浏览器验收。用 CDP 驱动 3 个无头 Chrome 玩家和本地假 Agent 接口，在 320 / 390 / 1024 / 1440 四个宽度检查大厅配置、两个裁决点的等待提示与无投票控件、作废标记、猜词者看不到作废线索与理由、结算理由、无横向溢出、Help 双语文案、Escape 关闭，以及失败蒙版 + Retry 恢复。需要先起服务：`ROOM_TEST_URL=http://127.0.0.1:8766 node tests/just_one_agent.browser.cjs`，截图输出到 `tmp/just_one_agent/shots`；`JO_AGENT_ONLY=viewport|failure|unconfigured` 可以只跑其中一条流程。
+
+### 已知限制
+
+- 没有 fallback：读档房间若没有人提供 Agent 凭据，只能由读档者重新配置后 Retry，不能移除 Agent 降级为投票。
+- Agent 的判断是语义判断，个别边界（同词族、错别字）可能和玩家的判断不一致。
+- Help 里的界面编号图（`help_desktop.png` / `help_mobile.png`）没有重拍。Agent 等待提示是操作区里新增的一行文字，不影响原有编号位置。

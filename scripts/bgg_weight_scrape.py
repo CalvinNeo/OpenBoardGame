@@ -156,6 +156,7 @@ GAME_URLS = {
     "stardew_valley": "https://boardgamegeek.com/boardgame/332290/stardew-valley-the-board-game",
     "survive": "https://boardgamegeek.com/boardgame/142057/survive-escape-from-atlantis",
     "double_seven": "https://boardgamegeek.com/boardgame/437939/double-seven",
+    "blood_clocktower": "https://boardgamegeek.com/boardgame/240980/blood-on-the-clocktower",
 }
 
 BGG_DYNAMIC_INFO_URL = "https://api.geekdo.com/api/dynamicinfo?objecttype=thing&objectid={object_id}"

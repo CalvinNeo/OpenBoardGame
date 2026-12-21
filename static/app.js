@@ -293,6 +293,10 @@ function renderGameState(data) {
     if (typeof window.renderTopTenGameState === "function") window.renderTopTenGameState(data);
     return;
   }
+  if (gameType === "blood_clocktower") {
+    if (typeof window.renderBloodClocktowerGameState === "function") window.renderBloodClocktowerGameState(data);
+    return;
+  }
   if (gameType === "ctrl") {
     if (typeof window.renderCtrlGameState === "function") window.renderCtrlGameState(data);
     return;

@@ -360,9 +360,9 @@ const GAME_ASSETS = {
     "header": "showMythicalDiceHeaderActions"
   },
   "deception": {
-    "scripts": ["/static/games/deception.js?v=3_h3"],
+    "scripts": ["/static/games/deception.js?v=3_h4"],
     "styles": ["/static/games/deception.css?v=3"],
-    "markup": "/static/games/deception.html?v=3_h3",
+    "markup": "/static/games/deception.html?v=3_h4",
     "panel": "deceptionPanel",
     "header": "showDeceptionHeaderActions"
   },
@@ -446,9 +446,9 @@ const GAME_ASSETS = {
     "header": "showTurnTheTideHeaderActions"
   },
   "just_one": {
-    "scripts": ["/static/games/just_one.js?v=2"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/just_one.css?v=2"],
-    "markup": "/static/games/just_one.html?v=1",
+    "scripts": ["/static/games/just_one.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/just_one.css?v=4"],
+    "markup": "/static/games/just_one.html?v=2",
     "panel": "justOnePanel",
     "panelTitle": "独家暗语 · Just One",
     "header": "showJustOneHeaderActions"
@@ -732,7 +732,7 @@ const GAME_ASSETS = {
   "decrypto": {
     "scripts": [
       "/static/games/decrypto_help.js?v=1",
-      "/static/games/decrypto.js?v=app_v12"
+      "/static/games/decrypto.js?v=app_v13"
     ],
     "styles": [],
     "panel": "decryptoPanel",
@@ -766,7 +766,7 @@ const GAME_ASSETS = {
   "nine_upper": {
     "scripts": [
       "/static/games/nine_upper_help.js?v=2",
-      "/static/games/nine_upper.js?v=app_v4"
+      "/static/games/nine_upper.js?v=app_v5"
     ],
     "styles": [],
     "panel": "nineUpperPanel",
@@ -1656,9 +1656,9 @@ const GAME_ASSETS = {
     "header": "showSemanticGuessHeaderActions"
   },
   "dare_words": {
-    "scripts": ["/static/games/dare_words.js?v=7"],
+    "scripts": ["/static/games/dare_words.js?v=9"],
     "styles": ["/static/games/dare_words.css?v=4"],
-    "markup": "/static/games/dare_words.html?v=5",
+    "markup": "/static/games/dare_words.html?v=6",
     "panel": "dareWordsPanel",
     "panelTitle": "🀄 胆敢造词",
     "header": "showDareWordsHeaderActions"
@@ -1929,6 +1929,14 @@ const GAME_ASSETS = {
     "panel": "embalmingGirlPanel",
     "panelTitle": "⚗️ 冰冷的她醒来之前",
     "header": "showEmbalmingGirlHeaderActions"
+  },
+  "blood_clocktower": {
+    "scripts": ["/static/games/blood_clocktower.js?v=3"],
+    "styles": ["/static/games/blood_clocktower.css?v=2"],
+    "markup": "/static/games/blood_clocktower.html?v=1",
+    "panel": "bloodClocktowerPanel",
+    "panelTitle": "🕰️ 血染钟楼 · Blood on the Clocktower",
+    "header": "showBloodClocktowerHeaderActions"
   }
 };
 

@@ -7,6 +7,8 @@ let decryptoBotStrategies = [];
 let decryptoBotStrategiesLoaded = false;
 let decryptoBotStrategyId = "native";
 let decryptoBotClueDirectness = 0.5;
+let decryptoAgentEnablePending = false;
+let decryptoAgentEnableError = "";
 
 const decryptoHeaderActions = document.getElementById("decryptoHeaderActions");
 const decryptoHelpBtn = document.getElementById("decryptoHelpBtn");
@@ -25,6 +27,9 @@ const decryptoBotRow = document.getElementById("decryptoBotRow");
 const decryptoBotSelect = document.getElementById("decryptoBotSelect");
 const decryptoBotClueRow = document.getElementById("decryptoBotClueRow");
 const decryptoBotClueSelect = document.getElementById("decryptoBotClueSelect");
+const decryptoAgentRow = document.getElementById("decryptoAgentRow");
+const decryptoAgentToggle = document.getElementById("decryptoAgentToggle");
+const decryptoAgentHint = document.getElementById("decryptoAgentHint");
 
 const decryptoPanel = document.getElementById("decryptoPanel");
 
@@ -290,6 +295,7 @@ function updateDecryptoPackRow() {
   if (showRow && !decryptoPacksLoaded) {
     fetchDecryptoPacks();
   }
+  updateDecryptoAgentRow();
 }
 
 function updateDecryptoBotRow() {
@@ -307,6 +313,47 @@ function updateDecryptoBotRow() {
     fetchDecryptoBotStrategies();
   }
 }
+
+// Lobby switch for the room Agent. The Agent only replaces bot decisions:
+// teammates' decrypt guesses and both teams' interceptions. Clue writing
+// stays on the built-in bot because the code is hidden from teammates too.
+function updateDecryptoAgentRow() {
+  const state = typeof currentRoomState === "undefined" ? null : currentRoomState;
+  const showRow = Boolean(state && currentGameType === "decrypto" && state.status === "lobby");
+  if (decryptoAgentRow) {
+    decryptoAgentRow.classList.toggle("hidden", !showRow);
+    decryptoAgentRow.setAttribute("aria-hidden", (!showRow).toString());
+  }
+  if (!showRow || !decryptoAgentToggle || !decryptoAgentHint) {
+    return;
+  }
+  const agent = state.agent || null;
+  const local = Boolean(window.obgRoomAgent?.hasLocalConfig?.());
+  const enabled = Boolean(agent?.enabled);
+  decryptoAgentToggle.checked = enabled;
+  decryptoAgentToggle.disabled = !local || decryptoAgentEnablePending;
+  let text = "开启后，机器人队友的解码与拦截由你的 Agent 决定（加密仍用内置策略）。";
+  if (enabled && agent.configured) {
+    text = "Agent 已就绪：机器人队友的解码与拦截由 Agent 决定（加密仍用内置策略）。";
+  } else if (enabled && !local) {
+    text = "房间已开启 Agent，但本机没有 Agent 设置；请让开启它的玩家完成配置。";
+  } else if (enabled) {
+    text = decryptoAgentEnableError || "正在把 Agent 设置发送到房间…";
+  } else if (!local) {
+    text = "先到 Settings → Agent 保存 Agent 设置，才能在这里开启。";
+  } else if (decryptoAgentEnableError) {
+    text = decryptoAgentEnableError;
+  }
+  decryptoAgentHint.textContent = text;
+}
+
+const previousDecryptoAgentSettingsChanged = window.obgOnAgentSettingsChanged;
+window.obgOnAgentSettingsChanged = () => {
+  if (typeof previousDecryptoAgentSettingsChanged === "function") {
+    previousDecryptoAgentSettingsChanged();
+  }
+  updateDecryptoAgentRow();
+};
 
 function fetchDecryptoPacks() {
   if (!decryptoPackOptions) {
@@ -1475,6 +1522,25 @@ if (decryptoBotClueSelect) {
   decryptoBotClueSelect.addEventListener("change", () => {
     const parsed = Number.parseFloat(decryptoBotClueSelect.value);
     decryptoBotClueDirectness = Number.isFinite(parsed) ? parsed : 0.5;
+  });
+}
+if (decryptoAgentToggle) {
+  decryptoAgentToggle.addEventListener("change", async () => {
+    const api = window.obgRoomAgent;
+    if (!api?.setEnabled) {
+      decryptoAgentToggle.checked = false;
+      return;
+    }
+    const wantsAgent = decryptoAgentToggle.checked;
+    decryptoAgentEnablePending = true;
+    decryptoAgentEnableError = "";
+    updateDecryptoAgentRow();
+    const response = await api.setEnabled(wantsAgent);
+    decryptoAgentEnablePending = false;
+    decryptoAgentEnableError = response?.ok
+      ? ""
+      : response?.message || "无法更新房间的 Agent 开关。";
+    updateDecryptoAgentRow();
   });
 }
 

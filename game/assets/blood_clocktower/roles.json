@@ -1,0 +1,229 @@
+{
+  "script": {
+    "id": "trouble_brewing",
+    "zh": "暗流涌动",
+    "en": "Trouble Brewing"
+  },
+  "teams": {
+    "townsfolk": {
+      "zh": "镇民",
+      "en": "Townsfolk",
+      "emoji": "🏘️"
+    },
+    "outsider": {
+      "zh": "外来者",
+      "en": "Outsider",
+      "emoji": "🏚️"
+    },
+    "minion": {
+      "zh": "爪牙",
+      "en": "Minion",
+      "emoji": "🗡️"
+    },
+    "demon": {
+      "zh": "恶魔",
+      "en": "Demon",
+      "emoji": "😈"
+    }
+  },
+  "roles": [
+    {
+      "id": "washerwoman",
+      "zh": "洗衣妇",
+      "en": "Washerwoman",
+      "team": "townsfolk",
+      "emoji": "🧺",
+      "ability_zh": "首夜，你得知两名玩家中有一人是某个特定的镇民。",
+      "ability_en": "On your first night, you learn that 1 of 2 players is a particular Townsfolk."
+    },
+    {
+      "id": "librarian",
+      "zh": "图书管理员",
+      "en": "Librarian",
+      "team": "townsfolk",
+      "emoji": "📚",
+      "ability_zh": "首夜，你得知两名玩家中有一人是某个特定的外来者，或者得知场上没有外来者。",
+      "ability_en": "On your first night, you learn that 1 of 2 players is a particular Outsider, or that zero Outsiders are in play."
+    },
+    {
+      "id": "investigator",
+      "zh": "调查员",
+      "en": "Investigator",
+      "team": "townsfolk",
+      "emoji": "🔍",
+      "ability_zh": "首夜，你得知两名玩家中有一人是某个特定的爪牙。",
+      "ability_en": "On your first night, you learn that 1 of 2 players is a particular Minion."
+    },
+    {
+      "id": "chef",
+      "zh": "厨师",
+      "en": "Chef",
+      "team": "townsfolk",
+      "emoji": "🍳",
+      "ability_zh": "首夜，你得知场上相邻的邪恶玩家共有多少对。",
+      "ability_en": "On your first night, you learn how many pairs of adjacent evil players there are."
+    },
+    {
+      "id": "empath",
+      "zh": "共情者",
+      "en": "Empath",
+      "team": "townsfolk",
+      "emoji": "💗",
+      "ability_zh": "每个夜晚，你得知与你相邻的两名存活玩家中有几名是邪恶的。",
+      "ability_en": "Each night, you learn how many of your 2 alive neighbors are evil."
+    },
+    {
+      "id": "fortune_teller",
+      "zh": "占卜师",
+      "en": "Fortune Teller",
+      "team": "townsfolk",
+      "emoji": "🔮",
+      "ability_zh": "每个夜晚*，选择两名玩家，你会得知他们之中是否有恶魔。有一名善良玩家会被你当作恶魔。",
+      "ability_en": "Each night*, choose 2 players: you learn if either is a Demon. One good player registers as a Demon to you."
+    },
+    {
+      "id": "undertaker",
+      "zh": "送葬者",
+      "en": "Undertaker",
+      "team": "townsfolk",
+      "emoji": "⚰️",
+      "ability_zh": "每个夜晚*，你得知今天白天被处决的玩家的角色。",
+      "ability_en": "Each night*, you learn which character died by execution today."
+    },
+    {
+      "id": "monk",
+      "zh": "僧侣",
+      "en": "Monk",
+      "team": "townsfolk",
+      "emoji": "📿",
+      "ability_zh": "每个夜晚*，选择除你以外的一名玩家，今晚恶魔的能力对他无效。",
+      "ability_en": "Each night*, choose a player (not yourself): tonight, the Demon's ability has no effect on them."
+    },
+    {
+      "id": "ravenkeeper",
+      "zh": "守鸦人",
+      "en": "Ravenkeeper",
+      "team": "townsfolk",
+      "emoji": "🐦",
+      "ability_zh": "如果你在夜晚死亡，你会被唤醒并选择一名玩家，你会得知他的角色。",
+      "ability_en": "If you die at night, you are woken to choose a player: you learn their character."
+    },
+    {
+      "id": "virgin",
+      "zh": "贞洁者",
+      "en": "Virgin",
+      "team": "townsfolk",
+      "emoji": "🕊️",
+      "ability_zh": "你第一次被提名时，如果提名者是镇民，他会被立即处决。",
+      "ability_en": "The 1st time you are nominated, if the nominator is a Townsfolk, they are executed immediately."
+    },
+    {
+      "id": "slayer",
+      "zh": "猎手",
+      "en": "Slayer",
+      "team": "townsfolk",
+      "emoji": "🗡️",
+      "ability_zh": "每局一次，白天公开选择一名玩家，如果他是恶魔，他死亡。",
+      "ability_en": "Once per game, during the day, publicly choose a player: if they are the Demon, they die."
+    },
+    {
+      "id": "soldier",
+      "zh": "士兵",
+      "en": "Soldier",
+      "team": "townsfolk",
+      "emoji": "🛡️",
+      "ability_zh": "恶魔的能力对你无效。",
+      "ability_en": "You are safe from the Demon."
+    },
+    {
+      "id": "mayor",
+      "zh": "市长",
+      "en": "Mayor",
+      "team": "townsfolk",
+      "emoji": "🎖️",
+      "ability_zh": "如果只有三名玩家存活且白天没有处决，你的阵营获胜。如果你在夜晚死亡，可能由其他玩家代替你死亡。",
+      "ability_en": "If only 3 players live and no execution occurs, your team wins. If you die at night, another player might die instead."
+    },
+    {
+      "id": "drunk",
+      "zh": "酒鬼",
+      "en": "Drunk",
+      "team": "outsider",
+      "emoji": "🍺",
+      "ability_zh": "你不知道自己是酒鬼。你以为自己是某个镇民，但你没有能力。",
+      "ability_en": "You do not know you are the Drunk. You think you are a Townsfolk, but you have no ability."
+    },
+    {
+      "id": "recluse",
+      "zh": "陌客",
+      "en": "Recluse",
+      "team": "outsider",
+      "emoji": "🏚️",
+      "ability_zh": "你可能会被当作邪恶阵营、爪牙或恶魔，即使你已死亡。",
+      "ability_en": "You might register as evil, as a Minion, or as a Demon, even if dead."
+    },
+    {
+      "id": "saint",
+      "zh": "圣徒",
+      "en": "Saint",
+      "team": "outsider",
+      "emoji": "😇",
+      "ability_zh": "如果你死于处决，你的阵营落败。",
+      "ability_en": "If you die by execution, your team loses."
+    },
+    {
+      "id": "butler",
+      "zh": "管家",
+      "en": "Butler",
+      "team": "outsider",
+      "emoji": "🤵",
+      "ability_zh": "每个夜晚，选择除你以外的一名玩家。明天白天，只有在他投票时你才能投票。",
+      "ability_en": "Each night, choose a player (not yourself): tomorrow, you may only vote if they are voting too."
+    },
+    {
+      "id": "poisoner",
+      "zh": "投毒者",
+      "en": "Poisoner",
+      "team": "minion",
+      "emoji": "🧪",
+      "ability_zh": "每个夜晚*，选择一名玩家，他在今晚和明天白天中毒。",
+      "ability_en": "Each night*, choose a player: they are poisoned tonight and tomorrow day."
+    },
+    {
+      "id": "spy",
+      "zh": "间谍",
+      "en": "Spy",
+      "team": "minion",
+      "emoji": "🕵️",
+      "ability_zh": "每个夜晚，你能查看魔典。你可能会被当作善良阵营、镇民或外来者，即使你已死亡。",
+      "ability_en": "Each night, you see the Grimoire. You might register as good, as a Townsfolk, or as an Outsider, even if dead."
+    },
+    {
+      "id": "scarlet_woman",
+      "zh": "红唇女郎",
+      "en": "Scarlet Woman",
+      "team": "minion",
+      "emoji": "💋",
+      "ability_zh": "如果存活玩家不少于五人且恶魔死亡，你会变成恶魔。",
+      "ability_en": "If there are 5 or more players alive and the Demon dies, you become the Demon."
+    },
+    {
+      "id": "baron",
+      "zh": "男爵",
+      "en": "Baron",
+      "team": "minion",
+      "emoji": "🎩",
+      "ability_zh": "场上会有额外的两名外来者。",
+      "ability_en": "There are extra Outsiders in play. [+2 Outsiders]"
+    },
+    {
+      "id": "imp",
+      "zh": "小恶魔",
+      "en": "Imp",
+      "team": "demon",
+      "emoji": "😈",
+      "ability_zh": "每个夜晚*，选择一名玩家，他死亡。如果你以此方式自杀，一名爪牙会变成小恶魔。",
+      "ability_en": "Each night*, choose a player: they die. If you kill yourself this way, a Minion becomes the Imp."
+    }
+  ]
+}

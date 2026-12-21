@@ -1,6 +1,15 @@
 <template data-game-target="justOneConfigBox" data-game-mode="contents">
   <div class="game-config-title">Just One</div>
   <label class="jo-config-label" for="justOneShortGame"><input id="justOneShortGame" type="checkbox" /><span>Short game (7 cards instead of 13)</span></label>
+  <div class="row">
+    <label for="justOneJudgeSelect">Judge</label>
+    <select id="justOneJudgeSelect" aria-describedby="justOneJudgeHint">
+      <option value="vote" selected>Player vote</option>
+      <option value="agent">Agent judge</option>
+    </select>
+  </div>
+  <p class="hint" id="justOneJudgeHint">Clue writers vote on same-word clues and close answers.</p>
+  <button id="justOneJudgeSettingsBtn" class="jo-config-btn" type="button" hidden>Agent settings</button>
   <p class="hint">3–7 players · one team · two clues each with 3–4 players, one each with 5–7.</p>
 </template>
 <template data-game-target="justOneHeaderActions" data-game-mode="contents">

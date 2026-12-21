@@ -4,6 +4,8 @@
   const panel = byId("Panel"), header = byId("HeaderActions"), tooltip = byId("Tooltip");
   let view = null, pending = false, pendingTimer, tipTimer;
   let selected = {}, draft = null, replaceId = null, expandedTile = null, caseKey = null, configKey = null;
+  const agentRow = byId("AgentRow"), agentToggle = byId("AgentToggle"), agentHint = byId("AgentHint");
+  let agentEnablePending = false, agentEnableError = "";
   const roles = {forensic: "🔬 法医", murderer: "🗡️ 凶手", accomplice: "🎭 帮凶", witness: "👁️ 目击者", investigator: "🔎 侦探"};
   const roleBriefs = {
     forensic: "通过场景板给线索；不能说话或用其他方式提示。",
@@ -399,6 +401,19 @@
   });
   byId("Witness").addEventListener("change", () => { if (byId("Witness").checked) byId("Accomplice").checked = true; });
   byId("Accomplice").addEventListener("change", () => { if (!byId("Accomplice").checked) byId("Witness").checked = false; });
+  if (agentToggle) {
+    agentToggle.addEventListener("change", async () => {
+      const api = window.obgRoomAgent;
+      if (!api?.setEnabled) { agentToggle.checked = false; return; }
+      const wantsAgent = agentToggle.checked;
+      agentEnablePending = true; agentEnableError = "";
+      updateDeceptionAgentRow();
+      const response = await api.setEnabled(wantsAgent);
+      agentEnablePending = false;
+      agentEnableError = response?.ok ? "" : response?.message || "无法更新房间的 Agent 开关。";
+      updateDeceptionAgentRow();
+    });
+  }
 
   function clearState() {
     view = null; pending = false; selected = {}; draft = null; replaceId = null; expandedTile = null; caseKey = null;
@@ -409,8 +424,46 @@
     ["Present", "Finish", "Next", "Send", "ChatInput"].forEach(id => { byId(id).disabled = true; });
     text("Status", "Waiting to start"); text("Ready", "");
   }
+  // Lobby switch for the room Agent. It only replaces bot decisions: their
+  // discussion turns, accusations, and the forensic bot's markers. Prompts
+  // never carry more than the sponsor can already see from their own seat.
+  function updateDeceptionAgentRow() {
+    const state = typeof currentRoomState === "undefined" ? null : currentRoomState;
+    const showRow = Boolean(state && state.game_type === "deception" && state.status === "lobby");
+    if (agentRow) {
+      agentRow.classList.toggle("hidden", !showRow);
+      agentRow.setAttribute("aria-hidden", String(!showRow));
+    }
+    if (!showRow || !agentToggle || !agentHint) return;
+    const agent = state.agent || null;
+    const local = Boolean(window.obgRoomAgent?.hasLocalConfig?.());
+    const enabled = Boolean(agent?.enabled);
+    agentToggle.checked = enabled;
+    agentToggle.disabled = !local || agentEnablePending;
+    let text = "开启后，机器人座位的发言、指认与法医标记由你的 Agent 决定（只使用你本来就能看到的信息）。";
+    if (enabled && agent.configured) {
+      text = "Agent 已就绪：机器人座位的发言、指认与法医标记由 Agent 决定（只使用你本来就能看到的信息）。";
+    } else if (enabled && !local) {
+      text = "房间已开启 Agent，但本机没有 Agent 设置；请让开启它的玩家完成配置。";
+    } else if (enabled) {
+      text = agentEnableError || "正在把 Agent 设置发送到房间…";
+    } else if (!local) {
+      text = "先到 Settings → Agent 保存 Agent 设置，才能在这里开启。";
+    } else if (agentEnableError) {
+      text = agentEnableError;
+    }
+    agentHint.textContent = text;
+  }
+
+  const previousDeceptionAgentSettingsChanged = window.obgOnAgentSettingsChanged;
+  window.obgOnAgentSettingsChanged = () => {
+    if (typeof previousDeceptionAgentSettingsChanged === "function") previousDeceptionAgentSettingsChanged();
+    updateDeceptionAgentRow();
+  };
+
   function syncConfig(state) {
     const visible = state?.game_type === "deception" && state.status === "lobby";
+    updateDeceptionAgentRow();
     byId("ConfigBox").classList.toggle("hidden", !visible); byId("ConfigBox").setAttribute("aria-hidden", String(!visible));
     if (state?.game_type !== "deception") return;
     const signature = JSON.stringify([state.room_id, state.game_config]);

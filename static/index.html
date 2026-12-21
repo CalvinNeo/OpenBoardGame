@@ -516,7 +516,7 @@
         </div>
         <div class="settings-agent" role="group" aria-labelledby="agentSettingsHeading">
           <h3 id="agentSettingsHeading">Agent</h3>
-          <p id="agentSettingsHint" class="settings-hint">Stored in this browser and sent only when you use an Agent in a room. Copy backup includes the API key in plain text.</p>
+          <p id="agentSettingsHint" class="settings-hint">Saved automatically in this browser and sent only when you use an Agent in a room. Clear the fields to remove them. Copy backup includes the API key in plain text.</p>
           <div class="settings-agent-field">
             <label for="agentUrlInput">Endpoint URL</label>
             <input id="agentUrlInput" type="url" inputmode="url" placeholder="https://api.example.com/v1" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="agentSettingsHint" />
@@ -530,10 +530,6 @@
             <input id="agentModelInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" />
           </div>
           <div class="settings-agent-field">
-            <label for="agentAllowedModelsInput">Allowed models</label>
-            <input id="agentAllowedModelsInput" type="text" placeholder="Optional, comma-separated" autocomplete="off" autocapitalize="none" spellcheck="false" />
-          </div>
-          <div class="settings-agent-field">
             <label for="agentEffortSelect">Reasoning effort</label>
             <select id="agentEffortSelect">
               <option value="">Default</option>
@@ -542,10 +538,6 @@
               <option value="medium">Medium</option>
               <option value="high">High</option>
             </select>
-          </div>
-          <div class="settings-tool-actions">
-            <button id="agentSaveBtn" type="button">Save Agent</button>
-            <button id="agentClearBtn" type="button">Clear</button>
           </div>
           <p id="agentSettingsStatus" class="settings-hint" role="status" aria-live="polite"></p>
         </div>
@@ -797,6 +789,7 @@
                   <div class="game-config-card hidden" id="rummikubConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="semanticGuessConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="dareWordsConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="bloodClocktowerConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="blokusConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="yahtzeeConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="arkNovaConfigBox" aria-hidden="true"></div>
@@ -942,6 +935,11 @@
                         <option value="0.5" selected>Balanced</option>
                         <option value="0.8">Obvious</option>
                       </select>
+                    </div>
+                    <div class="row hidden toggle-row" id="decryptoAgentRow">
+                      <label for="decryptoAgentToggle">Bot Agent</label>
+                      <input id="decryptoAgentToggle" type="checkbox" />
+                      <span class="hint" id="decryptoAgentHint"></span>
                     </div>
                   </div>
                   <div class="game-config-card hidden" id="aidixitConfigBox" aria-hidden="true">
@@ -1611,6 +1609,7 @@
             <div class="panel-header-actions" id="skyscraperHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="karibaHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="doubleSevenHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="bloodClocktowerHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="surviveHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="stardewValleyHeaderActions" style="display: none;"></div>
               <div class="panel-header-actions" id="bohnanzaHeaderActions" style="display: none;"></div>
@@ -2012,6 +2011,7 @@
             <div id="turnTheTidePanel" class="hidden"></div>
             <div id="haitangPoetrySocietyPanel" class="hidden"></div>
             <div id="justOnePanel" class="hidden"></div>
+            <div id="bloodClocktowerPanel" class="hidden"></div>
             <div id="packStackPanel" class="hidden"></div>
             <div id="catSundayPanel" class="hidden"></div>
             <div id="catPalettePanel" class="hidden"></div>
@@ -2119,10 +2119,10 @@
   </section>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=725" defer></script>
+  <script src="/static/game_assets.js?v=735" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v71" defer></script>
+  <script src="/static/games/shared.js?v=app_v72" defer></script>
   <script src="/static/games/shared_help.js?v=9" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
@@ -2163,7 +2163,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v110" defer></script>
-  <script src="/static/room.js?v=app_v168" defer></script>
+  <script src="/static/app.js?v=app_v111" defer></script>
+  <script src="/static/room.js?v=app_v171" defer></script>
 </body>
 </html>

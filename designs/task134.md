@@ -59,3 +59,15 @@ Help 集中规则、角色、胜负、卡池差异与练习机器人限制；Exp
 5. 修改的 JavaScript 通过 `node --check`，`git diff --check` 通过，已运行 `python3 -B scripts/gen_dev_order.py`。
 
 边界：采用原创练习卡池，未实现事件牌或扩展；陈述手动结束，没有强制 30 秒计时。练习机器人使用词语关联，不理解自由文本社交推理。冷恢复需要事先开启 Auto Save 并保留原浏览器的重连凭证。
+
+## Agent 接入
+
+房间 Agent 只接管**机器人座位**的决策，真人座位不动。大厅配置卡新增「Bot Agent」开关（`static/games/deception.html` 模板内），由 `window.obgRoomAgent.setEnabled` 开启房间 Agent。
+
+- 角色：`investigator`（机器人侦探／目击者：发言与指认）、`suspect`（机器人凶手／帮凶：误导发言、反转阶段猜目击者）、`forensic`（机器人法医：地点板、六枚标记、换板）。三者都是可选角色并带 fallback，读档房间移除 Agent 后回到内置 bot；Agent 开启但未配置时 `start_guard` 拒绝开局。
+- 私有身份视图与出资人约束：prompt 由被扮演座位自己的公开视图构造，含该座位合法可见的身份与秘密。出资人（提供房间凭据的玩家）看不到的信息不会进 prompt：侦探出资人不接管法医、凶手、帮凶、目击者 bot；目击者出资人不接管知道答案的 bot；出资人不在座位里时只接管侦探 bot。
+- 每轮多次调用：法医每局 1 次地点 + 首轮 6 枚标记 + 后两轮各 1 次换板；讨论阶段每个非法医 bot 一次；陈述阶段轮到哪个 bot 哪个 bot 一次；反转阶段帮凶、凶手各发言一次再由凶手猜目击者。机械动作（定案、开始／结束陈述、确认下一轮）仍由内置 bot 推进。
+- 多轮记忆：回复里的 `note` 是私有推理摘要，存入 `state['agent']['memo']`，不进任何玩家视图，下次作为 `your_notes` 传回；prompt 同时带公开讨论、自己的历史发言和案情记录。
+- 幂等与回退：决策键 `<role>:<case_token>:r<round>:<scope>:<seat>`，已处理键记入 `state['agent']['done']`；回复不合法或被规则拒绝时回退到内置 bot（发言类回退为不发言）。Agent 决策过某 bot 当轮陈述后，内置 bot 不再自行指控，只负责结束陈述。
+
+测试见 `tests/test_deception_agent.py`；UI 契约见 `tests/test_agent_ui_contract.py` 的 `test_deception_agent_row_contract`。

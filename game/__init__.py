@@ -185,6 +185,7 @@ from game.stardew_valley import StardewValleyGame
 from game.survive import SurviveGame
 from game.haitang_poetry_society import HaitangPoetrySocietyGame
 from game.double_seven import DoubleSevenGame
+from game.blood_clocktower import BloodClocktowerGame
 from game import definitions as _definitions
 
 __all__ = [
@@ -374,6 +375,7 @@ __all__ = [
     "StardewValleyGame",
     "HaitangPoetrySocietyGame",
     "DoubleSevenGame",
+    "BloodClocktowerGame",
     "get_game",
     "list_games",
 ]

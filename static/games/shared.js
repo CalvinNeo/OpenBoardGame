@@ -292,6 +292,9 @@ function emitRoomStart() {
   if (currentGameType === "dare_words" && typeof getDareWordsConfig === "function") {
     payload.config = getDareWordsConfig();
   }
+  if (currentGameType === "blood_clocktower" && typeof window.getBloodClocktowerConfig === "function") {
+    payload.config = window.getBloodClocktowerConfig();
+  }
   if (currentGameType === "ace_of_spades" && typeof window.getAceOfSpadesConfig === "function") {
     payload.config = window.getAceOfSpadesConfig();
   }

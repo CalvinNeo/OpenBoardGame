@@ -1,0 +1,105 @@
+.game-panel[data-game-theme="blood_clocktower"]{
+  --boc-ink:#241a1f;--boc-muted:#6f5d66;--boc-paper:#fbf6f4;--boc-card:#ffffff;
+  --boc-line:#e3d3d6;--boc-accent:#9c1f2e;--boc-accent-soft:#fbecee;
+  --boc-good:#2f6b4f;--boc-good-soft:#eef7f1;--boc-evil:#8f1d2c;--boc-evil-soft:#fdecee;
+  --boc-gold:#b07d2b;--boc-gold-soft:#fbf3df;--boc-dead:#8a8589;
+  background:var(--boc-paper);border-color:var(--boc-line);color:var(--boc-ink);
+}
+.game-panel[data-game-theme="blood_clocktower"]>.panel-header{border-bottom:1px solid var(--boc-line);padding-bottom:12px;margin-bottom:14px}
+#bloodClocktowerPanel{min-width:0}
+#bloodClocktowerPanel *{min-width:0;overflow-wrap:anywhere}
+.boc-root{display:grid;gap:12px}
+.boc-muted{color:var(--boc-muted);font-size:12px;line-height:1.5}
+.boc-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border:1px solid var(--boc-line);border-radius:999px;background:var(--boc-card);font-size:12px;font-weight:600;white-space:nowrap}
+.boc-pill[hidden],.boc-pill:empty{display:none}
+.boc-pill.is-warn{border-color:var(--boc-gold);background:var(--boc-gold-soft);color:#6b4a12}
+.boc-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px}
+.boc-status strong{font-size:16px;margin-right:4px}
+.boc-me,.boc-circle,.boc-actions,.boc-vote,.boc-info,.boc-log,.boc-over{border:1px solid var(--boc-line);border-radius:12px;background:var(--boc-card);padding:12px 14px}
+.boc-section-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;font-size:14px}
+.boc-me-head{display:flex;align-items:center;gap:10px}
+.boc-role-emoji{font-size:30px;line-height:1}
+.boc-me-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:16px}
+.boc-team-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--boc-good-soft);color:var(--boc-good)}
+.boc-team-badge.is-evil{background:var(--boc-evil-soft);color:var(--boc-evil)}
+.boc-ability{margin:8px 0 0;font-size:13px;line-height:1.6;color:var(--boc-ink)}
+.boc-evil{margin-top:10px;padding:8px 10px;border:1px dashed var(--boc-evil);border-radius:10px;background:var(--boc-evil-soft);font-size:12px;line-height:1.6}
+.boc-evil[hidden]{display:none}
+.boc-claim-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:12px}
+.boc-claim-row label{font-weight:600}
+.boc-claim-row select,.boc-config-btn{min-height:36px;padding:6px 10px;border:1px solid var(--boc-line);border-radius:8px;background:#fff;color:var(--boc-ink);font-size:13px}
+.boc-claim-row select{flex:1 1 150px;max-width:100%}
+.boc-config-btn{cursor:pointer;font-weight:600}
+.boc-config-btn[hidden]{display:none}
+#bloodClocktowerPanel button,#bloodClocktowerHeaderActions button{border:1px solid var(--boc-line);border-radius:9px;background:#fff;color:var(--boc-ink);min-height:38px;padding:8px 14px;font-weight:600;cursor:pointer}
+#bloodClocktowerPanel button:disabled{opacity:.45;cursor:not-allowed}
+#bloodClocktowerPanel button:focus-visible,#bloodClocktowerPanel select:focus-visible,#bloodClocktowerPanel summary:focus-visible{outline:3px solid var(--boc-gold);outline-offset:2px}
+#bloodClocktowerPanel button.boc-primary{background:var(--boc-accent);border-color:var(--boc-accent);color:#fff}
+#bloodClocktowerPanel button.boc-danger{background:var(--boc-evil-soft);border-color:var(--boc-evil);color:var(--boc-evil)}
+#bloodClocktowerPanel button.boc-good{background:var(--boc-good-soft);border-color:var(--boc-good);color:var(--boc-good)}
+.boc-seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+#bloodClocktowerPanel button.boc-seat{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;padding:8px 10px;min-height:74px;border-radius:10px;background:#fff;font-weight:500}
+.boc-seat.is-me{border-color:var(--boc-gold);box-shadow:inset 0 0 0 1px var(--boc-gold)}
+.boc-seat.is-dead{background:#f4f1f2;color:var(--boc-dead)}
+.boc-seat.is-dead .boc-seat-name{text-decoration:line-through}
+.boc-seat.is-block{border-color:var(--boc-accent);box-shadow:inset 0 0 0 1px var(--boc-accent)}
+.boc-seat.is-selected{outline:3px solid var(--boc-accent);outline-offset:1px;background:var(--boc-accent-soft)}
+.boc-seat.is-evil{border-color:var(--boc-evil);background:var(--boc-evil-soft)}
+.boc-seat:not(.is-targetable){opacity:.82}
+.boc-seat-top{display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:700}
+.boc-seat-num{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:999px;background:var(--boc-ink);color:#fff;font-size:11px}
+.boc-seat-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.boc-seat-claim{font-size:12px;line-height:1.4;color:var(--boc-muted)}
+.boc-seat-claim.is-evil-claim{color:var(--boc-evil);font-weight:600}
+.boc-seat-marks{display:flex;flex-wrap:wrap;gap:4px;font-size:11px}
+.boc-mark{padding:1px 6px;border-radius:999px;background:#f1e9ea;color:var(--boc-muted)}
+.boc-mark.is-alert{background:var(--boc-accent-soft);color:var(--boc-accent);font-weight:600}
+.boc-prompt{margin:0 0 10px;font-size:13px;line-height:1.6}
+.boc-action-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.boc-feedback{margin:8px 0 0;min-height:1.2em;font-size:12px;line-height:1.5;color:var(--boc-evil)}
+.boc-feedback.is-ok{color:var(--boc-good)}
+.boc-vote{border-color:var(--boc-gold);background:var(--boc-gold-soft)}
+.boc-vote[hidden],.boc-over[hidden]{display:none}
+.boc-vote-body{display:grid;gap:8px;font-size:13px;line-height:1.6}
+.boc-vote-chips{display:flex;flex-wrap:wrap;gap:6px}
+.boc-chip{padding:3px 8px;border-radius:7px;background:#fff;border:1px solid var(--boc-line);font-size:12px}
+.boc-chip.is-yes{border-color:var(--boc-good);color:var(--boc-good);background:var(--boc-good-soft)}
+.boc-chip.is-no{border-color:var(--boc-muted);color:var(--boc-muted)}
+.boc-columns{display:grid;gap:12px}
+.boc-list{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:13px;line-height:1.55;max-height:260px;overflow-y:auto;overscroll-behavior:contain}
+.boc-list li{padding:6px 9px;border-radius:8px;background:#f8f3f4}
+.boc-list li.is-night{background:#f1eef6}
+.boc-list li.is-end{background:var(--boc-gold-soft);font-weight:600}
+.boc-list-empty{padding:10px;text-align:center;color:var(--boc-muted);font-size:12px}
+.boc-over{border-color:var(--boc-gold);background:var(--boc-gold-soft)}
+.boc-over-head strong{font-size:18px}
+.boc-over-head p{margin:6px 0 12px;font-size:13px;line-height:1.6}
+.boc-grimoire{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.boc-grimoire-row{display:grid;gap:3px;padding:8px 10px;border:1px solid var(--boc-line);border-radius:10px;background:#fff;font-size:12px;line-height:1.45}
+.boc-grimoire-row.is-evil{border-color:var(--boc-evil)}
+.boc-grimoire-row.is-dead{opacity:.7}
+.boc-storyteller{margin-top:12px}
+.boc-storyteller summary{cursor:pointer;font-size:13px;font-weight:600}
+.boc-storyteller .boc-list{margin-top:8px}
+.boc-hint-list{margin:0;padding-left:20px;display:grid;gap:10px;font-size:14px;line-height:1.65}
+.boc-hint-list li strong{display:block}
+#bloodClocktowerExplainBtn[aria-pressed=true]{background:var(--boc-gold-soft);border-color:var(--boc-gold)}
+@media (min-width:860px){
+  .boc-columns{grid-template-columns:1fr 1fr}
+  .boc-root{gap:14px}
+}
+@media (max-width:480px){
+  /* DEV_GUIDE: Reconnect, Hint and Help stay on one header line; the title truncates instead of wrapping. */
+  .game-panel[data-game-theme="blood_clocktower"]>.panel-header{flex-wrap:nowrap;align-items:center;gap:6px}
+  .game-panel[data-game-theme="blood_clocktower"]>.panel-header>.game-panel-title{flex:1 1 auto;flex-wrap:nowrap;min-width:0}
+  .game-panel[data-game-theme="blood_clocktower"]>.panel-header>.game-panel-title h2{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+  .game-panel[data-game-theme="blood_clocktower"]>.panel-header>.game-panel-title .game-reconnect-btn{flex:0 0 auto}
+  .game-panel[data-game-theme="blood_clocktower"]>.panel-header>#bloodClocktowerHeaderActions{flex:0 0 auto;flex-wrap:nowrap}
+}
+@media (max-width:420px){
+  .boc-me,.boc-circle,.boc-actions,.boc-vote,.boc-info,.boc-log,.boc-over{padding:10px 11px}
+  .boc-seats{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+  #bloodClocktowerPanel button.boc-seat{padding:7px 8px;min-height:68px}
+  .boc-status strong{font-size:15px}
+  #bloodClocktowerPanel button{padding:8px 11px}
+}

@@ -2,6 +2,11 @@
   <div class="game-config-title">🔎 Deception · 犯罪现场</div>
   <div class="deception-config-row"><label for="deceptionCardCount">Cards per type</label><select id="deceptionCardCount"><option value="3">3 · Easy</option><option value="4" selected>4 · Standard</option><option value="5">5 · Hard</option></select></div>
   <div class="deception-config-row"><label><input id="deceptionAccomplice" type="checkbox"> 帮凶 · Accomplice (6+)</label><label><input id="deceptionWitness" type="checkbox"> 目击者 · Witness (6+)</label></div>
+  <div class="row hidden toggle-row" id="deceptionAgentRow">
+    <label for="deceptionAgentToggle">Bot Agent</label>
+    <input id="deceptionAgentToggle" type="checkbox" />
+    <span class="hint" id="deceptionAgentHint"></span>
+  </div>
 </template>
 <template data-game-target="deceptionHeaderActions" data-game-mode="contents">
   <button id="deceptionHelpBtn" type="button">Help</button><button id="deceptionExplainBtn" type="button" aria-pressed="false">Explain</button>

@@ -599,3 +599,39 @@ git diff --cached --check
 - `python3 -m unittest tests.test_frontend_style_assets tests.test_help_contract`：通过（跳过的 4 项属于其他游戏的默认属性用例，与本次改动无关）。
 - 浏览器验收（headless Chrome + 本地服务，1 名真人 + 2 个机器人）：空白说法被接受，锁定提示、说法卡、结算卡都显示占位；320 / 390 / 1024 / 1440 四档宽度无横向溢出、无元素越界、无重叠；无页面报错。
 - `git diff --check`：通过。
+
+## 2026-12-21 瞎掰王（`nine_upper`）接入 Agent 瞎掰人
+
+### 需求与范围
+
+- 房间开启 Agent 后，机器人座位里的「瞎掰人」不再借用词库释义，而是由 Agent 写一条尽量像真词条的假释义，目标是骗过想想。
+- 只接管机器人瞎掰人座位；老实人和想想仍走原有逻辑。不新增游戏内配置项，沿用 Room Control 的 "use my Agent" 开关。
+
+### 改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `game/nine_upper.py` | 新增 `bluffer` 角色、`BLUFFER_RULES` 提示词、`agent_request` / `agent_apply` / `start_guard`；状态新增 `agent_seats`、`agent_bluffs`；结算摘要标注 `agent` |
+| `game/server_hooks.py` | 新增 `agent_keeps_result_on_state_change` |
+| `app.py` | Agent 结果在状态版本变化时是否保留，改为按该标志判断 |
+| `static/games/nine_upper.js` | 结算卡对 Agent 写的说法显示「🤖 Agent」 |
+| `static/game_assets.js`、`static/index.html` | 升级 `nine_upper.js` 与清单版本号 |
+| `tests/test_nine_upper_game.py`、`tests/test_agent_room.py` | 新增 Agent 相关用例 |
+| `designs/introduce_ai.md` | 记录第二个接入 |
+
+### 提示词设计
+
+- 静态规则告诉模型：想想只能靠比较说法本身分辨真假，真实释义是一句话、百科词条口吻、22–42 字左右；要求模型先在 `domain` / `angle` 里想好领域和角度，再写 `statement`。
+- 三档难度分别提示类别策略；每次请求附一个按 key 轮换的切入角度，并回传 Agent 本轮已写的说法，避免雷同。
+- 模型如果恰好知道真释义，规则要求它换一个角度写，而不是照抄真释义。
+- 服务端用真实释义做相似度闸门（过近、重复、拒答、空输出都回退到规则式 bot），真实释义不发给模型。
+
+### 检查
+
+- `python3 -m unittest tests.test_nine_upper_game tests.test_agent_room tests.test_agent_runtime tests.test_server_hooks tests.test_agent_ui_contract tests.test_frontend_style_assets tests.test_help_contract`：130 项通过（跳过 9 项，属于其他游戏的默认属性用例）。其中 `NineUpperAgentRoomTests` 用本地假 OpenAI 端点跑通了"房间调度 → `/chat/completions` → 写入说法"的完整链路，并断言 prompt 里没有真实释义。
+- `node --check static/games/nine_upper.js`、`node scripts/smoke_load.cjs nine_upper`：通过。
+- 浏览器验收（headless Chrome + 本地服务，合成一份带 `agent` 标记的结算视图）：320 / 390 / 1024 / 1440 四档宽度无横向溢出、无元素越界，结算卡显示「🤖 Agent」，Room Control 出现 "use my Agent" 开关，无页面异常。截图在 `tmp/nine-upper-agent-qa/shots/`。
+- `python3 -m unittest tests.test_room_session`：58 项中 57 项通过；`test_reopen_moves_players_to_new_room` 失败，原因是基线里 `game/gold_rush.py` 已声明 `requires_confirmed_end_to_reopen=True`，而该用例用未结束的对局重开，与本次改动无关。
+- 完整套件 `python3 -m unittest` 未跑完：运行约 10 分钟后停在 `tests/test_incan_gold_ai.py::test_bot_games_finish_and_rematch_resets` 的机器人对局模拟上，手动中断，因此没有全套结论。
+- `git diff --check`：通过。
+- 未验证：真实模型写出的瞎掰质量（只用假端点跑通链路，没有调用真实模型）；320px 下徽标较长时玩家名会被省略号截断，这是现有卡片布局的行为，本次未改。

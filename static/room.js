@@ -656,6 +656,10 @@ if (roomControlsPanel) {
 }
 
 function openSettingsModal() {
+  if (agentAutoSaveTimer) {
+    clearTimeout(agentAutoSaveTimer);
+    agentAutoSaveTimer = null;
+  }
   writeAgentForm(loadAgentConfig());
   agentSettingsStatus.textContent = "";
   setModalVisible(settingsModal, true);
@@ -667,6 +671,7 @@ function openSettingsModal() {
 
 function closeSettingsModal() {
   if (settingsModal.classList.contains("hidden")) return;
+  flushAgentAutoSave();
   closeFavoriteGamesPasteForm();
   setModalVisible(settingsModal, false);
   settingsBtn.setAttribute("aria-expanded", "false");
@@ -776,9 +781,8 @@ function importFavoriteGames(text) {
   if (hasAgentConfig(importedAgent)) {
     saveAgentConfig(importedAgent);
     writeAgentForm(importedAgent);
-    agentConfigureAttempt = "";
     agentNote = " Agent settings replaced.";
-    updateAgentUseRow();
+    applyAgentSettingsChange();
   }
   favoriteGamesStatus.textContent = `Imported ${favorites.size - previousCount} new favorites. ${favorites.size} total.`
     + agentNote
@@ -848,10 +852,7 @@ const AGENT_LIMITS = { url: 512, api_key: 512, model: 128 };
 const agentUrlInput = document.getElementById("agentUrlInput");
 const agentApiKeyInput = document.getElementById("agentApiKeyInput");
 const agentModelInput = document.getElementById("agentModelInput");
-const agentAllowedModelsInput = document.getElementById("agentAllowedModelsInput");
 const agentEffortSelect = document.getElementById("agentEffortSelect");
-const agentSaveBtn = document.getElementById("agentSaveBtn");
-const agentClearBtn = document.getElementById("agentClearBtn");
 const agentSettingsStatus = document.getElementById("agentSettingsStatus");
 const agentUseLabel = document.getElementById("agentUseLabel");
 const agentUseToggle = document.getElementById("agentUseToggle");
@@ -873,18 +874,12 @@ function normalizeAgentConfig(raw) {
   const source = raw && typeof raw === "object" ? raw : {};
   const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
   const effort = text(source.effort, 16).toLowerCase();
-  const allowedSource = Array.isArray(source.allowed_models)
-    ? source.allowed_models
-    : String(source.allowed_models || "").split(",");
-  const allowedModels = [...new Set(
-    allowedSource.map((item) => text(item, AGENT_LIMITS.model)).filter(Boolean)
-  )].slice(0, 32);
+  // Older backups may still carry a model allowlist; it is ignored on purpose.
   return {
     url: text(source.url, AGENT_LIMITS.url),
     api_key: text(source.api_key, AGENT_LIMITS.api_key),
     model: text(source.model, AGENT_LIMITS.model),
     effort: AGENT_EFFORT_LEVELS.includes(effort) ? effort : "",
-    allowed_models: allowedModels,
   };
 }
 
@@ -921,9 +916,6 @@ function validateAgentConfig(config) {
   if (parsed.protocol === "http:" && !AGENT_LOCAL_HOSTS.includes(host)) {
     return "Endpoint URL must use https (http is allowed only for localhost).";
   }
-  if (config.allowed_models.length && !config.allowed_models.includes(config.model)) {
-    return "Model must be one of the allowed models.";
-  }
   return "";
 }
 
@@ -931,7 +923,6 @@ function writeAgentForm(config) {
   agentUrlInput.value = config.url;
   agentApiKeyInput.value = config.api_key;
   agentModelInput.value = config.model;
-  agentAllowedModelsInput.value = config.allowed_models.join(", ");
   agentEffortSelect.value = config.effort;
 }
 
@@ -941,7 +932,6 @@ function readAgentForm() {
     api_key: agentApiKeyInput.value,
     model: agentModelInput.value,
     effort: agentEffortSelect.value,
-    allowed_models: agentAllowedModelsInput.value,
   });
 }
 
@@ -975,7 +965,7 @@ function agentConfigurePayload(targetRoomId, config) {
 }
 
 function agentConfigSignature(config) {
-  return JSON.stringify([config.url, config.api_key, config.model, config.effort, config.allowed_models]);
+  return JSON.stringify([config.url, config.api_key, config.model, config.effort]);
 }
 
 // A room can turn its Agent off and on again in the lobby, which drops the
@@ -1070,7 +1060,7 @@ function agentMaskHintText(agent) {
     }
     return hasAgentConfig()
       ? "Tap Retry to send your Agent settings and continue."
-      : "Open Settings, save your Agent settings, then tap Retry.";
+      : "Open Settings, add your Agent settings, then tap Retry.";
   }
   return "The game is paused on the Agent's move. Tap Retry to try again.";
 }
@@ -1108,7 +1098,7 @@ async function retryBlockedAgent() {
       }
       const config = loadAgentConfig();
       if (!hasAgentConfig(config)) {
-        agentMaskHint.textContent = "Open Settings and save your Agent settings first.";
+        agentMaskHint.textContent = "Open Settings and add your Agent settings first.";
         closeAgentErrorModal(false);
         openSettingsModal();
         return;
@@ -1148,8 +1138,8 @@ window.obgRoomAgent = {
   setEnabled: setRoomAgentEnabled,
 };
 
-// Lobby cards that offer an in-room judge option refresh their hint when the
-// player saves or clears Agent settings here.
+// Lobby cards that offer an in-room judge option refresh their hint whenever
+// the stored Agent settings change.
 function notifyAgentSettingsChanged() {
   if (typeof window.obgOnAgentSettingsChanged === "function") window.obgOnAgentSettingsChanged();
 }
@@ -1173,28 +1163,62 @@ function closeAgentErrorModal(restoreFocus = true) {
   if (target && typeof target.focus === "function") target.focus({ preventScroll: true });
 }
 
-agentSaveBtn.addEventListener("click", () => {
-  const config = readAgentForm();
-  const error = validateAgentConfig(config);
-  if (error) {
-    agentSettingsStatus.textContent = error;
-    return;
-  }
-  saveAgentConfig(config);
+// The Agent form has no Save or Clear button: edits are validated and stored
+// as they are typed. An incomplete form keeps the last valid settings, and an
+// empty form removes them.
+let agentAutoSaveTimer = null;
+
+function agentSettingsAreEmpty(config) {
+  return !config.url && !config.api_key && !config.model && !config.effort;
+}
+
+function applyAgentSettingsChange() {
   agentConfigureAttempt = "";
-  agentSettingsStatus.textContent = "Agent settings saved in this browser.";
   updateAgentUseRow();
   if (currentRoomState) updateAgentRoomUi(currentRoomState);
   notifyAgentSettingsChanged();
-});
+}
 
-agentClearBtn.addEventListener("click", () => {
-  removeRoomStorage(AGENT_CONFIG_KEY);
-  writeAgentForm(normalizeAgentConfig(null));
-  agentConfigureAttempt = "";
-  agentSettingsStatus.textContent = "Agent settings cleared from this browser.";
-  updateAgentUseRow();
-  notifyAgentSettingsChanged();
+function persistAgentForm() {
+  agentAutoSaveTimer = null;
+  const config = readAgentForm();
+  const stored = loadAgentConfig();
+  if (agentSettingsAreEmpty(config)) {
+    if (agentSettingsAreEmpty(stored)) {
+      agentSettingsStatus.textContent = "";
+      return;
+    }
+    removeRoomStorage(AGENT_CONFIG_KEY);
+    agentSettingsStatus.textContent = "Agent settings removed from this browser.";
+    applyAgentSettingsChange();
+    return;
+  }
+  const error = validateAgentConfig(config);
+  if (error) {
+    agentSettingsStatus.textContent = `Not saved yet. ${error}`;
+    return;
+  }
+  if (agentConfigSignature(config) !== agentConfigSignature(stored)) {
+    saveAgentConfig(config);
+    applyAgentSettingsChange();
+  }
+  agentSettingsStatus.textContent = "Agent settings saved in this browser.";
+}
+
+function scheduleAgentAutoSave() {
+  if (agentAutoSaveTimer) clearTimeout(agentAutoSaveTimer);
+  agentAutoSaveTimer = setTimeout(persistAgentForm, 350);
+}
+
+function flushAgentAutoSave() {
+  if (!agentAutoSaveTimer) return;
+  clearTimeout(agentAutoSaveTimer);
+  persistAgentForm();
+}
+
+[agentUrlInput, agentApiKeyInput, agentModelInput, agentEffortSelect].forEach((field) => {
+  field.addEventListener("input", scheduleAgentAutoSave);
+  field.addEventListener("change", scheduleAgentAutoSave);
 });
 
 agentUseToggle.addEventListener("change", () => {
@@ -2346,6 +2370,8 @@ const GAME_WEIGHT = {
   survive: 2.26,
   // BGG boardgame/437939 (Double Seven, Michael Schacht / Tiki Editions 2025), averageweight 1.0909 over 11 votes（2026-12-21 经 scripts/bgg_weight_scrape.py 读取）。
   double_seven: 1.09,
+  // BGG boardgame/240980 (Blood on the Clocktower, Steven Medway / The Pandemonium Institute 2022), averageweight 3.0098 over 407 votes（2026-12-21 经 api.geekdo.com dynamicinfo 读取）。
+  blood_clocktower: 3.01,
 };
 
 function getGameWeight(gameId) {

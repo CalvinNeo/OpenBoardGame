@@ -164,12 +164,19 @@ class GameServerHooks:
 
     # --- agent roles -------------------------------------------------------
     # A game opts into agents by declaring roles and how a turn is built and
-    # applied. agent_request receives (state, players) and must build its
-    # prompt from the role's public view, never from hidden state.
+    # applied. agent_request receives (state, players) and may declare a third
+    # parameter named sponsor_id to learn which player supplied the room's
+    # agent credentials. It must build its prompt from what that seat is
+    # allowed to see, never from hidden state the sponsor cannot see.
     agent_roles: Tuple[AgentRole, ...] = ()
     agent_rules: str = ""
-    agent_request: Optional[Callable[[State, Sequence[Any]], Optional[AgentRequest]]] = None
+    agent_request: Optional[Callable[..., Optional[AgentRequest]]] = None
     agent_apply: Optional[Callable[[State, AgentRequest, Any], Optional[Sequence[Event]]]] = None
+    # Keep a finished model result even when the room's state version moved
+    # while the model was thinking (for example a human acting at the same
+    # time). A game opts in only if its agent_apply re-checks request.key and
+    # ignores stale results itself.
+    agent_keeps_result_on_state_change: bool = False
 
     # --- extensions --------------------------------------------------------
     timers: Tuple[GameTimer, ...] = ()
