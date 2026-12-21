@@ -798,10 +798,10 @@ const GAME_ASSETS = {
   },
   "aidixit": {
     "scripts": [
-      "/static/games/aidixit.js?v=app_v4_h9"
+      "/static/games/aidixit.js?v=app_v4_h10"
     ],
     "styles": [
-      "/static/games/aidixit.css?v=9"
+      "/static/games/aidixit.css?v=10"
     ],
     "panel": "aidixitPanel",
     "panelTitle": "🖼️ AI 画物语",

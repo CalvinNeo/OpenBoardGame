@@ -208,6 +208,46 @@ async function auditLayout(page, width, label) {
       await settle(page);
     }
 
+    // --- Typing a clue must not zoom or reflow the board ---------------
+    await page.evaluate(() => {
+      const mock = JSON.parse(JSON.stringify(lastGameStatePayload));
+      mock.view.phase = 'story';
+      mock.view.clue = null;
+      mock.view.game_over = false;
+      mock.view.storyteller_id = mock.view.you;
+      mock.view.storyteller_name = mock.view.players[0].name;
+      mock.view.submitted = false;
+      mock.view.voted = false;
+      mock.view.last_result = null;
+      mock.events = [];
+      renderAidixitGameState(mock);
+    });
+    for (const [width, height] of [[320, 844], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await settle(page);
+      // iOS Safari zooms the page when a focused field renders below 16px.
+      const fontSize = await page.locator('#aidixitClueInput').evaluate(node => parseFloat(getComputedStyle(node).fontSize));
+      assert(fontSize >= 16, `clue field renders at ${fontSize}px, iOS would zoom at ${width}px`);
+
+      const before = await page.locator('#aidixitHand .aidixit-card').first()
+        .evaluate(node => Math.round(node.getBoundingClientRect().width));
+      await page.locator('#aidixitClueInput').focus();
+      // The on-screen keyboard shrinks the visual viewport without touching the width.
+      await page.setViewportSize({ width, height: Math.round(height * 0.55) });
+      await settle(page);
+      const whileTyping = await page.locator('#aidixitHand .aidixit-card').first()
+        .evaluate(node => Math.round(node.getBoundingClientRect().width));
+      assert.equal(whileTyping, before, `board reflowed while typing at ${width}px`);
+      await page.locator('#aidixitClueInput').evaluate(node => node.blur());
+      await page.setViewportSize({ width, height });
+      await settle(page);
+      const after = await page.locator('#aidixitHand .aidixit-card').first()
+        .evaluate(node => Math.round(node.getBoundingClientRect().width));
+      assert.equal(after, before, `board did not return to its size after typing at ${width}px`);
+    }
+    await page.setViewportSize({ width: 1440, height: 950 });
+    await settle(page);
+
     // --- Zoom ----------------------------------------------------------
     await page.locator('#aidixitHand .aidixit-zoom-btn').first().click();
     assert.equal(await page.locator('#aidixitZoomModal').isVisible(), true, 'zoom modal did not open');

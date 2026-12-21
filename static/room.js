@@ -79,6 +79,7 @@ const settingsBtn = document.getElementById("settingsBtn");
 const settingsModal = document.getElementById("settingsModal");
 const settingsCloseBtn = document.getElementById("settingsCloseBtn");
 const disableDoubleTapZoomToggle = document.getElementById("disableDoubleTapZoomToggle");
+const disableInputZoomToggle = document.getElementById("disableInputZoomToggle");
 const turnSoundToggle = document.getElementById("turnSoundToggle");
 const favoriteGamesExportBtn = document.getElementById("favoriteGamesExportBtn");
 const favoriteGamesImportBtn = document.getElementById("favoriteGamesImportBtn");
@@ -196,6 +197,7 @@ const FAVORITE_GAMES_KEY = "openboardgame:favorite_games";
 const FAVORITE_GAMES_BACKUP_TYPE = "openboardgame:favorites";
 const FAVORITE_GAMES_MAX_BYTES = 1048576;
 const DISABLE_DOUBLE_TAP_ZOOM_KEY = "openboardgame:disable_double_tap_zoom";
+const DISABLE_INPUT_ZOOM_KEY = "openboardgame:disable_input_zoom";
 const TURN_SOUND_KEY = "openboardgame:turn_sound";
 const AUTO_READY_KEY = "openboardgame:auto_ready";
 const RECENT_GAMES_LIMIT = 50;
@@ -239,6 +241,62 @@ disableDoubleTapZoomToggle.addEventListener("change", () => {
   const disabled = disableDoubleTapZoomToggle.checked;
   applyDoubleTapZoomPreference(disabled);
   writeRoomStorage(DISABLE_DOUBLE_TAP_ZOOM_KEY, String(disabled));
+});
+
+// iOS Safari zooms in on text fields whose computed font size is below 16px.
+// Only the touched or focused field is enlarged, so idle game layouts stay compact.
+const INPUT_ZOOM_MIN_FONT_SIZE = 16;
+const INPUT_ZOOM_SKIP_TYPES = new Set([
+  "button", "checkbox", "color", "file", "hidden", "image", "radio", "range", "reset", "submit",
+]);
+const inputZoomGuardedFields = new Set();
+let roomInputZoomDisabled = true;
+
+function isInputZoomField(element) {
+  if (!(element instanceof HTMLElement)) return false;
+  if (element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) return true;
+  return element instanceof HTMLInputElement && !INPUT_ZOOM_SKIP_TYPES.has(element.type);
+}
+
+function releaseInputZoomField(element) {
+  if (!inputZoomGuardedFields.delete(element)) return;
+  element.classList.remove("input-zoom-guard");
+}
+
+function releaseIdleInputZoomFields(except) {
+  for (const element of [...inputZoomGuardedFields]) {
+    if (element !== except && document.activeElement !== element) releaseInputZoomField(element);
+  }
+}
+
+function guardInputZoom(event) {
+  if (!roomInputZoomDisabled) return;
+  const element = event.target;
+  releaseIdleInputZoomFields(element);
+  if (!isInputZoomField(element) || inputZoomGuardedFields.has(element)) return;
+  if (parseFloat(getComputedStyle(element).fontSize) >= INPUT_ZOOM_MIN_FONT_SIZE) return;
+  inputZoomGuardedFields.add(element);
+  element.classList.add("input-zoom-guard");
+}
+
+function applyInputZoomPreference(disabled) {
+  roomInputZoomDisabled = disabled;
+  document.documentElement.classList.toggle("disable-input-zoom", disabled);
+  disableInputZoomToggle.checked = disabled;
+  if (!disabled) releaseIdleInputZoomFields(null);
+}
+
+document.addEventListener("pointerdown", guardInputZoom, { capture: true, passive: true });
+document.addEventListener("touchstart", guardInputZoom, { capture: true, passive: true });
+document.addEventListener("focusin", guardInputZoom, { capture: true });
+document.addEventListener("focusout", (event) => releaseInputZoomField(event.target), { capture: true });
+
+applyInputZoomPreference(readRoomStorage(DISABLE_INPUT_ZOOM_KEY) !== "false");
+
+disableInputZoomToggle.addEventListener("change", () => {
+  const disabled = disableInputZoomToggle.checked;
+  applyInputZoomPreference(disabled);
+  writeRoomStorage(DISABLE_INPUT_ZOOM_KEY, String(disabled));
 });
 
 let roomTurnSoundEnabled = readRoomStorage(TURN_SOUND_KEY) === "true";

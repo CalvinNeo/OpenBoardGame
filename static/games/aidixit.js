@@ -1352,7 +1352,24 @@ if (aidixitResultToggle && aidixitResultBody) {
   });
 }
 
-window.addEventListener("resize", scheduleAidixitFit);
+// Opening the on-screen keyboard shrinks the visual viewport and fires a
+// resize. Refitting there would shrink the whole board the moment the player
+// starts typing a clue, so only real size changes are honoured.
+let aidixitLastWidth = window.innerWidth;
+
+function aidixitIsTyping() {
+  const active = document.activeElement;
+  return !!active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable);
+}
+
+window.addEventListener("resize", () => {
+  const widthChanged = window.innerWidth !== aidixitLastWidth;
+  aidixitLastWidth = window.innerWidth;
+  if (!widthChanged && aidixitIsTyping()) {
+    return;
+  }
+  scheduleAidixitFit();
+});
 window.addEventListener("orientationchange", scheduleAidixitFit);
 
 if (aidixitClueInput) {

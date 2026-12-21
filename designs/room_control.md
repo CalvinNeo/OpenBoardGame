@@ -45,6 +45,13 @@
 - 默认准备偏好补充：修改 `static/room.js`、`static/index.html`、`tests/room_entry_controls.browser.cjs`、`tests/room_access_key.browser.cjs` 和本文件。无记录默认勾选，保留已保存的关闭状态；开关两种选择均验证 localStorage、刷新恢复与同浏览器重新打开页面恢复。
 - 补充验证通过：`room_entry_controls`、`room_access_key` 浏览器回归，320、390、1024、1440px 布局断言与截图人工检查，13 项前端样式/Help 合约、改动 JS 语法与 `git diff --check`。本轮未重跑资源加载与各游戏完整回归，保留上述验收缺口，不宣称 DEV_GUIDE.md 全项验收完成。
 
+## Settings
+
+- `Disable double-tap zoom`：默认勾选，保存在 `openboardgame:disable_double_tap_zoom`。通过 `touch-action: manipulation` 去掉双击缩放，保留滚动与双指缩放。
+- `Disable auto-zoom when typing`：默认勾选，保存在 `openboardgame:disable_input_zoom`。iOS Safari 聚焦字号小于 16px 的文本框时会自动放大页面；勾选后 `static/room.js` 只把当前被触摸或聚焦的 `input` / `textarea` / `select` 临时提升到 16px（`html.disable-input-zoom .input-zoom-guard`），失焦后恢复，取消勾选即回到系统默认行为。checkbox、radio、按钮等非文本输入不受影响。
+- `Play a sound on my turn`：默认关闭，保存在 `openboardgame:turn_sound`，轮到自己可行动时播放短提示音。
+- Settings 内的说明文字保持一屏可读的短句；偏好都保存在当前浏览器。
+
 ## Select Game
 
 - 顶部提供搜索（名称 / 中文名 / game_id / 标签）、Filters 菜单和 Sort 排序。Filters 内统一包含 Players 人数、Favor（仅收藏）和 Types 标签多选，显示已启用的人数、收藏和类型标签总数；所有筛选条件取交集。菜单桌面端最大宽度 560px，手机端占满控件区域可用宽度，类型标签按三列排列。

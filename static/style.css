@@ -13,6 +13,11 @@
   touch-action: manipulation;
 }
 
+/* iOS Safari zooms in on text fields below 16px; room.js marks the active field. */
+html.disable-input-zoom .input-zoom-guard {
+  font-size: 16px !important;
+}
+
 @media all, obg-game-wriggle_roulette-1 {}
 
 

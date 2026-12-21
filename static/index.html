@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" class="disable-double-tap-zoom">
+<html lang="en" class="disable-double-tap-zoom disable-input-zoom">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OpenBoardGame</title>
-  <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v169" />
+  <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v170" />
   <link rel="preload" href="/api/games?compact=true" as="fetch" crossorigin="anonymous" />
 </head>
 <body>
@@ -485,22 +485,27 @@
           <input id="disableDoubleTapZoomToggle" type="checkbox" checked aria-describedby="doubleTapZoomHint" />
           <span>Disable double-tap zoom</span>
         </label>
-        <p id="doubleTapZoomHint" class="settings-hint">Keep scrolling and pinch zoom available. Your preference is saved in this browser.</p>
+        <p id="doubleTapZoomHint" class="settings-hint">Pinch zoom and scrolling still work.</p>
+        <label class="settings-option" for="disableInputZoomToggle">
+          <input id="disableInputZoomToggle" type="checkbox" checked aria-describedby="inputZoomHint" />
+          <span>Disable auto-zoom when typing</span>
+        </label>
+        <p id="inputZoomHint" class="settings-hint">Stops iOS from zooming in on text boxes.</p>
         <label class="settings-option" for="turnSoundToggle">
           <input id="turnSoundToggle" type="checkbox" aria-describedby="turnSoundHint" />
           <span>Play a sound on my turn</span>
         </label>
-        <p id="turnSoundHint" class="settings-hint">A short chime when it is your turn to act. Off by default; saved in this browser.</p>
+        <p id="turnSoundHint" class="settings-hint">A short chime when it's your turn.</p>
         <div class="settings-favorites" role="group" aria-labelledby="favoriteGamesHeading">
           <h3 id="favoriteGamesHeading">★ Favorite games</h3>
-          <p class="settings-hint">Saved in this browser, independently of your player. Back up copies to your clipboard; import pastes and merges without removing existing favorites.</p>
+          <p class="settings-hint">Saved in this browser. Copy a backup anytime; import adds to your list.</p>
           <div class="settings-tool-actions">
             <button id="favoriteGamesExportBtn" type="button">Copy backup</button>
             <button id="favoriteGamesImportBtn" type="button">Paste &amp; import</button>
           </div>
           <form id="favoriteGamesPasteForm" class="settings-favorites-paste hidden">
             <label for="favoriteGamesPasteInput">Paste favorites backup</label>
-            <p id="favoriteGamesPasteHint" class="settings-hint">Press Ctrl+V / ⌘V, or touch and hold to paste, then choose Import.</p>
+            <p id="favoriteGamesPasteHint" class="settings-hint">Paste here, then tap Import.</p>
             <textarea id="favoriteGamesPasteInput" rows="3" required spellcheck="false" autocomplete="off" autocapitalize="none" aria-describedby="favoriteGamesPasteHint"></textarea>
             <div class="settings-tool-actions">
               <button type="submit">Import</button>
@@ -2051,7 +2056,7 @@
   </div>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=722" defer></script>
+  <script src="/static/game_assets.js?v=723" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
   <script src="/static/games/shared.js?v=app_v71" defer></script>
@@ -2096,6 +2101,6 @@
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
   <script src="/static/app.js?v=app_v110" defer></script>
-  <script src="/static/room.js?v=app_v165" defer></script>
+  <script src="/static/room.js?v=app_v166" defer></script>
 </body>
 </html>

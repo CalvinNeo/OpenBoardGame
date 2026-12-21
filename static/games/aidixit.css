@@ -366,6 +366,9 @@
   background: #191330;
   color: var(--adx-ink);
   font: inherit;
+  /* iOS Safari zooms the whole page when a focused field renders below 16px,
+     so the clue field must never inherit the panel's smaller size. */
+  font-size: max(16px, 1em);
 }
 
 .aidixit-composer input:focus {

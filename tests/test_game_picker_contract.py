@@ -94,6 +94,14 @@ class GamePickerContractTests(unittest.TestCase):
         self.assertIn("navigator.clipboard.readText()", self.room)
         self.assertIn("copyTextToClipboard(JSON.stringify(backup, null, 2))", self.room)
 
+    def test_settings_offer_input_zoom_toggle_enabled_by_default(self):
+        settings = re.search(r'<section id="settingsModal".*?</section>', self.index, re.S)
+        self.assertIsNotNone(settings)
+        self.assertIn('id="disableInputZoomToggle" type="checkbox" checked', settings.group())
+        self.assertIn('const DISABLE_INPUT_ZOOM_KEY = "openboardgame:disable_input_zoom";', self.room)
+        self.assertIn('applyInputZoomPreference(readRoomStorage(DISABLE_INPUT_ZOOM_KEY) !== "false")', self.room)
+        self.assertIn("html.disable-input-zoom .input-zoom-guard", self._read("static/style.css"))
+
     def test_filter_selections_are_saved_and_restored(self):
         self.assertIn('const GAME_FILTERS_KEY = "openboardgame:game_filters";', self.room)
         self.assertIn("function restoreStoredGameFilters()", self.room)
