@@ -29,8 +29,9 @@
 ### 范围
 - 框架已落地。**已接入的游戏是「胆敢造词」和「独家暗语」**（房间设置里选择「玩家投票」或「Agent 判定」）**以及「截码战」**（大厅配置卡打开 Bot Agent 后，机器人队友的解码与拦截交给 Agent）**和「犯罪现场」**（大厅配置卡打开 Bot Agent 后，机器人座位的发言、指认与法医标记交给 Agent）。游戏通过 `SERVER_HOOKS` 的 `agent_roles` / `agent_rules` / `agent_request` / `agent_apply` 接入；未声明的游戏，房间不会出现 Agent 开关。
 - `agent_request` 可以额外声明第三个参数 `sponsor_id`（提供本房间 Agent 凭据的玩家 id）。`app.py` 只在钩子声明了这个参数时才传入，旧的二元钩子保持兼容。声明它的游戏必须保证 prompt 里只出现该座位本来就能看到的信息。
-- **瞎掰王（`nine_upper`）也已接入**：Agent 替机器人座位里的瞎掰人写假释义，沿用 Room Control 的 "use my Agent" 开关，详见下文"接入：瞎掰王（bluffer）"。
+- **瞎掰王（`nine_upper`）也已接入**：Agent 替机器人座位里的瞎掰人写假释义，由房间面板里的共享 Bot Agent 开关开启（瞎掰王自身不提供大厅 Agent 控件），详见下文"接入：瞎掰王（bluffer）"。
 - 房间可在 lobby 里通过 `agent:enable` 开启或关闭 Agent（只有声明了角色的游戏可用），不再要求建房时就带上 `agent_enabled`。游戏自己的设置卡在玩家选择 Agent 相关选项时调用它。
+- **没有全局开关**（2026-12-21 移除 Room Control 里的 "use my Agent"）：新房间默认不开 Agent，是否启用只在每个游戏的房间面板里决定。
 - `game/server_hooks.py` 对 `game.agent_runtime` 只做类型检查导入和惰性导入（声明了角色时才导入），这样只捕获固定模块集的隔离运行时（如 guandan benchmark）不受影响。
 - `/api/games` 每项带 `supports_agent`，房间状态 `room:state.agent` 给出 `supported / enabled / configured / sponsor_player_id / restored / restore_locked / removable / roles / blocked`，其中不含 URL、模型和凭据。
 
@@ -49,6 +50,7 @@
 ### 失败、阻塞与蒙版
 - 调用失败先做有界重试（角色 `max_retries` 默认 2；auth / 请求错误不重试），仍失败则每个故障周期只弹一次 `agent:error`。
 - 之后房间停在 Agent 行动上：拒绝 `game:action`、停止 bot、冻结计时器；前端在游戏面板上覆蒙版，只提供 Retry。
+- 回复过期（人类在 Agent 思考期间提交动作导致 `state_version` 变化），或失败发生在一个已过期的请求上（当前 `agent_request` 的 key 已不同）时，**不阻塞房间**：runner 丢弃这次结果并重新调用 `_maybe_run_automata`，让等待中的 bot 接手。2026-12-21 修复前，丢弃路径直接返回，而 bot 在 Agent 在途时被跳过，房间会冻结（线上 47 的房间 481701 即此情况）。
 - Retry 时若房间尚未配置，前端先发 `agent:configure`（带本机设置与 restore token），再发 `agent:retry`。
 - Remove 只在"读档房间 + 缺配置 + 所有角色可移除"时出现，此时用角色的 `fallback` 降级。
 
@@ -57,17 +59,17 @@
 - 全员离线时不发起新的 Agent 调用（对所有游戏生效，不区分是否回合制）。
 
 ### 前端
-- 本地存储：`openboardgame:agent_config`、`openboardgame:agent_use`、`openboardgame:agent_restore_tokens`。
+- 本地存储：`openboardgame:agent_config`、`openboardgame:agent_restore_tokens`（旧的 `openboardgame:agent_use` 已不再读写）。
 - 设置面板的 Copy backup 会带上 `agent`（含明文 API key，界面已明示）；Paste & import 时覆盖本机 Agent 设置。
-- 房间开关 "use my Agent" 只在有游戏支持 Agent 或当前房间支持时显示，没有本地配置时禁用。
+- 房间面板的配置区有一行共享的 Bot Agent 开关（`roomAgentConfigBox`）：房间处于 lobby、该游戏声明了 Agent 角色、且游戏没有自己的 Agent 控件时显示，没有本地配置时禁用。已经自带控件的游戏（截码战、犯罪现场的开关行，胆敢造词、独家暗语、血染钟楼的模式选择）在 `static/room.js` 的 `GAMES_WITH_OWN_AGENT_CONTROL` 里登记，共享行对它们隐藏，避免一个房间出现两个开关。
 - `window.obgRoomAgent` 给游戏设置卡提供 `hasLocalConfig()` / `openSettings()` / `setEnabled(enabled)`；本机 Agent 设置变化后会回调 `window.obgOnAgentSettingsChanged`。
 - 设置面板的 Agent 区块没有 Save / Clear 按钮：表单每次编辑都会自动校验并写入本地（防抖 350ms，关闭 Settings 或按 Escape 时立即落盘）。未填完或校验不通过时保留上一次有效配置并在状态行提示；字段全部清空即移除本地配置（等同原来的 Clear）。
 - 设置面板没有 Allowed models 字段：运行时只调用 Model，原白名单只会拦截保存，已移除。服务端 `AgentConfig.allowed_models` 保持为可选字段（默认空、不传即可），旧备份里带着它也能继续导入。
 
 ### 第一个接入：胆敢造词（judge）
 - 角色 `judge` 是必需角色，没有 fallback：选择 Agent 判定后不会退回玩家投票。调用失败时房间阻塞，游戏面板显示蒙版，只提供 Retry。
-- 词句是否来自桌面、字数是否达标仍由服务端校验；Agent 只判断词句本身是不是常见词句，返回 `{valid, reason}`，理由随结算与历史一起下发。
-- 裁判标准从严、只认常见词句（常见词语、成语、俗语、惯用语、固定搭配的短语或耳熟能详的现成短句）；生造句、硬拼搭配、只有语法骨架的荒诞句一律不成立，语法通顺不等于成立，拿不准判不成立。理由要求以「常见词句：」或「生造：」开头。
+- 词句是否来自桌面、字数是否达标仍由服务端校验；Agent 只判断词句本身是不是一句成立的汉语，返回 `{valid, reason}`，理由随结算与历史一起下发。
+- 裁判标准取中间档：现成常见词句（常见词语、成语、俗语、惯用语、固定搭配的短语或耳熟能详的短句）成立；结构完整、搭配自然、意思明确的正常句子也成立，哪怕是用桌上的字临时拼出来的（正例「你说旧车好」「你说旧车好慢」）。只是把字硬凑在一起、语序错乱、只有语法骨架而意思荒诞的组合不成立（反例「男在国里」「鸟在肉里」）。语法骨架成立不等于成立，拿不准时倾向于成立。理由要求以「成立：」或「不成立：」开头。
 - 一致性：请求 `context` 带本局最近 8 条 Agent 判定（`previous_verdicts`），规则要求同类词句结论一致，并声明先例不改变标准；词句与先例都只作为数据下发。
 - `start_guard` 保证选择 Agent 判定时房间的 Agent 已开启且已配置，否则拒绝开局并提示。
 
@@ -102,6 +104,7 @@
 - 决策键 `decrypt|intercept:<game_token>:<round>:<team>`，`game_token` 每局唯一，重开一局不会回放上一局的猜测。
 - fallback：读档房间移除 Agent 时，用 `pick_decrypt_guess` / `pick_intercept_guess`（内置词向量策略）给出同样形状的输出。
 - `start_guard`：房间 Agent 已开启但还没配置时拒绝开局，避免第一条 bot 猜测时把房间卡住。
+- `run_bots_on_reconnect=True`：截码战没有回合计时器，重连是丢弃回复或服务器 reload 之后唯一的唤醒点，重连时重新调度 bot。
 - 前端：大厅 Decrypto 配置卡新增「Bot Agent」开关和状态提示（需要本机 Agent 设置 / 正在发送 / 已就绪），开关调用 `window.obgRoomAgent.setEnabled`。资源版本 `decrypto.js?v=app_v13`，首页加载器 `game_assets.js?v=727`。
 
 ### 第四个接入：犯罪现场（investigator / suspect / forensic）

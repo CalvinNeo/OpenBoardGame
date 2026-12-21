@@ -744,6 +744,23 @@ def _room_agent_busy(room: Room) -> bool:
         return False
 
 
+def _room_agent_request_is_current(room: Room, hooks, request: AgentRequest) -> bool:
+    """True while the room still waits for exactly this agent decision.
+
+    A reply or an error for any other state must not park the room: the game
+    moved on while the model was thinking, and the next move belongs to whoever
+    the new state asks for.
+    """
+    if room.status != "in_game" or not room.game_state or room.game_state.get("game_over"):
+        return False
+    try:
+        current = _room_agent_request(room, hooks)
+    except Exception:
+        logger.exception("agent_request failed room=%s game=%s", room.room_id, room.game_type)
+        return True
+    return current is not None and current.key == request.key
+
+
 def _agent_status_payload(room: Room) -> Dict:
     """Room-safe agent status. Never includes credentials, URL or model."""
     roles = _server_hooks(room.game_type).agent_roles
@@ -840,6 +857,7 @@ async def _maybe_run_agents(room: Room) -> None:
 
     async def _runner() -> None:
         blocked = False
+        discarded = False
         events: List[Dict] = []
         try:
             if request.key in session.decisions:
@@ -858,26 +876,42 @@ async def _maybe_run_agents(room: Room) -> None:
                 if ROOMS.get(room.room_id) is not room:
                     return
                 if room.state_version != version and not hooks.agent_keeps_result_on_state_change:
-                    return  # The game moved on while the model was thinking.
-                session.record(request.key, request.round, output)
-            room.agent_error_reported = False
-            if hooks.agent_apply:
-                events = list(hooks.agent_apply(room.game_state, request, output) or [])
+                    # The game moved on while the model was thinking.
+                    discarded = True
+                else:
+                    session.record(request.key, request.round, output)
+            if not discarded:
+                room.agent_error_reported = False
+                if hooks.agent_apply:
+                    events = list(hooks.agent_apply(room.game_state, request, output) or [])
         except AgentError as exc:
-            blocked = True
-            await _block_room_for_agent(room, role, request, exc)
+            if _room_agent_request_is_current(room, hooks, request):
+                blocked = True
+                await _block_room_for_agent(room, role, request, exc)
+            else:
+                # The turn that failed is no longer the room's next move, so
+                # there is nothing to park the room for.
+                discarded = True
         except Exception:
             logger.exception("agent turn failed room=%s game=%s role=%s",
                              room.room_id, room.game_type, role.name)
-            blocked = True
-            await _block_room_for_agent(
-                room, role, request, AgentError("server", "Agent turn failed unexpectedly."))
+            if _room_agent_request_is_current(room, hooks, request):
+                blocked = True
+                await _block_room_for_agent(
+                    room, role, request, AgentError("server", "Agent turn failed unexpectedly."))
+            else:
+                discarded = True
         finally:
             room.agent_running = False
             if not blocked:
                 room.agent_pending = None
                 room.agent_restored = False
         if blocked:
+            return
+        if discarded:
+            # Bots stayed out while the Agent owned the turn. Hand the room
+            # back so a waiting bot move is not left unscheduled.
+            await _maybe_run_automata(room)
             return
         room.state_version += 1
         await _sync_game_over_status(room)

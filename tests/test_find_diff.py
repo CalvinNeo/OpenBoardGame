@@ -875,6 +875,50 @@ class FindDiffPipelineHelpersTest(unittest.TestCase):
         self.assertIsNotNone(attempt)
         self.assertEqual(attempt[3], "scale")
 
+    def test_flip_and_scale_are_refused_for_a_cutout_the_vision_box_chopped(self):
+        import numpy as np
+
+        gen = self.gen
+        base = Image.new("RGB", (300, 300), (120, 120, 120))
+        base_arr = np.asarray(base)
+        disc = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
+        ImageDraw.Draw(disc).ellipse([20, 20, 80, 80], fill=(200, 40, 40, 255))
+        alpha = np.asarray(disc)[:, :, 3].astype(np.float32) / 255.0
+        clean = {"rgba": disc, "alpha": alpha, "box": (50, 50, 150, 150),
+                 "stats": {"asym": 40.0},
+                 "info": {"edge_q25": 30.0, "box_ratio": 0.6, "clip_cut": 0.05}}
+        chopped = dict(clean, info={"edge_q25": 30.0, "box_ratio": 0.6, "clip_cut": 0.30})
+        for op in ("flip", "scale"):
+            self.assertIsNotNone(gen.try_op(
+                op, clean, base, base, base_arr, None, [], 300, 300, []))
+            self.assertIsNone(gen.try_op(
+                op, chopped, base, base, base_arr, None, [], 300, 300, []))
+        # Recolor still works on the same cutout.
+        self.assertIsNotNone(gen.try_op(
+            "recolor", chopped, base, base, base_arr, None, [], 300, 300, []))
+
+    def test_duplicate_spot_stays_clear_of_occupied_boxes(self):
+        import numpy as np
+
+        gen = self.gen
+        base_arr = np.full((300, 300, 3), 120.0, dtype=np.float32)
+        edges = np.zeros((300, 300), dtype=np.float32)
+        obj_box = (50, 50, 110, 110)
+        alpha = np.zeros((60, 60), dtype=np.float32)
+        alpha[8:52, 8:52] = 1.0
+        free = gen.find_duplicate_spot(base_arr, edges, obj_box, alpha, [])
+        self.assertIsNotNone(free)
+        placed = (free[0], free[1], free[0] + 60, free[1] + 60)
+        # With every spot around the object blocked, no copy can be placed.
+        ring = []
+        for gap in (1.15, 1.35, 1.6):
+            for dx, dy in ((60 * gap, 0), (-60 * gap, 0), (0, 60 * gap), (0, -60 * gap),
+                           (60 * gap, 60 * gap), (-60 * gap, 60 * gap)):
+                x, y = int(round(50 + dx)), int(round(50 + dy))
+                ring.append((x - 20, y - 20, x + 80, y + 80))
+        self.assertIsNone(gen.find_duplicate_spot(base_arr, edges, obj_box, alpha, ring))
+        self.assertFalse(gen.overlaps(placed, obj_box, pad=6))
+
     def test_parse_proposals_skips_malformed_entries_and_normalises_boxes(self):
         gen = self.gen
         text = ('noise [{"name":"mug","box":[100,200,300,400],"note":"x"},'

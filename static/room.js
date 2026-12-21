@@ -832,7 +832,7 @@ favoriteGamesPasteCancelBtn.addEventListener("click", () => {
 window.addEventListener("storage", (event) => {
   if (event.key === AGENT_CONFIG_KEY || event.key === null) {
     roomStorageCache.delete(AGENT_CONFIG_KEY);
-    updateAgentUseRow();
+    updateRoomAgentRow(currentRoomState);
   }
   if (event.key !== FAVORITE_GAMES_KEY && event.key !== null) return;
   favoriteGamesStoragePending = false;
@@ -840,10 +840,10 @@ window.addEventListener("storage", (event) => {
   if (!createRoomModal.classList.contains("hidden")) applyGameFilters();
 });
 
-// Agent framework: per-browser settings and the paused-agent mask. Games opt
-// in through SERVER_HOOKS.agent_roles; rooms without agent roles never show it.
+// Agent framework: per-browser settings, the in-room switch and the
+// paused-agent mask. Games opt in through SERVER_HOOKS.agent_roles; rooms
+// without agent roles never show it.
 const AGENT_CONFIG_KEY = "openboardgame:agent_config";
-const AGENT_USE_KEY = "openboardgame:agent_use";
 const AGENT_RESTORE_TOKENS_KEY = "openboardgame:agent_restore_tokens";
 const AGENT_EFFORT_LEVELS = ["", "minimal", "low", "medium", "high"];
 const AGENT_LOCAL_HOSTS = ["localhost", "127.0.0.1", "::1"];
@@ -854,8 +854,9 @@ const agentApiKeyInput = document.getElementById("agentApiKeyInput");
 const agentModelInput = document.getElementById("agentModelInput");
 const agentEffortSelect = document.getElementById("agentEffortSelect");
 const agentSettingsStatus = document.getElementById("agentSettingsStatus");
-const agentUseLabel = document.getElementById("agentUseLabel");
-const agentUseToggle = document.getElementById("agentUseToggle");
+const roomAgentConfigBox = document.getElementById("roomAgentConfigBox");
+const roomAgentToggle = document.getElementById("roomAgentToggle");
+const roomAgentHint = document.getElementById("roomAgentHint");
 const agentMask = document.getElementById("agentMask");
 const agentMaskTitle = document.getElementById("agentMaskTitle");
 const agentMaskMessage = document.getElementById("agentMaskMessage");
@@ -994,27 +995,50 @@ function agentAttemptSignature(targetRoomId, config) {
   return `${targetRoomId}|${agentEnableGeneration}|${agentConfigSignature(config)}`;
 }
 
-function agentUseEnabled() {
-  return readRoomStorage(AGENT_USE_KEY) === "true" && hasAgentConfig();
-}
+// Games whose lobby already exposes an Agent control of their own (a switch
+// row or a mode that turns the Agent on). The shared room row stays hidden for
+// them so a room never shows two switches for the same thing.
+const GAMES_WITH_OWN_AGENT_CONTROL = new Set([
+  "blood_clocktower",
+  "dare_words",
+  "deception",
+  "decrypto",
+  "just_one",
+]);
+let roomAgentEnablePending = false;
+let roomAgentEnableError = "";
 
-function gameSupportsAgent(gameId) {
-  return Boolean(Array.isArray(cachedGameList)
-    && cachedGameList.some((game) => game && game.game_id === gameId && game.supports_agent));
-}
-
-function updateAgentUseRow() {
-  const supported = Boolean(
-    (Array.isArray(cachedGameList) && cachedGameList.some((game) => game && game.supports_agent))
-    || (currentRoomState && currentRoomState.agent && currentRoomState.agent.supported)
+function updateRoomAgentRow(state) {
+  if (!roomAgentConfigBox || !roomAgentToggle || !roomAgentHint) return;
+  const agent = state && state.agent ? state.agent : null;
+  const gameType = (state && state.game_type) || currentGameType;
+  const show = Boolean(
+    state
+    && state.status === "lobby"
+    && agent
+    && agent.supported
+    && !GAMES_WITH_OWN_AGENT_CONTROL.has(gameType)
   );
-  agentUseLabel.classList.toggle("hidden", !supported);
-  const configured = hasAgentConfig();
-  agentUseToggle.disabled = !configured;
-  agentUseToggle.checked = configured && readRoomStorage(AGENT_USE_KEY) === "true";
-  agentUseLabel.title = configured
-    ? "Use your Agent settings in rooms you create."
-    : "Add Agent settings in Settings first.";
+  roomAgentConfigBox.classList.toggle("hidden", !show);
+  roomAgentConfigBox.setAttribute("aria-hidden", (!show).toString());
+  if (!show) return;
+  const local = hasAgentConfig();
+  const enabled = Boolean(agent.enabled);
+  roomAgentToggle.checked = enabled;
+  roomAgentToggle.disabled = !local || roomAgentEnablePending;
+  let text = "Turn on to let your Agent make the bot players' key decisions in this room.";
+  if (enabled && agent.configured) {
+    text = "Agent ready: your Agent makes the bot players' key decisions in this room.";
+  } else if (enabled && !local) {
+    text = "Agent is on in this room, but this browser has no Agent settings. The player who turned it on must finish setup.";
+  } else if (enabled) {
+    text = roomAgentEnableError || "Sending your Agent settings to the room...";
+  } else if (!local) {
+    text = "Add Agent settings under Settings > Agent before turning this on.";
+  } else if (roomAgentEnableError) {
+    text = roomAgentEnableError;
+  }
+  roomAgentHint.textContent = text;
 }
 
 function emitAgentEvent(event, payload) {
@@ -1068,7 +1092,7 @@ function agentMaskHintText(agent) {
 function updateAgentRoomUi(state) {
   const agent = state && state.agent ? state.agent : null;
   agentUiState = agent;
-  updateAgentUseRow();
+  updateRoomAgentRow(state);
   trackAgentEnableGeneration(state);
   if (agent) maybeConfigureRoomAgent(state);
   const blocked = agent && agent.enabled ? agent.blocked : null;
@@ -1174,8 +1198,11 @@ function agentSettingsAreEmpty(config) {
 
 function applyAgentSettingsChange() {
   agentConfigureAttempt = "";
-  updateAgentUseRow();
-  if (currentRoomState) updateAgentRoomUi(currentRoomState);
+  if (currentRoomState) {
+    updateAgentRoomUi(currentRoomState);
+  } else {
+    updateRoomAgentRow(null);
+  }
   notifyAgentSettingsChanged();
 }
 
@@ -1221,9 +1248,20 @@ function flushAgentAutoSave() {
   field.addEventListener("change", scheduleAgentAutoSave);
 });
 
-agentUseToggle.addEventListener("change", () => {
-  writeRoomStorage(AGENT_USE_KEY, agentUseToggle.checked ? "true" : "false");
-});
+if (roomAgentToggle) {
+  roomAgentToggle.addEventListener("change", async () => {
+    const wantsAgent = roomAgentToggle.checked;
+    roomAgentEnablePending = true;
+    roomAgentEnableError = "";
+    updateRoomAgentRow(currentRoomState);
+    const response = await setRoomAgentEnabled(wantsAgent);
+    roomAgentEnablePending = false;
+    roomAgentEnableError = response && response.ok
+      ? ""
+      : (response && response.message) || "Could not update the room Agent.";
+    updateRoomAgentRow(currentRoomState);
+  });
+}
 
 agentRetryBtn.addEventListener("click", () => {
   void retryBlockedAgent();
@@ -1239,7 +1277,7 @@ agentErrorModal.addEventListener("click", (event) => {
 });
 
 writeAgentForm(loadAgentConfig());
-updateAgentUseRow();
+updateRoomAgentRow(currentRoomState);
 
 function loadStoredName() {
   try {
@@ -1951,7 +1989,6 @@ async function fetchGameList(refresh = false) {
       const games = parseGameList(await response.json());
       cachedGameList = games;
       gameListFetchedAt = Date.now();
-      updateAgentUseRow();
       if (gameTypeFilters) delete gameTypeFilters.dataset.ready;
       updateRoomActionButtons();
       return games;
@@ -2600,9 +2637,6 @@ function createRoomForGame(gameId, config = null) {
   const payload = { name, game_type: gameId };
   if (config && typeof config === "object") {
     payload.config = config;
-  }
-  if (agentUseEnabled() && gameSupportsAgent(gameId)) {
-    payload.agent_enabled = true;
   }
   sendRoomRequest("room:create", payload, "Creating room...", false);
 }

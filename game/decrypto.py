@@ -848,6 +848,9 @@ class DecryptoGame:
         agent_rules=AGENT_RULES,
         agent_request=_agent_request,
         agent_apply=_agent_apply,
+        # A reconnect is the room's only wake-up when a discarded Agent reply
+        # or a server reload left a bot move unscheduled.
+        run_bots_on_reconnect=True,
     )
     min_players = 4
     max_players = 8

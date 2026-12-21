@@ -1706,14 +1706,15 @@ def _bot_wants_to_nominate(view: Dict[str, Any], scores: Dict[str, float], targe
 
 def _bot_wants_to_end_day(view: Dict[str, Any], scores: Dict[str, float],
                           target: Optional[str], evil_team: Set[str],
-                          rng: random.Random) -> bool:
+                          rng: random.Random, wants_to_nominate: bool = False) -> bool:
+    """Bots end the day once they have nothing better to do, so nobody waits for the day timer."""
     you = view["you"]
     block = view["day_state"].get("block")
     if block:
         blocked = block["player_id"]
         if you["team"] == "evil":
-            return blocked not in evil_team
-        return scores.get(blocked, 0.0) >= 1.2
+            return blocked not in evil_team or not wants_to_nominate
+        return scores.get(blocked, 0.0) >= 1.2 or not wants_to_nominate
     if you["has_nominated_today"] or target is None:
         return True
     return view["day"] >= 2 or rng.random() < 0.2
@@ -1747,9 +1748,11 @@ def _bot_day_action(state: Dict, bot_id: str, actions: List[str]) -> Optional[Di
     if "claim" in actions and you["alive"] and desired and you.get("claim") != desired:
         return dict(base, type="claim", role=desired)
     target = _bot_nomination_target(view, scores, evil_team) if "nominate" in actions else None
-    if target is not None and _bot_wants_to_nominate(view, scores, target, rng):
+    wants_to_nominate = target is not None and _bot_wants_to_nominate(view, scores, target, rng)
+    if wants_to_nominate:
         return dict(base, type="nominate", target=target)
-    if "end_day" in actions and _bot_wants_to_end_day(view, scores, target, evil_team, rng):
+    if "end_day" in actions and _bot_wants_to_end_day(
+            view, scores, target, evil_team, rng, wants_to_nominate):
         return dict(base, type="end_day")
     return None
 

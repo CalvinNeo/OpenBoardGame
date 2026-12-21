@@ -822,10 +822,7 @@ SCENES: List[Dict[str, str]] = [
     {
         "id": "clock_shop",
         "title": "钟表店",
-        "prompt": "一张写实风格的实拍照片：钟表店的整面墙与柜台。"
-        "浅色墙面上彼此留有空隙地挂着：五只大小和造型不同的挂钟；"
-        "下方木柜台上摆着：一只黄铜座钟、一只布谷鸟钟、一把上弦钥匙、一只钟摆和一只小型沙漏。"
-        "三组物件明显分开。",
+        "prompt":         "一张写实风格的实拍照片：从正上方俯拍的钟表收藏平铺图，背景是一整块浅灰色亚麻布。布面上彼此留有空隙地整齐摆着十二件物件：一只黄铜座钟、一只木质布谷鸟钟、一只圆形挂钟、三只不同造型的怀表、一只黄铜沙漏、一把上弦钥匙、一只铜铃、一只钟摆、一只木质小闹钟和一只发条盒。每件物件都完整独立、彼此不接触。",
     },
     {
         "id": "lamp_shop",
@@ -1022,16 +1019,24 @@ MANUAL_SKIPS: Dict[str, List[str]] = {
     "aquarium_shop": ["round_fishbowl"],              # a strip of shelf under the bowl
     "bag_shop": ["blue tote bag", "straw backpack"],  # shelf frame; half a backpack
     "bowling_lane": ["black ball"],                  # the copy is cut off flat at the bottom
-    "car_boot_sale": ["white car (background)", "wicker basket"],  # hatch frame sliver; a panel of car paint
+    "car_boot_sale": ["white car (background)", "wicker basket", "top book", "vintage vase"],  # hatch frame sliver; a panel of car paint; a block across three books; a fragment of the vase pasted on the bumper
     "chocolate_shop": ["right glass handle", "wooden scoop"],  # a band across tray and bowl; a block on the gold box
-    "clock_shop": ["octagonal wall clock", "brass mantle clock", "square wall clock"],  # half a face; a block over the dial; mask chopped by the box
+    "clock_shop": ["octagonal wall clock", "brass mantle clock", "square wall clock", "square clock",
+                   "oval wall clock", "round wall clock", "wood round clock dial", "wood round clock"],  # half a face; a block over the dial; mask chopped by the box; a rim arc left above the face
     "darkroom": ["paper trimmer", "enlarger top cap", "black tray"],  # tray rim strip; a strip of the post; tray plus the enlarger post
     "desert_camp": ["kettle"],                        # a corner of a tent, pasted on sand
-    "dog_grooming": ["yellow bottle", "red ball", "towel"],  # a rectangle of towel; a block over the ball; the table apron
+    "dog_grooming": ["yellow bottle", "red ball", "towel", "hair dryer", "towel rack",
+                     "towel rack left hook", "towel rack right hook", "hook above dryer",
+                     "comb hook", "clipper hook", "bolt head"],  # a rectangle of towel; a block over the ball; the table apron; the pen fence; rack hardware
     "lantern_shop": ["red paper roll", "yellow lantern"],  # a triangular fragment; a block over the lantern
     "mushroom_basket": ["Tree trunk"],                # a fern plus a rectangle of background
     "noodle_kitchen": ["kitchen cleaver"],           # a shelf strip plus a fragment of the egg basket
-    "orchard_crates": ["woven basket"],              # a rectangle over half the basket
+    "seed_shop": ["paper bag 2", "paper bag leftmost"],  # a band across three bags; a strip of shelf board
+    "mosaic_bench": ["wood block top right"],        # a square painted inside the board
+    "shoe_repair": ["leather shoe"],                 # a strip along the machine bar
+    "orchard_crates": ["woven basket", "wooden crate of apples", "crate of apples (front center)",
+                       "crate of apples (left)", "crate of apples (right)", "crate of apples",
+                       "upper wooden crate", "crate with yellow pears"],  # a rectangle over half the basket; a block over half a crate and its apples
     "weather_station": ["telescope tripod"],          # a patch of the mountain behind it
     "wine_cellar": ["bottle_white_wine", "wine barrel", "bottle_olive_wine"],  # rack panel; box on the barrel; rack post
     "yarn_shop": ["burgundy yarn ball"],              # a chunk of the knitted blanket edge

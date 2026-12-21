@@ -1656,9 +1656,9 @@ const GAME_ASSETS = {
     "header": "showSemanticGuessHeaderActions"
   },
   "dare_words": {
-    "scripts": ["/static/games/dare_words.js?v=9"],
+    "scripts": ["/static/games/dare_words.js?v=10"],
     "styles": ["/static/games/dare_words.css?v=4"],
-    "markup": "/static/games/dare_words.html?v=6",
+    "markup": "/static/games/dare_words.html?v=7",
     "panel": "dareWordsPanel",
     "panelTitle": "🀄 胆敢造词",
     "header": "showDareWordsHeaderActions"

@@ -1239,7 +1239,8 @@ def build_level(scene: Dict[str, str], force: bool = False,
         if cand["note"] == "duplicable" and "duplicate" not in wanted:
             wanted = ["duplicate"] + wanted
         for op in wanted:
-            attempt = try_op(op, cand, base, result, base_arr, edges, blocked, w, h, used_hues)
+            block_list = blocked + every_box if op == "duplicate" else blocked
+            attempt = try_op(op, cand, base, result, base_arr, edges, block_list, w, h, used_hues)
             if not attempt:
                 continue
             trial = attempt[0]
@@ -1266,6 +1267,11 @@ def build_level(scene: Dict[str, str], force: bool = False,
     # plain "in" would compare arrays element-wise and raise.
     chosen_ids = {id(c) for c in chosen}
     ordered_ids = {id(c) for c in ordered}
+    # A duplicate has to land on empty background. Blocking only the objects that
+    # already carry a difference let a copy land on a neighbour that happened not
+    # to be one of the five (a clock pasted over another clock), so the copy is
+    # kept clear of every cutout the scene yielded, not just the used ones.
+    every_box = [c["box"] for c in candidates]
     queue = (list(chosen)
              + [c for c in ordered if id(c) not in chosen_ids]
              + [c for c in candidates if id(c) not in ordered_ids and id(c) not in chosen_ids])
@@ -1383,8 +1389,15 @@ def try_op(op, cand, base, current, base_arr, edges, occupied, w, h, used_hues):
     box = cand["box"]
     ow, oh = box[2] - box[0], box[3] - box[1]
 
+    # Mirroring or enlarging a cutout that the vision box chopped pastes the cut
+    # edge into the picture as a straight line (a clock face with a flat top, a
+    # board with one side shaved off). Recolor and duplicate still work on those
+    # cutouts; flip and scale do not.
+    clean = is_clean_outline(cand.get("info") or {})
+
     if op == "flip":
-        if cand["stats"]["asym"] < 16 or flip_cover(alpha) < FLIP_MIN_COVER:
+        if (cand["stats"]["asym"] < 16 or flip_cover(alpha) < FLIP_MIN_COVER
+                or not clean):
             return None
         patch = rgba.transpose(Image.FLIP_LEFT_RIGHT)
         pos = (box[0], box[1])
@@ -1398,7 +1411,7 @@ def try_op(op, cand, base, current, base_arr, edges, occupied, w, h, used_hues):
         return out, fp, pos, "recolor", box, hue
 
     if op == "scale":
-        if scale_cover(alpha) < SCALE_MIN_COVER:
+        if scale_cover(alpha) < SCALE_MIN_COVER or not clean:
             return None
         factor = SCALE_FACTOR
         nw, nh = int(ow * factor), int(oh * factor)

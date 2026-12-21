@@ -1,6 +1,6 @@
 """Frontend contract for the Agent framework.
 
-Static checks only: the settings form, the room toggle, the paused-agent mask
+Static checks only: the settings form, the in-room switch, the paused-agent mask
 and the error dialog must stay wired to the ids, events and styles they need.
 """
 
@@ -18,7 +18,7 @@ STYLE = (ROOT / "static/style.css").read_text(encoding="utf-8")
 class AgentUiContractTests(unittest.TestCase):
     def test_every_agent_element_id_exists_in_markup(self):
         ids = set(re.findall(r'getElementById\("(agent[A-Za-z]+)"\)', ROOM_JS))
-        self.assertGreaterEqual(len(ids), 15)
+        self.assertGreaterEqual(len(ids), 14)
         for element_id in sorted(ids):
             with self.subTest(element_id=element_id):
                 self.assertIn(f'id="{element_id}"', INDEX)
@@ -40,7 +40,6 @@ class AgentUiContractTests(unittest.TestCase):
             '"agent:retry"',
             '"agent:remove"',
             'socket.on("agent:error"',
-            "payload.agent_enabled = true",
             "payload.restore_token = token",
             "rememberAgentRestoreToken(data.room_id, data.agent_restore_token)",
         ):
@@ -51,6 +50,41 @@ class AgentUiContractTests(unittest.TestCase):
         sends = re.findall(r'emitAgentEvent\("agent:configure",\s*([A-Za-z]+)\(', ROOM_JS)
         self.assertEqual(len(sends), 2)
         self.assertTrue(all(name == "agentConfigurePayload" for name in sends))
+
+    def test_agent_switch_lives_inside_the_room_panel(self):
+        # The Agent is opted into per room, never through a global default.
+        for gone in ('id="agentUseToggle"', 'id="agentUseLabel"', "use my Agent"):
+            with self.subTest(gone=gone):
+                self.assertNotIn(gone, INDEX)
+        for gone in ("AGENT_USE_KEY", "agentUseEnabled", "updateAgentUseRow", "payload.agent_enabled"):
+            with self.subTest(gone=gone):
+                self.assertNotIn(gone, ROOM_JS)
+
+        config_section = INDEX.index('id="gameConfigSection"')
+        config_end = INDEX.index('id="roomActionStatus"', config_section)
+        for element_id in ("roomAgentConfigBox", "roomAgentToggle", "roomAgentHint"):
+            with self.subTest(element_id=element_id):
+                position = INDEX.index(f'id="{element_id}"')
+                self.assertGreater(position, config_section)
+                self.assertLess(position, config_end)
+                self.assertIn(f'getElementById("{element_id}")', ROOM_JS)
+        for snippet in ("function updateRoomAgentRow(state)", "GAMES_WITH_OWN_AGENT_CONTROL",
+                        "await setRoomAgentEnabled(wantsAgent)"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, ROOM_JS)
+
+    def test_shared_row_skips_games_with_their_own_control(self):
+        match = re.search(r"GAMES_WITH_OWN_AGENT_CONTROL = new Set\(\[(.*?)\]\)", ROOM_JS, re.S)
+        self.assertIsNotNone(match)
+        games = set(re.findall(r'"([a-z_]+)"', match.group(1)))
+        self.assertEqual(games, {"blood_clocktower", "dare_words", "deception", "decrypto", "just_one"})
+        for game_id in sorted(games):
+            with self.subTest(game_id=game_id):
+                js = (ROOT / f"static/games/{game_id}.js").read_text(encoding="utf-8")
+                self.assertIn("window.obgRoomAgent", js)
+        # 9UPPER has no Agent control of its own, so the shared row is its switch.
+        nine_upper = (ROOT / "static/games/nine_upper.js").read_text(encoding="utf-8")
+        self.assertNotIn("window.obgRoomAgent", nine_upper)
 
     def test_styles_and_asset_versions_are_wired(self):
         self.assertIn(".agent-mask {", STYLE)

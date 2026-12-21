@@ -134,7 +134,7 @@
 - 房间配置新增 `judge_mode`，枚举 `vote`（默认）/ `agent`，与其他配置一样在开局时提交并锁定，Play Again 与重新开局沿用。`CONFIG_SCHEMA` 增加该枚举，`init_game` 归一化后写入 `state["config"]` 与 `state["judge_mode"]`。
 - 状态机：`judge_mode = agent` 时抢答后进入新阶段 `judging`，期间所有玩家都没有合法动作、Bot 也不行动，只有 Agent 能结算。`get_public_view` 下发 `judge_mode` 与 `claim.judging`。投票模式的流程不变。
 - Agent 角色 `judge`（声明在 `SERVER_HOOKS`）：`output = structured`，返回 `{valid, reason}`；`required = True` 且没有 fallback，选择 Agent 判定后不会退回玩家投票。`agent_request` 只在 `judging` 阶段发起，决策键为 `judge:<game_token>:<round>:<window_id>`，同一个抢答只问一次，重试与读档直接回放。`agent_apply` 按 `valid` 复用 `_resolve_claim`：成立则收走字卡，不成立则字卡留在桌上并冷却抢答者。
-- 裁判只看词句本身是不是常见词句（标准见文末「裁判标准收紧为常见词句」）；用字是否来自桌面、字数是否达标仍由服务端校验。词句作为数据放进 `context`，不拼进指令。
+- 裁判只看词句本身是不是一句成立的汉语（标准见文末「裁判标准：常见词句 + 正常句子」）；用字是否来自桌面、字数是否达标仍由服务端校验。词句作为数据放进 `context`，不拼进指令。
 - 结算与历史新增 `judge`（`vote` / `agent`）与 `reason` 字段。前端在结算页显示「Agent 判定：成立 / 不成立」和理由，抢答记录带 🤖 标记。
 - 开局守卫：`start_guard` 在选择 Agent 判定但房间尚未开启或配置 Agent 时拒绝开局并提示。房间可在 lobby 里通过新的通用事件 `agent:enable` 开启 Agent，前端在选择「Agent 判定」时自动调用，随后按现有流程发送本机 Agent 设置。
 - 存档：旧档没有 `judge_mode` 时归一化为 `vote`；`judging` 阶段只允许出现在 Agent 判定的存档里，`voting` 阶段只允许出现在投票判定的存档里。
@@ -155,23 +155,26 @@
 - 未检查：真实模型端点调用（本机没有可用凭据，用假 Agent 验证协议与状态机）、iOS / Android 实体设备、`tests/dare_words.browser.cjs`（本机没有 Playwright，只更新了断言）。
 - 完整套件：`python3 -m unittest` 共 7462 项，15 项失败 / 9 项跳过。失败的 15 项与改动前的基线完全一致（`ark_nova_integration` 5、`ark_nova_maps` 1、`bomb_busters_missions` 4、`halli_galli` 4、`room_session` 的 reopen 1），本次改动没有引入新的失败。
 
-## 裁判标准收紧为常见词句（2026-12-21）
+## 裁判标准：常见词句 + 正常句子（2026-12-21）
 
-- 背景：Agent 判定上线后出现「男在国里」被拒而「鸟在肉里」通过的情况。两者都是 `N 在 N 里` 结构、内容都不合常理，说明原标准（「意思讲得通」「有创意但读得通都算成立」）在边界上不可操作；而且 Agent 每次只看当前一句，缺少一致性依据。用户决定把标准收紧为只认常见词句。
+- 背景：Agent 判定上线后出现「男在国里」被拒而「鸟在肉里」通过的情况。两者都是 `N 在 N 里` 结构、内容都不合常理，说明最初的标准（「意思讲得通」「有创意但读得通都算成立」）在边界上不可操作；而且 Agent 每次只看当前一句，缺少一致性依据。标准先收紧为「只认常见词句」，但实际反馈过严：「你说旧车好」「你说旧车好慢」这类正常的临时造句也被拒。最终定为中间档：现成常见词句、以及结构完整、搭配自然、意思明确的正常句子都成立，只有硬凑、语序错乱、意思荒诞的组合不成立。
 - 标准（`JUDGE_RULES`、`JUDGE_ROLE.responsibility` 与请求 `prompt`）：
-  - 成立：真实存在、通行常见的汉语词句（常见词语、成语、俗语、惯用语、固定搭配的短语、耳熟能详的现成短句）。
-  - 不成立：生造组合、硬拼搭配、只有语法架子但内容荒诞或没有确定意思的句子、谐音 / 拆字 / 玩梗、语序错乱或无意义罗列。
-  - 明确「语法通顺不等于成立」（点名 `X 在 Y 里` 这类骨架）与「拿不准时判不成立」。
-  - 理由要求以「常见词句：」或「生造：」开头，不超过 60 个字。
-- 一致性：`_agent_request` 的 `context` 新增 `previous_verdicts`，由 `_recent_verdicts` 从 `state["history"]` 取本局最近 8 条 Agent 裁决（只取 Agent 裁决、排除结束条目）；规则要求同类词句结论一致，并声明先例不改变标准。词句与先例都只作为数据放进 `context`，不拼进 system 或 prompt。
-- 前端：Help（基本规则 / 表决与结算，中英双语）、Explain（`claim` / `judge`）、大厅判定提示与判定中提示同步为「只认常见词句」；大厅每个 Agent 状态分支都带上这条标准。资源版本 `dare_words.js?v=9`、`dare_words.html?v=6`，首页 `game_assets.js?v=733`。
-- 测试：`tests/test_dare_words.py` 新增规则文本断言、先例随请求下发、先例上限与只取 Agent 裁决、词句只作为数据进入请求四个用例。
+  - 成立（满足任意一条）：
+    - 现成词句：常见词语、成语、俗语、惯用语、固定搭配的短语、耳熟能详的短句。
+    - 正常句子：结构完整、语序正常、词语搭配自然、意思明确，读起来就是一句正常的日常汉语，哪怕是这一局临时用桌上的字拼出来的；规则里直接给出正例「你说旧车好」「你说旧车好慢」。
+  - 不成立：只是把几个字硬凑在一起、词语之间不搭配；只有语法骨架而内容荒诞或没有确定意思（反例「男在国里」「鸟在肉里」）；语序错乱、成分残缺到读不成句、无意义罗列；谐音、拆字、玩梗式的组合。
+  - 明确「语法骨架成立不等于成立，还要看搭配和意思」，不要求现实中一定发生过，也不要求常见。
+  - 兜底方向改为「拿不准时倾向于成立」，只有明显读不通或明显是硬凑时才判不成立。
+  - 理由要求以「成立：」或「不成立：」开头，不超过 60 个字。
+- 一致性：`_agent_request` 的 `context` 带 `previous_verdicts`，由 `_recent_verdicts` 从 `state["history"]` 取本局最近 8 条 Agent 裁决（只取 Agent 裁决、排除结束条目）；规则要求同类词句结论一致，并声明先例只供保持一致、不改变标准。词句与先例都只作为数据放进 `context`，不拼进 system 或 prompt。
+- 前端：Help（流程 / 表决与结算，中英双语）、Explain（`claim` / `judge`）、大厅判定提示与判定中提示同步为「常见词句和读得通、意思明确的正常句子算成立」；大厅每个 Agent 状态分支都带上这条标准。资源版本 `dare_words.js?v=10`、`dare_words.html?v=7`，首页 `game_assets.js?v=736`。
+- 测试：`tests/test_dare_words.py` 的规则文本用例断言新边界（正反例、「拿不准时倾向于成立」、理由前缀「成立：」/「不成立：」），并保留先例随请求下发、先例上限与只取 Agent 裁决、词句只作为数据进入请求三个用例。
 
-### 验收记录（2026-12-21，标准收紧）
+### 验收记录（2026-12-21，中间档）
 
-- 聚焦测试：`python3 -m unittest tests.test_dare_words tests.test_dare_words_integration tests.test_agent_room tests.test_agent_runtime tests.test_agent_ui_contract tests.test_server_hooks tests.test_help_contract tests.test_frontend_style_assets tests.test_frontend_script_names` 共 168 项通过（9 项跳过是缺 Playwright 的浏览器测试）。
+- 聚焦测试：`python3 -m unittest tests.test_dare_words tests.test_dare_words_integration tests.test_agent_room tests.test_agent_runtime tests.test_agent_ui_contract tests.test_server_hooks tests.test_help_contract tests.test_frontend_style_assets tests.test_frontend_script_names` 共 170 项通过（9 项跳过是缺 Playwright 的浏览器测试）。
 - 前端检查：`python3 -m py_compile game/dare_words.py`、`node --check static/games/dare_words.js`、`node scripts/smoke_load.cjs dare_words`、`git diff --check` 通过。
-- 端到端（无头 Chrome + 假 Agent，脚本在忽略目录 `tmp/dare_words_agent_e2e.mjs`）：17 步全过，无页面异常。服务端收到的请求带新规则与新 prompt；同一局第二次判定时 `context.previous_verdicts` 带上了第一次的词句与结论（`tmp/dare_words_ui/agent_calls.jsonl`）。
-- 文案与布局（`tmp/dw_strict_text_check.mjs`）：大厅提示、判定中提示、中英文 Help 六个标签页都含「只认常见词句」与「生造句不算」；`320 / 390 / 1024 / 1440 px` 下判定提示与 Agent settings 按钮都在配置卡内、无重叠、无横向溢出，Help 弹窗在 320px 不溢出；截图在 `tmp/dare_words_ui/strict-*.png`，已目检 320px。
-- 未检查：真实模型端点（本机没有可用凭据，新规则对真实模型的约束力没有实测）；iOS / Android 实体设备；完整测试套件未重跑（本次只改裁判规则、请求上下文与前端文案）。
-- 后续可考虑：Agent 判定下 Bot 的模板兜底抢答大概率被严格标准拒绝，可能改为只抢答词库里的现成词句（本次未改，避免顺带改变对局节奏）。
+- 端到端（无头 Chrome + 假 Agent，脚本在忽略目录 `tmp/dare_words_agent_e2e.mjs`）：18 步全过，无页面异常，socket 负载不含 API key。服务端收到的请求带中间档规则与新 prompt；同一局第二次判定时 `context.previous_verdicts` 带上了第一次的词句与结论（`tmp/dare_words_ui/agent_calls.jsonl`）。在结算理由上点 Explain 弹出的判定标准也是中间档。
+- 文案与布局（`tmp/dw_judge_text_check.mjs`）：大厅提示、判定中提示、中英文 Help 六个标签页、大厅 Explain 都含「读得通、意思明确的正常句子」，且不再出现「只认常见词句」；`320 / 390 / 1024 / 1440 px` 下判定提示与 Agent settings 按钮都在配置卡内、无重叠、无横向溢出，Help 与 Explain 弹窗在 320px 不溢出；截图在 `tmp/dare_words_ui/judge-*.png`，已目检 320px 与 1024px。
+- 未检查：真实模型端点（本机没有可用凭据，中间档规则对真实模型的约束力没有实测）；iOS / Android 实体设备；完整测试套件未重跑（本次只改裁判规则、请求上下文、前端文案与对应测试）。
+- 后续可考虑：Agent 判定下 Bot 找不到现成词时用模板拼句的兜底抢答仍可能被判不成立，可改为只抢答词库里的现成词句（本次未改，避免顺带改变对局节奏）。

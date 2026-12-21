@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, patch
 
 import app
 from game import decrypto
-from game.agent_runtime import AgentConfig
+from game.agent_runtime import AgentConfig, AgentError
 
 
 def _players(white_bots=(), black_bots=()):
@@ -55,6 +55,16 @@ def _strings(value):
             found |= _strings(item)
         return found
     return set()
+
+
+async def _wait_until(predicate, timeout: float = 10.0) -> bool:
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + timeout
+    while not predicate():
+        if loop.time() > deadline:
+            return False
+        await asyncio.sleep(0.02)
+    return True
 
 
 class DecryptoAgentHookTests(unittest.TestCase):
@@ -234,6 +244,9 @@ class DecryptoAgentHookTests(unittest.TestCase):
         self.assertEqual(decrypto._agent_apply(state, request, {"guess": [1, 2, 3], "reason": "x"}), [])
         self.assertIsNone(state["round_data"]["white"]["decrypt_guess"])
 
+    def test_reconnect_resumes_pending_bot_moves(self):
+        self.assertTrue(decrypto.DecryptoGame.SERVER_HOOKS.run_bots_on_reconnect)
+
     def test_start_guard_blocks_an_unconfigured_room_agent(self):
         class FakeRoom:
             agent_enabled = True
@@ -328,6 +341,161 @@ class DecryptoAgentRoomTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(state["round_data"]["black"]["decrypt_guess"], [1, 2, 3])
         self.assertEqual(state["phase"], "round_end")
+
+    def _race_room(self):
+        """Round 3 where only black's interception and black's decrypt are open."""
+        players = _players(white_bots=("w2",), black_bots=("b2",))
+        state = _guessing_state(round_no=3, white_bots=("w2",), black_bots=("b2",))
+        white = state["round_data"]["white"]
+        black = state["round_data"]["black"]
+        white["decrypt_guess"] = [1, 2, 3]
+        white["decrypt_by"] = "w2"
+        white["decrypt_source"] = "agent"
+        # White already intercepted black; black still owes an interception.
+        black["intercept_guess"] = [4, 1, 3]
+        black["intercept_by"] = "w2"
+        black["intercept_source"] = "agent"
+        room = app.Room(
+            room_id="decrypto-agent-race",
+            game_type="decrypto",
+            status="in_game",
+            state_version=1,
+            game_state=state,
+            players=[
+                app.Player(
+                    player_id=player["player_id"],
+                    name=player["name"],
+                    seat=player["seat"],
+                    socket_id=None if player["is_bot"] else f"sid-{player['player_id']}",
+                    connected=not player["is_bot"],
+                    is_bot=player["is_bot"],
+                )
+                for player in players
+            ],
+            agent_enabled=True,
+            agent_config=AgentConfig.from_payload(
+                {"url": "https://api.example.com/v1", "api_key": "sk-test", "model": "demo"}),
+            agent_sponsor_id="w1",
+        )
+        app.ROOMS[room.room_id] = room
+        self.addCleanup(app.ROOMS.pop, room.room_id, None)
+        return room, state
+
+    async def test_discarded_agent_reply_hands_the_turn_back_to_bots(self):
+        """A human may answer while the model is thinking.
+
+        The late reply is dropped, and the built-in bot must still make the
+        move the room is waiting for instead of leaving the round frozen.
+        """
+        room, state = self._race_room()
+        white = state["round_data"]["white"]
+        black = state["round_data"]["black"]
+        hooks = decrypto.DecryptoGame.SERVER_HOOKS
+        request = app._room_agent_request(room, hooks)
+        self.assertIsNotNone(request)
+        self.assertEqual((request.role, request.context["team"]), ("intercept", "black"))
+
+        started = asyncio.Event()
+        release = asyncio.Event()
+
+        async def slow_model(_function, *_args, **_kwargs):
+            started.set()
+            await release.wait()
+            return {"guess": [2, 4, 1], "reason": "late"}
+
+        with patch.object(app, "run_in_threadpool", side_effect=slow_model), \
+             patch.object(app, "_emit_game_state", new_callable=AsyncMock), \
+             patch.object(app, "_emit_room_state", new_callable=AsyncMock), \
+             patch.object(app, "_emit_bot_progress", new_callable=AsyncMock), \
+             patch.object(app, "_save_room_state"), \
+             patch.object(app, "_sync_game_over_status", new_callable=AsyncMock), \
+             patch.object(app, "_schedule_game_timers"), \
+             patch.object(decrypto, "pick_decrypt_guess", return_value=[2, 1, 3]):
+            await app._maybe_run_agents(room)
+            await asyncio.wait_for(started.wait(), 2)
+            self.assertTrue(app._room_agent_busy(room))
+
+            _, error = decrypto.DecryptoGame.apply_action(
+                state, "b1", {"type": "submit_intercept", "guess": [4, 2, 1]})
+            self.assertIsNone(error)
+            room.state_version += 1
+            # game:action ends with this call; the running Agent keeps bots out.
+            await app._maybe_run_automata(room)
+            self.assertIsNone(black["decrypt_guess"])
+
+            release.set()
+            await asyncio.wait_for(room.agent_task, 5)
+            self.assertTrue(await _wait_until(lambda: not room.bot_running))
+
+        self.assertEqual(white["intercept_guess"], [4, 2, 1])
+        self.assertEqual(white["intercept_by"], "b1")
+        self.assertEqual(black["decrypt_guess"], [2, 1, 3])
+        self.assertEqual(black["decrypt_by"], "b2")
+        self.assertEqual(state["phase"], "round_end")
+        # The late reply must not be recorded as this round's decision.
+        self.assertNotIn(request.key, room.agent_sessions["intercept"].decisions)
+
+    async def test_error_on_a_stale_agent_request_does_not_block_the_room(self):
+        """A model failure for a turn nobody waits on must not park the room."""
+        room, state = self._race_room()
+        black = state["round_data"]["black"]
+        started = asyncio.Event()
+        release = asyncio.Event()
+
+        async def failing_model(_function, *_args, **_kwargs):
+            started.set()
+            await release.wait()
+            raise AgentError("timeout", "model timed out", retryable=True)
+
+        with patch.object(app, "run_in_threadpool", side_effect=failing_model), \
+             patch.object(app, "_emit_game_state", new_callable=AsyncMock), \
+             patch.object(app, "_emit_room_state", new_callable=AsyncMock), \
+             patch.object(app, "_emit_bot_progress", new_callable=AsyncMock), \
+             patch.object(app, "_save_room_state"), \
+             patch.object(app, "_sync_game_over_status", new_callable=AsyncMock), \
+             patch.object(app, "_schedule_game_timers"), \
+             patch.object(decrypto, "pick_decrypt_guess", return_value=[2, 1, 3]):
+            await app._maybe_run_agents(room)
+            await asyncio.wait_for(started.wait(), 2)
+            _, error = decrypto.DecryptoGame.apply_action(
+                state, "b1", {"type": "submit_intercept", "guess": [4, 2, 1]})
+            self.assertIsNone(error)
+            room.state_version += 1
+            await app._maybe_run_automata(room)
+
+            release.set()
+            await asyncio.wait_for(room.agent_task, 5)
+            self.assertTrue(await _wait_until(lambda: not room.bot_running))
+
+        self.assertIsNone(room.agent_blocked)
+        self.assertEqual(black["decrypt_guess"], [2, 1, 3])
+
+    async def test_reconnect_wakeup_runs_the_pending_bot_decrypt(self):
+        """The frozen-room shape: only black's decrypt is open, no Agent turn is due."""
+        room, state = self._race_room()
+        black = state["round_data"]["black"]
+        hooks = decrypto.DecryptoGame.SERVER_HOOKS
+        _, error = decrypto.DecryptoGame.apply_action(
+            state, "b1", {"type": "submit_intercept", "guess": [4, 2, 1]})
+        self.assertIsNone(error)
+        self.assertIsNone(app._room_agent_request(room, hooks))
+        self.assertFalse(app._room_agent_busy(room))
+
+        with patch.object(app, "_emit_game_state", new_callable=AsyncMock), \
+             patch.object(app, "_emit_room_state", new_callable=AsyncMock), \
+             patch.object(app, "_emit_bot_progress", new_callable=AsyncMock), \
+             patch.object(app, "_save_room_state"), \
+             patch.object(app, "_sync_game_over_status", new_callable=AsyncMock), \
+             patch.object(app, "_schedule_game_timers"), \
+             patch.object(decrypto, "pick_decrypt_guess", return_value=[2, 1, 3]):
+            # What room:reconnect runs once the room is back in memory.
+            await app._maybe_run_agents(room)
+            if hooks.run_bots_on_reconnect:
+                await app._maybe_run_bots(room)
+            self.assertTrue(await _wait_until(lambda: not room.bot_running))
+
+        self.assertEqual(black["decrypt_guess"], [2, 1, 3])
+        self.assertEqual(black["decrypt_by"], "b2")
 
 
 if __name__ == "__main__":

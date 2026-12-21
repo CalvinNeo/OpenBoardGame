@@ -605,7 +605,7 @@ git diff --cached --check
 ### 需求与范围
 
 - 房间开启 Agent 后，机器人座位里的「瞎掰人」不再借用词库释义，而是由 Agent 写一条尽量像真词条的假释义，目标是骗过想想。
-- 只接管机器人瞎掰人座位；老实人和想想仍走原有逻辑。不新增游戏内配置项，沿用 Room Control 的 "use my Agent" 开关。
+- 只接管机器人瞎掰人座位；老实人和想想仍走原有逻辑。不新增游戏内配置项；Agent 由房间面板的共享 Bot Agent 开关开启（原先依赖的全局 "use my Agent" 开关已在 2026-12-21 移除）。
 
 ### 改动
 
@@ -635,3 +635,4 @@ git diff --cached --check
 - 完整套件 `python3 -m unittest` 未跑完：运行约 10 分钟后停在 `tests/test_incan_gold_ai.py::test_bot_games_finish_and_rematch_resets` 的机器人对局模拟上，手动中断，因此没有全套结论。
 - `git diff --check`：通过。
 - 未验证：真实模型写出的瞎掰质量（只用假端点跑通链路，没有调用真实模型）；320px 下徽标较长时玩家名会被省略号截断，这是现有卡片布局的行为，本次未改。
+- 后续变更（2026-12-21）：全局 "use my Agent" 开关已移除，Agent 改为在每个房间内开启；瞎掰王没有自己的大厅 Agent 控件，使用房间面板的共享 Bot Agent 开关。上文验收里关于 "use my Agent" 的描述对应移除前的状态。

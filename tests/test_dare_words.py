@@ -780,14 +780,15 @@ class DareWordsAgentJudgeTests(unittest.TestCase):
         self.assertEqual(request.context["min_chars"], 3)
         self.assertIn(state["game_token"], request.key)
 
-    def test_agent_rules_use_the_strict_common_phrase_standard(self):
+    def test_agent_rules_define_the_acceptance_boundary(self):
         hooks = Game.SERVER_HOOKS
-        for snippet in ("只认常见词句", "语法通顺不等于成立", "拿不准时判不成立",
-                        "previous_verdicts", "常见词句：", "生造："):
+        for snippet in ("正常句子", "搭配自然、意思明确", "语法骨架成立不等于成立",
+                        "拿不准时倾向于成立", "你说旧车好慢", "鸟在肉里",
+                        "previous_verdicts", "「成立：」", "「不成立：」"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, hooks.agent_rules)
-        self.assertNotIn("有创意但读得通", hooks.agent_rules)
-        self.assertIn("常见", hooks.agent_roles[0].responsibility)
+        self.assertNotIn("拿不准时判不成立", hooks.agent_rules)
+        self.assertIn("成立的汉语", hooks.agent_roles[0].responsibility)
 
     def test_agent_request_carries_previous_verdicts_for_consistency(self):
         hooks = Game.SERVER_HOOKS
@@ -795,7 +796,7 @@ class DareWordsAgentJudgeTests(unittest.TestCase):
         self.claim(state)
         first = hooks.agent_request(state, [])
         self.assertEqual(first.context["previous_verdicts"], [])
-        hooks.agent_apply(state, first, {"valid": True, "reason": "常见词句：结构固定。"})
+        hooks.agent_apply(state, first, {"valid": True, "reason": "成立：结构固定。"})
         self.assertEqual([(entry["phrase"], entry["accepted"]) for entry in state["history"]],
                          [("的了的", True)])
 
@@ -836,7 +837,8 @@ class DareWordsAgentJudgeTests(unittest.TestCase):
         request = hooks.agent_request(state, [])
         messages = build_messages(hooks.agent_roles[0], hooks.agent_rules, request)
         system, user = messages[0]["content"], messages[1]["content"]
-        self.assertIn("只认常见词句", system)
+        self.assertIn("成立的汉语", system)
+        self.assertIn("正常句子", system)
         self.assertNotIn("的了的", system)
         self.assertNotIn("的了的", request.prompt)
         self.assertIn("的了的", user)
