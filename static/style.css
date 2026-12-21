@@ -517,7 +517,118 @@ body.room-controls-dragging * {
 }
 
 .game-panel {
+  position: relative;
   padding: 16px 20px;
+}
+
+/* Agent settings in Settings and the paused-agent mask on the game panel. */
+.settings-agent {
+  padding-top: 14px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.settings-agent h3 {
+  margin: 0;
+  color: #334155;
+  font-size: 14px;
+}
+
+.settings-agent .settings-hint {
+  margin-bottom: 10px;
+}
+
+.settings-agent-field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.settings-agent-field label {
+  color: #334155;
+  font-size: 13px;
+}
+
+.settings-agent-field input,
+.settings-agent-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #334155;
+  font: 16px/1.4 Arial, sans-serif;
+}
+
+.settings-agent #agentSettingsStatus {
+  margin: 8px 0 16px;
+}
+
+.agent-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.58);
+}
+
+.game-panel.agent-masked {
+  min-height: 260px;
+}
+
+.agent-mask-card {
+  position: sticky;
+  top: clamp(16px, 8vh, 72px);
+  width: 100%;
+  max-width: 420px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28);
+}
+
+.agent-mask-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.agent-mask-card p {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.agent-mask-hint {
+  color: #475569;
+  font-size: 13px;
+}
+
+.agent-mask-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.agent-mask-actions button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #334155;
+  font: 14px/1.4 Arial, sans-serif;
+  cursor: pointer;
+}
+
+.agent-mask-actions button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
 
 .game-panel[data-game-theme] {

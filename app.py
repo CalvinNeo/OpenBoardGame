@@ -34,6 +34,19 @@ from game.server_hooks import (
     get_server_hooks,
     public_bot_action,
 )
+from game.agent_runtime import (
+    AgentConfig,
+    AgentError,
+    AgentRequest,
+    AgentRole,
+    AgentSession,
+    build_restore_note,
+    copy_session_dir,
+    load_session_files,
+    remove_workspace,
+    run_agent,
+    save_session_files,
+)
 from game.tags import serialize_game_tags
 
 logger = logging.getLogger("openboardgame")
@@ -119,6 +132,7 @@ async def api_list_games(compact: bool = False, response: Response = None):
             "name": g.name,
             "name_zh": g.name_zh,
             "has_strategic_ai": g.game_id in STRATEGIC_AI_GAME_IDS,
+            "supports_agent": bool(get_server_hooks(g).agent_roles),
             "min_players": g.min_players,
             "max_players": g.max_players,
             **({"player_counts": list(g.module.supported_player_counts)}
@@ -224,6 +238,19 @@ class Room:
     host_player_id: Optional[str] = None
     game_initializing: bool = False
     initialization: Optional[Dict] = None
+    # Agent integration. Credentials live in memory only and are never saved
+    # with the room state or emitted to clients.
+    agent_enabled: bool = False
+    agent_config: Optional[AgentConfig] = None
+    agent_sponsor_id: Optional[str] = None
+    agent_sessions: Dict[str, AgentSession] = field(default_factory=dict)
+    agent_restored: bool = False
+    agent_blocked: Optional[Dict] = None
+    agent_pending: Optional[AgentRequest] = None
+    agent_running: bool = False
+    agent_task: Optional[asyncio.Task] = None
+    agent_error_reported: bool = False
+    agent_restore_token: Optional[str] = None
 
 
 ROOMS: Dict[str, Room] = {}
@@ -271,7 +298,7 @@ class _ServerContext:
         await _emit_room_list_update()
 
     async def run_bots(self, room: Room) -> None:
-        await _maybe_run_bots(room)
+        await _maybe_run_automata(room)
 
     async def send_error(self, sid: str, message: str) -> None:
         await _send_error(sid, message)
@@ -419,6 +446,10 @@ def _restore_room_for_reconnect(room_id: str, player_id: str, token: str) -> Opt
         )
     except (KeyError, TypeError, ValueError, AttributeError):
         return None
+    room.agent_enabled = _room_agent_enabled_in_save(payload, game_type)
+    if room.agent_enabled:
+        room.agent_sessions = load_session_files(DATA_DIR, room_id)
+        room.agent_restored = True
     ROOMS[room_id] = room
     return room
 
@@ -464,6 +495,7 @@ def _save_room_state(room: Room) -> None:
                 }
                 for p in room.players
             ],
+            "agent": {"enabled": bool(room.agent_enabled)},
             "game_state": room.game_state,
         }
         tmp_path = os.path.join(room_dir, f".{room.state_version}.tmp")
@@ -471,6 +503,8 @@ def _save_room_state(room: Room) -> None:
         with open(tmp_path, "w", encoding="utf-8") as handle:
             json.dump(payload, handle, ensure_ascii=True)
         os.replace(tmp_path, final_path)
+        if room.agent_enabled and room.agent_sessions:
+            save_session_files(DATA_DIR, room.room_id, room.agent_sessions)
     except (OSError, TypeError, ValueError) as exc:
         print(f"auto-save failed for room {room.room_id}: {exc}")
 
@@ -590,6 +624,7 @@ async def _emit_room_state(room: Room) -> None:
         "auto_save": room.auto_save,
         "initialization": dict(room.initialization) if room.initialization else None,
         "source_room_id": room.source_room_id,
+        "agent": _agent_status_payload(room),
         "players": [
             {
                 "player_id": p.player_id,
@@ -668,6 +703,177 @@ def _room_auth_payload(sid: str, credentials: Optional[Dict] = None) -> Dict:
 
 def _room_blocking_players(room: Room) -> List[Dict]:
     return [{"name": p.name, "connected": p.connected} for p in room.players if not p.is_bot and p.connected]
+
+
+AGENT_BLOCKED_MESSAGE = "The agent action must finish before the game can continue."
+AGENT_MISSING_CONFIG_MESSAGE = "Agent credentials are required for this room."
+
+
+def _room_agent_blocked(room: Room) -> bool:
+    return room.agent_blocked is not None
+
+
+def _room_agent_busy(room: Room) -> bool:
+    """True while an agent owns the next move: blocked, running, or pending."""
+    if room.agent_blocked is not None or room.agent_running:
+        return True
+    hooks = _server_hooks(room.game_type)
+    if not room.agent_enabled or not hooks.agent_roles or not hooks.agent_request or not room.game_state:
+        return False
+    try:
+        return hooks.agent_request(room.game_state, room.players) is not None
+    except Exception:
+        logger.exception("agent_request failed room=%s game=%s", room.room_id, room.game_type)
+        return False
+
+
+def _agent_status_payload(room: Room) -> Dict:
+    """Room-safe agent status. Never includes credentials, URL or model."""
+    roles = _server_hooks(room.game_type).agent_roles
+    blocked = room.agent_blocked
+    return {
+        "supported": bool(roles),
+        "enabled": bool(room.agent_enabled and roles),
+        "configured": room.agent_config is not None,
+        "sponsor_player_id": room.agent_sponsor_id,
+        "restored": bool(room.agent_restored),
+        "restore_locked": bool(room.agent_restore_token),
+        "removable": bool(roles) and all(role.removable for role in roles),
+        "roles": [
+            {"name": role.name, "output": role.output, "required": role.required,
+             "removable": role.removable}
+            for role in roles
+        ],
+        "blocked": dict(blocked) if blocked else None,
+    }
+
+
+def _room_agent_enabled_in_save(payload: Dict, game_type: str) -> bool:
+    agent = payload.get("agent")
+    return (bool(isinstance(agent, dict) and agent.get("enabled"))
+            and bool(_server_hooks(game_type).agent_roles))
+
+
+def _destroy_room_agents(room: Optional[Room]) -> None:
+    """Stop in-flight agent work and erase every trace except saved sessions."""
+    if room is None:
+        return
+    task = room.agent_task
+    if task is not None and not task.done():
+        task.cancel()
+    room.agent_task = None
+    room.agent_running = False
+    room.agent_config = None
+    room.agent_sponsor_id = None
+    room.agent_restore_token = None
+    room.agent_sessions = {}
+    room.agent_restored = False
+    room.agent_blocked = None
+    room.agent_pending = None
+    room.agent_error_reported = False
+    remove_workspace(room.room_id)
+
+
+async def _block_room_for_agent(room: Room, role: AgentRole, request: AgentRequest,
+                                error: AgentError) -> None:
+    """Park the room on the failed agent turn and report it once."""
+    room.agent_blocked = {
+        "role": role.name,
+        "key": request.key,
+        "kind": error.kind,
+        "message": error.message,
+        "needs_config": error.kind == "missing_config",
+        "at": int(time.time()),
+    }
+    room.agent_pending = request
+    if not room.agent_error_reported:
+        room.agent_error_reported = True
+        await sio.emit("agent:error", {**room.agent_blocked, "room_id": room.room_id},
+                       to=room.room_id)
+    await _emit_room_state(room)
+
+
+async def _maybe_run_agents(room: Room) -> None:
+    """Run the next pending agent turn, if the room and its humans allow it."""
+    hooks = _server_hooks(room.game_type)
+    if not room.agent_enabled or not hooks.agent_roles or not hooks.agent_request:
+        return
+    if room.status != "in_game" or not room.game_state or room.game_state.get("game_over"):
+        return
+    if room.agent_running or room.agent_blocked is not None:
+        return
+    if not _room_blocking_players(room):
+        # Nobody is online: do not start new agent work.
+        return
+    try:
+        request = hooks.agent_request(room.game_state, room.players)
+    except Exception:
+        logger.exception("agent_request failed room=%s game=%s", room.room_id, room.game_type)
+        return
+    if request is None:
+        return
+    role = next((item for item in hooks.agent_roles if item.name == request.role), None)
+    if role is None:
+        logger.warning("agent request for unknown role %s room=%s", request.role, room.room_id)
+        return
+    session = room.agent_sessions.setdefault(role.name, AgentSession(role=role.name))
+    version = room.state_version
+    room.agent_running = True
+    room.agent_pending = request
+
+    async def _runner() -> None:
+        blocked = False
+        events: List[Dict] = []
+        try:
+            if request.key in session.decisions:
+                output = session.decisions[request.key]
+            else:
+                if room.agent_config is None:
+                    raise AgentError("missing_config", AGENT_MISSING_CONFIG_MESSAGE)
+                restore_note = (
+                    build_restore_note(room.room_id, room.source_room_id, session)
+                    if room.agent_restored else ""
+                )
+                output = await run_in_threadpool(
+                    run_agent, room.agent_config, role, hooks.agent_rules, request,
+                    restore_note=restore_note,
+                )
+                if ROOMS.get(room.room_id) is not room or room.state_version != version:
+                    return  # The game moved on while the model was thinking.
+                session.record(request.key, request.round, output)
+            room.agent_error_reported = False
+            if hooks.agent_apply:
+                events = list(hooks.agent_apply(room.game_state, request, output) or [])
+        except AgentError as exc:
+            blocked = True
+            await _block_room_for_agent(room, role, request, exc)
+        except Exception:
+            logger.exception("agent turn failed room=%s game=%s role=%s",
+                             room.room_id, room.game_type, role.name)
+            blocked = True
+            await _block_room_for_agent(
+                room, role, request, AgentError("server", "Agent turn failed unexpectedly."))
+        finally:
+            room.agent_running = False
+            if not blocked:
+                room.agent_pending = None
+                room.agent_restored = False
+        if blocked:
+            return
+        room.state_version += 1
+        await _sync_game_over_status(room)
+        _schedule_game_timers(room)
+        _save_room_state(room)
+        await _emit_game_state(room, events or None)
+        await _maybe_run_automata(room)
+
+    room.agent_task = asyncio.create_task(_runner())
+
+
+async def _maybe_run_automata(room: Room) -> None:
+    """Let agent roles act first, then bots."""
+    await _maybe_run_agents(room)
+    await _maybe_run_bots(room)
 
 
 async def _emit_room_list_update() -> None:
@@ -794,6 +1000,10 @@ def _schedule_game_timer(room: Room, timer: GameTimer) -> None:
     if room.status != "in_game" or not room.game_state:
         room.timers.pop(timer.name, None)
         return
+    if _room_agent_blocked(room):
+        # Re-armed when the blocked agent turn is retried.
+        room.timers.pop(timer.name, None)
+        return
     pending = timer.deadline(room.game_state)
     if pending is None:
         room.timers.pop(timer.name, None)
@@ -812,6 +1022,9 @@ def _schedule_game_timer(room: Room, timer: GameTimer) -> None:
     async def _fire() -> None:
         await asyncio.sleep(delay_s)
         if ROOMS.get(room.room_id) is not room or room.status != "in_game" or not room.game_state:
+            return
+        if _room_agent_blocked(room):
+            room.timers.pop(timer.name, None)
             return
         if room.timers.get(timer.name) != key:
             return
@@ -838,7 +1051,7 @@ def _schedule_game_timer(room: Room, timer: GameTimer) -> None:
             await _sync_game_over_status(room)
             _save_room_state(room)
         await _emit_game_state(room, list(events) or None)
-        await _maybe_run_bots(room)
+        await _maybe_run_automata(room)
 
     asyncio.create_task(_fire())
 
@@ -1011,6 +1224,8 @@ async def _on_shutdown() -> None:
         except asyncio.CancelledError:
             pass
         _EVENT_LOOP_MONITOR = None
+    for room in list(ROOMS.values()):
+        _destroy_room_agents(room)
     logger.info("Server shutdown complete.")
 
 
@@ -1032,6 +1247,7 @@ def _detach_room_player(room: Room, player: Player, *, preserve_seat: bool = Fal
     if room.status == "lobby" and not preserve_seat:
         room.players = [p for p in room.players if p.player_id != player.player_id]
         if not room.players:
+            _destroy_room_agents(room)
             ROOMS.pop(room.room_id, None)
     if (not preserve_seat and _server_hooks(room.game_type).uses_host_player
             and room.host_player_id == player.player_id):
@@ -1185,6 +1401,8 @@ async def _apply_game_action(room: Room, game_module: object, player_id: str, ac
 async def _maybe_run_bots(room: Room) -> None:
     if room.bot_running or room.status != "in_game" or not room.game_state:
         return
+    if _room_agent_busy(room):
+        return
     game_def = _get_game_definition(room.game_type)
     if not game_def:
         return
@@ -1196,6 +1414,8 @@ async def _maybe_run_bots(room: Room) -> None:
         try:
             loop = asyncio.get_running_loop()
             while room.status == "in_game":
+                if _room_agent_busy(room):
+                    break
                 state = room.game_state
                 if state.get("game_over"):
                     break
@@ -1334,6 +1554,7 @@ async def _maybe_run_bots(room: Room) -> None:
                 _schedule_game_timers(room)
                 _save_room_state(room)
                 await _emit_game_state(room, events)
+                await _maybe_run_agents(room)
                 await asyncio.sleep(0.25)
         finally:
             room.bot_running = False
@@ -1431,6 +1652,7 @@ async def on_room_create(sid, data):
         game_config=dict(game_config),
         players=[player],
         host_player_id=player_id if get_server_hooks(game_def).uses_host_player else None,
+        agent_enabled=bool((data or {}).get("agent_enabled")) and bool(get_server_hooks(game_def).agent_roles),
     )
     ROOMS[room_id] = room
     SESSIONS[sid] = {"room_id": room_id, "player_id": player_id}
@@ -1519,6 +1741,7 @@ async def on_room_join(sid, data):
         to=sid,
     )
     await _emit_room_list_update()
+    await _maybe_run_automata(room)
 
 
 @sio.on("room:reconnect")
@@ -1582,6 +1805,7 @@ async def on_room_reconnect(sid, data):
         to=sid,
     )
     await _emit_room_list_update()
+    await _maybe_run_agents(room)
     if _server_hooks(room.game_type).run_bots_on_reconnect:
         await _maybe_run_bots(room)
 
@@ -1871,7 +2095,7 @@ async def on_room_start(sid, data):
     await _emit_room_state(room)
     await _emit_game_state(room, [])
     await _emit_room_list_update()
-    await _maybe_run_bots(room)
+    await _maybe_run_automata(room)
 
 
 @sio.on("room:reopen")
@@ -1953,7 +2177,9 @@ async def on_room_reopen(sid, data=None):
         game_state=game_state,
         auto_save=room.auto_save,
         schema_validation_enabled=room.schema_validation_enabled,
+        agent_enabled=room.agent_enabled,
     )
+    _destroy_room_agents(room)
     ROOMS[room_id] = new_room
     ROOMS.pop(old_room_id, None)
 
@@ -1979,7 +2205,7 @@ async def on_room_reopen(sid, data=None):
     await _emit_room_state(new_room)
     await _emit_game_state(new_room, [])
     await _emit_room_list_update()
-    await _maybe_run_bots(new_room)
+    await _maybe_run_automata(new_room)
 
 
 @sio.on("room:list")
@@ -2033,6 +2259,11 @@ async def on_room_load(sid, data):
         await sio.emit("room:load_result", {"ok": False, "message": "invalid players list"}, to=sid)
         return
     room_id = _generate_room_id()
+    agent_enabled = _room_agent_enabled_in_save(payload, game_type)
+    if agent_enabled:
+        for candidate in (source_room_id, payload.get("room_id")):
+            if isinstance(candidate, str) and copy_session_dir(DATA_DIR, candidate, room_id):
+                break
     players: List[Player] = []
     for idx, raw in enumerate(saved_players):
         if not isinstance(raw, dict):
@@ -2085,7 +2316,13 @@ async def on_room_load(sid, data):
         source_room_id=payload.get("room_id", source_room_id),
         source_room_ids=source_ids,
         host_player_id=payload.get("host_player_id"),
+        agent_enabled=agent_enabled,
     )
+    if agent_enabled:
+        room.agent_sessions = load_session_files(DATA_DIR, room_id)
+        room.agent_restored = True
+        # Only the player who restores the room may supply credentials for the rerun.
+        room.agent_restore_token = uuid.uuid4().hex
     ROOMS[room_id] = room
     _schedule_game_timers(room)
     await sio.emit(
@@ -2094,11 +2331,12 @@ async def on_room_load(sid, data):
             "ok": True,
             "room_id": room_id,
             "source_room_id": room.source_room_id,
+            "agent_restore_token": room.agent_restore_token,
         },
         to=sid,
     )
     await _emit_room_list_update()
-    await _maybe_run_bots(room)
+    await _maybe_run_automata(room)
 
 
 @sio.on("room:seat_list")
@@ -2193,6 +2431,7 @@ async def on_room_claim_seat(sid, data):
     await _emit_room_state(room)
     await _emit_game_state(room)
     await _emit_room_list_update()
+    await _maybe_run_automata(room)
 
 
 @sio.on("room:delete")
@@ -2213,6 +2452,7 @@ async def on_room_delete(sid, data):
             to=sid,
         )
         return
+    _destroy_room_agents(room)
     ROOMS.pop(room_id, None)
     await sio.emit("room:delete_result", {"room_id": room_id, "ok": True}, to=sid)
     await _emit_room_list_update()
@@ -2222,6 +2462,7 @@ async def on_room_delete(sid, data):
 async def on_room_cleanup_empty(sid, data=None):
     room_ids = sorted(room.room_id for room in ROOMS.values() if not _room_blocking_players(room))
     for room_id in room_ids:
+        _destroy_room_agents(_get_room(room_id))
         ROOMS.pop(room_id, None)
     await sio.emit(
         "room:cleanup_empty_result",
@@ -2269,6 +2510,9 @@ async def on_game_action(sid, data):
     if not room or not room.game_state:
         await _send_error(sid, "game not found")
         return
+    if _room_agent_blocked(room):
+        await _send_error(sid, AGENT_BLOCKED_MESSAGE)
+        return
     game_def = _get_game_definition(room.game_type)
     if not game_def:
         await _send_error(sid, "room game not found")
@@ -2307,4 +2551,113 @@ async def on_game_action(sid, data):
     _schedule_game_timers(room)
     _save_room_state(room)
     await _emit_game_state(room, events)
-    await _maybe_run_bots(room)
+    await _maybe_run_automata(room)
+
+
+def _agent_event_room(sid: str):
+    """Resolve the room and seat behind an agent socket event."""
+    session = SESSIONS.get(sid)
+    if not session:
+        return None, None
+    return _get_room(session.get("room_id")), session.get("player_id")
+
+
+@sio.on("agent:enable")
+async def on_agent_enable(sid, data=None):
+    """Turn the room's Agent on or off while the room is still in the lobby.
+
+    Games with an in-room judge option call this from their lobby settings, so
+    a room created without an Agent can still opt in before the game starts.
+    """
+    room, _player_id = _agent_event_room(sid)
+    if not room:
+        return {"ok": False, "message": "not in room"}
+    if not _server_hooks(room.game_type).agent_roles:
+        return {"ok": False, "message": "this game does not support agents"}
+    if room.status != "lobby":
+        return {"ok": False, "message": "agents can only be turned on or off in the lobby"}
+    enabled = bool((data or {}).get("enabled"))
+    if enabled == room.agent_enabled:
+        return {"ok": True}
+    if enabled:
+        room.agent_enabled = True
+    else:
+        room.agent_enabled = False
+        _destroy_room_agents(room)
+    await _emit_room_state(room)
+    return {"ok": True}
+
+
+@sio.on("agent:configure")
+async def on_agent_configure(sid, data):
+    room, player_id = _agent_event_room(sid)
+    if not room:
+        return {"ok": False, "message": "not in room"}
+    if not room.agent_enabled or not _server_hooks(room.game_type).agent_roles:
+        return {"ok": False, "message": "agent is not enabled for this room"}
+    if room.agent_restore_token and (data or {}).get("restore_token") != room.agent_restore_token:
+        return {"ok": False, "message": "only the player who restored this room can configure its agent"}
+    if room.agent_sponsor_id and room.agent_sponsor_id != player_id:
+        return {"ok": False, "message": "agent credentials for this room come from another player"}
+    try:
+        config = AgentConfig.from_payload((data or {}).get("config"))
+    except AgentError as exc:
+        return {"ok": False, "message": exc.message}
+    room.agent_config = config
+    room.agent_sponsor_id = player_id
+    await _emit_room_state(room)
+    await _maybe_run_automata(room)
+    return {"ok": True}
+
+
+@sio.on("agent:retry")
+async def on_agent_retry(sid, data=None):
+    room, _player_id = _agent_event_room(sid)
+    if not room:
+        return {"ok": False, "message": "not in room"}
+    if room.agent_blocked is None:
+        return {"ok": False, "message": "no blocked agent"}
+    if room.agent_running:
+        return {"ok": False, "message": "agent is already running"}
+    room.agent_blocked = None
+    await _emit_room_state(room)
+    _schedule_game_timers(room)
+    await _maybe_run_automata(room)
+    return {"ok": True}
+
+
+@sio.on("agent:remove")
+async def on_agent_remove(sid, data=None):
+    room, _player_id = _agent_event_room(sid)
+    if not room:
+        return {"ok": False, "message": "not in room"}
+    hooks = _server_hooks(room.game_type)
+    roles = hooks.agent_roles
+    if not room.agent_enabled or not roles:
+        return {"ok": False, "message": "agent is not enabled for this room"}
+    if not all(role.removable for role in roles):
+        return {"ok": False, "message": "this room requires its agent"}
+    events: List[Dict] = []
+    request = room.agent_pending
+    if request is not None and room.game_state and not room.game_state.get("game_over"):
+        role = next((item for item in roles if item.name == request.role), None)
+        if role is not None and role.fallback is not None:
+            try:
+                output = role.fallback(room.game_state, request)
+                if hooks.agent_apply:
+                    events = list(hooks.agent_apply(room.game_state, request, output) or [])
+            except Exception:
+                logger.exception("agent fallback failed room=%s game=%s role=%s",
+                                 room.room_id, room.game_type, request.role)
+                return {"ok": False, "message": "agent fallback failed"}
+    room.agent_enabled = False
+    _destroy_room_agents(room)
+    if events:
+        room.state_version += 1
+        await _sync_game_over_status(room)
+        _schedule_game_timers(room)
+        _save_room_state(room)
+        await _emit_game_state(room, events)
+    await _emit_room_state(room)
+    await _maybe_run_automata(room)
+    return {"ok": True}

@@ -1,10 +1,19 @@
+import json
 import unittest
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import app
+from game.agent_runtime import AgentError
 from game.dare_words import BLOCKED_CHARACTERS, DECK_SIZES, EXTRA_DECK_CHARACTERS, DareWordsGame as Game
 from tests.test_room_session import DummySio
+
+
+_AGENT_PAYLOAD = {
+    "url": "https://api.example.com/v1",
+    "api_key": "sk-dare-words-secret",
+    "model": "demo-model",
+}
 
 
 def action(room, kind, **fields):
@@ -54,11 +63,13 @@ class DareWordsRoomTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_start_applies_deck_config(self):
         room = await self.make_room(config={"deck_size": "short"})
-        self.assertEqual(room.game_state["config"], {"deck_size": "short", "min_chars": 3})
+        self.assertEqual(room.game_state["config"],
+                         {"deck_size": "short", "min_chars": 3, "judge_mode": "vote"})
         self.assertEqual(len(room.game_state["deck"]), 60)
         await app._emit_room_state(room)
         payload = app.sio.emits[-1]["payload"]
-        self.assertEqual(payload["game_config"], {"deck_size": "short", "min_chars": 3})
+        self.assertEqual(payload["game_config"],
+                         {"deck_size": "short", "min_chars": 3, "judge_mode": "vote"})
         self.assertEqual(list(payload["player_counts"]), list(range(2, 9)))
 
         room = await self.make_room(start=False, config=None)
@@ -116,7 +127,8 @@ class DareWordsRoomTests(unittest.IsolatedAsyncioTestCase):
     async def test_start_applies_the_phrase_minimum(self):
         room = await self.make_room(config={"min_chars": 5})
         self.assertEqual(room.game_state["min_chars"], 5)
-        self.assertEqual(room.game_state["config"], {"deck_size": "full", "min_chars": 5})
+        self.assertEqual(room.game_state["config"],
+                         {"deck_size": "full", "min_chars": 5, "judge_mode": "vote"})
 
         def flipper_session():
             seat = next(index for index, player in enumerate(room.players)
@@ -235,6 +247,115 @@ class DareWordsRoomTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(states)
         self.assertEqual(states[-1]["payload"]["view"]["row"], room.game_state["row"])
         self.assertEqual(states[-1]["payload"]["view"]["you"], room.players[1].player_id)
+
+    # --- Agent judge --------------------------------------------------------
+
+    async def start_agent_room(self, count=3):
+        room = await self.make_room(count=count, start=False)
+        enabled = await app.on_agent_enable("s0", {"room_id": room.room_id, "enabled": True})
+        self.assertTrue(enabled["ok"], enabled)
+        configured = await app.on_agent_configure("s0", {"config": dict(_AGENT_PAYLOAD)})
+        self.assertTrue(configured["ok"], configured)
+        await app.on_room_start("s0", {"config": {"judge_mode": "agent"}})
+        self.assertEqual(room.status, "in_game")
+        self.assertEqual(room.game_state["judge_mode"], "agent")
+        return room
+
+    async def flip_until_claimable(self, room, minimum=3):
+        while len(room.game_state["row"]) < minimum:
+            seat = next(index for index, player in enumerate(room.players)
+                        if player.player_id == room.game_state["flipper"])
+            await app.on_game_action(f"s{seat}", {"action": action(room, "flip")})
+
+    async def test_catalog_flags_agent_support(self):
+        row = next(row for row in await app.api_list_games() if row["game_id"] == "dare_words")
+        self.assertTrue(row["supports_agent"])
+
+    async def test_agent_can_be_turned_on_and_off_in_the_lobby(self):
+        room = await self.make_room(count=2, start=False)
+        self.assertFalse(room.agent_enabled)
+        enabled = await app.on_agent_enable("s0", {"room_id": room.room_id, "enabled": True})
+        self.assertTrue(enabled["ok"])
+        self.assertTrue(room.agent_enabled)
+        configured = await app.on_agent_configure("s0", {"config": dict(_AGENT_PAYLOAD)})
+        self.assertTrue(configured["ok"])
+        self.assertIsNotNone(room.agent_config)
+
+        disabled = await app.on_agent_enable("s0", {"room_id": room.room_id, "enabled": False})
+        self.assertTrue(disabled["ok"])
+        self.assertFalse(room.agent_enabled)
+        self.assertIsNone(room.agent_config)
+
+        started = await self.make_room(count=2, start=True)
+        late = await app.on_agent_enable("s0", {"room_id": started.room_id, "enabled": True})
+        self.assertFalse(late["ok"])
+        self.assertFalse(started.agent_enabled)
+
+    async def test_agent_mode_start_requires_a_configured_agent(self):
+        room = await self.make_room(count=2, start=False)
+        await app.on_room_start("s0", {"config": {"judge_mode": "agent"}})
+        self.assertEqual(room.status, "lobby")
+        self.assertIsNone(room.game_state)
+        self.assertEqual(app.sio.emits[-1]["event"], "system:error")
+
+        # Turning the Agent on without credentials is still not enough.
+        self.assertTrue((await app.on_agent_enable("s0", {"room_id": room.room_id, "enabled": True}))["ok"])
+        await app.on_room_start("s0", {"config": {"judge_mode": "agent"}})
+        self.assertEqual(room.status, "lobby")
+
+        # Vote mode never needs the Agent.
+        await app.on_room_start("s0", {"config": {"judge_mode": "vote"}})
+        self.assertEqual(room.status, "in_game")
+
+    async def test_agent_judges_a_claim_without_leaking_credentials(self):
+        room = await self.start_agent_room()
+        await self.flip_until_claimable(room)
+        phrase = "".join(card["char"] for card in room.game_state["row"][:3])
+        with patch.object(app, "run_agent",
+                          return_value={"valid": True, "reason": "读得通的短语。"}) as run:
+            await app.on_game_action("s1", {"action": action(room, "claim", phrase=phrase)})
+            self.assertEqual(room.game_state["phase"], "judging")
+            self.assertIsNotNone(room.agent_task)
+            await room.agent_task
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(room.game_state["phase"], "reveal")
+        claimer = room.players[1].player_id
+        self.assertEqual(room.game_state["players"][claimer]["score"], 3)
+        result = room.game_state["last_result"]
+        self.assertEqual((result["judge"], result["accepted"], result["reason"]),
+                         ("agent", True, "读得通的短语。"))
+        self.assertNotIn(_AGENT_PAYLOAD["api_key"], json.dumps(app.sio.emits, default=str))
+        self.assertEqual(len(room.agent_sessions["judge"].decisions), 1)
+
+    async def test_agent_failure_blocks_the_room_and_retry_recovers(self):
+        room = await self.start_agent_room()
+        await self.flip_until_claimable(room)
+        phrase = "".join(card["char"] for card in room.game_state["row"][:3])
+        failure = AgentError("server", "Model request failed.", retryable=False)
+        with patch.object(app, "run_agent", side_effect=failure):
+            await app.on_game_action("s1", {"action": action(room, "claim", phrase=phrase)})
+            self.assertIsNotNone(room.agent_task)
+            await room.agent_task
+        self.assertEqual(room.game_state["phase"], "judging")
+        self.assertIsNotNone(room.agent_blocked)
+        self.assertEqual(room.agent_blocked["role"], "judge")
+        self.assertEqual(len([emit for emit in app.sio.emits if emit["event"] == "agent:error"]), 1)
+
+        # Human actions are refused while the Agent owns the turn.
+        await app.on_game_action("s0", {"action": action(room, "flip")})
+        self.assertEqual(len(room.game_state["row"]), 3)
+
+        with patch.object(app, "run_agent",
+                          return_value={"valid": False, "reason": "只是把字凑在一起。"}) as run:
+            retried = await app.on_agent_retry("s0", {"room_id": room.room_id})
+            self.assertTrue(retried["ok"])
+            self.assertIsNotNone(room.agent_task)
+            await room.agent_task
+        self.assertEqual(run.call_count, 1)
+        self.assertIsNone(room.agent_blocked)
+        self.assertEqual(room.game_state["phase"], "reveal")
+        self.assertFalse(room.game_state["last_result"]["accepted"])
+        self.assertEqual(room.game_state["last_result"]["reason"], "只是把字凑在一起。")
 
 
 if __name__ == "__main__":

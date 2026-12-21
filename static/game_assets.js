@@ -1656,9 +1656,9 @@ const GAME_ASSETS = {
     "header": "showSemanticGuessHeaderActions"
   },
   "dare_words": {
-    "scripts": ["/static/games/dare_words.js?v=6"],
-    "styles": ["/static/games/dare_words.css?v=3"],
-    "markup": "/static/games/dare_words.html?v=4",
+    "scripts": ["/static/games/dare_words.js?v=7"],
+    "styles": ["/static/games/dare_words.css?v=4"],
+    "markup": "/static/games/dare_words.html?v=5",
     "panel": "dareWordsPanel",
     "panelTitle": "🀄 胆敢造词",
     "header": "showDareWordsHeaderActions"
@@ -1899,11 +1899,11 @@ const GAME_ASSETS = {
     "header": "showDoubleSevenHeaderActions"
   },
   "survive": {
-    "scripts": ["/static/games/survive_hints.js?v=1", "/static/games/survive.js?v=5"],
+    "scripts": ["/static/games/survive_hints.js?v=1", "/static/games/survive.js?v=6"],
     "styles": ["/static/games/compact_help.css?v=1", "/static/games/survive.css?v=3"],
     "markup": "/static/games/survive.html?v=2",
     "panel": "survivePanel",
-    "panelTitle": "🌊 怒海求生 · Survive",
+    "panelTitle": "🌊 逃离亚特兰蒂斯 · Survive",
     "header": "showSurviveHeaderActions"
   },
   "stardew_valley": {

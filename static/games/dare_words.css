@@ -110,3 +110,9 @@
   .dare-words-dialog-header{padding:12px 15px}
   .dare-words-dialog-content{padding:4px 15px 15px}
 }
+.dare-words-vote-actions[hidden],.dare-words-judge-note[hidden],.dare-words-result-reason[hidden],.dare-words-config-btn[hidden]{display:none}
+.dare-words-judge-note{margin:0 0 10px;font-size:13px;color:var(--dw-muted)}
+.dare-words-result-reason{margin:0 0 12px;padding:8px 10px;border-radius:8px;background:#f6f0e4;font-size:12px;line-height:1.6;color:#4a3826}
+.dare-words-vote-chip.is-agent{background:#e9eef7;color:#2f4a6b}
+.dare-words-config-btn{margin-top:6px;border:1px solid #d8c6a9;border-radius:8px;background:#fffdf8;color:#4a3826;min-height:34px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
+#dareWordsJudgeHint.is-ready{color:var(--dw-green)}

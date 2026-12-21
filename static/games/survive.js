@@ -188,7 +188,7 @@
 
   const SURVIVE_HELP_CONFIG = {
     gameId: GAME_ID,
-    title: { zh: "怒海求生 · Survive", en: "Survive: Escape from Atlantis!" },
+    title: { zh: "逃离亚特兰蒂斯 · Survive", en: "Survive: Escape from Atlantis!" },
     basic: {
       win: {
         zh: "把探险家送上四角的安全岛(🏝️)。翻出火山(🌋)板块时游戏立刻结束，那时安全岛上探险家总分最高的人获胜。",

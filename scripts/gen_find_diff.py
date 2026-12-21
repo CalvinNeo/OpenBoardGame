@@ -17,22 +17,24 @@ five edited objects, which is what makes the ground truth exact.
 Usage:
   python3 scripts/gen_find_diff.py base
   python3 scripts/gen_find_diff.py propose
-  python3 scripts/gen_find_diff.py build [--only ID] [--force]
+  python3 scripts/gen_find_diff.py build [--only ID] [--ids A,B,C] [--force] [--jobs N]
   python3 scripts/gen_find_diff.py verify
-  python3 scripts/gen_find_diff.py all
+  python3 scripts/gen_find_diff.py all [--jobs N]
 """
 
 import argparse
 import json
 import subprocess
 import sys
+import threading
 import time
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / ".find_diff"
@@ -41,7 +43,7 @@ MASK_DIR = WORK_DIR / "mask"
 MANIFEST = OUT_DIR / "manifest.json"
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from find_diff_scenes import SCENES, build_prompt  # noqa: E402
+from find_diff_scenes import MANUAL_SKIPS, SCENES, build_prompt  # noqa: E402
 
 FINAL_SIZE = (1600, 1200)
 DIFFS_PER_LEVEL = 5
@@ -74,6 +76,51 @@ MIN_REF_PX = 250
 MIN_REF_MEAN = 20.0
 
 
+# Minimum gap between two base generations. Image synthesis is throttled per minute.
+BASE_PACE_SECONDS = 6.0
+# Background removal is throttled per minute too. Serial builds still trip the limit
+# in bursts, and every trip costs a full minute of backoff, so calls are spaced out.
+BG_PACE_SECONDS = 10.0
+# Cutouts per level. Only five are used, and a level with a dozen usable cutouts was
+# paying a dozen rate-limited calls for options nothing ever picked.
+MAX_CANDIDATES = 8
+# A proposal that fails costs one to three rate-limited calls. Past this many
+# failures in one scene the rest of the proposals come from the same picture and
+# fail the same way, so the search stops and the retry passes deal with the scene
+# (more tiles, or a regenerated base). Cutouts already taken stay cached.
+MAX_MASK_FAILURES = 16
+
+# Does the mask edge sit on an object edge? A cutout that is really "all of the
+# vision box" (a slab of table, wall or van panel) is box shaped and its boundary
+# runs through background, so the colours a few pixels inside and outside the
+# edge match along most of the outline. Values are colour differences on 0-255.
+MASK_MIN_LOCAL_CONTRAST = 10.0   # below this no shape is believable
+MASK_REGION_CONTRAST = 25.0      # below this a slab-shaped mask is background
+MASK_REGION_FILL = 0.93          # mask fills its own bbox: slab or rectangle
+MASK_REGION_BOX_RATIO = 0.97     # mask bbox is the vision box itself
+MASK_REGION_BOX_FILL = 0.80      # ...and is at least this solid
+# A mask that covers only a sliver of the vision box is often a fragment of a
+# bigger object (one corner of a cream puff). A real small object still has a
+# crisp outline, so a small mask has to show a strong one.
+MASK_FRAGMENT_BOX_RATIO = 0.35
+MASK_FRAGMENT_CONTRAST = 40.0
+# Soft filter used when picking the five objects: the 25th percentile of the
+# inside/outside colour difference along the mask outline. Below this a good part
+# of the outline runs through background - usually a slab of table or wall whose
+# long sides happen to sit on real edges.
+MASK_MIN_LOW_CONTRAST = 8.0
+# Share of a cutout's alpha that lies outside the vision box. Above this the box
+# chopped the object, and the clipped mask is a piece of something bigger: a
+# recolour then paints a straight-edged block across a shelf, a towel or a post.
+# Every slab found by eye in the first 36 new levels had at least 0.20 here.
+MASK_CLIP_CUT = 0.20
+# Extra cutouts taken when the clean ones are short of five.
+CLEAN_HUNT_EXTRA = 6
+# The same idea applied by `verify` to finished pictures, where the changed
+# region is only an approximation of the object footprint. Conservative.
+VERIFY_MIN_CONTRAST = 8.0
+VERIFY_SLAB_CONTRAST = 20.0
+
 BASE_FAILURES: List[str] = []
 PROPOSE_FAILURES: List[str] = []
 
@@ -82,28 +129,62 @@ def log(msg: str) -> None:
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-def run_json(cmd: List[str], attempts: int = 4) -> Dict:
-    # The connector API occasionally drops a request. A flaky call must not take
-    # a thirty-image run down with it, so retry with a widening gap first.
+# A throttled request comes back as a normal-looking JSON body (exit code 0, empty
+# success_items, err_code 429), so the exit status alone does not mean it worked.
+RATE_LIMIT_MARKERS = (
+    "rate limit", "request limit", "retry in the next minute", '"err_code": 429',
+)
+RATE_LIMIT_PAUSE = 65.0
+
+
+def _is_rate_limited(text: str) -> bool:
+    lowered = text.lower()
+    return any(marker in lowered for marker in RATE_LIMIT_MARKERS)
+
+
+def run_json(cmd: List[str], attempts: int = 5) -> Dict:
+    # The connector API occasionally drops a request, and image synthesis is rate
+    # limited per minute. A flaky or throttled call must not take a sixty-image run
+    # down with it, so retry: a short widening gap for flakiness, a full minute for
+    # a throttle, because retrying sooner only burns the next window as well.
     last = ""
     for attempt in range(attempts):
         proc = subprocess.run(cmd, capture_output=True, text=True)
-        if proc.returncode == 0:
+        body = (proc.stdout or "") + "\n" + (proc.stderr or "")
+        throttled = _is_rate_limited(body)
+        if proc.returncode == 0 and not throttled:
             try:
                 return json.loads(proc.stdout)
             except json.JSONDecodeError as exc:
                 last = "bad JSON: %s" % exc
         else:
-            last = proc.stdout + chr(10) + proc.stderr
+            last = body
         if attempt + 1 < attempts:
-            pause = 2.0 * (attempt + 1)
+            pause = RATE_LIMIT_PAUSE if throttled else 2.0 * (attempt + 1)
             tail = last.strip().splitlines()[-1] if last.strip() else "?"
-            log("  retry %d/%d in %.0fs: %s" % (attempt + 1, attempts - 1, pause, tail))
+            log("  retry %d/%d in %.0fs: %s"
+                % (attempt + 1, attempts - 1, pause, tail.strip()[:160]))
             time.sleep(pause)
     raise RuntimeError(
         "command failed after %d attempts: %s%s%s"
         % (attempts, " ".join(str(part) for part in cmd[:3]), chr(10), last)
     )
+
+
+_PACE_LOCK = threading.Lock()
+_PACE_LAST: Dict[str, float] = {}
+
+
+def _pace(key: str, interval: float) -> None:
+    """Keep at least `interval` seconds between calls of one kind, across threads.
+    Image synthesis is throttled per minute and the connector asks for calls not to
+    be issued in parallel, so even a --jobs run spaces its generations out."""
+    with _PACE_LOCK:
+        now = time.monotonic()
+        wait = _PACE_LAST.get(key, 0.0) + interval - now
+        if wait > 0:
+            time.sleep(wait)
+        _PACE_LAST[key] = time.monotonic()
 
 
 def connector_call(tool: str, args: Dict) -> Dict:
@@ -118,7 +199,10 @@ def upload(path: Path) -> str:
 
 def download(node_id: str, dest: Path) -> None:
     url = run_json(["mcode-tools", "get_asset_url", node_id])["download_url"]
-    subprocess.run(["curl", "-sL", url, "-o", str(dest)], check=True)
+    # Land on a temp name and rename, so a reader never sees a half-written file.
+    part = dest.with_name(dest.name + ".part")
+    subprocess.run(["curl", "-sL", url, "-o", str(part)], check=True)
+    part.replace(dest)
 
 
 # --------------------------------------------------------------------------
@@ -224,19 +308,53 @@ def hsv_to_rgb(hsv: np.ndarray) -> np.ndarray:
 # stage: base
 # --------------------------------------------------------------------------
 
-def stage_base(only: Optional[str] = None, force: bool = False) -> None:
+def _scene_list(only: Optional[str] = None, ids: Optional[str] = None) -> List[Dict[str, str]]:
+    wanted = {part.strip() for part in ids.split(",") if part.strip()} if ids else None
+    return [
+        scene for scene in SCENES
+        if (not only or scene["id"] == only)
+        and (wanted is None or scene["id"] in wanted)
+    ]
+
+
+def _run_pool(fn, items: List, jobs: int) -> None:
+    """Run fn over items. The work is almost entirely waiting on connector calls,
+    so threads are enough and the per-scene failure bookkeeping stays simple."""
+    if jobs <= 1 or len(items) <= 1:
+        for item in items:
+            fn(item)
+        return
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        futures = [pool.submit(fn, item) for item in items]
+        for future in as_completed(futures):
+            future.result()
+
+
+# Appended to a scene prompt when a picture came out too crowded to cut five
+# separate objects from: ask for more objects with obvious gaps around each.
+SPREAD_SUFFIX = (
+    " 画面中至少摆放十二件彼此独立的物品，每件物品四周都留出明显的空白，"
+    "任何两件物品都不得相互接触或遮挡，镜头靠近物品本身。"
+)
+
+
+def stage_base(only: Optional[str] = None, force: bool = False,
+               ids: Optional[str] = None, jobs: int = 1,
+               spread: bool = False) -> None:
     WORK_DIR.mkdir(parents=True, exist_ok=True)
-    scenes = [s for s in SCENES if not only or s["id"] == only]
-    for scene in scenes:
+    scenes = _scene_list(only, ids)
+
+    def work(scene: Dict[str, str]) -> None:
         dest = WORK_DIR / (scene["id"] + "_base.png")
         if dest.exists() and not force:
             log("base %s: cached" % scene["id"])
-            continue
+            return
         log("base %s: generating" % scene["id"])
         try:
+            _pace("generate_image", BASE_PACE_SECONDS)
             res = connector_call("connector__matrix__generate_image", {
                 "requests": [{
-                    "prompt": build_prompt(scene),
+                    "prompt": build_prompt(scene) + (SPREAD_SUFFIX if spread else ""),
                     "aspect_ratio": "4:3",
                     "area": "2K",
                     "output_format": "png",
@@ -251,8 +369,10 @@ def stage_base(only: Optional[str] = None, force: bool = False) -> None:
             # One flaky scene must not abandon the rest of the batch.
             BASE_FAILURES.append(scene["id"])
             log("base %s: FAILED %s" % (scene["id"], exc))
-            continue
+            return
         log("base %s: %s" % (scene["id"], Image.open(dest).size))
+
+    _run_pool(work, scenes, jobs)
     if BASE_FAILURES:
         log("base: %d scene(s) failed, rerun to retry: %s"
             % (len(BASE_FAILURES), ", ".join(BASE_FAILURES)))
@@ -262,13 +382,19 @@ def stage_base(only: Optional[str] = None, force: bool = False) -> None:
 # stage: propose
 # --------------------------------------------------------------------------
 
-PROPOSE_PROMPT = (
-    "List the distinct, clearly separated physical objects in this photo that would work well as "
-    "'spot the difference' targets. For each, give a rough bounding box in normalized coordinates "
-    "0-1000 (x0,y0 top-left, x1,y1 bottom-right) that fully contains the object with a little margin. "
+PROPOSE_RULES = (
+    "Prefer objects that are clearly separated from their neighbours and fully visible. "
+    "Do NOT list background or support surfaces such as table tops, walls, shelves, floors, sky "
+    "or large furniture. For each, give a tight bounding box in normalized coordinates 0-1000 "
+    "(x0,y0 top-left, x1,y1 bottom-right) that contains only that object with a small margin. "
     "Return ONLY a JSON array, no prose, with fields: name (short english), box [x0,y0,x1,y1], "
-    "and note (one of: colorable, duplicable, flippable, scalable). "
-    "Give 14 items, ordered by how visually distinct and well separated the object is."
+    "and note (one of: colorable, duplicable, flippable, scalable)."
+)
+
+PROPOSE_PROMPT = (
+    "List up to 20 distinct physical objects in this photo that would work well as "
+    "'spot the difference' targets. " + PROPOSE_RULES +
+    " Order the items from most visually distinct and best separated to least."
 )
 
 
@@ -300,38 +426,168 @@ def parse_proposals(text: str) -> List[Dict]:
     return out
 
 
-def stage_propose(only: Optional[str] = None, force: bool = False) -> None:
+def propose_more_prompt(existing: List[Dict]) -> str:
+    names = ", ".join(sorted({item["name"] for item in existing})[:40])
+    return (
+        "List up to 14 more distinct physical objects in this photo that would work well as "
+        "'spot the difference' targets. Do NOT list any of these again: " + names + ". "
+        + PROPOSE_RULES +
+        " Order the items from most visually distinct and best separated to least."
+    )
+
+
+def _box_iou(a: List[float], b: List[float]) -> float:
+    ix = min(a[2], b[2]) - max(a[0], b[0])
+    iy = min(a[3], b[3]) - max(a[1], b[1])
+    if ix <= 0 or iy <= 0:
+        return 0.0
+    inter = ix * iy
+    area_a = (a[2] - a[0]) * (a[3] - a[1])
+    area_b = (b[2] - b[0]) * (b[3] - b[1])
+    return inter / float(area_a + area_b - inter + 1e-9)
+
+
+def merge_proposals(existing: List[Dict], extra: List[Dict]) -> List[Dict]:
+    """Append proposals that do not land on something already listed."""
+    out = list(existing)
+    for item in extra:
+        box = item["box"]
+        cx, cy = (box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0
+        duplicate = False
+        for other in out:
+            ob = other["box"]
+            if _box_iou(box, ob) > 0.3 or (ob[0] <= cx <= ob[2] and ob[1] <= cy <= ob[3]):
+                duplicate = True
+                break
+        if not duplicate:
+            out.append(item)
+    return out
+
+
+PROPOSE_TILES = (
+    (0.0, 0.0, 0.58, 0.58), (0.42, 0.0, 1.0, 0.58),
+    (0.0, 0.42, 0.58, 1.0), (0.42, 0.42, 1.0, 1.0),
+)
+
+
+def _ask_vision(image_path: Path, prompt: str) -> List[Dict]:
+    url = upload(image_path)
+    res = connector_call("connector__matrix__describe_images", {
+        "image_info": [{"url": url, "prompt": prompt}]
+    })
+    text = ""
+    for item in res.get("results", []):
+        if item.get("success"):
+            text = item.get("description", "")
+            break
+    return parse_proposals(text)
+
+
+def _tile_boxes(grid: int) -> Tuple[Tuple[float, float, float, float], ...]:
+    if grid <= 2:
+        return PROPOSE_TILES
+    step = 1.0 / grid
+    overlap = 0.5 * step
+    boxes = []
+    for gy in range(grid):
+        for gx in range(grid):
+            boxes.append((
+                max(0.0, gx * step - overlap), max(0.0, gy * step - overlap),
+                min(1.0, (gx + 1) * step + overlap), min(1.0, (gy + 1) * step + overlap),
+            ))
+    return tuple(boxes)
+
+
+def propose_tiles(scene_id: str, base: Image.Image, grid: int = 2) -> List[Dict]:
+    """Ask the vision model about each quadrant separately.
+
+    On the whole frame the model returns a dozen boxes and its coordinates for
+    anything small are loose; on a quadrant it sees the same objects larger and
+    places them better, and it finds objects it skipped at full size. Boxes are
+    mapped back to full-frame coordinates and de-duplicated.
+    """
+    w, h = base.size
+    found: List[Dict] = []
+    for tx0, ty0, tx1, ty1 in _tile_boxes(grid):
+        box = (int(tx0 * w), int(ty0 * h), int(tx1 * w), int(ty1 * h))
+        tile_path = WORK_DIR / f"{scene_id}_tile_{int(tx0 * 100)}_{int(ty0 * 100)}.png"
+        base.crop(box).save(tile_path)
+        items = _ask_vision(tile_path, PROPOSE_PROMPT)
+        bw, bh = box[2] - box[0], box[3] - box[1]
+        mapped = []
+        for item in items:
+            x0, y0, x1, y1 = item["box"]
+            # An object that runs into a tile edge is cut in half there; its box
+            # would stop at the tile boundary and the cutout with it.
+            cut = (
+                (x0 <= 0.015 and tx0 > 0.0) or (x1 >= 0.985 and tx1 < 1.0)
+                or (y0 <= 0.015 and ty0 > 0.0) or (y1 >= 0.985 and ty1 < 1.0)
+            )
+            if cut:
+                continue
+            mapped.append({
+                "name": item["name"],
+                "box": [(box[0] + x0 * bw) / w, (box[1] + y0 * bh) / h,
+                        (box[0] + x1 * bw) / w, (box[1] + y1 * bh) / h],
+                "note": item["note"],
+                "tile": True,
+            })
+        found = merge_proposals(found, mapped)
+    return found
+
+
+def stage_propose(only: Optional[str] = None, force: bool = False,
+                  ids: Optional[str] = None, jobs: int = 1,
+                  more: bool = False, tiles: int = 0) -> None:
     MASK_DIR.mkdir(parents=True, exist_ok=True)
-    scenes = [s for s in SCENES if not only or s["id"] == only]
-    for scene in scenes:
+    scenes = _scene_list(only, ids)
+
+    def work(scene: Dict[str, str]) -> None:
         dest = WORK_DIR / (scene["id"] + "_objects.json")
         base = WORK_DIR / (scene["id"] + "_base.png")
         if not base.exists():
             log("propose %s: no base, skip" % scene["id"])
-            continue
-        if dest.exists() and not force:
+            return
+        existing: List[Dict] = []
+        if dest.exists():
+            try:
+                existing = json.loads(dest.read_text())
+            except json.JSONDecodeError:
+                existing = []
+        if dest.exists() and not force and not more and not tiles:
             log("propose %s: cached" % scene["id"])
-            continue
-        log("propose %s: asking vision" % scene["id"])
+            return
+        adding = bool(more and existing)
+        log("propose %s: asking vision%s"
+            % (scene["id"], " per quadrant" if tiles else (" for more" if adding else "")))
         try:
-            url = upload(base)
-            res = connector_call("connector__matrix__describe_images", {
-                "image_info": [{"url": url, "prompt": PROPOSE_PROMPT}]
-            })
-            text = ""
-            for item in res.get("results", []):
-                if item.get("success"):
-                    text = item.get("description", "")
-                    break
-            items = parse_proposals(text)
-            if len(items) < 6:
-                raise RuntimeError("propose %s: only %d usable boxes" % (scene["id"], len(items)))
+            if tiles:
+                fresh = propose_tiles(scene["id"], Image.open(base).convert("RGB"), tiles)
+                merged = merge_proposals(existing, fresh)
+                log("propose %s: +%d from quadrants (%d total)"
+                    % (scene["id"], len(merged) - len(existing), len(merged)))
+                items = merged
+            else:
+                items = _ask_vision(base, propose_more_prompt(existing) if adding else PROPOSE_PROMPT)
+                floor = 3 if adding else 6
+                if len(items) < floor:
+                    raise RuntimeError(
+                        "propose %s: only %d usable boxes" % (scene["id"], len(items))
+                    )
+                if adding:
+                    merged = merge_proposals(existing, items)
+                    log("propose %s: +%d new candidates (%d total)"
+                        % (scene["id"], len(merged) - len(existing), len(merged)))
+                    items = merged
         except Exception as exc:
             PROPOSE_FAILURES.append(scene["id"])
             log("propose %s: FAILED %s" % (scene["id"], exc))
-            continue
+            return
         dest.write_text(json.dumps(items, ensure_ascii=False, indent=2))
-        log("propose %s: %d candidates" % (scene["id"], len(items)))
+        if not adding and not tiles:
+            log("propose %s: %d candidates" % (scene["id"], len(items)))
+
+    _run_pool(work, scenes, jobs)
     if PROPOSE_FAILURES:
         log("propose: %d scene(s) failed, rerun to retry: %s"
             % (len(PROPOSE_FAILURES), ", ".join(PROPOSE_FAILURES)))
@@ -359,19 +615,82 @@ def expand_box(box_norm: List[float], w: int, h: int, margin: float = 0.18) -> T
     return px0, py0, px1, py1
 
 
+MASK_OK = "ok"
+# The cutout says nothing about this proposal: blank inside the object box, or no
+# alpha at all. One roomier crop is still worth trying, a second one is not.
+MASK_DEAD = "dead"
+# Plausible but rejected by a shape rule; a roomier crop may fix it.
+MASK_RETRY = "retry"
+
+
 def extract_mask(scene_id: str, idx: int, base: Image.Image, box_norm: List[float]):
     """Cut one object out of the base photo, retrying with a roomier crop when the
-    vision box was too tight. Returns (rgba, alpha, box) or None."""
+    vision box was too tight. Returns (rgba, alpha, box, outline info) or None."""
     w, h = base.size
     # The cutout model happily returns a whole cluster of touching objects, so the
     # alpha gets clipped back to the box the vision model gave for this one object.
     clip = expand_box(box_norm, w, h, 0.03)
     for margin in (0.18, 0.34, 0.5):
         box = expand_box(box_norm, w, h, margin)
-        got = _extract_mask_once(scene_id, idx, base, box, clip)
-        if got:
-            return got[0], got[1], box
+        status, rgba, alpha, extra = _extract_mask_once(scene_id, idx, base, box, clip)
+        if status == MASK_OK:
+            info = outline_info(base.crop(box), alpha, clip)
+            info.update(extra)
+            return rgba, alpha, box, info
+        if status == MASK_DEAD:
+            # Blank inside the object box, no alpha at all, or a slab of
+            # background. A roomier crop keeps the same object box and comes back
+            # the same way - measured, not guessed - and every retry costs a
+            # rate-limited call, so stop here.
+            break
     return None
+
+
+def _same_picture(crop: Image.Image, path: Path) -> bool:
+    """True when `path` holds exactly this crop (saved as a lossless PNG)."""
+    if not path.exists():
+        return False
+    try:
+        other = Image.open(path)
+        other.load()
+    except Exception:
+        return False
+    return other.size == crop.size and other.convert("RGB").tobytes() == crop.convert("RGB").tobytes()
+
+
+def outline_info(crop: Image.Image, alpha: np.ndarray, clip) -> Dict[str, Optional[float]]:
+    """Outline quality of an accepted cutout.
+
+    edge_q25: 25th percentile of the inside/outside colour difference along the
+    mask boundary. Low means a good part of the outline runs through background.
+    box_ratio: share of the vision box the mask fills; a sliver is often a
+    fragment of something bigger.
+    """
+    keep = alpha > 0.5
+    bb = bbox_of(keep)
+    if bb is None:
+        return {"edge_q25": None, "box_ratio": 0.0}
+    clip_area = max(1, (clip[2] - clip[0]) * (clip[3] - clip[1]))
+    return {
+        "edge_q25": mask_boundary_contrast(crop, keep, quantile=0.25),
+        "box_ratio": (bb[2] - bb[0]) * (bb[3] - bb[1]) / float(clip_area),
+    }
+
+
+def is_clean_outline(info: Dict[str, Optional[float]]) -> bool:
+    """A cutout whose outline sits on object edges, that fills a sensible share
+    of its vision box, and whose object was not chopped by that box."""
+    edge = info.get("edge_q25")
+    return ((edge is None or edge >= MASK_MIN_LOW_CONTRAST)
+            and info.get("box_ratio", 1.0) >= MASK_FRAGMENT_BOX_RATIO
+            and info.get("clip_cut", 0.0) < MASK_CLIP_CUT)
+
+
+def prefer_clean_outlines(candidates: List[Dict]) -> List[Dict]:
+    """Used as a soft filter: the weak ones are only dropped when at least five
+    clean ones remain, so a hard scene does not lose its level over it."""
+    clean = [c for c in candidates if is_clean_outline(c.get("info", {}))]
+    return clean if len(clean) >= DIFFS_PER_LEVEL else list(candidates)
 
 
 def _extract_mask_once(scene_id: str, idx: int, base: Image.Image, box, clip=None):
@@ -379,54 +698,115 @@ def _extract_mask_once(scene_id: str, idx: int, base: Image.Image, box, clip=Non
     tag = f"{scene_id}_{idx}_{box[0]}_{box[1]}_{box[2]}_{box[3]}"
     src = MASK_DIR / f"{tag}_src.png"
     cut_path = MASK_DIR / f"{tag}_cut.png"
+    # The cache key is only coordinates, so a regenerated base photo whose crop
+    # lands on the same box would otherwise reuse a cutout taken from the old
+    # picture. Compare against the crop that was actually sent.
+    if cut_path.exists() and not _same_picture(crop, src):
+        log(f"  mask {tag}: cached cutout is from a different picture, recutting")
+        cut_path.unlink()
     if not cut_path.exists():
         crop.save(src)
         url = upload(src)
+        _pace("remove_image_background", BG_PACE_SECONDS)
         res = connector_call("connector__matrix__remove_image_background", {"image_url": url})
         node_id = res.get("node_id")
         if not node_id:
-            return None
+            return MASK_RETRY, None, None, {}
         download(node_id, cut_path)
     cut = Image.open(cut_path).convert("RGBA")
     if cut.size != crop.size:
         cut = cut.resize(crop.size, Image.LANCZOS)
     arr = np.asarray(cut).astype(np.float32)
+    raw = arr[:, :, 3] / 255.0 > 0.5
+
+    # The background remover sometimes hands back the whole crop untouched (no
+    # alpha at all). Clipped to the vision box that is a solid rectangle of
+    # background, which then gets recoloured or copied as if it were an object:
+    # a flat coloured block in the middle of a table or a wall. Measured before
+    # the clip, such a cutout is opaque almost everywhere, crop border included.
+    # A real object that merely fills its box leaves the crop border transparent.
+    border = float(np.concatenate([
+        raw[:3, :].ravel(), raw[-3:, :].ravel(),
+        raw[:, :3].ravel(), raw[:, -3:].ravel(),
+    ]).mean()) if raw.shape[0] > 6 and raw.shape[1] > 6 else 1.0
+    raw_cover = float(raw.mean())
+    if border > 0.60 or raw_cover > 0.88:
+        log(f"  mask {tag}: opaque cutout (border {border:.2f}, cover {raw_cover:.2f})")
+        return MASK_DEAD, None, None, {}
+
     alpha = arr[:, :, 3] / 255.0
+    clip_cut = 0.0
     if clip is not None:
         region = np.zeros(alpha.shape, bool)
         region[max(0, clip[1] - box[1]):max(0, clip[3] - box[1]),
                max(0, clip[0] - box[0]):max(0, clip[2] - box[0])] = True
+        clip_cut = float((raw & ~region).sum()) / float(max(1, raw.sum()))
         alpha = np.where(region, alpha, 0.0)
         arr[:, :, 3] = alpha * 255.0
     solid = alpha > 0.5
-    if solid.mean() < 0.05 or solid.mean() > 0.86:
-        log(f"  mask {tag}: coverage {solid.mean():.2f} out of range")
-        return None
+    cover = float(solid.mean())
+    if cover < 0.02:
+        log(f"  mask {tag}: nothing inside the object box")
+        return MASK_DEAD, None, None, {}
+    if cover < 0.05 or cover > 0.86:
+        log(f"  mask {tag}: coverage {cover:.2f} out of range")
+        return MASK_RETRY, None, None, {}
     labels, count = label_components(solid)
     if count == 0:
         log(f"  mask {tag}: empty")
-        return None
+        return MASK_DEAD, None, None, {}
     sizes = np.array([int((labels == i).sum()) for i in range(1, count + 1)])
     best = int(sizes.argmax()) + 1
     if sizes[best - 1] < 0.5 * sizes.sum():
         log(f"  mask {tag}: {count} parts, dominant {sizes[best - 1] / sizes.sum():.2f}")
-        return None
+        return MASK_RETRY, None, None, {}
     keep = labels == best
     bb = bbox_of(keep)
     if bb is None:
         log(f"  mask {tag}: no bbox")
-        return None
+        return MASK_RETRY, None, None, {}
     ch, cw = keep.shape
     touching = sum([bb[0] <= 1, bb[1] <= 1, bb[2] >= cw - 1, bb[3] >= ch - 1])
     if touching >= 2:
         log(f"  mask {tag}: clipped by crop on {touching} sides")
-        return None
+        return MASK_RETRY, None, None, {}
     bw = bb[2] - bb[0]
     bh = bb[3] - bb[1]
     fill = float(keep.sum()) / float(max(1, bw * bh))
     if fill < 0.34:
         log(f"  mask {tag}: sprawling cutout, fill {fill:.2f}")
-        return None
+        return MASK_RETRY, None, None, {}
+
+    # Judge the mask against the picture it was cut from. The median is used so
+    # that one panel seam or shadow crossing the edge cannot carry a slab
+    # through, and a solid fill on its own never rejects a real rectangle.
+    box_ratio = 0.0
+    if clip is not None:
+        box_ratio = (bw * bh) / float(max(1, (clip[2] - clip[0]) * (clip[3] - clip[1])))
+    contrast = mask_boundary_contrast(crop, keep)
+    if contrast is not None:
+        # Two ways a mask can be "a region" rather than an object: a solid slab
+        # that fills its own bbox (a rectangle of wall or van panel), or a blob
+        # that fills the whole vision box (the inside of a pot, half an
+        # umbrella). A thin object filling a tight box - a knife, a chopstick -
+        # is neither, and stays eligible.
+        region_like = fill >= MASK_REGION_FILL or (
+            box_ratio >= MASK_REGION_BOX_RATIO and fill >= MASK_REGION_BOX_FILL
+        )
+        fragment = box_ratio < MASK_FRAGMENT_BOX_RATIO
+        if (
+            contrast < MASK_MIN_LOCAL_CONTRAST
+            or (region_like and contrast < MASK_REGION_CONTRAST)
+            or (fragment and contrast < MASK_FRAGMENT_CONTRAST)
+        ):
+            log(f"  mask {tag}: edge does not follow an object "
+                f"(contrast {contrast:.1f}, fill {fill:.2f}, box/clip {box_ratio:.2f})")
+            return MASK_DEAD, None, None, {}
+    if clip is not None and fill >= 0.985 and box_ratio >= MASK_REGION_BOX_RATIO:
+        # A mask that is exactly the vision box means the box was too tight for
+        # the object; a roomier crop is worth one more call.
+        log(f"  mask {tag}: mask is the whole object box")
+        return MASK_RETRY, None, None, {}
     radius = max(2, int(round(0.05 * min(bw, bh))))
     core = erode(keep, radius)
     if core.sum() > 200:
@@ -434,11 +814,39 @@ def _extract_mask_once(scene_id: str, idx: int, base: Image.Image, box, clip=Non
         core_sizes = np.array([int((core_labels == i).sum()) for i in range(1, core_count + 1)])
         if core_sizes.max() < 0.72 * core_sizes.sum():
             log(f"  mask {tag}: splits into {core_count} parts when eroded")
-            return None
+            return MASK_RETRY, None, None, {}
     alpha = np.where(keep, alpha, 0.0)
     rgba = arr.copy()
     rgba[:, :, 3] = alpha * 255.0
-    return Image.fromarray(rgba.astype(np.uint8), "RGBA"), alpha
+    return MASK_OK, Image.fromarray(rgba.astype(np.uint8)), alpha, {"clip_cut": clip_cut}
+
+
+def mask_boundary_contrast(rgb: Image.Image, keep: np.ndarray,
+                           step: int = 4, quantile: float = 0.5) -> Optional[float]:
+    """Colour difference (0-255) between points `step` px inside and outside the
+    mask boundary, sampled all along the boundary. Low means the mask cuts
+    through background instead of around an object. The default is the median, so
+    one panel seam or shadow cannot carry a slab through; a low quantile answers
+    the other question - "is part of the outline not on an edge at all". None when
+    the mask is too small to judge."""
+    ys, xs = np.nonzero(keep & ~erode(keep, 1))
+    if len(ys) < 40:
+        return None
+    blur = np.asarray(rgb.filter(ImageFilter.BoxBlur(2))).astype(np.float32)
+    h, w = keep.shape
+    cy, cx = float(ys.mean()), float(xs.mean())
+    dx, dy = xs - cx, ys - cy
+    norm = np.sqrt(dx * dx + dy * dy) + 1e-6
+    ux, uy = dx / norm, dy / norm
+
+    def sample(py, px):
+        py = np.clip(np.round(py).astype(int), 0, h - 1)
+        px = np.clip(np.round(px).astype(int), 0, w - 1)
+        return blur[py, px]
+
+    inside = sample(ys - step * uy, xs - step * ux)
+    outside = sample(ys + step * uy, xs + step * ux)
+    return float(np.quantile(np.abs(inside - outside).mean(axis=1), quantile))
 
 
 def object_stats(rgba: Image.Image, alpha: np.ndarray) -> Dict[str, float]:
@@ -487,7 +895,7 @@ def recolor_patch(rgba: Image.Image, alpha: np.ndarray, used_hues: List[float]) 
     new[:, :, 1] = np.clip(hsv[:, :, 1] * 1.45 + 0.32, 0.4, 0.95)
     out = hsv_to_rgb(new)
     arr[:, :, :3] = np.where(sel[:, :, None], out, arr[:, :, :3])
-    return Image.fromarray(arr.astype(np.uint8), "RGBA"), target
+    return Image.fromarray(arr.astype(np.uint8)), target
 
 
 def find_duplicate_spot(
@@ -541,6 +949,17 @@ def overlaps(a: Tuple[int, int, int, int], b: Tuple[int, int, int, int], pad: in
     return not (
         a[2] + pad <= b[0] or b[2] + pad <= a[0] or a[3] + pad <= b[1] or b[3] + pad <= a[1]
     )
+
+
+def _mostly_inside(inner: Tuple[int, int, int, int], outer: Tuple[int, int, int, int],
+                   frac: float = 0.6) -> bool:
+    """True when at least frac of inner's area lies inside outer."""
+    ix = min(inner[2], outer[2]) - max(inner[0], outer[0])
+    iy = min(inner[3], outer[3]) - max(inner[1], outer[1])
+    if ix <= 0 or iy <= 0:
+        return False
+    area = max(1, (inner[2] - inner[0]) * (inner[3] - inner[1]))
+    return (ix * iy) / float(area) >= frac
 
 
 def place(base: Image.Image, patch: Image.Image, pos: Tuple[int, int]) -> Tuple[Image.Image, np.ndarray]:
@@ -616,7 +1035,8 @@ def write_patches(scene_id: str, edited: Image.Image, diffs: List[Dict]) -> None
         diff["size"] = [px1 - px0, py1 - py0]
 
 
-def build_level(scene: Dict[str, str], force: bool = False) -> Optional[Dict]:
+def build_level(scene: Dict[str, str], force: bool = False,
+                max_candidates: int = MAX_CANDIDATES) -> Optional[Dict]:
     scene_id = scene["id"]
     base_path = WORK_DIR / f"{scene_id}_base.png"
     obj_path = WORK_DIR / f"{scene_id}_objects.json"
@@ -635,25 +1055,60 @@ def build_level(scene: Dict[str, str], force: bool = False) -> Optional[Dict]:
         area = (x1 - x0) * (y1 - y0)
         if area < MIN_OBJ_AREA or area > MAX_OBJ_AREA:
             continue
-        ranked.append((abs(area - 0.02), p))
+        # Whole-frame proposals first: they name the most salient objects.
+        # Tile proposals fill the gaps when those are not enough.
+        ranked.append(((1 if p.get("tile") else 0, abs(area - 0.02)), p))
     ranked.sort(key=lambda t: t[0])
-    ranked = [p for _, p in ranked][:12]
+    # Every size-valid proposal is on the table. The loop below stops as soon as
+    # there are enough usable cutouts, so the extra rows only matter for crowded
+    # scenes where most proposals fail.
+    ranked = [p for _, p in ranked]
     if len(ranked) < DIFFS_PER_LEVEL:
         log(f"build {scene_id}: only {len(ranked)} size-valid candidates")
         return None
 
     candidates = []
+    failures = 0
+    clean_count = 0
     for i, prop in enumerate(ranked):
+        # Once five objects are in hand there is no need to keep hunting for
+        # options; short of five, keep going (a scene that cannot find five
+        # objects will not become a level).
+        limit = MAX_MASK_FAILURES if len(candidates) >= DIFFS_PER_LEVEL else MAX_MASK_FAILURES * 2
+        if failures >= limit:
+            break
+        # Stop at max_candidates once five clean cutouts are in hand. If the
+        # clean ones are short, spend a few more calls looking for them rather
+        # than settling for masks the vision box cut through.
+        if len(candidates) >= max_candidates and (
+                clean_count >= DIFFS_PER_LEVEL
+                or len(candidates) >= max_candidates + CLEAN_HUNT_EXTRA):
+            break
+        if prop["name"] in MANUAL_SKIPS.get(scene_id, ()):
+            # Rejected by a human looking at a finished level (see MANUAL_SKIPS).
+            continue
+        # Every cutout costs one rate-limited connector call, so a proposal that is
+        # mostly inside an object already cut out (the vision model naming the same
+        # thing twice) is skipped before a call is spent on it. Merely touching a
+        # neighbour is not enough to skip: on a crowded table the valid objects do
+        # sit close together, and the spread selection downstream sorts that out.
+        rough = expand_box(prop["box"], w, h, 0.0)
+        if any(_mostly_inside(rough, c["box"]) or _mostly_inside(c["box"], rough)
+               for c in candidates):
+            continue
         got = extract_mask(scene_id, i, base, prop["box"])
         if not got:
+            failures += 1
             continue
-        rgba, alpha, box = got
+        rgba, alpha, box, info = got
         bb = bbox_of(alpha > 0.5)
         if bb is None:
+            failures += 1
             continue
         obj_box = (box[0] + bb[0], box[1] + bb[1], box[0] + bb[2], box[1] + bb[3])
         frac = (obj_box[2] - obj_box[0]) * (obj_box[3] - obj_box[1]) / float(w * h)
         if frac < MIN_OBJ_AREA * 0.6 or frac > MAX_OBJ_AREA:
+            failures += 1
             continue
         stats = object_stats(rgba, alpha)
         alpha_local = alpha[bb[1]:bb[3], bb[0]:bb[2]]
@@ -665,9 +1120,12 @@ def build_level(scene: Dict[str, str], force: bool = False) -> Optional[Dict]:
             "rgba": rgba_local,
             "alpha": alpha_local,
             "stats": stats,
+            "info": info,
         })
-        if len(candidates) >= 12:
-            break
+        if is_clean_outline(info):
+            clean_count += 1
+    if failures >= MAX_MASK_FAILURES:
+        log(f"build {scene_id}: {failures} proposals failed")
     if len(candidates) < DIFFS_PER_LEVEL:
         log(f"build {scene_id}: only {len(candidates)} usable cutouts")
         return None
@@ -675,21 +1133,38 @@ def build_level(scene: Dict[str, str], force: bool = False) -> Optional[Dict]:
     # Choose five well separated objects. Some scenes (a pegboard wall, a packed
     # greenhouse shelf) simply have everything sitting close together, so the
     # spread requirement relaxes in steps rather than failing the whole level.
-    ordered = sorted(candidates, key=lambda c: abs(
-        (c["box"][2] - c["box"][0]) * (c["box"][3] - c["box"][1]) / float(w * h) - 0.018
-    ))
-    chosen: List[Dict] = []
+    def area_key(c: Dict) -> float:
+        return abs((c["box"][2] - c["box"][0]) * (c["box"][3] - c["box"][1]) / float(w * h) - 0.018)
+
+    def pick(pool: List[Dict]) -> List[Dict]:
+        ranked_pool = sorted(pool, key=area_key)
+        got: List[Dict] = []
+        for separation, pad_ratio in ((MIN_SEPARATION, 0.010), (0.075, 0.006),
+                                      (0.045, 0.003), (0.02, 0.002), (0.0, 0.001)):
+            got = _select_spread(ranked_pool, w, separation * w, int(pad_ratio * w))
+            if len(got) == DIFFS_PER_LEVEL:
+                break
+            log(f"build {scene_id}: only {len(got)} objects at separation {separation}")
+        return got
+
     # A level may end up with several differences close together: a round only
     # ever uses a well separated subset (see _pick_spread_diffs in the game
     # module), so the asset just needs five distinct, non-overlapping objects.
-    for separation, pad_ratio in ((MIN_SEPARATION, 0.010), (0.075, 0.006),
-                                  (0.045, 0.003), (0.02, 0.002), (0.0, 0.001)):
-        chosen = _select_spread(ordered, w, separation * w, int(pad_ratio * w))
-        if len(chosen) == DIFFS_PER_LEVEL:
-            break
-        log(f"build {scene_id}: only {len(chosen)} objects at separation {separation}")
+    clean = prefer_clean_outlines(candidates)
+    if len(clean) < len(candidates):
+        log(f"build {scene_id}: {len(candidates) - len(clean)} weak-outline cutout(s) set aside")
+    ordered = sorted(clean, key=area_key)
+    chosen = pick(clean)
+    if len(chosen) < DIFFS_PER_LEVEL and len(clean) < len(candidates):
+        # The clean cutouts crowd each other; a weak outline is better than no
+        # level at all, so fall back to every cutout.
+        ordered = sorted(candidates, key=area_key)
+        chosen = pick(candidates)
     if len(chosen) < DIFFS_PER_LEVEL:
-        log(f"build {scene_id}: could not separate {DIFFS_PER_LEVEL} objects")
+        log("build %s: could not separate %d objects from %d cutouts: %s"
+            % (scene_id, DIFFS_PER_LEVEL, len(candidates),
+               "; ".join("%s %s" % (c["name"], tuple(int(v) for v in c["box"]))
+                         for c in candidates)))
         return None
 
     slot_ops = ["duplicate", "recolor", "flip", "scale", "recolor"]
@@ -702,22 +1177,20 @@ def build_level(scene: Dict[str, str], force: bool = False) -> Optional[Dict]:
 
     result = base.copy()
     occupied = [c["box"] for c in chosen]
+    used_boxes: List[Tuple[int, int, int, int]] = []
+    used_ids: set = set()
     diffs: List[Dict] = []
     used_ops: List[str] = []
     used_hues: List[float] = []
 
-    for slot, cand in enumerate(chosen):
+    def place_one(cand: Dict, slot: int, blocked: List[Tuple[int, int, int, int]]):
         wanted = [slot_ops[slot]] + fallbacks[slot_ops[slot]]
         if used_ops.count("recolor") >= 2 and "recolor" in wanted:
             wanted = [op for op in wanted if op != "recolor"] + ["recolor"]
         if cand["note"] == "duplicable" and "duplicate" not in wanted:
             wanted = ["duplicate"] + wanted
-
-        placed = None
-        stats = None
-        shown = None
         for op in wanted:
-            attempt = try_op(op, cand, base, result, base_arr, edges, occupied, w, h, used_hues)
+            attempt = try_op(op, cand, base, result, base_arr, edges, blocked, w, h, used_hues)
             if not attempt:
                 continue
             trial = attempt[0]
@@ -734,20 +1207,47 @@ def build_level(scene: Dict[str, str], force: bool = False) -> Optional[Dict]:
                 log("  %s %s: too subtle at %dpx (px=%d mean=%.1f)"
                     % (cand["name"], attempt[3], REF_WIDTH, small["px"], small["mean"]))
                 continue
-            placed = attempt
-            stats = full
-            shown = small
-            break
+            return attempt, full, small
+        return None
 
-        if not placed:
-            log("build %s: no usable op for %s" % (scene_id, cand["name"]))
+    # The well separated five are tried first. An object whose every edit is too
+    # subtle to pass is swapped for the next best cutout that collides with
+    # nothing already placed, instead of failing the whole level over one dud.
+    # Candidates carry numpy arrays, so membership is tested by identity: a
+    # plain "in" would compare arrays element-wise and raise.
+    chosen_ids = {id(c) for c in chosen}
+    ordered_ids = {id(c) for c in ordered}
+    queue = (list(chosen)
+             + [c for c in ordered if id(c) not in chosen_ids]
+             + [c for c in candidates if id(c) not in ordered_ids and id(c) not in chosen_ids])
+    for slot in range(DIFFS_PER_LEVEL):
+        found = None
+        for cand in queue:
+            if id(cand) in used_ids:
+                continue
+            if any(overlaps(cand["box"], box, pad=2) for box in used_boxes):
+                continue
+            if any(overlaps(cand["box"], c["box"], pad=2)
+                   for c in chosen if id(c) not in used_ids and c is not cand):
+                continue
+            found = place_one(cand, slot, occupied + [cand["box"]])
+            if found:
+                break
+            log("build %s: no usable op for %s, trying another object"
+                % (scene_id, cand["name"]))
+        if not found:
+            log("build %s: no usable object for slot %d" % (scene_id, slot))
             return None
+
+        placed, stats, shown = found
 
         placed_box = placed[4]
         if len(placed) > 5:
             used_hues.append(placed[5])
         result, footprint, pos, kind = placed[0], placed[1], placed[2], placed[3]
-        occupied.append(placed_box)
+        used_ids.add(id(cand))
+        used_boxes.extend([cand["box"], placed_box])
+        occupied.extend([cand["box"], placed_box])
 
         bx0, by0, bx1, by1 = stats["box"]
         diffs.append({
@@ -779,27 +1279,53 @@ def build_level(scene: Dict[str, str], force: bool = False) -> Optional[Dict]:
     }
 
 
-def _select_spread(candidates: List[Dict], w: int, min_gap: float, pad: int) -> List[Dict]:
-    """Greedily pick up to five objects that neither overlap nor crowd each other."""
+def _select_spread(candidates: List[Dict], w: int, min_gap: float, pad: int,
+                    want: int = DIFFS_PER_LEVEL) -> List[Dict]:
+    """Pick up to `want` objects that neither overlap nor crowd each other.
+
+    A plain greedy pass loses sets that exist: when one object overlaps two
+    others and happens to come first, it blocks both and the pass ends one short
+    even though dropping it would have given a full set. With a dozen or two
+    candidates an exact search is cheap, so do that (with a node budget) and
+    return the best set found.
+    """
     chosen: List[Dict] = []
-    for cand in candidates:
-        if any(overlaps(cand["box"], c["box"], pad=pad) for c in chosen):
-            continue
+    best: List[Dict] = []
+    budget = [200000]
+
+    def compatible(cand: Dict) -> bool:
         cx = (cand["box"][0] + cand["box"][2]) / 2.0
         cy = (cand["box"][1] + cand["box"][3]) / 2.0
-        crowded = False
         for c in chosen:
+            if overlaps(cand["box"], c["box"], pad=pad):
+                return False
             ox = (c["box"][0] + c["box"][2]) / 2.0
             oy = (c["box"][1] + c["box"][3]) / 2.0
             if ((cx - ox) ** 2 + (cy - oy) ** 2) ** 0.5 < min_gap:
-                crowded = True
-                break
-        if crowded:
-            continue
-        chosen.append(cand)
-        if len(chosen) == DIFFS_PER_LEVEL:
-            break
-    return chosen
+                return False
+        return True
+
+    def search(start: int) -> bool:
+        nonlocal best
+        if len(chosen) > len(best):
+            best = list(chosen)
+        if len(chosen) == want:
+            return True
+        for index in range(start, len(candidates)):
+            budget[0] -= 1
+            if budget[0] <= 0:
+                return False
+            cand = candidates[index]
+            if not compatible(cand):
+                continue
+            chosen.append(cand)
+            if search(index + 1):
+                return True
+            chosen.pop()
+        return False
+
+    search(0)
+    return best
 
 
 def try_op(op, cand, base, current, base_arr, edges, occupied, w, h, used_hues):
@@ -862,26 +1388,58 @@ def save_manifest(data: Dict) -> None:
     MANIFEST.write_text(json.dumps(data, ensure_ascii=False, indent=2))
 
 
-def stage_build(only: Optional[str] = None, force: bool = False) -> None:
+def _safe_build(scene: Dict[str, str], force: bool,
+                 max_candidates: int = MAX_CANDIDATES) -> Optional[Dict]:
+    try:
+        return build_level(scene, force=force, max_candidates=max_candidates)
+    except Exception as exc:  # keep going, report at the end
+        log(f"build {scene['id']}: FAILED {exc}")
+        return None
+
+
+def _store_level(manifest: Dict, level: Dict) -> None:
+    manifest["levels"] = [lv for lv in manifest["levels"] if lv["id"] != level["id"]]
+    manifest["levels"].append(level)
+    save_manifest(manifest)
+
+
+def stage_build(only: Optional[str] = None, force: bool = False,
+                ids: Optional[str] = None, jobs: int = 1,
+                max_candidates: int = MAX_CANDIDATES) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     manifest = load_manifest()
     done = {lv["id"] for lv in manifest["levels"]}
-    scenes = [s for s in SCENES if not only or s["id"] == only]
-    for scene in scenes:
-        if scene["id"] in done and not force:
-            log(f"build {scene['id']}: already in manifest")
-            continue
-        try:
-            level = build_level(scene, force=force)
-        except Exception as exc:  # keep going, report at the end
-            log(f"build {scene['id']}: FAILED {exc}")
-            continue
+    pending = []
+    for scene in _scene_list(only, ids):
+        if scene["id"] in done:
+            if not force:
+                log(f"build {scene['id']}: already in manifest")
+                continue
+            # A forced rebuild replaces the level. Drop the old entry first, so a
+            # rebuild that fails leaves no stale level behind pretending to be good.
+            manifest["levels"] = [lv for lv in manifest["levels"] if lv["id"] != scene["id"]]
+            save_manifest(manifest)
+        pending.append(scene)
+
+    # Levels are built in parallel, but they are merged into the manifest one at a
+    # time on this thread, so two builders never write the manifest at once. Each
+    # level is stored the moment it is finished: a long batch that gets interrupted
+    # keeps everything it already built.
+    def finish(level: Optional[Dict]) -> None:
         if not level:
-            continue
-        manifest["levels"] = [lv for lv in manifest["levels"] if lv["id"] != scene["id"]]
-        manifest["levels"].append(level)
-        save_manifest(manifest)
-        log(f"build {scene['id']}: OK ({len(level['diffs'])} diffs, ops={level['ops']})")
+            return
+        _store_level(manifest, level)
+        log(f"build {level['id']}: OK ({len(level['diffs'])} diffs, ops={level['ops']})")
+
+    if jobs <= 1 or len(pending) <= 1:
+        for scene in pending:
+            finish(_safe_build(scene, force, max_candidates))
+    else:
+        with ThreadPoolExecutor(max_workers=jobs) as pool:
+            for level in pool.map(
+                lambda scene: _safe_build(scene, force, max_candidates), pending
+            ):
+                finish(level)
     log(f"manifest now has {len(manifest['levels'])} levels")
 
 
@@ -941,9 +1499,11 @@ def stage_verify() -> None:
     levels = manifest.get("levels", [])
     log(f"verifying {len(levels)} levels")
     bad = 0
+    warned = 0
     for lv in levels:
         a_path = OUT_DIR / lv["a"]
         problems = []
+        slab_notes: List[str] = []
         missing = [d["patch"] for d in lv["diffs"] if not (OUT_DIR / d["patch"]).exists()]
         if not a_path.exists():
             problems.append("missing base picture")
@@ -995,31 +1555,106 @@ def stage_verify() -> None:
                     sub = mask[y0:y1, x0:x1]
                     if sub.size == 0 or sub.mean() < 0.05:
                         problems.append(f"diff {index} ({lv['diffs'][index]['name']}) barely changed")
+
+                # Slab check. A recolour repaints the whole cutout in place, so
+                # on the clean base the changed region's outline must separate
+                # object from background. A duplicate pastes the cutout somewhere
+                # new, so its outline has to be judged on the edited picture,
+                # where the object exists at all. A region that is really a slab of
+                # table or wall is solid, box shaped, and its outline runs through
+                # background. Thresholds are conservative: this runs on finished
+                # pictures, where a recolour may only change part of an object.
+                # Flip and scale are skipped - the pixels they change lie inside
+                # the object, not on its outline.
+                a_img = Image.open(a_path).convert("RGB")
+                b_img = compose_edited(lv)
+                for index, (x0, y0, x1, y1) in enumerate(boxes):
+                    diff = lv["diffs"][index]
+                    if diff.get("kind") not in ("recolor", "duplicate"):
+                        continue
+                    px0, py0 = max(0, x0 - 8), max(0, y0 - 8)
+                    px1, py1 = min(width, x1 + 8), min(height, y1 + 8)
+                    sub_mask = mask[py0:py1, px0:px1]
+                    if int(sub_mask.sum()) < 60:
+                        continue
+                    ys, xs = np.nonzero(sub_mask)
+                    span = (int(xs.max()) - int(xs.min()) + 1) * (int(ys.max()) - int(ys.min()) + 1)
+                    fill = float(sub_mask.sum()) / float(max(1, span))
+                    ref = b_img if diff["kind"] == "duplicate" else a_img
+                    score = mask_boundary_contrast(ref.crop((px0, py0, px1, py1)), sub_mask)
+                    if score is None:
+                        continue
+                    if score < VERIFY_MIN_CONTRAST or (
+                        fill >= MASK_REGION_FILL and score < VERIFY_SLAB_CONTRAST
+                    ):
+                        slab_notes.append(
+                            f"diff {index} ({diff['name']}, {diff['kind']}) may be a slab "
+                            f"of background (contrast {score:.1f}, fill {fill:.2f})"
+                        )
         if problems:
             bad += 1
             log(f"  FAIL {lv['id']}: {'; '.join(problems)}")
         else:
             log(f"  ok   {lv['id']} ({len(lv['diffs'])} diffs, ops={lv.get('ops')})")
-    log(f"verify done: {len(levels) - bad} ok, {bad} bad")
+        # Heuristic hints only: a slab of background that slipped past the mask
+        # rules looks like this, but a real low-contrast object looks the same,
+        # so these are for a human to look at and never fail a level.
+        if slab_notes:
+            warned += 1
+            log(f"  warn {lv['id']}: {'; '.join(slab_notes)}")
+    log(f"verify done: {len(levels) - bad} ok, {bad} bad, {warned} with slab warnings")
+
+
+def stage_prune() -> None:
+    """Delete asset files in .find_diff/ that the manifest no longer references."""
+    manifest = load_manifest()
+    keep = {"manifest.json"}
+    for lv in manifest.get("levels", []):
+        keep.add(lv["a"])
+        for diff in lv["diffs"]:
+            keep.add(diff["patch"])
+    removed = 0
+    freed = 0
+    for path in sorted(OUT_DIR.iterdir()):
+        if not path.is_file() or path.name in keep:
+            continue
+        if path.suffix.lower() in (".jpg", ".jpeg", ".png"):
+            freed += path.stat().st_size
+            path.unlink()
+            removed += 1
+            log(f"prune: removed {path.name}")
+    log(f"prune: removed {removed} unreferenced file(s), freed {freed / 1048576:.1f} MB")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["base", "propose", "build", "patches", "verify", "all"])
+    ap.add_argument("stage", choices=["base", "propose", "build", "patches", "prune", "verify", "all"])
     ap.add_argument("--only", default=None)
+    ap.add_argument("--ids", default=None, help="comma separated scene ids")
+    ap.add_argument("--jobs", type=int, default=1, help="scenes handled in parallel")
+    ap.add_argument("--candidates", type=int, default=MAX_CANDIDATES,
+                    help="usable cutouts gathered per level before picking five")
+    ap.add_argument("--spread", action="store_true",
+                    help="base: ask for more, clearly separated objects")
+    ap.add_argument("--more", action="store_true",
+                    help="propose: ask for additional objects and append them")
+    ap.add_argument("--tiles", type=int, nargs="?", const=2, default=0,
+                    help="propose: also ask per image tile (N x N, default 2) and merge the boxes")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     MASK_DIR.mkdir(parents=True, exist_ok=True)
     if args.stage in ("base", "all"):
-        stage_base(args.only, args.force)
+        stage_base(args.only, args.force, args.ids, args.jobs, args.spread)
     if args.stage in ("propose", "all"):
-        stage_propose(args.only, args.force)
+        stage_propose(args.only, args.force, args.ids, args.jobs, args.more, args.tiles)
     if args.stage in ("build", "all"):
-        stage_build(args.only, args.force)
+        stage_build(args.only, args.force, args.ids, args.jobs, args.candidates)
     if args.stage in ("patches", "all"):
         stage_patches()
+    if args.stage in ("prune", "all"):
+        stage_prune()
     if args.stage in ("verify", "all"):
         stage_verify()
 

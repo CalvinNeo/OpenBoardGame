@@ -4,10 +4,12 @@ The generated picture pairs live in .find_diff/ and are not part of the repo, so
 these tests install a synthetic level pool instead of depending on real assets.
 Design: designs/task194.md.
 """
+import importlib.util
 import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from PIL import Image, ImageDraw
 
@@ -583,6 +585,229 @@ class FindDiffTestCase(unittest.TestCase):
         self.assertEqual(FindDiffGame.get_legal_actions(state, "ghost"), [])
         _, error = FindDiffGame.apply_action(state, "p1", {"type": "guess", "level": 1})
         self.assertEqual(error, "invalid action schema")
+
+
+def load_scene_catalog():
+    path = Path(__file__).resolve().parent.parent / "scripts" / "find_diff_scenes.py"
+    spec = importlib.util.spec_from_file_location("find_diff_scenes", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class FindDiffSceneCatalogTest(unittest.TestCase):
+    """The scene catalog drives the asset pipeline. A duplicated id would let one
+    generated level silently overwrite another, so the catalog is checked here."""
+
+    def test_scene_ids_are_unique_and_complete(self):
+        scenes = load_scene_catalog().SCENES
+        ids = [scene["id"] for scene in scenes]
+        self.assertEqual(len(ids), len(set(ids)), "duplicate scene id in the catalog")
+        for scene in scenes:
+            self.assertTrue(scene["id"].strip())
+            self.assertTrue(scene["title"].strip())
+            self.assertTrue(scene["prompt"].strip())
+
+    def test_manual_skips_reference_known_scenes(self):
+        catalog = load_scene_catalog()
+        ids = {scene["id"] for scene in catalog.SCENES}
+        for scene_id, names in catalog.MANUAL_SKIPS.items():
+            self.assertIn(scene_id, ids)
+            self.assertTrue(names)
+            for name in names:
+                self.assertTrue(name.strip())
+
+    def test_every_prompt_keeps_the_no_text_no_people_rule(self):
+        catalog = load_scene_catalog()
+        for scene in catalog.SCENES:
+            prompt = catalog.build_prompt(scene)
+            self.assertIn("不要出现任何文字", prompt, scene["id"])
+            self.assertIn("不要出现人物", prompt, scene["id"])
+
+
+
+def load_pipeline():
+    path = Path(__file__).resolve().parent.parent / "scripts" / "gen_find_diff.py"
+    spec = importlib.util.spec_from_file_location("gen_find_diff", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class FindDiffPipelineHelpersTest(unittest.TestCase):
+    """Pure helpers in scripts/gen_find_diff.py that decide whether a cutout is
+    an object or a slab of background, and which objects make a playable level."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.gen = load_pipeline()
+
+    def test_boundary_contrast_separates_a_real_object_from_a_slab(self):
+        import numpy as np
+
+        gen = self.gen
+        photo = Image.new("RGB", (140, 140), (120, 120, 120))
+        ImageDraw.Draw(photo).ellipse([40, 40, 100, 100], fill=(200, 40, 40))
+        yy, xx = np.ogrid[:140, :140]
+        disc = (xx - 70) ** 2 + (yy - 70) ** 2 <= 30 ** 2
+        self.assertGreater(gen.mask_boundary_contrast(photo, disc), 60.0)
+
+        # A mask that is really "all of the vision box": its outline runs through
+        # the background, so the two sides of the edge look the same.
+        flat = Image.new("RGB", (140, 140), (120, 120, 120))
+        ImageDraw.Draw(flat).rectangle([40, 40, 100, 100], fill=(122, 118, 121))
+        slab = np.zeros((140, 140), bool)
+        slab[40:101, 40:101] = True
+        self.assertLess(gen.mask_boundary_contrast(flat, slab), 5.0)
+
+    def test_boundary_contrast_is_unknown_when_the_mask_is_too_small(self):
+        import numpy as np
+
+        photo = Image.new("RGB", (40, 40), (120, 120, 120))
+        tiny = np.zeros((40, 40), bool)
+        tiny[18:22, 18:22] = True
+        self.assertIsNone(self.gen.mask_boundary_contrast(photo, tiny))
+
+    def test_merge_proposals_drops_overlaps_and_keeps_distinct_objects(self):
+        gen = self.gen
+        existing = [{"name": "kettle", "box": [0.1, 0.1, 0.3, 0.3], "note": ""}]
+        extra = [
+            {"name": "same kettle", "box": [0.11, 0.11, 0.31, 0.31], "note": ""},
+            {"name": "inside kettle", "box": [0.15, 0.15, 0.25, 0.25], "note": ""},
+            {"name": "mug", "box": [0.6, 0.6, 0.7, 0.7], "note": "", "tile": True},
+        ]
+        merged = gen.merge_proposals(existing, extra)
+        self.assertEqual([p["name"] for p in merged], ["kettle", "mug"])
+        self.assertTrue(merged[1].get("tile"))
+
+    def test_mostly_inside_tells_containment_from_neighbours(self):
+        gen = self.gen
+        self.assertTrue(gen._mostly_inside((20, 20, 60, 60), (0, 0, 100, 100)))
+        self.assertFalse(gen._mostly_inside((100, 20, 140, 60), (0, 0, 100, 100)))
+        self.assertFalse(gen._mostly_inside((80, 20, 120, 60), (0, 0, 100, 100)))
+        self.assertTrue(gen._mostly_inside((20, 20, 60, 60), (0, 0, 50, 100)))
+
+    def test_select_spread_finds_a_full_set_where_greedy_stops_short(self):
+        gen = self.gen
+        wide = {"name": "wide", "box": (100, 100, 400, 200)}
+        left = {"name": "left", "box": (60, 100, 220, 200)}
+        right = {"name": "right", "box": (280, 100, 440, 200)}
+        far = [
+            {"name": f"far{i}", "box": (100 + 400 * i, 500, 200 + 400 * i, 600)}
+            for i in range(3)
+        ]
+        # Taking `wide` first would block both neighbours and leave four; the
+        # exact search has to back up and drop it to reach five.
+        chosen = gen._select_spread([wide, left, right, *far], w=1600, min_gap=0.0, pad=0, want=5)
+        self.assertEqual({c["name"] for c in chosen}, {"left", "right", "far0", "far1", "far2"})
+
+    def test_select_spread_keeps_objects_apart(self):
+        gen = self.gen
+        near = [
+            {"name": "a", "box": (100, 100, 200, 200)},
+            {"name": "b", "box": (210, 100, 310, 200)},
+        ]
+        chosen = gen._select_spread(near, w=1600, min_gap=120.0, pad=0, want=2)
+        self.assertEqual([c["name"] for c in chosen], ["a"])
+
+
+    def test_same_picture_compares_pixels_not_just_the_file_name(self):
+        gen = self.gen
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "crop.png"
+            Image.new("RGB", (20, 20), (10, 20, 30)).save(path)
+            self.assertTrue(gen._same_picture(Image.new("RGB", (20, 20), (10, 20, 30)), path))
+            self.assertFalse(gen._same_picture(Image.new("RGB", (20, 20), (10, 20, 31)), path))
+            self.assertFalse(gen._same_picture(Image.new("RGB", (20, 20), (10, 20, 30)),
+                                               Path(tmp) / "missing.png"))
+
+    def test_a_cutout_cached_from_another_picture_is_recut(self):
+        gen = self.gen
+        base = Image.new("RGB", (200, 200), (90, 110, 130))
+        ImageDraw.Draw(base).ellipse([52, 52, 108, 108], fill=(200, 60, 60))
+        box = (40, 40, 120, 120)
+        clip = (50, 50, 110, 110)
+        tag = "scene_0_%d_%d_%d_%d" % box
+        calls = []
+
+        def fake_upload(path):
+            calls.append("upload")
+            return "https://example.invalid/crop.png"
+
+        def fake_call(tool, args):
+            calls.append(tool)
+            return {"node_id": "n1"}
+
+        def fake_download(node_id, dest):
+            cut = Image.new("RGBA", (80, 80), (0, 0, 0, 0))
+            ImageDraw.Draw(cut).ellipse([12, 12, 68, 68], fill=(200, 60, 60, 255))
+            cut.save(dest)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            mask_dir = Path(tmp)
+            # A cutout left over from an older picture with different colours.
+            Image.new("RGB", (80, 80), (10, 20, 30)).save(mask_dir / (tag + "_src.png"))
+            stale = Image.new("RGBA", (80, 80), (0, 0, 0, 0))
+            ImageDraw.Draw(stale).ellipse([12, 12, 68, 68], fill=(10, 20, 30, 255))
+            stale.save(mask_dir / (tag + "_cut.png"))
+            with mock.patch.object(gen, "MASK_DIR", mask_dir), \
+                 mock.patch.object(gen, "upload", fake_upload), \
+                 mock.patch.object(gen, "connector_call", fake_call), \
+                 mock.patch.object(gen, "download", fake_download), \
+                 mock.patch.object(gen, "_pace", lambda *a, **k: None):
+                status, _, _, _ = gen._extract_mask_once("scene", 0, base, box, clip)
+                self.assertEqual(status, gen.MASK_OK)
+                self.assertIn("connector__matrix__remove_image_background", calls)
+
+                # The fresh cutout now matches the picture and is reused.
+                calls.clear()
+                status, _, _, _ = gen._extract_mask_once("scene", 0, base, box, clip)
+                self.assertEqual(status, gen.MASK_OK)
+                self.assertEqual(calls, [])
+
+
+
+    def test_prefer_clean_outlines_drops_weak_masks_only_when_five_clean_remain(self):
+        gen = self.gen
+        good = {"edge_q25": 30.0, "box_ratio": 0.8, "clip_cut": 0.05}
+        clean = [{"name": f"c{i}", "info": dict(good)} for i in range(5)]
+        weak_edge = {"name": "slab", "info": {"edge_q25": 3.0, "box_ratio": 0.8, "clip_cut": 0.05}}
+        sliver = {"name": "sliver", "info": {"edge_q25": 50.0, "box_ratio": 0.1, "clip_cut": 0.0}}
+        cut = {"name": "cut", "info": {"edge_q25": 50.0, "box_ratio": 0.8, "clip_cut": 0.35}}
+        pool = gen.prefer_clean_outlines(clean + [weak_edge, sliver, cut])
+        self.assertEqual({c["name"] for c in pool}, {c["name"] for c in clean})
+        # With only four clean cutouts the weak ones stay, so the level can build.
+        pool = gen.prefer_clean_outlines(clean[:4] + [weak_edge, sliver, cut])
+        self.assertEqual(len(pool), 7)
+
+    def test_is_clean_outline_needs_an_edge_a_box_share_and_no_clip_cut(self):
+        gen = self.gen
+        self.assertTrue(gen.is_clean_outline({"edge_q25": 12.0, "box_ratio": 0.6, "clip_cut": 0.1}))
+        self.assertFalse(gen.is_clean_outline({"edge_q25": 5.0, "box_ratio": 0.6, "clip_cut": 0.1}))
+        self.assertFalse(gen.is_clean_outline({"edge_q25": 12.0, "box_ratio": 0.2, "clip_cut": 0.1}))
+        self.assertFalse(gen.is_clean_outline({"edge_q25": 12.0, "box_ratio": 0.6, "clip_cut": 0.25}))
+
+    def test_outline_info_reports_boundary_contrast_and_box_share(self):
+        import numpy as np
+
+        gen = self.gen
+        photo = Image.new("RGB", (120, 120), (120, 120, 120))
+        ImageDraw.Draw(photo).ellipse([30, 30, 90, 90], fill=(200, 40, 40))
+        yy, xx = np.ogrid[:120, :120]
+        alpha = np.where((xx - 60) ** 2 + (yy - 60) ** 2 <= 30 ** 2, 1.0, 0.0)
+        info = gen.outline_info(photo, alpha, (20, 20, 100, 100))
+        self.assertGreater(info["edge_q25"], 40.0)
+        self.assertGreater(info["box_ratio"], 0.5)
+
+    def test_parse_proposals_skips_malformed_entries_and_normalises_boxes(self):
+        gen = self.gen
+        text = ('noise [{"name":"mug","box":[100,200,300,400],"note":"x"},'
+                '{"name":"bad","box":[300,200,100,400]},{"name":"nobox"},'
+                '{"name":"jug","box":[500,500,600,700]}] noise')
+        parsed = gen.parse_proposals(text)
+        self.assertEqual([p["name"] for p in parsed], ["mug", "jug"])
+        self.assertEqual(parsed[0]["box"], [0.1, 0.2, 0.3, 0.4])
+        self.assertEqual(gen.parse_proposals("no array here"), [])
 
 
 if __name__ == "__main__":

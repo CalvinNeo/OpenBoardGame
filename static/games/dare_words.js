@@ -25,20 +25,22 @@ const DARE_WORDS_HELP_CONFIG = {
           + "<ol>"
           + "<li>翻牌权按座位顺时针轮转，轮到的人翻 1 张字卡(🀄)，接到桌面字列末尾。</li>"
           + "<li>任何人包括刚刚翻牌的人都可以随时发起抢答(🗣)。</li>"
-          + "<li>抢答者以外的所有玩家投票，认可(✅)或不认可(❌)。</li>"
+          + "<li>判定方式由房间设置决定。玩家投票时，抢答者以外的所有玩家投认可(✅)或不认可(❌)。Agent 判定时，由 Agent 判断词句是否成立。</li>"
           + "<li>结算(📣)之后所有人点 Next 才进入下一轮。</li>"
           + "</ol>"
           + "<p>牌堆可以选择 Short 共 60 张、Full 共 100 张、Extended 共 200 张，或 Endless 无尽模式。无尽模式每翻完一批自动续牌，桌面字卡和分数保留，可在翻牌阶段点击结束本局(🏁)。</p>"
-          + "<p>房间设置里还能选择抢答词句的最短字数：3 个字是经典规则，4 个字和 5 个字明显更难凑。</p>",
+          + "<p>房间设置里还能选择抢答词句的最短字数：3 个字是经典规则，4 个字和 5 个字明显更难凑。</p>"
+          + "<p>房间设置里可以选择判定方式：玩家投票，或由 Agent 判定。选 Agent 判定前，需要先在 Settings → Agent 里保存 Agent 设置。</p>",
         en: "<p>The deck holds nothing but single-character cards. Characters reach the table one at a time, and the first player to build a readable phrase out of them takes those cards.</p>"
           + "<ol>"
           + "<li>The flipping duty rotates clockwise, and the player on duty flips one character card (🀄) onto the end of the table row.</li>"
           + "<li>Anyone, including the player who just flipped, may start a claim (🗣) at any moment.</li>"
-          + "<li>Every player except the claimer votes accept (✅) or reject (❌).</li>"
+          + "<li>The room settings pick the judge. With player voting, every player except the claimer votes accept (✅) or reject (❌). With Agent judging, the Agent decides whether the phrase is valid.</li>"
           + "<li>After the result (📣) everyone presses Next before the next round begins.</li>"
           + "</ol>"
           + "<p>Choose Short with 60 cards, Full with 100, Extended with 200, or Endless. Endless automatically refills the deck after each batch, keeping table cards and scores. During flipping, anyone may press Finish (🏁).</p>"
           + "<p>The room settings also pick the shortest legal phrase: three characters is the classic rule, while four and five are noticeably harder to reach.</p>"
+          + "<p>The room settings also pick who judges a claim: the other players vote, or the Agent decides. Agent judging needs Agent settings saved in Settings → Agent first.</p>"
       }
     },
     {
@@ -64,11 +66,13 @@ const DARE_WORDS_HELP_CONFIG = {
         zh: "<p>抢答者以外的所有玩家都要投票。认可(✅)票数多于不认可(❌)票数时抢答才算成立，平票视为不成立。</p>"
           + "<p>抢答成立时，抢答者收走词句用到的全部字卡，每张记 1 分。</p>"
           + "<p>抢答不成立时，字卡留在桌上，抢答者必须等桌面上再翻出 1 张新牌之后才能再次抢答。</p>"
-          + "<p>投票期间只显示已投人数，结算(📣)之后才公开每个人的票。结算画面会一直保留到所有人点 Next。</p>",
+          + "<p>投票期间只显示已投人数，结算(📣)之后才公开每个人的票。结算画面会一直保留到所有人点 Next。</p>"
+          + "<p>选择 Agent 判定时不再投票：抢答后由 Agent 判断词句是否成立并给出一句理由，结算(📣)里会显示判定结果和理由。Agent 暂时无法判定时游戏会暂停，按提示点 Retry 继续。</p>",
         en: "<p>Every player except the claimer casts a vote. The claim succeeds only when accept (✅) votes outnumber reject (❌) votes, and a tie counts as a failure.</p>"
           + "<p>A successful claim lets the claimer take every card the phrase used, scoring one point for each.</p>"
           + "<p>A failed claim leaves the cards on the table, and the claimer must wait until one more card is flipped before claiming again.</p>"
           + "<p>During voting only the number of votes cast is visible. Individual votes are revealed in the result (📣), which stays on screen until everyone presses Next.</p>"
+          + "<p>With Agent judging nobody votes: the Agent decides whether the phrase is valid and gives a one-line reason, and the result (📣) shows that verdict and reason. If the Agent cannot answer, the game pauses until someone taps Retry.</p>"
       }
     },
     {
@@ -119,7 +123,7 @@ const DARE_WORDS_EXPLAIN = {
   },
   claim: {
     zh: "凑出房间设置要求的最少字数（3、4 或 5 个字）、只用桌面上的字的词语、短语或短句，就可以抢答。是否通顺由其他玩家投票决定。",
-    en: "Claim with a word, phrase or short sentence that reaches the minimum length chosen in the room settings (three, four or five characters) and uses only characters from the table. The other players vote on whether it reads well."
+    en: "Claim with a word, phrase or short sentence that reaches the minimum length chosen in the room settings (three, four or five characters) and uses only characters from the table. The other players vote on whether it reads well, unless the room settings hand judging to the Agent."
   },
   phrase: {
     zh: "已选字卡区。点桌面字卡按顺序拼词，这里按顺序显示你选的字和序号；再点一次桌面上的同一张卡、或点这里的字都能取回，点面板空白处清空全部。",
@@ -127,11 +131,11 @@ const DARE_WORDS_EXPLAIN = {
   },
   claim_btn: {
     zh: "抢答按钮。词句合法时才能按下，抢答之后其他人会投票，认可票更多才算成功。",
-    en: "The claim button. It only becomes pressable once the phrase is legal, and after the claim the others vote, with more accept votes needed to succeed."
+    en: "The claim button. It only becomes pressable once the phrase is legal, and after the claim the others vote, with more accept votes needed to succeed; with Agent judging, the Agent decides instead."
   },
   vote: {
     zh: "表决区。抢答者以外的所有玩家都要投票，认可票多于不认可票时抢答者收走用到的字卡，否则字卡留在桌上。",
-    en: "The voting area. Everyone except the claimer votes, and the claimer takes the cards only when accept votes outnumber reject votes."
+    en: "The voting area. Everyone except the claimer votes, and the claimer takes the cards only when accept votes outnumber reject votes. With Agent judging this area waits for the verdict and shows no vote buttons."
   },
   accept: {
     zh: "投认可票，表示你认为这个词句通顺合理。",
@@ -142,8 +146,12 @@ const DARE_WORDS_EXPLAIN = {
     en: "Vote to reject, meaning you find the phrase unreadable."
   },
   result: {
-    zh: "本轮结算。展示词句、每个人的投票和得分变化，所有玩家点 Next 之后才继续。",
-    en: "The result of this round. It shows the phrase, every vote and the score change, and the game continues only after everyone presses Next."
+    zh: "本轮结算。展示词句、每个人的投票或 Agent 的判定理由，以及得分变化，所有玩家点 Next 之后才继续。",
+    en: "The result of this round. It shows the phrase, every vote or the Agent's reason, and the score change, and the game continues only after everyone presses Next."
+  },
+  judge: {
+    zh: "Agent 判定。Agent 会判断抢答的词句是否是一句成立的汉语，并给出一句理由；成立时抢答者收走字卡，不成立时字卡留在桌上。",
+    en: "Agent judging. The Agent decides whether the claimed phrase is a valid Chinese word, phrase or short sentence and gives a one-line reason. A valid claim takes the cards; an invalid one leaves them on the table."
   },
   next: {
     zh: "确认看完结算。所有玩家都点过之后才进入下一轮。",
@@ -204,6 +212,7 @@ if (document.readyState === "loading") {
     && (typeof roomSessionReady === "undefined" || roomSessionReady);
   const can = (type) => connected() && !pending && Boolean(view?.legal_actions?.includes(type));
   const setText = (name, value) => { const element = id(name); if (element) element.textContent = value; };
+  const setHidden = (name, hidden) => { const element = id(name); if (element) element.hidden = hidden; };
   const node = (tag, cls, value) => {
     const element = document.createElement(tag);
     element.className = cls;
@@ -223,6 +232,16 @@ if (document.readyState === "loading") {
     return MIN_CHOICES.includes(value) ? value : "3";
   };
   const selectedMinChars = () => Number(minCharsValue({ min_chars: id("MinCharsSelect")?.value }));
+  // The judge select and the live view must agree too, so the judge mode goes
+  // through the same kind of whitelist instead of trusting a raw payload.
+  const JUDGE_CHOICES = ["vote", "agent"];
+  const judgeModeValue = (config) => {
+    const value = String(config?.judge_mode ?? "");
+    return JUDGE_CHOICES.includes(value) ? value : "vote";
+  };
+  const selectedJudgeMode = () => judgeModeValue({ judge_mode: id("JudgeSelect")?.value });
+  let agentEnablePending = false;
+  let agentEnableError = "";
   const isHan = (character) => /[\u3400-\u4DBF\u4E00-\u9FFF]/.test(character);
   let phraseEmptyNode = null;
   const phraseEmpty = () => {
@@ -259,6 +278,7 @@ if (document.readyState === "loading") {
     const box = id("ConfigBox");
     const deckSelect = id("DeckSelect");
     const minSelect = id("MinCharsSelect");
+    const judgeSelect = id("JudgeSelect");
     const visible = state?.game_type === GAME_ID;
     box.classList.toggle("hidden", !visible);
     box.setAttribute("aria-hidden", String(!visible));
@@ -268,15 +288,87 @@ if (document.readyState === "loading") {
     }
     const config = state.status !== "lobby" && view ? view.config || {} : state.game_config || {};
     const minValue = minCharsValue(config);
-    const signature = JSON.stringify([state.room_id, config.deck_size || "full", minValue]);
+    // In the lobby the judge mode is the room's Agent switch, so every player
+    // sees the same choice; in a running game it is the locked game config.
+    const judgeValue = state.status === "lobby"
+      ? (state.agent?.enabled ? "agent" : "vote")
+      : judgeModeValue(config);
+    const signature = JSON.stringify([state.room_id, config.deck_size || "full", minValue, judgeValue]);
     if (signature !== configSignature) {
       deckSelect.value = ["short", "full", "extended", "endless"].includes(config.deck_size) ? config.deck_size : "full";
       minSelect.value = minValue;
+      if (judgeSelect) judgeSelect.value = judgeValue;
       configSignature = signature;
     }
     const locked = !connected() || state.status !== "lobby";
     deckSelect.disabled = locked;
     minSelect.disabled = locked;
+    if (judgeSelect) judgeSelect.disabled = locked;
+    renderJudgeHint(state);
+  }
+
+  // The judge hint doubles as the Agent readiness line for the lobby: it says
+  // whether the room's Agent is on, configured, or still waiting on settings.
+  function renderJudgeHint(state = typeof currentRoomState === "undefined" ? null : currentRoomState) {
+    const hint = id("JudgeHint");
+    const settings = id("JudgeSettingsBtn");
+    if (!hint || !settings) return;
+    const mode = selectedJudgeMode();
+    const agent = state?.agent || null;
+    let text = mode === "agent"
+      ? "抢答后由 Agent 判断词句是否成立，并给出一句理由。"
+      : "抢答后由其他玩家投票决定词句是否成立。";
+    let showSettings = false;
+    let ready = false;
+    if (mode === "agent" && state?.status === "lobby") {
+      // Readiness is a room property: once any player has configured the
+      // room's Agent, the others do not need their own settings.
+      const local = Boolean(window.obgRoomAgent?.hasLocalConfig?.());
+      if (agent?.enabled && agent.configured) {
+        text = "抢答后由 Agent 判断词句是否成立，并给出一句理由。Agent 已就绪 ✓";
+        ready = true;
+      } else if (!local) {
+        text = "需要先在 Settings → Agent 里保存 Agent 设置。";
+        showSettings = true;
+      } else if (!agent?.enabled) {
+        text = agentEnableError || (agentEnablePending
+          ? "正在为本房间开启 Agent…"
+          : "开局前需要为本房间开启 Agent。");
+      } else {
+        text = "正在把 Agent 设置发送到房间…";
+      }
+    }
+    hint.textContent = text;
+    hint.classList.toggle("is-ready", ready);
+    settings.hidden = !showSettings;
+  }
+
+  // The judge select drives the room's Agent switch both ways: picking Agent
+  // judging turns it on, picking player voting turns it off. room.js then sends
+  // this browser's credentials automatically once the Agent is enabled again.
+  function syncJudgeAgent() {
+    const api = window.obgRoomAgent;
+    const state = typeof currentRoomState === "undefined" ? null : currentRoomState;
+    const agent = state?.agent;
+    agentEnableError = "";
+    if (state?.status !== "lobby" || !api?.setEnabled) {
+      renderJudgeHint(state);
+      return;
+    }
+    const wantsAgent = selectedJudgeMode() === "agent";
+    if (Boolean(agent?.enabled) === wantsAgent || agentEnablePending) {
+      renderJudgeHint(state);
+      return;
+    }
+    agentEnablePending = true;
+    renderJudgeHint(state);
+    api.setEnabled(wantsAgent).then((response) => {
+      agentEnablePending = false;
+      agentEnableError = response?.ok
+        ? ""
+        : (response?.message || (wantsAgent ? "无法开启 Agent。" : "无法关闭 Agent。"));
+      renderJudgeHint();
+    });
   }
 
   function renderRow() {
@@ -321,6 +413,8 @@ if (document.readyState === "loading") {
       if (phase === "game_over") {
         const winners = (view.winner || []).map(nameFor);
         status = winners.length ? `🏆 ${winners.join("、")} 获胜` : "🏁 本局结束";
+      } else if (phase === "judging") {
+        status = "🤖 Agent 判定中…";
       } else if (phase === "voting") {
         status = view.claim?.is_you ? "等待大家表决…" : `${nameFor(view.claim?.player_id)} 抢答中，请表决`;
       } else if (phase === "reveal") {
@@ -412,10 +506,19 @@ if (document.readyState === "loading") {
     const claim = view?.claim;
     section.hidden = !claim;
     if (!claim) return;
+    // An agent-judged claim shows the phrase and a waiting note; nobody votes.
+    const agentJudge = view.judge_mode === "agent";
+    setText("VoteTitle", agentJudge ? "🤖 Agent 判定中" : "🗣 抢答中");
     setText("VoteName", claim.is_you ? "你" : claim.player_name);
     id("VotePhrase").textContent = claim.phrase;
     const accept = id("AcceptBtn");
     const reject = id("RejectBtn");
+    setHidden("VoteActions", agentJudge);
+    setHidden("JudgeNote", !agentJudge);
+    if (agentJudge) {
+      setText("VoteProgress", "");
+      return;
+    }
     const voted = claim.your_vote != null;
     accept.disabled = !can("vote");
     reject.disabled = !can("vote");
@@ -447,8 +550,17 @@ if (document.readyState === "loading") {
     }
     const votes = id("ResultVotes");
     votes.replaceChildren();
+    setHidden("ResultReason", true);
+    setText("ResultReason", "");
     if (result.ended) {
       votes.append(node("span", "dare-words-vote-chip", "按字卡数量结算"));
+    } else if (result.judge === "agent") {
+      votes.append(node("span", "dare-words-vote-chip is-agent",
+        `🤖 Agent 判定：${result.accepted ? "成立" : "不成立"}`));
+      if (result.reason) {
+        setText("ResultReason", result.reason);
+        setHidden("ResultReason", false);
+      }
     } else {
       (view.players || []).filter((player) => player.player_id !== result.player_id).forEach((player) => {
         const accepted = result.votes?.[player.player_id];
@@ -503,7 +615,8 @@ if (document.readyState === "loading") {
         node("span", "dare-words-history-mark", entry.ended ? "🏁" : entry.accepted ? "✅" : "❌"),
         node("span", "dare-words-history-phrase", entry.ended ? "本局结束" : entry.phrase),
         node("span", "dare-words-history-meta",
-          entry.ended ? entry.player_name : `${entry.player_name} · ${entry.accepted ? "+" + entry.cards : "0"}`),
+          entry.ended ? entry.player_name
+            : `${entry.player_name} · ${entry.accepted ? "+" + entry.cards : "0"}${entry.judge === "agent" ? " · 🤖" : ""}`),
       );
       list.append(row);
     });
@@ -635,6 +748,11 @@ if (document.readyState === "loading") {
       if (typeof updateRoomActionButtons === "function") updateRoomActionButtons();
     });
   });
+  id("JudgeSelect")?.addEventListener("change", () => {
+    if (typeof updateRoomActionButtons === "function") updateRoomActionButtons();
+    syncJudgeAgent();
+  });
+  id("JudgeSettingsBtn")?.addEventListener("click", () => window.obgRoomAgent?.openSettings?.());
 
   panel.addEventListener("click", (event) => {
     if (event.target.closest("button, label, summary, details, a")) return;
@@ -682,7 +800,12 @@ if (document.readyState === "loading") {
   window.getDareWordsConfig = () => ({
     deck_size: ["short", "full", "extended", "endless"].includes(id("DeckSelect").value) ? id("DeckSelect").value : "full",
     min_chars: selectedMinChars(),
+    judge_mode: selectedJudgeMode(),
   });
+  window.obgOnAgentSettingsChanged = () => {
+    if (selectedJudgeMode() === "agent") syncJudgeAgent();
+    else renderJudgeHint();
+  };
   window.renderDareWordsGameState = (data) => {
     if (!active()) return;
     if (data?.game_type && data.game_type !== GAME_ID) return;

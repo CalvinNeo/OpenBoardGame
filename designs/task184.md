@@ -17,12 +17,12 @@
 ## 判定与校验
 
 - 服务端只做客观校验：NFKC 规范化并去掉空白后，必须全部是汉字（`U+3400–U+4DBF`、`U+4E00–U+9FFF`）、长度 ≥ 3、字符多重集包含于桌面字列多重集。违反时返回具体原因，不消耗回合。
-- 「是否通顺合理」完全交给玩家投票，服务端不判语义，也不做同音字替换。
+- 「是否通顺合理」默认由玩家投票决定；房间设置选择 Agent 判定时，由房间的 Agent 裁决（见文末「判定方式」）。两种方式下服务端都只做客观校验，不判语义，也不做同音字替换。
 - 抢答成功后按字符逐个占用最靠左的同字卡，保证每张字卡只被用一次。
 
 ## 状态与并发
 
-- `phase`：`flipping` → `voting` → `reveal` → （`flipping` 或 `game_over`）。
+- `phase`：`flipping` → `voting`（玩家投票）或 `judging`（Agent 判定）→ `reveal` → （`flipping` 或 `game_over`）。
 - `window_id` 只在「桌面字列变化」或「阶段切换」时递增：翻牌、抢答、结算、Next。同一投票窗口内的多次投票和同一结算窗口内的多次 Next 不改变 `window_id`，避免并发投票被误判为过期动作。
 - 投票期间只公开「已投 / 未投」人数，不公开他人票向；结算后才在 `last_result` 公开每人的选择。
 - 存档校验牌堆 + 桌面 + 已用字卡的字符多重集必须等于初始牌堆，防止读档篡改。
@@ -127,3 +127,30 @@
   - Extended 200 张：保底 28、常用字 46.2 → 106.7、其余 125.8 → 65.3；单个常用字 0.63 → 1.46 张。
 - 验证：`python3 -m unittest tests.test_dare_words tests.test_dare_words_integration` 共 51 项通过；新增测试覆盖删除名单、常用字加权、被删字的旧存档可读与非法字拒绝；72 局 Bot 对局（3 / 4 / 5 字 × 三种有限牌堆 × 8 个种子）全部自然结束且存档往返一致；`git diff --check` 通过。
 - 本次只改后端字池、测试与本文档，未改前端资源和布局，不需要刷新资源版本；未重跑浏览器验收。
+
+## 判定方式：玩家投票 / Agent 判定（2026-12-21）
+
+- 需求：在 Room 里选择抢答词句由「玩家投票」判定，还是由「Agent」判定它是否是一个合法的句子。
+- 房间配置新增 `judge_mode`，枚举 `vote`（默认）/ `agent`，与其他配置一样在开局时提交并锁定，Play Again 与重新开局沿用。`CONFIG_SCHEMA` 增加该枚举，`init_game` 归一化后写入 `state["config"]` 与 `state["judge_mode"]`。
+- 状态机：`judge_mode = agent` 时抢答后进入新阶段 `judging`，期间所有玩家都没有合法动作、Bot 也不行动，只有 Agent 能结算。`get_public_view` 下发 `judge_mode` 与 `claim.judging`。投票模式的流程不变。
+- Agent 角色 `judge`（声明在 `SERVER_HOOKS`）：`output = structured`，返回 `{valid, reason}`；`required = True` 且没有 fallback，选择 Agent 判定后不会退回玩家投票。`agent_request` 只在 `judging` 阶段发起，决策键为 `judge:<game_token>:<round>:<window_id>`，同一个抢答只问一次，重试与读档直接回放。`agent_apply` 按 `valid` 复用 `_resolve_claim`：成立则收走字卡，不成立则字卡留在桌上并冷却抢答者。
+- 裁判只看词句本身是否能读通；用字是否来自桌面、字数是否达标仍由服务端校验。词句作为数据放进 `context`，不拼进指令。
+- 结算与历史新增 `judge`（`vote` / `agent`）与 `reason` 字段。前端在结算页显示「Agent 判定：成立 / 不成立」和理由，抢答记录带 🤖 标记。
+- 开局守卫：`start_guard` 在选择 Agent 判定但房间尚未开启或配置 Agent 时拒绝开局并提示。房间可在 lobby 里通过新的通用事件 `agent:enable` 开启 Agent，前端在选择「Agent 判定」时自动调用，随后按现有流程发送本机 Agent 设置。
+- 存档：旧档没有 `judge_mode` 时归一化为 `vote`；`judging` 阶段只允许出现在 Agent 判定的存档里，`voting` 阶段只允许出现在投票判定的存档里。
+- 前端：房间设置新增「判定方式 Judge」下拉与状态提示（需要本机 Agent 设置 / 正在开启 / 已就绪），Agent 判定时抢答区显示「Agent 判定中」而不显示投票按钮。Help 与 Explain 同步补充。资源版本 `dare_words.js?v=7`、`dare_words.css?v=4`、`dare_words.html?v=5`，首页 `game_assets.js?v=725`、`room.js?v=app_v168`。
+- 测试：`tests/test_dare_words.py` 新增 `DareWordsAgentJudgeTests`（配置校验、进入 `judging`、Agent 裁决成立 / 不成立、过期裁决丢弃、公开视图、投票模式不请求 Agent、Play Again 保模式、存档往返与篡改、开局守卫）；`tests/test_dare_words_integration.py` 新增目录标记、lobby 开关 Agent、Agent 模式开局守卫、Agent 裁决整条链路且任何 emit 不含 API key、失败阻塞后 Retry 恢复；`tests/test_agent_ui_contract.py` 新增 `agent:enable` 与判定控件契约。
+
+### 验收记录（2026-12-21）
+
+- 聚焦测试：`python3 -m unittest tests.test_dare_words tests.test_dare_words_integration tests.test_agent_room tests.test_agent_runtime tests.test_agent_ui_contract tests.test_server_hooks tests.test_help_contract tests.test_frontend_style_assets tests.test_frontend_script_names tests.test_guandan_benchmark tests.test_game_dev_order tests.test_ai_metadata` 共 191 项通过（9 项跳过）。
+- 前端检查：`node --check static/games/dare_words.js`、`node --check static/room.js`、`node scripts/smoke_load.cjs dare_words`、`git diff --check` 通过。
+- 真实服务端 + 无头 Chrome 端到端（脚本在忽略目录 `tmp/dare_words_agent_e2e.mjs`，服务端用假 Agent 代替模型调用）：
+  - 投票模式抢答、投票、结算保持不变。
+  - lobby 里选择「Agent 判定」自动开启并配置房间 Agent，所有玩家的下拉与提示同步；切回「玩家投票」会关闭房间 Agent，再次开启会自动重发凭据。
+  - 抢答后进入「Agent 判定中」且不显示投票按钮；Agent 判定成立与不成立都正确结算并显示理由。
+  - Agent 失败时房间阻塞、显示蒙版与弹窗，点 Retry 恢复。
+  - 全程 socket 负载不含 API key，页面无异常。
+- 布局：`320 / 390 / 1024 / 1440 px` 四档检查了配置卡（未配置提示 + Agent settings 按钮 / 已就绪提示）、投票区、判定中区、结算区与蒙版，无横向溢出和重叠；截图在忽略目录 `tmp/dare_words_ui/`，已逐档目检。
+- 未检查：真实模型端点调用（本机没有可用凭据，用假 Agent 验证协议与状态机）、iOS / Android 实体设备、`tests/dare_words.browser.cjs`（本机没有 Playwright，只更新了断言）。
+- 完整套件：`python3 -m unittest` 共 7462 项，15 项失败 / 9 项跳过。失败的 15 项与改动前的基线完全一致（`ark_nova_integration` 5、`ark_nova_maps` 1、`bomb_busters_missions` 4、`halli_galli` 4、`room_session` 的 reopen 1），本次改动没有引入新的失败。

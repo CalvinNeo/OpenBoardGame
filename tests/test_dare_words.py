@@ -87,7 +87,7 @@ class DareWordsTests(unittest.TestCase):
                 Game.init_game({}, players(count))
         short = Game.init_game({"deck_size": "short"}, players(2))
         self.assertEqual(len(short["deck"]), 60)
-        self.assertEqual(short["config"], {"deck_size": "short", "min_chars": 3})
+        self.assertEqual(short["config"], {"deck_size": "short", "min_chars": 3, "judge_mode": "vote"})
         self.assertEqual(short["min_chars"], 3)
         for deck_size in ("extended", "endless"):
             with self.subTest(deck_size=deck_size):
@@ -100,7 +100,8 @@ class DareWordsTests(unittest.TestCase):
             with self.subTest(min_chars=minimum):
                 state = Game.init_game({"min_chars": minimum}, players(2))
                 self.assertEqual(state["min_chars"], minimum)
-                self.assertEqual(state["config"], {"deck_size": "full", "min_chars": minimum})
+                self.assertEqual(state["config"], {"deck_size": "full", "min_chars": minimum,
+                                                  "judge_mode": "vote"})
                 self.assertEqual(Game.get_public_view(state, "p0")["min_chars"], minimum)
         for bad in (2, 6, "3", 3.0, None, True):
             with self.subTest(min_chars=bad), self.assertRaises(ValueError):
@@ -266,7 +267,8 @@ class DareWordsTests(unittest.TestCase):
         self.assertEqual(self.state["winner"], ["p0"])
         self.assertEqual(Game.deserialize(Game.serialize(self.state)), self.state)
         self.play("p0", "play_again")
-        self.assertEqual(self.state["config"], {"deck_size": "endless", "min_chars": 5})
+        self.assertEqual(self.state["config"], {"deck_size": "endless", "min_chars": 5,
+                                                "judge_mode": "vote"})
         self.assertEqual(self.state["flips"], 0)
         self.assertEqual(len(self.state["initial_deck"]), 100)
         self.assertEqual(self.state["players"]["p0"]["score"], 0)
@@ -481,7 +483,7 @@ class DareWordsTests(unittest.TestCase):
         Game.apply_action(state, "p0", action(state, "finish_game"))
         Game.apply_action(state, "p0", action(state, "play_again"))
         self.assertFalse(state["game_over"])
-        self.assertEqual(state["config"], {"deck_size": "short", "min_chars": 5})
+        self.assertEqual(state["config"], {"deck_size": "short", "min_chars": 5, "judge_mode": "vote"})
         self.assertEqual(state["min_chars"], 5)
         self.assertEqual(Game.get_public_view(state, "p0")["min_chars"], 5)
         self.assertEqual(len(state["deck"]), 60)
@@ -720,6 +722,169 @@ class DareWordsTests(unittest.TestCase):
             Game.deserialize({"game_id": "word_sync", "version": 1})
         with self.assertRaises(ValueError):
             Game.deserialize({})
+
+
+class DareWordsAgentJudgeTests(unittest.TestCase):
+    """Judge mode: the other players vote, or the room's Agent decides."""
+
+    def setUp(self):
+        patcher = patch("game.dare_words.random.shuffle", new=lambda sequence: None)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def agent_state(self, flips=3, **config):
+        state = Game.init_game({"judge_mode": "agent", **config}, players(3))
+        for _ in range(flips):
+            Game.apply_action(state, state["flipper"], action(state, "flip"))
+        return state
+
+    def claim(self, state, player_id="p0", phrase="的了的"):
+        events, error = Game.apply_action(state, player_id, action(state, "claim", phrase=phrase))
+        self.assertIsNone(error, error)
+        return events
+
+    def test_judge_mode_defaults_to_vote_and_is_validated(self):
+        default = Game.init_game({}, players(2))
+        self.assertEqual(default["judge_mode"], "vote")
+        self.assertEqual(default["config"]["judge_mode"], "vote")
+        agent = Game.init_game({"judge_mode": "agent"}, players(2))
+        self.assertEqual(agent["judge_mode"], "agent")
+        self.assertEqual(agent["config"],
+                         {"deck_size": "full", "min_chars": 3, "judge_mode": "agent"})
+        for bad in ("crowd", True, 1, None):
+            with self.subTest(judge_mode=bad), self.assertRaises(ValueError):
+                Game.init_game({"judge_mode": bad}, players(2))
+
+    def test_agent_mode_sends_the_claim_to_the_agent_instead_of_a_vote(self):
+        hooks = Game.SERVER_HOOKS
+        self.assertEqual([role.name for role in hooks.agent_roles], ["judge"])
+        self.assertTrue(hooks.agent_roles[0].required)
+        self.assertFalse(hooks.agent_roles[0].removable)
+
+        state = self.agent_state()
+        self.assertIsNone(hooks.agent_request(state, []))
+        self.claim(state)
+        self.assertEqual(state["phase"], "judging")
+        self.assertEqual(state["claim"]["votes"], {})
+        for player_id in state["turn_order"]:
+            self.assertEqual(Game.get_legal_actions(state, player_id), [])
+        self.assertIsNone(Game.bot_move(state, "p1"))
+        events, error = Game.apply_action(state, "p1", action(state, "vote", accept=True))
+        self.assertEqual(events, [])
+        self.assertEqual(error, "Action unavailable right now.")
+
+        request = hooks.agent_request(state, [])
+        self.assertIsNotNone(request)
+        self.assertEqual(request.role, "judge")
+        self.assertEqual(request.context["phrase"], "的了的")
+        self.assertEqual(request.context["min_chars"], 3)
+        self.assertIn(state["game_token"], request.key)
+
+    def test_agent_verdict_settles_the_claim(self):
+        hooks = Game.SERVER_HOOKS
+        state = self.agent_state()
+        self.claim(state)
+        request = hooks.agent_request(state, [])
+        row_before = len(state["row"])
+        events = hooks.agent_apply(state, request, {"valid": True, "reason": "读得通的短语。"})
+        self.assertEqual([event["type"] for event in events], ["dare_words:judged"])
+        self.assertEqual(state["phase"], "reveal")
+        self.assertEqual(state["players"]["p0"]["score"], 3)
+        self.assertEqual(len(state["row"]), row_before - 3)
+        result = state["last_result"]
+        self.assertTrue(result["accepted"])
+        self.assertEqual(result["judge"], "agent")
+        self.assertEqual(result["reason"], "读得通的短语。")
+        self.assertEqual(result["votes"], {})
+        self.assertIsNone(hooks.agent_request(state, []))
+
+        state = self.agent_state()
+        self.claim(state, player_id="p1")
+        request = hooks.agent_request(state, [])
+        hooks.agent_apply(state, request, {"valid": False, "reason": "只是把字凑在一起。"})
+        self.assertEqual(state["phase"], "reveal")
+        self.assertEqual(state["players"]["p1"]["score"], 0)
+        self.assertFalse(state["last_result"]["accepted"])
+        self.assertEqual(state["last_result"]["reason"], "只是把字凑在一起。")
+        self.assertEqual(state["blocked"]["p1"], state["flips"])
+
+    def test_stale_agent_verdicts_are_ignored(self):
+        hooks = Game.SERVER_HOOKS
+        state = self.agent_state()
+        self.claim(state)
+        request = hooks.agent_request(state, [])
+        state["window_id"] += 1  # the table moved on while the Agent was thinking
+        self.assertEqual(hooks.agent_apply(state, request, {"valid": True, "reason": "x"}), [])
+        self.assertEqual(state["phase"], "judging")
+
+    def test_public_view_reports_the_judge_mode(self):
+        state = self.agent_state()
+        self.assertEqual(Game.get_public_view(state, "p0")["judge_mode"], "agent")
+        self.claim(state)
+        view = Game.get_public_view(state, "p1")
+        self.assertTrue(view["claim"]["judging"])
+        self.assertEqual(view["legal_actions"], [])
+        self.assertIsNone(view["claim"]["your_vote"])
+
+    def test_vote_mode_never_asks_the_agent(self):
+        state = Game.init_game({}, players(3))
+        for _ in range(3):
+            Game.apply_action(state, state["flipper"], action(state, "flip"))
+        self.claim(state)
+        self.assertEqual(state["phase"], "voting")
+        self.assertIsNone(Game.SERVER_HOOKS.agent_request(state, []))
+
+    def test_play_again_keeps_the_judge_mode(self):
+        state = Game.init_game({"judge_mode": "agent", "deck_size": "endless"}, players(2))
+        Game.apply_action(state, "p0", action(state, "finish_game"))
+        self.assertTrue(state["game_over"])
+        Game.apply_action(state, "p0", action(state, "play_again"))
+        self.assertEqual(state["judge_mode"], "agent")
+        self.assertEqual(state["config"]["judge_mode"], "agent")
+
+    def test_agent_mode_saves_roundtrip_and_tamper_checks(self):
+        state = self.agent_state()
+        self.claim(state)
+        restored = Game.deserialize(Game.serialize(state))
+        self.assertEqual(restored["judge_mode"], "agent")
+        self.assertEqual(restored["phase"], "judging")
+        self.assertEqual(restored["config"]["judge_mode"], "agent")
+
+        for field, value in (("phase", "voting"), ("judge_mode", "vote")):
+            payload = Game.serialize(state)
+            payload[field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                Game.deserialize(payload)
+
+    def test_legacy_saves_default_to_vote(self):
+        legacy = Game.serialize(Game.init_game({}, players(2)))
+        legacy["config"].pop("judge_mode")
+        legacy.pop("judge_mode", None)
+        restored = Game.deserialize(legacy)
+        self.assertEqual(restored["judge_mode"], "vote")
+        self.assertEqual(restored["config"]["judge_mode"], "vote")
+
+    def test_start_guard_requires_a_configured_agent(self):
+        guard = Game.SERVER_HOOKS.start_guard
+
+        class Room:
+            game_config = {}
+
+        room = Room()
+        self.assertIsNone(guard(room, "p0", {"config": {}}, None))
+        self.assertIsNone(guard(room, "p0", {"config": {"judge_mode": "vote"}}, None))
+        message = guard(room, "p0", {"config": {"judge_mode": "agent"}}, None)
+        self.assertIn("Agent", message)
+
+        room.agent_enabled = True
+        self.assertIsNotNone(guard(room, "p0", {"config": {"judge_mode": "agent"}}, None))
+        room.agent_config = object()
+        self.assertIsNone(guard(room, "p0", {"config": {"judge_mode": "agent"}}, None))
+
+        # The room config decides when the start payload omits the judge mode.
+        room.game_config = {"judge_mode": "agent"}
+        room.agent_config = None
+        self.assertIsNotNone(guard(room, "p0", {}, None))
 
 
 if __name__ == "__main__":

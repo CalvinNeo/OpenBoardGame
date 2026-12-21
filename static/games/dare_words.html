@@ -23,6 +23,15 @@
     </select>
   </div>
   <div class="hint" id="dareWordsMinCharsHint">抢答词句至少要有这么多个字，下限越高越难凑。</div>
+  <div class="row">
+    <label for="dareWordsJudgeSelect">判定方式 Judge</label>
+    <select id="dareWordsJudgeSelect" aria-describedby="dareWordsJudgeHint">
+      <option value="vote" selected>玩家投票</option>
+      <option value="agent">Agent 判定</option>
+    </select>
+  </div>
+  <div class="hint" id="dareWordsJudgeHint">抢答后由其他玩家投票决定词句是否成立。</div>
+  <button id="dareWordsJudgeSettingsBtn" class="dare-words-config-btn" type="button" hidden>Agent settings</button>
 </template>
 <template data-game-target="dareWordsPanel" data-game-mode="contents">
   <div class="dare-words-status" role="status" aria-live="polite" data-dw-explain="turn">
@@ -58,16 +67,18 @@
   <section id="dareWordsVote" class="dare-words-vote" aria-labelledby="dareWordsVoteTitle" data-dw-explain="vote" hidden>
     <div class="dare-words-vote-head"><span id="dareWordsVoteTitle">🗣 抢答中</span><span id="dareWordsVoteName" class="dare-words-muted"></span></div>
     <div id="dareWordsVotePhrase" class="dare-words-vote-phrase"></div>
-    <div class="dare-words-vote-actions">
+    <div id="dareWordsVoteActions" class="dare-words-vote-actions">
       <button id="dareWordsAcceptBtn" class="dare-words-accept" type="button" data-dw-explain="accept">✅ 认可</button>
       <button id="dareWordsRejectBtn" class="dare-words-reject" type="button" data-dw-explain="reject">❌ 不认可</button>
     </div>
+    <div id="dareWordsJudgeNote" class="dare-words-judge-note" data-dw-explain="judge" hidden>🤖 等待 Agent 判断这个词句是否成立…</div>
     <div id="dareWordsVoteProgress" class="dare-words-muted" role="status" aria-live="polite"></div>
   </section>
   <section id="dareWordsResult" class="dare-words-result" aria-labelledby="dareWordsResultTitle" data-dw-explain="result" hidden>
     <div class="dare-words-result-head"><span id="dareWordsResultTitle">📣 结算</span><span id="dareWordsResultScore" class="dare-words-muted"></span></div>
     <div id="dareWordsResultPhrase" class="dare-words-vote-phrase"></div>
     <div id="dareWordsResultVotes" class="dare-words-result-votes"></div>
+    <div id="dareWordsResultReason" class="dare-words-result-reason" data-dw-explain="judge" hidden></div>
     <div class="dare-words-result-actions">
       <button id="dareWordsNextBtn" class="dare-words-primary" type="button" data-dw-explain="next">Next ▶</button>
       <span id="dareWordsNextHint" class="dare-words-muted"></span>

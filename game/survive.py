@@ -1,4 +1,4 @@
-"""Survive: Escape from Atlantis! (怒海求生) — the island sinks while you escape.
+"""Survive: Escape from Atlantis! (逃离亚特兰蒂斯) — the island sinks while you escape.
 
 Implemented from the 30th Anniversary rulebook:
 

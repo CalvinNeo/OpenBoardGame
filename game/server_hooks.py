@@ -36,6 +36,7 @@ from typing import (
     Protocol,
     Sequence,
     Tuple,
+    TYPE_CHECKING,
     Union,
 )
 
@@ -43,6 +44,9 @@ DEFAULT_ACTIVE_GAME_MESSAGE = "This game is still active. Reconnect to the exist
 
 ACTIVE_GAME_GUARDS = ("none", "live", "unfinished")
 BOT_ACTION_VISIBILITIES = ("raw", "type")
+
+if TYPE_CHECKING:  # pragma: no cover - type hints only, never imported at runtime
+    from game.agent_runtime import AgentRequest, AgentRole
 
 State = Dict[str, Any]
 Event = Dict[str, Any]
@@ -158,6 +162,15 @@ class GameServerHooks:
     bot_broadcast_raw_action: bool = False
     notify_confirmed_end: bool = False
 
+    # --- agent roles -------------------------------------------------------
+    # A game opts into agents by declaring roles and how a turn is built and
+    # applied. agent_request receives (state, players) and must build its
+    # prompt from the role's public view, never from hidden state.
+    agent_roles: Tuple[AgentRole, ...] = ()
+    agent_rules: str = ""
+    agent_request: Optional[Callable[[State, Sequence[Any]], Optional[AgentRequest]]] = None
+    agent_apply: Optional[Callable[[State, AgentRequest, Any], Optional[Sequence[Event]]]] = None
+
     # --- extensions --------------------------------------------------------
     timers: Tuple[GameTimer, ...] = ()
     register_routes: Optional[Callable[[Any], None]] = None
@@ -198,6 +211,25 @@ class GameServerHooks:
         for timer in self.timers:
             if not isinstance(timer, GameTimer):
                 raise TypeError(f"timers must contain GameTimer instances, got {timer!r}")
+        if not isinstance(self.agent_roles, tuple):
+            object.__setattr__(self, "agent_roles", tuple(self.agent_roles))
+        if self.agent_roles:
+            # Imported lazily: this module must stay importable on its own for
+            # isolated policy runtimes that capture only a fixed set of files.
+            from game.agent_runtime import AgentRole
+
+            role_names = []
+            for role in self.agent_roles:
+                if not isinstance(role, AgentRole):
+                    raise TypeError(
+                        f"agent_roles must contain AgentRole instances, got {role!r}"
+                    )
+                role_names.append(role.name)
+            if len(role_names) != len(set(role_names)):
+                raise ValueError("agent_roles must have unique role names")
+        for name, value in (("agent_request", self.agent_request), ("agent_apply", self.agent_apply)):
+            if value is not None and not callable(value):
+                raise TypeError(f"{name} must be callable")
 
 
 DEFAULT_HOOKS = GameServerHooks()

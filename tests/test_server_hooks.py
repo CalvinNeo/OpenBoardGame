@@ -17,6 +17,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import app
 from game import get_game, list_games
+from game.agent_runtime import AgentRole
 from game.server_hooks import (
     ACTIVE_GAME_GUARDS,
     DEFAULT_ACTIVE_GAME_MESSAGE,
@@ -135,6 +136,32 @@ class HookDeclarationTests(unittest.TestCase):
                 game_def.game_id in load_only,
                 game_def.game_id,
             )
+
+
+    def test_agent_role_declarations_are_validated(self):
+        judge = AgentRole(name="judge", responsibility="Judge the round")
+        hooks = GameServerHooks(agent_roles=[judge], agent_rules="rules")
+        self.assertEqual(hooks.agent_roles, (judge,))
+        with self.assertRaises(TypeError):
+            GameServerHooks(agent_roles=("judge",))
+        with self.assertRaises(ValueError):
+            GameServerHooks(agent_roles=(judge, judge))
+        with self.assertRaises(TypeError):
+            GameServerHooks(agent_request="not callable")
+        with self.assertRaises(TypeError):
+            GameServerHooks(agent_apply=7)
+
+    def test_hooks_module_has_no_import_time_agent_runtime_dependency(self):
+        # scripts/benchmark_guandan.py loads game/server_hooks.py in an isolated
+        # runtime that captures only a fixed set of game modules.
+        tree = ast.parse((REPO_ROOT / "game/server_hooks.py").read_text(encoding="utf-8"))
+        module_imports = []
+        for node in tree.body:
+            if isinstance(node, ast.Import):
+                module_imports.extend(alias.name for alias in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                module_imports.append(node.module or "")
+        self.assertNotIn("game.agent_runtime", module_imports)
 
 
 class AppBoundaryTests(unittest.TestCase):

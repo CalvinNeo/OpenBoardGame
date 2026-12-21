@@ -82,7 +82,12 @@ fs.mkdirSync(output, { recursive: true });
       });
       await host.page.selectOption('#dareWordsDeckSelect', mode);
       await host.page.selectOption('#dareWordsMinCharsSelect', '5');
-      assert.deepEqual(await host.page.evaluate(() => getDareWordsConfig()), { deck_size: mode, min_chars: 5 });
+      assert.equal(await host.page.evaluate(() => document.getElementById('dareWordsJudgeSelect').value), 'vote');
+      await host.page.selectOption('#dareWordsJudgeSelect', 'agent');
+      assert.equal(await host.page.evaluate(() => getDareWordsConfig().judge_mode), 'agent');
+      await host.page.selectOption('#dareWordsJudgeSelect', 'vote');
+      assert.deepEqual(await host.page.evaluate(() => getDareWordsConfig()),
+        { deck_size: mode, min_chars: 5, judge_mode: 'vote' });
       await host.page.screenshot({ path: `${output}/${width}-${mode}-config.png`, fullPage: true });
       await host.page.click('#startBtn');
       for (const page of pages) {

@@ -7410,7 +7410,7 @@ from game.survive import (
 )
 
 register_game(GameDefinition(
-    game_id=SurviveGame.game_id, name="Survive: Escape from Atlantis!", name_zh="怒海求生",
+    game_id=SurviveGame.game_id, name="Survive: Escape from Atlantis!", name_zh="逃离亚特兰蒂斯",
     min_players=SurviveGame.min_players, max_players=SurviveGame.max_players, turn_mode="turn",
     action_schema=SURVIVE_ACTION_SCHEMA, config_schema=SURVIVE_CONFIG_SCHEMA,
     module=SurviveGame, serialize=SurviveGame.serialize, deserialize=SurviveGame.deserialize,

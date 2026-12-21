@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OpenBoardGame</title>
-  <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v170" />
+  <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v171" />
   <link rel="preload" href="/api/games?compact=true" as="fetch" crossorigin="anonymous" />
 </head>
 <body>
@@ -514,7 +514,42 @@
           </form>
           <p id="favoriteGamesStatus" class="settings-hint" role="status" aria-live="polite"></p>
         </div>
-        <div class="settings-tools">
+        <div class="settings-agent" role="group" aria-labelledby="agentSettingsHeading">
+          <h3 id="agentSettingsHeading">Agent</h3>
+          <p id="agentSettingsHint" class="settings-hint">Stored in this browser and sent only when you use an Agent in a room. Copy backup includes the API key in plain text.</p>
+          <div class="settings-agent-field">
+            <label for="agentUrlInput">Endpoint URL</label>
+            <input id="agentUrlInput" type="url" inputmode="url" placeholder="https://api.example.com/v1" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="agentSettingsHint" />
+          </div>
+          <div class="settings-agent-field">
+            <label for="agentApiKeyInput">API key</label>
+            <input id="agentApiKeyInput" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" />
+          </div>
+          <div class="settings-agent-field">
+            <label for="agentModelInput">Model</label>
+            <input id="agentModelInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" />
+          </div>
+          <div class="settings-agent-field">
+            <label for="agentAllowedModelsInput">Allowed models</label>
+            <input id="agentAllowedModelsInput" type="text" placeholder="Optional, comma-separated" autocomplete="off" autocapitalize="none" spellcheck="false" />
+          </div>
+          <div class="settings-agent-field">
+            <label for="agentEffortSelect">Reasoning effort</label>
+            <select id="agentEffortSelect">
+              <option value="">Default</option>
+              <option value="minimal">Minimal</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="settings-tool-actions">
+            <button id="agentSaveBtn" type="button">Save Agent</button>
+            <button id="agentClearBtn" type="button">Clear</button>
+          </div>
+          <p id="agentSettingsStatus" class="settings-hint" role="status" aria-live="polite"></p>
+        </div>
+</agentBlock>        <div class="settings-tools">
           <label class="settings-option" for="skipValidationToggle" title="Skip schema validation for room start and actions">
             <input id="skipValidationToggle" type="checkbox" />
             <span>Skip Validation</span>
@@ -586,6 +621,10 @@
                   <label class="room-auto-ready" title="Automatically mark ready when entering a room lobby.">
                     <input id="autoReadyToggle" type="checkbox" checked />
                     <span>auto ready</span>
+                  </label>
+                  <label id="agentUseLabel" class="room-auto-ready hidden" title="Use your Agent settings in rooms you create.">
+                    <input id="agentUseToggle" type="checkbox" />
+                    <span>use my Agent</span>
                   </label>
                 </div>
                 <div class="panel-header-actions">
@@ -2049,14 +2088,38 @@
             <template id="centuryExplainModal"></template>
 
           </div>
+          <div id="agentMask" class="agent-mask hidden" role="alertdialog" aria-modal="false" aria-labelledby="agentMaskTitle" aria-describedby="agentMaskMessage agentMaskHint">
+            <div class="agent-mask-card">
+              <h3 id="agentMaskTitle">Agent paused</h3>
+              <p id="agentMaskMessage"></p>
+              <p id="agentMaskHint" class="agent-mask-hint"></p>
+              <div class="agent-mask-actions">
+                <button id="agentRetryBtn" type="button">Retry</button>
+                <button id="agentRemoveBtn" type="button" class="hidden">Remove Agent</button>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
     </div>
 
   </div>
 
+  <section id="agentErrorModal" class="modal hidden" aria-hidden="true" role="alertdialog" aria-modal="true" aria-labelledby="agentErrorModalTitle" aria-describedby="agentErrorModalMessage">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="agentErrorModalTitle">Agent could not continue</h2>
+        <button id="agentErrorModalCloseBtn" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <p id="agentErrorModalMessage"></p>
+        <p class="settings-hint">The game is paused on the Agent's move. Close this message and use Retry on the game board.</p>
+      </div>
+    </div>
+  </section>
+
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=723" defer></script>
+  <script src="/static/game_assets.js?v=725" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
   <script src="/static/games/shared.js?v=app_v71" defer></script>
@@ -2101,6 +2164,6 @@
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
   <script src="/static/app.js?v=app_v110" defer></script>
-  <script src="/static/room.js?v=app_v166" defer></script>
+  <script src="/static/room.js?v=app_v168" defer></script>
 </body>
 </html>
