@@ -859,6 +859,15 @@ lobby
 - 房间级流程：`tests/test_things_in_rings_agent_room.py`（`test_a_finder_can_give_up_and_the_last_one_standing_wins`）。
 - 浏览器验收：`tests/things_in_rings_agent.browser.cjs` 新增两条流程：`giveup`（Agent 模式，确认框、Escape 与 Keep playing 取消、确认后判负与清空手牌、后续回合跳过认输者、最后一人获胜）与 `knower_giveup`（知者模式，寻找者可见可用、知者不可用、认输后牌局继续），在 Chrome 320 / 390 / 1024 / 1440 四个宽度运行。
 
+## 2026-12-22 Agent 模式对局中隐藏 Rings 规则卡
+
+Agent 判定模式下，「Rings」区块（标题 + 每环的规则卡）在对局中不再显示，结算时重新出现并公开隐藏规则；知者模式不变。
+
+- 原因：Agent 模式下隐藏规则对所有玩家保密到本局结束，规则卡只剩「Hidden Rule」占位和「Auto / Agent Judge」标签。每个环的类型（Word / Attribute / Context）已经标在棋盘的环标签上，判定方式由顶部「Judge: Agent」与阶段标签说明，对局中这组卡片不提供额外信息。
+- 实现：`static/games/things_in_rings.html` 把标题与 `#thingsInRingsRingSummary` 包进 `#thingsInRingsRingsSection`；`renderThingsInRingsRings` 在 `agent_mode && !game_over` 时给该区块加 `hidden` 并清空规则卡，结算或知者模式下照常渲染。服务端视图不变，隐私仍由 `get_public_view` 的 `show_rules` 控制。
+- 资源版本：`things_in_rings.js?v=app_v10`、`things_in_rings.html?v=4`，首页加载器 `game_assets.js?v=766`。
+- 测试：`tests/things_in_rings_agent.browser.cjs` 断言对局中区块隐藏、棋盘仍标出每个环的类型、视图里的 `rule_text` 仍是「Hidden Rule」；认输流程结算时断言区块重新出现并公开规则；知者模式断言知者仍能看到规则卡。
+
 ## 2026-12-22 字形结构数据校正
 
 `game/assets/things_in_rings_char_meta.json` 的 `structure` 直接决定词汇环里「左右 / 上下 / 独体 / 左中右 / 上中下 / 半包围 / 全包围结构」的自动判定，`radical` 决定部首规则。
@@ -868,3 +877,24 @@ lobby
 - 已修正的错标：靴（左中右）；梨 / 器 / 象 / 里 / 食（上下）；电 / 鸟 / 夹（独体）；刷（左右）；匙 / 布 / 网 / 风 / 发 / 戒 / 扇 / 栽 / 毯（半包围）；带 / 帚 / 荧 / 蒸（上中下）。
 - 偏旁：统一写成名称（木字旁、提手旁、三点水、皿字底等），独体字保留部首原字。「木字旁」只用于左侧的木；果 / 架 / 梨 / 桌 / 桨 / 栽 的木在下方，记为「木字底」；木、本 记为「木」。
 - 词性角色（`grammatical_roles`）仍只覆盖原先的 52 个字，新增的 71 个字没有标注。
+
+## 2026-12-22 Agent 结算报告弹窗
+
+Agent 判定模式下，本局结束时自动弹出「Agent report」，逐个词列出 Agent 的判定理由，同时给出本局隐藏规则与未出牌的词。
+
+- 数据：`_resolve_play_result` 把每次出牌的 Agent 理由存到 `board_cards` 条目上，`_place_agent_seed_cards` 把选线索的理由存到每张线索卡上。`get_public_view` 只在 `game_over && agent_mode` 时生成 `agent_report`（`entries` / `hands` / `seed_reason` / `used_agent`），对局中恒为 `null`，事件与视图不携带任何理由。
+- 内容：隐藏规则、开场线索（落点、各环 in/out、选卡理由）、出牌判定（谁出的、猜的区域、实际区域、对错、Agent 理由）、未出牌的词（按玩家）。
+- 交互：结算时自动打开一次，按 Escape 或 Close 关闭并把焦点还给「Agent report」按钮，按钮可随时重新打开，重开一局自动关闭。Explain 与 Help（zh / en）已补充。
+- 全是词汇环的对局没有 Agent 理由，报告改为说明由服务器自动判定。
+- 资源版本：`things_in_rings.js?v=app_v11`、`things_in_rings.css?v=4`、`things_in_rings.html?v=5`、`things_in_rings_help.js?v=5`，首页加载器 `game_assets.js?v=767`。
+- 测试：`tests/test_things_in_rings.py` 新增 `test_agent_report_lists_every_judged_word_only_after_game_over` 与 `test_agent_report_is_absent_in_knower_mode_and_word_only_rounds`。`tests/things_in_rings_agent.browser.cjs` 新增报告自动打开、逐词理由、规则与手牌词、视口内布局、Escape 关闭与焦点、按钮重开，以及对局中无报告、知者模式无报告的断言。
+
+## 2026-12-22 Agent 提示词：按规则覆盖面校准宽严
+
+属性环和情景环的规则由 Agent 判定。提示词新增「宽严校准」段（`JUDGE_RULES`），两个角色的职责说明各加一句。
+
+- 拿到规则后先估计它在整副物品卡里能覆盖多少张。`State.pool_sample` 给出卡池抽样（`POOL_SAMPLE_SIZE = 36`，按卡牌 id 等距抽取，不随牌局顺序变化，不泄露手牌或牌堆顺序）。
+- 覆盖面窄的规则适当放宽（边缘但说得通就算 inside），覆盖面宽的规则适当收紧（只有明确、典型符合才算 inside），目标是环内比例大致保持在两成到六成。
+- 宽严只影响边界情况，不违背明显事实。同一局内同一规则保持同一尺度，并与棋盘上已放好的卡一致。
+- `reason` 若用到了放宽或收紧的尺度，需要在理由里点明，结算报告会逐词展示。
+- 测试：`tests/test_things_in_rings.py::test_agent_prompt_calibrates_rule_breadth_with_a_pool_sample`。

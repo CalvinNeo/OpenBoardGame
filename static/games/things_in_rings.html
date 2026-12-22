@@ -44,6 +44,15 @@
       </div>
     </div>
   </section></template>
+<template data-game-target="thingsInRingsAgentReportModal" data-game-mode="replace"><section id="thingsInRingsAgentReportModal" class="modal hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="thingsInRingsAgentReportTitle">
+    <div class="modal-content things-rings-agent-report-modal">
+      <div class="modal-header">
+        <h2 id="thingsInRingsAgentReportTitle">Agent report</h2>
+        <button id="thingsInRingsAgentReportCloseBtn" type="button">Close</button>
+      </div>
+      <div class="modal-body things-rings-agent-report-body" id="thingsInRingsAgentReportBody"></div>
+    </div>
+  </section></template>
 <template data-game-target="thingsInRingsPanel" data-game-mode="contents">
               <div class="row">
                 <div>Phase: <span id="thingsInRingsPhase">-</span></div>
@@ -63,8 +72,13 @@
               </div>
               <div id="thingsInRingsAgentNote" class="things-rings-agent-note hidden" aria-hidden="true" aria-live="polite"></div>
 
-              <h3>Rings</h3>
-              <div id="thingsInRingsRingSummary" class="things-rings-ring-summary"></div>
+              <div id="thingsInRingsRingsSection">
+                <h3>Rings</h3>
+                <div id="thingsInRingsRingSummary" class="things-rings-ring-summary"></div>
+              </div>
+              <div id="thingsInRingsAgentReportRow" class="row actions hidden" aria-hidden="true">
+                <button id="thingsInRingsAgentReportBtn" type="button">Agent report</button>
+              </div>
 
               <div id="thingsInRingsPlayArea">
                 <h3>Your Hand</h3>

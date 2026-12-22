@@ -887,4 +887,148 @@ body.things-rings-explain-mode .has-explanation[data-things-rings-explain-key]:h
     width: auto;
   }
 }
+
+.things-rings-agent-report-modal {
+  max-width: 720px;
+}
+
+.things-rings-agent-report-body {
+  display: grid;
+  gap: 14px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.things-rings-report-intro {
+  margin: 0;
+  color: #334155;
+  font-size: 14px;
+}
+
+.things-rings-report-section {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.things-rings-report-heading {
+  margin: 0;
+  font-size: 15px;
+}
+
+.things-rings-report-rule {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.things-rings-report-entry {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.things-rings-report-entry-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.things-rings-report-word {
+  font-size: 16px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.things-rings-report-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.things-rings-report-badge.clue {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.things-rings-report-badge.correct {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.things-rings-report-badge.wrong {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.things-rings-report-meta {
+  color: #475569;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.things-rings-report-rings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.things-rings-report-ring {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.things-rings-report-ring.inside {
+  background: #e0f2fe;
+  border-color: #bae6fd;
+  color: #075985;
+}
+
+.things-rings-report-ring.outside {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.things-rings-report-reason {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border-left: 3px solid #6366f1;
+  background: #eef2ff;
+  color: #1e1b4b;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.things-rings-report-hand {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.things-rings-report-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.things-rings-report-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
 }

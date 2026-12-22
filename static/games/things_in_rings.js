@@ -11,6 +11,8 @@ let thingsInRingsAgentEnableError = "";
 let thingsInRingsConfigRoom = null;
 let thingsInRingsJudgeTouched = false;
 let thingsInRingsGiveUpReturnFocus = null;
+let thingsInRingsAgentReportAutoKey = null;
+let thingsInRingsAgentReportReturnFocus = null;
 
 const thingsInRingsPhaseLabel = document.getElementById("thingsInRingsPhase");
 const thingsInRingsTurnLabel = document.getElementById("thingsInRingsTurn");
@@ -21,6 +23,7 @@ const thingsInRingsCluesLeftLabel = document.getElementById("thingsInRingsCluesL
 const thingsInRingsWinnerLabel = document.getElementById("thingsInRingsWinner");
 const thingsInRingsStatusBody = document.getElementById("thingsInRingsStatusBody");
 const thingsInRingsRingSummary = document.getElementById("thingsInRingsRingSummary");
+const thingsInRingsRingsSection = document.getElementById("thingsInRingsRingsSection");
 const thingsInRingsPlayArea = document.getElementById("thingsInRingsPlayArea");
 const thingsInRingsHand = document.getElementById("thingsInRingsHand");
 const thingsInRingsPlaceBtn = document.getElementById("thingsInRingsPlaceBtn");
@@ -58,6 +61,11 @@ const thingsInRingsGiveUpNoticeBody = document.getElementById("thingsInRingsGive
 const thingsInRingsGiveUpModal = document.getElementById("thingsInRingsGiveUpModal");
 const thingsInRingsGiveUpCloseBtn = document.getElementById("thingsInRingsGiveUpCloseBtn");
 const thingsInRingsGiveUpConfirmBtn = document.getElementById("thingsInRingsGiveUpConfirmBtn");
+const thingsInRingsAgentReportRow = document.getElementById("thingsInRingsAgentReportRow");
+const thingsInRingsAgentReportBtn = document.getElementById("thingsInRingsAgentReportBtn");
+const thingsInRingsAgentReportModal = document.getElementById("thingsInRingsAgentReportModal");
+const thingsInRingsAgentReportCloseBtn = document.getElementById("thingsInRingsAgentReportCloseBtn");
+const thingsInRingsAgentReportBody = document.getElementById("thingsInRingsAgentReportBody");
 
 const THINGS_IN_RINGS_RING_THEMES = {
   word: "word",
@@ -126,6 +134,7 @@ const THINGS_IN_RINGS_HELP_TEXT = `
     <li>Turn on and configure the room's Agent before starting.</li>
     <li>Hidden rules stay hidden from every player until the round ends.</li>
     <li>The Agent's reasons are shown only after the round ends, so they cannot give the rules away early.</li>
+    <li>When the round ends, the <strong>Agent report</strong> opens and lists every judged word with the Agent's reason, the hidden rules, and the words still in hand.</li>
     <li>Hands are dealt once the Agent has placed the opening clues, and the starting seat rotates each round.</li>
   </ul>
   <h3>Give Up</h3>
@@ -170,6 +179,11 @@ const THINGS_IN_RINGS_EXPLANATIONS = {
     name: "Your Next Step",
     description: "Tells you what to do now, who is placing a card, or when the Agent is setting clues or judging.",
     cost: "Status",
+  },
+  thingsInRingsAgentReportBtn: {
+    name: "Agent report",
+    description: "Opens the end-of-round report in Agent mode. It lists every judged word with the Agent's reason, the hidden rules, and the words still in hand.",
+    cost: "Round Summary",
   },
   thingsInRingsAgentNote: {
     name: "Agent Working",
@@ -237,6 +251,10 @@ function clearThingsInRingsState() {
   }
   if (thingsInRingsKnowerCaption) thingsInRingsKnowerCaption.textContent = "Knower:";
   if (thingsInRingsRingSummary) thingsInRingsRingSummary.innerHTML = "";
+  if (thingsInRingsRingsSection) {
+    thingsInRingsRingsSection.classList.remove("hidden");
+    thingsInRingsRingsSection.setAttribute("aria-hidden", "false");
+  }
   if (thingsInRingsHand) thingsInRingsHand.innerHTML = "";
   if (thingsInRingsKnowerCards) thingsInRingsKnowerCards.innerHTML = "";
   if (thingsInRingsDecisionCard) {
@@ -270,6 +288,13 @@ function clearThingsInRingsState() {
   if (thingsInRingsExplainModal) setModalVisible(thingsInRingsExplainModal, false);
   if (thingsInRingsZoneModal) setModalVisible(thingsInRingsZoneModal, false);
   if (thingsInRingsGiveUpModal) setModalVisible(thingsInRingsGiveUpModal, false);
+  if (thingsInRingsAgentReportModal) setModalVisible(thingsInRingsAgentReportModal, false);
+  thingsInRingsAgentReportAutoKey = null;
+  thingsInRingsAgentReportReturnFocus = null;
+  if (thingsInRingsAgentReportRow) {
+    thingsInRingsAgentReportRow.classList.add("hidden");
+    thingsInRingsAgentReportRow.setAttribute("aria-hidden", "true");
+  }
   thingsInRingsGiveUpReturnFocus = null;
   exitThingsInRingsExplainMode();
 }
@@ -349,11 +374,25 @@ function renderThingsInRingsStatus(view) {
   thingsInRingsStatusBody.textContent = "-";
 }
 
+function shouldShowThingsInRingsRingsSection(view) {
+  // In Agent mode nobody knows the hidden rules until the round ends, and the
+  // board already labels every ring's type, so the rule cards carry no information.
+  return !view.agent_mode || Boolean(view.game_over);
+}
+
 function renderThingsInRingsRings(view) {
   if (!thingsInRingsRingSummary) {
     return;
   }
+  const showSection = !thingsInRingsRingsSection || shouldShowThingsInRingsRingsSection(view);
+  if (thingsInRingsRingsSection) {
+    thingsInRingsRingsSection.classList.toggle("hidden", !showSection);
+    thingsInRingsRingsSection.setAttribute("aria-hidden", showSection ? "false" : "true");
+  }
   thingsInRingsRingSummary.innerHTML = "";
+  if (!showSection) {
+    return;
+  }
   const rings = Array.isArray(view.rings) ? view.rings : [];
   rings.forEach((ring) => {
     const card = document.createElement("div");
@@ -1462,6 +1501,227 @@ function renderThingsInRingsAgentNote(view) {
   thingsInRingsAgentNote.appendChild(body);
 }
 
+function isThingsInRingsAgentReportOpen() {
+  return Boolean(thingsInRingsAgentReportModal && !thingsInRingsAgentReportModal.classList.contains("hidden"));
+}
+
+function appendThingsInRingsReportSection(container, key, title) {
+  const section = document.createElement("section");
+  section.className = "things-rings-report-section";
+  section.dataset.thingsRingsReportSection = key;
+  const heading = document.createElement("h3");
+  heading.className = "things-rings-report-heading";
+  heading.textContent = title;
+  section.appendChild(heading);
+  container.appendChild(section);
+  return section;
+}
+
+function appendThingsInRingsReportRingChips(container, view, zoneId) {
+  const rings = Array.isArray(view.rings) ? view.rings : [];
+  const bits = String(zoneId || "");
+  const row = document.createElement("div");
+  row.className = "things-rings-report-rings";
+  rings.forEach((ring, index) => {
+    const inside = bits[index] === "1";
+    const chip = document.createElement("span");
+    chip.className = `things-rings-report-ring ${inside ? "inside" : "outside"}`;
+    chip.textContent = `${ring.label}: ${inside ? "in" : "out"}`;
+    row.appendChild(chip);
+  });
+  container.appendChild(row);
+}
+
+function appendThingsInRingsReportReason(container, reason, fallback) {
+  const note = document.createElement("div");
+  note.className = "things-rings-report-reason";
+  note.dataset.thingsRingsReportReason = reason ? "1" : "0";
+  note.textContent = reason ? "🤖 " + reason : fallback;
+  container.appendChild(note);
+}
+
+function appendThingsInRingsReportEntry(container, entry, view, showReason) {
+  const item = document.createElement("div");
+  item.className = "things-rings-report-entry";
+  item.dataset.thingsRingsReportWord = entry.thing_name || "?";
+
+  const top = document.createElement("div");
+  top.className = "things-rings-report-entry-top";
+  const word = document.createElement("span");
+  word.className = "things-rings-report-word";
+  word.textContent = entry.thing_name || "?";
+  top.appendChild(word);
+
+  const badge = document.createElement("span");
+  if (entry.source === "clue") {
+    badge.className = "things-rings-report-badge clue";
+    badge.textContent = "Opening clue";
+  } else if (entry.correct) {
+    badge.className = "things-rings-report-badge correct";
+    badge.textContent = "Correct";
+  } else {
+    badge.className = "things-rings-report-badge wrong";
+    badge.textContent = "Wrong";
+  }
+  top.appendChild(badge);
+
+  if (entry.source !== "clue" && entry.placed_by_name) {
+    const who = document.createElement("span");
+    who.className = "things-rings-report-meta";
+    who.textContent = "by " + entry.placed_by_name;
+    top.appendChild(who);
+  }
+  item.appendChild(top);
+
+  const zone = document.createElement("div");
+  zone.className = "things-rings-report-meta";
+  const actual = formatThingsInRingsZoneLabel(view, entry.zone_id);
+  zone.textContent = entry.source === "clue"
+    ? "Placed in: " + actual
+    : "Guessed: " + formatThingsInRingsZoneLabel(view, entry.proposed_zone_id) + " · Placed in: " + actual;
+  item.appendChild(zone);
+
+  appendThingsInRingsReportRingChips(item, view, entry.zone_id);
+  if (showReason) {
+    appendThingsInRingsReportReason(item, entry.agent_reason, "No Agent reason was recorded for this word.");
+  }
+  container.appendChild(item);
+}
+
+function renderThingsInRingsAgentReportBody(view) {
+  if (!thingsInRingsAgentReportBody) {
+    return;
+  }
+  const report = view.agent_report;
+  thingsInRingsAgentReportBody.innerHTML = "";
+  if (!report) {
+    return;
+  }
+
+  const intro = document.createElement("p");
+  intro.className = "things-rings-report-intro";
+  intro.textContent = report.used_agent
+    ? "Every word the Agent judged this round, with the reason behind each decision."
+    : "This round used Word rings only, so the server judged every card automatically.";
+  thingsInRingsAgentReportBody.appendChild(intro);
+
+  const rulesSection = appendThingsInRingsReportSection(thingsInRingsAgentReportBody, "rules", "Hidden rules");
+  (Array.isArray(view.rings) ? view.rings : []).forEach((ring) => {
+    const row = document.createElement("div");
+    row.className = "things-rings-report-rule";
+    row.textContent = `${ring.label} Ring: ${ring.rule_text || "Hidden Rule"}`;
+    rulesSection.appendChild(row);
+  });
+
+  const entries = Array.isArray(report.entries) ? report.entries : [];
+  const clues = entries.filter((entry) => entry && entry.source === "clue");
+  const plays = entries.filter((entry) => entry && entry.source !== "clue");
+
+  if (clues.length) {
+    const section = appendThingsInRingsReportSection(thingsInRingsAgentReportBody, "clues", `Opening clues (${clues.length})`);
+    clues.forEach((entry) => appendThingsInRingsReportEntry(section, entry, view, false));
+    const uniqueReasons = Array.from(new Set(clues.map((entry) => entry.agent_reason).filter(Boolean)));
+    if (uniqueReasons.length) {
+      uniqueReasons.forEach((reason) => appendThingsInRingsReportReason(section, reason, ""));
+    } else {
+      appendThingsInRingsReportReason(section, "", "No Agent reason was recorded for the opening clues.");
+    }
+  }
+
+  if (plays.length) {
+    const section = appendThingsInRingsReportSection(thingsInRingsAgentReportBody, "plays", `Played words (${plays.length})`);
+    plays.forEach((entry) => appendThingsInRingsReportEntry(section, entry, view, true));
+  }
+
+  const hands = Array.isArray(report.hands) ? report.hands : [];
+  const handSection = appendThingsInRingsReportSection(thingsInRingsAgentReportBody, "hands", "Words still in hand");
+  if (!hands.length) {
+    const empty = document.createElement("div");
+    empty.className = "things-rings-report-meta";
+    empty.textContent = "No cards were left in hand.";
+    handSection.appendChild(empty);
+  }
+  hands.forEach((hand) => {
+    const row = document.createElement("div");
+    row.className = "things-rings-report-hand";
+    const who = document.createElement("div");
+    who.className = "things-rings-report-meta";
+    who.textContent = hand.name || "Player";
+    row.appendChild(who);
+    const chips = document.createElement("div");
+    chips.className = "things-rings-report-chips";
+    (Array.isArray(hand.cards) ? hand.cards : []).forEach((name) => {
+      const chip = document.createElement("span");
+      chip.className = "things-rings-report-chip";
+      chip.textContent = name;
+      chips.appendChild(chip);
+    });
+    row.appendChild(chips);
+    handSection.appendChild(row);
+  });
+}
+
+function openThingsInRingsAgentReportModal() {
+  if (!thingsInRingsAgentReportModal || !currentThingsInRingsView || !currentThingsInRingsView.agent_report) {
+    return;
+  }
+  exitThingsInRingsExplainMode();
+  renderThingsInRingsAgentReportBody(currentThingsInRingsView);
+  if (!isThingsInRingsAgentReportOpen()) {
+    thingsInRingsAgentReportReturnFocus = document.activeElement;
+  }
+  setModalVisible(thingsInRingsAgentReportModal, true);
+  if (thingsInRingsAgentReportCloseBtn) {
+    thingsInRingsAgentReportCloseBtn.focus();
+  }
+}
+
+function closeThingsInRingsAgentReportModal(skipFocus) {
+  if (!isThingsInRingsAgentReportOpen()) {
+    return;
+  }
+  setModalVisible(thingsInRingsAgentReportModal, false);
+  const remembered = thingsInRingsAgentReportReturnFocus;
+  thingsInRingsAgentReportReturnFocus = null;
+  if (skipFocus) {
+    return;
+  }
+  const target = [thingsInRingsAgentReportBtn, remembered].find(
+    (element) =>
+      element &&
+      typeof element.focus === "function" &&
+      !element.disabled &&
+      element.getClientRects().length > 0
+  );
+  if (target) {
+    target.focus();
+  }
+}
+
+// The report only exists once an Agent-judged round is over. It opens by
+// itself once per round and stays available through the Agent report button.
+function renderThingsInRingsAgentReport(view) {
+  const available = !!(view.agent_mode && view.game_over && view.agent_report);
+  if (thingsInRingsAgentReportRow) {
+    thingsInRingsAgentReportRow.classList.toggle("hidden", !available);
+    thingsInRingsAgentReportRow.setAttribute("aria-hidden", (!available).toString());
+  }
+  if (!available) {
+    closeThingsInRingsAgentReportModal(true);
+    thingsInRingsAgentReportAutoKey = null;
+    return;
+  }
+  if (isThingsInRingsAgentReportOpen()) {
+    renderThingsInRingsAgentReportBody(view);
+  }
+  const entries = Array.isArray(view.agent_report.entries) ? view.agent_report.entries : [];
+  const key = `${view.game_index ?? "?"}|${entries.length}`;
+  if (thingsInRingsAgentReportAutoKey !== key) {
+    thingsInRingsAgentReportAutoKey = key;
+    openThingsInRingsAgentReportModal();
+  }
+}
+
 function getThingsInRingsJudgeMode() {
   const select = document.getElementById("thingsInRingsJudgeSelect");
   return select && select.value === "agent" ? "agent" : "knower";
@@ -1613,6 +1873,7 @@ function renderThingsInRingsGameState(data) {
 
   renderThingsInRingsStatus(view);
   renderThingsInRingsAgentNote(view);
+  renderThingsInRingsAgentReport(view);
   renderThingsInRingsRings(view);
   renderThingsInRingsHand(view);
   renderThingsInRingsKnowerArea(view);
@@ -1766,6 +2027,14 @@ if (thingsInRingsZoneModalCloseBtn) {
   thingsInRingsZoneModalCloseBtn.addEventListener("click", closeThingsInRingsZoneModal);
 }
 
+if (thingsInRingsAgentReportBtn) {
+  thingsInRingsAgentReportBtn.addEventListener("click", openThingsInRingsAgentReportModal);
+}
+
+if (thingsInRingsAgentReportCloseBtn) {
+  thingsInRingsAgentReportCloseBtn.addEventListener("click", () => closeThingsInRingsAgentReportModal(false));
+}
+
 window.addEventListener("resize", () => {
   if (!currentThingsInRingsView || currentGameType !== "things_in_rings") {
     return;
@@ -1788,6 +2057,7 @@ document.addEventListener(
     const button = event.target.closest("button");
     if (button === thingsInRingsExplainBtn || button === thingsInRingsHelpBtn) return;
     if (button === thingsInRingsHelpModalCloseBtn || button === thingsInRingsExplainModalCloseBtn) return;
+    if (button === thingsInRingsAgentReportCloseBtn) return;
     if (button) {
       event.preventDefault();
       event.stopPropagation();
@@ -1804,6 +2074,7 @@ document.addEventListener(
     if (!button) return;
     if (button === thingsInRingsExplainBtn || button === thingsInRingsHelpBtn) return;
     if (button === thingsInRingsHelpModalCloseBtn || button === thingsInRingsExplainModalCloseBtn) return;
+    if (button === thingsInRingsAgentReportCloseBtn) return;
     event.preventDefault();
     event.stopPropagation();
   },
@@ -1813,6 +2084,10 @@ document.addEventListener(
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && thingsInRingsGiveUpModal && !thingsInRingsGiveUpModal.classList.contains("hidden")) {
     closeThingsInRingsGiveUpModal();
+    return;
+  }
+  if (event.key === "Escape" && isThingsInRingsAgentReportOpen()) {
+    closeThingsInRingsAgentReportModal(false);
     return;
   }
   if (event.key === "Escape" && thingsInRingsZoneModal && !thingsInRingsZoneModal.classList.contains("hidden")) {

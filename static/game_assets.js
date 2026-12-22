@@ -662,14 +662,14 @@ const GAME_ASSETS = {
   },
   "things_in_rings": {
     "scripts": [
-      "/static/games/things_in_rings_help.js?v=4",
-      "/static/games/things_in_rings.js?v=app_v9"
+      "/static/games/things_in_rings_help.js?v=5",
+      "/static/games/things_in_rings.js?v=app_v11"
     ],
     "styles": [],
     "panel": "thingsInRingsPanel",
     "header": "showThingsInRingsHeaderActions",
-    "markup": "/static/games/things_in_rings.html?v=3",
-    "styleFragments": "/static/games/things_in_rings.css?v=3"
+    "markup": "/static/games/things_in_rings.html?v=5",
+    "styleFragments": "/static/games/things_in_rings.css?v=4"
   },
   "impression_flower": {
     "scripts": [
@@ -1666,7 +1666,7 @@ const GAME_ASSETS = {
     "header": "showSemanticGuessHeaderActions"
   },
   "dare_words": {
-    "scripts": ["/static/games/dare_words.js?v=10"],
+    "scripts": ["/static/games/dare_words.js?v=11"],
     "styles": ["/static/games/dare_words.css?v=4"],
     "markup": "/static/games/dare_words.html?v=7",
     "panel": "dareWordsPanel",

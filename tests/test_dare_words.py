@@ -790,6 +790,31 @@ class DareWordsAgentJudgeTests(unittest.TestCase):
         self.assertNotIn("拿不准时判不成立", hooks.agent_rules)
         self.assertIn("成立的汉语", hooks.agent_roles[0].responsibility)
 
+    def test_agent_rules_allow_ellipsis_and_reject_names_and_noun_lists(self):
+        hooks = Game.SERVER_HOOKS
+        rules = hooks.agent_rules
+        # Spoken-style ellipsis of a subject or predicate is accepted.
+        for snippet in ("口语省略", "省略主语、谓语", "在好好说话", "他想在高三",
+                        "成分省略也不等于不成立"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, rules)
+        self.assertNotIn("结构完整", rules)
+        self.assertNotIn("成分残缺", rules)
+        # Bare noun lists are rejected unless they are a fixed expression.
+        for snippet in ("简单堆叠名词", "小鸟和我妹", "云和月和风", "固定用法", "风花雪月"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, rules)
+        # Invented personal names are rejected, but 老/小 + 姓 stays acceptable.
+        for snippet in ("生搬人名", "路温是在好好说话", "老王", "小王"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, rules)
+        self.assertIn("允许合理省略主语或谓语", hooks.agent_roles[0].responsibility)
+
+        state = self.agent_state()
+        self.claim(state)
+        request = hooks.agent_request(state, [])
+        self.assertIn("省略主语或谓语", request.prompt)
+
     def test_agent_request_carries_previous_verdicts_for_consistency(self):
         hooks = Game.SERVER_HOOKS
         state = self.agent_state(flips=6)

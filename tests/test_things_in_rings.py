@@ -653,6 +653,99 @@ class ThingsInRingsAgentTests(unittest.TestCase):
         self.assertEqual(view["last_resolution"]["agent_reason"], "手机也算软。")
         self.assertEqual(view["agent_seed_reason"], "线索理由")
 
+    def test_agent_report_lists_every_judged_word_only_after_game_over(self):
+        state = _agent_state()
+        tir._agent_apply(state, tir._agent_request(state, None), _seed_output(state))
+        state["players"]["p1"]["hand"] = [{"id": "play1", "name": "手机"}]
+
+        mid_view = ThingsInRingsGame.get_public_view(state, "p1")
+        self.assertIsNone(mid_view["agent_report"])
+        self.assertNotIn("线索理由", json.dumps(mid_view, ensure_ascii=False))
+
+        ThingsInRingsGame.apply_action(
+            state, "p1", {"type": "submit_play", "hand_index": 0, "zone_id": "11"}
+        )
+        self.assertIsNone(ThingsInRingsGame.get_public_view(state, "p1")["agent_report"])
+
+        tir._agent_apply(
+            state,
+            tir._agent_request(state, None),
+            {"memberships": [{"ring_index": 1, "inside": True}], "reason": "手机也算软。"},
+        )
+        self.assertTrue(state["game_over"])
+
+        for viewer in ["p1", "p2", "spectator"]:
+            report = ThingsInRingsGame.get_public_view(state, viewer)["agent_report"]
+            self.assertIsNotNone(report)
+            self.assertTrue(report["used_agent"])
+            self.assertEqual(report["seed_reason"], "线索理由")
+            self.assertEqual(
+                [
+                    (entry["thing_name"], entry["source"], entry["agent_reason"])
+                    for entry in report["entries"]
+                ],
+                [
+                    ("手机", "clue", "线索理由"),
+                    ("手套", "clue", "线索理由"),
+                    ("雨伞", "clue", "线索理由"),
+                    ("手机", "play", "手机也算软。"),
+                ],
+            )
+            self.assertEqual(report["entries"][-1]["placed_by_name"], "Player 1")
+            self.assertTrue(report["entries"][-1]["correct"])
+            self.assertEqual(report["entries"][-1]["zone_id"], "11")
+            self.assertEqual(report["entries"][-1]["proposed_zone_id"], "11")
+            self.assertEqual(
+                {hand["name"] for hand in report["hands"]},
+                {"Player 2", "Player 3"},
+            )
+            self.assertTrue(all(len(hand["cards"]) == 5 for hand in report["hands"]))
+
+    def test_agent_report_is_absent_in_knower_mode_and_word_only_rounds(self):
+        knower_state = ThingsInRingsGame.init_game(None, _players(3))
+        knower_state["phase"] = "game_over"
+        knower_state["game_over"] = True
+        self.assertIsNone(ThingsInRingsGame.get_public_view(knower_state, "p1")["agent_report"])
+
+        word_state = ThingsInRingsGame.init_game(
+            {"ring_count": 1, "ring_types": ["word"], "judge_mode": "agent"},
+            _players(2),
+        )
+        word_state["phase"] = "game_over"
+        word_state["game_over"] = True
+        report = ThingsInRingsGame.get_public_view(word_state, "p1")["agent_report"]
+        self.assertIsNotNone(report)
+        self.assertFalse(report["used_agent"])
+        self.assertIsNone(report["seed_reason"])
+        self.assertEqual(len(report["entries"]), 3)
+        self.assertTrue(all(entry["agent_reason"] is None for entry in report["entries"]))
+
+    def test_agent_prompt_calibrates_rule_breadth_with_a_pool_sample(self):
+        state = _agent_state()
+        seed_request = tir._agent_request(state, None)
+        pool = seed_request.context["pool_sample"]
+        names = {card["name"] for card in _load_things()}
+        self.assertGreaterEqual(len(pool), 20)
+        self.assertLessEqual(len(pool), tir.POOL_SAMPLE_SIZE)
+        self.assertEqual(len(pool), len(set(pool)))
+        self.assertTrue(all(name in names for name in pool))
+        self.assertEqual(tir._pool_sample(), pool)
+
+        rules = tir.JUDGE_RULES
+        for needle in ("宽严校准", "覆盖面窄", "放宽", "覆盖面宽", "收紧", "pool_sample", "两成到六成"):
+            self.assertIn(needle, rules)
+        for role in (SEED_CLUE_PICKER_ROLE, RING_JUDGE_ROLE):
+            self.assertIn("校准", role.responsibility)
+
+        tir._agent_apply(state, seed_request, _seed_output(state))
+        state["players"]["p1"]["hand"] = [{"id": "play1", "name": "手机"}]
+        ThingsInRingsGame.apply_action(
+            state, "p1", {"type": "submit_play", "hand_index": 0, "zone_id": "11"}
+        )
+        judge_request = tir._agent_request(state, None)
+        self.assertEqual(judge_request.role, RING_JUDGE_ROLE.name)
+        self.assertEqual(judge_request.context["pool_sample"], pool)
+
     def test_incomplete_agent_output_is_tolerated_and_never_blocks(self):
         state = _agent_state()
         request = tir._agent_request(state, None)
