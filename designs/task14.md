@@ -152,29 +152,30 @@
 - `git diff --check`：通过。
 - 未验证：真实视觉模型对内联 base64 图片的接受度与出牌质量（没有可用凭据，只用本地假端点跑通链路）。
 
-### 2026-12-22 出题 prompt 调含糊 + 结算展示 Agent 选牌理由
+### 2026-12-22 出题 prompt 调含糊 + 结算展示 Agent 投票理由
 
 **需求**
 
 - 用户反馈：Agent 出题太直白，老是 everyone guessed。
-- 用户要求：展示环节简短显示 Agent bot 为什么选择这张图。
+- 用户要求：展示环节简短显示 Agent bot 为什么选择这张图；随后更正为——要显示的是「机器人为什么 vote 这一张」，不是「为什么出这一张」。
 
 **改动**
 
 | 文件 | 改动 |
 | --- | --- |
 | `game/ai_dixit.py` | `AGENT_RULES` 增加「线索写法」（禁止说出画面里的东西、禁止概括画面、推荐情绪 / 隐喻切入、三档尺度示例）；讲述者 prompt 写明猜题人数、目标（大约一半人猜中）、自检要求，并附上一轮公开结果作反馈（全员猜中→更含蓄，无人猜中→更贴近画面，部分猜中→保持）；三个角色的 schema 都要求 `reason`，`clue` / `reason` 的 schema 长度放宽到服务端截断之上；Agent 的理由记入 `state['agent']['reasons']`，回合结算时按座位写入 `last_result.agent_reasons`（`card` / `vote`） |
-| `static/games/aidixit.js` | Last Round 每张 Agent 出的画下方渲染 `🤖 理由` 行（文本节点插入，最多两行）；owner 标签与理由行悬停 / 点击弹出的提示框显示完整理由与机器人投票理由；Explain 新增 `agent_reason`；Help「投票规则」补一句；手牌 / 牌池列数规划改为对未用完的高度打折（`AIDIXIT_FILL_TARGET`） |
+| `static/games/aidixit.js` | Last Round 每张收到 Agent 机器人投票的画，在投票胶囊之后渲染 `🤖 名字: 理由`（投票理由；同一张画有多条时用 ` · ` 连接；文本节点插入，最多两行）；理由行悬停 / 点击弹出的提示框显示完整投票理由，owner 提示框恢复为只讲出牌者；出牌理由（`card`）保留在数据里但不在结算区显示；Explain 新增 `agent_reason`；Help「投票规则」补一句；手牌 / 牌池列数规划改为对未用完的高度打折（`AIDIXIT_FILL_TARGET`） |
 | `static/games/aidixit.css` | 新增 `.aidixit-card-reason`，提示框改为 `white-space: pre-line` |
-| `static/game_assets.js`、`static/index.html` | 资源版本：`aidixit.js?v=app_v4_h11`、`aidixit.css?v=11`，首页加载器 `game_assets.js?v=768` |
+| `static/game_assets.js`、`static/index.html` | 资源版本：`aidixit.js?v=app_v4_h12`、`aidixit.css?v=11`，首页加载器 `game_assets.js?v=771` |
 | `tests/test_ai_dixit.py` | 新增含糊 prompt、上轮回馈、schema 必填 `reason` 且容忍长文本、理由只在结算后公开、兜底不留理由、理由清洗，以及整轮房间级测试 |
-| `tests/aidixit_ui.browser.cjs` | 结算夹具加入 `agent_reasons`，断言理由行文案、不溢出、不压住投票胶囊、提示框含完整理由；旧结算数据不臆造理由行 |
+| `tests/aidixit_ui.browser.cjs` | 结算夹具加入 `agent_reasons`（1 条出牌理由 + 2 条投票理由），断言每张画的可见理由等于该画投票者的 Agent 投票理由、出牌理由不出现、理由行不溢出、不压住投票胶囊、提示框含完整投票理由；旧结算数据不臆造理由行 |
 | `designs/introduce_ai.md` | 更新 aidixt 段落 |
 
 **说明**
 
 - 上一轮反馈只含公开信息（上一轮线索、结算类型、猜中人数），不带 `card_id` 或玩家 id。
 - 理由在回合进行中不公开，只随结算进入 `last_result`；模型文本一律当文本节点插入，不走 HTML。
+- 结算区只显示投票理由（`vote`）；出牌理由（`card`）同样随结算下发，但不在界面上显示。
 - 理由行让结算区变高约 25px，原来的列数规划会因此从 5 列两行翻成 6 列一行、棋盘底部空出一截（1440×950 下 rootBottom 从 926 掉到 788）。因此把规划改成对未用完的高度打折，同一组夹具下恢复为 925。
 
 **检查**
@@ -185,6 +186,37 @@
 - agent 相关全套（`tests.test_server_hooks` … `tests.test_dare_words`）：242 项通过。
 - `node --check static/games/aidixit.js`、`node --check tests/aidixit_ui.browser.cjs`：通过。
 - `tests/aidixit_ui.browser.cjs`（headless Chrome + 本地服务）：20 组宽度 / 阶段通过，含理由行文案、溢出、压盖与提示框断言；截图在 `tmp/aidixit-ui-qa/`。
-- 端到端验收（`tmp/aidixit-agent-qa/check.cjs`，本地假 OpenAI 端点，1 名真人 + 2 个机器人）：两回合 9 次 Agent 调用，讲述者 prompt 含含糊要求与上轮回馈，Last Round 显示两条 `🤖 理由` 行，四档宽度无溢出；无 `agent:error`、无页面报错。
+- 端到端验收（`tmp/aidixit-agent-qa/check.cjs`，本地假 OpenAI 端点，1 名真人 + 2 个机器人）：两回合 9 次 Agent 调用，讲述者 prompt 含含糊要求与上轮回馈，Last Round 的理由行为 `🤖 名字: 理由` 形式的投票理由（如 `🤖 Bot 3: 线索和这张最贴近`），出牌理由不出现，四档宽度无溢出；无 `agent:error`、无页面报错。
 - `git diff --check`：通过。
 - 未验证：真实模型在新 prompt 下线索是否真的更含糊、猜中比例是否改善（没有可用凭据，只用本地假端点验证了 prompt 内容和数据链路）；实体手机未复看。
+
+### 2026-12-22 讲述者逐张候选 + 选最有优势的牌出题
+
+**需求**
+
+- 用户反馈：线索还是太直白——画面是「一个女生背着一座房子」，Agent 写的是「走在路上才知道什么最重」；问题在于用了一个直接描述画面显著特征的形容词。
+- 用户要求：优化 prompt，并让 bot 出题时选一张一般来说对自己优势最大的牌。
+
+**改动**
+
+| 文件 | 改动 |
+| --- | --- |
+| `game/ai_dixit.py` | 讲述者 schema 由 `{card, clue, reason}` 改为 `{cards: [{card, clue, ambiguity, reason}]}`——每张手牌各回一个候选线索和一个 0-10 的含糊度；`_agent_story_choice` 选最接近「一半人猜中」的候选（`abs(2*ambiguity-9)`，并列取更含蓄的，再按模型顺序），理由取被选中候选的 `reason`；新增 `_agent_choice` 把回复归一化后再交给 `_agent_action`；只回一张牌的旧格式仍然接受。`AGENT_RULES` 与讲述者 prompt 新增：禁止用形容词 / 动词直接点破画面最显眼的特征或寓意、绕弯写法、三条自检，以及用户举的反面例子；prompt 要求对全部手牌各写一个候选并按尺子打 `ambiguity` |
+| `tests/test_ai_dixit.py` | 新增：选中离一半最近的候选、并列取更含蓄、跳过不可用候选、全部不可用时回退、旧格式仍可用、prompt 断言；房间级假回复改为新格式；schema 测试改为新格式并断言 `ambiguity` 必填 |
+| `tmp/aidixit-agent-qa/check.cjs`（忽略目录） | 假端点与 prompt 断言同步 |
+
+**说明**
+
+- 「优势最大」的定义：讲述者只有在「一部分人猜中、不是全部」时才有分，所以优势 = 候选的含糊度离「一半人猜中」最近；并列时偏向更含蓄，因为实际观察到的主要失败是全员猜中。
+- 含糊度尺子：0-1 没人猜得到；2-3 偏晦涩，只有很细心的人能对上；4-5 一部分人能对上（最理想）；6-7 偏直白；8-10 一眼看穿。
+- 每次讲述者请求的回复变长（6 张手牌 ≈ 6 条线索 + 打分）。不可用的候选逐条跳过，不会因为个别候选格式不对就整体回退；全部不可用才回退内置 bot。
+
+**检查**
+
+- `python3 -m unittest tests.test_ai_dixit`：42 项通过（比上一节多 6 项）。
+- `python3 -m unittest tests.test_ai_dixit tests.test_agent_runtime`：74 项通过。
+- `python3 -m unittest tests.test_help_contract tests.test_frontend_style_assets tests.test_frontend_script_names`：17 项通过（10 项为其他游戏的既有跳过）。
+- agent 相关全套（`tests.test_server_hooks` … `tests.test_dare_words`）：242 项通过。
+- 端到端验收（`tmp/aidixit-agent-qa/check.cjs`，本地假 OpenAI 端点，1 名真人 + 2 个机器人）：9 次 Agent 调用通过；system 规则含禁止直白形容词，讲述者 prompt 要求逐张候选与 `ambiguity`；无 `agent:error`。
+- `git diff --check`：通过。
+- 未验证：真实模型在新 prompt 下线索是否真的更含糊、`ambiguity` 自评是否准、猜中比例是否改善（没有可用凭据，只用本地假端点验证了 prompt 内容、schema 和选择逻辑）；实体手机未复看。前端本节未改动，上一节的 20 组浏览器回归结果仍然适用。

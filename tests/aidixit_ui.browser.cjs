@@ -329,6 +329,7 @@ async function auditLayout(page, width, label) {
             agent_reasons: {
               [players[2].player_id]: { card: 'Picked the card with the widest reading.' },
               [players[1].player_id]: { vote: 'The clue fits this one best.' },
+              [players[3].player_id]: { vote: 'This one also matches the clue.' },
             },
           },
         }),
@@ -476,14 +477,23 @@ async function auditLayout(page, width, label) {
           `wrong owner colour on card ${index} at ${width}px`);
         assert.equal(card.ownerOverlaps, false, `owner overlaps another badge or voters on card ${index} at ${width}px`);
         assert.equal(card.ownerSpills, false, `owner spills out of card ${index} at ${width}px`);
-        const expectedReason = phases.result.view.last_result.agent_reasons[ownerId]?.card || '';
-        assert.equal(card.reasonText, expectedReason ? `🤖 ${expectedReason}` : '',
-          `wrong Agent reason line on card ${index} at ${width}px`);
-        assert.equal(card.reasonSpills, false, `Agent reason spills out of card ${index} at ${width}px`);
-        assert.equal(card.reasonOverlapsVoters, false, `Agent reason covers the voters on card ${index} at ${width}px`);
+        // The reveal shows why Agent bots voted for a card, never why they
+        // played it.
+        const voteReasons = phases.result.view.last_result.agent_reasons;
+        const expectedReason = (phases.result.view.last_result.votes_by_card[cardId] || [])
+          .map(vote => (voteReasons[vote.player_id]?.vote
+            ? `🤖 ${vote.name}: ${voteReasons[vote.player_id].vote}` : null))
+          .filter(Boolean)
+          .join(' · ');
+        assert.equal(card.reasonText, expectedReason,
+          `wrong Agent vote reason on card ${index} at ${width}px`);
+        assert.equal(card.reasonSpills, false, `Agent vote reason spills out of card ${index} at ${width}px`);
+        assert.equal(card.reasonOverlapsVoters, false, `Agent vote reason covers the voters on card ${index} at ${width}px`);
       });
-      assert.equal(detail.filter(card => card.reasonText).length, 1,
-        `expected exactly one Agent reason line at ${width}px`);
+      assert.equal(detail.filter(card => card.reasonText).length, 2,
+        `expected two Agent vote reason lines at ${width}px`);
+      assert.equal(detail.some(card => card.reasonText.includes('Picked the card with the widest reading.')), false,
+        `play reasons must stay out of the reveal at ${width}px`);
       const named = detail.flatMap(card => card.names);
       assert(named.length > 0 && named.every(name => name.length > 0),
         `voters are not named at ${width}px: ${JSON.stringify(named)}`);
@@ -547,8 +557,8 @@ async function auditLayout(page, width, label) {
     await reasonLine.click();
     await ownerTooltip.waitFor({ state: 'visible' });
     const reasonTooltip = await ownerTooltip.textContent();
-    assert.match(reasonTooltip, /Picked the card with the widest reading\./);
     assert.match(reasonTooltip, /The clue fits this one best\./);
+    assert.doesNotMatch(reasonTooltip, /Picked the card with the widest reading\./);
     await ownerTooltip.waitFor({ state: 'hidden', timeout: 4000 });
 
     const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

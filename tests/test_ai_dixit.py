@@ -477,6 +477,80 @@ class AiDixitAgentTests(unittest.TestCase):
         self.assertIn("线索写法", aidixit.AGENT_RULES)
         self.assertIn("含糊", aidixit.STORYTELLER_ROLE.responsibility)
 
+    def test_storyteller_picks_the_candidate_that_splits_the_guessers(self):
+        state = self._state()
+        request = aidixit._agent_request(state, self.players)
+        hand = aidixit._agent_candidates(state, "storyteller", "p1")
+        aidixit._agent_apply(state, request, {"cards": [
+            {"card": 1, "clue": "一眼就懂", "ambiguity": 9, "reason": "太直白"},
+            {"card": 2, "clue": "刚好的一半", "ambiguity": 5, "reason": "绕了一个弯"},
+            {"card": 3, "clue": "没人看得懂", "ambiguity": 0, "reason": "太晦涩"},
+        ]})
+        self.assertEqual(state["agent"]["done"][request.key], "agent")
+        self.assertEqual(state["story_card"], hand[1])
+        self.assertEqual(state["clue"], "刚好的一半")
+        self.assertEqual(aidixit._agent_reasons(state)[request.key], "绕了一个弯")
+
+    def test_storyteller_prefers_the_subtler_candidate_on_a_tie(self):
+        state = self._state()
+        request = aidixit._agent_request(state, self.players)
+        hand = aidixit._agent_candidates(state, "storyteller", "p1")
+        aidixit._agent_apply(state, request, {"cards": [
+            {"card": 1, "clue": "偏直白", "ambiguity": 6, "reason": "多数人会对上"},
+            {"card": 2, "clue": "偏含蓄", "ambiguity": 3, "reason": "只有细心的能对上"},
+        ]})
+        self.assertEqual(state["story_card"], hand[1])
+        self.assertEqual(state["clue"], "偏含蓄")
+
+    def test_storyteller_skips_unusable_candidates(self):
+        state = self._state()
+        request = aidixit._agent_request(state, self.players)
+        hand = aidixit._agent_candidates(state, "storyteller", "p1")
+        aidixit._agent_apply(state, request, {"cards": [
+            {"card": 99, "clue": "越界", "ambiguity": 5, "reason": "x"},
+            {"card": 1, "clue": "   ", "ambiguity": 5, "reason": "x"},
+            {"card": 1, "clue": "抱歉，我无法看到图片", "ambiguity": 5, "reason": "x"},
+            {"card": 1, "clue": "分数越界", "ambiguity": 11, "reason": "x"},
+            {"card": 1, "clue": "布尔分数", "ambiguity": True, "reason": "x"},
+            "not a card",
+            {"card": 3, "clue": "能用的那条", "ambiguity": 4, "reason": "ok"},
+        ]})
+        self.assertEqual(state["agent"]["done"][request.key], "agent")
+        self.assertEqual(state["story_card"], hand[2])
+        self.assertEqual(state["clue"], "能用的那条")
+        self.assertEqual(aidixit._agent_reasons(state)[request.key], "ok")
+
+    def test_storyteller_falls_back_when_no_candidate_is_usable(self):
+        state = self._state()
+        request = aidixit._agent_request(state, self.players)
+        aidixit._agent_apply(state, request, {"cards": [
+            {"card": 0, "clue": "越界", "ambiguity": 5, "reason": "不该留下"},
+            {"card": 1, "clue": "", "ambiguity": 5, "reason": "不该留下"},
+        ]})
+        self.assertEqual(state["agent"]["done"][request.key], "builtin")
+        self.assertEqual(state["clue"], "mystery")
+        self.assertEqual(aidixit._agent_reasons(state), {})
+
+    def test_single_card_reply_still_works_when_the_schema_is_ignored(self):
+        state = self._state()
+        request = aidixit._agent_request(state, self.players)
+        hand = aidixit._agent_candidates(state, "storyteller", "p1")
+        aidixit._agent_apply(state, request, {"card": 3, "clue": "旧格式", "reason": "ok"})
+        self.assertEqual(state["story_card"], hand[2])
+        self.assertEqual(state["clue"], "旧格式")
+        self.assertEqual(aidixit._agent_reasons(state)[request.key], "ok")
+
+    def test_storyteller_prompt_bans_direct_adjectives_and_asks_per_card(self):
+        state = self._state()
+        request = aidixit._agent_request(state, self.players)
+        count = len(aidixit._agent_candidates(state, "storyteller", "p1"))
+        self.assertIn(f"全部 {count} 张手牌各写一个候选线索", request.prompt)
+        self.assertIn("不许用形容词或动词直接点破画面最显眼的特征", request.prompt)
+        self.assertIn("ambiguity", request.prompt)
+        self.assertIn("形容词", aidixit.AGENT_RULES)
+        self.assertIn("走在路上才知道什么最重", aidixit.AGENT_RULES)
+        self.assertIn("ambiguity", aidixit.STORYTELLER_ROLE.responsibility)
+
     def test_last_round_feedback_reaches_the_storyteller_without_card_ids(self):
         state = self._state()
         story_card = state["players"]["p1"]["hand"][0]
@@ -524,21 +598,27 @@ class AiDixitAgentTests(unittest.TestCase):
     def test_schemas_require_a_reason_and_tolerate_long_text(self):
         payload = parse_output(
             aidixit.STORYTELLER_ROLE,
-            json.dumps({"card": 1, "clue": "雾" * 120, "reason": "理" * 200}, ensure_ascii=False),
+            json.dumps(
+                {"cards": [{"card": 1, "clue": "雾" * 120, "ambiguity": 5, "reason": "理" * 200}]},
+                ensure_ascii=False,
+            ),
         )
-        self.assertEqual(payload["card"], 1)
+        entry = payload["cards"][0]
+        self.assertEqual(entry["card"], 1)
         # Validation is looser than the trim, so a chatty model does not fall
         # back to the built-in bot.
-        self.assertEqual(len(aidixit._clean_clue(payload["clue"])), aidixit._AGENT_MAX_CLUE_LENGTH)
-        trimmed = aidixit._clean_reason(payload["reason"])
+        self.assertEqual(len(aidixit._clean_clue(entry["clue"])), aidixit._AGENT_MAX_CLUE_LENGTH)
+        trimmed = aidixit._clean_reason(entry["reason"])
         self.assertEqual(len(trimmed), aidixit._AGENT_MAX_REASON_LENGTH + 1)
         self.assertTrue(trimmed.endswith("…"))
         for role, reply in (
-            (aidixit.STORYTELLER_ROLE, {"card": 1, "clue": "x"}),
+            (aidixit.STORYTELLER_ROLE, {"cards": [{"card": 1, "clue": "x"}]}),
+            (aidixit.STORYTELLER_ROLE, {"cards": [{"card": 1, "clue": "x", "reason": "y"}]}),
+            (aidixit.STORYTELLER_ROLE, {"card": 1, "clue": "x", "reason": "y"}),
             (aidixit.VOTER_ROLE, {"card": 1}),
             (aidixit.CARD_PICKER_ROLE, {"card": 1}),
         ):
-            with self.subTest(role=role.name):
+            with self.subTest(role=role.name, reply=reply):
                 with self.assertRaises(AgentError):
                     parse_output(role, json.dumps(reply, ensure_ascii=False))
 
@@ -650,7 +730,10 @@ class AiDixitAgentRoomTests(unittest.IsolatedAsyncioTestCase):
         self.root = Path(self.tmp.name)
         _write_image_cards(self.root, "base", 40)
         self.server = _FakeChatServer([
-            json.dumps({"card": 1, "clue": "雾里的灯", "reason": "选了意象最多的那张"}, ensure_ascii=False),
+            json.dumps(
+                {"cards": [{"card": 1, "clue": "雾里的灯", "ambiguity": 5, "reason": "选了意象最多的那张"}]},
+                ensure_ascii=False,
+            ),
             json.dumps({"card": 1, "reason": "这张也像在等一盏灯"}, ensure_ascii=False),
         ])
         self.server.start()
@@ -784,7 +867,10 @@ class AiDixitAgentRoomTests(unittest.IsolatedAsyncioTestCase):
               "is_bot": seat.is_bot} for seat in seats],
         )
         self.server.replies = [
-            json.dumps({"card": 1, "clue": "够不着的梦", "reason": "选了意象最多的那张"}, ensure_ascii=False),
+            json.dumps(
+                {"cards": [{"card": 1, "clue": "够不着的梦", "ambiguity": 5, "reason": "选了意象最多的那张"}]},
+                ensure_ascii=False,
+            ),
             json.dumps({"card": 1, "reason": "这张也像在等谁"}, ensure_ascii=False),
             json.dumps({"card": 1, "reason": "线索和这张最贴"}, ensure_ascii=False),
         ]

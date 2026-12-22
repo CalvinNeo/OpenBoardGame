@@ -808,7 +808,7 @@ const GAME_ASSETS = {
   },
   "aidixit": {
     "scripts": [
-      "/static/games/aidixit.js?v=app_v4_h11"
+      "/static/games/aidixit.js?v=app_v4_h12"
     ],
     "styles": [
       "/static/games/aidixit.css?v=11"
