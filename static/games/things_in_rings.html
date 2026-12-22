@@ -30,6 +30,20 @@
       </div>
     </div>
   </section></template>
+<template data-game-target="thingsInRingsGiveUpModal" data-game-mode="replace"><section id="thingsInRingsGiveUpModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-content things-rings-giveup-modal" role="alertdialog" aria-modal="true" aria-labelledby="thingsInRingsGiveUpTitle" aria-describedby="thingsInRingsGiveUpBody">
+      <div class="modal-header">
+        <h2 id="thingsInRingsGiveUpTitle">Give up this round?</h2>
+        <button id="thingsInRingsGiveUpCloseBtn" type="button">Keep playing</button>
+      </div>
+      <div class="modal-body">
+        <p id="thingsInRingsGiveUpBody">You will lose this round and skip all your remaining turns. The other players keep playing.</p>
+        <div class="row actions">
+          <button id="thingsInRingsGiveUpConfirmBtn" type="button" class="things-rings-giveup-confirm-btn">Give up</button>
+        </div>
+      </div>
+    </div>
+  </section></template>
 <template data-game-target="thingsInRingsPanel" data-game-mode="contents">
               <div class="row">
                 <div>Phase: <span id="thingsInRingsPhase">-</span></div>
@@ -57,6 +71,7 @@
                 <div id="thingsInRingsHand" class="things-rings-hand"></div>
                 <div class="row actions">
                   <button id="thingsInRingsPlaceBtn" type="button">Place Selected Card</button>
+                  <button id="thingsInRingsGiveUpBtn" type="button" class="things-rings-giveup-btn">Give up</button>
                 </div>
               </div>
 
@@ -77,6 +92,11 @@
               <div id="thingsInRingsLastResolution" class="round-notice hidden" aria-hidden="true">
                 <div class="round-notice-title">Last Placement</div>
                 <div id="thingsInRingsLastResolutionBody" class="round-notice-body">-</div>
+              </div>
+
+              <div id="thingsInRingsGiveUpNotice" class="round-notice hidden" aria-hidden="true">
+                <div class="round-notice-title">Gave Up</div>
+                <div id="thingsInRingsGiveUpNoticeBody" class="round-notice-body">-</div>
               </div>
 
               <h3>Players</h3>

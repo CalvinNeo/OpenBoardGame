@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from jsonschema import Draft7Validator
 
 from game import things_in_rings as tir
-from game.definitions import THINGS_IN_RINGS_CONFIG_SCHEMA
+from game.definitions import THINGS_IN_RINGS_ACTION_SCHEMA, THINGS_IN_RINGS_CONFIG_SCHEMA
 from game.things_in_rings import (
     RING_JUDGE_ROLE,
     SEED_CLUE_PICKER_ROLE,
@@ -65,6 +65,131 @@ class ThingsInRingsGameTests(unittest.TestCase):
         self.assertEqual(meta["机"]["structure"], "left_right")
         self.assertEqual(meta["机"]["grammatical_roles"], ["noun"])
         self.assertNotIn("tone", meta["机"])
+
+    def test_char_meta_structure_matches_the_three_column_convention(self):
+        meta = _load_char_meta()
+        expected = {
+            # 三列口径：一侧本身是左右结构，整体算左中右。
+            "靴": "left_middle_right",  # 革 + 亻 + 匕
+            "咖": "left_middle_right",  # 口 + 力 + 口
+            "绷": "left_middle_right",  # 纟 + 月 + 月
+            "储": "left_middle_right",
+            "微": "left_middle_right",
+            "游": "left_middle_right",
+            "徽": "left_middle_right",
+            # 三层口径。
+            "带": "up_middle_down",  # 卅 + 冖 + 巾
+            "帚": "up_middle_down",
+            "荧": "up_middle_down",
+            "蒸": "up_middle_down",
+            "章": "up_middle_down",
+            "鞋": "left_right",
+            "刷": "left_right",
+            "梨": "up_down",
+            "器": "up_down",
+            "象": "up_down",
+            "里": "up_down",
+            "食": "up_down",
+            "凳": "up_down",
+            "电": "single",
+            "鸟": "single",
+            "夹": "single",
+            "叉": "single",
+            "匙": "semi_enclosure",
+            "布": "semi_enclosure",
+            "网": "semi_enclosure",
+            "风": "semi_enclosure",
+            "发": "semi_enclosure",
+            "戒": "semi_enclosure",
+            "扇": "semi_enclosure",
+            "栽": "semi_enclosure",
+            "毯": "semi_enclosure",
+            "画": "semi_enclosure",
+            "运": "semi_enclosure",
+        }
+
+        for char, structure in expected.items():
+            self.assertEqual(meta[char]["structure"], structure, char)
+
+        def last_structure_rule(value):
+            return {"evaluator": {"kind": "last_char_structure_is", "value": value}}
+
+        def first_structure_rule(value):
+            return {"evaluator": {"kind": "first_char_structure_is", "value": value}}
+
+        self.assertTrue(_word_membership(last_structure_rule("left_middle_right"), {"name": "雨靴"}))
+        self.assertFalse(_word_membership(last_structure_rule("left_right"), {"name": "雨靴"}))
+        self.assertTrue(_word_membership(last_structure_rule("left_right"), {"name": "鞋刷"}))
+        for name in ("胶带", "绷带", "扫帚"):
+            self.assertTrue(_word_membership(last_structure_rule("up_middle_down"), {"name": name}), name)
+        for name in ("钥匙", "盆栽", "电风扇", "地毯", "抹布"):
+            self.assertTrue(_word_membership(last_structure_rule("semi_enclosure"), {"name": name}), name)
+        for name in ("雪梨", "计算器"):
+            self.assertTrue(_word_membership(last_structure_rule("up_down"), {"name": name}), name)
+        self.assertTrue(_word_membership(last_structure_rule("single"), {"name": "手电"}))
+
+        for name in ("荧光笔", "蒸锅", "蒸笼"):
+            self.assertTrue(_word_membership(first_structure_rule("up_middle_down"), {"name": name}), name)
+        for name in ("网线", "风筝"):
+            self.assertTrue(_word_membership(first_structure_rule("semi_enclosure"), {"name": name}), name)
+        for name in ("象棋", "鼠标", "梨子"):
+            self.assertTrue(_word_membership(first_structure_rule("up_down"), {"name": name}), name)
+        for name in ("咖啡机", "微波炉"):
+            self.assertTrue(_word_membership(first_structure_rule("left_middle_right"), {"name": name}), name)
+
+    def test_char_meta_covers_every_card_edge_char(self):
+        meta = _load_char_meta()
+        edge_chars = set()
+        for thing in _load_things():
+            name = thing.get("name") if isinstance(thing, dict) else str(thing)
+            if name:
+                edge_chars.update((name[0], name[-1]))
+
+        self.assertEqual(sorted(edge_chars - set(meta)), [])
+
+    def test_char_meta_radicals_use_names_for_named_components(self):
+        meta = _load_char_meta()
+        expected = {
+            "机": "木字旁",
+            "柚": "木字旁",
+            "桌": "木字底",
+            "梨": "木字底",
+            "果": "木字底",
+            "排": "提手旁",
+            "钱": "金字旁",
+            "筷": "竹字头",
+            "花": "草字头",
+            "海": "三点水",
+            "话": "言字旁",
+            "袜": "衣字旁",
+            "旅": "方字旁",
+        }
+
+        for char, radical in expected.items():
+            self.assertEqual(meta[char]["radical"], radical, char)
+
+        last_wood_rule = {"evaluator": {"kind": "last_char_radical_is", "value": "木字旁"}}
+        self.assertTrue(_word_membership(last_wood_rule, {"name": "相框"}))
+        self.assertFalse(_word_membership(last_wood_rule, {"name": "书桌"}))
+        self.assertFalse(_word_membership(last_wood_rule, {"name": "雪梨"}))
+        self.assertTrue(
+            _word_membership(
+                {"evaluator": {"kind": "first_char_radical_is", "value": "提手旁"}},
+                {"name": "排球"},
+            )
+        )
+        self.assertTrue(
+            _word_membership(
+                {"evaluator": {"kind": "first_char_radical_is", "value": "竹字头"}},
+                {"name": "筷子"},
+            )
+        )
+        self.assertTrue(
+            _word_membership(
+                {"evaluator": {"kind": "first_char_radical_is", "value": "草字头"}},
+                {"name": "花瓶"},
+            )
+        )
 
     def test_word_membership_supports_first_and_last_char_tone_and_structure(self):
         first_tone_rule = {
@@ -466,8 +591,8 @@ class ThingsInRingsAgentTests(unittest.TestCase):
             self.assertEqual(view["seed_hand"], [])
             self.assertIsNone(view["agent_seed_reason"])
 
-        self.assertEqual(ThingsInRingsGame.get_legal_actions(state, "p1"), ["submit_play"])
-        self.assertEqual(ThingsInRingsGame.get_legal_actions(state, "p2"), [])
+        self.assertEqual(ThingsInRingsGame.get_legal_actions(state, "p1"), ["submit_play", "give_up"])
+        self.assertEqual(ThingsInRingsGame.get_legal_actions(state, "p2"), ["give_up"])
         self.assertEqual(ThingsInRingsGame.get_legal_actions(state, "spectator"), [])
 
     def test_agent_judges_a_play_and_the_reason_is_hidden_until_game_over(self):
@@ -709,6 +834,172 @@ class ThingsInRingsPlayerCountTests(unittest.TestCase):
         self.assertEqual(tir._start_min_players(ready, {"judge_mode": "agent"}, None), 2)
         self.assertEqual(tir._start_min_players(ready, {}, None), 3)
         self.assertEqual(tir._start_min_players(ready, {"judge_mode": "knower"}, None), 3)
+
+
+def _play_state(judge_mode: str = "knower", players: int = 3):
+    config = {"ring_count": 2, "ring_types": ["word", "attribute"]}
+    if judge_mode == "agent":
+        config["judge_mode"] = "agent"
+    state = ThingsInRingsGame.init_game(config, _players(players))
+    state["rings"] = _fixed_rings()
+    state["phase"] = "play"
+    state["pending_judgement"] = None
+    for pid, pdata in state["players"].items():
+        if pdata.get("role") == "finder":
+            pdata["hand"] = [{"id": f"{pid}-1", "name": "手机"}, {"id": f"{pid}-2", "name": "手套"}]
+        else:
+            pdata["hand"] = []
+    state["current_turn"] = state["finder_order"][0]
+    return state
+
+
+class ThingsInRingsGiveUpTests(unittest.TestCase):
+    def test_giving_up_takes_the_finder_out_and_passes_the_turn(self):
+        state = _play_state("knower", 4)
+        self.assertEqual(state["current_turn"], "p2")
+        self.assertEqual(ThingsInRingsGame.get_legal_actions(state, "p2"), ["submit_play", "give_up"])
+        self.assertEqual(ThingsInRingsGame.get_legal_actions(state, "p3"), ["give_up"])
+        self.assertEqual(ThingsInRingsGame.get_legal_actions(state, "p1"), [])
+
+        events, error = ThingsInRingsGame.apply_action(state, "p2", {"type": "give_up"})
+
+        self.assertIsNone(error)
+        self.assertEqual([event["type"] for event in events], ["things_in_rings:gave_up"])
+        self.assertTrue(state["players"]["p2"]["gave_up"])
+        self.assertEqual(state["players"]["p2"]["hand"], [])
+        self.assertEqual(state["current_turn"], "p3")
+        self.assertFalse(state["game_over"])
+        self.assertEqual(state["last_give_up"]["player_id"], "p2")
+        self.assertEqual(state["gave_up_order"], ["p2"])
+        self.assertEqual(ThingsInRingsGame.get_legal_actions(state, "p2"), [])
+
+        # A Finder who already gave up cannot give up twice.
+        events, error = ThingsInRingsGame.apply_action(state, "p2", {"type": "give_up"})
+        self.assertEqual(events, [])
+        self.assertEqual(error, "cannot give up now")
+
+    def test_a_finder_who_gave_up_is_skipped_on_later_turns(self):
+        state = ThingsInRingsGame.init_game({"ring_count": 1, "ring_types": ["word"]}, _players(4))
+        state["rings"] = [
+            {
+                "id": "word_len_2",
+                "ring_index": 0,
+                "type": "word",
+                "text": "名称恰好 2 个字",
+                "evaluation_mode": "auto",
+                "evaluator": {"kind": "char_count_eq", "value": 2},
+            }
+        ]
+        state["phase"] = "play"
+        state["current_turn"] = "p2"
+        state["players"]["p2"]["hand"] = [{"id": "play1", "name": "电风扇"}]
+        state["players"]["p3"]["hand"] = [{"id": "p3-1", "name": "手机"}]
+        state["players"]["p4"]["hand"] = [{"id": "p4-1", "name": "手机"}]
+        state["thing_deck"] = [{"id": "draw1", "name": "雨伞"}]
+
+        # p3 gives up while it is not their turn: the turn stays with p2.
+        events, error = ThingsInRingsGame.apply_action(state, "p3", {"type": "give_up"})
+        self.assertIsNone(error)
+        self.assertEqual(state["current_turn"], "p2")
+        self.assertFalse(state["game_over"])
+        self.assertEqual(ThingsInRingsGame.get_legal_actions(state, "p3"), [])
+
+        # p2 guesses wrong: the turn passes to p4 and never to p3.
+        events, error = ThingsInRingsGame.apply_action(
+            state, "p2", {"type": "submit_play", "hand_index": 0, "zone_id": "1"}
+        )
+        self.assertIsNone(error)
+        self.assertEqual(state["current_turn"], "p4")
+        self.assertEqual(state["players"]["p3"]["hand"], [])
+        self.assertTrue(state["players"]["p3"]["gave_up"])
+
+    def test_the_last_finder_standing_wins(self):
+        state = _play_state("agent", 3)
+        self.assertIsNone(state["knower_id"])
+
+        # Two Finders left: the round continues without the one who gave up.
+        events, error = ThingsInRingsGame.apply_action(state, "p2", {"type": "give_up"})
+        self.assertIsNone(error)
+        self.assertFalse(state["game_over"])
+        self.assertEqual(state["current_turn"], "p1")
+
+        # One Finder left: they win without playing on.
+        events, error = ThingsInRingsGame.apply_action(state, "p3", {"type": "give_up"})
+        self.assertIsNone(error)
+        self.assertTrue(state["game_over"])
+        self.assertEqual(state["phase"], "game_over")
+        self.assertEqual(state["winner_player_id"], "p1")
+        self.assertEqual(state["winner_reason"], "last_finder_standing")
+        self.assertEqual(state["players"]["p1"]["wins"], 1)
+        self.assertIsNone(state["current_turn"])
+        self.assertEqual(
+            [event["type"] for event in events],
+            ["things_in_rings:gave_up", "things_in_rings:game_over"],
+        )
+        self.assertEqual(ThingsInRingsGame.get_legal_actions(state, "p1"), ["play_again"])
+
+    def test_all_gave_up_ends_the_round_without_a_winner(self):
+        state = _play_state("agent", 3)
+        state["players"]["p2"]["hand"] = []
+        state["players"]["p3"]["hand"] = []
+
+        events, error = ThingsInRingsGame.apply_action(state, "p1", {"type": "give_up"})
+
+        self.assertIsNone(error)
+        self.assertTrue(state["game_over"])
+        self.assertIsNone(state["winner_player_id"])
+        self.assertEqual(state["winner_reason"], "all_gave_up")
+
+    def test_knower_and_closed_phases_cannot_give_up(self):
+        state = _play_state("knower", 3)
+        events, error = ThingsInRingsGame.apply_action(state, "p1", {"type": "give_up"})
+        self.assertEqual(events, [])
+        self.assertEqual(error, "cannot give up now")
+
+        judging = _play_state("knower", 4)
+        judging["phase"] = "judge"
+        self.assertEqual(ThingsInRingsGame.get_legal_actions(judging, "p3"), [])
+        events, error = ThingsInRingsGame.apply_action(judging, "p3", {"type": "give_up"})
+        self.assertEqual(error, "cannot give up now")
+
+        seeding = ThingsInRingsGame.init_game({"ring_count": 2, "ring_types": ["word", "attribute"]}, _players(3))
+        seeding["rings"] = _fixed_rings()
+        self.assertEqual(seeding["phase"], "seed_clues")
+        self.assertEqual(ThingsInRingsGame.get_legal_actions(seeding, "p2"), [])
+
+    def test_play_again_clears_the_give_up_flags(self):
+        state = _play_state("agent", 3)
+        ThingsInRingsGame.apply_action(state, "p2", {"type": "give_up"})
+        ThingsInRingsGame.apply_action(state, "p3", {"type": "give_up"})
+        self.assertTrue(state["game_over"])
+
+        events, error = ThingsInRingsGame.apply_action(state, "p1", {"type": "play_again"})
+
+        self.assertIsNone(error)
+        self.assertFalse(state["game_over"])
+        self.assertEqual(state["gave_up_order"], [])
+        self.assertIsNone(state["last_give_up"])
+        self.assertFalse(any(pdata.get("gave_up") for pdata in state["players"].values()))
+
+    def test_view_reports_who_gave_up(self):
+        state = _play_state("knower", 4)
+        ThingsInRingsGame.apply_action(state, "p4", {"type": "give_up"})
+
+        view = ThingsInRingsGame.get_public_view(state, "p4")
+        self.assertTrue(view["you_gave_up"])
+        self.assertEqual(view["your_hand"], [])
+        self.assertEqual(view["last_give_up"]["player_id"], "p4")
+        self.assertEqual(view["last_give_up"]["player_name"], "Player 4")
+        self.assertEqual(
+            {player["player_id"]: player["gave_up"] for player in view["players"]},
+            {"p1": False, "p2": False, "p3": False, "p4": True},
+        )
+        self.assertFalse(ThingsInRingsGame.get_public_view(state, "p2")["you_gave_up"])
+
+    def test_action_schema_accepts_a_bare_give_up(self):
+        validator = Draft7Validator(THINGS_IN_RINGS_ACTION_SCHEMA)
+        self.assertTrue(validator.is_valid({"type": "give_up"}))
+        self.assertFalse(validator.is_valid({"type": "give_up", "confirm": True}))
 
 
 if __name__ == "__main__":

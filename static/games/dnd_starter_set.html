@@ -1,5 +1,13 @@
 <template data-game-target="dndStarterSetConfigBox" data-game-mode="contents">
-  <div class="game-config-title">边陲英雄 · Heroes of the Borderlands</div>
+  <div class="game-config-title">龙与地下城 · 新手冒险</div>
+  <div class="row">
+    <label for="dndStarterSetAdventureSelect">冒险模组</label>
+    <select id="dndStarterSetAdventureSelect" aria-describedby="dndStarterSetAdventureHint">
+      <option value="borderlands" data-hint="要塞据点 → 荒野 → 混沌洞窟，多个可自由选择的紧凑遭遇。" selected>🐉 边陲英雄</option>
+      <option value="phandelver" data-hint="四幕故事：崔博尔小径 → 范达林镇 → 蜘蛛之网 → 回声矿洞。">⛏️ 范戴尔的失落矿坑</option>
+    </select>
+  </div>
+  <div class="hint dnd-config-hint" id="dndStarterSetAdventureHint">要塞据点 → 荒野 → 混沌洞窟，多个可自由选择的紧凑遭遇。</div>
   <div class="row">
     <label for="dndStarterSetDmSelect">地下城主 DM</label>
     <select id="dndStarterSetDmSelect" aria-describedby="dndStarterSetDmHint">

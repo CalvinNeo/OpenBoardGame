@@ -26,11 +26,19 @@
 .dnd-panel button:disabled { opacity:.43; cursor:default; }
 .dnd-panel :focus-visible,.dnd-dialog :focus-visible { outline:3px solid #bb8541; outline-offset:2px; }
 .dnd-row { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center; }
-.dnd-status { padding:9px 12px; background:#ebe6d6; border-left:3px solid #c8a45d; font-size:12px; }
+/* One compact status line: phase, whose move, party gold. The module name
+   lives in the shared panel title, so it is not repeated here. */
+.dnd-status { display:flex; align-items:center; gap:8px; padding:5px 10px; background:#ebe6d6; border-left:3px solid #c8a45d; font-size:12px; min-width:0; }
 .dnd-status.is-yours { border-left-color:#ac4d37; background:#f3e4ce; }
-.dnd-status strong { flex:1 1 120px; }
-.dnd-eyebrow { font-size:9px; letter-spacing:.14em; color:#7b6a45; margin-bottom:6px; }
+.dnd-status strong { flex:0 0 auto; font-size:13px; white-space:nowrap; }
+.dnd-status.is-yours strong { color:#8a3a2a; }
+.dnd-status-sub { flex:1 1 auto; min-width:0; color:var(--dnd-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dnd-status.is-yours .dnd-status-sub { color:#5a4034; }
+.dnd-status .dnd-badge { flex:0 0 auto; padding:2px 7px; }
 .dnd-badge { display:inline-block; border:1px solid #b9ad94; padding:4px 7px; border-radius:5px; font-size:10px; }
+/* The scene name is the headline of the exploration board, so it must
+   outrank the generic .dnd-box h3 size above. */
+.dnd-box h3.dnd-scene-title { font-size:18px; line-height:1.35; }
 .dnd-content { padding-top:14px; }
 .dnd-columns { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:14px; align-items:start; }
 .dnd-columns>aside { border-left:1px solid #ddd7c5; padding-left:14px; }
@@ -72,12 +80,16 @@
 .dnd-region-label { font-size:10px; letter-spacing:.06em; color:#7b6a45; }
 .dnd-region { padding:2px 0; opacity:.55; }
 .dnd-region.is-here { opacity:1; font-weight:700; color:#1f3338; border-bottom:2px solid #c8a45d; }
+.dnd-goal { margin:-6px 0 10px; font-size:11px; color:#5d6656; }
 /* Quick buttons fill the message box; they never act behind the player's back. */
 .dnd-quick { display:grid; gap:8px; }
 .dnd-quick-group { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 .dnd-quick-label { flex:0 0 100%; font-size:10px; letter-spacing:.06em; color:#5d6656; }
 .dnd-panel .dnd-chip { flex:0 1 auto; min-height:30px; padding:5px 10px; border-radius:999px; font-size:11px; background:#f6f1e2; border-color:#cdbf9d; }
 .dnd-panel .dnd-chip[aria-pressed="true"] { background:#e8d1a2; border-color:#ab8243; color:#293536; }
+/* DM suggestions are sentences, so they wrap instead of stretching a pill. */
+.dnd-panel .dnd-chip.dnd-option { background:#fbf8ee; border-style:dashed; border-radius:12px; white-space:normal; text-align:left; max-width:100%; line-height:1.35; }
+.dnd-quick-group.dnd-options .dnd-quick-label { color:#7b6a45; }
 .dnd-routes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
 .dnd-route { text-align:left; display:flex; gap:7px; align-items:center; }
 .dnd-route b { font-size:20px; }
@@ -132,11 +144,11 @@
 body.dnd-needs-action #roomControlsPanel.collapsed,body.dnd-needs-action #roomControlsToggleBtn,body.dnd-needs-action .room-controls-toggle { border-color:#b63b34!important; box-shadow:0 0 0 2px #b63b3470; }
 @media(max-width:850px) { .dnd-heroes { grid-template-columns:repeat(2,minmax(0,1fr)); } .dnd-columns { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); } .dnd-columns>aside { padding-left:10px; } }
 @media(max-width:640px) {
-  .dnd-content { padding-top:10px; }.dnd-columns { grid-template-columns:minmax(0,1fr); gap:0; }.dnd-status { padding:8px 10px; }
+  .dnd-content { padding-top:10px; }.dnd-columns { grid-template-columns:minmax(0,1fr); gap:0; }.dnd-status { padding:5px 8px; }.dnd-box h3.dnd-scene-title { font-size:17px; }
   .dnd-columns>aside { border-left:0; padding-left:0; border-top:1px solid #ddd7c5; padding-top:12px; }
   .dnd-panel .dnd-cell { font-size:clamp(14px,5vw,23px); }.dnd-grid { gap:1px; padding:1px; }.dnd-map-box { padding:8px; }
   .dnd-fields { gap:6px; }.dnd-hero { padding:8px; }.dnd-class { padding:10px!important; }.dnd-class .dnd-icon { font-size:27px; }
-  .dnd-dialog { padding:14px; }.dnd-eyebrow { font-size:8px; letter-spacing:.1em; }.dnd-actions>button { flex-basis:85px; }
+  .dnd-dialog { padding:14px; }.dnd-actions>button { flex-basis:85px; }
 }
 @media(max-width:480px) {
   .game-panel[data-game-theme="dnd_starter_set"] > .panel-header { gap:6px; }

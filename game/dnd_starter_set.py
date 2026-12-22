@@ -1,4 +1,9 @@
-"""Server-authoritative, DM-led Chinese Heroes of the Borderlands table.
+"""Server-authoritative, DM-led Chinese D&D starter table.
+
+Two adventures ship with the game (see ``ADVENTURES``): Heroes of the
+Borderlands (the default) and Lost Mine of Phandelver. A room picks one through
+``config["adventure"]``; scenes, regions, start, shop and haven all come
+from that adventure.
 
 The Dungeon Master seat is either the first human seat (the original 3-5
 player table) or an Agent (``dm_mode == "agent"``). In Agent mode the DM is a
@@ -15,7 +20,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from jsonschema import Draft7Validator
 from game.agent_runtime import AgentRequest, AgentRole
 from game.dnd_starter_set_data import (
-    ABILITIES, BACKGROUNDS, CLASSES, CONDITIONS, MONSTERS, REGIONS, SCENES,
+    ABILITIES, ADVENTURES, BACKGROUNDS, CLASSES, CONDITIONS, DEFAULT_ADVENTURE, MONSTERS,
     SKILLS, SPECIES, SPELLS, WEAPONS,
 )
 from game.server_hooks import GameServerHooks
@@ -24,11 +29,17 @@ AGENT_DM_ID = "agent:dm"
 AGENT_DM_NAME = "Agent 地下城主"
 DM_MODES = ("human", "agent")
 _MAX_AGENT_ACTIONS = 12
+_MAX_AGENT_OPTIONS = 4
+_MAX_OPTION_LENGTH = 80
 _AGENT_DM_ACTIONS = frozenset({
     "travel", "encounter", "request_check", "cancel_check", "resolve",
     "adjust_hp", "condition", "level_up", "finish", "rest",
     "end_turn", "move", "attack",
 })
+
+# The action schema cannot know which adventure a room picked, so route
+# fields accept every scene id; ``_apply`` then checks the chosen adventure.
+ALL_SCENE_IDS = tuple(dict.fromkeys(sid for adv in ADVENTURES.values() for sid in adv["scenes"]))
 
 _STRING = {"type": "string", "minLength": 1, "maxLength": 100}
 _TEXT = {"type": "string", "minLength": 1, "maxLength": 1200}
@@ -36,7 +47,7 @@ _ACTION_FIELDS = {
     "choose": {"class_id": {"enum": list(CLASSES)}, "species": {"enum": list(SPECIES)}, "background": {"enum": list(BACKGROUNDS)}},
     "ready": {}, "next_round": {}, "encounter": {}, "end_turn": {}, "dodge": {}, "disengage": {}, "dash": {},
     "second_wind": {}, "action_surge": {}, "cunning_dash": {}, "cunning_disengage": {}, "stand": {},
-    "travel": {"scene": {"enum": list(SCENES)}},
+    "travel": {"scene": {"enum": list(ALL_SCENE_IDS)}},
     "attack": {"target": _STRING, "weapon": {"enum": [*WEAPONS, "monster"]}},
     "move": {"x": {"type": "integer", "minimum": 0, "maximum": 9}, "y": {"type": "integer", "minimum": 0, "maximum": 7}},
     "cast": {"spell": {"enum": list(SPELLS)}, "target": _STRING, "slot": {"type": "integer", "minimum": 0, "maximum": 2}},
@@ -59,7 +70,7 @@ _SAY_INTENTS = ("travel", "rest", "potion", "stabilize", "second_wind", "buy_pot
 _OPTIONAL_FIELDS = {
     "say": {
         "intent": {"enum": list(_SAY_INTENTS)},
-        "scene": {"enum": list(SCENES)},
+        "scene": {"enum": list(ALL_SCENE_IDS)},
         "target": _STRING,
     },
 }
@@ -69,7 +80,8 @@ ACTION_SCHEMA = {"oneOf": [
      "required": ["type", "game_instance_id", "window_id", *fields], "additionalProperties": False}
     for kind, fields in _ACTION_FIELDS.items()
 ]}
-CONFIG_SCHEMA = {"type": "object", "properties": {"seed": {"type": "integer"}, "dm_mode": {"enum": list(DM_MODES)}},
+CONFIG_SCHEMA = {"type": "object", "properties": {"seed": {"type": "integer"}, "dm_mode": {"enum": list(DM_MODES)},
+                                                    "adventure": {"enum": list(ADVENTURES)}},
                  "additionalProperties": False}
 _ACTION_VALIDATOR = Draft7Validator(ACTION_SCHEMA)
 _CONFIG_VALIDATOR = Draft7Validator(CONFIG_SCHEMA)
@@ -137,6 +149,8 @@ def _phase(state: Dict, phase: str) -> None:
     state["phase"] = phase
     state["window_id"] += 1
     state["ready"] = []
+    # Suggestions belong to the scene and phase the DM just described.
+    state["dm_options"] = []
     if phase != "combat":
         state["current_turn"] = None
 
@@ -162,8 +176,32 @@ def _conscious(unit: Dict) -> bool:
     return unit["hp"] > 0 and "stunned" not in unit["conditions"]
 
 
-def _map(scene_id: str) -> Dict:
-    terrain = SCENES[scene_id]["terrain"]
+def _adv_id(state: Dict) -> str:
+    adventure = state.get("adventure")
+    return adventure if adventure in ADVENTURES else DEFAULT_ADVENTURE
+
+
+def _adventure(state: Dict) -> Dict:
+    return ADVENTURES[_adv_id(state)]
+
+
+def _scenes(state: Dict) -> Dict:
+    return _adventure(state)["scenes"]
+
+
+def _scene(state: Dict) -> Dict:
+    return _scenes(state)[state["scene"]]
+
+
+def _map(adventure: str, scene_id: Optional[str] = None) -> Dict:
+    """Tactical map of a scene.
+
+    ``_map(scene_id)`` still resolves against the default adventure, so older
+    tests and tools that pass a bare scene id keep working.
+    """
+    if scene_id is None:
+        adventure, scene_id = DEFAULT_ADVENTURE, adventure
+    terrain = ADVENTURES[adventure]["scenes"][scene_id]["terrain"]
     walls, rough = [], []
     if terrain == "cave":
         walls = [[4, 0], [4, 1], [4, 6], [4, 7], [8, 0], [8, 7]]
@@ -173,6 +211,12 @@ def _map(scene_id: str) -> Dict:
         rough = [[3, 3], [3, 4], [6, 2], [6, 3]]
     elif terrain == "marsh":
         rough = [[x, y] for x in range(3, 7) for y in range(1, 7) if y != 4]
+    elif terrain == "town":
+        walls = [[4, 0], [4, 1], [6, 6], [6, 7]]
+        rough = [[2, 4], [7, 3]]
+    elif terrain == "ruins":
+        walls = [[3, 2], [3, 5], [6, 1], [6, 6]]
+        rough = [[5, 3], [5, 4]]
     return {"width": 10, "height": 8, "walls": walls, "rough": rough, "terrain": terrain}
 
 
@@ -338,12 +382,12 @@ def _review(state: Dict, phase: str, outcome: Optional[str] = None) -> None:
 
 
 def _resolve_encounter(state: Dict, outcome: str) -> None:
-    scene = SCENES[state["scene"]]
+    scene = _scene(state)
     if outcome in ("victory", "peace") and state["scene"] not in state["completed"]:
         state["completed"].append(state["scene"])
         state["gold"] += scene["reward"]
         _log(state, f'{scene["name"]} 已解决，队伍获得 💰 {scene["reward"]} 金币。')
-    labels = {"victory": "战斗胜利", "peace": "和平解决", "retreat": "撤回要塞", "defeat": "队伍失去战斗能力"}
+    labels = {"victory": "战斗胜利", "peace": "和平解决", "retreat": "撤回据点", "defeat": "队伍失去战斗能力"}
     _log(state, labels[outcome] + "。请共同回顾。")
     _review(state, "encounter_review", outcome)
 
@@ -396,7 +440,7 @@ def _end_turn(state: Dict) -> None:
 
 
 def _start_encounter(state: Dict) -> None:
-    scene = SCENES[state["scene"]]
+    scene = _scene(state)
     _require(scene["enemies"] and state["scene"] not in state["completed"], "此处没有待解决的遭遇")
     _require(not state["pending_check"], "请先完成或取消检定")
     _require(any(h["hp"] > 0 for h in state["heroes"].values()), "队伍无法行动")
@@ -557,7 +601,7 @@ def _rest(state: Dict, pid: str, kind: str) -> None:
             hero["surge"] = int(hero["level"] >= 2)
         _log(state, f'{hero["name"]} 完成一小时短休并花费一枚生命骰。', [pid])
     else:
-        _require(pid == state["dm"] and SCENES[state["scene"]]["safe"], "只有 DM 可以在安全据点发起长休")
+        _require(pid == state["dm"] and _scene(state)["safe"], "只有 DM 可以在安全据点发起长休")
         _require(not state["rested"], "本次返回据点已进行长休，先继续冒险")
         for hero in state["heroes"].values():
             if hero["dead"]:
@@ -613,7 +657,7 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
             state["ready"].append(pid)
         if len(state["ready"]) == len(state["players"]):
             _phase(state, "exploration")
-            _log(state, "冒险开始：边陲要塞。请向 DM 描述你想做的事。")
+            _log(state, _adventure(state)["opening"])
             if _agent_dm(state):
                 state["dm_pending"] = True
     elif kind == "next_round":
@@ -630,22 +674,25 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
                 _begin_turn(state)
             else:
                 if outcome == "retreat":
-                    state["scene"], state["map"] = "keep", _map("keep")
+                    haven = _adventure(state)["haven"]
+                    state["scene"], state["map"] = haven, _map(_adv_id(state), haven)
                 state.update(monsters={}, initiative=[], actor=None, round_log=[], pending_check=None)
                 _phase(state, "exploration")
                 if _agent_dm(state):
                     state["dm_pending"] = True
     elif kind == "travel":
-        _require(not state["pending_check"] and action["scene"] in SCENES[state["scene"]]["exits"], "路线不可用或仍有待完成检定")
+        scenes = _scenes(state)
+        _require(not state["pending_check"] and action["scene"] in scenes[state["scene"]]["exits"], "路线不可用或仍有待完成检定")
         state["scene"] = action["scene"]
-        state["map"] = _map(state["scene"])
-        if not SCENES[state["scene"]]["safe"]:
+        state["map"] = _map(_adv_id(state), state["scene"])
+        if not scenes[state["scene"]]["safe"]:
             state["rested"] = False
         if state["scene"] not in state["visited"]:
             state["visited"].append(state["scene"])
         state["window_id"] += 1
         state["round_log"] = []
-        _log(state, f'队伍抵达：{SCENES[state["scene"]]["name"]}。')
+        state["dm_options"] = []
+        _log(state, f'队伍抵达：{scenes[state["scene"]]["name"]}。')
         _queue_dm(state, pid)
     elif kind == "encounter":
         _start_encounter(state)
@@ -686,6 +733,7 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
         # A new message is new information for the Agent DM, so it must not
         # reuse the decision key of the turn it interrupted.
         state["window_id"] += 1
+        state["dm_options"] = []
         applied = _say_intent(state, pid, action)
         _queue_dm(state, pid)
         if applied is not None and state.get("dm_pending"):
@@ -697,7 +745,7 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
     elif kind == "resolve":
         _require(action["reason"].strip(), "请填写裁定理由")
         _require(state["scene"] not in state["completed"] or action["outcome"] == "retreat", "此场景已解决，不会重复发放奖励")
-        _require(state["phase"] == "combat" or SCENES[state["scene"]]["reward"] > 0, "此处没有待解决任务")
+        _require(state["phase"] == "combat" or _scene(state)["reward"] > 0, "此处没有待解决任务")
         _log(state, "DM 裁定：" + action["reason"].strip(), [pid], "ruling")
         state["pending_check"] = None
         _resolve_encounter(state, action["outcome"])
@@ -740,14 +788,14 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
                 hero["surge"] = 1
         _log(state, "DM 授予里程碑升级；角色板已更新。3 级子职业能力请由 DM 配合所用角色板裁定。", kind="ruling")
     elif kind == "finish":
-        _require(state["completed"] and not state["pending_check"] and SCENES[state["scene"]]["safe"], "先完成至少一个任务，再返回安全据点结算")
+        _require(state["completed"] and not state["pending_check"] and _scene(state)["safe"], "先完成至少一个任务，再返回安全据点结算")
         _require(action["reason"].strip(), "请填写冒险结语")
         _log(state, "冒险结语：" + action["reason"].strip(), kind="narration")
         _review(state, "final_review", "victory")
     elif kind == "rest":
         _rest(state, pid, action["kind"])
     elif kind == "buy_potion":
-        _require(state["scene"] == "market" and state["gold"] >= 50 and state["heroes"][pid]["hp"] > 0, "请在集市购买，队伍需有 50 金币")
+        _require(state["scene"] == _adventure(state)["shop"] and state["gold"] >= 50 and state["heroes"][pid]["hp"] > 0, "请在补给点购买，队伍需有 50 金币")
         state["gold"] -= 50
         state["heroes"][pid]["potions"] += 1
         _log(state, f'{state["heroes"][pid]["name"]} 购买治疗药水，花费队伍 💰 50。', [pid])
@@ -813,9 +861,10 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
 
 
 AGENT_RULES = (
-    "《龙与地下城：边陲英雄》线上适配。你是地下城主（DM），主持 2–4 名冒险者的合作冒险。"
+    "《龙与地下城》线上适配，当前模组与目标见 State.adventure。你是地下城主（DM），主持 2–4 名冒险者的合作冒险。"
     "规则引擎负责骰子、伤害、移动、视线与动作合法性；你负责叙述、裁定和推进故事。\n"
-    "只回复一个 JSON 对象：{\"narration\": \"给全队看的旁白（1–1200 字）\", \"note\": \"可选的 DM 私有备忘\", \"actions\": [...]}。\n"
+    "只回复一个 JSON 对象：{\"narration\": \"给全队看的旁白（1–1200 字）\", \"note\": \"可选的 DM 私有备忘\", "
+    "\"options\": [\"可选：2–4 条给冒险者的下一步建议\"], \"actions\": [...]}。\n"
     "actions 里的动作会按顺序交给引擎执行，最多 12 条；不合法的动作会被跳过，不会报错也不会阻塞游戏。"
     "所有 id 都必须原样使用 State 里的值，不要编造。\n"
     "可用动作：\n"
@@ -844,14 +893,16 @@ AGENT_RULES = (
     "5. 标注 DM 裁定的法术（bless、sleep、hold_person、web 等）由你用 condition / adjust_hp / narration 体现效果。\n"
     "6. 一次只推进一小步，把选择权留给玩家；队伍全部倒地时让故事收束。\n"
     "7. 若 State.applied_intent 存在，说明冒险者点了快捷按钮（前往某地、短休、喝药等），对应动作已由规则引擎执行完毕；"
-    "你只在 narration 里描述结果，绝不要重复 travel 或同一个动作。"
+    "你只在 narration 里描述结果，绝不要重复 travel 或同一个动作。\n"
+    "8. options 给冒险者 2–4 条下一步建议，只在探索阶段给出。每条不超过 30 字，写成冒险者可以直接说出口的一句话，"
+    "不要编号，不要写入规则动作、JSON 或内部 id。这些建议会变成可点选的按钮，点一下只会把句子填进输入框。"
 )
 
 
 DM_ROLE = AgentRole(
     name="dm",
     responsibility=(
-        "你是《龙与地下城：边陲英雄》的地下城主（DM）。规则引擎负责骰子、伤害、移动和所有动作的合法性，"
+        "你是本局《龙与地下城》冒险的地下城主（DM），当前模组与目标见 State.adventure。规则引擎负责骰子、伤害、移动和所有动作的合法性，"
         "你负责叙述场景、回应冒险者的意图、发起检定、裁定未自动化的规则，并在战斗中指挥怪物。"
     ),
     output="structured",
@@ -861,6 +912,8 @@ DM_ROLE = AgentRole(
             "narration": {"type": "string", "maxLength": 1200},
             "note": {"type": "string", "maxLength": 4000},
             "actions": {"type": "array", "maxItems": _MAX_AGENT_ACTIONS, "items": {"type": "object"}},
+            "options": {"type": "array", "maxItems": _MAX_AGENT_OPTIONS,
+                        "items": {"type": "string", "minLength": 1, "maxLength": _MAX_OPTION_LENGTH}},
         },
         "required": ["narration", "actions"],
         "additionalProperties": False,
@@ -903,17 +956,23 @@ def _agent_context(state: Dict, scope: str) -> Dict:
     accepts that the DM seat sees the whole table, the same trade-off the
     project already accepted for AI Dixit.
     """
-    scene = SCENES[state["scene"]]
+    adventure = _adventure(state)
+    scenes = adventure["scenes"]
+    scene = scenes[state["scene"]]
     context: Dict[str, Any] = {
         "phase": state["phase"],
+        "adventure": {
+            "id": _adv_id(state), "name": adventure["name"], "goal": adventure["goal"],
+            "brief": adventure["brief"], "haven": adventure["haven"], "shop": adventure["shop"],
+        },
         "scene": {
-            "id": state["scene"], "name": scene["name"], "region": REGIONS[scene["region"]]["name"],
+            "id": state["scene"], "name": scene["name"], "region": adventure["regions"][scene["region"]]["name"],
             "public_text": scene["text"], "dm_notes": scene["dm"], "safe": scene["safe"],
             "reward": scene["reward"], "enemies": list(scene["enemies"]),
             "resolved": state["scene"] in state["completed"],
             "can_start_encounter": bool(scene["enemies"]) and state["scene"] not in state["completed"],
         },
-        "routes": [{"id": sid, "name": SCENES[sid]["name"], "visited": sid in state["visited"],
+        "routes": [{"id": sid, "name": scenes[sid]["name"], "visited": sid in state["visited"],
                     "resolved": sid in state["completed"]} for sid in scene["exits"]],
         "visited": list(state["visited"]),
         "completed": list(state["completed"]),
@@ -977,7 +1036,8 @@ def _agent_request(state: Dict, players) -> Optional[AgentRequest]:
     return AgentRequest(
         role=DM_ROLE.name,
         key=_dm_request_key(state, scope),
-        round={"scope": scope, "phase": state["phase"], "round": state["round"], "scene": state["scene"]},
+        round={"scope": scope, "phase": state["phase"], "round": state["round"], "scene": state["scene"],
+                "adventure": _adv_id(state)},
         prompt=prompt,
         context=_agent_context(state, scope),
     )
@@ -1003,6 +1063,23 @@ def _agent_action(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     if isinstance(action.get("reason"), str):
         action["reason"] = action["reason"].strip()[:1200]
     return action
+
+
+def _agent_options(payload: Dict[str, Any]) -> List[str]:
+    """Short next-step suggestions the DM offers; they become buttons."""
+    raw = payload.get("options")
+    options: List[str] = []
+    if not isinstance(raw, list):
+        return options
+    for item in raw:
+        if len(options) >= _MAX_AGENT_OPTIONS:
+            break
+        if not isinstance(item, str):
+            continue
+        text = item.strip()[:_MAX_OPTION_LENGTH]
+        if text and text not in options:
+            options.append(text)
+    return options
 
 
 def _agent_apply(state: Dict, request: AgentRequest, output: Any) -> List[Dict]:
@@ -1054,6 +1131,8 @@ def _agent_apply(state: Dict, request: AgentRequest, output: Any) -> List[Dict]:
             and not state["pending_check"]):
         # Never let a forgotten or rejected end_turn park the table.
         run({"type": "end_turn"})
+    # Suggestions only make sense while the party is exploring.
+    state["dm_options"] = _agent_options(payload) if state["phase"] == "exploration" and not state["game_over"] else []
     state["dm_intent"] = None
     state["dm_seq"] = int(state.get("dm_seq", 0)) + 1
     return events
@@ -1103,9 +1182,12 @@ class DndStarterSetGame:
     @staticmethod
     def init_game(config: Optional[Dict], players: List[Dict]) -> Dict:
         config = {} if config is None else config
-        _require(_CONFIG_VALIDATOR.is_valid(config), "Invalid Borderlands configuration")
+        _require(_CONFIG_VALIDATOR.is_valid(config), "Invalid D&D configuration")
         mode = config.get("dm_mode", "human")
+        adventure = config.get("adventure", DEFAULT_ADVENTURE)
         _require(mode in DM_MODES, "Invalid DM mode")
+        _require(adventure in ADVENTURES, "Invalid adventure")
+        start = ADVENTURES[adventure]["start"]
         ordered = sorted(players, key=lambda p: p.get("seat", 0))
         ids = [p.get("player_id") for p in ordered]
         _require(all(isinstance(pid, str) and pid for pid in ids) and len(set(ids)) == len(ids), "Invalid player IDs")
@@ -1114,15 +1196,15 @@ class DndStarterSetGame:
             _require(2 <= len(ordered) <= 4, "Agent 地下城主模式需要 2–4 名冒险者")
             dm = AGENT_DM_ID
         else:
-            _require(3 <= len(players) <= 5, "边陲英雄需要一名 DM 与 2–4 名冒险者；两人游玩请在房间设置里选择 Agent 地下城主")
+            _require(3 <= len(players) <= 5, "本冒险需要一名 DM 与 2–4 名冒险者；两人游玩请在房间设置里选择 Agent 地下城主")
             _require(not ordered[0].get("is_bot"), "第一席 DM 必须是真人")
             dm = ids[0]
         state = {"game_id": DndStarterSetGame.game_id, "version": 1, "game_instance_id": secrets.token_hex(12),
                  "window_id": 0, "revision": 0, "config": {}, "seed": config.get("seed", secrets.token_hex(16)), "rng_step": 0,
                  "players": {p["player_id"]: {"name": str(p.get("name") or p["player_id"]), "seat": i, "is_bot": bool(p.get("is_bot"))} for i, p in enumerate(ordered)},
-                 "turn_order": ids, "dm": dm, "dm_mode": mode, "dm_pending": False, "dm_seq": 0, "dm_intent": None,
+                 "turn_order": ids, "dm": dm, "dm_mode": mode, "dm_pending": False, "dm_seq": 0, "dm_intent": None, "dm_options": [],
                  "heroes": {}, "monsters": {}, "phase": "setup", "ready": [],
-                 "scene": "keep", "map": _map("keep"), "visited": ["keep"], "completed": [], "gold": 50,
+                 "adventure": adventure, "scene": start, "map": _map(adventure, start), "visited": [start], "completed": [], "gold": 50,
                  "rested": False, "round": 0, "turn_index": 0, "initiative": [], "actor": None, "current_turn": None,
                  "pending_check": None, "dm_note": "", "history": [], "round_log": [], "report": [], "log_seq": 0,
                  "outcome": None, "game_over": False, "winner_ids": []}
@@ -1193,7 +1275,9 @@ class DndStarterSetGame:
     @staticmethod
     def get_public_view(state: Dict, viewer_id: str) -> Dict:
         dm = viewer_id == state["dm"]
-        scene = SCENES[state["scene"]]
+        adventure = _adventure(state)
+        scenes = adventure["scenes"]
+        scene = scenes[state["scene"]]
         heroes = copy.deepcopy(list(state["heroes"].values()))
         monsters = []
         for monster in state["monsters"].values():
@@ -1210,18 +1294,24 @@ class DndStarterSetGame:
         moves = [{"x": p[0], "y": p[1], "cost": data["cost"]} for p, data in _paths(state, actor).items()] if controls_actor else []
         view = {key: copy.deepcopy(state[key]) for key in ("game_id", "game_instance_id", "window_id", "revision", "phase", "dm", "ready", "scene", "map", "completed", "gold", "rested", "round", "initiative", "actor", "current_turn", "report", "outcome", "game_over", "winner_ids")}
         view.update(you=viewer_id, is_dm=dm, dm_mode=state.get("dm_mode", "human"), agent_dm=_agent_dm(state),
+                    adventure=_adv_id(state), adventure_name=adventure["name"], adventure_emoji=adventure["emoji"], adventure_en=adventure["en"],
+                    adventure_goal=adventure["goal"], shop=adventure["shop"], haven=adventure["haven"],
+                    adventures=[{"id": key, "name": adv["name"], "emoji": adv["emoji"], "goal": adv["goal"], "brief": adv["brief"]}
+                                for key, adv in ADVENTURES.items()],
                     dm_acting=_dm_scope(state) is not None,
                     dm_name=AGENT_DM_NAME if _agent_dm(state) else state["players"][state["dm"]]["name"],
                     config={}, players=[{"player_id": pid, **copy.deepcopy(p)} for pid, p in state["players"].items()],
                     heroes=heroes, monsters=monsters, moves=moves, pending_check=check, history=copy.deepcopy(state["history"][-50:]),
                     scene_info={key: copy.deepcopy(scene[key]) for key in ("name", "region", "emoji", "text", "safe")},
-                    routes=[{"id": sid, "name": SCENES[sid]["name"], "emoji": SCENES[sid]["emoji"], "region": SCENES[sid]["region"],
+                    routes=[{"id": sid, "name": scenes[sid]["name"], "emoji": scenes[sid]["emoji"], "region": scenes[sid]["region"],
                              "visited": sid in state["visited"], "complete": sid in state["completed"]} for sid in scene["exits"]],
                     can_encounter=bool(scene["enemies"]) and state["scene"] not in state["completed"],
+                    dm_options=list(state.get("dm_options", [])),
                     legal_actions=DndStarterSetGame.get_legal_actions(state, viewer_id),
                     classes=copy.deepcopy(CLASSES), species=copy.deepcopy(SPECIES), backgrounds=copy.deepcopy(BACKGROUNDS),
                     weapons=copy.deepcopy(WEAPONS), spells=copy.deepcopy(SPELLS), abilities=dict(ABILITIES),
-                    skills={key: {"name": row[0], "ability": row[1]} for key, row in SKILLS.items()}, conditions=dict(CONDITIONS), regions=copy.deepcopy(REGIONS))
+                    skills={key: {"name": row[0], "ability": row[1]} for key, row in SKILLS.items()}, conditions=dict(CONDITIONS),
+                    regions=copy.deepcopy(adventure["regions"]))
         if dm:
             view.update(dm_note=state["dm_note"], dm_scene=scene["dm"])
         return view
@@ -1292,6 +1382,10 @@ class DndStarterSetGame:
             _require(mode in DM_MODES and type(state["dm_pending"]) is bool and type(state["dm_seq"]) is int and state["dm_seq"] >= 0
                      and (intent is None or (isinstance(intent, dict) and intent.get("type") in _SAY_INTENTS)),
                      "Invalid DM state")
+            options = state.setdefault("dm_options", [])
+            _require(isinstance(options, list) and len(options) <= _MAX_AGENT_OPTIONS
+                     and all(isinstance(text, str) and 1 <= len(text) <= _MAX_OPTION_LENGTH for text in options),
+                     "Invalid DM options")
             if mode == "agent":
                 _require(state["dm"] == AGENT_DM_ID and 2 <= len(state["players"]) <= 4 and state["dm"] not in state["players"],
                          "Invalid players")
@@ -1300,8 +1394,12 @@ class DndStarterSetGame:
                          "Invalid players")
             _require(_agent_dm(state) == (mode == "agent"), "Invalid DM seat")
             _require(set(state["turn_order"]) == set(state["players"]) and len(state["turn_order"]) == len(state["players"]), "Invalid seats")
-            _require(state["scene"] in SCENES and state["map"] == _map(state["scene"]), "Invalid scene")
-            _require(set(state["completed"]) <= set(SCENES) and len(set(state["ready"])) == len(state["ready"]) and set(state["ready"]) <= set(state["players"]), "Invalid progress")
+            adventure = state.setdefault("adventure", DEFAULT_ADVENTURE)
+            _require(adventure in ADVENTURES, "Invalid adventure")
+            scenes = ADVENTURES[adventure]["scenes"]
+            _require(state["scene"] in scenes and state["map"] == _map(adventure, state["scene"]), "Invalid scene")
+            _require(set(state["completed"]) <= set(scenes) and set(state["visited"]) <= set(scenes)
+                     and len(set(state["ready"])) == len(state["ready"]) and set(state["ready"]) <= set(state["players"]), "Invalid progress")
             _require(set(state["heroes"]) <= set(state["players"]) - {state["dm"]}, "Invalid heroes")
             if state["phase"] != "setup":
                 _require(set(state["heroes"]) == set(state["players"]) - {state["dm"]}, "Missing heroes")
@@ -1323,4 +1421,4 @@ class DndStarterSetGame:
                 _require(state["phase"] in ("exploration", "combat") and state["pending_check"]["target"] in state["heroes"], "Invalid check")
             return state
         except (KeyError, TypeError, IndexError, AttributeError, ValueError) as exc:
-            raise ValueError("Invalid Borderlands save") from exc
+            raise ValueError("Invalid D&D save") from exc

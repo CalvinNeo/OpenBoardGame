@@ -10,6 +10,7 @@ let thingsInRingsAgentEnablePending = false;
 let thingsInRingsAgentEnableError = "";
 let thingsInRingsConfigRoom = null;
 let thingsInRingsJudgeTouched = false;
+let thingsInRingsGiveUpReturnFocus = null;
 
 const thingsInRingsPhaseLabel = document.getElementById("thingsInRingsPhase");
 const thingsInRingsTurnLabel = document.getElementById("thingsInRingsTurn");
@@ -51,6 +52,12 @@ const thingsInRingsZoneModalCloseBtn = document.getElementById("thingsInRingsZon
 const thingsInRingsZoneModalTitle = document.getElementById("thingsInRingsZoneModalTitle");
 const thingsInRingsZoneModalSubtitle = document.getElementById("thingsInRingsZoneModalSubtitle");
 const thingsInRingsZoneModalList = document.getElementById("thingsInRingsZoneModalList");
+const thingsInRingsGiveUpBtn = document.getElementById("thingsInRingsGiveUpBtn");
+const thingsInRingsGiveUpNotice = document.getElementById("thingsInRingsGiveUpNotice");
+const thingsInRingsGiveUpNoticeBody = document.getElementById("thingsInRingsGiveUpNoticeBody");
+const thingsInRingsGiveUpModal = document.getElementById("thingsInRingsGiveUpModal");
+const thingsInRingsGiveUpCloseBtn = document.getElementById("thingsInRingsGiveUpCloseBtn");
+const thingsInRingsGiveUpConfirmBtn = document.getElementById("thingsInRingsGiveUpConfirmBtn");
 
 const THINGS_IN_RINGS_RING_THEMES = {
   word: "word",
@@ -121,6 +128,12 @@ const THINGS_IN_RINGS_HELP_TEXT = `
     <li>The Agent's reasons are shown only after the round ends, so they cannot give the rules away early.</li>
     <li>Hands are dealt once the Agent has placed the opening clues, and the starting seat rotates each round.</li>
   </ul>
+  <h3>Give Up</h3>
+  <ul>
+    <li>During play a Finder can press <strong>Give up</strong> to drop out. It asks for confirmation first.</li>
+    <li>That Finder loses the round and skips all remaining turns. The other players keep playing.</li>
+    <li>If only one Finder is left, that Finder wins.</li>
+  </ul>
   <h3>Win</h3>
   <ul>
     <li>The first Finder who empties their hand with a correct placement wins immediately.</li>
@@ -132,6 +145,16 @@ const THINGS_IN_RINGS_EXPLANATIONS = {
     name: "Place Selected Card",
     description: "Submit the selected hand card to the selected zone on the board.",
     cost: "Turn Action",
+  },
+  thingsInRingsGiveUpBtn: {
+    name: "Give up",
+    description: "Drop out of this round. You lose and skip all remaining turns while the other players keep playing. Opens a confirmation step first.",
+    cost: "Leaves the Round",
+  },
+  thingsInRingsGiveUpConfirmBtn: {
+    name: "Give up (confirm)",
+    description: "Confirms that you are leaving this round. Use Keep playing or press Escape to stay in.",
+    cost: "Confirmation",
   },
   thingsInRingsJudgeConfirmBtn: {
     name: "Confirm Placement",
@@ -235,11 +258,19 @@ function clearThingsInRingsState() {
     thingsInRingsKnowerArea.setAttribute("aria-hidden", "true");
   }
   if (thingsInRingsPlaceBtn) thingsInRingsPlaceBtn.disabled = true;
+  if (thingsInRingsGiveUpBtn) thingsInRingsGiveUpBtn.disabled = true;
+  if (thingsInRingsGiveUpNoticeBody) thingsInRingsGiveUpNoticeBody.textContent = "-";
+  if (thingsInRingsGiveUpNotice) {
+    thingsInRingsGiveUpNotice.classList.add("hidden");
+    thingsInRingsGiveUpNotice.setAttribute("aria-hidden", "true");
+  }
   if (thingsInRingsJudgeConfirmBtn) thingsInRingsJudgeConfirmBtn.disabled = true;
   if (thingsInRingsPlayAgainBtn) thingsInRingsPlayAgainBtn.disabled = true;
   if (thingsInRingsHelpModal) setModalVisible(thingsInRingsHelpModal, false);
   if (thingsInRingsExplainModal) setModalVisible(thingsInRingsExplainModal, false);
   if (thingsInRingsZoneModal) setModalVisible(thingsInRingsZoneModal, false);
+  if (thingsInRingsGiveUpModal) setModalVisible(thingsInRingsGiveUpModal, false);
+  thingsInRingsGiveUpReturnFocus = null;
   exitThingsInRingsExplainMode();
 }
 
@@ -263,11 +294,21 @@ function renderThingsInRingsStatus(view) {
     return;
   }
   if (view.game_over) {
-    if (view.winner_name) {
+    if (view.winner_reason === "last_finder_standing" && view.winner_name) {
+      thingsInRingsStatusBody.textContent = `${view.winner_name} wins: every other Finder gave up.`;
+    } else if (view.winner_reason === "all_gave_up") {
+      thingsInRingsStatusBody.textContent = "Everyone gave up. The round ended with no winner.";
+    } else if (view.winner_name) {
       thingsInRingsStatusBody.textContent = `${view.winner_name} emptied their hand and won the round.`;
     } else {
       thingsInRingsStatusBody.textContent = "The round ended with no active Finders left.";
     }
+    return;
+  }
+  if (view.you_gave_up) {
+    thingsInRingsStatusBody.textContent = view.current_turn_name
+      ? `You gave up this round. ${view.current_turn_name} keeps playing.`
+      : "You gave up this round. The other players keep playing.";
     return;
   }
   if (view.phase === "agent_seed") {
@@ -892,9 +933,11 @@ function renderThingsInRingsHand(view) {
   if (!hand.length) {
     const empty = document.createElement("div");
     empty.className = "hint";
-    empty.textContent = view.phase === "agent_seed"
-      ? "Your hand arrives once the Agent has placed the opening clues."
-      : view.your_role === "knower" ? "The Knower has no public hand." : "Your hand is empty.";
+    empty.textContent = view.you_gave_up
+      ? "You gave up this round."
+      : view.phase === "agent_seed"
+        ? "Your hand arrives once the Agent has placed the opening clues."
+        : view.your_role === "knower" ? "The Knower has no public hand." : "Your hand is empty.";
     thingsInRingsHand.appendChild(empty);
     return;
   }
@@ -1226,7 +1269,13 @@ function renderThingsInRingsPlayers(view) {
   (view.players || []).forEach((player) => {
     const row = document.createElement("div");
     row.className = "player-row";
-    const tags = [player.role === "knower" ? "knower" : "finder", `${player.cards_left} cards`, `${player.wins} wins`];
+    const tags = [player.role === "knower" ? "knower" : "finder"];
+    if (player.gave_up) {
+      tags.push("gave up");
+    } else {
+      tags.push(`${player.cards_left} cards`);
+    }
+    tags.push(`${player.wins} wins`);
     if (player.is_current) {
       tags.push("turn");
     }
@@ -1262,6 +1311,23 @@ function renderThingsInRingsLastResolution(view) {
   thingsInRingsLastResolution.setAttribute("aria-hidden", "false");
 }
 
+function renderThingsInRingsGiveUpNotice(view) {
+  if (!thingsInRingsGiveUpNotice || !thingsInRingsGiveUpNoticeBody) {
+    return;
+  }
+  const last = view.last_give_up;
+  if (!last || !last.player_id) {
+    thingsInRingsGiveUpNotice.classList.add("hidden");
+    thingsInRingsGiveUpNotice.setAttribute("aria-hidden", "true");
+    thingsInRingsGiveUpNoticeBody.textContent = "-";
+    return;
+  }
+  const playerName = last.player_name || findPlayerName(view, last.player_id);
+  thingsInRingsGiveUpNoticeBody.textContent = `${playerName} gave up and is out of this round.`;
+  thingsInRingsGiveUpNotice.classList.remove("hidden");
+  thingsInRingsGiveUpNotice.setAttribute("aria-hidden", "false");
+}
+
 function updateThingsInRingsButtons(view) {
   if (thingsInRingsPlaceBtn) {
     thingsInRingsPlaceBtn.disabled = !(
@@ -1269,6 +1335,9 @@ function updateThingsInRingsButtons(view) {
       thingsInRingsSelectedHandIndex !== null &&
       typeof thingsInRingsSelectedZoneId === "string"
     );
+  }
+  if (thingsInRingsGiveUpBtn) {
+    thingsInRingsGiveUpBtn.disabled = !isThingsInRingsActionAvailable("give_up");
   }
   if (thingsInRingsJudgeConfirmBtn) {
     const context = getThingsInRingsDecisionContext(view);
@@ -1326,6 +1395,40 @@ function submitThingsInRingsDecision() {
   if (currentThingsInRingsView.phase === "judge" && isThingsInRingsActionAvailable("judge_play")) {
     sendAction({ type: "judge_play", memberships });
     thingsInRingsDecisionContextKey = null;
+  }
+}
+
+// Giving up takes two clicks: the button opens a confirmation step first.
+function openThingsInRingsGiveUpModal() {
+  if (!thingsInRingsGiveUpModal || !isThingsInRingsActionAvailable("give_up")) {
+    return;
+  }
+  thingsInRingsGiveUpReturnFocus = document.activeElement;
+  setModalVisible(thingsInRingsGiveUpModal, true);
+  if (thingsInRingsGiveUpCloseBtn) {
+    thingsInRingsGiveUpCloseBtn.focus();
+  }
+}
+
+function closeThingsInRingsGiveUpModal() {
+  if (!thingsInRingsGiveUpModal || thingsInRingsGiveUpModal.classList.contains("hidden")) {
+    return;
+  }
+  setModalVisible(thingsInRingsGiveUpModal, false);
+  const target = thingsInRingsGiveUpReturnFocus && document.contains(thingsInRingsGiveUpReturnFocus)
+    ? thingsInRingsGiveUpReturnFocus
+    : thingsInRingsGiveUpBtn;
+  thingsInRingsGiveUpReturnFocus = null;
+  if (target && typeof target.focus === "function" && !target.disabled) {
+    target.focus();
+  }
+}
+
+function confirmThingsInRingsGiveUp() {
+  const available = isThingsInRingsActionAvailable("give_up");
+  closeThingsInRingsGiveUpModal();
+  if (available) {
+    sendAction({ type: "give_up" });
   }
 }
 
@@ -1515,8 +1618,16 @@ function renderThingsInRingsGameState(data) {
   renderThingsInRingsKnowerArea(view);
   renderThingsInRingsBoard(view);
   renderThingsInRingsLastResolution(view);
+  renderThingsInRingsGiveUpNotice(view);
   renderThingsInRingsPlayers(view);
   updateThingsInRingsButtons(view);
+  if (
+    thingsInRingsGiveUpModal &&
+    !thingsInRingsGiveUpModal.classList.contains("hidden") &&
+    !isThingsInRingsActionAvailable("give_up")
+  ) {
+    closeThingsInRingsGiveUpModal();
+  }
   logGameEvents(data);
 }
 
@@ -1535,6 +1646,18 @@ if (thingsInRingsPlayAgainBtn) {
     }
     sendAction({ type: "play_again" });
   });
+}
+
+if (thingsInRingsGiveUpBtn) {
+  thingsInRingsGiveUpBtn.addEventListener("click", openThingsInRingsGiveUpModal);
+}
+
+if (thingsInRingsGiveUpCloseBtn) {
+  thingsInRingsGiveUpCloseBtn.addEventListener("click", closeThingsInRingsGiveUpModal);
+}
+
+if (thingsInRingsGiveUpConfirmBtn) {
+  thingsInRingsGiveUpConfirmBtn.addEventListener("click", confirmThingsInRingsGiveUp);
 }
 
 if (typeof thingsInRingsRingCountSelect !== "undefined" && thingsInRingsRingCountSelect) {
@@ -1688,6 +1811,10 @@ document.addEventListener(
 );
 
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && thingsInRingsGiveUpModal && !thingsInRingsGiveUpModal.classList.contains("hidden")) {
+    closeThingsInRingsGiveUpModal();
+    return;
+  }
   if (event.key === "Escape" && thingsInRingsZoneModal && !thingsInRingsZoneModal.classList.contains("hidden")) {
     closeThingsInRingsZoneModal();
     return;

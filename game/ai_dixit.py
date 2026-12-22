@@ -23,14 +23,14 @@ DEFAULT_CONFIG = {
         "#ec4899",
         "#14b8a6",
     ],
-    # Public URL pattern for the card images handed to the Agent. The default
-    # points at the published deck repo, which mirrors the local .aidixit decks,
-    # so the model fetches the pictures itself and no image data is uploaded
-    # with the prompt. The repo must contain every card the server plays; set
-    # this to "" to send a small JPEG encoded from the local file instead.
-    "agent_image_url_template": (
-        "https://raw.githubusercontent.com/CalvinNeo/aidixitgen/master/{deck}/{file}"
-    ),
+    # How the Agent is shown a card picture. Empty (the default): the server
+    # encodes a small JPEG from the local deck file and inlines it in the
+    # request, which works with any model endpoint. A public URL pattern
+    # ("https://<host>/{deck}/{file}") makes the model endpoint download the
+    # picture itself and keeps the request small, but only works when that
+    # endpoint can reach the host: on 2026-12-22 a provider could not fetch
+    # raw.githubusercontent.com and the room stalled on that error.
+    "agent_image_url_template": "",
 }
 
 _ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}

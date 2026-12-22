@@ -827,3 +827,44 @@ lobby
 - 规则单测：`tests/test_things_in_rings.py`（`ThingsInRingsAgentTests`、`ThingsInRingsPlayerCountTests`）。
 - 房间级流程：`tests/test_things_in_rings_agent_room.py`（开局守卫、摆线索、裁决、失败阻塞与 Retry、容错、重开、2 人开局与 2 人知者模式拒绝）。
 - 浏览器验收：`tests/things_in_rings_agent.browser.cjs`，在 Chrome 320 / 390 / 1024 / 1440 四个宽度通过，另含失败阻塞 + Retry、未配置 Agent 的提示、知者模式回归，以及 2 人 Agent 开局。
+
+## 2026-12-22 Give up（认输）
+
+出牌阶段新增 `give_up` 动作：点击的玩家放弃本局猜测，判负并跳过后续所有回合，其他玩家照常进行。两种判定模式都提供。
+
+### 规则
+
+- 只有寻找者能认输，而且只在 `play` 阶段、手里还有牌、尚未认输时可用。知者模式下的知者不能认输；摆线索、裁决、Agent 忙碌期间也不可认输。
+- 认输不需要轮到自己：任何寻找者都可以在自己回合外认输。
+- 认输后清空手牌（弃牌，不回牌堆），标记 `gave_up`，并记录认输顺序 `gave_up_order` 与最近一次认输 `last_give_up`。判负由玩家列表的 `gave up` 标签、状态区提示和结算体现，没有单独的扣分。
+- 只剩一位仍在局中的寻找者时，该玩家直接获胜（`winner_reason="last_finder_standing"`，`wins + 1`）；全部认输时本局无胜者（`all_gave_up`，正常流程不可达，仅作防御）。
+- 认输者是当前回合玩家时，回合立即交给下一位仍在局中的寻找者；之后的回合顺序跳过所有已认输者。
+- `play_again` 清除所有认输标记。机器人不会认输。
+
+### 动作与视图
+
+- 动作：`{"type": "give_up"}`，已加入 `THINGS_IN_RINGS_ACTION_SCHEMA`。两种模式下都会追加到可认输寻找者的 `legal_actions`。
+- 视图：玩家条目新增 `gave_up`，顶层新增 `you_gave_up` 与 `last_give_up`。事件 `things_in_rings:gave_up` 只带 `player_id`，不带隐藏规则或 Agent 理由。
+- 二次确认只在前端做，服务端动作 payload 不变。
+
+### 界面
+
+- 出牌区新增「Give up」按钮；点击后弹出确认框（Keep playing / Give up），支持 Escape 取消、关闭后焦点回到按钮，确认前不发送任何动作。
+- 认输者看到「You gave up this round」提示与空手牌说明，其他玩家看到「Gave Up」通知和玩家列表里的 `gave up` 标签；本局结束后状态区显示「… wins: every other Finder gave up.」。
+- Help（中 / 英）与 Explain 补充认输规则与按钮说明。
+
+### 测试与验收
+
+- 规则单测：`tests/test_things_in_rings.py`（`ThingsInRingsGiveUpTests`）。
+- 房间级流程：`tests/test_things_in_rings_agent_room.py`（`test_a_finder_can_give_up_and_the_last_one_standing_wins`）。
+- 浏览器验收：`tests/things_in_rings_agent.browser.cjs` 新增两条流程：`giveup`（Agent 模式，确认框、Escape 与 Keep playing 取消、确认后判负与清空手牌、后续回合跳过认输者、最后一人获胜）与 `knower_giveup`（知者模式，寻找者可见可用、知者不可用、认输后牌局继续），在 Chrome 320 / 390 / 1024 / 1440 四个宽度运行。
+
+## 2026-12-22 字形结构数据校正
+
+`game/assets/things_in_rings_char_meta.json` 的 `structure` 直接决定词汇环里「左右 / 上下 / 独体 / 左中右 / 上中下 / 半包围 / 全包围结构」的自动判定，`radical` 决定部首规则。
+
+- 覆盖：卡牌名首尾字共 396 个，表里都有条目。之前缺 71 个，缺失时这些字在任何结构 / 部首规则下都会被判为「不在环内」。
+- 口径：基础参考汉典的「字形结构」字段；左中右按「拆成三列」判断（靴、咖、绷、徽、储、微、游），上中下按「拆成三层」判断（带、帚、荧、蒸、章），与小学语文的划分一致。
+- 已修正的错标：靴（左中右）；梨 / 器 / 象 / 里 / 食（上下）；电 / 鸟 / 夹（独体）；刷（左右）；匙 / 布 / 网 / 风 / 发 / 戒 / 扇 / 栽 / 毯（半包围）；带 / 帚 / 荧 / 蒸（上中下）。
+- 偏旁：统一写成名称（木字旁、提手旁、三点水、皿字底等），独体字保留部首原字。「木字旁」只用于左侧的木；果 / 架 / 梨 / 桌 / 桨 / 栽 的木在下方，记为「木字底」；木、本 记为「木」。
+- 词性角色（`grammatical_roles`）仍只覆盖原先的 52 个字，新增的 71 个字没有标注。

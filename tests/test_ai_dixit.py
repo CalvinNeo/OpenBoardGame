@@ -255,8 +255,6 @@ class AiDixitAgentTests(unittest.TestCase):
             "selected_decks": ["base"],
             "hand_size": 3,
             "target_score": 30,
-            # Local JPEGs keep these unit tests off the network.
-            "agent_image_url_template": "",
         }
         config.update(overrides)
         return AiDixitGame.init_game(config, self.players)
@@ -347,12 +345,7 @@ class AiDixitAgentTests(unittest.TestCase):
             {"player_id": "p3", "name": "Bot B", "seat": 2, "is_bot": True},
         ]
         state = AiDixitGame.init_game(
-            {
-                "deck_root": str(self.root),
-                "selected_decks": ["base"],
-                "hand_size": 3,
-                "agent_image_url_template": "",
-            },
+            {"deck_root": str(self.root), "selected_decks": ["base"], "hand_size": 3},
             players,
         )
         self.assertIsNone(aidixit._agent_request(state, players))
@@ -424,9 +417,11 @@ class AiDixitAgentTests(unittest.TestCase):
         state = self._state(deck_root=str(empty_root), selected_decks=["blank"])
         self.assertIsNone(aidixit._agent_request(state, self.players))
 
-    def test_published_url_template_replaces_local_encoding(self):
+    def test_default_inlines_local_jpegs_and_a_url_template_replaces_them(self):
+        # Default: the model endpoint never has to download anything.
+        self.assertEqual(aidixit.DEFAULT_CONFIG["agent_image_url_template"], "")
+        self.assertEqual(aidixit._load_base_config()["agent_image_url_template"], "")
         template = "https://raw.githubusercontent.com/CalvinNeo/aidixitgen/master/{deck}/{file}"
-        self.assertEqual(aidixit.DEFAULT_CONFIG["agent_image_url_template"], template)
         state = self._state(agent_image_url_template=template)
         request = aidixit._agent_request(state, self.players)
         self.assertEqual(
@@ -571,7 +566,6 @@ class AiDixitAgentRoomTests(unittest.IsolatedAsyncioTestCase):
         original_hands = {
             player_id: list(pdata["hand"]) for player_id, pdata in state["players"].items()
         }
-        prefix = "https://raw.githubusercontent.com/CalvinNeo/aidixitgen/master/"
 
         room = app.Room(
             room_id="aidixit-agent-e2e",
@@ -613,11 +607,12 @@ class AiDixitAgentRoomTests(unittest.IsolatedAsyncioTestCase):
             content = request["body"]["messages"][1]["content"]
             self.assertIsInstance(content, list)
             urls = [part["image_url"]["url"] for part in content if part["type"] == "image_url"]
-            self.assertEqual(urls, [prefix + card_id for card_id in original_hands[seat]])
+            self.assertEqual(len(urls), len(original_hands[seat]))
+            self.assertTrue(all(url.startswith("data:image/jpeg;base64,") for url in urls))
+            # Inline pictures carry no file names, and no card id of any seat
+            # may appear in the prompt text either.
             blob = json.dumps(content, ensure_ascii=False)
-            for other_seat, cards in original_hands.items():
-                if other_seat == seat:
-                    continue
+            for cards in original_hands.values():
                 for card_id in cards:
                     self.assertNotIn(card_id, blob)
 

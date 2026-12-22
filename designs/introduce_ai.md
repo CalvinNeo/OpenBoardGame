@@ -132,7 +132,8 @@
     + `card_picker`：其他机器人在出牌阶段根据线索从手牌里选一张（`{card}`）。
     + `voter`：机器人在投票阶段从公开牌池（已排除自己出的牌）里选一张（`{card}`）。
 - 牌是图片：prompt 用 OpenAI 视觉格式的 `image_url` content parts 发图，每张图前带标签（`hand card N` / `pool card N`）。模型只回序号，服务端再映射成 `card_id` 并校验。
-- 图片来源由 `game/assets/aidixit.json` 的 `agent_image_url_template` 决定：默认指向已发布的牌库仓库（`https://raw.githubusercontent.com/CalvinNeo/aidixitgen/master/{deck}/{file}`），模型端点自己取图，prompt 里不带图片数据；置空则改为服务端把本地牌图缩成 ≤512px 的 JPEG data URL。发布仓库必须与本地牌库一致，否则模型看到的不是玩家看到的牌（2026-12-21 核对：本地 464 张牌与 `origin/master` 逐张哈希一致）。
+- 图片来源由 `game/assets/aidixit.json` 的 `agent_image_url_template` 决定。**默认为空**：服务端把本地牌图缩成 ≤512px 的 JPEG data URL 内联进请求，任何模型端点都能用。填入公开地址模式（如 `https://raw.githubusercontent.com/CalvinNeo/aidixitgen/master/{deck}/{file}`）则模型端点自己取图、prompt 不带图片数据，但要求模型端点能访问该主机、且发布仓库与本地牌库逐张一致。
+- 2026-12-22 排查：某个模型端点按 URL 取图时被 `connection reset by peer`（取图服务 `10.75.3.177` → `185.199.111.133`，即 GitHub raw CDN），而游戏服务器本机访问同一地址正常。因此默认改为内联牌图，不再依赖模型端点的出网。
 - 隐藏信息：prompt 只含行动座位自己的手牌（出题 / 出牌）或公开牌池（投票），外加公开的线索、分数和目标分；其他座位的手牌、讲述者的牌、提交与票向都不进 prompt。
 - **出资人可见范围**：经 2026-12-21 确认，aidixt 不做出资人座位校验——机器人手牌图会发到出资人的模型端点，出资人理论上能看到机器人手牌；换来的是 Agent 能真正替机器人出题和出牌（若按出资人可见信息限制，Agent 只能投票）。
 - 回复不可用（序号越界、不是整数、空线索、拒答用语）或 fallback 时改用内置 bot 的随机决策，并在 `state['agent']['done']` 里记 `builtin` / `agent`；牌图一张都读不出来时，该座位直接交给内置 bot，不调用模型。
@@ -168,6 +169,8 @@
 - 决策键 `dm:<game_instance_id>:<scope>:<dm_seq>:<window_id>`；过期结果忽略。`say` 推进 `window_id`，新消息不会复用旧键。
 - 快捷意图：探索阶段冒险者只通过 `say` 给 DM 发消息。快捷按钮把句子填进输入框，发送时附带 `intent`（`travel` / `rest` / `potion` / `stabilize` / `second_wind` / `buy_potion`）；规则引擎执行该意图并写入 `state["dm_intent"]`，prompt 的 `applied_intent` 告知 Agent 动作已完成，同一消息后的重复 `travel` 会被丢弃。真人 DM 模式下 `travel` 意图只是请求。
 - `start_guard`：选择 Agent DM 时要求 2–4 名冒险者、至少一名真人，且房间 Agent 已开启并配置。
+- 下一步建议：DM 输出可带 `options`（2–4 条、每条不超过 80 字的短句），引擎清洗后写入 `state["dm_options"]` 并随公开视图发给全队，前端渲染成「💡 DM 建议的下一步」按钮。点选只把句子填进输入框，不带规则意图，也不聚焦输入框（不弹输入法）。发新消息、移动或换阶段时清空，战斗回合不给建议。
+- 多模组：游戏内可选《边陲英雄》或《范戴尔的失落矿坑》。prompt 的 `State.adventure` 与 `round.adventure` 携带当前模组的名称、目标、简介、据点与商店，`AGENT_RULES` 不写死模组名；快捷 `travel` 意图按当前模组的场景图校验。
 - 测试：`tests/test_dnd_starter_set_agent.py`（模块级钩子、快捷意图与房间级端到端）、`tests/test_agent_ui_contract.py::test_dnd_starter_set_agent_dm_contract`、`tests/dnd_starter_set_agent.browser.cjs`（320 / 390 / 1024 / 1440 四个宽度，含快捷按钮填词、发送后出发、失败阻塞 + Retry、未配置提示）。
 ### 第八个接入：幽港迷城（narrator）
 - 房间配置卡新增 `Mode`：Classic / Agent。选 Agent 时下拉框同时开启房间 Agent（`agent:enable`）并发送本机设置；游戏登记在 `static/room.js` 的 `GAMES_WITH_OWN_AGENT_CONTROL` 里，共享的 Bot Agent 行对它隐藏。开局后配置卡隐藏，模式不可更改。

@@ -232,9 +232,9 @@ const GAME_ASSETS = {
     "header": "showColtExpressHeaderActions"
   },
   "dnd_starter_set": {
-    "scripts": ["/static/games/dnd_starter_set.js?v=5"],
-    "styles": ["/static/games/dnd_starter_set.css?v=4"],
-    "markup": "/static/games/dnd_starter_set.html?v=2",
+    "scripts": ["/static/games/dnd_starter_set.js?v=9"],
+    "styles": ["/static/games/dnd_starter_set.css?v=8"],
+    "markup": "/static/games/dnd_starter_set.html?v=3",
     "panel": "dndStarterSetPanel",
     "panelTitle": "🐉 边陲英雄",
     "header": "showDndStarterSetHeaderActions"
@@ -662,14 +662,14 @@ const GAME_ASSETS = {
   },
   "things_in_rings": {
     "scripts": [
-      "/static/games/things_in_rings_help.js?v=3",
-      "/static/games/things_in_rings.js?v=app_v8"
+      "/static/games/things_in_rings_help.js?v=4",
+      "/static/games/things_in_rings.js?v=app_v9"
     ],
     "styles": [],
     "panel": "thingsInRingsPanel",
     "header": "showThingsInRingsHeaderActions",
-    "markup": "/static/games/things_in_rings.html?v=2",
-    "styleFragments": "/static/games/things_in_rings.css?v=2"
+    "markup": "/static/games/things_in_rings.html?v=3",
+    "styleFragments": "/static/games/things_in_rings.css?v=3"
   },
   "impression_flower": {
     "scripts": [

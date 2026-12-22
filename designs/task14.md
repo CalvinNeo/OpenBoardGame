@@ -116,7 +116,7 @@
 **决策**
 
 - 出资人可见范围：不做出资人座位校验。机器人手牌图会随 prompt 发到出资人的模型端点，出资人理论上能看到机器人手牌（用户 2026-12-21 确认）。若按出资人可见信息限制，Agent 只能投票，无法替机器人出题。
-- 图片来源：默认给模型 GitHub 地址。用户已把本地牌库推送到 `CalvinNeo/aidixitgen`；2026-12-21 核对本地 464 张牌与 `origin/master` 逐张哈希一致。发布仓库若与本地牌库不一致，模型看到的就不是玩家看到的牌；此时把 `agent_image_url_template` 置空，改为服务端本地缩图（≤512px JPEG data URL）。
+- 图片来源：默认由服务端把本地牌图缩成 ≤512px 的 JPEG data URL 内联进请求（`agent_image_url_template` 为空）。填入公开地址模式（如 `https://raw.githubusercontent.com/CalvinNeo/aidixitgen/master/{deck}/{file}`）可让模型端点自己取图，但要求模型端点能访问该主机、且发布仓库与本地牌库逐张一致。
 
 **提示词与校验**
 
@@ -130,4 +130,24 @@
 - `python3 -m unittest tests.test_server_hooks tests.test_agent_ui_contract tests.test_agent_room tests.test_nine_upper_game tests.test_decrypto_agent tests.test_deception_agent tests.test_just_one tests.test_dare_words`：233 项通过。
 - 浏览器验收（headless Chrome + 本地服务 + 本地假 OpenAI 端点，1 名真人 + 2 个机器人）：大厅共享 Bot Agent 开关在 320 / 390 / 1024 / 1440 四档宽度正常显示、无横向溢出；开启后显示 "Agent ready"；两个完整回合里 Agent 以 storyteller / card_picker / voter 三种角色各完成决策，图片全部走 GitHub 地址；无 `agent:error`、无蒙版、无页面报错。截图与报告在忽略目录 `tmp/aidixit-agent-qa/`。
 - `git diff --check`：通过。
-- 未验证：真实视觉模型的出牌质量与取图成功率（只用了假端点）；模型端点若访问不到 `raw.githubusercontent.com`，需要把 `agent_image_url_template` 置空改用本地缩图。
+- 未验证：真实视觉模型的出牌质量（只用了假端点）。
+
+### 2026-12-22 牌图默认改为内联（模型端点连不上 GitHub raw）
+
+**现象**：房间停在 Agent 行动上，报 `Model request failed (400): invalid param: fetch url failed: Get "https://raw.githubusercontent.com/CalvinNeo/aidixitgen/master/minimax/card_221.jpg": read tcp 10.75.3.177:51680->185.199.111.133:443: read: connection reset by peer (2013)`。
+
+**定位**：
+- `185.199.111.133` 反向解析为 `cdn-185-199-111-133.github.com`（GitHub raw CDN）；`10.75.3.177` 是私网地址，属于模型服务商自己的取图服务。
+- 报错文本来自模型端点返回的 400 body；游戏服务器只是把 URL 交给模型，自己不取图。
+- 游戏服务器本机访问同一张牌正常（HEAD 200，GET 439,596 字节 / 0.89s）。
+- 结论：模型服务商的取图后端连不上 GitHub raw，与游戏服务器和浏览器无关。
+
+**改动**：`game/ai_dixit.py` 的 `DEFAULT_CONFIG` 与 `game/assets/aidixit.json` 中 `agent_image_url_template` 默认改为空字符串（内联本地缩图）；测试改为断言默认内联 data URL、配置地址模式时才发 URL。URL 模式仍保留为可选配置。
+
+**检查**（2026-12-22 重跑）：
+- `python3 -m unittest tests.test_agent_runtime tests.test_ai_dixit`：60 项通过。
+- agent 相关全套（`tests.test_server_hooks` … `tests.test_dare_words`）：238 项通过。
+- 浏览器验收（headless Chrome + 本地假 OpenAI 端点，1 名真人 + 2 个机器人，320 / 390 / 1024 / 1440）：两回合 9 次 Agent 调用（storyteller / card_picker / voter 都有），请求体只含 `data:image/jpeg;base64,`、不含任何 `card_id` 文件名，单次请求最大约 349 KB；无 `agent:error`、无蒙版、无页面报错。
+- 既有 `tests/aidixit_ui.browser.cjs`：20 组宽度/阶段通过。
+- `git diff --check`：通过。
+- 未验证：真实视觉模型对内联 base64 图片的接受度与出牌质量（没有可用凭据，只用本地假端点跑通链路）。

@@ -2858,6 +2858,12 @@ THINGS_IN_RINGS_ACTION_SCHEMA = {
         },
         {
             "type": "object",
+            "properties": {"type": {"const": "give_up"}},
+            "required": ["type"],
+            "additionalProperties": False,
+        },
+        {
+            "type": "object",
             "properties": {"type": {"const": "play_again"}},
             "required": ["type"],
             "additionalProperties": False,

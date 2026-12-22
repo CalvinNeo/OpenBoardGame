@@ -421,6 +421,7 @@ def _start_round(state: Dict, rotate_knower: bool = False, reset_wins: bool = Fa
     for pid, pdata in state.get("players", {}).items():
         pdata["hand"] = []
         pdata["role"] = "knower" if pid == knower_id else "finder"
+        pdata["gave_up"] = False
     rules_by_type = _load_rules()
     rings = []
     for ring_index, ring_type in enumerate(state["config"]["ring_types"]):
@@ -435,6 +436,8 @@ def _start_round(state: Dict, rotate_knower: bool = False, reset_wins: bool = Fa
     state["winner_player_id"] = None
     state["winner_reason"] = None
     state["last_resolution"] = None
+    state["last_give_up"] = None
+    state["gave_up_order"] = []
     state["agent_seed"] = None
     state["game_start_time"] = time.time()
     state["seed_clues_remaining"] = SEED_CLUE_COUNT
@@ -466,6 +469,58 @@ def _finish_seed_clues(state: Dict) -> None:
         state["phase"] = "game_over"
         state["game_over"] = True
         state["winner_reason"] = "no_active_finders"
+
+
+def _can_give_up(state: Dict, player_id: str) -> bool:
+    """A Finder still holding cards may give up during the play phase."""
+    pdata = (state.get("players") or {}).get(player_id) or {}
+    return (
+        state.get("phase") == "play"
+        and pdata.get("role") == "finder"
+        and not pdata.get("gave_up")
+        and bool(pdata.get("hand"))
+    )
+
+
+def _active_finders(state: Dict) -> List[str]:
+    players = state.get("players") or {}
+    return [
+        pid for pid in state.get("finder_order") or []
+        if players.get(pid, {}).get("hand") and not players.get(pid, {}).get("gave_up")
+    ]
+
+
+def _give_up(state: Dict, player_id: str) -> List[Dict]:
+    """Take a Finder out of the round: they lose and skip every remaining turn."""
+    pdata = state["players"][player_id]
+    pdata["gave_up"] = True
+    pdata["hand"] = []
+    state["gave_up_order"] = list(state.get("gave_up_order") or []) + [player_id]
+    state["last_give_up"] = {
+        "player_id": player_id,
+        "player_name": state.get("player_meta", {}).get(player_id, {}).get("name"),
+    }
+    state["pending_judgement"] = None
+    events: List[Dict] = [{"type": "things_in_rings:gave_up", "player_id": player_id}]
+    active = _active_finders(state)
+    if len(active) == 1:
+        winner_id = active[0]
+        state["players"][winner_id]["wins"] = state["players"][winner_id].get("wins", 0) + 1
+        state["phase"] = "game_over"
+        state["game_over"] = True
+        state["current_turn"] = None
+        state["winner_player_id"] = winner_id
+        state["winner_reason"] = "last_finder_standing"
+        events.append({"type": "things_in_rings:game_over"})
+    elif not active:
+        state["phase"] = "game_over"
+        state["game_over"] = True
+        state["current_turn"] = None
+        state["winner_reason"] = "all_gave_up"
+        events.append({"type": "things_in_rings:game_over"})
+    elif state.get("current_turn") == player_id:
+        state["current_turn"] = _next_active_finder(state, after_player_id=player_id)
+    return events
 
 
 def _resolve_play_result(
@@ -944,18 +999,21 @@ class ThingsInRingsGame:
         if state.get("game_over"):
             return ["play_again"]
         phase = state.get("phase")
+        actions: List[str] = []
         if _agent_mode(state):
             # The Agent holds the Knower seat; players only ever play cards.
             if phase == "play" and player_id == state.get("current_turn"):
-                return ["submit_play"]
-            return []
-        if phase == "seed_clues" and player_id == state.get("knower_id"):
-            return ["submit_seed_clue"]
-        if phase == "play" and player_id == state.get("current_turn"):
-            return ["submit_play"]
-        if phase == "judge" and player_id == state.get("knower_id"):
-            return ["judge_play"]
-        return []
+                actions.append("submit_play")
+        else:
+            if phase == "seed_clues" and player_id == state.get("knower_id"):
+                actions.append("submit_seed_clue")
+            if phase == "play" and player_id == state.get("current_turn"):
+                actions.append("submit_play")
+            if phase == "judge" and player_id == state.get("knower_id"):
+                actions.append("judge_play")
+        if _can_give_up(state, player_id):
+            actions.append("give_up")
+        return actions
 
     @staticmethod
     def apply_action(state: Dict, player_id: str, action: Dict) -> Tuple[List[Dict], Optional[str]]:
@@ -1072,6 +1130,11 @@ class ThingsInRingsGame:
                 None,
             )
 
+        if action_type == "give_up":
+            if not _can_give_up(state, player_id):
+                return [], "cannot give up now"
+            return _give_up(state, player_id), None
+
         return [], "invalid action"
 
     @staticmethod
@@ -1121,6 +1184,7 @@ class ThingsInRingsGame:
                     "wins": pdata.get("wins", 0),
                     "cards_left": len(pdata.get("hand") or []),
                     "is_current": pid == state.get("current_turn"),
+                    "gave_up": bool(pdata.get("gave_up")),
                 }
             )
         seed_hand = []
@@ -1157,6 +1221,8 @@ class ThingsInRingsGame:
             "game_over": game_over,
             "you": viewer_id,
             "your_role": viewer.get("role"),
+            "you_gave_up": bool(viewer.get("gave_up")),
+            "last_give_up": dict(state["last_give_up"]) if state.get("last_give_up") else None,
             "judge_mode": _judge_mode(state),
             "agent_mode": agent_mode,
             "agent_pending": bool(agent_mode and phase in ("agent_seed", "judge")),

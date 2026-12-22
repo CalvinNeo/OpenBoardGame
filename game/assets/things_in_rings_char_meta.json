@@ -1,7 +1,7 @@
 {
   "他": {
     "structure": "left_right",
-    "radical": "亻"
+    "radical": "单人旁"
   },
   "伞": {
     "structure": "up_down",
@@ -9,7 +9,7 @@
   },
   "偶": {
     "structure": "left_right",
-    "radical": "亻"
+    "radical": "单人旁"
   },
   "刀": {
     "structure": "single",
@@ -19,11 +19,11 @@
     "radical": "刀"
   },
   "刷": {
-    "structure": "other",
+    "structure": "left_right",
     "grammatical_roles": [
       "verb"
     ],
-    "radical": "刂"
+    "radical": "立刀旁"
   },
   "勺": {
     "structure": "single",
@@ -35,21 +35,21 @@
       "noun",
       "verb"
     ],
-    "radical": "勹"
+    "radical": "包字头"
   },
   "匙": {
-    "structure": "other",
+    "structure": "semi_enclosure",
     "radical": "匕"
   },
   "匣": {
-    "radical": "匚",
+    "radical": "三框儿",
     "structure": "semi_enclosure",
     "grammatical_roles": [
       "noun"
     ]
   },
   "器": {
-    "structure": "other",
+    "structure": "up_down",
     "grammatical_roles": [
       "noun"
     ],
@@ -61,15 +61,15 @@
       "noun",
       "verb"
     ],
-    "radical": "囗"
+    "radical": "国字框"
   },
   "垫": {
     "structure": "up_down",
-    "radical": "土"
+    "radical": "土字底"
   },
   "堡": {
     "structure": "up_down",
-    "radical": "土"
+    "radical": "土字底"
   },
   "壶": {
     "structure": "up_down",
@@ -83,7 +83,7 @@
     "radical": "大"
   },
   "夹": {
-    "structure": "other",
+    "structure": "single",
     "radical": "大"
   },
   "套": {
@@ -99,7 +99,7 @@
   },
   "宝": {
     "structure": "up_down",
-    "radical": "宀"
+    "radical": "宝盖头"
   },
   "巾": {
     "structure": "single",
@@ -109,34 +109,34 @@
     "radical": "巾"
   },
   "布": {
-    "structure": "single",
+    "structure": "semi_enclosure",
     "radical": "巾"
   },
   "帘": {
     "structure": "up_down",
-    "radical": "巾"
+    "radical": "巾字底"
   },
   "帚": {
-    "structure": "up_down",
-    "radical": "巾"
+    "structure": "up_middle_down",
+    "radical": "巾字底"
   },
   "带": {
-    "structure": "other",
-    "radical": "巾"
+    "structure": "up_middle_down",
+    "radical": "巾字底"
   },
   "徽": {
-    "radical": "彳",
+    "radical": "双人旁",
     "structure": "left_middle_right",
     "grammatical_roles": [
       "noun"
     ]
   },
   "戒": {
-    "structure": "other",
+    "structure": "semi_enclosure",
     "radical": "戈"
   },
   "扇": {
-    "structure": "other",
+    "structure": "semi_enclosure",
     "radical": "户"
   },
   "扣": {
@@ -166,15 +166,15 @@
     "grammatical_roles": [
       "noun"
     ],
-    "radical": "日"
+    "radical": "日字头"
   },
   "木": {
     "structure": "single",
-    "radical": "木字旁"
+    "radical": "木"
   },
   "本": {
     "structure": "single",
-    "radical": "木字旁"
+    "radical": "木"
   },
   "机": {
     "structure": "left_right",
@@ -207,10 +207,10 @@
   },
   "果": {
     "structure": "up_down",
-    "radical": "木字旁"
+    "radical": "木字底"
   },
   "架": {
-    "radical": "木字旁",
+    "radical": "木字底",
     "structure": "up_down"
   },
   "柄": {
@@ -225,8 +225,8 @@
     ]
   },
   "栽": {
-    "radical": "木字旁",
-    "structure": "other"
+    "radical": "木字底",
+    "structure": "semi_enclosure"
   },
   "框": {
     "radical": "木字旁",
@@ -245,8 +245,8 @@
     "radical": "木字旁"
   },
   "毯": {
-    "structure": "left_right",
-    "radical": "毛"
+    "structure": "semi_enclosure",
+    "radical": "毛字旁"
   },
   "水": {
     "structure": "single",
@@ -260,52 +260,52 @@
     "grammatical_roles": [
       "verb"
     ],
-    "radical": "氵"
+    "radical": "三点水"
   },
   "源": {
     "structure": "left_right",
-    "radical": "氵"
+    "radical": "三点水"
   },
   "灯": {
     "structure": "left_right",
     "grammatical_roles": [
       "noun"
     ],
-    "radical": "火"
+    "radical": "火字旁"
   },
   "炉": {
     "structure": "left_right",
-    "radical": "火"
+    "radical": "火字旁"
   },
   "烛": {
     "structure": "left_right",
-    "radical": "火"
+    "radical": "火字旁"
   },
   "照": {
     "structure": "up_down",
     "grammatical_roles": [
       "verb"
     ],
-    "radical": "灬"
+    "radical": "四点底"
   },
   "煲": {
     "structure": "up_down",
-    "radical": "火"
+    "radical": "火字底"
   },
   "牌": {
     "structure": "left_right",
-    "radical": "片"
+    "radical": "片字旁"
   },
   "环": {
     "structure": "left_right",
-    "radical": "王"
+    "radical": "王字旁"
   },
   "球": {
     "structure": "left_right",
     "grammatical_roles": [
       "noun"
     ],
-    "radical": "王"
+    "radical": "王字旁"
   },
   "琴": {
     "structure": "up_down",
@@ -316,26 +316,26 @@
     "grammatical_roles": [
       "noun"
     ],
-    "radical": "瓦"
+    "radical": "瓦字旁"
   },
   "皂": {
     "structure": "up_down",
-    "radical": "白"
+    "radical": "白字头"
   },
   "盒": {
     "structure": "up_down",
     "grammatical_roles": [
       "noun"
     ],
-    "radical": "皿"
+    "radical": "皿字底"
   },
   "盔": {
     "structure": "up_down",
-    "radical": "皿"
+    "radical": "皿字底"
   },
   "盘": {
     "structure": "up_down",
-    "radical": "皿"
+    "radical": "皿字底"
   },
   "票": {
     "structure": "up_down",
@@ -379,11 +379,11 @@
   },
   "糕": {
     "structure": "left_right",
-    "radical": "米"
+    "radical": "米字旁"
   },
   "糖": {
     "structure": "left_right",
-    "radical": "米"
+    "radical": "米字旁"
   },
   "素": {
     "structure": "up_down",
@@ -391,38 +391,38 @@
   },
   "纸": {
     "structure": "left_right",
-    "radical": "纟"
+    "radical": "绞丝旁"
   },
   "线": {
     "structure": "left_right",
-    "radical": "纟"
+    "radical": "绞丝旁"
   },
   "绵": {
     "structure": "left_right",
-    "radical": "纟"
+    "radical": "绞丝旁"
   },
   "缸": {
     "structure": "left_right",
-    "radical": "缶"
+    "radical": "缶字旁"
   },
   "罩": {
     "structure": "up_down",
-    "radical": "罒"
+    "radical": "四字头"
   },
   "胎": {
     "structure": "left_right",
-    "radical": "月"
+    "radical": "月字旁"
   },
   "脑": {
     "structure": "left_right",
     "grammatical_roles": [
       "noun"
     ],
-    "radical": "月"
+    "radical": "月字旁"
   },
   "膏": {
     "structure": "up_down",
-    "radical": "月"
+    "radical": "月字底"
   },
   "蕉": {
     "structure": "up_down",
@@ -442,11 +442,11 @@
   },
   "裙": {
     "structure": "left_right",
-    "radical": "衤"
+    "radical": "衣字旁"
   },
   "贴": {
     "structure": "left_right",
-    "radical": "贝"
+    "radical": "贝字旁"
   },
   "车": {
     "structure": "single",
@@ -508,21 +508,21 @@
   },
   "霜": {
     "structure": "up_down",
-    "radical": "雨"
+    "radical": "雨字头"
   },
   "靴": {
-    "structure": "left_right",
-    "radical": "革"
+    "structure": "left_middle_right",
+    "radical": "革字旁"
   },
   "鞋": {
     "structure": "left_right",
     "grammatical_roles": [
       "noun"
     ],
-    "radical": "革"
+    "radical": "革字旁"
   },
   "电": {
-    "structure": "left_right",
+    "structure": "single",
     "radical": "田"
   },
   "手": {
@@ -544,7 +544,7 @@
     "grammatical_roles": [
       "verb"
     ],
-    "radical": "氵"
+    "radical": "三点水"
   },
   "书": {
     "structure": "single",
@@ -563,7 +563,7 @@
   },
   "保": {
     "structure": "left_right",
-    "radical": "亻"
+    "radical": "单人旁"
   },
   "毛": {
     "structure": "single",
@@ -609,7 +609,7 @@
     "grammatical_roles": [
       "verb"
     ],
-    "radical": "口"
+    "radical": "口字旁"
   },
   "自": {
     "structure": "single",
@@ -635,11 +635,11 @@
   },
   "饭": {
     "structure": "left_right",
-    "radical": "饣"
+    "radical": "食字旁"
   },
   "围": {
     "structure": "full_enclosure",
-    "radical": "囗"
+    "radical": "国字框"
   },
   "拖": {
     "radical": "提手旁",
@@ -650,11 +650,11 @@
   },
   "雪": {
     "structure": "up_down",
-    "radical": "雨"
+    "radical": "雨字头"
   },
   "胶": {
     "structure": "left_right",
-    "radical": "月"
+    "radical": "月字旁"
   },
   "门": {
     "structure": "single",
@@ -675,7 +675,7 @@
     "grammatical_roles": [
       "verb"
     ],
-    "radical": "讠"
+    "radical": "言字旁"
   },
   "耳": {
     "structure": "single",
@@ -689,11 +689,11 @@
     "grammatical_roles": [
       "verb"
     ],
-    "radical": "目"
+    "radical": "目字旁"
   },
   "地": {
     "structure": "left_right",
-    "radical": "土"
+    "radical": "提土旁"
   },
   "蓝": {
     "radical": "草字头",
@@ -709,7 +709,7 @@
   },
   "队": {
     "structure": "left_right",
-    "radical": "阝"
+    "radical": "耳刀旁"
   },
   "草": {
     "radical": "草字头",
@@ -756,15 +756,15 @@
     "structure": "left_right"
   },
   "梨": {
-    "radical": "木字旁",
-    "structure": "left_right"
+    "radical": "木字底",
+    "structure": "up_down"
   },
   "榨": {
     "radical": "木字旁",
     "structure": "left_right"
   },
   "鸟": {
-    "structure": "other",
+    "structure": "single",
     "radical": "鸟"
   },
   "U": {
@@ -777,7 +777,7 @@
   },
   "交": {
     "structure": "up_down",
-    "radical": "亠"
+    "radical": "点横头"
   },
   "人": {
     "structure": "single",
@@ -785,23 +785,23 @@
   },
   "仪": {
     "structure": "left_right",
-    "radical": "亻"
+    "radical": "单人旁"
   },
   "体": {
     "structure": "left_right",
-    "radical": "亻"
+    "radical": "单人旁"
   },
   "便": {
     "structure": "left_right",
-    "radical": "亻"
+    "radical": "单人旁"
   },
   "信": {
     "structure": "left_right",
-    "radical": "亻"
+    "radical": "单人旁"
   },
   "充": {
     "structure": "up_down",
-    "radical": "亠"
+    "radical": "点横头"
   },
   "内": {
     "structure": "single",
@@ -813,11 +813,11 @@
   },
   "冰": {
     "structure": "left_right",
-    "radical": "冫"
+    "radical": "两点水"
   },
   "冲": {
     "structure": "left_right",
-    "radical": "冫"
+    "radical": "两点水"
   },
   "几": {
     "structure": "single",
@@ -825,27 +825,27 @@
   },
   "划": {
     "structure": "left_right",
-    "radical": "刂"
+    "radical": "立刀旁"
   },
   "刨": {
     "structure": "left_right",
-    "radical": "刂"
+    "radical": "立刀旁"
   },
   "刮": {
     "structure": "left_right",
-    "radical": "刂"
+    "radical": "立刀旁"
   },
   "剂": {
     "structure": "left_right",
-    "radical": "刂"
+    "radical": "立刀旁"
   },
   "加": {
     "structure": "left_right",
-    "radical": "力"
+    "radical": "力字旁"
   },
   "医": {
     "structure": "semi_enclosure",
-    "radical": "匚"
+    "radical": "三框儿"
   },
   "卡": {
     "structure": "up_down",
@@ -857,7 +857,7 @@
   },
   "历": {
     "structure": "semi_enclosure",
-    "radical": "厂"
+    "radical": "厂字旁"
   },
   "去": {
     "structure": "up_down",
@@ -868,7 +868,7 @@
     "radical": "又"
   },
   "发": {
-    "structure": "single",
+    "structure": "semi_enclosure",
     "radical": "又"
   },
   "名": {
@@ -877,51 +877,51 @@
   },
   "听": {
     "structure": "left_right",
-    "radical": "口"
+    "radical": "口字旁"
   },
   "吸": {
     "structure": "left_right",
-    "radical": "口"
+    "radical": "口字旁"
   },
   "哨": {
     "structure": "left_right",
-    "radical": "口"
+    "radical": "口字旁"
   },
   "啤": {
     "structure": "left_right",
-    "radical": "口"
+    "radical": "口字旁"
   },
   "回": {
     "structure": "full_enclosure",
-    "radical": "囗"
+    "radical": "国字框"
   },
   "圆": {
     "structure": "full_enclosure",
-    "radical": "囗"
+    "radical": "国字框"
   },
   "圈": {
     "structure": "full_enclosure",
-    "radical": "囗"
+    "radical": "国字框"
   },
   "坞": {
     "structure": "left_right",
-    "radical": "土"
+    "radical": "提土旁"
   },
   "垃": {
     "structure": "left_right",
-    "radical": "土"
+    "radical": "提土旁"
   },
   "墙": {
     "structure": "left_right",
-    "radical": "土"
+    "radical": "提土旁"
   },
   "奶": {
     "structure": "left_right",
-    "radical": "女"
+    "radical": "女字旁"
   },
   "封": {
     "structure": "left_right",
-    "radical": "寸"
+    "radical": "寸字旁"
   },
   "小": {
     "structure": "single",
@@ -941,15 +941,15 @@
   },
   "帽": {
     "structure": "left_right",
-    "radical": "巾"
+    "radical": "巾字旁"
   },
   "幕": {
     "structure": "up_down",
-    "radical": "巾"
+    "radical": "巾字底"
   },
   "床": {
     "structure": "semi_enclosure",
-    "radical": "广"
+    "radical": "广字旁"
   },
   "开": {
     "structure": "single",
@@ -957,11 +957,11 @@
   },
   "录": {
     "structure": "up_down",
-    "radical": "彐"
+    "radical": "彐字头"
   },
   "徒": {
     "structure": "left_right",
-    "radical": "彳"
+    "radical": "双人旁"
   },
   "扑": {
     "structure": "left_right",
@@ -1009,15 +1009,15 @@
   },
   "收": {
     "structure": "left_right",
-    "radical": "攵"
+    "radical": "反文旁"
   },
   "救": {
     "structure": "left_right",
-    "radical": "攵"
+    "radical": "反文旁"
   },
   "数": {
     "structure": "left_right",
-    "radical": "攵"
+    "radical": "反文旁"
   },
   "文": {
     "structure": "single",
@@ -1029,7 +1029,7 @@
   },
   "料": {
     "structure": "left_right",
-    "radical": "斗"
+    "radical": "斗字旁"
   },
   "无": {
     "structure": "single",
@@ -1041,11 +1041,11 @@
   },
   "晾": {
     "structure": "left_right",
-    "radical": "日"
+    "radical": "日字旁"
   },
   "暖": {
     "structure": "left_right",
-    "radical": "日"
+    "radical": "日字旁"
   },
   "望": {
     "structure": "up_down",
@@ -1065,7 +1065,7 @@
   },
   "桌": {
     "structure": "up_down",
-    "radical": "木字旁"
+    "radical": "木字底"
   },
   "档": {
     "structure": "left_right",
@@ -1073,7 +1073,7 @@
   },
   "桨": {
     "structure": "up_down",
-    "radical": "木字旁"
+    "radical": "木字底"
   },
   "棉": {
     "structure": "left_right",
@@ -1097,63 +1097,63 @@
   },
   "汤": {
     "structure": "left_right",
-    "radical": "氵"
+    "radical": "三点水"
   },
   "沙": {
     "structure": "left_right",
-    "radical": "氵"
+    "radical": "三点水"
   },
   "沥": {
     "structure": "left_right",
-    "radical": "氵"
+    "radical": "三点水"
   },
   "油": {
     "structure": "left_right",
-    "radical": "氵"
+    "radical": "三点水"
   },
   "泳": {
     "structure": "left_right",
-    "radical": "氵"
+    "radical": "三点水"
   },
   "消": {
     "structure": "left_right",
-    "radical": "氵"
+    "radical": "三点水"
   },
   "液": {
     "structure": "left_right",
-    "radical": "氵"
+    "radical": "三点水"
   },
   "清": {
     "structure": "left_right",
-    "radical": "氵"
+    "radical": "三点水"
   },
   "漏": {
     "structure": "left_right",
-    "radical": "氵"
+    "radical": "三点水"
   },
   "炒": {
     "structure": "left_right",
-    "radical": "火"
+    "radical": "火字旁"
   },
   "点": {
     "structure": "up_down",
-    "radical": "灬"
+    "radical": "四点底"
   },
   "烘": {
     "structure": "left_right",
-    "radical": "火"
+    "radical": "火字旁"
   },
   "烤": {
     "structure": "left_right",
-    "radical": "火"
+    "radical": "火字旁"
   },
   "热": {
     "structure": "up_down",
-    "radical": "灬"
+    "radical": "四点底"
   },
   "煎": {
     "structure": "up_down",
-    "radical": "灬"
+    "radical": "四点底"
   },
   "片": {
     "structure": "single",
@@ -1161,11 +1161,11 @@
   },
   "玩": {
     "structure": "left_right",
-    "radical": "王"
+    "radical": "王字旁"
   },
   "玻": {
     "structure": "left_right",
-    "radical": "王"
+    "radical": "王字旁"
   },
   "登": {
     "structure": "up_down",
@@ -1177,43 +1177,43 @@
   },
   "盅": {
     "structure": "up_down",
-    "radical": "皿"
+    "radical": "皿字底"
   },
   "盆": {
     "structure": "up_down",
-    "radical": "皿"
+    "radical": "皿字底"
   },
   "盖": {
     "structure": "up_down",
-    "radical": "皿"
+    "radical": "皿字底"
   },
   "相": {
     "structure": "left_right",
-    "radical": "目"
+    "radical": "目字旁"
   },
   "砂": {
     "structure": "left_right",
-    "radical": "石"
+    "radical": "石字旁"
   },
   "砧": {
     "structure": "left_right",
-    "radical": "石"
+    "radical": "石字旁"
   },
   "秤": {
     "structure": "left_right",
-    "radical": "禾"
+    "radical": "禾木旁"
   },
   "积": {
     "structure": "left_right",
-    "radical": "禾"
+    "radical": "禾木旁"
   },
   "移": {
     "structure": "left_right",
-    "radical": "禾"
+    "radical": "禾木旁"
   },
   "空": {
     "structure": "up_down",
-    "radical": "穴"
+    "radical": "穴宝盖"
   },
   "笼": {
     "structure": "up_down",
@@ -1245,70 +1245,70 @@
   },
   "粘": {
     "structure": "left_right",
-    "radical": "米"
+    "radical": "米字旁"
   },
   "精": {
     "structure": "left_right",
-    "radical": "米"
+    "radical": "米字旁"
   },
   "红": {
     "structure": "left_right",
-    "radical": "纟"
+    "radical": "绞丝旁"
   },
   "纱": {
     "structure": "left_right",
-    "radical": "纟"
+    "radical": "绞丝旁"
   },
   "绳": {
     "structure": "left_right",
-    "radical": "纟"
+    "radical": "绞丝旁"
   },
   "罐": {
     "structure": "left_right",
-    "radical": "缶"
+    "radical": "缶字旁"
   },
   "网": {
-    "structure": "single",
+    "structure": "semi_enclosure",
     "radical": "冂"
   },
   "置": {
     "structure": "up_down",
-    "radical": "罒"
+    "radical": "四字头"
   },
   "肘": {
     "structure": "left_right",
-    "radical": "月"
+    "radical": "月字旁"
   },
   "胸": {
     "structure": "left_right",
-    "radical": "月"
+    "radical": "月字旁"
   },
   "脏": {
     "structure": "left_right",
-    "radical": "月"
+    "radical": "月字旁"
   },
   "腕": {
     "structure": "left_right",
-    "radical": "月"
+    "radical": "月字旁"
   },
   "腰": {
     "structure": "left_right",
-    "radical": "月"
+    "radical": "月字旁"
   },
   "膜": {
     "structure": "left_right",
-    "radical": "月"
+    "radical": "月字旁"
   },
   "膝": {
     "structure": "left_right",
-    "radical": "月"
+    "radical": "月字旁"
   },
   "船": {
     "structure": "left_right",
-    "radical": "舟"
+    "radical": "舟字旁"
   },
   "荧": {
-    "structure": "up_down",
+    "structure": "up_middle_down",
     "radical": "草字头"
   },
   "蒜": {
@@ -1316,16 +1316,16 @@
     "radical": "草字头"
   },
   "蒸": {
-    "structure": "up_down",
+    "structure": "up_middle_down",
     "radical": "草字头"
   },
   "蛋": {
     "structure": "up_down",
-    "radical": "虫"
+    "radical": "虫字底"
   },
   "螺": {
     "structure": "left_right",
-    "radical": "虫"
+    "radical": "虫字旁"
   },
   "血": {
     "structure": "single",
@@ -1341,59 +1341,59 @@
   },
   "计": {
     "structure": "left_right",
-    "radical": "讠"
+    "radical": "言字旁"
   },
   "记": {
     "structure": "left_right",
-    "radical": "讠"
+    "radical": "言字旁"
   },
   "读": {
     "structure": "left_right",
-    "radical": "讠"
+    "radical": "言字旁"
   },
   "调": {
     "structure": "left_right",
-    "radical": "讠"
+    "radical": "言字旁"
   },
   "象": {
-    "structure": "single",
+    "structure": "up_down",
     "radical": "豕"
   },
   "路": {
     "structure": "left_right",
-    "radical": "足"
+    "radical": "足字旁"
   },
   "跳": {
     "structure": "left_right",
-    "radical": "足"
+    "radical": "足字旁"
   },
   "转": {
     "structure": "left_right",
-    "radical": "车"
+    "radical": "车字旁"
   },
   "遥": {
     "structure": "semi_enclosure",
-    "radical": "辶"
+    "radical": "走之底"
   },
   "邮": {
     "structure": "left_right",
-    "radical": "阝"
+    "radical": "耳刀旁"
   },
   "酒": {
     "structure": "left_right",
-    "radical": "酉"
+    "radical": "酉字旁"
   },
   "醒": {
     "structure": "left_right",
-    "radical": "酉"
+    "radical": "酉字旁"
   },
   "里": {
-    "structure": "single",
+    "structure": "up_down",
     "radical": "里"
   },
   "野": {
     "structure": "left_right",
-    "radical": "里"
+    "radical": "里字旁"
   },
   "量": {
     "structure": "up_down",
@@ -1413,30 +1413,30 @@
   },
   "闹": {
     "structure": "semi_enclosure",
-    "radical": "门"
+    "radical": "门字框"
   },
   "防": {
     "structure": "left_right",
-    "radical": "阝"
+    "radical": "耳刀旁"
   },
   "陀": {
     "structure": "left_right",
-    "radical": "阝"
+    "radical": "耳刀旁"
   },
   "除": {
     "structure": "left_right",
-    "radical": "阝"
+    "radical": "耳刀旁"
   },
   "面": {
     "structure": "single",
     "radical": "面"
   },
   "风": {
-    "structure": "single",
+    "structure": "semi_enclosure",
     "radical": "风"
   },
   "食": {
-    "structure": "single",
+    "structure": "up_down",
     "radical": "飠"
   },
   "餐": {
@@ -1445,7 +1445,7 @@
   },
   "饼": {
     "structure": "left_right",
-    "radical": "饣"
+    "radical": "食字旁"
   },
   "首": {
     "structure": "up_down",
@@ -1457,6 +1457,290 @@
   },
   "骰": {
     "structure": "left_right",
-    "radical": "骨"
+    "radical": "骨字旁"
+  },
+  "储": {
+    "structure": "left_middle_right",
+    "radical": "单人旁"
+  },
+  "凉": {
+    "structure": "left_right",
+    "radical": "两点水"
+  },
+  "凳": {
+    "structure": "up_down",
+    "radical": "几"
+  },
+  "创": {
+    "structure": "left_right",
+    "radical": "立刀旁"
+  },
+  "剪": {
+    "structure": "up_down",
+    "radical": "刀"
+  },
+  "化": {
+    "structure": "left_right",
+    "radical": "单人旁"
+  },
+  "叉": {
+    "structure": "single",
+    "radical": "又"
+  },
+  "吉": {
+    "structure": "up_down",
+    "radical": "口"
+  },
+  "吊": {
+    "structure": "up_down",
+    "radical": "口"
+  },
+  "咖": {
+    "structure": "left_middle_right",
+    "radical": "口字旁"
+  },
+  "哑": {
+    "structure": "left_right",
+    "radical": "口字旁"
+  },
+  "墨": {
+    "structure": "up_down",
+    "radical": "土字底"
+  },
+  "外": {
+    "structure": "left_right",
+    "radical": "夕"
+  },
+  "帐": {
+    "structure": "left_right",
+    "radical": "巾字旁"
+  },
+  "平": {
+    "structure": "single",
+    "radical": "干"
+  },
+  "彗": {
+    "structure": "up_down",
+    "radical": "彐字头"
+  },
+  "微": {
+    "structure": "left_middle_right",
+    "radical": "双人旁"
+  },
+  "急": {
+    "structure": "up_down",
+    "radical": "心字底"
+  },
+  "扭": {
+    "structure": "left_right",
+    "radical": "提手旁"
+  },
+  "抱": {
+    "structure": "left_right",
+    "radical": "提手旁"
+  },
+  "抹": {
+    "structure": "left_right",
+    "radical": "提手旁"
+  },
+  "排": {
+    "structure": "left_right",
+    "radical": "提手旁"
+  },
+  "插": {
+    "structure": "left_right",
+    "radical": "提手旁"
+  },
+  "旅": {
+    "structure": "left_right",
+    "radical": "方字旁"
+  },
+  "显": {
+    "structure": "up_down",
+    "radical": "日字头"
+  },
+  "智": {
+    "structure": "up_down",
+    "radical": "日字底"
+  },
+  "柚": {
+    "structure": "left_right",
+    "radical": "木字旁"
+  },
+  "气": {
+    "structure": "single",
+    "radical": "气"
+  },
+  "汉": {
+    "structure": "left_right",
+    "radical": "三点水"
+  },
+  "浴": {
+    "structure": "left_right",
+    "radical": "三点水"
+  },
+  "海": {
+    "structure": "left_right",
+    "radical": "三点水"
+  },
+  "游": {
+    "structure": "left_middle_right",
+    "radical": "三点水"
+  },
+  "湿": {
+    "structure": "left_right",
+    "radical": "三点水"
+  },
+  "滑": {
+    "structure": "left_right",
+    "radical": "三点水"
+  },
+  "灭": {
+    "structure": "up_down",
+    "radical": "火字底"
+  },
+  "画": {
+    "structure": "semi_enclosure",
+    "radical": "田"
+  },
+  "皮": {
+    "structure": "single",
+    "radical": "皮"
+  },
+  "眼": {
+    "structure": "left_right",
+    "radical": "目字旁"
+  },
+  "窗": {
+    "structure": "up_down",
+    "radical": "穴宝盖"
+  },
+  "笛": {
+    "structure": "up_down",
+    "radical": "竹字头"
+  },
+  "筷": {
+    "structure": "up_down",
+    "radical": "竹字头"
+  },
+  "粉": {
+    "structure": "left_right",
+    "radical": "米字旁"
+  },
+  "纽": {
+    "structure": "left_right",
+    "radical": "绞丝旁"
+  },
+  "绷": {
+    "structure": "left_middle_right",
+    "radical": "绞丝旁"
+  },
+  "绿": {
+    "structure": "left_right",
+    "radical": "绞丝旁"
+  },
+  "羽": {
+    "structure": "left_right",
+    "radical": "羽"
+  },
+  "背": {
+    "structure": "up_down",
+    "radical": "月字底"
+  },
+  "花": {
+    "structure": "up_down",
+    "radical": "草字头"
+  },
+  "苹": {
+    "structure": "up_down",
+    "radical": "草字头"
+  },
+  "蜡": {
+    "structure": "left_right",
+    "radical": "虫字旁"
+  },
+  "袜": {
+    "structure": "left_right",
+    "radical": "衣字旁"
+  },
+  "被": {
+    "structure": "left_right",
+    "radical": "衣字旁"
+  },
+  "话": {
+    "structure": "left_right",
+    "radical": "言字旁"
+  },
+  "课": {
+    "structure": "left_right",
+    "radical": "言字旁"
+  },
+  "购": {
+    "structure": "left_right",
+    "radical": "贝字旁"
+  },
+  "足": {
+    "structure": "up_down",
+    "radical": "足"
+  },
+  "跑": {
+    "structure": "left_right",
+    "radical": "足字旁"
+  },
+  "轮": {
+    "structure": "left_right",
+    "radical": "车字旁"
+  },
+  "运": {
+    "structure": "semi_enclosure",
+    "radical": "走之底"
+  },
+  "钱": {
+    "structure": "left_right",
+    "radical": "金字旁"
+  },
+  "霓": {
+    "structure": "up_down",
+    "radical": "雨字头"
+  },
+  "露": {
+    "structure": "up_down",
+    "radical": "雨字头"
+  },
+  "靠": {
+    "structure": "up_down",
+    "radical": "非"
+  },
+  "音": {
+    "structure": "up_down",
+    "radical": "音"
+  },
+  "项": {
+    "structure": "left_right",
+    "radical": "页字旁"
+  },
+  "飞": {
+    "structure": "single",
+    "radical": "飞"
+  },
+  "饺": {
+    "structure": "left_right",
+    "radical": "食字旁"
+  },
+  "高": {
+    "structure": "up_down",
+    "radical": "高"
+  },
+  "黑": {
+    "structure": "up_down",
+    "radical": "黑"
+  },
+  "鼓": {
+    "structure": "left_right",
+    "radical": "鼓"
+  },
+  "鼠": {
+    "structure": "up_down",
+    "radical": "鼠"
   }
 }

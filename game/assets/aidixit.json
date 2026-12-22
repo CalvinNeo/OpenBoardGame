@@ -4,7 +4,7 @@
   "hand_size": 6,
   "target_score": 30,
   "reshuffle_discard": true,
-  "agent_image_url_template": "https://raw.githubusercontent.com/CalvinNeo/aidixitgen/master/{deck}/{file}",
+  "agent_image_url_template": "",
   "player_colors": [
     "#ef4444",
     "#f59e0b",

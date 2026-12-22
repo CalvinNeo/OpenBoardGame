@@ -142,18 +142,30 @@ class AgentUiContractTests(unittest.TestCase):
         js = (ROOT / "static/games/dnd_starter_set.js").read_text(encoding="utf-8")
         css = (ROOT / "static/games/dnd_starter_set.css").read_text(encoding="utf-8")
         self.assertIn('data-game-target="dndStarterSetConfigBox"', html)
-        for element_id in ("dndStarterSetDmSelect", "dndStarterSetDmHint", "dndStarterSetAgentSettingsBtn"):
+        for element_id in ("dndStarterSetAdventureSelect", "dndStarterSetAdventureHint",
+                             "dndStarterSetDmSelect", "dndStarterSetDmHint", "dndStarterSetAgentSettingsBtn"):
             with self.subTest(element_id=element_id):
                 self.assertIn(f'id="{element_id}"', html)
         self.assertIn('id="dndStarterSetConfigBox"', INDEX)
+        self.assertIn('<option value="phandelver"', html)
+        self.assertIn('id="dndStarterSetAdventureSelect"', html)
         for snippet in ('getElementById("dndStarterSetConfigBox")',
                         'getElementById("dndStarterSetDmSelect")',
-                        "window.getDndStarterSetConfig = () => ({ dm_mode: selectedDmMode() })",
+                        'getElementById("dndStarterSetAdventureSelect")',
+                        "window.getDndStarterSetConfig = () => ({ dm_mode: selectedDmMode(), adventure: selectedAdventure() })",
+                        "view.scene===view.shop",
                         "window.updateDndStarterSetConfigUI = updateDndStarterSetConfigUI",
                         "window.obgRoomAgent", "window.obgOnAgentSettingsChanged",
                         "say_form"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, js)
+        # DM suggestions become buttons that fill the message box without ever
+        # taking focus, so a tap never opens the on-screen keyboard.
+        self.assertIn("data-dnd-option", js)
+        self.assertIn("view.dm_options", js)
+        self.assertIn('getElementById("dndSayText")?.blur()', js)
+        self.assertNotIn("box?.focus", js)
+        self.assertIn(".dnd-chip.dnd-option", css)
         for snippet in (".dnd-say", ".dnd-log-row.is-chat", ".dnd-log-row.is-narration"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, css)
