@@ -31,6 +31,12 @@ DM_MODES = ("human", "agent")
 _MAX_AGENT_ACTIONS = 12
 _MAX_AGENT_OPTIONS = 4
 _MAX_OPTION_LENGTH = 80
+# Adventurers need the same combat numbers the DM reads off the stat block to
+# pick a target: hit points, armor class, attack, damage, reach and speed.
+# Scene prompts, hidden DCs, private notes and the dice seed stay DM-only.
+_PUBLIC_MONSTER_FIELDS = ("id", "owner", "name", "side", "emoji", "pos", "conditions",
+                          "hp", "max_hp", "ac", "attack", "damage", "range", "speed")
+
 _AGENT_DM_ACTIONS = frozenset({
     "travel", "encounter", "request_check", "cancel_check", "resolve",
     "adjust_hp", "condition", "level_up", "finish", "rest",
@@ -149,6 +155,8 @@ def _phase(state: Dict, phase: str) -> None:
     state["phase"] = phase
     state["window_id"] += 1
     state["ready"] = []
+    state["auto_ready"] = []
+    state["confirm_fallback"] = None
     # Suggestions belong to the scene and phase the DM just described.
     state["dm_options"] = []
     if phase != "combat":
@@ -375,10 +383,33 @@ def _strike(state: Dict, actor: Dict, target: Dict, bonus: int, dice: List[int],
     return True
 
 
+def _hero_inert(state: Dict, pid: str) -> bool:
+    """True when this seat's hero can take no action in the current fight."""
+    hero = state["heroes"].get(pid)
+    return bool(hero) and (bool(hero.get("dead")) or not _conscious(hero))
+
+
+def _auto_ready(state: Dict) -> List[str]:
+    """Confirm a review for seats whose hero is dead or unable to act.
+
+    Such a seat has nothing to do in the fight, so it must not be asked to
+    press Next Round round after round. One seat always stays unconfirmed so
+    the table can still move on, which only matters when every seat is inert
+    (the Agent DM holds no seat of its own).
+    """
+    inert = [pid for pid in state["players"] if pid != state["dm"] and _hero_inert(state, pid)]
+    state["confirm_fallback"] = inert[0] if len(inert) >= len(state["players"]) else None
+    if state["confirm_fallback"]:
+        inert = inert[1:]
+    state["ready"].extend(inert)
+    return inert
+
+
 def _review(state: Dict, phase: str, outcome: Optional[str] = None) -> None:
     state["report"] = copy.deepcopy(state["round_log"])
     state["outcome"] = outcome
     _phase(state, phase)
+    state["auto_ready"] = _auto_ready(state)
 
 
 def _resolve_encounter(state: Dict, outcome: str) -> None:
@@ -461,7 +492,7 @@ def _start_encounter(state: Dict) -> None:
         initiative.append({"id": uid, "total": roll + dex})
     state["initiative"] = sorted(initiative, key=lambda row: -row["total"])
     _phase(state, "combat")
-    _log(state, "战斗开始，已掷先攻。每轮结束后所有人确认再继续。")
+    _log(state, "战斗开始，已掷先攻。每轮结束后由仍可行动的玩家确认再继续。")
     _begin_turn(state)
 
 
@@ -841,7 +872,7 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
                 actor["disengaged"] = True
             else:
                 actor["dodge"] = True
-            label = "疾走" if kind.endswith("dash") else "撤离" if kind.endswith("disengage") else "闪避"
+            label = "疾走" if kind.endswith("dash") else "脱离" if kind.endswith("disengage") else "闪避"
             _log(state, f'{actor["name"]} 使用{label}。', [actor["id"]])
         elif kind == "stand":
             _require("prone" in actor["conditions"] and actor["move_left"] >= actor["speed"] // 2 and "restrained" not in actor["conditions"], "无法起身")
@@ -951,7 +982,7 @@ def _agent_context(state: Dict, scope: str) -> Dict:
     """Everything the Agent DM may read.
 
     The DM is the referee, so this deliberately includes information the
-    adventurers cannot see (scene prompts, exact monster stats, DCs). The
+    adventurers cannot see (scene prompts, hidden DCs, private notes). The
     hook does not declare ``sponsor_id``: the sponsor pays for the model and
     accepts that the DM seat sees the whole table, the same trade-off the
     project already accepted for AI Dixit.
@@ -1203,7 +1234,7 @@ class DndStarterSetGame:
                  "window_id": 0, "revision": 0, "config": {}, "seed": config.get("seed", secrets.token_hex(16)), "rng_step": 0,
                  "players": {p["player_id"]: {"name": str(p.get("name") or p["player_id"]), "seat": i, "is_bot": bool(p.get("is_bot"))} for i, p in enumerate(ordered)},
                  "turn_order": ids, "dm": dm, "dm_mode": mode, "dm_pending": False, "dm_seq": 0, "dm_intent": None, "dm_options": [],
-                 "heroes": {}, "monsters": {}, "phase": "setup", "ready": [],
+                 "heroes": {}, "monsters": {}, "phase": "setup", "ready": [], "auto_ready": [], "confirm_fallback": None,
                  "adventure": adventure, "scene": start, "map": _map(adventure, start), "visited": [start], "completed": [], "gold": 50,
                  "rested": False, "round": 0, "turn_index": 0, "initiative": [], "actor": None, "current_turn": None,
                  "pending_check": None, "dm_note": "", "history": [], "round_log": [], "report": [], "log_seq": 0,
@@ -1284,15 +1315,18 @@ class DndStarterSetGame:
             if dm:
                 monsters.append(copy.deepcopy(monster))
             else:
-                monsters.append({key: copy.deepcopy(monster[key]) for key in ("id", "owner", "name", "side", "emoji", "pos", "conditions")})
-                monsters[-1]["health"] = "击败" if monster["hp"] == 0 else "重伤" if monster["hp"] <= monster["max_hp"] / 2 else "健康"
+                public = {key: copy.deepcopy(monster[key]) for key in _PUBLIC_MONSTER_FIELDS}
+                public["health"] = "击败" if monster["hp"] == 0 else "重伤" if monster["hp"] <= monster["max_hp"] / 2 else "健康"
+                public["dodging"] = bool(monster.get("dodge"))
+                public["marked"] = bool(monster.get("guiding"))
+                monsters.append(public)
         check = copy.deepcopy(state["pending_check"])
         if check and not dm:
             check.pop("dc")
         actor = _units(state).get(state["actor"])
         controls_actor = state["phase"] == "combat" and state["current_turn"] == viewer_id
         moves = [{"x": p[0], "y": p[1], "cost": data["cost"]} for p, data in _paths(state, actor).items()] if controls_actor else []
-        view = {key: copy.deepcopy(state[key]) for key in ("game_id", "game_instance_id", "window_id", "revision", "phase", "dm", "ready", "scene", "map", "completed", "gold", "rested", "round", "initiative", "actor", "current_turn", "report", "outcome", "game_over", "winner_ids")}
+        view = {key: copy.deepcopy(state[key]) for key in ("game_id", "game_instance_id", "window_id", "revision", "phase", "dm", "ready", "auto_ready", "confirm_fallback", "scene", "map", "completed", "gold", "rested", "round", "initiative", "actor", "current_turn", "report", "outcome", "game_over", "winner_ids")}
         view.update(you=viewer_id, is_dm=dm, dm_mode=state.get("dm_mode", "human"), agent_dm=_agent_dm(state),
                     adventure=_adv_id(state), adventure_name=adventure["name"], adventure_emoji=adventure["emoji"], adventure_en=adventure["en"],
                     adventure_goal=adventure["goal"], shop=adventure["shop"], haven=adventure["haven"],
@@ -1398,8 +1432,14 @@ class DndStarterSetGame:
             _require(adventure in ADVENTURES, "Invalid adventure")
             scenes = ADVENTURES[adventure]["scenes"]
             _require(state["scene"] in scenes and state["map"] == _map(adventure, state["scene"]), "Invalid scene")
+            auto_ready = state.setdefault("auto_ready", [])
+            fallback = state.setdefault("confirm_fallback", None)
             _require(set(state["completed"]) <= set(scenes) and set(state["visited"]) <= set(scenes)
-                     and len(set(state["ready"])) == len(state["ready"]) and set(state["ready"]) <= set(state["players"]), "Invalid progress")
+                     and len(set(state["ready"])) == len(state["ready"]) and set(state["ready"]) <= set(state["players"])
+                     and isinstance(auto_ready, list) and len(set(auto_ready)) == len(auto_ready)
+                     and set(auto_ready) <= set(state["ready"])
+                     and (fallback is None or (isinstance(fallback, str) and fallback in state["players"]
+                                               and fallback not in auto_ready)), "Invalid progress")
             _require(set(state["heroes"]) <= set(state["players"]) - {state["dm"]}, "Invalid heroes")
             if state["phase"] != "setup":
                 _require(set(state["heroes"]) == set(state["players"]) - {state["dm"]}, "Missing heroes")

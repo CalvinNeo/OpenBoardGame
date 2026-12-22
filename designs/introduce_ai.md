@@ -165,13 +165,13 @@
 - 虚拟 DM 席位：`dm_mode="agent"` 时 `state["dm"]="agent:dm"`，不在 `players` 里，不参与 Ready 与轮末确认；目录 `min_players` 降为 2，真人 DM 模式仍由 `init_game` 要求 3–5 人。
 - 调用时机：冒险者在探索／战斗中 `say`（含带快捷意图的消息）、选路线 `travel`、掷完检定或释放需 DM 裁定的法术后（scope `ruling`）；战斗中轮到怪物时（scope `monster_turn`）。准备阶段、轮末回顾、待掷检定期间不调用。
 - 输出 `{narration, note, actions[]}`：narration 作为公开旁白，note 写入 DM 私有备忘，actions 最多 12 条并逐条走 `apply_action` 校验。非法动作跳过；阶段或当前回合变化即停止本批；怪物回合结束后仍停在 DM 回合则服务器自动 `end_turn`。
-- **出资人可见范围**：本游戏不声明 `sponsor_id`。DM 是裁判，prompt 含场景私有提示、怪物精确数值、检定 DC 和 DM 备忘，这些信息会发到出资人的模型端点；与 AI 画物语同样的取舍，换来 Agent 能完整主持冒险。冒险者视图仍然不含这些信息。
+- **出资人可见范围**：本游戏不声明 `sponsor_id`。DM 是裁判，prompt 含场景私有提示、怪物完整记录、检定 DC 和 DM 备忘，这些信息会发到出资人的模型端点；与 AI 画物语同样的取舍，换来 Agent 能完整主持冒险。冒险者视图不含场景提示、检定 DC 与 DM 备忘；怪物的生命、护甲、攻击、伤害、射程与速度自 2026-12-22 起对全桌公开（敌人名册），怪物的敏捷与剩余行动资源仍只给 DM。
 - 决策键 `dm:<game_instance_id>:<scope>:<dm_seq>:<window_id>`；过期结果忽略。`say` 推进 `window_id`，新消息不会复用旧键。
 - 快捷意图：探索阶段冒险者只通过 `say` 给 DM 发消息。快捷按钮把句子填进输入框，发送时附带 `intent`（`travel` / `rest` / `potion` / `stabilize` / `second_wind` / `buy_potion`）；规则引擎执行该意图并写入 `state["dm_intent"]`，prompt 的 `applied_intent` 告知 Agent 动作已完成，同一消息后的重复 `travel` 会被丢弃。真人 DM 模式下 `travel` 意图只是请求。
 - `start_guard`：选择 Agent DM 时要求 2–4 名冒险者、至少一名真人，且房间 Agent 已开启并配置。
 - 下一步建议：DM 输出可带 `options`（2–4 条、每条不超过 80 字的短句），引擎清洗后写入 `state["dm_options"]` 并随公开视图发给全队，前端渲染成「💡 DM 建议的下一步」按钮。点选只把句子填进输入框，不带规则意图，也不聚焦输入框（不弹输入法）。发新消息、移动或换阶段时清空，战斗回合不给建议。
 - 多模组：游戏内可选《边陲英雄》或《范戴尔的失落矿坑》。prompt 的 `State.adventure` 与 `round.adventure` 携带当前模组的名称、目标、简介、据点与商店，`AGENT_RULES` 不写死模组名；快捷 `travel` 意图按当前模组的场景图校验。
-- 测试：`tests/test_dnd_starter_set_agent.py`（模块级钩子、快捷意图与房间级端到端）、`tests/test_agent_ui_contract.py::test_dnd_starter_set_agent_dm_contract`、`tests/dnd_starter_set_agent.browser.cjs`（320 / 390 / 1024 / 1440 四个宽度，含快捷按钮填词、发送后出发、失败阻塞 + Retry、未配置提示）。
+- 测试：`tests/test_dnd_starter_set_agent.py`（模块级钩子、快捷意图与房间级端到端）、`tests/test_agent_ui_contract.py::test_dnd_starter_set_agent_dm_contract` 与 `::test_dnd_starter_set_combat_layout_contract`、`tests/dnd_starter_set_agent.browser.cjs`（320 / 390 / 1024 / 1440 四个宽度，含快捷按钮填词、发送后出发、战斗布局测量、失败阻塞 + Retry、未配置提示）。
 ### 第八个接入：幽港迷城（narrator）
 - 房间配置卡新增 `Mode`：Classic / Agent。选 Agent 时下拉框同时开启房间 Agent（`agent:enable`）并发送本机设置；游戏登记在 `static/room.js` 的 `GAMES_WITH_OWN_AGENT_CONTROL` 里，共享的 Bot Agent 行对它隐藏。开局后配置卡隐藏，模式不可更改。
 - 与经典模式并行、规则完全相同：Agent 只担任「城主」写旁白，不替玩家做决定，也不改变规则。经典模式不产生节拍。

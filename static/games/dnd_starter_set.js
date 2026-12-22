@@ -4,7 +4,7 @@
   const header = document.getElementById("dndStarterSetHeaderActions"), helpButton = document.getElementById("dndStarterSetHelpBtn");
   const explainButton = document.getElementById("dndStarterSetExplainBtn"), dialog = document.getElementById("dndStarterSetDialog"), tooltip = document.getElementById("dndTooltip");
   let view = null, signature = null, selection = null, selectedClass = null, busy = false, busyTimer = null;
-  let tipTimer = null, drafts = {}, returnFocus = null, pendingQuick = null;
+  let tipTimer = null, drafts = {}, returnFocus = null, pendingQuick = null, lastPhase = null;
   const phaseNames = {setup:"组建冒险队伍",exploration:"自由探索",combat:"战斗",round_review:"战斗轮回顾",encounter_review:"遭遇回顾",final_review:"冒险结算",game_over:"冒险结束"};
   const OPTION_GROUP = "💡 DM 建议的下一步";
   const details = {
@@ -13,8 +13,8 @@
     hp:"生命（❤️ HP）：降至 0 会失去意识。回合开始进行死亡豁免；3 次成功稳定，3 次失败死亡。自然 20 恢复 1 HP，自然 1 计两次失败。普通治疗不能复活。",
     ac:"护甲等级（🛡️ AC）：攻击掷骰总和达到 AC 命中。攻击自然 1 必定失手，自然 20 必定命中且伤害骰翻倍；属性调整值不翻倍。",
     gold:"金币（💰）：队伍共同资源。首次解决任务获得一次性奖励；在补给点可用 50 金币购买一瓶治疗药水。",
-    movement:"移动（👣）：每格 5 尺，斜向移动也计一格，困难地形（🟫）额外消耗一格；不能穿墙（⬛）或穿过其他站立生物。离开敌人邻格可能触发一次自动借机攻击。撤离避免借机攻击。",
-    initiative:"先攻（🎲）：d20+敏捷，数值高者先行动，同值按入场顺序。你的角色或 DM 的怪物回合开始后会高亮；每个完整战斗轮结束后全员 Next Round。",
+    movement:"移动（👣）：每格 5 尺，斜向移动也计一格，困难地形（🟫）额外消耗一格；不能穿墙（⬛）或穿过其他站立生物。离开敌人邻格可能触发一次自动借机攻击。脱离避免借机攻击。",
+    initiative:"先攻（🎲）：d20+敏捷，数值高者先行动，同值按入场顺序。你的角色或 DM 的怪物回合开始后会高亮；每个完整战斗轮结束后由仍可行动的玩家点 Next Round。",
     action:"每回合有一个动作（⚡）、一个附赠动作（✦）和移动（👣），并在回合开始恢复一次反应。动作如潮可增加一个动作。分次移动后仍可攻击。",
     attack:"武器攻击（⚔️／🏹）：选武器和目标，在原地 Confirm。远程攻击身边有敌人时具有劣势，超常规射程具有劣势；墙体阻挡视线。游荡者每回合一次符合条件的偷袭自动结算。",
     spell:"施法（✨）：戏法不消耗法术位。每回合只能消耗一个法术位施法（2024）。标注 DM 裁定的法术只扣资源、记录专注，效果由 DM 执行；受到伤害时自动进行专注豁免。",
@@ -23,14 +23,14 @@
     stabilize:"援助倒地者（🩹）：动作，接触目标做 DC10 医药检定；成功使 0 HP 的角色稳定，不再进行死亡豁免。治疗恢复生命后解除昏迷，但仍需起身。",
     dodge:"闪避（🛡️）：花费动作；直到下次回合开始，对你的攻击具有劣势、你的敏捷豁免具有优势。被束缚或失去行动能力时失效。",
     dash:"疾走（👣）：花费动作，增加相当于速度的移动力。2 级游荡者也可花费附赠动作疾走。",
-    disengage:"撤离（↗️）：花费动作，本回合移动不触发借机攻击。2 级游荡者可花费附赠动作撤离。",
+    disengage:"脱离（↗️，Disengage）：花费一个动作，本回合的移动不会触发借机攻击。它只保护你离开敌人身边，不会结束战斗；2 级游荡者可用附赠动作脱离。",
     stand:"起身（🧍）：消耗一半速度的移动力，移除倒地。被束缚时不能起身。",
     second_wind:"回气（💨）：战士花费附赠动作，恢复 1d10+等级 HP；初始两次，短休恢复一次、长休恢复全部。",
     action_surge:"动作如潮（⚡⚡）：2 级战士每次短休或长休间可使用一次，立即增加一个动作。",
     check:"d20 测试（🎲）：由 DM 指定属性／技能、DC、优势或劣势。玩家按按钮掷骰。技能熟练加 2；游荡者隐匿和巧手专精加 4。属性检定与普通豁免的自然 1／20不自动失败／成功。DC 在结果揭示前只对 DM 可见。",
     rest:"短休（⛺）：探索中花费一枚生命骰恢复生命，战士恢复部分职业资源。长休（🌙）：DM 在安全据点发起，恢复存活队员的生命和资源；每次离开安全区域后可再次长休。时长是线上适配。",
     ready:"Ready：确定当前角色板；准备后不能再次换角。所有席位准备完毕才开始冒险。",
-    review:"结果回顾：保留地图、逐条行动和骰子结果，与你有关的条目突出显示。所有人点击 Next Round 后才继续；机器人自动确认，没有倒计时。",
+    review:"结果回顾：保留地图、逐条行动和骰子结果，与你有关的条目突出显示。仍可行动的玩家点击 Next Round 后才继续；角色阵亡或无法行动的席位自动确认，机器人也自动确认，没有倒计时。",
     travel:"探索路线（🧭）：在「给 DM 发消息」里点「下一站」，按钮会把「我们前往…」填进输入框，发送后队伍出发、DM 描述新场景。真人 DM 局里出发由 DM 决定。允许在当前模组的各个地点之间自由往返；任务首次解决才奖励金币。",
     encounter:"遭遇（⚔️）：DM 启动当前场景的战斗，自动生成紧凑地图与先攻。怪物的普通攻击自动结算，特殊能力由 DM 裁定。冒险者人数较少时建议用裁定调整难度。",
     ruling:"DM 裁定：可和平解决、撤退或判定胜利，也可依据未自动实现的规则调整生命和状态。每次生命调整／解决遭遇必须填写理由并进入公共日志。不会重复发放奖励。",
@@ -41,6 +41,8 @@
     end_turn:"结束回合：交给下一位先攻角色。本轮所有生物行动后进入回顾，不立即进入下一轮。",
     finish:"冒险结算：完成至少一个任务并返回安全据点后，DM 写下结语，所有人确认后结束。队伍全部失去战斗能力则进入失败回顾。",
     map:"紧凑战术地图：蓝底是冒险者，红底是敌人，金边表示当前行动者。点击可达格再 Confirm 移动。这里使用原创地图，不使用官方商业素材。",
+    foes:"敌人名册（⚔️）：列出本场战斗中每只怪物的生命（❤️ HP）、护甲（🛡️ AC）、攻击加值与伤害（⚔️／💥）、射程（🏹／🗡️）和它与你的距离（📍）。正在行动的怪物带金框，生命不超过一半的怪物标记为残血，已击败的怪物变灰并排在最后。",
+    threat:"怪物攻击（⚔️ 加值／💥 伤害）：怪物攻击掷 d20 加攻击加值，总和达到你的护甲（🛡️ AC）即命中，命中造成伤害骰所示的伤害。近战怪物（🗡️）只能攻击相邻格，远程怪物（🏹）按射程计算且身边有敌人时具有劣势。",
     say:"告诉 DM（💬）：探索阶段唯一的行动入口。用一句话说明你想做的事，例如打听消息、交涉、潜行或搜索；点快捷按钮（下一站、治疗药水、短休……）会把常用的话填进输入框，发送时规则引擎执行对应动作，DM 负责描述结果。Agent DM 会根据这句话叙述结果或发起检定；真人 DM 局里则作为公开留言。Agent DM 给出的下一步建议也会显示成按钮，点一下只把句子填进输入框、不会弹出输入法，再点「告诉 DM」发送。",
     agent_dm:"Agent 地下城主（🤖）：在房间设置里选择后，2–4 位冒险者不需要真人 DM，由 Agent 描述场景、发起检定、指挥怪物并裁定自由行动。战斗中仍然由你操作自己的角色。",
   };
@@ -51,7 +53,7 @@
     ac: { zh: details.ac, en: "Armor class (🛡️ AC): an attack hits when the total roll reaches your AC. A natural 1 always misses and a natural 20 always hits with doubled damage dice, while ability modifiers are not doubled." },
     gold: { zh: details.gold, en: "Gold (💰) is a shared party resource. The first time a quest is resolved you gain a one off reward, and a healing potion costs 50 gold at a supply point." },
     movement: { zh: details.movement, en: "Movement (👣): each square is 5 feet and a diagonal also counts as one square, while difficult terrain (🟫) costs an extra square. You cannot pass through walls (⬛) or other standing creatures, leaving an enemy's reach may trigger one automatic opportunity attack, and disengaging avoids it." },
-    initiative: { zh: details.initiative, en: "Initiative (🎲): d20 plus Dexterity, highest acts first and ties follow entry order. Your character or the DM's monster is highlighted when its turn starts, and everyone presses Next Round after each full combat round." },
+    initiative: { zh: details.initiative, en: "Initiative (🎲): d20 plus Dexterity, highest acts first and ties follow entry order. Your character or the DM's monster is highlighted when its turn starts, and the players who can still act press Next Round after each full combat round." },
     action: { zh: details.action, en: "Each turn you have one action (⚡), one bonus action (✦) and movement (👣), and you regain one reaction at the start of your turn. Action Surge grants an extra action, and you may still attack after splitting your movement." },
     attack: { zh: details.attack, en: "Weapon attacks (⚔️ or 🏹): choose a weapon and a target, then Confirm in place. Ranged attacks have disadvantage with an enemy adjacent to you and beyond normal range, walls block line of sight, and a qualifying Rogue sneak attack resolves automatically once per turn." },
     spell: { zh: details.spell, en: "Casting (✨): cantrips cost no spell slot. You may spend only one spell slot per turn (2024). Spells marked for DM ruling only deduct resources and record concentration while the DM applies the effect, and taking damage triggers a concentration save automatically." },
@@ -60,14 +62,14 @@
     stabilize: { zh: details.stabilize, en: "Stabilising a fallen ally (🩹): spend an action and make a DC10 Medicine check on a target you can touch. Success stabilises a character at 0 HP so they stop making death saves, and healing wakes them but they must still stand up." },
     dodge: { zh: details.dodge, en: "Dodge (🛡️): spend an action and until the start of your next turn attacks against you have disadvantage while your Dexterity saves have advantage. It fails while restrained or incapacitated." },
     dash: { zh: details.dash, en: "Dash (👣): spend an action to gain extra movement equal to your speed. A level 2 Rogue may also dash as a bonus action." },
-    disengage: { zh: details.disengage, en: "Disengage (↗️): spend an action so your movement this turn provokes no opportunity attacks. A level 2 Rogue may also disengage as a bonus action." },
+    disengage: { zh: details.disengage, en: "Disengage (↗️): spend an action so your movement this turn provokes no opportunity attacks. It only gets you out of reach and never ends the fight. A level 2 Rogue may also disengage as a bonus action." },
     stand: { zh: details.stand, en: "Stand up (🧍): spend half your speed as movement to stop being prone, which you cannot do while restrained." },
     second_wind: { zh: details.second_wind, en: "Second Wind (💨): a fighter spends a bonus action to restore 1d10 plus level HP. You start with two uses, regain one on a short rest and all of them on a long rest." },
     action_surge: { zh: details.action_surge, en: "Action Surge (⚡⚡): a level 2 fighter may use it once between short or long rests to gain one extra action immediately." },
     check: { zh: details.check, en: "d20 tests (🎲): the DM sets the ability or skill, the DC and advantage or disadvantage, and the player presses a button to roll. Skill proficiency adds 2 and a Rogue adds 4 to Stealth and Sleight of Hand. A natural 1 or 20 never means automatic failure or success on ability checks and ordinary saves, and the DC is visible only to the DM until the result is revealed." },
     rest: { zh: details.rest, en: "Short rest (⛺): during exploration spend one hit die to heal, and a fighter recovers some class resources. Long rest (🌙): the DM calls one at a safe haven to restore the hit points and resources of every surviving party member, and it becomes available again after you leave the safe area. The durations are an online adaptation." },
     ready: { zh: details.ready, en: "Ready: lock in your character board, after which you cannot swap again. The adventure begins once every seat is ready." },
-    review: { zh: details.review, en: "Result review: the map, every action and every roll are kept, with entries about you highlighted. Play continues only after everyone presses Next Round, bots confirm on their own and there is no countdown." },
+    review: { zh: details.review, en: "Result review: the map, every action and every roll are kept, with entries about you highlighted. Play continues only after the players who can still act press Next Round, while a seat whose character is dead or unable to act confirms automatically, bots confirm on their own and there is no countdown." },
     travel: { zh: details.travel, en: "Exploration routes (🧭): tap a Next stop button in the Tell DM box and it fills in \"We travel to…\" for you. Sending it moves the party and the DM describes the new scene, while with a human DM the DM decides when the party leaves. You may move freely between the locations of the current module, and gold is rewarded only the first time a quest is resolved." },
     encounter: { zh: details.encounter, en: "Encounters (⚔️): the DM starts combat for the current scene, which generates a compact map and initiative automatically. Ordinary monster attacks resolve automatically while special abilities are ruled by the DM, and with fewer adventurers you may want to adjust difficulty by ruling." },
     ruling: { zh: details.ruling, en: "DM ruling: you may resolve a scene peacefully, retreat or declare victory, and adjust hit points and conditions for rules that are not automated. Every hit point adjustment and every resolved encounter needs a written reason that enters the public log, and rewards are never granted twice." },
@@ -78,6 +80,8 @@
     end_turn: { zh: details.end_turn, en: "End turn: pass play to the next character in initiative. The round goes to review once every creature has acted rather than starting the next round immediately." },
     finish: { zh: details.finish, en: "Adventure finish: after resolving at least one quest and returning to a safe haven, the DM writes a closing note and everyone confirms to end. If the whole party is incapacitated you enter a defeat review instead." },
     map: { zh: details.map, en: "Compact tactical map: blue tiles are adventurers, red are enemies and a gold border marks the current actor. Click a reachable square and Confirm to move. The map is original artwork and uses no official commercial assets." },
+    foes: { zh: details.foes, en: "Enemy roster (⚔️): lists every monster in this fight with its hit points (❤️ HP), armor class (🛡️ AC), attack bonus and damage (⚔️ and 💥), reach (🏹 or 🗡️) and its distance from you (📍). The monster that is acting gets a gold frame, a monster at half hit points or less is marked as bloodied, and defeated monsters are dimmed and listed last." },
+    threat: { zh: details.threat, en: "Monster attacks (⚔️ bonus and 💥 damage): a monster rolls d20 plus its attack bonus and hits when the total reaches your armor class (🛡️ AC), dealing the listed damage dice on a hit. A melee monster (🗡️) only reaches adjacent squares while a ranged monster (🏹) uses its range and attacks with disadvantage when an enemy is next to it." },
     say: { zh: details.say, en: "Tell DM (💬): the single action entry during exploration. Describe what you want to do in one sentence, such as asking around, negotiating, sneaking or searching, or tap a quick button (next stop, healing potion, short rest…) to fill in a common line. Sending it runs the matching rules action and the DM describes the result. The Agent DM answers with narration or a check, while a human DM table simply logs it for everyone. Suggested next steps from the Agent DM also appear as buttons, and tapping one only fills in the sentence without opening the keyboard before you press Tell DM." },
     agent_dm: { zh: details.agent_dm, en: "Agent Dungeon Master (🤖): pick it in the room settings and 2 to 4 adventurers can play without a human DM. The Agent describes scenes, calls for checks, runs the monsters and rules on free actions, while you still run your own character in combat." },
     dialog_close: { zh: "关闭当前对话框并回到冒险。", en: "Close the current dialog and return to the adventure." }
@@ -94,7 +98,7 @@
   const explainAttrs = key => detailKey(key) === (explainAliases[key] || key)
     ? `data-dnd-explain="${detailKey(key)}"`
     : `data-dnd-explain="${detailKey(key)}" data-dnd-tip="${esc(explainText(key))}"`;
-  const info = (label, key) => `<span tabindex="0" data-dnd-tip="${esc(explainText(key))}" data-dnd-explain="${detailKey(key)}">${esc(label)}</span>`;
+  const info = (label, key, cls = "") => `<span${cls ? ` class="${cls}"` : ""} tabindex="0" data-dnd-tip="${esc(explainText(key))}" data-dnd-explain="${detailKey(key)}">${esc(label)}</span>`;
   const connected = () => typeof socket !== "undefined" && socket.connected;
   const allowed = kind => view?.legal_actions.includes(kind) && !busy && connected();
   const hero = () => view?.heroes.find(h => h.id === view.you);
@@ -135,8 +139,8 @@
         en: "This is a cooperative storytelling adventure rather than a race for points. The DM describes the world, the adventurers decide where the story goes, and the adventure ends once at least one quest is resolved and the party returns to a safe haven for the DM's closing note."
       },
       turn: {
-        zh: "战斗中每个回合有一个动作(⚡)、一个附赠动作(✦)和移动(👣)，选择行动与目标后 Confirm，用完就结束回合。每个完整战斗轮结束后所有人 Next Round 才继续。",
-        en: "In combat each turn gives you one action (⚡), one bonus action (✦) and movement (👣), where you pick an action and a target, Confirm, and end your turn when you are done. Play continues past a full combat round only after everyone presses Next Round."
+        zh: "战斗中每个回合有一个动作(⚡)、一个附赠动作(✦)和移动(👣)，选择行动与目标后 Confirm，用完就结束回合。每个完整战斗轮结束后，仍可行动的玩家点 Next Round 才继续，角色阵亡或无法行动的席位自动确认。",
+        en: "In combat each turn gives you one action (⚡), one bonus action (✦) and movement (👣), where you pick an action and a target, Confirm, and end your turn when you are done. Play continues past a full combat round only after the players who can still act press Next Round, while a seat whose character is dead or unable to act confirms automatically."
       },
       key: {
         zh: "规则只自动化了普通攻击、移动、法术位这些骨架，对话、躲藏、怪物特殊能力和复杂法术效果仍然由 DM 裁定，所以推进故事靠的是把意图说清楚，而不是找按钮。",
@@ -148,8 +152,8 @@
         id: "start",
         label: { zh: "从哪里开始", en: "Where to start" },
         html: {
-          zh: `<p>${esc(details.edition)}</p><ol><li>默认第一席是地下城主(📖)；也可以在房间设置里选择 Agent DM，2–4 人即可开局。冒险者选择职业板、族裔和背景，点击选择角色，再 Ready。</li><li>探索阶段在行动栏用「告诉 DM」写下想做的事，或点快捷按钮把话填好再发送。DM 描述环境，发起检定(🎲)，决定何时进入战斗。</li><li>战斗中选择行动与目标，或点击地图移动。用完行动后结束回合。每轮所有人 Next Round 才继续。</li><li>在当前模组的地点之间移动(🧭)。《边陲英雄》从要塞(🏰)前往荒野(🌲)和洞窟(⛰️)，《范戴尔的失落矿坑》依次走过崔博尔小径、范达林镇、荒野线索与回声矿洞。两条路都可以交涉、战斗或撤退，DM 授予最高 3 级里程碑，回到据点后可结算冒险。</li></ol>`,
-          en: `<p>${esc(DND_EXPLAIN.edition.en)}</p><ol><li>The first seat is the Dungeon Master (📖) by default, or pick Agent DM in the room settings so 2 to 4 players can start. Adventurers pick a class board, an ancestry and a background, choose their character, then press Ready.</li><li>During exploration write what you want to do in the Tell DM box, or tap a quick button to fill in the line and send it. The DM describes the environment, calls for checks (🎲) and decides when combat begins.</li><li>In combat choose an action and a target, or click the map to move. End your turn once you are done, and play continues only after everyone presses Next Round.</li><li>Travel (🧭) between the locations of the current module. Heroes of the Borderlands runs from the keep (🏰) to the wilds (🌲) and the caves (⛰️), while Lost Mine of Phandelver runs along the Triboar Trail, Phandalin, the wilderness leads and Wave Echo Cave. Either way you may negotiate, fight or retreat, the DM grants milestones up to level 3, and the adventure can be finished once you are back at the haven.</li></ol>`
+          zh: `<p>${esc(details.edition)}</p><ol><li>默认第一席是地下城主(📖)；也可以在房间设置里选择 Agent DM，2–4 人即可开局。冒险者选择职业板、族裔和背景，点击选择角色，再 Ready。</li><li>探索阶段在行动栏用「告诉 DM」写下想做的事，或点快捷按钮把话填好再发送。DM 描述环境，发起检定(🎲)，决定何时进入战斗。</li><li>战斗中选择行动与目标，或点击地图移动，敌人名册列出每只怪物的生命、护甲、攻击和距离。用完行动后结束回合。每轮由仍可行动的玩家点 Next Round 才继续，角色阵亡或无法行动的席位自动确认。</li><li>在当前模组的地点之间移动(🧭)。《边陲英雄》从要塞(🏰)前往荒野(🌲)和洞窟(⛰️)，《范戴尔的失落矿坑》依次走过崔博尔小径、范达林镇、荒野线索与回声矿洞。两条路都可以交涉或战斗，遭遇如何收场由 DM 裁定，DM 授予最高 3 级里程碑，回到据点后可结算冒险。</li></ol>`,
+          en: `<p>${esc(DND_EXPLAIN.edition.en)}</p><ol><li>The first seat is the Dungeon Master (📖) by default, or pick Agent DM in the room settings so 2 to 4 players can start. Adventurers pick a class board, an ancestry and a background, choose their character, then press Ready.</li><li>During exploration write what you want to do in the Tell DM box, or tap a quick button to fill in the line and send it. The DM describes the environment, calls for checks (🎲) and decides when combat begins.</li><li>In combat choose an action and a target, or click the map to move, and the enemy roster lists each monster's hit points, armor class, attack and distance. End your turn once you are done, and play continues only after the players who can still act press Next Round, while a seat whose character is dead or unable to act confirms automatically.</li><li>Travel (🧭) between the locations of the current module. Heroes of the Borderlands runs from the keep (🏰) to the wilds (🌲) and the caves (⛰️), while Lost Mine of Phandelver runs along the Triboar Trail, Phandalin, the wilderness leads and Wave Echo Cave. Either way you may negotiate or fight, and the DM rules how an encounter ends, the DM grants milestones up to level 3, and the adventure can be finished once you are back at the haven.</li></ol>`
         }
       },
       {
@@ -253,7 +257,27 @@
     return html;
   }
   function heroCards() {
-    return `<div class="dnd-heroes">${view.heroes.map(h => `<article class="dnd-hero ${h.id === view.you ? "is-you" : ""} ${h.id === view.actor && view.phase === "combat" ? "is-active" : ""} ${!h.hp ? "is-fallen" : ""}" data-dnd-explain="character"><strong>${esc(h.emoji + " " + h.name)}${h.id===view.you ? " · You" : ""}</strong><div class="dnd-muted">${esc(view.species[h.species].name)} · ${esc(view.classes[h.class_id].name)} · ${info(`⭐ ${h.level}`,"level")}</div><div class="dnd-health"><span style="width:${Math.max(0,Math.min(100,h.hp/h.max_hp*100))}%"></span></div><div class="dnd-stats">${info(`❤️ ${h.hp}/${h.max_hp}`,"hp")}${info(`🛡️ ${h.ac}`,"ac")}${info(`🧪 ${h.potions}`,"potion")}${info(`🎲 ${h.hit_dice}d${view.classes[h.class_id].hit_die}`,"rest")}${view.classes[h.class_id].spells.length ? info(`🔹 ${h.slots[0]} / ${h.slots[1]}`,"slots") : ""}</div>${!h.hp ? `<div class="dnd-muted">${h.dead ? "💀 死亡" : h.stable ? "🩹 稳定" : `死亡豁免 ✓${h.death_success} / ✕${h.death_fail}`}</div>` : ""}${h.conditions.length ? `<div class="dnd-muted">${info(h.conditions.map(c=>view.conditions[c]).join(" · "),"condition")}</div>` : ""}${h.concentration ? `<div class="dnd-muted">✨ 专注：${esc(view.spells[h.concentration].name)}</div>` : ""}</article>`).join("")}</div>`;
+    return `<div class="dnd-heroes${view.phase==="combat"?" is-compact":""}">${view.heroes.map(h => `<article class="dnd-hero ${h.id === view.you ? "is-you" : ""} ${h.id === view.actor && view.phase === "combat" ? "is-active" : ""} ${!h.hp ? "is-fallen" : ""}" data-dnd-explain="character"><strong>${esc(h.emoji + " " + h.name)}${h.id===view.you ? " · You" : ""}</strong><div class="dnd-muted">${esc(view.species[h.species].name)} · ${esc(view.classes[h.class_id].name)} · ${info(`⭐ ${h.level}`,"level")}</div><div class="dnd-health"><span style="width:${Math.max(0,Math.min(100,h.hp/h.max_hp*100))}%"></span></div><div class="dnd-stats">${info(`❤️ ${h.hp}/${h.max_hp}`,"hp")}${info(`🛡️ ${h.ac}`,"ac")}${info(`🧪 ${h.potions}`,"potion")}${info(`🎲 ${h.hit_dice}d${view.classes[h.class_id].hit_die}`,"rest")}${view.classes[h.class_id].spells.length ? info(`🔹 ${h.slots[0]} / ${h.slots[1]}`,"slots") : ""}</div>${!h.hp ? `<div class="dnd-muted">${h.dead ? "💀 死亡" : h.stable ? "🩹 稳定" : `死亡豁免 ✓${h.death_success} / ✕${h.death_fail}`}</div>` : ""}${h.conditions.length ? `<div class="dnd-muted">${info(h.conditions.map(c=>view.conditions[c]).join(" · "),"condition")}</div>` : ""}${h.concentration ? `<div class="dnd-muted">✨ 专注：${esc(view.spells[h.concentration].name)}</div>` : ""}</article>`).join("")}</div>`;
+  }
+  // Who is left to fight, with the numbers needed to pick a target. Exact
+  // values come from the engine for every viewer; DM-only material stays out.
+  function foeCard(m, ref) {
+    const down=m.hp<=0, low=!down&&m.hp<=m.max_hp/2, acting=m.id===view.actor&&view.phase==="combat";
+    const pct=Math.max(0,Math.min(100,m.hp/m.max_hp*100)), cell=`${String.fromCharCode(65+m.pos[0])}${m.pos[1]+1}`;
+    const dmg=m.damage?`${m.damage[0]}d${m.damage[1]}${m.damage[2]>0?`+${m.damage[2]}`:""}`:"—";
+    const bonus=m.attack>=0?`+${m.attack}`:String(m.attack), reach=m.range>1?`🏹 ${m.range*5} 尺`:"🗡️ 近战";
+    const dist=ref?Math.max(Math.abs(m.pos[0]-ref.pos[0]),Math.abs(m.pos[1]-ref.pos[1])):null;
+    const notes=[...m.conditions.map(c=>view.conditions[c]),m.dodging?"闪避中":null,m.marked?"曳光弹标记":null].filter(Boolean).join(" · ");
+    const tags=[acting?`<span class="dnd-foe-tag is-acting">行动中</span>`:"",down?`<span class="dnd-foe-tag is-down">已击败</span>`:low?`<span class="dnd-foe-tag is-low">残血</span>`:""].join("");
+    const tip=`${m.name} · ${cell} · ❤️ ${m.hp}/${m.max_hp} · 🛡️ ${m.ac} · ⚔️ ${bonus} · 💥 ${dmg} · ${reach}${dist==null?"":` · 📍 距${ref.id===view.you?"你":ref.name} ${dist*5} 尺`}${notes?` · ${notes}`:""}`;
+    return `<article class="dnd-foe${down?" is-down":""}${acting?" is-current":""}" tabindex="0" data-dnd-explain="foes" data-dnd-tip="${esc(tip)}"><div class="dnd-foe-head"><b>${esc(m.emoji)}</b><strong>${esc(m.name)}</strong>${tags}<span class="dnd-foe-hp">${info(`❤️ ${m.hp}/${m.max_hp}`,"hp")}</span></div><div class="dnd-health" role="img" aria-label="生命 ${m.hp}/${m.max_hp}"><span style="width:${pct}%"></span></div><div class="dnd-foe-stats">${info(`🛡️ ${m.ac}`,"ac","dnd-foe-ac")}${info(`⚔️ ${bonus}`,"threat","dnd-foe-threat")}${info(`💥 ${dmg}`,"threat","dnd-foe-threat")}${info(reach,"attack","dnd-foe-reach")}${dist==null?"":info(`📍 距${ref.id===view.you?"你":ref.name} ${dist*5} 尺`,"movement","dnd-foe-dist")}</div>${notes?`<div class="dnd-foe-note">${esc(notes)}</div>`:""}</article>`;
+  }
+  function foes() {
+    const list=(view.monsters||[]).filter(m=>m&&m.max_hp);
+    if(!list.length||!view.initiative.length) return "";
+    const ref=view.is_dm?unit(view.actor):hero(), alive=list.filter(m=>m.hp>0).length;
+    const sorted=[...list].sort((a,b)=>(a.hp>0?0:1)-(b.hp>0?0:1)||String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));
+    return `<section class="dnd-foes" aria-label="敌人名册"><div class="dnd-foes-title">${info(`⚔️ 敌人 · 剩余 ${alive}/${list.length}`,"foes")}</div><div class="dnd-foes-grid">${sorted.map(m=>foeCard(m,ref)).join("")}</div></section>`;
   }
   function exploration() {
     return `<div class="dnd-box"><div class="dnd-regions" data-dnd-tip="所在区域：队伍现在在「${esc(view.regions[view.scene_info.region].name)}」。"><span class="dnd-region-label">📍 所在区域</span>${Object.entries(view.regions).map(([id,r])=>`<span class="dnd-region ${view.scene_info.region===id ? "is-here" : ""}">${r.emoji} ${r.name}</span>`).join("")}</div><p class="dnd-goal">🎯 ${esc(view.adventure_goal)}</p><h3 class="dnd-scene-title">${view.scene_info.emoji} ${esc(view.scene_info.name)}</h3><p class="dnd-scene-copy">${esc(view.scene_info.text)}</p>${view.is_dm ? `<div class="dnd-routes">${view.routes.map(r=>pickButton(`${r.emoji} ${r.name}${r.complete?" ✓":""}`,{type:"travel",scene:r.id,label:r.name},"travel",allowed("travel"))).join("")}</div>${selection?.type==="travel"?selectionBox():""}` : ""}${view.is_dm ? `<div class="dnd-actions">${button("⚔️ 开始遭遇",{type:"encounter"},"encounter",allowed("encounter")&&view.can_encounter,"dnd-danger")}${button("🌙 全队长休",{type:"rest",kind:"long"},"rest",allowed("rest")&&view.scene_info.safe&&!view.rested)}</div>` : ""}</div>`;
@@ -264,10 +288,10 @@
       const u=units().find(u=>u.pos[0]===x&&u.pos[1]===y);
       const wall=view.map.walls.some(p=>p[0]===x&&p[1]===y), rough=view.map.rough.some(p=>p[0]===x&&p[1]===y);
       const reachable=view.moves.some(m=>m.x===x&&m.y===y), selected=selection?.type==="move"&&selection.x===x&&selection.y===y;
-      const dead=u&&(u.hp===0||u.health==="击败"), label=`${String.fromCharCode(65+x)}${y+1}${u?` · ${u.name}`:wall?" · 墙体":rough?" · 困难地形":""}`;
+      const dead=u&&(u.hp===0||u.health==="击败"), label=`${String.fromCharCode(65+x)}${y+1}${u?` · ${u.name}${u.max_hp?` · ❤️ ${u.hp}/${u.max_hp} · 🛡️ ${u.ac}`:""}`:wall?" · 墙体":rough?" · 困难地形":""}`;
       cells.push(`<button type="button" class="dnd-cell ${wall?"is-wall":""} ${rough?"is-rough":""} ${reachable?"is-reachable":""} ${selected?"is-selected":""} ${u?u.side==="heroes"?"is-hero":"is-monster":""} ${u?.id===view.actor?"is-current":""} ${dead?"is-defeated":""}" aria-label="${esc(label)}" data-dnd-cell="${x},${y}" data-dnd-explain="${u?"character":"movement"}" data-dnd-tip="${esc(label)}">${u?esc(u.emoji):wall?"⬛":rough?"·":""}${u?.side==="monsters"?`<small>${esc(u.id.slice(1))}</small>`:""}</button>`);
     }
-    return `<section class="dnd-map-box"><div class="dnd-row dnd-map-title"><strong>${view.scene_info.emoji} ${esc(view.scene_info.name)}</strong>${info(`第 ${view.round} 轮`,"review")}</div><div class="dnd-grid" aria-label="战术地图">${cells.join("")}</div>${selection?.type==="move"?selectionBox():""}<div class="dnd-legend">${info("👣 1 格 = 5 尺","movement")}${info("🟫 困难地形","movement")}${info("⬛ 墙体","map")}${info("🔵 队伍 / 🔴 敌人","map")}</div><div class="dnd-initiative">${view.initiative.map(i=>`<span class="${i.id===view.actor?"is-current":""}" data-dnd-explain="initiative" data-dnd-tip="${esc(name(i.id)+" · "+details.initiative)}" tabindex="0">${esc(unit(i.id)?.emoji || "🎲")} ${esc(view.classes[unit(i.id)?.class_id]?.name || name(i.id))} · ${i.total}</span>`).join("")}</div></section>`;
+    return `<section class="dnd-map-box"><div class="dnd-row dnd-map-title"><strong>${view.scene_info.emoji} ${esc(view.scene_info.name)}</strong>${info(`第 ${view.round} 轮`,"review")}</div><div class="dnd-grid" aria-label="战术地图">${cells.join("")}</div>${selection?.type==="move"?selectionBox():""}<div class="dnd-legend">${info("👣 1 格 = 5 尺","movement")}${info("🟫 困难地形","movement")}${info("⬛ 墙体","map")}${info("🔵 队伍 / 🔴 敌人","map")}</div><div class="dnd-initiative" aria-label="先攻顺序">${view.initiative.map(i=>{const u=unit(i.id);return `<span class="${i.id===view.actor?"is-current":""}" data-dnd-explain="initiative" data-dnd-tip="${esc(name(i.id)+" · "+details.initiative)}" tabindex="0"><b>${esc(u?.emoji||"🎲")}</b><em>${esc(view.classes[u?.class_id]?.name||name(i.id))}</em><i>${i.total}</i></span>`;}).join("")}</div></section>`;
   }
   function selectionBox() {
     if(!selection) return "";
@@ -281,12 +305,12 @@
       if(selection.type==="cast"&&view.spells[selection.spell].kind==="armor") targets=targets.filter(t=>t.id===active?.id);
       if(selection.type==="stabilize") targets=targets.filter(t=>t.hp===0&&!t.stable);
     }
-    return `<div class="dnd-selection"><strong>${esc(selection.label||"")}</strong>${selection.type==="cast"?`<p class="dnd-muted">${esc(view.spells[selection.spell].text)}</p>`:""}${needsTarget?`<div class="dnd-targets">${targets.map(t=>`<button type="button" data-dnd-target="${esc(t.id)}" aria-pressed="${selection.target===t.id}" ${explainAttrs(selection.type==="cast"?selection.spell:selection.type)}>${esc(t.emoji+" "+t.name)}${t.health?` · ${t.health}`:""}</button>`).join("")}</div>`:""}<div class="dnd-actions">${button("Confirm",{type:"confirm"},selection.type,(!needsTarget||!!selection.target)&&allowed(selection.type),"dnd-primary")}${button("Cancel",{type:"cancel"},selection.type)}</div></div>`;
+    return `<div class="dnd-selection"><strong>${esc(selection.label||"")}</strong>${selection.type==="cast"?`<p class="dnd-muted">${esc(view.spells[selection.spell].text)}</p>`:""}${needsTarget?`<div class="dnd-targets">${targets.map(t=>`<button type="button" data-dnd-target="${esc(t.id)}" aria-pressed="${selection.target===t.id}" ${explainAttrs(selection.type==="cast"?selection.spell:selection.type)}>${esc(`${t.emoji} ${t.name}${t.max_hp?` · ❤️ ${t.hp}/${t.max_hp} · 🛡️ ${t.ac}`:t.health?` · ${t.health}`:""}`)}</button>`).join("")}</div>`:""}<div class="dnd-actions">${button("Confirm",{type:"confirm"},selection.type,(!needsTarget||!!selection.target)&&allowed(selection.type),"dnd-primary")}${button("Cancel",{type:"cancel"},selection.type)}</div></div>`;
   }
-  function spells(h, combat) {
+  function spells(h, combat, open=true) {
     const list=view.classes[h.class_id].spells;
     if(!list.length) return "";
-    return `<details data-dnd-detail="spells" ${combat?"open":""}><summary>✨ 法术卡 · ${info(`🔹 ${h.slots[0]} / ${h.slots[1]}`,"slots")}</summary>${combat?"":`<p class="dnd-muted">施法要选法术位和目标，所以这里直接施放，不走「给 DM 发消息」。探索中只有治疗、护甲和标注 DM 裁定的法术可用。</p>`}<div class="dnd-spell-list" data-dnd-scroll="spells">${list.map(id=>{
+    return `<details data-dnd-detail="spells" ${combat&&open?"open":""}><summary>✨ 法术卡 · ${info(`🔹 ${h.slots[0]} / ${h.slots[1]}`,"slots")}</summary>${combat?"":`<p class="dnd-muted">施法要选法术位和目标，所以这里直接施放，不走「给 DM 发消息」。探索中只有治疗、护甲和标注 DM 裁定的法术可用。</p>`}<div class="dnd-spell-list" data-dnd-scroll="spells">${list.map(id=>{
       const s=view.spells[id];
       const can=allowed("cast")&&(!combat||(s.bonus?h.bonus_left:h.action_left)>0)&&(!combat||!s.level||!h.slot_used);
       const slots=s.level===0?[0]:[1,2].filter(n=>n>=s.level&&h.slots[n-1]>0);
@@ -312,29 +336,32 @@
   }
   function commands() {
     const combat=view.phase==="combat", h=combat?unit(view.actor):hero();
+    const wide=!!window.matchMedia?.("(min-width:641px)").matches;
+    const sayBox=view.legal_actions.includes("say")?`<div class="dnd-say" data-dnd-explain="say">${!combat&&!view.is_dm&&h?quickChips(h):""}${textArea("dndSayText","告诉 DM 你想做什么（打听、交涉、潜行、搜索……）","",400)}${button("💬 告诉 DM",{type:"say_form"},"say",allowed("say"),"dnd-primary")}</div>`:"";
     let html=`<section class="dnd-box"><h3>${combat?`🎲 ${esc(name(view.actor))} 的回合`:view.is_dm?"📖 地下城主桌面":"给 DM 发消息"}</h3>`;
     if(view.pending_check) {
       const check=view.pending_check, label=view.abilities[check.ability]||view.skills[check.ability].name;
       html+=`<div class="dnd-selection"><strong>${esc(name(check.target))} · ${label}${check.kind==="save"?"豁免":"检定"}</strong><p class="dnd-muted">${check.mode===1?"优势：掷两次取高":check.mode===-1?"劣势：掷两次取低":"普通 d20"}${view.is_dm?` · DC ${check.dc}`:""}</p><div class="dnd-actions">${button("🎲 掷骰",{type:"roll_check"},"check",allowed("roll_check"),"dnd-primary")}${view.is_dm?button("Cancel",{type:"cancel_check"},"check",allowed("cancel_check")):""}</div></div>`;
     }
-    if(view.legal_actions.includes("say")) html+=`<div class="dnd-say" data-dnd-explain="say">${!combat&&!view.is_dm&&h?quickChips(h):""}${textArea("dndSayText","告诉 DM 你想做什么（打听、交涉、潜行、搜索……）","",400)}${button("💬 告诉 DM",{type:"say_form"},"say",allowed("say"),"dnd-primary")}</div>`;
+    if(!combat) html+=sayBox;
     if(combat&&h) html+=`<div class="dnd-stats">${info(`⚡ ${h.action_left??"—"}`,"action")}${info(`✦ ${h.bonus_left??"—"}`,"action")}${info(`👣 ${h.move_left==null?"—":h.move_left*5} 尺`,"movement")}${view.is_dm&&h.side==="monsters"?info(`❤️ ${h.hp}/${h.max_hp} · 🛡️ ${h.ac}`,"hp"):""}</div>`;
     if(!["travel","move","resolve","finish","level_up"].includes(selection?.type)) html+=selectionBox();
     if(combat&&view.current_turn!==view.you) html+=`<p class="dnd-muted" style="margin-top:10px">等待 ${esc(name(view.current_turn))} 操作；行动与骰子结果会实时显示。</p>`;
     if(h&&((combat&&view.current_turn===view.you)||(!combat&&!view.is_dm))) {
       if(combat) {
         const weapons=h.side==="monsters"?["monster"]:view.classes[h.class_id].weapons;
-        html+=`<div class="dnd-actions">${weapons.map(id=>pickButton(id==="monster"?"⚔️ 普通攻击":`${view.weapons[id].emoji} ${view.weapons[id].name}`,{type:"attack",weapon:id,label:id==="monster"?"普通攻击":view.weapons[id].name},"attack",allowed("attack"))).join("")}${["dodge","dash","disengage"].map((type,i)=>button(["🛡️ 闪避","👣 疾走","↗️ 撤离"][i],{type},type,allowed(type))).join("")}${h.conditions.includes("prone")?button("🧍 起身",{type:"stand"},"stand",allowed("stand")&&h.move_left>=3):""}</div>`;
+        html+=`<div class="dnd-actions">${weapons.map(id=>pickButton(id==="monster"?"⚔️ 普通攻击":`${view.weapons[id].emoji} ${view.weapons[id].name}`,{type:"attack",weapon:id,label:id==="monster"?"普通攻击":view.weapons[id].name},"attack",allowed("attack"))).join("")}${["dodge","dash","disengage"].map((type,i)=>button(["🛡️ 闪避","👣 疾走","↗️ 脱离"][i],{type},type,allowed(type))).join("")}${h.conditions.includes("prone")?button("🧍 起身",{type:"stand"},"stand",allowed("stand")&&h.move_left>=3):""}</div>`;
       }
       if(h.side==="heroes") {
         if(combat) html+=`<div class="dnd-actions">${pickButton("🧪 治疗药水",{type:"potion",label:"治疗药水 · 2d4+2"},"potion",allowed("potion")&&h.potions>0&&(!combat||h.bonus_left>0))}${pickButton("🩹 稳定倒地者",{type:"stabilize",label:"医药检定 · DC10"},"stabilize",allowed("stabilize")&&(!combat||h.action_left>0))}`;
         if(combat&&h.class_id==="fighter") html+=button(`💨 回气 ${h.second_wind}`,{type:"second_wind"},"second_wind",allowed("second_wind")&&h.second_wind>0&&(!combat||h.bonus_left>0))+(combat&&h.level>=2?button("⚡ 动作如潮",{type:"action_surge"},"action_surge",allowed("action_surge")&&h.surge>0):"");
-        if(combat&&h.class_id==="rogue"&&h.level>=2) html+=button("✦ 狡猾疾走",{type:"cunning_dash"},"dash",h.bonus_left>0)+button("✦ 狡猾撤离",{type:"cunning_disengage"},"disengage",h.bonus_left>0);
+        if(combat&&h.class_id==="rogue"&&h.level>=2) html+=button("✦ 狡猾疾走",{type:"cunning_dash"},"dash",h.bonus_left>0)+button("✦ 狡猾脱离",{type:"cunning_disengage"},"disengage",h.bonus_left>0);
         if(combat) html+=`</div>`;
-        html+=`<div style="margin-top:12px">${spells(h,combat)}</div>`;
+        html+=`<div style="margin-top:12px">${spells(h,combat,wide)}</div>`;
       }
       if(combat) html+=`<div class="dnd-actions">${button("结束回合 →",{type:"end_turn"},"end_turn",allowed("end_turn"),"dnd-primary")}</div>`;
     }
+    if(combat&&sayBox) html+=`<details class="dnd-combat-say" data-dnd-detail="combatsay"><summary>💬 给 DM 发消息</summary>${sayBox}</details>`;
     if(!combat&&!view.is_dm&&hero()) {
       const mine=hero();
       html+=`<details data-dnd-detail="sheet" style="margin-top:12px"><summary>角色详情</summary><div class="dnd-abilities">${Object.entries(mine.mods).map(([k,n])=>`<div class="dnd-ability" data-dnd-explain="check">${view.abilities[k]}<b>${n>=0?"+":""}${n}</b></div>`).join("")}</div><p class="dnd-muted">技能：${mine.skills.map(s=>view.skills[s].name).join("、")}</p><p class="dnd-muted">${esc(view.species[mine.species].text)}</p></details>`;
@@ -352,8 +379,9 @@
     return html;
   }
   function reviewPanel() {
+    const auto=view.auto_ready||[], mineAuto=auto.includes(view.you), fallback=view.confirm_fallback===view.you;
     const title=view.phase==="round_review"?`第 ${view.round} 轮结束`:view.outcome==="defeat"?"冒险暂告一段落":view.phase==="final_review"||view.phase==="game_over"?"冒险纪事":"遭遇已结算";
-    return `<div class="dnd-box dnd-review"><h3>${esc(title)}</h3><div class="dnd-scroll" data-dnd-scroll="report">${logRows(view.report)}</div><div class="dnd-people">${view.players.map(p=>`<span>${view.ready.includes(p.player_id)?"✓":"○"} ${esc(p.name)}</span>`).join("")}</div>${view.game_over?`<p class="dnd-muted" style="margin-top:10px">已解决 ${view.completed.length} 个场景 · 💰 ${view.gold} 金币 · ${view.outcome==="defeat"?"队伍失败":"冒险完成"}</p>`:`<div class="dnd-actions">${button(view.ready.includes(view.you)?"Ready ✓":"Next Round",{type:"next_round"},"review",allowed("next_round"),"dnd-primary")}</div>`}</div>`;
+    return `<div class="dnd-box dnd-review"><h3>${esc(title)}</h3><div class="dnd-scroll" data-dnd-scroll="report">${logRows(view.report)}</div><div class="dnd-people">${view.players.map(p=>`<span>${view.ready.includes(p.player_id)?"✓":"○"} ${esc(p.name)}${auto.includes(p.player_id)?" · 自动":""}</span>`).join("")}</div>${view.game_over?`<p class="dnd-muted" style="margin-top:10px">已解决 ${view.completed.length} 个场景 · 💰 ${view.gold} 金币 · ${view.outcome==="defeat"?"队伍失败":"冒险完成"}</p>`:mineAuto?`<p class="dnd-muted" style="margin-top:10px">角色无法行动，已自动确认。</p>`:`${fallback?`<p class="dnd-muted" style="margin-top:10px">其他席位都无法行动，需要你确认后继续。</p>`:""}<div class="dnd-actions">${button(view.ready.includes(view.you)?"Ready ✓":"Next Round",{type:"next_round"},"review",allowed("next_round"),"dnd-primary")}</div>`}</div>`;
   }
   // The shared Game panel header shows the chosen module; the manifest title
   // stays as the fallback outside a running game.
@@ -369,6 +397,9 @@
     const wrapped=(...args)=>{const result=baseSetGamePanelVisibility(...args);syncPanelTitle();return result;};
     wrapped.dndWrapped=true;window.setGamePanelVisibility=wrapped;
   }
+  function recentBox() {
+    return `<details class="dnd-box dnd-recent" data-dnd-detail="recent"><summary>最近行动 · ${esc(view.history.at(-1)?.text || "")}</summary><div class="dnd-scroll" data-dnd-scroll="recent">${logRows(view.history.slice(-6))}</div></details>`;
+  }
   function render() {
     if(!view) return;
     const scrolls={}, opened={};
@@ -376,16 +407,23 @@
     surface.querySelectorAll("details[data-dnd-detail]").forEach(el=>{opened[el.dataset.dndDetail]=el.open;});
     const focused=document.activeElement?.id, focusStart=document.activeElement?.selectionStart, focusEnd=document.activeElement?.selectionEnd;
     const reviewing=["round_review","encounter_review","final_review","game_over"].includes(view.phase);
+    const combatNow=view.phase==="combat", phaseChanged=lastPhase!==view.phase;
+    lastPhase=view.phase;
+    // In combat the recent log follows the action buttons, so the map and the
+    // buttons stay together on the first screen.
+    const recent=reviewing?"":recentBox();
     const yours=allowed("ready")||allowed("next_round")||allowed("roll_check")||(view.phase==="combat"&&view.current_turn===view.you);
     document.body.classList.toggle("dnd-needs-action",!!yours);
-    const subtitle=view.agent_dm&&view.dm_acting?"🤖 Agent DM 正在行动…":reviewing?(view.ready.includes(view.you)?"已确认，等待其他人":"请确认后继续"):view.phase==="combat"?`${name(view.actor)} 的回合`:view.pending_check?`等待 ${name(view.pending_check.target)} 掷骰`:view.phase==="setup"?(yours?"轮到你：选择角色并准备":"等待其他冒险者"):view.is_dm?"轮到你：描述世界，回应选择":yours?"轮到你：告诉 DM 想做什么":"等待其他冒险者";
-    const content=view.phase==="setup"?setup():`<div class="dnd-columns"><main>${view.phase==="exploration"?exploration():view.initiative.length?map():exploration()}${reviewing?"":`<details class="dnd-box" data-dnd-detail="recent"><summary>最近行动 · ${esc(view.history.at(-1)?.text || "")}</summary><div class="dnd-scroll" data-dnd-scroll="recent">${logRows(view.history.slice(-6))}</div></details>`}</main><aside>${reviewing?reviewPanel():commands()}</aside></div>${heroCards()}<details class="dnd-box" style="margin-top:12px;margin-bottom:0" data-dnd-detail="history"><summary>📜 冒险日志</summary><div class="dnd-scroll" data-dnd-scroll="history">${logRows(view.history)}</div></details>`;
+    const subtitle=view.agent_dm&&view.dm_acting?"🤖 Agent DM 正在行动…":reviewing?(view.ready.includes(view.you)?((view.auto_ready||[]).includes(view.you)?"角色无法行动，无需确认":"已确认，等待其他人"):view.confirm_fallback===view.you?"其他席位都无法行动，请确认以继续":"请确认后继续"):view.phase==="combat"?`${name(view.actor)} 的回合`:view.pending_check?`等待 ${name(view.pending_check.target)} 掷骰`:view.phase==="setup"?(yours?"轮到你：选择角色并准备":"等待其他冒险者"):view.is_dm?"轮到你：描述世界，回应选择":yours?"轮到你：告诉 DM 想做什么":"等待其他冒险者";
+    const content=view.phase==="setup"?setup():`<div class="dnd-columns${combatNow?" is-combat":""}"><main>${view.phase==="exploration"?exploration():view.initiative.length?map():exploration()}${combatNow?"":recent}</main><aside>${foes()}${reviewing?reviewPanel():commands()}${combatNow?recent:""}</aside></div>${heroCards()}<details class="dnd-box" style="margin-top:12px;margin-bottom:0" data-dnd-detail="history"><summary>📜 冒险日志</summary><div class="dnd-scroll" data-dnd-scroll="history">${logRows(view.history)}</div></details>`;
     // The game body sits directly in the Game panel: no extra frame and no
     // second title bar. The shared panel header already names the game.
-    surface.innerHTML=`<div class="dnd-status ${yours?"is-yours":""}" data-dnd-explain="edition"><strong>${esc(phaseNames[view.phase])}</strong><span class="dnd-status-sub">${!connected()?"Disconnected":busy?"Sending…":esc(subtitle)}</span><span class="dnd-badge">${info(`💰 ${view.gold}`,"gold")}</span></div><div class="dnd-content">${content}</div>`;
+    surface.innerHTML=`<div class="dnd-status ${yours?"is-yours":""}" data-dnd-explain="edition"><strong>${esc(phaseNames[view.phase])}</strong><span class="dnd-status-sub">${!connected()?"Disconnected":busy?"Sending…":esc(subtitle)}</span><span class="dnd-badge">${info(`💰 ${view.gold}`,"gold")}</span></div><div class="dnd-content${view.phase==="combat"?" is-combat":""}">${content}</div>`;
     syncPanelTitle();
     surface.querySelectorAll("[data-dnd-scroll]").forEach(el=>{if(scrolls[el.dataset.dndScroll]!=null)el.scrollTop=scrolls[el.dataset.dndScroll];});
-    surface.querySelectorAll("details[data-dnd-detail]").forEach(el=>{if(opened[el.dataset.dndDetail]!=null)el.open=opened[el.dataset.dndDetail];});
+    // Spell cards default open on wide screens and closed on phones, so a phase
+    // change takes the new default instead of the previous phase's state.
+    surface.querySelectorAll("details[data-dnd-detail]").forEach(el=>{const key=el.dataset.dndDetail;if(opened[key]!=null&&!(phaseChanged&&key==="spells"))el.open=opened[key];});
     const next=focused&&document.getElementById(focused);
     if(next&&surface.contains(next)){next.focus({preventScroll:true});if(typeof focusStart==="number"&&next.type!=="number")next.setSelectionRange?.(focusStart,focusEnd);}
   }

@@ -232,8 +232,8 @@ const GAME_ASSETS = {
     "header": "showColtExpressHeaderActions"
   },
   "dnd_starter_set": {
-    "scripts": ["/static/games/dnd_starter_set.js?v=9"],
-    "styles": ["/static/games/dnd_starter_set.css?v=8"],
+    "scripts": ["/static/games/dnd_starter_set.js?v=14"],
+    "styles": ["/static/games/dnd_starter_set.css?v=12"],
     "markup": "/static/games/dnd_starter_set.html?v=3",
     "panel": "dndStarterSetPanel",
     "panelTitle": "🐉 边陲英雄",

@@ -3,7 +3,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from game.dnd_starter_set import DndStarterSetGame as Game, _begin_turn, _d20, _hurt, _map, _paths
+from game.dnd_starter_set import AGENT_DM_ID, DndStarterSetGame as Game, _begin_turn, _d20, _hurt, _map, _paths
 from game.dnd_starter_set_data import SCENES
 
 
@@ -46,7 +46,24 @@ def force_turn(s, uid):
 
 def next_all(s):
     for pid in s['players']:
-        act(s, pid, 'next_round')
+        if 'next_round' in Game.get_legal_actions(s, pid):
+            act(s, pid, 'next_round')
+
+
+def agent_state(classes=('fighter', 'cleric')):
+    players = [{'player_id': f'p{i}', 'name': f'冒险者 {i}', 'seat': i} for i in range(len(classes))]
+    s = Game.init_game({'seed': 157, 'dm_mode': 'agent'}, players)
+    for i, cls in enumerate(classes):
+        act(s, f'p{i}', 'choose', class_id=cls, species='human', background='sage')
+        act(s, f'p{i}', 'ready')
+    return s
+
+
+def agent_combat(s, actor='m1'):
+    act(s, AGENT_DM_ID, 'travel', scene='trail')
+    act(s, AGENT_DM_ID, 'encounter')
+    force_turn(s, actor)
+    return s
 
 
 class BorderlandsTests(unittest.TestCase):
@@ -78,7 +95,7 @@ class BorderlandsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Game.init_game({}, [{'player_id': str(i), 'seat': i, 'is_bot': True} for i in range(3)])
 
-    def test_private_notes_dc_seed_and_monster_stats(self):
+    def test_private_notes_dc_and_seed_stay_hidden(self):
         s = make_state()
         act(s, 'dm', 'note', text='ONLY_DM_SECRET')
         act(s, 'dm', 'request_check', target='p0', ability='perception', kind='check', dc=17, mode=1)
@@ -91,9 +108,37 @@ class BorderlandsTests(unittest.TestCase):
         self.assertEqual(Game.get_public_view(s, 'dm')['pending_check']['dc'], 17)
         act(s, 'dm', 'cancel_check'); combat(s)
         m = Game.get_public_view(s, 'p0')['monsters'][0]
-        self.assertNotIn('hp', m); self.assertNotIn('ac', m); self.assertNotIn('damage', m)
+        # Combat numbers are shared with the table so it can pick a target;
+        # DM-side bookkeeping stays out of the adventurer view.
+        for key in ('hp', 'max_hp', 'ac', 'attack', 'damage', 'range', 'speed', 'health'):
+            self.assertIn(key, m)
+        for key in ('dex', 'move_left', 'action_left', 'reaction'):
+            self.assertNotIn(key, m)
         v = Game.get_public_view(s, 'p0'); v['heroes'][0]['hp'] = 500
         self.assertNotEqual(s['heroes']['p0']['hp'], 500)
+
+    def test_public_monster_roster_tracks_hp_and_flags(self):
+        s = combat(make_state(('fighter', 'cleric')))
+        m1 = s['monsters']['m1']
+        m1['hp'] = max(1, m1['max_hp'] - 3)
+        m1['dodge'] = True
+        m1['guiding'] = {'expires_round': s['round'] + 1}
+        for viewer in ('p0', 'p1', 'outsider'):
+            row = next(m for m in Game.get_public_view(s, viewer)['monsters'] if m['id'] == 'm1')
+            self.assertEqual(row['hp'], m1['hp'])
+            self.assertEqual(row['max_hp'], m1['max_hp'])
+            self.assertEqual(row['ac'], m1['ac'])
+            self.assertEqual(row['attack'], m1['attack'])
+            self.assertEqual(row['damage'], m1['damage'])
+            self.assertEqual(row['range'], m1['range'])
+            self.assertTrue(row['dodging'])
+            self.assertTrue(row['marked'])
+        s['monsters']['m2']['hp'] = 0
+        rows = {m['id']: m for m in Game.get_public_view(s, 'p0')['monsters']}
+        self.assertEqual(rows['m2']['health'], '击败')
+        self.assertEqual(rows['m2']['hp'], 0)
+        # The DM still receives the full monster record.
+        self.assertIn('dex', Game.get_public_view(s, 'dm')['monsters'][0])
 
     def test_permissions_and_malformed_are_atomic(self):
         s = make_state()
@@ -319,8 +364,103 @@ class BorderlandsTests(unittest.TestCase):
                     self.assertIsNone(Game.apply_action(s,s['current_turn'],command)[1])
                 Game.deserialize(json.loads(json.dumps(s)))
             self.assertIn(s['phase'],('round_review','encounter_review'))
-            for pid in list(s['players'])[1:]:self.assertIsNone(Game.apply_action(s,pid,Game.bot_move(s,pid))[1])
+            for pid in list(s['players'])[1:]:
+                command=Game.bot_move(s,pid)
+                if command:self.assertIsNone(Game.apply_action(s,pid,command)[1])
             self.assertNotIn('dm',s['ready']);self.assertFalse(s['game_over'])
+
+
+class ReviewConfirmTests(unittest.TestCase):
+    """A seat whose hero cannot act is never asked to confirm a review."""
+
+    def reject(self, s, pid, action_type, **fields):
+        before = copy.deepcopy(s)
+        events, error = Game.apply_action(s, pid, action(s, action_type, **fields))
+        self.assertTrue(error)
+        self.assertEqual(events, [])
+        self.assertEqual(s, before)
+
+    def end_round(self, s):
+        for _ in range(40):
+            if s['phase'] != 'combat':
+                return
+            act(s, s['current_turn'], 'end_turn')
+        self.fail('combat never reached a review')
+
+    def test_round_review_skips_dead_dying_and_stunned_seats(self):
+        s = combat(make_state(('fighter', 'cleric', 'rogue')), 'm1')
+        _hurt(s, s['heroes']['p0'], 100)
+        s['heroes']['p1'].update(hp=0, stable=True, conditions=['prone'])
+        s['heroes']['p2']['conditions'].append('stunned')
+        self.end_round(s)
+        self.assertEqual(s['phase'], 'round_review')
+        self.assertEqual(s['auto_ready'], ['p0', 'p1', 'p2'])
+        self.assertEqual(s['ready'], ['p0', 'p1', 'p2'])
+        self.assertIsNone(s['confirm_fallback'])
+        for pid in ('p0', 'p1', 'p2'):
+            self.assertEqual(Game.get_legal_actions(s, pid), [])
+            self.reject(s, pid, 'next_round')
+        self.assertEqual(Game.get_legal_actions(s, 'dm'), ['next_round'])
+        view = Game.get_public_view(s, 'p0')
+        self.assertEqual(view['auto_ready'], ['p0', 'p1', 'p2'])
+        self.assertEqual(view['legal_actions'], [])
+        self.assertEqual(Game.deserialize(json.loads(json.dumps(Game.serialize(s)))), s)
+        bad = copy.deepcopy(s); bad['auto_ready'] = ['p0', 'p0']
+        with self.assertRaises(ValueError):
+            Game.deserialize(bad)
+        act(s, 'dm', 'next_round')
+        self.assertEqual(s['round'], 2)
+        self.assertEqual(s['phase'], 'combat')
+        self.assertEqual(s['auto_ready'], [])
+
+    def test_live_hero_still_confirms_the_round(self):
+        s = combat(make_state(), 'm1')
+        _hurt(s, s['heroes']['p0'], 100)
+        self.end_round(s)
+        self.assertEqual(s['auto_ready'], ['p0'])
+        self.assertIsNone(s['confirm_fallback'])
+        self.assertEqual(Game.get_legal_actions(s, 'p0'), [])
+        self.assertEqual(Game.get_legal_actions(s, 'p1'), ['next_round'])
+        self.assertEqual(Game.get_legal_actions(s, 'dm'), ['next_round'])
+        act(s, 'p1', 'next_round'); act(s, 'dm', 'next_round')
+        self.assertEqual(s['round'], 2)
+
+    def test_agent_table_keeps_one_confirmer_when_every_hero_is_down(self):
+        s = agent_combat(agent_state())
+        _hurt(s, s['heroes']['p0'], 100)
+        _hurt(s, s['heroes']['p1'], 100)
+        self.end_round(s)
+        self.assertEqual(s['phase'], 'encounter_review')
+        self.assertEqual(s['outcome'], 'defeat')
+        self.assertEqual(s['auto_ready'], ['p1'])
+        self.assertEqual(s['ready'], ['p1'])
+        self.assertEqual(s['confirm_fallback'], 'p0')
+        self.assertEqual(Game.get_public_view(s, 'p0')['confirm_fallback'], 'p0')
+        bad = copy.deepcopy(s); bad['confirm_fallback'] = 'p1'
+        with self.assertRaises(ValueError):
+            Game.deserialize(bad)
+        self.assertEqual(Game.get_legal_actions(s, 'p1'), [])
+        self.assertEqual(Game.get_legal_actions(s, 'p0'), ['next_round'])
+        act(s, 'p0', 'next_round')
+        self.assertTrue(s['game_over'])
+
+    def test_final_review_skips_a_dead_seat(self):
+        s = make_state()
+        act(s, 'dm', 'travel', scene='tavern')
+        act(s, 'dm', 'resolve', outcome='peace', reason='说服旅人提供情报')
+        next_all(s)
+        _hurt(s, s['heroes']['p0'], 100)
+        act(s, 'dm', 'travel', scene='keep')
+        act(s, 'dm', 'finish', reason='带着新朋友归来')
+        self.assertEqual(s['phase'], 'final_review')
+        self.assertEqual(s['auto_ready'], ['p0'])
+        self.assertIsNone(s['confirm_fallback'])
+        self.assertEqual(Game.get_legal_actions(s, 'p0'), [])
+        self.assertEqual(Game.get_legal_actions(s, 'p1'), ['next_round'])
+        self.assertEqual(Game.get_legal_actions(s, 'dm'), ['next_round'])
+        next_all(s)
+        self.assertEqual(s['phase'], 'game_over')
+        self.assertEqual(set(s['winner_ids']), set(s['players']))
 
 
 if __name__=='__main__':unittest.main()

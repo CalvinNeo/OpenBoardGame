@@ -217,6 +217,85 @@ class AgentUiContractTests(unittest.TestCase):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, py)
 
+    def test_dnd_starter_set_combat_layout_contract(self):
+        js = (ROOT / "static/games/dnd_starter_set.js").read_text(encoding="utf-8")
+        css = (ROOT / "static/games/dnd_starter_set.css").read_text(encoding="utf-8")
+        py = (ROOT / "game/dnd_starter_set.py").read_text(encoding="utf-8")
+        # Combat puts the action buttons first, folds the message box away and
+        # starts the spell cards closed on phones, so the map and the buttons
+        # stay on the first screen.
+        for snippet in ('const wide=!!window.matchMedia?.("(min-width:641px)").matches;',
+                        "${spells(h,combat,wide)}",
+                        '<details class="dnd-combat-say" data-dnd-detail="combatsay"><summary>💬 给 DM 发消息</summary>',
+                        'class="dnd-columns${combatNow?" is-combat":""}"',
+                        '<div class="dnd-content${view.phase==="combat"?" is-combat":""}">',
+                        'class="dnd-heroes${view.phase==="combat"?" is-compact":""}"',
+                        'const recent=reviewing?"":recentBox();',
+                        '${combatNow?"":recent}', '${combatNow?recent:""}',
+                        '!(phaseChanged&&key==="spells")'):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, js)
+        for snippet in (".dnd-combat-say", ".dnd-heroes.is-compact", ".dnd-content.is-combat",
+                        ".dnd-initiative em { display:none; }",
+                        "max-width:min(100%, 640px, calc((100dvh - 300px) * 1.25))",
+                        "max-width:min(100%, max(200px, calc((100dvh - 420px) * 1.25)))",
+                        ".dnd-content.is-combat .dnd-map-box .dnd-legend { display:none; }"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, css)
+        # Disengage keeps its real name: it only avoids opportunity attacks and
+        # never ends the fight.
+        for snippet in ('disengage:"脱离（↗️，Disengage）',
+                        '["🛡️ 闪避","👣 疾走","↗️ 脱离"]',
+                        "不会结束战斗"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, js)
+        # The rules have no retreat action, so the game must not invent one.
+        self.assertNotIn("撤离", js)
+        self.assertNotIn("flee", js)
+        self.assertNotIn("撤离", py)
+        self.assertNotIn("flee", py)
+
+    def test_dnd_starter_set_review_skips_inert_seats_contract(self):
+        js = (ROOT / "static/games/dnd_starter_set.js").read_text(encoding="utf-8")
+        py = (ROOT / "game/dnd_starter_set.py").read_text(encoding="utf-8")
+        # A seat whose hero is dead or unable to act is confirmed for a review
+        # by the engine, so the table never waits on a player with nothing to do.
+        for snippet in ('const auto=view.auto_ready||[], mineAuto=auto.includes(view.you), fallback=view.confirm_fallback===view.you;',
+                        '${auto.includes(p.player_id)?" · 自动":""}',
+                        '角色无法行动，已自动确认。',
+                        '(view.auto_ready||[]).includes(view.you)?"角色无法行动，无需确认"',
+                        '其他席位都无法行动，需要你确认后继续。',
+                        'view.confirm_fallback===view.you?"其他席位都无法行动，请确认以继续"'):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, js)
+        for snippet in ("def _hero_inert(", "def _auto_ready(", 'state["auto_ready"] = _auto_ready(state)',
+                        'and set(auto_ready) <= set(state["ready"])',
+                        'state["confirm_fallback"] = inert[0] if len(inert) >= len(state["players"]) else None'):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, py)
+
+    def test_dnd_starter_set_enemy_roster_contract(self):
+        js = (ROOT / "static/games/dnd_starter_set.js").read_text(encoding="utf-8")
+        css = (ROOT / "static/games/dnd_starter_set.css").read_text(encoding="utf-8")
+        py = (ROOT / "game/dnd_starter_set.py").read_text(encoding="utf-8")
+        # Every viewer reads exact combat numbers for the monsters, and the
+        # roster sits above the action panel in combat and during reviews.
+        for snippet in ("function foeCard(m, ref) {", "function foes() {",
+                        "<aside>${foes()}${reviewing?reviewPanel():commands()}",
+                        'aria-label="敌人名册"', 'class="dnd-foe-stats"',
+                        'foes:"敌人名册（⚔️）', 'threat:"怪物攻击（⚔️ 加值／💥 伤害）',
+                        "foes: { zh: details.foes, en:", "threat: { zh: details.threat, en:"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, js)
+        for snippet in (".dnd-foes-grid", ".dnd-foe-head", ".dnd-foe.is-current", ".dnd-foe-tag.is-low",
+                        "@media(max-width:640px) and (max-height:620px)",
+                        ".dnd-content.is-combat .dnd-map-box .dnd-initiative { display:none; }"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, css)
+        for snippet in ("_PUBLIC_MONSTER_FIELDS", 'public["dodging"]', 'public["marked"]'):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, py)
+
     def test_decrypto_agent_row_contract(self):
         js = (ROOT / "static/games/decrypto.js").read_text(encoding="utf-8")
         for element_id in ("decryptoAgentRow", "decryptoAgentToggle", "decryptoAgentHint"):
