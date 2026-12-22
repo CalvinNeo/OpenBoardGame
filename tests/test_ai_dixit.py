@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import app
 from game import ai_dixit as aidixit
-from game.agent_runtime import AgentConfig
+from game.agent_runtime import AgentConfig, AgentError, parse_output
 from game.ai_dixit import AiDixitGame
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -463,6 +463,133 @@ class AiDixitAgentTests(unittest.TestCase):
     def test_rematch_uses_a_fresh_token(self):
         self.assertNotEqual(self._state()["game_token"], self._state()["game_token"])
 
+    def test_storyteller_prompt_pushes_for_ambiguity(self):
+        state = self._state()
+        request = aidixit._agent_request(state, self.players)
+        guessers = len(state["turn_order"]) - 1
+        self.assertEqual(request.context["guessers"], guessers)
+        self.assertNotIn("last_round", request.context)
+        self.assertIn(f"{guessers} 人要猜", request.prompt)
+        self.assertIn("全员猜中你得 0 分", request.prompt)
+        self.assertIn("不许出现画面上看得见的具体东西", request.prompt)
+        self.assertIn("自检", request.prompt)
+        self.assertIn("reason", request.prompt)
+        self.assertIn("线索写法", aidixit.AGENT_RULES)
+        self.assertIn("含糊", aidixit.STORYTELLER_ROLE.responsibility)
+
+    def test_last_round_feedback_reaches_the_storyteller_without_card_ids(self):
+        state = self._state()
+        story_card = state["players"]["p1"]["hand"][0]
+        state["last_result"] = {
+            "case": "all",
+            "clue": "一个女孩在月光下放风筝",
+            "story_card": story_card,
+            "correct_voters": ["p2", "p3"],
+            "vote_counts": {story_card: 2},
+            "scores_delta": {"p1": 0, "p2": 2, "p3": 2},
+        }
+        request = aidixit._agent_request(state, self.players)
+        self.assertEqual(request.role, "storyteller")
+        self.assertEqual(request.context["last_round"], {
+            "clue": "一个女孩在月光下放风筝",
+            "case": "all",
+            "correct_guesses": 2,
+            "guessers": 2,
+        })
+        self.assertIn("全员猜中", request.prompt)
+        self.assertIn("更含蓄", request.prompt)
+        blob = json.dumps(request.context, ensure_ascii=False) + request.prompt
+        for pdata in state["players"].values():
+            for card_id in pdata["hand"]:
+                self.assertNotIn(card_id, blob)
+
+    def test_story_feedback_covers_every_round_case(self):
+        self.assertEqual(aidixit._agent_story_feedback(None), "")
+        direct = aidixit._agent_story_feedback(
+            {"case": "all", "clue": "月亮", "guessers": 3, "correct_guesses": 3}
+        )
+        self.assertIn("全员猜中", direct)
+        self.assertIn("更含蓄", direct)
+        obscure = aidixit._agent_story_feedback(
+            {"case": "none", "clue": "七", "guessers": 3, "correct_guesses": 0}
+        )
+        self.assertIn("无人猜中", obscure)
+        self.assertIn("更贴近画面", obscure)
+        balanced = aidixit._agent_story_feedback(
+            {"case": "partial", "clue": "够不着的梦", "guessers": 3, "correct_guesses": 1}
+        )
+        self.assertIn("3 人里 1 人猜中", balanced)
+        self.assertIn("保持", balanced)
+
+    def test_schemas_require_a_reason_and_tolerate_long_text(self):
+        payload = parse_output(
+            aidixit.STORYTELLER_ROLE,
+            json.dumps({"card": 1, "clue": "雾" * 120, "reason": "理" * 200}, ensure_ascii=False),
+        )
+        self.assertEqual(payload["card"], 1)
+        # Validation is looser than the trim, so a chatty model does not fall
+        # back to the built-in bot.
+        self.assertEqual(len(aidixit._clean_clue(payload["clue"])), aidixit._AGENT_MAX_CLUE_LENGTH)
+        trimmed = aidixit._clean_reason(payload["reason"])
+        self.assertEqual(len(trimmed), aidixit._AGENT_MAX_REASON_LENGTH + 1)
+        self.assertTrue(trimmed.endswith("…"))
+        for role, reply in (
+            (aidixit.STORYTELLER_ROLE, {"card": 1, "clue": "x"}),
+            (aidixit.VOTER_ROLE, {"card": 1}),
+            (aidixit.CARD_PICKER_ROLE, {"card": 1}),
+        ):
+            with self.subTest(role=role.name):
+                with self.assertRaises(AgentError):
+                    parse_output(role, json.dumps(reply, ensure_ascii=False))
+
+    def test_reasons_stay_private_until_the_round_is_revealed(self):
+        state = self._state()
+        story = aidixit._agent_request(state, self.players)
+        aidixit._agent_apply(state, story, {"card": 1, "clue": "够不着的梦", "reason": "选了意象最多的那张"})
+        pick = aidixit._agent_request(state, self.players)
+        aidixit._agent_apply(state, pick, {"card": 1, "reason": "这张也像在等谁"})
+        _, error = AiDixitGame.apply_action(
+            state, "p3", {"type": "submit_card", "card_id": state["players"]["p3"]["hand"][0]}
+        )
+        self.assertIsNone(error)
+        vote = aidixit._agent_request(state, self.players)
+        aidixit._agent_apply(state, vote, {"card": 1, "reason": "线索和这张最贴"})
+        # Still hidden while the round is open.
+        for viewer in ("p1", "p2", "p3"):
+            view = AiDixitGame.get_public_view(state, viewer)
+            self.assertNotIn("agent", view)
+            self.assertFalse(view.get("last_result"))
+        own = state["submissions"]["p3"]
+        _, error = AiDixitGame.apply_action(
+            state, "p3",
+            {"type": "submit_vote", "card_id": next(card for card in state["pool_cards"] if card != own)},
+        )
+        self.assertIsNone(error)
+        reasons = state["last_result"]["agent_reasons"]
+        self.assertEqual(reasons, {
+            "p1": {"card": "选了意象最多的那张"},
+            "p2": {"card": "这张也像在等谁", "vote": "线索和这张最贴"},
+        })
+        self.assertNotIn("p3", reasons)
+        for viewer in ("p1", "p2", "p3"):
+            view = AiDixitGame.get_public_view(state, viewer)
+            self.assertEqual(view["last_result"]["agent_reasons"], reasons)
+        restored = AiDixitGame.deserialize(json.loads(json.dumps(AiDixitGame.serialize(state))))
+        self.assertEqual(restored["last_result"]["agent_reasons"], reasons)
+
+    def test_builtin_fallback_leaves_no_reason(self):
+        state = self._state()
+        request = aidixit._agent_request(state, self.players)
+        aidixit._agent_apply(state, request, {"card": 1, "clue": "   ", "reason": "不该留下"})
+        self.assertEqual(state["agent"]["done"][request.key], "builtin")
+        self.assertEqual(aidixit._agent_reasons(state), {})
+
+    def test_reason_and_clue_text_is_plain_and_bounded(self):
+        self.assertEqual(aidixit._clean_reason("抱歉，我无法看到图片"), "")
+        self.assertEqual(aidixit._clean_reason("  第一行\n第二行\t  "), "第一行 第二行")
+        self.assertEqual(aidixit._clean_clue("“雾里的灯”"), "雾里的灯")
+        self.assertEqual(aidixit._clean_clue("a\x00b"), "a b")
+
     def test_lobby_uses_the_shared_bot_agent_switch(self):
         room_js = (ROOT / "static" / "room.js").read_text(encoding="utf-8")
         match = re.search(r"GAMES_WITH_OWN_AGENT_CONTROL = new Set\(\[(.*?)\]\)", room_js, re.S)
@@ -523,8 +650,8 @@ class AiDixitAgentRoomTests(unittest.IsolatedAsyncioTestCase):
         self.root = Path(self.tmp.name)
         _write_image_cards(self.root, "base", 40)
         self.server = _FakeChatServer([
-            json.dumps({"card": 1, "clue": "雾里的灯"}, ensure_ascii=False),
-            json.dumps({"card": 1}, ensure_ascii=False),
+            json.dumps({"card": 1, "clue": "雾里的灯", "reason": "选了意象最多的那张"}, ensure_ascii=False),
+            json.dumps({"card": 1, "reason": "这张也像在等一盏灯"}, ensure_ascii=False),
         ])
         self.server.start()
         self.old_rooms = dict(app.ROOMS)
@@ -635,3 +762,72 @@ class AiDixitAgentRoomTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(f"storyteller:{state['game_token']}:1:p1", sessions["storyteller"]["decisions"])
         self.assertNotIn("sk-test-local", json.dumps(sessions))
         self.assertNotIn("data:image", json.dumps(sessions))
+
+    async def _drain_agent_tasks(self, room) -> None:
+        for _ in range(8):
+            task = room.agent_task
+            if task is None:
+                break
+            await task
+            await asyncio.sleep(0)
+
+    async def test_a_full_round_reveals_the_agent_reasons(self):
+        seats = [
+            app.Player(player_id="p1", name="Bot Story", seat=0, socket_id=None, is_bot=True),
+            app.Player(player_id="p2", name="Bot Two", seat=1, socket_id=None, is_bot=True),
+            app.Player(player_id="p3", name="Human", seat=2, socket_id="sid-2",
+                       connected=True, seat_claimed=True, reconnect_token="tok-2"),
+        ]
+        state = AiDixitGame.init_game(
+            {"deck_root": str(self.root), "selected_decks": ["base"], "hand_size": 3},
+            [{"player_id": seat.player_id, "name": seat.name, "seat": seat.seat,
+              "is_bot": seat.is_bot} for seat in seats],
+        )
+        self.server.replies = [
+            json.dumps({"card": 1, "clue": "够不着的梦", "reason": "选了意象最多的那张"}, ensure_ascii=False),
+            json.dumps({"card": 1, "reason": "这张也像在等谁"}, ensure_ascii=False),
+            json.dumps({"card": 1, "reason": "线索和这张最贴"}, ensure_ascii=False),
+        ]
+        room = app.Room(
+            room_id="aidixit-agent-round",
+            game_type="aidixit",
+            status="in_game",
+            state_version=1,
+            game_state=state,
+            players=seats,
+            agent_enabled=True,
+        )
+        room.agent_config = AgentConfig.from_payload({
+            "url": f"http://127.0.0.1:{self.server.port}/v1",
+            "api_key": "sk-test-local",
+            "model": "fake-model",
+        })
+        app.ROOMS[room.room_id] = room
+
+        await app._maybe_run_agents(room)
+        await self._drain_agent_tasks(room)
+        self.assertEqual(state["phase"], "submit")
+        self.assertEqual(state["clue"], "够不着的梦")
+
+        _, error = AiDixitGame.apply_action(
+            state, "p3", {"type": "submit_card", "card_id": state["players"]["p3"]["hand"][0]}
+        )
+        self.assertIsNone(error)
+        self.assertEqual(state["phase"], "vote")
+
+        await app._maybe_run_agents(room)
+        await self._drain_agent_tasks(room)
+        self.assertIn("p2", state["votes"])
+
+        own = state["submissions"]["p3"]
+        _, error = AiDixitGame.apply_action(
+            state, "p3",
+            {"type": "submit_vote", "card_id": next(card for card in state["pool_cards"] if card != own)},
+        )
+        self.assertIsNone(error)
+        self.assertIsNone(room.agent_blocked)
+        self.assertEqual(len(self.server.requests), 3)
+        self.assertEqual(state["last_result"]["agent_reasons"], {
+            "p1": {"card": "选了意象最多的那张"},
+            "p2": {"card": "这张也像在等谁", "vote": "线索和这张最贴"},
+        })

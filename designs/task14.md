@@ -120,8 +120,8 @@
 
 **提示词与校验**
 
-- 静态规则说明回合流程、计分与三个角色的目标；每次请求给出当前座位的牌（带标签的图片）、线索、分数和目标分。
-- 模型只回序号（`card`，从 1 开始；讲述者另回 `clue`）。服务端把序号映射成 `card_id` 并校验：越界、不是整数、空线索、拒答用语都改用内置 bot，并在 `state['agent']['done']` 记 `builtin`。
+- 静态规则说明回合流程、计分、三个角色的目标与线索写法；每次请求给出当前座位的牌（带标签的图片）、线索、分数、目标分、猜题人数，以及上一轮的公开结果（2026-12-22 起，见下节）。
+- 模型只回序号（`card`，从 1 开始）和一句理由（`reason`），讲述者另回 `clue`。服务端把序号映射成 `card_id` 并校验：越界、不是整数、空线索、拒答用语都改用内置 bot，并在 `state['agent']['done']` 记 `builtin`。
 - 投票阶段候选牌已排除该座位自己出的牌；牌图一张都读不出来时，该座位交给内置 bot，不调用模型。
 
 **检查**
@@ -151,3 +151,40 @@
 - 既有 `tests/aidixit_ui.browser.cjs`：20 组宽度/阶段通过。
 - `git diff --check`：通过。
 - 未验证：真实视觉模型对内联 base64 图片的接受度与出牌质量（没有可用凭据，只用本地假端点跑通链路）。
+
+### 2026-12-22 出题 prompt 调含糊 + 结算展示 Agent 选牌理由
+
+**需求**
+
+- 用户反馈：Agent 出题太直白，老是 everyone guessed。
+- 用户要求：展示环节简短显示 Agent bot 为什么选择这张图。
+
+**改动**
+
+| 文件 | 改动 |
+| --- | --- |
+| `game/ai_dixit.py` | `AGENT_RULES` 增加「线索写法」（禁止说出画面里的东西、禁止概括画面、推荐情绪 / 隐喻切入、三档尺度示例）；讲述者 prompt 写明猜题人数、目标（大约一半人猜中）、自检要求，并附上一轮公开结果作反馈（全员猜中→更含蓄，无人猜中→更贴近画面，部分猜中→保持）；三个角色的 schema 都要求 `reason`，`clue` / `reason` 的 schema 长度放宽到服务端截断之上；Agent 的理由记入 `state['agent']['reasons']`，回合结算时按座位写入 `last_result.agent_reasons`（`card` / `vote`） |
+| `static/games/aidixit.js` | Last Round 每张 Agent 出的画下方渲染 `🤖 理由` 行（文本节点插入，最多两行）；owner 标签与理由行悬停 / 点击弹出的提示框显示完整理由与机器人投票理由；Explain 新增 `agent_reason`；Help「投票规则」补一句；手牌 / 牌池列数规划改为对未用完的高度打折（`AIDIXIT_FILL_TARGET`） |
+| `static/games/aidixit.css` | 新增 `.aidixit-card-reason`，提示框改为 `white-space: pre-line` |
+| `static/game_assets.js`、`static/index.html` | 资源版本：`aidixit.js?v=app_v4_h11`、`aidixit.css?v=11`，首页加载器 `game_assets.js?v=768` |
+| `tests/test_ai_dixit.py` | 新增含糊 prompt、上轮回馈、schema 必填 `reason` 且容忍长文本、理由只在结算后公开、兜底不留理由、理由清洗，以及整轮房间级测试 |
+| `tests/aidixit_ui.browser.cjs` | 结算夹具加入 `agent_reasons`，断言理由行文案、不溢出、不压住投票胶囊、提示框含完整理由；旧结算数据不臆造理由行 |
+| `designs/introduce_ai.md` | 更新 aidixt 段落 |
+
+**说明**
+
+- 上一轮反馈只含公开信息（上一轮线索、结算类型、猜中人数），不带 `card_id` 或玩家 id。
+- 理由在回合进行中不公开，只随结算进入 `last_result`；模型文本一律当文本节点插入，不走 HTML。
+- 理由行让结算区变高约 25px，原来的列数规划会因此从 5 列两行翻成 6 列一行、棋盘底部空出一截（1440×950 下 rootBottom 从 926 掉到 788）。因此把规划改成对未用完的高度打折，同一组夹具下恢复为 925。
+
+**检查**
+
+- `python3 -m unittest tests.test_ai_dixit`：36 项通过。
+- `python3 -m unittest tests.test_ai_dixit tests.test_agent_runtime`：68 项通过。
+- `python3 -m unittest tests.test_help_contract tests.test_frontend_style_assets tests.test_frontend_script_names`：17 项通过（10 项为其他游戏的既有跳过）。
+- agent 相关全套（`tests.test_server_hooks` … `tests.test_dare_words`）：242 项通过。
+- `node --check static/games/aidixit.js`、`node --check tests/aidixit_ui.browser.cjs`：通过。
+- `tests/aidixit_ui.browser.cjs`（headless Chrome + 本地服务）：20 组宽度 / 阶段通过，含理由行文案、溢出、压盖与提示框断言；截图在 `tmp/aidixit-ui-qa/`。
+- 端到端验收（`tmp/aidixit-agent-qa/check.cjs`，本地假 OpenAI 端点，1 名真人 + 2 个机器人）：两回合 9 次 Agent 调用，讲述者 prompt 含含糊要求与上轮回馈，Last Round 显示两条 `🤖 理由` 行，四档宽度无溢出；无 `agent:error`、无页面报错。
+- `git diff --check`：通过。
+- 未验证：真实模型在新 prompt 下线索是否真的更含糊、猜中比例是否改善（没有可用凭据，只用本地假端点验证了 prompt 内容和数据链路）；实体手机未复看。

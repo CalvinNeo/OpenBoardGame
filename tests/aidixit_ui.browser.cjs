@@ -326,6 +326,10 @@ async function auditLayout(page, width, label) {
             },
             pool_cards: pool.map(card => card.card_id),
             votes_by_card: votesByCard,
+            agent_reasons: {
+              [players[2].player_id]: { card: 'Picked the card with the widest reading.' },
+              [players[1].player_id]: { vote: 'The clue fits this one best.' },
+            },
           },
         }),
         gameover: build({
@@ -418,6 +422,18 @@ async function auditLayout(page, width, label) {
           const frame = card.querySelector('.aidixit-card-frame').getBoundingClientRect();
           const ownerBox = owner?.getBoundingClientRect();
           const names = Array.from(card.querySelectorAll('.aidixit-voter-name')).map(node => node.textContent.trim());
+          const reason = card.querySelector('.aidixit-card-reason');
+          const reasonBox = reason?.getBoundingClientRect();
+          const cardBox = card.getBoundingClientRect();
+          const reasonOverlapsVoters = (() => {
+            if (!reason || !voters) return false;
+            const a = reason.getBoundingClientRect();
+            const b = voters.getBoundingClientRect();
+            return a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+          })();
+          const reasonSpills = Boolean(reason && (reasonBox.right > cardBox.right + 1
+            || reasonBox.left < cardBox.left - 1
+            || reason.scrollWidth > reason.clientWidth + 1));
           const overlaps = (() => {
             if (!story || !voters) return false;
             const a = story.getBoundingClientRect();
@@ -429,6 +445,8 @@ async function auditLayout(page, width, label) {
             : false;
           return {
             isStory: !!story, names, overlaps, spills,
+            reasonText: reason?.textContent || '',
+            reasonSpills, reasonOverlapsVoters,
             ownerId: owner?.dataset.playerId,
             ownerText: owner?.textContent,
             ownerColour: owner && getComputedStyle(owner).borderLeftColor,
@@ -458,7 +476,14 @@ async function auditLayout(page, width, label) {
           `wrong owner colour on card ${index} at ${width}px`);
         assert.equal(card.ownerOverlaps, false, `owner overlaps another badge or voters on card ${index} at ${width}px`);
         assert.equal(card.ownerSpills, false, `owner spills out of card ${index} at ${width}px`);
+        const expectedReason = phases.result.view.last_result.agent_reasons[ownerId]?.card || '';
+        assert.equal(card.reasonText, expectedReason ? `🤖 ${expectedReason}` : '',
+          `wrong Agent reason line on card ${index} at ${width}px`);
+        assert.equal(card.reasonSpills, false, `Agent reason spills out of card ${index} at ${width}px`);
+        assert.equal(card.reasonOverlapsVoters, false, `Agent reason covers the voters on card ${index} at ${width}px`);
       });
+      assert.equal(detail.filter(card => card.reasonText).length, 1,
+        `expected exactly one Agent reason line at ${width}px`);
       const named = detail.flatMap(card => card.names);
       assert(named.length > 0 && named.every(name => name.length > 0),
         `voters are not named at ${width}px: ${JSON.stringify(named)}`);
@@ -467,6 +492,7 @@ async function auditLayout(page, width, label) {
 
     const legacyResult = JSON.parse(JSON.stringify(phases.result));
     delete legacyResult.view.last_result.card_owners;
+    delete legacyResult.view.last_result.agent_reasons;
     await page.evaluate(data => renderAidixitGameState(data), legacyResult);
     await page.evaluate(() => setAidixitResultOpen(true));
     const legacyOwners = await page.locator('#aidixitRoundNoticeCards .aidixit-card-owner').allTextContents();
@@ -475,6 +501,8 @@ async function auditLayout(page, width, label) {
       const name = cardId === legacyResult.view.last_result.story_card ? owner.name : 'Unknown';
       assert.equal(legacyOwners[index], `Played by ${name}`, 'legacy results guessed a missing owner');
     });
+    assert.equal(await page.locator('#aidixitRoundNoticeCards .aidixit-card-reason').count(), 0,
+      'legacy results invented an Agent reason line');
 
     const longNames = JSON.parse(JSON.stringify(phases.result));
     longNames.view.players[0].name = 'AveryLighthouseKeeperWithAVeryLongUnbrokenName';
@@ -512,6 +540,16 @@ async function auditLayout(page, width, label) {
     assert.match(await page.locator('dialog.obg-explain-dialog .obg-explain-text').textContent(), /Played by/);
     assert.equal(await ownerTooltip.isVisible(), false, 'tooltip opened during Explain');
     await page.keyboard.press('Escape');
+
+    await page.evaluate(data => renderAidixitGameState(data), phases.result);
+    await page.evaluate(() => setAidixitResultOpen(true));
+    const reasonLine = page.locator('#aidixitRoundNoticeCards .aidixit-card-reason').first();
+    await reasonLine.click();
+    await ownerTooltip.waitFor({ state: 'visible' });
+    const reasonTooltip = await ownerTooltip.textContent();
+    assert.match(reasonTooltip, /Picked the card with the widest reading\./);
+    assert.match(reasonTooltip, /The clue fits this one best\./);
+    await ownerTooltip.waitFor({ state: 'hidden', timeout: 4000 });
 
     const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     try {

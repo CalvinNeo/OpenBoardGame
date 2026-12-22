@@ -793,9 +793,9 @@ class DareWordsAgentJudgeTests(unittest.TestCase):
     def test_agent_rules_allow_ellipsis_and_reject_names_and_noun_lists(self):
         hooks = Game.SERVER_HOOKS
         rules = hooks.agent_rules
-        # Spoken-style ellipsis of a subject or predicate is accepted.
+        # Spoken-style ellipsis and colloquial wording are accepted.
         for snippet in ("口语省略", "省略主语、谓语", "在好好说话", "他想在高三",
-                        "成分省略也不等于不成立"):
+                        "成分省略、口语语序也不等于不成立", "口语说法", "你姐话是多"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, rules)
         self.assertNotIn("结构完整", rules)
@@ -804,16 +804,21 @@ class DareWordsAgentJudgeTests(unittest.TestCase):
         for snippet in ("简单堆叠名词", "小鸟和我妹", "云和月和风", "固定用法", "风花雪月"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, rules)
-        # Invented personal names are rejected, but 老/小 + 姓 stays acceptable.
-        for snippet in ("生搬人名", "路温是在好好说话", "老王", "小王"):
+        # Invented personal names are rejected, including 老/小 + 姓. Only a
+        # combination that is an ordinary word in its own right is fine.
+        for snippet in ("生搬人名", "路温是在好好说话", "老王", "小王", "小马", "老虎"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, rules)
+        self.assertNotIn("不算生搬", rules)
+        # Bots must not claim a phrase the judge would reject as a made-up name.
+        self.assertFalse(any("老王" in phrase for phrase in BOT_PHRASES + BOT_PHRASES_LONG))
         self.assertIn("允许合理省略主语或谓语", hooks.agent_roles[0].responsibility)
 
         state = self.agent_state()
         self.claim(state)
         request = hooks.agent_request(state, [])
         self.assertIn("省略主语或谓语", request.prompt)
+        self.assertIn("口语语序", request.prompt)
 
     def test_agent_request_carries_previous_verdicts_for_consistency(self):
         hooks = Game.SERVER_HOOKS

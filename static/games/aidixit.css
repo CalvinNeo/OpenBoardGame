@@ -572,7 +572,28 @@
   font-size: 12px;
   line-height: 1.45;
   overflow-wrap: anywhere;
+  white-space: pre-line;
 }
+
+.aidixit-card-reason {
+  display: -webkit-box;
+  flex: 0 0 auto;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 5px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #241c3c;
+  color: var(--adx-ink);
+  font-size: 11px;
+  line-height: 1.45;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  cursor: help;
+}
+
 
 .aidixit-votes {
   display: flex;

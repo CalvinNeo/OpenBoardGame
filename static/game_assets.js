@@ -808,10 +808,10 @@ const GAME_ASSETS = {
   },
   "aidixit": {
     "scripts": [
-      "/static/games/aidixit.js?v=app_v4_h10"
+      "/static/games/aidixit.js?v=app_v4_h11"
     ],
     "styles": [
-      "/static/games/aidixit.css?v=10"
+      "/static/games/aidixit.css?v=11"
     ],
     "panel": "aidixitPanel",
     "panelTitle": "🖼️ AI 画物语",
@@ -1666,7 +1666,7 @@ const GAME_ASSETS = {
     "header": "showSemanticGuessHeaderActions"
   },
   "dare_words": {
-    "scripts": ["/static/games/dare_words.js?v=11"],
+    "scripts": ["/static/games/dare_words.js?v=13"],
     "styles": ["/static/games/dare_words.css?v=4"],
     "markup": "/static/games/dare_words.html?v=7",
     "panel": "dareWordsPanel",

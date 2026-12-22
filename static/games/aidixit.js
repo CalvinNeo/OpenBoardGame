@@ -69,11 +69,13 @@ const AIDIXIT_HELP_CONFIG = {
         zh: "<p>投票阶段所有人都能看到打乱后的牌面，讲述者(🗣️)不参与投票，其他每个人都必须投出一票。</p>"
           + "<p>你不能投给自己交上去的那张牌，那张牌会带着 Yours(🔹) 标记，系统会直接拒绝这样的投票。</p>"
           + "<p>投票过程保密，只显示已经收到多少票，不显示每张牌的票数或投票者。所有人投完后才在 Last Round(📜) 里揭晓结果。</p>"
-          + "<p>票投出去之后不能更改，等最后一个人投完，本轮立刻结算。Last Round(📜) 中每张画左下角的 Played by 标注出牌者，画面下方的姓名胶囊则是投给这张画的人。</p>",
+          + "<p>票投出去之后不能更改，等最后一个人投完，本轮立刻结算。Last Round(📜) 中每张画左下角的 Played by 标注出牌者，画面下方的姓名胶囊则是投给这张画的人。</p>"
+          + "<p>如果一张画是 Agent 机器人出的，画面下方会有一行以机器人(🤖)开头的短句，写着它选这张画的理由，点一下可以看完整内容。</p>",
         en: "<p>During voting everyone sees the shuffled cards. The Storyteller(🗣️) does not vote, while every other player has to cast exactly one vote.</p>"
           + "<p>You may not vote for the card you submitted yourself. That card carries the Yours(🔹) mark and the system rejects such a vote outright.</p>"
           + "<p>Votes stay secret while voting is in progress. Only the total number of votes cast is shown, not each card's vote count or voters. Results are revealed in Last Round(📜) once everyone has voted.</p>"
           + "<p>A vote cannot be changed once it is cast, and the round settles the moment the last player votes. In Last Round(📜), Played by at the bottom left of each picture identifies who submitted it, while the name pills below list its voters.</p>"
+          + "<p>When an Agent bot played a picture, a short line marked with the robot(🤖) sits under it with the reason it chose that picture. Tap the line to read the full note.</p>"
       }
     },
     {
@@ -120,6 +122,10 @@ const AIDIXIT_EXPLAIN = {
   own_card: { zh: "Yours(🔹) 标记，表示这张牌是你自己交上去的，你不能投它。", en: "The Yours(🔹) mark shows this is the card you submitted yourself, and you may not vote for it." },
   result_card: { zh: "上一轮的一张牌，右上角的数字是它得到的票数，左上角的 Story(👑) 表示它就是讲述者的牌。左下角的 Played by 标注出牌者，画面下方的姓名胶囊列出投给它的玩家。", en: "One card from last round. The number at the top right is its vote count, and the Story(👑) mark at the top left identifies the storyteller's card. Played by at the bottom left names the player who submitted it, while the name pills below list its voters." },
   card_owner: { zh: "Played by 后的玩家是这张画的出牌者，不是投票者。左边的色条是该玩家的专属颜色。出牌者只在本轮全部投票结束后公开。", en: "Played by identifies the player who submitted this picture, not a voter. The stripe uses that player's colour. Owners are revealed only after everyone has voted." },
+  agent_reason: {
+    zh: "以机器人(🤖)开头的这句是 Agent 替机器人选这张画时给的理由，只在回合结束后公开。点它可以看完整理由，以及机器人投票给这张画的理由。",
+    en: "This line, marked with the robot(🤖), is the reason the Agent gave for choosing this picture for that bot. It appears only after the round ends. Tap it to read the full reason and why bots voted for this picture.",
+  },
   voters: { zh: "投给这张牌的玩家，直接写出名字，名字前面的圆点是他专属的颜色。", en: "The players who voted for this card, listed by name. The dot in front of a name is that player's own colour." },
   round_notice: { zh: "上一轮的结算记录，点标题可以折叠或者展开，会一直保留到本轮结束。", en: "The scoring summary of the previous round. Tap the header to collapse or expand it. It is kept until the current round ends." },
   round_result: { zh: "上一轮的结果，包括结算类型、讲述者、线索以及猜中的人。", en: "Last round's outcome, including the scoring case, the storyteller, the clue, and who guessed correctly." },
@@ -549,16 +555,22 @@ function createAidixitCardElement(card, options = {}) {
     owner.style.borderLeftColor = options.owner.color || "#9ca3af";
     owner.textContent = `Played by ${options.owner.name || "Unknown"}`;
     owner.setAttribute("aria-describedby", "aidixitOwnerTooltip");
+    const showOwner = () => showAidixitOwnerTooltip(owner, {
+      label: owner.textContent,
+      notes: options.agentNotes,
+    });
     owner.addEventListener("pointerenter", (event) => {
-      if (event.pointerType !== "touch") showAidixitOwnerTooltip(owner);
+      if (event.pointerType !== "touch") showOwner();
     });
     owner.addEventListener("pointerleave", (event) => {
       if (event.pointerType !== "touch") hideAidixitOwnerTooltip();
     });
-    owner.addEventListener("click", () => showAidixitOwnerTooltip(owner));
+    owner.addEventListener("click", showOwner);
     frame.appendChild(owner);
   }
-  if (Array.isArray(options.votes) && options.votes.length) {
+  if (options.reason) {
+    wrapper.appendChild(buildAidixitReason(options.reason, options.agentNotes));
+  }  if (Array.isArray(options.votes) && options.votes.length) {
     wrapper.appendChild(buildAidixitVoters(options.votes));
   }
   if (options.onSelect) {
@@ -574,21 +586,56 @@ function hideAidixitOwnerTooltip() {
   aidixitOwnerTooltip.classList.add("hidden");
 }
 
-function showAidixitOwnerTooltip(owner) {
+function showAidixitOwnerTooltip(anchor, options = {}) {
   if (!aidixitOwnerTooltip || aidixitExplainWidget?.isActive()) return;
   hideAidixitOwnerTooltip();
   const language = typeof window.obgHelpLang === "function" ? window.obgHelpLang() : "en";
-  const description = AIDIXIT_EXPLAIN.card_owner[language] || AIDIXIT_EXPLAIN.card_owner.en;
-  aidixitOwnerTooltip.textContent = `${owner.textContent}. ${description}`;
+  const explainKey = options.explainKey || "card_owner";
+  const description = AIDIXIT_EXPLAIN[explainKey]?.[language] || AIDIXIT_EXPLAIN[explainKey]?.en || "";
+  const lines = [];
+  if (options.label) {
+    lines.push(`${options.label}.`);
+  }
+  if (Array.isArray(options.notes) && options.notes.length) {
+    lines.push(options.notes.join("\n"));
+  }
+  if (description) {
+    lines.push(description);
+  }
+  aidixitOwnerTooltip.textContent = lines.join("\n");
   aidixitOwnerTooltip.classList.remove("hidden");
   aidixitOwnerTooltip.showPopover?.();
-  const anchor = owner.getBoundingClientRect();
+  const anchorBox = anchor.getBoundingClientRect();
   const bounds = aidixitOwnerTooltip.getBoundingClientRect();
-  aidixitOwnerTooltip.style.left = `${Math.max(8, Math.min(anchor.left, window.innerWidth - bounds.width - 8))}px`;
-  aidixitOwnerTooltip.style.top = `${Math.max(8, Math.min(anchor.bottom + 6, window.innerHeight - bounds.height - 8))}px`;
+  aidixitOwnerTooltip.style.left = `${Math.max(8, Math.min(anchorBox.left, window.innerWidth - bounds.width - 8))}px`;
+  aidixitOwnerTooltip.style.top = `${Math.max(8, Math.min(anchorBox.bottom + 6, window.innerHeight - bounds.height - 8))}px`;
   aidixitOwnerTooltipTimer = window.setTimeout(hideAidixitOwnerTooltip, 3000);
 }
 
+// The Agent's own words for a bot's card. The text comes from a model, so it
+// is inserted as text and never as markup, and it only reaches this function
+// once the round has settled.
+function buildAidixitReason(reason, notes) {
+  const line = document.createElement("div");
+  line.className = "aidixit-card-reason";
+  line.dataset.aidixitExplain = "agent_reason";
+  line.textContent = `🤖 ${reason}`;
+  const allNotes = Array.isArray(notes) && notes.length ? notes : [`🤖 ${reason}`];
+  line.setAttribute("aria-describedby", "aidixitOwnerTooltip");
+  line.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "touch") {
+      showAidixitOwnerTooltip(line, { notes: allNotes, explainKey: "agent_reason" });
+    }
+  });
+  line.addEventListener("pointerleave", (event) => {
+    if (event.pointerType !== "touch") hideAidixitOwnerTooltip();
+  });
+  line.addEventListener("click", (event) => {
+    event.stopPropagation();
+    showAidixitOwnerTooltip(line, { notes: allNotes, explainKey: "agent_reason" });
+  });
+  return line;
+}
 function buildAidixitBadge(className, explainKey, text) {
   const badge = document.createElement("div");
   badge.className = `aidixit-card-badge ${className}`;
@@ -938,6 +985,7 @@ function renderAidixitResult(view) {
     aidixitRoundNoticeCards.innerHTML = "";
     const voteCounts = result.vote_counts || {};
     const votesByCard = result.votes_by_card || {};
+    const agentReasons = result.agent_reasons || {};
     let cardIds = Array.isArray(result.pool_cards) ? result.pool_cards.slice() : [];
     if (!cardIds.length) {
       cardIds = Object.keys(voteCounts);
@@ -950,6 +998,18 @@ function renderAidixitResult(view) {
       const ownerId = result.card_owners?.[cardId]
         || (cardId === result.story_card ? result.storyteller_id : null);
       const owner = (view.players || []).find((player) => player.player_id === ownerId);
+      // Agent notes are per player: "card" for the card it played, "vote"
+      // for the card it voted for. The owner note sits under the picture
+      // and the full list is one tap away.
+      const notes = [];
+      const ownerReason = ownerId ? agentReasons[ownerId]?.card : null;
+      if (ownerReason) notes.push(`🤖 ${ownerReason}`);
+      (votesByCard[cardId] || []).forEach((vote) => {
+        const voteReason = vote && agentReasons[vote.player_id]?.vote;
+        if (voteReason) {
+          notes.push(`🤖 ${vote.name || findPlayerName(view, vote.player_id)}: ${voteReason}`);
+        }
+      });
       const cardEl = createAidixitCardElement({ card_id: cardId, image_url: aidixitCardUrl(cardId) }, {
         locked: true,
         story: cardId === result.story_card,
@@ -957,6 +1017,8 @@ function renderAidixitResult(view) {
         zoomable: true,
         explain: "result_card",
         owner: owner || { player_id: ownerId, name: "Unknown" },
+        reason: ownerReason || "",
+        agentNotes: notes,
         votes: votesByCard[cardId] || [],
       });
       aidixitRoundNoticeCards.appendChild(cardEl);
@@ -1022,6 +1084,10 @@ const AIDIXIT_MIN_CARD = 112;
 const AIDIXIT_MAX_CARD = 420;
 const AIDIXIT_CARD_RATIO = 0.75;
 const AIDIXIT_STRETCH = 1.5;
+// A plan that leaves more than this share of the budget empty is
+// discounted, so a single row of stretched cards cannot beat a fuller
+// grid and strand a band of empty screen below the board.
+const AIDIXIT_FILL_TARGET = 0.92;
 // A layout that overshoots by a few pixels still beats dropping a whole
 // column, which on a phone halves the size of every picture.
 const AIDIXIT_FIT_SLACK = 1.06;
@@ -1034,7 +1100,8 @@ function aidixitGridGap(grid) {
 
 // Pick the column count that puts the largest possible picture on screen:
 // every candidate is measured at its natural 4:3 size, then stretched into
-// whatever height is left, and the widest resulting card area wins.
+// whatever height is left, and the plan with the best filled picture area
+// wins, so the board uses the screen instead of shrinking into a corner.
 function aidixitBestColumns(count, width, height, gap, chrome) {
   if (!count || width <= 0) {
     return null;
@@ -1051,14 +1118,20 @@ function aidixitBestColumns(count, width, height, gap, chrome) {
     const natural = rows * naturalRow + gap * (rows - 1);
     const roomRow = (height - gap * (rows - 1)) / rows;
     const finalRow = Math.max(naturalRow, Math.min(naturalRow * AIDIXIT_STRETCH, roomRow));
-    const entry = { cols, cardW, rows, naturalRow, natural, finalRow, area: cardW * finalRow };
+    const used = rows * finalRow + gap * (rows - 1);
+    const fill = Math.min(1, used / (height * AIDIXIT_FILL_TARGET));
+    const entry = {
+      cols, cardW, rows, naturalRow, natural, finalRow, used,
+      area: cardW * finalRow,
+      score: cardW * finalRow * fill,
+    };
     if (!fallback || entry.natural < fallback.natural) {
       fallback = entry;
     }
     if (natural > height * AIDIXIT_FIT_SLACK + AIDIXIT_FIT_SLACK_PX || cardW > AIDIXIT_MAX_CARD) {
       continue;
     }
-    if (!best || entry.area > best.area) {
+    if (!best || entry.score > best.score) {
       best = entry;
     }
   }
