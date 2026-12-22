@@ -1,5 +1,6 @@
 """Unit tests for the game-agnostic agent runtime (game/agent_runtime.py)."""
 
+import base64
 import io
 import json
 import os
@@ -12,9 +13,11 @@ from game import agent_runtime as runtime
 from game.agent_runtime import (
     AgentConfig,
     AgentError,
+    AgentImage,
     AgentRequest,
     AgentRole,
     AgentSession,
+    encode_image_file,
     call_chat_completion,
     copy_session_dir,
     load_session_files,
@@ -288,6 +291,124 @@ class WorkspaceTests(unittest.TestCase):
                 # Unsafe ids must not escape the workspace root.
                 remove_workspace("../room1")
                 self.assertTrue(os.path.exists(os.path.join(root, "keep.txt")))
+
+
+class ImageInputTests(unittest.TestCase):
+    def _image(self, label="hand card 1"):
+        return AgentImage(label=label, data_url="data:image/jpeg;base64,AAAA")
+
+    def test_image_urls_are_validated(self):
+        self.assertEqual(self._image("  hand card 1 ").label, "hand card 1")
+        self.assertEqual(
+            AgentImage(label="p", data_url="https://example.com/p.jpg").data_url,
+            "https://example.com/p.jpg",
+        )
+        for bad in ("http://example.com/p.jpg", "file:///etc/passwd", "javascript:alert(1)", ""):
+            with self.subTest(url=bad), self.assertRaises(ValueError):
+                AgentImage(label="p", data_url=bad)
+        with self.assertRaises(ValueError):
+            AgentImage(label="p", data_url="data:image/jpeg;base64," + "A" * runtime._MAX_IMAGE_URL)
+
+    def test_request_normalises_and_caps_images(self):
+        request = AgentRequest(role="judge", key="k", images=[self._image()])
+        self.assertIsInstance(request.images, tuple)
+        self.assertEqual(request.images, (self._image(),))
+        with self.assertRaises(ValueError):
+            AgentRequest(role="judge", key="k",
+                         images=[self._image()] * (runtime._MAX_IMAGES + 1))
+        with self.assertRaises(TypeError):
+            AgentRequest(role="judge", key="k",
+                         images=[{"label": "p", "data_url": "data:image/png;base64,AA"}])
+
+    def test_messages_stay_text_only_without_images(self):
+        role = AgentRole(name="host", responsibility="Be the host")
+        request = AgentRequest(role="host", key="k", round=1, prompt="Go", context={"a": 1})
+        messages = runtime.build_messages(role, "RULES", request)
+        self.assertIsInstance(messages[1]["content"], str)
+        self.assertIn("Go", messages[1]["content"])
+
+    def test_messages_carry_image_parts_in_order_with_labels(self):
+        role = AgentRole(name="host", responsibility="Be the host")
+        request = AgentRequest(
+            role="host", key="k", round=2, prompt="Pick one", context={"cards": [1, 2]},
+            images=[self._image("hand card 1"),
+                    AgentImage(label="pool card 1", data_url="https://example.com/p.jpg")],
+        )
+        content = runtime.build_messages(role, "RULES", request, restore_note="RESTORED")[1]["content"]
+        self.assertIsInstance(content, list)
+        self.assertEqual(content[0]["type"], "text")
+        self.assertIn("Pick one", content[0]["text"])
+        self.assertIn('"cards": [1, 2]', content[0]["text"])
+        self.assertIn("RESTORED", content[0]["text"])
+        tail = [
+            (part["type"], part["text"] if part["type"] == "text" else part["image_url"]["url"])
+            for part in content[1:]
+        ]
+        self.assertEqual(tail, [
+            ("text", "Images follow, in order. Each image is preceded by a line naming it; "
+                     "refer to the images by those names."),
+            ("text", "[image 1] hand card 1"),
+            ("image_url", "data:image/jpeg;base64,AAAA"),
+            ("text", "[image 2] pool card 1"),
+            ("image_url", "https://example.com/p.jpg"),
+        ])
+
+    def test_chat_completion_posts_multimodal_content_unchanged(self):
+        role = AgentRole(name="host", responsibility="Be the host")
+        request = AgentRequest(role="host", key="k", prompt="Pick", images=[self._image()])
+        messages = runtime.build_messages(role, "RULES", request)
+        reply = {"choices": [{"message": {"content": "picked"}}]}
+        with patch.object(runtime.urllib.request, "urlopen", return_value=_FakeResponse(reply)) as urlopen:
+            self.assertEqual(call_chat_completion(_config(), messages), "picked")
+        body = json.loads(urlopen.call_args.args[0].data.decode("utf-8"))
+        sent = body["messages"][1]["content"]
+        self.assertIsInstance(sent, list)
+        self.assertEqual(
+            [part["image_url"]["url"] for part in sent if part["type"] == "image_url"],
+            ["data:image/jpeg;base64,AAAA"],
+        )
+
+    def test_list_content_replies_are_joined(self):
+        reply = {"choices": [{"message": {"content": [
+            {"type": "text", "text": "part one "},
+            {"type": "text", "text": "part two"},
+        ]}}]}
+        with patch.object(runtime.urllib.request, "urlopen", return_value=_FakeResponse(reply)):
+            self.assertEqual(call_chat_completion(_config(), []), "part one part two")
+
+    def test_sessions_never_store_request_images(self):
+        session = AgentSession(role="host")
+        session.record("k", 1, {"card": 1})
+        payload = json.dumps(session.to_payload())
+        self.assertNotIn("data:image", payload)
+
+
+class EncodeImageFileTests(unittest.TestCase):
+    def test_returns_a_small_jpeg_data_url_and_caches_it(self):
+        from PIL import Image
+
+        with TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "card.png")
+            Image.new("RGBA", (1200, 900), (200, 30, 30, 255)).save(path)
+            url = encode_image_file(path, max_edge=128)
+            self.assertTrue(url.startswith("data:image/jpeg;base64,"))
+            raw = base64.b64decode(url.split(",", 1)[1])
+            with Image.open(io.BytesIO(raw)) as out:
+                self.assertEqual(out.format, "JPEG")
+                self.assertEqual(out.mode, "RGB")
+                self.assertLessEqual(max(out.size), 128)
+            self.assertEqual(encode_image_file(path, max_edge=128), url)
+
+    def test_unreadable_files_return_none(self):
+        with TemporaryDirectory() as tmp:
+            empty = os.path.join(tmp, "empty.jpg")
+            open(empty, "wb").close()
+            text = os.path.join(tmp, "note.jpg")
+            with open(text, "w", encoding="utf-8") as handle:
+                handle.write("not an image")
+            self.assertIsNone(encode_image_file(empty))
+            self.assertIsNone(encode_image_file(text))
+            self.assertIsNone(encode_image_file(os.path.join(tmp, "missing.jpg")))
 
 
 if __name__ == "__main__":

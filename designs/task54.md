@@ -770,3 +770,60 @@ lobby
 标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
 
 本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。
+
+## 2026-12-22 两种判定模式：知者模式与 Agent 模式
+
+「环中物语」现在有两种开局模式，由房间配置 `judge_mode` 决定，开局后不可切换：
+
+- `knower`（默认，原流程）：一位玩家当知者，摆放开场线索并裁决属性环与情景环。
+- `agent`：Agent 全面接替知者。房间里没有知者座位，所有人都是寻找者。
+
+### Agent 模式的回合流程
+
+1. 开局抽取每个圆环的隐藏规则；词汇环仍由服务器自动判定，属性环与情景环交给 Agent。
+2. 抽 5 张候选卡，`seed_clue_picker` 从中选 3 张作为公开线索，并给出每张卡对需裁决圆环的归属。线索摆好后才给所有人发 5 张手牌。
+3. 轮到某位寻找者时正常出牌。若所有圆环都是词汇环，服务器直接结算，不调用 Agent；否则进入 `judge` 阶段，由 `ring_judge` 给出该卡对需裁决圆环的归属，再与词汇环的自动结果合成最终区域。
+4. 猜对继续出牌，猜错补一张并换下一位。先清空手牌者获胜；`play_again` 时起手位依次轮转。
+
+全部圆环都是词汇环时，开场线索也由服务器直接摆放，整局不调用 Agent。
+
+### 隐私
+
+- 隐藏规则对所有玩家保密到本局结束（结束后的视图才公开规则文本）。
+- Agent 的理由只存进 state，本局结束前不会出现在任何玩家视图里，也永远不会进入广播给全体玩家的事件 payload。
+- 待裁决的卡在裁决前不向玩家暴露词汇环的自动判定结果。
+
+### 角色与输出
+
+| 角色 | 触发 | 输出 |
+| --- | --- | --- |
+| `seed_clue_picker` | 开局摆线索前 | `{clues: [{id, memberships: [{ring_index, inside}]}], reason}` |
+| `ring_judge` | 寻找者出牌后需要人工式裁决时 | `{memberships: [{ring_index, inside}], reason}` |
+
+两个角色都是必需角色，没有 fallback：调用失败时房间阻塞，游戏面板显示蒙版，只提供 Retry。
+
+### 容错与幂等
+
+- 决策键 `things_in_rings:<kind>:<game_token>:<game_index>:<serial>`，`game_token` 每局随机生成，重开一局不会回放上一局的决策。
+- `agent_apply` 对输出做容错而不是抛错：未知或重复的候选卡 id 会被跳过，选不满 3 张时用剩余候选补齐，缺失的需裁决圆环按「不在环内」处理，过期 key 直接忽略。这样 Retry 不会因为一条坏决策而反复回放。
+
+### 界面
+
+- 大厅配置卡新增「Judge」下拉（Knower / Agent）与就绪提示；选 Agent 时自动开启房间 Agent 并发送本机 Agent 设置，未配置时提示先去 Settings → Agent。
+- 阶段标签与状态区显示 Agent 正在摆线索或裁决（🤖），知者面板在 Agent 模式下不出现，「Knower」一栏显示为「Judge: Agent」。
+- 结算里标注「🤖 Judged by the Agent.」；Agent 的理由与开场线索理由只在本局结束后显示。
+- Help（中 / 英）与 Explain 补充两种模式的说明；Judge 提示同时写明人数下限（Agent 模式 2 人、知者模式 3 人）。
+
+### 人数下限
+
+- Agent 模式没有知者座位，2 位寻找者即可开局；知者模式仍需至少 3 人（1 位知者 + 2 位寻找者）。
+- 游戏静态 `min_players` 改为 2（首页显示 2-6 人）。实际门槛由两个服务器钩子给出，`app.py` 不出现游戏分支：
+  - `room_min_players(room, ctx)`：大厅门槛。房间 Agent 已开启且已配置时返回 2，否则返回 3；`room:state` 的 `min_players` 用它，前端 Start 按钮直接跟随。
+  - `start_min_players(room, config, ctx)`：开局校验。只认开局配置里显式的 `judge_mode="agent"`（返回 2）；缺省或其他值一律按知者模式返回 3，防止 2 人开出一局知者模式。
+- 大厅里 Judge 下拉就是房间 Agent 开关，所以不需要额外事件把模式同步给服务器。
+
+### 测试与验收
+
+- 规则单测：`tests/test_things_in_rings.py`（`ThingsInRingsAgentTests`、`ThingsInRingsPlayerCountTests`）。
+- 房间级流程：`tests/test_things_in_rings_agent_room.py`（开局守卫、摆线索、裁决、失败阻塞与 Retry、容错、重开、2 人开局与 2 人知者模式拒绝）。
+- 浏览器验收：`tests/things_in_rings_agent.browser.cjs`，在 Chrome 320 / 390 / 1024 / 1440 四个宽度通过，另含失败阻塞 + Retry、未配置 Agent 的提示、知者模式回归，以及 2 人 Agent 开局。

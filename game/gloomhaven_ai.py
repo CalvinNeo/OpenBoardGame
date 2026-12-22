@@ -20,7 +20,7 @@ def choose_action(view: Dict) -> Optional[Dict]:
     by_type = {}
     for action in options:
         by_type.setdefault(action["type"], []).append(action)
-    for kind in ("ready", "continue", "rest_accept"):
+    for kind in ("ready", "confirm_end", "continue", "rest_accept"):
         if kind in by_type:
             return by_type[kind][0]
     if "damage" in by_type:

@@ -1,40 +1,120 @@
+<template data-game-target="gloomhavenConfigBox" data-game-mode="contents">
+  <div class="game-config-title">🏰 Gloomhaven · 幽港迷城</div>
+  <div class="row">
+    <label for="gloomhavenModeSelect">Mode</label>
+    <select id="gloomhavenModeSelect" aria-describedby="gloomhavenModeHint">
+      <option value="classic" selected>Classic · 经典模式</option>
+      <option value="agent">Agent · 城主模式</option>
+    </select>
+  </div>
+  <div class="hint" id="gloomhavenModeHint">Classic: a tactical encounter. Agent: the same rules, plus a city lord who narrates and guides.</div>
+  <div class="row hidden" id="gloomhavenAgentRow">
+    <button id="gloomhavenAgentSettingsBtn" type="button">Agent settings</button>
+  </div>
+</template>
 <template data-game-target="gloomhavenHeaderActions" data-game-mode="contents">
+  <button id="gloomhavenHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false">💡 Hint</button>
   <button id="gloomhavenHelpBtn" type="button">Help</button>
   <button id="gloomhavenExplainBtn" type="button" aria-pressed="false">Explain</button>
 </template>
 <template data-game-target="gloomhavenPanel" data-game-mode="contents">
-  <header class="gh-heading"><div><div class="gh-eyebrow">A COMPANY OF MERCENARIES</div><h2>GLOOMHAVEN <span>幽港迷城</span></h2><p>战术遭遇版 · 六职业精简牌组 / 原创关卡</p></div><span id="gloomhavenRound" class="gh-badge" data-gh-explain="round" data-gh-tip="Round：每轮选择双卡，按先攻行动，全员确认后继续。" tabindex="0">Round —</span></header>
-  <div class="gh-status"><strong id="gloomhavenStatus" role="status" aria-live="polite">Waiting to start</strong><span id="gloomhavenScenarioName"></span></div>
-  <section id="gloomhavenSetup" class="gh-section hidden" aria-label="Party setup">
-    <div class="gh-row"><h3>Prepare your company</h3><span id="gloomhavenSetupReady"></span></div>
-    <div class="gh-settings"><label>Scenario <select id="gloomhavenScenarioSelect" data-gh-explain="scenario"></select></label><label>Difficulty <select id="gloomhavenDifficulty" data-gh-explain="scenario"><option value="0">0 · Easy</option><option value="1">1 · Standard</option><option value="2">2 · Hard</option></select></label></div>
-    <div id="gloomhavenSetupHeroes" class="gh-tabs"></div><div id="gloomhavenClasses" class="gh-classes"></div>
-    <div class="gh-row"><span class="gh-muted">Choose a class for each mercenary.</span><button id="gloomhavenReady" type="button" data-gh-explain="ready">Ready</button></div>
+  <div class="gh-top">
+    <div class="gh-top-main">
+      <span id="gloomhavenRound" class="gh-round" data-gh-explain="round" data-gh-tip="Round（轮次）：每轮选择双卡，按先攻行动，全员确认后继续。" tabindex="0">Round —</span>
+      <span id="gloomhavenScenarioName" class="gh-scenario" data-gh-explain="scenario" tabindex="0"></span>
+      <span id="gloomhavenModeBadge" class="gh-mode-badge hidden" data-gh-explain="mode" tabindex="0"></span>
+    </div>
+    <strong id="gloomhavenStatus" class="gh-status" role="status" aria-live="polite">Waiting to start</strong>
+  </div>
+
+  <section id="gloomhavenNarration" class="gh-narration hidden" aria-label="City lord narration" data-gh-explain="narration">
+    <div class="gh-narration-head">
+      <span class="gh-caption">📜 城主旁白</span>
+      <button id="gloomhavenNarrationMore" type="button" class="gh-link hidden">History</button>
+    </div>
+    <p id="gloomhavenNarrationText" class="gh-narration-text" aria-live="polite"></p>
   </section>
-  <div id="gloomhavenHeroes" class="gh-heroes" aria-label="Company"></div>
-  <section id="gloomhavenReview" class="gh-review hidden" aria-label="Round result"><div class="gh-row"><h3 id="gloomhavenResultTitle"></h3><span id="gloomhavenReadyCount"></span></div><div id="gloomhavenResults"></div><div id="gloomhavenRestOptions" class="gh-rest-options"></div><button id="gloomhavenNext" type="button" data-gh-explain="round">Next Round</button></section>
-  <div id="gloomhavenBattle" class="gh-layout hidden">
-    <section class="gh-map-section" aria-label="Encounter map">
-      <div class="gh-row"><h3>Encounter</h3><div id="gloomhavenRooms" class="gh-tabs"></div></div>
-      <div id="gloomhavenMap" class="gh-map" aria-label="Hex map"></div>
-      <div class="gh-legend"><span data-gh-tip="Hero（佣兵）：圆形标记；金框为当前行动者。" data-gh-explain="map" tabindex="0">🔵 佣兵</span><span data-gh-tip="Monster（怪物）：红色标记；★ 为精英。" data-gh-explain="monster" tabindex="0">🔴 怪物</span><span data-gh-tip="Trap（⚠️）：踏入受 2 + 难度 点伤害，随后移除。" data-gh-explain="map" tabindex="0">⚠️ 陷阱</span><span data-gh-tip="Door（🚪）：走入开门，揭示下一房间。" data-gh-explain="map" tabindex="0">🚪 门</span><span data-gh-tip="Difficult terrain（≋）：移动消耗 2 点；Jump（🪽）忽略额外消耗。" data-gh-explain="map" tabindex="0">≋ 困难地形</span></div>
-      <div id="gloomhavenElements" class="gh-elements" aria-label="Elements"></div>
-      <div id="gloomhavenQueue" class="gh-queue" aria-label="Initiative order"></div>
-      <div id="gloomhavenMonsterCards" class="gh-monster-cards"></div>
-      <div id="gloomhavenLastAttack" class="gh-last-attack hidden" data-gh-explain="attack" tabindex="0"></div>
-      <details class="gh-details"><summary>Recent actions</summary><ol id="gloomhavenLog" class="gh-log"></ol></details>
-    </section>
-    <section class="gh-command-section" aria-label="Your mercenaries and actions">
-      <div class="gh-row"><h3 id="gloomhavenHandTitle">Your mercenary</h3><div id="gloomhavenHeroTabs" class="gh-tabs"></div></div>
-      <div id="gloomhavenCommand" class="gh-command" role="status"></div>
-      <div id="gloomhavenSelectedAction" class="gh-selected-action hidden"></div>
-      <div id="gloomhavenActions" class="gh-actions"></div>
+
+  <section id="gloomhavenSetup" class="gh-setup hidden" aria-label="Company setup">
+    <div class="gh-row">
+      <span class="gh-caption">Company setup · 佣兵准备</span>
+      <span id="gloomhavenSetupReady" class="gh-count"></span>
+    </div>
+    <p id="gloomhavenSetupMode" class="gh-setup-mode" data-gh-explain="mode"></p>
+    <div class="gh-settings">
+      <label for="gloomhavenScenarioSelect">Scenario <select id="gloomhavenScenarioSelect" data-gh-explain="scenario"></select></label>
+      <label for="gloomhavenDifficulty">Difficulty <select id="gloomhavenDifficulty" data-gh-explain="scenario"><option value="0">0 · Easy</option><option value="1">1 · Standard</option><option value="2">2 · Hard</option></select></label>
+    </div>
+    <div id="gloomhavenSetupHeroes" class="gh-tabs" aria-label="Your mercenaries"></div>
+    <div id="gloomhavenClasses" class="gh-classes"></div>
+    <div class="gh-row gh-setup-foot">
+      <span class="gh-muted">Choose a class for each mercenary.</span>
+      <button id="gloomhavenReady" type="button" class="gh-primary" data-gh-explain="ready">Ready</button>
+    </div>
+  </section>
+
+  <section id="gloomhavenReview" class="gh-review hidden" aria-label="Round result" data-gh-explain="review">
+    <div class="gh-row">
+      <h3 id="gloomhavenResultTitle" class="gh-review-title"></h3>
+      <span id="gloomhavenReadyCount" class="gh-count"></span>
+    </div>
+    <div id="gloomhavenResults"></div>
+    <div id="gloomhavenRestOptions" class="gh-rest-options"></div>
+    <button id="gloomhavenNext" type="button" class="gh-primary" data-gh-explain="round">Next Round</button>
+  </section>
+
+  <div id="gloomhavenBattle" class="gh-battle hidden">
+    <div id="gloomhavenHeroes" class="gh-heroes" aria-label="Company"></div>
+
+    <div class="gh-left">
+      <section class="gh-board" aria-label="Encounter map">
+        <div class="gh-board-head">
+          <span class="gh-caption">Map · 地图</span>
+          <div id="gloomhavenRooms" class="gh-tabs"></div>
+          <div id="gloomhavenElements" class="gh-elements" aria-label="Elements"></div>
+        </div>
+        <div id="gloomhavenMap" class="gh-map" aria-label="Hex map"></div>
+        <div class="gh-legend" aria-label="Map legend">
+          <span data-gh-tip="Mercenary（佣兵）：圆形职业标记，金边为当前行动者。" data-gh-explain="map" tabindex="0">⭕ 佣兵</span>
+          <span data-gh-tip="Monster（怪物）：红色标记，★ 为精英，数字为编号。" data-gh-explain="monster" tabindex="0">🔴 怪物</span>
+          <span data-gh-tip="Door（🚪）：走入即开门，揭示下一房间。" data-gh-explain="map" tabindex="0">🚪 门</span>
+          <span data-gh-tip="Obstacle（🪨）：阻挡移动，但不挡视线。" data-gh-explain="map" tabindex="0">🪨 障碍</span>
+          <span data-gh-tip="Trap（⚠️）：踏入受 2 + 难度 点伤害，随后移除。" data-gh-explain="map" tabindex="0">⚠️ 陷阱</span>
+          <span data-gh-tip="Difficult terrain（≋）：移动消耗 2 点；Jump（🪽）忽略额外消耗。" data-gh-explain="map" tabindex="0">≋ 困难地形</span>
+          <span data-gh-tip="Gold（💰）：回合结束时站在上面自动拾取。" data-gh-explain="loot" tabindex="0">💰 金币</span>
+        </div>
+      </section>
+
+      <aside class="gh-side" aria-label="Intel" data-gh-explain="info">
+        <div id="gloomhavenInfoTabs" class="gh-tabs"></div>
+        <div id="gloomhavenInfoBody" class="gh-info-body">
+          <div id="gloomhavenInfoOrder" class="gh-info-pane"><div id="gloomhavenQueue" class="gh-queue"></div></div>
+          <div id="gloomhavenInfoEnemies" class="gh-info-pane hidden"><div id="gloomhavenLastAttack" class="gh-last-attack hidden" tabindex="0"></div><div id="gloomhavenMonsterCards" class="gh-monster-cards"></div></div>
+          <div id="gloomhavenInfoLog" class="gh-info-pane hidden"><ol id="gloomhavenLog" class="gh-log"></ol></div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="gh-play" aria-label="Your mercenaries">
+      <div class="gh-play-head">
+        <span id="gloomhavenHandTitle" class="gh-hand-title">Your mercenary</span>
+        <div id="gloomhavenHeroTabs" class="gh-tabs"></div>
+      </div>
+      <div class="gh-command-bar">
+        <p id="gloomhavenCommand" class="gh-command" role="status" aria-live="polite"></p>
+        <div id="gloomhavenActions" class="gh-actions"></div>
+      </div>
+      <div id="gloomhavenGuide" class="gh-guide hidden" data-gh-explain="guide"></div>
       <div id="gloomhavenHand" class="gh-hand" aria-label="Ability cards"></div>
       <details id="gloomhavenPiles" class="gh-details"><summary id="gloomhavenPileTitle">Discard &amp; lost cards</summary><div id="gloomhavenPileCards" class="gh-pile-cards"></div></details>
     </section>
   </div>
+
   <div id="gloomhavenTooltip" class="gh-tooltip hidden" role="tooltip"></div>
 </template>
 <template data-game-target="gloomhavenDialog" data-game-mode="replace">
-  <dialog id="gloomhavenDialog" class="gh-dialog" aria-labelledby="gloomhavenDialogTitle"><div class="gh-row"><h2 id="gloomhavenDialogTitle">Gloomhaven</h2><button id="gloomhavenDialogClose" type="button">Close</button></div><div id="gloomhavenDialogBody"></div></dialog>
+  <dialog id="gloomhavenDialog" class="gh-dialog" aria-labelledby="gloomhavenDialogTitle">
+    <div class="gh-dialog-head"><h2 id="gloomhavenDialogTitle">Gloomhaven</h2><button id="gloomhavenDialogClose" type="button" data-gh-explain="dialog_close">Close</button></div>
+    <div id="gloomhavenDialogBody"></div>
+  </dialog>
 </template>

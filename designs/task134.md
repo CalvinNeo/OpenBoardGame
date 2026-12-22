@@ -69,5 +69,29 @@ Help 集中规则、角色、胜负、卡池差异与练习机器人限制；Exp
 - 每轮多次调用：法医每局 1 次地点 + 首轮 6 枚标记 + 后两轮各 1 次换板；讨论阶段每个非法医 bot 一次；陈述阶段轮到哪个 bot 哪个 bot 一次；反转阶段帮凶、凶手各发言一次再由凶手猜目击者。机械动作（定案、开始／结束陈述、确认下一轮）仍由内置 bot 推进。
 - 多轮记忆：回复里的 `note` 是私有推理摘要，存入 `state['agent']['memo']`，不进任何玩家视图，下次作为 `your_notes` 传回；prompt 同时带公开讨论、自己的历史发言和案情记录。
 - 幂等与回退：决策键 `<role>:<case_token>:r<round>:<scope>:<seat>`，已处理键记入 `state['agent']['done']`；回复不合法或被规则拒绝时回退到内置 bot（发言类回退为不发言）。Agent 决策过某 bot 当轮陈述后，内置 bot 不再自行指控，只负责结束陈述。
+- 内置 bot 发言：没交给 Agent 的机器人座位由内置 bot 用规则模板发言（讨论、陈述、反转三个阶段各一次，内容来自自身视图的标签匹配；罪犯 bot 的矛头避开答案和同伙，目击者只在两名嫌疑人里指认，法医和放标记阶段保持安静）。Agent 决策过某座位的发言后内置 bot 不再替它补话；内置 bot 已说过的座位也不会再被 Agent 请求。
 
-测试见 `tests/test_deception_agent.py`；UI 契约见 `tests/test_agent_ui_contract.py` 的 `test_deception_agent_row_contract`。
+测试见 `tests/test_deception_agent.py`（Agent 接入）、`tests/test_deception_bot_speech.py`（内置 bot 发言及两者协调）；UI 契约见 `tests/test_agent_ui_contract.py` 的 `test_deception_agent_row_contract`。
+## 2026-12-22 UI 优化（DEV_GUIDE 对齐）
+
+只改前端，不改规则、后端和机器人。
+
+- **页头压缩**：删除主板内 26px 大标题和装饰副标题，游戏名改由 `GAME_ASSETS.panelTitle` 显示在公共页头。主板顶栏只保留轮次胶囊、剩余警徽胶囊和阶段动作按钮。
+- **阶段按钮按需显示**：Begin Presentations 只在讨论阶段对法医显示，Finish Presentation 只对当前发言人显示，Next Round 只在复盘阶段显示。其他席位通过状态栏看到当前发言人和 ready 进度，不再常驻一排禁用按钮。
+- **Hint（💡）**：放在 Help 左边，使用共享 `obgCreateHint`。按身份、阶段和合法动作给出有优先级的建议及理由，中英双语，随状态刷新，Esc 关闭。
+- **Explain**：除通用键外，为每张牌、每张场景板、每个描述项和每位嫌疑人注册动态说明，解释具体内容而不只是控件功能。Explain 高亮改用共享的 `.obg-has-explanation`。
+- **触屏提示**：只对静态图标（轮次、警徽、已放标记等）显示 3 秒浮动提示。可交互的牌和按钮点击后不再弹提示，桌面悬停和键盘焦点提示保留。
+- **原地确认**：法医的地点选择、标记和换板确认框显示在被操作的面板内部（展开的场景板、地点列表或换板框内）。指认和定案确认留在该嫌疑人牌区内。Esc 和空白点击仍可取消，没有 Clear Selection。
+- **手机布局**：取消嫌疑人区的内部滚动（原先一屏只露出约 1.5 名嫌疑人），改为可换行的嫌疑人标签页，一次展开一名，牌面放大占满宽度。顺序为法医报告 → 嫌疑人 → 讨论。定案和目击者选择阶段不启用标签页。
+- **讨论区加大**：消息区桌面 260px、手机 210px。轮到自己发言时自动展开。消息改为行内排版，长句不再把名字单独甩到一行。
+- **结案面板**：新增结案名单，列出每位玩家的身份和奖杯（🏆），答案牌在嫌疑人牌区用绿色高亮。
+- **页头单行**：320px 下缩短游戏名并缩小字号，Reconnect、Hint、Help 保持同一行。
+- **玩家标记**：座位色点出现在嫌疑人标题、标签页、讨论消息和结案名单。
+
+### 验收记录
+
+- 修改文件：`static/games/deception.html`、`static/games/deception.js`、`static/games/deception.css`、`static/game_assets.js`、`static/index.html`、本文件。
+- 浏览器检查（Chrome headless，真实四人多页对局打到结案）：宽度 1440、1024、390、320，覆盖定案确认、选地点、标记原地确认、错误指认、讨论发言、轮流陈述、复盘、结案。检查了 Hint 中英文切换与 Esc、Explain 对 disabled 按钮的解释、触屏静态图标提示 3 秒后消失、触屏点牌不弹提示、Esc 与空白取消选择、手机标签页切换、页头按钮不换行、讨论区高度。全部布局断言通过，无横向滚动、溢出或脚本错误。截图在忽略目录 `tmp/deception-ui2/`。
+- 运行检查：`node --check static/games/deception.js`、`node scripts/smoke_load.cjs deception`、`python -m unittest tests.test_help_contract tests.test_frontend_style_assets tests.test_frontend_script_names tests.test_agent_ui_contract`（29 项通过，9 项跳过为其他游戏）、`git diff --check`。
+- 未检查：实体 iOS / Android、Windows 字体；仓库自带的 `tests/deception.browser.cjs`（本机没有 Node 版 Playwright，未重跑）；未运行游戏逻辑测试（本次只改 UI）。
+- 保留的例外：游戏内状态文字和牌面为中文，属于游戏内容；非游戏 UI（按钮、表单、页头）保持英文。结案后的 Play Again 沿用 Room Control 的 Reopen，本局没有逐席位确认流程。

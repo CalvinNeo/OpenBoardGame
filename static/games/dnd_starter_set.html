@@ -1,9 +1,21 @@
+<template data-game-target="dndStarterSetConfigBox" data-game-mode="contents">
+  <div class="game-config-title">边陲英雄 · Heroes of the Borderlands</div>
+  <div class="row">
+    <label for="dndStarterSetDmSelect">地下城主 DM</label>
+    <select id="dndStarterSetDmSelect" aria-describedby="dndStarterSetDmHint">
+      <option value="human" selected>真人 DM（3–5 人）</option>
+      <option value="agent">Agent DM（2–4 人）</option>
+    </select>
+  </div>
+  <div class="hint dnd-config-hint" id="dndStarterSetDmHint">第一席真人担任地下城主（DM），2–4 位冒险者，共 3–5 人。</div>
+  <button id="dndStarterSetAgentSettingsBtn" class="dnd-config-btn" type="button" hidden>Agent settings</button>
+</template>
 <template data-game-target="dndStarterSetHeaderActions" data-game-mode="contents">
   <button id="dndStarterSetHelpBtn" type="button">Help</button>
   <button id="dndStarterSetExplainBtn" type="button" aria-pressed="false">Explain</button>
 </template>
 <template data-game-target="dndStarterSetPanel" data-game-mode="contents">
-  <div id="dndSurface" class="dnd-surface"><div class="dnd-wait">Waiting to start · 第一席担任地下城主</div></div>
+  <div id="dndSurface" class="dnd-surface"><div class="dnd-wait">Waiting to start · 由真人或 Agent 担任地下城主</div></div>
   <div id="dndTooltip" class="dnd-tooltip" role="tooltip" hidden></div>
 </template>
 <template data-game-target="dndStarterSetDialog" data-game-mode="replace">

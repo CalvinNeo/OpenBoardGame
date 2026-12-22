@@ -235,6 +235,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "haitang_poetry_society": ("euro",),
     "double_seven": ("filler", "abstract"),
     "blood_clocktower": ("bluffing", "puzzle"),
+    "mysterum": ("cooperative", "puzzle", "creative"),
 }
 
 

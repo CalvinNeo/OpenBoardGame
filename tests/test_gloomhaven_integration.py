@@ -123,5 +123,32 @@ class GloomhavenIntegrationTests(unittest.IsolatedAsyncioTestCase):
             await self.wait_bots(room)
             self.assertEqual(room.game_state['round'],2)
 
+    async def test_reopen_waits_for_every_final_confirmation(self):
+        from game.gloomhaven import _end_round
+        room=await self.room();state=room.game_state
+        for i in range(2):await app.on_game_action(f's{i}',{'action':action(state,'ready')})
+        self.assertIn('monsters',state)
+        state['scenario']=3
+        for monster in state['monsters'].values():monster['dead']=True
+        _end_round(state)
+        self.assertTrue(state['result']['final']);self.assertFalse(state['game_over'])
+        app.sio.emits.clear()
+        await app.on_room_reopen('s0',{})
+        error=app.sio.emits[-1]
+        self.assertEqual(error['event'],'system:error')
+        self.assertIn('confirm',error['payload']['message'])
+        await app.on_game_action('s0',{'action':action(state,'confirm_end')})
+        self.assertFalse(state['game_over'])
+        await app.on_room_reopen('s0',{})
+        self.assertEqual(app.sio.emits[-1]['event'],'system:error')
+        await app.on_game_action('s1',{'action':action(state,'confirm_end')})
+        self.assertTrue(state['game_over'])
+        app.sio.emits.clear()
+        await app.on_room_reopen('s0',{})
+        self.assertNotEqual(app.sio.emits[-1]['event'],'system:error')
+        fresh=[r for r in app.ROOMS.values() if r is not room and r.game_type=='gloomhaven']
+        self.assertEqual(len(fresh),1)
+        self.assertEqual(fresh[0].game_state['phase'],'setup')
+
 
 if __name__=='__main__':unittest.main()

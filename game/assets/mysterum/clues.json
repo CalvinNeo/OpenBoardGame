@@ -1,0 +1,946 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "suspect",
+      "name": {
+        "en": "Suspect",
+        "zh": "嫌疑人"
+      }
+    },
+    {
+      "id": "location",
+      "name": {
+        "en": "Location",
+        "zh": "地点"
+      }
+    },
+    {
+      "id": "weapon",
+      "name": {
+        "en": "Weapon",
+        "zh": "凶器"
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "chef",
+      "category": "suspect",
+      "name": {
+        "en": "Chef",
+        "zh": "厨师"
+      },
+      "emoji": "👨‍🍳",
+      "keywords": [
+        "kitchen",
+        "cooking",
+        "pot",
+        "food",
+        "fire",
+        "apron"
+      ]
+    },
+    {
+      "id": "gardener",
+      "category": "suspect",
+      "name": {
+        "en": "Gardener",
+        "zh": "园丁"
+      },
+      "emoji": "👨‍🌾",
+      "keywords": [
+        "garden",
+        "flowers",
+        "shovel",
+        "plants",
+        "soil",
+        "watering"
+      ]
+    },
+    {
+      "id": "doctor",
+      "category": "suspect",
+      "name": {
+        "en": "Doctor",
+        "zh": "医生"
+      },
+      "emoji": "👨‍⚕️",
+      "keywords": [
+        "medicine",
+        "syringe",
+        "stethoscope",
+        "pills",
+        "bones",
+        "hospital"
+      ]
+    },
+    {
+      "id": "detective",
+      "category": "suspect",
+      "name": {
+        "en": "Detective",
+        "zh": "侦探"
+      },
+      "emoji": "🕵️",
+      "keywords": [
+        "magnifying glass",
+        "footprints",
+        "notebook",
+        "clue",
+        "pipe",
+        "investigation"
+      ]
+    },
+    {
+      "id": "soldier",
+      "category": "suspect",
+      "name": {
+        "en": "Soldier",
+        "zh": "士兵"
+      },
+      "emoji": "💂",
+      "keywords": [
+        "uniform",
+        "rifle",
+        "medal",
+        "war",
+        "helmet",
+        "boots"
+      ]
+    },
+    {
+      "id": "magician",
+      "category": "suspect",
+      "name": {
+        "en": "Magician",
+        "zh": "魔术师"
+      },
+      "emoji": "🎩",
+      "keywords": [
+        "top hat",
+        "rabbit",
+        "playing cards",
+        "wand",
+        "dove",
+        "curtain"
+      ]
+    },
+    {
+      "id": "photographer",
+      "category": "suspect",
+      "name": {
+        "en": "Photographer",
+        "zh": "摄影师"
+      },
+      "emoji": "📷",
+      "keywords": [
+        "camera",
+        "photograph",
+        "lens",
+        "darkroom",
+        "film",
+        "tripod"
+      ]
+    },
+    {
+      "id": "astronomer",
+      "category": "suspect",
+      "name": {
+        "en": "Astronomer",
+        "zh": "天文学家"
+      },
+      "emoji": "🔭",
+      "keywords": [
+        "stars",
+        "telescope",
+        "moon",
+        "planets",
+        "night sky",
+        "star chart"
+      ]
+    },
+    {
+      "id": "clockmaker",
+      "category": "suspect",
+      "name": {
+        "en": "Clockmaker",
+        "zh": "钟表匠"
+      },
+      "emoji": "🕰️",
+      "keywords": [
+        "gears",
+        "clock",
+        "watch",
+        "pendulum",
+        "time",
+        "workbench"
+      ]
+    },
+    {
+      "id": "butler",
+      "category": "suspect",
+      "name": {
+        "en": "Butler",
+        "zh": "管家"
+      },
+      "emoji": "🤵",
+      "keywords": [
+        "keys",
+        "silver tray",
+        "wine",
+        "gloves",
+        "bell",
+        "service"
+      ]
+    },
+    {
+      "id": "maid",
+      "category": "suspect",
+      "name": {
+        "en": "Maid",
+        "zh": "女仆"
+      },
+      "emoji": "🧹",
+      "keywords": [
+        "broom",
+        "dust",
+        "apron",
+        "feather duster",
+        "sweeping",
+        "soap"
+      ]
+    },
+    {
+      "id": "nanny",
+      "category": "suspect",
+      "name": {
+        "en": "Nanny",
+        "zh": "保姆"
+      },
+      "emoji": "🍼",
+      "keywords": [
+        "baby",
+        "cradle",
+        "lullaby",
+        "toys",
+        "rocking horse",
+        "milk"
+      ]
+    },
+    {
+      "id": "butcher",
+      "category": "suspect",
+      "name": {
+        "en": "Butcher",
+        "zh": "屠夫"
+      },
+      "emoji": "🥩",
+      "keywords": [
+        "meat",
+        "cleaver",
+        "hooks",
+        "bones",
+        "blood",
+        "scale"
+      ]
+    },
+    {
+      "id": "banker",
+      "category": "suspect",
+      "name": {
+        "en": "Banker",
+        "zh": "银行家"
+      },
+      "emoji": "💰",
+      "keywords": [
+        "coins",
+        "money",
+        "safe",
+        "ledger",
+        "vault",
+        "gold"
+      ]
+    },
+    {
+      "id": "dancer",
+      "category": "suspect",
+      "name": {
+        "en": "Dancer",
+        "zh": "舞者"
+      },
+      "emoji": "💃",
+      "keywords": [
+        "ballet",
+        "stage",
+        "spotlight",
+        "music",
+        "shoes",
+        "ribbon"
+      ]
+    },
+    {
+      "id": "engineer",
+      "category": "suspect",
+      "name": {
+        "en": "Engineer",
+        "zh": "工程师"
+      },
+      "emoji": "⚙️",
+      "keywords": [
+        "blueprint",
+        "machine",
+        "train",
+        "bridge",
+        "steam",
+        "locomotive"
+      ]
+    },
+    {
+      "id": "entomologist",
+      "category": "suspect",
+      "name": {
+        "en": "Entomologist",
+        "zh": "昆虫学家"
+      },
+      "emoji": "🦋",
+      "keywords": [
+        "butterfly",
+        "beetle",
+        "insects",
+        "net",
+        "cocoon",
+        "spider"
+      ]
+    },
+    {
+      "id": "painter",
+      "category": "suspect",
+      "name": {
+        "en": "Painter",
+        "zh": "画家"
+      },
+      "emoji": "🎨",
+      "keywords": [
+        "paint",
+        "palette",
+        "brush",
+        "easel",
+        "canvas",
+        "portrait"
+      ]
+    },
+    {
+      "id": "library",
+      "category": "location",
+      "name": {
+        "en": "Library",
+        "zh": "图书馆"
+      },
+      "emoji": "📚",
+      "keywords": [
+        "books",
+        "shelves",
+        "reading",
+        "ladder",
+        "lamp",
+        "paper"
+      ]
+    },
+    {
+      "id": "kitchen",
+      "category": "location",
+      "name": {
+        "en": "Kitchen",
+        "zh": "厨房"
+      },
+      "emoji": "🍳",
+      "keywords": [
+        "stove",
+        "pots",
+        "fire",
+        "table",
+        "dishes",
+        "steam"
+      ]
+    },
+    {
+      "id": "garden",
+      "category": "location",
+      "name": {
+        "en": "Garden",
+        "zh": "花园"
+      },
+      "emoji": "🌷",
+      "keywords": [
+        "flowers",
+        "hedge",
+        "fountain",
+        "trees",
+        "path",
+        "courtyard"
+      ]
+    },
+    {
+      "id": "attic",
+      "category": "location",
+      "name": {
+        "en": "Attic",
+        "zh": "阁楼"
+      },
+      "emoji": "📦",
+      "keywords": [
+        "dust",
+        "boxes",
+        "cobwebs",
+        "roof",
+        "trunk",
+        "moonlight"
+      ]
+    },
+    {
+      "id": "cellar",
+      "category": "location",
+      "name": {
+        "en": "Cellar",
+        "zh": "地窖"
+      },
+      "emoji": "🛢️",
+      "keywords": [
+        "barrels",
+        "darkness",
+        "steps",
+        "roots",
+        "cold",
+        "lantern"
+      ]
+    },
+    {
+      "id": "bedroom",
+      "category": "location",
+      "name": {
+        "en": "Bedroom",
+        "zh": "卧室"
+      },
+      "emoji": "🛏️",
+      "keywords": [
+        "bed",
+        "pillow",
+        "sleep",
+        "blanket",
+        "night",
+        "nightstand"
+      ]
+    },
+    {
+      "id": "study",
+      "category": "location",
+      "name": {
+        "en": "Study",
+        "zh": "书房"
+      },
+      "emoji": "✒️",
+      "keywords": [
+        "desk",
+        "ink",
+        "letters",
+        "pen",
+        "papers",
+        "armchair"
+      ]
+    },
+    {
+      "id": "greenhouse",
+      "category": "location",
+      "name": {
+        "en": "Greenhouse",
+        "zh": "温室"
+      },
+      "emoji": "🌿",
+      "keywords": [
+        "glass",
+        "plants",
+        "vines",
+        "humidity",
+        "flowerpot",
+        "dome"
+      ]
+    },
+    {
+      "id": "chapel",
+      "category": "location",
+      "name": {
+        "en": "Chapel",
+        "zh": "礼拜堂"
+      },
+      "emoji": "⛪",
+      "keywords": [
+        "altar",
+        "cross",
+        "stained glass",
+        "organ",
+        "prayer",
+        "candles"
+      ]
+    },
+    {
+      "id": "theatre",
+      "category": "location",
+      "name": {
+        "en": "Theatre",
+        "zh": "剧院"
+      },
+      "emoji": "🎭",
+      "keywords": [
+        "stage",
+        "curtain",
+        "audience",
+        "mask",
+        "spotlight",
+        "seats"
+      ]
+    },
+    {
+      "id": "docks",
+      "category": "location",
+      "name": {
+        "en": "Docks",
+        "zh": "码头"
+      },
+      "emoji": "⚓",
+      "keywords": [
+        "ship",
+        "water",
+        "pier",
+        "crates",
+        "fog",
+        "seagull"
+      ]
+    },
+    {
+      "id": "clock_tower",
+      "category": "location",
+      "name": {
+        "en": "Clock Tower",
+        "zh": "钟楼"
+      },
+      "emoji": "🔔",
+      "keywords": [
+        "clock face",
+        "gears",
+        "bell",
+        "height",
+        "birds",
+        "hour hand"
+      ]
+    },
+    {
+      "id": "laboratory",
+      "category": "location",
+      "name": {
+        "en": "Laboratory",
+        "zh": "实验室"
+      },
+      "emoji": "🔬",
+      "keywords": [
+        "flasks",
+        "tubes",
+        "chemicals",
+        "microscope",
+        "bubbles",
+        "burner"
+      ]
+    },
+    {
+      "id": "wine_cellar",
+      "category": "location",
+      "name": {
+        "en": "Wine Cellar",
+        "zh": "酒窖"
+      },
+      "emoji": "🍷",
+      "keywords": [
+        "wine",
+        "barrels",
+        "bottles",
+        "corks",
+        "dark",
+        "cobwebs"
+      ]
+    },
+    {
+      "id": "graveyard",
+      "category": "location",
+      "name": {
+        "en": "Graveyard",
+        "zh": "墓园"
+      },
+      "emoji": "⚰️",
+      "keywords": [
+        "tombstones",
+        "fog",
+        "crow",
+        "grave",
+        "moon",
+        "dead tree"
+      ]
+    },
+    {
+      "id": "ballroom",
+      "category": "location",
+      "name": {
+        "en": "Ballroom",
+        "zh": "舞厅"
+      },
+      "emoji": "🎻",
+      "keywords": [
+        "chandelier",
+        "dancing",
+        "mirror",
+        "marble floor",
+        "music",
+        "curtains"
+      ]
+    },
+    {
+      "id": "laundry",
+      "category": "location",
+      "name": {
+        "en": "Laundry",
+        "zh": "洗衣房"
+      },
+      "emoji": "🧺",
+      "keywords": [
+        "sheets",
+        "washing line",
+        "soap",
+        "water",
+        "iron",
+        "steam"
+      ]
+    },
+    {
+      "id": "stable",
+      "category": "location",
+      "name": {
+        "en": "Stable",
+        "zh": "马厩"
+      },
+      "emoji": "🐎",
+      "keywords": [
+        "horse",
+        "hay",
+        "saddle",
+        "hooves",
+        "barn",
+        "horseshoe"
+      ]
+    },
+    {
+      "id": "dagger",
+      "category": "weapon",
+      "name": {
+        "en": "Dagger",
+        "zh": "匕首"
+      },
+      "emoji": "🗡️",
+      "keywords": [
+        "blade",
+        "knife",
+        "stab",
+        "sharp",
+        "blood",
+        "hilt"
+      ]
+    },
+    {
+      "id": "poison",
+      "category": "weapon",
+      "name": {
+        "en": "Poison",
+        "zh": "毒药"
+      },
+      "emoji": "🧪",
+      "keywords": [
+        "vial",
+        "green liquid",
+        "bottle",
+        "drops",
+        "skull",
+        "fumes"
+      ]
+    },
+    {
+      "id": "rope",
+      "category": "weapon",
+      "name": {
+        "en": "Rope",
+        "zh": "绳索"
+      },
+      "emoji": "🪢",
+      "keywords": [
+        "noose",
+        "knot",
+        "hanging",
+        "cord",
+        "bridge",
+        "tied"
+      ]
+    },
+    {
+      "id": "pistol",
+      "category": "weapon",
+      "name": {
+        "en": "Pistol",
+        "zh": "手枪"
+      },
+      "emoji": "🔫",
+      "keywords": [
+        "gun",
+        "bullet",
+        "smoke",
+        "trigger",
+        "holster",
+        "shot"
+      ]
+    },
+    {
+      "id": "candlestick",
+      "category": "weapon",
+      "name": {
+        "en": "Candlestick",
+        "zh": "烛台"
+      },
+      "emoji": "🕯️",
+      "keywords": [
+        "candle",
+        "flame",
+        "wax",
+        "brass",
+        "light",
+        "candelabra"
+      ]
+    },
+    {
+      "id": "scissors",
+      "category": "weapon",
+      "name": {
+        "en": "Scissors",
+        "zh": "剪刀"
+      },
+      "emoji": "✂️",
+      "keywords": [
+        "cut",
+        "blades",
+        "ribbon",
+        "thread",
+        "cloth",
+        "snip"
+      ]
+    },
+    {
+      "id": "axe",
+      "category": "weapon",
+      "name": {
+        "en": "Axe",
+        "zh": "斧头"
+      },
+      "emoji": "🪓",
+      "keywords": [
+        "wood",
+        "tree",
+        "chop",
+        "handle",
+        "log",
+        "stump"
+      ]
+    },
+    {
+      "id": "hammer",
+      "category": "weapon",
+      "name": {
+        "en": "Hammer",
+        "zh": "锤子"
+      },
+      "emoji": "🔨",
+      "keywords": [
+        "nail",
+        "strike",
+        "workbench",
+        "iron",
+        "sparks",
+        "toolbox"
+      ]
+    },
+    {
+      "id": "bottle",
+      "category": "weapon",
+      "name": {
+        "en": "Wine Bottle",
+        "zh": "酒瓶"
+      },
+      "emoji": "🍾",
+      "keywords": [
+        "glass",
+        "wine",
+        "broken",
+        "cork",
+        "spill",
+        "shards"
+      ]
+    },
+    {
+      "id": "wrench",
+      "category": "weapon",
+      "name": {
+        "en": "Wrench",
+        "zh": "扳手"
+      },
+      "emoji": "🔧",
+      "keywords": [
+        "pipe",
+        "steam",
+        "bolt",
+        "repair",
+        "metal",
+        "leak"
+      ]
+    },
+    {
+      "id": "letter_opener",
+      "category": "weapon",
+      "name": {
+        "en": "Letter Opener",
+        "zh": "拆信刀"
+      },
+      "emoji": "✉️",
+      "keywords": [
+        "letter",
+        "envelope",
+        "paper",
+        "blade",
+        "desk",
+        "seal"
+      ]
+    },
+    {
+      "id": "poker",
+      "category": "weapon",
+      "name": {
+        "en": "Fire Poker",
+        "zh": "火钳"
+      },
+      "emoji": "🔥",
+      "keywords": [
+        "fireplace",
+        "embers",
+        "iron",
+        "heat",
+        "sparks",
+        "ash"
+      ]
+    },
+    {
+      "id": "statue",
+      "category": "weapon",
+      "name": {
+        "en": "Statue",
+        "zh": "雕像"
+      },
+      "emoji": "🗿",
+      "keywords": [
+        "marble",
+        "bust",
+        "stone",
+        "pedestal",
+        "knight",
+        "figure"
+      ]
+    },
+    {
+      "id": "vase",
+      "category": "weapon",
+      "name": {
+        "en": "Vase",
+        "zh": "花瓶"
+      },
+      "emoji": "🏺",
+      "keywords": [
+        "porcelain",
+        "flowers",
+        "ceramic",
+        "shards",
+        "shelf",
+        "crack"
+      ]
+    },
+    {
+      "id": "trophy",
+      "category": "weapon",
+      "name": {
+        "en": "Trophy",
+        "zh": "奖杯"
+      },
+      "emoji": "🏆",
+      "keywords": [
+        "gold",
+        "cup",
+        "prize",
+        "shelf",
+        "winner",
+        "shine"
+      ]
+    },
+    {
+      "id": "piano_wire",
+      "category": "weapon",
+      "name": {
+        "en": "Piano Wire",
+        "zh": "钢琴线"
+      },
+      "emoji": "🎹",
+      "keywords": [
+        "piano",
+        "string",
+        "wire",
+        "music",
+        "keys",
+        "grand piano"
+      ]
+    },
+    {
+      "id": "needle",
+      "category": "weapon",
+      "name": {
+        "en": "Needle",
+        "zh": "针"
+      },
+      "emoji": "💉",
+      "keywords": [
+        "sewing",
+        "thread",
+        "pin",
+        "syringe",
+        "sharp",
+        "thimble"
+      ]
+    },
+    {
+      "id": "stone",
+      "category": "weapon",
+      "name": {
+        "en": "Stone",
+        "zh": "石头"
+      },
+      "emoji": "🪨",
+      "keywords": [
+        "rock",
+        "throw",
+        "heavy",
+        "pond",
+        "pebble",
+        "ripples"
+      ]
+    }
+  ]
+}

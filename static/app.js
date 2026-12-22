@@ -473,6 +473,10 @@ function renderGameState(data) {
     if (typeof renderDndStarterSetGameState === "function") renderDndStarterSetGameState(data);
     return;
   }
+  if (gameType === "mysterum") {
+    if (typeof window.renderMysterumGameState === "function") window.renderMysterumGameState(data);
+    return;
+  }
   if (gameType === "moshimo_yusha") {
     if (typeof renderMoshimoYushaGameState === "function") renderMoshimoYushaGameState(data);
     return;

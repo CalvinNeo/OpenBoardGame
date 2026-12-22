@@ -1003,7 +1003,11 @@ const GAMES_WITH_OWN_AGENT_CONTROL = new Set([
   "dare_words",
   "deception",
   "decrypto",
+  "dnd_starter_set",
+  "gloomhaven",
   "just_one",
+  "mysterum",
+  "things_in_rings",
 ]);
 let roomAgentEnablePending = false;
 let roomAgentEnableError = "";
@@ -2409,6 +2413,8 @@ const GAME_WEIGHT = {
   double_seven: 1.09,
   // BGG boardgame/240980 (Blood on the Clocktower, Steven Medway / The Pandemonium Institute 2022), averageweight 3.0098 over 407 votes（2026-12-21 经 api.geekdo.com dynamicinfo 读取）。
   blood_clocktower: 3.01,
+  // BGG boardgame/181304 (Mysterium, Libellud 2015), averageweight 1.8888（2026-12-22 经 scripts/bgg_weight_scrape.py 读取）。
+  mysterum: 1.89,
 };
 
 function getGameWeight(gameId) {

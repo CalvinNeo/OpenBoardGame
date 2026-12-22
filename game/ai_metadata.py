@@ -166,4 +166,5 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "haitang_poetry_society",
     "double_seven",
     "blood_clocktower",
+    "mysterum",
 })

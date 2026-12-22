@@ -97,3 +97,37 @@
 - 鼠标悬停与点击提示、390px 触摸提示、连续触摸替换内容、3 秒自动关闭、Explain 与 Escape、Help、原地确认及手牌折叠回归通过。截图与布局报告位于忽略目录 `tmp/aidixit-ui-qa/`。
 - `python3 -m unittest tests.test_ai_dixit tests.test_frontend_style_assets tests.test_help_contract tests.test_frontend_script_names` 运行 29 项检查通过，Help 合约包含 3 个其他游戏的既有子检查跳过；改动 JS 的 `node --check`、`tests/aidixit_ui.browser.cjs` 和 `git diff --check` 通过。
 - 本次涉及的 DEV_GUIDE 布局与交互要求已验证；未实测实体 iOS、Android、Windows，也未运行全项目逻辑测试或部署。保留 `designs/14.1.md` 已记录的轮末自动进入下一轮而不等待全员确认的既有例外，不宣称 DEV_GUIDE 全项验收完成。
+
+### 2026-12-21 接入 Agent（`designs/introduce_ai.md`）
+
+**需求**：让机器人座位的出题、出牌、投票可以交给玩家配置的 Agent；真人座位不变。
+
+**改动**
+
+| 文件 | 改动 |
+| --- | --- |
+| `game/ai_dixit.py` | 新增 `storyteller` / `card_picker` / `voter` 三个可选角色、规则提示词、`agent_request` / `agent_apply` / fallback / `start_guard`；状态新增 `game_token`（每局唯一）与 `agent.done`；`SERVER_HOOKS` 增加 agent 钩子、`bot_action_visibility="type"`、`run_bots_on_reconnect=True` |
+| `game/agent_runtime.py` | 请求支持可选图片输入（`AgentImage` / `AgentRequest.images`）；有图时 user 消息输出 OpenAI 视觉 content parts；新增 `encode_image_file()` |
+| `game/assets/aidixit.json` | 新增 `agent_image_url_template`，默认指向已发布的牌库仓库 |
+| `tests/test_agent_runtime.py` | 图片输入校验、content parts 顺序、本地缩图编码 |
+| `tests/test_ai_dixit.py` | `AiDixitAgentTests`（角色声明、各阶段请求、隐藏信息、过期丢弃、兜底、图片来源、共享开关合约）与 `AiDixitAgentRoomTests`（本地假 OpenAI 端点跑通房间调度到写入出牌） |
+| `designs/introduce_ai.md` | 记录第五个接入与 harness 图片输入 |
+
+**决策**
+
+- 出资人可见范围：不做出资人座位校验。机器人手牌图会随 prompt 发到出资人的模型端点，出资人理论上能看到机器人手牌（用户 2026-12-21 确认）。若按出资人可见信息限制，Agent 只能投票，无法替机器人出题。
+- 图片来源：默认给模型 GitHub 地址。用户已把本地牌库推送到 `CalvinNeo/aidixitgen`；2026-12-21 核对本地 464 张牌与 `origin/master` 逐张哈希一致。发布仓库若与本地牌库不一致，模型看到的就不是玩家看到的牌；此时把 `agent_image_url_template` 置空，改为服务端本地缩图（≤512px JPEG data URL）。
+
+**提示词与校验**
+
+- 静态规则说明回合流程、计分与三个角色的目标；每次请求给出当前座位的牌（带标签的图片）、线索、分数和目标分。
+- 模型只回序号（`card`，从 1 开始；讲述者另回 `clue`）。服务端把序号映射成 `card_id` 并校验：越界、不是整数、空线索、拒答用语都改用内置 bot，并在 `state['agent']['done']` 记 `builtin`。
+- 投票阶段候选牌已排除该座位自己出的牌；牌图一张都读不出来时，该座位交给内置 bot，不调用模型。
+
+**检查**
+
+- `python3 -m unittest tests.test_agent_runtime tests.test_ai_dixit`：60 项通过。
+- `python3 -m unittest tests.test_server_hooks tests.test_agent_ui_contract tests.test_agent_room tests.test_nine_upper_game tests.test_decrypto_agent tests.test_deception_agent tests.test_just_one tests.test_dare_words`：233 项通过。
+- 浏览器验收（headless Chrome + 本地服务 + 本地假 OpenAI 端点，1 名真人 + 2 个机器人）：大厅共享 Bot Agent 开关在 320 / 390 / 1024 / 1440 四档宽度正常显示、无横向溢出；开启后显示 "Agent ready"；两个完整回合里 Agent 以 storyteller / card_picker / voter 三种角色各完成决策，图片全部走 GitHub 地址；无 `agent:error`、无蒙版、无页面报错。截图与报告在忽略目录 `tmp/aidixit-agent-qa/`。
+- `git diff --check`：通过。
+- 未验证：真实视觉模型的出牌质量与取图成功率（只用了假端点）；模型端点若访问不到 `raw.githubusercontent.com`，需要把 `agent_image_url_template` 置空改用本地缩图。

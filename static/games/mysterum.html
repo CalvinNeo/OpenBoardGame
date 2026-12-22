@@ -1,0 +1,30 @@
+<template data-game-target="mysterumConfigBox" data-game-mode="contents">
+  <div class="game-config-title">诡秘豪宅 · Mysterium</div>
+  <div class="row">
+    <label for="mysterumGhostSelect">Ghost 鬼魂</label>
+    <select id="mysterumGhostSelect" aria-describedby="mysterumGhostHint">
+      <option value="human" selected>Human ghost (3–7 seats)</option>
+      <option value="agent">Agent ghost 🤖 (2–6 psychics)</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="mysterumDifficultySelect">Difficulty</label>
+    <select id="mysterumDifficultySelect" aria-describedby="mysterumDifficultyHint">
+      <option value="easy">Easy</option>
+      <option value="normal" selected>Normal</option>
+      <option value="hard">Hard</option>
+    </select>
+  </div>
+  <div class="hint mysterium-config-hint" id="mysterumGhostHint">The first seat is the human ghost, everyone else is a psychic.</div>
+  <div class="hint mysterium-config-hint" id="mysterumDifficultyHint">Normal: 3 crows per game.</div>
+  <button id="mysterumAgentSettingsBtn" class="mysterium-config-btn" type="button" hidden>Agent settings</button>
+</template>
+<template data-game-target="mysterumHeaderActions" data-game-mode="contents">
+  <button id="mysterumHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false">💡 Hint</button>
+  <button id="mysterumHelpBtn" type="button">Help</button>
+  <button id="mysterumExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="mysterumPanel" data-game-mode="contents">
+  <div id="mysterumSurface" class="mysterium-surface"><div class="mysterium-wait">Waiting to start · 由真人或 Agent 担任鬼魂</div></div>
+  <div id="mysterumTooltip" class="mysterium-tooltip" role="tooltip" hidden></div>
+</template>

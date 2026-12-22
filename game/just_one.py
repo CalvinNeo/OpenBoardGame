@@ -595,7 +595,7 @@ def _agent_apply(state: Dict, request: AgentRequest, output) -> List[Dict]:
             state["stage"] = "guess"
         state["step"] += 1
         return [{"type": "just_one:agent_compare",
-                 "payload": {"round": state["round"], "cancelled": cancel_ids, "reason": reason}}]
+                 "payload": {"round": state["round"], "cancelled": cancel_ids}}]
     if request.role == ANSWER_JUDGE_ROLE.name:
         if state.get("stage") != "judge" or request.key != _agent_key(state, "judge"):
             return []
@@ -604,7 +604,7 @@ def _agent_apply(state: Dict, request: AgentRequest, output) -> List[Dict]:
         _resolve_round(state, "correct" if accept else "wrong")
         state["step"] += 1
         return [{"type": "just_one:agent_judge",
-                 "payload": {"round": state["round"], "accept": accept, "reason": reason}}]
+                 "payload": {"round": state["round"], "accept": accept}}]
     return []
 
 

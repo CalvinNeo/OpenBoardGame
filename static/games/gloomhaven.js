@@ -39,7 +39,12 @@
     items: { zh: explanations.items[1], en: "Every mercenary has a Healing Potion (🧪) and Boots (🥾). On your own normal turn press Heal 3 to drink the potion for 3 health, though only once per scenario and no rest refills it. Press Move +2 while performing a movement ability to add 2 movement to it. Used boots stay unavailable until a long rest restores them, and a long rest trades a round of card play to recover discards and heal, with the steps in Help. You cannot use items while stunned (💫, unable to act normally)." },
     loot: { zh: explanations.loot[1], en: "A defeated monster drops one coin (💰) on its space. Walking over a coin does not pick it up, but standing on one at the end of your turn collects it automatically. Loot on a card is the pickup ability and the number is its range, so Loot 1 collects coins under you and adjacent to you that no wall or closed door blocks. Each coin is worth 2 plus the current difficulty for your record. Performing card abilities with an experience reward and finishing a scenario both grant experience (⭐). Coins, experience and kills only track your record in this build, which has no shop or levelling." },
     card: { zh: "能力牌：每张牌分为上半和下半，分别写着可用的能力。每轮选两张，轮到你时用一张的上半和另一张的下半。牌上的先攻(⌛)数字越小越早行动。", en: "Ability card: each card has a top half and a bottom half describing what it can do. Each round you pick two and on your turn use the top of one and the bottom of the other. The initiative (⌛) printed on a card is lower when you act earlier." },
-    dialog_close: { zh: "关闭当前对话框并回到地图。", en: "Close the current dialog and return to the map." }
+    dialog_close: { zh: "关闭当前对话框并回到地图。", en: "Close the current dialog and return to the map." },
+    mode: { zh: "房间模式。经典模式是原本的战术遭遇。城主模式（Agent）在规则完全相同的基础上，由你的 Agent 担任城主，在开场、开门、轮末、佣兵倒下和遭遇结束时写旁白。两种模式都提供 💡 Hint，提示当前这一步该做什么。模式在房间设置里选择，开局后不能更改。", en: "Room mode. Classic is the original tactical encounter. Agent mode keeps exactly the same rules and adds a city lord played by your Agent, who narrates the opening, the door reveal, round ends, a fallen mercenary and the end of an encounter. Both modes offer 💡 Hint for what to do in the current step. The mode is chosen in the room settings and cannot change once the game starts." },
+    narration: { zh: "城主旁白：Agent 用两三句话描述刚刚发生的事。它只使用公开信息，不会改变规则，也不会替你做决定。Agent 不可用时，这一段由内置文本代替。", en: "City lord narration: the Agent describes what just happened in two or three sentences. It only uses public information, never changes the rules and never decides for you. Built-in text stands in when the Agent is unavailable." },
+    guide: { zh: "城主建议：城主 Agent 针对你当前这一步给出建议和理由时显示在这里，并提供一个『照做』按钮直接执行建议的动作。建议只基于你自己座位能看到的信息，你可以随时改用自己的判断。", en: "City lord advice: shown here when the city lord Agent suggests what to do in the step in front of you and explains why, with a Do it button that performs the suggested move. The advice only uses what your own seat can see, and you are free to decide differently." },
+    info: { zh: "情报区：Order 是本轮先攻顺序，Enemies 是怪物本轮的能力牌和最近一次攻击，Log 是最近发生的行动记录。三者都是公开信息。", en: "Intel: Order is this round's initiative order, Enemies shows the monsters' ability cards for this round and the latest attack, and Log lists recent actions. All three are public information." },
+    review: { zh: "回顾区：展示这一轮的结果。Pending 是还在等待确认的佣兵，每名佣兵都要按 Next Round 确认后才会进入下一轮。遭遇结束时这里会列出每一关的结果和每名佣兵的经验、金币与击杀，全部佣兵按 Confirm results 确认后，本局才正式结束。", en: "Review: shows how the round went. Pending lists the mercenaries still waiting, and every mercenary must confirm with Next Round before the next round begins. When the encounter ends this panel lists the result of each scenario and every mercenary's experience, gold and kills, and the game only finishes once every mercenary has pressed Confirm results." }
   };
   const help = `
     <h3>你们要一起完成什么？</h3>
@@ -53,7 +58,7 @@
     <h3>短休和长休到底是什么？</h3>
     <p><strong>休息就是付出一张弃牌，把其余弃牌拿回手里。</strong>短休和长休都要求弃牌堆里至少有两张牌，都不能拿回失去区里的牌，也都不需要先把手牌用光。同一名佣兵每轮只能完成一次休息。</p>
     <p><strong>短休（Short Rest）</strong>发生在一轮结束后的回顾界面。点 Short Rest，系统会随机挑一张弃牌让你失去。点 Accept 接受后，其余弃牌就回到手里，下一轮仍能正常出牌。如果特别想保住抽中的那张，可以点 Redraw，付出 1 点伤害重抽一次，第二次不会再抽中原来那张。短休不治疗，也不恢复道具。</p>
-    <p><strong>长休（Long Rest）</strong>要在轮初选牌时决定。你这轮不提交两张能力牌，而是把自己的行动机会用来休息，本轮的行动顺序数字固定为 99。这个决定谁先谁后的数字叫<strong>先攻（⌛ Initiative）</strong>，越小越早，所以长休通常很晚才轮到。到你时，从弃牌中自己挑一张，点 Lose &amp; Rest 将它失去，再拿回其余弃牌。作为花掉这轮出牌机会的补偿，你还会接受 2 点治疗，并恢复用过的疾行靴（🥾，能给移动额外加 2 点的道具）。治疗通常恢复生命，但如果你中了毒（☠️，会让你被攻击时更容易受伤的状态），这次治疗只解毒而不回血。</p>
+    <p><strong>长休（Long Rest）</strong>要在轮初选牌时决定。你这轮不提交两张能力牌，而是把自己的行动机会用来休息，本轮的行动顺序数字固定为 99。这个决定谁先谁后的数字叫<strong>先攻（⌛ Initiative）</strong>，越小越早，所以长休通常很晚才轮到。到你时，从弃牌中自己挑一张，点 Lose & Rest 将它失去，再拿回其余弃牌。作为花掉这轮出牌机会的补偿，你还会接受 2 点治疗，并恢复用过的疾行靴（🥾，能给移动额外加 2 点的道具）。治疗通常恢复生命，但如果你中了毒（☠️，会让你被攻击时更容易受伤的状态），这次治疗只解毒而不回血。</p>
     <p>比如你有四张弃牌，休息后会拿回其中三张、失去一张。短休让你接着战斗，但哪张牌失去由随机决定。长休让你自己挑，还能治疗，不过休息前怪物仍可能攻击你。急着支援队友时往往适合短休，有喘息空间时再考虑长休。</p>
 
     <h3>准备好角色，然后选本轮的两张牌</h3>
@@ -80,7 +85,7 @@
     <p>每名佣兵都有独立的 20 张修正牌，怪物则共用一副。每副有六张 0、五张 +1、五张 −1，以及 +2、−2、×0、×2 各一张。抽到 ×0 或 ×2 后，会在轮末把抽牌堆和弃掉的修正牌合在一起洗匀。抽牌堆提前用完时也会自动洗牌，这些都由系统处理。</p>
 
     <h3>受伤时，要扣生命还是用牌保命？</h3>
-    <p>每次佣兵将受到伤害时，游戏会停下来让你选择。点 <strong>Take Damage</strong> 就扣除显示的生命值。如果这一击太危险，你可以选<strong>一张手牌</strong>，或者切到 <strong>2 discards</strong> 选<strong>两张弃牌</strong>，再点 <strong>Lose &amp; Prevent</strong>。所选的牌会失去，换来<strong>整次伤害归零</strong>。例如要受 5 点伤害，失去一张手牌就能把这 5 点全挡掉。</p>
+    <p>每次佣兵将受到伤害时，游戏会停下来让你选择。点 <strong>Take Damage</strong> 就扣除显示的生命值。如果这一击太危险，你可以选<strong>一张手牌</strong>，或者切到 <strong>2 discards</strong> 选<strong>两张弃牌</strong>，再点 <strong>Lose & Prevent</strong>。所选的牌会失去，换来<strong>整次伤害归零</strong>。例如要受 5 点伤害，失去一张手牌就能把这 5 点全挡掉。</p>
     <p>已经提交、还没执行的本轮牌暂时放在一旁，既不算手牌也不算弃牌，不能用来抵伤。已经执行完、进入弃牌堆的牌则可以。陷阱、短休重抽等其他来源的伤害也能这样抵消，但抵消伤害不能取消攻击附带的状态。即使攻击最终造成 0 点伤害，附加状态仍会生效。用牌保命能救急，不过会减少以后能行动的轮数。</p>
 
     <h3>治疗和身上的状态怎么处理？</h3>
@@ -111,9 +116,10 @@
     <h3>怎样过关，又会在什么时候失败？</h3>
     <p>如果一轮结束时，两个房间的怪物都已经被击败，你们就赢下本关。只清掉第一间还不算赢，要开门清掉第二间。如果全部佣兵都耗尽，则本关失败。某一名佣兵先耗尽并不意味着全队输了，其余人仍可继续完成目标。</p>
     <p>过关后全员点 Continue 进入下一关，失败后全员点 Retry 重试当前关。进入新关或重试时，生命、能力牌和道具都会恢复，经验、金币与击杀数继续累计。第三关获胜后，整场远征结束。</p>
+    <p>远征结束后会停在最终成绩面板，列出每一关的结果和每名佣兵的经验、金币与击杀。所有玩家都点 <strong>Confirm results</strong> 确认之后，才能在房间里开始新的一局。</p>
 
     <h3>界面操作和本版范围</h3>
-    <p>单人控制两名佣兵时，用 H1、H2 标签切换。手机上可以用 Room 1、Room 2 看各房间，All 显示全部已探索区域。手牌和日志过长时可以在各自区域内滚动。点已选的牌、周围空白或按 Esc 可以取消尚未提交的选牌，弹窗中按 Esc 可以关闭说明。想查某个对象时，先点 Explain，再点带虚线的对象，查看后会自动退出解释模式。静态图标在电脑上可悬停查看提示，手机上点一下会显示 3 秒。</p>
+    <p>单人控制两名佣兵时，用佣兵名字旁的页签切换。每名佣兵都显示职业图标、职业名和操控者的名字。手机上可以用 Room 1、Room 2 看各房间，All 显示全部已探索区域。情报区用 Order、Enemies、Log 三个页签收起次要信息。点 💡 Hint 可以看到当前该做什么、为什么，以及一个可以直接执行建议的按钮。点已选的牌、周围空白或按 Esc 可以取消尚未提交的选牌，弹窗中按 Esc 可以关闭说明。想查某个对象时，先点 Explain，再点带虚线的对象，查看后会自动退出解释模式。静态图标在电脑上可悬停查看提示，手机上点一下会显示 3 秒。</p>
     <p>这是采用《幽港迷城》初版战斗框架的战术遭遇版，使用六种初始职业、精简重写的能力牌和三个原创双房间关卡，不含完整剧情战役、召唤物、升级、退休、事件、商店或遗产解锁。具体数值以本版卡面为准。难度 0–2 会改变怪物数值、陷阱伤害和奖励，单人不会额外叠加原版的难度修正。本版视线按两个格子的中心连线计算，恰好贴边时，有一侧能通过就算看得见。机器人只使用自己可见的信息，可以作为练习队友。</p>
     <p><a href="https://online.flippingbook.com/view/642368833/" target="_blank" rel="noopener noreferrer">想进一步了解原版，可以阅读初版规则书</a></p>`;
   const ghHelpParts = help.split("<h3>").slice(1).map(chunk => {
@@ -141,23 +147,25 @@
     sections: [
       { id: "goal", label: { zh: "你们要一起完成什么", en: "What you do together" }, html: { zh: ghHtml(0), en: "<p>You control a mercenary party that moves across the map, opens doors and defeats monsters. A mercenary is the character you play. <strong>Every scenario asks you to clear all monsters from both rooms, and the party wins together.</strong> In solo play you handle two mercenaries and in multiplayer each player handles one. This build has three scenarios and winning the third completes the expedition.</p>" } },
       { id: "cards", label: { zh: "卡牌为什么会越打越少", en: "Why your cards run out" }, html: { zh: ghHtml(1), en: "<p>Mercenaries act through <strong>ability cards</strong>. Each card has a top half and a bottom half describing what it can do, and normally each round you pick two and then use the top of one and the bottom of the other. A <strong>round</strong> is one full pass in which all mercenaries and monsters act once, while the stretch where a single figure acts is its <strong>turn</strong>.</p><p>Cards end up in three places. Your <strong>hand (🂠)</strong> holds cards you can still pick, ordinary used cards go to the <strong>discard pile (🗂️)</strong> where they cannot be picked but a rest recovers them, and abilities marked <strong>Lost (🔥)</strong> send the whole card to the lost area once actually performed, where an ordinary rest can never reach it. Players sometimes call losing a card burning it, which is not the same as an ordinary discard.</p><p>You never refill your hand automatically at the start of a round, so after a few rounds you must rest, and every rest costs you another card, which is why reusable cards keep shrinking. A mercenary becomes <strong>exhausted</strong> and drops out of the scenario when health (❤️) reaches 0, or when a round begins with neither two hand cards nor enough discards to rest. So protect both your health and your remaining cards.</p>" } },
-      { id: "rest", label: { zh: "短休和长休", en: "Short and long rest" }, html: { zh: ghHtml(2), en: "<p><strong>Resting means paying one discard to get the rest of your discards back.</strong> Both rests need at least two cards in the discard pile, neither recovers cards from the lost area, and neither requires an empty hand. Each mercenary may complete only one rest per round.</p><p>A <strong>short rest</strong> happens at the review screen after a round. Press Short Rest and the system randomly picks one discard for you to lose, then Accept returns the others and you still act normally next round. To protect the card it picked you may press Redraw and pay 1 damage to draw again, and the second draw never repeats the first card. A short rest neither heals nor restores items.</p><p>A <strong>long rest</strong> is decided during card selection. Instead of committing two ability cards you spend your action for the round resting, and your initiative is fixed at 99. That ordering number is called <strong>initiative (⌛)</strong> and lower acts earlier, so a long rest usually comes very late. On your turn pick a discard yourself, press Lose &amp; Rest to lose it and recover the others, and as compensation for giving up the round you also heal 2 and restore used Boots (🥾, the item that adds 2 movement). Healing normally restores health, but if you are poisoned (☠️) this heal only cures the poison.</p><p>With four discards you get three back and lose one. A short rest keeps you fighting but the lost card is random, while a long rest lets you choose and heals, though monsters may still attack you before you rest. A short rest usually fits when you must support the team quickly and a long rest fits when you have room to breathe.</p>" } },
+      { id: "rest", label: { zh: "短休和长休", en: "Short and long rest" }, html: { zh: ghHtml(2), en: "<p><strong>Resting means paying one discard to get the rest of your discards back.</strong> Both rests need at least two cards in the discard pile, neither recovers cards from the lost area, and neither requires an empty hand. Each mercenary may complete only one rest per round.</p><p>A <strong>short rest</strong> happens at the review screen after a round. Press Short Rest and the system randomly picks one discard for you to lose, then Accept returns the others and you still act normally next round. To protect the card it picked you may press Redraw and pay 1 damage to draw again, and the second draw never repeats the first card. A short rest neither heals nor restores items.</p><p>A <strong>long rest</strong> is decided during card selection. Instead of committing two ability cards you spend your action for the round resting, and your initiative is fixed at 99. That ordering number is called <strong>initiative (⌛)</strong> and lower acts earlier, so a long rest usually comes very late. On your turn pick a discard yourself, press Lose & Rest to lose it and recover the others, and as compensation for giving up the round you also heal 2 and restore used Boots (🥾, the item that adds 2 movement). Healing normally restores health, but if you are poisoned (☠️) this heal only cures the poison.</p><p>With four discards you get three back and lose one. A short rest keeps you fighting but the lost card is random, while a long rest lets you choose and heals, though monsters may still attack you before you rest. A short rest usually fits when you must support the team quickly and a long rest fits when you have room to breathe.</p>" } },
       { id: "setup", label: { zh: "准备角色与选牌", en: "Set up and pick cards" }, html: { zh: ghHtml(3), en: "<p>Pick a class for each mercenary you control, with no duplicates in the party, then press Ready. Once everyone is ready you receive your ability cards and the first round of selection begins. Each round choose two cards from your hand where the one you click first sets your initiative, then press Commit.</p>" } },
       { id: "halves", label: { zh: "把两张牌用出来", en: "Using your two cards" }, html: { zh: ghHtml(4), en: "<p>You committed two cards but cannot use both in full. This turn you use at most the top half of one and the bottom half of the other, in the order you choose. Press Use to perform what that half says, or fall back to a Basic action when the printed abilities do not fit, which only discards. Press End Turn once both cards are handled, and ending early sends unused committed cards to the discard pile.</p>" } },
       { id: "map", label: { zh: "移动与开门", en: "Moving and opening doors" }, html: { zh: ghHtml(5), en: "<p>Each hexagon is one space and movement usually costs 1 point per space, with difficult terrain costing 2. You may pass through teammates but cannot stop on an occupied space or move through enemies and obstacles. Jump passes over all of those, though the destination must still be standable and traps still hurt. Ordinary movement triggers traps as you pass for 2 damage plus the current difficulty. Stepping onto a door opens it and the second room's monsters join this round, so make sure the team can keep up.</p>" } },
       { id: "attack", label: { zh: "攻击与伤害计算", en: "How attacks resolve" }, html: { zh: ghHtml(6), en: "<p>The attack value is only the starting point. Every attack draws an attack modifier card, then the target's shield is subtracted with a floor of 0, and pierce ignores part of that shield. Poison on the target adds 1 before modifiers. Advantage draws two modifiers and keeps the better one, disadvantage keeps the worse, and having both still draws one. Conditions attached to the attack apply even at 0 damage.</p>" } },
-      { id: "damage", label: { zh: "受伤与抵消", en: "Taking or preventing damage" }, html: { zh: ghHtml(7), en: "<p>When a mercenary is about to take damage the game pauses. Take Damage deducts the health, or you may give up one hand card, or two discards, with Lose &amp; Prevent to reduce the whole instance to zero. Those cards go to the lost area and no rest recovers them. Cards you committed but have not used cannot pay for damage, and preventing damage does not cancel the attack's conditions.</p>" } },
+      { id: "damage", label: { zh: "受伤与抵消", en: "Taking or preventing damage" }, html: { zh: ghHtml(7), en: "<p>When a mercenary is about to take damage the game pauses. Take Damage deducts the health, or you may give up one hand card, or two discards, with Lose & Prevent to reduce the whole instance to zero. Those cards go to the lost area and no rest recovers them. Cards you committed but have not used cannot pay for damage, and preventing damage does not cancel the attack's conditions.</p>" } },
       { id: "healing", label: { zh: "治疗与状态", en: "Healing and conditions" }, html: { zh: ghHtml(8), en: "<p>Healing restores health and clears wound, while a heal on a poisoned mercenary only removes the poison. Conditions are ongoing effects: poison makes attacks against you stronger, wound damages you at the start of your turn, disarm stops attacks, immobilize stops movement, stun stops normal card play and items, muddle worsens your attack modifiers and strengthen improves them. Poison and wound stay until healed while the others usually end with your next turn.</p>" } },
       { id: "elements", label: { zh: "生成与消费元素", en: "Creating and consuming elements" }, html: { zh: ghHtml(9), en: "<p>Fire, ice, air, earth, light and dark are shared by the whole party. Some cards create an element but it only appears at the end of the user's turn, so you cannot spend what you just created. A new element is Strong, becomes Waning at the end of a round and Inert at the end of the next, and both strong and waning can be used. When an attack says it may consume a matching element, press the Use element button before confirming the target to spend it and add 1 to that attack.</p>" } },
       { id: "monsters", label: { zh: "怪物怎么行动", en: "How monsters act" }, html: { zh: ghHtml(10), en: "<p>Monsters are run by the system and the public monster ability cards tell you what they intend this round. Each monster type shares one card whose initiative decides when it acts and whose modifiers add to the monster's own values, with elites acting before normal monsters. Monsters chase the mercenary they can attack with the least movement and avoid traps, ranged monsters keep their distance because shooting while adjacent draws two modifiers and takes the worse, and a card that says no movement keeps them in place.</p>" } },
       { id: "roundend", label: { zh: "轮末补牌", en: "Refilling between rounds" }, html: { zh: ghHtml(11), en: "<p>You never refill your hand automatically, so a round ends with fewer cards than it started. Use the review screen to rest if you need cards back, then press Next Round. Every player must confirm before the next round begins, including mercenaries who have dropped out of the scenario.</p>" } },
       { id: "items", label: { zh: "道具、金币与经验", en: "Items, coins and experience" }, html: { zh: ghHtml(12), en: "<p>Each mercenary has a Healing Potion that heals 3 once per scenario and Boots that add 2 movement while performing a movement ability, restored by a long rest. Defeated monsters drop a coin and standing on one at the end of your turn picks it up, while the Loot ability collects coins in a range. Coins, experience and kills only record your results here, since this build has no shop or levelling.</p>" } },
-      { id: "winlose", label: { zh: "过关与失败", en: "Winning and losing" }, html: { zh: ghHtml(13), en: "<p>A scenario is won by clearing every monster from both rooms, and winning the third scenario completes the expedition. You lose when every mercenary is exhausted, which happens at 0 health or when a round starts with too few cards to act or rest. The result stays on screen so everyone can review it.</p>" } },
-      { id: "ui", label: { zh: "界面操作与本版范围", en: "Interface and scope" }, html: { zh: ghHtml(14), en: "<p>Select a card, click a highlighted hex or a target button when prompted, and confirm the action. Click blank space or press Esc to cancel a selection, and Esc also closes a dialog. Explain lets you inspect any highlighted item, including disabled ones, without acting. Static symbols can be hovered or tapped for a tip that disappears after three seconds on touch. This build is a tactical encounter adaptation with three original scenarios rather than the full campaign.</p>" } }
+      { id: "winlose", label: { zh: "过关与失败", en: "Winning and losing" }, html: { zh: ghHtml(13), en: "<p>A scenario is won by clearing every monster from both rooms, and winning the third scenario completes the expedition. You lose when every mercenary is exhausted, which happens at 0 health or when a round starts with too few cards to act or rest. The result stays on screen so everyone can review it.</p><p>When the expedition ends the final panel lists every scenario result and each mercenary's experience, coins and kills, and every player must press <strong>Confirm results</strong> before a new game can start.</p>" } },
+      { id: "ui", label: { zh: "界面操作与本版范围", en: "Interface and scope" }, html: { zh: ghHtml(14), en: "<p>Mercenaries are labelled by class icon, class name and the name of the player who controls them, and the tabs next to that name switch between your own mercenaries. Room 1, Room 2 and All filter the map, and the intel tabs Order, Enemies and Log keep secondary information out of the way. Press 💡 Hint to see what to do next, why, and a button that performs the suggested move. Click blank space or press Esc to cancel a selection, and Esc also closes a dialog. Explain lets you inspect any highlighted item, including disabled ones, without acting. Static symbols can be hovered or tapped for a tip that disappears after three seconds on touch. This build is a tactical encounter adaptation with three original scenarios rather than the full campaign.</p>" } },
+      { id: "agent", label: { zh: "城主模式（Agent）", en: "Agent mode" }, html: { zh: "<p>城主模式（Agent）和经典模式并行，规则完全一样，区别只在于谁来讲述。</p><p>房间设置里选择 Agent 模式并保存好 Agent 设置后，Agent 会担任『城主』。它在遭遇开场、推开门、每轮结束、佣兵倒下和遭遇结束时写两三句旁白，出现在地图上方的卷轴里，点 History 可以回看之前的旁白。</p><p>两种模式的上手方式相同。轮到你操作时，点 💡 Hint 会看到当前这一步该做什么、为什么，以及一个可以直接执行建议动作的按钮。你也可以完全按自己的想法操作。</p><p>Agent 只使用公开信息，不会替你决定，也不会改变任何规则。调用失败时游戏会暂停并提示重试。读过存档的房间如果缺少 Agent 设置，可以选择移除 Agent，此时旁白改由内置文本生成。</p>", en: "<p>Agent mode runs alongside classic mode with exactly the same rules. The only difference is who narrates.</p><p>Pick Agent mode in the room settings after saving your Agent settings and the Agent becomes the city lord. It writes two or three sentences when an encounter opens, when a door is revealed, at the end of each round, when a mercenary falls and when an encounter ends. The narration appears in the scroll above the map, and History shows earlier entries.</p><p>Both modes get you started the same way. When it is your move, press 💡 Hint to see what to do in the current step, why, and a button that performs the suggested move. You are free to play your own way instead.</p><p>The Agent only uses public information. It never decides for you and never changes a rule. If a model call fails the game pauses and offers a retry. A restored room without Agent settings can drop the Agent, in which case built-in text supplies the narration.</p>" } }
     ]
   };
   let gloomhavenHelpWidget = null;
   let gloomhavenExplainWidget = null;
+  let gloomhavenHintWidget = null;
   function initGloomhavenHelpExplain() {
     if (gloomhavenHelpWidget || typeof window.obgCreateHelp !== "function") return;
     gloomhavenHelpWidget = window.obgCreateHelp(GLOOMHAVEN_HELP_CONFIG);
@@ -167,7 +175,25 @@
       explanations: GLOOMHAVEN_EXPLAIN,
       button: $("ExplainBtn"),
       root: () => panel,
-      bypass: ["#gloomhavenHelpBtn", "#gloomhavenExplainBtn", "#gloomhavenDialogClose"]
+      bypass: ["#gloomhavenHelpBtn", "#gloomhavenHintBtn", "#gloomhavenExplainBtn", "#gloomhavenDialogClose"]
+    });
+    if (typeof window.obgCreateHint === "function") {
+      gloomhavenHintWidget = window.obgCreateHint({
+        gameId: "gloomhaven",
+        button: $("HintBtn"),
+        title: { zh: "幽港迷城 · 提示", en: "Gloomhaven · Hint" },
+        render: (language) => hintHtml(language),
+        onClick: (event) => {
+          if (!event.target.closest("[data-gh-hint-apply]")) return;
+          const action = advisedAction();
+          gloomhavenHintWidget?.close();
+          if (action) dispatch(action);
+        }
+      });
+    }
+    $("HintBtn")?.addEventListener("click", () => {
+      gloomhavenExplainWidget?.exit();
+      gloomhavenHintWidget?.open();
     });
     $("HelpBtn")?.addEventListener("click", () => {
       gloomhavenExplainWidget?.exit();
@@ -177,35 +203,62 @@
   }
   let view = null, heroId = null, selected = [], selectedAction = null, damagePile = "hand", pending = false;
   let pendingTimer, tipTimer, suppressTimer, suppressClick = false, focusBeforeDialog = null;
+  let infoTab = "order", roomMode = 0, previousPositionRoom = null, lastNarrationId = 0;
   const narrowLayout = window.matchMedia("(max-width: 720px)");
-  let roomMode = narrowLayout.matches ? 1 : 0, previousPositionRoom = null;
+  roomMode = narrowLayout.matches ? 1 : 0;
   narrowLayout.addEventListener("change", () => { roomMode = narrowLayout.matches ? previousPositionRoom || 1 : 0; if (view) renderMap(); });
+
+  const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ESCAPES[ch]);
+  const lang = () => (typeof window.obgHelpLang === "function" ? window.obgHelpLang() : "zh");
+  const pick = (pair) => (typeof pair === "string" ? pair : pair ? (pair[lang()] ?? pair.zh ?? pair.en ?? "") : "");
+  const roomState = () => (typeof currentRoomState === "undefined" ? null : currentRoomState);
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-  const setText = (id, text) => { $(id).textContent = text; };
-  const hero = () => view?.heroes.find(h => h.id === heroId);
-  const ownHeroes = () => view?.heroes.filter(h => h.owner === view.you) || [];
-  const playerName = pid => view?.players.find(p => p.player_id === pid)?.name || "Spectator";
-  const className = h => h ? `${view.classes[h.class_id].icon} ${view.classes[h.class_id].name}` : "—";
-  const unitName = id => { const h = view.heroes.find(h => h.id === id); const m = view.monsters.find(m => m.id === id); return h ? className(h) : m ? `${monsters[m.kind][0]} ${monsters[m.kind][1]} ${m.number}${m.elite ? " ★" : ""}` : view.last_attack?.target===id ? view.last_attack.target_name || id : view.last_attack?.attacker===id ? view.last_attack.attacker_name || id : id; };
-  const opts = (type, hid = null) => view?.options.filter(o => o.type === type && (!hid || o.hero_id === hid)) || [];
-  const matching = (type, fields = {}) => opts(type).find(o => Object.entries(fields).every(([k,v]) => JSON.stringify(o[k]) === JSON.stringify(v)));
-  const enabled = option => !!option && !pending && socket.connected;
+  const setText = (id, text) => { const n = $(id); if (n) n.textContent = text; };
+  const hero = () => view?.heroes.find((h) => h.id === heroId);
+  const ownHeroes = () => view?.heroes.filter((h) => h.owner === view.you) || [];
+  const heroesOwn = (id) => !!view && view.heroes.some((h) => h.id === id && h.owner === view.you);
+  const playerName = (pid) => view?.players.find((p) => p.player_id === pid)?.name || "Spectator";
+  const classOf = (h) => (view?.classes && view.classes[h.class_id]) || { icon: "🧙", name: h?.class_id || "?", color: "#8a8f88" };
+  const className = (h) => (h ? `${classOf(h).icon} ${classOf(h).name}` : "—");
+  const monsterOf = (m) => (view?.monster_meta && view.monster_meta[m.kind]) || { icon: "👹", name: m.kind, name_en: m.kind };
+  const unitName = (id) => {
+    const h = view?.heroes.find((unit) => unit.id === id);
+    if (h) return className(h);
+    const m = view?.monsters.find((unit) => unit.id === id);
+    if (m) return `${monsterOf(m).icon} ${monsterOf(m).name} ${m.number}${m.elite ? " ★" : ""}`;
+    const attack = view?.last_attack;
+    if (attack?.target === id) return attack.target_name || id;
+    if (attack?.attacker === id) return attack.attacker_name || id;
+    return id;
+  };
+  const opts = (type, hid = null) => view?.options.filter((o) => o.type === type && (!hid || o.hero_id === hid)) || [];
+  const matching = (type, fields = {}) => opts(type).find((o) => Object.entries(fields).every(([k, v]) => JSON.stringify(o[k]) === JSON.stringify(v)));
+  const sameOption = (a, b) => !!a && !!b && JSON.stringify(a) === JSON.stringify(b);
+  const enabled = (option) => !!option && !pending && socket.connected;
+  const NARRATION_KINDS = { intro: "开场", reveal: "开门", round_end: "轮末", exhaust: "倒下", ending: "结语" };
+  const INFO_TABS = [["order", "⌛ Order"], ["enemies", "👹 Enemies"], ["log", "📜 Log"]];
+
   function tip(node, message, key) { node.dataset.ghTip = message; node.tabIndex = 0; if (key) node.dataset.ghExplain = key; return node; }
+  function info(node, message, key) { node.dataset.ghTip = message; if (key) node.dataset.ghExplain = key; return node; }
   function button(text, action, key, cls = "") {
-    const b = el("button",cls,text); b.type = "button"; b.disabled = !enabled(action); if (key) b.dataset.ghExplain = key;
-    b.addEventListener("click", () => dispatch(action)); return b;
+    const b = el("button", cls, text); b.type = "button"; b.disabled = !enabled(action);
+    if (key) b.dataset.ghExplain = key;
+    b.addEventListener("click", () => dispatch(action));
+    return b;
   }
-  function localButton(text, fn, key) { const b = el("button","",text); b.type="button"; if (key) b.dataset.ghExplain=key; b.addEventListener("click",fn); return b; }
+  function localButton(text, fn, key, cls = "") { const b = el("button", cls, text); b.type = "button"; if (key) b.dataset.ghExplain = key; b.addEventListener("click", fn); return b; }
   function dispatch(action) {
-    if (!enabled(action) || !view.options.some(o => JSON.stringify(o) === JSON.stringify(action))) return;
+    if (!enabled(action) || !view.options.some((o) => sameOption(o, action))) return;
     pending = true; selectedAction = null; hideTip(); clearTimeout(pendingTimer);
-    pendingTimer = setTimeout(() => { pending=false; render(); }, 3000);
-    sendAction({...action, ...Object.fromEntries(["game_token","scenario_attempt","round","revision"].map(k=>[k,view[k]]))}); render();
+    pendingTimer = setTimeout(() => { pending = false; render(); }, 3000);
+    sendAction({ ...action, game_token: view.game_token, scenario_attempt: view.scenario_attempt, round: view.round, revision: view.revision });
+    render();
   }
-  function clearSelection() { selected=[]; selectedAction=null; renderHand(); renderActions(); renderMap(); }
+  function clearSelection() { selected = []; selectedAction = null; renderHand(); renderActions(); renderMap(); }
   function effectText(e) {
-    let text = {attack:`⚔️ 攻击 ${e.value}${e.range>1 ? ` · 🎯 射程 ${e.range}` : ""}`,move:`👣 移动 ${e.value}${e.jump ? " · 🪽 跳跃" : ""}`,heal:`❤️ 治疗 ${e.value}${e.range ? ` · 🎯 ${e.range}` : " · 自己"}`,shield:`🛡️ 护盾 ${e.value}`,loot:`💰 拾取 ${e.value}`,recover:"♻️ 回收所有失去的牌",strengthen:"✨ 强化自己"}[e.kind] || e.kind;
-    if (e.targets>1) text += ` · ${e.targets} 个目标`;
+    let text = { attack: `⚔️ 攻击 ${e.value}${e.range > 1 ? ` · 🎯 射程 ${e.range}` : ""}`, move: `👣 移动 ${e.value}${e.jump ? " · 🪽 跳跃" : ""}`, heal: `❤️ 治疗 ${e.value}${e.range ? ` · 🎯 ${e.range}` : " · 自己"}`, shield: `🛡️ 护盾 ${e.value}`, loot: `💰 拾取 ${e.value}`, recover: "♻️ 回收所有失去的牌", strengthen: "✨ 强化自己" }[e.kind] || e.kind;
+    if (e.targets > 1) text += ` · ${e.targets} 个目标`;
     if (e.pierce) text += ` · ↗ 穿刺 ${e.pierce}`;
     if (e.condition) text += ` · ${conditionInfo[e.condition].join(" ")}`;
     if (e.infuse) text += ` · 生成 ${elementInfo[e.infuse].join("")}`;
@@ -213,176 +266,521 @@
     return text;
   }
   function cardDescription(card) { return `${card.name}，先攻（⌛）${card.initiative}。上半：${card.top.map(effectText).join("；")}${card.top_loss ? "，执行后失去（🔥 Lost）" : ""}。下半：${card.bottom.map(effectText).join("；")}${card.bottom_loss ? "，执行后失去（🔥 Lost）" : ""}。${card.xp ? `实际执行牌面能力获得 ${card.xp} 经验（⭐）。` : ""}`; }
+  function cardExplanation(card) {
+    return {
+      zh: `${card.name}（先攻 ⌛ ${card.initiative}）。上半：${card.top.map(effectText).join("，")}${card.top_loss ? "，实际执行后整张牌失去（🔥 Lost）" : ""}。下半：${card.bottom.map(effectText).join("，")}${card.bottom_loss ? "，实际执行后整张牌失去（🔥 Lost）" : ""}。每轮选两张牌，轮到你时用一张的上半和另一张的下半。${card.xp ? `实际执行牌面能力可获得 ${card.xp} 经验（⭐）。` : ""}`,
+      en: `${card.name} (initiative ⌛ ${card.initiative}). Top half: ${card.top.map(effectText).join(", ")}${card.top_loss ? ", and the whole card is lost after you actually perform it (🔥 Lost)" : ""}. Bottom half: ${card.bottom.map(effectText).join(", ")}${card.bottom_loss ? ", and the whole card is lost after you actually perform it (🔥 Lost)" : ""}. Each round you pick two cards and on your turn use the top of one with the bottom of the other.${card.xp ? ` Performing a printed ability grants ${card.xp} experience (⭐).` : ""}`
+    };
+  }
+  function heroExplanation(h) {
+    const name = className(h);
+    if (h.hp == null) return { zh: `${name}：由 ${playerName(h.owner)} 操控的佣兵。职业是 ${classOf(h).role}，生命 ${classOf(h).hp}，手牌上限 ${classOf(h).hand}。`, en: `${name}: a mercenary controlled by ${playerName(h.owner)}. Its role is ${classOf(h).role}, with ${classOf(h).hp} health and a hand of ${classOf(h).hand}.` };
+    const conditions = Object.keys(h.conditions || {}).map((c) => conditionInfo[c][1]);
+    return {
+      zh: `${name}（${playerName(h.owner)}）：生命 ${h.hp}/${h.max_hp}，手牌 ${h.hand_count}，弃牌 ${h.discard_count}，失去 ${h.lost_count}${conditions.length ? `，状态：${conditions.join("、")}` : ""}${h.exhausted ? "，已耗尽并退出本关" : ""}。生命归零或轮初凑不出两张牌就会耗尽。`,
+      en: `${name} (${playerName(h.owner)}): ${h.hp}/${h.max_hp} health, ${h.hand_count} in hand, ${h.discard_count} discarded, ${h.lost_count} lost${conditions.length ? `, conditions: ${conditions.join(", ")}` : ""}${h.exhausted ? ", exhausted and out of this scenario" : ""}. A mercenary is exhausted at zero health or when a round starts without two playable cards.`
+    };
+  }
+  function refreshDynamicExplanations() {
+    Object.keys(GLOOMHAVEN_EXPLAIN).filter((key) => key.startsWith("card:") || key.startsWith("hero:")).forEach((key) => delete GLOOMHAVEN_EXPLAIN[key]);
+    if (!view) return;
+    Object.values(view.cards || {}).forEach((card) => { GLOOMHAVEN_EXPLAIN[`card:${card.id}`] = cardExplanation(card); });
+    (view.heroes || []).forEach((h) => { GLOOMHAVEN_EXPLAIN[`hero:${h.id}`] = heroExplanation(h); });
+  }
+
+  const advisedAction = () => view?.guide?.action || view?.hint?.action || null;
+  function hintHtml(language) {
+    const hint = view?.hint;
+    if (!hint) return `<p>${language === "en" ? "No advice yet. Start or join a game first." : "还没有提示。先开始或加入一局游戏。"}</p>`;
+    const text = (pair) => (typeof pair === "string" ? pair : pair ? (pair[language] ?? pair.zh ?? pair.en ?? "") : "");
+    const guide = view.guide && (!view.guide.key || view.guide.key === hint.key) ? view.guide : null;
+    const source = guide || hint;
+    let html = `<p class="gh-hint-headline">${esc(text(source.headline))}</p>`;
+    const steps = source.steps || [];
+    if (steps.length) html += `<ol class="gh-hint-steps">${steps.map((step) => `<li>${esc(text(step))}</li>`).join("")}</ol>`;
+    const reason = text(source.reason);
+    if (reason) html += `<p class="gh-hint-reason"><strong>${language === "en" ? "Why" : "为什么"}: </strong>${esc(reason)}</p>`;
+    const label = text(source.label);
+    if (source.action && label) html += `<p><button type="button" class="gh-primary" data-gh-hint-apply="1">${language === "en" ? "Do it" : "照做"}: ${esc(label)}</button></p>`;
+    return `${html}<p class="gh-hint-foot">${language === "en" ? "Advice only uses what your own seat can see." : "提示只使用你自己座位能看到的信息。"}</p>`;
+  }
+
+  function renderTop() {
+    setText("Round", view.phase === "setup" ? "Company setup" : `Round ${view.round}`);
+    const scenario = view.scenarios[view.scenario - 1];
+    setText("ScenarioName", `${String(view.scenario).padStart(2, "0")} · ${scenario.name} · ${scenario.subtitle}`);
+    const badge = $("ModeBadge");
+    badge.classList.toggle("hidden", view.mode !== "agent");
+    if (view.mode === "agent") { badge.textContent = "🏰 城主模式 · Agent"; badge.dataset.ghTip = "城主模式：Agent 负责旁白，规则不变。"; }
+    const status = { setup: "Prepare the company", planning: "Choose your two cards", acting: view.damage ? "Damage · choose a response" : `Turn · ${unitName(view.current)}`, round_review: "Round complete · all players confirm", scenario_review: view.result?.final ? "Expedition complete · all players confirm" : view.result?.won ? "Victory · ready for the next encounter" : "Defeat · ready to retry", game_over: "Expedition complete" }[view.phase];
+    setText("Status", !socket.connected ? "Disconnected · reconnecting…" : status);
+  }
+  function renderNarration() {
+    const box = $("Narration"), rows = view.narration || [];
+    const show = view.mode === "agent" || rows.length > 0;
+    box.classList.toggle("hidden", !show);
+    if (!show) return;
+    const latest = rows[rows.length - 1];
+    const line = $("NarrationText");
+    setText("NarrationText", latest ? latest.text : "城主正在翻开卷轴……");
+    $("NarrationMore").classList.toggle("hidden", rows.length < 2);
+    if (latest && latest.id !== lastNarrationId) {
+      lastNarrationId = latest.id;
+      line.classList.remove("gh-fade-in"); void line.offsetWidth; line.classList.add("gh-fade-in");
+    }
+  }
   function renderSetup() {
-    $("Setup").classList.toggle("hidden",view.phase!=="setup");
-    if (view.phase!=="setup") return;
+    $("Setup").classList.toggle("hidden", view.phase !== "setup");
+    if (view.phase !== "setup") return;
     $("ScenarioSelect").replaceChildren();
-    view.scenarios.forEach(s=>{const n=el("option","",`${s.id} · ${s.name}`);n.value=s.id;$("ScenarioSelect").append(n);});
-    $("ScenarioSelect").value=view.scenario; $("Difficulty").value=view.difficulty;
-    $("ScenarioSelect").disabled=$("Difficulty").disabled=!opts("configure").length || pending;
-    setText("SetupReady",`${view.ready.length} / ${view.players.length} ready`);
-    const tabs=$("SetupHeroes");tabs.replaceChildren();
-    ownHeroes().forEach(h=>{const b=localButton(`${h.id.toUpperCase()} · ${className(h)}`,()=>{heroId=h.id;renderSetup();},"ready");b.setAttribute("aria-pressed",String(h.id===heroId));tabs.append(b);});
-    const box=$("Classes");box.replaceChildren();
-    Object.entries(view.classes).forEach(([id,c])=>{const action=matching("choose_class",{hero_id:heroId,class_id:id});const b=button("",action,"ready","gh-class");b.style.setProperty("--class-color",c.color);b.append(el("strong","",`${c.icon} ${c.name}`),el("span","",c.role),el("span","",`❤️ ${c.hp} · 🂠 ${c.hand}`));b.setAttribute("aria-pressed",String(hero()?.class_id===id));box.append(b);});
-    const ready=opts("ready")[0]||opts("unready")[0];$("Ready").disabled=!enabled(ready);$("Ready").textContent=ready?.type==="unready" ? "Unready" : "Ready";$("Ready").onclick=()=>dispatch(ready);
+    view.scenarios.forEach((s) => { const n = el("option", "", `${s.id} · ${s.name}`); n.value = s.id; $("ScenarioSelect").append(n); });
+    $("ScenarioSelect").value = view.scenario; $("Difficulty").value = view.difficulty;
+    const lock = !opts("configure").length || pending;
+    $("ScenarioSelect").disabled = lock; $("Difficulty").disabled = lock;
+    setText("SetupReady", `${view.ready.length} / ${view.players.length} ready`);
+    setText("SetupMode", view.mode === "agent" ? "🏰 城主模式（Agent）：规则不变，Agent 负责旁白。" : "⚔️ 经典模式：战术遭遇。");
+    const tabs = $("SetupHeroes"); tabs.replaceChildren();
+    ownHeroes().forEach((h) => { const b = localButton(className(h), () => { heroId = h.id; renderSetup(); }, "ready"); b.setAttribute("aria-pressed", String(h.id === heroId)); tabs.append(b); });
+    const box = $("Classes"); box.replaceChildren();
+    Object.entries(view.classes).forEach(([id, c]) => {
+      const b = button("", matching("choose_class", { hero_id: heroId, class_id: id }), "ready", "gh-class");
+      b.style.setProperty("--class-color", c.color);
+      b.append(el("strong", "", `${c.icon} ${c.name}`), el("span", "gh-class-role", c.role), el("span", "gh-class-stats", `❤️ ${c.hp} · 🂠 ${c.hand}`));
+      b.setAttribute("aria-pressed", String(hero()?.class_id === id));
+      box.append(b);
+    });
+    const ready = opts("ready")[0] || opts("unready")[0];
+    const readyBtn = $("Ready"); readyBtn.disabled = !enabled(ready);
+    readyBtn.textContent = ready?.type === "unready" ? "Unready" : "Ready";
+    readyBtn.onclick = () => dispatch(ready);
   }
   function renderHeroes() {
-    const box=$("Heroes");box.replaceChildren();
-    view.heroes.forEach(h=>{
-      const n=el("article",`gh-hero${view.current===h.id ? " is-current" : ""}${h.exhausted ? " is-exhausted" : ""}`);n.style.setProperty("--class-color",view.classes[h.class_id].color);
-      n.append(el("strong","",`${h.id.toUpperCase()} · ${className(h)}`),el("div","gh-owner",`${playerName(h.owner)}${h.owner===view.you ? " · You" : ""}${h.exhausted ? " · Exhausted" : h.planned && view.phase==="planning" ? " · Ready ✓" : ""}`));
-      if (h.hp!=null) {
-        const health=el("div","gh-health"),fill=el("i");fill.style.width=`${h.hp/h.max_hp*100}%`;health.append(fill);n.append(health);
-        const stats=el("div","gh-stats");
-        [[`❤️ ${h.hp}/${h.max_hp}`,"生命（❤️）：归零则耗尽。","damage"],[`🂠 ${h.hand_count}`,"手牌（🂠）：只有本人能看到牌面。","cards"],[`🗂️ ${h.discard_count}`,"弃牌（🗂️）：休息后可以回收。","rest"],[`🔥 ${h.lost_count}`,"Lost（🔥）：本关失去的牌。","rest"],[`⭐ ${h.xp}`,"经验（⭐）：累计成绩。","loot"],[`💰 ${h.gold}`,"金币（💰）：累计成绩。","loot"]].forEach(([t,d,k])=>stats.append(tip(el("span","",t),d,k)));
+    const box = $("Heroes"); box.replaceChildren();
+    view.heroes.forEach((h) => {
+      const n = el("article", `gh-hero${view.current === h.id ? " is-current" : ""}${h.exhausted ? " is-exhausted" : ""}`);
+      n.style.setProperty("--class-color", classOf(h).color);
+      n.dataset.ghExplain = `hero:${h.id}`;
+      n.append(el("strong", "gh-hero-name", className(h)));
+      n.append(el("div", "gh-owner", `${playerName(h.owner)}${h.owner === view.you ? " · You" : ""}${h.exhausted ? " · Exhausted" : h.planned && view.phase === "planning" ? " · Ready ✓" : ""}`));
+      if (h.hp != null) {
+        const health = el("div", "gh-health"), fill = el("i");
+        fill.style.width = `${Math.max(0, Math.min(100, h.hp / h.max_hp * 100))}%`;
+        health.append(fill); n.append(health);
+        const stats = el("div", "gh-stats");
+        [[`❤️ ${h.hp}/${h.max_hp}`, "生命（❤️）：归零则耗尽。"], [`🂠 ${h.hand_count}`, "手牌（🂠）：只有本人能看到牌面。"], [`🗂️ ${h.discard_count}`, "弃牌（🗂️）：休息后可以回收。"], [`🔥 ${h.lost_count}`, "失去（🔥）：本关已经失去的牌。"]].forEach(([text, message]) => stats.append(tip(el("span", "", text), message)));
         n.append(stats);
-        const conditions=Object.keys(h.conditions).map(c=>conditionInfo[c].join(" ")).join(" · ");
-        if (conditions) n.append(tip(el("div","gh-owner",conditions),explanations.conditions[1],"conditions"));
+        const conditions = Object.keys(h.conditions || {}).map((c) => conditionInfo[c].join(" ")).join(" · ");
+        if (conditions) n.append(tip(el("div", "gh-owner", conditions), explanations.conditions[1]));
       }
       box.append(n);
     });
   }
-  const svgEl = (tag, attrs = {}, text) => {const n=document.createElementNS("http://www.w3.org/2000/svg",tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(text!=null)n.textContent=text;return n;};
-  function renderMap() {
-    if (!view || view.phase==="setup") return;
-    const rooms=$("Rooms");rooms.replaceChildren();
-    [0,1,2].filter(r=>r!==2||view.cells.some(c=>c.room===2)).forEach(r=>{const b=localButton(r ? `Room ${r}` : "All",()=>{roomMode=r;renderMap();},"map");b.setAttribute("aria-pressed",String(roomMode===r));rooms.append(b);});
-    const cells=view.cells.filter(c=>!roomMode||c.room===roomMode||c.terrain==="door");
-    const centers=cells.map(c=>({c,x:Math.sqrt(3)*29*(c.q+c.r/2),y:43.5*c.r}));
-    const minX=Math.min(...centers.map(p=>p.x))-32,maxX=Math.max(...centers.map(p=>p.x))+32,minY=-34,maxY=Math.max(...centers.map(p=>p.y))+34;
-    const svg=svgEl("svg",{viewBox:`${minX} ${minY} ${maxX-minX} ${maxY-minY}`,role:"group","aria-label":"Explored hex map"});
-    centers.forEach(({c,x,y})=>{
-      const h=view.heroes.find(h=>!h.exhausted&&h.pos[0]===c.q&&h.pos[1]===c.r),m=view.monsters.find(m=>m.pos[0]===c.q&&m.pos[1]===c.r),unit=h||m;
-      const move=matching("move",{hero_id:heroId,q:c.q,r:c.r}),target=unit&&matching("target",{hero_id:heroId,target:unit.id}),action=target||move;
-      const selectedHere=selectedAction&&JSON.stringify(selectedAction)===JSON.stringify(action);
-      const n=svgEl("g",{class:`gh-hex${action ? " is-reachable" : ""}${selectedHere ? " is-selected" : ""}`,tabindex:0,role:"button","aria-disabled":String(!action),"data-gh-explain":"map","data-q":c.q,"data-r":c.r});
-      const terrain={floor:"地面",obstacle:"障碍（🪨）",trap:"陷阱（⚠️）",difficult:"困难地形（≋）",door:c.open ? "已开启的门" : "关闭的门（🚪）"}[c.terrain];
-      n.dataset.ghTip=`${unit ? `${unitName(unit.id)}，❤️ ${unit.hp}/${unit.max_hp}。` : ""}${terrain} · [${c.q}, ${c.r}]${c.coins ? ` · 💰 ${c.coins}` : ""}${action ? "。可点选并确认操作。" : ""}`;n.setAttribute("aria-label",n.dataset.ghTip);
-      n.append(svgEl("polygon",{points:Array.from({length:6},(_,i)=>{const a=(60*i-30)*Math.PI/180;return `${x+28*Math.cos(a)},${y+28*Math.sin(a)}`;}).join(" ")}));
-      if(unit){n.append(svgEl("circle",{cx:x,cy:y-2,r:18,class:`gh-token${m ? " monster" : ""}${view.current===unit.id ? " active" : ""}`}));n.append(svgEl("text",{x,y:y-4,class:"gh-token-icon"},h ? view.classes[h.class_id].icon : monsters[m.kind][0]));n.append(svgEl("text",{x,y:y+20,class:"gh-hex-detail"},`${h ? h.id.toUpperCase() : `${m.elite ? "★" : "#"}${m.number}`} · ${unit.hp}♥`));}
-      else {const icon=c.coins ? "💰" : {obstacle:"🪨",trap:"⚠️",difficult:"≋",door:c.open ? "◇" : "🚪"}[c.terrain]||"";n.append(svgEl("text",{x,y,class:"gh-terrain"},icon));}
-      const choose=()=>{if(action&&!pending&&!gloomhavenExplainWidget?.isActive()){selectedAction=action;renderMap();renderActions();}else showTip(n,true);};
-      n.addEventListener("click",choose);n.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose();}});svg.append(n);
-    });$("Map").replaceChildren(svg);
-  }
-  function renderBattleInfo() {
-    $("Elements").replaceChildren();
-    Object.entries(elementInfo).forEach(([key,[icon,name]])=>{const strength=view.elements[key];$("Elements").append(tip(el("span",`gh-element${!strength ? " is-empty" : strength===2 ? " is-strong" : ""}`,`${icon} ${name} · ${["○","◐","●"][strength]}`),`${name}（${icon}）：${["Inert · 消失","Waning · 弱","Strong · 强"][strength]}。`,"elements"));});
-    $("Queue").replaceChildren();
-    view.queue.forEach((id,index)=>{const h=view.heroes.find(h=>h.id===id),m=view.monsters.find(m=>m.id===id);if(!h&&!m)return;const initiative=h ? h.initiative : view.monster_cards[m.kind]?.initiative;$("Queue").append(tip(el("span",`gh-initiative${view.current===id ? " is-current" : index<view.queue_index ? " is-done" : ""}`,`⌛ ${initiative ?? "?"} · ${h ? view.classes[h.class_id].icon : monsters[m.kind][0]} ${h ? id.toUpperCase() : m.number}`),`${unitName(id)} · 先攻 ${initiative ?? "尚未公开"}`,"initiative"));});
-    $("MonsterCards").replaceChildren();Object.entries(view.monster_cards).forEach(([kind,card])=>{const b=tip(el("div","gh-monster-card"),explanations.monster[1],"monster");b.append(el("strong","",`${monsters[kind].join(" ")} · ⌛ ${card.initiative}`),el("div","",`${card.name} · ${card.move===null ? "不移动" : `👣 ${card.move>=0 ? "+" : ""}${card.move}`} · ⚔️ ${card.attack>=0 ? "+" : ""}${card.attack}${card.shield ? ` · 🛡️ ${card.shield}` : ""}`));$("MonsterCards").append(b);});
-    $("LastAttack").classList.toggle("hidden",!view.last_attack);
-    if(view.last_attack){const a=view.last_attack;const mod=m=>m==="miss" ? "×0" : m==="double" ? "×2" : m>0 ? `+${m}` : m;setText("LastAttack",`${unitName(a.attacker)} → ${unitName(a.target)} · [${a.drawn.map(mod).join(" / ")}] → ⚔️ ${a.damage}`);$("LastAttack").dataset.ghTip=explanations.attack[1];}
-    const log=$("Log"),scroll=log.scrollTop;log.replaceChildren();[...view.log].reverse().forEach(row=>log.append(el("li","",`R${row.round} · ${row.text}`)));log.scrollTop=scroll;
-  }
-  function renderReview() {
-    const reviewing=["round_review","scenario_review","game_over"].includes(view.phase);
-    $("Review").classList.toggle("hidden",!reviewing);if(!reviewing)return;
-    setText("ResultTitle",view.result ? `${view.result.won ? "🏆" : "🕯️"} ${view.result.won ? "遭遇胜利" : "公司耗尽"}${view.game_over ? " · 远征完成" : ""}` : `Round ${view.round} complete`);
-    $("ResultTitle").dataset.ghTip=view.result ? `${view.result.won ? "胜利（🏆）：两房间的怪物均已击败。" : "失败（🕯️）：所有佣兵耗尽。"}确认后推进或重试。` : explanations.round[1];$("ResultTitle").dataset.ghExplain="round";$("ResultTitle").tabIndex=0;
-    setText("ReadyCount",view.game_over ? "Final results" : `${view.ready.length} / ${view.players.length} ready`);
-    $("Results").replaceChildren();if(!view.result){const report=el("div","gh-round-report");view.heroes.forEach(h=>{const rows=(view.round_report||[]).filter(row=>row.hero_id===h.id);const group=el("div",`gh-report-group${h.owner===view.you ? " is-yours" : ""}`);group.append(el("strong","",`${className(h)}${h.owner===view.you ? " · You" : ""}`));rows.forEach(row=>group.append(el("div","",row.text)));if(!rows.length)group.append(el("div","","No actions this round."));report.append(group);});$("Results").append(report);}if(view.result)view.result.heroes.forEach(h=>$("Results").append(tip(el("div","gh-score",`${className(h)} · ⭐ ${h.xp} · 💰 ${h.gold} · ⚔️ ${h.kills} 击杀`),"经验（⭐）、金币（💰）与击杀为累计成绩。","loot")));
-    const box=$("RestOptions");box.replaceChildren();
-    ownHeroes().forEach(h=>{
-      if(h.rest_pending){const n=el("div","gh-rest");n.append(el("span","",`${className(h)} · 🔥 ${view.cards[h.rest_pending.card].name}`),button("Accept",matching("rest_accept",{hero_id:h.id}),"rest"),button("Redraw · 1 ❤️",matching("rest_redraw",{hero_id:h.id}),"rest"));box.append(n);}
-      else if(opts("short_rest",h.id).length)box.append(button(`${className(h)} · Short Rest`,opts("short_rest",h.id)[0],"rest"));
+  function renderElements() {
+    const box = $("Elements"); box.replaceChildren();
+    Object.entries(elementInfo).forEach(([key, [icon, name]]) => {
+      const strength = (view.elements || {})[key] || 0;
+      box.append(tip(el("span", `gh-element${!strength ? " is-empty" : strength === 2 ? " is-strong" : ""}`, `${icon}${["○", "◐", "●"][strength]}`), `${name}（${icon}）：${["Inert · 消失", "Waning · 弱", "Strong · 强"][strength]}。`, "elements"));
     });
-    const next=opts("next_round")[0]||opts("continue")[0];$("Next").classList.toggle("hidden",view.game_over);$("Next").disabled=!enabled(next);$("Next").textContent=view.ready.includes(view.you) ? "Ready ✓" : view.phase==="round_review" ? "Next Round" : view.result?.won ? "Continue" : "Retry";$("Next").onclick=()=>dispatch(next);
+  }
+  const unitAt = (c) => view?.heroes.find((unit) => !unit.exhausted && unit.pos && unit.pos[0] === c.q && unit.pos[1] === c.r) || view?.monsters.find((unit) => unit.pos[0] === c.q && unit.pos[1] === c.r);
+  const cellAction = (c) => { const unit = unitAt(c); return (unit && matching("target", { hero_id: heroId, target: unit.id })) || matching("move", { hero_id: heroId, q: c.q, r: c.r }) || null; };
+  const svgEl = (tag, attrs = {}, text) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, String(v))); if (text != null) n.textContent = text; return n; };
+  function renderMap() {
+    if (!view || view.phase === "setup") return;
+    const rooms = $("Rooms"); rooms.replaceChildren();
+    const hasSecond = view.cells.some((c) => c.room === 2);
+    [0, 1, 2].filter((r) => r !== 2 || hasSecond).forEach((r) => {
+      const b = localButton(r ? `Room ${r}` : "All", () => { roomMode = r; renderMap(); }, "map");
+      b.setAttribute("aria-pressed", String(roomMode === r));
+      rooms.append(b);
+    });
+    const cells = view.cells.filter((c) => !roomMode || c.room === roomMode || c.terrain === "door" || cellAction(c));
+    if (!cells.length) { $("Map").replaceChildren(); return; }
+    const R = 30, step = Math.sqrt(3) * (R + 1);
+    const centers = cells.map((c) => ({ c, x: step * (c.q + c.r / 2), y: 1.5 * R * c.r }));
+    const minX = Math.min(...centers.map((p) => p.x)) - step * 0.6, maxX = Math.max(...centers.map((p) => p.x)) + step * 0.6;
+    const minY = -R * 1.15, maxY = Math.max(...centers.map((p) => p.y)) + R * 1.2;
+    const svg = svgEl("svg", { viewBox: `${minX} ${minY} ${maxX - minX} ${maxY - minY}`, role: "group", "aria-label": "Explored hex map" });
+    centers.forEach(({ c, x, y }) => {
+      const h = view.heroes.find((unit) => !unit.exhausted && unit.pos && unit.pos[0] === c.q && unit.pos[1] === c.r);
+      const m = view.monsters.find((unit) => unit.pos[0] === c.q && unit.pos[1] === c.r);
+      const unit = h || m;
+      const action = cellAction(c);
+      const selectedHere = sameOption(selectedAction, action);
+      const g = svgEl("g", { class: `gh-hex${action ? " is-reachable" : ""}${selectedHere ? " is-selected" : ""}`, tabindex: 0, role: "button", "aria-disabled": String(!action), "data-gh-explain": "map", "data-q": c.q, "data-r": c.r });
+      const terrain = { floor: "地面", obstacle: "障碍（🪨）", trap: "陷阱（⚠️）", difficult: "困难地形（≋）", door: c.open ? "已开启的门" : "关闭的门（🚪）" }[c.terrain];
+      g.dataset.ghTip = `${unit ? `${unitName(unit.id)}，❤️ ${unit.hp}/${unit.max_hp}。` : ""}${terrain} · [${c.q}, ${c.r}]${c.coins ? ` · 💰 ${c.coins}` : ""}${action ? "。可点选并确认操作。" : ""}`;
+      g.setAttribute("aria-label", g.dataset.ghTip);
+      g.append(svgEl("polygon", { points: Array.from({ length: 6 }, (_, i) => { const a = (60 * i - 30) * Math.PI / 180; return `${x + R * Math.cos(a)},${y + R * Math.sin(a)}`; }).join(" ") }));
+      if (unit) {
+        const meta = h ? classOf(h) : monsterOf(m);
+        g.append(svgEl("circle", { cx: x, cy: y - 4, r: 19, class: `gh-token${m ? " monster" : ""}${view.current === unit.id ? " active" : ""}`, style: `--token-color:${meta.color || "#4b8d9b"}` }));
+        g.append(svgEl("text", { x, y: y - 6, class: "gh-token-icon" }, meta.icon));
+        g.append(svgEl("text", { x, y: y + 24, class: "gh-hex-detail" }, `${m ? `${m.elite ? "★" : `#${m.number}`} · ` : ""}${unit.hp}♥`));
+      } else {
+        const icon = c.coins ? "💰" : { obstacle: "🪨", trap: "⚠️", difficult: "≋", door: c.open ? "◇" : "🚪" }[c.terrain] || "";
+        g.append(svgEl("text", { x, y, class: "gh-terrain" }, icon));
+      }
+      const choose = () => { if (action && !pending && !gloomhavenExplainWidget?.isActive()) { selectedAction = action; renderMap(); renderActions(); } else showTip(g, true); };
+      g.addEventListener("click", choose);
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); } });
+      svg.append(g);
+    });
+    $("Map").replaceChildren(svg);
+    renderConfirm();
+  }
+  function renderConfirm() {
+    const host = $("Map"); if (!host || !selectedAction) return;
+    const target = selectedAction.type === "move" ? null : [...(view?.heroes || []), ...(view?.monsters || [])].find((unit) => unit.id === selectedAction.target);
+    const at = selectedAction.type === "move" ? [selectedAction.q, selectedAction.r] : target?.pos;
+    const hex = at && host.querySelector(`.gh-hex[data-q="${at[0]}"][data-r="${at[1]}"]`);
+    if (!hex) return;
+    const healing = view.active?.effects[view.active.index]?.kind === "heal";
+    const box = el("div", "gh-confirm"); box.setAttribute("role", "group"); box.setAttribute("aria-label", "Confirm action");
+    box.append(
+      el("span", "gh-confirm-label", selectedAction.type === "move" ? `Move → [${at[0]}, ${at[1]}]` : `${healing ? "Heal" : "Attack"} → ${unitName(selectedAction.target)}`),
+      button(selectedAction.type === "move" ? "Move" : healing ? "Heal" : "Attack", selectedAction, selectedAction.type === "move" ? "map" : "attack", "gh-primary"),
+      localButton("Cancel", () => { selectedAction = null; renderMap(); }, "map"));
+    host.append(box);
+    const hostRect = host.getBoundingClientRect(), hexRect = hex.getBoundingClientRect();
+    const left = Math.max(4, Math.min(hexRect.left - hostRect.left + hexRect.width / 2 - box.offsetWidth / 2, host.clientWidth - box.offsetWidth - 4));
+    let top = hexRect.bottom - hostRect.top + 4;
+    if (top + box.offsetHeight > host.clientHeight - 4) top = Math.max(4, hexRect.top - hostRect.top - box.offsetHeight - 4);
+    box.style.left = `${Math.round(left)}px`; box.style.top = `${Math.round(top)}px`;
+  }
+  function renderInfo() {
+    const tabs = $("InfoTabs"); tabs.replaceChildren();
+    INFO_TABS.forEach(([id, label]) => { const b = localButton(label, () => { infoTab = id; renderInfo(); }, "info"); b.setAttribute("aria-pressed", String(infoTab === id)); tabs.append(b); });
+    $("InfoOrder").classList.toggle("hidden", infoTab !== "order");
+    $("InfoEnemies").classList.toggle("hidden", infoTab !== "enemies");
+    $("InfoLog").classList.toggle("hidden", infoTab !== "log");
+    const queue = $("Queue"); queue.replaceChildren();
+    view.queue.forEach((id, index) => {
+      const h = view.heroes.find((unit) => unit.id === id), m = view.monsters.find((unit) => unit.id === id);
+      if (!h && !m) return;
+      const initiative = h ? h.initiative : view.monster_cards[m.kind]?.initiative;
+      const meta = h ? classOf(h) : monsterOf(m);
+      queue.append(tip(el("span", `gh-initiative${view.current === id ? " is-current" : index < view.queue_index ? " is-done" : ""}`, `⌛ ${initiative ?? "?"} · ${meta.icon} ${meta.name}${m ? ` ${m.number}` : ""}`), `${unitName(id)} · 先攻 ${initiative ?? "尚未公开"}`, "initiative"));
+    });
+    if (!view.queue.length) queue.append(el("span", "gh-muted", "Order appears once everyone commits."));
+    const cards = $("MonsterCards"); cards.replaceChildren();
+    Object.entries(view.monster_cards || {}).forEach(([kind, card]) => {
+      const meta = (view.monster_meta && view.monster_meta[kind]) || { icon: "👹", name: kind };
+      const node = tip(el("div", "gh-monster-card"), explanations.monster[1], "monster");
+      node.append(el("strong", "", `${meta.icon} ${meta.name} · ⌛ ${card.initiative}`), el("div", "", `${card.name} · ${card.move === null ? "不移动" : `👣 ${card.move >= 0 ? "+" : ""}${card.move}`} · ⚔️ ${card.attack >= 0 ? "+" : ""}${card.attack}${card.shield ? ` · 🛡️ ${card.shield}` : ""}${card.condition ? ` · ${conditionInfo[card.condition].join(" ")}` : ""}`));
+      cards.append(node);
+    });
+    const attack = view.last_attack;
+    $("LastAttack").classList.toggle("hidden", !attack);
+    if (attack) {
+      const mod = (value) => (value === "miss" ? "×0" : value === "double" ? "×2" : value > 0 ? `+${value}` : value);
+      setText("LastAttack", `${unitName(attack.attacker)} → ${unitName(attack.target)} · [${attack.drawn.map(mod).join(" / ")}] → ⚔️ ${attack.damage}`);
+      $("LastAttack").dataset.ghTip = explanations.attack[1];
+    }
+    const log = $("Log"), scroll = log.scrollTop; log.replaceChildren();
+    [...view.log].reverse().forEach((row) => log.append(el("li", "", `R${row.round} · ${row.text}`)));
+    log.scrollTop = scroll;
+  }
+  function renderGuide() {
+    const box = $("Guide"), guide = view?.guide;
+    const fresh = guide && view.hint && guide.key === view.hint.key ? guide : null;
+    box.classList.toggle("hidden", !fresh);
+    if (!fresh) return;
+    box.replaceChildren(el("strong", "", "💡 城主建议"));
+    box.append(el("p", "gh-guide-text", pick(fresh.headline)));
+    const steps = (fresh.steps || []).slice(0, 2);
+    if (steps.length) { const list = el("ul", "gh-guide-steps"); steps.forEach((step) => list.append(el("li", "", pick(step)))); box.append(list); }
+    if (fresh.action && fresh.label) box.append(button(`${lang() === "en" ? "Do it" : "照做"}: ${pick(fresh.label)}`, fresh.action, "guide", "gh-primary"));
   }
   function renderActions() {
-    if(!view || view.phase==="setup")return;
-    const h=hero(),box=$("Actions");box.replaceChildren();$("SelectedAction").replaceChildren();$("SelectedAction").classList.toggle("hidden",!selectedAction);
-    if(selectedAction){const action=selectedAction;const label=action.type==="move" ? `Move → [${action.q}, ${action.r}]` : `${view.active?.effects[view.active.index]?.kind==="heal" ? "Heal" : "Attack"} → ${unitName(action.target)}`;$("SelectedAction").append(el("span","",label),button(action.type==="move" ? "Move" : view.active?.effects[view.active.index]?.kind==="heal" ? "Heal" : "Attack",action,action.type==="move" ? "map" : "attack","gh-primary"),localButton("Cancel",()=>{selectedAction=null;renderMap();renderActions();}));}
-    let message="Spectating · hands are private.";
-    if(h){
-      if(view.damage){
-        const d=view.damage,ours=heroesOwn(d.hero_id);message=`${unitName(d.hero_id)} · ${d.source} → ${d.amount} damage`;
-        if(ours){box.append(button(`Take ${d.amount} Damage`,matching("damage",{hero_id:d.hero_id,cards:[]}),"damage","gh-danger"));
-          const use=opts("damage",d.hero_id).find(o=>o.cards.length===selected.length&&o.cards.length&&o.cards.every(c=>selected.includes(c)));
-          box.append(button("Lose & Prevent",use,"damage","gh-primary"));
-          ["hand","discard"].forEach(p=>{const b=localButton(p==="hand" ? "1 hand card" : "2 discards",()=>{damagePile=p;selected=[];renderHand();renderActions();},"damage");b.setAttribute("aria-pressed",String(damagePile===p));box.append(b);});
-          message += ` · Select ${damagePile==="hand" ? "1 hand card" : "2 discarded cards"}, or take the damage.`;
+    if (!view || view.phase === "setup") return;
+    const h = hero(), box = $("Actions"); box.replaceChildren();
+    let message = "Spectating · hands are private.";
+    if (h) {
+      if (view.damage) {
+        const d = view.damage;
+        message = `${unitName(d.hero_id)} · ${d.source} → ${d.amount} damage`;
+        box.append(button(`Take ${d.amount} Damage`, matching("damage", { hero_id: d.hero_id, cards: [] }), "damage", "gh-danger"));
+        const lose = opts("damage", d.hero_id).find((o) => o.cards.length === selected.length && o.cards.length && o.cards.every((c) => selected.includes(c)));
+        box.append(button("Lose & Prevent", lose, "damage", "gh-primary"));
+        ["hand", "discard"].forEach((pile) => {
+          const b = localButton(pile === "hand" ? "1 hand card" : "2 discards", () => { damagePile = pile; selected = []; renderHand(); renderActions(); }, "damage");
+          b.setAttribute("aria-pressed", String(damagePile === pile));
+          box.append(b);
+        });
+        message += ` · Select ${damagePile === "hand" ? "1 hand card" : "2 discarded cards"}, or take the damage.`;
+      } else if (h.exhausted) message = "Exhausted · watch the company and confirm round results.";
+      else if (view.phase === "planning") {
+        if (h.planned) { message = `${className(h)} · Plan locked. Waiting for the company.`; box.append(button("Undo Plan", matching("undo_plan", { hero_id: h.id }), "cards")); }
+        else {
+          message = `${className(h)} · Choose 2 cards. First card sets initiative.`;
+          box.append(button(selected.length === 2 ? `Commit · ⌛ ${view.cards[selected[0]].initiative}` : `Commit · ${selected.length}/2`, matching("plan", { hero_id: h.id, cards: selected }), "cards", "gh-primary"),
+            button("Long Rest · ⌛ 99", matching("long_rest", { hero_id: h.id }), "rest"));
         }
-      }else if(h.exhausted)message="Exhausted · watch the company and confirm round results.";
-      else if(view.phase==="planning"){
-        if(h.planned){message=`${className(h)} · Plan locked. Waiting for the company.`;box.append(button("Undo Plan",matching("undo_plan",{hero_id:h.id}),"cards"));}
-        else {message=`${className(h)} · Choose 2 cards. First card sets initiative.`;const plan=matching("plan",{hero_id:h.id,cards:selected});box.append(button(selected.length===2 ? `Commit · ⌛ ${view.cards[selected[0]].initiative}` : `Commit · ${selected.length}/2`,plan,"cards","gh-primary"),button("Long Rest · ⌛ 99",matching("long_rest",{hero_id:h.id}),"rest"));}
-      }else if(view.phase==="acting"){
-        if(view.current!==h.id)message=view.active ? `${unitName(view.current)} · ${view.cards[view.active.card].name} · ${effectText(view.active.effects[view.active.index])}` : `Waiting for ${unitName(view.current)}.`;
-        else if(h.resting){message="Long rest · choose one discarded card to lose.";if(opts("end_turn",h.id).length)box.append(button("End Turn",opts("end_turn",h.id)[0],"rest"));}
-        else if(view.active){const e=view.active.effects[view.active.index];message=`${view.cards[view.active.card].name} · ${effectText(e)}${e.kind==="move" ? ` · ${view.active.remaining} remaining` : ""}`;
-          if(opts("consume",h.id).length)box.append(button(`Use ${elementInfo[e.consume].join(" ")} · +1`,opts("consume",h.id)[0],"elements"));
-          opts("target",h.id).forEach(o=>box.append(localButton(`${e.kind==="heal" ? "❤️" : "⚔️"} ${unitName(o.target)}`,()=>{selectedAction=o;renderMap();renderActions();},e.kind==="heal" ? "conditions" : "attack")));
-          box.append(button(e.kind==="move" ? "Finish Move" : "Skip",opts("skip",h.id)[0],"half"));
-        }else{message=`${className(h)} · Choose a card half, or End Turn.`;box.append(button("End Turn",matching("end_turn",{hero_id:h.id}),"half"));}
-        opts("item",h.id).forEach(o=>box.append(button(o.item==="potion" ? "🧪 Heal 3" : "🥾 Move +2",o,"items")));
-      }else message="Review the map and results before continuing.";
+      } else if (view.phase === "acting") {
+        if (view.current !== h.id) message = view.active ? `${unitName(view.current)} · ${view.cards[view.active.card].name} · ${effectText(view.active.effects[view.active.index])}` : `Waiting for ${unitName(view.current)}.`;
+        else if (h.resting) { message = "Long rest · choose one discarded card to lose."; if (opts("end_turn", h.id).length) box.append(button("End Turn", opts("end_turn", h.id)[0], "rest")); }
+        else if (view.active) {
+          const e = view.active.effects[view.active.index];
+          message = `${view.cards[view.active.card].name} · ${effectText(e)}${e.kind === "move" ? ` · ${view.active.remaining} remaining · pick a highlighted hex` : ""}${opts("target", h.id).length ? " · pick a highlighted target on the map" : ""}`;
+          if (opts("consume", h.id).length) box.append(button(`Use ${elementInfo[e.consume].join(" ")} · +1`, opts("consume", h.id)[0], "elements"));
+          box.append(button(e.kind === "move" ? "Finish Move" : "Skip", opts("skip", h.id)[0], "half"));
+        } else { message = `${className(h)} · Choose a card half, or End Turn.`; box.append(button("End Turn", matching("end_turn", { hero_id: h.id }), "half")); }
+        opts("item", h.id).forEach((o) => box.append(button(o.item === "potion" ? "🧪 Heal 3" : "🥾 Move +2", o, "items")));
+      } else message = "Review the map and results before continuing.";
     }
-    setText("Command",message);
+    setText("Command", message);
   }
-  function heroesOwn(id){return view.heroes.some(h=>h.id===id&&h.owner===view.you);}
   function renderHand() {
-    if(!view||view.phase==="setup")return;
-    const h=hero(),tabs=$("HeroTabs");tabs.replaceChildren();
-    ownHeroes().forEach(unit=>{const b=localButton(`${unit.id.toUpperCase()} ${view.classes[unit.class_id].icon}`,()=>{heroId=unit.id;selected=[];selectedAction=null;renderHand();renderActions();renderMap();},"cards");b.setAttribute("aria-pressed",String(h?.id===unit.id));tabs.append(b);});
-    setText("HandTitle",h ? className(h) : "Spectating");
-    const box=$("Hand"),scroll=box.scrollTop;box.replaceChildren();
-    if(!h){$("Piles").classList.add("hidden");return;}
-    const takingDamage=view.damage?.hero_id===h.id&&heroesOwn(h.id),resting=view.current===h.id&&h.resting&&view.phase==="acting"&&!view.damage;
-    const acting=view.phase==="acting"&&view.current===h.id&&!takingDamage&&!resting;
-    const ids=takingDamage ? h[damagePile] : resting ? h.discard : acting||h.planned ? h.played : h.hand;
-    ids.forEach(cid=>{
-      const card=view.cards[cid],pickable=takingDamage||(!h.planned&&view.phase==="planning"),n=el(pickable ? "button" : "article",`gh-card${selected.includes(cid) ? " is-selected" : ""}`);
-      n.style.setProperty("--class-color",view.classes[h.class_id].color);n.dataset.ghExplain="card";n.dataset.cardId=cid;n.setAttribute("aria-label",cardDescription(card));
-      if(pickable){n.type="button";n.disabled=pending||!socket.connected;n.setAttribute("aria-pressed",String(selected.includes(cid)));n.addEventListener("click",()=>{if(gloomhavenExplainWidget?.isActive())return;const max=takingDamage&&damagePile==="hand" ? 1 : 2;if(selected.includes(cid))selected=selected.filter(c=>c!==cid);else if(selected.length<max)selected.push(cid);else selected=[cid];renderHand();renderActions();});}
-      const title=el("div","gh-card-title");title.append(el("span","",card.name),tip(el("strong","",String(card.initiative).padStart(2,"0")),`先攻（⌛）${card.initiative}，越小越早。`,"initiative"));n.append(title);
-      ["top","bottom"].forEach(half=>{const part=tip(el("div","gh-card-half"),`${card[half].map(effectText).join("；")}${card[half+"_loss"] ? "。执行牌面能力后失去此牌（🔥 Lost）。" : "。执行后弃置。"}`,"half");part.append(el("b","",`${half==="top" ? "▲ 上半" : "▼ 下半"}${card[half+"_loss"] ? " · 🔥 Lost" : ""}${card.xp ? ` · ⭐ ${card.xp}` : ""}`),el("span","",card[half].map(effectText).join(" → ")));
-        if(acting){const actions=el("div","gh-half-buttons");actions.append(button("Use",matching("half",{hero_id:h.id,card:cid,half,basic:false}),"half"),button(half==="top" ? "Basic ⚔️ 2" : "Basic 👣 2",matching("half",{hero_id:h.id,card:cid,half,basic:true}),"half"));part.append(actions);}
+    if (!view || view.phase === "setup") return;
+    const h = hero(), tabs = $("HeroTabs"); tabs.replaceChildren();
+    ownHeroes().forEach((unit) => {
+      const b = localButton(className(unit), () => { heroId = unit.id; selected = []; selectedAction = null; renderHand(); renderActions(); renderMap(); }, "cards");
+      b.setAttribute("aria-pressed", String(h?.id === unit.id));
+      tabs.append(b);
+    });
+    setText("HandTitle", h ? `${className(h)} · ${playerName(h.owner)}` : "Spectating");
+    const box = $("Hand"), scroll = box.scrollTop; box.replaceChildren();
+    if (!h) { $("Piles").classList.add("hidden"); return; }
+    const takingDamage = !!view.damage && view.damage.hero_id === h.id && heroesOwn(h.id);
+    const resting = view.current === h.id && h.resting && view.phase === "acting" && !view.damage;
+    const acting = view.phase === "acting" && view.current === h.id && !takingDamage && !resting;
+    const ids = takingDamage ? h[damagePile] : resting ? h.discard : acting || (h.planned && view.phase === "planning") ? h.played : h.hand;
+    ids.forEach((cid) => {
+      const card = view.cards[cid];
+      const pickable = takingDamage || (!h.planned && view.phase === "planning");
+      const n = el("article", `gh-card${selected.includes(cid) ? " is-selected" : ""}${pickable ? " is-pickable" : ""}`);
+      n.style.setProperty("--class-color", classOf(h).color);
+      n.dataset.ghExplain = `card:${cid}`; n.dataset.cardId = cid; n.setAttribute("aria-label", cardDescription(card));
+      if (pickable) {
+        n.tabIndex = 0; n.setAttribute("role", "button"); n.setAttribute("aria-pressed", String(selected.includes(cid)));
+        if (pending || !socket.connected) n.setAttribute("aria-disabled", "true");
+        const toggle = () => {
+          if (gloomhavenExplainWidget?.isActive() || pending || !socket.connected) return;
+          const max = takingDamage && damagePile === "hand" ? 1 : 2;
+          if (selected.includes(cid)) selected = selected.filter((c) => c !== cid);
+          else if (selected.length < max) selected.push(cid);
+          else selected = [cid];
+          renderHand(); renderActions();
+        };
+        n.addEventListener("click", (event) => { if (event.target.closest("button")) return; toggle(); });
+        n.addEventListener("keydown", (event) => { if (event.target !== n) return; if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggle(); } });
+      }
+      const head = el("div", "gh-card-head");
+      head.append(el("span", "gh-card-name", card.name), tip(el("span", "gh-card-init", `⌛ ${String(card.initiative).padStart(2, "0")}`), `先攻（⌛）${card.initiative}，越小越早。`, "initiative"));
+      n.append(head);
+      ["top", "bottom"].forEach((half) => {
+        const part = el("div", "gh-card-half");
+        const badges = `${card[half + "_loss"] ? "🔥 Lost" : ""}${card.xp ? ` ⭐ ${card.xp}` : ""}`.trim();
+        const halfHead = el("div", "gh-card-half-head");
+        halfHead.append(el("b", "", half === "top" ? "▲ 上半" : "▼ 下半"), el("span", "gh-card-badges", badges));
+        part.append(halfHead, info(el("div", "gh-card-effects", card[half].map(effectText).join(" → ")), `${card[half].map(effectText).join("；")}${card[half + "_loss"] ? "。执行牌面能力后失去此牌（🔥 Lost）。" : "。执行后弃置。"}`, "half"));
+        if (acting) {
+          const actions = el("div", "gh-half-buttons");
+          actions.append(button("Use", matching("half", { hero_id: h.id, card: cid, half, basic: false }), "half"), button(half === "top" ? "Basic ⚔️ 2" : "Basic 👣 2", matching("half", { hero_id: h.id, card: cid, half, basic: true }), "half"));
+          part.append(actions);
+        }
         n.append(part);
       });
-      if(selected.includes(cid))n.append(el("div","gh-card-selection",takingDamage ? "Selected to lose" : `${selected.indexOf(cid)+1} · ${selected.indexOf(cid)===0 ? "⌛ Initiative" : "Second card"}`));
-      if(resting)n.append(button("Lose & Rest",matching("rest_lose",{hero_id:h.id,card:cid}),"rest"));
+      if (selected.includes(cid)) n.append(el("div", "gh-card-selection", takingDamage ? "Selected to lose" : `${selected.indexOf(cid) + 1} · ${selected.indexOf(cid) === 0 ? "⌛ Initiative" : "Second card"}`));
+      if (resting) n.append(button("Lose & Rest", matching("rest_lose", { hero_id: h.id, card: cid }), "rest"));
       box.append(n);
     });
-    box.scrollTop=scroll;
-    $("Piles").classList.remove("hidden");setText("PileTitle",`Discard ${h.discard_count} · Lost ${h.lost_count}`);$("PileCards").replaceChildren();
-    [[h.discard,"🗂️"],[h.lost,"🔥"]].forEach(([list,icon])=>list.forEach(cid=>$("PileCards").append(tip(el("span","",`${icon} ${view.cards[cid].name}`),cardDescription(view.cards[cid]),"cards"))));
+    box.scrollTop = scroll;
+    $("Piles").classList.remove("hidden");
+    setText("PileTitle", `Discard ${h.discard_count} · Lost ${h.lost_count}`);
+    const piles = $("PileCards"); piles.replaceChildren();
+    [[h.discard, "🗂️"], [h.lost, "🔥"]].forEach(([list, icon]) => list.forEach((cid) => piles.append(tip(el("span", "", `${icon} ${view.cards[cid].name}`), cardDescription(view.cards[cid]), "cards"))));
+  }
+  function renderReview() {
+    const reviewing = ["round_review", "scenario_review", "game_over"].includes(view.phase);
+    $("Review").classList.toggle("hidden", !reviewing);
+    if (!reviewing) return;
+    const final = !!view.result?.final, confirmed = view.end_ready || [];
+    setText("ResultTitle", view.result ? `${view.result.won ? "🏆" : "🕯️"} ${view.result.won ? "遭遇胜利" : "公司耗尽"}${final ? " · 远征完成" : ""}` : `Round ${view.round} complete`);
+    setText("ReadyCount", view.game_over ? "All players confirmed ✓" : `${(final ? confirmed : view.ready).length} / ${view.players.length} confirmed`);
+    const results = $("Results"); results.replaceChildren();
+    if (final) {
+      const list = el("div", "gh-final-list");
+      list.append(el("strong", "", "Expedition results · 远征成绩"));
+      (view.results || []).forEach((row) => list.append(el("div", "gh-final-row", `Scenario ${row.scenario} · attempt ${row.attempt} · ${row.won ? "🏆 won" : "🕯️ lost"} · ${row.rounds} rounds`)));
+      results.append(list);
+    }
+    if (!view.result) {
+      const report = el("div", "gh-round-report");
+      view.heroes.forEach((h) => {
+        const rows = (view.round_report || []).filter((row) => row.hero_id === h.id);
+        const group = el("div", `gh-report-group${h.owner === view.you ? " is-yours" : ""}`);
+        group.append(el("strong", "", `${className(h)} · ${playerName(h.owner)}${h.owner === view.you ? " · You" : ""}`));
+        rows.forEach((row) => group.append(el("div", "", row.text)));
+        if (!rows.length) group.append(el("div", "", "No actions this round."));
+        report.append(group);
+      });
+      results.append(report);
+    }
+    if (view.result) view.result.heroes.forEach((h) => results.append(tip(el("div", "gh-score", `${classOf(h).icon} ${classOf(h).name} · ⭐ ${h.xp} · 💰 ${h.gold} · ⚔️ ${h.kills} 击杀`), "经验（⭐）、金币（💰）与击杀为累计成绩。", "loot")));
+    const box = $("RestOptions"); box.replaceChildren();
+    ownHeroes().forEach((h) => {
+      if (h.rest_pending) {
+        const n = el("div", "gh-rest");
+        n.append(el("span", "", `${className(h)} · 🔥 ${view.cards[h.rest_pending.card].name}`), button("Accept", matching("rest_accept", { hero_id: h.id }), "rest"), button("Redraw · 1 ❤️", matching("rest_redraw", { hero_id: h.id }), "rest"));
+        box.append(n);
+      } else if (opts("short_rest", h.id).length) box.append(button(`${className(h)} · Short Rest`, opts("short_rest", h.id)[0], "rest"));
+    });
+    const next = final ? opts("confirm_end")[0] : (opts("next_round")[0] || opts("continue")[0]);
+    const nextBtn = $("Next");
+    nextBtn.classList.toggle("hidden", !!view.game_over);
+    nextBtn.disabled = !enabled(next);
+    nextBtn.textContent = final ? (confirmed.includes(view.you) ? "Confirmed ✓" : "Confirm results")
+      : view.ready.includes(view.you) ? "Ready ✓" : view.phase === "round_review" ? "Next Round" : view.result?.won ? "Continue" : "Retry";
+    nextBtn.dataset.ghExplain = final ? "review" : "round";
+    nextBtn.onclick = () => dispatch(next);
   }
   function render() {
-    if(!view)return;
-    document.getElementById("roomControlsPanel")?.classList.toggle("gh-your-turn",socket.connected&&view.options.some(o=>!["undo_plan","unready","configure","choose_class"].includes(o.type)));
-    $("Battle").classList.toggle("hidden",view.phase==="setup");
-    setText("Round",view.phase==="setup" ? "Company setup" : `Round ${view.round}`);setText("ScenarioName",`${String(view.scenario).padStart(2,"0")} · ${view.scenarios[view.scenario-1].name}`);
-    const status={setup:"Prepare the company",planning:"Choose your two cards",acting:view.damage ? "Damage · choose a response" : `Turn · ${unitName(view.current)}`,round_review:"Round complete · all players confirm",scenario_review:view.result?.won ? "Victory · ready for the next encounter" : "Defeat · ready to retry",game_over:"Expedition complete"}[view.phase];
-    setText("Status",!socket.connected ? "Disconnected · reconnecting…" : status);
-    renderSetup();renderHeroes();renderReview();if(view.phase!=="setup"){renderMap();renderBattleInfo();renderHand();renderActions();}
+    if (!view) return;
+    document.getElementById("roomControlsPanel")?.classList.toggle("gh-your-turn", socket.connected && view.options.some((o) => !["undo_plan", "unready", "configure", "choose_class"].includes(o.type)));
+    $("Battle").classList.toggle("hidden", view.phase === "setup");
+    renderTop(); renderNarration(); renderSetup(); renderReview();
+    if (view.phase !== "setup") { renderHeroes(); renderElements(); renderMap(); renderInfo(); renderActions(); renderGuide(); renderHand(); }
+    gloomhavenHintWidget?.refresh();
   }
-  function hideTip(){clearTimeout(tipTimer);tooltip.classList.add("hidden");}
-  function showTip(target,auto=false){if(!target?.dataset.ghTip||gloomhavenExplainWidget?.isActive()||gloomhavenHelpWidget?.isOpen()||dialog.open)return;clearTimeout(tipTimer);tooltip.textContent=target.dataset.ghTip;tooltip.classList.remove("hidden");const r=target.getBoundingClientRect(),b=tooltip.getBoundingClientRect();tooltip.style.left=`${Math.max(12,Math.min(r.left,innerWidth-b.width-12))}px`;tooltip.style.top=`${r.bottom+b.height+12<innerHeight ? r.bottom+6 : Math.max(12,r.top-b.height-6)}px`;if(auto)tipTimer=setTimeout(hideTip,3000);}
-  document.addEventListener("keydown",event=>{if(panel.classList.contains("hidden"))return;if(event.key==="Escape"){gloomhavenExplainWidget?.exit();hideTip();clearSelection();}},true);
-  panel.addEventListener("pointerover",event=>{if(event.pointerType==="mouse")showTip(event.target.closest("[data-gh-tip]"));});panel.addEventListener("pointerout",event=>{if(event.pointerType==="mouse")hideTip();});panel.addEventListener("focusin",event=>showTip(event.target.closest("[data-gh-tip]")));panel.addEventListener("focusout",hideTip);
-  panel.addEventListener("click",event=>{const target=event.target.closest("[data-gh-tip]");if(target&&!event.target.closest("button"))showTip(target,true);if(!event.target.closest("button,svg,select,details,dialog,.gh-card")&&(selected.length||selectedAction))clearSelection();});
-  document.addEventListener("scroll",hideTip,true);window.addEventListener("resize",()=>{hideTip();if(view)renderMap();});window.addEventListener("blur",hideTip);
-  function clearState(){document.getElementById("roomControlsPanel")?.classList.remove("gh-your-turn");view=null;heroId=null;selected=[];selectedAction=null;pending=false;suppressClick=false;clearTimeout(pendingTimer);clearTimeout(suppressTimer);gloomhavenExplainWidget?.exit();hideTip();if(dialog.open)dialog.close();["Heroes","Hand","Map","Actions","Log"].forEach(id=>$(id).replaceChildren());["Battle","Setup","Review"].forEach(id=>$(id).classList.add("hidden"));setText("Status","Waiting to start");previousPositionRoom=null;}
-  window.renderGloomhavenGameState=data=>{
-    if(data?.view?.game_id!=="gloomhaven"||currentGameType!=="gloomhaven"||(data.room_id&&currentRoomState?.room_id!==data.room_id))return;
-    const incoming=data.view,phaseChanged=view?.phase!==incoming.phase,newGame=view?.game_token!==incoming.game_token;
-    if(newGame){heroId=null;selected=[];previousPositionRoom=null;}
-    if(phaseChanged||view?.damage?.hero_id!==incoming.damage?.hero_id)selected=[];
-    if(view?.revision!==incoming.revision){pending=false;clearTimeout(pendingTimer);selectedAction=null;}
-    view=incoming;
-    const forced=view.damage?.hero_id||view.current;
-    if(forced&&heroesOwn(forced))heroId=forced;
-    if(!ownHeroes().some(h=>h.id===heroId))heroId=ownHeroes()[0]?.id||null;
-    const h=hero();if(h?.hand&&view.phase==="planning"&&!h.planned)selected=selected.filter(c=>h.hand.includes(c));
-    if(h?.pos){const r=view.cells.find(c=>c.q===h.pos[0]&&c.r===h.pos[1])?.room;if(roomMode&&r&&r!==previousPositionRoom)roomMode=r;previousPositionRoom=r;}
+
+  function hideTip() { clearTimeout(tipTimer); tooltip.classList.add("hidden"); }
+  function showTip(target, auto = false) {
+    if (!target?.dataset.ghTip || gloomhavenExplainWidget?.isActive() || gloomhavenHelpWidget?.isOpen() || gloomhavenHintWidget?.isOpen() || dialog.open) return;
+    clearTimeout(tipTimer); tooltip.textContent = target.dataset.ghTip; tooltip.classList.remove("hidden");
+    const r = target.getBoundingClientRect(), b = tooltip.getBoundingClientRect();
+    tooltip.style.left = `${Math.max(12, Math.min(r.left, innerWidth - b.width - 12))}px`;
+    tooltip.style.top = `${r.bottom + b.height + 12 < innerHeight ? r.bottom + 6 : Math.max(12, r.top - b.height - 6)}px`;
+    if (auto) tipTimer = setTimeout(hideTip, 3000);
+  }
+  function openNarrationHistory() {
+    const body = $("DialogBody"); body.replaceChildren();
+    setText("DialogTitle", "📜 城主旁白 · City lord");
+    const rows = [...(view?.narration || [])].reverse();
+    if (!rows.length) body.append(el("p", "", "还没有旁白。"));
+    rows.forEach((row) => {
+      const item = el("article", "gh-narration-item");
+      item.append(el("small", "", `R${row.round} · ${NARRATION_KINDS[row.kind] || row.kind}${row.source === "builtin" ? " · 内置" : ""}`), el("p", "", row.text));
+      body.append(item);
+    });
+    focusBeforeDialog = document.activeElement;
+    if (!dialog.open) dialog.showModal();
+  }
+  $("NarrationMore")?.addEventListener("click", openNarrationHistory);
+  $("DialogClose")?.addEventListener("click", () => dialog.close());
+  dialog?.addEventListener("close", () => { if (focusBeforeDialog?.isConnected) focusBeforeDialog.focus({ preventScroll: true }); });
+
+  document.addEventListener("keydown", (event) => { if (panel.classList.contains("hidden")) return; if (event.key === "Escape") { gloomhavenExplainWidget?.exit(); hideTip(); clearSelection(); } }, true);
+  panel.addEventListener("pointerover", (event) => { if (event.pointerType === "mouse") showTip(event.target.closest("[data-gh-tip]")); });
+  panel.addEventListener("pointerout", (event) => { if (event.pointerType === "mouse") hideTip(); });
+  panel.addEventListener("focusin", (event) => { if (event.target.matches?.(":focus-visible")) showTip(event.target.closest("[data-gh-tip]")); });
+  panel.addEventListener("focusout", hideTip);
+  panel.addEventListener("click", (event) => {
+    const target = event.target.closest("[data-gh-tip]");
+    if (target && !event.target.closest("button, .gh-card, .gh-hex")) showTip(target, true);
+    if (!event.target.closest("button, .gh-hex, select, details, dialog, .gh-card") && (selected.length || selectedAction)) clearSelection();
+  });
+  document.addEventListener("obg:help-lang", () => { if (view) { renderGuide(); } gloomhavenHintWidget?.refresh(); });
+  document.addEventListener("scroll", hideTip, true);
+  window.addEventListener("resize", () => { hideTip(); if (view) renderMap(); });
+  window.addEventListener("blur", hideTip);
+
+  function clearState() {
+    document.getElementById("roomControlsPanel")?.classList.remove("gh-your-turn");
+    view = null; heroId = null; selected = []; selectedAction = null; pending = false; suppressClick = false; lastNarrationId = 0;
+    clearTimeout(pendingTimer); clearTimeout(suppressTimer);
+    gloomhavenExplainWidget?.exit(); gloomhavenHintWidget?.close(); hideTip();
+    if (dialog.open) dialog.close();
+    ["Heroes", "Hand", "Map", "Actions", "Log", "Queue", "MonsterCards", "Elements", "InfoTabs", "Results", "RestOptions", "HeroTabs", "PileCards", "Classes", "SetupHeroes", "Guide"].forEach((id) => $(id)?.replaceChildren());
+    ["Battle", "Setup", "Review", "Narration", "Guide", "LastAttack", "Piles"].forEach((id) => $(id)?.classList.add("hidden"));
+    setText("Status", "Waiting to start");
+    previousPositionRoom = null;
+  }
+  window.renderGloomhavenGameState = (data) => {
+    if (data?.view?.game_id !== "gloomhaven" || currentGameType !== "gloomhaven" || (data.room_id && currentRoomState?.room_id !== data.room_id)) return;
+    const incoming = data.view, phaseChanged = view?.phase !== incoming.phase, newGame = view?.game_token !== incoming.game_token;
+    if (newGame) { heroId = null; selected = []; previousPositionRoom = null; lastNarrationId = 0; }
+    if (phaseChanged || view?.damage?.hero_id !== incoming.damage?.hero_id) selected = [];
+    if (view?.revision !== incoming.revision) { pending = false; clearTimeout(pendingTimer); selectedAction = null; }
+    view = incoming;
+    refreshDynamicExplanations();
+    const forced = view.damage?.hero_id || view.current;
+    if (forced && heroesOwn(forced)) heroId = forced;
+    if (!ownHeroes().some((h) => h.id === heroId)) heroId = ownHeroes()[0]?.id || null;
+    const h = hero(); if (h?.hand && view.phase === "planning" && !h.planned) selected = selected.filter((c) => h.hand.includes(c));
+    if (h?.pos) { const r = view.cells.find((c) => c.q === h.pos[0] && c.r === h.pos[1])?.room; if (roomMode && r && r !== previousPositionRoom) roomMode = r; previousPositionRoom = r; }
     render();
   };
-  window.clearGloomhavenState=clearState;
-  window.showGloomhavenHeaderActions=visible=>{header.style.display=visible ? "flex" : "none";if(!visible)clearState();};
-  function syncRoom(state){if(state?.game_type!=="gloomhaven"||state.status==="lobby")clearState();}
-  function sync(){socket.on("room:state",syncRoom);socket.on("system:error",()=>{pending=false;clearTimeout(pendingTimer);render();});socket.on("disconnect",()=>{pending=false;clearTimeout(pendingTimer);hideTip();render();});socket.on("connect",render);if(typeof currentRoomState!=="undefined")syncRoom(currentRoomState);if(typeof lastGameStatePayload!=="undefined"&&lastGameStatePayload?.game_type==="gloomhaven")window.renderGloomhavenGameState(lastGameStatePayload);}
+  window.clearGloomhavenState = clearState;
+  window.showGloomhavenHeaderActions = (visible) => {
+    header.style.display = visible ? "flex" : "none";
+    if (!visible) clearState(); else syncLobbyConfig(roomState());
+  };
+
+  // Lobby card: pick classic or Agent mode. Agent mode drives the room's
+  // Agent switch so the room and the mode can never disagree.
+  const modeSelect = $("ModeSelect"), modeHint = $("ModeHint"), agentRow = $("AgentRow");
+  let modePending = false, modeError = "";
+  const selectedMode = () => (modeSelect?.value === "agent" ? "agent" : "classic");
+  function renderModeHint(state) {
+    if (!modeHint) return;
+    const agent = state?.agent || null;
+    const local = Boolean(window.obgRoomAgent?.hasLocalConfig?.());
+    const wants = selectedMode() === "agent";
+    let text = wants ? "Agent mode: your Agent is the city lord — it narrates while the rules stay the same." : "Classic mode: a tactical encounter. Switch to Agent mode for city-lord narration.";
+    let showSettings = false;
+    if (state && state.status === "lobby" && wants) {
+      if (agent?.enabled && agent.configured) text += " Agent ready ✓";
+      else if (!local) { text = "Save your Agent settings under Settings → Agent before starting Agent mode."; showSettings = true; }
+      else if (!agent?.enabled) text = modeError || (modePending ? "Turning on the room Agent…" : "The room Agent must be on before you start.");
+      else text = "Sending your Agent settings to the room…";
+    }
+    modeHint.textContent = text;
+    agentRow?.classList.toggle("hidden", !showSettings);
+  }
+  function syncLobbyConfig(state) {
+    const box = $("ConfigBox");
+    const visible = Boolean(state && state.game_type === "gloomhaven" && state.status === "lobby");
+    box?.classList.toggle("hidden", !visible);
+    box?.setAttribute("aria-hidden", String(!visible));
+    if (!visible) return;
+    if (modeSelect && !modePending) modeSelect.value = state.agent?.enabled ? "agent" : "classic";
+    if (modeSelect) modeSelect.disabled = modePending;
+    renderModeHint(state);
+    if (view) clearState();
+  }
+  modeSelect?.addEventListener("change", async () => {
+    const api = window.obgRoomAgent;
+    const wants = selectedMode() === "agent";
+    modeError = "";
+    if (!api?.setEnabled) { modeError = "Agent controls are unavailable."; renderModeHint(roomState()); return; }
+    modePending = true; modeSelect.disabled = true; renderModeHint(roomState());
+    const response = await api.setEnabled(wants);
+    modePending = false; modeSelect.disabled = false;
+    modeError = response?.ok ? "" : (response?.message || (wants ? "Could not turn on the room Agent." : "Could not turn off the room Agent."));
+    const state = roomState();
+    if (modeSelect) modeSelect.value = state?.agent?.enabled ? "agent" : "classic";
+    renderModeHint(state);
+  });
+  $("AgentSettingsBtn")?.addEventListener("click", () => window.obgRoomAgent?.openSettings?.());
+  window.getGloomhavenConfig = () => ({ mode: modeSelect ? selectedMode() : (roomState()?.agent?.enabled ? "agent" : "classic") });
+  const previousGloomhavenAgentSettingsChanged = window.obgOnAgentSettingsChanged;
+  window.obgOnAgentSettingsChanged = () => {
+    if (typeof previousGloomhavenAgentSettingsChanged === "function") previousGloomhavenAgentSettingsChanged();
+    renderModeHint(roomState());
+  };
+
+  function syncRoom(state) { if (state?.game_type !== "gloomhaven" || state.status === "lobby") clearState(); }
+  function sync() {
+    socket.on("room:state", (state) => { syncRoom(state); syncLobbyConfig(state); });
+    socket.on("system:error", () => { pending = false; clearTimeout(pendingTimer); render(); });
+    socket.on("disconnect", () => { pending = false; clearTimeout(pendingTimer); hideTip(); render(); });
+    socket.on("connect", render);
+    const state = roomState();
+    if (state) { syncRoom(state); syncLobbyConfig(state); }
+    if (typeof lastGameStatePayload !== "undefined" && lastGameStatePayload?.game_type === "gloomhaven") window.renderGloomhavenGameState(lastGameStatePayload);
+  }
   initGloomhavenHelpExplain();
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync,{once:true});else sync();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sync, { once: true }); else sync();
 })();

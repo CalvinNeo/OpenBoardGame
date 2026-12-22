@@ -786,6 +786,9 @@
                   <div class="game-config-card hidden" id="semanticGuessConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="dareWordsConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="bloodClocktowerConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="dndStarterSetConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="mysterumConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="gloomhavenConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="blokusConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="yahtzeeConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="arkNovaConfigBox" aria-hidden="true"></div>
@@ -901,6 +904,15 @@
                         <option value="context" selected>Context</option>
                       </select>
                     </div>
+                    <div class="row" id="thingsInRingsJudgeRow">
+                      <label for="thingsInRingsJudgeSelect">Judge</label>
+                      <select id="thingsInRingsJudgeSelect" aria-describedby="thingsInRingsJudgeHint">
+                        <option value="knower" selected>Knower (a player judges)</option>
+                        <option value="agent">Agent (Agent sets clues and judges)</option>
+                      </select>
+                    </div>
+                    <p class="hint" id="thingsInRingsJudgeHint">One player is the Knower, places the opening clues, and judges Attribute and Context rings.</p>
+                    <button id="thingsInRingsJudgeSettingsBtn" class="things-rings-config-btn" type="button" hidden>Agent settings</button>
                   </div>
                   <div class="game-config-card hidden" id="cyberPicturesConfigBox" aria-hidden="true">
                     <div class="game-config-title">Cyber Pictures</div>
@@ -1725,6 +1737,7 @@
             <div class="panel-header-actions" id="bluffInZooHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="coltExpressHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="dndStarterSetHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="mysterumHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="moshimoYushaHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="aidixitHeaderActions" style="display: none;">
               <button id="aidixitHelpBtn" type="button" aria-label="Help">Help</button>
@@ -1870,6 +1883,7 @@
             <div id="dareWordsPanel" class="hidden dare-words-panel"></div>
             <div id="coltExpressPanel" class="hidden"></div>
             <div id="dndStarterSetPanel" class="hidden dnd-panel"></div>
+            <div id="mysterumPanel" class="hidden mysterum-panel"></div>
             <div id="moshimoYushaPanel" class="hidden moshimo-yusha-panel"></div>
 
             <div id="tucanoPanel" class="hidden tucano-panel"></div>
@@ -2123,10 +2137,10 @@
   </section>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=736" defer></script>
+  <script src="/static/game_assets.js?v=753" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v72" defer></script>
+  <script src="/static/games/shared.js?v=app_v76" defer></script>
   <script src="/static/games/shared_help.js?v=9" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
@@ -2167,7 +2181,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v111" defer></script>
-  <script src="/static/room.js?v=app_v172" defer></script>
+  <script src="/static/app.js?v=app_v112" defer></script>
+  <script src="/static/room.js?v=app_v175" defer></script>
 </body>
 </html>

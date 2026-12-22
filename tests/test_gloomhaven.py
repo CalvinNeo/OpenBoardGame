@@ -290,7 +290,25 @@ class GloomhavenTests(unittest.TestCase):
         self.assertEqual(s['scenario'],2);self.assertEqual(s['scenario_attempt'],3)
         s['scenario']=3
         for m in s['monsters'].values():m['dead']=True
-        _end_round(s);self.assertTrue(s['game_over']);self.assertEqual(s['winner_ids'],['p0','p1'])
+        _end_round(s);self.assertTrue(s['result']['final']);self.assertFalse(s['game_over'])
+        self.assertEqual(s['phase'],'scenario_review')
+        act(s,'p0','confirm_end');self.assertFalse(s['game_over'])
+        self.assertEqual(Game.get_legal_actions(s,'p0'),[])
+        act(s,'p1','confirm_end')
+        self.assertTrue(s['game_over']);self.assertEqual(s['winner_ids'],['p0','p1'])
+
+    def test_lost_scenario_still_offers_a_retry_instead_of_confirm_end(self):
+        s=make_state()
+        for h in s['heroes'].values():_exhaust(s,h)
+        s['phase']='acting';_pump(s)
+        self.assertEqual(s['phase'],'scenario_review');self.assertFalse(s['result']['won'])
+        self.assertFalse(s['result']['final'])
+        self.assertEqual([o['type'] for o in legal_options(s,'p0')],['continue'])
+
+    def test_confirm_end_is_rejected_outside_a_finished_expedition(self):
+        s=make_state()
+        _,error=Game.apply_action(s,'p0',action(s,'confirm_end'))
+        self.assertIsInstance(error,str)
 
     def test_closed_door_blocks_line_of_sight_obstacles_do_not(self):
         s=make_state();self.assertFalse(line_of_sight(s,[3,1],[5,1]))

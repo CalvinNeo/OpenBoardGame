@@ -117,6 +117,10 @@ class HookDeclarationTests(unittest.TestCase):
             GameServerHooks(bot_action_visibility={1, 2})
         with self.assertRaises(TypeError):
             GameServerHooks(bot_action_visibility=7)
+        with self.assertRaises(TypeError):
+            GameServerHooks(room_min_players=3)
+        with self.assertRaises(TypeError):
+            GameServerHooks(start_min_players=3)
 
     def test_halli_galli_separates_reveal_from_notification_timer(self):
         timers = {timer.name: timer for timer in get_server_hooks(get_game("halli_galli")).timers}

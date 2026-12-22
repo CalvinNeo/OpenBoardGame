@@ -629,9 +629,7 @@ SCENES: List[Dict[str, str]] = [
     {
         "id": "seed_shop",
         "title": "种子铺",
-        "prompt": "一张写实风格的实拍照片：种子铺的木格货架与柜台。"
-        "货架上彼此留有空隙地摆着：十只装满不同豆类和种子的玻璃罐；"
-        "柜台上摆着：一台老式天平、一排牛皮纸种子袋、一把小铜铲、一把放大镜和一只陶土花盆。",
+        "prompt":         "一张写实风格的实拍照片：从正上方俯拍的种子铺平铺图，背景是一整块浅棕色木台面。台面上彼此留有空隙地整齐摆着十二件物件：五只装满不同豆类和种子的带盖玻璃罐、一台老式黄铜天平、一把小铜铲、一把木柄种子勺、一只放大镜、一只陶土花盆、一叠牛皮纸种子袋和一把小剪刀。每件物件都完整独立、彼此不接触。",
     },
     {
         "id": "garden_shed",
@@ -649,12 +647,9 @@ SCENES: List[Dict[str, str]] = [
         "一把弯头镊子、一卷铜丝、一把小铜喷壶和一只青瓷盆。背景是竹篱笆与浅色墙面。",
     },
     {
-        "id": "orchard_crates",
-        "title": "果园果箱",
-        "prompt": "一张写实风格的实拍照片：果园里采收后的果箱堆放区。"
-        "草地上彼此留有空隙地摆着：三只装满红苹果的木箱、一只装满黄梨的木箱、"
-        "一把靠在树旁的木梯、一只装满水果的帆布袋、一顶草帽、一把果剪和一只竹篮。"
-        "背景是果树与草地。",
+        "id": "stationery_flatlay",
+        "title": "文具平铺",
+        "prompt":         "一张写实风格的实拍照片：从正上方俯拍的文具平铺图，背景是一整块深灰色毛毡布。毛毡布上彼此留有空隙地整齐摆着十二件物件：一只红色订书机、一只黄色胶带座、一块白色大橡皮、一本合上的橙红色硬皮笔记本、一只蓝色塑料回形针盒、一支白色胶棒、一枚木柄印章、一只红色印泥盒、一把橙色美工刀、一只合上的彩色铅笔铁盒、一只黄色卷尺和一只白色陶瓷笔筒。每件物件都完整独立、彼此不接触。",
     },
     {
         "id": "mushroom_basket",
@@ -688,7 +683,7 @@ SCENES: List[Dict[str, str]] = [
     {
         "id": "aquarium_shop",
         "title": "水族店",
-        "prompt":         "一张写实风格的实拍照片：从正上方俯拍的水族用品平铺图，背景是一整块深蓝色绒布。绒布上彼此留有空隙地整齐摆着十二件物件：一罐鱼食、一只黑色过滤器、一台小型氧气泵、一把捞鱼网、一根加热棒、一袋彩色底砂、一瓶水质稳定剂、一座陶瓷城堡摆件、一只潜水灯、一卷滤棉、一只黄色小鱼桶和一块磁力刷。每件物件都完整独立、彼此不接触。",
+        "prompt":         "一张写实风格的实拍照片：从正上方俯拍的水族用品平铺图，背景是一整块浅灰蓝色哑光台面。台面上彼此留有空隙地整齐摆着十二件物件：一只陶瓷城堡摆件、一只黄色小塑料桶、一只黑色潜水手电、一块白色方形过滤棉、一把蓝色磁力刷、一只橙色圆柱过滤器、一袋彩色底砂、一只带盖的蓝色塑料鱼食罐、一只绿色水草陶罐、一只红色潜水灯、一只白色泡沫浮岛和一只灰色增氧泵。每件物件都不透明、实心、完整独立、彼此不接触。",
     },
     {
         "id": "bird_cage_wall",
@@ -701,7 +696,7 @@ SCENES: List[Dict[str, str]] = [
     {
         "id": "horse_tack",
         "title": "马具间",
-        "prompt":         "一张写实风格的实拍照片：马具间的整面浅色木墙与地面。木墙上彼此留有空隙地挂着：一只棕色马鞍、一只黑色马术头盔、一条皮缰绳、一把马刷和一只马蹄铁；地面靠墙摆着：一双皮靴、一桶燕麦、一只草料袋、一只皮质马具箱、一把干草叉和一只金属水桶。三组物件明显分开。",
+        "prompt":         "一张写实风格的实拍照片：从正上方俯拍的马具平铺图，背景是一整块浅色木纹台面。台面上彼此留有空隙地整齐摆着十二件物件：一只棕色皮马鞍、一只黑色马术头盔、一双皮靴、一把马刷、一只马蹄铁、一副皮手套、一只藤编马料篮、一只皮质马具箱、一只麻布草料袋、一只金属水桶、一把木柄马鞭和一块马鞍垫。每件物件都完整独立、彼此不接触。",
     },
     {
         "id": "dog_grooming",
@@ -799,10 +794,7 @@ SCENES: List[Dict[str, str]] = [
     {
         "id": "shoe_repair",
         "title": "修鞋摊",
-        "prompt": "一张写实风格的实拍照片：街角修鞋摊的整面墙与工作台。"
-        "墙上彼此留有空隙地挂着：一把鞋锥、一卷鞋线、一把长柄鞋拔和一只木鞋楦；"
-        "工作台上摆着：一把修鞋锤、一罐鞋油、一把鬃毛刷、一块鞋底皮和一只待修的皮鞋；"
-        "地面放着一台手摇补鞋机。三组物件明显分开。",
+        "prompt":         "一张写实风格的实拍照片：从正上方俯拍的修鞋工具平铺图，背景是一整块深绿色绒布。绒布上彼此留有空隙地整齐摆着十二件物件：一把鞋匠锤、一只鞋油铁盒、一把木柄鞋刷、一只木质鞋楦、一把锥子、一卷蜡线、一双棕色皮鞋、一只黄铜鞋扣、一块磨砂海绵、一把铁剪刀、一只铜顶针和一把小锉刀。每件物件都完整独立、彼此不接触。",
     },
     {
         "id": "barber_tools",
@@ -992,7 +984,7 @@ SCENES: List[Dict[str, str]] = [
     {
         "id": "car_boot_sale",
         "title": "后备箱集市",
-        "prompt":         "一张写实风格的实拍照片：停车场里汽车后备箱集市的摊位。一张铺着素色桌布的折叠桌上彼此留有空隙地摆着：一盏台灯、一台旧收音机、一摞硬皮书、一只陶瓷花瓶、一把木吉他、一盒积木玩具、一只藤篮和一只玻璃糖罐；桌子旁的地面放着一把折叠椅、一只纸箱和一只毛绒玩具熊。背景是停在远处的银色旅行车。",
+        "prompt":         "一张写实风格的实拍照片：从正上方俯拍的集市旧货平铺图，背景是一整块浅灰色棉布。棉布上彼此留有空隙地整齐摆着十二件物件：一台老式收音机、一盏布罩台灯、一摞硬皮书、一只陶瓷花瓶、一只木制玩具车、一盒彩色积木、一只装满糖果的玻璃罐、一顶草帽、一只藤编小篮、一台胶片相机、一只铜闹钟和一只毛绒玩具熊。每件物件都完整独立、彼此不接触。",
     },
     {
         "id": "motorcycle_garage",
@@ -1019,24 +1011,24 @@ MANUAL_SKIPS: Dict[str, List[str]] = {
     "aquarium_shop": ["round_fishbowl"],              # a strip of shelf under the bowl
     "bag_shop": ["blue tote bag", "straw backpack"],  # shelf frame; half a backpack
     "bowling_lane": ["black ball"],                  # the copy is cut off flat at the bottom
-    "car_boot_sale": ["white car (background)", "wicker basket", "top book", "vintage vase"],  # hatch frame sliver; a panel of car paint; a block across three books; a fragment of the vase pasted on the bumper
+    "car_boot_sale": ["white car (background)", "wicker basket", "top book", "vintage vase", "teddy bear",
+                      "vintage camera", "stack of books"],  # hatch frame sliver; a panel of car paint; a block across three books; a fragment of the vase pasted on the bumper
     "chocolate_shop": ["right glass handle", "wooden scoop"],  # a band across tray and bowl; a block on the gold box
     "clock_shop": ["octagonal wall clock", "brass mantle clock", "square wall clock", "square clock",
                    "oval wall clock", "round wall clock", "wood round clock dial", "wood round clock"],  # half a face; a block over the dial; mask chopped by the box; a rim arc left above the face
-    "darkroom": ["paper trimmer", "enlarger top cap", "black tray"],  # tray rim strip; a strip of the post; tray plus the enlarger post
+    "darkroom": ["paper trimmer", "enlarger top cap", "black tray", "brown bottle right", "thermometer"],  # tray rim strip; a strip of the post; tray plus the enlarger post
     "desert_camp": ["kettle"],                        # a corner of a tent, pasted on sand
     "dog_grooming": ["yellow bottle", "red ball", "towel", "hair dryer", "towel rack",
                      "towel rack left hook", "towel rack right hook", "hook above dryer",
                      "comb hook", "clipper hook", "bolt head"],  # a rectangle of towel; a block over the ball; the table apron; the pen fence; rack hardware
+    "horse_tack": ["left boot", "saddle"],                     # a band across the saddle skirt
     "lantern_shop": ["red paper roll", "yellow lantern"],  # a triangular fragment; a block over the lantern
     "mushroom_basket": ["Tree trunk"],                # a fern plus a rectangle of background
     "noodle_kitchen": ["kitchen cleaver"],           # a shelf strip plus a fragment of the egg basket
-    "seed_shop": ["paper bag 2", "paper bag leftmost"],  # a band across three bags; a strip of shelf board
-    "mosaic_bench": ["wood block top right"],        # a square painted inside the board
-    "shoe_repair": ["leather shoe"],                 # a strip along the machine bar
-    "orchard_crates": ["woven basket", "wooden crate of apples", "crate of apples (front center)",
-                       "crate of apples (left)", "crate of apples (right)", "crate of apples",
-                       "upper wooden crate", "crate with yellow pears"],  # a rectangle over half the basket; a block over half a crate and its apples
+    "seed_shop": ["paper bag 2", "paper bag leftmost", "chickpeas jar"],  # a band across three bags; a strip of shelf board
+    "mosaic_bench": ["wood block top right", "white container", "wood block bottom center"],        # a square painted inside the board
+    "shoe_repair": ["leather shoe", "shoe laces", "cleaning block"],                 # a strip along the machine bar
+    "stationery_flatlay": ["measuring tape"],  # recolour left a crescent of the yellow rim uncovered
     "weather_station": ["telescope tripod"],          # a patch of the mountain behind it
     "wine_cellar": ["bottle_white_wine", "wine barrel", "bottle_olive_wine"],  # rack panel; box on the barrel; rack post
     "yarn_shop": ["burgundy yarn ball"],              # a chunk of the knitted blanket edge

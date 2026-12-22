@@ -1,0 +1,1085 @@
+{
+  "version": 1,
+  "style": "Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame.",
+  "cards": [
+    {
+      "id": "v01",
+      "file": "v01.jpg",
+      "tags": [
+        "attic",
+        "key",
+        "clock",
+        "crow",
+        "mirror",
+        "axe",
+        "trunk"
+      ],
+      "caption": {
+        "en": "Dusty attic: a giant brass key hangs from the hand of a broken grandfather clock; a crow sits on a cracked mirror; a rusty axe leans on a trunk.",
+        "zh": "积灰的阁楼：巨大的黄铜钥匙挂在坏掉的落地钟指针上，渡鸦停在裂开的镜子上，锈斧靠着木箱。"
+      },
+      "prompt": "Inside a dusty attic, a giant brass key hangs from the hand of a broken grandfather clock, a black crow perches on a cracked mirror, and a rusty axe leans against an old trunk. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v02",
+      "file": "v02.jpg",
+      "tags": [
+        "kitchen",
+        "poison",
+        "dagger",
+        "garden",
+        "teacup",
+        "roses"
+      ],
+      "caption": {
+        "en": "A porcelain teacup of glowing green liquid floats over a kitchen table; a silver dagger is stuck in a cake; red roses grow from the floorboards.",
+        "zh": "盛着发光绿液的瓷茶杯浮在厨房桌上，银匕首插在蛋糕里，地板缝长出红玫瑰。"
+      },
+      "prompt": "A porcelain teacup filled with glowing green liquid floats above a kitchen table, a silver dagger is stuck into a cake, and red roses grow out of the floorboards. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v03",
+      "file": "v03.jpg",
+      "tags": [
+        "library",
+        "candlestick",
+        "clock",
+        "books",
+        "ladder",
+        "watch"
+      ],
+      "caption": {
+        "en": "A ladder leans on endless bookshelves; a candle burns inside a birdcage; a pocket watch lies on an open book.",
+        "zh": "梯子靠在无尽的书架上，鸟笼里燃着蜡烛，摊开的书上放着一只怀表。"
+      },
+      "prompt": "A tall library with endless bookshelves and a rolling ladder, a lit candle burning inside a hanging birdcage, and a pocket watch resting on an open book. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v04",
+      "file": "v04.jpg",
+      "tags": [
+        "garden",
+        "shovel",
+        "watering",
+        "stars",
+        "hedge",
+        "astronomer"
+      ],
+      "caption": {
+        "en": "Night garden: a shovel stands in the soil, a watering can pours stars, a hedge is shaped like a giant hand.",
+        "zh": "夜晚的花园：铲子插在土里，洒水壶洒出星星，树篱被修成一只巨手。"
+      },
+      "prompt": "A moonlit garden where a shovel stands upright in the soil, a watering can pours out falling stars, and a tall hedge is trimmed into the shape of a giant hand. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v05",
+      "file": "v05.jpg",
+      "tags": [
+        "cellar",
+        "wine",
+        "barrels",
+        "lantern",
+        "butler",
+        "steps"
+      ],
+      "caption": {
+        "en": "Cellar: barrels leak red wine, a lantern lights stone steps, a rat wears a white butler's glove.",
+        "zh": "地窖：酒桶渗出红酒，灯笼照亮石阶，一只老鼠戴着管家的白手套。"
+      },
+      "prompt": "A dark stone cellar where wooden barrels leak red wine, a lantern glows on worn steps, and a rat wearing a white butler's glove carries a tiny corkscrew. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v06",
+      "file": "v06.jpg",
+      "tags": [
+        "bedroom",
+        "bed",
+        "pier",
+        "docks",
+        "fog",
+        "cradle",
+        "feather"
+      ],
+      "caption": {
+        "en": "A bed floats beside a foggy wooden pier with mooring posts; a cradle rocks by itself on the water.",
+        "zh": "一张床漂在雾气中的木码头旁，摇篮在水面上自己摇晃。"
+      },
+      "prompt": "A four-poster bed floating on calm dark water beside a foggy wooden pier with mooring posts and ropes, while a baby's cradle rocks by itself on the waves. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v07",
+      "file": "v07.jpg",
+      "tags": [
+        "study",
+        "envelope",
+        "seal",
+        "ink",
+        "pen",
+        "detective",
+        "letter_opener"
+      ],
+      "caption": {
+        "en": "Study: an envelope sealed with red wax, ink flows uphill from a fountain pen, a silver letter opener lies on the desk.",
+        "zh": "书房：红蜡封口的信封，墨水从钢笔里倒流，银拆信刀躺在桌上。"
+      },
+      "prompt": "A quiet study where an envelope sealed with blood-red wax lies beside a silver letter opener, and black ink flows uphill out of a fountain pen across the desk. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v08",
+      "file": "v08.jpg",
+      "tags": [
+        "greenhouse",
+        "butterfly",
+        "vines",
+        "pistol",
+        "vase",
+        "entomologist",
+        "flowerpot"
+      ],
+      "caption": {
+        "en": "Greenhouse: butterflies as big as birds, vines wrap an old revolver, a cracked porcelain flowerpot.",
+        "zh": "温室：大如鸟的蝴蝶，藤蔓缠着一把左轮手枪，裂开的瓷花盆。"
+      },
+      "prompt": "A glass greenhouse filled with giant butterflies as big as birds, thick vines wrapping around an old revolver, and a cracked porcelain flowerpot spilling earth. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v09",
+      "file": "v09.jpg",
+      "tags": [
+        "chapel",
+        "altar",
+        "candles",
+        "statue",
+        "key",
+        "stained glass",
+        "tears"
+      ],
+      "caption": {
+        "en": "Chapel: an altar of candles, a marble statue cries black tears, a stained-glass window shows a keyhole.",
+        "zh": "礼拜堂：蜡烛祭坛，流着黑泪的大理石雕像，彩窗上是一把锁孔。"
+      },
+      "prompt": "A small chapel with an altar crowded with burning candles, a marble statue weeping black tears, and a stained-glass window shaped like a giant keyhole. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v10",
+      "file": "v10.jpg",
+      "tags": [
+        "theatre",
+        "top hat",
+        "dove",
+        "magician",
+        "piano",
+        "spotlight",
+        "seats"
+      ],
+      "caption": {
+        "en": "Empty theatre: one spotlight, a top hat with a white dove, rows of seats made of piano keys.",
+        "zh": "空荡的剧院：一束追光，高礼帽里飞出白鸽，一排排座椅由钢琴键组成。"
+      },
+      "prompt": "An empty theatre with a single spotlight on stage, a floating top hat releasing a white dove, and rows of seats made of black and white piano keys. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v11",
+      "file": "v11.jpg",
+      "tags": [
+        "docks",
+        "ship",
+        "rope",
+        "crates",
+        "seagull",
+        "coin",
+        "banker",
+        "fog"
+      ],
+      "caption": {
+        "en": "Foggy docks: a moored ship, heavy ropes, a crate stamped with a crown, a seagull carries a gold coin.",
+        "zh": "雾中码头：系泊的船、粗绳、盖着王冠印记的木箱，海鸥叼着金币。"
+      },
+      "prompt": "A foggy harbour at dawn with a moored sailing ship, heavy coiled ropes, a wooden crate stamped with a crown, and a seagull carrying a gold coin in its beak. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v12",
+      "file": "v12.jpg",
+      "tags": [
+        "clock_tower",
+        "gears",
+        "bell",
+        "hammer",
+        "hour hand",
+        "clockmaker"
+      ],
+      "caption": {
+        "en": "Clock tower interior: giant gears, a cracked bell, a hammer resting on the hour hand.",
+        "zh": "钟楼内部：巨大的齿轮、裂开的铜钟，锤子搁在时针上。"
+      },
+      "prompt": "The inside of a clock tower with enormous turning gears, a cracked bronze bell, and an iron hammer resting on the great hour hand. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v13",
+      "file": "v13.jpg",
+      "tags": [
+        "laboratory",
+        "flask",
+        "poison",
+        "microscope",
+        "wrench",
+        "doctor",
+        "tubes",
+        "mirror"
+      ],
+      "caption": {
+        "en": "Laboratory: a green flask bubbles, a microscope, a hand reaches out of a mirror, steam pipes and a wrench.",
+        "zh": "实验室：冒泡的绿色烧瓶、显微镜，镜子里伸出一只手，蒸汽管旁放着扳手。"
+      },
+      "prompt": "A cluttered laboratory with a bubbling green flask, a brass microscope, a pale hand reaching out of a mirror, and steam pipes with a wrench lying beside them. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v14",
+      "file": "v14.jpg",
+      "tags": [
+        "wine_cellar",
+        "bottles",
+        "corkscrew",
+        "dagger",
+        "glasses",
+        "chandelier",
+        "dust"
+      ],
+      "caption": {
+        "en": "Wine cellar: dusty bottles, a corkscrew shaped like a dagger, a chandelier made of wine glasses.",
+        "zh": "酒窖：积灰的酒瓶、匕首形状的开瓶器，酒杯组成的吊灯。"
+      },
+      "prompt": "A dusty wine cellar lined with old bottles, a corkscrew shaped like a dagger lying on a barrel, and a chandelier made entirely of hanging wine glasses. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v15",
+      "file": "v15.jpg",
+      "tags": [
+        "graveyard",
+        "crow",
+        "tombstones",
+        "shovel",
+        "moon",
+        "dead tree",
+        "fog"
+      ],
+      "caption": {
+        "en": "Graveyard in fog: a crow on a tombstone, a shovel leaning on a dead tree, a huge full moon.",
+        "zh": "雾中墓园：渡鸦站在墓碑上，铲子靠着枯树，巨大的满月。"
+      },
+      "prompt": "A foggy graveyard where a crow sits on a tilted tombstone, a gardener's shovel leans against a dead tree, and an enormous full moon hangs low. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v16",
+      "file": "v16.jpg",
+      "tags": [
+        "ballroom",
+        "chandelier",
+        "dancer",
+        "marble floor",
+        "dagger",
+        "mirror"
+      ],
+      "caption": {
+        "en": "Ballroom: a crystal chandelier, two faceless dancers, a marble floor reflecting a row of knives.",
+        "zh": "舞厅：水晶吊灯、两位没有脸的舞者，大理石地面映出一排刀。"
+      },
+      "prompt": "A grand ballroom with a crystal chandelier, two faceless dancers waltzing, and a polished marble floor that reflects a neat row of knives. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v17",
+      "file": "v17.jpg",
+      "tags": [
+        "laundry",
+        "sheets",
+        "iron",
+        "scissors",
+        "soap",
+        "maid",
+        "moonlight"
+      ],
+      "caption": {
+        "en": "Laundry at night: white sheets on a line, a hot iron, scissors cutting a shadow, a bar of soap.",
+        "zh": "夜晚的洗衣房：晾衣绳上的白床单、熨斗、剪影子的剪刀、一块肥皂。"
+      },
+      "prompt": "A moonlit laundry room with white sheets hanging on a line, a steaming iron, a pair of scissors cutting a person's shadow in half, and a bar of soap. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v18",
+      "file": "v18.jpg",
+      "tags": [
+        "stable",
+        "horse",
+        "lantern",
+        "hay",
+        "saddle",
+        "rifle",
+        "soldier"
+      ],
+      "caption": {
+        "en": "Stable: a white horse with a lantern, hay, a saddle with a rifle strapped to it.",
+        "zh": "马厩：提灯的白马、干草，鞍上绑着一支步枪。"
+      },
+      "prompt": "A dim stable where a white horse holds a lantern in its mouth, golden hay is piled in the corner, and a leather saddle has a rifle strapped across it. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v19",
+      "file": "v19.jpg",
+      "tags": [
+        "kitchen",
+        "pot",
+        "cleaver",
+        "clock",
+        "chef",
+        "butcher",
+        "carrots"
+      ],
+      "caption": {
+        "en": "Kitchen: a steaming pot, a cleaver chopping a clock in half, carrots and onions dancing on the table.",
+        "zh": "厨房：冒热气的锅，菜刀把时钟劈成两半，胡萝卜和洋葱在桌上跳舞。"
+      },
+      "prompt": "A busy kitchen with a steaming copper pot, a heavy cleaver chopping a clock in half on a chopping board, and carrots and onions dancing on the table. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v20",
+      "file": "v20.jpg",
+      "tags": [
+        "butcher",
+        "hook",
+        "apple",
+        "apron",
+        "scale",
+        "heart",
+        "meat"
+      ],
+      "caption": {
+        "en": "Butcher's shop: a hook holds a red apple, a bloodstained apron, a scale weighing a heart.",
+        "zh": "肉铺：钩子上挂着一只红苹果、带血渍的围裙，天平上称着一颗心。"
+      },
+      "prompt": "A tiled butcher's room where a meat hook holds a shining red apple, a stained apron hangs on the wall, and an old scale weighs a human heart. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v21",
+      "file": "v21.jpg",
+      "tags": [
+        "doctor",
+        "stethoscope",
+        "syringe",
+        "needle",
+        "skeleton",
+        "violin",
+        "chapel",
+        "candles"
+      ],
+      "caption": {
+        "en": "A skeleton plays a violin in a candlelit chapel; a stethoscope wraps a pillar; a syringe drips black ink.",
+        "zh": "骷髅在烛光礼拜堂里拉小提琴，听诊器缠着柱子，注射器滴下黑墨。"
+      },
+      "prompt": "A skeleton playing a violin in a candlelit chapel, a stethoscope wrapped around a stone pillar, and a glass syringe dripping black ink onto the floor. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v22",
+      "file": "v22.jpg",
+      "tags": [
+        "detective",
+        "magnifying glass",
+        "footprints",
+        "notebook",
+        "pipe",
+        "study",
+        "carpet"
+      ],
+      "caption": {
+        "en": "A magnifying glass enlarges footprints on a carpet; a notebook and a pipe whose smoke forms a question mark.",
+        "zh": "放大镜照出地毯上的脚印，旁边是笔记本和一只烟斗，烟圈变成问号。"
+      },
+      "prompt": "A study floor seen through a giant magnifying glass revealing muddy footprints on a red carpet, beside a notebook and a pipe whose smoke curls into a question mark. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v23",
+      "file": "v23.jpg",
+      "tags": [
+        "soldier",
+        "medal",
+        "boots",
+        "poppies",
+        "scarecrow",
+        "field"
+      ],
+      "caption": {
+        "en": "A scarecrow wears a row of shiny medals; an upturned hat overflows with poppies; a pair of boots walks by itself.",
+        "zh": "稻草人挂着一排亮闪闪的勋章，翻倒的帽子里盛满虞美人，一双靴子自己在泥地里走。"
+      },
+      "prompt": "A muddy field where a garden scarecrow wears a row of shiny brass medals on an old coat, an upturned rain hat overflows with red poppies, and a pair of empty leather boots walks by itself. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v24",
+      "file": "v24.jpg",
+      "tags": [
+        "magician",
+        "top hat",
+        "playing cards",
+        "wand",
+        "snake",
+        "curtain",
+        "theatre"
+      ],
+      "caption": {
+        "en": "A top hat floats over a table; playing cards fly like birds; a wand turns into a snake.",
+        "zh": "高礼帽浮在桌上，扑克牌像鸟一样飞，魔杖变成了一条蛇。"
+      },
+      "prompt": "A stage with velvet curtains where a top hat floats above a small table, playing cards fly upward like a flock of birds, and a magician's wand turns into a green snake. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v25",
+      "file": "v25.jpg",
+      "tags": [
+        "photographer",
+        "camera",
+        "tripod",
+        "ghost",
+        "darkroom",
+        "photograph",
+        "attic"
+      ],
+      "caption": {
+        "en": "An old camera on a tripod photographs a ghost; a red-lit darkroom with hanging photographs.",
+        "zh": "三脚架上的老相机正在拍一只鬼，红光暗房里挂满照片。"
+      },
+      "prompt": "An old bellows camera on a wooden tripod photographing a translucent ghost in a red-lit darkroom, with strips of developed photographs hanging from a line. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v26",
+      "file": "v26.jpg",
+      "tags": [
+        "astronomer",
+        "telescope",
+        "moon",
+        "clockwork",
+        "star chart",
+        "rooftop",
+        "gears"
+      ],
+      "caption": {
+        "en": "A telescope on a rooftop points at a clockwork moon; star charts and an astrolabe.",
+        "zh": "屋顶上的望远镜对准齿轮构成的月亮，旁边是星图和星盘。"
+      },
+      "prompt": "A brass telescope on a mansion rooftop aimed at a moon made of clockwork gears, surrounded by star charts and a brass astrolabe. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v27",
+      "file": "v27.jpg",
+      "tags": [
+        "clockmaker",
+        "watch",
+        "gears",
+        "eye",
+        "workbench",
+        "tweezers",
+        "needle"
+      ],
+      "caption": {
+        "en": "Watchmaker's bench: tiny gears, a human eye inside an open pocket watch, tweezers and a fine needle.",
+        "zh": "钟表匠的工作台：细小齿轮、打开的怀表里有一只人眼、镊子和细针。"
+      },
+      "prompt": "A watchmaker's workbench covered in tiny gears, an open pocket watch with a human eye inside it, and tweezers holding a fine sewing needle. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v28",
+      "file": "v28.jpg",
+      "tags": [
+        "butler",
+        "silver tray",
+        "bell",
+        "key",
+        "gloves",
+        "skull",
+        "wine"
+      ],
+      "caption": {
+        "en": "A silver tray holds a bell and a key; white gloves polish a skull; a glass of red wine.",
+        "zh": "银托盘上放着铃铛和钥匙，白手套正在擦一颗头骨，旁边一杯红酒。"
+      },
+      "prompt": "A silver serving tray holding a small brass bell and an old key, a pair of white gloves polishing a human skull, and a tall glass of red wine. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v29",
+      "file": "v29.jpg",
+      "tags": [
+        "maid",
+        "broom",
+        "dust",
+        "apron",
+        "feather duster",
+        "galaxy",
+        "sweeping"
+      ],
+      "caption": {
+        "en": "A broom sweeps dust into a spiral galaxy; a feather duster and an apron hang on a chair.",
+        "zh": "扫帚把灰尘扫成旋涡星系，羽毛掸子和围裙挂在椅子上。"
+      },
+      "prompt": "A maid's broom sweeping a pile of dust that swirls upward into a spiral galaxy, with a feather duster and a white apron hanging on a chair. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v30",
+      "file": "v30.jpg",
+      "tags": [
+        "nanny",
+        "cradle",
+        "rocking horse",
+        "milk",
+        "moon",
+        "tree",
+        "toys"
+      ],
+      "caption": {
+        "en": "A cradle hangs from a tree branch; a rocking horse with wheels; a milk bottle with a tiny moon inside.",
+        "zh": "摇篮挂在树枝上，带轮子的摇摇木马，奶瓶里装着一轮小月亮。"
+      },
+      "prompt": "A baby's cradle hanging from a tree branch, a wooden rocking horse with wheels, and a milk bottle with a tiny glowing moon inside it. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v31",
+      "file": "v31.jpg",
+      "tags": [
+        "banker",
+        "vault",
+        "coins",
+        "ledger",
+        "safe",
+        "teacup",
+        "gold"
+      ],
+      "caption": {
+        "en": "A vault door stands ajar; gold coins rain into a teacup; a ledger with red numbers.",
+        "zh": "金库门虚掩，金币落进茶杯，账本上写着红色数字。"
+      },
+      "prompt": "A bank vault with its heavy round door ajar, gold coins raining down into a porcelain teacup, and an open ledger filled with red numbers. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v32",
+      "file": "v32.jpg",
+      "tags": [
+        "dancer",
+        "ballet",
+        "shoes",
+        "ribbon",
+        "rope",
+        "stage",
+        "ice",
+        "mirror ball"
+      ],
+      "caption": {
+        "en": "Ballet shoes hang from a ribbon tied like a noose above a stage of ice; a mirror ball.",
+        "zh": "芭蕾舞鞋被系成套索的丝带吊在冰舞台上空，下面是镜球。"
+      },
+      "prompt": "A pair of ballet shoes hanging from a long red ribbon tied like a noose above a stage made of cracked ice, lit by a slowly turning mirror ball. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v33",
+      "file": "v33.jpg",
+      "tags": [
+        "engineer",
+        "locomotive",
+        "bridge",
+        "piano",
+        "blueprint",
+        "wrench",
+        "steam"
+      ],
+      "caption": {
+        "en": "A steam locomotive crosses a bridge made of piano keys; blueprints and a wrench.",
+        "zh": "蒸汽机车驶过钢琴键搭成的桥，旁边是蓝图和扳手。"
+      },
+      "prompt": "A small steam locomotive crossing a bridge built from giant piano keys, with rolled blueprints and a heavy wrench lying on the riverbank. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v34",
+      "file": "v34.jpg",
+      "tags": [
+        "entomologist",
+        "beetle",
+        "library",
+        "net",
+        "butterfly",
+        "display case",
+        "lantern"
+      ],
+      "caption": {
+        "en": "A giant beetle carries a lantern through a library; a butterfly net and a display case of pinned butterflies.",
+        "zh": "巨大的甲虫提着灯穿过图书馆，旁边是捕虫网和一盒钉着的蝴蝶标本。"
+      },
+      "prompt": "A giant beetle carrying a glowing lantern through a library aisle, with a butterfly net leaning on the shelves and a glass display case of pinned butterflies. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v35",
+      "file": "v35.jpg",
+      "tags": [
+        "painter",
+        "easel",
+        "canvas",
+        "palette",
+        "brush",
+        "water",
+        "garden"
+      ],
+      "caption": {
+        "en": "An easel holds a landscape whose painted river spills real water onto the floor; palette and brushes.",
+        "zh": "画架上的风景画里，河水真的流到了地板上，旁边是调色板和画笔。"
+      },
+      "prompt": "A painter's easel holding a landscape canvas whose painted river pours real water onto the floor, with a wooden palette and brushes beside it. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v36",
+      "file": "v36.jpg",
+      "tags": [
+        "axe",
+        "stump",
+        "letters",
+        "nest",
+        "key",
+        "wood"
+      ],
+      "caption": {
+        "en": "An axe is buried in a tree stump; inside the split wood is a nest of letters and a small key.",
+        "zh": "斧头砍进树桩，裂开的木头里有一窝信件和一把小钥匙。"
+      },
+      "prompt": "An axe buried deep in a tree stump, and inside the split wood a bird's nest made of letters with a small iron key resting in it. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v37",
+      "file": "v37.jpg",
+      "tags": [
+        "rope",
+        "bridge",
+        "knot",
+        "lantern",
+        "gorge",
+        "bow tie",
+        "butler"
+      ],
+      "caption": {
+        "en": "A rope bridge over a misty gorge; a knot tied like a bow tie; a lantern swinging from the rope.",
+        "zh": "雾谷上的绳桥，系成领结的绳结，绳上晃着一盏灯。"
+      },
+      "prompt": "A swaying rope bridge across a misty gorge, one rope knot tied in the shape of a bow tie, and a lantern swinging from the handrail. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v38",
+      "file": "v38.jpg",
+      "tags": [
+        "pistol",
+        "revolver",
+        "flowerbed",
+        "bullet",
+        "seeds",
+        "smoke",
+        "garden"
+      ],
+      "caption": {
+        "en": "A revolver lies in a flowerbed; bullets sprout from the soil like seeds; a curl of gunsmoke.",
+        "zh": "左轮手枪躺在花坛里，子弹像种子一样发芽，还有一缕硝烟。"
+      },
+      "prompt": "An old revolver half-buried in a flowerbed, brass bullets sprouting from the soil like seeds, and a thin curl of gunsmoke rising into the sky. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v39",
+      "file": "v39.jpg",
+      "tags": [
+        "candlestick",
+        "stairs",
+        "wax",
+        "ghost",
+        "attic",
+        "flame"
+      ],
+      "caption": {
+        "en": "A brass candlestick marches down a staircase, dripping wax shaped like tiny ghosts.",
+        "zh": "一支黄铜烛台走下楼梯，滴下的蜡变成一个个小幽灵。"
+      },
+      "prompt": "A brass candlestick walking down a dark staircase on small legs, its dripping wax forming tiny ghost shapes on the steps. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v40",
+      "file": "v40.jpg",
+      "tags": [
+        "scissors",
+        "thread",
+        "marionette",
+        "ribbon",
+        "theatre",
+        "needle",
+        "dummy"
+      ],
+      "caption": {
+        "en": "Scissors cut the strings of a marionette; a tailor's dummy and ribbons.",
+        "zh": "剪刀剪断提线木偶的线，旁边是裁缝人台和丝带。"
+      },
+      "prompt": "A pair of scissors cutting the strings of a marionette, with a tailor's dummy wrapped in measuring tape and loose ribbons around it. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v41",
+      "file": "v41.jpg",
+      "tags": [
+        "hammer",
+        "nails",
+        "workbench",
+        "toolbox",
+        "sparks",
+        "poker",
+        "fireplace"
+      ],
+      "caption": {
+        "en": "Workbench: hammer and nails, a coffin-shaped toolbox, sparks; a red-hot poker glows in the fireplace.",
+        "zh": "工作台：锤子和钉子、棺材形工具箱、火花，壁炉里烧红的火钳。"
+      },
+      "prompt": "A workbench with an iron hammer, a handful of nails and a coffin-shaped toolbox throwing sparks, while a red-hot fire poker glows in the hearth behind it. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v42",
+      "file": "v42.jpg",
+      "tags": [
+        "bottle",
+        "shards",
+        "wine",
+        "marble floor",
+        "ballroom",
+        "spill",
+        "door"
+      ],
+      "caption": {
+        "en": "A shattered wine bottle on a marble floor; red wine flows like a river under a door.",
+        "zh": "大理石地上一只摔碎的酒瓶，红酒像河一样流到门下。"
+      },
+      "prompt": "A shattered green wine bottle on a black marble ballroom floor, its red wine flowing like a river toward a closed door. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v43",
+      "file": "v43.jpg",
+      "tags": [
+        "statue",
+        "knight",
+        "horse",
+        "pedestal",
+        "ivy",
+        "stone",
+        "garden",
+        "soldier"
+      ],
+      "caption": {
+        "en": "An ivy-covered statue of a knight on horseback holds a stone in its open hand.",
+        "zh": "爬满常春藤的骑士骑马雕像，摊开的手里托着一块石头。"
+      },
+      "prompt": "A weathered stone statue of an armoured knight on horseback in a garden, covered in ivy, holding a single heavy stone in its open palm. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v44",
+      "file": "v44.jpg",
+      "tags": [
+        "vase",
+        "porcelain",
+        "crack",
+        "gold",
+        "roses",
+        "garden",
+        "shelf"
+      ],
+      "caption": {
+        "en": "A cracked porcelain vase mended with gold thread holds dead roses.",
+        "zh": "用金线修补的裂瓷花瓶里插着枯萎的玫瑰。"
+      },
+      "prompt": "A tall porcelain vase cracked and mended with threads of gold, holding a bouquet of dead roses on a garden bench. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v45",
+      "file": "v45.jpg",
+      "tags": [
+        "trophy",
+        "gold",
+        "ink",
+        "shelf",
+        "books",
+        "painter",
+        "portrait",
+        "brush"
+      ],
+      "caption": {
+        "en": "A golden trophy cup filled with black ink on a shelf beside books and a half-finished portrait.",
+        "zh": "金色奖杯里盛满黑墨，放在书架旁，旁边是一幅未完成的肖像。"
+      },
+      "prompt": "A golden trophy cup filled to the brim with black ink on a shelf beside old books, and a half-finished portrait with brushes resting on its frame. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v46",
+      "file": "v46.jpg",
+      "tags": [
+        "piano_wire",
+        "piano",
+        "wire",
+        "music",
+        "ballroom",
+        "string",
+        "keys"
+      ],
+      "caption": {
+        "en": "A grand piano with one red string stretched like a wire across the room.",
+        "zh": "三角钢琴上有一根红弦，像钢丝一样横贯房间。"
+      },
+      "prompt": "A grand piano in an empty ballroom with one red string stretched tight like a wire all the way across the room. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v47",
+      "file": "v47.jpg",
+      "tags": [
+        "needle",
+        "sewing",
+        "thread",
+        "moonbeam",
+        "pin cushion",
+        "thimble",
+        "maid"
+      ],
+      "caption": {
+        "en": "A sewing needle is threaded with a silver moonbeam; a pin cushion and a thimble.",
+        "zh": "一根缝衣针穿着银色的月光，旁边是针插和顶针。"
+      },
+      "prompt": "A sewing needle threaded with a thin silver moonbeam, hovering above a velvet pin cushion and a brass thimble. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v48",
+      "file": "v48.jpg",
+      "tags": [
+        "stone",
+        "pond",
+        "ripples",
+        "moonlight",
+        "courtyard",
+        "face",
+        "horseshoe",
+        "garden"
+      ],
+      "caption": {
+        "en": "A stone skips across a moonlit pond; the ripples form a face; a horseshoe lies on the bank.",
+        "zh": "石头在月光池塘上打水漂，涟漪组成一张脸，岸边有一只马蹄铁。"
+      },
+      "prompt": "A smooth stone skipping across a moonlit courtyard pond, its ripples forming the outline of a face, with a rusty horseshoe lying on the bank. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v49",
+      "file": "v49.jpg",
+      "tags": [
+        "poker",
+        "fireplace",
+        "embers",
+        "photograph",
+        "burning",
+        "ash",
+        "photographer"
+      ],
+      "caption": {
+        "en": "A fire poker glows red in the fireplace; a photograph curls and burns in the embers.",
+        "zh": "火钳在壁炉里烧得通红，一张照片在余烬中卷曲燃烧。"
+      },
+      "prompt": "A fireplace where an iron poker glows red among the embers, and a black-and-white photograph curls and burns in the flames. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v50",
+      "file": "v50.jpg",
+      "tags": [
+        "wrench",
+        "pipe",
+        "steam",
+        "portrait",
+        "gallery",
+        "engineer",
+        "leak",
+        "painter"
+      ],
+      "caption": {
+        "en": "A wrench tightens a leaking steam pipe that runs through a gallery of portraits; clouds of steam.",
+        "zh": "扳手拧紧漏气的蒸汽管，管道穿过挂满肖像的画廊，蒸汽弥漫。"
+      },
+      "prompt": "A heavy wrench tightening a leaking steam pipe that runs along a portrait gallery wall, with clouds of steam drifting past painted faces. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v51",
+      "file": "v51.jpg",
+      "tags": [
+        "letter_opener",
+        "envelope",
+        "letter",
+        "map",
+        "mansion",
+        "study",
+        "blade"
+      ],
+      "caption": {
+        "en": "A letter opener slices an envelope; the letter inside is a map of the mansion.",
+        "zh": "拆信刀划开信封，里面的信是一张豪宅地图。"
+      },
+      "prompt": "A silver letter opener slicing open an envelope on a desk, revealing a letter that is a hand-drawn map of a mansion. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v52",
+      "file": "v52.jpg",
+      "tags": [
+        "poison",
+        "skull",
+        "bottle",
+        "nightstand",
+        "bedroom",
+        "cat",
+        "doctor",
+        "tubes",
+        "laboratory"
+      ],
+      "caption": {
+        "en": "A skull-shaped poison bottle on a nightstand beside a sleeping cat, a doctor's bag and a rack of test tubes.",
+        "zh": "床头柜上一只骷髅形毒药瓶，旁边是熟睡的猫、医生包和一排试管。"
+      },
+      "prompt": "A skull-shaped bottle of green poison on a bedroom nightstand, next to a sleeping cat, a doctor's black bag and a small rack of test tubes. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v53",
+      "file": "v53.jpg",
+      "tags": [
+        "dagger",
+        "chess",
+        "king",
+        "roses",
+        "study",
+        "blade",
+        "blood"
+      ],
+      "caption": {
+        "en": "A dagger is stuck in a chessboard; the white king has toppled; red roses scatter.",
+        "zh": "匕首插在棋盘上，白王倒下，红玫瑰散落一地。"
+      },
+      "prompt": "A dagger stuck upright in a chessboard on a study table, the white king toppled over, and dark red rose petals scattered around it. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v54",
+      "file": "v54.jpg",
+      "tags": [
+        "axe",
+        "trap",
+        "snow",
+        "forest",
+        "crow",
+        "graveyard",
+        "tombstones"
+      ],
+      "caption": {
+        "en": "A hunting axe and a bear trap in a snowy forest; a crow watches from a tombstone.",
+        "zh": "雪林里的猎斧和捕兽夹，渡鸦在墓碑上注视。"
+      },
+      "prompt": "A snowy forest clearing with a hunting axe and a steel bear trap, while a crow watches from a frost-covered tombstone. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v55",
+      "file": "v55.jpg",
+      "tags": [
+        "candlestick",
+        "candelabra",
+        "dining hall",
+        "ballroom",
+        "flood",
+        "plates",
+        "butler"
+      ],
+      "caption": {
+        "en": "A candelabra stands in a flooded dining hall; plates float past; a butler's shadow on the wall.",
+        "zh": "淹水的餐厅里立着一座烛台，盘子漂过，墙上是管家的影子。"
+      },
+      "prompt": "A flooded dining hall with a tall candelabra still burning, plates and cutlery floating past, and a butler's shadow cast on the wall. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v56",
+      "file": "v56.jpg",
+      "tags": [
+        "clock_tower",
+        "clock face",
+        "rope",
+        "hammer",
+        "hours",
+        "tied"
+      ],
+      "caption": {
+        "en": "A clock with thirteen hours, its hands tied together with rope; a hammer lies beneath.",
+        "zh": "一只十三小时的钟，指针被绳子捆在一起，下面躺着一把锤子。"
+      },
+      "prompt": "A great clock face with thirteen hours, its two hands tied together with a thick rope, and an iron hammer lying on the floor beneath it. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v57",
+      "file": "v57.jpg",
+      "tags": [
+        "scissors",
+        "dressmaker",
+        "greenhouse",
+        "ribbon",
+        "vines",
+        "butterfly"
+      ],
+      "caption": {
+        "en": "Scissors on a dressmaker's form in a greenhouse; cut ribbons hang down like vines.",
+        "zh": "温室里裁缝人台上的剪刀，剪下的丝带像藤蔓一样垂下。"
+      },
+      "prompt": "A dressmaker's dummy standing in a greenhouse with a pair of scissors pinned to it and cut ribbons hanging down like vines, a butterfly resting on one. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v58",
+      "file": "v58.jpg",
+      "tags": [
+        "pistol",
+        "violin case",
+        "theatre",
+        "music",
+        "stage",
+        "piano_wire"
+      ],
+      "caption": {
+        "en": "A pistol lies in a violin case under stage lights; sheet music scattered.",
+        "zh": "舞台灯光下，手枪躺在小提琴盒里，乐谱散落一地。"
+      },
+      "prompt": "A pistol resting inside an open violin case under bright stage lights, with sheets of music scattered across the boards. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v59",
+      "file": "v59.jpg",
+      "tags": [
+        "graveyard",
+        "tombstone",
+        "gears",
+        "clockmaker",
+        "crow",
+        "flowers",
+        "clockwork"
+      ],
+      "caption": {
+        "en": "A tombstone engraved with a gear; gears grow like flowers; a clockwork crow.",
+        "zh": "刻着齿轮的墓碑，齿轮像花一样生长，一只发条渡鸦。"
+      },
+      "prompt": "A tombstone engraved with a gear, brass gears growing from the grave like flowers, and a mechanical crow of clockwork perched on top. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    },
+    {
+      "id": "v60",
+      "file": "v60.jpg",
+      "tags": [
+        "wine_cellar",
+        "fountain",
+        "wine",
+        "statue",
+        "bottle",
+        "rope",
+        "swing",
+        "courtyard"
+      ],
+      "caption": {
+        "en": "A courtyard fountain flows with red wine; stone statues hold empty bottles; a rope swing hangs from a tree.",
+        "zh": "庭院喷泉涌出红酒，石雕像举着空酒瓶，树上挂着一架绳秋千。"
+      },
+      "prompt": "A stone courtyard fountain flowing with red wine, stern stone statues holding empty bottles, and a rope swing hanging from a bare tree. Surreal dreamlike oil painting for a gothic mystery card game, 1920s haunted-mansion mood, muted palette with one glowing accent, painterly brushwork, no text, no letters, no frame."
+    }
+  ]
+}

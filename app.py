@@ -607,6 +607,14 @@ def _game_supports_memories(game_def) -> bool:
     ))
 
 
+def _effective_min_players(hook, game_def, *args) -> int:
+    """Resolve a game's effective minimum players, falling back to the catalog value."""
+    minimum = hook(*args, SERVER_CONTEXT) if hook is not None else None
+    if isinstance(minimum, bool) or not isinstance(minimum, int) or minimum < 1:
+        minimum = game_def.min_players if game_def else 1
+    return minimum
+
+
 async def _emit_room_state(room: Room) -> None:
     game_def = _get_game_definition(room.game_type)
     hooks = _server_hooks(room.game_type)
@@ -614,7 +622,7 @@ async def _emit_room_state(room: Room) -> None:
         "room_id": room.room_id,
         "status": room.status,
         "game_type": room.game_type,
-        "min_players": game_def.min_players if game_def else 1,
+        "min_players": _effective_min_players(hooks.room_min_players, game_def, room),
         "host_player_id": _room_host_player_id(room) if hooks.uses_host_player else None,
         "max_players": game_def.max_players if game_def else len(room.players),
         "player_counts": getattr(game_def.module, "supported_player_counts", None) if game_def else None,
@@ -2098,7 +2106,11 @@ async def on_room_start(sid, data):
         if guard_error:
             await _send_error(sid, guard_error)
             return
-    if len(room.players) < game_def.min_players:
+    raw_config = (data or {}).get("config")
+    submitted_config = raw_config if isinstance(raw_config, dict) else {}
+    config = dict(room.game_config)
+    config.update(submitted_config)
+    if len(room.players) < _effective_min_players(hooks.start_min_players, game_def, room, config):
         await _send_error(sid, "not enough players")
         return
     if not all(p.ready or p.is_bot for p in room.players):
@@ -2113,10 +2125,6 @@ async def on_room_start(sid, data):
         }
         for p in room.players
     ]
-    raw_config = (data or {}).get("config")
-    submitted_config = raw_config if isinstance(raw_config, dict) else {}
-    config = dict(room.game_config)
-    config.update(submitted_config)
     if hooks.prepare_start_config:
         config = hooks.prepare_start_config(config, room.game_config)
     if room.status == "game_over" and not submitted_config and isinstance(room.game_state, dict):

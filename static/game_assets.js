@@ -232,11 +232,20 @@ const GAME_ASSETS = {
     "header": "showColtExpressHeaderActions"
   },
   "dnd_starter_set": {
-    "scripts": ["/static/games/dnd_starter_set.js?v=1"],
-    "styles": ["/static/games/dnd_starter_set.css?v=1"],
-    "markup": "/static/games/dnd_starter_set.html?v=1",
+    "scripts": ["/static/games/dnd_starter_set.js?v=5"],
+    "styles": ["/static/games/dnd_starter_set.css?v=4"],
+    "markup": "/static/games/dnd_starter_set.html?v=2",
     "panel": "dndStarterSetPanel",
+    "panelTitle": "🐉 边陲英雄",
     "header": "showDndStarterSetHeaderActions"
+  },
+  "mysterum": {
+    "scripts": ["/static/games/mysterum.js?v=7"],
+    "styles": ["/static/games/mysterum.css?v=1"],
+    "markup": "/static/games/mysterum.html?v=1",
+    "panel": "mysterumPanel",
+    "panelTitle": "🌙 诡秘豪宅",
+    "header": "showMysterumHeaderActions"
   },
   "moshimo_yusha": {
     "scripts": ["/static/games/moshimo_yusha.js?v=2_h2"],
@@ -279,9 +288,9 @@ const GAME_ASSETS = {
     "header": "showNightNinjaHeaderActions"
   },
   "gloomhaven": {
-    "scripts": ["/static/games/gloomhaven.js?v=4"],
-    "styles": ["/static/games/gloomhaven.css?v=2"],
-    "markup": "/static/games/gloomhaven.html?v=1",
+    "scripts": ["/static/games/gloomhaven.js?v=8"],
+    "styles": ["/static/games/gloomhaven.css?v=5"],
+    "markup": "/static/games/gloomhaven.html?v=3",
     "panel": "gloomhavenPanel",
     "header": "showGloomhavenHeaderActions"
   },
@@ -360,9 +369,10 @@ const GAME_ASSETS = {
     "header": "showMythicalDiceHeaderActions"
   },
   "deception": {
-    "scripts": ["/static/games/deception.js?v=3_h4"],
-    "styles": ["/static/games/deception.css?v=3"],
-    "markup": "/static/games/deception.html?v=3_h4",
+    "panelTitle": "🔎 犯罪现场",
+    "scripts": ["/static/games/deception.js?v=5"],
+    "styles": ["/static/games/deception.css?v=6"],
+    "markup": "/static/games/deception.html?v=5",
     "panel": "deceptionPanel",
     "header": "showDeceptionHeaderActions"
   },
@@ -652,14 +662,14 @@ const GAME_ASSETS = {
   },
   "things_in_rings": {
     "scripts": [
-      "/static/games/things_in_rings_help.js?v=1",
-      "/static/games/things_in_rings.js?v=app_v6"
+      "/static/games/things_in_rings_help.js?v=3",
+      "/static/games/things_in_rings.js?v=app_v8"
     ],
     "styles": [],
     "panel": "thingsInRingsPanel",
     "header": "showThingsInRingsHeaderActions",
-    "markup": "/static/games/things_in_rings.html?v=1",
-    "styleFragments": "/static/games/things_in_rings.css?v=1"
+    "markup": "/static/games/things_in_rings.html?v=2",
+    "styleFragments": "/static/games/things_in_rings.css?v=2"
   },
   "impression_flower": {
     "scripts": [

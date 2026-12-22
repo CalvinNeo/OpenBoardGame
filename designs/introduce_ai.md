@@ -1,15 +1,14 @@
 # 接入 Agent（人读版本）
-
+【Agent：请不要修改里面的任何字段】
 要点：
 - 不在服务器中配置 Agent 相关凭据。
-- 每个玩家可以在自己的设置面板中配置 Agent，例如配置 sk、url、允许使用的模型和推理强度等（其中的"允许使用的模型"输入框已于 2026-12-21 移除，原因见下文"前端"一节）。这些保存在用户的本地设备中。这个配置是被 Copy backup 和 Paste & import 按钮感知的，导出导入的时候用明文就行。
+- 每个玩家可以在自己的设置面板中配置 Agent，例如配置 sk、url、允许使用的模型和推理强度等。这些保存在用户的本地设备中。这个配置是被 Copy backup 和 Paste & import 按钮感知的，导出导入的时候用明文就行。
 - 对于支持 Agent 的游戏，玩家在创建房间的时候，可以在 Room 界面选择使用自己配置的 Agent。
 - 用户的 Agent 配置通过 HTTPS/WSS 传给服务器，用于该房间的游玩，但不随房间状态保存。即 save 文件中无法看到用户的 Agent 配置，并且房间被销毁后，这些配置在内存中也会被销毁。不考虑服务器内 Agent 信息的安全。
 - 如果用户选择了 Auto save，则当前游戏涉及的 session 需要被保存到 .data/$room_id 下面的一个专门的文件夹中。这个 session 应该尽量简洁，以文本文件的形式保存，只包含足够用来 restore 之后重新跑的信息即可。重跑需要新的房主（Restore 出这个房间的人）提供自己的 Agent 凭据，并且需要通知新的 Agent 包括 room_id 的变动等事宜。
 - 如果添加进入的 Agent 并不是必要的，则 Restore 的时候，允许移除 Agent。覆盖场景包括：
     + 依赖 Agent 进行判定 -> fallback 到基于规则的判定。
     + 依赖 Agent 实现的 AI bot -> fallback 到普通 AI bot 策略。
-- harness 使用 OpenAI 兼容的 HTTP 接口直连（`/chat/completions`），不依赖 codex CLI。
 - 如果 Agent 调用失败，会进行若干次重试，如果重试失败，或者被认为是无法通过重试恢复的问题，则弹出窗口报错，报错只需要一次即可。报错完毕后，后台状态停止在 Agent 行动上。游戏界面应该无法操作，并上覆蒙版。蒙版上有按钮，点击表示已经外部解决了，可以重试调用 Agent。不需要支持“移除 Agent 并降级”或者离开房间等按钮，因为放弃这个游戏只需要全员离开就行。
 - 用户点击垃圾桶图标，清理房间的时候，强行终止这个房间中所有正在执行的 Agent 的任务。
 - 【重要】房间被销毁的时候，除了 Auto save 相关被保存的 session 内容，要删除掉所有这个房间中 Agent 留下的痕迹。实际上推荐这些 session 如果需要临时的工作区，则聚集在如 tmp/ 文件夹内，按照房间号划分。
@@ -27,7 +26,7 @@
 上面的要点是需求，本节记录已经实现的行为，以及与原要点不同的地方。
 
 ### 范围
-- 框架已落地。**已接入的游戏是「胆敢造词」和「独家暗语」**（房间设置里选择「玩家投票」或「Agent 判定」）**以及「截码战」**（大厅配置卡打开 Bot Agent 后，机器人队友的解码与拦截交给 Agent）**和「犯罪现场」**（大厅配置卡打开 Bot Agent 后，机器人座位的发言、指认与法医标记交给 Agent）。游戏通过 `SERVER_HOOKS` 的 `agent_roles` / `agent_rules` / `agent_request` / `agent_apply` 接入；未声明的游戏，房间不会出现 Agent 开关。
+- 框架已落地。**已接入的游戏是「胆敢造词」和「独家暗语」**（房间设置里选择「玩家投票」或「Agent 判定」）**以及「截码战」**（大厅配置卡打开 Bot Agent 后，机器人队友的解码与拦截交给 Agent）**、「犯罪现场」**（大厅配置卡打开 Bot Agent 后，机器人座位的发言、指认与法医标记交给 Agent）**和「AI 画物语」**（房间面板的共享 Bot Agent 开关打开后，机器人座位的出题、出牌、投票交给 Agent）**、以及「D&D 新手套装」**（房间设置卡选择 Agent DM 后，由 Agent 担任地下城主）**和「诡秘豪宅」**（房间配置卡选择 Agent 鬼魂后，由 Agent 担任鬼魂）。游戏通过 `SERVER_HOOKS` 的 `agent_roles` / `agent_rules` / `agent_request` / `agent_apply` 接入；未声明的游戏，房间不会出现 Agent 开关。
 - `agent_request` 可以额外声明第三个参数 `sponsor_id`（提供本房间 Agent 凭据的玩家 id）。`app.py` 只在钩子声明了这个参数时才传入，旧的二元钩子保持兼容。声明它的游戏必须保证 prompt 里只出现该座位本来就能看到的信息。
 - **瞎掰王（`nine_upper`）也已接入**：Agent 替机器人座位里的瞎掰人写假释义，由房间面板里的共享 Bot Agent 开关开启（瞎掰王自身不提供大厅 Agent 控件），详见下文"接入：瞎掰王（bluffer）"。
 - 房间可在 lobby 里通过 `agent:enable` 开启或关闭 Agent（只有声明了角色的游戏可用），不再要求建房时就带上 `agent_enabled`。游戏自己的设置卡在玩家选择 Agent 相关选项时调用它。
@@ -39,6 +38,7 @@
 - harness 是 OpenAI 兼容的 HTTP 直连（`POST {url}/chat/completions`，标准库 urllib），不使用 codex CLI。
 - "加密传给服务器"只靠 HTTPS/WSS：服务端内存中持明文，不落盘、不进 `game_state` / `game_config` / 任何 emit 与日志。`http://` 只允许 localhost。
 - 错误分类：auth / rate_limit / server / timeout / network / bad_request / invalid_output / not_allowed / missing_config；错误信息脱敏。
+- 图片输入（2026-12-21）：`AgentRequest.images` 是可选的 `AgentImage` 列表（`label` + `data:image/…` 或 `https://` 地址）。有图时 user 消息改为 OpenAI 视觉格式的 content parts，每张图前带一行标签（`[image N] label`）；无图时仍是纯文本，老游戏不受影响。`encode_image_file()` 把本地图片缩到 512px 以内并编码成 JPEG data URL（读不出来返回 None，由游戏自行回退）。图片不进 session 文件、预览和日志。
 
 ### Session、存档与重跑
 - Auto save 时，每个角色的 session 写到 `.data/<room_id>/agent_sessions/<role>.json`（只含决策记录和紧凑 transcript）。房间销毁时保留这部分内容。
@@ -61,7 +61,7 @@
 ### 前端
 - 本地存储：`openboardgame:agent_config`、`openboardgame:agent_restore_tokens`（旧的 `openboardgame:agent_use` 已不再读写）。
 - 设置面板的 Copy backup 会带上 `agent`（含明文 API key，界面已明示）；Paste & import 时覆盖本机 Agent 设置。
-- 房间面板的配置区有一行共享的 Bot Agent 开关（`roomAgentConfigBox`）：房间处于 lobby、该游戏声明了 Agent 角色、且游戏没有自己的 Agent 控件时显示，没有本地配置时禁用。已经自带控件的游戏（截码战、犯罪现场的开关行，胆敢造词、独家暗语、血染钟楼的模式选择）在 `static/room.js` 的 `GAMES_WITH_OWN_AGENT_CONTROL` 里登记，共享行对它们隐藏，避免一个房间出现两个开关。
+- 房间面板的配置区有一行共享的 Bot Agent 开关（`roomAgentConfigBox`）：房间处于 lobby、该游戏声明了 Agent 角色、且游戏没有自己的 Agent 控件时显示，没有本地配置时禁用。已经自带控件的游戏（截码战、犯罪现场的开关行，胆敢造词、独家暗语、血染钟楼、D&D 新手套装、诡秘豪宅的模式选择）在 `static/room.js` 的 `GAMES_WITH_OWN_AGENT_CONTROL` 里登记，共享行对它们隐藏，避免一个房间出现两个开关。
 - `window.obgRoomAgent` 给游戏设置卡提供 `hasLocalConfig()` / `openSettings()` / `setEnabled(enabled)`；本机 Agent 设置变化后会回调 `window.obgOnAgentSettingsChanged`。
 - 设置面板的 Agent 区块没有 Save / Clear 按钮：表单每次编辑都会自动校验并写入本地（防抖 350ms，关闭 Settings 或按 Escape 时立即落盘）。未填完或校验不通过时保留上一次有效配置并在状态行提示；字段全部清空即移除本地配置（等同原来的 Clear）。
 - 设置面板没有 Allowed models 字段：运行时只调用 Model，原白名单只会拦截保存，已移除。服务端 `AgentConfig.allowed_models` 保持为可选字段（默认空、不传即可），旧备份里带着它也能继续导入。
@@ -95,6 +95,8 @@
 - `start_guard` 与胆敢造词一致：选择 Agent 判定但房间未开启或未配置 Agent 时拒绝开局。
 - 测试：`tests/test_just_one.py`（`JustOneAgentTests`）、`tests/test_just_one_agent_room.py` 和 `tests/just_one_agent.browser.cjs`（320 / 390 / 1024 / 1440 四个宽度的浏览器验收）。
 
+- 2026-12-22 修正：`just_one:agent_compare` / `just_one:agent_judge` 事件的 payload 不再带 `reason`（事件会广播给所有玩家，理由只保留在 state 和按视角过滤的视图里）。
+
 ### 第三个接入：截码战（decrypt / intercept）
 - Agent 只接管机器人座位的决策，不影响真人座位。两个角色都是可选角色（`required = False`），都带 fallback。
     + `decrypt`：替本队的机器人队友解码。需要本队关键词，所以**只在出资人与该 bot 同队时**才发起；prompt 里只有本队 4 个关键词、本轮 3 条线索和往轮按编号归类的公开线索，不含对方关键词，也不含本轮密码。
@@ -119,6 +121,78 @@
 - 簿记：已处理的决策键记在 `state['agent']['done']`，同一决策最多应用一次；`accuse_owner` 让内置 bot 在 Agent 决策过的回合不再自行指控，只负责推进（开始陈述／结束陈述／确认下一轮）。
 - 输出与回退：回复映射成合法动作后走 `apply_action`；不合法或被拒绝时回退到内置 bot（发言类回退为不发言），仍不合法就不做事但仍记 done，房间不会卡住也不会循环。
 - 决策键 `<role>:<case_token>:r<round>:<scope>:<seat>`（scope 为 `location`、`marker:<tile>`、`replace:<tile>`、`discussion`、`presentation`、`reversal`、`witness`）。`agent_keeps_result_on_state_change=True`：人类在模型思考期间发言或操作不会丢弃结果，`agent_apply` 自行校验键并忽略过期结果。
+- 内置 bot 发言：没被 Agent 接管的机器人座位（以及没开 Agent 的房间）由内置 bot 用规则模板发言，讨论、陈述、反转三个阶段各一次，文本只来自该座位自己的视图；不经过出资人的模型。Agent 决策过某座位的发言后内置 bot 不再补话，内置 bot 已说过的座位也不会再被 Agent 请求。
 - `start_guard`：房间 Agent 已开启但还没配置时拒绝开局。
 - 前端：大厅 Deception 配置卡新增「Bot Agent」开关和状态提示（模板在 `static/games/deception.html`）。资源版本 `deception.js?v=3_h4`、`deception.html?v=3_h4`，首页加载器 `game_assets.js?v=730`。
 - 测试：`tests/test_deception_agent.py` 覆盖角色声明、出资人可见范围、每座每阶段一次调用、记忆、非法回复回退、过期／重放、内置 bot 不再抢指控、反转顺序、start_guard，以及房间级 Agent 与内置 bot 交替推进。
+
+### 第五个接入：AI 画物语（storyteller / card_picker / voter）
+- Agent 接管机器人座位在三个阶段的决策，真人座位不动。三个角色都是可选角色（`required = False`），都带 fallback。
+    + `storyteller`：机器人当讲述者时，从自己的手牌里选一张并写线索（`{card, clue}`）。
+    + `card_picker`：其他机器人在出牌阶段根据线索从手牌里选一张（`{card}`）。
+    + `voter`：机器人在投票阶段从公开牌池（已排除自己出的牌）里选一张（`{card}`）。
+- 牌是图片：prompt 用 OpenAI 视觉格式的 `image_url` content parts 发图，每张图前带标签（`hand card N` / `pool card N`）。模型只回序号，服务端再映射成 `card_id` 并校验。
+- 图片来源由 `game/assets/aidixit.json` 的 `agent_image_url_template` 决定：默认指向已发布的牌库仓库（`https://raw.githubusercontent.com/CalvinNeo/aidixitgen/master/{deck}/{file}`），模型端点自己取图，prompt 里不带图片数据；置空则改为服务端把本地牌图缩成 ≤512px 的 JPEG data URL。发布仓库必须与本地牌库一致，否则模型看到的不是玩家看到的牌（2026-12-21 核对：本地 464 张牌与 `origin/master` 逐张哈希一致）。
+- 隐藏信息：prompt 只含行动座位自己的手牌（出题 / 出牌）或公开牌池（投票），外加公开的线索、分数和目标分；其他座位的手牌、讲述者的牌、提交与票向都不进 prompt。
+- **出资人可见范围**：经 2026-12-21 确认，aidixt 不做出资人座位校验——机器人手牌图会发到出资人的模型端点，出资人理论上能看到机器人手牌；换来的是 Agent 能真正替机器人出题和出牌（若按出资人可见信息限制，Agent 只能投票）。
+- 回复不可用（序号越界、不是整数、空线索、拒答用语）或 fallback 时改用内置 bot 的随机决策，并在 `state['agent']['done']` 里记 `builtin` / `agent`；牌图一张都读不出来时，该座位直接交给内置 bot，不调用模型。
+- 决策键 `<role>:<game_token>:<round>:<seat>`，`game_token` 每局唯一，重开一局不会回放上一局的决策。
+- `agent_keeps_result_on_state_change=True`：真人在模型思考期间出牌 / 投票不会丢弃结果，`agent_apply` 自己按 key 判定是否过期。
+- `start_guard`：房间 Agent 已开启但还没配置时拒绝开局。
+- `run_bots_on_reconnect=True`（没有回合计时器，重连是丢弃回复或服务器 reload 后唯一的唤醒点）；`bot_action_visibility="type"`（bot 动作带 `card_id`，结算前属于隐藏信息）。
+- 前端：aidixt 没有自己的 Agent 控件，使用房间面板的共享 Bot Agent 开关（不在 `GAMES_WITH_OWN_AGENT_CONTROL` 里）。
+- 测试：`tests/test_ai_dixit.py`（`AiDixitAgentTests` 覆盖角色声明、各阶段请求、隐藏信息、过期丢弃、兜底、图片来源；`AiDixitAgentRoomTests` 用本地假 OpenAI 端点跑通「房间调度 → `/chat/completions` → 写入出牌」，并断言图片 parts 与隐藏信息）、`tests/test_agent_runtime.py`（图片输入与编码）。
+
+### 第六个接入：环中物语（seed_clue_picker / ring_judge）
+- 房间设置新增「判定方式 Judge」：知者（默认）或 Agent 判定。选 Agent 时，下拉框同时开启房间 Agent 并自动发送本机 Agent 设置；游戏登记在 `GAMES_WITH_OWN_AGENT_CONTROL` 里，共享的 Bot Agent 开关行对它隐藏。
+- Agent 模式里 Agent 全面接替知者：没有知者座位，所有人都是寻找者，起手位每局轮转；原知者模式保留不变。
+- 两个必需角色，没有 fallback：
+    + `seed_clue_picker`：开局从 5 张候选卡里选 3 张公开线索，并给出每张卡对属性环 / 情景环的归属，返回 `{clues: [{id, memberships}], reason}`。
+    + `ring_judge`：寻找者出牌后判断该卡对属性环 / 情景环的归属，返回 `{memberships, reason}`。
+- 词汇环始终由服务器自动判定；全部圆环都是词汇环时，开场线索也由服务器摆放，整局不调用 Agent。
+- 裁判看到的是知者视角（隐藏规则文本 + 已放好的卡牌），并要求与之前的判断保持一致。
+- 隐私：隐藏规则对所有玩家保密到本局结束；Agent 的理由只存 state，结束前不进任何视图，也永不进入广播事件 payload；待裁决卡在裁决前不暴露词汇环的自动结果。
+- 决策键 `things_in_rings:<kind>:<game_token>:<game_index>:<serial>`，`game_token` 每局唯一，重开一局不会回放上一局的决策。
+- `agent_apply` 对输出做容错而不抛错（跳过未知 / 重复 id、用剩余候选补齐、缺失的需裁决圆环按「不在环内」、过期 key 忽略），Retry 不会因一条坏决策而反复回放。
+- `start_guard`：选择 Agent 判定但房间未开启或未配置 Agent 时拒绝开局。
+- 人数下限：Agent 模式最少 2 人，知者模式至少 3 人。静态 `min_players` 为 2；实际门槛走 `room_min_players`（大厅，Agent 已开启且已配置才给 2）和 `start_min_players`（开局，只认显式 `judge_mode="agent"`）两个钩子。
+- 测试：`tests/test_things_in_rings.py`（`ThingsInRingsAgentTests`）、`tests/test_things_in_rings_agent_room.py` 和 `tests/things_in_rings_agent.browser.cjs`（320 / 390 / 1024 / 1440 四个宽度的浏览器验收，含失败阻塞 + Retry、未配置提示和知者模式回归）。
+
+### 第七个接入：D&D 新手套装（dm）
+- 房间设置卡新增「地下城主 DM：真人 DM（3–5 人）/ Agent DM（2–4 人）」。选 Agent DM 时下拉框同时开启房间 Agent 并发送本机设置；游戏登记在 `GAMES_WITH_OWN_AGENT_CONTROL` 里，共享 Bot Agent 行对它隐藏。
+- 角色 `dm` 是必需角色，没有 fallback：Agent 担任地下城主后不会退回真人 DM。调用失败时房间阻塞，游戏面板显示蒙版，只提供 Retry。
+- 虚拟 DM 席位：`dm_mode="agent"` 时 `state["dm"]="agent:dm"`，不在 `players` 里，不参与 Ready 与轮末确认；目录 `min_players` 降为 2，真人 DM 模式仍由 `init_game` 要求 3–5 人。
+- 调用时机：冒险者在探索／战斗中 `say`（含带快捷意图的消息）、选路线 `travel`、掷完检定或释放需 DM 裁定的法术后（scope `ruling`）；战斗中轮到怪物时（scope `monster_turn`）。准备阶段、轮末回顾、待掷检定期间不调用。
+- 输出 `{narration, note, actions[]}`：narration 作为公开旁白，note 写入 DM 私有备忘，actions 最多 12 条并逐条走 `apply_action` 校验。非法动作跳过；阶段或当前回合变化即停止本批；怪物回合结束后仍停在 DM 回合则服务器自动 `end_turn`。
+- **出资人可见范围**：本游戏不声明 `sponsor_id`。DM 是裁判，prompt 含场景私有提示、怪物精确数值、检定 DC 和 DM 备忘，这些信息会发到出资人的模型端点；与 AI 画物语同样的取舍，换来 Agent 能完整主持冒险。冒险者视图仍然不含这些信息。
+- 决策键 `dm:<game_instance_id>:<scope>:<dm_seq>:<window_id>`；过期结果忽略。`say` 推进 `window_id`，新消息不会复用旧键。
+- 快捷意图：探索阶段冒险者只通过 `say` 给 DM 发消息。快捷按钮把句子填进输入框，发送时附带 `intent`（`travel` / `rest` / `potion` / `stabilize` / `second_wind` / `buy_potion`）；规则引擎执行该意图并写入 `state["dm_intent"]`，prompt 的 `applied_intent` 告知 Agent 动作已完成，同一消息后的重复 `travel` 会被丢弃。真人 DM 模式下 `travel` 意图只是请求。
+- `start_guard`：选择 Agent DM 时要求 2–4 名冒险者、至少一名真人，且房间 Agent 已开启并配置。
+- 测试：`tests/test_dnd_starter_set_agent.py`（模块级钩子、快捷意图与房间级端到端）、`tests/test_agent_ui_contract.py::test_dnd_starter_set_agent_dm_contract`、`tests/dnd_starter_set_agent.browser.cjs`（320 / 390 / 1024 / 1440 四个宽度，含快捷按钮填词、发送后出发、失败阻塞 + Retry、未配置提示）。
+### 第八个接入：幽港迷城（narrator）
+- 房间配置卡新增 `Mode`：Classic / Agent。选 Agent 时下拉框同时开启房间 Agent（`agent:enable`）并发送本机设置；游戏登记在 `static/room.js` 的 `GAMES_WITH_OWN_AGENT_CONTROL` 里，共享的 Bot Agent 行对它隐藏。开局后配置卡隐藏，模式不可更改。
+- 与经典模式并行、规则完全相同：Agent 只担任「城主」写旁白，不替玩家做决定，也不改变规则。经典模式不产生节拍。
+- 角色 `narrator` 可选（`required=False`），带 `fallback`。`agent_keeps_result_on_state_change=True`，`agent_apply` 自己按 key 丢弃过期结果。
+- 调用时机（节拍 `beat.kind`）：开场 `intro`、推开门 `reveal`（仅新房间被揭示时）、轮末 `round_end`、佣兵倒下 `exhaust`、遭遇结束 `ending`。`game_over` 之后框架不再调用 Agent，剩余节拍改用内置文本并清空队列。
+- 输出为纯文本旁白（2 到 4 句中文）。空输出或与内置文本相同时记为 `builtin`。Agent 不可用或被移除时由 `_builtin_narration` 生成。
+- 决策键 `narrate:<game_token>:<scenario_attempt>:<beat.seq>`。
+- 隐私：prompt 只含公开信息（节拍、关卡与氛围文本、队伍职业／生命／手牌数／状态、已揭示房间里的敌人、最近 8 条公开日志），不含随机种子、他人手牌内容、未揭示房间、怪物能力牌与攻击修正牌顺序。不声明 `sponsor_id`。凭据只在内存，不进 `game_state` / 存档 / emit / 日志；`seed` 在房间配置同步时丢弃。
+- `start_guard`：选择 Agent 模式但房间未开启或未配置 Agent 时拒绝开局。
+- 上手引导：两种模式都由内置规则生成 💡 Hint（建议、理由与可直接执行的按钮）。当前后端不产出 Agent 建议，`view.guide` 私有建议管线已预留但未接入 Agent。
+- 终局确认：新增 `confirm_end` 动作与 `requires_confirmed_end_to_reopen` / `notify_confirmed_end` 钩子，全员确认最终成绩后才进入 `game_over`，此时才能重开。
+- 前端：模式选择与提示在 Room Control 的房间配置卡（`gloomhavenConfigBox`）。资源版本 `gloomhaven.js?v=8`、`gloomhaven.css?v=5`、`gloomhaven.html?v=3`，首页加载器 `game_assets.js?v=746`。
+- 测试：`tests/test_gloomhaven_agent.py`（模式校验、角色声明、公开 prompt 隐私、过期与回退、各类节拍、start_guard、存档兼容、前端契约与房间级假 `run_agent` 集成）、`tests/test_gloomhaven.py` 与 `tests/test_gloomhaven_integration.py`（终局确认与 reopen 门控）、`tests/gloomhaven.browser.cjs`（四个宽度的浏览器验收）。
+
+### 第九个接入：诡秘豪宅（ghost）
+- 房间配置卡新增「鬼魂 Ghost：真人鬼魂（3–7 席）/ Agent 鬼魂（2–6 席）」，与难度选择放在同一张卡里；选 Agent 鬼魂时自动开启房间 Agent（`agent:enable`）并发送本机设置，游戏登记在 `static/room.js` 的 `GAMES_WITH_OWN_AGENT_CONTROL` 里，共享的 Bot Agent 行对它隐藏。开局后配置卡隐藏，模式不可更改。
+- Agent 模式下没有鬼魂席位：`state["ghost"]="agent:ghost"`，所有座位都是灵媒；真人鬼魂模式保持不变（第 1 席是鬼魂）。
+- 角色 `ghost` 可选（`required=False`），带规则型 `fallback`（`_ghost_fallback`）：读档房间移除 Agent 后由规则型鬼魂继续发牌和指认真凶。`max_retries=2`。
+- 调用时机：`stage="ghost"` 时一次请求覆盖本回合所有待发灵媒（任务 `visions`）；`stage="culprit"` 时选真凶组并给三张共享幻象卡（任务 `culprit`）。
+- Prompt 是鬼魂视角：手牌（1 起编号）、剩余乌鸦数、上次备忘，以及每位待发灵媒的当前类别、目标卡、同类候选卡和已持有的幻象卡；第二阶段给全部分组。手牌幻象卡以 ≤512px JPEG data URL 随请求发送（`AgentImage`，标签 `hand card N`）。
+- 输出 schema：`visions[{psychic, cards}]`、`discard[]`、`culprit`、`shared[3]`、`note`（`note` 存 `state["agent_note"]`，不进任何视图）。`_agent_apply` 先把编号按「请求时展示的那手牌」映射成卡 id，模型漏发的灵媒由规则型鬼魂从当前手牌补发；第二阶段输出不合法时回退到 `_auto_culprit_plan`。
+- **出资人可见范围**：不声明 `sponsor_id`。Agent 模式下出资人是灵媒，但鬼魂的分配表与手牌必须发给模型才能出题；这些信息只进模型端点，不进任何玩家视图（与 AI 画物语、D&D DM 同样的取舍）。
+- 决策键 `ghost:<game_instance_id>:<task>:<round>:<agent_seq>`；过期结果丢弃。
+- 人数门槛：目录 `min_players=2`；`room_min_players` 在房间 Agent 已开启且已配置时给 2，否则 3；`start_min_players` 只认显式 `ghost_mode="agent"`。`start_guard` 要求 Agent 模式 2–6 席、至少一名真人、房间 Agent 已开启并配置。
+- 失败：重试 2 次后仍失败则赞助人收到一次错误对话框，房间停在 Agent 行动上并覆共享蒙版，只提供 Retry。
+- 前端：配置卡、状态条（`🤖 Agent 鬼魂`）、Agent 思考占位与共享蒙版；Help / Explain / Hint 由游戏脚本提供，Explain 标记为 `data-mysterum-explain`。资源版本 `mysterum.js?v=7`，首页加载器 `game_assets.js?v=753`。
+- 测试：`tests/test_mysterium.py`（规则、Agent 请求与隐私、容错与回退、`start_guard`、大厅门槛）、`tests/test_agent_ui_contract.py::test_mysterium_agent_ghost_contract` 与 `::test_mysterium_element_ids_exist_in_markup`、仓库外浏览器验收脚本（320 / 390 / 1024 / 1440 四个宽度，含失败阻塞 + 错误对话框 + Retry、非法 JSON 自动重试）。

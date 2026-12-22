@@ -146,6 +146,12 @@ class GameServerHooks:
     # --- start and reopen --------------------------------------------------
     play_again_on_start: bool = False
     start_guard: Optional[Callable[[Any, str, Dict, ServerContext], Optional[str]]] = None
+    # Effective minimum players. `room_min_players(room, context)` feeds the
+    # lobby gate and `start_min_players(room, config, context)` validates a
+    # start attempt against its merged config. Either may return `None` to
+    # keep `GameDefinition.min_players`.
+    room_min_players: Optional[Callable[[Any, ServerContext], Optional[int]]] = None
+    start_min_players: Optional[Callable[[Any, Dict, ServerContext], Optional[int]]] = None
     prepare_start_config: Optional[Callable[[Dict, Dict], Dict]] = None
     finalize_start_config: Optional[Callable[[Dict, Dict], Dict]] = None
     sync_room_config_after_start: Optional[Callable[[Dict, Dict], Optional[Dict]]] = None
@@ -234,7 +240,9 @@ class GameServerHooks:
                 role_names.append(role.name)
             if len(role_names) != len(set(role_names)):
                 raise ValueError("agent_roles must have unique role names")
-        for name, value in (("agent_request", self.agent_request), ("agent_apply", self.agent_apply)):
+        for name, value in (("agent_request", self.agent_request), ("agent_apply", self.agent_apply),
+                           ("room_min_players", self.room_min_players),
+                           ("start_min_players", self.start_min_players)):
             if value is not None and not callable(value):
                 raise TypeError(f"{name} must be callable")
 

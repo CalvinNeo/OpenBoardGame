@@ -221,7 +221,9 @@ function emitRoomStart() {
       log("Ring types must be unique");
       return;
     }
-    payload.config = { ring_count: ringCount, ring_types: ringTypes };
+    const judgeSelect = document.getElementById("thingsInRingsJudgeSelect");
+    const judgeMode = judgeSelect && judgeSelect.value === "agent" ? "agent" : "knower";
+    payload.config = { ring_count: ringCount, ring_types: ringTypes, judge_mode: judgeMode };
   } else if (currentGameType === "turing_machine") {
     const mode = turingMachineModeSelect ? turingMachineModeSelect.value || "simple" : "simple";
     const scenarioSource = turingMachineSourceSelect ? turingMachineSourceSelect.value || "random" : "random";
@@ -294,6 +296,15 @@ function emitRoomStart() {
   }
   if (currentGameType === "blood_clocktower" && typeof window.getBloodClocktowerConfig === "function") {
     payload.config = window.getBloodClocktowerConfig();
+  }
+  if (currentGameType === "dnd_starter_set" && typeof window.getDndStarterSetConfig === "function") {
+    payload.config = window.getDndStarterSetConfig();
+  }
+  if (currentGameType === "mysterum" && typeof window.getMysterumConfig === "function") {
+    payload.config = window.getMysterumConfig();
+  }
+  if (currentGameType === "gloomhaven" && typeof window.getGloomhavenConfig === "function") {
+    payload.config = window.getGloomhavenConfig();
   }
   if (currentGameType === "ace_of_spades" && typeof window.getAceOfSpadesConfig === "function") {
     payload.config = window.getAceOfSpadesConfig();
@@ -514,6 +525,8 @@ function renderRoomState(state) {
   if (typeof updateCatSundayConfigUI === "function") updateCatSundayConfigUI();
   if (typeof updateTurnTheTideConfigUI === "function") updateTurnTheTideConfigUI();
   if (typeof window.updateJustOneConfigUI === "function") window.updateJustOneConfigUI();
+  if (typeof window.updateDndStarterSetConfigUI === "function") window.updateDndStarterSetConfigUI();
+  if (typeof window.updateMysterumConfigUI === "function") window.updateMysterumConfigUI();
   if (typeof updatePackStackConfigUI === "function") updatePackStackConfigUI();
   if (typeof updateCatPaletteConfigUI === "function") updateCatPaletteConfigUI();
   if (typeof window.updateNewYorkZooConfigUI === "function") window.updateNewYorkZooConfigUI();

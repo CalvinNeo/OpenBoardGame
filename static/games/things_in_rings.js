@@ -6,6 +6,10 @@ let thingsInRingsDecisionMemberships = [];
 let thingsInRingsDecisionContextKey = null;
 let thingsInRingsExplainMode = false;
 let thingsInRingsExpandedZoneId = null;
+let thingsInRingsAgentEnablePending = false;
+let thingsInRingsAgentEnableError = "";
+let thingsInRingsConfigRoom = null;
+let thingsInRingsJudgeTouched = false;
 
 const thingsInRingsPhaseLabel = document.getElementById("thingsInRingsPhase");
 const thingsInRingsTurnLabel = document.getElementById("thingsInRingsTurn");
@@ -31,6 +35,8 @@ const thingsInRingsLastResolution = document.getElementById("thingsInRingsLastRe
 const thingsInRingsLastResolutionBody = document.getElementById("thingsInRingsLastResolutionBody");
 const thingsInRingsPlayers = document.getElementById("thingsInRingsPlayers");
 const thingsInRingsPlayAgainBtn = document.getElementById("thingsInRingsPlayAgainBtn");
+const thingsInRingsAgentNote = document.getElementById("thingsInRingsAgentNote");
+const thingsInRingsKnowerCaption = document.getElementById("thingsInRingsKnowerCaption");
 
 const thingsInRingsHelpBtn = document.getElementById("thingsInRingsHelpBtn");
 const thingsInRingsExplainBtn = document.getElementById("thingsInRingsExplainBtn");
@@ -105,6 +111,15 @@ const THINGS_IN_RINGS_HELP_TEXT = `
     <li>On your turn, choose one hand card and one zone. If you are correct, keep going. If you are wrong, the card is moved to the correct zone, you draw 1 replacement card, and your turn ends.</li>
     <li><strong>Word</strong> rings are judged automatically by the system.</li>
     <li><strong>Attribute</strong> and <strong>Context</strong> rings are decided by the Knower.</li>
+    <li><strong>Agent mode</strong> (room setting): there is no Knower. Everyone is a Finder, and the Agent places the opening clues and judges Attribute and Context rings.</li>
+  </ul>
+  <h3>Agent Mode</h3>
+  <ul>
+    <li>Agent mode needs only 2 players; Knower mode needs at least 3.</li>
+    <li>Turn on and configure the room's Agent before starting.</li>
+    <li>Hidden rules stay hidden from every player until the round ends.</li>
+    <li>The Agent's reasons are shown only after the round ends, so they cannot give the rules away early.</li>
+    <li>Hands are dealt once the Agent has placed the opening clues, and the starting seat rotates each round.</li>
   </ul>
   <h3>Win</h3>
   <ul>
@@ -128,23 +143,33 @@ const THINGS_IN_RINGS_EXPLANATIONS = {
     description: "Start a new round and rotate the Knower to the next seat.",
     cost: "New Round",
   },
+  thingsInRingsStatus: {
+    name: "Your Next Step",
+    description: "Tells you what to do now, who is placing a card, or when the Agent is setting clues or judging.",
+    cost: "Status",
+  },
+  thingsInRingsAgentNote: {
+    name: "Agent Working",
+    description: "The Agent holds the Knower seat in this mode. It appears while the Agent chooses the opening clues or judges a placement, and after the round ends it shows the Agent's reason for the opening clues.",
+    cost: "Agent Mode",
+  },
   thingsRingsChipPlaced: {
     name: "White Card Chip",
-    description: "A white chip is a resolved board card. Its zone has already been confirmed by the system or the Knower.",
+    description: "A white chip is a resolved board card. Its zone has already been confirmed by the system, the Knower, or the Agent.",
     cost: "Board Meaning",
     swatchClass: "plain",
     swatchLabel: "White = resolved card",
   },
   thingsRingsChipClue: {
     name: "Yellow Card Chip",
-    description: "A yellow chip is one of the Knower's opening clue cards. It starts on the board already placed correctly.",
+    description: "A yellow chip is an opening clue card placed by the Knower or the Agent. It starts on the board already placed correctly.",
     cost: "Board Meaning",
     swatchClass: "clue",
     swatchLabel: "Yellow = opening clue",
   },
   thingsRingsChipPending: {
     name: "Purple Card Chip",
-    description: "A purple chip is still under judgement. The card was proposed for this zone, but the Knower has not confirmed the final result yet.",
+    description: "A purple chip is still under judgement. The card was proposed for this zone, but the Knower or the Agent has not confirmed the final result yet.",
     cost: "Board Meaning",
     swatchClass: "pending",
     swatchLabel: "Purple = pending judgement",
@@ -182,6 +207,12 @@ function clearThingsInRingsState() {
   if (thingsInRingsCluesLeftLabel) thingsInRingsCluesLeftLabel.textContent = "-";
   if (thingsInRingsWinnerLabel) thingsInRingsWinnerLabel.textContent = "-";
   if (thingsInRingsStatusBody) thingsInRingsStatusBody.textContent = "-";
+  if (thingsInRingsAgentNote) {
+    thingsInRingsAgentNote.textContent = "";
+    thingsInRingsAgentNote.classList.add("hidden");
+    thingsInRingsAgentNote.setAttribute("aria-hidden", "true");
+  }
+  if (thingsInRingsKnowerCaption) thingsInRingsKnowerCaption.textContent = "Knower:";
   if (thingsInRingsRingSummary) thingsInRingsRingSummary.innerHTML = "";
   if (thingsInRingsHand) thingsInRingsHand.innerHTML = "";
   if (thingsInRingsKnowerCards) thingsInRingsKnowerCards.innerHTML = "";
@@ -212,10 +243,11 @@ function clearThingsInRingsState() {
   exitThingsInRingsExplainMode();
 }
 
-function getThingsInRingsPhaseLabel(phase) {
+function getThingsInRingsPhaseLabel(phase, agentMode) {
+  if (phase === "agent_seed") return "Agent Setup";
   if (phase === "seed_clues") return "Seed Clues";
   if (phase === "play") return "Finder Turn";
-  if (phase === "judge") return "Knower Judge";
+  if (phase === "judge") return agentMode ? "Agent Judge" : "Knower Judge";
   if (phase === "game_over") return "Game Over";
   return phase || "-";
 }
@@ -236,6 +268,15 @@ function renderThingsInRingsStatus(view) {
     } else {
       thingsInRingsStatusBody.textContent = "The round ended with no active Finders left.";
     }
+    return;
+  }
+  if (view.phase === "agent_seed") {
+    thingsInRingsStatusBody.textContent = "The Agent is choosing the opening clues. Hands are dealt once they are on the board.";
+    return;
+  }
+  if (view.phase === "judge" && view.agent_mode) {
+    const playerName = view.pending_judgement && view.pending_judgement.player_name ? view.pending_judgement.player_name : "another player";
+    thingsInRingsStatusBody.textContent = "The Agent is judging " + playerName + "'s placement.";
     return;
   }
   if (view.phase === "seed_clues") {
@@ -288,7 +329,9 @@ function renderThingsInRingsRings(view) {
 
     const mode = document.createElement("div");
     mode.className = "things-rings-rule-mode";
-    mode.textContent = ring.evaluation_mode === "auto" ? "Auto Judge" : "Knower Judge";
+    mode.textContent = ring.evaluation_mode === "auto"
+      ? "Auto Judge"
+      : view.agent_mode ? "Agent Judge" : "Knower Judge";
 
     card.appendChild(top);
     card.appendChild(body);
@@ -849,7 +892,9 @@ function renderThingsInRingsHand(view) {
   if (!hand.length) {
     const empty = document.createElement("div");
     empty.className = "hint";
-    empty.textContent = view.your_role === "knower" ? "The Knower has no public hand." : "Your hand is empty.";
+    empty.textContent = view.phase === "agent_seed"
+      ? "Your hand arrives once the Agent has placed the opening clues."
+      : view.your_role === "knower" ? "The Knower has no public hand." : "Your hand is empty.";
     thingsInRingsHand.appendChild(empty);
     return;
   }
@@ -1206,6 +1251,13 @@ function renderThingsInRingsLastResolution(view) {
   const result = resolution.correct ? "Correct" : "Wrong";
   const replacement = resolution.drew_replacement ? " Drew 1 replacement card." : "";
   thingsInRingsLastResolutionBody.textContent = `${playerName} placed ${resolution.thing_name} into ${resolution.proposed_zone_id}. Actual zone: ${resolution.actual_zone_id}. ${result}.${replacement}`;
+  if (resolution.judge_source === "agent" || resolution.agent_reason) {
+    // The reason may quote a hidden rule, so the server only sends it once the round is over.
+    const note = document.createElement("div");
+    note.className = "things-rings-resolution-agent";
+    note.textContent = "🤖 Judged by the Agent." + (resolution.agent_reason ? " Reason: " + resolution.agent_reason : "");
+    thingsInRingsLastResolutionBody.appendChild(note);
+  }
   thingsInRingsLastResolution.classList.remove("hidden");
   thingsInRingsLastResolution.setAttribute("aria-hidden", "false");
 }
@@ -1277,6 +1329,144 @@ function submitThingsInRingsDecision() {
   }
 }
 
+function renderThingsInRingsAgentNote(view) {
+  if (!thingsInRingsAgentNote) {
+    return;
+  }
+  const pending = !!view.agent_pending && !view.game_over;
+  const reveal = !!(view.game_over && view.agent_seed_reason);
+  const show = pending || reveal;
+  thingsInRingsAgentNote.classList.toggle("hidden", !show);
+  thingsInRingsAgentNote.setAttribute("aria-hidden", (!show).toString());
+  thingsInRingsAgentNote.innerHTML = "";
+  if (!show) {
+    return;
+  }
+  const icon = document.createElement("span");
+  icon.className = "things-rings-agent-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = "🤖";
+  const body = document.createElement("span");
+  body.className = "things-rings-agent-text";
+  if (reveal) {
+    body.textContent = "Agent on the opening clues: " + view.agent_seed_reason;
+  } else if (view.phase === "agent_seed") {
+    body.textContent = "The Agent is choosing the opening clues.";
+  } else {
+    body.textContent = "The Agent is judging this placement.";
+  }
+  thingsInRingsAgentNote.appendChild(icon);
+  thingsInRingsAgentNote.appendChild(body);
+}
+
+function getThingsInRingsJudgeMode() {
+  const select = document.getElementById("thingsInRingsJudgeSelect");
+  return select && select.value === "agent" ? "agent" : "knower";
+}
+
+// The judge hint doubles as the Agent readiness line for the lobby: it says
+// whether the room's Agent is on, configured, or still waiting on settings.
+function renderThingsInRingsJudgeHint(room) {
+  const hint = document.getElementById("thingsInRingsJudgeHint");
+  const settings = document.getElementById("thingsInRingsJudgeSettingsBtn");
+  if (!hint) {
+    return;
+  }
+  const mode = getThingsInRingsJudgeMode();
+  const agent = room && room.agent ? room.agent : null;
+  const lobby = !!room && room.status === "lobby";
+  let text = mode === "agent"
+    ? "The Agent replaces the Knower: it places the opening clues and judges Attribute and Context rings. Two players are enough."
+    : "One player is the Knower, places the opening clues, and judges Attribute and Context rings. Needs at least 3 players.";
+  let showSettings = false;
+  let ready = false;
+  if (mode === "agent" && lobby) {
+    const local = Boolean(window.obgRoomAgent && window.obgRoomAgent.hasLocalConfig && window.obgRoomAgent.hasLocalConfig());
+    if (agent && agent.enabled && agent.configured) {
+      text += " Agent ready ✓";
+      ready = true;
+    } else if (!local) {
+      text = "Save Agent settings in Settings → Agent first.";
+      showSettings = true;
+    } else if (!(agent && agent.enabled)) {
+      text = thingsInRingsAgentEnableError || (thingsInRingsAgentEnablePending
+        ? "Turning on the room's Agent…"
+        : "The room's Agent must be turned on before the game starts.");
+    } else {
+      text = "Sending Agent settings to the room…";
+    }
+  }
+  hint.textContent = text;
+  hint.classList.toggle("is-ready", ready);
+  if (settings) {
+    settings.hidden = !showSettings;
+  }
+}
+
+// The judge select drives the room's Agent switch both ways: picking Agent
+// judging turns it on, picking the Knower turns it off.
+function syncThingsInRingsJudgeAgent() {
+  const api = window.obgRoomAgent;
+  const room = typeof currentRoomState === "undefined" ? null : currentRoomState;
+  const agent = room && room.agent ? room.agent : null;
+  thingsInRingsAgentEnableError = "";
+  if (!room || room.status !== "lobby" || !api || typeof api.setEnabled !== "function") {
+    renderThingsInRingsJudgeHint(room);
+    return;
+  }
+  const wantsAgent = getThingsInRingsJudgeMode() === "agent";
+  const local = Boolean(api.hasLocalConfig && api.hasLocalConfig());
+  if (Boolean(agent && agent.enabled) === wantsAgent || thingsInRingsAgentEnablePending) {
+    renderThingsInRingsJudgeHint(room);
+    return;
+  }
+  if (wantsAgent && !local) {
+    // Nothing to send yet: point the player at the settings dialog instead.
+    renderThingsInRingsJudgeHint(room);
+    return;
+  }
+  thingsInRingsAgentEnablePending = true;
+  renderThingsInRingsJudgeHint(room);
+  api.setEnabled(wantsAgent).then((response) => {
+    thingsInRingsAgentEnablePending = false;
+    thingsInRingsAgentEnableError = response && response.ok
+      ? ""
+      : ((response && response.message) || (wantsAgent ? "Could not turn on the Agent." : "Could not turn off the Agent."));
+    renderThingsInRingsJudgeHint(typeof currentRoomState === "undefined" ? null : currentRoomState);
+  });
+}
+
+function syncThingsInRingsRoomConfig(room) {
+  const select = document.getElementById("thingsInRingsJudgeSelect");
+  const hint = document.getElementById("thingsInRingsJudgeHint");
+  if (!select || !hint) {
+    return;
+  }
+  if (!room || room.game_type !== "things_in_rings") {
+    renderThingsInRingsJudgeHint(null);
+    return;
+  }
+  const lobby = room.status === "lobby";
+  if (thingsInRingsConfigRoom !== room.room_id) {
+    thingsInRingsConfigRoom = room.room_id;
+    thingsInRingsJudgeTouched = false;
+  }
+  // In the lobby the judge mode is the room's Agent switch, so every player
+  // sees the same choice. While a player's own choice is still being applied
+  // the room state has not caught up and must not overwrite the select.
+  const judgeValue = lobby
+    ? (room.agent && room.agent.enabled ? "agent" : "knower")
+    : ((room.game_config && room.game_config.judge_mode) === "agent" ? "agent" : "knower");
+  if (!thingsInRingsJudgeTouched && select.value !== judgeValue) {
+    select.value = judgeValue;
+  }
+  if (select.value === judgeValue) {
+    thingsInRingsJudgeTouched = false;
+  }
+  select.disabled = !lobby;
+  renderThingsInRingsJudgeHint(room);
+}
+
 function renderThingsInRingsGameState(data) {
   if (!data || !data.view) {
     return;
@@ -1294,7 +1484,12 @@ function renderThingsInRingsGameState(data) {
   if (!isThingsInRingsActionAvailable("submit_play")) {
     thingsInRingsSelectedZoneId = null;
   }
-  if (thingsInRingsPhaseLabel) thingsInRingsPhaseLabel.textContent = getThingsInRingsPhaseLabel(view.phase);
+  if (thingsInRingsPhaseLabel) {
+    thingsInRingsPhaseLabel.textContent = getThingsInRingsPhaseLabel(view.phase, view.agent_mode);
+  }
+  if (thingsInRingsKnowerCaption) {
+    thingsInRingsKnowerCaption.textContent = view.agent_mode ? "Judge:" : "Knower:";
+  }
   if (thingsInRingsTurnLabel) {
     thingsInRingsTurnLabel.textContent = view.current_turn_name || "-";
   }
@@ -1302,7 +1497,8 @@ function renderThingsInRingsGameState(data) {
   if (thingsInRingsDeckLabel) thingsInRingsDeckLabel.textContent = view.deck_count ?? "-";
   if (thingsInRingsRoleLabel) thingsInRingsRoleLabel.textContent = getThingsInRingsRoleLabel(view.your_role);
   if (thingsInRingsCluesLeftLabel) {
-    thingsInRingsCluesLeftLabel.textContent = view.phase === "seed_clues" ? view.seed_clues_remaining ?? "-" : "-";
+    thingsInRingsCluesLeftLabel.textContent =
+      view.phase === "seed_clues" || view.phase === "agent_seed" ? view.seed_clues_remaining ?? "-" : "-";
   }
   if (thingsInRingsWinnerLabel) {
     thingsInRingsWinnerLabel.textContent = view.winner_name || (view.game_over ? "No Winner" : "-");
@@ -1313,6 +1509,7 @@ function renderThingsInRingsGameState(data) {
   }
 
   renderThingsInRingsStatus(view);
+  renderThingsInRingsAgentNote(view);
   renderThingsInRingsRings(view);
   renderThingsInRingsHand(view);
   renderThingsInRingsKnowerArea(view);
@@ -1340,9 +1537,11 @@ if (thingsInRingsPlayAgainBtn) {
   });
 }
 
-if (thingsInRingsRingCountSelect) {
+if (typeof thingsInRingsRingCountSelect !== "undefined" && thingsInRingsRingCountSelect) {
   thingsInRingsRingCountSelect.addEventListener("change", () => {
-    updateThingsInRingsConfigRow();
+    if (typeof updateThingsInRingsConfigRow === "function") {
+      updateThingsInRingsConfigRow();
+    }
   });
 }
 
@@ -1497,6 +1696,47 @@ document.addEventListener("keydown", (event) => {
     exitThingsInRingsExplainMode();
   }
 });
+
+document.addEventListener("change", (event) => {
+  if (!event.target || event.target.id !== "thingsInRingsJudgeSelect") {
+    return;
+  }
+  thingsInRingsJudgeTouched = true;
+  if (typeof updateRoomActionButtons === "function") {
+    updateRoomActionButtons();
+  }
+  syncThingsInRingsJudgeAgent();
+});
+
+document.addEventListener("click", (event) => {
+  const target = event.target && event.target.closest ? event.target.closest("#thingsInRingsJudgeSettingsBtn") : null;
+  if (target && window.obgRoomAgent && window.obgRoomAgent.openSettings) {
+    window.obgRoomAgent.openSettings();
+  }
+});
+
+const previousThingsInRingsAgentSettingsHandler = window.obgOnAgentSettingsChanged;
+window.obgOnAgentSettingsChanged = function () {
+  if (typeof previousThingsInRingsAgentSettingsHandler === "function") {
+    previousThingsInRingsAgentSettingsHandler();
+  }
+  const room = typeof currentRoomState === "undefined" ? null : currentRoomState;
+  if (!room || room.game_type !== "things_in_rings") {
+    return;
+  }
+  if (getThingsInRingsJudgeMode() === "agent") {
+    syncThingsInRingsJudgeAgent();
+  } else {
+    renderThingsInRingsJudgeHint(room);
+  }
+};
+
+if (typeof socket !== "undefined" && socket && typeof socket.on === "function") {
+  socket.on("room:state", syncThingsInRingsRoomConfig);
+}
+if (typeof currentRoomState !== "undefined" && currentRoomState) {
+  syncThingsInRingsRoomConfig(currentRoomState);
+}
 
 window.renderThingsInRingsGameState = renderThingsInRingsGameState;
 window.clearThingsInRingsState = clearThingsInRingsState;

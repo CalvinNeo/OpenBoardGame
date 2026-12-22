@@ -2876,6 +2876,7 @@ THINGS_IN_RINGS_CONFIG_SCHEMA = {
             "maxItems": 3,
             "uniqueItems": True,
         },
+        "judge_mode": {"type": "string", "enum": ["knower", "agent"]},
     },
     "additionalProperties": False,
 }
@@ -7475,4 +7476,19 @@ register_game(GameDefinition(
     action_schema=BLOOD_CLOCKTOWER_ACTION_SCHEMA, config_schema=BLOOD_CLOCKTOWER_CONFIG_SCHEMA,
     module=BloodClocktowerGame, serialize=BloodClocktowerGame.serialize,
     deserialize=BloodClocktowerGame.deserialize,
+))
+
+from game.mysterium import (
+    MysteriumGame,
+    ACTION_SCHEMA as MYSTERIUM_ACTION_SCHEMA,
+    CONFIG_SCHEMA as MYSTERIUM_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=MysteriumGame.game_id, name="Mysterium", name_zh="诡秘豪宅",
+    min_players=MysteriumGame.min_players, max_players=MysteriumGame.max_players,
+    turn_mode="simultaneous",
+    action_schema=MYSTERIUM_ACTION_SCHEMA, config_schema=MYSTERIUM_CONFIG_SCHEMA,
+    module=MysteriumGame, serialize=MysteriumGame.serialize,
+    deserialize=MysteriumGame.deserialize,
 ))

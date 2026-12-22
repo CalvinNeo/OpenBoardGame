@@ -8,12 +8,12 @@ from typing import Dict, List
 ELEMENTS = ("fire", "ice", "air", "earth", "light", "dark")
 CONDITIONS = ("poison", "wound", "disarm", "immobilize", "stun", "muddle", "strengthen")
 CLASSES = {
-    "brute": {"name": "蛮族", "icon": "🛡️", "color": "#bd7148", "hp": 10, "hand": 10, "role": "近战 · 护盾"},
-    "tinkerer": {"name": "工匠", "icon": "⚙️", "color": "#bb9752", "hp": 8, "hand": 12, "role": "治疗 · 控制"},
-    "spellweaver": {"name": "织法者", "icon": "🔥", "color": "#7972b3", "hp": 6, "hand": 8, "role": "远程 · 元素"},
-    "scoundrel": {"name": "恶棍", "icon": "🗡️", "color": "#69936a", "hp": 8, "hand": 9, "role": "迅捷 · 剧毒"},
-    "cragheart": {"name": "裂岩者", "icon": "🪨", "color": "#8f9570", "hp": 10, "hand": 11, "role": "坚韧 · 远近兼备"},
-    "mindthief": {"name": "心灵窃贼", "icon": "🧠", "color": "#6f96ab", "hp": 6, "hand": 10, "role": "控制 · 强化"},
+    "brute": {"name": "蛮族", "name_en": "Brute", "icon": "🛡️", "color": "#bd7148", "hp": 10, "hand": 10, "role": "近战 · 护盾"},
+    "tinkerer": {"name": "工匠", "name_en": "Tinkerer", "icon": "⚙️", "color": "#bb9752", "hp": 8, "hand": 12, "role": "治疗 · 控制"},
+    "spellweaver": {"name": "织法者", "name_en": "Spellweaver", "icon": "🔥", "color": "#7972b3", "hp": 6, "hand": 8, "role": "远程 · 元素"},
+    "scoundrel": {"name": "恶棍", "name_en": "Scoundrel", "icon": "🗡️", "color": "#69936a", "hp": 8, "hand": 9, "role": "迅捷 · 剧毒"},
+    "cragheart": {"name": "裂岩者", "name_en": "Cragheart", "icon": "🪨", "color": "#8f9570", "hp": 10, "hand": 11, "role": "坚韧 · 远近兼备"},
+    "mindthief": {"name": "心灵窃贼", "name_en": "Mindthief", "icon": "🧠", "color": "#6f96ab", "hp": 6, "hand": 10, "role": "控制 · 强化"},
 }
 
 
@@ -117,9 +117,9 @@ for class_id, rows in _CARD_ROWS.items():
                           "top_loss": False, "bottom_loss": False, "xp": 0, **meta}
 
 MONSTERS = {
-    "guard": {"name": "强盗守卫", "icon": "🪓", "hp": 5, "move": 2, "attack": 2, "range": 1, "shield": 0},
-    "archer": {"name": "强盗弓手", "icon": "🏹", "hp": 4, "move": 2, "attack": 2, "range": 3, "shield": 0},
-    "bones": {"name": "活骸", "icon": "💀", "hp": 4, "move": 3, "attack": 1, "range": 1, "shield": 1},
+    "guard": {"name": "强盗守卫", "name_en": "Bandit Guard", "icon": "🪓", "hp": 5, "move": 2, "attack": 2, "range": 1, "shield": 0},
+    "archer": {"name": "强盗弓手", "name_en": "Bandit Archer", "icon": "🏹", "hp": 4, "move": 2, "attack": 2, "range": 3, "shield": 0},
+    "bones": {"name": "活骸", "name_en": "Living Bones", "icon": "💀", "hp": 4, "move": 3, "attack": 1, "range": 1, "shield": 1},
 }
 # A small original eight-card ability deck, shared by each monster type.
 MONSTER_CARDS: List[Dict] = [
@@ -134,11 +134,23 @@ MONSTER_CARDS: List[Dict] = [
 ]
 SCENARIOS = [
     {"id": 1, "name": "灰烬地窖", "subtitle": "穿过封门，清除地窖的强盗。", "enemy": "guard", "second": "archer",
-     "obstacles": [[2, 3], [6, 0]], "traps": [[5, 1]], "difficult": [[2, 0], [7, 3]]},
+     "obstacles": [[2, 3], [6, 0]], "traps": [[5, 1]], "difficult": [[2, 0], [7, 3]],
+     "flavor": {"intro": "石阶一路向下，火把只照得亮脚边。封门后传来金属摩擦的声音，强盗已经察觉了你们。",
+                "reveal": "封门被推开，霉味扑面而来，里间的弓手迅速搭箭上弦。",
+                "victory": "最后一名强盗倒下，地窖重归寂静，只剩火把噼啪作响。",
+                "defeat": "火把一支接一支熄灭，地窖重新被黑暗吞没。"}},
     {"id": 2, "name": "遗忘墓廊", "subtitle": "深入墓廊，让游荡的活骸安息。", "enemy": "bones", "second": "bones",
-     "obstacles": [[2, 0], [6, 3]], "traps": [[3, 2], [5, 1]], "difficult": [[2, 3], [6, 0]]},
+     "obstacles": [[2, 0], [6, 3]], "traps": [[3, 2], [5, 1]], "difficult": [[2, 3], [6, 0]],
+     "flavor": {"intro": "墓廊里没有风，墙上的名字早已磨平。有什么东西在石棺之间走动，骨头碰着石头。",
+                "reveal": "墓门向内滑开，更多活骸从壁龛里爬了出来。",
+                "victory": "散落的骨头终于安静下来，墓廊尽头透进一线微光。",
+                "defeat": "骨头重新拼合的声响在身后响起，墓廊再次合拢。"}},
     {"id": 3, "name": "碎月堡垒", "subtitle": "击败堡垒守军，结束这次远征。", "enemy": "archer", "second": "guard",
-     "obstacles": [[1, 3], [7, 0]], "traps": [[5, 1], [6, 2]], "difficult": [[2, 2], [7, 3]]},
+     "obstacles": [[1, 3], [7, 0]], "traps": [[5, 1], [6, 2]], "difficult": [[2, 2], [7, 3]],
+     "flavor": {"intro": "残月挂在堡垒的断墙上，守军的火把沿着垛口排开。这里是远征的最后一站。",
+                "reveal": "内堡的大门被撞开，披甲的守卫踏着沉重的步子迎了上来。",
+                "victory": "旗帜从城头落下，碎月堡垒再没有守军，远征到此结束。",
+                "defeat": "城头的火把依旧明亮，只是已经没有人能站着走出堡垒。"}},
 ]
 
 

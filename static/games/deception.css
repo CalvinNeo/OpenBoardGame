@@ -1,104 +1,173 @@
-.deception-panel { --dc-ink: #243c4c; --dc-muted: #687882; --dc-paper: #faf8f1; --dc-line: #d9dfdf; --dc-blue: #256783; --dc-orange: #965b22; color: var(--dc-ink); min-width: 0; font-size: 13px; }
-.deception-panel *, .deception-dialog *, #deceptionConfigBox * { box-sizing: border-box; min-width: 0; }
-.deception-panel button, .deception-panel input, .deception-dialog button { font: inherit; }
-.deception-panel button { white-space: normal; overflow-wrap: anywhere; min-height: 34px; padding: 7px 10px; border: 1px solid var(--dc-line); border-radius: 7px; background: #fff; color: var(--dc-ink); cursor: pointer; line-height: 1.35; }
-.deception-panel button:hover:not(:disabled) { border-color: var(--dc-blue); background: #eff6f8; }
+/* Deception: compact case-file theme. Mobile uses the full width with one
+   suspect at a time (tabs) and no nested scrolling. */
+.deception-panel {
+  --dc-ink: #1f3545; --dc-muted: #5f707a; --dc-paper: #fbf9f3; --dc-line: #d5dedf;
+  --dc-blue: #1f6a8a; --dc-orange: #9a5a1e;
+  color: var(--dc-ink); min-width: 0; font-size: 13px; display: grid; gap: 10px;
+}
+.deception-panel *, #deceptionConfigBox * { box-sizing: border-box; min-width: 0; }
+.deception-panel button, .deception-panel input { font: inherit; }
+.deception-panel button {
+  white-space: normal; overflow-wrap: anywhere; min-height: 34px; padding: 6px 10px;
+  border: 1px solid var(--dc-line); border-radius: 7px; background: #fff; color: var(--dc-ink);
+  cursor: pointer; line-height: 1.35;
+}
+.deception-panel button:hover:not(:disabled) { border-color: var(--dc-blue); background: #eef6f9; }
 .deception-panel button:focus-visible, .deception-panel summary:focus-visible, .deception-panel [tabindex]:focus-visible { outline: 3px solid #52a3bd; outline-offset: 2px; }
-.deception-panel button:disabled { opacity: .48; cursor: default; }
-.deception-panel .deception-primary { background: var(--dc-ink); color: white; border-color: var(--dc-ink); }
-.deception-panel .deception-primary:hover:not(:disabled) { background: #345970; color: white; }
-.deception-heading, .deception-status, .deception-section-title, .deception-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.deception-heading { padding: 4px 0 13px; flex-wrap: wrap; }
-.deception-eyebrow { font-size: 10px; letter-spacing: .18em; color: var(--dc-muted); }
-.deception-heading h2 { margin: 5px 0 0; font-size: 26px; letter-spacing: .12em; }
-.deception-heading h2 small { font-size: 11px; letter-spacing: .1em; margin-left: 6px; }
-.deception-round { border: 1px solid var(--dc-line); padding: 7px 12px; border-radius: 8px; font-weight: 700; }
-.deception-status { padding: 10px 12px; color: #fff; background: var(--dc-ink); border-radius: 8px; flex-wrap: wrap; }
+.deception-panel button:disabled { opacity: .45; cursor: default; }
+.deception-panel .deception-primary { background: var(--dc-ink); color: #fff; border-color: var(--dc-ink); font-weight: 700; }
+.deception-panel .deception-primary:hover:not(:disabled) { background: #2e4f63; color: #fff; }
+
+/* Top caption row: small title, chips, phase actions on the right. */
+.deception-top { display: grid; gap: 6px; }
+.deception-titlebar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.deception-title { font-size: 15px; font-weight: 800; letter-spacing: .04em; }
+.deception-title small { font-size: 10px; letter-spacing: .16em; color: var(--dc-muted); font-weight: 600; margin-left: 4px; }
+.deception-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid var(--dc-line);
+  border-radius: 999px; background: #fff; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.deception-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.deception-actions button { min-height: 32px; padding: 5px 12px; font-size: 12px; }
+.deception-status {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 7px 11px;
+  border-radius: 8px; background: var(--dc-ink); color: #fff; font-size: 13px;
+}
 .deception-status > span:first-child { flex: 1 1 180px; overflow-wrap: anywhere; }
-.deception-private { padding: 10px 12px; background: #edf2f4; margin: 10px 0; border: 1px solid #d5e0e4; border-radius: 8px; }
+.deception-speaker { font-weight: 700; color: #ffe2a8; }
+.deception-ready { font-size: 11px; opacity: .85; white-space: nowrap; }
+
+.deception-private { padding: 8px 11px; background: #edf2f4; border: 1px solid #d5e0e4; border-radius: 8px; }
 .deception-private summary, .deception-history summary { cursor: pointer; font-weight: 650; }
-.deception-private p { margin: 8px 0 0; overflow-wrap: anywhere; line-height: 1.6; }
-.deception-workspace { display: grid; grid-template-columns: minmax(270px, .8fr) minmax(300px, 1.4fr); gap: 12px; align-items: start; }
-.deception-forensics { display: grid; gap: 10px; }
-.deception-section { border: 1px solid var(--dc-line); border-radius: 10px; background: var(--dc-paper); padding: 12px; }
-.deception-section-title { margin-bottom: 10px; flex-wrap: wrap; align-items: baseline; }
-.deception-section-title h3 { margin: 0; font-size: 14px; }
-.deception-section-title h3 small { display: block; font-size: 9px; letter-spacing: .12em; color: var(--dc-muted); margin: 3px 0 0 22px; }
-.deception-section-title > span { font-size: 11px; color: var(--dc-muted); overflow-wrap: anywhere; max-width: 100%; }
-.deception-scenes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-.deception-scene { border: 1px solid #d3dedf; background: white; border-radius: 8px; overflow-wrap: anywhere; }
-.deception-panel .deception-scene-toggle { display: block; text-align: left; border: 0; width: 100%; padding: 9px; min-height: 70px; background: transparent; }
-.deception-scene-toggle strong { display: block; font-size: 12px; }
-.deception-scene-toggle span { display: block; font-size: 11px; color: var(--dc-blue); margin-top: 7px; line-height: 1.5; }
-.deception-scene.is-open { grid-column: 1 / -1; }
+.deception-private p { margin: 6px 0 0; overflow-wrap: anywhere; line-height: 1.55; }
+
+.deception-result { border: 1px solid #8fb089; background: #eef6ea; border-radius: 10px; padding: 10px 12px; overflow-wrap: anywhere; line-height: 1.55; }
+.deception-result > strong { display: block; font-size: 16px; }
+.deception-answer { margin-top: 2px; font-weight: 600; }
+.deception-roster { list-style: none; padding: 0; margin: 8px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 5px; }
+.deception-roster li { display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: #fff; border: 1px solid #cfe0c9; border-radius: 7px; font-size: 12px; }
+.deception-roster-name { flex: 1 1 auto; overflow-wrap: anywhere; font-weight: 600; }
+.deception-roster-role { color: var(--dc-muted); white-space: nowrap; }
+.deception-roster-win { flex: 0 0 auto; }
+.deception-verdict { padding: 8px 11px; border: 1px solid #e0c8bc; border-radius: 8px; color: #854b31; background: #fff4ed; overflow-wrap: anywhere; line-height: 1.5; }
+
+.deception-workspace {
+  display: grid; grid-template-columns: minmax(280px, .85fr) minmax(320px, 1.4fr);
+  grid-template-areas: "forensics evidence" "discussion evidence"; gap: 10px; align-items: start;
+}
+.deception-forensics { grid-area: forensics; }
+.deception-evidence { grid-area: evidence; }
+.deception-discussion { grid-area: discussion; }
+.deception-section { border: 1px solid var(--dc-line); border-radius: 10px; background: var(--dc-paper); padding: 10px; }
+.deception-section-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.deception-section-title h3 { margin: 0; font-size: 13px; display: flex; align-items: baseline; gap: 6px; }
+.deception-section-title h3 small { font-size: 9px; letter-spacing: .14em; color: var(--dc-muted); font-weight: 600; }
+.deception-section-title > span { font-size: 11px; color: var(--dc-muted); overflow-wrap: anywhere; }
+.deception-discussion > summary { cursor: pointer; list-style: none; margin-bottom: 0; flex-wrap: nowrap; }
+.deception-discussion[open] > summary { margin-bottom: 8px; }
+.deception-discussion > summary::-webkit-details-marker { display: none; }
+.deception-discussion > summary > span { margin-left: auto; }
+.deception-discussion > summary::after { content: "+"; flex: 0 0 auto; font-size: 16px; font-weight: 700; color: var(--dc-muted); }
+.deception-discussion[open] > summary::after { content: "−"; }
+
+.deception-scenes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.deception-scene { border: 1px solid #cfdcdf; background: #fff; border-radius: 8px; overflow-wrap: anywhere; }
+.deception-scene.is-marked { border-color: #b9c9cc; background: #f6f9f9; }
+.deception-scene.is-open { grid-column: 1 / -1; border-color: var(--dc-blue); box-shadow: inset 0 0 0 1px var(--dc-blue); }
+.deception-panel .deception-scene-toggle { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 8px; min-height: 62px; }
+.deception-scene-toggle strong { display: block; font-size: 12.5px; }
+.deception-scene-toggle span { display: block; font-size: 11.5px; color: var(--dc-blue); margin-top: 5px; line-height: 1.45; }
+.deception-scene.is-marked .deception-scene-toggle span { color: var(--dc-orange); font-weight: 600; }
 .deception-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 0 8px 8px; }
 .deception-panel .deception-option { font-size: 12px; padding: 7px 4px; }
-.deception-panel .is-selected { background: #deedf2; border: 2px solid #287591; padding: 6px 9px; }
+.deception-marker { border-radius: 6px; background: #eef3f5; padding: 7px 4px; text-align: center; font-size: 12px; overflow-wrap: anywhere; }
+.deception-marker.is-marked { background: var(--dc-ink); color: #fff; font-weight: 600; }
+.deception-panel .is-selected { background: #dcecf2; border: 2px solid #1f6a8a; padding: 5px 9px; }
 .deception-panel .deception-option.is-selected { padding: 6px 3px; }
-.deception-marker { border-radius: 5px; background: #e7f0f3; padding: 7px 4px; text-align: center; font-size: 12px; }
-.deception-marker.is-marked { background: var(--dc-ink); color: white; }
-.deception-location { display: grid; gap: 7px; }
-.deception-panel .deception-location button { text-align: left; }
-.deception-location small { display: block; color: var(--dc-muted); margin-top: 4px; line-height: 1.5; }
+.deception-location { display: grid; gap: 6px; }
+.deception-panel .deception-location-option { text-align: left; }
+.deception-location-option small { display: block; color: var(--dc-muted); margin-top: 4px; line-height: 1.5; font-size: 11px; }
 .deception-replacement { border-top: 1px dashed var(--dc-line); padding-top: 10px; margin-top: 10px; }
+.deception-replacement p { margin: 5px 0 0; color: var(--dc-muted); font-size: 12px; }
 .deception-replace-targets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 8px 0; }
-.deception-draft, .deception-pair-confirm { padding: 10px; margin-top: 9px; border: 1px solid #7b9baa; border-radius: 8px; background: #ecf3f5; overflow-wrap: anywhere; }
-.deception-draft p, .deception-pair-confirm p { margin: 0 0 8px; line-height: 1.55; }
-.deception-confirm-buttons, .deception-controls { display: flex; flex-wrap: wrap; gap: 6px; }
-.deception-confirm-buttons button, .deception-controls button { flex: 1 1 100px; }
-.deception-controls > span { flex-basis: 100%; font-size: 11px; color: var(--dc-muted); overflow-wrap: anywhere; }
-.deception-players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 10px; max-height: 670px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; scrollbar-gutter: stable; }
-.deception-suspect { background: #fff; border: 1px solid var(--dc-line); border-radius: 8px; padding: 9px; }
-.deception-suspect.is-speaking { border-color: #25748c; box-shadow: inset 0 0 0 1px #25748c; }
+.deception-draft, .deception-pair-confirm { grid-column: 1 / -1; padding: 9px 10px; margin-top: 8px; border: 1px solid #7b9baa; border-radius: 8px; background: #ecf3f5; overflow-wrap: anywhere; }
+.deception-draft p, .deception-pair-confirm p { margin: 0 0 8px; line-height: 1.5; }
+.deception-confirm-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.deception-confirm-buttons button { flex: 1 1 110px; }
+
+.deception-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.deception-panel .deception-tab { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 4px 10px; border-radius: 999px; font-size: 12px; max-width: 100%; }
+.deception-panel .deception-tab.is-active { background: var(--dc-ink); color: #fff; border-color: var(--dc-ink); }
+.deception-tab-name { overflow-wrap: anywhere; }
+.deception-tab-marks { white-space: nowrap; }
+
+.deception-players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.deception-suspect { background: #fff; border: 1px solid var(--dc-line); border-radius: 9px; padding: 9px; }
+.deception-suspect.is-speaking { border-color: #1f6a8a; box-shadow: inset 0 0 0 1px #1f6a8a; }
 .deception-suspect-header { display: flex; align-items: flex-start; gap: 7px; justify-content: space-between; margin-bottom: 8px; }
-.deception-suspect-name { overflow-wrap: anywhere; font-weight: 700; line-height: 1.5; }
-.deception-player-role { display: block; color: var(--dc-muted); font-size: 11px; font-weight: 400; }
-.deception-badge { flex-shrink: 0; font-size: 14px; }
+.deception-suspect-name { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; overflow-wrap: anywhere; font-weight: 700; line-height: 1.4; }
+.deception-player-role { flex-basis: 100%; color: var(--dc-muted); font-size: 11px; font-weight: 400; }
+.deception-badge { flex-shrink: 0; font-size: 15px; line-height: 1.4; }
+.deception-dot { display: inline-block; flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: var(--dc-seat, #1f6a8a); }
 .deception-hand + .deception-hand { margin-top: 8px; }
-.deception-hand-title { font-size: 10px; font-weight: 700; letter-spacing: .04em; margin-bottom: 4px; color: var(--dc-blue); }
+.deception-hand-title { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; margin-bottom: 4px; color: var(--dc-blue); }
 .deception-hand.clues .deception-hand-title { color: var(--dc-orange); }
 .deception-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
-.deception-panel .deception-card { display: flex; align-items: center; gap: 4px; width: 100%; text-align: left; padding: 7px 5px; background: #f0f6f8; border-color: #d0e1e7; min-height: 46px; }
-.deception-panel .clues .deception-card { background: #fcf5eb; border-color: #eedec7; }
-.deception-card .deception-card-icon { flex-shrink: 0; font-size: 17px; }
-.deception-card .deception-card-label { font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
-.deception-panel .deception-card.is-selected, .deception-panel .clues .deception-card.is-selected { background: #dceaf0; border: 2px solid #287591; padding: 6px 4px; }
-.deception-panel .deception-card.is-answer, .deception-panel .clues .deception-card.is-answer { background: #e1eee0; border: 2px solid #618757; padding: 6px 4px; }
+.deception-panel .deception-card { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 7px 6px; background: #eef6f9; border-color: #cbe0e8; min-height: 46px; }
+.deception-panel .clues .deception-card { background: #fdf6ec; border-color: #ecdcc3; }
+.deception-card-icon { flex-shrink: 0; font-size: 18px; }
+.deception-card-label { font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.deception-panel .deception-card.is-selected, .deception-panel .clues .deception-card.is-selected { background: #dcecf2; border: 2px solid #1f6a8a; padding: 6px 5px; }
+.deception-panel .deception-card.is-answer, .deception-panel .clues .deception-card.is-answer { background: #e1eee0; border: 2px solid #618757; padding: 6px 5px; }
 .deception-panel .deception-card:disabled { opacity: 1; color: var(--dc-ink); }
-.deception-panel .deception-witness-button { width: 100%; }
-.deception-messages { list-style: none; padding: 0; margin: 0 0 8px; height: 148px; overflow-y: auto; overflow-wrap: anywhere; overscroll-behavior: contain; }
-.deception-messages li { padding: 6px 0; border-bottom: 1px solid #e7e9e6; line-height: 1.5; }
-.deception-messages strong { color: var(--dc-blue); }
-.deception-messages .deception-empty { color: var(--dc-muted); }
+.deception-panel .deception-witness-button { width: 100%; margin-top: 8px; }
+
+.deception-messages { list-style: none; padding: 0; margin: 0 0 8px; height: 260px; overflow-y: auto; overflow-wrap: anywhere; overscroll-behavior: contain; }
+.deception-messages li { padding: 6px 0; border-bottom: 1px solid #e7e9e6; line-height: 1.5; overflow-wrap: anywhere; }
+.deception-messages strong { color: var(--dc-blue); margin-right: 4px; }
+.deception-messages .deception-dot { display: inline-block; vertical-align: middle; margin-right: 5px; }
+.deception-empty { color: var(--dc-muted); margin: 0; }
 #deceptionChatForm { display: flex; gap: 6px; }
-#deceptionChatInput { width: 0; flex: 1 1 0; border: 1px solid var(--dc-line); border-radius: 6px; padding: 8px; background: white; }
+#deceptionChatInput { width: 0; flex: 1 1 0; border: 1px solid var(--dc-line); border-radius: 6px; padding: 8px; background: #fff; }
 #deceptionChatInput:disabled { background: #eee; }
-.deception-history { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--dc-line); border-radius: 8px; }
-.deception-history ol { max-height: 210px; overflow-y: auto; padding-left: 22px; margin-bottom: 0; }
-.deception-history li { padding: 5px; overflow-wrap: anywhere; line-height: 1.5; }
-.deception-result { border: 1px solid #96ad8d; background: #edf4e8; border-radius: 8px; padding: 12px; margin-bottom: 10px; overflow-wrap: anywhere; line-height: 1.6; }
-.deception-result strong { display: block; font-size: 17px; }
-.deception-tooltip { position: fixed; z-index: 1300; max-width: min(300px, calc(100vw - 24px)); background: #243c4c; color: #fff; font-size: 12px; padding: 9px 12px; border-radius: 8px; pointer-events: none; overflow-wrap: anywhere; box-shadow: 0 5px 18px #152c3d30; line-height: 1.5; }
-.deception-panel.deception-explaining [data-deception-explain] { outline: 2px dashed #3484a6; outline-offset: 2px; cursor: help; }
-.deception-dialog { width: min(650px, calc(100vw - 24px)); max-height: 85dvh; border: 1px solid #d9dfdf; border-radius: 14px; padding: 20px; color: #243c4c; background: #faf8f1; overflow-y: auto; overflow-wrap: anywhere; }
-.deception-dialog::backdrop { background: #152c3d80; }
-.deception-dialog-heading { align-items: start; }
-.deception-dialog h2 { font-size: 19px; margin: 0 0 12px; }
-.deception-dialog h3 { margin-bottom: 5px; }
-.deception-dialog p, .deception-dialog li { line-height: 1.7; }
-.deception-dialog button { flex-shrink: 0; }
+.deception-history { padding: 8px 11px; border: 1px solid var(--dc-line); border-radius: 8px; }
+.deception-history ol { max-height: 210px; overflow-y: auto; padding-left: 22px; margin: 8px 0 0; }
+.deception-history li { padding: 4px; overflow-wrap: anywhere; line-height: 1.5; }
+
+.deception-tooltip { position: fixed; z-index: 1300; max-width: min(300px, calc(100vw - 24px)); background: #1f3545; color: #fff; font-size: 12px; padding: 9px 12px; border-radius: 8px; pointer-events: none; overflow-wrap: anywhere; box-shadow: 0 5px 18px #152c3d30; line-height: 1.5; }
+.deception-panel .obg-has-explanation { outline: 2px dashed #2d86ad; outline-offset: 2px; cursor: help; }
 .deception-config-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 9px 0; }
 .deception-config-row label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; }
 .deception-config-row input[type=checkbox] { margin: 0; width: auto; }
 .deception-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@media (max-width: 1000px) { .deception-workspace { grid-template-columns: minmax(0, 1fr); } .deception-forensics { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .deception-controls { grid-column: 1 / -1; grid-row: 2; } .deception-players { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 600px; } }
-@media (max-width: 600px) { .deception-heading h2 { font-size: 23px; } .deception-heading h2 small { display: block; margin: 6px 0 0; } .deception-forensics { grid-template-columns: minmax(0, 1fr); } .deception-controls { grid-row: auto; } .deception-section { padding: 9px; } .deception-players { grid-template-columns: minmax(0, 1fr); max-height: 520px; } .deception-suspect { padding: 9px; } .deception-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .deception-messages { height: 120px; } .deception-dialog { padding: 14px; } .deception-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-.deception-discussion > summary { cursor: pointer; list-style: none; }
-.deception-discussion > summary::-webkit-details-marker { display: none; }
-.deception-discussion > summary::after { content: "+"; font-size: 17px; }
-.deception-discussion[open] > summary::after { content: "−"; }
-.deception-discussion:not([open]) > summary { margin-bottom: 0; }
-@media (max-width: 600px) { .deception-panel .deception-scene-toggle { min-height: 60px; padding: 7px; } }
+#deceptionHintBtn { display: inline-flex; align-items: center; justify-content: center; width: 36px; min-width: 36px; height: 36px; padding: 0; font-size: 16px; line-height: 1; }
+.deception-hint-dialog .deception-hint-state { margin: 0 0 10px; font-size: 12px; color: #9fb0c8; }
+.deception-hint-list { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.deception-hint-list li { line-height: 1.55; color: #e8edf6; }
+.deception-hint-list li strong { display: block; }
+.deception-hint-list li span { display: block; margin-top: 2px; color: #b8c4d8; font-size: 12.5px; }
+.deception-hint-list li.is-top { padding: 8px 10px; border: 1px solid #3f6b4a; border-radius: 8px; background: rgba(63, 125, 88, 0.22); }
 
-.deception-verdict { margin-bottom: 10px; padding: 9px 12px; border: 1px solid #e0c8bc; border-radius: 8px; color: #854b31; background: #fff4ed; overflow-wrap: anywhere; line-height: 1.5; }
+@media (max-width: 1000px) {
+  .deception-workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "forensics discussion" "evidence evidence"; }
+  .deception-players { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .deception-workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: "forensics" "evidence" "discussion"; }
+  .deception-players { grid-template-columns: minmax(0, 1fr); }
+  .deception-actions { margin-left: 0; width: 100%; }
+  .deception-actions button { flex: 1 1 140px; }
+  .deception-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .deception-panel .deception-card { min-height: 54px; padding: 9px 8px; }
+  .deception-card-icon { font-size: 20px; }
+  .deception-card-label { font-size: 13px; }
+  .deception-panel .deception-scene-toggle { min-height: 58px; padding: 7px; }
+  .deception-messages { height: 210px; }
+  .deception-section { padding: 9px; }
+  .deception-roster { grid-template-columns: minmax(0, 1fr); }
+  #deceptionHintBtn { width: 28px; min-width: 28px; height: 28px; font-size: 14px; }
+}
+@media (max-width: 420px) {
+  .game-panel[data-game-theme="deception"] > .panel-header .game-panel-title h2 { font-size: 15px; }
+}

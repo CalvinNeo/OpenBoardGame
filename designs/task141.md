@@ -54,3 +54,32 @@
 - 截图位于 `build/gloomhaven-ui/`，包含准备、选牌、探索、抵伤、轮末回顾、Help 与最终结果；已实际查看代表性桌面、390px 和 320px 截图。
 
 本版是完整可玩的战术遭遇系列，不声称实现原版完整剧情战役。格心视线、固定先攻终极破平、独立难度参数、精简职业／怪物牌与短休重抽抵伤边界都已在 Help 中说明。
+
+## Agent 模式（城主模式）与 UI 重做（2026-12-22）
+
+### 城主模式（Agent）
+
+- 房间配置卡新增 `Mode`：Classic / Agent。选择 Agent 时同步开启房间 Agent（`agent:enable`）并发送本机 Agent 设置；游戏登记在 `static/room.js` 的 `GAMES_WITH_OWN_AGENT_CONTROL`，共享的 Bot Agent 行对它隐藏。开局后配置卡隐藏，模式不可更改。经典模式没有旁白与节拍。
+- 两种模式规则完全相同。Agent 担任「城主」只做旁白：开场 `intro`、推开门 `reveal`（仅新房间被揭示时）、轮末 `round_end`、佣兵倒下 `exhaust`、遭遇结束 `ending`。`game_over` 之后框架不再调用 Agent，剩余节拍改用内置文本并清空队列。
+- 接入遵循 `designs/introduce_ai.md`：角色 `narrator`（`required=False`，带 `fallback`）、`agent_rules`、`agent_request`、`agent_apply`、`start_guard`、`sync_room_config_after_start` 都在 `game/gloomhaven.py` 的 `SERVER_HOOKS` 上声明，`app.py` 没有游戏 id 分支。`agent_keeps_result_on_state_change=True`，`agent_apply` 自己按 key 丢弃过期结果。
+- 决策键 `narrate:<game_token>:<scenario_attempt>:<beat.seq>`。输出为纯文本旁白；空输出或与内置文本相同时记为 `builtin`。Agent 不可用或被移除时，旁白由 `_builtin_narration` 生成。
+- 隐私：prompt 只含公开信息（节拍、关卡与氛围文本、队伍职业／生命／手牌数／状态、已揭示房间里的敌人、最近 8 条公开日志），不含随机种子、他人手牌内容、未揭示房间、怪物能力牌与攻击修正牌顺序。凭据只在内存；`seed` 不进房间配置、公开视图、emit 与日志。
+- 上手引导两种模式相同：💡 Hint 由内置规则生成当前步骤的建议、理由与可直接执行的按钮。当前后端不产出 Agent 建议，`view.guide` 私有建议管线（仅发给对应座位）已预留但未接入 Agent。
+- 终局新增 `confirm_end`：远征通关后停在 `scenario_review`（`result.final=True`），全部玩家按 **Confirm results** 确认后才进入 `game_over`；钩子开启 `requires_confirmed_end_to_reopen` 与 `notify_confirmed_end`。战斗失败仍走 `continue` 重试，不出现 `confirm_end`。
+
+### UI 重做（DEV_GUIDE / task40 / room_control）
+
+- 面板去掉自造根容器框，铺满可用宽度。桌面两列（地图与情报在左、手牌在右，佣兵条跨全宽在上）。≤1024px 单列，顺序为地图 → 佣兵 → 手牌与命令 → 情报。
+- 移动、攻击、治疗改为地图上原地确认：点高亮格子后在地图容器内弹出 Move / Attack / Heal 与 Cancel，浮层不越出地图。没有专门的 ACTION 区，也不在命令区列出目标按钮。命令条只保留 Commit、Long Rest、End Turn、Skip、Take Damage 等少数动作。
+- 点空白地图或按 Esc 取消选择，没有 Clear Selection 按钮。界面不使用 P1/P2/H1/H2 指代，佣兵统一显示职业图标、职业名与操控者名字。
+- 页头顺序为 💡 Hint → Help → Explain，Hint / Help / Reconnect 同行。Explain 解释到具体元素，包括禁用控件、模式徽章、旁白卷轴、情报区和回顾区。静态图标可悬停提示，手机点按 3 秒后消失。
+- 轮末回顾显示每名佣兵本轮行动与剩余手牌。终局回顾面板列出每关结果和每名佣兵的经验、金币与击杀，并提供 **Confirm results**。
+- 资源版本：`gloomhaven.js?v=8`、`gloomhaven.css?v=5`、`gloomhaven.html?v=3`，首页加载器 `game_assets.js?v=746`。
+
+### 本轮验证
+
+- `python3 -m unittest tests.test_gloomhaven tests.test_gloomhaven_agent tests.test_gloomhaven_integration`：59 项通过。覆盖模式校验、钩子角色、经典模式无节拍、公开 prompt 隐私、过期与回退、各类节拍、终局全员确认、失败重试、终局前拒绝 `confirm_end`、reopen 门控与旧存档兼容。
+- 追加 `tests.test_server_hooks tests.test_frontend_style_assets tests.test_help_contract tests.test_hint_contract tests.test_agent_ui_contract tests.test_agent_room tests.test_agent_runtime` 后合计 173 项通过（9 项跳过）。
+- `node --check static/games/gloomhaven.js` 与 `node scripts/smoke_load.cjs gloomhaven` 通过。
+- `tests/gloomhaven.browser.cjs`（`ROOM_TEST_URL=http://127.0.0.1:8791`）：真实双人加房间机器人完成一轮、轮末屏障、刷新重连、大厅模式与 `agent:enable` 联动、原地确认、Hint / Help / Explain、旁白历史、触屏 3 秒提示、终局确认按钮与解释全部通过。16 种状态 × 1440／1024／390／320px 共 64 组布局无溢出。截图写入 `tmp/gloomhaven-ui/`（运行产物，不入库）。
+- 未用真实模型端点做端到端调用，房间级集成使用假 `run_agent`。`tests/game_assets.browser.cjs` 在本工作区仍因共享脚本断言过期而失败，与本游戏无关。

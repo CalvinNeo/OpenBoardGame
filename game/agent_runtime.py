@@ -15,6 +15,8 @@ their own public view so hidden information never leaves the server.
 
 from __future__ import annotations
 
+import base64
+import io
 import json
 import os
 import re
@@ -24,6 +26,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -46,6 +49,16 @@ _MAX_RESPONSE_BYTES = 1_048_576
 _MAX_TRANSCRIPT = 20
 _MAX_DECISIONS = 200
 _MAX_PREVIEW = 240
+# Image input is optional: most games are text-only. A request may attach a
+# few small images, and the encoder keeps each one far below this cap.
+_MAX_IMAGES = 16
+_MAX_IMAGE_URL = 1_500_000
+_MAX_IMAGE_LABEL = 120
+_IMAGE_CACHE_MAX = 256
+_IMAGE_LEGEND = (
+    "Images follow, in order. Each image is preceded by a line naming it; "
+    "refer to the images by those names."
+)
 _LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 
 AgentFallback = Callable[[Dict[str, Any], "AgentRequest"], Any]
@@ -103,13 +116,38 @@ class AgentRole:
 
 
 @dataclass(frozen=True)
+class AgentImage:
+    """One image shown to the model, in the order the request lists it.
+
+    ``data_url`` is an inline ``data:image/...`` URL built on the server, so no
+    image is ever fetched from the network on behalf of the model endpoint.
+    """
+
+    label: str
+    data_url: str
+
+    def __post_init__(self) -> None:
+        label = str(self.label or "").strip()
+        if len(label) > _MAX_IMAGE_LABEL:
+            label = label[:_MAX_IMAGE_LABEL]
+        url = str(self.data_url or "").strip()
+        if not (url.startswith("data:image/") or url.startswith("https://")):
+            raise ValueError("agent image must be a data:image/ or https:// URL")
+        if len(url) > _MAX_IMAGE_URL:
+            raise ValueError("agent image is too large")
+        object.__setattr__(self, "label", label)
+        object.__setattr__(self, "data_url", url)
+
+
+@dataclass(frozen=True)
 class AgentRequest:
     """One turn of work for an agent role.
 
     ``key`` identifies the decision inside a room (for example
     ``"judge:round-3"``). A recorded decision for the same key is replayed
     instead of asking the model again, which keeps retries and restores
-    idempotent. ``context`` must come from the role's public view.
+    idempotent. ``context`` must come from the role's public view. ``images``
+    is optional and only set by games whose state is visual.
     """
 
     role: str
@@ -117,12 +155,20 @@ class AgentRequest:
     round: Any = None
     prompt: str = ""
     context: Dict[str, Any] = field(default_factory=dict)
+    images: Tuple[AgentImage, ...] = ()
 
     def __post_init__(self) -> None:
         if not isinstance(self.role, str) or not ROLE_NAME_RE.match(self.role):
             raise ValueError(f"agent request role must match {ROLE_NAME_RE.pattern}: {self.role!r}")
         if not isinstance(self.key, str) or not self.key.strip():
             raise ValueError("agent request needs a non-empty key")
+        images = tuple(self.images or ())
+        if len(images) > _MAX_IMAGES:
+            raise ValueError(f"agent request accepts at most {_MAX_IMAGES} images")
+        for image in images:
+            if not isinstance(image, AgentImage):
+                raise TypeError("agent request images must be AgentImage instances")
+        object.__setattr__(self, "images", images)
 
 
 @dataclass(frozen=True)
@@ -253,7 +299,7 @@ def call_chat_completion(config: AgentConfig, messages: List[Dict[str, str]], *,
 
 
 def build_messages(role: AgentRole, rules: str, request: AgentRequest, *,
-                   restore_note: str = "", feedback: str = "") -> List[Dict[str, str]]:
+                   restore_note: str = "", feedback: str = "") -> List[Dict[str, Any]]:
     system_parts: List[str] = []
     if rules:
         system_parts.append(f"Game rules:\n{rules}")
@@ -274,9 +320,24 @@ def build_messages(role: AgentRole, rules: str, request: AgentRequest, *,
         user_parts.append(restore_note)
     if feedback:
         user_parts.append(feedback)
+    user_text = "\n\n".join(user_parts)
+    user_content: Any = user_text
+    if request.images:
+        # OpenAI-compatible vision content parts. Each image is preceded by a
+        # short text part naming it, because image parts carry no name of their
+        # own and the model has to answer with a reference the game can parse.
+        parts: List[Dict[str, Any]] = [
+            {"type": "text", "text": user_text},
+            {"type": "text", "text": _IMAGE_LEGEND},
+        ]
+        for index, image in enumerate(request.images, start=1):
+            if image.label:
+                parts.append({"type": "text", "text": f"[image {index}] {image.label}"})
+            parts.append({"type": "image_url", "image_url": {"url": image.data_url}})
+        user_content = parts
     return [
         {"role": "system", "content": "\n\n".join(system_parts)},
-        {"role": "user", "content": "\n\n".join(user_parts)},
+        {"role": "user", "content": user_content},
     ]
 
 
@@ -293,6 +354,59 @@ def _extract_json(text: str) -> Optional[Any]:
         return json.loads(text[start:end + 1])
     except ValueError:
         return None
+
+
+_IMAGE_CACHE: "OrderedDict[Tuple[str, int, int, int, int], str]" = OrderedDict()
+
+
+def encode_image_file(path: Any, *, max_edge: int = 512, quality: int = 72) -> Optional[str]:
+    """Read an image file, shrink it, and return a JPEG data URL.
+
+    Returns ``None`` when the file is missing, empty, unreadable, or not an
+    image, so a game can fall back to a text-only prompt instead of failing
+    the whole turn. Results are cached per file revision, because the same
+    hand or pool is sent on several turns of a round.
+    """
+    try:
+        from PIL import Image, ImageOps
+    except Exception:
+        return None
+    try:
+        file_path = os.fspath(path)
+        stat = os.stat(file_path)
+    except (TypeError, ValueError, OSError):
+        return None
+    if not stat.st_size:
+        return None
+    edge = max(16, int(max_edge))
+    jpeg_quality = max(20, min(95, int(quality)))
+    cache_key = (os.path.abspath(file_path), stat.st_size, stat.st_mtime_ns, edge, jpeg_quality)
+    cached = _IMAGE_CACHE.get(cache_key)
+    if cached:
+        _IMAGE_CACHE.move_to_end(cache_key)
+        return cached
+    try:
+        with Image.open(file_path) as source:
+            image = ImageOps.exif_transpose(source)
+            if image.mode in ("RGBA", "LA") or (image.mode == "P" and "transparency" in image.info):
+                image = image.convert("RGBA")
+                canvas = Image.new("RGBA", image.size, (255, 255, 255, 255))
+                canvas.alpha_composite(image)
+                image = canvas.convert("RGB")
+            else:
+                image = image.convert("RGB")
+            image.thumbnail((edge, edge), Image.LANCZOS)
+            buffer = io.BytesIO()
+            image.save(buffer, format="JPEG", quality=jpeg_quality, optimize=True)
+    except Exception:
+        return None
+    data_url = "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
+    if len(data_url) > _MAX_IMAGE_URL:
+        return None
+    _IMAGE_CACHE[cache_key] = data_url
+    while len(_IMAGE_CACHE) > _IMAGE_CACHE_MAX:
+        _IMAGE_CACHE.popitem(last=False)
+    return data_url
 
 
 def parse_output(role: AgentRole, reply: str) -> Any:

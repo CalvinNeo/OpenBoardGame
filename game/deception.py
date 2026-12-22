@@ -95,6 +95,17 @@ def _can_discuss(state: Dict, pid: str) -> bool:
         tile['marker'] is not None for tile in state['scenes'])
 
 
+_SPEECH_PHASES = ('discussion', 'presentation', 'reversal')
+
+
+def _has_spoken(state: Dict, pid: str, phase: Optional[str] = None) -> bool:
+    """True when this seat already talked in the current round and phase."""
+    phase = phase or state.get('phase')
+    return any(item.get('type') == 'message' and item.get('player_id') == pid
+               and item.get('round') == state.get('round') and item.get('phase') == phase
+               for item in state.get('history') or [])
+
+
 def _restored_player_ids(state: Dict):
     return state["roles"]
 
@@ -218,6 +229,12 @@ def _agent_owns_accusation(state: Dict, seat: str) -> bool:
     return _agent_section(_agent_book(state), 'accuse_owner').get(seat) == state.get('round')
 
 
+def _agent_owns_speech(state: Dict, seat: str) -> bool:
+    """True once the Agent decided this seat's turn to speak this round."""
+    return (_agent_section(_agent_book(state), 'speech_owner').get(seat)
+            == f"{state.get('round')}:{state.get('phase')}")
+
+
 def _agent_candidates(state: Dict, sponsor_id: Optional[str]):
     """Yield (role, scope, seat) for every bot decision still open, in order."""
     if state.get('game_over') or not isinstance(sponsor_id, str):
@@ -245,7 +262,7 @@ def _agent_candidates(state: Dict, sponsor_id: Optional[str]):
     if phase == 'reversal':
         for wanted in ('accomplice', 'murderer'):
             for pid in seats:
-                if roles.get(pid) == wanted and _can_discuss(state, pid):
+                if roles.get(pid) == wanted and _can_discuss(state, pid) and not _has_spoken(state, pid):
                     yield AGENT_SUSPECT, 'reversal', pid
         for pid in seats:
             if roles.get(pid) == 'murderer' and 'identify_witness' in DeceptionGame.get_legal_actions(state, pid):
@@ -253,12 +270,12 @@ def _agent_candidates(state: Dict, sponsor_id: Optional[str]):
         return
     if phase == 'discussion':
         for pid in seats:
-            if pid != forensic and _can_discuss(state, pid):
+            if pid != forensic and _can_discuss(state, pid) and not _has_spoken(state, pid):
                 yield _SEAT_ROLE_AGENT_ROLE[roles[pid]], 'discussion', pid
         return
     if phase == 'presentation':
         pid = state.get('current_turn')
-        if pid in seats and _can_discuss(state, pid):
+        if pid in seats and _can_discuss(state, pid) and not _has_spoken(state, pid):
             yield _SEAT_ROLE_AGENT_ROLE[roles[pid]], 'presentation', pid
 
 
@@ -534,6 +551,8 @@ def _agent_apply(state: Dict, request: AgentRequest, output: Any) -> List[Dict]:
         if isinstance(notes, list):
             notes.append({'round': state.get('round'), 'scope': scope, 'note': note.strip()[:240]})
             del notes[:-_AGENT_MEMO_LIMIT]
+    if scope in _SPEECH_PHASES:
+        _agent_write_section(book, 'speech_owner')[seat] = f"{state.get('round')}:{scope}"
     if scope == 'presentation':
         _agent_write_section(book, 'accuse_owner')[seat] = state.get('round')
     events = _agent_try(state, seat, reply)
@@ -790,7 +809,8 @@ class DeceptionGame:
             _finish(state, 'murderer' if found else 'investigators', 'witness_found' if found else 'witness_safe')
             entry = _record(state, 'witness_guess', player_id=action['target_id'], correct=found)
         elif kind == 'discuss':
-            entry = _record(state, 'message', player_id=player_id, text=action['text'].strip())
+            entry = _record(state, 'message', player_id=player_id, text=action['text'].strip(),
+                            phase=state['phase'])
         state['revision'] += 1
         events = [{'type': 'deception:update', 'payload': copy.deepcopy(entry)}] if entry else []
         if state['game_over']:
@@ -848,6 +868,9 @@ class DeceptionGame:
         if _agent_owns_accusation(state, bot_id):
             # The Agent already ruled on this seat's accusation this round.
             view['legal_actions'] = [kind for kind in view['legal_actions'] if kind != 'accuse']
+        if _agent_owns_speech(state, bot_id):
+            # The Agent already decided whether this seat speaks this phase.
+            view['legal_actions'] = [kind for kind in view['legal_actions'] if kind != 'discuss']
         action = choose_action(view)
         return {**action, 'delay_ms': 550} if action else None
 

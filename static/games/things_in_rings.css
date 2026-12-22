@@ -1,6 +1,57 @@
 /* Loaded into the matching style.css groups by loadGameStyleFragments. */
 @media all, obg-game-things_in_rings-1 {
 
+.things-rings-agent-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(99, 102, 241, 0.28);
+  background: rgba(238, 242, 255, 0.92);
+  color: #312e81;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.things-rings-agent-note[aria-hidden="true"] {
+  display: none;
+}
+
+.things-rings-agent-note .things-rings-agent-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.things-rings-config-btn {
+  margin: 2px 0 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #1f2937;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.things-rings-config-btn[hidden] {
+  display: none;
+}
+
+#thingsInRingsJudgeHint.is-ready {
+  color: #237a4b;
+}
+
+.things-rings-resolution-agent {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #312e81;
+  overflow-wrap: anywhere;
+}
+
 .things-rings-ring-summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));

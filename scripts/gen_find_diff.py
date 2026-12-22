@@ -1269,9 +1269,11 @@ def build_level(scene: Dict[str, str], force: bool = False,
     ordered_ids = {id(c) for c in ordered}
     # A duplicate has to land on empty background. Blocking only the objects that
     # already carry a difference let a copy land on a neighbour that happened not
-    # to be one of the five (a clock pasted over another clock), so the copy is
-    # kept clear of every cutout the scene yielded, not just the used ones.
-    every_box = [c["box"] for c in candidates]
+    # to be one of the five (a clock pasted over another clock, a canister lid
+    # pasted over a bottle), so the copy is kept clear of every cutout the scene
+    # yielded and of every box the vision model proposed - including objects
+    # whose own cutout failed and that therefore are not candidates at all.
+    every_box = [c["box"] for c in candidates] + [expand_box(p["box"], w, h, 0.0) for p in ranked]
     queue = (list(chosen)
              + [c for c in ordered if id(c) not in chosen_ids]
              + [c for c in candidates if id(c) not in ordered_ids and id(c) not in chosen_ids])

@@ -50,7 +50,7 @@ class BorderlandsIntegrationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_catalog_private_broadcast_and_skip_schema(self):
         row=next(r for r in await app.api_list_games() if r['game_id']==Game.game_id)
-        self.assertEqual((row['min_players'],row['max_players']),(3,5));self.assertIn('边陲英雄',row['name_zh'])
+        self.assertEqual((row['min_players'],row['max_players']),(2,5));self.assertIn('边陲英雄',row['name_zh'])
         room=await self.make_room();await self.setup_characters(room)
         app.sio.emits.clear();await self.send(room,'s0','note',text='DM_PRIVATE_157')
         updates=[e for e in app.sio.emits if e['event']=='game:state'];self.assertEqual(len(updates),3)
