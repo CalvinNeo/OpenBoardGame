@@ -1,9 +1,13 @@
 import copy
 import json
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
-from game.word_sync import WordSyncGame as Game, normalize_word
+from jsonschema import Draft7Validator
+
+from game.agent_runtime import build_messages
+from game.word_sync import WORDSMITH_ROLE, WORDSMITH_RULES, WordSyncGame as Game, normalize_word
 
 
 def players(count=4):
@@ -435,6 +439,318 @@ class WordSyncTests(unittest.TestCase):
         self.next_round()
         self.assertEqual([Game.bot_move(self.state, player_id)["word"] for player_id in ("p0", "p1", "p2")],
                          ["月亮", "月亮", "月亮"])
+
+
+class WordSyncAgentTests(unittest.TestCase):
+    """The room's Agent writes bot seats' words and must not see locked words."""
+
+    def setUp(self):
+        self.players = [
+            {"player_id": "p0", "name": "Alice", "seat": 0, "is_bot": False},
+            {"player_id": "p1", "name": "Bob", "seat": 1, "is_bot": False},
+            {"player_id": "p2", "name": "Bot Two", "seat": 2, "is_bot": True},
+            {"player_id": "p3", "name": "Bot Three", "seat": 3, "is_bot": True},
+        ]
+        self.state = Game.init_game({}, self.players)
+        self.hooks = Game.SERVER_HOOKS
+
+    def request(self, players="roster"):
+        return self.hooks.agent_request(self.state, self.players if players == "roster" else players)
+
+    def apply(self, request, payload):
+        return self.hooks.agent_apply(self.state, request, payload)
+
+    def play(self, player_id, kind="submit_word", **fields):
+        events, error = Game.apply_action(self.state, player_id, action(self.state, kind, **fields))
+        self.assertIsNone(error)
+        return events
+
+    def next_round(self):
+        for player_id in self.state["turn_order"]:
+            self.play(player_id, "next_round")
+
+    def test_agent_role_is_declared_and_removable(self):
+        self.assertEqual([role.name for role in self.hooks.agent_roles], ["wordsmith"])
+        self.assertIs(self.hooks.agent_roles[0], WORDSMITH_ROLE)
+        self.assertEqual(WORDSMITH_ROLE.output, "structured")
+        self.assertFalse(WORDSMITH_ROLE.required)
+        self.assertTrue(WORDSMITH_ROLE.removable)
+        self.assertTrue(callable(WORDSMITH_ROLE.fallback))
+        self.assertEqual(self.hooks.agent_rules, WORDSMITH_RULES)
+        for snippet in ("Used words", "your_team_history", "24 个字符", "大乱斗", "组队模式"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, WORDSMITH_RULES)
+        self.assertTrue(self.hooks.agent_keeps_result_on_state_change)
+        validator = Draft7Validator(WORDSMITH_ROLE.schema)
+        self.assertEqual(list(validator.iter_errors({"word": "海", "reason": "大众词"})), [])
+        self.assertEqual(list(validator.iter_errors({"word": "海"})), [])
+        self.assertTrue(list(validator.iter_errors({"reason": "没有词"})))
+        self.assertTrue(list(validator.iter_errors({"word": ""})))
+        self.assertTrue(list(validator.iter_errors({"word": "海", "extra": 1})))
+        self.assertTrue(list(validator.iter_errors({"word": 7})))
+
+    def test_request_targets_the_first_bot_that_still_owes_a_word(self):
+        request = self.request()
+        self.assertIsNotNone(request)
+        self.assertEqual(request.role, "wordsmith")
+        self.assertEqual(request.context["seat_id"], "p2")
+        self.assertEqual(request.key, f"word:{self.state['game_token']}:1:p2")
+        self.assertEqual(request.round, 1)
+        self.assertIn("组队模式", request.prompt)
+        self.assertIn("Bot Three", request.prompt)
+        self.assertEqual(request.context["teammates"],
+                         [{"player_id": "p3", "name": "Bot Three", "is_bot": True}])
+        self.assertEqual([row["player_id"] for row in request.context["other_players"]], ["p0", "p1", "p3"])
+        self.assertEqual(request.context["used_words"], [])
+        self.assertEqual(request.context["your_team_history"], [])
+        self.assertEqual(request.context["max_word_length"], 24)
+        self.assertEqual(request.context["player_count"], 4)
+
+        self.apply(request, {"word": "海", "reason": "大众词"})
+        second = self.request()
+        self.assertEqual(second.context["seat_id"], "p3")
+        self.assertNotEqual(second.key, request.key)
+        self.apply(second, {"word": "山", "reason": "大众词"})
+        self.assertIsNone(self.request())
+
+    def test_no_request_without_bots_or_outside_the_guess_phase(self):
+        humans = [dict(player, is_bot=False) for player in self.players]
+        self.assertIsNone(self.request(humans))
+        # With no room roster the seat flags stored in the state are used.
+        self.assertIsNotNone(self.request(None))
+        for player_id, word in (("p0", "a"), ("p1", "b"), ("p2", "c"), ("p3", "d")):
+            self.play(player_id, word=word)
+        self.assertEqual(self.state["phase"], "reveal")
+        self.assertIsNone(self.request())
+
+    def test_bots_on_a_matched_team_are_not_asked_for_words(self):
+        for player_id, word in (("p0", "x"), ("p1", "z"), ("p2", "y"), ("p3", "y")):
+            self.play(player_id, word=word)
+        self.next_round()
+        self.assertEqual((self.state["round"], self.state["phase"]), (2, "guess"))
+        self.assertEqual(Game.get_legal_actions(self.state, "p2"), [])
+        self.assertIsNone(self.request())
+
+    def test_prompt_and_context_never_leak_locked_words(self):
+        self.play("p0", word="hidden-guess-001")
+        self.play("p1", word="hidden-guess-002")
+        request = self.request()
+        blob = json.dumps({"prompt": request.prompt, "context": request.context}, ensure_ascii=False)
+        for secret in ("hidden-guess-001", "hidden-guess-002"):
+            with self.subTest(secret=secret):
+                self.assertNotIn(secret, blob)
+        messages = build_messages(WORDSMITH_ROLE, self.hooks.agent_rules, request)
+        full = json.dumps(messages, ensure_ascii=False)
+        for secret in ("hidden-guess-001", "hidden-guess-002"):
+            with self.subTest(secret=secret, part="messages"):
+                self.assertNotIn(secret, full)
+        self.assertIn("24 个字符", full)
+        self.assertEqual([message["role"] for message in messages], ["system", "user"])
+        for key in ("pending", "your_word", "players", "agent_words", "game_token"):
+            with self.subTest(key=key):
+                self.assertNotIn(key, request.context)
+        self.assertEqual(request.context["used_words"], [])
+
+    def test_later_rounds_carry_revealed_history_and_used_words(self):
+        for player_id, word in (("p0", "月亮"), ("p1", "星星"), ("p2", "山"), ("p3", "海")):
+            self.play(player_id, word=word)
+        self.next_round()
+        request = self.request()
+        self.assertEqual(request.context["round"], 2)
+        self.assertEqual(request.context["used_words"], ["月亮", "星星", "山", "海"])
+        history = request.context["your_team_history"]
+        self.assertEqual(len(history), 1)
+        self.assertEqual((history[0]["round"], history[0]["matched"]), (1, False))
+        self.assertEqual([(row["player_id"], row["word"]) for row in history[0]["words"]],
+                         [("p2", "山"), ("p3", "海")])
+        self.assertIn("第 2 轮", request.prompt)
+
+    def test_free_for_all_prompt_names_the_rivals(self):
+        self.players = [
+            {"player_id": "p0", "name": "Alice", "seat": 0, "is_bot": False},
+            {"player_id": "p1", "name": "Bot One", "seat": 1, "is_bot": True},
+            {"player_id": "p2", "name": "Carol", "seat": 2, "is_bot": False},
+        ]
+        self.state = Game.init_game({"mode": "free_for_all"}, self.players)
+        request = self.request()
+        self.assertEqual(request.context["seat_id"], "p1")
+        self.assertEqual(request.context["teammates"], [])
+        self.assertEqual([row["player_id"] for row in request.context["other_players"]], ["p0", "p2"])
+        self.assertIn("大乱斗模式", request.prompt)
+
+    def test_apply_submits_through_the_action_path_and_records_the_word(self):
+        request = self.request()
+        before = copy.deepcopy(self.state)
+        events = self.apply(request, {"word": "  海 ", "reason": "  大众词\n理由 "})
+        self.assertEqual(events, [{"type": "word_sync:action",
+                                   "payload": {"player_id": "p2", "type": "submit_word"}}])
+        self.assertNotIn("海", json.dumps(events, ensure_ascii=False))
+        self.assertEqual(self.state["pending"], {"p2": "海"})
+        self.assertEqual(self.state["revision"], before["revision"] + 1)
+        self.assertEqual(self.state["window_id"], before["window_id"])
+        self.assertEqual(self.state["phase"], "guess")
+        self.assertEqual(self.state["agent_words"], [
+            {"player_id": "p2", "round": 1, "word": "海", "reason": "大众词 理由"}])
+        self.assertEqual(Game.deserialize(Game.serialize(self.state)), self.state)
+
+    def test_stale_or_hijacked_results_are_dropped(self):
+        request = self.request()
+        for player_id, word in (("p0", "a"), ("p1", "b"), ("p2", "c"), ("p3", "d")):
+            self.play(player_id, word=word)
+        self.next_round()
+        before = copy.deepcopy(self.state)
+        self.assertEqual(self.apply(request, {"word": "过期词"}), [])
+
+        current = self.request()
+        for name, crafted in (
+            ("human_seat", type(current)(role="wordsmith", key=current.key.replace(":p2", ":p0"),
+                                         context={"seat_id": "p0"})),
+            ("wrong_role", type(current)(role="bluffer", key=current.key, context={"seat_id": "p2"})),
+            ("old_round", type(current)(role="wordsmith",
+                                        key=f"word:{self.state['game_token']}:1:p2",
+                                        context={"seat_id": "p2"})),
+            ("unknown_seat", type(current)(role="wordsmith", key=current.key,
+                                           context={"seat_id": "ghost"})),
+        ):
+            with self.subTest(case=name):
+                self.assertEqual(self.apply(crafted, {"word": "作弊词"}), [])
+        self.assertEqual(self.state, before)
+
+    def test_unusable_output_falls_back_to_the_rule_bot(self):
+        cases = (
+            ("empty", {"word": ""}),
+            ("blank", {"word": "   "}),
+            ("too_long", {"word": "词" * 25}),
+            ("not_text", {"word": 7}),
+            ("punctuation", {"word": "!!!"}),
+            ("control", {"word": "a\u200bb"}),
+            ("missing", {"reason": "没有词"}),
+            ("not_an_object", "海"),
+        )
+        for name, payload in cases:
+            with self.subTest(case=name):
+                self.setUp()
+                request = self.request()
+                expected = Game.bot_move(self.state, "p2")["word"]
+                self.apply(request, payload)
+                self.assertEqual(self.state["pending"], {"p2": expected})
+                self.assertEqual(self.state["agent_words"], [])
+
+        # A word revealed in an earlier round is burned, so the rule bot word lands instead.
+        self.setUp()
+        for player_id, word in (("p0", "月亮"), ("p1", "星星"), ("p2", "山"), ("p3", "海")):
+            self.play(player_id, word=word)
+        self.next_round()
+        request = self.request()
+        self.apply(request, {"word": "月亮", "reason": "已用"})
+        self.assertNotEqual(self.state["pending"]["p2"], "月亮")
+        self.assertNotIn(self.state["pending"]["p2"],
+                         [word.casefold() for word in ("月亮", "星星", "山", "海")])
+        self.assertEqual(self.state["agent_words"], [])
+
+    def test_fallback_returns_a_rule_based_word_and_is_not_marked_as_agent(self):
+        request = self.request()
+        expected = Game.bot_move(self.state, "p2")["word"]
+        output = WORDSMITH_ROLE.fallback(self.state, request)
+        self.assertEqual(output["word"], expected)
+        self.assertTrue(output["fallback"])
+        self.apply(request, output)
+        self.assertEqual(self.state["pending"], {"p2": expected})
+        self.assertEqual(self.state["agent_words"], [])
+        # A seat that already locked in, or an unknown seat, has nothing to fall back to.
+        self.assertEqual(WORDSMITH_ROLE.fallback(self.state, request)["word"], "")
+        unknown = type(request)(role="wordsmith", key="word:x:1:ghost", context={"seat_id": "ghost"})
+        self.assertEqual(WORDSMITH_ROLE.fallback(self.state, unknown)["word"], "")
+
+    def test_agent_words_stay_private_until_the_reveal(self):
+        self.apply(self.request(), {"word": "海", "reason": "海最常见"})
+        self.apply(self.request(), {"word": "山", "reason": "山最常见"})
+        self.play("p0", word="secret-human-word")
+        view = Game.get_public_view(self.state, "p0")
+        self.assertEqual(view["agent_words"], [])
+        self.assertNotIn("海最常见", json.dumps(view, ensure_ascii=False))
+        self.play("p1", word="another-secret")
+        self.assertEqual(self.state["phase"], "reveal")
+        revealed = Game.get_public_view(self.state, "p0")
+        self.assertEqual(revealed["agent_words"], [
+            {"player_id": "p2", "round": 1, "reason": "海最常见"},
+            {"player_id": "p3", "round": 1, "reason": "山最常见"},
+        ])
+        self.assertEqual(self.state["teams"][1]["history"][0]["words"], ["海", "山"])
+
+    def test_start_guard_requires_a_configured_agent(self):
+        guard = self.hooks.start_guard
+        self.assertIsNotNone(guard(SimpleNamespace(agent_enabled=True, agent_config=None), "p0", {}, None))
+        self.assertIsNone(guard(SimpleNamespace(agent_enabled=True, agent_config=object()), "p0", {}, None))
+        self.assertIsNone(guard(SimpleNamespace(agent_enabled=False, agent_config=None), "p0", {}, None))
+
+    def test_agent_driven_games_finish_and_saves_roundtrip(self):
+        for mode, roster in (
+            ("team", [
+                {"player_id": "p0", "name": "Alice", "seat": 0, "is_bot": False},
+                {"player_id": "p1", "name": "Bob", "seat": 1, "is_bot": False},
+                {"player_id": "p2", "name": "Bot Two", "seat": 2, "is_bot": True},
+                {"player_id": "p3", "name": "Bot Three", "seat": 3, "is_bot": True},
+            ]),
+            ("free_for_all", [
+                {"player_id": "p0", "name": "Alice", "seat": 0, "is_bot": False},
+                {"player_id": "p1", "name": "Bot One", "seat": 1, "is_bot": True},
+                {"player_id": "p2", "name": "Bot Two", "seat": 2, "is_bot": True},
+            ]),
+        ):
+            with self.subTest(mode=mode):
+                self.players = roster
+                self.state = Game.init_game({"mode": mode}, roster)
+                agent_words = 0
+                for _ in range(40):
+                    if self.state["game_over"]:
+                        break
+                    request = self.request()
+                    if request is not None:
+                        seat_id = request.context["seat_id"]
+                        word = Game.bot_move(self.state, seat_id)["word"]
+                        self.apply(request, {"word": word, "reason": "测试"})
+                        agent_words += 1
+                        self.assertEqual(Game.deserialize(Game.serialize(self.state)), self.state)
+                        continue
+                    for player_id in self.state["turn_order"]:
+                        move = Game.bot_move(self.state, player_id)
+                        if move:
+                            events, error = Game.apply_action(self.state, player_id, move)
+                            self.assertIsNone(error)
+                self.assertTrue(self.state["game_over"])
+                self.assertGreater(agent_words, 0)
+                self.assertEqual(len(self.state["agent_words"]), agent_words)
+                self.assertEqual(Game.deserialize(Game.serialize(self.state)), self.state)
+
+    def test_tampered_agent_words_are_rejected_and_legacy_saves_load(self):
+        self.apply(self.request(), {"word": "海", "reason": "理由"})
+        for player_id, word in (("p0", "a"), ("p1", "b"), ("p3", "c")):
+            self.play(player_id, word=word)
+        self.assertEqual(self.state["phase"], "reveal")
+        clean = Game.serialize(self.state)
+        self.assertEqual(Game.deserialize(clean), self.state)
+        legacy = {key: value for key, value in clean.items() if key != "agent_words"}
+        self.assertEqual(Game.deserialize(legacy)["agent_words"], [])
+        for name, mutate in (
+            ("word", lambda entry: entry.update(word="山")),
+            ("round", lambda entry: entry.update(round=2)),
+            ("human_seat", lambda entry: entry.update(player_id="p0")),
+            ("reason_length", lambda entry: entry.update(reason="理" * 81)),
+            ("extra_key", lambda entry: entry.update(extra=1)),
+            ("missing_key", lambda entry: entry.pop("reason")),
+        ):
+            damaged = copy.deepcopy(clean)
+            mutate(damaged["agent_words"][0])
+            with self.subTest(case=name), self.assertRaises(ValueError):
+                Game.deserialize(damaged)
+        duplicated = copy.deepcopy(clean)
+        duplicated["agent_words"].append(copy.deepcopy(duplicated["agent_words"][0]))
+        with self.assertRaises(ValueError):
+            Game.deserialize(duplicated)
+        for damaged in ({"agent_words": {}}, {"agent_words": ["海"]}):
+            with self.subTest(shape=damaged), self.assertRaises(ValueError):
+                Game.deserialize({**clean, **damaged})
 
 
 if __name__ == "__main__":

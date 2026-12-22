@@ -66,6 +66,18 @@ play('p5', word='星空')
 snapshot('ffa_game_over')
 views['ffa_spectator'] = Game.get_public_view(state, 'visitor')
 views['ffa_long_names'] = copy.deepcopy(views['ffa_game_over'])
+roster = [{"player_id": "p0", "name": "Alex", "seat": 0, "is_bot": False},
+          {"player_id": "p1", "name": "Agent Bot", "seat": 1, "is_bot": True}]
+agent_state = Game.init_game({}, roster)
+hooks = Game.SERVER_HOOKS
+request = hooks.agent_request(agent_state, roster)
+assert hooks.agent_apply(agent_state, request,
+                         {"word": "太阳", "reason": "太阳是最常见的天体，几乎所有人抬头就能想到它，所以队友第一轮也很可能写它。"}) is not None
+views['agent_guess'] = Game.get_public_view(agent_state, 'p0')
+assert views['agent_guess']['agent_words'] == []
+assert Game.apply_action(agent_state, 'p0', action(agent_state, 'submit_word', word='月亮'))[1] is None
+views['agent_reveal'] = Game.get_public_view(agent_state, 'p0')
+assert len(views['agent_reveal']['agent_words']) == 1
 for member in views['ffa_long_names']['players']:
     member['name'] = 'VeryLongUnbrokenPlayerNameForResponsiveLayout' + member['player_id']
 for team in views['ffa_long_names']['teams']:
@@ -151,11 +163,11 @@ async function testFixtures(browser, errors) {
   for (const width of [320, 390, 1024, 1440]) {
     await page.setViewportSize({ width, height: width < 600 ? 844 : 1000 });
     for (const fixture of ['guess', 'own_locked', 'spectator', 'reveal', 'ready', 'matched_waiting', 'round_two', 'second_reveal', 'game_over', 'long_names', 'two_players', 'long_history',
-      'ffa_guess', 'ffa_own_locked', 'ffa_spectator', 'ffa_reveal', 'ffa_round_two', 'ffa_game_over', 'ffa_long_names']) {
+      'ffa_guess', 'ffa_own_locked', 'ffa_spectator', 'ffa_reveal', 'ffa_round_two', 'ffa_game_over', 'ffa_long_names', 'agent_guess', 'agent_reveal']) {
       await renderFixture(page, fixture);
       await checkBounds(page, `${width}px ${fixture}`);
       assert.equal(await page.locator('#wordSyncPanel img').count(), 0);
-      if (['guess', 'reveal', 'game_over', 'ffa_guess', 'ffa_reveal', 'ffa_game_over'].includes(fixture)) {
+      if (['guess', 'reveal', 'game_over', 'ffa_guess', 'ffa_reveal', 'ffa_game_over', 'agent_reveal'].includes(fixture)) {
         await page.screenshot({path: `${output}/${fixture}-${width}.png`, fullPage: true});
       }
     }
@@ -165,6 +177,22 @@ async function testFixtures(browser, errors) {
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('dialog.obg-help-dialog[open]').count(), 0);
   }
+  await renderFixture(page, 'agent_guess');
+  assert.equal(await page.locator('#wordSyncPanel .ws-agent-badge').count(), 0);
+  assert.equal(await page.locator('#wordSyncPanel .ws-agent-mark').count(), 0);
+  await renderFixture(page, 'agent_reveal');
+  assert.equal(await page.locator('#wordSyncPair .ws-agent-badge').count(), 1);
+  assert.equal(await page.locator('#wordSyncTeams .ws-agent-mark').count(), 1);
+  assert.equal(await page.locator('#wordSyncHistoryRows .ws-agent-mark').count(), 1);
+  assert.equal(await page.locator('#wordSyncPanel img').count(), 0);
+  await page.locator('#wordSyncPair .ws-agent-badge').hover();
+  assert.equal(await page.locator('#wordSyncTooltip').isVisible(), true);
+  assert.match(await page.locator('#wordSyncTooltip').innerText(), /最常见的天体/);
+  await checkBounds(page, 'agent reveal');
+  await page.locator('#wordSyncPair .ws-agent-badge').focus();
+  assert.match(await page.locator('#wordSyncTooltip').innerText(), /最常见的天体/);
+  await page.keyboard.press('Escape');
+
   await renderFixture(page, 'guess');
   await page.locator('#wordSyncWord').fill('private draft');
   await renderFixture(page, 'other_locked', false);
@@ -320,6 +348,11 @@ async function testTouch(browser, errors) {
   assert.equal(await page.evaluate(() => window.wordSyncTestActions.length), 0);
   await page.locator('dialog.obg-explain-dialog .obg-help-close').tap();
   await checkBounds(page, 'touch after explain');
+  await renderFixture(page, 'agent_reveal');
+  await page.locator('#wordSyncPair .ws-agent-badge').tap();
+  assert.equal(await page.locator('#wordSyncTooltip').isVisible(), true);
+  assert.match(await page.locator('#wordSyncTooltip').innerText(), /最常见的天体/);
+  await checkBounds(page, 'touch agent reveal');
   await context.close();
 }
 

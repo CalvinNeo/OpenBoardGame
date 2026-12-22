@@ -175,7 +175,7 @@
 
 - 上一轮反馈只含公开信息（上一轮线索、结算类型、猜中人数），不带 `card_id` 或玩家 id。
 - 理由在回合进行中不公开，只随结算进入 `last_result`；模型文本一律当文本节点插入，不走 HTML。
-- 结算区只显示投票理由（`vote`）；出牌理由（`card`）同样随结算下发，但不在界面上显示。
+- 结算区平时只显示投票理由（`vote`）；出牌理由（`card`）同样随结算下发，但当时不在界面上显示（2026-12-22 后续更正：agent bot 出题时的选图理由要显示，见文末新节）。
 - 理由行让结算区变高约 25px，原来的列数规划会因此从 5 列两行翻成 6 列一行、棋盘底部空出一截（1440×950 下 rootBottom 从 926 掉到 788）。因此把规划改成对未用完的高度打折，同一组夹具下恢复为 925。
 
 **检查**
@@ -220,3 +220,75 @@
 - 端到端验收（`tmp/aidixit-agent-qa/check.cjs`，本地假 OpenAI 端点，1 名真人 + 2 个机器人）：9 次 Agent 调用通过；system 规则含禁止直白形容词，讲述者 prompt 要求逐张候选与 `ambiguity`；无 `agent:error`。
 - `git diff --check`：通过。
 - 未验证：真实模型在新 prompt 下线索是否真的更含糊、`ambiguity` 自评是否准、猜中比例是否改善（没有可用凭据，只用本地假端点验证了 prompt 内容、schema 和选择逻辑）；实体手机未复看。前端本节未改动，上一节的 20 组浏览器回归结果仍然适用。
+
+### 2026-12-22 结算展示 Agent 出题的选图理由
+
+**需求**
+
+- 用户要求：展示环节（Last Round）里，如果本轮是 agent bot 出题，简短显示它为什么选择这张图；投票理由的展示保持现状。
+
+**改动**
+
+| 文件 | 改动 |
+| --- | --- |
+| `static/games/aidixit.js` | `renderAidixitResult`：故事牌（`cardId === result.story_card`）且 `last_result.agent_reasons[storyteller_id].card` 存在时，把 `🤖 名字 (storyteller): 理由` 放在该牌理由行最前面，后面仍接该牌的 Agent 投票理由（` · ` 连接，同一行，最多两行，提示框显示完整内容）；非故事牌的 `card`（出牌者的出牌理由）仍不显示；Explain `agent_reason` 与 Help「投票规则」补一句 |
+| `static/game_assets.js`、`static/index.html` | 资源版本：`aidixit.js?v=app_v4_h13`，首页加载器 `game_assets.js?v=772` |
+| `tests/aidixit_ui.browser.cjs` | 结算夹具补一条出牌者的出牌理由；断言故事牌理由行以 `🤖 名字 (storyteller): …` 开头且后面跟投票理由、其他牌只有投票理由、任何牌都不出现出牌者的出牌理由、提示框含选图理由但不含出牌理由；新增「讲述者没有 Agent 选牌理由时不出现 (storyteller) 行」用例 |
+| `tmp/aidixit-agent-qa/check.cjs`（忽略目录） | 端到端断言改为按 `last_result` 逐牌比对可见理由行；要求故事牌出现带 `(storyteller)` 的选图理由，出牌者的出牌理由仍不出现 |
+| `designs/introduce_ai.md` | 更新 aidixt「结算展示」条目 |
+
+**说明**
+
+- 「本轮是不是 agent bot 出题」用 `agent_reasons[storyteller_id].card` 是否存在判断：该字段只对 Agent 决策写入，真人讲述者和内置 bot 都没有，所以不会给非 Agent 的讲述者臆造说明。
+- 选图理由与投票理由合在同一行，不新增一行，结算区不再变高；完整内容仍在提示框里。
+- 出牌者（card_picker）的出牌理由依旧不显示。
+
+**检查**
+
+- `tests/aidixit_ui.browser.cjs`（headless Chrome + 本地服务，320 / 390 / 1024 / 1440）：20 组宽度 / 阶段通过；截图在 `tmp/aidixit-ui-qa/`。
+- 判别性检查：临时去掉选图理由后，同一测试在 320px 报 `wrong Agent vote reason on card 1`（实际只有投票理由，期望以 `🤖 Bot 3 (storyteller): …` 开头）；恢复后重跑通过。
+- 端到端验收（`tmp/aidixit-agent-qa/check.cjs`，本地假 OpenAI 端点，1 名真人 + 2 个机器人）：9 次 Agent 调用通过；Last Round 理由行为 `🤖 Bot 3: 线索和这张最贴近`（投票理由）与 `🤖 Bot 2 (storyteller): 选了这张雾里透出一点光的画`（选图理由），出牌者的出牌理由不出现；无 `agent:error`。
+- `python3 -m unittest tests.test_help_contract tests.test_frontend_style_assets tests.test_frontend_script_names tests.test_ai_dixit`：59 项通过（10 项为其他游戏的既有跳过）。
+- `node --check static/games/aidixit.js`、`tests/aidixit_ui.browser.cjs`、`tmp/aidixit-agent-qa/check.cjs`：通过。
+- 目视检查：`tmp/aidixit-agent-qa/reveal-1440px.png`、`tmp/aidixit-ui-qa/lastround-390px.png`，故事牌理由行显示正常、无溢出、无压盖。
+- 未验证：实体手机未复看；真实模型写出的选图理由质量（假端点只验证数据链路与展示）。
+
+### 2026-12-22 讲述者线索风格与切入角度多元化
+
+**需求**
+
+- 用户反馈：bot 出题每次都是一句「很诗意的句子」，而且总是从整张图的气氛出发。
+- 用户要求：讲述风格和出牌策略都要更多元，例如可以抓图里一个有代表性的局部来出题（同样要隐晦），并参考 11ff8f 对局里真人的出题思路。
+
+**对局里的真人写法（11ff8f，13 轮）**
+
+- 真人线索大多是 1 个词或 1 个短语；bot 的两次出题都是完整的抒情句（「离开时，才知道什么最重」「连梦也有重量」）。
+- 真人写法归类：一个词（情绪 / 季节 / 动词：「孤单」「痛苦」「冬天」「春天」「逃离」）；抽象概念词点出画面里"不对劲"的关系（「错位」）；符号或极短记号（「+1」）；文化指代，靠图里的某个局部对上（「周杰伦」靠蜗牛对上《蜗牛》、「特洛伊」靠机械巨兽、「巴黎圣母院」靠彩窗玻璃）；一个问题或半句俗话（「知道的多就会快乐吗」）。
+- 切入角度既有整体气氛（「冬天」「春天」），也有局部物件或关系（蜗牛、漩涡上的小船、缝纫机针与骆驼、彩窗玻璃、旷野里的钢琴）。
+
+**改动**
+
+| 文件 | 改动 |
+| --- | --- |
+| `game/ai_dixit.py` | 新增 `AGENT_ANGLES`（whole / detail / before_after / contrast / culture / quantity）和 `AGENT_STYLES`（word / sign / name / question / line / phrase）；讲述者 schema 的每个候选增加必填的 `angle`、`style`；`AGENT_RULES` 新增「线索要多样（讲述者）」——六种角度、六种句式、11ff8f 对局里的真实写法示范、"多样不等于直白"；prompt 要求全部候选至少覆盖 3 种角度和 3 种句式，并每轮指定该座位最近没用过的组合；讲述者 context 新增 `story_rotation`、`recent_story_mix`、`recent_clues`；`_agent_story_choice` 改为两段——先取 ambiguity 落在 3-6 的可用候选，再在其中优先选最近没用过、且命中本轮指定的 angle / style（并列仍按离 4-5 的距离、更含蓄、模型顺序），一个可用候选都没有时才退回原来的纯 ambiguity 排序；新增 `state['agent']['story_log']`（按座位记录用过的 angle / style）和 `clue_log`（记录本局公开过的线索） |
+| `tests/test_ai_dixit.py` | schema 与房间级假回复补 `angle` / `style`；新增 10 项：prompt 多样性要求、规则含六角度六句式与真实写法示范、标签归一化、可用区间内优先新角度新句式、区间外仍按 ambiguity 排序、接受中文标签、轮换取最近最少用、同一份回复在不同历史下选出不同候选、同一座位第二轮被推离上一轮组合、日志隐私与存档 |
+| `tmp/aidixit-agent-qa/check.cjs`（忽略目录） | 假端点按讲述者调用次序轮换 `angle` / `style`；新增 system 规则与 prompt 的多样性断言 |
+
+**说明**
+
+- 「更多元」不等于「更直白」：所有写法仍受「线索写法」禁止项约束；用局部物件或文化联想切入时，线索不能说出那个物件本身或它最显眼的特征。
+- 原来的禁令把「孤单」「害怕」整体列为禁词；现在改为「单独一个词不是问题，问题是这个词正好把画面说明白了」，否则"一个词"这种句式和禁令自相矛盾。
+- `angle` / `style` 在 schema 里是自由字符串而不是 enum，服务端 `_agent_tag` 把中文标签也归一化成 id，认不出的当作未知——模型偶尔写成中文标签时不会整条回复被判 `invalid_output` 而回退内置 bot。
+- 轮换按座位分别记录；`story_log` / `clue_log` 只存在 `state['agent']` 私有本里，不进公开视图，但随存档保留。
+- `recent_clues` 只含公开线索，不含任何 `card_id` 或玩家 id。
+- 可用区间是 `abs(2*ambiguity-9) <= 3`，即 ambiguity 3-6。区间内多样性优先于更接近 4-5；区间外保持原规则。
+
+**检查**
+
+- `python3 -m unittest tests.test_ai_dixit tests.test_agent_runtime`：84 项通过（`test_ai_dixit` 52 项，比上一节多 10 项）。
+- Agent 相关全套 + 前端合约（`tests.test_server_hooks` … `tests.test_frontend_script_names`）：240 项通过（10 项为其他游戏的既有跳过）。
+- 判别性检查：`test_storyteller_prefers_a_fresh_angle_and_style_inside_the_band` 断言同样两份候选里 ambiguity 4 的旧句式输给 ambiguity 6 的新组合；`test_history_rotates_the_pick_away_from_the_last_combo` 断言同一份回复在无历史时选 card 1、有历史时选 card 2——纯 ambiguity 排序下这两条都会失败。
+- 端到端验收（`tmp/aidixit-agent-qa/check.cjs`，本地假 OpenAI 端点，1 名真人 + 2 个机器人）：9 次 Agent 调用通过；system 规则含「线索要多样」，讲述者 prompt 含多样性要求、本轮指定与 `story_rotation`；无 `agent:error`、无页面报错。
+- `tests/aidixit_ui.browser.cjs`：20 组宽度 / 阶段通过（前端本节未改动）。
+- `git diff --check`：通过。
+- 未验证：真实模型在新 prompt 下是否真的写出更多样的线索（没有可用凭据，只验证了 prompt、schema、轮换和选择逻辑）；轮换在真实多人局里的长期效果与对局观感。

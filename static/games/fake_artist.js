@@ -369,10 +369,13 @@ function renderFakeArtistLastGuessArea(view) {
     return;
   }
   const isFake = view.your_role === "fake";
+  const agentHint = fakeArtistAgentHint(view, "guesser");
   if (fakeArtistLastGuessHint) {
-    fakeArtistLastGuessHint.textContent = isFake
-      ? "You were voted out. Enter your final guess."
-      : "Waiting for the Fake Artist's final guess...";
+    fakeArtistLastGuessHint.textContent = agentHint
+      ? agentHint
+      : isFake
+        ? "You were voted out. Enter your final guess."
+        : "Waiting for the Fake Artist's final guess...";
   }
   if (fakeArtistLastGuessControls) {
     fakeArtistLastGuessControls.classList.toggle("hidden", !isFake);
@@ -433,6 +436,25 @@ function renderFakeArtistPlayers(view) {
   });
 }
 
+function escapeFakeArtistHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[character]));
+}
+
+// The room Agent plays bot seats only; show who is waiting on the model.
+function fakeArtistAgentHint(view, role) {
+  const pending = view && view.agent_pending;
+  if (!pending || pending.role !== role || !pending.name) {
+    return "";
+  }
+  return `🤖 ${pending.name} is thinking...`;
+}
+
 function renderFakeArtistResult(view) {
   if (!fakeArtistResult || !fakeArtistResultText || !fakeArtistVoteResult) {
     return;
@@ -450,10 +472,14 @@ function renderFakeArtistResult(view) {
   }
   fakeArtistResultText.textContent = `${winnerLabel} · Fake Artist: ${fakeName} · Word: ${revealWord}${guessSegment}`;
   const counts = view.vote_counts || {};
+  const notes = view.agent_notes || {};
   const rows = [];
   (view.players || []).forEach((player) => {
-    const count = counts[player.player_id] ?? 0;
-    rows.push(`${player.name || "Player"}: ${count}`);
+    const count = Number(counts[player.player_id] ?? 0);
+    const name = escapeFakeArtistHtml(player.name || "Player");
+    const note = notes[player.player_id];
+    const noteHtml = note ? ` <small>“${escapeFakeArtistHtml(note)}”</small>` : "";
+    rows.push(`${name}: ${count}${noteHtml}`);
   });
   fakeArtistVoteResult.innerHTML = rows.map((row) => `<div>${row}</div>`).join("");
   fakeArtistResult.classList.remove("hidden");
@@ -527,7 +553,10 @@ function renderFakeArtistGameState(data) {
   }
   if (fakeArtistDrawHint) {
     if (view.phase === "draw") {
-      if (canDraw) {
+      const agentHint = fakeArtistAgentHint(view, "artist");
+      if (agentHint) {
+        fakeArtistDrawHint.textContent = agentHint;
+      } else if (canDraw) {
         fakeArtistDrawHint.textContent = "Your turn: draw one stroke.";
       } else if (view.current_turn && view.current_turn.name) {
         fakeArtistDrawHint.textContent = `Waiting for ${view.current_turn.name}...`;
@@ -544,7 +573,8 @@ function renderFakeArtistGameState(data) {
       const total = Array.isArray(view.players) ? view.players.length : 0;
       const submitted = view.votes_submitted ?? 0;
       const label = view.phase === "revote" ? "Revote" : "Vote";
-      fakeArtistVoteHint.textContent = `${label}: ${submitted}/${total} submitted.`;
+      const agentHint = fakeArtistAgentHint(view, "voter");
+      fakeArtistVoteHint.textContent = `${label}: ${submitted}/${total} submitted.${agentHint ? ` ${agentHint}` : ""}`;
     } else {
       fakeArtistVoteHint.textContent = "";
     }

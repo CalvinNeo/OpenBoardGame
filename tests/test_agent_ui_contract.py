@@ -296,6 +296,32 @@ class AgentUiContractTests(unittest.TestCase):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, py)
 
+    def test_dnd_starter_set_special_options_contract(self):
+        js = (ROOT / "static/games/dnd_starter_set.js").read_text(encoding="utf-8")
+        css = (ROOT / "static/games/dnd_starter_set.css").read_text(encoding="utf-8")
+        # Every character card lists its trained skills, class features and
+        # spells, and the options that belong to a class carry a gold border.
+        for snippet in ("const CLASS_FEATURES = {",
+                        "const featuresOf = (classId, level = 1) =>",
+                        'const skillChips = h => h.skills.map(id => info(view.skills[id].name, "skills", "dnd-skill-chip"))',
+                        'data-dnd-explain="special"><div class="dnd-skill-row"><span class="dnd-skill-label">技能</span>',
+                        '<span class="dnd-skill-label">特性</span>',
+                        '<span class="dnd-skill-label">法术</span>',
+                        'const featureTag = cls => cls.includes("dnd-feature")',
+                        '<i class="dnd-special-tag">特性</i>',
+                        '"dnd-special dnd-feature"',
+                        ',"dnd-special"))',
+                        'key:"second_wind",cls:"dnd-special"',
+                        'class="dnd-class-kit"',
+                        'special:"金边选项（职业特性与法术）'):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, js)
+        for snippet in (".dnd-panel .dnd-special", ".dnd-special-tag", ".dnd-hero-skills",
+                        ".dnd-skill-chip.is-feature",
+                        ".dnd-heroes, .dnd-heroes.is-compact { grid-template-columns:minmax(0,1fr); }"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, css)
+
     def test_decrypto_agent_row_contract(self):
         js = (ROOT / "static/games/decrypto.js").read_text(encoding="utf-8")
         for element_id in ("decryptoAgentRow", "decryptoAgentToggle", "decryptoAgentHint"):
@@ -306,6 +332,26 @@ class AgentUiContractTests(unittest.TestCase):
         self.assertIn("updateDecryptoAgentRow();", js)
         self.assertIn("window.obgRoomAgent", js)
         self.assertIn("window.obgOnAgentSettingsChanged", js)
+        # The Agent now writes the sponsor team's clues too.
+        self.assertNotIn("加密仍用内置策略", js)
+        self.assertIn("出题", js)
+        self.assertIn("formatDecryptoClueSourceNote", js)
+        self.assertIn("clues_source", js)
+
+    def test_word_sync_uses_the_shared_agent_switch(self):
+        js = (ROOT / "static/games/word_sync.js").read_text(encoding="utf-8")
+        css = (ROOT / "static/games/word_sync.css").read_text(encoding="utf-8")
+        assets = (ROOT / "static/game_assets.js").read_text(encoding="utf-8")
+        # word_sync has no Agent control of its own, so the shared room row is its switch.
+        self.assertNotIn("window.obgRoomAgent", js)
+        for snippet in ("view.agent_words", "ws-agent-badge", "ws-agent-mark", "🤖", "Bot Agent"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, js)
+        for snippet in (".ws-agent-badge {", ".ws-agent-mark {"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, css)
+        self.assertRegex(assets, r'"/static/games/word_sync\.js\?v=[^"]+"')
+        self.assertRegex(assets, r'"/static/games/word_sync\.css\?v=[^"]+"')
 
     def test_deception_agent_row_contract(self):
         html = (ROOT / "static/games/deception.html").read_text(encoding="utf-8")

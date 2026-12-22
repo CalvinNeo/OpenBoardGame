@@ -243,6 +243,10 @@ function createDecryptoPlayerBadge(view, player, label = "") {
   return badge;
 }
 
+function formatDecryptoClueSourceNote(source) {
+  return source === "agent" || source === "agent_repaired" ? " · 🤖 Agent" : "";
+}
+
 function getDecryptoHistoryEntries(team) {
   const mapping = { 1: [], 2: [], 3: [], 4: [] };
   (team?.history || []).forEach((entry) => {
@@ -251,7 +255,7 @@ function getDecryptoHistoryEntries(team) {
     (entry.code || []).forEach((number, index) => {
       const clue = entry.clues?.[index];
       if (mapping[number] && typeof clue === "string" && clue.trim()) {
-        mapping[number].push({ clue: clue.trim(), author, round: entry.round });
+        mapping[number].push({ clue: clue.trim(), author, round: entry.round, source: entry.clues_source || null });
       }
     });
   });
@@ -314,9 +318,11 @@ function updateDecryptoBotRow() {
   }
 }
 
-// Lobby switch for the room Agent. The Agent only replaces bot decisions:
-// teammates' decrypt guesses and both teams' interceptions. Clue writing
-// stays on the built-in bot because the code is hidden from teammates too.
+// Lobby switch for the room Agent. The Agent replaces every bot decision:
+// both teams' clue writing, decoding and interceptions. Human seats are
+// never replaced. Prompts carry the acting team's keywords and this round's
+// code, so the room's Agent sees both teams' hidden information, and none of
+// these turns use the offline word-vector library.
 function updateDecryptoAgentRow() {
   const state = typeof currentRoomState === "undefined" ? null : currentRoomState;
   const showRow = Boolean(state && currentGameType === "decrypto" && state.status === "lobby");
@@ -332,9 +338,9 @@ function updateDecryptoAgentRow() {
   const enabled = Boolean(agent?.enabled);
   decryptoAgentToggle.checked = enabled;
   decryptoAgentToggle.disabled = !local || decryptoAgentEnablePending;
-  let text = "开启后，机器人队友的解码与拦截由你的 Agent 决定（加密仍用内置策略）。";
+  let text = "开启后，所有机器人的出题、解码与拦截都交给 Agent（真人座位不变），不再用本地词库。Agent 会看到两队的关键词和本轮密码。";
   if (enabled && agent.configured) {
-    text = "Agent 已就绪：机器人队友的解码与拦截由 Agent 决定（加密仍用内置策略）。";
+    text = "Agent 已就绪：所有机器人的出题、解码与拦截都交给它（真人座位不变），不再用本地词库。";
   } else if (enabled && !local) {
     text = "房间已开启 Agent，但本机没有 Agent 设置；请让开启它的玩家完成配置。";
   } else if (enabled) {
@@ -1112,7 +1118,7 @@ function renderDecryptoCurrentClues(view) {
         item.className = "decrypto-history-clue";
         item.textContent = `${index + 1}. ${clue}`;
         setDecryptoPlayerColor(item, view, team.encryptor_id);
-        setDecryptoTip(item, `Clue ${index + 1} · ${findPlayerName(view, team.encryptor_id)} · Round ${view.round}`);
+        setDecryptoTip(item, `Clue ${index + 1} · ${findPlayerName(view, team.encryptor_id)} · Round ${view.round}${formatDecryptoClueSourceNote(team.clues_source)}`);
         row.appendChild(item);
       });
     } else {
@@ -1177,7 +1183,7 @@ function renderDecryptoHistory(view) {
           clue.className = "decrypto-history-clue";
           clue.textContent = entry.clue;
           setDecryptoPlayerColor(clue, view, entry.author);
-          setDecryptoTip(clue, `${entry.clue} · ${entry.author ? findPlayerName(view, entry.author) : "Unknown author"}${entry.round ? ` · Round ${entry.round}` : ""}`);
+          setDecryptoTip(clue, `${entry.clue} · ${entry.author ? findPlayerName(view, entry.author) : "Unknown author"}${entry.round ? ` · Round ${entry.round}` : ""}${formatDecryptoClueSourceNote(entry.source)}`);
           td.appendChild(clue);
         });
       } else {

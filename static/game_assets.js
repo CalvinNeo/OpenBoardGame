@@ -200,8 +200,8 @@ const GAME_ASSETS = {
   },
   "word_sync": {
     "loadOnStart": true,
-    "scripts": ["/static/games/word_sync.js?v=4_h2"],
-    "styles": ["/static/games/word_sync.css?v=5"],
+    "scripts": ["/static/games/word_sync.js?v=5"],
+    "styles": ["/static/games/word_sync.css?v=6"],
     "markup": "/static/games/word_sync.html?v=3_h2",
     "panel": "wordSyncPanel",
     "panelTitle": "同频共词",
@@ -232,8 +232,8 @@ const GAME_ASSETS = {
     "header": "showColtExpressHeaderActions"
   },
   "dnd_starter_set": {
-    "scripts": ["/static/games/dnd_starter_set.js?v=14"],
-    "styles": ["/static/games/dnd_starter_set.css?v=12"],
+    "scripts": ["/static/games/dnd_starter_set.js?v=15"],
+    "styles": ["/static/games/dnd_starter_set.css?v=13"],
     "markup": "/static/games/dnd_starter_set.html?v=3",
     "panel": "dndStarterSetPanel",
     "panelTitle": "🐉 边陲英雄",
@@ -652,7 +652,7 @@ const GAME_ASSETS = {
   "fake_artist": {
     "scripts": [
       "/static/games/fake_artist_help.js?v=1",
-      "/static/games/fake_artist.js?v=app_v5"
+      "/static/games/fake_artist.js?v=app_v6"
     ],
     "styles": [],
     "panel": "fakeArtistPanel",
@@ -742,7 +742,7 @@ const GAME_ASSETS = {
   "decrypto": {
     "scripts": [
       "/static/games/decrypto_help.js?v=1",
-      "/static/games/decrypto.js?v=app_v13"
+      "/static/games/decrypto.js?v=app_v16"
     ],
     "styles": [],
     "panel": "decryptoPanel",
@@ -764,14 +764,14 @@ const GAME_ASSETS = {
   },
   "dumb_questions": {
     "scripts": [
-      "/static/games/dumb_questions.js?v=6"
+      "/static/games/dumb_questions.js?v=7"
     ],
     "styles": [],
     "panel": "dumbQuestionsPanel",
     "panelTitle": "问非所答",
     "header": "showDumbQuestionsHeaderActions",
     "markup": "/static/games/dumb_questions.html?v=2",
-    "styleFragments": "/static/games/dumb_questions.css?v=4"
+    "styleFragments": "/static/games/dumb_questions.css?v=5"
   },
   "nine_upper": {
     "scripts": [
@@ -808,7 +808,7 @@ const GAME_ASSETS = {
   },
   "aidixit": {
     "scripts": [
-      "/static/games/aidixit.js?v=app_v4_h12"
+      "/static/games/aidixit.js?v=app_v4_h13"
     ],
     "styles": [
       "/static/games/aidixit.css?v=11"

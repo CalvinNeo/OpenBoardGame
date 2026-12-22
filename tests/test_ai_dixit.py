@@ -540,6 +540,164 @@ class AiDixitAgentTests(unittest.TestCase):
         self.assertEqual(state["clue"], "旧格式")
         self.assertEqual(aidixit._agent_reasons(state)[request.key], "ok")
 
+    def test_storyteller_prompt_asks_for_angle_and_style_diversity(self):
+        state = self._state()
+        request = aidixit._agent_request(state, self.players)
+        self.assertEqual(request.context["story_rotation"], {"angle": "detail", "style": "word"})
+        self.assertNotIn("recent_story_mix", request.context)
+        self.assertNotIn("recent_clues", request.context)
+        self.assertIn("多样性要求", request.prompt)
+        self.assertIn("至少覆盖 3 种不同 angle 和 3 种不同 style", request.prompt)
+        self.assertIn("本轮指定：至少 1 条候选的 angle 用 detail", request.prompt)
+        self.assertIn("至少 1 条候选的 style 用 word", request.prompt)
+        self.assertIn("不要每张牌都写成一句完整的抒情句", request.prompt)
+        self.assertIn("局部只是选词的出发点", request.prompt)
+        self.assertIn("angle、style", request.prompt)
+        self.assertIn("线索要多样", aidixit.AGENT_RULES)
+        self.assertIn("angle", aidixit.STORYTELLER_ROLE.responsibility)
+        self.assertIn("style", aidixit.STORYTELLER_ROLE.responsibility)
+
+    def test_rules_list_the_angles_styles_and_real_examples(self):
+        rules = aidixit.AGENT_RULES
+        for angle in aidixit.AGENT_ANGLES:
+            self.assertIn(angle, rules)
+        for style in aidixit.AGENT_STYLES:
+            self.assertIn(style, rules)
+        for clue in ("+1", "错位", "知道的多就会快乐吗", "冬天", "逃离", "特洛伊", "周杰伦", "巴黎圣母院"):
+            self.assertIn(f"「{clue}」", rules)
+        self.assertIn("多样不等于直白", rules)
+        self.assertIn("局部只是选词的出发点", rules)
+
+    def test_angle_and_style_tags_are_normalized(self):
+        angles, styles = aidixit.AGENT_ANGLES, aidixit.AGENT_STYLES
+        self.assertEqual(aidixit._agent_tag("detail", angles, aidixit.AGENT_ANGLE_LABELS), "detail")
+        self.assertEqual(aidixit._agent_tag("局部物件", angles, aidixit.AGENT_ANGLE_LABELS), "detail")
+        self.assertEqual(aidixit._agent_tag("detail 局部物件", angles, aidixit.AGENT_ANGLE_LABELS), "detail")
+        self.assertEqual(aidixit._agent_tag("Word（一个词）", styles, aidixit.AGENT_STYLE_LABELS), "word")
+        self.assertEqual(aidixit._agent_tag("随便什么", angles, aidixit.AGENT_ANGLE_LABELS), "")
+        self.assertEqual(aidixit._agent_tag(None, angles, aidixit.AGENT_ANGLE_LABELS), "")
+
+    def test_storyteller_prefers_a_fresh_angle_and_style_inside_the_band(self):
+        state = self._state()
+        request = aidixit._agent_request(state, self.players)
+        hand = aidixit._agent_candidates(state, "storyteller", "p1")
+        # Card 1 is closer to the ideal ambiguity but keeps the whole-picture
+        # poetic voice; card 2 is one step off and takes the pushed angle.
+        aidixit._agent_apply(state, request, {"cards": [
+            {"card": 1, "clue": "离开时的天气", "ambiguity": 4, "angle": "whole", "style": "line", "reason": "整体气氛"},
+            {"card": 2, "clue": "第七个", "ambiguity": 6, "angle": "detail", "style": "word", "reason": "从局部出发"},
+        ]})
+        self.assertEqual(state["story_card"], hand[1])
+        self.assertEqual(state["clue"], "第七个")
+        self.assertEqual(state["agent"]["story_log"][-1]["angle"], "detail")
+        self.assertEqual(state["agent"]["story_log"][-1]["style"], "word")
+        self.assertEqual(state["agent"]["story_log"][-1]["clue"], "第七个")
+
+    def test_storyteller_keeps_the_closest_ambiguity_outside_the_band(self):
+        state = self._state()
+        request = aidixit._agent_request(state, self.players)
+        hand = aidixit._agent_candidates(state, "storyteller", "p1")
+        aidixit._agent_apply(state, request, {"cards": [
+            {"card": 1, "clue": "一眼看穿", "ambiguity": 9, "angle": "detail", "style": "word", "reason": "太直白"},
+            {"card": 2, "clue": "没人懂", "ambiguity": 1, "angle": "whole", "style": "line", "reason": "太晦涩"},
+        ]})
+        # Neither candidate is usable, so the plain ambiguity ranking applies.
+        self.assertEqual(state["story_card"], hand[1])
+        self.assertEqual(state["clue"], "没人懂")
+
+    def test_storyteller_accepts_chinese_angle_labels(self):
+        state = self._state()
+        request = aidixit._agent_request(state, self.players)
+        hand = aidixit._agent_candidates(state, "storyteller", "p1")
+        aidixit._agent_apply(state, request, {"cards": [
+            {"card": 1, "clue": "第七个", "ambiguity": 5, "angle": "局部物件", "style": "一个词", "reason": "ok"},
+        ]})
+        self.assertEqual(state["story_card"], hand[0])
+        self.assertEqual(state["agent"]["story_log"][-1]["angle"], "detail")
+        self.assertEqual(state["agent"]["story_log"][-1]["style"], "word")
+
+    def test_rotation_offers_the_least_recently_used_angle_and_style(self):
+        self.assertEqual(aidixit._agent_story_rotation([]), {"angle": "detail", "style": "word"})
+        history = [
+            {"angle": "detail", "style": "word"},
+            {"angle": "contrast", "style": "name"},
+            {"angle": "culture", "style": "question"},
+        ]
+        self.assertEqual(
+            aidixit._agent_story_rotation(history),
+            {"angle": "before_after", "style": "sign"},
+        )
+        # Once every value has been used, the oldest one comes back first.
+        full = [
+            {"angle": angle, "style": style}
+            for angle, style in zip(aidixit._AGENT_ANGLE_ORDER, aidixit._AGENT_STYLE_ORDER)
+        ]
+        self.assertEqual(
+            aidixit._agent_story_rotation(full),
+            {"angle": aidixit._AGENT_ANGLE_ORDER[0], "style": aidixit._AGENT_STYLE_ORDER[0]},
+        )
+
+    def test_history_rotates_the_pick_away_from_the_last_combo(self):
+        payload = {"cards": [
+            {"card": 1, "clue": "旧句式", "ambiguity": 4, "angle": "detail", "style": "word", "reason": "重复"},
+            {"card": 2, "clue": "反问", "ambiguity": 6, "angle": "contrast", "style": "question", "reason": "新组合"},
+        ]}
+        # A fresh seat is pushed to a local detail and a single word, so the
+        # closer ambiguity on card 1 also happens to be the wanted voice.
+        self.assertEqual(aidixit._agent_story_choice(payload, 3)["card"], 1)
+        # Once that voice has been used, the same reply is read differently.
+        pick = aidixit._agent_story_choice(payload, 3, [{"angle": "detail", "style": "word"}])
+        self.assertEqual(pick["card"], 2)
+        self.assertEqual(pick["angle"], "contrast")
+        self.assertEqual(pick["style"], "question")
+
+    def test_second_storyteller_turn_rotates_away_from_the_first(self):
+        state = self._state()
+        first = aidixit._agent_request(state, self.players)
+        aidixit._agent_apply(state, first, {"cards": [
+            {"card": 1, "clue": "第七个", "ambiguity": 5, "angle": "detail", "style": "word", "reason": "从局部出发"},
+        ]})
+        # Jump to this seat's next turn as storyteller.
+        state.update(
+            phase="story", clue=None, story_card=None, submissions={},
+            round=2, storyteller_index=0,
+        )
+        second = aidixit._agent_request(state, self.players)
+        self.assertEqual(second.role, "storyteller")
+        self.assertEqual(second.context["story_rotation"], {"angle": "contrast", "style": "name"})
+        self.assertEqual(
+            second.context["recent_story_mix"],
+            [{"angle": "detail", "style": "word", "clue": "第七个"}],
+        )
+        self.assertEqual(second.context["recent_clues"], ["第七个"])
+        self.assertIn("你最近几轮用过的 angle/style：detail/word", second.prompt)
+        self.assertIn("本房间最近几轮公开过的线索：「第七个」", second.prompt)
+        hand = aidixit._agent_candidates(state, "storyteller", "p1")
+        aidixit._agent_apply(state, second, {"cards": [
+            {"card": 1, "clue": "还是老样子", "ambiguity": 4, "angle": "detail", "style": "word", "reason": "重复"},
+            {"card": 2, "clue": "谁先眨眼", "ambiguity": 6, "angle": "contrast", "style": "name", "reason": "新组合"},
+        ]})
+        self.assertEqual(state["story_card"], hand[1])
+        self.assertEqual(state["clue"], "谁先眨眼")
+        self.assertEqual([entry["angle"] for entry in state["agent"]["story_log"]], ["detail", "contrast"])
+        self.assertEqual([entry["style"] for entry in state["agent"]["story_log"]], ["word", "name"])
+
+    def test_story_log_and_clue_log_stay_private_and_survive_save_load(self):
+        state = self._state()
+        request = aidixit._agent_request(state, self.players)
+        aidixit._agent_apply(state, request, {"cards": [
+            {"card": 1, "clue": "第七个", "ambiguity": 5, "angle": "detail", "style": "word", "reason": "从局部出发"},
+        ]})
+        self.assertEqual(state["agent"]["clue_log"], [{"round": 1, "clue": "第七个"}])
+        restored = AiDixitGame.deserialize(json.loads(json.dumps(AiDixitGame.serialize(state))))
+        self.assertEqual(restored["agent"]["story_log"], state["agent"]["story_log"])
+        self.assertEqual(restored["agent"]["clue_log"], state["agent"]["clue_log"])
+        for viewer in ("p1", "p2", "p3"):
+            view = AiDixitGame.get_public_view(restored, viewer)
+            self.assertNotIn("agent", view)
+            self.assertNotIn("story_log", json.dumps(view, ensure_ascii=False))
+            self.assertNotIn("clue_log", json.dumps(view, ensure_ascii=False))
+
     def test_storyteller_prompt_bans_direct_adjectives_and_asks_per_card(self):
         state = self._state()
         request = aidixit._agent_request(state, self.players)
@@ -599,12 +757,23 @@ class AiDixitAgentTests(unittest.TestCase):
         payload = parse_output(
             aidixit.STORYTELLER_ROLE,
             json.dumps(
-                {"cards": [{"card": 1, "clue": "雾" * 120, "ambiguity": 5, "reason": "理" * 200}]},
+                {
+                    "cards": [{
+                        "card": 1,
+                        "clue": "雾" * 120,
+                        "ambiguity": 5,
+                        "angle": "detail",
+                        "style": "word",
+                        "reason": "理" * 200,
+                    }],
+                },
                 ensure_ascii=False,
             ),
         )
         entry = payload["cards"][0]
         self.assertEqual(entry["card"], 1)
+        self.assertEqual(entry["angle"], "detail")
+        self.assertEqual(entry["style"], "word")
         # Validation is looser than the trim, so a chatty model does not fall
         # back to the built-in bot.
         self.assertEqual(len(aidixit._clean_clue(entry["clue"])), aidixit._AGENT_MAX_CLUE_LENGTH)
@@ -614,6 +783,13 @@ class AiDixitAgentTests(unittest.TestCase):
         for role, reply in (
             (aidixit.STORYTELLER_ROLE, {"cards": [{"card": 1, "clue": "x"}]}),
             (aidixit.STORYTELLER_ROLE, {"cards": [{"card": 1, "clue": "x", "reason": "y"}]}),
+            (aidixit.STORYTELLER_ROLE, {"cards": [{"card": 1, "clue": "x", "angle": "detail", "style": "word"}]}),
+            (aidixit.STORYTELLER_ROLE, {
+                "cards": [{"card": 1, "clue": "x", "ambiguity": 5, "style": "word", "reason": "y"}],
+            }),
+            (aidixit.STORYTELLER_ROLE, {
+                "cards": [{"card": 1, "clue": "x", "ambiguity": 5, "angle": "detail", "reason": "y"}],
+            }),
             (aidixit.STORYTELLER_ROLE, {"card": 1, "clue": "x", "reason": "y"}),
             (aidixit.VOTER_ROLE, {"card": 1}),
             (aidixit.CARD_PICKER_ROLE, {"card": 1}),
@@ -731,7 +907,12 @@ class AiDixitAgentRoomTests(unittest.IsolatedAsyncioTestCase):
         _write_image_cards(self.root, "base", 40)
         self.server = _FakeChatServer([
             json.dumps(
-                {"cards": [{"card": 1, "clue": "雾里的灯", "ambiguity": 5, "reason": "选了意象最多的那张"}]},
+                {
+                    "cards": [{
+                        "card": 1, "clue": "雾里的灯", "ambiguity": 5,
+                        "angle": "detail", "style": "word", "reason": "选了意象最多的那张",
+                    }],
+                },
                 ensure_ascii=False,
             ),
             json.dumps({"card": 1, "reason": "这张也像在等一盏灯"}, ensure_ascii=False),
@@ -868,7 +1049,12 @@ class AiDixitAgentRoomTests(unittest.IsolatedAsyncioTestCase):
         )
         self.server.replies = [
             json.dumps(
-                {"cards": [{"card": 1, "clue": "够不着的梦", "ambiguity": 5, "reason": "选了意象最多的那张"}]},
+                {
+                    "cards": [{
+                        "card": 1, "clue": "够不着的梦", "ambiguity": 5,
+                        "angle": "detail", "style": "word", "reason": "选了意象最多的那张",
+                    }],
+                },
                 ensure_ascii=False,
             ),
             json.dumps({"card": 1, "reason": "这张也像在等谁"}, ensure_ascii=False),

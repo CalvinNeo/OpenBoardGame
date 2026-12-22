@@ -113,6 +113,10 @@
       zh: "本轮所有人的回答和对应玩家。结算后才会公开是谁写的。",
       en: "Every answer from this round with its author. Names appear only after scoring.",
     },
+    "agent-tag": {
+      zh: "这个座位本轮由房间的 Agent 代打(🤖)：回答由 Agent 写，或槽位由 Agent 决定。",
+      en: "This seat was played by the room's Agent (🤖) this round: the answer was written by the Agent, or the slot was chosen by it.",
+    },
     "next-round": {
       zh: "所有玩家都点 Next Round 后才会开始下一轮。已确认的玩家会显示 ✓。",
       en: "The next round starts only after every player presses Next Round. Confirmed players show ✓.",
@@ -185,8 +189,8 @@
         id: "tips",
         label: { zh: "上手提示", en: "Quick tips" },
         html: {
-          zh: "<h3>答题者怎么写</h3><p>写出真实的第一反应，最好具体到名字、数字或理由。空泛的感叹放在任何问题上都成立，对猜测者没有帮助。</p><h3>猜测者怎么排</h3><p>不要只盯着一条回答。把所有回答放在一起看，找出多数人共同指向的那张问题，再决定它值几分。</p><h3>别急着花掉高分槽</h3><p>先翻开的牌不一定最像。后面可能还有更像的牌，所以 4 分槽位要留到最有把握的时候再用。</p>",
-          en: "<h3>Writing an answer</h3><p>Write your real first reaction and make it concrete with a name, a number or a reason. A vague reaction fits any question and gives the guesser nothing.</p><h3>Ranking the cards</h3><p>Do not rely on a single answer. Read all answers together, find the question most of them point to, and decide what that is worth.</p><h3>Save the 4-point slot</h3><p>The first card revealed is not always the best match. A better one may follow, so keep the 4-point slot for the card you are most sure about.</p>",
+          zh: "<h3>答题者怎么写</h3><p>写出真实的第一反应，最好具体到名字、数字或理由。空泛的感叹放在任何问题上都成立，对猜测者没有帮助。</p><h3>猜测者怎么排</h3><p>不要只盯着一条回答。把所有回答放在一起看，找出多数人共同指向的那张问题，再决定它值几分。</p><h3>别急着花掉高分槽</h3><p>先翻开的牌不一定最像。后面可能还有更像的牌，所以 4 分槽位要留到最有把握的时候再用。</p><h3>Bot Agent</h3><p>在房间面板打开 Bot Agent 后，机器人座位的回答改由 Agent 写，机器人当猜测者时也由 Agent 放牌，结算页会标出 🤖 Agent。Agent 只看得到它所替座位本来就能看到的信息，所以出资人当猜测者的那一轮，机器人回答仍由内置规则生成。</p>",
+          en: "<h3>Writing an answer</h3><p>Write your real first reaction and make it concrete with a name, a number or a reason. A vague reaction fits any question and gives the guesser nothing.</p><h3>Ranking the cards</h3><p>Do not rely on a single answer. Read all answers together, find the question most of them point to, and decide what that is worth.</p><h3>Save the 4-point slot</h3><p>The first card revealed is not always the best match. A better one may follow, so keep the 4-point slot for the card you are most sure about.</p><h3>Bot Agent</h3><p>With Bot Agent switched on in the room panel, the Agent writes answers for bot seats and places cards when a bot is the guesser. Those seats are marked 🤖 Agent on the round result. The Agent only sees what the seat it plays may see, so in a round where the sponsor is the guesser bot answers still come from the built-in rules.</p>",
         },
       },
     ],
@@ -234,6 +238,10 @@
     const color = MARKER_COLORS[index % MARKER_COLORS.length];
     const shape = MARKER_SHAPES[MARKER_NAMES[index % MARKER_NAMES.length]];
     return `<svg class="dq-marker" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="${color}">${shape}</svg>`;
+  }
+
+  function agentBadge(isAgent) {
+    return isAgent ? `<span class="dq-answer-agent" data-dq-tip="agent-tag" ${EXPLAIN_ATTR}="agent-tag">🤖 Agent</span>` : "";
   }
 
   function players() {
@@ -634,7 +642,7 @@
     const points = summary.points || 0;
     banner.innerHTML = `<div class="dq-caption">🏁 Round ${esc(summary.round || view.round || 1)} result</div>
       <div class="dq-result-question"><span class="dq-target-pill">🎯 Real question</span>${esc(summary.target_question || "")}</div>
-      <div class="dq-result-points">${guesser ? marker(guesser.index) : ""}<b>${esc(summary.guesser_name || nameOf(summary.guesser_id))}</b><span>placed it in slot ${esc(slotText)}</span><span class="dq-points-pill">+${esc(points)} pt${points === 1 ? "" : "s"}</span></div>`;
+      <div class="dq-result-points">${guesser ? marker(guesser.index) : ""}<b>${esc(summary.guesser_name || nameOf(summary.guesser_id))}</b>${agentBadge(summary.guesser_agent)}<span>placed it in slot ${esc(slotText)}</span><span class="dq-points-pill">+${esc(points)} pt${points === 1 ? "" : "s"}</span></div>`;
     renderBoard(byId("dqResultBoard"), { interactive: false, placeable: false, slots: summary.slots });
     const answersBox = byId("dqResultAnswers");
     if (answersBox) {
@@ -645,7 +653,7 @@
             const player = playerOf(answer.player_id);
             return `<div class="dq-answer" data-dq-tip="player:${esc(answer.player_id)}">
               <span>${player ? marker(player.index) : '<span class="dq-answer-index">?</span>'}</span>
-              <span class="dq-answer-text"><b>${esc(answer.name || (player && player.name) || "—")}:</b> ${esc(answer.answer_text || "—")}</span>
+              <span class="dq-answer-text"><b>${esc(answer.name || (player && player.name) || "—")}:</b> ${esc(answer.answer_text || "—")}${agentBadge(answer.agent)}</span>
             </div>`;
           })
           .join("")}</div>`;

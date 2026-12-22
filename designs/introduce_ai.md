@@ -29,6 +29,7 @@
 - 框架已落地。**已接入的游戏是「胆敢造词」和「独家暗语」**（房间设置里选择「玩家投票」或「Agent 判定」）**以及「截码战」**（大厅配置卡打开 Bot Agent 后，机器人队友的解码与拦截交给 Agent）**、「犯罪现场」**（大厅配置卡打开 Bot Agent 后，机器人座位的发言、指认与法医标记交给 Agent）**和「AI 画物语」**（房间面板的共享 Bot Agent 开关打开后，机器人座位的出题、出牌、投票交给 Agent）**、以及「D&D 新手套装」**（房间设置卡选择 Agent DM 后，由 Agent 担任地下城主）**和「诡秘豪宅」**（房间配置卡选择 Agent 鬼魂后，由 Agent 担任鬼魂）。游戏通过 `SERVER_HOOKS` 的 `agent_roles` / `agent_rules` / `agent_request` / `agent_apply` 接入；未声明的游戏，房间不会出现 Agent 开关。
 - `agent_request` 可以额外声明第三个参数 `sponsor_id`（提供本房间 Agent 凭据的玩家 id）。`app.py` 只在钩子声明了这个参数时才传入，旧的二元钩子保持兼容。声明它的游戏必须保证 prompt 里只出现该座位本来就能看到的信息。
 - **瞎掰王（`nine_upper`）也已接入**：Agent 替机器人座位里的瞎掰人写假释义，由房间面板里的共享 Bot Agent 开关开启（瞎掰王自身不提供大厅 Agent 控件），详见下文"接入：瞎掰王（bluffer）"。
+- **同频共词（`word_sync`）也已接入**：Agent 替机器人座位写每轮的词，由房间面板里的共享 Bot Agent 开关开启（游戏自身不提供 Agent 控件），详见下文"接入：同频共词（wordsmith）"。
 - 房间可在 lobby 里通过 `agent:enable` 开启或关闭 Agent（只有声明了角色的游戏可用），不再要求建房时就带上 `agent_enabled`。游戏自己的设置卡在玩家选择 Agent 相关选项时调用它。
 - **没有全局开关**（2026-12-21 移除 Room Control 里的 "use my Agent"）：新房间默认不开 Agent，是否启用只在每个游戏的房间面板里决定。
 - `game/server_hooks.py` 对 `game.agent_runtime` 只做类型检查导入和惰性导入（声明了角色时才导入），这样只捕获固定模块集的隔离运行时（如 guandan benchmark）不受影响。
@@ -137,9 +138,10 @@
 - 隐藏信息：prompt 只含行动座位自己的手牌（出题 / 出牌）或公开牌池（投票），外加公开的线索、分数和目标分；其他座位的手牌、讲述者的牌、提交与票向都不进 prompt。
 - **出资人可见范围**：经 2026-12-21 确认，aidixt 不做出资人座位校验——机器人手牌图会发到出资人的模型端点，出资人理论上能看到机器人手牌；换来的是 Agent 能真正替机器人出题和出牌（若按出资人可见信息限制，Agent 只能投票）。
 - 线索要含糊（2026-12-22 用户反馈「出题太直白、老是 everyone guessed」后加强）：`AGENT_RULES` 新增「线索写法」段——禁止说出画面上看得见的东西、禁止概括画面，禁止用形容词 / 动词直接点破画面最显眼的特征或寓意（用户举的反例：女生背着一座房子，配「走在路上才知道什么最重」——「最重」把画面说穿了），推荐从画外的前因后果、气氛、声音、记忆或次要细节切入，并给三档尺度示例；讲述者每次请求的 prompt 写明本局猜题人数与目标（让大约一半人猜中）、要求写完自检「这句话能不能同时套到别的牌上」，并附上上一轮的公开结果（`context.last_round`：上一轮线索、结算类型、猜中人数）——全员猜中就要求这一轮更含蓄，无人猜中就要求更贴近画面，部分猜中则保持。上一轮反馈只含公开信息，不带 `card_id` 或玩家 id。
-- 选对自己最有利的牌（2026-12-22）：讲述者不再只回一张牌，而是对每张手牌各回一个候选 `{card, clue, ambiguity, reason}`；`ambiguity` 是 0-10 的含糊度（0-1 没人猜得到，4-5 一部分人能对上，8-10 一眼看穿）。服务端 `_agent_story_choice` 选离「一半人猜中」最近的候选（`abs(2*ambiguity-9)`，并列取更含蓄的，再按模型顺序），理由取被选中候选的 `reason`；不可用的候选逐条跳过，全部不可用才回退内置 bot。只回 `{card, clue, reason}` 的旧格式仍然接受。
+- 选对自己最有利的牌（2026-12-22）：讲述者不再只回一张牌，而是对每张手牌各回一个候选 `{card, clue, ambiguity, angle, style, reason}`；`ambiguity` 是 0-10 的含糊度（0-1 没人猜得到，4-5 一部分人能对上，8-10 一眼看穿）。服务端 `_agent_story_choice` 先取 ambiguity 3-6 的可用候选，再在其中优先选最近没用过的 angle / style（并列按离「一半人猜中」的距离、更含蓄、模型顺序），理由取被选中候选的 `reason`；不可用的候选逐条跳过，全部不可用才回退内置 bot。只回 `{card, clue, reason}` 的旧格式仍然接受。
+- 线索风格与切入角度多元（2026-12-22 用户反馈「每次都是一句很诗意的句子、每次都从整体感觉出发」后新增）：讲述者每个候选除 `ambiguity` 外还要给 `angle`（whole 整体气氛 / detail 局部物件 / before_after 画外因果 / contrast 反差错位 / culture 文化联想 / quantity 数量或位置的反常）和 `style`（word 一个词 / sign 符号或极短记号 / name 人名歌名作品名地名 / question 问题或半句俗话 / line 一句短句 / phrase 短语或动作）。prompt 要求全部候选至少覆盖 3 种角度和 3 种句式，并每轮指定该座位最近没用过的组合；选牌时先取 ambiguity 3-6 的可用候选，再在其中优先选最近没用过、且命中本轮指定的 angle / style，一个可用候选都没有才退回纯 ambiguity 排序。系统按座位在 `state['agent']['story_log']` 里记录用过的 angle / style，在 `clue_log` 里记录本局公开过的线索，下一轮 prompt 里作为「最近用过 / 最近公开过」回灌，避免照抄。`AGENT_RULES` 用 11ff8f 对局里真人的写法做示范（「+1」「错位」「知道的多就会快乐吗」「冬天」「逃离」「痛苦」「特洛伊」「周杰伦」「巴黎圣母院」）。所有写法仍受「不许说出画面上的东西、不许直接点破显著特征」约束：局部物件只是选词的出发点，不能出现在线索里；原来整体列为禁词的「孤单」「害怕」改为「单独一个词不是问题，问题是这个词正好把画面说明白了」。
 - 选牌理由：三个角色的 schema 都要求 `reason`（一句话理由；服务端去掉控制字符与拒答用语后截到 80 字）。理由按决策键存在 `state['agent']['reasons']`，回合进行中不公开；回合结算时按座位写进 `last_result.agent_reasons`（`card` = 出牌理由，`vote` = 投票理由），随结算进入公开视图。schema 对 `clue` / `reason` 的长度限制故意比服务端截断宽松，模型话多时不会被判 `invalid_output` 而回退到内置 bot。
-- 结算展示：Last Round 里每张收到 Agent 机器人投票的画，在投票胶囊之后显示一行 `🤖 名字: 理由`（投票理由，最多两行，同一张画有多条时用 ` · ` 连接），点 / 悬停弹出的提示框里有完整投票理由；出牌理由（`card`）保留在数据里但不在结算区显示（用户 2026-12-22 更正：要的是「为什么 vote 这一张」而不是「为什么出这一张」）。Help 与 Explain 同步说明。理由行会让结算区变高，手牌 / 牌池的列数规划因此改为对未用完的高度打折，避免棋盘缩在一角。
+- 结算展示：Last Round 里每张收到 Agent 机器人投票的画，在投票胶囊之后显示一行 `🤖 名字: 理由`（投票理由，最多两行，同一张画有多条时用 ` · ` 连接），点 / 悬停弹出的提示框里有完整理由。**本轮由 agent bot 出题时**，讲述者那张画的理由行最前面还会放一句 `🤖 名字 (storyteller): 理由`，写它为什么挑这张图出题（用户 2026-12-22 要求）；是否显示用 `agent_reasons[storyteller_id].card` 是否存在判断——该字段只对 Agent 决策写入，真人讲述者和内置 bot 不会出现这一句。出牌者（card_picker）的出牌理由仍保留在数据里但不显示（用户 2026-12-22 更正：要的是「为什么 vote 这一张」而不是「为什么出这一张」；之后只对 agent 出题补了例外）。选图理由与投票理由合在同一行，不额外增高结算区。Help 与 Explain 同步说明。理由行会让结算区变高，手牌 / 牌池的列数规划因此改为对未用完的高度打折，避免棋盘缩在一角。
 - 回复不可用（序号越界、不是整数、空线索、拒答用语）或 fallback 时改用内置 bot 的随机决策，并在 `state['agent']['done']` 里记 `builtin` / `agent`；牌图一张都读不出来时，该座位直接交给内置 bot，不调用模型。
 - 决策键 `<role>:<game_token>:<round>:<seat>`，`game_token` 每局唯一，重开一局不会回放上一局的决策。
 - `agent_keeps_result_on_state_change=True`：真人在模型思考期间出牌 / 投票不会丢弃结果，`agent_apply` 自己按 key 判定是否过期。
@@ -203,3 +205,46 @@
 - 失败：重试 2 次后仍失败则赞助人收到一次错误对话框，房间停在 Agent 行动上并覆共享蒙版，只提供 Retry。
 - 前端：配置卡、状态条（`🤖 Agent 鬼魂`）、Agent 思考占位与共享蒙版；Help / Explain / Hint 由游戏脚本提供，Explain 标记为 `data-mysterum-explain`。资源版本 `mysterum.js?v=7`，首页加载器 `game_assets.js?v=753`。
 - 测试：`tests/test_mysterium.py`（规则、Agent 请求与隐私、容错与回退、`start_guard`、大厅门槛）、`tests/test_agent_ui_contract.py::test_mysterium_agent_ghost_contract` 与 `::test_mysterium_element_ids_exist_in_markup`、仓库外浏览器验收脚本（320 / 390 / 1024 / 1440 四个宽度，含失败阻塞 + 错误对话框 + Retry、非法 JSON 自动重试）。
+
+### 接入：同频共词（wordsmith）
+- 角色 `wordsmith` 可选（`required=False`），带 `fallback`：读档房间移除 Agent 后，机器人座位回到规则式 bot（固定练习词）。`start_guard` 保证房间开启 Agent 时必须已配置凭据，否则拒绝开局。
+- 由房间面板里的共享 Bot Agent 开关开启；同频共词不提供自己的 Agent 控件，不在 `GAMES_WITH_OWN_AGENT_CONTROL` 里。
+- 座位范围：只接管猜词阶段仍欠本轮词的机器人座位；队伍已完成、亮词阶段和终局不发起请求。亮词后的 `next_round` 仍由规则 bot 处理。
+- 隐藏信息：`agent_request` 只用该座位自己的公开视图构造 prompt 与 `request.context`（模式、轮次、人数、队友与其他玩家名单、本队已亮历史、Used words）；`pending`、`your_word` 和其他座位未亮的词不进 prompt，也不进 context。
+- 提示词：静态 `WORDSMITH_RULES` 说明两种模式的规则与选词策略（第 1 轮写最常见的大众词；之后依据本队已亮历史找队友最可能独立写出的新词；大乱斗争取与任一玩家撞词）。输出 `{word, reason}`，`word` 必填。
+- 服务端质量闸门（`agent_apply`）：词先经 `normalize_word` 与 Used words 校验；空、超长、不含字母数字、含控制字符或命中已用词时改用规则 bot 的词兜底并照常落词，房间不会停在原地。
+- 落词一律走 `WordSyncGame.apply_action`，保持 `revision` / `window_id` 不变量并复用同时亮词逻辑。决策 key 为 `word:<game_token>:<round>:<seat>`；过期或指向真人座位的结果丢弃。
+- 并发：`agent_keeps_result_on_state_change=True`。真人可在模型思考期间提交词，结果保留，由 `agent_apply` 按 key、阶段和座位再判定。
+- 展示：`state["agent_words"]` 记录 Agent 写的词与理由；公开视图只暴露已亮轮次的条目，亮词后词卡、队伍列表和 History 给这些词标 `🤖`，悬停 / 轻触 / 聚焦显示理由。
+- 测试：`tests/test_word_sync.py`（`WordSyncAgentTests`）、`tests/test_word_sync_integration.py`（`WordSyncAgentRoomTests`，本地假 `/chat/completions` 端到端）、`tests/test_agent_ui_contract.py::test_word_sync_uses_the_shared_agent_switch`、`tests/word_sync.browser.cjs`（320 / 390 / 1024 / 1440 四个宽度的徽标验收）。
+
+### 接入：伪装艺术（artist / voter / guesser）
+- 三个可选角色（`required = False`），都带 `fallback` 回内置 bot；由房间面板的共享 Bot Agent 开关开启。伪装艺术不提供自己的 Agent 控件，不在 `GAMES_WITH_OWN_AGENT_CONTROL` 里。
+    + `artist`：轮到机器人座位画一笔时，输出一条不抬笔的折线 `{points: [[x, y], ...], reason}`（2–40 个点，画布 640×480，原点在左上角）。
+    + `voter`：投票 / 重投阶段，机器人座位指认伪装艺术家 `{suspect, reason}`。`suspect` 是 `context.suspects` 的编号，名单不含投票者自己。
+    + `guesser`：伪装者是机器人且被投出时做最终猜词 `{guess, reason}`，`guess` 必须是 `context.candidates` 里的一项（取自同一类别的词，题库里该类为空时才退回全题库）。
+- 图片：画布只存在于浏览器，服务端只存笔画点。`agent_request` 用 Pillow 按笔画把当前画作重画成 ≤512px 的 JPEG data URL 内联发送（`AgentImage` 标签 `drawing`）；不使用 Download Memories 的 SVG（视觉模型端点读不了）。一张图都渲染不出来时，该座位直接交回内置 bot，不调用模型。
+- 隐藏信息与**出资人可见范围**：声明 `sponsor_id`。真艺术家座位的 prompt 带「类别 + 词汇」，因此只有本身是真艺术家的出资人才可以出资接管；`context.word` 只对真艺术家座位给出，伪装者座位的 prompt 永不带词汇，对任何出资人开放。出资人不是真艺术家时，真艺术家机器人座位仍由内置 bot 画，不调用模型，游戏不会卡住。
+- 回合倒计时：`agent_request` 在 artist 决策上清掉 `pending_timeout` / `turn_deadline_ms`，避免 8 秒回合超时把 Agent 的回合跳过；`agent_apply` 结束时若仍在 draw 阶段且没有倒计时，就重新设置。公开视图的 `agent_pending` 让前端显示「🤖 名字 is thinking...」。
+- 决策键：`artist:<game_token>:<game_index>:s<strokes>:<seat>`、`voter:<game_token>:<game_index>:v<vote_round>:<seat>`、`guesser:<game_token>:<game_index>:<seat>`。`game_token` 每局唯一；再来一局时清空 `state["agent"]`，上一局的决策不会回放。
+- 容错与并发：`agent_keeps_result_on_state_change=True`（真人可在模型思考期间投票），`agent_apply` 自己按 key 判过期。点数不足 2 个、全是同一个点、编号越界或不是整数、空猜测、拒答用语等不可用输出，以及 fallback，都改用内置 bot，并在 `state["agent"]["done"]` 里记 `agent` / `builtin`。
+- 展示：投票理由存 `state["agent"]["notes"]`，对局结束前不进任何视图；结算时随 `agent_notes` 进入公开视图，前端在得票行后用小字显示「理由」。
+- `bot_action_visibility` 收紧为 `frozenset({"submit_vote", "submit_final_guess"})`：bot 的投票目标和最终猜测在结算前是隐藏信息，只广播动作类型。
+- `start_guard`：房间 Agent 已开启但还没配置时拒绝开局。`run_bots_on_reconnect=True`。
+- 前端：`static/games/fake_artist.js` 的画笔 / 投票 / 最终猜词提示行在 Agent 思考时显示 `🤖 名字 is thinking...`，结算得票行附带投票理由；玩家名与理由都经 `escapeFakeArtistHtml` 转义。资源版本 `fake_artist.js?v=app_v6`，首页加载器 `game_assets.js?v=775`。
+- 测试：`tests/test_fake_artist_agent.py`（`FakeArtistAgentTests` 覆盖角色声明与 schema、出资人门控、画布栅格化、过期 / 重放 / 非法回退、倒计时暂停与恢复、投票编号映射、猜词候选、整局推进；`FakeArtistAgentRoomTests` 用本地假 `/chat/completions` 端点跑通「房间调度 → 视觉请求 → 落笔」，并断言伪装者座位的 prompt 不含词汇；`FakeArtistAgentFrontendTests` 锁住前端契约）；`tests/fake_artist_agent.browser.cjs` 用无头 Chrome（DevTools 协议）在 320 / 390 / 1024 / 1440 四个宽度验收提示行与结算理由。
+
+### 接入：问非所答（answerer / guesser）
+- 两个可选角色（`required = False`），都带 `fallback` 回内置 bot；由房间面板的共享 Bot Agent 开关开启（不在 `GAMES_WITH_OWN_AGENT_CONTROL` 里，游戏不提供自己的 Agent 控件）。
+    + `answerer`：替机器人答题座位回答本轮的秘密问题，输出 `{answer}`（1–40 字）。
+    + `guesser`：替机器人猜测者把刚翻开的候选问题放进 0–4 分的空槽位，输出 `{slot, reason}`。
+- 选类别、翻牌、调序、结算、轮末 / 终局确认仍走内置 bot；Agent 只接管「写回答」和「放牌」这两步语言判断。
+- **出资人可见范围**：声明 `sponsor_id`。答题座位能看到秘密问题，所以 `answerer` 请求只在出资人本轮也是答题者（自己已经看得到问题）时才发起；出资人当猜测者的那一轮不出 `answerer` 请求，机器人回答回退内置规则。`guesser` 只用公开信息（匿名回答、已翻开 / 已放置的候选问题），任何出资人都可用。
+- Prompt 与 context 全部由被扮演座位自己的 `get_public_view` 构造：答题者 prompt 只含秘密问题、类别、玩家名单和自己往轮的回答，不含别人本轮的回答；猜测者 prompt 只含匿名回答文本、已放置的牌、刚翻开的候选问题和空槽位，不含秘密问题、卡牌 id 和回答作者名。
+- 决策键 `answer:<game_token>:<round>:<seat>`、`guess:<game_token>:<round>:<revealed_count>:<card_id>`。`game_token` 每局唯一，重开一局不会回放上一局的回答或放牌。
+- 容错与并发：`agent_keeps_result_on_state_change=True`（真人可在模型思考期间提交回答），`agent_apply` 自己按 key、阶段和座位判过期。空回答、拒答用语、与问题相似度 ≥0.6、与本轮他人回答或自己往轮回答重复的回答，以及不合法槽位（不是整数、超出 0–4、槽位已占用），都回退到内置 bot；可用回答记入 `state["agent_seats"]`，Agent 放牌成功记 `state["agent_guess"]`，下一轮开始时清空。
+- 展示：轮末结算的 `last_round_summary` 给回答加 `agent` 标记、给猜测者加 `guesser_agent` 标记；前端在「Who said what」回答行和猜测者名后显示 `🤖 Agent` 徽标（Explain / tooltip 锚点 `agent-tag`）。Help「上手提示」补充 Bot Agent 说明。终局逐轮明细不显示徽标。
+- `bot_action_visibility` 收紧为 `frozenset({"submit_answer"})`：机器人回答在所有人提交前是隐藏信息，只广播动作类型。
+- `start_guard`：房间 Agent 已开启但还没配置时拒绝开局。`run_bots_on_reconnect=True`。
+- 资源版本 `dumb_questions.js?v=7`、`dumb_questions.css?v=5`；首页加载器 `game_assets.js` 版本同步上调（当前 `v=775`，与同一批其他游戏改动共用）。
+- 测试：`tests/test_dumb_questions.py`（`DumbQuestionsAgentTests` 覆盖角色声明与 schema、出资人门控、prompt 隐私、决策键、过期 / 回退、结算标记、bot 事件脱敏、前端契约；`DumbQuestionsAgentRoomTests` 用本地假 `/chat/completions` 端点跑通「房间调度 → 写入回答 / 放牌」，并断言凭据不进 session）、`tests/dumb_questions_agent.browser.cjs`（两名真人 + 一个机器人 + 本地假模型端点，320 / 390 / 1024 / 1440 四个宽度验收两种徽标、tooltip 与 Explain）。

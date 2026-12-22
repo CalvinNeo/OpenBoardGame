@@ -97,3 +97,55 @@ pidstat -r -u -p "$PID" 1 60  # 需要安装 sysstat
 ```
 
 `vmstat` 第一行主要是开机以来的平均数据，看后续采样。低 available、持续非零的 si/so、增加的 VmSwap 和升高的 memory pressure 支持换页/内存压力判断；仅有 Swap 已用量不够。CPU 持续满一个核而 si/so 为零、内存充裕，更偏向计算瓶颈。若使用 Docker，还要用 `docker stats --no-stream` 核对容器上限，不能只看整机内存。
+
+## 2026-12-22 出题策略重做（Subtle 档位无效、线索太明显）
+
+### 现象与根因
+
+玩家反馈 bot 出的线索太明显，而且 Clue Directness 选 Subtle（`bot_clue_directness = 0.2`）几乎没有效果。排查 `game/decrypto_ai.py` 后确认三个原因：
+
+- 候选只在目标关键词最近的前 50 个词里挑，Subtle 只是在这 50 个里取相似度分位，全部是近义或强关联词。
+- 词向量里混有繁体词，旧规则只比较原文，于是 `电脑` 的线索可以是 `電腦`，等于把关键词抄了一遍。
+- 词包 964 个关键词里只有 626 个落在默认加载的前 20,000 词内，其余 338 个只能用单字向量平均，出题质量差；再不行就退到「词包里按字母排序的第一个词」。
+
+### 改动
+
+1. **加载器**（`_load_embeddings_text` / `_load_embeddings_json` / `_load_embeddings`）
+   - 读取配置里的 `filter_traditional`（默认开启，需要 `opencc`），繁体词在加载时剔除。
+   - 新增 `priority_words`：词包关键词即使排在词数上限之后也会被收集。默认上限仍是 20,000 词，实际加载约 20,949 词，关键词覆盖率 949/964。
+   - 主词池满后继续扫描整个 `.vec` 找优先词，只解析首词，不再逐行解析浮点数；扫描有时间上限 `_PRIORITY_SCAN_SECONDS = 4.0`，超时即停，慢盘不会卡住第一手 bot。
+2. **线索词池**（`game/assets/decrypto_clue_words.json`）
+   - 新脚本 `scripts/gen_decrypto_clue_words.py`：对每个词包关键词取前 40 个近邻，统计每个词被多少个不同关键词「靠近」；保留计数 ≥ 3 且为 2–4 个汉字的 3,894 个词。靠近多个关键词的词是常见概念，一次性近邻多是译名、碎片和语料噪声。
+   - 运行时词池 = 资源文件 ∩ 当前词表 ∪ 词包词；资源缺失或过时时退回高频词。
+3. **出题**（`_native_pick_encryptor_clues`）
+   - 候选取目标的前 600 个近邻，只保留词池内的词。
+   - 直接度决定可用的原始近邻排名窗口：Subtle `(90, 452)`、Balanced `(35, 234)`、Obvious `(6, 86)`。
+   - 打分 = 与其他关键词的最大间隔（保证队友能解）− 明显度惩罚 − 与本关键词历史线索的相似度 + 常用度；另设邻域一致性下限，过滤只是碰巧靠近的噪声词。
+   - 回退改为在词包词里选间隔最大的词，不再按字母排序取第一个。
+4. **禁用规则**（`_is_disallowed_clue`）：线索、已用线索、关键词一律先转简体再比较。
+5. 点积改用 `sum(map(operator.mul, ...))`，单次全表搜索约快 2.8 倍。
+
+### 验证
+
+同一批 60 局 × 5 轮的离线模拟，队友解码用内置 `pick_decrypt_guess`，对手拦截用内置 `pick_intercept_guess`：
+
+| 直接度 | 旧：解码 / 被拦截 | 新：解码 / 被拦截 | 新：线索平均相似度 / 平均近邻排名 |
+| --- | --- | --- | --- |
+| Subtle 0.2 | 91% / 57% | 100% / 28% | 0.354 / 248 |
+| Balanced 0.5 | 91% / 62% | 100% / 48% | 0.393 / 105 |
+| Obvious 0.8 | 91% / 63% | 100% / 71% | 0.464 / 27 |
+
+线索与关键词不重字、不重复已用线索的规则在模拟中零违规。完整对局（4 个 bot）跑通，无卡轮。
+
+### 已知限制
+
+- 仍有 15 个词包词在 `.vec` 里没有向量（如「国际象棋」「埃菲尔铁塔」），只能用子词向量平均，出题质量偏弱。
+- `decrypto_clue_words.json` 与当前 `.vec` 和词包绑定；换了向量文件或词包后需要重跑生成脚本，否则退回高频词池（可用，但会混入译名）。
+- 生成脚本依赖 `game/assets/decrypto_embeddings_config.json` 指向的向量文件。
+
+### 涉及文件
+
+- `game/decrypto_ai.py`
+- `game/assets/decrypto_clue_words.json`（新增）
+- `scripts/gen_decrypto_clue_words.py`（新增）
+- `tests/test_decrypto_model_loading.py`

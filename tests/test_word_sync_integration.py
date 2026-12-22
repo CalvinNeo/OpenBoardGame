@@ -1,10 +1,14 @@
+import asyncio
 import copy
 import json
+import threading
 import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, patch
 
 import app
+from game.agent_runtime import AgentConfig
 from game.word_sync import WordSyncGame as Game
 from tests.test_room_session import DummySio
 from tests.test_word_sync import action
@@ -47,6 +51,7 @@ class WordSyncIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(row["player_counts"], list(range(2, 11)))
         self.assertEqual((row["min_players"], row["max_players"]), (2, 10))
         self.assertEqual({tag["id"] for tag in row["tags"]}, {"filler", "creative", "language"})
+        self.assertTrue(row["supports_agent"])
         for mode, counts in Game.player_counts_by_mode.items():
             for count in counts:
                 with self.subTest(mode=mode, count=count):
@@ -178,6 +183,19 @@ class WordSyncIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 else:
                     self.assertNotIn("s0", app.SESSIONS)
 
+    async def test_agent_start_guard_blocks_an_unconfigured_room(self):
+        room = await self.make_room(start=False)
+        room.agent_enabled = True
+        room.agent_config = None
+        await app.on_room_start("s0", {"config": {"mode": "team"}})
+        self.assertEqual(room.status, "lobby")
+        self.assertIsNone(room.game_state)
+        self.assertEqual(app.sio.emits[-1]["event"], "system:error")
+        self.assertIn("Agent", app.sio.emits[-1]["payload"]["message"])
+        room.agent_enabled = False
+        await app.on_room_start("s0", {"config": {"mode": "team"}})
+        self.assertEqual(room.status, "in_game")
+
     async def test_full_room_flow_and_finished_download(self):
         room = await self.make_room()
         for index, word in enumerate(("月亮", "月亮", "山", "海")):
@@ -202,6 +220,202 @@ class WordSyncIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result["payload"]["ok"])
         restored = app.ROOMS[result["payload"]["room_id"]]
         self.assertEqual(Game.serialize(restored.game_state), expected)
+
+
+class _FakeChatServer:
+    """Minimal OpenAI-compatible endpoint that records what the harness sends.
+
+    A test can hold the reply with ``release`` so the room state moves on while
+    the model call is still in flight.
+    """
+
+    def __init__(self, reply_content: str) -> None:
+        self.requests = []
+        self.reply_content = reply_content
+        self.received = threading.Event()
+        self.release = threading.Event()
+        self.release.set()
+        outer = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):  # noqa: N802 - BaseHTTPRequestHandler API
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length)
+                outer.requests.append({
+                    "path": self.path,
+                    "body": json.loads(raw.decode("utf-8")),
+                    "authorization": self.headers.get("Authorization"),
+                })
+                outer.received.set()
+                outer.release.wait(timeout=10)
+                payload = {"choices": [{"message": {"role": "assistant", "content": outer.reply_content}}]}
+                data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def log_message(self, *_args):
+                return
+
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.httpd.daemon_threads = True
+        self.port = self.httpd.server_address[1]
+        self.thread = threading.Thread(target=self.httpd.serve_forever,
+                                        kwargs={"poll_interval": 0.05}, daemon=True)
+
+    def start(self) -> None:
+        self.thread.start()
+
+    def stop(self) -> None:
+        self.release.set()
+        self.httpd.shutdown()
+        self.httpd.server_close()
+        self.thread.join(timeout=5)
+
+
+class WordSyncAgentRoomTests(unittest.IsolatedAsyncioTestCase):
+    """End to end: the room driver calls a real chat-completions endpoint."""
+
+    async def asyncSetUp(self):
+        self.server = _FakeChatServer(json.dumps(
+            {"word": "太阳", "reason": "最常见的天体"}, ensure_ascii=False))
+        self.server.start()
+        self.old_sio, self.old_data = app.sio, app.DATA_DIR
+        self.old_rooms, self.old_sessions = dict(app.ROOMS), dict(app.SESSIONS)
+        self.temp = TemporaryDirectory()
+        app.sio, app.DATA_DIR = DummySio(), self.temp.name
+        app.ROOMS.clear()
+        app.SESSIONS.clear()
+        # Keep the test on the one agent turn it starts.
+        self.automata = patch.object(app, "_maybe_run_automata", AsyncMock())
+        self.automata.start()
+
+    async def asyncTearDown(self):
+        for room in list(app.ROOMS.values()):
+            app._destroy_room_agents(room)
+        await asyncio.sleep(0)
+        self.automata.stop()
+        app.sio, app.DATA_DIR = self.old_sio, self.old_data
+        app.ROOMS.clear()
+        app.ROOMS.update(self.old_rooms)
+        app.SESSIONS.clear()
+        app.SESSIONS.update(self.old_sessions)
+        self.temp.cleanup()
+        self.server.stop()
+
+    def make_room(self, mode="team"):
+        seats = [
+            app.Player(player_id="p1", name="Alice", seat=0, socket_id="sid-0",
+                       connected=True, seat_claimed=True, reconnect_token="tok-0"),
+            app.Player(player_id="p2", name="Bot Partner", seat=1, socket_id=None, is_bot=True),
+        ]
+        state = Game.init_game({"mode": mode}, [
+            {"player_id": seat.player_id, "name": seat.name, "seat": seat.seat,
+             "is_bot": seat.is_bot}
+            for seat in seats
+        ])
+        room = app.Room(
+            room_id="word-sync-agent-e2e",
+            game_type="word_sync",
+            status="in_game",
+            state_version=1,
+            game_state=state,
+            players=seats,
+            agent_enabled=True,
+        )
+        room.agent_config = AgentConfig.from_payload({
+            "url": f"http://127.0.0.1:{self.server.port}/v1",
+            "api_key": "sk-test-local",
+            "model": "fake-model",
+        })
+        app.ROOMS[room.room_id] = room
+        return room
+
+    async def test_agent_writes_the_bot_word_without_leaking_it_before_the_reveal(self):
+        room = self.make_room()
+        state = room.game_state
+        app.sio.emits.clear()
+        await app._maybe_run_agents(room)
+        await room.agent_task
+
+        self.assertIsNone(room.agent_blocked)
+        self.assertEqual(len(self.server.requests), 1)
+        request = self.server.requests[0]
+        self.assertEqual(request["path"], "/v1/chat/completions")
+        self.assertEqual(request["authorization"], "Bearer sk-test-local")
+        self.assertEqual(request["body"]["model"], "fake-model")
+        blob = json.dumps(request["body"]["messages"], ensure_ascii=False)
+        self.assertIn("24 个字符", blob)
+        self.assertIn("队友是「Alice」", blob)
+        user_message = next(message["content"] for message in request["body"]["messages"]
+                            if message["role"] == "user")
+        sent_state = json.loads(user_message.split("State:\n", 1)[1])
+        self.assertEqual(sent_state["mode"], "team")
+        self.assertEqual(sent_state["seat_id"], "p2")
+        self.assertEqual(sent_state["used_words"], [])
+        for key in ("pending", "your_word", "agent_words"):
+            self.assertNotIn(key, sent_state)
+
+        # The bot locked in first; its teammate still cannot see the word.
+        self.assertEqual(state["phase"], "guess")
+        self.assertEqual(state["pending"], {"p2": "太阳"})
+        self.assertEqual(state["agent_words"], [
+            {"player_id": "p2", "round": 1, "word": "太阳", "reason": "最常见的天体"}])
+        for emit in app.sio.emits:
+            with self.subTest(event=emit["event"]):
+                self.assertNotIn("太阳", json.dumps(emit, ensure_ascii=False))
+                self.assertNotIn("最常见的天体", json.dumps(emit, ensure_ascii=False))
+
+        events, error = Game.apply_action(state, "p1", action(state, "submit_word", word="月亮"))
+        self.assertIsNone(error)
+        self.assertEqual(state["phase"], "reveal")
+        self.assertEqual(state["teams"][0]["history"][0]["words"], ["月亮", "太阳"])
+        revealed = Game.get_public_view(state, "p1")
+        self.assertEqual(revealed["agent_words"], [
+            {"player_id": "p2", "round": 1, "reason": "最常见的天体"}])
+
+        session = room.agent_sessions["wordsmith"]
+        self.assertIn(f"word:{state['game_token']}:1:p2", session.decisions)
+        self.assertNotIn("sk-test-local", json.dumps(session.to_payload()))
+
+    async def test_human_acting_during_the_model_call_keeps_the_agent_result(self):
+        room = self.make_room()
+        state = room.game_state
+        self.server.release.clear()
+        await app._maybe_run_agents(room)
+        for _ in range(200):
+            if self.server.received.is_set():
+                break
+            await asyncio.sleep(0.02)
+        self.assertTrue(self.server.received.is_set())
+
+        events, error = Game.apply_action(state, "p1", action(state, "submit_word", word="human-word"))
+        self.assertIsNone(error)
+        room.state_version += 1
+        self.server.release.set()
+        await room.agent_task
+
+        self.assertIsNone(room.agent_blocked)
+        self.assertEqual(len(self.server.requests), 1)
+        self.assertEqual(state["phase"], "reveal")
+        self.assertEqual(state["teams"][0]["history"][0]["words"], ["human-word", "太阳"])
+        self.assertEqual([entry["player_id"] for entry in state["agent_words"]], ["p2"])
+
+    async def test_unusable_model_reply_falls_back_without_blocking_the_room(self):
+        self.server.reply_content = json.dumps({"word": "!!!", "reason": "标点不算词"},
+                                               ensure_ascii=False)
+        room = self.make_room()
+        state = room.game_state
+        expected = Game.bot_move(state, "p2")["word"]
+        await app._maybe_run_agents(room)
+        await room.agent_task
+
+        self.assertIsNone(room.agent_blocked)
+        self.assertEqual(len(self.server.requests), 1)
+        self.assertEqual(state["pending"], {"p2": expected})
+        self.assertEqual(state["agent_words"], [])
 
 
 if __name__ == "__main__":

@@ -194,3 +194,54 @@
 - 版本 1 的旧存档不做跨轮唯一性校验（否则改动前的存档无法加载），只有版本 2 起才强制该不变量。
 - `tests/word_sync.browser.cjs` 里 `#wordSyncDialog` 等选择器在共享帮助组件重构后已经失效，本次一并改为 `dialog.obg-help-dialog` / `dialog.obg-explain-dialog`；共享组件本身未改动。
 
+## Agent 接入（2026-12-22）
+
+### 需求与范围
+
+- 房间面板的共享 Bot Agent 开关打开后，机器人在猜词阶段的写词改由房间 Agent 决定；关闭时保持原来的固定练习词机器人。同频共词不提供自己的 Agent 控件，不登记到 `static/room.js` 的 `GAMES_WITH_OWN_AGENT_CONTROL`。
+- Agent 只接管 `guess` 阶段的 `submit_word`；亮词后的 `next_round` 仍由规则 bot 处理。真人座位不受影响。
+
+### 服务端
+
+- `game/word_sync.py` 新增可选角色 `wordsmith`（`required=False`，带 `fallback`），并在 `WordSyncGame.SERVER_HOOKS` 上声明 `agent_roles` / `agent_rules` / `agent_request` / `agent_apply` / `agent_keeps_result_on_state_change=True` / `start_guard`。`app.py` 没有新增任何 `game_id` 分支。
+- 座位范围：只接管**仍欠本轮词的机器人座位**；队伍已 Match 的机器人、亮词阶段、终局都不发起请求。`agent_request` 每次只返回一个座位，按座位顺序逐个调用。
+- 隐藏信息：`agent_request` 只用该座位自己的 `get_public_view` 构造 prompt 和 `request.context`（模式、轮次、人数、队友与其他玩家名单、本队已亮历史、Used words）。`pending`、`your_word`、其他座位未亮的词都不进 prompt，也不进 context；广播和事件同样不含未亮词。
+- 提示词：静态 `WORDSMITH_RULES` 说明两种模式的规则、选词策略（第 1 轮写最常见的大众词；之后依据本队已亮历史找队友最可能独立写出的新词；大乱斗争取与任一玩家撞词）和输出格式。每次请求的 prompt 只补充本轮情境（轮次、模式、队友名字、上一轮是否撞上）。
+- 输出 schema：`{word, reason}`，`word` 必填。服务端用 `normalize_word` 与 Used words 再校验一次；空、超长、不含字母数字、含控制字符、命中已用词，或 fallback 输出时，改用规则 bot 的词兜底并照常落词，房间不会停在原地。fallback 的结果不记为 Agent 词。
+- 落词路径：`agent_apply` 最终一律走 `WordSyncGame.apply_action(..., {type: "submit_word", game_token, window_id, word})`，保持 `revision` / `window_id` 不变量并复用同时亮词逻辑。决策 key 为 `word:<game_token>:<round>:<seat>`；key 过期、阶段不对或指向真人座位的结果直接丢弃。
+- 并发：`agent_keeps_result_on_state_change=True`。真人可在模型思考期间提交词，结果保留，由 `agent_apply` 按 key、阶段和座位再判定一次。
+- 状态新增 `agent_words`（`player_id` / `round` / `word` / `reason`）：`init_game` 初始化，`deserialize` 兼容缺该字段的旧存档，并拒绝与真实提交对不上的条目（座位必须是 bot、轮次有效、词必须等于该座位在该轮的已亮词或 pending 词、同一轮同一座位不重复、理由不超过 80 字）。
+- 公开视图新增 `agent_words`，只暴露**已亮轮次**的 `player_id` / `round` / `reason`；猜词阶段不出现未亮词的任何痕迹。
+- `start_guard`：房间已开启 Agent 但没有配置凭据时拒绝开局并提示。
+
+### 界面
+
+- `static/games/word_sync.js`：本队词卡状态行、队伍列表、History（组队模式与大乱斗）对 Agent 写的已亮词加 `🤖` 标识；悬停、轻触或键盘聚焦弹出理由（复用 `data-ws-tip`）。Help「操作与练习」补充 Bot Agent 说明。大字号词卡排版不变。
+- `static/games/word_sync.css`：新增 `.ws-agent-badge` / `.ws-agent-mark`。
+- 资源版本：`word_sync.js?v=5`、`word_sync.css?v=6`，首页加载器 `game_assets.js?v=774`。
+- 不改 `static/app.js`、`static/room.js`，不改 `game/ai_metadata.py`（LLM Agent 不是规则式策略 AI，不加专门 AI 标记）。
+
+### 本次文件清单
+
+- 规则与钩子：`game/word_sync.py`。
+- 界面：`static/games/word_sync.js`、`static/games/word_sync.css`。
+- 前端接入：`static/game_assets.js`、`static/index.html`（仅资源版本）。
+- 测试：`tests/test_word_sync.py`、`tests/test_word_sync_integration.py`、`tests/test_agent_ui_contract.py`、`tests/word_sync.browser.cjs`。
+- 文档：`designs/task183.md`（本节）、`designs/introduce_ai.md`。
+
+### 实际检查结果
+
+- `python3 -m unittest tests.test_word_sync tests.test_word_sync_integration`：54 项通过（新增 19 项）。模块级覆盖角色声明与 schema、请求只针对欠词 bot、prompt / context 不含未亮词、后续轮携带已亮历史与大乱斗名单、落词走动作路径并记录、过期与伪造结果丢弃、非法输出回退、fallback、亮词前不暴露 Agent 词、`start_guard`、Agent 驱动的整局可结束且存档往返、篡改条目拒绝与旧存档兼容；房间级覆盖 `start_guard` 拒绝未配置开局、目录 `supports_agent`，以及用本地假 `/chat/completions` 端点跑通「房间调度 → 模型回复 → 落词」「模型思考期间真人提交仍保留结果」「不可用回复回退不阻塞房间」。
+- `python3 -m unittest tests.test_agent_ui_contract tests.test_frontend_style_assets tests.test_help_contract tests.test_frontend_script_names`：38 项通过，10 项跳过（原有浏览器依赖项）。
+- `node --check static/games/word_sync.js tests/word_sync.browser.cjs`、`node scripts/smoke_load.cjs word_sync`：通过。
+- 本机 Chrome headless + Playwright 运行 `tests/word_sync.browser.cjs` 全量通过：320 / 390 / 1024 / 1440px 下团队与大乱斗全部 fixture 以及新增的 `agent_guess` / `agent_reveal` 无横向溢出与组件重叠；徽标在词卡、队伍列表、History 各出现 1 次，猜词阶段为 0；桌面悬停、键盘聚焦、手机轻触都能弹出理由；原有开局后加载、真实 4 客户端流程、真人 + 机器人流程保持通过。
+- 截图在本次隔离覆盖层的 `tmp/word-sync-ui/agent_reveal-{320,390,1024,1440}.png`。
+
+### 未检查与例外
+
+- 未连接真实模型端点：提示词效果、模型实际写出的词是否容易与真人撞上都没有实测；本次只验证了请求构造、落词、隐私与回退。
+- 工作区里 `game/fake_artist.py` 有一处进行中的本地改动删掉了 `_resolve_timeout`，导致 `import game` 失败。本次没有改它，而是在 `tmp/word-sync-agent-verify/` 覆盖层里用「当前内容 + 恢复该 3 行函数」的副本跑测试和服务器；真实工作区的该文件保持原样。
+- 覆盖层里安装的 Playwright 只用于本次浏览器验收，没有新增仓库依赖。
+- 未使用实体 iOS / Android 设备、Safari / Firefox、系统中文输入法与读屏验证。
+- 真实多人联机 + Agent 的组合没有在浏览器里跑：浏览器验收用的是服务端生成的 fixture 视图，房间级 Agent 流程由 Python 端到端测试覆盖。
+

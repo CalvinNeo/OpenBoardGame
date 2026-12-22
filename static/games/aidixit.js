@@ -70,12 +70,14 @@ const AIDIXIT_HELP_CONFIG = {
           + "<p>你不能投给自己交上去的那张牌，那张牌会带着 Yours(🔹) 标记，系统会直接拒绝这样的投票。</p>"
           + "<p>投票过程保密，只显示已经收到多少票，不显示每张牌的票数或投票者。所有人投完后才在 Last Round(📜) 里揭晓结果。</p>"
           + "<p>票投出去之后不能更改，等最后一个人投完，本轮立刻结算。Last Round(📜) 中每张画左下角的 Played by 标注出牌者，画面下方的姓名胶囊则是投给这张画的人。</p>"
-          + "<p>如果本轮有 Agent 机器人投票，Last Round(📜) 里它投的那张画下方会出现以机器人(🤖)开头的短句，写着它为什么投这张画，点一下可以看完整内容。</p>",
+          + "<p>如果本轮有 Agent 机器人投票，Last Round(📜) 里它投的那张画下方会出现以机器人(🤖)开头的短句，写着它为什么投这张画，点一下可以看完整内容。</p>"
+          + "<p>如果本轮由 Agent 机器人出题，讲述者(🗣️)那张画下方会先写一句标着 (storyteller) 的话，说明它为什么挑这张图出题。</p>",
         en: "<p>During voting everyone sees the shuffled cards. The Storyteller(🗣️) does not vote, while every other player has to cast exactly one vote.</p>"
           + "<p>You may not vote for the card you submitted yourself. That card carries the Yours(🔹) mark and the system rejects such a vote outright.</p>"
           + "<p>Votes stay secret while voting is in progress. Only the total number of votes cast is shown, not each card's vote count or voters. Results are revealed in Last Round(📜) once everyone has voted.</p>"
           + "<p>A vote cannot be changed once it is cast, and the round settles the moment the last player votes. In Last Round(📜), Played by at the bottom left of each picture identifies who submitted it, while the name pills below list its voters.</p>"
           + "<p>When an Agent bot voted, the picture it voted for shows a short line marked with the robot(🤖) in Last Round(📜) with the reason for that vote. Tap the line to read the full note.</p>"
+          + "<p>When an Agent bot was the Storyteller(🗣️), its picture also opens with a line marked (storyteller) saying why it chose that picture for the clue.</p>"
       }
     },
     {
@@ -123,8 +125,8 @@ const AIDIXIT_EXPLAIN = {
   result_card: { zh: "上一轮的一张牌，右上角的数字是它得到的票数，左上角的 Story(👑) 表示它就是讲述者的牌。左下角的 Played by 标注出牌者，画面下方的姓名胶囊列出投给它的玩家。", en: "One card from last round. The number at the top right is its vote count, and the Story(👑) mark at the top left identifies the storyteller's card. Played by at the bottom left names the player who submitted it, while the name pills below list its voters." },
   card_owner: { zh: "Played by 后的玩家是这张画的出牌者，不是投票者。左边的色条是该玩家的专属颜色。出牌者只在本轮全部投票结束后公开。", en: "Played by identifies the player who submitted this picture, not a voter. The stripe uses that player's colour. Owners are revealed only after everyone has voted." },
   agent_reason: {
-    zh: "以机器人(🤖)开头的短句是 Agent 机器人把票投给这张画时给的理由，只在回合结束后公开。点它可以看完整理由。",
-    en: "A line marked with the robot(🤖) is the reason an Agent bot gave for voting for this picture. It appears only after the round ends. Tap it to read the full reason.",
+    zh: "以机器人(🤖)开头的短句是 Agent 机器人的理由，只在回合结束后公开：写的是它为什么把票投给这张画；如果标着 (storyteller)，写的是它当讲述者(🗣️)时为什么挑这张图出题。点它可以看完整理由。",
+    en: "A line marked with the robot(🤖) is an Agent bot's reason, shown only after the round ends. It says why the bot voted for this picture, or, when marked (storyteller), why it chose this picture as the Storyteller(🗣️). Tap it to read the full reason.",
   },
   voters: { zh: "投给这张牌的玩家，直接写出名字，名字前面的圆点是他专属的颜色。", en: "The players who voted for this card, listed by name. The dot in front of a name is that player's own colour." },
   round_notice: { zh: "上一轮的结算记录，点标题可以折叠或者展开，会一直保留到本轮结束。", en: "The scoring summary of the previous round. Tap the header to collapse or expand it. It is kept until the current round ends." },
@@ -610,7 +612,8 @@ function showAidixitOwnerTooltip(anchor, options = {}) {
   aidixitOwnerTooltipTimer = window.setTimeout(hideAidixitOwnerTooltip, 3000);
 }
 
-// The Agent's own words for a bot's vote. The text comes from a model, so it
+// The Agent's own words for a bot's vote or for its choice of story card.
+// The text comes from a model, so it
 // is inserted as text and never as markup, and it only reaches this function
 // once the round has settled.
 function buildAidixitReason(reason, notes) {
@@ -997,8 +1000,18 @@ function renderAidixitResult(view) {
         || (cardId === result.story_card ? result.storyteller_id : null);
       const owner = (view.players || []).find((player) => player.player_id === ownerId);
       // Agent notes are per player: "vote" explains the card a bot voted
-      // for. They sit under the voter pills and the full list is one tap
-      // away. Play reasons ("card") stay out of the reveal.
+      // for. On the story card, "card" explains why an Agent storyteller
+      // picked that picture, and it leads the line so the choice is the
+      // first thing read. They sit under the voter pills and the full list
+      // is one tap away. A plain player's play reason stays out of the
+      // reveal, and so does an Agent decoy's.
+      const storyNote = (() => {
+        if (cardId !== result.story_card || !result.storyteller_id) return null;
+        const text = agentReasons[result.storyteller_id]?.card;
+        if (!text) return null;
+        const name = findPlayerName(view, result.storyteller_id);
+        return `🤖 ${name ? `${name} (storyteller)` : "Storyteller"}: ${text}`;
+      })();
       const voteNotes = (votesByCard[cardId] || [])
         .map((vote) => {
           const text = vote && agentReasons[vote.player_id]?.vote;
@@ -1006,6 +1019,7 @@ function renderAidixitResult(view) {
           return `🤖 ${vote.name || findPlayerName(view, vote.player_id)}: ${text}`;
         })
         .filter(Boolean);
+      const agentNotes = storyNote ? [storyNote, ...voteNotes] : voteNotes;
       const cardEl = createAidixitCardElement({ card_id: cardId, image_url: aidixitCardUrl(cardId) }, {
         locked: true,
         story: cardId === result.story_card,
@@ -1014,8 +1028,8 @@ function renderAidixitResult(view) {
         explain: "result_card",
         owner: owner || { player_id: ownerId, name: "Unknown" },
         votes: votesByCard[cardId] || [],
-        reason: voteNotes.join(" · "),
-        agentNotes: voteNotes,
+        reason: agentNotes.join(" · "),
+        agentNotes,
       });
       aidixitRoundNoticeCards.appendChild(cardEl);
     });

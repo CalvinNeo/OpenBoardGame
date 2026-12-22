@@ -68,7 +68,10 @@ class DecryptoModelLoadingTests(unittest.TestCase):
             with patch.dict(os.environ, settings, clear=True), \
                  patch.object(decrypto_ai, "_load_embeddings_text", return_value={"山": [1, 0]}) as loader:
                 decrypto_ai._load_embeddings()
-            loader.assert_called_once_with(path, 123, False, 2 * 1024 * 1024)
+            loader.assert_called_once_with(
+                path, 123, False, 2 * 1024 * 1024,
+                priority_words=None, filter_traditional=True,
+            )
 
     def test_streaming_loaders_stop_at_vector_budget(self):
         # A legacy 240k-word config must still obey the independent byte limit.
@@ -172,7 +175,7 @@ class DecryptoModelLoadingTests(unittest.TestCase):
         started = threading.Event()
         release = threading.Event()
 
-        def load():
+        def load(*_args, **_kwargs):
             started.set()
             self.assertTrue(release.wait(2))
             return {"山": array("d", [0.1, 0.2])}
@@ -201,6 +204,131 @@ class DecryptoModelLoadingTests(unittest.TestCase):
              patch.object(decrypto_ai, "_get_model", side_effect=AssertionError("model on event loop")):
             decrypto._apply_round_results(state)
         self.assertEqual(state["last_round_summary"]["round"], 1)
+
+
+_CLUE_NAME_CHARS = "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥天地玄黄宇宙洪荒日月盈昃"
+
+
+def _synthetic_vectors(neighbour_count=140):
+    """Four keywords in an 8-D space, each with neighbours at decreasing similarity."""
+    keywords = ["目标", "干扰", "反向", "无关"]
+    vectors = {}
+    for index, word in enumerate(keywords):
+        vec = [0.0] * 8
+        vec[index] = 1.0
+        vectors[word] = vec
+    names = [a + b for a in _CLUE_NAME_CHARS for b in _CLUE_NAME_CHARS]
+    for index, word in enumerate(keywords):
+        for rank in range(neighbour_count):
+            vec = [0.0] * 8
+            vec[index] = 1.0
+            vec[4 + index] = 0.05 * (rank + 1)
+            vectors[names[index * neighbour_count + rank]] = vec
+    return keywords, vectors
+
+
+class DecryptoClueSelectionTests(unittest.TestCase):
+    def _clues(self, model, keywords, code, used, directness):
+        with patch.object(decrypto_ai, "_get_model", return_value=model), \
+             patch.object(decrypto_ai, "_load_clue_pool_asset", return_value={}):
+            return decrypto_ai.pick_encryptor_clues(
+                keywords, code, used, [], None, directness)
+
+    def test_priority_words_are_loaded_past_the_word_limit(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "vectors.vec"
+            path.write_text("3 2\n山 1 0\n河 0 1\n海 1 1\n", encoding="utf-8")
+            vectors = decrypto_ai._load_embeddings_text(
+                path, 1, True, priority_words=["海"])
+        self.assertEqual(list(vectors), ["山", "海"])
+
+    @unittest.skipUnless(decrypto_ai.OpenCC is not None, "opencc is required")
+    def test_traditional_words_are_dropped_only_when_filtering_is_enabled(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "vectors.vec"
+            path.write_text("3 2\n电脑 1 0\n電腦 1 0\n山 0 1\n", encoding="utf-8")
+            filtered = decrypto_ai._load_embeddings_text(path, 10, True, filter_traditional=True)
+            unfiltered = decrypto_ai._load_embeddings_text(path, 10, True)
+        self.assertEqual(list(filtered), ["电脑", "山"])
+        self.assertIn("電腦", unfiltered)
+
+    @unittest.skipUnless(decrypto_ai.OpenCC is not None, "opencc is required")
+    def test_traditional_spelling_of_a_keyword_is_never_a_clue(self):
+        keywords = ["电脑", "红酒", "饺子", "盐"]
+        self.assertTrue(decrypto_ai._is_disallowed_clue("電腦", "电脑", keywords, set()))
+        self.assertTrue(decrypto_ai._is_disallowed_clue("脑", "电脑", keywords, set()))
+        self.assertTrue(decrypto_ai._is_disallowed_clue("红酒", "红酒", keywords, set()))
+        self.assertFalse(decrypto_ai._is_disallowed_clue("鼠标", "电脑", keywords, set()))
+
+    def test_directness_widens_the_window_towards_farther_neighbours(self):
+        subtle_lo, subtle_hi = decrypto_ai._clue_window(0.2)
+        balanced_lo, balanced_hi = decrypto_ai._clue_window(0.5)
+        obvious_lo, obvious_hi = decrypto_ai._clue_window(0.8)
+        self.assertLess(obvious_lo, balanced_lo)
+        self.assertLess(balanced_lo, subtle_lo)
+        self.assertLess(obvious_hi - obvious_lo, subtle_hi - subtle_lo)
+
+    def test_subtle_clues_are_further_from_the_keyword_than_obvious_ones(self):
+        keywords, vectors = _synthetic_vectors()
+        with patch.object(decrypto_ai, "_load_clue_pool_asset", return_value={}):
+            model = decrypto_ai.WordVectorModel(vectors)
+        obvious = self._clues(model, keywords, [1, 2, 3], [], 0.8)
+        subtle = self._clues(model, keywords, [1, 2, 3], [], 0.2)
+        self.assertEqual(len(obvious), 3)
+        self.assertEqual(len(subtle), 3)
+        keyword_chars = {ch for kw in keywords for ch in kw}
+        for clue in obvious + subtle:
+            self.assertFalse({ch for ch in clue} & keyword_chars, clue)
+        self.assertLess(model.similarity(subtle[0], keywords[0]),
+                        model.similarity(obvious[0], keywords[0]))
+        with patch.object(decrypto_ai, "_get_model", return_value=model):
+            self.assertEqual(decrypto_ai.pick_decrypt_guess(obvious, keywords, []), [1, 2, 3])
+            self.assertEqual(decrypto_ai.pick_decrypt_guess(subtle, keywords, []), [1, 2, 3])
+
+    def test_clues_avoid_used_clues_and_repeat_nothing(self):
+        keywords, vectors = _synthetic_vectors(neighbour_count=40)
+        with patch.object(decrypto_ai, "_load_clue_pool_asset", return_value={}):
+            model = decrypto_ai.WordVectorModel(vectors)
+        first = self._clues(model, keywords, [1, 2, 3], [], 0.5)
+        self.assertEqual(len(set(first)), 3)
+        second = self._clues(model, keywords, [1, 2, 3], first, 0.5)
+        self.assertEqual(len(second), 3)
+        self.assertFalse(set(first) & set(second))
+
+    def test_fallback_clue_prefers_the_pack_word_with_the_best_margin(self):
+        model = decrypto_ai.WordVectorModel(
+            {"目标": [1.0, 0.0], "干扰": [0.0, 1.0],
+             "候选甲": [0.9, 0.1], "候选乙": [0.1, 0.9], "候选丙": [-1.0, 0.0]},
+            fallback_vocabulary=["候选甲", "候选乙", "候选丙"],
+        )
+        keywords = ["目标", "干扰", "反向", "无关"]
+        clue = decrypto_ai._pick_fallback_clue(
+            model, "目标", ["干扰", "反向", "无关"], keywords, set(), [], True,
+            {decrypto_ai._simplified_key(kw) for kw in keywords},
+            decrypto_ai._cjk_chars(keywords),
+        )
+        self.assertEqual(clue, "候选甲")
+
+    def test_keyword_without_a_vector_still_gets_a_legal_clue(self):
+        pack = ["候选甲", "候选乙", "候选丙", "候选丁"]
+        model = decrypto_ai.WordVectorModel(
+            {"干扰": [0.0, 1.0], "候选甲": [1.0, 0.0], "候选乙": [0.7, 0.7],
+             "候选丙": [0.0, 1.0], "候选丁": [-1.0, 0.0]},
+            fallback_vocabulary=pack,
+        )
+        keywords = ["目标", "干扰", "反向", "无关"]
+        clues = self._clues(model, keywords, [1, 2, 3], [], 0.2)
+        self.assertEqual(len(clues), 3)
+        self.assertEqual(len(set(clues)), 3)
+        keyword_chars = {ch for kw in keywords for ch in kw}
+        for clue in clues:
+            self.assertFalse({ch for ch in clue} & keyword_chars, clue)
+
+    def test_clue_pool_asset_is_clean_and_loaded(self):
+        asset = decrypto_ai._load_clue_pool_asset()
+        self.assertGreater(len(asset), 1000)
+        for word in asset:
+            self.assertTrue(decrypto_ai._is_clean_clue_word(word), word)
 
 
 if __name__ == "__main__":

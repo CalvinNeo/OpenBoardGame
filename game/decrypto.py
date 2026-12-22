@@ -1,6 +1,7 @@
 import json
 import logging
 import random
+import re
 import secrets
 import time
 from itertools import permutations
@@ -317,6 +318,7 @@ def _start_round(state: Dict, increment_round: bool) -> None:
             "code": _draw_code(state, team_id),
             "clues": None,
             "clues_by": None,
+            "clues_source": None,
             "decrypt_guess": None,
             "decrypt_by": None,
             "intercept_guess": None,
@@ -420,7 +422,12 @@ def _apply_round_results(state: Dict) -> None:
 
     def guess_mode(data: Dict, source_key: str) -> str:
         # Agent-owned guesses must not be reported as the offline word-vector bot.
-        return "Agent" if data.get(source_key) == "agent" else mode_label
+        source = data.get(source_key)
+        if source == "agent":
+            return "Agent"
+        if source == "blind":
+            return "Agent 回退"
+        return mode_label
     for team_id in TEAM_IDS:
         data = state["round_data"][team_id]
         code = list(data["code"]) if data.get("code") else None
@@ -440,6 +447,7 @@ def _apply_round_results(state: Dict) -> None:
             "intercept_correct": intercept_correct,
             "encryptor_id": _current_encryptor(state, team_id),
             "clues_by": data.get("clues_by"),
+            "clues_source": data.get("clues_source"),
             "decrypt_by": data.get("decrypt_by"),
             "intercept_by": data.get("intercept_by"),
         }
@@ -472,6 +480,7 @@ def _apply_round_results(state: Dict) -> None:
             {
                 "round": state["round"],
                 "clues_by": data.get("clues_by") or _current_encryptor(state, team_id),
+                "clues_source": data.get("clues_source"),
                 "code": code,
                 "clues": clues,
                 "decrypt_guess": decrypt_guess,
@@ -564,15 +573,44 @@ def _register_routes(app) -> None:
 
 
 # --- Agent roles ------------------------------------------------------------
-# The room Agent only ever replaces a bot's decision; human seats are never
-# touched. Prompts are scoped to what the Agent's sponsor can already see from
-# their own seat: `decrypt` needs the team's keywords, so it is offered only
-# when the sponsor sits on that team, and `intercept` uses public clues plus
-# the public code/clue history. Clue writing stays on the built-in bot because
-# the code is hidden from teammates too: handing it, or a keyword-to-clue
-# mapping, to the sponsor's model would give away the answer.
+# With the room's Agent on, every bot decision belongs to the Agent: clue
+# writing and decoding for both teams, plus both teams' interceptions. Human
+# seats are never replaced. The sponsor's team only orders the queue. Prompts
+# carry what the acting bot's seat can see, so `encrypt` and `decrypt` include
+# that team's keywords and `encrypt` also includes this round's code: the
+# room's Agent is trusted with both teams' hidden information.
+# None of these paths load the offline word-vector library. That library
+# belongs to the built-in bot, which runs when the room's Agent is off and in
+# the fallback for a saved room that drops its Agent.
+AGENT_ENCRYPT = "encrypt"
 AGENT_DECRYPT = "decrypt"
 AGENT_INTERCEPT = "intercept"
+
+_AGENT_CLUE_MAX_LEN = 12
+_AGENT_CLUE_PROMPT_MAX_LEN = 6
+_AGENT_USED_CLUE_LIMIT = 24
+_AGENT_CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+
+AGENT_ENCRYPT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "clues": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1, "maxLength": _AGENT_CLUE_MAX_LEN},
+            "minItems": 3,
+            "maxItems": 3,
+        },
+        "alternates": {
+            "type": "array",
+            "items": {"type": "string", "maxLength": _AGENT_CLUE_MAX_LEN},
+            "minItems": 3,
+            "maxItems": 3,
+        },
+        "reason": {"type": "string", "maxLength": 160},
+    },
+    "required": ["clues", "alternates", "reason"],
+    "additionalProperties": False,
+}
 
 AGENT_GUESS_SCHEMA = {
     "type": "object",
@@ -594,11 +632,12 @@ AGENT_RULES = (
     "截码战（Decrypto）规则：两队对抗，每队有 4 个只有本队能看到的关键词，编号 1-4。"
     "每轮每队的加密员抽到一个由 3 个互不相同的数字组成的密码，并为每个数字写一条线索，"
     "线索按顺序对应密码的 3 个数字。\n"
+    "加密：线索要让知道本队 4 个关键词的队友能把每条线索唯一对到一个关键词上，"
+    "但不能把关键词直接写进线索，也不能让线索明显指向别的关键词。\n"
     "解码：本队队友根据 3 条线索，按顺序写出 3 个关键词编号，3 个全对才算解码成功。\n"
     "拦截：从第 2 轮起，每队可以根据对方本轮的 3 条线索和往轮公开的「密码-线索」记录，"
     "推断对方的密码。\n"
-    "输出要求：guess 是 3 个互不相同的整数（1-4），按线索顺序排列；"
-    "reason 用一句中文说明推断依据，不超过 80 个字。"
+    "每个角色只输出各自要求的 JSON 对象；reason 用一句中文说明依据，不超过 80 个字。"
 )
 
 
@@ -677,20 +716,108 @@ def _intercept_context(state: Dict, team_id: str) -> Dict:
     }
 
 
+def _encrypt_bot_id(state: Dict, team_id: str) -> Optional[str]:
+    """The team's current encryptor when that seat is a bot."""
+    encryptor = _current_encryptor(state, team_id)
+    meta = state.get("player_meta", {})
+    if (isinstance(encryptor, str) and isinstance(meta.get(encryptor), dict)
+            and meta[encryptor].get("is_bot")):
+        return encryptor
+    return None
+
+
+def _clue_directness_prompt(state: Dict) -> Tuple[float, str, str]:
+    """The room's Clue Directness as a value, a label and prompt guidance."""
+    config = state.get("config")
+    raw = config.get("bot_clue_directness") if isinstance(config, dict) else None
+    value = normalize_clue_directness(raw)
+    if value <= 0.35:
+        return value, "subtle", (
+            "直接度=subtle（隐蔽）：不要用同义词、解释或一眼就能对上的直接联想，"
+            "改用需要队友结合本队 4 个关键词做排除才能唯一对上的间接联想"
+            "（场景、因果、经历、上位或下位概念、反差等）。"
+            "检验标准：知道 4 个关键词的队友能确定这条线索只指向密码里对应的那个词；"
+            "不知道关键词的对手只看线索和往轮「密码-线索」记录很难猜中。"
+        )
+    if value >= 0.65:
+        return value, "obvious", (
+            "直接度=obvious（明显）：可以直接取最常见的相关联想，让队友一眼对上，"
+            "但仍须遵守线索规则，也不要指向另外 3 个关键词。"
+        )
+    return value, "balanced", (
+        "直接度=balanced（适中）：用清晰的相关联想，不必绕弯，但不能直接解释词义，"
+        "也不能明显指向另外 3 个关键词。"
+    )
+
+
+def _encrypt_context(state: Dict, team_id: str, directness: float, label: str) -> Dict:
+    team = state["teams"][team_id]
+    data = state["round_data"][team_id]
+    used = [item for item in team.get("used_clues", []) if isinstance(item, str)]
+    return {
+        "team": team_id,
+        "round": state.get("round"),
+        "keywords": {str(index + 1): word for index, word in enumerate(team.get("keywords", []))},
+        "code": list(data.get("code") or []),
+        "clue_directness": round(directness, 2),
+        "directness_label": label,
+        "used_clues": used[-_AGENT_USED_CLUE_LIMIT:],
+    }
+
+
+def _encrypt_request(state: Dict, team_id: str) -> Optional[AgentRequest]:
+    """A team's Agent turn for writing this round's clues."""
+    if _encrypt_bot_id(state, team_id) is None:
+        return None
+    data = state["round_data"].get(team_id, {})
+    if data.get("clues"):
+        return None
+    code = data.get("code")
+    if not isinstance(code, list) or len(code) != 3:
+        return None
+    directness, label, guidance = _clue_directness_prompt(state)
+    return AgentRequest(
+        role=AGENT_ENCRYPT,
+        key=_agent_key(state, AGENT_ENCRYPT, team_id),
+        round=state.get("round"),
+        prompt=(
+            "你是本队的加密员。请按本轮密码的 3 个数字顺序，为每个数字对应的关键词各写一条线索，"
+            "并为每条线索再给一个同样合规的备选（alternates）。"
+            f"每条线索不超过 {_AGENT_CLUE_PROMPT_MAX_LEN} 个字，只写词或短语，不要解释，"
+            "使用简体中文。线索不得出现本队任何关键词里的字，三条线索互不相同，"
+            "也不得重复 used_clues 里的历史线索。"
+            + guidance
+        ),
+        context=_encrypt_context(state, team_id, directness, label),
+    )
+
+
 def _agent_request(state: Dict, players, sponsor_id: Optional[str] = None) -> Optional[AgentRequest]:
-    """The next bot decision the room Agent should own, if any."""
-    if state.get("game_over") or state.get("phase") != "guessing":
+    """The next bot decision the room Agent should own, if any.
+
+    Every bot decision is offered: clue writing for a bot encryptor, decoding
+    for a bot teammate, and interception for a bot on the team. Human seats
+    are never offered. The sponsor's team only sorts the queue.
+    """
+    phase = state.get("phase")
+    if state.get("game_over") or phase not in ("encryption", "guessing"):
         return None
     player_teams = state.get("player_teams", {})
     sponsor_team = player_teams.get(sponsor_id) if isinstance(sponsor_id, str) else None
     if sponsor_team not in TEAM_IDS:
         sponsor_team = None
     ordered_teams = ([sponsor_team] if sponsor_team else []) + [t for t in TEAM_IDS if t != sponsor_team]
+    if phase == "encryption":
+        for team_id in ordered_teams:
+            request = _encrypt_request(state, team_id)
+            if request is not None:
+                return request
+        return None
     round_no = state.get("round")
     round_data = state.get("round_data", {})
     for team_id in ordered_teams:
         data = round_data.get(team_id, {})
-        if team_id == sponsor_team and data.get("clues") and data.get("decrypt_guess") is None:
+        if data.get("clues") and data.get("decrypt_guess") is None:
             if _decrypt_bot_id(state, team_id) is not None:
                 return AgentRequest(
                     role=AGENT_DECRYPT,
@@ -728,7 +855,7 @@ def _agent_team(request: AgentRequest) -> Optional[str]:
 
 
 def _fallback_guess(state: Dict, request: AgentRequest, team_id: str) -> List[int]:
-    """Built-in bot guess, used when the Agent is removed or its reply is unusable."""
+    """Built-in bot guess, used when a saved room drops its Agent."""
     config = state.get("config")
     strategy_id = config.get("bot_strategy") if isinstance(config, dict) else None
     try:
@@ -762,17 +889,200 @@ def _agent_fallback(state: Dict, request: AgentRequest) -> Dict:
     return {"guess": guess, "reason": _FALLBACK_REASON}
 
 
+def _clue_chars(text: str) -> set:
+    return {ch for ch in text if _AGENT_CJK_RE.match(ch)}
+
+
+def _agent_clue_is_legal(clue: object, keywords: List[str], used: set, chosen: set) -> bool:
+    """House rules for an Agent-written clue, checked without any word library."""
+    if not isinstance(clue, str):
+        return False
+    cleaned = " ".join(clue.strip().split())
+    if not cleaned or len(cleaned) > _AGENT_CLUE_MAX_LEN:
+        return False
+    key = _normalize_text(cleaned)
+    if not key or key in used or key in chosen:
+        return False
+    keyword_keys = {_normalize_text(word) for word in keywords if isinstance(word, str)}
+    keyword_keys.discard("")
+    if key in keyword_keys:
+        return False
+    keyword_chars = set()
+    for word in keyword_keys:
+        keyword_chars.update(_clue_chars(word))
+    if _clue_chars(key) & keyword_chars:
+        return False
+    for word in keyword_keys:
+        if word in key or key in word:
+            return False
+    return True
+
+
+def _agent_clue_list(value: object) -> List[str]:
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if isinstance(item, str)]
+
+
+def _last_resort_clue(state: Dict, team_id: str, keywords: List[str], used: set,
+                      chosen: set) -> Optional[str]:
+    """A legal card word for a slot whose Agent clue broke the rules.
+
+    Reads only the room's own keyword cards, so an Agent-owned turn never has
+    to load the offline word-vector library.
+    """
+    config = state.get("config")
+    pack_ids = _normalize_pack_ids(
+        config.get("word_packs") if isinstance(config, dict) else None
+    )
+    try:
+        pool = _build_word_pool(pack_ids)
+    except Exception:
+        logger.exception("Decrypto agent clue fallback could not read the word packs")
+        return None
+    if not pool:
+        return None
+    try:
+        round_no = int(state.get("round") or 1)
+    except (TypeError, ValueError):
+        round_no = 1
+    start = (round_no * 37 + (11 if team_id == "black" else 0) + len(used) + len(chosen)) % len(pool)
+    for offset in range(len(pool)):
+        candidate = " ".join(str(pool[(start + offset) % len(pool)]).strip().split())
+        if _agent_clue_is_legal(candidate, keywords, used, chosen):
+            return candidate
+    return None
+
+
+def _builtin_clues(state: Dict, team_id: str) -> Optional[List[str]]:
+    """The built-in bot's clues for a team (used once the Agent is gone)."""
+    config = state.get("config")
+    strategy_id = config.get("bot_strategy") if isinstance(config, dict) else None
+    directness = config.get("bot_clue_directness") if isinstance(config, dict) else None
+    team = state["teams"][team_id]
+    data = state["round_data"].get(team_id, {})
+    try:
+        clues = pick_encryptor_clues(
+            list(team.get("keywords") or []),
+            list(data.get("code") or []),
+            list(team.get("used_clues") or []),
+            list(team.get("history") or []),
+            strategy_id,
+            directness,
+        )
+    except Exception:
+        logger.exception("Decrypto agent clue fallback failed (team=%s)", team_id)
+        return None
+    return _validate_clues(clues)
+
+
+def _resolve_agent_clues(payload: Dict, state: Dict, team_id: str) -> Optional[Tuple[List[str], str]]:
+    """Clues from an Agent reply; an illegal slot falls back to its alternate."""
+    team = state["teams"][team_id]
+    keywords = list(team.get("keywords") or [])
+    used = {_normalize_text(item) for item in team.get("used_clues", []) if isinstance(item, str)}
+    primaries = _agent_clue_list(payload.get("clues"))
+    alternates = _agent_clue_list(payload.get("alternates"))
+    if len(primaries) != 3:
+        return None
+    clues: List[str] = []
+    chosen: set = set()
+    repaired = False
+    for slot, primary in enumerate(primaries):
+        candidates = [primary]
+        if slot < len(alternates):
+            candidates.append(alternates[slot])
+        for candidate in candidates:
+            cleaned = " ".join(candidate.strip().split())
+            if _agent_clue_is_legal(cleaned, keywords, used, chosen):
+                clues.append(cleaned)
+                chosen.add(_normalize_text(cleaned))
+                break
+        else:
+            filler = _last_resort_clue(state, team_id, keywords, used, chosen)
+            if filler is None:
+                return None
+            repaired = True
+            clues.append(filler)
+            chosen.add(_normalize_text(filler))
+    return clues, ("agent_repaired" if repaired else "agent")
+
+
+def _agent_encrypt_apply(state: Dict, request: AgentRequest, output) -> List[Dict]:
+    if state.get("phase") != "encryption":
+        return []
+    team_id = _agent_team(request)
+    if team_id is None or request.key != _agent_key(state, AGENT_ENCRYPT, team_id):
+        return []
+    encryptor = _encrypt_bot_id(state, team_id)
+    if encryptor is None:
+        return []
+    data = state["round_data"][team_id]
+    if data.get("clues"):
+        return []
+    payload = output if isinstance(output, dict) else {}
+    if payload.get("reason") == _FALLBACK_REASON:
+        # The built-in bot produced these when the Agent was removed.
+        clues = _validate_clues(payload.get("clues"))
+        source = "builtin"
+    else:
+        resolved = _resolve_agent_clues(payload, state, team_id)
+        if resolved is not None:
+            clues, source = resolved
+        else:
+            # No usable Agent clue and no legal card word: keep the round moving.
+            clues = _builtin_clues(state, team_id)
+            source = "builtin"
+    if clues is None:
+        return []
+    state["teams"][team_id]["used_clues"].extend([_normalize_text(clue) for clue in clues])
+    data["clues"] = clues
+    data["clues_by"] = encryptor
+    data["clues_source"] = source
+    events: List[Dict] = [{"type": "decrypto:clues_submitted", "payload": {"team": team_id}}]
+    if all(state["round_data"][tid].get("clues") for tid in TEAM_IDS):
+        state["phase"] = "guessing"
+    return events
+
+
+def _agent_encrypt_fallback(state: Dict, request: AgentRequest) -> Dict:
+    """Built-in bot clues in the Agent's shape, for when the Agent is removed."""
+    team_id = _agent_team(request)
+    clues = _builtin_clues(state, team_id) if team_id else None
+    return {"clues": clues or [], "alternates": [], "reason": _FALLBACK_REASON}
+
+
+def _blind_guess(state: Dict, team_id: str, role: str) -> List[int]:
+    """A legal guess that needs no word-vector library."""
+    try:
+        round_no = int(state.get("round") or 1)
+    except (TypeError, ValueError):
+        round_no = 1
+    offset = (round_no + (1 if team_id == "black" else 0)
+              + (2 if role == AGENT_INTERCEPT else 0)) % 4
+    return [((offset + index) % 4) + 1 for index in range(3)]
+
+
 def _agent_apply(state: Dict, request: AgentRequest, output) -> List[Dict]:
-    if state.get("game_over") or state.get("phase") != "guessing":
+    if state.get("game_over"):
+        return []
+    if request.role == AGENT_ENCRYPT:
+        return _agent_encrypt_apply(state, request, output)
+    if state.get("phase") != "guessing":
         return []
     team_id = _agent_team(request)
     if team_id is None or request.key != _agent_key(state, request.role, team_id):
         return []
     payload = output if isinstance(output, dict) else {}
     agent_guess = _normalize_guess(payload.get("guess"))
-    used_agent = agent_guess is not None and payload.get("reason") != _FALLBACK_REASON
-    guess = agent_guess if used_agent else _fallback_guess(state, request, team_id)
-    source = "agent" if used_agent else "builtin"
+    if agent_guess is not None:
+        # A removed Agent hands back the built-in bot's own guess.
+        guess = agent_guess
+        source = "builtin" if payload.get("reason") == _FALLBACK_REASON else "agent"
+    else:
+        # An unusable Agent reply never reaches for the word-vector library.
+        guess = _blind_guess(state, team_id, request.role)
+        source = "blind"
     round_no = state.get("round")
     if request.role == AGENT_DECRYPT:
         bot_id = _decrypt_bot_id(state, team_id)
@@ -802,6 +1112,23 @@ def _agent_apply(state: Dict, request: AgentRequest, output) -> List[Dict]:
         events.append({"type": "decrypto:round_resolved", "payload": {"round": resolved_round}})
     return events
 
+
+ENCRYPT_ROLE = AgentRole(
+    name=AGENT_ENCRYPT,
+    responsibility=(
+        "你是「截码战」的加密员。你所在队伍有 4 个只有本队能看到的关键词（编号 1-4）。"
+        "本轮密码是 3 个互不相同的数字，按顺序为每个数字对应的关键词写一条线索，"
+        "让队友能把 3 条线索按顺序对到关键词编号上。"
+        "线索不得出现本队任何关键词里的字，不得与 used_clues 中的历史线索重复，"
+        "三条线索互不相同，每条只写词或短语。"
+        "clues 按密码顺序给出 3 条；alternates 按同样顺序给出 3 条备选（主选违规时启用）；"
+        "reason 用一句中文说明思路。"
+    ),
+    output="structured",
+    schema=AGENT_ENCRYPT_SCHEMA,
+    required=False,
+    fallback=_agent_encrypt_fallback,
+)
 
 DECRYPT_ROLE = AgentRole(
     name=AGENT_DECRYPT,
@@ -844,7 +1171,7 @@ class DecryptoGame:
     SERVER_HOOKS = GameServerHooks(
         register_routes=_register_routes,
         start_guard=_agent_start_guard,
-        agent_roles=(DECRYPT_ROLE, INTERCEPT_ROLE),
+        agent_roles=(ENCRYPT_ROLE, DECRYPT_ROLE, INTERCEPT_ROLE),
         agent_rules=AGENT_RULES,
         agent_request=_agent_request,
         agent_apply=_agent_apply,
@@ -1001,6 +1328,10 @@ class DecryptoGame:
                 state["teams"][team_id]["used_clues"].extend(normalized)
                 state["round_data"][team_id]["clues"] = clues
                 state["round_data"][team_id]["clues_by"] = player_id
+                meta = state.get("player_meta", {}).get(player_id, {})
+                state["round_data"][team_id]["clues_source"] = (
+                    "builtin" if isinstance(meta, dict) and meta.get("is_bot") else "human"
+                )
                 events.append({"type": "decrypto:clues_submitted", "payload": {"team": team_id}})
 
                 if all(state["round_data"][tid].get("clues") for tid in TEAM_IDS):
@@ -1103,6 +1434,7 @@ class DecryptoGame:
                 "history": history,
                 "history_by_keyword": _history_by_keyword(history),
                 "clues_submitted": bool(data.get("clues")),
+                "clues_source": data.get("clues_source") if clues_public else None,
                 "decrypt_submitted": data.get("decrypt_guess") is not None,
                 "intercept_submitted": data.get("intercept_guess") is not None,
                 "current_clues": clues_public,

@@ -99,3 +99,22 @@
 标题栏与章节栏固定，仅正文滚动；中／英／Close 单行紧凑排列。切换章节重置正文滚动，保留 Escape、关闭回焦与打开后返回基本规则，不修改游戏规则或服务端动作。
 
 本游戏已纳入 Chrome 320、390、1024、1440px 的中英文、全部章节、滚动与关闭交互检查。完整修改文件、测试命令、结果及未测平台见 [共享验收记录](task185.md#2026-12-06-help-布局统一验收)；本记录不代表完整对局或全平台验收。
+
+## 2026-12-22 Agent 接入（artist / voter / guesser）
+
+房间面板的共享 Bot Agent 开关开启后，Agent 可以接管机器人座位的画一笔、投票和最终猜词；真人座位永远不交给 Agent。Agent 框架与通用约定见 [designs/introduce_ai.md](introduce_ai.md)，本节只记伪装艺术自己的取舍。
+
+- 角色（都在 `game/fake_artist.py`，均为 `required=False` + `fallback`）：
+    - `artist`：轮到机器人座位时输出一条不抬笔的折线 `{points, reason}`，2–40 个点，画布 640×480。
+    - `voter`：投票 / 重投阶段指认伪装艺术家 `{suspect, reason}`，`suspect` 是 `context.suspects` 的编号（不含自己）。
+    - `guesser`：伪装者是机器人且被投出时猜词 `{guess, reason}`，`guess` 必须是同类别的候选词之一。
+- 画作怎么给模型：画布只在浏览器里，服务端只存笔画点。`_agent_render_strokes` 用 Pillow 按笔画重画成 ≤512px 的 JPEG data URL 内联发送，不依赖模型端点出网；渲染失败时该座位交回内置 bot。
+- 出资人可见范围：声明 `sponsor_id`。真艺术家座位的 prompt 带词汇，所以只有本身是真艺术家的出资人能出资接管；伪装者座位的 prompt 不带词汇，对任何出资人开放。出资人不是真艺术家时，真艺术家机器人座位仍由内置 bot 画。
+- 回合倒计时：`agent_request` 在 artist 决策上暂停 8 秒回合倒计时，`agent_apply` 结束时按需恢复，防止超时跳过 Agent 的回合。
+- 决策键：`artist:<game_token>:<game_index>:s<strokes>:<seat>`、`voter:<game_token>:<game_index>:v<vote_round>:<seat>`、`guesser:<game_token>:<game_index>:<seat>`；`game_token` 每局唯一，再来一局清空 `state["agent"]`。
+- 容错：过期 key 丢弃；非法输出或移除 Agent 时回退内置 bot，并在 `state["agent"]["done"]` 记 `agent` / `builtin`。`agent_keeps_result_on_state_change=True`，真人可在模型思考期间投票。
+- 隐私：投票理由存 `state["agent"]["notes"]`，结算前不进任何视图；结算时随 `agent_notes` 公开。`bot_action_visibility` 改为只广播 `submit_vote` / `submit_final_guess` 的动作类型，结算前不暴露 bot 的票向和猜测。
+- `start_guard`：Agent 已开启但未配置时拒绝开局。
+- 前端：`static/games/fake_artist.js` 在 Agent 思考时显示 `🤖 名字 is thinking...`，结算得票行附带投票理由，玩家名与理由都做 HTML 转义。不新增游戏自己的 Agent 控件，不改 `static/room.js`。
+
+验证：`python -m unittest tests.test_fake_artist_game tests.test_fake_artist_agent tests.test_server_hooks tests.test_agent_runtime tests.test_agent_ui_contract tests.test_frontend_style_assets tests.test_help_contract` 全绿；`node --check static/games/fake_artist.js` 与 `node scripts/smoke_load.cjs fake_artist` 通过；`tests/fake_artist_agent.browser.cjs` 用无头 Chrome（走 DevTools 协议，不依赖 Playwright）在 320 / 390 / 1024 / 1440 四个宽度渲染绘画、投票、最终猜词、结算四个阶段，16 项全部通过：提示行与结算理由可见、玩家名与理由已转义、没有整页横向滚动、提示行与游戏面板都在视口内。这次浏览器验收只注入渲染视图检查布局与文案，没有走真实房间对局，也没有接真实模型。

@@ -123,3 +123,32 @@
 - `ROOM_TEST_URL=http://127.0.0.1:8841 node tests/dumb_questions.browser.cjs`：三真人客户端跑完整局，覆盖 320 / 390 / 1024 / 1440px 的溢出与重叠检查、Explain / Hint / tooltip、原地确认与取消、轮末全员确认、终局确认门槛与 Play Again，以及 Help 两张配图能正常加载。
 - 配图生成命令：`ROOM_TEST_URL=http://127.0.0.1:8841 node scripts/gen_dumb_questions_help_figures.cjs`。
 - 未覆盖：真实触屏设备、Safari / Firefox。
+
+## 2026-12-23 Bot Agent 接入
+
+### 角色与时机
+- `answerer`（`{answer}`）：机器人座位是答题者时，由 Agent 写回答。
+- `guesser`（`{slot, reason}`）：机器人座位是猜测者时，由 Agent 把刚翻开的候选问题放进一个空槽位。
+- 选类别、翻牌、调序、结算、轮末 / 终局确认仍走内置 bot。两个角色都可选（`required=False`）并带 fallback，由房间面板的共享 Bot Agent 开关开启。
+
+### 隐私
+- 答题座位的 prompt 含秘密问题，因此只在出资人本轮也是答题者时发起；出资人当猜测者时机器人回答回退内置规则。
+- 猜测者 prompt 只含匿名回答、已翻开 / 已放置的候选问题和空槽位。
+- `bot_action_visibility` 限制 `submit_answer`，机器人回答文本不随 `bot:action` 广播。
+
+### 结算展示
+- `last_round_summary.answers[].agent` 与 `guesser_agent` 标记 Agent 代打的座位；前端显示 `🤖 Agent` 徽标，Explain / tooltip 锚点 `agent-tag`；Help「上手提示」新增 Bot Agent 段。终局逐轮明细不显示徽标。
+
+### 修改文件
+- 服务端：`game/dumb_questions.py`
+- 前端：`static/games/dumb_questions.js`、`static/games/dumb_questions.css`、`static/game_assets.js`、`static/index.html`
+- 测试：`tests/test_dumb_questions.py`、`tests/dumb_questions_agent.browser.cjs`
+- 文档：`designs/introduce_ai.md`
+
+### 检查记录
+- `python3 -m unittest tests.test_dumb_questions tests.test_server_hooks tests.test_frontend_style_assets tests.test_help_contract tests.test_agent_ui_contract`：99 个测试通过（10 个跳过项属于其他游戏的既有默认属性，不涉及本游戏）。
+- `node --check static/games/dumb_questions.js`、`node scripts/smoke_load.cjs dumb_questions`。
+- `ROOM_TEST_URL=... node tests/dumb_questions_agent.browser.cjs`：两名真人 + 一个机器人 + 本地假 OpenAI 端点，覆盖 320 / 390 / 1024 / 1440px 的两种徽标、tooltip、Explain 与 Help。
+- `ROOM_TEST_URL=... node tests/dumb_questions.browser.cjs`：原有三真人完整对局回归通过。
+- 最初的检查在 `tmp/dq_verify`（干净 HEAD 导出 + 本次改动文件）里运行：当时工作区的 `game/fake_artist.py` 有一处未完成改动，`import game` 会报 `NameError`，与本游戏无关。该问题修复后，同样的测试套件已在工作区直接跑通（100 个测试通过，10 个跳过项属于其他游戏的既有默认属性）。
+- 未覆盖：真实触屏设备、Safari / Firefox、真实模型端点。

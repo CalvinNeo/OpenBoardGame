@@ -328,7 +328,7 @@ async function auditLayout(page, width, label) {
             votes_by_card: votesByCard,
             agent_reasons: {
               [players[2].player_id]: { card: 'Picked the card with the widest reading.' },
-              [players[1].player_id]: { vote: 'The clue fits this one best.' },
+              [players[1].player_id]: { card: 'Decoy play reason.', vote: 'The clue fits this one best.' },
               [players[3].player_id]: { vote: 'This one also matches the clue.' },
             },
           },
@@ -477,28 +477,56 @@ async function auditLayout(page, width, label) {
           `wrong owner colour on card ${index} at ${width}px`);
         assert.equal(card.ownerOverlaps, false, `owner overlaps another badge or voters on card ${index} at ${width}px`);
         assert.equal(card.ownerSpills, false, `owner spills out of card ${index} at ${width}px`);
-        // The reveal shows why Agent bots voted for a card, never why they
-        // played it.
-        const voteReasons = phases.result.view.last_result.agent_reasons;
-        const expectedReason = (phases.result.view.last_result.votes_by_card[cardId] || [])
-          .map(vote => (voteReasons[vote.player_id]?.vote
-            ? `🤖 ${vote.name}: ${voteReasons[vote.player_id].vote}` : null))
-          .filter(Boolean)
-          .join(' · ');
+        // The reveal shows why Agent bots voted for a card, and on the story
+        // card why an Agent storyteller chose it. It never shows why an
+        // Agent played a decoy.
+        const settled = phases.result.view.last_result;
+        const voteReasons = settled.agent_reasons;
+        const settledStoryteller = phases.result.view.players
+          .find(player => player.player_id === settled.storyteller_id);
+        const expectedReason = [
+          ...(cardId === settled.story_card && voteReasons[settled.storyteller_id]?.card
+            ? [`🤖 ${settledStoryteller.name} (storyteller): ${voteReasons[settled.storyteller_id].card}`]
+            : []),
+          ...(settled.votes_by_card[cardId] || [])
+            .map(vote => (voteReasons[vote.player_id]?.vote
+              ? `🤖 ${vote.name}: ${voteReasons[vote.player_id].vote}` : null))
+            .filter(Boolean),
+        ].join(' · ');
         assert.equal(card.reasonText, expectedReason,
           `wrong Agent vote reason on card ${index} at ${width}px`);
         assert.equal(card.reasonSpills, false, `Agent vote reason spills out of card ${index} at ${width}px`);
         assert.equal(card.reasonOverlapsVoters, false, `Agent vote reason covers the voters on card ${index} at ${width}px`);
       });
       assert.equal(detail.filter(card => card.reasonText).length, 2,
-        `expected two Agent vote reason lines at ${width}px`);
-      assert.equal(detail.some(card => card.reasonText.includes('Picked the card with the widest reading.')), false,
-        `play reasons must stay out of the reveal at ${width}px`);
+        `expected two Agent reason lines at ${width}px`);
+      const settled = phases.result.view.last_result;
+      const storyIndex = settled.pool_cards.indexOf(settled.story_card);
+      const settledStoryteller = phases.result.view.players
+        .find(player => player.player_id === settled.storyteller_id);
+      assert(detail[storyIndex].reasonText.startsWith(
+        `🤖 ${settledStoryteller.name} (storyteller): Picked the card with the widest reading.`),
+      `the Agent storyteller's reason for choosing its card is missing at ${width}px`);
+      assert.equal(detail.some(card => card.reasonText.includes('Decoy play reason.')), false,
+        `decoy play reasons must stay out of the reveal at ${width}px`);
       const named = detail.flatMap(card => card.names);
       assert(named.length > 0 && named.every(name => name.length > 0),
         `voters are not named at ${width}px: ${JSON.stringify(named)}`);
       await page.screenshot({ path: `${output}/lastround-${width}px.png`, fullPage: true });
     }
+
+    // A storyteller with no Agent card reason (a person, or a built-in bot)
+    // gets no choice note, and decoy play reasons stay hidden either way.
+    const humanStory = JSON.parse(JSON.stringify(phases.result));
+    delete humanStory.view.last_result.agent_reasons[humanStory.view.last_result.storyteller_id];
+    await page.evaluate(data => renderAidixitGameState(data), humanStory);
+    await page.evaluate(() => setAidixitResultOpen(true));
+    const humanReasons = await page.locator('#aidixitRoundNoticeCards .aidixit-card-reason').allTextContents();
+    assert.equal(humanReasons.length, 2, 'a human storyteller changed the number of Agent reason lines');
+    assert.equal(humanReasons.some(line => line.includes('(storyteller)')), false,
+      `a storyteller with no Agent choice reason got a choice note: ${JSON.stringify(humanReasons)}`);
+    assert.equal(humanReasons.some(line => line.includes('Decoy play reason.')), false,
+      'decoy play reasons leaked when the storyteller is not an Agent');
 
     const legacyResult = JSON.parse(JSON.stringify(phases.result));
     delete legacyResult.view.last_result.card_owners;
@@ -558,7 +586,8 @@ async function auditLayout(page, width, label) {
     await ownerTooltip.waitFor({ state: 'visible' });
     const reasonTooltip = await ownerTooltip.textContent();
     assert.match(reasonTooltip, /The clue fits this one best\./);
-    assert.doesNotMatch(reasonTooltip, /Picked the card with the widest reading\./);
+    assert.match(reasonTooltip, /Picked the card with the widest reading\./);
+    assert.doesNotMatch(reasonTooltip, /Decoy play reason\./);
     await ownerTooltip.waitFor({ state: 'hidden', timeout: 4000 });
 
     const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

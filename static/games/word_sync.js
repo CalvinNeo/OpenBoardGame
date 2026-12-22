@@ -114,9 +114,11 @@
         html: {
           zh: "<p>History 里只有已经公开给所有人的词，最新的排在最前面，你自己的队伍会高亮。</p>"
             + "<p>练习用的 bot 会先写简单的词，之后改写还没有人公开过的新词。它们看不到任何隐藏提交，也不是真正的语义 AI 队友。</p>"
+            + "<p>在房间面板打开 Bot Agent 后，机器人的写词改由你的 Agent 决定：它只看得到那个座位本来就能看到的公开信息（已亮词、队伍历史、Used words）。亮词后带 🤖 的词是 Agent 写的，悬停或轻触可以看到理由；关闭开关时机器人仍按固定练习词行动。</p>"
             + "<p>打开 Explain 之后再点任意控件，可以在不真正行动的情况下查看它的说明。按 Esc 可以关闭对话框或者退出 Explain。</p>",
           en: "<p>History only contains words that have already been revealed to everyone, newest first, with your own team highlighted.</p>"
             + "<p>Practice bots start with simple words and then move on to a word nobody has revealed yet. They never inspect hidden submissions and are not semantic AI partners.</p>"
+            + "<p>With Bot Agent turned on in the room panel, your Agent writes the bots' words. It only sees the public information that seat can see (revealed words, team history, Used words). Revealed Agent words carry a 🤖 mark, and hovering or tapping shows the reason. With the switch off, bots keep using their fixed practice words.</p>"
             + "<p>Turn on Explain and then tap any control to read what it does without taking a real action. Press Esc to close a dialog or to leave Explain.</p>"
         }
       }
@@ -188,6 +190,23 @@
     tipTimer = setTimeout(hideTip, 3000);
   }
 
+  // Only revealed rounds are sent in agent_words, so a locked word never gets a badge.
+  function agentEntry(playerId, round) {
+    if (round === null || round === undefined) return null;
+    return (view.agent_words || []).find(entry => entry.player_id === playerId && entry.round === round) || null;
+  }
+
+  function agentTip(entry) {
+    return entry.reason ? `🤖 Agent wrote this word: ${entry.reason}` : "🤖 Agent wrote this word.";
+  }
+
+  function agentBadge(playerId, round, className, label) {
+    const entry = agentEntry(playerId, round);
+    return entry
+      ? `<span class="${className}" tabindex="0" data-ws-tip="${escapeHtml(agentTip(entry))}">${label}</span>`
+      : "";
+  }
+
   function cardMarkup(team, playerId, position, total) {
     const member = player(playerId);
     const own = playerId === view.you;
@@ -202,10 +221,11 @@
     const tip = reveal ? "Revealed words · Everyone can see these words."
       : "🔒 Locked words stay private until everyone submits.";
     const role = own ? "YOU" : freeForAll() ? "PLAYER" : "TEAMMATE";
+    const agent = reveal ? agentBadge(playerId, latest?.round, "ws-agent-badge", "🤖 Agent") : "";
     return `<article class="ws-card ${own ? "ws-own" : ""} ${matched && reveal ? "ws-match" : ""}" data-ws-explain="${freeForAll() ? "free_for_all" : "pairing"}">
       <div><div class="ws-card-top"><span>${role}</span><span>${position + 1} / ${total}</span></div><div class="ws-card-name">${escapeHtml(member.name)}</div></div>
       <strong class="ws-word ${word === null || word === undefined ? "ws-hidden-word" : ""}">${word === null || word === undefined ? "?" : escapeHtml(word)}</strong>
-      <span class="ws-card-status" tabindex="0" data-ws-tip="${tip}">${status}</span>
+      <span class="ws-card-status" tabindex="0" data-ws-tip="${tip}">${status}${agent}</span>
     </article>`;
   }
 
@@ -229,9 +249,10 @@
       <div class="ws-team-pair ${freeForAll() ? "ws-solo" : ""}">${team.player_ids.map((playerId, index) => {
         const member = player(playerId);
         const text = reveal ? latest?.words[index] : member.submitted ? "🔒 Locked" : "Thinking…";
+        const agent = reveal ? agentBadge(playerId, latest?.round, "ws-agent-mark", "🤖") : "";
         // Free-for-all already names the player in the row heading.
         const name = freeForAll() ? "" : `<span>${escapeHtml(member.name)}</span>`;
-        return `<div class="ws-team-player">${name}<b>${escapeHtml(text ?? "")}</b></div>`;
+        return `<div class="ws-team-player">${name}<b>${escapeHtml(text ?? "")}${agent}</b></div>`;
       }).join("")}</div></article>`;
   }
 
@@ -252,7 +273,7 @@
         const chips = view.teams.map(team => {
           const entry = team.history[round - 1];
           const member = player(team.player_ids[0]);
-          return `<span class="ws-chip ${entry?.matched ? "ws-chip-match" : ""} ${member.player_id === view.you ? "ws-chip-own" : ""}"><b>${escapeHtml(member.name)}</b>${escapeHtml(entry?.words[0] ?? "")}</span>`;
+          return `<span class="ws-chip ${entry?.matched ? "ws-chip-match" : ""} ${member.player_id === view.you ? "ws-chip-own" : ""}"><b>${escapeHtml(member.name)}</b>${escapeHtml(entry?.words[0] ?? "")}${agentBadge(member.player_id, round, "ws-agent-mark", "🤖")}</span>`;
         }).join("");
         return `<li class="ws-history-row"><small>Round ${round}</small><div class="ws-history-chips">${chips}</div></li>`;
       }).join("") : "<li>No words revealed yet.</li>";
@@ -262,7 +283,7 @@
       .sort((first, second) => second.round - first.round || teamNumber(first.team) - teamNumber(second.team));
     element("HistoryCount").textContent = `${rows.length} reveals`;
     element("HistoryRows").innerHTML = rows.length ? rows.map(entry => `<li class="ws-history-row ${entry.team.team_id === view.your_team_id ? "ws-own-history" : ""}">
-      <small>Round ${entry.round} · Team ${teamNumber(entry.team)}</small><div class="ws-history-words"><b>${escapeHtml(entry.words[0])}</b><span aria-label="${entry.matched ? "match" : "different"}">${entry.matched ? "=" : "↔"}</span><b>${escapeHtml(entry.words[1])}</b></div></li>`).join("") : "<li>No words revealed yet.</li>";
+      <small>Round ${entry.round} · Team ${teamNumber(entry.team)}</small><div class="ws-history-words"><b>${escapeHtml(entry.words[0])}${agentBadge(entry.team.player_ids[0], entry.round, "ws-agent-mark", "🤖")}</b><span aria-label="${entry.matched ? "match" : "different"}">${entry.matched ? "=" : "↔"}</span><b>${escapeHtml(entry.words[1])}${agentBadge(entry.team.player_ids[1], entry.round, "ws-agent-mark", "🤖")}</b></div></li>`).join("") : "<li>No words revealed yet.</li>";
   }
 
   // The server is authoritative; this only mirrors the burn list for instant feedback.
