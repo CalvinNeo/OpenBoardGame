@@ -48,7 +48,7 @@ class AgentUiContractTests(unittest.TestCase):
 
     def test_credentials_only_leave_through_agent_configure(self):
         sends = re.findall(r'emitAgentEvent\("agent:configure",\s*([A-Za-z]+)\(', ROOM_JS)
-        self.assertEqual(len(sends), 2)
+        self.assertEqual(len(sends), 3)
         self.assertTrue(all(name == "agentConfigurePayload" for name in sends))
 
     def test_agent_switch_lives_inside_the_room_panel(self):
@@ -175,6 +175,12 @@ class AgentUiContractTests(unittest.TestCase):
                         "view.items", 'toolButton("🎒","物品","items","inventory")', "dndItemName"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, js)
+        # Start waits for the room's Agent while Agent DM is chosen, and the
+        # room can report why the settings were not accepted.
+        self.assertIn("window.obgRoomStartBlocker", js)
+        self.assertIn("window.obgRoomStartBlocker", ROOM_JS)
+        self.assertIn("configure: configureRoomAgent", ROOM_JS)
+        self.assertIn("localConfigIssue", ROOM_JS)
         for snippet in (".dnd-say", ".dnd-log-row.is-chat", ".dnd-log-row.is-narration"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, css)

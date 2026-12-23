@@ -1440,12 +1440,38 @@ async function setRoomAgentEnabled(enabled) {
   return emitAgentEvent("agent:enable", { room_id: roomId, enabled: Boolean(enabled) });
 }
 
+// Send this browser's Agent settings to the room and report the outcome, so a
+// game can tell the player what is still missing before the game starts.
+async function configureRoomAgent() {
+  if (!roomId || !currentRoomState) return { ok: false, message: "Not in a room." };
+  const agent = currentRoomState.agent || {};
+  if (!agent.enabled) return { ok: false, message: "The Agent is not turned on for this room." };
+  if (agent.configured) return { ok: true };
+  if (agent.sponsor_player_id && agent.sponsor_player_id !== playerId) {
+    return { ok: false, message: "This room already uses another player's Agent settings." };
+  }
+  if (agent.restore_locked && !agentRestoreToken(roomId)) {
+    return { ok: false, message: "Only the player who restored this room can supply Agent settings." };
+  }
+  const config = loadAgentConfig();
+  const issue = validateAgentConfig(config);
+  if (issue) return { ok: false, message: issue };
+  agentConfigureAttempt = agentAttemptSignature(roomId, config);
+  const response = await emitAgentEvent("agent:configure", agentConfigurePayload(roomId, config));
+  // A rejected attempt must stay retryable, for example after the player fixes
+  // the endpoint or the room's Agent is turned on again.
+  if (!response.ok) agentConfigureAttempt = "";
+  return response;
+}
+
 // Games call this from their lobby settings when a player picks an Agent-based
 // option, so a room created without an Agent can opt in before the game starts.
 window.obgRoomAgent = {
   hasLocalConfig: () => hasAgentConfig(),
+  localConfigIssue: () => validateAgentConfig(loadAgentConfig()),
   openSettings: () => openSettingsModal(),
   setEnabled: setRoomAgentEnabled,
+  configure: configureRoomAgent,
 };
 
 // Lobby cards that offer an in-room judge option refresh their hint whenever
@@ -3711,6 +3737,12 @@ function getRoomStartReason() {
     return "Team mode needs 2 / 4 / 6 / 8 / 10 players. Switch to Free-for-all or add a player.";
   }
   if (players.some((player) => !player.is_bot && !player.ready)) return "All players must be ready.";
+  // A game whose lobby settings need the room's Agent can hold Start back
+  // until that Agent is on and configured, instead of failing at start.
+  if (typeof window.obgRoomStartBlocker === "function") {
+    const blocker = window.obgRoomStartBlocker(currentRoomState);
+    if (blocker) return String(blocker);
+  }
   return "";
 }
 

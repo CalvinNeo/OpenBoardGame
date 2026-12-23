@@ -1,6 +1,6 @@
 """Get on Board: New York (请上车：纽约) — 12-round route-building flip-and-write.
 
-Design notes: designs/task270.md
+Design notes: designs/task272.md
 Game data (map, ticket shapes, objectives, score tables) lives in
 game/assets/get_on_board/data.json and is transcribed from the published
 New York side of the board, the official score pad and the printed cards.
@@ -1025,6 +1025,7 @@ class GetOnBoardGame:
         view = {
             "game_id": GetOnBoardGame.game_id,
             "you": viewer_id,
+            "config": dict(state["config"]),
             "phase": state["phase"],
             "round": state["round"],
             "total_rounds": TOTAL_ROUNDS,

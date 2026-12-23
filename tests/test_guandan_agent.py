@@ -145,6 +145,12 @@ class GuandanAgentHookTests(unittest.TestCase):
             validator.validate(empty_play)
         self.assertEqual(validator.validate(_reply(request, action="pass")), None)
 
+    def test_rules_teach_the_first_principles(self):
+        rules = GuandanGame.SERVER_HOOKS.agent_rules
+        for marker in ("第一性原理", "手数", "牌权", "控制牌纪律", "队友协同", "常见错误"):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, rules)
+
     def test_start_guard_needs_a_ready_agent_only_in_agent_mode(self):
         def room(bot_mode="agent", enabled=True, configured=True):
             return SimpleNamespace(
@@ -370,6 +376,81 @@ class GuandanAgentDecisionTests(unittest.TestCase):
         self.assertTrue(applied["by_agent"])
         self.assertEqual(applied["action"], "play")
         self.assertIn("named play", applied["note"])
+
+    def test_context_includes_hand_plan_and_option_costs(self):
+        state = _lead_state(["♥️2", "♠️7", "♥️7", "♣️7", "♦️7", "♠️3", "♥️3"])
+        request = guandan._agent_request(state, None)
+        context = request.context
+        plan = context["hand_plan"]
+        self.assertGreaterEqual(plan["min_turns"], 1)
+        self.assertEqual(plan["bombs"], ["7"])
+        self.assertEqual(plan["level_cards"], 1)
+        self.assertEqual(plan["wilds"], 1)
+        self.assertTrue(plan["suggested_groups"])
+        self.assertTrue(all(isinstance(label, str) and label for label in plan["suggested_groups"]))
+
+        play_options = [item for item in context["options"] if item["action"] == "play"]
+        self.assertTrue(play_options)
+        for option in play_options:
+            self.assertIn("breaks_bomb", option)
+            self.assertIn("control_used", option)
+            self.assertIn("finishes", option)
+            self.assertTrue(option["turns_after"] is None or isinstance(option["turns_after"], int))
+        single_seven = next(
+            item for item in play_options
+            if item["combo_type"] == "single" and any(card.endswith("7") for card in item["cards"])
+        )
+        self.assertTrue(single_seven["breaks_bomb"])
+        bomb = next(item for item in play_options if item["combo_type"] == "bomb")
+        self.assertFalse(bomb["breaks_bomb"])
+        wild_single = next(
+            item for item in play_options
+            if item["combo_type"] == "single" and any(card.endswith("2") for card in item["cards"])
+        )
+        self.assertEqual(wild_single["control_used"], 1)
+        self.assertIsNone(context["reference"])
+        played = context["public_control_played"]
+        self.assertEqual(set(played), {"level_cards", "wilds", "jokers"})
+        self.assertTrue(all(isinstance(value, int) for value in played.values()))
+
+    def test_response_context_offers_a_rule_reference(self):
+        state = _lead_state(["♠️7", "♥️7", "♣️9", "♦️5", "♠️3", "♥️3"])
+        lead = _take(guandan._full_deck(), ["♣️5"])[0]
+        combo = guandan._evaluate_combo([lead], state["level_rank"], state["config"])
+        state["current_trick"] = {"player_id": "p1", "cards": [lead["id"]], "combo": combo}
+        state["trick_plays"] = {"p1": [lead]}
+        context = guandan._agent_request(state, None).context
+        reference = context["reference"]
+        self.assertIsNotNone(reference)
+        option = next(item for item in context["options"] if item["option_id"] == reference["option_id"])
+        self.assertEqual(option["action"], "play")
+
+    def test_play_reasons_keep_one_entry_per_turn(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])
+        request = guandan._agent_request(state, None)
+        reply = _reply(request, play_reasons=[
+            {"round": 1, "turn": 1, "action": "play", "reason": "first wording"},
+            {"round": 1, "turn": 1, "action": "play ♠3", "reason": "second wording"},
+        ])
+        guandan._agent_apply(state, request, reply)
+        reasons = state["agent_bots"]["p0"]["memory"]["play_reasons"]
+        turn_one = [item for item in reasons if item["round"] == 1 and item["turn"] == 1]
+        self.assertEqual(len(turn_one), 1)
+        self.assertEqual(turn_one[0]["reason"], "second wording")
+
+    def test_request_is_reused_within_one_turn(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4"])
+        first = guandan._agent_request(state, None)
+        second = guandan._agent_request(state, None)
+        self.assertIs(first, second)
+        guandan._agent_apply(state, first, _reply(first))
+        state["current_turn"] = "p0"
+        state["current_trick"] = None
+        state["trick_plays"] = {}
+        state["pass_count"] = 0
+        third = guandan._agent_request(state, None)
+        self.assertIsNot(third, first)
+        self.assertEqual(third.key, "bot_seat_0:r1:d1")
 
     def test_apply_accepts_raw_card_ids(self):
         state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])

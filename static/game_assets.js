@@ -54,8 +54,8 @@ const GAME_ASSETS = {
     "header": "showEvergreenHeaderActions"
   },
   "fromage": {
-    "scripts": ["/static/games/fromage.js?v=1"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/fromage.css?v=1"],
+    "scripts": ["/static/games/fromage.js?v=2"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/fromage.css?v=4"],
     "markup": "/static/games/fromage.html?v=1",
     "panel": "fromagePanel",
     "panelTitle": "🧀 奶酪世家 · Fromage",
@@ -269,7 +269,7 @@ const GAME_ASSETS = {
     "header": "showColtExpressHeaderActions"
   },
   "dnd_starter_set": {
-    "scripts": ["/static/games/dnd_starter_set.js?v=26"],
+    "scripts": ["/static/games/dnd_starter_set.js?v=27"],
     "styles": ["/static/games/dnd_starter_set.css?v=23"],
     "markup": "/static/games/dnd_starter_set.html?v=3",
     "panel": "dndStarterSetPanel",
@@ -1970,8 +1970,8 @@ const GAME_ASSETS = {
     "header": "showKaribaHeaderActions"
   },
   "tofu_shifu": {
-    "scripts": ["/static/games/tofu_shifu.js?v=3"],
-    "styles": ["/static/games/tofu_shifu.css?v=2"],
+    "scripts": ["/static/games/tofu_shifu.js?v=5"],
+    "styles": ["/static/games/tofu_shifu.css?v=4"],
     "markup": "/static/games/tofu_shifu.html?v=1",
     "panel": "tofuShifuPanel",
     "panelTitle": "🍲 豆腐大师 · Tofu Shifu",
@@ -2034,8 +2034,8 @@ const GAME_ASSETS = {
     "header": "showGotFiveHeaderActions"
   },
   "get_on_board": {
-    "scripts": ["/static/games/get_on_board.js?v=4"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/get_on_board.css?v=5"],
+    "scripts": ["/static/games/get_on_board.js?v=7"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/get_on_board.css?v=7"],
     "markup": "/static/games/get_on_board.html?v=3",
     "panel": "getOnBoardPanel",
     "panelTitle": "🚌 请上车：纽约",

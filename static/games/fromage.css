@@ -42,7 +42,10 @@
 .fr-muted { color: var(--fr-muted); font-size: 12px; margin: 4px 0; }
 .fr-mark { font-size: 12px; line-height: 1; }
 
-#fromageTable { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#fromageTable { display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  /* The layout follows the panel width, not the viewport: the Room Control
+     dock can shrink the panel on a wide screen. */
+  container-type: inline-size; container-name: fromage; }
 .fr-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   padding: 6px 10px; border-radius: 9px; background: var(--fr-paper); border: 1px solid var(--fr-line);
   font-size: 13px; font-weight: 700; min-width: 0; }
@@ -140,7 +143,7 @@
 
 .fr-festival { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; max-width: 300px; margin: 0 auto; width: 100%; }
 .fr-shelves { display: flex; flex-direction: column; gap: 4px; }
-.fr-shelf { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px; align-items: center; padding: 3px 5px;
+.fr-shelf { display: grid; grid-template-columns: clamp(76px, 34%, 104px) minmax(0, 1fr); gap: 6px; align-items: center; padding: 3px 5px;
   border-radius: 8px; background: var(--fr-paper); border: 1px solid var(--fr-line); }
 .fr-shelf-label { font-size: 11px; line-height: 1.2; overflow-wrap: anywhere; }
 .fr-shelf-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; max-width: 190px; width: 100%; justify-self: center; }
@@ -197,9 +200,18 @@
 .fr-log-round { font-weight: 700; color: var(--fr-muted); }
 
 /* ---- confirmation box -------------------------------------------------- */
-.fr-choice { position: absolute; inset: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: center;
-  padding: 10px; background: rgba(59, 42, 24, .3); border-radius: 10px; overflow: auto; }
-.fr-choice-card { width: min(100%, 360px); margin: auto 0; padding: 10px 12px; border-radius: 12px; background: #fff;
+/* The confirmation mask is moved to <body> while it is open. Its z-index sits
+   above the Room Control bar (200 on phones, 30001/30002/30003 on desktop). */
+.fr-choice {
+  --fr-ink: #3b2a18; --fr-muted: #7b6a57; --fr-line: #e2d3ba; --fr-accent: #b45309; --fr-accent-soft: #fdeed3;
+  position: fixed; inset: 0; z-index: 30004; display: flex; align-items: center; justify-content: center;
+  padding: 12px; background: rgba(59, 42, 24, .38); overflow: auto; color: var(--fr-ink); font-size: 13px; line-height: 1.35;
+}
+.fr-choice, .fr-choice * { box-sizing: border-box; min-width: 0; }
+.fr-choice button { font: inherit; }
+.fr-choice h4 { margin: 0; }
+.fr-choice-card { width: min(100%, 360px); max-height: 100vh; max-height: calc(100dvh - 24px); overflow: auto;
+  padding: 12px 14px; border-radius: 12px; background: #fff;
   border: 2px solid var(--fr-accent); box-shadow: 0 10px 28px rgba(0, 0, 0, .24); }
 .fr-choice-card h4 { font-size: 14px; margin-bottom: 6px; }
 .fr-choice-info { margin: 0 0 4px; font-size: 12px; font-weight: 600; }
@@ -256,7 +268,7 @@ table.fr-table tr.is-me td, table.fr-table tr.is-me th { background: var(--fr-ac
 .fr-hint-dialog .fr-hint-list p { margin: 0 0 6px; }
 
 /* ---- tooltip (moved to body at runtime) --------------------------------- */
-#fromageTooltip { position: fixed; z-index: 60; max-width: min(300px, 90vw); padding: 7px 10px; border-radius: 8px;
+#fromageTooltip { position: fixed; z-index: 30004; max-width: min(300px, 90vw); padding: 7px 10px; border-radius: 8px;
   background: #2f2112; color: #fff; font-size: 12px; line-height: 1.4; box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
   pointer-events: none; overflow-wrap: anywhere; }
 
@@ -272,13 +284,21 @@ table.fr-table tr.is-me td, table.fr-table tr.is-me th { background: var(--fr-ac
   .fr-tab { font-size: 10px; }
 }
 
-/* ---- desktop: 2x2 board on the left, side column on the right ----------- */
-@media (min-width: 900px) {
-  #fromageMain { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 10px 16px; align-items: start; }
+/* ---- panel-driven layouts ------------------------------------------------ */
+/* Medium panel (for example a 1024 screen with the Room Control dock open):
+   the board stays full width with tabs, the side sections pair up below it. */
+@container fromage (min-width: 560px) and (max-width: 879.98px) {
+  #fromageMain { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; align-items: start; }
+  #fromageTraySection, #fromageBoardSection { grid-column: 1 / -1; }
+}
+
+/* Wide panel: 2x2 board on the left, side column on the right. */
+@container fromage (min-width: 880px) {
+  #fromageMain { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 10px 16px; align-items: start; }
   #fromageBoardSection { grid-column: 1; grid-row: 1 / span 6; }
   #fromageMain > :not(#fromageBoardSection) { grid-column: 2; }
   .fr-tabs { display: none; }
-  .fr-venues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .fr-venues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
   .fr-venue { display: flex; }
   .fr-festival { max-width: 320px; }
   .fr-villes { max-width: 340px; }

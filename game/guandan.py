@@ -7,6 +7,7 @@ import math
 import random
 import sys
 import time
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple, TYPE_CHECKING
 
@@ -2182,10 +2183,36 @@ AGENT_RULES = """【游戏规则】
 炸弹大小：4 张炸 < 5 张炸 < 同花顺 < 6 张炸 < 7 张炸 < 8 张及以上炸 < 天王炸；同级别再比点数。
 胜负：先出完手牌者依次记为头游、二游、三游、末游。一队的两人包揽头游和二游称为双下。打完一副后按名次升级，输家向赢家进贡、赢家还贡。
 
+【第一性原理】
+1. 目标：掼蛋是 2 对 2 的争先游戏。按出完顺序记头游、二游、三游、末游；本队两人拿到头游和二游（双下）最好，头游加三游次之，末游最差。每副的目标是让本队拿到尽可能好的名次组合，而不是「自己先出完」——对家先走也是本队的头游。
+2. 两种资源：手数（把整手牌出完需要几次出牌）和牌权（由你领出、由你决定牌型）。每一步都在花其中一种，最好两种一起省。
+   - 手数越少越好：把牌拆成尽量少的合法牌型（对子、三张、三带二、顺子、连对、钢板）。每次出牌只能出一种牌型，所以单张最贵——一张牌就占掉一手。
+   - 牌权靠控制牌买：级牌、大小王、炸弹、百搭和大牌。它们数量有限，前期随手花掉一张，后期就少一次夺回牌权的机会。
+3. 领出和跟牌不对称：领出可以挑自己占优的牌型，也能先把散牌清掉；跟牌只能用更大的同型牌或炸弹，本质是花控制牌买牌权。基本循环是：用最小代价把牌权买回来 → 领出一手不需要控制牌的牌 → 把手数做小。
+4. 牌权的价值看对手剩牌：对手手牌还多时，丢一次牌权不致命，优先保留控制牌、把自己的手数做小；对手只剩一两手时，牌权极其昂贵，必须用控制牌甚至炸弹封堵，否则他一次领出就走完。时刻看 State.players[].hand_count。
+5. 控制牌纪律：级牌、王、百搭不要当普通单张或对子打掉，除非这一手能直接走完、对手快走完必须拦截、或者用它能凑出炸弹/顺子/三带二让手数明显变小。百搭尤其珍贵：它能把不成形的牌变成炸弹或顺子，是少牌赢多牌的关键。
+6. 首出不是比大小，是选「最不心疼的一手」：优先清不成结构的小牌和小对子，把炸弹、三张、顺子、连对、钢板和控制牌留到后面——它们后期既能收牌权，又能一手走很多张。
+7. 队友协同：队友领出时原则上不压；队友快走完时把牌权让给他，必要时送小牌让他走。你自己牌再好，也不如队友先走。
+8. 残局先算手数：能一手走完立刻走；剩两手时，留一手对手压不起或你有控制牌兜底的牌做最后一击。
+9. 读牌：State.round_history 里有已经出过的牌，State.public_control_played 给出本副已经打掉的级牌、王和百搭数量，用来估计对手还剩多少控制牌。
+
+【怎么用 State 里的数据】
+- State.hand_plan：min_turns 是你当前的手数，suggested_groups 是服务器拆出的分组，level_cards / wilds / jokers / bombs 是你手里的控制牌。
+- 每个出牌选项：turns_after（打出后剩下的手数，越小越接近走完）、breaks_bomb（是否拆炸弹）、control_used（花掉几张级牌或王）、finishes（是否直接出完）。
+- 首出优先选 turns_after 小、control_used 为 0、breaks_bomb 为假的选项；跟牌先用能压过的最小牌。State.reference 是规则引擎按同样原理算出的参考，不是强制命令，偏离时在 reason 里说明。
+- reason 里点明你依据的是哪条原理（手数、牌权、控制牌纪律、队友协同），并写出关键数字。
+
+【常见错误】
+- 开局把级牌葫芦、钢板这类最强牌型当首出打掉。
+- 为了压一张不关键的牌，把级牌或王当单张打掉。
+- 用百搭去补一个本来就能自然成型的三张或对子。
+- 对手只剩一两手时还按「最小代价」过牌。
+- 压自己队友的牌；把炸弹拆成对子或单张。
+
 【你的任务】
 你接管一个机器人座位。每次轮到这个座位出牌时，输出一个完整的 JSON 对象：
-- decision：本轮出牌判断。action 取 play 或 pass；play 时优先从 State.options 里选一个 option_id，也可以直接给 card_ids（必须是自己手牌里的合法牌型，且能压过当前牌）。reason 写这一手的原因。
-- strategy：你当前执行的策略（name、summary、priorities）。
+- decision：本轮出牌判断。action 取 play 或 pass；play 时优先从 State.options 里选一个 option_id，也可以直接给 card_ids（必须是自己手牌里的合法牌型，且能压过当前牌）。reason 写这一手的原因：依据哪条原理，以及关键数字。
+- strategy：你当前执行的策略（name、summary、priorities），用第一性原理的语言说明你现在打算怎么花手数和牌权。
 - strategy_history：历史执行过的策略；每次策略变更都追加一条，并在 change_reason 里写明为什么变更。
 - game_history：你对当前牌局历史的记录（每条带 round 和 note）。
 - play_reasons：你自己每一轮出牌的原因（每条带 round、turn、action、reason）。
@@ -2209,6 +2236,8 @@ _AGENT_MAX_DECISIONS = 12
 _AGENT_REASON_LIMIT = 240
 # The per-play reason is shown to the whole table through Bot Explain.
 _AGENT_PUBLIC_REASON_LIMIT = 200
+_AGENT_REQUEST_CACHE: "OrderedDict[Tuple, Any]" = OrderedDict()
+_AGENT_REQUEST_CACHE_LIMIT = 64
 
 
 def _agent_schema() -> Dict[str, Any]:
@@ -2503,6 +2532,158 @@ def _agent_history(state: Dict) -> Tuple[List[Dict], List[Dict]]:
     return current, previous[-_AGENT_MAX_PREVIOUS_ROUNDS:]
 
 
+_AGENT_PLAN_NODE_LIMIT = 128
+_AGENT_PLAN_BUDGET_S = 0.15
+
+
+@functools.lru_cache(maxsize=4096)
+def _agent_residual_turns(signature: Tuple[Tuple[int, str, str], ...], level_rank: int) -> int:
+    """Minimum plays needed to empty a hand, keyed by its card signature."""
+    from game.guandan_hand import partition_hand
+
+    cards = [
+        {"rank": None if rank < 0 else rank, "suit": suit or None, "joker": joker or None}
+        for rank, suit, joker in signature
+    ]
+    return int(partition_hand(cards, level_rank, node_limit=_AGENT_PLAN_NODE_LIMIT).lower_bound)
+
+
+def _agent_group_label(group: Tuple[int, ...]) -> str:
+    """Readable name for one partition_hand group (a 16-slot resource vector)."""
+    parts = [(index, quantity) for index, quantity in enumerate(group) if quantity]
+    wilds = sum(quantity for index, quantity in parts if index == 13)
+    ranks = [(index, quantity) for index, quantity in parts if index < 13]
+    jokers = [(index, quantity) for index, quantity in parts if index in (14, 15)]
+    suffix = f"（含百搭×{wilds}）" if wilds else ""
+    if not ranks and not jokers:
+        return f"百搭×{wilds}"
+    if not ranks:
+        names = [("小王" if index == 14 else "大王") + (f"×{quantity}" if quantity > 1 else "")
+                 for index, quantity in jokers]
+        total = sum(quantity for _, quantity in jokers) + wilds
+        if len(jokers) == 2 and total == 4:
+            return "天王炸"
+        if total == 2:
+            return f"对子 {names[0]}"
+        return f"单张 {names[0]}{suffix}"
+    labels = [_rank_label(index + 2) for index, _ in ranks]
+    total = sum(quantity for _, quantity in ranks) + wilds
+    if len(ranks) == 2 and sorted(quantity for _, quantity in ranks) == [2, 3] and total == 5:
+        triple = next(label for label, (_, quantity) in zip(labels, ranks) if quantity == 3)
+        pair = next(label for label, (_, quantity) in zip(labels, ranks) if quantity == 2)
+        return f"三带二 {triple}+{pair}{suffix}"
+    if len(ranks) == 1:
+        if total >= 4:
+            return f"{total}张炸弹 {labels[0]}{suffix}"
+        if total == 3:
+            return f"三张 {labels[0]}{suffix}"
+        if total == 2:
+            return f"对子 {labels[0]}{suffix}"
+        return f"单张 {labels[0]}{suffix}"
+    if len(ranks) == 5 and all(quantity == 1 for _, quantity in ranks) and total == 5:
+        return f"顺子 {'-'.join(labels)}{suffix}"
+    if len(ranks) == 3 and all(quantity == 2 for _, quantity in ranks) and total == 6:
+        return f"连对 {'-'.join(labels)}{suffix}"
+    if len(ranks) == 2 and all(quantity == 3 for _, quantity in ranks) and total == 6:
+        return f"钢板 {'-'.join(labels)}{suffix}"
+    return "+".join(f"{label}×{quantity}" for label, (_, quantity) in zip(labels, ranks)) + suffix
+
+
+def _agent_hand_plan(state: Dict, bot_id: str) -> Dict[str, Any]:
+    """Server-computed structure of the bot's hand, so the model need not count."""
+    try:
+        from game.guandan_hand import partition_hand
+
+        hand = (state.get("players") or {}).get(bot_id, {}).get("hand") or []
+        level_rank = int(state.get("level_rank") or 2)
+        info = _hand_info(hand, level_rank)
+        partition = partition_hand(hand, level_rank, node_limit=_AGENT_PLAN_NODE_LIMIT)
+        normals = info.get("normals_by_rank") or {}
+        return {
+            "min_turns": int(partition.lower_bound),
+            "suggested_groups": [_agent_group_label(group) for group in partition.groups][:12],
+            "level_cards": sum(
+                1 for card in hand if not _is_joker(card) and card.get("rank") == level_rank
+            ),
+            "wilds": len(info.get("wild_cards") or []),
+            "jokers": {
+                "big": len(info.get("jokers_big") or []),
+                "small": len(info.get("jokers_small") or []),
+            },
+            "bombs": sorted(_rank_label(rank) for rank, ids in normals.items() if len(ids) >= 4),
+        }
+    except Exception:
+        logger.exception("guandan agent hand plan failed bot=%s", bot_id)
+        return {}
+
+
+def _agent_annotate_options(state: Dict, bot_id: str, options: List[Dict]) -> None:
+    """Attach planning facts to each play option inside a small time budget."""
+    try:
+        hand = (state.get("players") or {}).get(bot_id, {}).get("hand") or []
+        if not hand:
+            return
+        level_rank = int(state.get("level_rank") or 2)
+        info = _hand_info(hand, level_rank)
+        bomb_groups = [
+            set(ids) for ids in (info.get("normals_by_rank") or {}).values() if len(ids) >= 4
+        ]
+        control_ids = {
+            card["id"] for card in hand
+            if _is_joker(card) or (not _is_joker(card) and card.get("rank") == level_rank)
+        }
+        deadline = time.perf_counter() + _AGENT_PLAN_BUDGET_S
+        for option in options:
+            if option.get("action") != "play":
+                continue
+            id_set = set(option.get("card_ids") or [])
+            option["breaks_bomb"] = any((id_set & group) and not group <= id_set for group in bomb_groups)
+            option["control_used"] = len(id_set & control_ids)
+            residual = [card for card in hand if card["id"] not in id_set]
+            option["finishes"] = not residual
+            if not residual:
+                option["turns_after"] = 0
+            elif time.perf_counter() <= deadline:
+                option["turns_after"] = _agent_residual_turns(
+                    _combo_cards_signature(residual), level_rank
+                )
+            else:
+                option["turns_after"] = None
+    except Exception:
+        logger.exception("guandan agent option annotation failed bot=%s", bot_id)
+
+
+def _agent_public_control_played(state: Dict) -> Dict[str, int]:
+    """Level cards, wilds and jokers already played this round; public information."""
+    level_rank = state.get("level_rank")
+    deck = {card["id"]: card for card in _full_deck()}
+    counts = {"level_cards": 0, "wilds": 0, "jokers": 0}
+    for card_id in state.get("seen_cards") or []:
+        card = deck.get(card_id)
+        if card is None:
+            continue
+        if _is_joker(card):
+            counts["jokers"] += 1
+        elif card.get("rank") == level_rank:
+            counts["level_cards"] += 1
+            if _is_wild(card, level_rank):
+                counts["wilds"] += 1
+    return counts
+
+
+def _agent_reference_option(view: Dict, options: List[Dict]) -> Optional[Dict[str, Any]]:
+    """The rule-based hint, when it names one of the listed play options."""
+    if not view.get("current_trick"):
+        return None
+    hint_cards = sorted(view.get("hint_cards") or [])
+    if not hint_cards:
+        return None
+    for option in options:
+        if option.get("action") == "play" and sorted(option.get("card_ids") or []) == hint_cards:
+            return {"option_id": option.get("option_id"), "source": "rule_hint"}
+    return None
+
+
 def _agent_context(
     state: Dict,
     bot_id: str,
@@ -2546,8 +2727,12 @@ def _agent_context(
     applied = [item for item in entry.get("applied") or [] if isinstance(item, dict)]
     current_tricks, previous_rounds = _agent_history(state)
     play_option_count = sum(1 for option in options if option.get("action") == "play")
+    _agent_annotate_options(state, bot_id, options)
     return {
         "player_id": bot_id,
+        "hand_plan": _agent_hand_plan(state, bot_id),
+        "public_control_played": _agent_public_control_played(state),
+        "reference": _agent_reference_option(view, options),
         "seat": _agent_seat_of(state, bot_id),
         "team": team,
         "round_number": state.get("round_number"),
@@ -2594,8 +2779,57 @@ def _agent_prompt(state: Dict, bot_id: str, can_pass: bool, option_count: int, t
         "输出完整 JSON：decision、strategy、strategy_history、game_history、play_reasons；"
         "把 State.previous_output 里的历史条目原样带到本次输出，再追加本轮新条目。"
     )
+    lines.append(
+        "先用【第一性原理】判断这一手：看 State.hand_plan、各选项的 turns_after / breaks_bomb / control_used、"
+        "四家剩牌和 State.public_control_played；跟牌时参考 State.reference。"
+    )
     lines.append("decision.reason 会显示给全桌，只写这一手的公开理由，不要透露暗牌。")
     return "\n".join(lines)
+
+
+def _agent_request_cache_key(state: Dict, bot_id: str) -> Tuple:
+    """Identity of one agent decision: the seat's view plus its memory."""
+    players = state.get("players") or {}
+    hand = (players.get(bot_id) or {}).get("hand") or []
+    trick = state.get("current_trick") or {}
+    entry = _agent_entry_peek(state, bot_id)
+    memory = entry.get("memory") if isinstance(entry.get("memory"), dict) else None
+    roster = tuple(
+        (pid, len((players.get(pid) or {}).get("hand") or []),
+         bool((players.get(pid) or {}).get("finished")))
+        for pid in state.get("turn_order") or []
+    )
+    trick_plays_key = tuple(
+        (pid, "pass" if cards == "pass" else len(cards or []))
+        for pid, cards in sorted((state.get("trick_plays") or {}).items())
+    )
+    history_actions = sum(
+        len(trick_item.get("actions") or [])
+        for entry_item in state.get("round_memories") or []
+        if isinstance(entry_item, dict)
+        for trick_item in entry_item.get("tricks") or []
+        if isinstance(trick_item, dict)
+    )
+    config = state.get("config") or {}
+    return (
+        bot_id,
+        _agent_key(state, bot_id),
+        int(state.get("level_rank") or 0),
+        _combo_cards_signature(hand),
+        tuple(trick.get("cards") or ()),
+        (trick.get("combo") or {}).get("type"),
+        trick_plays_key,
+        roster,
+        json.dumps(state.get("player_meta") or {}, sort_keys=True, ensure_ascii=False),
+        state.get("round_number"),
+        state.get("phase"),
+        tuple(state.get("finish_order") or ()),
+        len(entry.get("applied") or []),
+        json.dumps(memory, sort_keys=True, ensure_ascii=False) if memory else "",
+        history_actions,
+        str(config.get("bot_mode") or ""),
+        bool(config.get("hard_bomb_beats_soft")),
+    )
 
 
 def _agent_request(state: Dict, players: Any = None) -> Optional["AgentRequest"]:
@@ -2611,20 +2845,40 @@ def _agent_request(state: Dict, players: Any = None) -> Optional["AgentRequest"]
     legal = GuandanGame.get_legal_actions(state, bot_id)
     if "play" not in legal:
         return None
-    options, total, can_pass = _agent_options(state, bot_id)
-    option_count = sum(1 for option in options if option.get("action") == "play")
-    if option_count == 0:
-        # Nothing can beat the current trick: the pass is forced, so no model call.
-        return None
-    seat = _agent_seat_of(state, bot_id)
-    turn = _agent_decisions(state, bot_id) + 1
-    return AgentRequest(
-        role=_agent_role_name(seat),
-        key=_agent_key(state, bot_id),
-        round={"round_number": state.get("round_number"), "turn": turn},
-        prompt=_agent_prompt(state, bot_id, can_pass, option_count, total),
-        context=_agent_context(state, bot_id, options, total, can_pass),
-    )
+    # The runner asks for the same request several times per turn; building it
+    # costs a hand plan and a bounded partition per option, so keep the last one.
+    cache_key = _agent_request_cache_key(state, bot_id)
+    cached = _AGENT_REQUEST_CACHE.get(cache_key)
+    if cached is not None:
+        _AGENT_REQUEST_CACHE.move_to_end(cache_key)
+        return cached
+    # The public view enumerates legal options again; share one transient cache
+    # so the list is built once per turn.
+    own_cache = not isinstance(state.get("_ai_eval_cache"), dict)
+    if own_cache:
+        state["_ai_eval_cache"] = {}
+    try:
+        options, total, can_pass = _agent_options(state, bot_id)
+        option_count = sum(1 for option in options if option.get("action") == "play")
+        if option_count == 0:
+            # Nothing can beat the current trick: the pass is forced, so no model call.
+            return None
+        seat = _agent_seat_of(state, bot_id)
+        turn = _agent_decisions(state, bot_id) + 1
+        request = AgentRequest(
+            role=_agent_role_name(seat),
+            key=_agent_key(state, bot_id),
+            round={"round_number": state.get("round_number"), "turn": turn},
+            prompt=_agent_prompt(state, bot_id, can_pass, option_count, total),
+            context=_agent_context(state, bot_id, options, total, can_pass),
+        )
+    finally:
+        if own_cache:
+            state.pop("_ai_eval_cache", None)
+    _AGENT_REQUEST_CACHE[cache_key] = request
+    while len(_AGENT_REQUEST_CACHE) > _AGENT_REQUEST_CACHE_LIMIT:
+        _AGENT_REQUEST_CACHE.popitem(last=False)
+    return request
 
 
 def _agent_action_legal(state: Dict, bot_id: str, action: Dict) -> bool:
@@ -2819,6 +3073,20 @@ def _agent_action_text(action: Dict, card_labels: List[str]) -> str:
     return "play " + " ".join(card_labels)
 
 
+def _agent_dedupe_play_reasons(entries: List[Dict]) -> List[Dict]:
+    """One reason per (round, turn); the latest wording wins, order preserved."""
+    seen = set()
+    kept: List[Dict] = []
+    for item in reversed(entries):
+        key = (item.get("round"), item.get("turn"))
+        if key in seen:
+            continue
+        seen.add(key)
+        kept.append(item)
+    kept.reverse()
+    return kept
+
+
 def _agent_store_output(
     output: Any,
     previous: Any,
@@ -2836,9 +3104,9 @@ def _agent_store_output(
     memory["game_history"] = _agent_merge_entries(
         earlier.get("game_history"), memory["game_history"], _AGENT_MAX_GAME_HISTORY
     )
-    memory["play_reasons"] = _agent_merge_entries(
+    memory["play_reasons"] = _agent_dedupe_play_reasons(_agent_merge_entries(
         earlier.get("play_reasons"), memory["play_reasons"], _AGENT_MAX_PLAY_REASONS
-    )
+    ))
     if not any(
         item.get("round") == round_number and item.get("turn") == turn
         for item in memory["play_reasons"]

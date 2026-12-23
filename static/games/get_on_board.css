@@ -10,7 +10,7 @@
   --gob-black: #4b4557;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "status" "round" "map" "turn" "actions" "sheet" "players" "final";
+  grid-template-areas: "status" "map" "turn" "round" "actions" "sheet" "players" "final";
   gap: 8px;
   align-items: start;
   color: var(--gob-ink);
@@ -67,6 +67,7 @@
   font-size: .82rem;
   max-height: 42dvh;
   overflow: auto;
+  scroll-margin-top: 64px;
 }
 #getOnBoardPanel .gob-round[hidden] { display: none; }
 #getOnBoardPanel .gob-round h3 { margin: 0 0 4px; font-size: .92rem; }
@@ -207,6 +208,9 @@
 }
 #getOnBoardPanel .gob-block p { margin: 0 0 6px; line-height: 1.35; color: var(--gob-muted); }
 #getOnBoardPanel .gob-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+#getOnBoardPanel .gob-row.gob-multi { flex-wrap: nowrap; align-items: flex-start; }
+#getOnBoardPanel .gob-subrows { display: grid; gap: 3px; flex: 1 1 auto; min-width: 0; }
+#getOnBoardPanel .gob-subrow { display: flex; align-items: center; gap: 6px; }
 #getOnBoardPanel .gob-row-label { min-width: 74px; color: var(--gob-muted); font-size: .78rem; }
 #getOnBoardPanel .gob-dots { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; }
 #getOnBoardPanel .gob-dot-slot {
@@ -304,6 +308,7 @@
 
 #getOnBoardPanel .gob-final {
   grid-area: final;
+  scroll-margin-top: 64px;
   padding: 10px;
   border: 2px solid var(--gob-accent);
   border-radius: 12px;

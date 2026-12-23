@@ -639,7 +639,8 @@
   const adventureSelect = document.getElementById("dndStarterSetAdventureSelect");
   const adventureHint = document.getElementById("dndStarterSetAdventureHint");
   const agentSettingsBtn = document.getElementById("dndStarterSetAgentSettingsBtn");
-  let configRoomId = null, agentEnablePending = false, agentEnableError = "";
+  let configRoomId = null, agentEnablePending = false, agentEnableError = "", agentEnableFailed = false;
+  let agentConfigurePending = false, agentConfigureError = "";
   const roomState = () => (typeof currentRoomState === "undefined" ? null : currentRoomState);
   const selectedDmMode = () => (dmSelect?.value === "agent" ? "agent" : "human");
   const adventureOption = value => (value && adventureSelect?.querySelector(`option[value="${value}"]`) ? value : "borderlands");
@@ -652,17 +653,19 @@
   function renderDmHint(state = roomState()) {
     if (!dmHint || !agentSettingsBtn) return;
     const agent = state?.agent || null;
+    const local = Boolean(window.obgRoomAgent?.hasLocalConfig?.());
     let text = "第一席真人担任地下城主（DM），2–4 位冒险者，共 3–5 人。", showSettings = false, ready = false;
     if (selectedDmMode() === "agent" && state?.status === "lobby") {
-      const local = Boolean(window.obgRoomAgent?.hasLocalConfig?.());
       if (agent?.enabled && agent.configured) {
         text = "Agent 已就绪：2–4 位冒险者即可开局，不需要真人 DM。 ✓"; ready = true;
       } else if (!local) {
-        text = "需要先在 Settings → Agent 里保存 Agent 设置。"; showSettings = true;
+        text = "需要先在 Settings → Agent 里保存 Agent 设置（接口地址、API key 和模型都要填）。"; showSettings = true;
       } else if (!agent?.enabled) {
         text = agentEnableError || (agentEnablePending ? "正在为本房间开启 Agent…" : "开局前需要为本房间开启 Agent。");
+        showSettings = Boolean(agentEnableError);
       } else {
-        text = agentEnableError || "正在把 Agent 设置发送到房间…";
+        text = agentConfigureError || (agentConfigurePending ? "正在把 Agent 设置发送到房间…" : "正在把 Agent 设置发送到房间…");
+        showSettings = Boolean(agentConfigureError);
       }
     } else if (selectedDmMode() === "agent") {
       text = "本局由 Agent 地下城主主持。";
@@ -670,21 +673,75 @@
     dmHint.textContent = text;
     dmHint.classList.toggle("is-ready", ready);
     agentSettingsBtn.hidden = !showSettings;
+    // Start stays in step with the Agent's readiness.
+    if (typeof updateRoomActionButtons === "function") updateRoomActionButtons();
   }
 
-  function syncDmAgent() {
-    const api = window.obgRoomAgent, state = roomState();
-    agentEnableError = "";
-    if (state?.status !== "lobby" || !api?.setEnabled) { renderDmHint(state); return; }
+  // The Agent DM needs the room's Agent on and configured. That is two round
+  // trips, so this runs again on every room state until both are done. A
+  // failure stops the retries until the player picks Agent DM again or saves
+  // new Agent settings.
+  function syncDmAgent(state = roomState(), { retry = false } = {}) {
+    const api = window.obgRoomAgent;
+    if (retry) { agentEnableError = ""; agentEnableFailed = false; agentConfigureError = ""; }
+    const agent = state?.agent || {};
+    if (state?.game_type !== "dnd_starter_set" || state.status !== "lobby" || !api?.setEnabled) { renderDmHint(state); return; }
     const wantsAgent = selectedDmMode() === "agent";
-    if (Boolean(state.agent?.enabled) === wantsAgent || agentEnablePending) { renderDmHint(state); return; }
+    if (!wantsAgent) {
+      if (!agent.enabled && !agentEnablePending) {
+        agentEnablePending = true; renderDmHint(state);
+        api.setEnabled(false).then(response => {
+          agentEnablePending = false;
+          agentEnableError = response?.ok ? "" : (response?.message || "无法关闭 Agent。");
+          renderDmHint();
+        });
+        return;
+      }
+      renderDmHint(state); return;
+    }
+    if (agent.enabled && agent.configured) { renderDmHint(state); return; }
+    if (!api.hasLocalConfig?.()) { renderDmHint(state); return; }
+    if (agent.enabled) {
+      if (agentConfigurePending || agentConfigureError || !api.configure) { renderDmHint(state); return; }
+      agentConfigurePending = true; renderDmHint(state);
+      api.configure().then(response => {
+        agentConfigurePending = false;
+        agentConfigureError = response?.ok ? "" : (response?.message || "无法把 Agent 设置发送到房间。");
+        renderDmHint();
+      });
+      return;
+    }
+    if (agentEnablePending || agentEnableFailed) { renderDmHint(state); return; }
     agentEnablePending = true; renderDmHint(state);
-    api.setEnabled(wantsAgent).then(response => {
+    api.setEnabled(true).then(response => {
       agentEnablePending = false;
-      agentEnableError = response?.ok ? "" : (response?.message || (wantsAgent ? "无法开启 Agent。" : "无法关闭 Agent。"));
+      agentEnableError = response?.ok ? "" : (response?.message || "无法开启 Agent。");
+      agentEnableFailed = !response?.ok;
       renderDmHint();
     });
   }
+
+  // Start waits for the room's Agent while Agent DM is chosen, so the table
+  // never starts into the server's guard error.
+  function startBlocker(state = roomState()) {
+    if (state?.game_type !== "dnd_starter_set" || state.status !== "lobby" || selectedDmMode() !== "agent") return "";
+    const agent = state.agent || {};
+    if (agent.enabled && agent.configured) return "";
+    if (!window.obgRoomAgent?.hasLocalConfig?.()) {
+      return "Agent DM needs Agent settings. Open Settings > Agent and save the endpoint URL, API key and model.";
+    }
+    if (!agent.enabled) {
+      if (agentEnablePending) return "Turning on the Agent for this room...";
+      return agentEnableError
+        ? `Agent DM could not turn on the room's Agent: ${agentEnableError}`
+        : "Agent DM needs the room's Agent turned on. Pick Agent DM again to retry.";
+    }
+    if (agentConfigurePending) return "Sending Agent settings to the room...";
+    return agentConfigureError
+      ? `Agent DM settings were rejected: ${agentConfigureError}`
+      : "Agent DM is waiting for the room's Agent settings. Open Settings > Agent and save them.";
+  }
+  window.obgRoomStartBlocker = startBlocker;
 
   function updateDndStarterSetConfigUI(state = roomState()) {
     if (!configBox) return;
@@ -707,7 +764,7 @@
   window.updateDndStarterSetConfigUI = updateDndStarterSetConfigUI;
   dmSelect?.addEventListener("change", () => {
     if (typeof updateRoomActionButtons === "function") updateRoomActionButtons();
-    syncDmAgent();
+    syncDmAgent(undefined, { retry: true });
   });
   adventureSelect?.addEventListener("change", () => {
     renderAdventureHint();
@@ -717,10 +774,16 @@
   const previousDndAgentSettingsChanged = window.obgOnAgentSettingsChanged;
   window.obgOnAgentSettingsChanged = () => {
     if (typeof previousDndAgentSettingsChanged === "function") previousDndAgentSettingsChanged();
-    if (selectedDmMode() === "agent") syncDmAgent(); else renderDmHint();
+    if (selectedDmMode() === "agent") syncDmAgent(undefined, { retry: true }); else renderDmHint();
   };
 
-  function roomSync(state){if(state?.game_type!=="dnd_starter_set"||state.status==="lobby")clear();updateDndStarterSetConfigUI(state);}
+  function roomSync(state){
+    if(state?.game_type!=="dnd_starter_set"||state.status==="lobby")clear();
+    updateDndStarterSetConfigUI(state);
+    // Keep the room's Agent in step with the chosen mode, even when the choice
+    // was made before the room state arrived or after a reconnect.
+    if(state?.game_type==="dnd_starter_set"&&state.status==="lobby")syncDmAgent(state);
+  }
   function sync(){socket.on("room:state",roomSync);socket.on("system:error",()=>{busy=false;clearTimeout(busyTimer);render();});socket.on("disconnect",()=>{busy=false;clearTimeout(busyTimer);render();});socket.on("connect",render);if(typeof currentRoomState!=="undefined")roomSync(currentRoomState);if(typeof lastGameStatePayload!=="undefined"&&lastGameStatePayload?.game_type==="dnd_starter_set")window.renderDndStarterSetGameState(lastGameStatePayload);}
   initDndHelpExplain();
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync,{once:true});else sync();

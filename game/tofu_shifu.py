@@ -1,7 +1,7 @@
 """Tofu Shifu / 豆腐大师 — worker placement + hand building for 2-4 players.
 
 Rules come from the official printed rulebook (Ayi Boardgame Craft, 2024/2025)
-and the designer's answers on BoardGameGeek. See designs/task264.md for the
+and the designer's answers on BoardGameGeek. See designs/task273.md for the
 full rule notes, the recorded interpretations, and the reconstructed card data.
 
 Turn shape (state machine in ``state["stage"]``):

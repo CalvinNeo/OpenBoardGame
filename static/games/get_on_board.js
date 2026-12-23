@@ -224,18 +224,18 @@
     },
     nodes: {
       zh: `<ul>
-          <li>👵 老年乘客：划掉最上面一格老年位，格子上印的分数在终局相加（1/1/1/2/2/2/3/3）。</li>
-          <li>🎓 学生和 🏫 大学（黄框）：每接一位学生划一格学生位，每到一所大学划一格大学位。终局得分是学生数乘大学数，再加上黄色观光地标记下的数。</li>
-          <li>📷 游客和 ⛵ 浅蓝景点、🏛️ 深色景点：接一位游客就在游客区当前行从左往右划一格。到了浅蓝或深色景点，如果这一行已经有游客，这一行就停车，分数是这行最后一格下面的数（2/5/9/14），剩下的格子作废，下一位游客从下一行开始。</li>
-          <li>💼 商务人士和 🏢 商务大厦（紫框）：规则和游客一样，停车分数是 2/4/6。商务行停车时还会按列多送一位乘客：2 分送 👵，4 分送 📷，6 分送 🎓，这位学生只能填学生区第三行的实习生位。</li>
-          <li>★ 观光地标：到达时在同色星格里写下你当时已有的同色乘客数。哥伦比亚大学（黄）记学生数，时代广场（浅蓝）和古根海姆美术馆（深色）各记游客数，华尔街（紫）记商务人士数。终局把星格里的数直接加分，两个游客星格只取较大的一个。</li>
+          <li>老年乘客（👵）：划掉最上面一格老年位，格子上印的分数在终局相加（1/1/1/2/2/2/3/3）。</li>
+          <li>学生（🎓）和大学（🏫，黄框）：每接一位学生划一格学生位，每到一所大学划一格大学位。终局得分是学生数乘大学数，再加上黄色观光地标记下的数。</li>
+          <li>游客（📷）和浅蓝景点（⛵）、深色景点（🏛️）：接一位游客就在游客区当前行从左往右划一格。到了浅蓝或深色景点，如果这一行已经有游客，这一行就停车，分数是这行最后一格下面的数（2/5/9/14），剩下的格子作废，下一位游客从下一行开始。</li>
+          <li>商务人士（💼）和商务大厦（🏢，紫框）：规则和游客一样，停车分数是 2/4/6。商务行停车时还会按列多送一位乘客：2 分送老年乘客（👵），4 分送游客（📷），6 分送学生（🎓），这位学生只能填学生区第三行的实习生位。</li>
+          <li>观光地标（★）：到达时在同色星格里写下你当时已有的同色乘客数。哥伦比亚大学（黄）记学生数，时代广场（浅蓝）和古根海姆美术馆（深色）各记游客数，华尔街（紫）记商务人士数。终局把星格里的数直接加分，两个游客星格只取较大的一个。</li>
         </ul>`,
       en: `<ul>
-          <li>👵 Senior: cross off the top free senior space. Printed values score at the end (1/1/1/2/2/2/3/3).</li>
-          <li>🎓 Student and 🏫 university (yellow frame): each student crosses a student space, each university crosses a university space. Students score is students × universities, plus the number in the yellow star space.</li>
-          <li>📷 Tourist and ⛵ light-blue or 🏛️ dark spots: each tourist crosses the next space in the current tourist row. Reaching a light-blue or dark spot parks that row if it holds at least one tourist. It scores the value under the last crossed space (2/5/9/14) and the rest of the row is void. The next tourist starts a new row.</li>
-          <li>💼 Professional and 🏢 office tower (purple frame): same idea, parking for 2/4/6 points. Parking a professional row also grants a bonus passenger by column: 2 gives 👵, 4 gives 📷, 6 gives 🎓. That student fills an intern space in the third student row.</li>
-          <li>★ Sightseeing spot: on arrival, write the matching passengers you already have in the same-colour star space. Columbia (yellow) records students, Times Square (light blue) and Guggenheim (dark) record tourists, Wall Street (purple) records professionals. Star numbers score at the end, and the two tourist stars only count the larger one.</li>
+          <li>Senior (👵): cross off the top free senior space. Printed values score at the end (1/1/1/2/2/2/3/3).</li>
+          <li>Student (🎓) and university (🏫, yellow frame): each student crosses a student space, each university crosses a university space. Students score is students × universities, plus the number in the yellow star space.</li>
+          <li>Tourist (📷) and light-blue (⛵) or dark (🏛️) spots: each tourist crosses the next space in the current tourist row. Reaching a light-blue or dark spot parks that row if it holds at least one tourist. It scores the value under the last crossed space (2/5/9/14) and the rest of the row is void. The next tourist starts a new row.</li>
+          <li>Professional (💼) and office tower (🏢, purple frame): same idea, parking for 2/4/6 points. Parking a professional row also grants a bonus passenger by column: 2 gives a senior (👵), 4 gives a tourist (📷), 6 gives a student (🎓). That student fills an intern space in the third student row.</li>
+          <li>Sightseeing spot (★): on arrival, write the matching passengers you already have in the same-colour star space. Columbia (yellow) records students, Times Square (light blue) and Guggenheim (dark) record tourists, Wall Street (purple) records professionals. Star numbers score at the end, and the two tourist stars only count the larger one.</li>
         </ul>`,
     },
     goals: {
@@ -726,9 +726,10 @@
     if (!view || !me) { el.sheet.innerHTML = ""; return; }
     const score = me.score;
     const tip = (key) => esc(EXPLANATIONS[key][lang()] || EXPLANATIONS[key].zh);
-    const touristRows = me.tourist_rows.map((row) => rowSlots(row, TOURIST_PARKING.length, TOURIST_PARKING)).join(" ");
-    const businessRows = me.business_rows.map((row, index) =>
-      rowSlots(row, BUSINESS_PARKING.length, BUSINESS_PARKING) + `<span class="gob-val">${BUSINESS_BONUS[index]}</span>`).join(" ");
+    const touristRows = me.tourist_rows
+      .map((row) => `<div class="gob-subrow">${rowSlots(row, TOURIST_PARKING.length, TOURIST_PARKING)}</div>`).join("");
+    const businessRows = me.business_rows
+      .map((row, index) => `<div class="gob-subrow">${rowSlots(row, BUSINESS_PARKING.length, BUSINESS_PARKING)}<span class="gob-val">${BUSINESS_BONUS[index]}</span></div>`).join("");
     const turnBoxes = TURN_PENALTIES.map((value, index) =>
       `<span class="gob-dot-slot is-square${index < me.turn_boxes ? " is-parked" : ""}">${value}</span>`).join("");
     const common = view.common.map((objective) => {
@@ -744,9 +745,10 @@
     }).join(" ");
     el.sheet.innerHTML = `<h3>${t("我的记录纸", "My sheet")}<span class="gob-val">${t("当前 ", "now ")}${me.live_score}</span></h3>`
       + `<div class="gob-row" data-gob-explain="seniors" data-gob-tip="${tip("seniors")}"><span class="gob-row-label">👵 ${t("老年", "Seniors")}</span>${dotRow(8, me.seniors)}<span class="gob-val">+${score.seniors}</span></div>`
-      + `<div class="gob-row" data-gob-explain="students" data-gob-tip="${tip("students")}"><span class="gob-row-label">🎓 ${t("学生", "Students")}</span>${dotRow(9, me.students, { internFrom: 6 })}<span>×</span>${dotRow(4, me.universities, { square: true })}<span class="gob-val">+${score.students}</span></div>`
-      + `<div class="gob-row" data-gob-explain="tourists" data-gob-tip="${tip("tourists")}"><span class="gob-row-label">📷 ${t("游客", "Tourists")}</span>${touristRows}</div>`
-      + `<div class="gob-row" data-gob-explain="business" data-gob-tip="${tip("business")}"><span class="gob-row-label">💼 ${t("商务", "Pros")}</span>${businessRows}</div>`
+      + `<div class="gob-row" data-gob-explain="students" data-gob-tip="${tip("students")}"><span class="gob-row-label">🎓 ${t("学生", "Students")}</span>${dotRow(9, me.students, { internFrom: 6 })}<span class="gob-val">+${score.student_product}</span></div>`
+      + `<div class="gob-row" data-gob-explain="students" data-gob-tip="${tip("students")}"><span class="gob-row-label">🏫 ${t("大学", "Universities")}</span>${dotRow(4, me.universities, { square: true })}<span class="gob-val">×${me.universities}</span></div>`
+      + `<div class="gob-row gob-multi" data-gob-explain="tourists" data-gob-tip="${tip("tourists")}"><span class="gob-row-label">📷 ${t("游客", "Tourists")}</span><div class="gob-subrows">${touristRows}</div><span class="gob-val">+${score.tourists}</span></div>`
+      + `<div class="gob-row gob-multi" data-gob-explain="business" data-gob-tip="${tip("business")}"><span class="gob-row-label">💼 ${t("商务", "Pros")}</span><div class="gob-subrows">${businessRows}</div><span class="gob-val">+${score.business}</span></div>`
       + `<div class="gob-row" data-gob-explain="stars" data-gob-tip="${tip("stars")}"><span class="gob-row-label">★ ${t("地标", "Spots")}</span>`
       + `<span class="gob-val">🏫 ${me.yellow_star ?? "–"}</span><span class="gob-val">⛵ ${me.tourist_star.blue ?? "–"}</span>`
       + `<span class="gob-val">🏛️ ${me.tourist_star.dark ?? "–"}</span><span class="gob-val">🏢 ${me.purple_star ?? "–"}</span></div>`
@@ -1114,6 +1116,10 @@
     if (typeof logGameEvents === "function") logGameEvents(data);
   }
 
+  // The Room Control card seeds the switch from the room config once, then
+  // leaves it alone so a player's own choice is never overwritten.
+  let configRoomId = null;
+  let configDirty = false;
   function updateConfigUI() {
     const box = document.getElementById("getOnBoardConfigBox");
     if (!box) return;
@@ -1122,7 +1128,11 @@
     box.classList.toggle("hidden", !show);
     box.setAttribute("aria-hidden", String(!show));
     const checkbox = document.getElementById("getOnBoardOpenObjectives");
-    if (show && checkbox && room.game_config) checkbox.checked = !!room.game_config.open_objectives;
+    if (show && room.room_id !== configRoomId) {
+      configRoomId = room.room_id;
+      configDirty = false;
+    }
+    if (show && checkbox && !configDirty) checkbox.checked = !!(room.game_config && room.game_config.open_objectives);
   }
 
   window.getOnBoardDebugState = () => ({
@@ -1153,6 +1163,7 @@
   window.updateGetOnBoardConfigUI = updateConfigUI;
 
   function init() {
+    document.getElementById("getOnBoardOpenObjectives")?.addEventListener("change", () => { configDirty = true; });
     if (typeof socket !== "undefined") {
       socket.on("room:state", updateConfigUI);
       socket.on("system:error", () => { pending = null; window.clearTimeout(pendingTimer); render(); });

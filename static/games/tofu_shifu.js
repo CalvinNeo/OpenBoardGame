@@ -532,6 +532,7 @@
     card.objective.forEach((dish) => req.append(dishNode(dish)));
     node.append(req);
     if (opts.price != null) {
+      node.classList.add("has-price");
       const price = el("span", "ts-card-price");
       price.append(coinsNode(opts.price));
       node.append(price);
@@ -670,7 +671,7 @@
   function renderTabs() {
     const main = byId("Main");
     if (main) main.dataset.tsTab = tab;
-    panel.querySelectorAll("[data-ts-tab]").forEach((button) => {
+    panel.querySelectorAll(".ts-tabs button[data-ts-tab]").forEach((button) => {
       button.setAttribute("aria-selected", button.dataset.tsTab === tab ? "true" : "false");
     });
   }
@@ -1184,7 +1185,7 @@
     const stage = view.stage;
     if (stage === "move") {
       if (!sel.space) {
-        body.append(el("p", "ts-tray-note", say("点城镇地图上的行动格来移动师傅。绿色描边的是可以进入的格子。",
+        body.append(el("p", "ts-tray-note", say("点城镇地图上的行动格来移动师傅。橙色描边的是可以进入的格子。",
           "Tap an action space on the Town map. Spaces with an orange edge are legal.")));
       } else {
         const option = (view.move_options || []).find((item) => item.space === sel.space);
@@ -1670,7 +1671,7 @@
   panel.addEventListener("click", (event) => {
     const action = event.target.closest("[data-ts-action]");
     if (action) { handleAction(action.dataset.tsAction, action); return; }
-    const tabButton = event.target.closest("[data-ts-tab]");
+    const tabButton = event.target.closest(".ts-tabs button[data-ts-tab]");
     if (tabButton) { tab = tabButton.dataset.tsTab; renderTabs(); return; }
     const payChip = event.target.closest("[data-ts-pay]");
     if (payChip && sel) {
@@ -2001,6 +2002,12 @@
   window.showTofuShifuHeaderActions = (visible) => {
     if (header) header.style.display = visible ? "flex" : "none";
     if (!visible) clearState();
+  };
+
+  window.getTofuShifuConfig = () => {
+    const select = document.getElementById("tofuShifuTarget");
+    const value = Number(select && select.value);
+    return { objectives_to_win: Number.isFinite(value) && value >= 5 && value <= 12 ? value : 8 };
   };
 
   function syncConfigBox() {

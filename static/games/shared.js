@@ -364,6 +364,9 @@ function emitRoomStart() {
   if (currentGameType === "spots" && typeof window.getSpotsConfig === "function") {
     payload.config = window.getSpotsConfig();
   }
+  if (currentGameType === "tofu_shifu" && typeof window.getTofuShifuConfig === "function") {
+    payload.config = window.getTofuShifuConfig();
+  }
   sendRoomRequest("room:start", payload, "Starting game...");
 }
 

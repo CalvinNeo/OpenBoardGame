@@ -726,6 +726,9 @@ async function runViewport(viewport, mock) {
       config && config.dm_mode === "agent" && config.adventure === "borderlands", JSON.stringify(config));
     await guest.waitFor("currentRoomState && currentRoomState.agent && currentRoomState.agent.enabled", "guest sees the room agent", 20000);
     await host.shot(vp + "-2-lobby-agent-dm");
+    const startGate = JSON.parse(await host.evaluate("JSON.stringify({ disabled: document.getElementById('startBtn').disabled, reason: typeof getRoomStartReason === 'function' ? getRoomStartReason() : null, hint: document.getElementById('dndStarterSetDmHint').textContent })"));
+    check(vp + " Start opens again once the Agent DM is ready",
+      startGate.disabled === false && startGate.reason === "" && /已就绪/.test(startGate.hint), JSON.stringify(startGate));
 
     await host.evaluate("document.getElementById('startBtn').click()");
     for (const player of players) {
@@ -1498,6 +1501,10 @@ async function runUnconfiguredFlow(viewport, mock) {
     await host.waitFor("/Settings/.test(document.getElementById('dndStarterSetDmHint').textContent)", "settings prompt", 15000);
     const visible = await host.evaluate("(() => { const b = document.getElementById('dndStarterSetAgentSettingsBtn'); return !b.hidden && b.getClientRects().length > 0; })()");
     check(vp + " unconfigured host is told to save Agent settings", visible === true);
+    const blocked = JSON.parse(await host.evaluate("JSON.stringify({ disabled: document.getElementById('startBtn').disabled, reason: typeof getRoomStartReason === 'function' ? getRoomStartReason() : null, status: (document.getElementById('roomActionStatus') || {}).textContent || '' })"));
+    check(vp + " Start is held back with a clear reason until Agent settings exist",
+      blocked.disabled === true && /Agent settings/i.test(blocked.reason || "") && /Agent settings/i.test(blocked.status),
+      JSON.stringify(blocked));
     await host.shot(vp + "-7-agent-settings-prompt");
   } finally {
     for (const player of players) await closePlayer(player);

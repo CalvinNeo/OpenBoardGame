@@ -245,6 +245,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "fromage": ("euro", "abstract"),
     "im_the_boss": ("auction", "bluffing"),
     "get_on_board": ("filler", "puzzle", "abstract"),
+    "tofu_shifu": ("euro",),
 }
 
 

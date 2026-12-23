@@ -64,6 +64,11 @@ Input context (`_agent_context`), built from the seat's public view only:
 - numbered legal options from `_list_hint_options` (thinned to 72, bombs kept, both ends of long groups); raw `card_ids` are also accepted and validated
 - `previous_output`: the bot's whole last JSON, so strategy, strategy history, game history, and play reasons carry into the next turn
 - `applied_history`: what the server actually executed, including `by_agent=false` when a reply was replaced
+- `hand_plan`: server-computed hand structure, so the model does not count cards itself (`min_turns` from `partition_hand`, readable `suggested_groups`, `level_cards`, `wilds`, `jokers`, `bombs`)
+- per-option planning facts: `turns_after` (minimum plays left after this option), `breaks_bomb`, `control_used` (level cards and jokers spent), `finishes`
+- `reference`: the rule-based hint (`_suggest_hint_cards`) when it names one of the listed options on a response; advisory, never enforced
+
+The request is cached per decision (`_AGENT_REQUEST_CACHE`, keyed by seat, decision key, hand and trick signature, roster counts, memory, and history length) because building it costs one bounded partition per option. `AGENT_RULES` carries a first-principles strategy section (goal, turns versus control, lead/follow asymmetry, control-card discipline, teammate play, endgame, card reading, common mistakes). `public_control_played` gives the level cards, wilds and jokers already played this round.
 
 Memory:
 

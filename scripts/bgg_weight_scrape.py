@@ -17,6 +17,7 @@ GAME_URLS = {
     "spots": "https://boardgamegeek.com/boardgame/372559/spots",
     "battleship": "https://boardgamegeek.com/boardgame/2425/battleship",
     "get_on_board": "https://boardgamegeek.com/boardgame/347013/get-on-board-new-york-london",
+    "tofu_shifu": "https://boardgamegeek.com/boardgame/429661/tofu-shifu",
     "catan": "https://boardgamegeek.com/boardgame/13/catan",
     "new_york_zoo": "https://boardgamegeek.com/boardgame/300877/new-york-zoo",
     "war_chest": "https://boardgamegeek.com/boardgame/249259/war-chest",

@@ -92,8 +92,8 @@
         id: "screen",
         label: { zh: "界面怎么用", en: "Using the screen" },
         html: {
-          zh: "<h3>整体布局</h3><p>下面是手机版的界面（行动阶段），编号对应说明。</p><figure class=\"fr-help-figure\"><img src=\"/static/assets/fromage/overview.png?v=1\" alt=\"手机版牌桌界面\" loading=\"lazy\"></figure><ol class=\"fr-help-legend\"><li><b>状态栏</b>：当前轮次、你面前的场地和资源、还能做什么，右侧的 Results 可以重新打开本轮小结。</li><li><b>你的资源</b>：四种资源的数量、三个工人是否空闲、剩下的奶酪标记，以及你现在的分数。</li><li><b>场地</b>：四个场地用页签切换，第一个是你当前所在的场地。每个场地顶部是它的资源和三个资源槽，下面是奶酪格。</li><li><b>你的玩家板</b>：四个建筑能力和四个挤奶室，可以解锁或使用。</li><li><b>订单卡</b>：手里的订单，做奶酪时类型和熟成相同就可以完成。</li><li><b>玩家</b>：每个人的总分、放出的奶酪数、工人状态和是否结束回合。</li></ol><p>点奶酪格或资源槽会出现确认框，在确认框里选工人、订单和货架奖励，确认后才会执行。点确认框外面或按 Esc 可以取消。</p>",
-          en: "<h3>The layout</h3><p>The picture below is the phone layout during the action phase, and the numbers match the list.</p><figure class=\"fr-help-figure\"><img src=\"/static/assets/fromage/overview.png?v=1\" alt=\"The table on a phone\" loading=\"lazy\"></figure><ol class=\"fr-help-legend\"><li><b>Status bar</b>: the round, the venue and resource in front of you, what you can still do, and Results to reopen the recap.</li><li><b>Your resources</b>: your four resources, whether each worker is free, your remaining cheese tokens and your current score.</li><li><b>Venues</b>: four tabs, the first one is the venue in front of you. Each venue shows its resource and three resource slots on top and its cheese spaces below.</li><li><b>Your player board</b>: four structure abilities and four milking parlours to unlock or use.</li><li><b>Order cards</b>: the orders in your hand, completed when you make cheese of the same type and age.</li><li><b>Players</b>: everyone's total, cheese placed, worker status and whether they have ended the turn.</li></ol><p>Tapping a cheese space or a resource slot opens a confirmation box where you pick the worker, the order and the shelf bonus. Nothing happens until you confirm. Tap outside the box or press Esc to cancel.</p>"
+          zh: "<h3>整体布局</h3><p>下面是手机版的界面（行动阶段），编号对应说明。</p><ol class=\"fr-help-legend\"><li><b>状态栏</b>：当前轮次、你面前的场地和资源、还能做什么，右侧的 Results 可以重新打开本轮小结。</li><li><b>你的资源</b>：四种资源的数量、三个工人是否空闲、剩下的奶酪标记，以及你现在的分数。</li><li><b>场地</b>：四个场地用页签切换，第一个是你当前所在的场地。每个场地顶部是它的资源和三个资源槽，下面是奶酪格。</li></ol><figure class=\"fr-help-figure\"><img src=\"/static/assets/fromage/overview_top.png?v=2\" alt=\"手机版牌桌界面上半部分\" loading=\"lazy\"></figure><ol class=\"fr-help-legend\" start=\"4\"><li><b>你的玩家板</b>：四个建筑能力和四个挤奶室，可以解锁或使用。</li><li><b>订单卡</b>：手里的订单，做奶酪时类型和熟成相同就可以完成。</li><li><b>玩家</b>：每个人的总分、放出的奶酪数、工人状态和是否结束回合。</li></ol><figure class=\"fr-help-figure\"><img src=\"/static/assets/fromage/overview_bottom.png?v=2\" alt=\"手机版牌桌界面下半部分\" loading=\"lazy\"></figure><p>点奶酪格或资源槽会弹出确认卡，在卡里选工人、订单和货架奖励，确认后才会执行。点卡外空白、Cancel 或按 Esc 可以取消。</p>",
+          en: "<h3>The layout</h3><p>The pictures below show the phone layout during the action phase, and the numbers match the list.</p><ol class=\"fr-help-legend\"><li><b>Status bar</b>: the round, the venue and resource in front of you, what you can still do, and Results to reopen the recap.</li><li><b>Your resources</b>: your four resources, whether each worker is free, your remaining cheese tokens and your current score.</li><li><b>Venues</b>: four tabs, the first one is the venue in front of you. Each venue shows its resource and three resource slots on top and its cheese spaces below.</li></ol><figure class=\"fr-help-figure\"><img src=\"/static/assets/fromage/overview_top.png?v=2\" alt=\"The top half of the table on a phone\" loading=\"lazy\"></figure><ol class=\"fr-help-legend\" start=\"4\"><li><b>Your player board</b>: four structure abilities and four milking parlours to unlock or use.</li><li><b>Order cards</b>: the orders in your hand, completed when you make cheese of the same type and age.</li><li><b>Players</b>: everyone's total, cheese placed, worker status and whether they have ended the turn.</li></ol><figure class=\"fr-help-figure\"><img src=\"/static/assets/fromage/overview_bottom.png?v=2\" alt=\"The bottom half of the table on a phone\" loading=\"lazy\"></figure><p>Tapping a cheese space or a resource slot opens a confirmation card where you pick the worker, the order and the shelf bonus. Nothing happens until you confirm. Tap outside the card, press Cancel or press Esc to close it.</p>"
         }
       }
     ]
@@ -1284,8 +1284,9 @@
         if (node.parentElement !== main) main.appendChild(node);
         return;
       }
-      const anchor = (selection.kind === "unlock" || selection.kind === "barn") ? byId("PlayerBoard") : byId("BoardSection");
-      if (anchor && node.parentElement !== anchor) anchor.appendChild(node);
+      // The mask is fixed to the viewport, so it must not sit inside the
+      // panel's size container while it is open.
+      if (node.parentElement !== document.body) document.body.appendChild(node);
       node.classList.remove("hidden");
       node.innerHTML = "<div class=\"fr-choice-card\" role=\"document\">" + choiceHtml() + "</div>";
     }
@@ -1508,6 +1509,8 @@
       if (choice) {
         choice.classList.add("hidden");
         choice.innerHTML = "";
+        const main = byId("Main");
+        if (main && choice.parentElement !== main) main.appendChild(choice);
       }
     }
 
@@ -1553,10 +1556,53 @@
     byId("HelpBtn")?.addEventListener("click", () => { hintWidget.close(); explain.exit(); hideTip(); help.open(); });
     byId("ExplainBtn")?.addEventListener("click", () => { hintWidget.close(); hideTip(); explain.toggle(); });
 
-    panel.addEventListener("pointerdown", (event) => {
+    const choiceNode = byId("Choice");
+    const onPointerDown = (event) => {
       gesture = { id: event.pointerId, startX: event.clientX, startY: event.clientY, moved: false, touch: event.pointerType === "touch" };
       suppressClick = false;
-    });
+    };
+    panel.addEventListener("pointerdown", onPointerDown);
+    if (choiceNode) choiceNode.addEventListener("pointerdown", onPointerDown);
+
+    function handleSelectionClick(event) {
+      const target = event.target;
+      if (target === choiceNode) { cancelSelection(); return; }
+      const pick = (selector) => (target.closest ? target.closest(selector) : null);
+      const worker = pick("[data-fr-worker]");
+      if (worker) { selection.worker = worker.dataset.frWorker; renderChoice(); return; }
+      const bonus = pick("[data-fr-bonus]");
+      if (bonus) { toggleBonus(bonus.dataset.frBonus); renderChoice(); return; }
+      const discard = pick("[data-fr-discard]");
+      if (discard) { selection.discard = discard.dataset.frDiscard; renderChoice(); return; }
+      const order = pick("[data-fr-order]");
+      if (order) {
+        const id = order.dataset.frOrder;
+        selection.order = selection.order === id ? null : id;
+        renderChoice();
+        return;
+      }
+      if (pick("[data-fr-use-discard]")) {
+        selection.useDiscard = !selection.useDiscard;
+        if (!selection.useDiscard) { selection.discard = null; selection.bonus = []; }
+        renderChoice();
+        return;
+      }
+      if (pick("[data-fr-cancel]")) { cancelSelection(); return; }
+      if (pick("[data-fr-confirm]")) { confirmSelection(); return; }
+      if (!pick(".fr-choice-card")) cancelSelection();
+    }
+    if (choiceNode) {
+      choiceNode.addEventListener("click", (event) => {
+        if (!selection) return;
+        if (suppressClick) {
+          suppressClick = false;
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        handleSelectionClick(event);
+      });
+    }
     document.addEventListener("pointermove", (event) => {
       if (gesture && gesture.id === event.pointerId
         && Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) > 9) gesture.moved = true;
@@ -1584,29 +1630,7 @@
       const target = event.target;
       const pick = (selector) => (target.closest ? target.closest(selector) : null);
       if (selection) {
-        if (target === byId("Choice")) { cancelSelection(); return; }
-        const worker = pick("[data-fr-worker]");
-        if (worker) { selection.worker = worker.dataset.frWorker; renderChoice(); return; }
-        const bonus = pick("[data-fr-bonus]");
-        if (bonus) { toggleBonus(bonus.dataset.frBonus); renderChoice(); return; }
-        const discard = pick("[data-fr-discard]");
-        if (discard) { selection.discard = discard.dataset.frDiscard; renderChoice(); return; }
-        const order = pick("[data-fr-order]");
-        if (order) {
-          const id = order.dataset.frOrder;
-          selection.order = selection.order === id ? null : id;
-          renderChoice();
-          return;
-        }
-        if (pick("[data-fr-use-discard]")) {
-          selection.useDiscard = !selection.useDiscard;
-          if (!selection.useDiscard) { selection.discard = null; selection.bonus = []; }
-          renderChoice();
-          return;
-        }
-        if (pick("[data-fr-cancel]")) { cancelSelection(); return; }
-        if (pick("[data-fr-confirm]")) { confirmSelection(); return; }
-        if (!pick(".fr-choice-card")) cancelSelection();
+        handleSelectionClick(event);
         return;
       }
       const slot = pick("[data-fromage-slot]");

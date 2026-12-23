@@ -168,8 +168,19 @@
   - Explain／Help 新增 `quest`、`inventory`、`journal` 三条说明；Help「Agent 地下城主」段落补一句日志分块与物品栏。
 - 版本：`static/game_assets.js` 的 `dnd_starter_set.js?v=26`、`dnd_starter_set.css?v=23`；`static/index.html` 的 `game_assets.js?v=` 以交付时文件里的实际值为准（并行改动会继续递增）。
 - 测试：`tests/test_dnd_starter_set_agent.py::AgentItemTests`（6 项）、`AgentOptionTests`（7 项）；`tests/test_agent_ui_contract.py` 改写 `test_dnd_starter_set_agent_dm_contract`（断言建议 chip 存在且没有组标题）、新增 `test_dnd_starter_set_status_tools_and_panels_contract`；浏览器套件检查建议 chips 存在且无标题、点击只填词不聚焦输入框、Agent DM 交出的物品出现在两名冒险者的物品栏、四个面板可开、日志填充到 95 条后分三块翻页且导航为一行，真人 DM 流程检查 DM 登记物品后冒险者可见。
-- 验收：聚焦 Python 回归 196 项通过（skipped=10，含恢复的 `AgentOptionTests` 7 项）；`node --check`、`scripts/smoke_load.cjs dnd_starter_set`、`git diff --check` 通过。恢复建议选项后完整浏览器套件 475/475 通过（320／390／1024／1440 四个宽度，含 ruling／auto／fallback／blocked／unconfigured），覆盖状态条工具组、四个面板、日志 95 条分三块翻页、Escape 关闭，以及建议 chips 存在且无组标题、点击只填词不聚焦输入框、物品栏对两名冒险者可见。截图在 `tmp/dnd_starter_set_agent/shots/`。
+- 验收：聚焦 Python 回归 196 项通过（skipped=10，含恢复的 `AgentOptionTests` 7 项）；`node --check`、`scripts/smoke_load.cjs dnd_starter_set`、`git diff --check` 通过。恢复建议选项后完整浏览器套件 475/475 通过（320／390／1024／1440 四个宽度，含 ruling／auto／fallback／blocked／unconfigured），覆盖状态条工具组、四个面板、日志 95 条分三块翻页、Escape 关闭，以及建议 chips 存在且无组标题、点击只填词不聚焦输入框、物品栏对两名冒险者可见。地点 chip 改为「→ 地点」后重跑四个宽度的 main + phandelver 流程 236/236 通过（新增探针断言地点 chip 为箭头标签、10px、底色与未按下的 DM 建议 chip 不同）。截图在 `tmp/dnd_starter_set_agent/shots/`。
 - 测试稳健性修正（产品代码未改）：`fallback` 流程原先只等 `phase === 'combat'`，而 Agent 怪物回合在 mock 下 250ms 内就能把全队击倒、页面可能直接收到 `encounter_review`，等待条件改为「已开战（combat 且有先攻，或已进入战后回顾）」并附失败状态转储；页面错误检查除 favicon 外也忽略共享样式引用的 Google Fonts 域名，外网瞬时断连不再误报。
+
+## Agent DM 开局守卫与 Start 拦截（2026-12-24）
+
+- 症状：创房间后选择 Agent DM，开局时报「The Agent DM needs the room's Agent turned on and configured.」。这是引擎 `_start_guard` 的拒绝：Agent DM 需要房间的 Agent 已开启且已配置。
+- 根因：面板只在下拉框 change 那一刻调用一次开启（`agent:enable`）与配置（`agent:configure`）——两次往返；房间状态尚未到达、换房或重连后不会重试，本机 Agent 设置不完整时也不会下发；而共享的 Start 按钮没有「Agent 未就绪」的拦截，于是直接撞上服务端守卫。
+- 修复：
+  - 共享 `static/room.js`：`getRoomStartReason()` 末尾咨询 `window.obgRoomStartBlocker(currentRoomState)`（游戏可选提供，返回非空字符串即禁用 Start 并显示原因）；`window.obgRoomAgent` 新增 `configure()`（显式下发本机设置并回报服务端错误，失败后允许重试）与 `localConfigIssue()`。
+  - `static/games/dnd_starter_set.js`：`syncDmAgent(state, {retry})` 改为在每次 `room:state` 重试，直到房间 Agent 开启且配置完成；失败后停止自动重试，直到玩家重新选择 Agent DM 或保存新的 Agent 设置。新增 `window.obgRoomStartBlocker`：未就绪时拦截 Start，并区分「本机没有 Agent 设置」「正在开启」「正在发送设置」「设置被拒绝」四种原因。提示文案补充「接口地址、API key 和模型都要填」，配置被拒时显示错误并显示 Settings 按钮。
+- 版本：`static/game_assets.js` 的 `dnd_starter_set.js?v=27`；`static/index.html` 的 `room.js?v=app_v184`。
+- 测试：`tests/test_agent_ui_contract.py` 新增 `obgRoomStartBlocker` / `configureRoomAgent` / `localConfigIssue` 断言，并把 `agent:configure` 发送点数量从 2 更新为 3（新增的 `configureRoomAgent` 同样只经由 `agentConfigurePayload`）；浏览器套件 main 流程断言 Agent 就绪后 Start 恢复可用，unconfigured 流程断言本机无设置时 Start 被禁用且原因包含 Agent settings。
+- 验收：聚焦 Python（`test_agent_ui_contract`、`test_agent_room`、`test_dnd_starter_set_agent`、`test_dnd_starter_set_integration`、`test_help_contract`）98 项通过（skipped=10）；`node --check` 与 `smoke_load.cjs dnd_starter_set` 通过；完整浏览器套件 484/484 通过（320／390／1024／1440，含 main／ruling／auto／fallback／blocked／unconfigured）。
 
 ## 规则自动化与 DM 裁定边界
 
