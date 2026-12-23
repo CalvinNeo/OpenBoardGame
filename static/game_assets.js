@@ -53,6 +53,14 @@ const GAME_ASSETS = {
     "panelTitle": "🌲 苍翠之星 · Evergreen",
     "header": "showEvergreenHeaderActions"
   },
+  "fromage": {
+    "scripts": ["/static/games/fromage.js?v=1"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/fromage.css?v=1"],
+    "markup": "/static/games/fromage.html?v=1",
+    "panel": "fromagePanel",
+    "panelTitle": "🧀 奶酪世家 · Fromage",
+    "header": "showFromageHeaderActions"
+  },
   "everdell": {
     "scripts": ["/static/games/everdell_hints.js?v=1", "/static/games/everdell.js?v=4"],
     "styles": ["/static/games/compact_help.css?v=1", "/static/games/everdell.css?v=2"],
@@ -261,8 +269,8 @@ const GAME_ASSETS = {
     "header": "showColtExpressHeaderActions"
   },
   "dnd_starter_set": {
-    "scripts": ["/static/games/dnd_starter_set.js?v=24"],
-    "styles": ["/static/games/dnd_starter_set.css?v=21"],
+    "scripts": ["/static/games/dnd_starter_set.js?v=26"],
+    "styles": ["/static/games/dnd_starter_set.css?v=23"],
     "markup": "/static/games/dnd_starter_set.html?v=3",
     "panel": "dndStarterSetPanel",
     "panelTitle": "🐉 边陲英雄",
@@ -485,9 +493,9 @@ const GAME_ASSETS = {
     "header": "showTurnTheTideHeaderActions"
   },
   "moon_adventure": {
-    "scripts": ["/static/games/moon_adventure.js?v=1"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/moon_adventure.css?v=1"],
-    "markup": "/static/games/moon_adventure.html?v=1",
+    "scripts": ["/static/games/moon_adventure.js?v=4"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/moon_adventure.css?v=3"],
+    "markup": "/static/games/moon_adventure.html?v=2",
     "panel": "moonAdventurePanel",
     "panelTitle": "🌕 月面探险 · Moon Adventure",
     "header": "showMoonAdventureHeaderActions"
@@ -996,15 +1004,15 @@ const GAME_ASSETS = {
   },
   "guandan": {
     "scripts": [
-      "/static/games/guandan_help.js?v=3",
-      "/static/games/guandan.js?v=app_v25"
+      "/static/games/guandan_help.js?v=4",
+      "/static/games/guandan.js?v=app_v26"
     ],
     "styles": [],
     "panel": "guandanPanel",
     "panelTitle": "🃏 掼蛋",
     "header": "showGuandanHeaderActions",
     "markup": "/static/games/guandan.html?v=6",
-    "styleFragments": "/static/games/guandan.css?v=9"
+    "styleFragments": "/static/games/guandan.css?v=10"
   },
   "cabo": {
     "panelTitle": "🃏 Cabo",
@@ -1961,6 +1969,14 @@ const GAME_ASSETS = {
     "panelTitle": "🦒 卡里巴湖 · Kariba",
     "header": "showKaribaHeaderActions"
   },
+  "tofu_shifu": {
+    "scripts": ["/static/games/tofu_shifu.js?v=3"],
+    "styles": ["/static/games/tofu_shifu.css?v=2"],
+    "markup": "/static/games/tofu_shifu.html?v=1",
+    "panel": "tofuShifuPanel",
+    "panelTitle": "🍲 豆腐大师 · Tofu Shifu",
+    "header": "showTofuShifuHeaderActions"
+  },
   "double_seven": {
     "scripts": ["/static/games/double_seven_hints.js?v=1", "/static/games/double_seven.js?v=3"],
     "styles": ["/static/games/compact_help.css?v=1", "/static/games/double_seven.css?v=4"],
@@ -2016,6 +2032,14 @@ const GAME_ASSETS = {
     "panel": "gotFivePanel",
     "panelTitle": "🖐️ 五猜缤纷",
     "header": "showGotFiveHeaderActions"
+  },
+  "get_on_board": {
+    "scripts": ["/static/games/get_on_board.js?v=4"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/get_on_board.css?v=5"],
+    "markup": "/static/games/get_on_board.html?v=3",
+    "panel": "getOnBoardPanel",
+    "panelTitle": "🚌 请上车：纽约",
+    "header": "showGetOnBoardHeaderActions"
   }
 };
 

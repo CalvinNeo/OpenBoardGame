@@ -10,7 +10,7 @@
   --gob-black: #4b4557;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "status" "round" "map" "side" "final" "actions";
+  grid-template-areas: "status" "round" "map" "turn" "actions" "sheet" "players" "final";
   gap: 8px;
   align-items: start;
   color: var(--gob-ink);
@@ -106,6 +106,9 @@
   stroke-width: 34;
   stroke-linecap: round;
 }
+#getOnBoardPanel .gob-roads,
+#getOnBoardPanel .gob-markers,
+#getOnBoardPanel .gob-tokens { pointer-events: none; }
 #getOnBoardPanel .gob-marker { stroke: rgba(255, 255, 255, .9); stroke-width: 1.2; }
 #getOnBoardPanel .gob-node { cursor: default; }
 #getOnBoardPanel .gob-node .gob-hit { fill: transparent; }
@@ -182,20 +185,20 @@
 }
 #getOnBoardPanel .gob-token.is-out circle { opacity: .55; }
 
-#getOnBoardPanel .gob-side {
-  grid-area: side;
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
+#getOnBoardPanel .gob-side { display: contents; }
+#getOnBoardPanel .gob-turn { grid-area: turn; min-width: 0; }
+#getOnBoardPanel .gob-actionbar { grid-area: actions; }
+#getOnBoardPanel .gob-sheet { grid-area: sheet; min-width: 0; }
+#getOnBoardPanel .gob-players { grid-area: players; min-width: 0; }
 #getOnBoardPanel .gob-block {
-  padding: 8px 10px;
-  border-top: 2px solid var(--gob-line);
+  padding: 6px 2px 8px;
   font-size: .82rem;
   min-width: 0;
 }
 #getOnBoardPanel .gob-block h3 {
-  margin: 0 0 5px;
+  margin: 0 0 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--gob-line);
   font-size: .86rem;
   display: flex;
   align-items: center;
@@ -272,17 +275,12 @@
 #getOnBoardPanel .gob-objective .gob-obj-tag.is-blue { background: #cfe3f5; border-color: #7fa8d1; }
 
 #getOnBoardPanel .gob-actionbar {
-  grid-area: actions;
-  position: sticky;
-  bottom: 0;
-  z-index: 3;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 8px 6px;
-  background: linear-gradient(to top, rgba(255, 255, 255, .96) 70%, rgba(255, 255, 255, 0));
+  padding: 4px 2px;
 }
 #getOnBoardPanel .gob-actionbar button {
   min-height: 40px;
@@ -338,12 +336,24 @@
 }
 #getOnBoardPanel .gob-tip[hidden] { display: none; }
 
-#getOnBoardHeaderActions { display: none; gap: 6px; flex-wrap: nowrap; align-items: center; }
-#getOnBoardHeaderActions button {
-  min-height: 30px; padding: 3px 9px; font-size: .78rem; white-space: nowrap;
-  border-radius: 8px; border: 1px solid #b9c6cd; background: #fff; cursor: pointer;
+/* Help and Explain keep the shared icon-button chrome; only Hint is styled here. */
+#getOnBoardHeaderActions { display: none; gap: 6px; flex-wrap: nowrap; align-items: center; flex: 0 0 auto; }
+#getOnBoardHintBtn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 3px 9px;
+  font-size: .78rem;
+  white-space: nowrap;
+  border-radius: 8px;
+  border: 1px solid #b9c6cd;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
 }
-#getOnBoardHeaderActions button[aria-pressed="true"] { border-color: #1f6f8b; background: #e7f3f8; }
+#getOnBoardHintBtn[aria-expanded="true"] { border-color: #1f6f8b; background: #e7f3f8; }
 
 @media (min-width: 900px) {
   #getOnBoardPanel {
@@ -352,16 +362,46 @@
       "status status"
       "round round"
       "map side"
-      "final final"
-      "actions actions";
+      "final final";
     gap: 10px 14px;
   }
-  #getOnBoardPanel .gob-side { align-self: start; }
+  #getOnBoardPanel .gob-side {
+    grid-area: side;
+    display: grid;
+    gap: 8px;
+    align-self: start;
+    min-width: 0;
+  }
+  #getOnBoardPanel .gob-side > * { grid-area: auto; }
 }
 
 @media (max-width: 899px) {
   #getOnBoardPanel .gob-status { font-size: .74rem; }
-  #getOnBoardHeaderActions button { padding: 3px 7px; font-size: .72rem; }
+}
+
+.game-panel[data-game-theme="get_on_board"] > .panel-header {
+  flex-wrap: nowrap;
+  gap: 6px;
+  align-items: center;
+}
+.game-panel[data-game-theme="get_on_board"] .game-panel-title {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.game-panel[data-game-theme="get_on_board"] .game-panel-title h2 {
+  font-size: .98rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#getOnBoardHeaderActions { flex: 0 0 auto; }
+
+@media (max-width: 420px) {
+  .game-panel[data-game-theme="get_on_board"] .game-panel-title h2 { font-size: .86rem; }
+  .game-panel[data-game-theme="get_on_board"] #gameReconnectBtn { padding: 3px 7px; font-size: .72rem; }
+  #getOnBoardHeaderActions { gap: 4px; }
+  #getOnBoardHintBtn { padding: 3px 7px; font-size: 0; min-height: 28px; }
+  #getOnBoardHintBtn span { font-size: 1rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

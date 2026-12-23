@@ -1940,6 +1940,82 @@ function getGuandanBotExplainEntries(playerId) {
   return entries;
 }
 
+function buildGuandanAgentExplainClipboardText(playerId, entry, explain) {
+  const name = getGuandanPlayerName(currentGuandanView, playerId);
+  const chosen = Array.isArray(explain.chosen && explain.chosen.cards) ? explain.chosen.cards.join(" ") : "-";
+  const round = entry && entry.round_number != null ? entry.round_number : "-";
+  const phase = entry && entry.phase ? entry.phase : "-";
+  const actionType = entry && entry.action_type ? entry.action_type : "-";
+  return [
+    "guandan_agent_review",
+    "bot=" + name + " method=agent round=" + round + " phase=" + phase + " action=" + actionType,
+    "chosen=" + (chosen || "-"),
+    "reason=" + (explain.reason || "-"),
+  ].join("\n");
+}
+
+// Agent bots publish one public reason per play; show that instead of the
+// rule-based score breakdown.
+function renderGuandanAgentExplain(playerId, entry, explain, entries, safeIndex) {
+  guandanBotExplainPlayerId = playerId;
+  guandanBotExplainHistoryIndex = safeIndex;
+  const chosenCards = Array.isArray(explain.chosen && explain.chosen.cards) && explain.chosen.cards.length
+    ? explain.chosen.cards.join(" ")
+    : "-";
+  const reason = typeof explain.reason === "string" && explain.reason.trim()
+    ? explain.reason.trim()
+    : "No reason recorded.";
+  const contextBits = [];
+  if (entry && entry.round_number != null) contextBits.push("Round " + entry.round_number);
+  if (entry && entry.phase) contextBits.push(entry.phase);
+  if (entry && entry.action_type) contextBits.push(entry.action_type);
+  const navButtons = entries.length > 1
+    ? [
+        '<button type="button" class="guandan-bot-explain-nav" data-dir="-1" ' + (safeIndex <= 0 ? "disabled" : "") + ">&lt;</button>",
+        '<span class="hint">Action ' + (safeIndex + 1) + " / " + entries.length + "</span>",
+        '<button type="button" class="guandan-bot-explain-nav" data-dir="1" ' + (safeIndex >= entries.length - 1 ? "disabled" : "") + ">&gt;</button>",
+      ].join("")
+    : "";
+  const fallbackNote = explain.by_agent === false
+    ? '<div class="hint">The Agent\'s own choice could not be played; a safe legal action was used.</div>'
+    : "";
+  const lines = [
+    '<div class="guandan-bot-hand-row guandan-bot-explain-actions">',
+    navButtons,
+    '<button type="button" class="guandan-bot-explain-copy" data-player="' + escapeGuandanBotExplainText(playerId) + '">Copy</button>',
+    '<span class="guandan-bot-copy-status" aria-live="polite"></span>',
+    "</div>",
+    "<div><strong>Method:</strong> Agent</div>",
+    '<div class="hint">' + escapeGuandanBotExplainText(contextBits.join(" · ")) + "</div>",
+    "<div><strong>Chosen:</strong> " + escapeGuandanBotExplainText(chosenCards) + "</div>",
+    '<div class="guandan-agent-reason"><strong>Reason:</strong> ' + escapeGuandanBotExplainText(reason) + "</div>",
+    fallbackNote,
+  ];
+  guandanBotExplainContent.innerHTML = lines.join("");
+  guandanBotExplainContent.querySelectorAll(".guandan-bot-explain-nav").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const delta = Number(btn.getAttribute("data-dir") || "0");
+      if (!delta || !guandanBotExplainPlayerId) return;
+      showGuandanBotExplain(guandanBotExplainPlayerId, guandanBotExplainHistoryIndex + delta);
+    });
+  });
+  const copyBtn = guandanBotExplainContent.querySelector(".guandan-bot-explain-copy");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      const text = buildGuandanAgentExplainClipboardText(playerId, entry, explain);
+      const ok = await copyGuandanBotExplainToClipboard(text);
+      copyBtn.textContent = ok ? "Copied" : "Copy Failed";
+      const status = guandanBotExplainContent.querySelector(".guandan-bot-copy-status");
+      if (status) status.textContent = ok ? "Reason copied." : "Clipboard unavailable.";
+      window.setTimeout(() => {
+        copyBtn.textContent = "Copy";
+        if (status) status.textContent = "";
+      }, 1400);
+    });
+  }
+  setModalVisible(guandanBotExplainModal, true);
+}
+
 function showGuandanBotExplain(playerId, historyIndex = null) {
   if (!guandanBotExplainModal || !guandanBotExplainContent || !currentGuandanView) return;
   const entries = getGuandanBotExplainEntries(playerId);
@@ -1950,6 +2026,10 @@ function showGuandanBotExplain(playerId, historyIndex = null) {
   if (!explain) {
     guandanBotExplainContent.textContent = "No explanation available.";
     setModalVisible(guandanBotExplainModal, true);
+    return;
+  }
+  if (explain.method === "agent") {
+    renderGuandanAgentExplain(playerId, entry, explain, entries, safeIndex);
     return;
   }
   guandanBotExplainPlayerId = playerId;

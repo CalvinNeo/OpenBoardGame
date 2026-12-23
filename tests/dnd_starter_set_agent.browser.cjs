@@ -85,6 +85,7 @@ function startMockAgent() {
           let narration = `旁白 ${n}：晨钟越过城墙，商队在广场上来往。`;
           let actions = [];
           let items = [];
+          let options = [];
           if (scope === "monster_turn") {
             narration = `旁白 ${n}：怪物低吼着退开。`;
             actions = [{ type: "end_turn" }];
@@ -120,9 +121,13 @@ function startMockAgent() {
             // The engine already moved the party, so a duplicate travel must be dropped.
             actions = actions.concat([{ type: "travel", scene: "trail" }]);
           }
+          if (scope === "ruling" && gameState.phase === "exploration") {
+            // The DM offers next steps, which become chips in the message box.
+            options = ["悄悄观察草丛", "与埋伏者交涉", "检查货车上的货物"];
+          }
           res.writeHead(200, { "Content-Type": "application/json" });
           res.end(JSON.stringify({
-            choices: [{ message: { role: "assistant", content: JSON.stringify({ narration, note: "", actions, items }) } }],
+            choices: [{ message: { role: "assistant", content: JSON.stringify({ narration, note: "", options, actions, items }) } }],
           }));
         }, state.delayMs);
       });
@@ -749,14 +754,24 @@ async function runViewport(viewport, mock) {
     await host.waitFor("lastGameStatePayload.view.history.filter((r) => r.kind === 'narration').length >= 2", "second narration", 30000);
     check(vp + " saying something gets an Agent answer", true);
 
-    // There are no "suggested next steps" any more: the Agent DM hands over a
-    // plot item, which lands in the shared inventory, and the table writes
-    // its own intent.
-    const itemState = JSON.parse(await host.evaluate("JSON.stringify({ options: document.querySelectorAll('[data-dnd-option]').length, groups: document.querySelectorAll('.dnd-options, .dnd-quick-label').length, inView: 'dm_options' in lastGameStatePayload.view, items: lastGameStatePayload.view.items })"));
-    check(vp + " no DM suggestion buttons and the handed-over item is in the inventory",
-      itemState.options === 0 && itemState.groups === 0 && itemState.inView === false && Array.isArray(itemState.items) && itemState.items.length === 1
+    // The Agent DM's next-step suggestions are plain chips with no group
+    // heading, and the plot item it handed over lands in the shared inventory.
+    const itemState = JSON.parse(await host.evaluate("JSON.stringify({ options: Array.from(document.querySelectorAll('[data-dnd-option]')).map((n) => n.textContent), groups: document.querySelectorAll('.dnd-options, .dnd-quick-label').length, heading: /DM 建议的下一步/.test((document.querySelector('.dnd-say') || {}).textContent || ''), inView: (lastGameStatePayload.view.dm_options || []).length, items: lastGameStatePayload.view.items })"));
+    check(vp + " DM suggestions are chips with no heading and the handed-over item is in the inventory",
+      itemState.options.length === 3 && itemState.options[0] === "悄悄观察草丛" && itemState.groups === 0 && itemState.heading === false
+      && itemState.inView === 3 && Array.isArray(itemState.items) && itemState.items.length === 1
       && itemState.items[0].name === "地窖简图" && /暗门/.test(itemState.items[0].text) && itemState.items[0].scene_name.length > 0,
       JSON.stringify(itemState));
+    const optionFill = JSON.parse(await host.evaluate("(() => { const b = document.querySelector('[data-dnd-option]'); if (!b) throw new Error('option chip missing'); b.click(); const box = document.getElementById('dndSayText'); const after = document.querySelector('[data-dnd-option]'); const focused = document.activeElement === box; const text = box.value; const pressed = after ? after.getAttribute('aria-pressed') : null; box.value = ''; box.dispatchEvent(new Event('input', { bubbles: true })); return JSON.stringify({ text, pressed, focused, scene: lastGameStatePayload.view.scene }); })()"));
+    check(vp + " a suggestion chip only fills the message box and never focuses it",
+      optionFill.text === "悄悄观察草丛" && optionFill.pressed === "true" && optionFill.focused === false && optionFill.scene === "keep", JSON.stringify(optionFill));
+    const chipStyles = JSON.parse(await host.evaluate("(() => { const style = (n) => n ? { text: n.textContent, bg: getComputedStyle(n).backgroundColor, size: getComputedStyle(n).fontSize, border: getComputedStyle(n).borderStyle, pressed: n.getAttribute('aria-pressed') } : null; const options = Array.from(document.querySelectorAll('.dnd-chip.dnd-option')); const idle = options.find((n) => n.getAttribute('aria-pressed') !== 'true') || options[0]; return JSON.stringify({ place: style(document.querySelector('.dnd-chip.dnd-place')), option: style(idle) }); })()"));
+    check(vp + " route chips use an arrow label, smaller text and a tint apart from the DM suggestions",
+      Boolean(chipStyles.place) && Boolean(chipStyles.option) && /^→ /.test(chipStyles.place.text)
+      && chipStyles.place.pressed !== "true" && chipStyles.option.pressed !== "true"
+      && parseFloat(chipStyles.place.size) < parseFloat(chipStyles.option.size)
+      && chipStyles.place.bg !== chipStyles.option.bg,
+      JSON.stringify(chipStyles));
     const guestItem = JSON.parse(await guest.evaluate("JSON.stringify(lastGameStatePayload.view.items.map((row) => row.name))"));
     check(vp + " the same item is published to the other adventurer", guestItem.length === 1 && guestItem[0] === "地窖简图", JSON.stringify(guestItem));
     await say(guest, "与埋伏者交涉");
@@ -942,8 +957,9 @@ async function runPhandelver(viewport, mock) {
     const art = await fetch(BASE + "/static/assets/dnd_starter_set/maps/dnd_ambush.png?v=6").then(async (r) => ({ status: r.status, type: r.headers.get("content-type"), head: Buffer.from(await r.arrayBuffer()).subarray(0, 8).toString("hex") })).catch((e) => ({ error: String(e) }));
     check(vp + " the rendered map art is served as a PNG", art.status === 200 && /image\/png/.test(art.type || "") && art.head === "89504e470d0a1a0a", JSON.stringify(art));
     await host.shot(vp + "-9-phandelver-exploration");
-    const phandelverOptions = await host.evaluate("JSON.stringify({ options: document.querySelectorAll('[data-dnd-option]').length, groups: document.querySelectorAll('.dnd-options, .dnd-quick-label').length })");
-    check(vp + " phandelver shows no DM suggestion buttons or group headings", /"options":0/.test(phandelverOptions) && /"groups":0/.test(phandelverOptions), phandelverOptions);
+    const phandelverOptions = JSON.parse(await host.evaluate("JSON.stringify({ options: document.querySelectorAll('[data-dnd-option]').length, groups: document.querySelectorAll('.dnd-options, .dnd-quick-label').length, heading: /DM 建议的下一步/.test((document.querySelector('.dnd-say') || {}).textContent || '') })"));
+    check(vp + " phandelver shows the DM suggestion chips without a group heading",
+      phandelverOptions.options === 3 && phandelverOptions.groups === 0 && phandelverOptions.heading === false, JSON.stringify(phandelverOptions));
     await openPanel(host, "quest");
     const questPanel = JSON.parse(await host.evaluate(PANEL_PROBE));
     check(vp + " the quest panel shows the module goal and the visited places",

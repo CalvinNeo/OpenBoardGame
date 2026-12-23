@@ -749,6 +749,7 @@
                     <option value="kumata">Kumata · 库玛搭搭 🤖</option>
                     <option value="onitama">Onitama · 形意棋 🤖</option>
                     <option value="battleship">Battleship · 海战棋 🤖</option>
+                    <option value="get_on_board">Get on Board: New York · 请上车：纽约 🤖</option>
                     <option value="moon_adventure">Moon Adventure · 月面探险 🤖</option>
                     <option value="russian_roulette">World Championship Russian Roulette · 赌命大赛 🤖</option>
                     <option value="formula_d">Formula D · 极限方程式 🤖</option>
@@ -1215,6 +1216,7 @@
                   <div class="game-config-card hidden" id="mindTheLinesConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="powerGridConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="noThanksConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="tofuShifuConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="aceOfSpadesConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="hiveConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="tactaConfigBox" aria-hidden="true">
@@ -1311,6 +1313,7 @@
                   </div>
                   <div class="game-config-card hidden" id="turnTheTideConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="battleshipConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="getOnBoardConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="moonAdventureConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="catPaletteConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="warChestConfigBox" aria-hidden="true"></div>
@@ -1318,6 +1321,7 @@
                   <div class="game-config-card hidden" id="bluffInZooConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="newYorkZooConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="evergreenConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="fromageConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="spireConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="packStackConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="skyscraperConfigBox" aria-hidden="true"></div>
@@ -1649,6 +1653,7 @@
             <div class="panel-header-actions" id="skyscraperHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="karibaHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="doubleSevenHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="tofuShifuHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="imTheBossHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="bloodClocktowerHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="surviveHeaderActions" style="display: none;"></div>
@@ -1740,6 +1745,7 @@
             <div class="panel-header-actions" id="dareWordsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="turnTheTideHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="battleshipHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="getOnBoardHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="moonAdventureHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="russianRouletteHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="secretHitlerHeaderActions" style="display: none;"></div>
@@ -1749,6 +1755,7 @@
             <div class="panel-header-actions" id="catPaletteHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="newYorkZooHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="evergreenHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="fromageHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="spireHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="everdellHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="packStackHeaderActions" style="display: none;"></div>
@@ -1898,6 +1905,7 @@
             <div id="skyscraperPanel" class="hidden skyscraper-panel"></div>
             <div id="karibaPanel" class="hidden kariba-panel"></div>
             <div id="doubleSevenPanel" class="hidden ds-panel"></div>
+            <div id="tofuShifuPanel" class="hidden"></div>
             <div id="imTheBossPanel" class="hidden itb-panel"></div>
             <div id="survivePanel" class="hidden survive-panel"></div>
             <div id="stardewValleyPanel" class="hidden sv-panel"></div>
@@ -2061,6 +2069,7 @@
             <div id="castleComboPanel" class="hidden"></div>
             <div id="turnTheTidePanel" class="hidden"></div>
             <div id="battleshipPanel" class="hidden"></div>
+            <div id="getOnBoardPanel" class="hidden"></div>
             <div id="moonAdventurePanel" class="hidden"></div>
             <div id="russianRoulettePanel" class="hidden"></div>
             <div id="secretHitlerPanel" class="hidden"></div>
@@ -2072,6 +2081,7 @@
             <div id="catPalettePanel" class="hidden"></div>
             <div id="newYorkZooPanel" class="hidden"></div>
             <div id="evergreenPanel" class="hidden"></div>
+            <div id="fromagePanel" class="hidden"></div>
             <div id="spirePanel" class="hidden"></div>
             <div id="everdellPanel" class="hidden"></div>
             <div id="warChestPanel" class="hidden"></div>
@@ -2174,7 +2184,7 @@
   </section>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=809" defer></script>
+  <script src="/static/game_assets.js?v=820" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
   <script src="/static/games/shared.js?v=app_v80" defer></script>
@@ -2218,7 +2228,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v118" defer></script>
+  <script src="/static/app.js?v=app_v119" defer></script>
   <script src="/static/room.js?v=app_v183" defer></script>
 </body>
 </html>

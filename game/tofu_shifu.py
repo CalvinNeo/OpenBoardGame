@@ -1267,6 +1267,11 @@ def _table_reach(player: Dict[str, Any], index: int) -> set:
     return reach
 
 
+def _free_seat_count(player: Dict[str, Any]) -> int:
+    return sum(1 for index in range(_unlocked_tables(player))
+               for seat in player["tables"][index]["seats"] if seat is None)
+
+
 def _needed_upgrades(state: Dict[str, Any], pid: str) -> Counter:
     """Upgrade flags that would bring a player or Town Objective closer."""
     player = state["players"][pid]
@@ -1297,29 +1302,52 @@ def _needed_upgrades(state: Dict[str, Any], pid: str) -> Counter:
 
 def _card_value(state: Dict[str, Any], pid: str, card_id: int) -> int:
     player = state["players"][pid]
-    upgrade = CARD_BY_ID[card_id]["upgrade"]
+    card = CARD_BY_ID[card_id]
+    upgrade = card["upgrade"]
     kind, effect = upgrade["kind"], upgrade["effect"]
+    producible = _producible(player)
     wanted = _needed_upgrades(state, pid)
     value = 2
     if wanted.get((kind, effect), 0) > 0:
         value += 8
+    for _, requirement in _active_requirements(player):
+        if kind == "dish" and effect in (requirement - producible):
+            value += 10
     if kind == "lantern" and player["lanterns"] < MAX_LANTERNS:
         value += 4
     elif kind == "dish":
-        value += 2 + {"soymilk": 0, "silken": 1, "tofu": 2, "dried": 3}[effect]
+        value += 2 + DISH_PRICE[effect]
     elif kind == "hat":
         value += 3
+    requirement = set(card["objective"])
+    if requirement <= producible:
+        value += 5 - len(requirement)
     value -= int(upgrade["cost"].get("coins", 0))
     return value
 
 
 def _choose_objective_card(player: Dict[str, Any]) -> Optional[int]:
+    """Hand card to set as an Objective: producible first, then the least bad."""
     producible = _producible(player)
     best = None
     for card_id in player["hand"]:
         requirement = set(CARD_BY_ID[card_id]["objective"])
         key = (len(requirement - producible), len(requirement),
                sum(DISH_PRICE[dish] for dish in requirement), card_id)
+        if best is None or key < best[0]:
+            best = (key, card_id)
+    return best[1] if best else None
+
+
+def _qualifying_objective_card(player: Dict[str, Any]) -> Optional[int]:
+    """A hand card whose Objective requirement the bot can already produce."""
+    producible = _producible(player)
+    best = None
+    for card_id in player["hand"]:
+        requirement = set(CARD_BY_ID[card_id]["objective"])
+        if not requirement <= producible:
+            continue
+        key = (len(requirement), sum(DISH_PRICE[dish] for dish in requirement), card_id)
         if best is None or key < best[0]:
             best = (key, card_id)
     return best[1] if best else None
@@ -1342,8 +1370,11 @@ def _best_objective_table(player: Dict[str, Any]):
         return None
     unlocked = _unlocked_tables(player)
     tokens = _dish_tokens(player)
+    producible = _producible(player)
     best = None
     for card_id, requirement in reqs:
+        if not requirement <= producible:
+            continue
         for index in range(unlocked):
             if not requirement <= _table_reach(player, index):
                 continue
@@ -1381,15 +1412,24 @@ def _checkout_gain(state: Dict[str, Any], pid: str, index: int) -> int:
     return gain
 
 
-def _free_seat_count(player: Dict[str, Any]) -> int:
-    return sum(1 for index in range(_unlocked_tables(player))
-               for seat in player["tables"][index]["seats"] if seat is None)
+def _market_has_useful(state: Dict[str, Any], pid: str, threshold: int) -> bool:
+    return any(_card_value(state, pid, card_id) >= threshold for card_id in state["market"])
+
+
+def _serve_possible(player: Dict[str, Any]) -> bool:
+    tokens = _dish_tokens(player)
+    for index in range(_unlocked_tables(player)):
+        for dish, count in _table_orders(player, index).items():
+            if count and tokens.get(dish, 0):
+                return True
+    return any(tokens.values())
 
 
 def _bot_plan(state: Dict[str, Any], pid: str) -> str:
     """The board space that advances the bot's current plan."""
     player = state["players"][pid]
     reqs = _active_requirements(player)
+    producible = _producible(player)
     target = _best_objective_table(player)
     if target is not None:
         _, _, _, missing, can_serve = target
@@ -1399,16 +1439,20 @@ def _bot_plan(state: Dict[str, Any], pid: str) -> str:
             return "serve"
         if any(flag.get("token") is None for flag in player["dish_flags"]):
             return "produce"
-        return "serve" if any(_dish_tokens(player).values()) else "produce"
-    if not reqs:
-        card_id = _choose_objective_card(player)
-        if card_id is not None and set(CARD_BY_ID[card_id]["objective"]) <= _producible(player):
-            return "set_objective"
-        if _player_has_affordable_upgrade(player):
+        return "serve" if _serve_possible(player) else "rest"
+    blocked = any(not requirement <= producible for _, requirement in reqs)
+    if blocked or (not reqs and _qualifying_objective_card(player) is None):
+        if _player_has_affordable_upgrade(player) and any(
+                _card_value(state, pid, card_id) >= 10 for card_id in player["hand"]
+                if _can_afford_upgrade(player, card_id)):
             return "upgrade"
-        if state["market"]:
+        if state["market"] and _market_has_useful(state, pid, 9):
             return "hire"
-        return "set_objective" if card_id is not None else "rest"
+        if player["coins"] >= 3 and state["market"]:
+            return "rest"
+        return "serve" if _serve_possible(player) else "produce"
+    if not reqs:
+        return "set_objective"
     if _free_seat_count(player) > 0:
         return "seat"
     return "checkout"
@@ -1432,13 +1476,15 @@ def _fallback_utility(state: Dict[str, Any], pid: str, space: str) -> int:
     if space == "upgrade":
         return 16 if _player_has_affordable_upgrade(player) else -1
     if space == "set_objective":
-        return 14 if player["hand"] else -1
+        return 14 if _qualifying_objective_card(player) is not None else -1
     if space == "hire":
         return 10 if state["market"] else -1
     if space == "produce":
         return 9 if any(flag.get("token") is None for flag in player["dish_flags"]) else 1
-    if space in ("serve", "checkout"):
-        return 7
+    if space == "serve":
+        return 7 if _serve_possible(player) else -1
+    if space == "checkout":
+        return 7 if any(_checkout_gain(state, pid, index) > 0 for index in range(_unlocked_tables(player))) else -1
     if space == "copy":
         targets = _copy_targets(state, pid)
         return (max(_fallback_utility(state, pid, target) for target in targets) - 3) if targets else -1
@@ -1530,31 +1576,35 @@ def _bot_serve(state: Dict[str, Any], pid: str) -> Dict[str, Any]:
     player = state["players"][pid]
     unlocked = _unlocked_tables(player)
     tokens = _dish_tokens(player)
+    reqs = _active_requirements(player)
     used: Counter = Counter()
-    items = []
-    for _, requirement in _active_requirements(player):
+    items: List[Dict[str, Any]] = []
+    seen = set()
+
+    def try_add(index: int, seat: int, dish: str) -> None:
+        key = (index, seat, dish)
+        if key in seen or used[dish] >= tokens.get(dish, 0):
+            return
+        seen.add(key)
+        used[dish] += 1
+        items.append({"table": index, "seat": seat, "dish": dish})
+
+    for _, requirement in reqs:
         for index in range(unlocked):
             missing = set(requirement) - _table_served(player["tables"][index])
             for seat, occupant in enumerate(player["tables"][index]["seats"]):
                 if not occupant:
                     continue
                 for dish in CUSTOMERS[occupant["tile"]]["order"]:
-                    if dish in missing and dish not in occupant["served"] and used[dish] < tokens.get(dish, 0):
-                        items.append({"table": index, "seat": seat, "dish": dish})
-                        used[dish] += 1
-                        missing.discard(dish)
+                    if dish in missing and dish not in occupant["served"]:
+                        try_add(index, seat, dish)
     for index in range(unlocked):
         for seat, occupant in enumerate(player["tables"][index]["seats"]):
             if not occupant:
                 continue
             for dish in CUSTOMERS[occupant["tile"]]["order"]:
-                if dish in occupant["served"]:
-                    continue
-                if any(item["table"] == index and item["seat"] == seat and item["dish"] == dish for item in items):
-                    continue
-                if used[dish] < tokens.get(dish, 0):
-                    items.append({"table": index, "seat": seat, "dish": dish})
-                    used[dish] += 1
+                if dish not in occupant["served"]:
+                    try_add(index, seat, dish)
     extra_silken = []
     if player["bonuses"].get("extra_silken"):
         for index in range(unlocked):
@@ -1562,7 +1612,7 @@ def _bot_serve(state: Dict[str, Any], pid: str) -> Dict[str, Any]:
                 extra_silken.append(index)
                 used["silken"] += 1
     needed = set()
-    for _, requirement in _active_requirements(player):
+    for _, requirement in reqs:
         needed.update(requirement)
     market = None
     spare = [dish for dish in DISHES if used[dish] < tokens.get(dish, 0) and dish not in needed]
@@ -1575,6 +1625,7 @@ def _bot_checkout(state: Dict[str, Any], pid: str) -> Dict[str, Any]:
     player = state["players"][pid]
     unlocked = _unlocked_tables(player)
     reqs = _active_requirements(player)
+    producible = _producible(player)
     free_seats = _free_seat_count(player)
     tables = []
     used_objectives = set()
@@ -1586,7 +1637,7 @@ def _bot_checkout(state: Dict[str, Any], pid: str) -> Dict[str, Any]:
         if objective is not None:
             used_objectives.add(objective)
         reach = _table_reach(player, index)
-        helps = any(requirement <= reach for _, requirement in reqs)
+        helps = any(requirement <= reach and requirement <= producible for _, requirement in reqs)
         fully_served = not _table_orders(player, index)
         if objective is not None or (fully_served and not helps) or (free_seats == 0 and not helps):
             tables.append({"index": index, "objective": objective})
@@ -1648,8 +1699,8 @@ def _bot_stage_action(state: Dict[str, Any], pid: str) -> Optional[Dict[str, Any
         ranked = sorted(range(len(state["market"])),
                         key=lambda i: (-_card_value(state, pid, state["market"][i]), i))
         for index in ranked:
-            if MARKET_PRICES[index] <= coins and _card_value(state, pid, state["market"][index]) >= 8 \
-                    and len(player["rest"]) + len(buy) < 3:
+            if MARKET_PRICES[index] <= coins and _card_value(state, pid, state["market"][index]) >= 7 \
+                    and len(buy) < 2:
                 buy.append(index)
                 coins -= MARKET_PRICES[index]
         return {"type": "rest_buy", "buy": buy}
@@ -1699,9 +1750,10 @@ def _public_player(state: Dict[str, Any], pid: str, viewer_id: str) -> Dict[str,
         "hat_flags": list(player["hat_flags"]),
         "dish_flags": [dict(flag) for flag in player["dish_flags"]],
         "lanterns": player["lanterns"],
-        "upgrades": [card_id for card_id in player["upgrades"]],
+        "upgrades": [_card_public(card_id) for card_id in player["upgrades"]],
         "objectives": [{"card": item["card"], "done": item["done"],
-                        "requirement": list(CARD_BY_ID[item["card"]]["objective"])}
+                        "requirement": list(CARD_BY_ID[item["card"]]["objective"]),
+                        "detail": _card_public(item["card"])}
                        for item in player["objectives"]],
         "player_objectives": [dict(item) for item in player["player_objectives"]],
         "town_done": list(player["town_done"]),
@@ -1895,6 +1947,12 @@ class TofuShifuGame:
             "deck_count": len(state["deck"]),
             "bag_count": len(state["bag"]),
             "town_face_up": _public_town(state),
+            "town_catalog": [
+                {"id": item["id"], "name_zh": item.get("name_zh", ""), "name_en": item.get("name_en", ""),
+                 "kind": item["kind"], "coins": int(item.get("coins", 0)),
+                 "requires": copy.deepcopy(item.get("requires") or {}),
+                 "bonus": copy.deepcopy(item.get("bonus") or {})}
+                for item in DATA["town_objectives"]],
             "town_stack": [{"id": target_id, "coins": TOWN[target_id]["coins"],
                             "name_zh": TOWN[target_id]["name_zh"], "name_en": TOWN[target_id]["name_en"]}
                            for target_id in state["town_stack"]],

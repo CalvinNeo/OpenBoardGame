@@ -2721,6 +2721,8 @@ const GAME_WEIGHT = {
   // BGG boardgame/384213 (Fromage, Matthew O'Malley & Ben Rosset / R2i Games 2024),
   // averageweight 2.3675 over 234 votes（2026-12-23 经 api.geekdo.com dynamicinfo 读取）.
   fromage: 2.37,
+  // BGG boardgame/347013 (Get on Board: New York & London, Saashi / iello 2022), averageweight 1.9178（2026-12-23 经 scripts/bgg_weight_scrape.py 读取）.
+  get_on_board: 1.92,
 };
 
 function getGameWeight(gameId) {
@@ -4396,6 +4398,7 @@ function resetRoomState() {
     clearArkNovaState();
   }
   if (typeof clearMindTheLinesState === "function") clearMindTheLinesState();
+  if (typeof window.clearGetOnBoardState === "function") window.clearGetOnBoardState();
   if (typeof clearCaboState === "function") clearCaboState();
   if (typeof clearCascadiaState === "function") clearCascadiaState();
   if (typeof clearFlip7State === "function") clearFlip7State();
@@ -4522,6 +4525,7 @@ function resetRoomState() {
   if (typeof updateCatSundayConfigUI === "function") updateCatSundayConfigUI();
   if (typeof updateTurnTheTideConfigUI === "function") updateTurnTheTideConfigUI();
   if (typeof window.updateBattleshipConfigUI === "function") window.updateBattleshipConfigUI();
+  if (typeof window.updateGetOnBoardConfigUI === "function") window.updateGetOnBoardConfigUI();
   if (typeof window.updateFormulaDConfigUI === "function") window.updateFormulaDConfigUI();
   if (typeof updatePackStackConfigUI === "function") updatePackStackConfigUI();
   if (typeof updateInAGroveConfigRow === "function") updateInAGroveConfigRow();
@@ -4561,6 +4565,7 @@ function resetRoomState() {
   if (typeof updateWarChestConfigRow === "function") updateWarChestConfigRow();
   if (typeof window.updateOnitamaConfigRow === "function") window.updateOnitamaConfigRow();
   if (typeof updateEvergreenConfigUI === "function") updateEvergreenConfigUI();
+  if (typeof window.updateFromageConfigUI === "function") window.updateFromageConfigUI();
   updateAutoSaveRow();
   updateReopenButton();
   if (typeof drawGuessLanguageSelect !== "undefined" && drawGuessLanguageSelect) {

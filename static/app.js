@@ -413,6 +413,10 @@ function renderGameState(data) {
     if (typeof window.renderEvergreenGameState === "function") window.renderEvergreenGameState(data);
     return;
   }
+  if (gameType === "fromage") {
+    if (typeof window.renderFromageGameState === "function") window.renderFromageGameState(data);
+    return;
+  }
   if (gameType === "spire") {
     if (typeof window.renderSpireGameState === "function") window.renderSpireGameState(data);
     return;
@@ -431,6 +435,10 @@ function renderGameState(data) {
   }
   if (gameType === "battleship") {
     if (typeof window.renderBattleshipGameState === "function") window.renderBattleshipGameState(data);
+    return;
+  }
+  if (gameType === "get_on_board") {
+    if (typeof window.renderGetOnBoardGameState === "function") window.renderGetOnBoardGameState(data);
     return;
   }
   if (gameType === "moon_adventure") {
@@ -1135,6 +1143,10 @@ function renderGameState(data) {
   }
   if (gameType === "sagrada") {
     if (typeof renderSagradaGameState === "function") renderSagradaGameState(data);
+    return;
+  }
+  if (gameType === "tofu_shifu") {
+    if (typeof window.renderTofuShifuGameState === "function") window.renderTofuShifuGameState(data);
     return;
   }
   if (gameType === "fang_niao") {

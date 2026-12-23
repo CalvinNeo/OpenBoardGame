@@ -475,8 +475,7 @@
         };
       }
       if (item.code === "unlock") {
-        const ability = (info.boards[(me() || {}).board] || {}).abilities || [];
-        const entry = ability[params.ability] || info.abilityNames[params.ability_id] || { zh: params.ability_id, en: params.ability_id };
+        const entry = info.abilityNames[params.ability_id] || { zh: params.ability_id, en: params.ability_id };
         return {
           title: zh ? "解锁" + L(entry) : "Unlock " + L(entry),
           why: zh ? "花 " + params.cost + " 个建筑，能力整局生效。" : "Costs " + params.cost + " structures and stays active all game.",

@@ -1095,6 +1095,13 @@ body.guandan-explain-mode button.has-explanation:hover {
   color: #374151;
 }
 
+#guandanBotExplainContent .guandan-agent-reason {
+  margin: 6px 0 2px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 #guandanBotExplainContent .guandan-bot-policy details {
   margin-top: 3px;
 }

@@ -47,7 +47,7 @@
     threat:"怪物攻击（⚔️ 加值／💥 伤害）：怪物攻击掷 d20 加攻击加值，总和达到你的护甲（🛡️ AC）即命中，命中造成伤害骰所示的伤害。近战怪物（🗡️）只能攻击相邻格，远程怪物（🏹）按射程计算且身边有敌人时具有劣势。",
     skills:"技能：角色熟练的技能，进行对应检定时加熟练值 2，游荡者的隐匿与巧手加 4。每张角色卡的「技能」行列出该角色全部熟练技能。",
     special:"金边选项（职业特性与法术）：金边按钮只属于当前角色的职业，例如战士的回气与动作如潮、游荡者的狡猾疾走与脱离，以及牧师和法师的法术卡。没有金边的按钮是所有角色都能使用的通用动作。每张角色卡下方列出技能、特性与法术。",
-    say:"告诉 DM（💬）：探索阶段唯一的行动入口。用一句话说明你想做的事，例如打听消息、交涉、潜行或搜索；点快捷按钮（下一站、治疗药水、短休……）会把常用的话填进输入框，发送时规则引擎执行对应动作，DM 负责描述结果。Agent DM 会根据这句话叙述结果或发起检定；真人 DM 局里则作为公开留言。",
+    say:"告诉 DM（💬）：探索阶段唯一的行动入口。用一句话说明你想做的事，例如打听消息、交涉、潜行或搜索；点快捷按钮（下一站、治疗药水、短休……）会把常用的话填进输入框，发送时规则引擎执行对应动作，DM 负责描述结果。Agent DM 会根据这句话叙述结果或发起检定；真人 DM 局里则作为公开留言。Agent DM 给出的下一步建议也会显示成按钮，点一下只把句子填进输入框、不会弹出输入法，再点「告诉 DM」发送。",
     agent_dm:"Agent 地下城主（🤖）：在房间设置里选择后，2–4 位冒险者不需要真人 DM，由 Agent 描述场景、发起检定、指挥怪物并裁定自由行动。战斗中仍然由你操作自己的角色。",
     quest:"主线任务（🎯）：当前模组的目标、已探索的地点和已解决的场景。状态条上的按钮会打开这份清单。",
     inventory:"物品与线索（🎒）：DM 交给队伍的地图、账簿、钥匙等剧情物件。条目是文字说明，拿到后会一直保留到本局结束。",
@@ -93,7 +93,7 @@
     threat: { zh: details.threat, en: "Monster attacks (⚔️ bonus and 💥 damage): a monster rolls d20 plus its attack bonus and hits when the total reaches your armor class (🛡️ AC), dealing the listed damage dice on a hit. A melee monster (🗡️) only reaches adjacent squares while a ranged monster (🏹) uses its range and attacks with disadvantage when an enemy is next to it." },
     skills: { zh: details.skills, en: "Skills: a character adds the proficiency bonus 2 to checks with the skills they are trained in, and a rogue adds 4 to Stealth and Sleight of Hand. The skills row on each character card lists every trained skill." },
     special: { zh: details.special, en: "Gold bordered options (class features and spells): a gold button belongs only to the current character's class, such as a fighter's Second Wind and Action Surge, a rogue's Cunning Dash and Disengage, and the spell cards of a cleric or wizard. Plain buttons are actions every character can take, and each character card lists its skills, features and spells." },
-    say: { zh: details.say, en: "Tell DM (💬): the single action entry during exploration. Describe what you want to do in one sentence, such as asking around, negotiating, sneaking or searching, or tap a quick button (next stop, healing potion, short rest…) to fill in a common line. Sending it runs the matching rules action and the DM describes the result. The Agent DM answers with narration or a check, while a human DM table simply logs it for everyone. Maps, ledgers and other plot objects the DM hands over are recorded in the inventory (🎒)." },
+    say: { zh: details.say, en: "Tell DM (💬): the single action entry during exploration. Describe what you want to do in one sentence, such as asking around, negotiating, sneaking or searching, or tap a quick button (next stop, healing potion, short rest…) to fill in a common line. Sending it runs the matching rules action and the DM describes the result. The Agent DM answers with narration or a check, while a human DM table simply logs it for everyone. Suggested next steps from the Agent DM also appear as buttons, and tapping one only fills in the sentence without opening the keyboard before you press Tell DM. Maps, ledgers and other plot objects the DM hands over are recorded in the inventory (🎒)." },
     agent_dm: { zh: details.agent_dm, en: "Agent Dungeon Master (🤖): pick it in the room settings and 2 to 4 adventurers can play without a human DM. The Agent describes scenes, calls for checks, runs the monsters and rules on free actions, while you still run your own character in combat." },
     quest: { zh: details.quest, en: "Main quest (🎯): the goal of the current module, the places you have explored and the scenes you have resolved. The button in the status bar opens this list." },
     inventory: { zh: details.inventory, en: "Items and clues (🎒): plot objects the DM hands to the party, such as maps, ledgers and keys. Entries are text descriptions and stay with the party until the adventure ends." },
@@ -133,6 +133,11 @@
     const active = !!pendingQuick && pendingQuick.intent === quick.intent && (pendingQuick.scene || "") === (quick.scene || "") && (pendingQuick.target || "") === (quick.target || "");
     return `<button type="button" class="dnd-chip ${cls}" data-dnd-quick="${esc(JSON.stringify(quick))}" aria-pressed="${active ? "true" : "false"}" ${explainAttrs(key)} ${!enabled || !allowed("say") ? "disabled" : ""}>${esc(label)}</button>`;
   };
+  // The DM may suggest next steps. Like quick buttons they only fill the
+  // message, but they carry no rule intent and never take focus, so a tap
+  // never opens the on-screen keyboard. They share the chip row and have no
+  // heading of their own.
+  const optionChip = text => `<button type="button" class="dnd-chip dnd-option" data-dnd-option="${esc(text)}" aria-pressed="${drafts.dndSayText === text && !pendingQuick ? "true" : "false"}" data-dnd-explain="say" ${!allowed("say") ? "disabled" : ""}>${esc(text)}</button>`;
   const option = (id, label, selected) => `<option value="${esc(id)}" ${String(id) === String(selected) ? "selected" : ""}>${esc(label)}</option>`;
   function field(id, label, options, value, key = "ruling") {
     const chosen = drafts[id] ?? value;
@@ -214,8 +219,8 @@
         id: "agent_dm",
         label: { zh: "Agent 地下城主", en: "Agent Dungeon Master" },
         html: {
-          zh: "<p>在房间设置里选择 Agent DM 后，2–4 位冒险者不需要真人 DM：Agent 描述场景、发起检定、指挥怪物并裁定自由行动。探索阶段只有「给 DM 发消息」一个入口：直接写想做的事，或点「下一站」「治疗药水」「短休」等快捷按钮把话填进输入框再发送。Agent 的回应会进入冒险日志（📜），可以按块翻阅；它交给队伍的地图、账簿等物件会登记在物品栏（🎒）里。</p><p>战斗中由你操作自己的角色，移动、攻击、施法都在行动栏完成，也可以点自动战斗（🤖）让系统代打本场遭遇，Agent 只负责怪物回合与 DM 裁定。Agent 调用失败时牌桌会暂停并显示 Retry，不会替你做决定。</p>",
-          en: "<p>Pick Agent DM in the room settings and 2 to 4 adventurers can play without a human DM: the Agent describes scenes, calls for checks, runs the monsters and rules on free actions. During exploration the Tell DM box is the only entry: write what you want to do, or tap a quick button such as Next stop, Healing potion or Short rest to fill in the line and send it, and the Agent answers in the adventure log (📜), which you can page through in blocks, while maps, ledgers and other objects the Agent hands to the party are recorded in the inventory (🎒).</p><p>In combat you run your own character from the action bar, or tap Auto-battle (🤖) to let the system play this encounter for you, while the Agent handles monster turns and DM rulings. If an Agent call fails the table pauses with a Retry button and nothing is decided for you.</p>"
+          zh: "<p>在房间设置里选择 Agent DM 后，2–4 位冒险者不需要真人 DM：Agent 描述场景、发起检定、指挥怪物并裁定自由行动。探索阶段只有「给 DM 发消息」一个入口：直接写想做的事，或点「下一站」「治疗药水」「短休」等快捷按钮把话填进输入框再发送。Agent 给出的下一步建议也会变成按钮，点一下只填词，不会弹出输入法。Agent 的回应会进入冒险日志（📜），可以按块翻阅；它交给队伍的地图、账簿等物件会登记在物品栏（🎒）里。</p><p>战斗中由你操作自己的角色，移动、攻击、施法都在行动栏完成，也可以点自动战斗（🤖）让系统代打本场遭遇，Agent 只负责怪物回合与 DM 裁定。Agent 调用失败时牌桌会暂停并显示 Retry，不会替你做决定。</p>",
+          en: "<p>Pick Agent DM in the room settings and 2 to 4 adventurers can play without a human DM: the Agent describes scenes, calls for checks, runs the monsters and rules on free actions. During exploration the Tell DM box is the only entry: write what you want to do, or tap a quick button such as Next stop, Healing potion or Short rest to fill in the line and send it. Suggested next steps from the Agent also appear as buttons that only fill in the line, and the Agent answers in the adventure log (📜), which you can page through in blocks, while maps, ledgers and other objects the Agent hands to the party are recorded in the inventory (🎒).</p><p>In combat you run your own character from the action bar, or tap Auto-battle (🤖) to let the system play this encounter for you, while the Agent handles monster turns and DM rulings. If an Agent call fails the table pauses with a Retry button and nothing is decided for you.</p>"
         }
       },
       {
@@ -382,11 +387,11 @@
       return slots.map(slot=>pickButton(`${s.emoji} ${s.name} · ${slot?`${slot}环`:"戏法"}${s.kind==="manual"?" · DM 裁定":""}`,{type:"cast",spell:id,slot,label:`${s.emoji} ${s.name}`},id,can&&(!slot||h.slots[slot-1]>0)&&(combat||["heal","armor","manual"].includes(s.kind)),"dnd-special")).join("");
     }).join("")}</div></details>`;
   }
-  // One compact row of quick inputs: routes first, then the party's own
-  // common actions. There are no group headings and no DM suggestions, so the
-  // message box stays the focus.
+  // One compact row of chips: the DM's suggested next steps first, then the
+  // routes and the party's own common actions. There are no group headings,
+  // so the message box stays the focus.
   function quickChips(h) {
-    const items=view.routes.map(r=>({label:`${r.emoji} ${r.name}${r.complete?" ✓":""}`,quick:{intent:"travel",scene:r.id,text:`我们前往【${r.name}】。`},key:"travel"}));
+    const items=view.routes.map(r=>({label:`→ ${r.name}${r.complete?" ✓":""}`,quick:{intent:"travel",scene:r.id,text:`我们前往【${r.name}】。`},key:"travel",cls:"dnd-place"}));
     const mine=[];
     if(h.potions>0&&allowed("potion")) mine.push({label:`🧪 治疗药水 ×${h.potions}`,quick:{intent:"potion",target:h.id,text:"我喝一瓶治疗药水。"},key:"potion"});
     const fallen=view.heroes.find(x=>x.id!==h.id&&x.hp===0&&!x.dead&&!x.stable);
@@ -395,8 +400,9 @@
     if(allowed("rest")&&h.hp>0&&h.hit_dice>0) mine.push({label:"⛺ 短休",quick:{intent:"rest",text:"我想短休，恢复一下。"},key:"rest"});
     if(view.scene===view.shop&&allowed("buy_potion")&&view.gold>=50) mine.push({label:"🧪 买药水 💰50",quick:{intent:"buy_potion",text:"我想买一瓶治疗药水。"},key:"gold"});
     const all=[...items,...mine];
-    if(!all.length) return "";
-    return `<div class="dnd-quick" aria-label="快捷输入">${all.map(i=>quickChip(i.label,i.quick,i.key,true,i.cls||"")).join("")}</div>`;
+    const suggestions=view.dm_options||[];
+    if(!all.length&&!suggestions.length) return "";
+    return `<div class="dnd-quick" aria-label="快捷输入">${suggestions.map(optionChip).join("")}${all.map(i=>quickChip(i.label,i.quick,i.key,true,i.cls||"")).join("")}</div>`;
   }
   function commands() {
     const combat=view.phase==="combat", h=combat?unit(view.actor):hero();
@@ -576,8 +582,9 @@
     const panelButton=event.target.closest("[data-dnd-panel]");
     if(panelButton){openPanel(panelButton.dataset.dndPanel,panelButton);return;}
     if(busy) return;
-    const command=event.target.closest("[data-dnd-command]"), pick=event.target.closest("[data-dnd-pick]"), cls=event.target.closest("[data-dnd-class]"), target=event.target.closest("[data-dnd-target]"), cell=event.target.closest("[data-dnd-cell]"), quick=event.target.closest("[data-dnd-quick]");
+    const command=event.target.closest("[data-dnd-command]"), pick=event.target.closest("[data-dnd-pick]"), cls=event.target.closest("[data-dnd-class]"), target=event.target.closest("[data-dnd-target]"), cell=event.target.closest("[data-dnd-cell]"), quick=event.target.closest("[data-dnd-quick]"), suggestion=event.target.closest("[data-dnd-option]");
     if(command){handleCommand(JSON.parse(command.dataset.dndCommand));return;}
+    if(suggestion){pendingQuick=null;drafts.dndSayText=suggestion.dataset.dndOption;selection=null;document.getElementById("dndSayText")?.blur();render();return;}
     if(quick){const q=JSON.parse(quick.dataset.dndQuick);pendingQuick=q;drafts.dndSayText=q.text;selection=null;document.getElementById("dndSayText")?.blur();render();return;}
     if(pick){selection=JSON.parse(pick.dataset.dndPick);render();return;}
     if(cls){selectedClass=cls.dataset.dndClass;render();return;}

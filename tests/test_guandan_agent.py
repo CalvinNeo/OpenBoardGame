@@ -137,6 +137,13 @@ class GuandanAgentHookTests(unittest.TestCase):
         extra["unexpected"] = True
         with self.assertRaises(Exception):
             validator.validate(extra)
+        # A play must name an option or raw cards, so an empty play is rejected
+        # and retried by the runtime instead of silently falling back.
+        empty_play = _reply(request)
+        empty_play["decision"] = {"action": "play", "reason": "no cards named"}
+        with self.assertRaises(Exception):
+            validator.validate(empty_play)
+        self.assertEqual(validator.validate(_reply(request, action="pass")), None)
 
     def test_start_guard_needs_a_ready_agent_only_in_agent_mode(self):
         def room(bot_mode="agent", enabled=True, configured=True):
@@ -294,6 +301,75 @@ class GuandanAgentDecisionTests(unittest.TestCase):
         self.assertEqual(next_request.context["turn"], 2)
         self.assertEqual(next_request.context["previous_output"], memory)
         self.assertEqual(next_request.context["applied_history"], entry["applied"])
+
+    def test_agent_play_publishes_a_public_reason_without_the_memory(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])
+        request = guandan._agent_request(state, None)
+        option = next(item for item in request.context["options"] if item["action"] == "play")
+        reply = _reply(request, option_id=option["option_id"])
+        reply["decision"]["reason"] = "先出最小的单张"
+        reply["play_reasons"][0]["reason"] = "先出最小的单张"
+        guandan._agent_apply(state, request, reply)
+
+        explain = state["bot_explain"]["p0"]
+        self.assertEqual(explain["method"], "agent")
+        self.assertTrue(explain["by_agent"])
+        self.assertEqual(explain["reason"], "先出最小的单张")
+        self.assertEqual(explain["chosen"]["cards"], option["cards"])
+        self.assertNotIn("hand", explain)
+        self.assertNotIn("strategy", explain)
+        self.assertEqual(state["bot_explain_history"]["p0"][-1]["action_type"], "play")
+
+        # Everyone can read the reason through Bot Explain; the private memory
+        # and the strategy never leave the server.
+        view = GuandanGame.get_public_view(state, "p0")
+        self.assertEqual(view["bot_explain"]["p0"]["reason"], "先出最小的单张")
+        blob = json.dumps(view, ensure_ascii=False)
+        self.assertNotIn("agent_bots", blob)
+        self.assertNotIn("lead-low", blob)
+
+    def test_fallback_play_explains_itself_as_a_safe_action(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])
+        request = guandan._agent_request(state, None)
+        foreign_card = state["players"]["p1"]["hand"][0]["id"]
+        guandan._agent_apply(state, request, _reply(request, card_ids=[foreign_card]))
+
+        explain = state["bot_explain"]["p0"]
+        self.assertEqual(explain["method"], "agent")
+        self.assertFalse(explain["by_agent"])
+        self.assertIn("safe legal action", explain["reason"])
+        self.assertTrue(explain["chosen"]["cards"])
+
+    def test_pass_publishes_its_reason_with_a_pass_choice(self):
+        state = _lead_state(["♠️7", "♥️3", "♣️4"])
+        lead = _take(guandan._full_deck(), ["♣️5"])[0]
+        combo = guandan._evaluate_combo([lead], state["level_rank"], state["config"])
+        state["current_trick"] = {"player_id": "p1", "cards": [lead["id"]], "combo": combo}
+        state["trick_plays"] = {"p1": [lead]}
+        request = guandan._agent_request(state, None)
+        self.assertTrue(request.context["can_pass"])
+        reply = _reply(request, action="pass")
+        reply["decision"]["reason"] = "让对家走"
+        reply["play_reasons"][0]["reason"] = "让对家走"
+        guandan._agent_apply(state, request, reply)
+
+        explain = state["bot_explain"]["p0"]
+        self.assertEqual(explain["chosen"]["cards"], ["Pass"])
+        self.assertEqual(explain["reason"], "让对家走")
+        self.assertEqual(state["bot_explain_history"]["p0"][-1]["action_type"], "pass")
+
+    def test_pass_on_a_lead_uses_the_named_play_instead_of_falling_back(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4"])
+        request = guandan._agent_request(state, None)
+        option = next(item for item in request.context["options"] if item["action"] == "play")
+        reply = _reply(request, action="pass")
+        reply["decision"]["option_id"] = option["option_id"]
+        guandan._agent_apply(state, request, reply)
+
+        applied = state["agent_bots"]["p0"]["applied"][-1]
+        self.assertTrue(applied["by_agent"])
+        self.assertEqual(applied["action"], "play")
+        self.assertIn("named play", applied["note"])
 
     def test_apply_accepts_raw_card_ids(self):
         state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])

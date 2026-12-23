@@ -74,13 +74,16 @@ Memory:
 
 Legality and fallback:
 
-- an illegal decision (unknown option, cards not in hand, a combo that does not beat the trick, pass on a lead) is replaced by the cheapest legal non-bomb option, or pass
-- the replacement is recorded as `by_agent=false` with a note and fed back in `applied_history`
+- an illegal decision (unknown option, cards not in hand, a combo that does not beat the trick, pass on a lead with no named play) is replaced by the cheapest legal non-bomb option, or pass; a reply that names a play but says `pass` on a lead uses that play
+- a `play` must name `option_id` or `card_ids`, so an empty play is rejected by the schema and retried by the runtime instead of falling back
+- the replacement is recorded as `by_agent=false` with a note, fed back in `applied_history`, and logged with what the agent asked for
 - removing the Agent mid-turn uses the same safe action through the role fallback; later turns return to the rule-based bot
+- every applied play publishes one public reason (`method: "agent"`) into Bot Explain, so clicking the play shows the reason the agent gave for that play; a fallback shows its note instead
 
 Privacy and cost:
 
 - prompts contain only the bot's own hand plus public information; other hands, `seen_cards`, `known_card_owners`, and other bots' explanations are never sent
+- the per-play reason is public through Bot Explain; the strategy, the histories, and the bot's hand stay private
 - the hook declares no `sponsor_id`: the player who supplied the Agent credentials pays for the model and accepts that each agent-bot prompt carries that bot's own hand (the same trade-off as the D&D DM seat and AI Dixit)
 - each role records at most 12 decisions for replay (`AgentRole.max_decisions`), because replies carry their own running history
 

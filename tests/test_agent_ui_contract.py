@@ -159,15 +159,17 @@ class AgentUiContractTests(unittest.TestCase):
                         "say_form"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, js)
-        # The Agent DM no longer hands down "suggested next steps"; the table
-        # writes its own intent. Quick buttons still never take focus, so a tap
-        # never opens the on-screen keyboard.
-        for gone in ("data-dnd-option", "view.dm_options", "dnd-options"):
-            with self.subTest(gone=gone):
-                self.assertNotIn(gone, js)
+        # DM suggestions become buttons that fill the message box without ever
+        # taking focus, so a tap never opens the on-screen keyboard. They sit
+        # in the chip row with no group heading of their own.
+        self.assertIn("data-dnd-option", js)
+        self.assertIn("view.dm_options", js)
         self.assertIn('getElementById("dndSayText")?.blur()', js)
         self.assertNotIn("box?.focus", js)
-        self.assertNotIn(".dnd-chip.dnd-option", css)
+        self.assertIn(".dnd-chip.dnd-option", css)
+        for gone in ("DM 建议的下一步", "OPTION_GROUP", "dnd-options", "dnd-quick-label"):
+            with self.subTest(gone=gone):
+                self.assertNotIn(gone, js)
         # Plot items the DM hands over are registered and shown in the inventory.
         for snippet in ('send({type:"item_add",name,text})', '{type:"item_remove",id:row.id}',
                         "view.items", 'toolButton("🎒","物品","items","inventory")', "dndItemName"):
@@ -209,6 +211,8 @@ class AgentUiContractTests(unittest.TestCase):
         for snippet in ("data-dnd-quick", "const quickChip", "pendingQuick=q;drafts.dndSayText=q.text",
                         "action.intent=quick.intent",
                         'intent:"travel",scene:r.id,text:`我们前往【${r.name}】。`',
+                        'label:`→ ${r.name}${r.complete?" ✓":""}`',
+                        'key:"travel",cls:"dnd-place"',
                         "给 DM 发消息"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, js)
@@ -216,7 +220,7 @@ class AgentUiContractTests(unittest.TestCase):
         self.assertIn('${view.is_dm ? `<div class="dnd-routes">', js)
         # The region indicator is no longer a row of look-alike buttons.
         self.assertNotIn('class="dnd-region ${view.scene_info.region===id ? "is-here" : ""}" data-dnd-explain="travel"', js)
-        for snippet in (".dnd-chip", ".dnd-quick {", ".dnd-region-label"):
+        for snippet in (".dnd-chip", ".dnd-quick {", ".dnd-region-label", ".dnd-chip.dnd-place"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, css)
         # The rules engine runs the intent; the Agent is told not to repeat it.
@@ -247,12 +251,12 @@ class AgentUiContractTests(unittest.TestCase):
                         "visited_scenes=[{"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, py)
-        self.assertNotIn("dm_options", py)
+        self.assertIn('dm_options=list(state.get("dm_options", []))', py)
         for snippet in (".dnd-status-tools", ".dnd-panel .dnd-status .dnd-tool", ".dnd-tool-text { display:none; }",
                         ".dnd-log-nav {", ".dnd-item-list", ".dnd-quest-list", ".dnd-say-row"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, css)
-        for gone in (".dnd-quick-label", ".dnd-goal {", ".dnd-chip.dnd-option"):
+        for gone in (".dnd-quick-label", ".dnd-goal {", ".dnd-quick-group"):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, css)
 

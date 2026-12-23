@@ -1477,9 +1477,14 @@ class MoonAdventureGame:
             return [], "invalid action"
         if player_id not in state["players"]:
             return [], "not a player"
-        if action["step"] != state["step"]:
-            return [], "this decision is no longer available"
         kind = action["type"]
+        # Confirmations can race with bots: accept a stale step for them so a
+        # summary or result panel never rejects a click that is still valid.
+        if kind in ("next_round", "confirm_end", "play_again"):
+            if action["step"] > state["step"]:
+                return [], "this decision is no longer available"
+        elif action["step"] != state["step"]:
+            return [], "this decision is no longer available"
         if kind not in MoonAdventureGame.get_legal_actions(state, player_id):
             return [], "this action is not available right now"
         events, error = HANDLERS[kind](state, player_id, action)

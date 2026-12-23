@@ -490,11 +490,12 @@ class AgentItemTests(unittest.TestCase):
         self.assertEqual(state["items"][0]["name"], "名" * 40)
         self.assertEqual(state["items"][0]["text"], "说" * 600)
 
-    def test_role_schema_takes_items_and_no_longer_offers_suggestions(self):
+    def test_role_schema_takes_items_and_options(self):
         schema = DM_ROLE.schema
         self.assertIn("items", schema["properties"])
-        self.assertNotIn("options", schema["properties"])
+        self.assertIn("options", schema["properties"])
         self.assertNotIn("items", schema["required"])
+        self.assertNotIn("options", schema["required"])
         validator = dnd.Draft7Validator(schema)
         self.assertTrue(validator.is_valid({"narration": "x", "actions": [], "items": [{"name": "地图", "text": "路线"}]}))
         self.assertTrue(validator.is_valid({"narration": "x", "actions": []}))
@@ -556,6 +557,93 @@ class AgentItemTests(unittest.TestCase):
         self.assertEqual(len(capped["history"]), dnd._HISTORY_LIMIT)
         self.assertEqual(capped["history_total"], state["log_seq"])
         self.assertEqual(capped["history_dropped"], state["log_seq"] - dnd._HISTORY_LIMIT)
+
+
+
+
+class AgentOptionTests(unittest.TestCase):
+    """DM suggestions become tappable buttons and never outlive their scene."""
+
+    OPTIONS = ["悄悄观察草丛", "与埋伏者交涉", "检查货车上的货物", "直接现身喝问"]
+
+    def started_agent_state(self):
+        state = agent_state()
+        apply_dm(state, {"narration": "你们沿着车辙来到荒野道路。", "actions": [],
+                         "options": list(self.OPTIONS)})
+        return state
+
+    def test_options_are_sanitised_and_published_to_every_adventurer(self):
+        state = agent_state()
+        apply_dm(state, {"narration": "路旁草丛里有动静。", "actions": [], "options": [
+            " 悄悄观察草丛 ", "与埋伏者交涉", "悄悄观察草丛", "", 42,
+            "检查货车上的货物", "直接现身喝问", "绕到货车后面", "多出来的一条",
+        ]})
+        self.assertEqual(state["dm_options"], self.OPTIONS)
+        for pid in ("p0", "p1"):
+            self.assertEqual(Game.get_public_view(state, pid)["dm_options"], self.OPTIONS)
+
+    def test_long_missing_and_malformed_options(self):
+        state = agent_state()
+        apply_dm(state, {"narration": "x", "actions": [], "options": ["观" * 120]})
+        self.assertEqual(state["dm_options"], ["观" * 80])
+        act(state, "p0", "say", text="继续")
+        apply_dm(state, {"narration": "y", "actions": []})
+        self.assertEqual(state["dm_options"], [])
+        act(state, "p1", "say", text="再看看")
+        apply_dm(state, {"narration": "z", "actions": [], "options": "不是数组"})
+        self.assertEqual(state["dm_options"], [])
+
+    def test_a_new_message_or_travel_drops_the_suggestions(self):
+        state = self.started_agent_state()
+        act(state, "p0", "say", text="我先看看四周")
+        self.assertEqual(state["dm_options"], [])
+        apply_dm(state, {"narration": "草丛里有两个地精。", "actions": [], "options": list(self.OPTIONS)})
+        self.assertEqual(state["dm_options"], self.OPTIONS)
+        act(state, "p0", "say", text="我们前往【酒馆里的委托】。", intent="travel", scene="tavern")
+        self.assertEqual(state["dm_options"], [])
+
+    def test_suggestions_are_not_kept_once_combat_starts(self):
+        state = agent_state()
+        apply_dm(state, {"narration": "荒野道路。", "actions": [{"type": "travel", "scene": "trail"}],
+                         "options": list(self.OPTIONS)})
+        self.assertEqual(state["scene"], "trail")
+        self.assertEqual(state["dm_options"], self.OPTIONS)
+        act(state, "p0", "say", text="拔剑！")
+        apply_dm(state, {"narration": "地精扑了上来。", "actions": [{"type": "encounter"}],
+                         "options": list(self.OPTIONS)})
+        self.assertEqual(state["phase"], "combat")
+        self.assertEqual(state["dm_options"], [])
+
+    def test_role_schema_accepts_options_but_keeps_them_optional(self):
+        schema = DM_ROLE.schema
+        self.assertIn("options", schema["properties"])
+        self.assertNotIn("options", schema["required"])
+        validator = dnd.Draft7Validator(schema)
+        self.assertTrue(validator.is_valid({"narration": "x", "actions": [], "options": ["观察草丛"]}))
+        self.assertTrue(validator.is_valid({"narration": "x", "actions": []}))
+        for bad in ("不是数组", [1], [""], ["x" * 81], ["a", "b", "c", "d", "e"]):
+            with self.subTest(bad=bad):
+                self.assertFalse(validator.is_valid({"narration": "x", "actions": [], "options": bad}))
+
+    def test_options_survive_a_save_and_tampering_is_rejected(self):
+        state = self.started_agent_state()
+        restored = Game.deserialize(json.loads(json.dumps(Game.serialize(state))))
+        self.assertEqual(restored["dm_options"], self.OPTIONS)
+        legacy = copy.deepcopy(state)
+        del legacy["dm_options"]
+        self.assertEqual(Game.deserialize(legacy)["dm_options"], [])
+        for bad in ("不是数组", ["x" * 81], ["a"] * 5, [1], [""]):
+            with self.subTest(bad=bad):
+                tampered = copy.deepcopy(state)
+                tampered["dm_options"] = bad
+                with self.assertRaises(ValueError):
+                    Game.deserialize(tampered)
+
+    def test_a_human_dm_table_has_no_suggestions(self):
+        state = make_state()
+        act(state, "p0", "say", text="我们去酒馆看看")
+        self.assertEqual(state["dm_options"], [])
+        self.assertEqual(Game.get_public_view(state, "p1")["dm_options"], [])
 
 
 if __name__ == "__main__":

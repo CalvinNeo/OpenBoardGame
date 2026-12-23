@@ -95,6 +95,13 @@
 .dnd-quick { display:flex; flex-wrap:wrap; gap:5px; }
 .dnd-panel .dnd-chip { flex:0 1 auto; min-height:30px; padding:5px 10px; border-radius:999px; font-size:11px; background:#f6f1e2; border-color:#cdbf9d; }
 .dnd-panel .dnd-chip[aria-pressed="true"] { background:#e8d1a2; border-color:#ab8243; color:#293536; }
+/* DM suggestions are sentences, so they wrap instead of stretching a pill. */
+.dnd-panel .dnd-chip.dnd-option { border-style:dashed; border-radius:12px; white-space:normal; text-align:left; max-width:100%; line-height:1.35; }
+.dnd-panel .dnd-chip.dnd-option:not([aria-pressed="true"]) { background:#fbf8ee; }
+/* Places read as destinations: an arrow, a smaller label and their own tint,
+   apart from the DM's dashed suggestions. */
+.dnd-panel .dnd-chip.dnd-place { font-size:10px; min-height:26px; padding:4px 9px; }
+.dnd-panel .dnd-chip.dnd-place:not([aria-pressed="true"]) { background:#e3efe8; border-color:#9fbcad; color:#224238; }
 .dnd-routes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
 .dnd-route { text-align:left; display:flex; gap:7px; align-items:center; }
 .dnd-route b { font-size:20px; }

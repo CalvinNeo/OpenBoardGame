@@ -319,6 +319,9 @@ function emitRoomStart() {
   if (currentGameType === "battleship" && typeof window.getBattleshipConfig === "function") {
     payload.config = window.getBattleshipConfig();
   }
+  if (currentGameType === "get_on_board" && typeof window.getGetOnBoardConfig === "function") {
+    payload.config = window.getGetOnBoardConfig();
+  }
   if (currentGameType === "just_one" && typeof window.getJustOneConfig === "function") {
     payload.config = window.getJustOneConfig();
   }
@@ -339,6 +342,9 @@ function emitRoomStart() {
   }
   if (currentGameType === "evergreen" && typeof window.getEvergreenConfig === "function") {
     payload.config = window.getEvergreenConfig();
+  }
+  if (currentGameType === "fromage" && typeof window.getFromageConfig === "function") {
+    payload.config = window.getFromageConfig();
   }
   if (currentGameType === "spire" && typeof window.getSpireConfig === "function") {
     payload.config = window.getSpireConfig();
@@ -539,6 +545,7 @@ function renderRoomState(state) {
   if (typeof updateCatSundayConfigUI === "function") updateCatSundayConfigUI();
   if (typeof updateTurnTheTideConfigUI === "function") updateTurnTheTideConfigUI();
   if (typeof window.updateBattleshipConfigUI === "function") window.updateBattleshipConfigUI();
+  if (typeof window.updateGetOnBoardConfigUI === "function") window.updateGetOnBoardConfigUI();
   if (typeof window.updateMoonAdventureConfigUI === "function") window.updateMoonAdventureConfigUI();
   if (typeof window.updateJustOneConfigUI === "function") window.updateJustOneConfigUI();
   if (typeof window.updateDndStarterSetConfigUI === "function") window.updateDndStarterSetConfigUI();
@@ -552,6 +559,7 @@ function renderRoomState(state) {
   if (typeof updateWarChestConfigRow === "function") updateWarChestConfigRow();
   if (typeof window.updateOnitamaConfigRow === "function") window.updateOnitamaConfigRow();
   if (typeof updateEvergreenConfigUI === "function") updateEvergreenConfigUI();
+  if (typeof window.updateFromageConfigUI === "function") window.updateFromageConfigUI();
   if (typeof updateInAGroveConfigRow === "function") updateInAGroveConfigRow();
   if (typeof updateWordSyncConfigRow === "function") updateWordSyncConfigRow();
   if (typeof updateYahtzeeConfigRow === "function") updateYahtzeeConfigRow();

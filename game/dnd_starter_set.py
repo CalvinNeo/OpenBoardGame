@@ -31,6 +31,8 @@ AGENT_DM_NAME = "Agent 地下城主"
 DM_MODES = ("human", "agent")
 _MAX_AGENT_ACTIONS = 12
 _MAX_AGENT_ITEMS = 4
+_MAX_AGENT_OPTIONS = 4
+_MAX_OPTION_LENGTH = 80
 _MAX_AUTO_STEPS = 200
 # The adventure log is part of the story, so the engine keeps every entry of a
 # normal session instead of the last hundred.
@@ -168,6 +170,8 @@ def _phase(state: Dict, phase: str) -> None:
     state["ready"] = []
     state["auto_ready"] = []
     state["confirm_fallback"] = None
+    # Suggestions belong to the scene and phase the DM just described.
+    state["dm_options"] = []
     if phase != "combat":
         state["current_turn"] = None
 
@@ -887,6 +891,7 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
             state["visited"].append(state["scene"])
         state["window_id"] += 1
         state["round_log"] = []
+        state["dm_options"] = []
         _log(state, f'队伍抵达：{scenes[state["scene"]]["name"]}。')
         _queue_dm(state, pid)
     elif kind == "encounter":
@@ -928,6 +933,7 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
         # A new message is new information for the Agent DM, so it must not
         # reuse the decision key of the turn it interrupted.
         state["window_id"] += 1
+        state["dm_options"] = []
         applied = _say_intent(state, pid, action)
         _queue_dm(state, pid)
         if applied is not None and state.get("dm_pending"):
@@ -1071,6 +1077,7 @@ AGENT_RULES = (
     "《龙与地下城》线上适配，当前模组与目标见 State.adventure。你是地下城主（DM），主持 2–4 名冒险者的合作冒险。"
     "规则引擎负责骰子、伤害、移动、视线与动作合法性；你负责叙述、裁定和推进故事。\n"
     "只回复一个 JSON 对象：{\"narration\": \"给全队看的旁白（1–1200 字）\", \"note\": \"可选的 DM 私有备忘\", "
+    "\"options\": [\"可选：2–4 条给冒险者的下一步建议\"], "
     "\"items\": [{\"name\": \"物件名\", \"text\": \"物件说明\"}], \"actions\": [...]}。\n"
     "actions 里的动作会按顺序交给引擎执行，最多 12 条；不合法的动作会被跳过，不会报错也不会阻塞游戏。"
     "所有 id 都必须原样使用 State 里的值，不要编造。\n"
@@ -1106,7 +1113,8 @@ AGENT_RULES = (
     "8. items 登记冒险者实际拿到手的剧情物件（地图、账簿、钥匙、信物等），每件写名称和可读的文字说明，最多 4 件。"
     "narration 里提到「给你们画了一张图」「把地图交给你们」时，必须把内容写进 items，否则玩家在物品栏里看不到它。"
     "items 是文字条目：不要声称附上图片、附件或链接。\n"
-    "9. 不要替冒险者列下一步选项，也不要替他们做决定；把选择权留给玩家，由他们自己告诉 DM 想做什么。"
+    "9. options 给冒险者 2–4 条下一步建议，只在探索阶段给出。每条不超过 30 字，写成冒险者可以直接说出口的一句话，"
+    "不要编号，不要写入规则动作、JSON 或内部 id。这些建议会变成可点选的按钮，点一下只会把句子填进输入框。"
 )
 
 
@@ -1123,6 +1131,8 @@ DM_ROLE = AgentRole(
             "narration": {"type": "string", "maxLength": 1200},
             "note": {"type": "string", "maxLength": 4000},
             "actions": {"type": "array", "maxItems": _MAX_AGENT_ACTIONS, "items": {"type": "object"}},
+            "options": {"type": "array", "maxItems": _MAX_AGENT_OPTIONS,
+                        "items": {"type": "string", "minLength": 1, "maxLength": _MAX_OPTION_LENGTH}},
             "items": {"type": "array", "maxItems": _MAX_AGENT_ITEMS, "items": {
                 "type": "object",
                 "properties": {
@@ -1285,6 +1295,22 @@ def _agent_action(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     return action
 
 
+def _agent_options(payload: Dict[str, Any]) -> List[str]:
+    """Short next-step suggestions the DM offers; they become buttons."""
+    raw = payload.get("options")
+    options: List[str] = []
+    if not isinstance(raw, list):
+        return options
+    for item in raw:
+        if len(options) >= _MAX_AGENT_OPTIONS:
+            break
+        if not isinstance(item, str):
+            continue
+        text = item.strip()[:_MAX_OPTION_LENGTH]
+        if text and text not in options:
+            options.append(text)
+    return options
+
 def _agent_apply(state: Dict, request: AgentRequest, output: Any) -> List[Dict]:
     """Apply one DM turn. Every action still goes through the rules engine."""
     if request.role != DM_ROLE.name or not _agent_dm(state):
@@ -1343,6 +1369,8 @@ def _agent_apply(state: Dict, request: AgentRequest, output: Any) -> List[Dict]:
             and not state["pending_check"]):
         # Never let a forgotten or rejected end_turn park the table.
         run({"type": "end_turn"})
+    # Suggestions only make sense while the party is exploring.
+    state["dm_options"] = _agent_options(payload) if state["phase"] == "exploration" and not state["game_over"] else []
     state["dm_intent"] = None
     state["dm_seq"] = int(state.get("dm_seq", 0)) + 1
     return events
@@ -1464,7 +1492,7 @@ class DndStarterSetGame:
         state = {"game_id": DndStarterSetGame.game_id, "version": 1, "game_instance_id": secrets.token_hex(12),
                  "window_id": 0, "revision": 0, "config": {}, "seed": config.get("seed", secrets.token_hex(16)), "rng_step": 0,
                  "players": {p["player_id"]: {"name": str(p.get("name") or p["player_id"]), "seat": i, "is_bot": bool(p.get("is_bot"))} for i, p in enumerate(ordered)},
-                 "turn_order": ids, "dm": dm, "dm_mode": mode, "dm_pending": False, "dm_seq": 0, "dm_intent": None, "items": [], "item_seq": 0,
+                 "turn_order": ids, "dm": dm, "dm_mode": mode, "dm_pending": False, "dm_seq": 0, "dm_intent": None, "dm_options": [], "items": [], "item_seq": 0,
                  "heroes": {}, "monsters": {}, "phase": "setup", "ready": [], "auto_ready": [], "auto_battle": [], "confirm_fallback": None,
                  "adventure": adventure, "scene": start, "map": _map(adventure, start), "visited": [start], "completed": [], "gold": 50,
                  "rested": False, "round": 0, "turn_index": 0, "initiative": [], "actor": None, "current_turn": None,
@@ -1585,6 +1613,7 @@ class DndStarterSetGame:
                     routes=[{"id": sid, "name": scenes[sid]["name"], "emoji": scenes[sid]["emoji"], "region": scenes[sid]["region"],
                              "visited": sid in state["visited"], "complete": sid in state["completed"]} for sid in scene["exits"]],
                     can_encounter=bool(scene["enemies"]) and state["scene"] not in state["completed"],
+                    dm_options=list(state.get("dm_options", [])),
                     legal_actions=DndStarterSetGame.get_legal_actions(state, viewer_id),
                     classes=copy.deepcopy(CLASSES), species=copy.deepcopy(SPECIES), backgrounds=copy.deepcopy(BACKGROUNDS),
                     weapons=copy.deepcopy(WEAPONS), spells=copy.deepcopy(SPELLS), abilities=dict(ABILITIES),
@@ -1620,6 +1649,10 @@ class DndStarterSetGame:
             _require(mode in DM_MODES and type(state["dm_pending"]) is bool and type(state["dm_seq"]) is int and state["dm_seq"] >= 0
                      and (intent is None or (isinstance(intent, dict) and intent.get("type") in _SAY_INTENTS)),
                      "Invalid DM state")
+            options = state.setdefault("dm_options", [])
+            _require(isinstance(options, list) and len(options) <= _MAX_AGENT_OPTIONS
+                     and all(isinstance(text, str) and 1 <= len(text) <= _MAX_OPTION_LENGTH for text in options),
+                     "Invalid DM options")
             items = state.setdefault("items", [])
             _require(isinstance(items, list) and len(items) <= _MAX_ITEMS
                      and all(isinstance(row, dict) and type(row.get("id")) is int and row["id"] > 0

@@ -1,0 +1,60 @@
+<template data-game-target="moonAdventureConfigBox" data-game-mode="contents">
+  <div class="game-config-title">🌕 Moon Adventure · 月面探险</div>
+  <div class="row compact-row">
+    <label for="moonAdventureDifficulty">Mission level</label>
+    <select id="moonAdventureDifficulty">
+      <option value="normal" selected>Normal</option>
+      <option value="expert">Expert</option>
+    </select>
+  </div>
+  <div class="row compact-row">
+    <label for="moonAdventureRoleMode">Roles</label>
+    <select id="moonAdventureRoleMode">
+      <option value="draft" selected>Draft (each crew member picks)</option>
+      <option value="random">Random</option>
+    </select>
+  </div>
+  <p class="hint">2–5 players · cooperative · recover supplies and bring everyone back to base.</p>
+</template>
+
+<template data-game-target="moonAdventureHeaderActions" data-game-mode="contents">
+  <button id="moonAdventureHintBtn" type="button" data-ma-explain="hint" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">💡</span><span class="ma-hint-label">Hint</span></button>
+  <button id="moonAdventureHelpBtn" type="button" data-ma-explain="help">Help</button>
+  <button id="moonAdventureExplainBtn" type="button" data-ma-explain="explain" aria-pressed="false">Explain</button>
+</template>
+
+<template data-game-target="moonAdventurePanel" data-game-mode="contents">
+  <div id="moonAdventureLobby" class="ma-lobby">
+    <p class="ma-lobby-title">🌕 Moon Adventure · 月面探险</p>
+    <p>2–5 players · cooperative · recover the scattered supplies and bring every crew member back to base before the oxygen runs out.</p>
+    <p>Ready up and use Start in Room Control.</p>
+  </div>
+
+  <div id="moonAdventureGame" class="ma-game hidden">
+    <div id="maStatus" class="ma-status" data-ma-explain="status" aria-live="polite"></div>
+
+    <section id="maRoundEnd" class="ma-roundend hidden" data-ma-explain="round_end"></section>
+    <section id="maEnd" class="ma-end hidden" data-ma-explain="end_panel"></section>
+
+    <section id="maRoles" class="ma-roles hidden" data-ma-explain="roles" aria-label="Role draft"></section>
+
+    <section id="maBoard" class="ma-board" data-ma-explain="board" aria-label="Lunar track">
+      <div id="maTrack" class="ma-track" role="list"></div>
+    </section>
+
+    <section id="maCrew" class="ma-crew" data-ma-explain="crew" aria-label="Your containers and turn">
+      <div id="maTurn" class="ma-turn" data-ma-explain="turn"></div>
+      <div id="maContainers" class="ma-containers" data-ma-explain="containers" role="list"></div>
+    </section>
+
+    <section id="maRoster" class="ma-roster" data-ma-explain="roster" aria-label="Crew"></section>
+
+    <details id="maLog" class="ma-log" data-ma-explain="log">
+      <summary id="maLogSummary">Mission log</summary>
+      <ol id="maLogList" class="ma-log-list"></ol>
+    </details>
+  </div>
+
+  <dialog id="maShareDialog" class="ma-dialog" data-ma-explain="share_dialog"></dialog>
+  <div id="maTip" class="ma-tip hidden" role="status" aria-live="polite"></div>
+</template>

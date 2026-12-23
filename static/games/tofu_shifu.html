@@ -1,0 +1,61 @@
+<template data-game-target="tofuShifuConfigBox" data-game-mode="contents">
+  <div class="game-config-title">🍲 Tofu Shifu · 豆腐大师</div>
+  <div class="row toggle-row">
+    <label for="tofuShifuTarget">Objectives to end the game</label>
+    <select id="tofuShifuTarget" data-config-key="objectives_to_win">
+      <option value="6">6 · Quick</option>
+      <option value="8" selected>8 · Standard</option>
+      <option value="10">10 · Long</option>
+    </select>
+  </div>
+</template>
+<template data-game-target="tofuShifuHeaderActions" data-game-mode="contents">
+  <button id="tofuShifuHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false">💡</button>
+  <button id="tofuShifuHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
+  <button id="tofuShifuExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="tofuShifuPanel" data-game-mode="contents">
+  <div class="ts-statusbar">
+    <span id="tofuShifuStatus" class="ts-status" role="status" aria-live="polite" tabindex="0" data-tofu-shifu-explain="status">Waiting to start</span>
+    <span id="tofuShifuRound" class="ts-round" tabindex="0" data-tofu-shifu-explain="round">Round —</span>
+  </div>
+  <p id="tofuShifuPrompt" class="ts-prompt" tabindex="0" data-tofu-shifu-explain="prompt">Waiting for the first deal.</p>
+  <section id="tofuShifuFinal" class="ts-final hidden" aria-label="Final scoring" data-tofu-shifu-explain="final"></section>
+  <div class="ts-tabs" role="tablist" aria-label="Views" data-tofu-shifu-explain="tabs">
+    <button type="button" role="tab" data-ts-tab="town" aria-selected="true">Town</button>
+    <button type="button" role="tab" data-ts-tab="shop" aria-selected="false">Shop</button>
+    <button type="button" role="tab" data-ts-tab="table" aria-selected="false">Table</button>
+  </div>
+  <div id="tofuShifuMain" class="ts-main" data-ts-tab="town">
+    <section class="ts-col ts-col-board" aria-label="Town map" data-tofu-shifu-explain="board">
+      <div class="ts-sub">
+        <h3><span>Action spaces</span><span id="tofuShifuBag" class="ts-h3-note" tabindex="0" data-tofu-shifu-explain="bag"></span></h3>
+        <div id="tofuShifuSpaces" class="ts-spaces"></div>
+      </div>
+      <div class="ts-sub">
+        <h3><span>Market</span><span id="tofuShifuDeck" class="ts-h3-note" tabindex="0" data-tofu-shifu-explain="deck"></span></h3>
+        <div id="tofuShifuMarket" class="ts-market" data-tofu-shifu-explain="market"></div>
+      </div>
+      <div class="ts-sub">
+        <h3><span>Town Objectives</span><span id="tofuShifuStack" class="ts-h3-note" tabindex="0" data-tofu-shifu-explain="town_stack"></span></h3>
+        <div id="tofuShifuTown" class="ts-town" data-tofu-shifu-explain="town"></div>
+      </div>
+    </section>
+    <section class="ts-col ts-col-shop" aria-label="Your restaurant" data-tofu-shifu-explain="shop">
+      <div id="tofuShifuMe" class="ts-me"></div>
+      <div class="ts-sub">
+        <h3><span id="tofuShifuHandTitle">Your hand</span><span id="tofuShifuHandInfo" class="ts-h3-note" tabindex="0" data-tofu-shifu-explain="rest_zone"></span></h3>
+        <div id="tofuShifuHand" class="ts-hand" data-tofu-shifu-explain="hand"></div>
+      </div>
+    </section>
+    <aside class="ts-col ts-col-side" aria-label="Other players" data-tofu-shifu-explain="players">
+      <div id="tofuShifuPlayers" class="ts-players"></div>
+      <details id="tofuShifuLogDetails" class="ts-log">
+        <summary>Move log <span id="tofuShifuLogCount"></span></summary>
+        <ol id="tofuShifuLog" tabindex="0" data-tofu-shifu-explain="log"></ol>
+      </details>
+    </aside>
+  </div>
+  <div id="tofuShifuTray" class="ts-tray hidden" role="region" aria-label="Action" data-tofu-shifu-explain="tray"></div>
+  <div id="tofuShifuTooltip" class="ts-tooltip hidden" role="tooltip"></div>
+</template>
