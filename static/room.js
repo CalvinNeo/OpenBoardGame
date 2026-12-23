@@ -87,6 +87,8 @@ const favoriteGamesPasteForm = document.getElementById("favoriteGamesPasteForm")
 const favoriteGamesPasteInput = document.getElementById("favoriteGamesPasteInput");
 const favoriteGamesPasteCancelBtn = document.getElementById("favoriteGamesPasteCancelBtn");
 const favoriteGamesStatus = document.getElementById("favoriteGamesStatus");
+const gameSettingsSummary = document.getElementById("gameSettingsSummary");
+const gameSettingsClearBtn = document.getElementById("gameSettingsClearBtn");
 const roomActionStatus = document.getElementById("roomActionStatus");
 const roomFeedbackTooltip = document.getElementById("roomFeedbackTooltip");
 const createRoomStatus = document.getElementById("createRoomStatus");
@@ -196,6 +198,12 @@ const RECENT_GAMES_KEY = "openboardgame:recent_games";
 const FAVORITE_GAMES_KEY = "openboardgame:favorite_games";
 const FAVORITE_GAMES_BACKUP_TYPE = "openboardgame:favorites";
 const FAVORITE_GAMES_MAX_BYTES = 1048576;
+const SETTINGS_BACKUP_TYPE = "openboardgame:settings";
+const GAME_SETTINGS_KEY = "openboardgame:game_settings";
+const GAME_SETTINGS_MAX_GAMES = 400;
+const GAME_SETTINGS_MAX_CONFIG_BYTES = 16384;
+const GAME_SETTINGS_VOLATILE_KEY = /^(seed|random_seed|rng_seed)$/i;
+const GAME_SETTINGS_SECRET_KEY = /(api[_-]?key|token|secret|password|passwd|credential)/i;
 const DISABLE_DOUBLE_TAP_ZOOM_KEY = "openboardgame:disable_double_tap_zoom";
 const DISABLE_INPUT_ZOOM_KEY = "openboardgame:disable_input_zoom";
 const TURN_SOUND_KEY = "openboardgame:turn_sound";
@@ -733,15 +741,269 @@ function toggleFavoriteGame(gameId, button) {
   if (favoriteGamesFilter.checked) applyGameFilters();
 }
 
-favoriteGamesExportBtn.addEventListener("click", async () => {
-  const backup = { type: FAVORITE_GAMES_BACKUP_TYPE, version: 1, game_ids: [...loadFavoriteGames()].sort() };
+// ---- Every game's setup choices are remembered in this browser ----
+// Choices are captured from the room:create / room:start payloads this browser
+// actually sends, so games need no per-game integration to be covered.
+function isPlainSettingsObject(value) {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function isGameSettingsKey(key) {
+  return typeof key === "string" && /^[A-Za-z0-9_.-]{1,80}$/.test(key);
+}
+
+function sanitizeGameConfigValue(value, depth = 0) {
+  if (value === null || typeof value === "boolean") return value;
+  if (typeof value === "number") return Number.isFinite(value) ? value : undefined;
+  if (typeof value === "string") return value.length <= 2000 ? value : undefined;
+  if (depth >= 4) return undefined;
+  if (Array.isArray(value)) {
+    if (value.length > 100) return undefined;
+    const items = [];
+    for (const item of value) {
+      const clean = sanitizeGameConfigValue(item, depth + 1);
+      if (clean === undefined) return undefined;
+      items.push(clean);
+    }
+    return items;
+  }
+  if (isPlainSettingsObject(value)) {
+    const result = {};
+    for (const [key, item] of Object.entries(value)) {
+      if (!isGameSettingsKey(key)) continue;
+      if (GAME_SETTINGS_VOLATILE_KEY.test(key) || GAME_SETTINGS_SECRET_KEY.test(key)) continue;
+      const clean = sanitizeGameConfigValue(item, depth + 1);
+      if (clean !== undefined) result[key] = clean;
+    }
+    return result;
+  }
+  return undefined;
+}
+
+// Seeds must stay fresh for every game, and credentials never belong in a
+// plain-text backup.
+function sanitizeGameConfig(raw) {
+  if (!isPlainSettingsObject(raw)) return null;
+  const config = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (!isGameSettingsKey(key)) continue;
+    if (GAME_SETTINGS_VOLATILE_KEY.test(key) || GAME_SETTINGS_SECRET_KEY.test(key)) continue;
+    const clean = sanitizeGameConfigValue(value);
+    if (clean !== undefined) config[key] = clean;
+  }
+  if (!Object.keys(config).length) return null;
+  if (JSON.stringify(config).length > GAME_SETTINGS_MAX_CONFIG_BYTES) return null;
+  return config;
+}
+
+function parseGameSettingsMap(raw) {
+  if (!isPlainSettingsObject(raw)) return null;
+  const entries = Object.entries(raw);
+  if (entries.length > GAME_SETTINGS_MAX_GAMES) return null;
+  const settings = {};
+  for (const [gameId, entry] of entries) {
+    if (!isFavoriteGameId(gameId) || !isPlainSettingsObject(entry) || !isPlainSettingsObject(entry.config)) return null;
+    const config = sanitizeGameConfig(entry.config);
+    if (!config) continue;
+    const normalized = { config };
+    if (typeof entry.updated_at === "number" && Number.isFinite(entry.updated_at)) {
+      normalized.updated_at = entry.updated_at;
+    }
+    settings[gameId] = normalized;
+  }
+  return settings;
+}
+
+function loadGameSettings() {
+  try {
+    return parseGameSettingsMap(JSON.parse(readRoomStorage(GAME_SETTINGS_KEY) || "{}")) || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveGameSettings(settings) {
+  const kept = Object.entries(settings)
+    .sort((left, right) => (right[1].updated_at || 0) - (left[1].updated_at || 0))
+    .slice(0, GAME_SETTINGS_MAX_GAMES);
+  const serialized = JSON.stringify(Object.fromEntries(kept));
+  writeRoomStorage(GAME_SETTINGS_KEY, serialized);
+  try {
+    return localStorage.getItem(GAME_SETTINGS_KEY) === serialized;
+  } catch {
+    return false;
+  }
+}
+
+function getSavedGameConfig(gameId) {
+  if (!isFavoriteGameId(gameId)) return null;
+  const entry = loadGameSettings()[gameId];
+  return entry ? JSON.parse(JSON.stringify(entry.config)) : null;
+}
+
+function rememberGameSettings(gameId, config) {
+  if (!isFavoriteGameId(gameId)) return false;
+  const sanitized = sanitizeGameConfig(config);
+  if (!sanitized) return false;
+  const settings = loadGameSettings();
+  settings[gameId] = { config: sanitized, updated_at: Date.now() };
+  const persisted = saveGameSettings(settings);
+  updateGameSettingsSummary();
+  return persisted;
+}
+
+function forgetGameSettings(gameId) {
+  const settings = loadGameSettings();
+  if (!settings[gameId]) return;
+  delete settings[gameId];
+  saveGameSettings(settings);
+  updateGameSettingsSummary();
+}
+
+function updateGameSettingsSummary() {
+  if (!gameSettingsSummary) return;
+  const count = Object.keys(loadGameSettings()).length;
+  gameSettingsSummary.textContent = count
+    ? `Setup choices are saved for ${count} ${count === 1 ? "game" : "games"} and reused in new rooms.`
+    : "Each game's setup choices are saved here after you start it.";
+  if (gameSettingsClearBtn) gameSettingsClearBtn.disabled = count === 0;
+}
+
+let gameSettingsClearTimer = null;
+
+function disarmGameSettingsClear() {
+  gameSettingsClearTimer = null;
+  if (gameSettingsClearBtn) gameSettingsClearBtn.textContent = "Clear game settings";
+}
+
+if (gameSettingsClearBtn) {
+  gameSettingsClearBtn.addEventListener("click", () => {
+    if (gameSettingsClearTimer === null) {
+      gameSettingsClearBtn.textContent = "Tap again to clear";
+      gameSettingsClearTimer = window.setTimeout(disarmGameSettingsClear, 4000);
+      return;
+    }
+    window.clearTimeout(gameSettingsClearTimer);
+    disarmGameSettingsClear();
+    removeRoomStorage(GAME_SETTINGS_KEY);
+    updateGameSettingsSummary();
+    favoriteGamesStatus.textContent = "Cleared all saved game settings.";
+  });
+}
+
+function exportStoredPreferences() {
+  const preferences = {
+    disable_double_tap_zoom: readRoomStorage(DISABLE_DOUBLE_TAP_ZOOM_KEY) !== "false",
+    disable_input_zoom: readRoomStorage(DISABLE_INPUT_ZOOM_KEY) !== "false",
+    turn_sound: readRoomStorage(TURN_SOUND_KEY) === "true",
+    auto_ready: readRoomStorage(AUTO_READY_KEY) !== "false",
+    game_sort: loadStoredGameSort(),
+    game_sort_reverse: loadStoredGameSortReverse(),
+  };
+  try {
+    const filters = JSON.parse(readRoomStorage(GAME_FILTERS_KEY) || "null");
+    if (isPlainSettingsObject(filters)) preferences.game_filters = filters;
+  } catch {
+    // Malformed stored filters are simply left out of the backup.
+  }
+  return preferences;
+}
+
+function normalizeImportedPreferences(raw) {
+  if (raw === undefined || raw === null) return null;
+  const invalid = () => new Error("Unsupported settings backup. Create one using Copy backup.");
+  if (!isPlainSettingsObject(raw)) throw invalid();
+  const preferences = {};
+  for (const key of ["disable_double_tap_zoom", "disable_input_zoom", "turn_sound", "auto_ready", "game_sort_reverse"]) {
+    if (raw[key] === undefined) continue;
+    if (typeof raw[key] !== "boolean") throw invalid();
+    preferences[key] = raw[key];
+  }
+  if (raw.game_sort !== undefined) {
+    if (!GAME_SORT_KEYS.has(raw.game_sort)) throw invalid();
+    preferences.game_sort = raw.game_sort;
+  }
+  if (raw.game_filters !== undefined) {
+    const filters = raw.game_filters;
+    if (!isPlainSettingsObject(filters)) throw invalid();
+    if (filters.players !== undefined && typeof filters.players !== "string") throw invalid();
+    if (filters.favorites_only !== undefined && typeof filters.favorites_only !== "boolean") throw invalid();
+    if (filters.tag_ids !== undefined && (!Array.isArray(filters.tag_ids)
+      || !filters.tag_ids.every((tagId) => typeof tagId === "string" && tagId.length <= 100))) throw invalid();
+    preferences.game_filters = filters;
+  }
+  return preferences;
+}
+
+function applyImportedPreferences(preferences) {
+  if (!preferences) return false;
+  let applied = false;
+  if (preferences.disable_double_tap_zoom !== undefined) {
+    writeRoomStorage(DISABLE_DOUBLE_TAP_ZOOM_KEY, String(preferences.disable_double_tap_zoom));
+    applyDoubleTapZoomPreference(preferences.disable_double_tap_zoom);
+    applied = true;
+  }
+  if (preferences.disable_input_zoom !== undefined) {
+    writeRoomStorage(DISABLE_INPUT_ZOOM_KEY, String(preferences.disable_input_zoom));
+    applyInputZoomPreference(preferences.disable_input_zoom);
+    applied = true;
+  }
+  if (preferences.turn_sound !== undefined) {
+    writeRoomStorage(TURN_SOUND_KEY, String(preferences.turn_sound));
+    roomTurnSoundEnabled = preferences.turn_sound;
+    turnSoundToggle.checked = roomTurnSoundEnabled;
+    roomTurnSoundRequest += 1;
+    applied = true;
+  }
+  if (preferences.auto_ready !== undefined) {
+    writeRoomStorage(AUTO_READY_KEY, String(preferences.auto_ready));
+    autoReadyToggle.checked = preferences.auto_ready;
+    applied = true;
+  }
+  if (preferences.game_sort !== undefined || preferences.game_sort_reverse !== undefined) {
+    const sortKey = preferences.game_sort ?? loadStoredGameSort();
+    const reverse = preferences.game_sort_reverse ?? loadStoredGameSortReverse();
+    writeRoomStorage(GAME_SORT_KEY, sortKey);
+    writeRoomStorage(GAME_SORT_REVERSE_KEY, String(reverse));
+    if (gameSortSelect) gameSortSelect.value = sortKey;
+    if (gameSortReverse) gameSortReverse.checked = reverse;
+    applied = true;
+  }
+  if (preferences.game_filters !== undefined) {
+    writeRoomStorage(GAME_FILTERS_KEY, JSON.stringify(preferences.game_filters));
+    restoreStoredGameFilters();
+    applied = true;
+  }
+  if (applied && !createRoomModal.classList.contains("hidden")) void applyGameFilters();
+  return applied;
+}
+
+function buildSettingsBackup() {
+  const backup = {
+    type: SETTINGS_BACKUP_TYPE,
+    version: 1,
+    game_ids: [...loadFavoriteGames()].sort(),
+    preferences: exportStoredPreferences(),
+    game_settings: loadGameSettings(),
+  };
   const agentConfig = loadAgentConfig();
   if (hasAgentConfig(agentConfig)) backup.agent = agentConfig;
+  return backup;
+}
+
+favoriteGamesExportBtn.addEventListener("click", async () => {
+  const backup = buildSettingsBackup();
   favoriteGamesExportBtn.disabled = true;
   try {
     if (!await copyTextToClipboard(JSON.stringify(backup, null, 2))) throw new Error("Clipboard unavailable");
-    const agentNote = backup.agent ? " and your Agent settings (plain-text API key)" : "";
-    favoriteGamesStatus.textContent = `Copied ${backup.game_ids.length} favorite games${agentNote} to clipboard.`;
+    const gameSettingsCount = Object.keys(backup.game_settings).length;
+    const parts = [
+      `${backup.game_ids.length} favorite games`,
+      `${gameSettingsCount} game settings`,
+      "your preferences",
+    ];
+    if (backup.agent) parts.push("Agent settings (plain-text API key)");
+    favoriteGamesStatus.textContent = `Copied ${parts.join(", ")} to clipboard.`;
   } catch {
     favoriteGamesStatus.textContent = "Backup failed: allow clipboard access and try again.";
   } finally {
@@ -754,38 +1016,51 @@ function closeFavoriteGamesPasteForm() {
   favoriteGamesPasteInput.value = "";
 }
 
-function importFavoriteGames(text) {
-  if (!text.trim()) throw new Error("Clipboard is empty. Copy a favorites backup first.");
+// Accepts the current settings backup and the older favorites-only format.
+function importSettingsBackup(text) {
+  if (!text.trim()) throw new Error("Clipboard is empty. Copy a settings backup first.");
   if (new Blob([text]).size > FAVORITE_GAMES_MAX_BYTES) throw new Error("Backup must be 1 MB or smaller.");
   let backup;
   try {
     backup = JSON.parse(text);
   } catch {
-    throw new Error("Clipboard does not contain a valid favorites JSON backup.");
+    throw new Error("Clipboard does not contain a valid settings JSON backup.");
   }
-  if (!backup || backup.type !== FAVORITE_GAMES_BACKUP_TYPE || backup.version !== 1
+  const knownType = backup && (backup.type === SETTINGS_BACKUP_TYPE || backup.type === FAVORITE_GAMES_BACKUP_TYPE);
+  if (!knownType || backup.version !== 1
     || !Array.isArray(backup.game_ids) || backup.game_ids.length > 10000
     || !backup.game_ids.every(isFavoriteGameId)) {
-    throw new Error("Unsupported favorites backup. Create one using Copy backup.");
+    throw new Error("Unsupported settings backup. Create one using Copy backup.");
   }
-  if (backup.agent !== undefined && backup.agent !== null
-      && (typeof backup.agent !== "object" || Array.isArray(backup.agent))) {
-    throw new Error("Unsupported favorites backup. Create one using Copy backup.");
+  if (backup.agent !== undefined && backup.agent !== null && !isPlainSettingsObject(backup.agent)) {
+    throw new Error("Unsupported settings backup. Create one using Copy backup.");
+  }
+  const importedPreferences = normalizeImportedPreferences(backup.preferences);
+  let importedGameSettings = null;
+  if (backup.game_settings !== undefined && backup.game_settings !== null) {
+    importedGameSettings = parseGameSettingsMap(backup.game_settings);
+    if (!importedGameSettings) throw new Error("Unsupported settings backup. Create one using Copy backup.");
   }
   const favorites = loadFavoriteGames();
   const previousCount = favorites.size;
   backup.game_ids.forEach((gameId) => favorites.add(gameId));
   const persisted = saveFavoriteGames(favorites);
-  let agentNote = "";
+  const notes = [];
+  if (importedGameSettings) {
+    saveGameSettings({ ...loadGameSettings(), ...importedGameSettings });
+    updateGameSettingsSummary();
+    notes.push(`Restored ${Object.keys(importedGameSettings).length} game settings.`);
+  }
+  if (applyImportedPreferences(importedPreferences)) notes.push("Preferences updated.");
   const importedAgent = normalizeAgentConfig(backup.agent);
   if (hasAgentConfig(importedAgent)) {
     saveAgentConfig(importedAgent);
     writeAgentForm(importedAgent);
-    agentNote = " Agent settings replaced.";
+    notes.push("Agent settings replaced.");
     applyAgentSettingsChange();
   }
   favoriteGamesStatus.textContent = `Imported ${favorites.size - previousCount} new favorites. ${favorites.size} total.`
-    + agentNote
+    + (notes.length ? ` ${notes.join(" ")}` : "")
     + (persisted ? "" : " Saved for this tab only; browser storage is unavailable.");
   closeFavoriteGamesPasteForm();
   if (!createRoomModal.classList.contains("hidden")) void applyGameFilters();
@@ -805,7 +1080,7 @@ favoriteGamesImportBtn.addEventListener("click", async () => {
       return;
     }
     if (settingsModal.classList.contains("hidden")) return;
-    importFavoriteGames(text);
+    importSettingsBackup(text);
   } catch (error) {
     favoriteGamesStatus.textContent = `Import failed: ${error.message}`;
   } finally {
@@ -816,7 +1091,7 @@ favoriteGamesImportBtn.addEventListener("click", async () => {
 favoriteGamesPasteForm.addEventListener("submit", (event) => {
   event.preventDefault();
   try {
-    importFavoriteGames(favoriteGamesPasteInput.value);
+    importSettingsBackup(favoriteGamesPasteInput.value);
     favoriteGamesImportBtn.focus({ preventScroll: true });
   } catch (error) {
     favoriteGamesStatus.textContent = `Import failed: ${error.message}`;
@@ -829,10 +1104,16 @@ favoriteGamesPasteCancelBtn.addEventListener("click", () => {
   favoriteGamesImportBtn.focus({ preventScroll: true });
 });
 
+updateGameSettingsSummary();
+
 window.addEventListener("storage", (event) => {
   if (event.key === AGENT_CONFIG_KEY || event.key === null) {
     roomStorageCache.delete(AGENT_CONFIG_KEY);
     updateRoomAgentRow(currentRoomState);
+  }
+  if (event.key === GAME_SETTINGS_KEY || event.key === null) {
+    roomStorageCache.delete(GAME_SETTINGS_KEY);
+    updateGameSettingsSummary();
   }
   if (event.key !== FAVORITE_GAMES_KEY && event.key !== null) return;
   favoriteGamesStoragePending = false;
@@ -2415,6 +2696,8 @@ const GAME_WEIGHT = {
   blood_clocktower: 3.01,
   // BGG boardgame/181304 (Mysterium, Libellud 2015), averageweight 1.8888（2026-12-22 经 scripts/bgg_weight_scrape.py 读取）。
   mysterum: 1.89,
+  // BGG boardgame/2425 (Battleship, Milton Bradley 1967), averageweight 1.1987（2026-12-23 经 scripts/bgg_weight_scrape.py 读取）.
+  battleship: 1.20,
 };
 
 function getGameWeight(gameId) {
@@ -2641,8 +2924,11 @@ function createRoomForGame(gameId, config = null) {
     return;
   }
   const payload = { name, game_type: gameId };
+  restoredCreateGameId = null;
   if (config && typeof config === "object") {
     payload.config = config;
+  } else if (applySavedSettingsToCreatePayload(payload)) {
+    restoredCreateGameId = gameId;
   }
   sendRoomRequest("room:create", payload, "Creating room...", false);
 }
@@ -2688,8 +2974,11 @@ function showForestShuffleLanguageStep() {
     catanStarfarersSetupStep.classList.add("hidden");
     catanStarfarersSetupStep.setAttribute("aria-hidden", "true");
   }
-  if (forestShuffleEnglishBtn) {
-    forestShuffleEnglishBtn.focus();
+  const savedForestShuffleLanguage = getSavedGameConfig("forest_shuffle")?.language;
+  const lastUsedLanguageButton = savedForestShuffleLanguage === "zh" ? forestShuffleChineseBtn : forestShuffleEnglishBtn;
+  if (lastUsedLanguageButton) {
+    lastUsedLanguageButton.title = "Last used";
+    lastUsedLanguageButton.focus();
   }
 }
 
@@ -2752,8 +3041,15 @@ function showCatanStarfarersSetupStep() {
     catanStarfarersSetupStep.classList.remove("hidden");
     catanStarfarersSetupStep.setAttribute("aria-hidden", "false");
   }
-  setCatanStarfarersSetupLanguage(null);
-  const first = catanStarfarersLanguageButtons && catanStarfarersLanguageButtons[0];
+  const savedStarfarers = getSavedGameConfig("catan_starfarers") || {};
+  const savedStarfarersLanguage = savedStarfarers.language === "zh" || savedStarfarers.language === "en"
+    ? savedStarfarers.language : null;
+  setCatanStarfarersSetupLanguage(savedStarfarersLanguage);
+  const lastUsedSetupButton = savedStarfarers.setup_mode
+    ? [...catanStarfarersSetupButtons].find((button) => button.dataset.catanStarfarersSetup === savedStarfarers.setup_mode)
+    : null;
+  if (lastUsedSetupButton) lastUsedSetupButton.title = "Last used";
+  const first = lastUsedSetupButton || (catanStarfarersLanguageButtons && catanStarfarersLanguageButtons[0]);
   if (first) first.focus();
 }
 
@@ -4202,6 +4498,7 @@ function resetRoomState() {
   if (typeof updateBoomerangAustraliaConfigUI === "function") updateBoomerangAustraliaConfigUI();
   if (typeof updateCatSundayConfigUI === "function") updateCatSundayConfigUI();
   if (typeof updateTurnTheTideConfigUI === "function") updateTurnTheTideConfigUI();
+  if (typeof window.updateBattleshipConfigUI === "function") window.updateBattleshipConfigUI();
   if (typeof updatePackStackConfigUI === "function") updatePackStackConfigUI();
   if (typeof updateInAGroveConfigRow === "function") updateInAGroveConfigRow();
   if (typeof updateWordSyncConfigRow === "function") updateWordSyncConfigRow();
@@ -4419,10 +4716,254 @@ socket.on("system:info", (data) => {
   }
 });
 
+// ---- Capture and reuse every game's setup choices ----
+let pendingCreateSettingsIntent = null;
+let pendingStartSettingsIntent = null;
+let restoredCreateGameId = null;
+const createdRoomSettings = new Map();
+const touchedConfigRooms = new Set();
+const lobbySettingsRestore = { roomId: null, attempts: 0, done: false };
+let lobbySettingsRestoreTimer = null;
+const CONFIG_CONTROL_SUFFIX = /(select|toggle|input|checkbox|box|choice|option|dropdown|field|value|picker|switch|settings?)$/i;
+
+function cloneSettingsPayload(value) {
+  try {
+    return JSON.parse(JSON.stringify(value));
+  } catch {
+    return null;
+  }
+}
+
+function settingsValuesEqual(left, right) {
+  if (left === right) return true;
+  if (Array.isArray(left) && Array.isArray(right)) {
+    return left.length === right.length && left.every((item, index) => settingsValuesEqual(item, right[index]));
+  }
+  if (isPlainSettingsObject(left) && isPlainSettingsObject(right)) {
+    const leftKeys = Object.keys(left);
+    const rightKeys = Object.keys(right);
+    return leftKeys.length === rightKeys.length && leftKeys.every((key) =>
+      Object.prototype.hasOwnProperty.call(right, key) && settingsValuesEqual(left[key], right[key]));
+  }
+  return false;
+}
+
+// Rooms created from Select Game reuse the stored setup; a setup picked in a
+// create dialog wins over the stored one.
+function applySavedSettingsToCreatePayload(payload) {
+  const gameId = payload && payload.game_type;
+  if (!isFavoriteGameId(gameId)) return null;
+  if (payload.config !== undefined && payload.config !== null) return null;
+  const saved = getSavedGameConfig(gameId);
+  if (!saved) return null;
+  payload.config = saved;
+  return saved;
+}
+
+function interceptRoomConfigEmit(event, payload) {
+  if (!isPlainSettingsObject(payload)) return;
+  if (event === "room:create") {
+    const gameId = typeof payload.game_type === "string" ? payload.game_type : "";
+    const restored = Boolean(gameId) && restoredCreateGameId === gameId;
+    if (restored) restoredCreateGameId = null;
+    pendingStartSettingsIntent = null;
+    pendingCreateSettingsIntent = {
+      gameId,
+      config: isPlainSettingsObject(payload.config) ? cloneSettingsPayload(payload.config) : null,
+      previousRoomId: roomId || null,
+      restored,
+    };
+  } else if (isGameStartEvent(event)) {
+    pendingStartSettingsIntent = {
+      roomId: typeof payload.room_id === "string" && payload.room_id ? payload.room_id : (roomId || null),
+      config: isPlainSettingsObject(payload.config) ? cloneSettingsPayload(payload.config) : null,
+    };
+  }
+}
+
+function isGameStartEvent(event) {
+  return event === "room:start" || event === "the_crew:restart";
+}
+
+// Wrapping the instance covers socket.emit(...) and socket.timeout(...).emit(...).
+const emitRoomEvent = socket.emit.bind(socket);
+socket.emit = function (event, ...args) {
+  if (event === "room:create" || isGameStartEvent(event)) interceptRoomConfigEmit(event, args[0]);
+  return emitRoomEvent(event, ...args);
+};
+
+function commitRoomSettingsFromState(state) {
+  if (!isPlainSettingsObject(state) || !state.room_id || !state.game_type) return;
+  if (pendingCreateSettingsIntent && state.room_id !== pendingCreateSettingsIntent.previousRoomId
+      && state.game_type === pendingCreateSettingsIntent.gameId) {
+    createdRoomSettings.set(state.room_id, {
+      gameId: state.game_type,
+      config: pendingCreateSettingsIntent.config,
+    });
+    if (createdRoomSettings.size > 50) createdRoomSettings.delete(createdRoomSettings.keys().next().value);
+    pendingCreateSettingsIntent = null;
+  }
+  if (state.status !== "in_game" || !pendingStartSettingsIntent) return;
+  if (pendingStartSettingsIntent.roomId && pendingStartSettingsIntent.roomId !== state.room_id) return;
+  const created = createdRoomSettings.get(state.room_id);
+  rememberGameSettings(state.game_type, {
+    ...(created && isPlainSettingsObject(created.config) ? created.config : {}),
+    ...(isPlainSettingsObject(pendingStartSettingsIntent.config) ? pendingStartSettingsIntent.config : {}),
+  });
+  pendingStartSettingsIntent = null;
+}
+
+function retryRoomCreateWithoutSavedSettings(failedRequest, message) {
+  const intent = pendingCreateSettingsIntent;
+  if (failedRequest?.event !== "room:create" || !intent || !intent.restored) return false;
+  if (!/^config(\.|)/i.test(String(message || ""))) return false;
+  // The stored setup no longer matches this game's schema; drop it and retry once.
+  forgetGameSettings(intent.gameId);
+  pendingCreateSettingsIntent = null;
+  createRoomForGame(intent.gameId);
+  setRoomFeedback("Your saved setup for this game was out of date, so the room was created with defaults.");
+  return true;
+}
+
+function normalizeSettingsToken(text) {
+  return String(text || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function getVisibleGameConfigControls() {
+  const section = document.getElementById("gameConfigSection");
+  if (!section) return [];
+  return [...section.querySelectorAll("input, select, textarea")].filter((control) => {
+    if (!control.id || ["hidden", "radio", "file", "button", "submit", "reset"].includes(control.type)) return false;
+    if (control.closest("#roomAgentConfigBox")) return false;
+    for (let node = control; node && node !== section; node = node.parentElement) {
+      if (node.classList.contains("hidden") || node.getAttribute("aria-hidden") === "true") return false;
+    }
+    return true;
+  });
+}
+
+function findConfigControlForKey(key, controls) {
+  const keyToken = normalizeSettingsToken(key);
+  if (keyToken.length < 3) return null;
+  const matches = controls.filter((control) => {
+    if (control.dataset.configKey) return control.dataset.configKey === key;
+    let core = normalizeSettingsToken(control.id);
+    if (!core) return false;
+    for (let pass = 0; pass < 2; pass += 1) {
+      const stripped = core.replace(CONFIG_CONTROL_SUFFIX, "");
+      if (stripped === core) break;
+      core = stripped;
+    }
+    return core === keyToken || core.endsWith(keyToken);
+  });
+  return matches.length === 1 ? matches[0] : null;
+}
+
+function resolveConfigControlPairs(config, controls) {
+  const byControl = new Map();
+  for (const [key, value] of Object.entries(config)) {
+    const control = findConfigControlForKey(key, controls);
+    if (!control) continue;
+    byControl.set(control, byControl.has(control) ? null : { value });
+  }
+  return [...byControl.entries()].filter(([, pair]) => pair);
+}
+
+function applyConfigValueToControl(control, value) {
+  if (control.disabled || control.readOnly) return false;
+  if (control instanceof HTMLInputElement && control.type === "checkbox") {
+    if (typeof value !== "boolean") return false;
+    if (control.checked === value) return true;
+    control.checked = value;
+  } else if (control instanceof HTMLSelectElement) {
+    const next = String(value);
+    if (![...control.options].some((option) => option.value === next)) return false;
+    if (control.value === next) return true;
+    control.value = next;
+  } else if (control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement) {
+    if (typeof value !== "string" && typeof value !== "number") return false;
+    const next = String(value);
+    if (control.value === next) return true;
+    control.value = next;
+  } else {
+    return false;
+  }
+  control.dispatchEvent(new Event("input", { bubbles: true }));
+  control.dispatchEvent(new Event("change", { bubbles: true }));
+  return true;
+}
+
+// Games whose config card does not mirror room.game_config still show the
+// stored setup: unambiguous, enabled controls are filled once per room entry.
+function restoreSavedSettingsIntoLobby(state) {
+  if (!state || state.status !== "lobby" || !state.room_id || !state.game_type) return 0;
+  if (touchedConfigRooms.has(state.room_id)) return 0;
+  const saved = getSavedGameConfig(state.game_type);
+  if (!saved) return 0;
+  const roomConfig = isPlainSettingsObject(state.game_config) ? state.game_config : {};
+  if (!Object.entries(saved).every(([key, value]) => settingsValuesEqual(roomConfig[key], value))) return 0;
+  let applied = 0;
+  for (const [control, { value }] of resolveConfigControlPairs(saved, getVisibleGameConfigControls())) {
+    if (applyConfigValueToControl(control, value)) applied += 1;
+  }
+  return applied;
+}
+
+function scheduleLobbySettingsRestore(state) {
+  if (!state || state.status !== "lobby" || !state.room_id) return;
+  if (lobbySettingsRestore.roomId !== state.room_id) {
+    lobbySettingsRestore.roomId = state.room_id;
+    lobbySettingsRestore.attempts = 0;
+    lobbySettingsRestore.done = false;
+  }
+  if (lobbySettingsRestore.done || lobbySettingsRestore.attempts >= 3) return;
+  lobbySettingsRestore.attempts += 1;
+  const targetRoomId = state.room_id;
+  window.clearTimeout(lobbySettingsRestoreTimer);
+  lobbySettingsRestoreTimer = window.setTimeout(() => {
+    if (lobbySettingsRestore.roomId !== targetRoomId) return;
+    const latest = currentRoomState && currentRoomState.room_id === targetRoomId ? currentRoomState : state;
+    if (restoreSavedSettingsIntoLobby(latest) > 0) lobbySettingsRestore.done = true;
+  }, 0);
+}
+
+function markRoomConfigTouched(event) {
+  if (!event.isTrusted || !roomId) return;
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const section = document.getElementById("gameConfigSection");
+  if (!section || !section.contains(target) || !target.closest("input, select, textarea, button, label")) return;
+  touchedConfigRooms.add(roomId);
+  if (touchedConfigRooms.size > 50) touchedConfigRooms.delete(touchedConfigRooms.values().next().value);
+}
+document.addEventListener("pointerdown", markRoomConfigTouched, { capture: true, passive: true });
+document.addEventListener("keydown", markRoomConfigTouched, { capture: true, passive: true });
+document.addEventListener("input", markRoomConfigTouched, { capture: true, passive: true });
+document.addEventListener("change", markRoomConfigTouched, { capture: true, passive: true });
+
+if (typeof window.ensureGameAssets === "function") {
+  const loadGameAssets = window.ensureGameAssets;
+  window.ensureGameAssets = function (gameType) {
+    const request = loadGameAssets(gameType);
+    Promise.resolve(request).then(() => {
+      if (currentRoomState && currentRoomState.game_type === gameType) scheduleLobbySettingsRestore(currentRoomState);
+    }).catch(() => {});
+    return request;
+  };
+}
+
+window.obgGameSettings = {
+  get: getSavedGameConfig,
+  forget: forgetGameSettings,
+};
+
 socket.on("system:error", (data) => {
   if (roomLogoutRequested) return;
   const failedRequest = pendingRoomRequest;
   finishRoomRequest();
+  if (retryRoomCreateWithoutSavedSettings(failedRequest, data.message)) return;
+  if (failedRequest?.event === "room:create") pendingCreateSettingsIntent = null;
+  if (failedRequest && isGameStartEvent(failedRequest.event)) pendingStartSettingsIntent = null;
   if (failedRequest?.accessKeyEntry) {
     if (["room not found", "player not found", "invalid reconnect token"].includes(data.message)) {
       delete failedRequest.accessKeyEntry.rooms[failedRequest.roomId];
@@ -4480,6 +5021,8 @@ socket.on("room:state", (state) => {
   }
   const wasInitializing = state.room_id === currentRoomState?.room_id && isSemanticRoomInitializing();
   renderRoomState(state);
+  commitRoomSettingsFromState(state);
+  scheduleLobbySettingsRestore(state);
   updateAgentRoomUi(state);
   if (!wasInitializing && isSemanticRoomInitializing()) {
     setRoomControlsCollapsed(true, { auto: true });

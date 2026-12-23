@@ -232,6 +232,20 @@ class RunAgentTests(unittest.TestCase):
         self.assertIn("RESTORED", user)
 
 
+class BlockedRequestTests(unittest.TestCase):
+    def test_blocked_requests_are_validated(self):
+        request = AgentRequest(
+            role="judge", key="judge:1",
+            blocked={"kind": "sponsor_gate", "message": "no"},
+        )
+        self.assertEqual(request.blocked, {"kind": "sponsor_gate", "message": "no"})
+        self.assertIsNone(AgentRequest(role="judge", key="judge:1").blocked)
+        for bad in ({"kind": "x"}, {"message": "y"}, {"kind": "x", "message": " "}, "no"):
+            with self.subTest(blocked=bad):
+                with self.assertRaises(ValueError):
+                    AgentRequest(role="judge", key="judge:1", blocked=bad)
+
+
 class SessionFileTests(unittest.TestCase):
     def test_sessions_round_trip_and_never_store_credentials(self):
         with TemporaryDirectory() as data_dir:
@@ -246,6 +260,16 @@ class SessionFileTests(unittest.TestCase):
             self.assertEqual(set(loaded), {"judge"})
             self.assertEqual(loaded["judge"].decisions, {"judge:1": {"winner": "p0"}})
             self.assertEqual(loaded["judge"].transcript[0]["key"], "judge:1")
+
+    def test_forget_drops_the_decision_but_keeps_the_transcript(self):
+        session = AgentSession(role="judge")
+        session.record("judge:1", 1, {"winner": "p0"})
+        session.record("judge:2", 2, {"winner": "p1"})
+        session.forget("judge:2")
+        self.assertEqual(session.decisions, {"judge:1": {"winner": "p0"}})
+        self.assertEqual([entry["key"] for entry in session.transcript], ["judge:1", "judge:2"])
+        session.forget("judge:missing")
+        self.assertEqual(session.decisions, {"judge:1": {"winner": "p0"}})
 
     def test_copy_moves_sessions_to_the_restored_room(self):
         with TemporaryDirectory() as data_dir:

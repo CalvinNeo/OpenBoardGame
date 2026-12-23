@@ -15,6 +15,7 @@ import copy
 import heapq
 import random
 import secrets
+from collections import deque
 from typing import Any, Dict, List, Optional, Tuple
 
 from jsonschema import Draft7Validator
@@ -23,13 +24,14 @@ from game.dnd_starter_set_data import (
     ABILITIES, ADVENTURES, BACKGROUNDS, CLASSES, CONDITIONS, DEFAULT_ADVENTURE, MONSTERS,
     SKILLS, SPECIES, SPELLS, WEAPONS,
 )
-from game.server_hooks import GameServerHooks
+from game.server_hooks import GameServerHooks, GameTimer
 
 AGENT_DM_ID = "agent:dm"
 AGENT_DM_NAME = "Agent 地下城主"
 DM_MODES = ("human", "agent")
 _MAX_AGENT_ACTIONS = 12
 _MAX_AGENT_OPTIONS = 4
+_MAX_AUTO_STEPS = 200
 _MAX_OPTION_LENGTH = 80
 # Adventurers need the same combat numbers the DM reads off the stat block to
 # pick a target: hit points, armor class, attack, damage, reach and speed.
@@ -52,6 +54,7 @@ _TEXT = {"type": "string", "minLength": 1, "maxLength": 1200}
 _ACTION_FIELDS = {
     "choose": {"class_id": {"enum": list(CLASSES)}, "species": {"enum": list(SPECIES)}, "background": {"enum": list(BACKGROUNDS)}},
     "ready": {}, "next_round": {}, "encounter": {}, "end_turn": {}, "dodge": {}, "disengage": {}, "dash": {},
+    "auto_battle": {"enabled": {"type": "boolean"}},
     "second_wind": {}, "action_surge": {}, "cunning_dash": {}, "cunning_disengage": {}, "stand": {},
     "travel": {"scene": {"enum": list(ALL_SCENE_IDS)}},
     "attack": {"target": _STRING, "weapon": {"enum": [*WEAPONS, "monster"]}},
@@ -64,7 +67,7 @@ _ACTION_FIELDS = {
     "roll_check": {}, "cancel_check": {},
     "narrate": {"text": _TEXT}, "note": {"text": {"type": "string", "maxLength": 4000}},
     "say": {"text": {"type": "string", "minLength": 1, "maxLength": 400}},
-    "resolve": {"outcome": {"enum": ["peace", "retreat", "victory"]}, "reason": _TEXT},
+    "resolve": {"outcome": {"enum": ["peace", "victory"]}, "reason": _TEXT},
     "adjust_hp": {"target": _STRING, "delta": {"type": "integer", "minimum": -100, "maximum": 100}, "reason": _TEXT},
     "condition": {"target": _STRING, "condition": {"enum": list(CONDITIONS)}, "enabled": {"type": "boolean"}},
     "level_up": {}, "finish": {"reason": _TEXT},
@@ -201,6 +204,84 @@ def _scene(state: Dict) -> Dict:
     return _scenes(state)[state["scene"]]
 
 
+def _plan_map(scene: Dict) -> Optional[Dict]:
+    """Expand a hand-drawn scene plan into the tactical map used by the engine."""
+    plan = scene.get("plan")
+    if not plan:
+        return None
+    rows = plan["rows"]
+    width = len(rows[0])
+    walls, rough, doors, blocks, heroes, monsters = [], [], [], [], [], []
+    for y, row in enumerate(rows):
+        if len(row) != width:
+            raise ValueError(f"Uneven floor plan row {y}")
+        for x, ch in enumerate(row):
+            if ch == "#":
+                walls.append([x, y])
+            elif ch == "~":
+                rough.append([x, y])
+            elif ch == "+":
+                doors.append([x, y])
+            elif ch == "o":
+                blocks.append([x, y])
+            elif ch == "H":
+                heroes.append([x, y])
+            elif ch == "M":
+                monsters.append([x, y])
+            elif ch != ".":
+                raise ValueError(f"Unknown floor plan cell {ch!r}")
+    solid = {tuple(p) for p in walls + blocks}
+    if any(tuple(p) in solid for p in heroes + monsters):
+        raise ValueError("Floor plan spawn on a wall or obstacle")
+    return {"width": width, "height": len(rows), "walls": walls, "rough": rough, "doors": doors,
+            "blocks": blocks,
+            "rooms": copy.deepcopy(plan.get("rooms", [])), "props": copy.deepcopy(plan.get("props", [])),
+            "hero_spawns": heroes, "monster_spawns": monsters, "terrain": scene["terrain"], "planned": True,
+            "art": plan.get("art", "")}
+
+
+def _public_map(state: Dict) -> Dict:
+    """The map as every seat sees it: no monster entry squares."""
+    data = copy.deepcopy(state["map"])
+    data.pop("hero_spawns", None)
+    data.pop("monster_spawns", None)
+    return data
+
+
+def _nearest_free(state: Dict, origin: Tuple[int, int], taken: set) -> List[int]:
+    width, height = state["map"]["width"], state["map"]["height"]
+    walls = {tuple(p) for p in state["map"]["walls"]} | {tuple(p) for p in state["map"].get("blocks", [])}
+    seen, queue = {tuple(origin)}, deque([tuple(origin)])
+    while queue:
+        pos = queue.popleft()
+        if pos not in walls and pos not in taken:
+            return list(pos)
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nxt = pos[0] + dx, pos[1] + dy
+            if 0 <= nxt[0] < width and 0 <= nxt[1] < height and nxt not in seen:
+                seen.add(nxt)
+                queue.append(nxt)
+    return list(origin)
+
+
+def _place(units: List[Dict], spawns: List[List[int]], state: Dict, taken: set) -> None:
+    """Put units on the plan's entry squares, spilling to the nearest free one."""
+    for i, unit in enumerate(units):
+        cell = tuple(spawns[i]) if i < len(spawns) else None
+        if cell is None or cell in taken:
+            origin = tuple(spawns[i % len(spawns)]) if spawns else tuple(unit["pos"])
+            cell = tuple(_nearest_free(state, origin, taken))
+        unit["pos"] = list(cell)
+        taken.add(cell)
+
+
+def _place_party(state: Dict) -> None:
+    """Exploration shows the party standing on the plan's entry squares."""
+    spawns = state["map"].get("hero_spawns") or []
+    if spawns:
+        _place(list(state["heroes"].values()), spawns, state, set())
+
+
 def _map(adventure: str, scene_id: Optional[str] = None) -> Dict:
     """Tactical map of a scene.
 
@@ -209,7 +290,11 @@ def _map(adventure: str, scene_id: Optional[str] = None) -> Dict:
     """
     if scene_id is None:
         adventure, scene_id = DEFAULT_ADVENTURE, adventure
-    terrain = ADVENTURES[adventure]["scenes"][scene_id]["terrain"]
+    scene = ADVENTURES[adventure]["scenes"][scene_id]
+    planned = _plan_map(scene)
+    if planned:
+        return planned
+    terrain = scene["terrain"]
     walls, rough = [], []
     if terrain == "cave":
         walls = [[4, 0], [4, 1], [4, 6], [4, 7], [8, 0], [8, 7]]
@@ -225,7 +310,8 @@ def _map(adventure: str, scene_id: Optional[str] = None) -> Dict:
     elif terrain == "ruins":
         walls = [[3, 2], [3, 5], [6, 1], [6, 6]]
         rough = [[5, 3], [5, 4]]
-    return {"width": 10, "height": 8, "walls": walls, "rough": rough, "terrain": terrain}
+    return {"width": 10, "height": 8, "walls": walls, "rough": rough, "doors": [], "blocks": [], "rooms": [],
+            "props": [], "hero_spawns": [], "monster_spawns": [], "terrain": terrain, "planned": False, "art": ""}
 
 
 def _visible(state: Dict, a: List[int], b: List[int]) -> bool:
@@ -243,8 +329,12 @@ def _paths(state: Dict, actor: Dict, budget: Optional[int] = None) -> Dict:
     limit = actor.get("move_left", 0) if budget is None else budget
     start = tuple(actor["pos"])
     walls = {tuple(p) for p in state["map"]["walls"]}
+    solid = walls | {tuple(p) for p in state["map"].get("blocks", [])}
     rough = {tuple(p) for p in state["map"]["rough"]}
-    blocked = {tuple(u["pos"]) for u in _units(state).values() if u["hp"] > 0 and u["id"] != actor["id"]}
+    others = {tuple(u["pos"]): u for u in _units(state).values() if u["hp"] > 0 and u["id"] != actor["id"]}
+    # Allies can be walked through but not stopped on; enemies block the square.
+    blocked = {pos for pos, unit in others.items() if _enemy(actor, unit)}
+    width, height = state["map"]["width"], state["map"]["height"]
     queue, costs, paths = [(0, start)], {start: 0}, {start: []}
     while queue:
         cost, pos = heapq.heappop(queue)
@@ -252,9 +342,9 @@ def _paths(state: Dict, actor: Dict, budget: Optional[int] = None) -> Dict:
             continue
         for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)):
             nxt = pos[0] + dx, pos[1] + dy
-            if not (0 <= nxt[0] < 10 and 0 <= nxt[1] < 8) or nxt in walls or nxt in blocked:
+            if not (0 <= nxt[0] < width and 0 <= nxt[1] < height) or nxt in solid or nxt in blocked:
                 continue
-            if dx and dy and ((pos[0] + dx, pos[1]) in walls or (pos[0], pos[1] + dy) in walls):
+            if dx and dy and ((pos[0] + dx, pos[1]) in solid or (pos[0], pos[1] + dy) in solid):
                 continue
             step = (2 if nxt in rough else 1) + (1 if "prone" in actor["conditions"] else 0)
             new_cost = cost + step
@@ -262,7 +352,8 @@ def _paths(state: Dict, actor: Dict, budget: Optional[int] = None) -> Dict:
                 continue
             costs[nxt], paths[nxt] = new_cost, paths[pos] + [list(nxt)]
             heapq.heappush(queue, (new_cost, nxt))
-    return {pos: {"cost": costs[pos], "path": path} for pos, path in paths.items() if pos != start}
+    # Squares held by other standing units are walkable but never a destination.
+    return {pos: {"cost": costs[pos], "path": path} for pos, path in paths.items() if pos != start and pos not in others}
 
 
 def _new_hero(pid: str, name: str, class_id: str, species: str, background: str) -> Dict:
@@ -414,11 +505,13 @@ def _review(state: Dict, phase: str, outcome: Optional[str] = None) -> None:
 
 def _resolve_encounter(state: Dict, outcome: str) -> None:
     scene = _scene(state)
+    # Auto-battle covers one encounter; the next fight starts manual again.
+    state["auto_battle"] = []
     if outcome in ("victory", "peace") and state["scene"] not in state["completed"]:
         state["completed"].append(state["scene"])
         state["gold"] += scene["reward"]
         _log(state, f'{scene["name"]} 已解决，队伍获得 💰 {scene["reward"]} 金币。')
-    labels = {"victory": "战斗胜利", "peace": "和平解决", "retreat": "撤回据点", "defeat": "队伍失去战斗能力"}
+    labels = {"victory": "战斗胜利", "peace": "和平解决", "defeat": "队伍失去战斗能力"}
     _log(state, labels[outcome] + "。请共同回顾。")
     _review(state, "encounter_review", outcome)
 
@@ -433,6 +526,58 @@ def _check_end(state: Dict) -> bool:
         _resolve_encounter(state, "defeat")
         return True
     return False
+
+
+def _auto_seat(state: Dict) -> Optional[str]:
+    """The auto-battle seat that may act right now, or None."""
+    seats = state.get("auto_battle") or []
+    if not seats or state.get("game_over"):
+        return None
+    check = state.get("pending_check")
+    if check:
+        target = check.get("target")
+        return target if target in seats and target in state["heroes"] else None
+    if state["phase"] == "combat":
+        pid = state["current_turn"]
+        return pid if pid in seats and pid in state["heroes"] else None
+    if state["phase"] == "round_review":
+        return next((pid for pid in seats if pid in state["heroes"] and pid not in state["ready"]), None)
+    return None
+
+
+def _run_auto_battle(state: Dict) -> None:
+    """Act for every seat that switched auto-battle on, until play passes elsewhere."""
+    for _ in range(_MAX_AUTO_STEPS):
+        pid = _auto_seat(state)
+        if pid is None:
+            return
+        try:
+            action = _hero_policy(state, pid)
+            if action is None:
+                raise ValueError("no legal action")
+            _apply(state, pid, action)
+        except ValueError:
+            # Never park the table on a seat the policy cannot move.
+            state["auto_battle"] = [seat for seat in state["auto_battle"] if seat != pid]
+            _log(state, f'{state["heroes"][pid]["name"]} 的自动战斗已停止，请手动行动。', [pid])
+
+
+def _auto_deadline(state: Dict) -> Optional[Tuple[int, Tuple[str, int]]]:
+    seat = _auto_seat(state)
+    return None if seat is None else (0, (seat, state["window_id"]))
+
+
+def _auto_resume(state: Dict, now_ms: int) -> Optional[List[Dict]]:
+    """Pick auto-battle back up after a reconnect or a loaded room left it waiting."""
+    seat = _auto_seat(state)
+    if seat is None:
+        return None
+    snapshot = (state["window_id"], state["log_seq"], state["phase"], state["current_turn"], tuple(state["auto_battle"]))
+    _run_auto_battle(state)
+    if snapshot == (state["window_id"], state["log_seq"], state["phase"], state["current_turn"], tuple(state["auto_battle"])):
+        return None
+    state["revision"] += 1
+    return [{"type": "dnd_starter_set:updated", "payload": {"player_id": seat}}]
 
 
 def _begin_turn(state: Dict) -> None:
@@ -482,9 +627,16 @@ def _start_encounter(state: Dict) -> None:
         base.update(id=uid, owner=state["dm"], name=f'{base["name"]} {i + 1}', max_hp=base["hp"], side="monsters",
                     pos=[7, i + 2], conditions=[], reaction=True, dodge=False, guiding=None)
         state["monsters"][uid] = base
-    for i, hero in enumerate(state["heroes"].values()):
-        hero["pos"] = [1, i + 2]
-    state.update(round=1, turn_index=0, round_log=[], report=[])
+    hero_spawns = state["map"].get("hero_spawns") or []
+    monster_spawns = state["map"].get("monster_spawns") or []
+    if hero_spawns and monster_spawns:
+        taken = set()
+        _place(list(state["heroes"].values()), hero_spawns, state, taken)
+        _place(list(state["monsters"].values()), monster_spawns, state, taken)
+    else:
+        for i, hero in enumerate(state["heroes"].values()):
+            hero["pos"] = [1, i + 2]
+    state.update(round=1, turn_index=0, round_log=[], report=[], auto_battle=[])
     initiative = []
     for uid, unit in _units(state).items():
         dex = unit["mods"]["dex"] if unit["side"] == "heroes" else unit["dex"]
@@ -682,6 +834,7 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
     if kind == "choose":
         _require(not any(h["class_id"] == action["class_id"] and uid != pid for uid, h in state["heroes"].items()), "该职业板已被另一位玩家选择")
         state["heroes"][pid] = _new_hero(pid, state["players"][pid]["name"], action["class_id"], action["species"], action["background"])
+        _place_party(state)
     elif kind == "ready":
         _require(pid == state["dm"] or pid in state["heroes"], "请先选择职业板")
         if pid not in state["ready"]:
@@ -704,18 +857,24 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
                 _phase(state, "combat")
                 _begin_turn(state)
             else:
-                if outcome == "retreat":
-                    haven = _adventure(state)["haven"]
-                    state["scene"], state["map"] = haven, _map(_adv_id(state), haven)
                 state.update(monsters={}, initiative=[], actor=None, round_log=[], pending_check=None)
                 _phase(state, "exploration")
                 if _agent_dm(state):
                     state["dm_pending"] = True
+    elif kind == "auto_battle":
+        seats = state["auto_battle"]
+        if action["enabled"] and pid not in seats:
+            seats.append(pid)
+            _log(state, f'🤖 {state["heroes"][pid]["name"]} 开启自动战斗：本场遭遇由系统代为行动。', [pid])
+        elif not action["enabled"] and pid in seats:
+            seats.remove(pid)
+            _log(state, f'✋ {state["heroes"][pid]["name"]} 关闭自动战斗，恢复手动行动。', [pid])
     elif kind == "travel":
         scenes = _scenes(state)
         _require(not state["pending_check"] and action["scene"] in scenes[state["scene"]]["exits"], "路线不可用或仍有待完成检定")
         state["scene"] = action["scene"]
         state["map"] = _map(_adv_id(state), state["scene"])
+        _place_party(state)
         if not scenes[state["scene"]]["safe"]:
             state["rested"] = False
         if state["scene"] not in state["visited"]:
@@ -775,7 +934,7 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
         _log(state, action["text"].strip(), [pid], "narration")
     elif kind == "resolve":
         _require(action["reason"].strip(), "请填写裁定理由")
-        _require(state["scene"] not in state["completed"] or action["outcome"] == "retreat", "此场景已解决，不会重复发放奖励")
+        _require(state["scene"] not in state["completed"], "此场景已解决，不会重复发放奖励")
         _require(state["phase"] == "combat" or _scene(state)["reward"] > 0, "此处没有待解决任务")
         _log(state, "DM 裁定：" + action["reason"].strip(), [pid], "ruling")
         state["pending_check"] = None
@@ -905,7 +1064,7 @@ AGENT_RULES = (
     "\"dc\":10-30,\"mode\":0|1|-1}：发起检定（mode：0 普通、1 优势、-1 劣势）。kind=save 时 ability 只能是 "
     "str/dex/con/int/wis/cha。发起后等待玩家掷骰，不要再安排其他动作。\n"
     "- {\"type\":\"cancel_check\"}：取消尚未掷骰的检定。\n"
-    "- {\"type\":\"resolve\",\"outcome\":\"victory|peace|retreat\",\"reason\":\"公开理由\"}：结算当前场景。"
+    "- {\"type\":\"resolve\",\"outcome\":\"victory|peace\",\"reason\":\"公开理由\"}：结算当前场景。"
     "peace 与 victory 首次结算会发放奖励，同一场景不重复发奖。\n"
     "- {\"type\":\"adjust_hp\",\"target\":\"<单位 id>\",\"delta\":整数,\"reason\":\"公开理由\"}：裁定生命增减。\n"
     "- {\"type\":\"condition\",\"target\":\"<单位 id>\",\"condition\":\"poisoned|restrained|prone|stunned\","
@@ -919,7 +1078,7 @@ AGENT_RULES = (
     "主持要点：\n"
     "1. narration 用第二人称，简洁有画面感，描述环境、NPC 反应和行动结果；不要复述规则条文、JSON 或内部 id。\n"
     "2. 尊重玩家意图：冒险者通过 say 说明想做的事，你要么直接叙述结果，要么发起合适的检定，要么在战斗中让他们自己操作角色。\n"
-    "3. 不要强迫战斗。交涉、潜行、绕路都可以，用 resolve(peace) 或 resolve(retreat) 结算。\n"
+    "3. 不要强迫战斗。交涉、潜行、绕路都可以，用 resolve(peace) 结算。\n"
     "4. 只有 2 名冒险者时不要追加敌人。怪物优先攻击最近的冒险者，保留悬念但不要放水。\n"
     "5. 标注 DM 裁定的法术（bless、sleep、hold_person、web 等）由你用 condition / adjust_hp / narration 体现效果。\n"
     "6. 一次只推进一小步，把选择权留给玩家；队伍全部倒地时让故事收束。\n"
@@ -1026,7 +1185,8 @@ def _agent_context(state: Dict, scope: str) -> Dict:
             "initiative": [row["id"] for row in state["initiative"]],
             "current_actor": state["actor"],
             "map": {"width": state["map"]["width"], "height": state["map"]["height"],
-                    "walls": state["map"]["walls"], "rough": state["map"]["rough"]},
+                    "walls": state["map"]["walls"], "rough": state["map"]["rough"],
+                    "blocks": state["map"].get("blocks", [])},
             "monsters": [_agent_monster(monster) for monster in state["monsters"].values()],
         }
         if scope == "monster_turn" and actor is not None and actor["side"] == "monsters":
@@ -1188,6 +1348,57 @@ def _start_guard(room, player_id: str, data: Dict, context) -> Optional[str]:
             "Choose Agent DM in the room settings first.")
 
 
+def _hero_policy(state: Dict, pid: str) -> Optional[Dict]:
+    """The next action for a hero seat that plays itself.
+
+    Bot seats and seats that switched auto-battle on share these priorities:
+    drink when hurt, stand up, cast or strike the nearest foe, close the gap,
+    then end the turn.
+    """
+    view = DndStarterSetGame.get_public_view(state, pid)
+    legal = view["legal_actions"]
+    if not legal:
+        return None
+    action = None
+    if "choose" in legal:
+        hero = next((h for h in view["heroes"] if h["id"] == pid), None)
+        if hero:
+            action = {"type": "ready"}
+        else:
+            taken = {h["class_id"] for h in view["heroes"]}
+            cls = next(key for key in CLASSES if key not in taken)
+            action = {"type": "choose", "class_id": cls, "species": "human", "background": "soldier"}
+    elif "next_round" in legal:
+        action = {"type": "next_round"}
+    elif "roll_check" in legal:
+        action = {"type": "roll_check"}
+    elif "end_turn" in legal:
+        hero = next(h for h in view["heroes"] if h["id"] == pid)
+        foes = [m for m in view["monsters"] if m.get("health") != "击败"]
+        if hero["hp"] < hero["max_hp"] / 2 and hero["potions"] and hero["bonus_left"]:
+            action = {"type": "potion", "target": pid}
+        elif "prone" in hero["conditions"] and hero["move_left"] >= 3:
+            action = {"type": "stand"}
+        elif hero["action_left"] and foes:
+            target = min(foes, key=lambda m: _distance(hero["pos"], m["pos"]))
+            dist = _distance(hero["pos"], target["pos"])
+            if hero["class_id"] in ("cleric", "wizard") and _visible(state, hero["pos"], target["pos"]):
+                spell = "sacred_flame" if hero["class_id"] == "cleric" else "fire_bolt"
+                if dist <= SPELLS[spell]["range"]:
+                    action = {"type": "cast", "spell": spell, "target": target["id"], "slot": 0}
+            if not action:
+                for wid in CLASSES[hero["class_id"]]["weapons"]:
+                    if dist <= WEAPONS[wid]["range"] and _visible(state, hero["pos"], target["pos"]):
+                        action = {"type": "attack", "target": target["id"], "weapon": wid}
+                        break
+            if not action and view["moves"]:
+                move = min(view["moves"], key=lambda m: (_distance([m["x"], m["y"]], target["pos"]), m["cost"]))
+                if _distance([move["x"], move["y"]], target["pos"]) < dist:
+                    action = {"type": "move", "x": move["x"], "y": move["y"]}
+        action = action or {"type": "end_turn"}
+    return action
+
+
 class DndStarterSetGame:
     game_id = "dnd_starter_set"
     SERVER_HOOKS = GameServerHooks(
@@ -1199,6 +1410,7 @@ class DndStarterSetGame:
         deserialize_on_load=True,
         restore_for_reconnect=True,
         run_bots_on_reconnect=True,
+        timers=(GameTimer("auto_battle", _auto_deadline, _auto_resume),),
         start_guard=_start_guard,
         agent_roles=(DM_ROLE,),
         agent_rules=AGENT_RULES,
@@ -1234,7 +1446,7 @@ class DndStarterSetGame:
                  "window_id": 0, "revision": 0, "config": {}, "seed": config.get("seed", secrets.token_hex(16)), "rng_step": 0,
                  "players": {p["player_id"]: {"name": str(p.get("name") or p["player_id"]), "seat": i, "is_bot": bool(p.get("is_bot"))} for i, p in enumerate(ordered)},
                  "turn_order": ids, "dm": dm, "dm_mode": mode, "dm_pending": False, "dm_seq": 0, "dm_intent": None, "dm_options": [],
-                 "heroes": {}, "monsters": {}, "phase": "setup", "ready": [], "auto_ready": [], "confirm_fallback": None,
+                 "heroes": {}, "monsters": {}, "phase": "setup", "ready": [], "auto_ready": [], "auto_battle": [], "confirm_fallback": None,
                  "adventure": adventure, "scene": start, "map": _map(adventure, start), "visited": [start], "completed": [], "gold": 50,
                  "rested": False, "round": 0, "turn_index": 0, "initiative": [], "actor": None, "current_turn": None,
                  "pending_check": None, "dm_note": "", "history": [], "round_log": [], "report": [], "log_seq": 0,
@@ -1251,6 +1463,8 @@ class DndStarterSetGame:
             # arrives through the agent runner instead.
             return []
         phase = state["phase"]
+        auto = ["auto_battle"] if (phase == "combat" and player_id in state["heroes"]
+                                   and not state["players"][player_id]["is_bot"]) else []
         if phase == "setup":
             return [] if player_id in state["ready"] else (["ready"] if dm else ["choose", "ready"])
         if phase in REVIEW_PHASES:
@@ -1258,8 +1472,8 @@ class DndStarterSetGame:
         if state["pending_check"]:
             if dm:
                 return ["narrate", "note", "cancel_check"]
-            return ["roll_check"] if state["pending_check"]["target"] == player_id else []
-        legal = ["narrate", "note", "adjust_hp", "condition", "resolve", "request_check"] if dm else []
+            return (["roll_check"] if state["pending_check"]["target"] == player_id else []) + auto
+        legal = ["narrate", "note", "adjust_hp", "condition", "resolve", "request_check"] if dm else list(auto)
         if phase == "exploration":
             if dm:
                 return legal + ["travel", "encounter", "rest", "level_up", "finish"]
@@ -1295,6 +1509,7 @@ class DndStarterSetGame:
         candidate = copy.deepcopy(state)
         try:
             _apply(candidate, player_id, action)
+            _run_auto_battle(candidate)
         except ValueError as exc:
             return [], str(exc)
         candidate["revision"] += 1
@@ -1326,7 +1541,8 @@ class DndStarterSetGame:
         actor = _units(state).get(state["actor"])
         controls_actor = state["phase"] == "combat" and state["current_turn"] == viewer_id
         moves = [{"x": p[0], "y": p[1], "cost": data["cost"]} for p, data in _paths(state, actor).items()] if controls_actor else []
-        view = {key: copy.deepcopy(state[key]) for key in ("game_id", "game_instance_id", "window_id", "revision", "phase", "dm", "ready", "auto_ready", "confirm_fallback", "scene", "map", "completed", "gold", "rested", "round", "initiative", "actor", "current_turn", "report", "outcome", "game_over", "winner_ids")}
+        view = {key: copy.deepcopy(state[key]) for key in ("game_id", "game_instance_id", "window_id", "revision", "phase", "dm", "ready", "auto_ready", "auto_battle", "confirm_fallback", "scene", "map", "completed", "gold", "rested", "round", "initiative", "actor", "current_turn", "report", "outcome", "game_over", "winner_ids")}
+        view["map"] = _public_map(state)
         view.update(you=viewer_id, is_dm=dm, dm_mode=state.get("dm_mode", "human"), agent_dm=_agent_dm(state),
                     adventure=_adv_id(state), adventure_name=adventure["name"], adventure_emoji=adventure["emoji"], adventure_en=adventure["en"],
                     adventure_goal=adventure["goal"], shop=adventure["shop"], haven=adventure["haven"],
@@ -1354,49 +1570,9 @@ class DndStarterSetGame:
     def bot_move(state: Dict, player_id: str) -> Optional[Dict]:
         if player_id not in state["players"] or not state["players"][player_id]["is_bot"]:
             return None
-        view = DndStarterSetGame.get_public_view(state, player_id)
-        legal = view["legal_actions"]
-        if not legal:
-            return None
-        action = None
-        if "choose" in legal:
-            hero = next((h for h in view["heroes"] if h["id"] == player_id), None)
-            if hero:
-                action = {"type": "ready"}
-            else:
-                taken = {h["class_id"] for h in view["heroes"]}
-                cls = next(key for key in CLASSES if key not in taken)
-                action = {"type": "choose", "class_id": cls, "species": "human", "background": "soldier"}
-        elif "next_round" in legal:
-            action = {"type": "next_round"}
-        elif "roll_check" in legal:
-            action = {"type": "roll_check"}
-        elif "end_turn" in legal:
-            hero = next(h for h in view["heroes"] if h["id"] == player_id)
-            foes = [m for m in view["monsters"] if m.get("health") != "击败"]
-            if hero["hp"] < hero["max_hp"] / 2 and hero["potions"] and hero["bonus_left"]:
-                action = {"type": "potion", "target": player_id}
-            elif "prone" in hero["conditions"] and hero["move_left"] >= 3:
-                action = {"type": "stand"}
-            elif hero["action_left"] and foes:
-                target = min(foes, key=lambda m: _distance(hero["pos"], m["pos"]))
-                dist = _distance(hero["pos"], target["pos"])
-                if hero["class_id"] in ("cleric", "wizard") and _visible(state, hero["pos"], target["pos"]):
-                    spell = "sacred_flame" if hero["class_id"] == "cleric" else "fire_bolt"
-                    if dist <= SPELLS[spell]["range"]:
-                        action = {"type": "cast", "spell": spell, "target": target["id"], "slot": 0}
-                if not action:
-                    for wid in CLASSES[hero["class_id"]]["weapons"]:
-                        if dist <= WEAPONS[wid]["range"] and _visible(state, hero["pos"], target["pos"]):
-                            action = {"type": "attack", "target": target["id"], "weapon": wid}
-                            break
-                if not action and view["moves"]:
-                    move = min(view["moves"], key=lambda m: (_distance([m["x"], m["y"]], target["pos"]), m["cost"]))
-                    if _distance([move["x"], move["y"]], target["pos"]) < dist:
-                        action = {"type": "move", "x": move["x"], "y": move["y"]}
-            action = action or {"type": "end_turn"}
+        action = _hero_policy(state, player_id)
         if action:
-            action.update(game_instance_id=view["game_instance_id"], window_id=view["window_id"])
+            action.update(game_instance_id=state["game_instance_id"], window_id=state["window_id"])
         return action
 
     @staticmethod
@@ -1431,7 +1607,15 @@ class DndStarterSetGame:
             adventure = state.setdefault("adventure", DEFAULT_ADVENTURE)
             _require(adventure in ADVENTURES, "Invalid adventure")
             scenes = ADVENTURES[adventure]["scenes"]
-            _require(state["scene"] in scenes and state["map"] == _map(adventure, state["scene"]), "Invalid scene")
+            _require(state["scene"] in scenes, "Invalid scene")
+            expected = _map(adventure, state["scene"])
+            if state["map"] != expected:
+                # Saves from before the scene plans only stored the tactical layer.
+                _require(all(state["map"].get(key) == expected.get(key)
+                             for key in ("width", "height", "walls", "rough", "terrain"))
+                         and state["map"].get("blocks", expected.get("blocks", [])) == expected.get("blocks", []),
+                         "Invalid scene")
+                state["map"] = expected
             auto_ready = state.setdefault("auto_ready", [])
             fallback = state.setdefault("confirm_fallback", None)
             _require(set(state["completed"]) <= set(scenes) and set(state["visited"]) <= set(scenes)
@@ -1441,6 +1625,9 @@ class DndStarterSetGame:
                      and (fallback is None or (isinstance(fallback, str) and fallback in state["players"]
                                                and fallback not in auto_ready)), "Invalid progress")
             _require(set(state["heroes"]) <= set(state["players"]) - {state["dm"]}, "Invalid heroes")
+            auto_battle = state.setdefault("auto_battle", [])
+            _require(isinstance(auto_battle, list) and len(set(auto_battle)) == len(auto_battle)
+                     and set(auto_battle) <= set(state["heroes"]), "Invalid auto battle seats")
             if state["phase"] != "setup":
                 _require(set(state["heroes"]) == set(state["players"]) - {state["dm"]}, "Missing heroes")
             _require(len({h["class_id"] for h in state["heroes"].values()}) == len(state["heroes"]), "Duplicate classes")
@@ -1449,7 +1636,9 @@ class DndStarterSetGame:
             for uid, unit in _units(state).items():
                 _require(unit["id"] == uid and (unit["owner"] in state["players"] or unit["owner"] == state["dm"])
                          and type(unit["hp"]) is int and 0 <= unit["hp"] <= unit["max_hp"], "Invalid unit")
-                _require(len(unit["pos"]) == 2 and all(type(v) is int for v in unit["pos"]) and 0 <= unit["pos"][0] < 10 and 0 <= unit["pos"][1] < 8, "Invalid position")
+                _require(len(unit["pos"]) == 2 and all(type(v) is int for v in unit["pos"])
+                         and 0 <= unit["pos"][0] < state["map"]["width"] and 0 <= unit["pos"][1] < state["map"]["height"],
+                         "Invalid position")
                 _require(set(unit["conditions"]) <= set(CONDITIONS), "Invalid condition")
             for hero in state["heroes"].values():
                 _require(hero["class_id"] in CLASSES and hero["species"] in SPECIES and hero["background"] in BACKGROUNDS and type(hero["level"]) is int and 1 <= hero["level"] <= 3, "Invalid character")

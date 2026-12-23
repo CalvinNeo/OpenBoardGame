@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OpenBoardGame</title>
-  <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v171" />
+  <link id="coreStyles" rel="stylesheet" href="/static/style.css?v=app_v172" />
   <link rel="preload" href="/api/games?compact=true" as="fetch" crossorigin="anonymous" />
 </head>
 <body>
@@ -500,14 +500,16 @@
         </label>
         <p id="turnSoundHint" class="settings-hint">A short chime when it's your turn.</p>
         <div class="settings-favorites" role="group" aria-labelledby="favoriteGamesHeading">
-          <h3 id="favoriteGamesHeading">★ Favorite games</h3>
-          <p class="settings-hint">Saved in this browser. Copy a backup anytime; import adds to your list.</p>
+          <h3 id="favoriteGamesHeading">Backup &amp; restore</h3>
+          <p class="settings-hint">Saved in this browser: favorites, every game's setup choices, preferences and Agent setup. Copy a backup anytime; import adds to this browser.</p>
+          <p id="gameSettingsSummary" class="settings-hint"></p>
           <div class="settings-tool-actions">
             <button id="favoriteGamesExportBtn" type="button">Copy backup</button>
             <button id="favoriteGamesImportBtn" type="button">Paste &amp; import</button>
+            <button id="gameSettingsClearBtn" type="button">Clear game settings</button>
           </div>
           <form id="favoriteGamesPasteForm" class="settings-favorites-paste hidden">
-            <label for="favoriteGamesPasteInput">Paste favorites backup</label>
+            <label for="favoriteGamesPasteInput">Paste settings backup</label>
             <p id="favoriteGamesPasteHint" class="settings-hint">Paste here, then tap Import.</p>
             <textarea id="favoriteGamesPasteInput" rows="3" required spellcheck="false" autocomplete="off" autocapitalize="none" aria-describedby="favoriteGamesPasteHint"></textarea>
             <div class="settings-tool-actions">
@@ -745,6 +747,7 @@
                     <option value="thats_life">That's Life! · 糟了个糕</option>
                     <option value="kumata">Kumata · 库玛搭搭 🤖</option>
                     <option value="onitama">Onitama · 形意棋 🤖</option>
+                    <option value="battleship">Battleship · 海战棋 🤖</option>
                   </select>
                 </div>
                 <div id="roomList" class="room-list"></div>
@@ -1301,6 +1304,7 @@
                     <div class="hint" data-kronologic-copy="config_hint">原创兼容案件；不包含商业版案件。</div>
                   </div>
                   <div class="game-config-card hidden" id="turnTheTideConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="battleshipConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="catPaletteConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="warChestConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="skyTeamConfigBox" aria-hidden="true"></div>
@@ -1717,6 +1721,7 @@
             <div class="panel-header-actions" id="semanticGuessHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="dareWordsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="turnTheTideHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="battleshipHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="haitangPoetrySocietyHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="justOneHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="catSundayHeaderActions" style="display: none;"></div>
@@ -2030,6 +2035,7 @@
             <div id="cascadiaPanel" class="hidden"></div>
             <div id="castleComboPanel" class="hidden"></div>
             <div id="turnTheTidePanel" class="hidden"></div>
+            <div id="battleshipPanel" class="hidden"></div>
             <div id="haitangPoetrySocietyPanel" class="hidden"></div>
             <div id="justOnePanel" class="hidden"></div>
             <div id="bloodClocktowerPanel" class="hidden"></div>
@@ -2140,10 +2146,10 @@
   </section>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=776" defer></script>
+  <script src="/static/game_assets.js?v=790" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v76" defer></script>
+  <script src="/static/games/shared.js?v=app_v77" defer></script>
   <script src="/static/games/shared_help.js?v=9" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
@@ -2184,7 +2190,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v112" defer></script>
-  <script src="/static/room.js?v=app_v175" defer></script>
+  <script src="/static/app.js?v=app_v113" defer></script>
+  <script src="/static/room.js?v=app_v177" defer></script>
 </body>
 </html>

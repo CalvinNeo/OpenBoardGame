@@ -1,0 +1,392 @@
+/* Battleship (海战棋): two 10×10 grids, fleet tray, placement tools and end panel. */
+#battleshipPanel {
+  --bs-vh: 100vh;
+  --bs-water: #d6ecf8;
+  --bs-water-alt: #c9e4f5;
+  --bs-line: #86b4d1;
+  --bs-ship: #52657a;
+  --bs-ship-edge: #334459;
+  --bs-ink: #1f2933;
+  --bs-muted: #52606d;
+  --bs-accent: #1d4ed8;
+  --bs-ok: #2f855a;
+  --bs-gold: #e8a51b;
+  --bs-board: max(280px, min(100%, calc(var(--bs-vh) - 300px), 460px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--bs-ink);
+}
+@supports (height: 100dvh) {
+  #battleshipPanel { --bs-vh: 100dvh; }
+}
+
+/* Light sea wash on the Game panel itself; the game body adds no frame inside it. */
+.game-panel[data-game-theme="battleship"] {
+  background: linear-gradient(180deg, #f1f8fc 0%, #ffffff 260px);
+}
+
+/* Header: the game name, Reconnect, Hint and Help stay on one row at every width.
+   The shared shell lets the header wrap, so Battleship pins it to a single line
+   and lets the name shrink instead. */
+.game-panel[data-game-theme="battleship"] > .panel-header.panel-header {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+.game-panel[data-game-theme="battleship"] > .panel-header.panel-header > .game-panel-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+.game-panel[data-game-theme="battleship"] > .panel-header.panel-header > .game-panel-title > h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+  color: #0b3a5d;
+  font-size: clamp(15px, 2vw, 24px);
+}
+.game-panel[data-game-theme="battleship"] #gameReconnectBtn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.game-panel[data-game-theme="battleship"] > .panel-header.panel-header > .panel-header-actions {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+.game-panel[data-game-theme="battleship"] > .panel-header.panel-header > .panel-header-actions > button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.bs-title-sub { font-weight: 600; opacity: 0.75; }
+
+#battleshipHeaderActions { display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; }
+#battleshipHeaderActions button { min-height: 34px; white-space: nowrap; }
+#battleshipHintBtn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 0 10px; font-size: 12px; font-weight: 700; }
+#battleshipHintBtn .bs-hint-label { line-height: 1; }
+#battleshipExplainBtn[aria-pressed="true"] { background: #1d4ed8; color: #fff; }
+
+#battleshipConfigBox .compact-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+#battleshipConfigBox .compact-row label { flex: 0 0 auto; }
+#battleshipConfigBox .compact-row select { flex: 1 1 auto; min-width: 0; max-width: 100%; }
+
+.bs-lobby { padding: 16px; color: var(--bs-muted); font-size: 14px; }
+.bs-lobby-title { font-weight: 700; color: var(--bs-ink); }
+.bs-table { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.bs-table.bs-phase-setup { --bs-board: max(280px, min(100%, calc(var(--bs-vh) - 300px), 520px)); }
+
+/* The status line is plain text: the game body sits straight in the Game panel,
+   with no banner box wrapped around it. */
+.bs-status {
+  padding: 2px 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--bs-muted);
+  overflow-wrap: anywhere;
+}
+.bs-status::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #829ab1;
+  vertical-align: 1px;
+}
+.bs-status-mine { color: #8a4b00; }
+.bs-status-mine::before { background: var(--bs-gold); }
+.bs-status-over { color: var(--bs-ok); }
+.bs-status-over::before { background: var(--bs-ok); }
+.bs-status-sub { display: block; margin-top: 2px; padding-left: 14px; font-size: 12px; font-weight: 500; color: var(--bs-muted); }
+
+.bs-tabs { display: flex; gap: 6px; }
+.bs-tabs:empty { display: none; }
+.bs-tabs button {
+  flex: 1 1 0;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid #9fb3c8;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--bs-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 0;
+}
+.bs-tabs button[aria-selected="true"] { background: var(--bs-accent); border-color: var(--bs-accent); color: #fff; }
+
+.bs-boards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: center; }
+.bs-card { width: min(100%, 500px); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.bs-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
+.bs-card-title { font-size: 13px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-card-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.bs-progress { font-size: 12px; font-weight: 700; color: var(--bs-muted); flex: 0 0 auto; }
+
+.bs-frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 2px;
+  width: var(--bs-board);
+  max-width: 100%;
+  margin: 0 auto;
+}
+.bs-cols {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  font-size: 10px;
+  line-height: 1;
+  color: var(--bs-muted);
+  text-align: center;
+}
+.bs-rows {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  align-items: center;
+  min-width: 14px;
+  padding-right: 3px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--bs-muted);
+  text-align: right;
+}
+.bs-grid {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  gap: 1px;
+  padding: 1px;
+  box-sizing: border-box;
+  background: var(--bs-line);
+  border: 2px solid #5d8aa8;
+  border-radius: 6px;
+  touch-action: manipulation;
+  user-select: none;
+}
+.bs-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bs-water);
+  color: var(--bs-ink);
+  font: inherit;
+  font-size: clamp(11px, 3.2vw, 18px);
+  line-height: 1;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+.bs-cell-alt { background: var(--bs-water-alt); }
+.bs-cell:focus-visible { outline: 3px solid var(--bs-accent); outline-offset: -3px; z-index: 2; }
+.bs-cell.is-target { cursor: pointer; }
+.bs-cell.is-target:hover { background: #fff3bf; }
+.bs-cell.is-placeable { cursor: pointer; }
+
+.bs-ship { background: var(--bs-ship); box-shadow: inset 0 0 0 1px var(--bs-ship-edge); color: #fff; }
+.bs-ship-h-first { border-top-left-radius: 7px; border-bottom-left-radius: 7px; }
+.bs-ship-h-last { border-top-right-radius: 7px; border-bottom-right-radius: 7px; }
+.bs-ship-v-first { border-top-left-radius: 7px; border-top-right-radius: 7px; }
+.bs-ship-v-last { border-bottom-left-radius: 7px; border-bottom-right-radius: 7px; }
+.bs-ship.is-selected { box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px var(--bs-accent); }
+.bs-hit { background: #ffd8d8; }
+.bs-miss { background: #b7d5ea; }
+.bs-sunk { background: #5c1f1f; color: #fff; }
+.bs-aim { background: #fff3bf; box-shadow: inset 0 0 0 3px #e8590c; }
+.bs-last { animation: bs-pulse 1.1s ease-out 2; }
+@keyframes bs-pulse {
+  0% { box-shadow: inset 0 0 0 3px #f08c00; }
+  100% { box-shadow: inset 0 0 0 0 rgba(240, 140, 0, 0); }
+}
+
+.bs-tools {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: rgba(31, 41, 51, 0.94);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  transform: translateX(-50%);
+}
+.bs-tools.hidden { display: none; }
+.bs-tools button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--bs-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+.bs-tools button:disabled { opacity: 0.4; cursor: default; }
+
+.bs-setup-bar { display: flex; flex-direction: column; gap: 6px; }
+.bs-tray { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 5px; }
+.bs-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  min-width: 0;
+  padding: 4px 5px;
+  border: 2px solid #b8c4d0;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--bs-ink);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+}
+button.bs-chip { cursor: pointer; }
+.bs-chip.is-selected { border-color: var(--bs-accent); box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.25); }
+.bs-chip.is-placed { background: #eef3f8; color: var(--bs-muted); }
+.bs-chip.is-sunk { background: #fde8e8; color: #9b1c1c; text-decoration: line-through; }
+.bs-chip:disabled { cursor: default; }
+.bs-chip-icon { flex: 0 0 auto; font-size: 14px; line-height: 1; }
+.bs-chip-name { flex: 1 1 auto; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-chip-blocks { display: inline-flex; gap: 1px; flex: 0 0 auto; }
+.bs-chip-blocks i { display: block; width: 5px; height: 10px; border-radius: 1px; background: var(--bs-ship); }
+.bs-chip.is-sunk .bs-chip-blocks i { background: #9b1c1c; }
+.bs-chip-count { flex: 0 0 auto; font-size: 11px; color: var(--bs-muted); }
+
+.bs-setup-actions { display: flex; align-items: center; gap: 6px; }
+.bs-setup-actions button {
+  flex: 1 1 0;
+  min-height: 40px;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 2px solid #334e68;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--bs-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#battleshipOrientationBtn { flex: 0 0 auto; }
+#battleshipReadyBtn { background: var(--bs-ok); border-color: var(--bs-ok); color: #fff; }
+#battleshipReadyBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+.bs-setup-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.bs-fire-btn {
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 2px solid #c2410c;
+  border-radius: 8px;
+  background: #ea580c;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.bs-fire-btn:disabled { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; cursor: not-allowed; }
+.bs-fire-hint { font-size: 12px; color: var(--bs-muted); white-space: nowrap; }
+
+.bs-fleet { display: flex; flex-wrap: wrap; gap: 4px; }
+.bs-fleet.hidden { display: none; }
+.bs-fleet .bs-chip { flex: 1 1 132px; min-height: 30px; padding: 3px 5px; font-size: 11px; }
+
+.bs-log { font-size: 12px; color: var(--bs-muted); }
+.bs-log summary { cursor: pointer; padding: 4px 2px; font-weight: 700; }
+.bs-log-list { max-height: 160px; margin: 4px 0 0; padding-left: 20px; overflow-y: auto; }
+.bs-log-list li { padding: 1px 0; }
+
+/* The result prints straight into the Game panel, set off by a rule instead of a box. */
+.bs-end {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0 10px;
+  border-bottom: 1px solid #d9e2ec;
+}
+.bs-end.hidden { display: none; }
+.bs-end-title { font-size: 18px; font-weight: 800; color: #0b3a5d; }
+.bs-end-reason { font-size: 13px; color: var(--bs-muted); }
+.bs-end-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.bs-end-table th, .bs-end-table td { padding: 4px 6px; border-bottom: 1px solid #d9e2ec; text-align: right; }
+.bs-end-table th:first-child, .bs-end-table td:first-child { text-align: left; }
+.bs-end-actions { display: flex; gap: 8px; }
+.bs-end-actions button {
+  min-height: 40px;
+  padding: 4px 14px;
+  border: 2px solid #334e68;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--bs-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+.bs-end-actions .bs-primary { background: var(--bs-ok); border-color: var(--bs-ok); color: #fff; }
+
+.bs-flash { animation: bs-shake 0.25s ease-in-out 2; }
+@keyframes bs-shake {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+
+.bs-help-figure { margin: 8px 0; }
+.bs-help-figure img { display: block; max-width: 100%; height: auto; border: 1px solid #cbd5e1; border-radius: 6px; }
+.bs-help-figure figcaption { margin-top: 4px; font-size: 12px; color: var(--bs-muted); }
+.bs-help-steps { margin: 6px 0; padding-left: 20px; list-style: disc; }
+.bs-help-steps li { margin: 3px 0; }
+.bs-help-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.bs-help-table th, .bs-help-table td { padding: 4px 6px; border-bottom: 1px solid #d9e2ec; text-align: left; }
+
+/* Phase visibility: deployment shows only the player's own waters. */
+.bs-table.bs-phase-setup #battleshipEnemyCard,
+.bs-table.bs-phase-setup #battleshipTabs,
+.bs-table.bs-phase-setup #battleshipOwnFleetStatus { display: none; }
+.bs-table:not(.bs-phase-setup) #battleshipSetupBar { display: none; }
+
+@media (min-width: 900px) {
+  #battleshipPanel { --bs-board: max(260px, min(100%, calc(var(--bs-vh) - 300px), 460px)); }
+  .bs-table.bs-phase-setup { --bs-board: max(260px, min(100%, calc(var(--bs-vh) - 330px), 520px)); }
+  .bs-boards { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .bs-tabs { display: none !important; }
+  .bs-table.bs-phase-setup .bs-boards { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 899px) {
+  .bs-boards.bs-tab-own #battleshipEnemyCard { display: none; }
+  .bs-boards.bs-tab-enemy #battleshipOwnCard { display: none; }
+}
+@media (max-width: 420px) {
+  /* Placed chips are already greyed out and the progress sits in the card head. */
+  .bs-tray .bs-chip-count { display: none; }
+  /* Keep the header on one row: drop the English name and the Hint label. */
+  .game-panel[data-game-theme="battleship"] .bs-title-sub { display: none; }
+  .game-panel[data-game-theme="battleship"] #gameReconnectBtn { padding: 3px 6px; font-size: 11px; }
+  #battleshipHintBtn { width: 28px; min-width: 28px; height: 28px; min-height: 28px; padding: 0; font-size: 14px; }
+  #battleshipHintBtn .bs-hint-label { display: none; }
+}

@@ -30,6 +30,7 @@
 - `agent_request` 可以额外声明第三个参数 `sponsor_id`（提供本房间 Agent 凭据的玩家 id）。`app.py` 只在钩子声明了这个参数时才传入，旧的二元钩子保持兼容。声明它的游戏必须保证 prompt 里只出现该座位本来就能看到的信息。
 - **瞎掰王（`nine_upper`）也已接入**：Agent 替机器人座位里的瞎掰人写假释义，由房间面板里的共享 Bot Agent 开关开启（瞎掰王自身不提供大厅 Agent 控件），详见下文"接入：瞎掰王（bluffer）"。
 - **同频共词（`word_sync`）也已接入**：Agent 替机器人座位写每轮的词，由房间面板里的共享 Bot Agent 开关开启（游戏自身不提供 Agent 控件），详见下文"接入：同频共词（wordsmith）"。
+- **伪装艺术（`fake_artist`）也已接入**：Agent 替机器人座位画一笔、投票、做最终猜词，由房间面板里的共享 Bot Agent 开关开启（游戏自身不提供 Agent 控件），详见下文"接入：伪装艺术（artist / voter / guesser）"。
 - 房间可在 lobby 里通过 `agent:enable` 开启或关闭 Agent（只有声明了角色的游戏可用），不再要求建房时就带上 `agent_enabled`。游戏自己的设置卡在玩家选择 Agent 相关选项时调用它。
 - **没有全局开关**（2026-12-21 移除 Room Control 里的 "use my Agent"）：新房间默认不开 Agent，是否启用只在每个游戏的房间面板里决定。
 - `game/server_hooks.py` 对 `game.agent_runtime` 只做类型检查导入和惰性导入（声明了角色时才导入），这样只捕获固定模块集的隔离运行时（如 guandan benchmark）不受影响。
@@ -47,13 +48,15 @@
 - 重跑由 Restore 的人提供凭据：服务端在 `room:load_result` 里把 `agent_restore_token` 只发给读档者，`agent:configure` 必须带上它；其他玩家会被拒绝。已配置后只有出资人可以覆盖。
 - "通知 Agent room_id 变动"由运行时处理：重跑时在 prompt 里附上恢复说明（源房间号、恢复点），不把 room_id 拼进业务 prompt。
 - 同一决策（`request.key`）已记录过就直接回放，不再调用模型，保证重试与读档幂等。
+- 被游戏拒绝的决策不重放（2026-12-23）：`agent_apply` 抛 `AgentError` 时，runner 调用 `session.forget(request.key)` 丢掉这条记录，所以 Retry 会重新调用模型，而不是把同一条坏回复再应用一次。成功应用的决策照旧按 key 回放。
 
 ### 失败、阻塞与蒙版
-- 调用失败先做有界重试（角色 `max_retries` 默认 2；auth / 请求错误不重试），仍失败则每个故障周期只弹一次 `agent:error`。
+- 调用失败先做有界重试（角色 `max_retries` 默认 2；auth / 请求错误不重试），仍失败则每个故障周期只弹一次 `agent:error`。一个故障周期到某一手 Agent 决策成功应用为止：`agent_error_reported` 只在成功应用后清零，所以 apply 层拒绝回复后连续点 Retry 也不会重复弹窗。
 - 之后房间停在 Agent 行动上：拒绝 `game:action`、停止 bot、冻结计时器；前端在游戏面板上覆蒙版，只提供 Retry。
 - 回复过期（人类在 Agent 思考期间提交动作导致 `state_version` 变化），或失败发生在一个已过期的请求上（当前 `agent_request` 的 key 已不同）时，**不阻塞房间**：runner 丢弃这次结果并重新调用 `_maybe_run_automata`，让等待中的 bot 接手。2026-12-21 修复前，丢弃路径直接返回，而 bot 在 Agent 在途时被跳过，房间会冻结（线上 47 的房间 481701 即此情况）。
 - Retry 时若房间尚未配置，前端先发 `agent:configure`（带本机设置与 restore token），再发 `agent:retry`。
 - Remove 只在"读档房间 + 缺配置 + 所有角色可移除"时出现，此时用角色的 `fallback` 降级。
+- 游戏可以在 `AgentRequest` 上标记 `blocked={"kind", "message"}`（2026-12-23）：表示这一手无法安全地请求模型（例如 prompt 会带上出资人看不到的隐藏状态，或必需的画作图片渲染失败）。runner 在检查完凭据之后、`run_agent` 之前直接以该 kind 阻塞房间（`retryable=False`），**不调用模型**、不拼 prompt、不回退内置 bot；蒙版与弹窗照常出现，点 Retry 会重新走 `agent_request`，但门控类原因不会因 Retry 消失，只能全员离开。
 
 ### 清理
 - 销毁路径（`room:delete`、`room:cleanup_empty`、大厅空房清理、reopen 旧房、shutdown）统一调用 `_destroy_room_agents`：取消在途任务、清空内存凭据与 session、删除 `tmp/agent_rooms/<room_id>`。
@@ -219,20 +222,22 @@
 - 测试：`tests/test_word_sync.py`（`WordSyncAgentTests`）、`tests/test_word_sync_integration.py`（`WordSyncAgentRoomTests`，本地假 `/chat/completions` 端到端）、`tests/test_agent_ui_contract.py::test_word_sync_uses_the_shared_agent_switch`、`tests/word_sync.browser.cjs`（320 / 390 / 1024 / 1440 四个宽度的徽标验收）。
 
 ### 接入：伪装艺术（artist / voter / guesser）
-- 三个可选角色（`required = False`），都带 `fallback` 回内置 bot；由房间面板的共享 Bot Agent 开关开启。伪装艺术不提供自己的 Agent 控件，不在 `GAMES_WITH_OWN_AGENT_CONTROL` 里。
+- 三个**必需角色**（`required = True`），**没有 `fallback`**：开过 Agent 的房间不能移除它（`agent:remove` 返回 "this room requires its agent"），蒙版上也不出现 Remove Agent。由房间面板的共享 Bot Agent 开关开启；伪装艺术不提供自己的 Agent 控件，不在 `GAMES_WITH_OWN_AGENT_CONTROL` 里。
     + `artist`：轮到机器人座位画一笔时，输出一条不抬笔的折线 `{points: [[x, y], ...], reason}`（2–40 个点，画布 640×480，原点在左上角）。
     + `voter`：投票 / 重投阶段，机器人座位指认伪装艺术家 `{suspect, reason}`。`suspect` 是 `context.suspects` 的编号，名单不含投票者自己。
-    + `guesser`：伪装者是机器人且被投出时做最终猜词 `{guess, reason}`，`guess` 必须是 `context.candidates` 里的一项（取自同一类别的词，题库里该类为空时才退回全题库）。
-- 图片：画布只存在于浏览器，服务端只存笔画点。`agent_request` 用 Pillow 按笔画把当前画作重画成 ≤512px 的 JPEG data URL 内联发送（`AgentImage` 标签 `drawing`）；不使用 Download Memories 的 SVG（视觉模型端点读不了）。一张图都渲染不出来时，该座位直接交回内置 bot，不调用模型。
-- 隐藏信息与**出资人可见范围**：声明 `sponsor_id`。真艺术家座位的 prompt 带「类别 + 词汇」，因此只有本身是真艺术家的出资人才可以出资接管；`context.word` 只对真艺术家座位给出，伪装者座位的 prompt 永不带词汇，对任何出资人开放。出资人不是真艺术家时，真艺术家机器人座位仍由内置 bot 画，不调用模型，游戏不会卡住。
+    + `guesser`：伪装者是机器人且被投出时做最终猜词 `{guess, reason}`。`context.candidates` 是同类别的候选词（题库里该类为空时才退回全题库），prompt 要求优先从中选择；游戏本身接受任意非空文本，候选词只是提示，不是白名单。只有空猜测或拒答用语才阻塞。
+- 图片：画布只存在于浏览器，服务端只存笔画点。`agent_request` 用 Pillow 按笔画把当前画作重画成 ≤512px 的 JPEG data URL 内联发送（`AgentImage` 标签 `drawing`）；不使用 Download Memories 的 SVG（视觉模型端点读不了）。一张图都渲染不出来时不调用模型、不交回内置 bot：`agent_request` 返回 `blocked={"kind": "picture_unavailable", ...}`，runner 直接阻塞房间；等图片支持修好后点 Retry。
+- 隐藏信息与**出资人可见范围**：声明 `sponsor_id`。真艺术家座位的 prompt 带「类别 + 词汇」，因此只有本身是真艺术家的出资人才可以出资接管；`context.word` 只对真艺术家座位给出，伪装者座位的 prompt 永不带词汇，对任何出资人开放。出资人不是真艺术家时，真艺术家机器人座位**直接阻塞房间**（2026-12-23 起，取代原先交给内置 bot 的做法）：`agent_request` 在拼 prompt 之前返回 `blocked={"kind": "sponsor_gate", ...}`，词汇不进 prompt，不调模型，内置 bot 也不接手，`retryable=False`。已知后果（用户确认接受）：出资人恰好是伪装者的那一局，房间会停在第一个真艺术家 bot 座位上，Retry 修不好，只能全员离开。
 - 回合倒计时：`agent_request` 在 artist 决策上清掉 `pending_timeout` / `turn_deadline_ms`，避免 8 秒回合超时把 Agent 的回合跳过；`agent_apply` 结束时若仍在 draw 阶段且没有倒计时，就重新设置。公开视图的 `agent_pending` 让前端显示「🤖 名字 is thinking...」。
-- 决策键：`artist:<game_token>:<game_index>:s<strokes>:<seat>`、`voter:<game_token>:<game_index>:v<vote_round>:<seat>`、`guesser:<game_token>:<game_index>:<seat>`。`game_token` 每局唯一；再来一局时清空 `state["agent"]`，上一局的决策不会回放。
-- 容错与并发：`agent_keeps_result_on_state_change=True`（真人可在模型思考期间投票），`agent_apply` 自己按 key 判过期。点数不足 2 个、全是同一个点、编号越界或不是整数、空猜测、拒答用语等不可用输出，以及 fallback，都改用内置 bot，并在 `state["agent"]["done"]` 里记 `agent` / `builtin`。
+- 决策键：`artist:<game_token>:<game_index>:s<strokes>:<seat>`、`voter:<game_token>:<game_index>:v<vote_round>:<seat>`、`guesser:<game_token>:<game_index>:<seat>`。`game_token` 每局唯一；再来一局时清空 `state["agent"]`，上一局的决策不会回放。键在重试期间保持稳定（房间一直停在这一手上），靠框架忘掉被拒绝的决策来实现「Retry 重新调用模型」。
+- 失败处理（无 fallback）：`agent_apply` 遇到不可用回复（点数不足 2 个、全是同一个点、`suspect` 越界或不是整数、空猜测或拒答用语、动作被游戏拒绝）时抛 `AgentError` 阻塞房间；出资人门控和画作渲染失败走 `AgentRequest.blocked`，在调用模型之前就阻塞。三种情况都不回退内置 bot。结果是：一次故障周期只弹一次 `agent:error`，房间停在 Agent 行动上，游戏面板覆蒙版且不可操作，蒙版只提供 Retry（没有 Remove Agent，也没有离开按钮）。
+- Retry：点一次就重新调用模型。同一决策连续 `_AGENT_MAX_ATTEMPTS`（3）次回复不可用时，蒙版文案改为提示检查 Agent 配置（`_AGENT_REPEATED_MESSAGE`），Retry 仍然保留。失败计数在 `state["agent"]["attempts"]`；阻塞期间回合倒计时保持暂停。
+- 并发与过期：`agent_keeps_result_on_state_change=True`（真人可在模型思考期间投票），`agent_apply` 自己按 key 判过期；座位已经通过别的路径行动过时丢弃该决策（记 `stale`），不阻塞房间。成功应用的决策在 `state["agent"]["done"]` 里记 `agent`。
 - 展示：投票理由存 `state["agent"]["notes"]`，对局结束前不进任何视图；结算时随 `agent_notes` 进入公开视图，前端在得票行后用小字显示「理由」。
 - `bot_action_visibility` 收紧为 `frozenset({"submit_vote", "submit_final_guess"})`：bot 的投票目标和最终猜测在结算前是隐藏信息，只广播动作类型。
 - `start_guard`：房间 Agent 已开启但还没配置时拒绝开局。`run_bots_on_reconnect=True`。
-- 前端：`static/games/fake_artist.js` 的画笔 / 投票 / 最终猜词提示行在 Agent 思考时显示 `🤖 名字 is thinking...`，结算得票行附带投票理由；玩家名与理由都经 `escapeFakeArtistHtml` 转义。资源版本 `fake_artist.js?v=app_v6`，首页加载器 `game_assets.js?v=775`。
-- 测试：`tests/test_fake_artist_agent.py`（`FakeArtistAgentTests` 覆盖角色声明与 schema、出资人门控、画布栅格化、过期 / 重放 / 非法回退、倒计时暂停与恢复、投票编号映射、猜词候选、整局推进；`FakeArtistAgentRoomTests` 用本地假 `/chat/completions` 端点跑通「房间调度 → 视觉请求 → 落笔」，并断言伪装者座位的 prompt 不含词汇；`FakeArtistAgentFrontendTests` 锁住前端契约）；`tests/fake_artist_agent.browser.cjs` 用无头 Chrome（DevTools 协议）在 320 / 390 / 1024 / 1440 四个宽度验收提示行与结算理由。
+- 前端：`static/games/fake_artist.js` 的画笔 / 投票 / 最终猜词提示行在 Agent 思考时显示 `🤖 名字 is thinking...`，结算得票行附带投票理由；玩家名与理由都经 `escapeFakeArtistHtml` 转义。蒙版、一次性的错误弹窗和 Retry 全部来自共享的 `static/room.js`，本游戏没有自己的 Agent 控件。资源版本 `fake_artist.js?v=app_v6`（首页加载器版本随共享清单变动，以 `static/index.html` 为准）。
+- 测试：`tests/test_fake_artist_agent.py`（`FakeArtistAgentTests` 覆盖必需角色与 schema、出资人门控（门控座位不调模型直接阻塞）、画布栅格化、不可用回复与缺图阻塞、过期丢弃、倒计时暂停与恢复、投票编号映射、猜词候选与自由文本、整局推进；`FakeArtistAgentRoomTests` 用本地假 `/chat/completions` 端点跑通「房间调度 → 视觉请求 → 落笔」，并断言伪装者座位的 prompt 不含词汇、调用失败或不可用回复会阻塞房间、门控座位 0 次模型调用直接阻塞、只弹一次、点一次 Retry 就重新调用模型、Agent 不可移除；`FakeArtistAgentFrontendTests` 锁住前端契约）；`tests/test_agent_room.py::RejectedDecisionTests` 与 `tests/test_agent_runtime.py::SessionFileTests::test_forget_drops_the_decision_but_keeps_the_transcript` 锁住框架的「拒绝后不重放、一次周期一次弹窗」；`tests/test_agent_room.py::BlockedRequestTests` 与 `tests/test_agent_runtime.py::BlockedRequestTests` 锁住 blocked 请求的校验与「不调模型直接阻塞、Retry 不重复弹窗」；`tests/fake_artist_agent.browser.cjs`（注入视图，四个宽度 16 项）和 `tests/fake_artist_agent_room.browser.cjs`（真实房间 + 本机假 OpenAI 端点，四个宽度 104 项，含场景 A 调用失败、场景 B 回复不可用、场景 C 出资人门控阻塞）在无头 Chrome 里验收这条链路。
 
 ### 接入：问非所答（answerer / guesser）
 - 两个可选角色（`required = False`），都带 `fallback` 回内置 bot；由房间面板的共享 Bot Agent 开关开启（不在 `GAMES_WITH_OWN_AGENT_CONTROL` 里，游戏不提供自己的 Agent 控件）。

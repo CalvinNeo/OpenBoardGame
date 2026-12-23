@@ -7498,3 +7498,16 @@ register_game(GameDefinition(
     module=MysteriumGame, serialize=MysteriumGame.serialize,
     deserialize=MysteriumGame.deserialize,
 ))
+
+from game.battleship import (
+    BattleshipGame,
+    ACTION_SCHEMA as BATTLESHIP_ACTION_SCHEMA,
+    CONFIG_SCHEMA as BATTLESHIP_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=BattleshipGame.game_id, name="Battleship", name_zh="海战棋",
+    min_players=BattleshipGame.min_players, max_players=BattleshipGame.max_players, turn_mode="turn",
+    action_schema=BATTLESHIP_ACTION_SCHEMA, config_schema=BATTLESHIP_CONFIG_SCHEMA,
+    module=BattleshipGame, serialize=BattleshipGame.serialize, deserialize=BattleshipGame.deserialize,
+))

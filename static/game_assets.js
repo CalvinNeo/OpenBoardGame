@@ -232,8 +232,8 @@ const GAME_ASSETS = {
     "header": "showColtExpressHeaderActions"
   },
   "dnd_starter_set": {
-    "scripts": ["/static/games/dnd_starter_set.js?v=15"],
-    "styles": ["/static/games/dnd_starter_set.css?v=13"],
+    "scripts": ["/static/games/dnd_starter_set.js?v=23"],
+    "styles": ["/static/games/dnd_starter_set.css?v=19"],
     "markup": "/static/games/dnd_starter_set.html?v=3",
     "panel": "dndStarterSetPanel",
     "panelTitle": "🐉 边陲英雄",
@@ -328,7 +328,7 @@ const GAME_ASSETS = {
   "the_crew": {
     "scripts": [
       "/static/games/the_crew_help.js?v=1",
-      "/static/games/the_crew.js?v=6"
+      "/static/games/the_crew.js?v=7"
     ],
     "styles": ["/static/games/the_crew.css?v=4"],
     "markup": "/static/games/the_crew.html?v=3",
@@ -454,6 +454,14 @@ const GAME_ASSETS = {
     "panel": "turnTheTidePanel",
     "panelTitle": "🌊 洪水警报",
     "header": "showTurnTheTideHeaderActions"
+  },
+  "battleship": {
+    "scripts": ["/static/games/battleship.js?v=6"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/battleship.css?v=6"],
+    "markup": "/static/games/battleship.html?v=2",
+    "panel": "battleshipPanel",
+    "panelTitle": "🚢 海战棋 · Battleship",
+    "header": "showBattleshipHeaderActions"
   },
   "just_one": {
     "scripts": ["/static/games/just_one.js?v=3"],
@@ -936,7 +944,7 @@ const GAME_ASSETS = {
   "guandan": {
     "scripts": [
       "/static/games/guandan_help.js?v=1",
-      "/static/games/guandan.js?v=app_v22"
+      "/static/games/guandan.js?v=app_v23"
     ],
     "styles": [],
     "panel": "guandanPanel",

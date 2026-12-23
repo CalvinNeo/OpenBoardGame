@@ -221,6 +221,23 @@ class BorderlandsTests(unittest.TestCase):
         act(s, 'p0', 'move', x=3, y=1)
         self.assertEqual(s['heroes']['p0']['move_left'], 0)
 
+    def test_allies_can_be_passed_through_but_not_stopped_on(self):
+        s = combat(make_state())
+        # A one-square corridor, so the only way past x=1 runs through it.
+        walls = [[x, y] for y in (0, 2) for x in range(6)]
+        s['map'] = {'width': 6, 'height': 3, 'walls': walls, 'rough': [], 'doors': [], 'blocks': []}
+        h, ally = s['heroes']['p0'], s['heroes']['p1']
+        h['pos'], h['move_left'] = [0, 1], 4
+        ally['pos'] = [1, 1]
+        for m in s['monsters'].values():
+            m['pos'] = [5, 1]
+        paths = _paths(s, h)
+        self.assertNotIn((1, 1), paths)
+        self.assertEqual(paths[(2, 1)]['path'], [[1, 1], [2, 1]])
+        # A hostile square blocks the corridor instead of being walked through.
+        next(iter(s['monsters'].values()))['pos'] = [1, 1]
+        self.assertNotIn((2, 1), _paths(s, h))
+
     def test_disengage_prevents_opportunity_attack(self):
         for disengage in (False, True):
             s = combat(make_state()); s['heroes']['p0']['pos'] = [6, 2]
@@ -461,6 +478,106 @@ class ReviewConfirmTests(unittest.TestCase):
         next_all(s)
         self.assertEqual(s['phase'], 'game_over')
         self.assertEqual(set(s['winner_ids']), set(s['players']))
+
+
+
+
+class AutoBattleTests(unittest.TestCase):
+    def end_round(self, s):
+        for _ in range(40):
+            if s['phase'] != 'combat':
+                return
+            act(s, s['current_turn'], 'end_turn')
+        self.fail('combat never reached a review')
+
+    def test_auto_battle_plays_the_seat_turn_and_passes_play_on(self):
+        s = combat(make_state(), 'p0')
+        self.assertIn('auto_battle', Game.get_legal_actions(s, 'p0'))
+        self.assertEqual(Game.get_legal_actions(s, 'p1'), ['auto_battle'])
+        self.assertNotIn('auto_battle', Game.get_legal_actions(s, 'dm'))
+        window = s['window_id']
+        act(s, 'p0', 'auto_battle', enabled=True)
+        self.assertEqual(s['auto_battle'], ['p0'])
+        self.assertNotEqual(s['current_turn'], 'p0')
+        self.assertGreater(s['window_id'], window)
+        texts = [row['text'] for row in s['history'] if 'p0' in row['actors']]
+        self.assertTrue(any('结束回合' in text for text in texts), texts)
+        self.assertEqual(Game.get_public_view(s, 'p1')['auto_battle'], ['p0'])
+
+    def test_auto_battle_is_hero_only_and_fight_only(self):
+        s = make_state()
+        self.assertNotIn('auto_battle', Game.get_legal_actions(s, 'p0'))
+        events, error = Game.apply_action(s, 'p0', action(s, 'auto_battle', enabled=True))
+        self.assertTrue(error)
+        self.assertEqual(events, [])
+        combat(s, 'p0')
+        events, error = Game.apply_action(s, 'dm', action(s, 'auto_battle', enabled=True))
+        self.assertTrue(error)
+        self.assertEqual(events, [])
+        self.assertEqual(s['auto_battle'], [])
+
+    def test_enabling_off_turn_waits_and_switching_off_restores_manual_play(self):
+        s = combat(make_state(), 'p1')
+        act(s, 'p0', 'auto_battle', enabled=True)
+        self.assertEqual(s['current_turn'], 'p1')
+        self.assertEqual(s['auto_battle'], ['p0'])
+        force_turn(s, 'p0')
+        act(s, 'dm', 'narrate', text='箭矢破空而来。')
+        self.assertNotEqual(s['current_turn'], 'p0')
+        act(s, 'p0', 'auto_battle', enabled=False)
+        self.assertEqual(s['auto_battle'], [])
+        force_turn(s, 'p0')
+        act(s, 'dm', 'narrate', text='尘土飞扬。')
+        self.assertEqual(s['current_turn'], 'p0')
+
+    def test_auto_battle_confirms_round_review_and_ends_with_the_encounter(self):
+        s = combat(make_state(), 'p0')
+        act(s, 'p0', 'auto_battle', enabled=True)
+        self.end_round(s)
+        self.assertEqual(s['phase'], 'round_review')
+        self.assertIn('p0', s['ready'])
+        self.assertNotIn('p1', s['ready'])
+        self.assertEqual(Game.get_legal_actions(s, 'p0'), [])
+        self.assertEqual(Game.get_legal_actions(s, 'p1'), ['next_round'])
+        act(s, 'p1', 'next_round')
+        act(s, 'dm', 'next_round')
+        self.assertEqual(s['phase'], 'combat')
+        self.assertEqual(s['round'], 2)
+        self.assertNotEqual(s['current_turn'], 'p0')
+        for mid in list(s['monsters']):
+            act(s, 'dm', 'adjust_hp', target=mid, delta=-100, reason='测试：清场')
+        self.assertEqual(s['phase'], 'encounter_review')
+        self.assertEqual(s['auto_battle'], [])
+
+    def test_auto_battle_rolls_a_pending_check(self):
+        s = combat(make_state(), 'p1')
+        act(s, 'p0', 'auto_battle', enabled=True)
+        act(s, 'dm', 'request_check', target='p0', ability='dex', kind='save', dc=12, mode=0)
+        self.assertIsNone(s['pending_check'])
+        self.assertTrue(any('p0' in row['actors'] and row['kind'] == 'roll' for row in s['history']))
+
+    def test_auto_battle_timer_resumes_a_waiting_seat(self):
+        from game.dnd_starter_set import _auto_deadline, _auto_resume
+        s = combat(make_state(), 'p0')
+        s['auto_battle'] = ['p0']
+        self.assertEqual(_auto_deadline(s), (0, ('p0', s['window_id'])))
+        events = _auto_resume(s, 0)
+        self.assertTrue(events)
+        self.assertNotEqual(s['current_turn'], 'p0')
+        self.assertIsNone(_auto_deadline(s))
+        self.assertIsNone(_auto_resume(s, 0))
+
+    def test_save_round_trip_keeps_or_defaults_auto_battle(self):
+        s = combat(make_state(), 'p1')
+        act(s, 'p0', 'auto_battle', enabled=True)
+        self.assertEqual(Game.deserialize(json.loads(json.dumps(Game.serialize(s)))), s)
+        legacy = Game.serialize(s)
+        legacy.pop('auto_battle')
+        self.assertEqual(Game.deserialize(legacy)['auto_battle'], [])
+        bad = copy.deepcopy(s)
+        bad['auto_battle'] = ['dm']
+        with self.assertRaises(ValueError):
+            Game.deserialize(bad)
 
 
 if __name__=='__main__':unittest.main()

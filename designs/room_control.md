@@ -52,6 +52,62 @@
 - `Play a sound on my turn`：默认关闭，保存在 `openboardgame:turn_sound`，轮到自己可行动时播放短提示音。
 - Settings 内的说明文字保持一屏可读的短句；偏好都保存在当前浏览器。
 
+### Game settings（每款游戏的开局配置）
+
+- 每款游戏的开局配置（模式、版本、难度、回合数等）都保存在当前浏览器，统一在 `static/room.js` 里实现，不改动各游戏脚本。
+  - 存储键 `openboardgame:game_settings`，结构为 `{ "<game_id>": { "config": {...}, "updated_at": <ms> } }`。
+  - 保存时机：本机浏览器实际发出的 `room:create` / `room:start`（含 `the_crew:restart`）载荷里的 `config`，在服务端确认开局（收到该房间 `status === "in_game"` 的 `room:state`）后写入；生效配置 = 建房配置合并开局配置。
+  - 只保存纯 JSON 值。`seed` 等每次都应重新随机的字段、任何看起来像凭据的键都会被剔除；单个游戏最多 16 KB、最多保留 400 款。
+  - 复用时机：从 Select Game 建房（`createRoomForGame`）且本次没有在建房向导里现选配置时，已保存的配置随 `room:create` 发给服务端，由服务端按该游戏的 `config_schema` 校验后写入 `room.game_config`。
+  - 建房向导里现选的配置（掼蛋、The Crew、Forest Shuffle、CATAN: Starfarers）优先于已保存配置；这四个向导会用上次的选择预选（Bot 思考设置、版本、语言）。
+  - 校验失败自愈：带已保存配置建房被服务端拒绝（错误形如 `config... invalid`）时，丢弃该游戏的本地记录并用默认配置重试一次，同时给出提示。
+  - 界面回填：大厅里没有从 `state.game_config` 同步控件的游戏，会把已保存的值填进 Room 配置卡里「控件 id 与配置键唯一匹配且控件可用」的控件，并派发 `input` / `change`。每个房间最多尝试三次，玩家一旦动过配置卡就不再覆盖；只有房间的 `game_config` 与已保存配置完全一致时才回填，所以不会改动别人配置的房间。
+  - 配置控件可以用 `data-config-key="<config key>"` 显式声明对应的配置键。
+- 不纳入游戏设置的内容：`seed` 等易变字段、Agent 凭据、房间凭证、玩家身份、游玩历史。
+- 限制：加入别人创建的房间不会套用本机设置；玩家在大厅改过配置后离开、没有开局的话不会保存；设置只存在本机浏览器，不随房间、存档或身份同步。
+
+### Backup & restore
+
+- Settings 里的备份区用同一对 Copy backup / Paste & import 按钮覆盖：收藏、每款游戏的设置、通用偏好（双击缩放、输入缩放、轮次提示音、自动准备、Select Game 的排序与筛选）和 Agent 设置。格式：
+
+```json
+{
+  "type": "openboardgame:settings",
+  "version": 1,
+  "game_ids": ["azul", "cabo"],
+  "preferences": {
+    "disable_double_tap_zoom": true,
+    "disable_input_zoom": true,
+    "turn_sound": false,
+    "auto_ready": true,
+    "game_sort": "alpha",
+    "game_sort_reverse": false,
+    "game_filters": { "players": "", "favorites_only": false, "tag_ids": [] }
+  },
+  "game_settings": { "kariba": { "config": { "rounds": 3, "open_draw": true } } },
+  "agent": { "url": "https://api.example.com/v1", "api_key": "...", "model": "...", "effort": "" }
+}
+```
+
+- 导入仍接受旧的 `openboardgame:favorites` v1（只有收藏）。收藏按并集合并；`game_settings` 按游戏覆盖；`preferences` 只覆盖备份里出现的键；`agent` 覆盖本机设置。任一段格式非法时整体拒绝，不修改现有数据；空配置项会被忽略。
+- `Clear game settings` 需要点两次确认，清空所有已保存的游戏设置。
+
+### 2026-12-23 游戏设置本地保存与备份恢复验收
+
+- 改动文件：`static/room.js`、`static/index.html`、`static/style.css`、`static/games/guandan.js`、`static/games/the_crew.js`、`static/game_assets.js`、`tests/test_game_picker_contract.py`、`tests/game_favorites.browser.cjs`、`tests/game_settings.browser.cjs`、`designs/room_control.md`、`designs/tag_favorite.md`。未改服务端。
+- 通过：
+  - `python -m unittest tests.test_game_picker_contract tests.test_frontend_style_assets tests.test_help_contract`：35 项通过、10 项按环境跳过。
+  - 改动脚本的 `node --check` 与 `git diff --check`。
+  - `tests/game_settings.browser.cjs`：开局后保存、新房间复用、大厅控件回填、玩家编辑后不再覆盖、建房向导现选配置优先、四个向导预选上次选择（Forest Shuffle 与 CATAN: Starfarers 校验语言 / 布局预选；The Crew 与掼蛋还校验预选后真正建房的 `game_config`）、Copy backup 内容、Paste & import 恢复、非法备份整体拒绝、旧 `openboardgame:favorites` 仍可导入、`seed` 与凭据剔除、Clear 两次确认、刷新后仍在。
+  - `tests/game_favorites.browser.cjs`（320 / 390 / 1024 / 1440px、存储不可用回退、HTTP 粘贴）、`tests/game_setup_location.browser.cjs`、`tests/room_entry_controls.browser.cjs`、`tests/forest_shuffle.browser.cjs`（137/137）、`tests/machi_koro.browser.cjs`、`tests/for_northwood.browser.cjs`、`tests/thats_life.browser.cjs`。
+  - Settings 备份区在 320 / 390 / 1024 / 1440px 的自动布局断言与截图人工检查；控件不重叠、无整页横向滚动。
+- 既有失败（用 `git archive HEAD` 的基线副本复现相同错误，未作无关修复）：
+  - `tests/the_crew.browser.cjs:98`：桌面宽度下 Room Control 初始折叠，`#startBtn` 不可见；用先展开 Room Control 的副本可跑完建房、任务选择、多人 + bot、重开、重连，只剩 `:222` 的 Help 文案断言 `/96/` 不匹配。
+  - `tests/game_assets.browser.cjs:50`：首页公共脚本白名单未包含已有的 `shared_help.js` / `shared_effects.js`。
+  - `tests/room_controls.browser.cjs:67`：等待已不存在的 `#downloadMemoriesBtn`。
+  - `tests/las_vegas_royale.browser.cjs:278`：「leaving closes Hint」断言失败（需 `PYTHON=python3` 才能启动）。
+- 未检查项：实体 iOS / Android / Windows；除已验证游戏外的各游戏配置控件回填（只验证了通用逻辑）；加入他人房间的场景按设计不套用本机设置，未做端到端检查；未运行全量 Python 游戏逻辑测试（本次未改 Python 服务端与规则）。不宣称全项目验收完成。
+
 ## Select Game
 
 - 顶部提供搜索（名称 / 中文名 / game_id / 标签）、Filters 菜单和 Sort 排序。Filters 内统一包含 Players 人数、Favor（仅收藏）和 Types 标签多选，显示已启用的人数、收藏和类型标签总数；所有筛选条件取交集。菜单桌面端最大宽度 560px，手机端占满控件区域可用宽度，类型标签按三列排列。

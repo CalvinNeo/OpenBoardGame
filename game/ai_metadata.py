@@ -167,4 +167,5 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "double_seven",
     "blood_clocktower",
     "mysterum",
+    "battleship",
 })

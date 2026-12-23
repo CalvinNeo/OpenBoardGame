@@ -398,6 +398,8 @@
   byId("SetupBack").addEventListener("click", showCreateRoomGameStep);
   byId("SetupCreate").addEventListener("click", () => createRoomForGame("the_crew", {edition}));
   window.showTheCrewSetup = () => {
+    const savedEdition = Number(window.obgGameSettings?.get("the_crew")?.edition);
+    if (savedEdition === 1 || savedEdition === 2) edition = savedEdition;
     document.getElementById("createRoomModalTitle").textContent = "The Crew · 宇航员";
     ["createRoomGameStep", "forestShuffleLanguageStep", "catanStarfarersSetupStep"].forEach(id => { const node = document.getElementById(id); node.classList.add("hidden"); node.setAttribute("aria-hidden", "true"); });
     byId("SetupStep").classList.remove("hidden"); byId("SetupStep").setAttribute("aria-hidden", "false"); updateSetup(); document.querySelector(`[data-the-crew-edition="${edition}"]`).focus();

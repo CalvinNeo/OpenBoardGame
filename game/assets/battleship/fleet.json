@@ -1,0 +1,41 @@
+{
+  "board_size": 10,
+  "columns": "ABCDEFGHIJ",
+  "fleet": [
+    {
+      "id": "carrier",
+      "name": "Carrier",
+      "name_zh": "航空母舰",
+      "size": 5,
+      "icon": "🛳️"
+    },
+    {
+      "id": "battleship",
+      "name": "Battleship",
+      "name_zh": "战列舰",
+      "size": 4,
+      "icon": "🚢"
+    },
+    {
+      "id": "cruiser",
+      "name": "Cruiser",
+      "name_zh": "巡洋舰",
+      "size": 3,
+      "icon": "⛴️"
+    },
+    {
+      "id": "submarine",
+      "name": "Submarine",
+      "name_zh": "潜艇",
+      "size": 3,
+      "icon": "⚓"
+    },
+    {
+      "id": "destroyer",
+      "name": "Destroyer",
+      "name_zh": "驱逐舰",
+      "size": 2,
+      "icon": "🚤"
+    }
+  ]
+}

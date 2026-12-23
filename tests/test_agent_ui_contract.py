@@ -237,9 +237,9 @@ class AgentUiContractTests(unittest.TestCase):
                 self.assertIn(snippet, js)
         for snippet in (".dnd-combat-say", ".dnd-heroes.is-compact", ".dnd-content.is-combat",
                         ".dnd-initiative em { display:none; }",
-                        "max-width:min(100%, 640px, calc((100dvh - 300px) * 1.25))",
-                        "max-width:min(100%, max(200px, calc((100dvh - 420px) * 1.25)))",
-                        ".dnd-content.is-combat .dnd-map-box .dnd-legend { display:none; }"):
+                        "max-width:min(100%, 640px, calc((100dvh - 300px) * var(--dnd-aspect,1.25)))",
+                        "max-width:min(100%, max(200px, calc((100dvh - 420px) * var(--dnd-aspect,1.25)))",
+                        ".dnd-content.is-combat .dnd-map-box .dnd-legend, .dnd-content.is-combat .dnd-map-box .dnd-rooms { display:none; }"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, css)
         # Disengage keeps its real name: it only avoids opportunity attacks and
@@ -249,11 +249,15 @@ class AgentUiContractTests(unittest.TestCase):
                         "不会结束战斗"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, js)
-        # The rules have no retreat action, so the game must not invent one.
+        # The rules have no retreat action, so the game must not invent one,
+        # and the DM panel no longer offers a retreat ruling either.
         self.assertNotIn("撤离", js)
         self.assertNotIn("flee", js)
         self.assertNotIn("撤离", py)
         self.assertNotIn("flee", py)
+        self.assertNotIn("retreat", js)
+        self.assertNotIn("撤回据点", js)
+        self.assertNotIn("retreat", py)
 
     def test_dnd_starter_set_review_skips_inert_seats_contract(self):
         js = (ROOT / "static/games/dnd_starter_set.js").read_text(encoding="utf-8")
@@ -321,6 +325,54 @@ class AgentUiContractTests(unittest.TestCase):
                         ".dnd-heroes, .dnd-heroes.is-compact { grid-template-columns:minmax(0,1fr); }"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, css)
+
+    def test_dnd_starter_set_scene_plan_contract(self):
+        js = (ROOT / "static/games/dnd_starter_set.js").read_text(encoding="utf-8")
+        css = (ROOT / "static/games/dnd_starter_set.css").read_text(encoding="utf-8")
+        py = (ROOT / "game/dnd_starter_set.py").read_text(encoding="utf-8")
+        data = (ROOT / "game/dnd_starter_set_data.py").read_text(encoding="utf-8")
+        # One hand-drawn plan per Lost Mine scene drives exploration and combat.
+        self.assertIn("PHANDELVER_PLANS", data)
+        for snippet in ("function gridCells(combat)", "function plan()", "${plan()}<div class=\"dnd-box\">",
+                        "m.rooms", "m.props", "m.doors", "dnd-room-tag", "dnd-rooms",
+                        "--dnd-cols", "data-dnd-terrain", 'wall ? "is-wall" : ""', 'door ? "is-door" : ""',
+                        'data-dnd-art="1"', "background-image:url(", "m.blocks", 'block ? "is-block" : ""'):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, js)
+        # The grid follows the map size instead of a baked-in 10x8 loop.
+        self.assertNotIn("y<8", js)
+        self.assertNotIn("x<10", js)
+        for snippet in ("repeat(var(--dnd-cols,10),minmax(0,1fr))", ".dnd-cell.is-door", ".dnd-room-tag",
+                        "var(--dnd-aspect,1.25)", ".dnd-grid[data-dnd-terrain=\"cave\"]",
+                        ".dnd-grid[data-dnd-art] .dnd-cell.is-wall", ".dnd-cell.is-block"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, css)
+        # Monster entry squares never reach any seat.
+        self.assertIn("def _public_map", py)
+        self.assertIn('data.pop("monster_spawns", None)', py)
+        self.assertIn("def _plan_map", py)
+        self.assertIn("blocks.append([x, y])", py)
+
+    def test_dnd_starter_set_auto_battle_contract(self):
+        js = (ROOT / "static/games/dnd_starter_set.js").read_text(encoding="utf-8")
+        css = (ROOT / "static/games/dnd_starter_set.css").read_text(encoding="utf-8")
+        py = (ROOT / "game/dnd_starter_set.py").read_text(encoding="utf-8")
+        # One toggle hands this seat's hero to the rules engine for the
+        # encounter; the engine reuses the hero bot policy and resumes after a
+        # reconnect.
+        for snippet in ('"auto_battle": {"enabled": {"type": "boolean"}}',
+                        "def _auto_seat(", "def _run_auto_battle(", "def _hero_policy(",
+                        'GameTimer("auto_battle", _auto_deadline, _auto_resume)',
+                        "_run_auto_battle(candidate)",
+                        'state["auto_battle"] = []'):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, py)
+        for snippet in ("const autoToggle =", 'data-dnd-explain="auto_battle"',
+                        "🤖 自动战斗", "✋ 接管战斗", "自动战斗中，已自动确认",
+                        'auto_battle:"自动战斗（🤖）'):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, js)
+        self.assertIn(".dnd-panel .dnd-auto", css)
 
     def test_decrypto_agent_row_contract(self):
         js = (ROOT / "static/games/decrypto.js").read_text(encoding="utf-8")

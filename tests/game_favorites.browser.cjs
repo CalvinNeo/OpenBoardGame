@@ -256,9 +256,13 @@ const favoritesKey = 'openboardgame:favorite_games';
         assert.equal(await page.evaluate(() => localStorage.getItem('openboardgame:favorite_games')), merged);
         await page.locator('#favoriteGamesExportBtn').click();
         await page.waitForFunction(() => !favoriteGamesExportBtn.disabled);
-        assert.match(await page.locator('#favoriteGamesStatus').textContent(), /Copied 4 favorite games to clipboard/);
+        assert.match(await page.locator('#favoriteGamesStatus').textContent(), /Copied 4 favorite games, 0 game settings, your preferences to clipboard\./);
         const exported = await page.evaluate(async () => JSON.parse(await navigator.clipboard.readText()));
-        assert.deepEqual(exported, { type: backup.type, version: 1, game_ids: ['azul', 'cabo', 'future_game', 'splendor'] });
+        assert.equal(exported.type, 'openboardgame:settings');
+        assert.equal(exported.version, 1);
+        assert.deepEqual(exported.game_ids, ['azul', 'cabo', 'future_game', 'splendor']);
+        assert.equal(typeof exported.preferences, 'object');
+        assert.deepEqual(exported.game_settings, {});
         await page.evaluate(() => {
           window.favoritesTestExecCommand = document.execCommand;
           Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {

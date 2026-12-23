@@ -14,6 +14,7 @@ from typing import Dict, Optional
 from urllib.request import Request, urlopen
 
 GAME_URLS = {
+    "battleship": "https://boardgamegeek.com/boardgame/2425/battleship",
     "catan": "https://boardgamegeek.com/boardgame/13/catan",
     "new_york_zoo": "https://boardgamegeek.com/boardgame/300877/new-york-zoo",
     "war_chest": "https://boardgamegeek.com/boardgame/249259/war-chest",

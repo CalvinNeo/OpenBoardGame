@@ -500,6 +500,119 @@ class ConcurrentAgentRoomTests(_AgentRoomTestCase):
         self.assertEqual(run.call_count, 2)
 
 
+def _picky_judge_apply(state, request, output):
+    """Refuse a reply the game cannot use, like a strict agent_apply."""
+    if not output.get("winner"):
+        raise AgentError("invalid_output", "no winner")
+    return _judge_apply(state, request, output)
+
+
+PICKY_HOOKS = GameServerHooks(
+    agent_roles=(JUDGE,),
+    agent_rules="Demo rules",
+    agent_request=_judge_request,
+    agent_apply=_picky_judge_apply,
+)
+
+
+class RejectedDecisionTests(_AgentRoomTestCase):
+    """A reply the game refuses must not be replayed when the player retries."""
+
+    hooks = PICKY_HOOKS
+
+    async def test_retry_after_a_refused_reply_asks_the_model_again(self):
+        room = self.make_room()
+        room.agent_config = AgentConfig.from_payload(_payload())
+        with patch.object(app, "run_agent", return_value={"winner": ""}) as run:
+            await app._maybe_run_agents(room)
+            await room.agent_task
+            self.assertEqual(run.call_count, 1)
+            self.assertEqual(room.agent_blocked["kind"], "invalid_output")
+            self.assertFalse(room.game_state["judged"])
+            self.assertEqual(room.agent_sessions["judge"].decisions, {})
+
+            # Retry asks the model again; a second bad reply parks the room
+            # again but does not pop a second dialog.
+            self.assertTrue((await app.on_agent_retry("sid-0"))["ok"])
+            await room.agent_task
+            self.assertEqual(run.call_count, 2)
+            self.assertIsNotNone(room.agent_blocked)
+            self.assertEqual(room.agent_sessions["judge"].decisions, {})
+            self.assertEqual(len(self.agent_error_emits()), 1)
+
+        with patch.object(app, "run_agent", return_value={"winner": "p1"}) as run:
+            self.assertTrue((await app.on_agent_retry("sid-0"))["ok"])
+            await room.agent_task
+            self.assertEqual(run.call_count, 1)
+        self.assertIsNone(room.agent_blocked)
+        self.assertEqual(room.game_state["winner"], "p1")
+        self.assertIn("judge:1", room.agent_sessions["judge"].decisions)
+        self.assertEqual(len(self.agent_error_emits()), 1)
+
+        # A later failure is a new episode and reports again.
+        room.game_state.update(judged=False, turn=2)
+        with patch.object(app, "run_agent", return_value={"winner": ""}):
+            await app._maybe_run_agents(room)
+            await room.agent_task
+        self.assertEqual(room.agent_blocked["kind"], "invalid_output")
+        self.assertEqual(len(self.agent_error_emits()), 2)
+
+
+def _blocked_judge_request(state, players):
+    if state.get("judged"):
+        return None
+    return AgentRequest(
+        role="judge",
+        key=f"judge:{state['turn']}",
+        round=state["turn"],
+        prompt="",
+        context={"turn": state["turn"]},
+        blocked={"kind": "sponsor_gate", "message": "The sponsor may not see this seat."},
+    )
+
+
+BLOCKED_HOOKS = GameServerHooks(
+    agent_roles=(JUDGE,),
+    agent_rules="Demo rules",
+    agent_request=_blocked_judge_request,
+    agent_apply=_judge_apply,
+)
+
+
+class BlockedRequestTests(_AgentRoomTestCase):
+    """A request the game marks blocked parks the room before the model is called."""
+
+    hooks = BLOCKED_HOOKS
+
+    async def test_a_blocked_request_parks_without_calling_the_model(self):
+        room = self.make_room()
+        room.agent_config = AgentConfig.from_payload(_payload())
+        with patch.object(app, "run_agent") as run:
+            await app._maybe_run_agents(room)
+            await room.agent_task
+            run.assert_not_called()
+            self.assertIsNotNone(room.agent_blocked)
+            self.assertEqual(room.agent_blocked["kind"], "sponsor_gate")
+            self.assertEqual(room.agent_blocked["message"], "The sponsor may not see this seat.")
+            self.assertFalse(room.game_state["judged"])
+            self.assertEqual(room.agent_sessions["judge"].decisions, {})
+            self.assertEqual(len(self.agent_error_emits()), 1)
+
+            # Retry parks again without asking the model or popping again.
+            self.assertTrue((await app.on_agent_retry("sid-0"))["ok"])
+            await room.agent_task
+            run.assert_not_called()
+            self.assertEqual(room.agent_blocked["kind"], "sponsor_gate")
+            self.assertEqual(len(self.agent_error_emits()), 1)
+
+    async def test_missing_credentials_win_over_a_blocked_request(self):
+        room = self.make_room()
+        await app._maybe_run_agents(room)
+        await room.agent_task
+        self.assertEqual(room.agent_blocked["kind"], "missing_config")
+        self.assertTrue(room.agent_blocked["needs_config"])
+
+
 class AgentHookDeclarationTests(unittest.TestCase):
     def test_invalid_agent_declarations_are_rejected(self):
         with self.assertRaises(TypeError):

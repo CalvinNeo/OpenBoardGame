@@ -389,6 +389,10 @@ function renderGameState(data) {
     if (typeof window.renderTurnTheTideGameState === "function") window.renderTurnTheTideGameState(data);
     return;
   }
+  if (gameType === "battleship") {
+    if (typeof window.renderBattleshipGameState === "function") window.renderBattleshipGameState(data);
+    return;
+  }
   if (gameType === "haitang_poetry_society") {
     if (typeof window.renderHaitangPoetrySocietyGameState === "function") window.renderHaitangPoetrySocietyGameState(data);
     return;

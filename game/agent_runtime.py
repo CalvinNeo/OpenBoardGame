@@ -147,7 +147,11 @@ class AgentRequest:
     ``"judge:round-3"``). A recorded decision for the same key is replayed
     instead of asking the model again, which keeps retries and restores
     idempotent. ``context`` must come from the role's public view. ``images``
-    is optional and only set by games whose state is visual.
+    is optional and only set by games whose state is visual. ``blocked`` is
+    ``{"kind", "message"}`` when the game cannot build a usable request (for
+    example hidden state the sponsor may not see, or a picture that will not
+    render); the runner parks the room with that error and never calls the
+    model.
     """
 
     role: str
@@ -156,6 +160,7 @@ class AgentRequest:
     prompt: str = ""
     context: Dict[str, Any] = field(default_factory=dict)
     images: Tuple[AgentImage, ...] = ()
+    blocked: Optional[Dict[str, str]] = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.role, str) or not ROLE_NAME_RE.match(self.role):
@@ -169,6 +174,14 @@ class AgentRequest:
             if not isinstance(image, AgentImage):
                 raise TypeError("agent request images must be AgentImage instances")
         object.__setattr__(self, "images", images)
+        blocked = self.blocked
+        if blocked is not None:
+            if (not isinstance(blocked, dict)
+                    or not isinstance(blocked.get("kind"), str) or not blocked["kind"]
+                    or not isinstance(blocked.get("message"), str) or not blocked["message"].strip()):
+                raise ValueError("agent request blocked must be {kind, message} strings")
+            object.__setattr__(self, "blocked",
+                               {"kind": blocked["kind"], "message": blocked["message"]})
 
 
 @dataclass(frozen=True)
@@ -505,6 +518,10 @@ class AgentSession:
         })
         del self.transcript[:-_MAX_TRANSCRIPT]
         self.updated_at = int(time.time())
+
+    def forget(self, key: str) -> None:
+        """Drop a decision the game refused, so Retry asks the model again."""
+        self.decisions.pop(key, None)
 
     def to_payload(self) -> Dict[str, Any]:
         return {

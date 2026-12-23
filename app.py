@@ -866,6 +866,7 @@ async def _maybe_run_agents(room: Room) -> None:
     async def _runner() -> None:
         blocked = False
         discarded = False
+        applying = False
         events: List[Dict] = []
         try:
             if request.key in session.decisions:
@@ -873,6 +874,12 @@ async def _maybe_run_agents(room: Room) -> None:
             else:
                 if room.agent_config is None:
                     raise AgentError("missing_config", AGENT_MISSING_CONFIG_MESSAGE)
+                if request.blocked:
+                    # The game could not build a usable request (for example
+                    # hidden state the sponsor may not see). Park the room
+                    # without calling the model.
+                    raise AgentError(request.blocked["kind"], request.blocked["message"],
+                                     retryable=False)
                 restore_note = (
                     build_restore_note(room.room_id, room.source_room_id, session)
                     if room.agent_restored else ""
@@ -889,10 +896,19 @@ async def _maybe_run_agents(room: Room) -> None:
                 else:
                     session.record(request.key, request.round, output)
             if not discarded:
-                room.agent_error_reported = False
                 if hooks.agent_apply:
+                    applying = True
                     events = list(hooks.agent_apply(room.game_state, request, output) or [])
+                    applying = False
+                # The turn is done, so a later failure is a new episode and
+                # reports again. A refused reply keeps the episode open and
+                # must not pop a second dialog on Retry.
+                room.agent_error_reported = False
         except AgentError as exc:
+            if applying:
+                # The game refused the reply. Forget it so Retry asks the
+                # model again instead of replaying the same bad decision.
+                session.forget(request.key)
             if _room_agent_request_is_current(room, hooks, request):
                 blocked = True
                 await _block_room_for_agent(room, role, request, exc)

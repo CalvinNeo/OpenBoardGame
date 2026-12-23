@@ -187,6 +187,7 @@ from game.haitang_poetry_society import HaitangPoetrySocietyGame
 from game.double_seven import DoubleSevenGame
 from game.blood_clocktower import BloodClocktowerGame
 from game.mysterium import MysteriumGame
+from game.battleship import BattleshipGame
 from game import definitions as _definitions
 
 __all__ = [
@@ -380,4 +381,5 @@ __all__ = [
     "get_game",
     "list_games",
     "MysteriumGame",
+    "BattleshipGame",
 ]

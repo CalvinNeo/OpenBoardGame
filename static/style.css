@@ -1366,6 +1366,10 @@ body.settings-open {
   white-space: normal;
 }
 
+.settings-tool-actions #gameSettingsClearBtn {
+  grid-column: 1 / -1;
+}
+
 .settings-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

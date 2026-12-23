@@ -94,6 +94,21 @@ class GamePickerContractTests(unittest.TestCase):
         self.assertIn("navigator.clipboard.readText()", self.room)
         self.assertIn("copyTextToClipboard(JSON.stringify(backup, null, 2))", self.room)
 
+    def test_settings_backup_covers_game_settings_and_preferences(self):
+        settings = re.search(r'<section id="settingsModal".*?</section>', self.index, re.S)
+        self.assertIsNotNone(settings)
+        for control_id in ("gameSettingsSummary", "gameSettingsClearBtn"):
+            self.assertIn(f'id="{control_id}"', settings.group())
+        self.assertIn('const SETTINGS_BACKUP_TYPE = "openboardgame:settings";', self.room)
+        self.assertIn('const GAME_SETTINGS_KEY = "openboardgame:game_settings";', self.room)
+        self.assertIn("function buildSettingsBackup()", self.room)
+        self.assertIn("function importSettingsBackup(text)", self.room)
+        self.assertIn("function rememberGameSettings(gameId, config)", self.room)
+        self.assertIn("function restoreSavedSettingsIntoLobby(state)", self.room)
+        self.assertIn("window.obgGameSettings = {", self.room)
+        # The older favorites-only backup must still import.
+        self.assertIn("backup.type === FAVORITE_GAMES_BACKUP_TYPE", self.room)
+
     def test_settings_offer_input_zoom_toggle_enabled_by_default(self):
         settings = re.search(r'<section id="settingsModal".*?</section>', self.index, re.S)
         self.assertIsNotNone(settings)

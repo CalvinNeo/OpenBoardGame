@@ -245,7 +245,7 @@ function resetGuandanRoomConfig() {
 function showGuandanSetup() {
   guandanPreviousRoomConfig = { roomId: currentRoomState?.room_id, config: getGuandanRoomConfig(false) };
   guandanCreatingRoom = true;
-  applyGuandanRoomConfig({});
+  applyGuandanRoomConfig(window.obgGameSettings?.get("guandan") || {});
   document.getElementById("guandanSetupSettings").appendChild(guandanConfigBox);
   document.getElementById("createRoomGameStep").classList.add("hidden");
   document.getElementById("createRoomGameStep").setAttribute("aria-hidden", "true");

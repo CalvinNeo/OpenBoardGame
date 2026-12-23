@@ -312,6 +312,9 @@ function emitRoomStart() {
   if (currentGameType === "turn_the_tide" && typeof window.getTurnTheTideConfig === "function") {
     payload.config = window.getTurnTheTideConfig();
   }
+  if (currentGameType === "battleship" && typeof window.getBattleshipConfig === "function") {
+    payload.config = window.getBattleshipConfig();
+  }
   if (currentGameType === "just_one" && typeof window.getJustOneConfig === "function") {
     payload.config = window.getJustOneConfig();
   }
@@ -524,6 +527,7 @@ function renderRoomState(state) {
   if (typeof updateBoomerangAustraliaConfigUI === "function") updateBoomerangAustraliaConfigUI();
   if (typeof updateCatSundayConfigUI === "function") updateCatSundayConfigUI();
   if (typeof updateTurnTheTideConfigUI === "function") updateTurnTheTideConfigUI();
+  if (typeof window.updateBattleshipConfigUI === "function") window.updateBattleshipConfigUI();
   if (typeof window.updateJustOneConfigUI === "function") window.updateJustOneConfigUI();
   if (typeof window.updateDndStarterSetConfigUI === "function") window.updateDndStarterSetConfigUI();
   if (typeof window.updateMysterumConfigUI === "function") window.updateMysterumConfigUI();

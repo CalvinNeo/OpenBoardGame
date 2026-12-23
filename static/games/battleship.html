@@ -1,0 +1,68 @@
+<template data-game-target="battleshipConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Battleship</div>
+  <div class="row compact-row">
+    <label for="battleshipDifficulty">Bot level</label>
+    <select id="battleshipDifficulty">
+      <option value="easy">Easy</option>
+      <option value="normal" selected>Normal</option>
+      <option value="hard">Hard</option>
+    </select>
+  </div>
+  <p class="hint">2 players · 10×10 grid · classic fleet of 5 ships</p>
+</template>
+<template data-game-target="battleshipHeaderActions" data-game-mode="contents">
+  <button id="battleshipHintBtn" type="button" data-bs-explain="hint" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">💡</span><span class="bs-hint-label">Hint</span></button>
+  <button id="battleshipHelpBtn" type="button">Help</button>
+  <button id="battleshipExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="battleshipPanel" data-game-mode="contents">
+  <div id="battleshipLobby" class="bs-lobby">
+    <p class="bs-lobby-title">Battleship · 海战棋</p>
+    <p>2 players · hide a fleet of 5 ships, then take turns firing.</p>
+    <p>Ready up and use Start in Room Control.</p>
+  </div>
+  <div id="battleshipTable" class="bs-table hidden">
+    <div id="battleshipStatus" class="bs-status" data-bs-explain="status" aria-live="polite"></div>
+    <section id="battleshipEnd" class="bs-end hidden" data-bs-explain="end_panel"></section>
+    <div id="battleshipTabs" class="bs-tabs" role="tablist" data-bs-explain="tabs"></div>
+    <div id="battleshipBoards" class="bs-boards">
+      <section id="battleshipEnemyCard" class="bs-card bs-enemy-card" data-bs-explain="enemy_board">
+        <div class="bs-card-head">
+          <span id="battleshipEnemyTitle" class="bs-card-title"></span>
+          <div id="battleshipFireBar" class="bs-card-actions"></div>
+        </div>
+        <div class="bs-frame">
+          <div class="bs-cols" aria-hidden="true"></div>
+          <div class="bs-rows" aria-hidden="true"></div>
+          <div id="battleshipEnemyBoard" class="bs-grid" role="grid"></div>
+        </div>
+        <div id="battleshipEnemyFleet" class="bs-fleet" data-bs-explain="enemy_fleet"></div>
+      </section>
+      <section id="battleshipOwnCard" class="bs-card bs-own-card" data-bs-explain="own_board">
+        <div class="bs-card-head">
+          <span id="battleshipOwnTitle" class="bs-card-title"></span>
+          <span id="battleshipSetupProgress" class="bs-progress"></span>
+        </div>
+        <div class="bs-frame" id="battleshipOwnFrame">
+          <div class="bs-cols" aria-hidden="true"></div>
+          <div class="bs-rows" aria-hidden="true"></div>
+          <div id="battleshipOwnBoard" class="bs-grid" role="grid"></div>
+          <div id="battleshipPlaceTools" class="bs-tools hidden" data-bs-explain="place_controls"></div>
+        </div>
+        <div id="battleshipSetupBar" class="bs-setup-bar" data-bs-explain="fleet_tray">
+          <div id="battleshipOwnFleet" class="bs-tray"></div>
+          <div id="battleshipSetupActions" class="bs-setup-actions">
+            <button id="battleshipOrientationBtn" type="button" data-bs-explain="orientation"></button>
+            <button id="battleshipRandomBtn" type="button" data-bs-explain="random">🎲 Random</button>
+            <button id="battleshipReadyBtn" type="button" data-bs-explain="ready">✅ Ready</button>
+          </div>
+        </div>
+        <div id="battleshipOwnFleetStatus" class="bs-fleet hidden" data-bs-explain="own_fleet"></div>
+      </section>
+    </div>
+    <details id="battleshipLog" class="bs-log" data-bs-explain="log">
+      <summary id="battleshipLogSummary">Battle log</summary>
+      <ol id="battleshipLogList" class="bs-log-list"></ol>
+    </details>
+  </div>
+</template>
