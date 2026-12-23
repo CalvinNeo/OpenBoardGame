@@ -47,7 +47,7 @@
 .deception-roster { list-style: none; padding: 0; margin: 8px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 5px; }
 .deception-roster li { display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: #fff; border: 1px solid #cfe0c9; border-radius: 7px; font-size: 12px; }
 .deception-roster-name { flex: 1 1 auto; overflow-wrap: anywhere; font-weight: 600; }
-.deception-roster-role { color: var(--dc-muted); white-space: nowrap; }
+.deception-roster-role { flex: 0 0 auto; color: var(--dc-muted); white-space: nowrap; }
 .deception-roster-win { flex: 0 0 auto; }
 .deception-verdict { padding: 8px 11px; border: 1px solid #e0c8bc; border-radius: 8px; color: #854b31; background: #fff4ed; overflow-wrap: anywhere; line-height: 1.5; }
 
@@ -99,7 +99,7 @@
 .deception-panel .deception-tab { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 4px 10px; border-radius: 999px; font-size: 12px; max-width: 100%; }
 .deception-panel .deception-tab.is-active { background: var(--dc-ink); color: #fff; border-color: var(--dc-ink); }
 .deception-tab-name { overflow-wrap: anywhere; }
-.deception-tab-marks { white-space: nowrap; }
+.deception-tab-marks { flex: 0 0 auto; white-space: nowrap; }
 
 .deception-players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
 .deception-suspect { background: #fff; border: 1px solid var(--dc-line); border-radius: 9px; padding: 9px; }
@@ -168,6 +168,37 @@
   .deception-roster { grid-template-columns: minmax(0, 1fr); }
   #deceptionHintBtn { width: 28px; min-width: 28px; height: 28px; font-size: 14px; }
 }
+/* Quick tags: tap-to-fill words for the discussion box. Desktop keeps the tray
+   inline above the input; phones dock it at the bottom as a drawer. */
+.deception-tags { display: grid; gap: 6px; margin-bottom: 8px; padding: 7px 8px; border: 1px dashed var(--dc-line); border-radius: 8px; background: #fff; }
+.deception-tags-handle { display: none; }
+.deception-tags-body { display: grid; gap: 6px; min-width: 0; }
+.deception-tags-cats { display: flex; flex-wrap: wrap; gap: 5px; }
+.deception-panel .deception-tag-cat { min-height: 28px; padding: 3px 9px; border-radius: 999px; font-size: 12px; background: #f3f6f7; }
+.deception-panel .deception-tag-cat.is-active { background: var(--dc-ink); color: #fff; border-color: var(--dc-ink); }
+.deception-tags-list { display: flex; flex-wrap: wrap; gap: 5px; max-height: 118px; overflow-y: auto; overflow-x: hidden; align-content: flex-start; overscroll-behavior: contain; }
+.deception-tags-list .deception-empty { margin: 2px 0; font-size: 12px; }
+.deception-panel .deception-tag { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; max-width: 100%; padding: 3px 9px; border-radius: 999px; font-size: 12px; line-height: 1.35; text-align: left; }
+.deception-panel .deception-tag:hover:not(:disabled) { border-color: var(--dc-ink); filter: brightness(.97); }
+.deception-tag .deception-dot { width: 8px; height: 8px; }
+.deception-tag-owner { font-size: 11px; opacity: .75; overflow-wrap: anywhere; }
+.deception-tag-owner::after { content: " ·"; }
+.deception-tag-text { font-weight: 600; overflow-wrap: anywhere; }
+.deception-tag-badge { font-size: 11px; opacity: .8; overflow-wrap: anywhere; }
+.deception-tags-hint { margin: 0; font-size: 11px; color: var(--dc-muted); }
+.deception-tags-hint:empty { display: none; }
+.deception-tags-chevron { font-size: 11px; transition: transform .15s; }
+
+@media (max-width: 600px) {
+  .deception-panel { padding-bottom: var(--dc-dock, 0px); }
+  .deception-tags { position: fixed; left: 0; right: 0; bottom: var(--dc-kb, 0px); z-index: 1200; margin: 0; gap: 0; padding: 0 10px calc(8px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--dc-line); border-radius: 14px 14px 0 0; background: var(--dc-paper); box-shadow: 0 -6px 20px #152c3d26; }
+  .deception-panel .deception-tags-handle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 8px 2px; border: 0; background: transparent; font-size: 13px; font-weight: 700; }
+  .deception-tags-body { display: none; padding-bottom: 2px; }
+  .deception-tags.is-open .deception-tags-body { display: grid; }
+  .deception-tags.is-open .deception-tags-chevron { transform: rotate(180deg); }
+  .deception-tags-list { max-height: min(38vh, 250px); }
+}
+
 @media (max-width: 420px) {
   .game-panel[data-game-theme="deception"] > .panel-header .game-panel-title h2 { font-size: 15px; }
 }

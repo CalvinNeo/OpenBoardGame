@@ -30,9 +30,14 @@ AGENT_DM_ID = "agent:dm"
 AGENT_DM_NAME = "Agent 地下城主"
 DM_MODES = ("human", "agent")
 _MAX_AGENT_ACTIONS = 12
-_MAX_AGENT_OPTIONS = 4
+_MAX_AGENT_ITEMS = 4
 _MAX_AUTO_STEPS = 200
-_MAX_OPTION_LENGTH = 80
+# The adventure log is part of the story, so the engine keeps every entry of a
+# normal session instead of the last hundred.
+_HISTORY_LIMIT = 1000
+_MAX_ITEMS = 40
+_MAX_ITEM_NAME = 40
+_MAX_ITEM_TEXT = 600
 # Adventurers need the same combat numbers the DM reads off the stat block to
 # pick a target: hit points, armor class, attack, damage, reach and speed.
 # Scene prompts, hidden DCs, private notes and the dice seed stay DM-only.
@@ -42,7 +47,7 @@ _PUBLIC_MONSTER_FIELDS = ("id", "owner", "name", "side", "emoji", "pos", "condit
 _AGENT_DM_ACTIONS = frozenset({
     "travel", "encounter", "request_check", "cancel_check", "resolve",
     "adjust_hp", "condition", "level_up", "finish", "rest",
-    "end_turn", "move", "attack",
+    "end_turn", "move", "attack", "item_add",
 })
 
 # The action schema cannot know which adventure a room picked, so route
@@ -71,6 +76,9 @@ _ACTION_FIELDS = {
     "adjust_hp": {"target": _STRING, "delta": {"type": "integer", "minimum": -100, "maximum": 100}, "reason": _TEXT},
     "condition": {"target": _STRING, "condition": {"enum": list(CONDITIONS)}, "enabled": {"type": "boolean"}},
     "level_up": {}, "finish": {"reason": _TEXT},
+    "item_add": {"name": {"type": "string", "minLength": 1, "maxLength": _MAX_ITEM_NAME},
+                 "text": {"type": "string", "minLength": 1, "maxLength": _MAX_ITEM_TEXT}},
+    "item_remove": {"id": {"type": "integer", "minimum": 1}},
 }
 # A ``say`` may carry the quick-input intent the player tapped. The message
 # stays the single entry point; the intent only tells the rules engine which
@@ -107,7 +115,7 @@ def _log(state: Dict, text: str, actors: Optional[List[str]] = None, kind: str =
     row = {"seq": state["log_seq"], "text": text, "actors": actors or [], "kind": kind}
     state["log_seq"] += 1
     state["history"].append(row)
-    state["history"] = state["history"][-100:]
+    state["history"] = state["history"][-_HISTORY_LIMIT:]
     state["round_log"].append(row)
     state["round_log"] = state["round_log"][-100:]
 
@@ -160,8 +168,6 @@ def _phase(state: Dict, phase: str) -> None:
     state["ready"] = []
     state["auto_ready"] = []
     state["confirm_fallback"] = None
-    # Suggestions belong to the scene and phase the DM just described.
-    state["dm_options"] = []
     if phase != "combat":
         state["current_turn"] = None
 
@@ -881,7 +887,6 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
             state["visited"].append(state["scene"])
         state["window_id"] += 1
         state["round_log"] = []
-        state["dm_options"] = []
         _log(state, f'队伍抵达：{scenes[state["scene"]]["name"]}。')
         _queue_dm(state, pid)
     elif kind == "encounter":
@@ -923,7 +928,6 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
         # A new message is new information for the Agent DM, so it must not
         # reuse the decision key of the turn it interrupted.
         state["window_id"] += 1
-        state["dm_options"] = []
         applied = _say_intent(state, pid, action)
         _queue_dm(state, pid)
         if applied is not None and state.get("dm_pending"):
@@ -932,6 +936,19 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
         state["dm_note"] = action["text"]
     elif kind == "narrate":
         _log(state, action["text"].strip(), [pid], "narration")
+    elif kind == "item_add":
+        name, text = action["name"].strip(), action["text"].strip()
+        _require(name and text, "物品需要名称和说明")
+        _require(len(state["items"]) < _MAX_ITEMS, "物品栏已满")
+        state["item_seq"] = int(state.get("item_seq", 0)) + 1
+        state["items"].append({"id": state["item_seq"], "name": name, "text": text, "scene": state["scene"]})
+        _log(state, f"🎒 获得：{name}", [pid], "item")
+    elif kind == "item_remove":
+        kept = [row for row in state["items"] if row["id"] != action["id"]]
+        _require(len(kept) < len(state["items"]), "物品栏里没有这一件")
+        removed = next(row for row in state["items"] if row["id"] == action["id"])
+        state["items"] = kept
+        _log(state, f'🎒 失去：{removed["name"]}', [pid], "item")
     elif kind == "resolve":
         _require(action["reason"].strip(), "请填写裁定理由")
         _require(state["scene"] not in state["completed"], "此场景已解决，不会重复发放奖励")
@@ -1054,7 +1071,7 @@ AGENT_RULES = (
     "《龙与地下城》线上适配，当前模组与目标见 State.adventure。你是地下城主（DM），主持 2–4 名冒险者的合作冒险。"
     "规则引擎负责骰子、伤害、移动、视线与动作合法性；你负责叙述、裁定和推进故事。\n"
     "只回复一个 JSON 对象：{\"narration\": \"给全队看的旁白（1–1200 字）\", \"note\": \"可选的 DM 私有备忘\", "
-    "\"options\": [\"可选：2–4 条给冒险者的下一步建议\"], \"actions\": [...]}。\n"
+    "\"items\": [{\"name\": \"物件名\", \"text\": \"物件说明\"}], \"actions\": [...]}。\n"
     "actions 里的动作会按顺序交给引擎执行，最多 12 条；不合法的动作会被跳过，不会报错也不会阻塞游戏。"
     "所有 id 都必须原样使用 State 里的值，不要编造。\n"
     "可用动作：\n"
@@ -1072,6 +1089,8 @@ AGENT_RULES = (
     "- {\"type\":\"level_up\"}：探索中授予里程碑升级（最高 3 级）。\n"
     "- {\"type\":\"rest\",\"kind\":\"long\"}：在安全据点发起长休。\n"
     "- {\"type\":\"finish\",\"reason\":\"冒险结语\"}：完成至少一个任务并回到安全据点后结束冒险。\n"
+    "- items：冒险者拿到手的剧情物件（地图、账簿、钥匙、信物等），写 {\"name\":\"…\",\"text\":\"…\"}，"
+    "它会出现在玩家的物品栏里。\n"
     "- 轮到怪物时：{\"type\":\"move\",\"x\":列,\"y\":行}、{\"type\":\"attack\",\"target\":\"<英雄 id>\",\"weapon\":\"monster\"}、"
     "{\"type\":\"end_turn\"}。坐标从 0 开始；可达格见 State.combat.monster_moves，可攻击目标见 State.combat.monster_targets。"
     "怪物回合末尾必须包含 end_turn。\n"
@@ -1084,8 +1103,10 @@ AGENT_RULES = (
     "6. 一次只推进一小步，把选择权留给玩家；队伍全部倒地时让故事收束。\n"
     "7. 若 State.applied_intent 存在，说明冒险者点了快捷按钮（前往某地、短休、喝药等），对应动作已由规则引擎执行完毕；"
     "你只在 narration 里描述结果，绝不要重复 travel 或同一个动作。\n"
-    "8. options 给冒险者 2–4 条下一步建议，只在探索阶段给出。每条不超过 30 字，写成冒险者可以直接说出口的一句话，"
-    "不要编号，不要写入规则动作、JSON 或内部 id。这些建议会变成可点选的按钮，点一下只会把句子填进输入框。"
+    "8. items 登记冒险者实际拿到手的剧情物件（地图、账簿、钥匙、信物等），每件写名称和可读的文字说明，最多 4 件。"
+    "narration 里提到「给你们画了一张图」「把地图交给你们」时，必须把内容写进 items，否则玩家在物品栏里看不到它。"
+    "items 是文字条目：不要声称附上图片、附件或链接。\n"
+    "9. 不要替冒险者列下一步选项，也不要替他们做决定；把选择权留给玩家，由他们自己告诉 DM 想做什么。"
 )
 
 
@@ -1102,8 +1123,15 @@ DM_ROLE = AgentRole(
             "narration": {"type": "string", "maxLength": 1200},
             "note": {"type": "string", "maxLength": 4000},
             "actions": {"type": "array", "maxItems": _MAX_AGENT_ACTIONS, "items": {"type": "object"}},
-            "options": {"type": "array", "maxItems": _MAX_AGENT_OPTIONS,
-                        "items": {"type": "string", "minLength": 1, "maxLength": _MAX_OPTION_LENGTH}},
+            "items": {"type": "array", "maxItems": _MAX_AGENT_ITEMS, "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string", "minLength": 1, "maxLength": _MAX_ITEM_NAME},
+                    "text": {"type": "string", "minLength": 1, "maxLength": _MAX_ITEM_TEXT},
+                },
+                "required": ["name", "text"],
+                "additionalProperties": False,
+            }},
         },
         "required": ["narration", "actions"],
         "additionalProperties": False,
@@ -1170,6 +1198,7 @@ def _agent_context(state: Dict, scope: str) -> Dict:
         "gold": state["gold"], "rested": state["rested"],
         "pending_check": copy.deepcopy(state["pending_check"]),
         "dm_note": state["dm_note"],
+        "items": copy.deepcopy(state.get("items", [])),
         "party_messages": [row["text"] for row in state["history"] if row["kind"] == "chat"][-6:],
         "recent_log": [row["text"] for row in state["history"][-14:]],
         "legal_actions": DndStarterSetGame.get_legal_actions(state, state["dm"]),
@@ -1256,23 +1285,6 @@ def _agent_action(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     return action
 
 
-def _agent_options(payload: Dict[str, Any]) -> List[str]:
-    """Short next-step suggestions the DM offers; they become buttons."""
-    raw = payload.get("options")
-    options: List[str] = []
-    if not isinstance(raw, list):
-        return options
-    for item in raw:
-        if len(options) >= _MAX_AGENT_OPTIONS:
-            break
-        if not isinstance(item, str):
-            continue
-        text = item.strip()[:_MAX_OPTION_LENGTH]
-        if text and text not in options:
-            options.append(text)
-    return options
-
-
 def _agent_apply(state: Dict, request: AgentRequest, output: Any) -> List[Dict]:
     """Apply one DM turn. Every action still goes through the rules engine."""
     if request.role != DM_ROLE.name or not _agent_dm(state):
@@ -1304,6 +1316,15 @@ def _agent_apply(state: Dict, request: AgentRequest, output: Any) -> List[Dict]:
         run({"type": "narrate", "text": narration})
     if note:
         run({"type": "note", "text": note})
+    raw_items = payload.get("items")
+    added = 0
+    for entry in raw_items if isinstance(raw_items, list) else []:
+        if added >= _MAX_AGENT_ITEMS or not isinstance(entry, dict):
+            continue
+        name = str(entry.get("name") or "").strip()[:_MAX_ITEM_NAME]
+        text = str(entry.get("text") or "").strip()[:_MAX_ITEM_TEXT]
+        if name and text and run({"type": "item_add", "name": name, "text": text}):
+            added += 1
     for item in proposed[:_MAX_AGENT_ACTIONS]:
         if not isinstance(item, dict):
             continue
@@ -1322,8 +1343,6 @@ def _agent_apply(state: Dict, request: AgentRequest, output: Any) -> List[Dict]:
             and not state["pending_check"]):
         # Never let a forgotten or rejected end_turn park the table.
         run({"type": "end_turn"})
-    # Suggestions only make sense while the party is exploring.
-    state["dm_options"] = _agent_options(payload) if state["phase"] == "exploration" and not state["game_over"] else []
     state["dm_intent"] = None
     state["dm_seq"] = int(state.get("dm_seq", 0)) + 1
     return events
@@ -1445,7 +1464,7 @@ class DndStarterSetGame:
         state = {"game_id": DndStarterSetGame.game_id, "version": 1, "game_instance_id": secrets.token_hex(12),
                  "window_id": 0, "revision": 0, "config": {}, "seed": config.get("seed", secrets.token_hex(16)), "rng_step": 0,
                  "players": {p["player_id"]: {"name": str(p.get("name") or p["player_id"]), "seat": i, "is_bot": bool(p.get("is_bot"))} for i, p in enumerate(ordered)},
-                 "turn_order": ids, "dm": dm, "dm_mode": mode, "dm_pending": False, "dm_seq": 0, "dm_intent": None, "dm_options": [],
+                 "turn_order": ids, "dm": dm, "dm_mode": mode, "dm_pending": False, "dm_seq": 0, "dm_intent": None, "items": [], "item_seq": 0,
                  "heroes": {}, "monsters": {}, "phase": "setup", "ready": [], "auto_ready": [], "auto_battle": [], "confirm_fallback": None,
                  "adventure": adventure, "scene": start, "map": _map(adventure, start), "visited": [start], "completed": [], "gold": 50,
                  "rested": False, "round": 0, "turn_index": 0, "initiative": [], "actor": None, "current_turn": None,
@@ -1471,9 +1490,9 @@ class DndStarterSetGame:
             return [] if player_id in state["ready"] else ["next_round"]
         if state["pending_check"]:
             if dm:
-                return ["narrate", "note", "cancel_check"]
+                return ["narrate", "note", "cancel_check", "item_add", "item_remove"]
             return (["roll_check"] if state["pending_check"]["target"] == player_id else []) + auto
-        legal = ["narrate", "note", "adjust_hp", "condition", "resolve", "request_check"] if dm else list(auto)
+        legal = ["narrate", "note", "adjust_hp", "condition", "resolve", "request_check", "item_add", "item_remove"] if dm else list(auto)
         if phase == "exploration":
             if dm:
                 return legal + ["travel", "encounter", "rest", "level_up", "finish"]
@@ -1551,12 +1570,21 @@ class DndStarterSetGame:
                     dm_acting=_dm_scope(state) is not None,
                     dm_name=AGENT_DM_NAME if _agent_dm(state) else state["players"][state["dm"]]["name"],
                     config={}, players=[{"player_id": pid, **copy.deepcopy(p)} for pid, p in state["players"].items()],
-                    heroes=heroes, monsters=monsters, moves=moves, pending_check=check, history=copy.deepcopy(state["history"][-50:]),
+                    heroes=heroes, monsters=monsters, moves=moves, pending_check=check,
+                    history=copy.deepcopy(state["history"]), history_total=int(state["log_seq"]),
+                    history_dropped=max(0, int(state["log_seq"]) - len(state["history"])),
+                    items=[{**copy.deepcopy(row), "scene_name": scenes[row["scene"]]["name"] if row.get("scene") in scenes else ""}
+                           for row in state.get("items", [])],
+                    item_seq=int(state.get("item_seq", 0)),
+                    visited_scenes=[{"id": sid, "name": scenes[sid]["name"], "emoji": scenes[sid]["emoji"],
+                                     "region": adventure["regions"][scenes[sid]["region"]]["name"],
+                                     "complete": sid in state["completed"], "here": sid == state["scene"]}
+                                    for sid in state["visited"]],
+                    scene_total=len(scenes),
                     scene_info={key: copy.deepcopy(scene[key]) for key in ("name", "region", "emoji", "text", "safe")},
                     routes=[{"id": sid, "name": scenes[sid]["name"], "emoji": scenes[sid]["emoji"], "region": scenes[sid]["region"],
                              "visited": sid in state["visited"], "complete": sid in state["completed"]} for sid in scene["exits"]],
                     can_encounter=bool(scene["enemies"]) and state["scene"] not in state["completed"],
-                    dm_options=list(state.get("dm_options", [])),
                     legal_actions=DndStarterSetGame.get_legal_actions(state, viewer_id),
                     classes=copy.deepcopy(CLASSES), species=copy.deepcopy(SPECIES), backgrounds=copy.deepcopy(BACKGROUNDS),
                     weapons=copy.deepcopy(WEAPONS), spells=copy.deepcopy(SPELLS), abilities=dict(ABILITIES),
@@ -1592,10 +1620,15 @@ class DndStarterSetGame:
             _require(mode in DM_MODES and type(state["dm_pending"]) is bool and type(state["dm_seq"]) is int and state["dm_seq"] >= 0
                      and (intent is None or (isinstance(intent, dict) and intent.get("type") in _SAY_INTENTS)),
                      "Invalid DM state")
-            options = state.setdefault("dm_options", [])
-            _require(isinstance(options, list) and len(options) <= _MAX_AGENT_OPTIONS
-                     and all(isinstance(text, str) and 1 <= len(text) <= _MAX_OPTION_LENGTH for text in options),
-                     "Invalid DM options")
+            items = state.setdefault("items", [])
+            _require(isinstance(items, list) and len(items) <= _MAX_ITEMS
+                     and all(isinstance(row, dict) and type(row.get("id")) is int and row["id"] > 0
+                             and isinstance(row.get("name"), str) and 1 <= len(row["name"]) <= _MAX_ITEM_NAME
+                             and isinstance(row.get("text"), str) and 1 <= len(row["text"]) <= _MAX_ITEM_TEXT
+                             for row in items), "Invalid items")
+            state.setdefault("item_seq", max((row["id"] for row in items), default=0))
+            _require(type(state["item_seq"]) is int
+                     and state["item_seq"] >= max((row["id"] for row in items), default=0), "Invalid item counter")
             if mode == "agent":
                 _require(state["dm"] == AGENT_DM_ID and 2 <= len(state["players"]) <= 4 and state["dm"] not in state["players"],
                          "Invalid players")

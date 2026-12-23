@@ -1,0 +1,213 @@
+{
+  "title": {
+    "en": "Moon Adventure",
+    "zh": "月面探险"
+  },
+  "source": {
+    "game": "Moon Adventure (月面探险 / 月面探険), Oink Games, Jun Sasaki, 2021. BGG boardgame/330403.",
+    "verified": [
+      "官方页面 Rule FAQ (oinkgames.com/en/games/analog/moon-adventure)",
+      "官方行动摘要卡与角色卡照片 (image02/image04/image06)",
+      "官方 How to Play 漫画 (image98/image99)",
+      "繁体中文说明书配件页照片 (21 枚补给标记, 区域 3/4/5 各 7 枚)",
+      "规则转录 (rulespal.com/moon-adventure/rulebook)"
+    ],
+    "assumed": [
+      "每个区域 7 枚补给品里损坏/完好的具体数量 (官方只确认每区 7 枚、越远损坏越少)",
+      "氧气卡 2xO2/3xO2 的张数由配件照片清点得出 (3xO2 堆 4 张, 合计 15 张)"
+    ]
+  },
+  "mission": {
+    "normal": {
+      "2": 4,
+      "3": 5,
+      "4": 6,
+      "5": 7
+    },
+    "expert": {
+      "2": 5,
+      "3": 7,
+      "4": 8,
+      "5": 9
+    }
+  },
+  "areas": [
+    {
+      "area": 3,
+      "shape": "triangle",
+      "chips": 7,
+      "broken": 4
+    },
+    {
+      "area": 4,
+      "shape": "square",
+      "chips": 7,
+      "broken": 2
+    },
+    {
+      "area": 5,
+      "shape": "pentagon",
+      "chips": 7,
+      "broken": 1
+    }
+  ],
+  "oxygen_deck": {
+    "2": 11,
+    "3": 4
+  },
+  "storm_cards": 4,
+  "containers": 5,
+  "carrier_containers": 6,
+  "starting_oxygen_cards": 3,
+  "ogs_chips": 5,
+  "route_pieces": 10,
+  "collected_chips": 21,
+  "dice_faces": [
+    1,
+    2,
+    3
+  ],
+  "action_costs": {
+    "move": 1,
+    "activate_ogs": 3,
+    "develop_route": 2,
+    "share": 1,
+    "gather": 3,
+    "abandon": 1,
+    "replenish": 0
+  },
+  "roles": [
+    {
+      "id": "engineer",
+      "multiple": false,
+      "name": {
+        "en": "Engineer",
+        "zh": "工程师"
+      },
+      "text": {
+        "en": "At the start of your turn, move the robot 0-2 spaces. Crew jump over the robot, and supplies under it cannot be gathered.",
+        "zh": "回合开始时把机器人移动 0-2 格。其他队员移动时会跳过机器人所在的格子，压在机器人下面的补给品不能被收集。"
+      }
+    },
+    {
+      "id": "carrier",
+      "multiple": false,
+      "name": {
+        "en": "Carrier",
+        "zh": "大力士"
+      },
+      "text": {
+        "en": "You have 6 containers instead of 5.",
+        "zh": "你的容器有 6 个，其他人是 5 个。"
+      }
+    },
+    {
+      "id": "mood_maker",
+      "multiple": false,
+      "name": {
+        "en": "Mood Maker",
+        "zh": "气氛担当"
+      },
+      "text": {
+        "en": "After rolling, if all dice show the same number, gain 3 extra AP this turn.",
+        "zh": "掷骰后如果所有骰子点数相同，本回合额外获得 3 AP。"
+      }
+    },
+    {
+      "id": "mechanic",
+      "multiple": false,
+      "name": {
+        "en": "Mechanic",
+        "zh": "机械师"
+      },
+      "text": {
+        "en": "Once per turn, activate an OGS for 1 AP instead of 3.",
+        "zh": "每回合一次，启动 OGS 只花 1 AP，原价是 3 AP。"
+      }
+    },
+    {
+      "id": "inspector",
+      "multiple": false,
+      "name": {
+        "en": "Inspector",
+        "zh": "检查员"
+      },
+      "text": {
+        "en": "Once per turn, pay 1 AP to check one of your own supply chips in private.",
+        "zh": "每回合一次，花 1 AP 私下查看自己的一个补给品是否完好。"
+      }
+    },
+    {
+      "id": "inventor",
+      "multiple": false,
+      "name": {
+        "en": "Inventor",
+        "zh": "发明家"
+      },
+      "text": {
+        "en": "Once per turn, develop a route for 1 AP instead of 2. You may also land on a route chip, or jump over it like everyone else.",
+        "zh": "每回合一次，修建捷径只花 1 AP，原价是 2 AP。你可以停在捷径格上，也可以像其他人一样跳过它。"
+      }
+    },
+    {
+      "id": "veteran",
+      "multiple": false,
+      "name": {
+        "en": "Veteran",
+        "zh": "老兵"
+      },
+      "text": {
+        "en": "Gathering supplies costs you 2 AP instead of 3.",
+        "zh": "你收集补给品只花 2 AP，原价是 3 AP。"
+      }
+    },
+    {
+      "id": "flight_surgeon",
+      "multiple": false,
+      "name": {
+        "en": "Flight Surgeon",
+        "zh": "航天医生"
+      },
+      "text": {
+        "en": "Once per turn, share containers with an adjacent crew member for 0 AP.",
+        "zh": "每回合一次，与相邻队员共享容器不花 AP。"
+      }
+    },
+    {
+      "id": "athlete",
+      "multiple": false,
+      "name": {
+        "en": "Athlete",
+        "zh": "运动员"
+      },
+      "text": {
+        "en": "At the start of your turn, if you stand on a working OGS, gain 2 AP.",
+        "zh": "回合开始时如果你站在完好的 OGS 上，获得 2 AP。"
+      }
+    },
+    {
+      "id": "rookie",
+      "multiple": false,
+      "name": {
+        "en": "Rookie",
+        "zh": "新人"
+      },
+      "text": {
+        "en": "Once per turn, you may reroll all of your dice.",
+        "zh": "每回合一次，你可以重掷全部骰子。"
+      }
+    },
+    {
+      "id": "tourist",
+      "multiple": true,
+      "name": {
+        "en": "Tourist",
+        "zh": "游客"
+      },
+      "text": {
+        "en": "No special ability. Several players may choose this role.",
+        "zh": "没有特殊能力。多名玩家可以同时选择这个角色。"
+      }
+    }
+  ]
+}

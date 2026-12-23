@@ -1,0 +1,28 @@
+<template data-game-target="getOnBoardHeaderActions" data-game-mode="contents">
+  <button id="getOnBoardHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">💡</span> Hint</button>
+  <button id="getOnBoardHelpBtn" type="button">Help</button>
+  <button id="getOnBoardExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="getOnBoardConfigBox" data-game-mode="contents">
+  <div class="gob-config">
+    <label for="getOnBoardOpenObjectives">
+      <input id="getOnBoardOpenObjectives" type="checkbox" data-config-key="open_objectives" />
+      <span>Open personal objectives</span>
+    </label>
+  </div>
+</template>
+<template data-game-target="getOnBoardPanel" data-game-mode="contents">
+  <div class="gob-status" id="getOnBoardStatus" role="status" aria-live="polite"></div>
+  <div class="gob-round" id="getOnBoardRound" hidden></div>
+  <div class="gob-map-wrap" id="getOnBoardMapWrap" data-gob-explain="map">
+    <svg id="getOnBoardMap" class="gob-map" viewBox="0 0 828 1272" preserveAspectRatio="xMidYMid meet" role="img" aria-label="New York bus network"></svg>
+  </div>
+  <aside class="gob-side">
+    <section class="gob-block" id="getOnBoardTurn"></section>
+    <section class="gob-block" id="getOnBoardSheet"></section>
+    <section class="gob-block" id="getOnBoardPlayers"></section>
+  </aside>
+  <div class="gob-final" id="getOnBoardFinal" hidden></div>
+  <div class="gob-actionbar" id="getOnBoardActions"></div>
+  <div class="gob-tip" id="getOnBoardTip" role="status" hidden></div>
+</template>

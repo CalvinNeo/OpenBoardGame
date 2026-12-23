@@ -1,0 +1,1257 @@
+{
+  "meta": {
+    "source": "Fromage (R2i Games, 2024) official rulebook 2023-12-08 + setup-page board art",
+    "note": "4-player printed layout for every player count; blocked lists applied per player count."
+  },
+  "venues": [
+    "festival",
+    "fromagerie",
+    "bistro",
+    "villes"
+  ],
+  "venue_names": {
+    "festival": {
+      "en": "Festival",
+      "zh": "节日广场"
+    },
+    "fromagerie": {
+      "en": "Fromagerie",
+      "zh": "奶酪店"
+    },
+    "bistro": {
+      "en": "Bistro",
+      "zh": "小酒馆"
+    },
+    "villes": {
+      "en": "Villes",
+      "zh": "城镇地图"
+    }
+  },
+  "resources": [
+    "structure",
+    "livestock",
+    "fruit",
+    "orders"
+  ],
+  "resource_names": {
+    "structure": {
+      "en": "Structures",
+      "zh": "建筑"
+    },
+    "livestock": {
+      "en": "Livestock",
+      "zh": "牲畜"
+    },
+    "fruit": {
+      "en": "Fruit",
+      "zh": "水果"
+    },
+    "orders": {
+      "en": "Orders",
+      "zh": "订单"
+    }
+  },
+  "types": [
+    "soft",
+    "hard",
+    "bleu"
+  ],
+  "type_names": {
+    "soft": {
+      "en": "Soft",
+      "zh": "软质"
+    },
+    "hard": {
+      "en": "Hard",
+      "zh": "硬质"
+    },
+    "bleu": {
+      "en": "Bleu",
+      "zh": "蓝纹"
+    },
+    "any": {
+      "en": "Any cheese",
+      "zh": "任意奶酪"
+    }
+  },
+  "age_names": {
+    "0": {
+      "en": "Any age",
+      "zh": "任意熟成"
+    },
+    "1": {
+      "en": "Bronze (1 month)",
+      "zh": "铜（1 个月）"
+    },
+    "2": {
+      "en": "Silver (2 months)",
+      "zh": "银（2 个月）"
+    },
+    "3": {
+      "en": "Gold (3 months)",
+      "zh": "金（3 个月）"
+    }
+  },
+  "festival": {
+    "free_samples": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        5,
+        5
+      ]
+    ],
+    "spaces": [
+      {
+        "id": "F12",
+        "row": 1,
+        "col": 2,
+        "type": "soft",
+        "age": 2,
+        "fruit": null
+      },
+      {
+        "id": "F13",
+        "row": 1,
+        "col": 3,
+        "type": "bleu",
+        "age": 1,
+        "fruit": null
+      },
+      {
+        "id": "F14",
+        "row": 1,
+        "col": 4,
+        "type": "bleu",
+        "age": 2,
+        "fruit": null
+      },
+      {
+        "id": "F21",
+        "row": 2,
+        "col": 1,
+        "type": "soft",
+        "age": 3,
+        "fruit": null
+      },
+      {
+        "id": "F22",
+        "row": 2,
+        "col": 2,
+        "type": "soft",
+        "age": 1,
+        "fruit": null
+      },
+      {
+        "id": "F23",
+        "row": 2,
+        "col": 3,
+        "type": "bleu",
+        "age": 2,
+        "fruit": "jam"
+      },
+      {
+        "id": "F24",
+        "row": 2,
+        "col": 4,
+        "type": "bleu",
+        "age": 1,
+        "fruit": "fruit"
+      },
+      {
+        "id": "F25",
+        "row": 2,
+        "col": 5,
+        "type": "bleu",
+        "age": 3,
+        "fruit": null
+      },
+      {
+        "id": "F32",
+        "row": 3,
+        "col": 2,
+        "type": "soft",
+        "age": 3,
+        "fruit": "fruit"
+      },
+      {
+        "id": "F34",
+        "row": 3,
+        "col": 4,
+        "type": "hard",
+        "age": 3,
+        "fruit": "jam"
+      },
+      {
+        "id": "F41",
+        "row": 4,
+        "col": 1,
+        "type": "hard",
+        "age": 3,
+        "fruit": null
+      },
+      {
+        "id": "F42",
+        "row": 4,
+        "col": 2,
+        "type": "soft",
+        "age": 1,
+        "fruit": "jam"
+      },
+      {
+        "id": "F43",
+        "row": 4,
+        "col": 3,
+        "type": "soft",
+        "age": 2,
+        "fruit": "fruit"
+      },
+      {
+        "id": "F44",
+        "row": 4,
+        "col": 4,
+        "type": "hard",
+        "age": 1,
+        "fruit": null
+      },
+      {
+        "id": "F45",
+        "row": 4,
+        "col": 5,
+        "type": "bleu",
+        "age": 3,
+        "fruit": null
+      },
+      {
+        "id": "F52",
+        "row": 5,
+        "col": 2,
+        "type": "hard",
+        "age": 2,
+        "fruit": "fruit"
+      },
+      {
+        "id": "F53",
+        "row": 5,
+        "col": 3,
+        "type": "hard",
+        "age": 1,
+        "fruit": null
+      },
+      {
+        "id": "F54",
+        "row": 5,
+        "col": 4,
+        "type": "hard",
+        "age": 2,
+        "fruit": null
+      }
+    ]
+  },
+  "fromagerie": {
+    "shelves": [
+      {
+        "id": "S1",
+        "age": 3,
+        "bonus": {
+          "kind": "two_resources"
+        }
+      },
+      {
+        "id": "S2",
+        "age": 3,
+        "bonus": {
+          "kind": "points",
+          "points": 3
+        }
+      },
+      {
+        "id": "S3",
+        "age": 2,
+        "bonus": {
+          "kind": "one_resource"
+        }
+      },
+      {
+        "id": "S4",
+        "age": 2,
+        "bonus": {
+          "kind": "points",
+          "points": 2
+        }
+      },
+      {
+        "id": "S5",
+        "age": 1,
+        "bonus": {
+          "kind": "discard_resource"
+        }
+      },
+      {
+        "id": "S6",
+        "age": 1,
+        "bonus": {
+          "kind": "points",
+          "points": 1
+        }
+      }
+    ],
+    "spaces": [
+      {
+        "id": "S11",
+        "shelf": "S1",
+        "slot": 1,
+        "type": "soft",
+        "age": 3,
+        "fruit": null
+      },
+      {
+        "id": "S12",
+        "shelf": "S1",
+        "slot": 2,
+        "type": "hard",
+        "age": 3,
+        "fruit": null
+      },
+      {
+        "id": "S13",
+        "shelf": "S1",
+        "slot": 3,
+        "type": "bleu",
+        "age": 3,
+        "fruit": "jam"
+      },
+      {
+        "id": "S21",
+        "shelf": "S2",
+        "slot": 1,
+        "type": "soft",
+        "age": 3,
+        "fruit": "fruit"
+      },
+      {
+        "id": "S22",
+        "shelf": "S2",
+        "slot": 2,
+        "type": "hard",
+        "age": 3,
+        "fruit": null
+      },
+      {
+        "id": "S23",
+        "shelf": "S2",
+        "slot": 3,
+        "type": "bleu",
+        "age": 3,
+        "fruit": null
+      },
+      {
+        "id": "S31",
+        "shelf": "S3",
+        "slot": 1,
+        "type": "soft",
+        "age": 2,
+        "fruit": null
+      },
+      {
+        "id": "S32",
+        "shelf": "S3",
+        "slot": 2,
+        "type": "hard",
+        "age": 2,
+        "fruit": "jam"
+      },
+      {
+        "id": "S33",
+        "shelf": "S3",
+        "slot": 3,
+        "type": "bleu",
+        "age": 2,
+        "fruit": "fruit"
+      },
+      {
+        "id": "S41",
+        "shelf": "S4",
+        "slot": 1,
+        "type": "soft",
+        "age": 2,
+        "fruit": "jam"
+      },
+      {
+        "id": "S42",
+        "shelf": "S4",
+        "slot": 2,
+        "type": "hard",
+        "age": 2,
+        "fruit": null
+      },
+      {
+        "id": "S43",
+        "shelf": "S4",
+        "slot": 3,
+        "type": "bleu",
+        "age": 2,
+        "fruit": null
+      },
+      {
+        "id": "S51",
+        "shelf": "S5",
+        "slot": 1,
+        "type": "soft",
+        "age": 1,
+        "fruit": null
+      },
+      {
+        "id": "S52",
+        "shelf": "S5",
+        "slot": 2,
+        "type": "hard",
+        "age": 1,
+        "fruit": null
+      },
+      {
+        "id": "S53",
+        "shelf": "S5",
+        "slot": 3,
+        "type": "bleu",
+        "age": 1,
+        "fruit": "fruit"
+      },
+      {
+        "id": "S61",
+        "shelf": "S6",
+        "slot": 1,
+        "type": "soft",
+        "age": 1,
+        "fruit": null
+      },
+      {
+        "id": "S62",
+        "shelf": "S6",
+        "slot": 2,
+        "type": "hard",
+        "age": 1,
+        "fruit": "jam"
+      },
+      {
+        "id": "S63",
+        "shelf": "S6",
+        "slot": 3,
+        "type": "bleu",
+        "age": 1,
+        "fruit": null
+      }
+    ]
+  },
+  "bistro": {
+    "spaces": [
+      {
+        "id": "T1L",
+        "table": "T1",
+        "side": "L",
+        "type": "soft",
+        "age": 2,
+        "fruit": null
+      },
+      {
+        "id": "T1R",
+        "table": "T1",
+        "side": "R",
+        "type": "soft",
+        "age": 3,
+        "fruit": null
+      },
+      {
+        "id": "T2L",
+        "table": "T2",
+        "side": "L",
+        "type": "hard",
+        "age": 2,
+        "fruit": "fruit"
+      },
+      {
+        "id": "T2R",
+        "table": "T2",
+        "side": "R",
+        "type": "hard",
+        "age": 3,
+        "fruit": null
+      },
+      {
+        "id": "T3L",
+        "table": "T3",
+        "side": "L",
+        "type": "bleu",
+        "age": 2,
+        "fruit": null
+      },
+      {
+        "id": "T3R",
+        "table": "T3",
+        "side": "R",
+        "type": "bleu",
+        "age": 3,
+        "fruit": null
+      },
+      {
+        "id": "T4L",
+        "table": "T4",
+        "side": "L",
+        "type": "soft",
+        "age": 1,
+        "fruit": null
+      },
+      {
+        "id": "T4R",
+        "table": "T4",
+        "side": "R",
+        "type": "soft",
+        "age": 3,
+        "fruit": "jam"
+      },
+      {
+        "id": "T5L",
+        "table": "T5",
+        "side": "L",
+        "type": "hard",
+        "age": 1,
+        "fruit": null
+      },
+      {
+        "id": "T5R",
+        "table": "T5",
+        "side": "R",
+        "type": "hard",
+        "age": 3,
+        "fruit": null
+      },
+      {
+        "id": "T6L",
+        "table": "T6",
+        "side": "L",
+        "type": "bleu",
+        "age": 1,
+        "fruit": null
+      },
+      {
+        "id": "T6R",
+        "table": "T6",
+        "side": "R",
+        "type": "bleu",
+        "age": 3,
+        "fruit": "fruit"
+      },
+      {
+        "id": "T7L",
+        "table": "T7",
+        "side": "L",
+        "type": "soft",
+        "age": 1,
+        "fruit": "fruit"
+      },
+      {
+        "id": "T7R",
+        "table": "T7",
+        "side": "R",
+        "type": "soft",
+        "age": 2,
+        "fruit": null
+      },
+      {
+        "id": "T8L",
+        "table": "T8",
+        "side": "L",
+        "type": "hard",
+        "age": 1,
+        "fruit": "fruit"
+      },
+      {
+        "id": "T8R",
+        "table": "T8",
+        "side": "R",
+        "type": "hard",
+        "age": 2,
+        "fruit": "jam"
+      },
+      {
+        "id": "T9L",
+        "table": "T9",
+        "side": "L",
+        "type": "bleu",
+        "age": 1,
+        "fruit": "jam"
+      },
+      {
+        "id": "T9R",
+        "table": "T9",
+        "side": "R",
+        "type": "bleu",
+        "age": 2,
+        "fruit": null
+      }
+    ]
+  },
+  "villes": {
+    "regions": [
+      {
+        "id": "purple",
+        "en": "West (purple)",
+        "zh": "西部（紫）",
+        "color": "#8b7fb8"
+      },
+      {
+        "id": "blue",
+        "en": "North (blue)",
+        "zh": "北部（蓝）",
+        "color": "#8fc0e6"
+      },
+      {
+        "id": "white",
+        "en": "Centre-north (white)",
+        "zh": "中北（白）",
+        "color": "#efeae0"
+      },
+      {
+        "id": "green",
+        "en": "East (green)",
+        "zh": "东部（绿）",
+        "color": "#7fa07a"
+      },
+      {
+        "id": "orange",
+        "en": "Centre-south (orange)",
+        "zh": "中南（橙）",
+        "color": "#e3b169"
+      },
+      {
+        "id": "pink",
+        "en": "South (pink)",
+        "zh": "南部（粉）",
+        "color": "#e6b3c0"
+      }
+    ],
+    "spaces": [
+      {
+        "id": "A",
+        "type": "soft",
+        "age": 2,
+        "fruit": null,
+        "regions": [
+          "purple",
+          "blue"
+        ],
+        "x": 25.4,
+        "y": 17.6
+      },
+      {
+        "id": "B",
+        "type": "soft",
+        "age": 1,
+        "fruit": null,
+        "regions": [
+          "blue"
+        ],
+        "x": 54.2,
+        "y": 7.4
+      },
+      {
+        "id": "C",
+        "type": "soft",
+        "age": 2,
+        "fruit": "jam",
+        "regions": [
+          "blue",
+          "green"
+        ],
+        "x": 68.1,
+        "y": 6.8
+      },
+      {
+        "id": "D",
+        "type": "soft",
+        "age": 3,
+        "fruit": null,
+        "regions": [
+          "purple",
+          "blue",
+          "white"
+        ],
+        "x": 40,
+        "y": 22.7
+      },
+      {
+        "id": "E",
+        "type": "hard",
+        "age": 2,
+        "fruit": null,
+        "regions": [
+          "blue",
+          "white"
+        ],
+        "x": 57.7,
+        "y": 22.2
+      },
+      {
+        "id": "F",
+        "type": "soft",
+        "age": 3,
+        "fruit": "jam",
+        "regions": [
+          "blue",
+          "white",
+          "green"
+        ],
+        "x": 73.1,
+        "y": 22.2
+      },
+      {
+        "id": "G",
+        "type": "hard",
+        "age": 1,
+        "fruit": null,
+        "regions": [
+          "purple"
+        ],
+        "x": 16.2,
+        "y": 33
+      },
+      {
+        "id": "H",
+        "type": "hard",
+        "age": 3,
+        "fruit": null,
+        "regions": [
+          "purple",
+          "white",
+          "orange"
+        ],
+        "x": 36.2,
+        "y": 41.5
+      },
+      {
+        "id": "I",
+        "type": "soft",
+        "age": 1,
+        "fruit": null,
+        "regions": [
+          "white"
+        ],
+        "x": 50,
+        "y": 35.2
+      },
+      {
+        "id": "J",
+        "type": "hard",
+        "age": 3,
+        "fruit": "fruit",
+        "regions": [
+          "white",
+          "green",
+          "orange"
+        ],
+        "x": 71.5,
+        "y": 40.9
+      },
+      {
+        "id": "K",
+        "type": "hard",
+        "age": 1,
+        "fruit": "jam",
+        "regions": [
+          "green"
+        ],
+        "x": 85.4,
+        "y": 31.8
+      },
+      {
+        "id": "L",
+        "type": "bleu",
+        "age": 1,
+        "fruit": null,
+        "regions": [
+          "orange"
+        ],
+        "x": 49.6,
+        "y": 52.3
+      },
+      {
+        "id": "M",
+        "type": "bleu",
+        "age": 3,
+        "fruit": null,
+        "regions": [
+          "purple",
+          "orange",
+          "pink"
+        ],
+        "x": 33.8,
+        "y": 64.8
+      },
+      {
+        "id": "N",
+        "type": "hard",
+        "age": 2,
+        "fruit": null,
+        "regions": [
+          "orange",
+          "pink"
+        ],
+        "x": 57.7,
+        "y": 64.8
+      },
+      {
+        "id": "O",
+        "type": "bleu",
+        "age": 3,
+        "fruit": "jam",
+        "regions": [
+          "orange",
+          "green",
+          "pink"
+        ],
+        "x": 76.2,
+        "y": 63.6
+      },
+      {
+        "id": "P",
+        "type": "bleu",
+        "age": 2,
+        "fruit": "fruit",
+        "regions": [
+          "green",
+          "pink"
+        ],
+        "x": 93.8,
+        "y": 63.6
+      },
+      {
+        "id": "Q",
+        "type": "bleu",
+        "age": 2,
+        "fruit": null,
+        "regions": [
+          "purple",
+          "pink"
+        ],
+        "x": 19.2,
+        "y": 77.3
+      },
+      {
+        "id": "R",
+        "type": "bleu",
+        "age": 1,
+        "fruit": null,
+        "regions": [
+          "pink"
+        ],
+        "x": 47.7,
+        "y": 77.3
+      }
+    ]
+  },
+  "rubrics": {
+    "festival_groups": {
+      "1": 0,
+      "2": 2,
+      "3": 4,
+      "4": 6,
+      "5": 9,
+      "6": 12,
+      "7": 15
+    },
+    "festival_extra_per": 5,
+    "fromagerie_shelves": {
+      "1": 0,
+      "2": 2,
+      "3": 5,
+      "4": 9,
+      "5": 14,
+      "6": 20
+    },
+    "bistro_pairings": {
+      "0": {
+        "1": 0,
+        "2": 2,
+        "3": 4
+      },
+      "1": {
+        "1": 1,
+        "2": 3,
+        "3": 5
+      },
+      "2": {
+        "1": 2,
+        "2": 4,
+        "3": 6
+      },
+      "3": {
+        "1": 3,
+        "2": 6,
+        "3": 9
+      }
+    },
+    "orders_done": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 5,
+      "5": 7,
+      "6": 10
+    },
+    "orders_extra_per": 4,
+    "unused_resources_per_point": 2
+  },
+  "customers": {
+    "token_faces": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      3
+    ],
+    "values": {
+      "2": {
+        "majority": 4,
+        "tie": 0
+      },
+      "3": {
+        "majority": 5,
+        "tie": 2
+      },
+      "4": {
+        "majority": 6,
+        "tie": 2
+      }
+    }
+  },
+  "blocked": {
+    "2": {
+      "festival": [
+        "F12",
+        "F21",
+        "F22",
+        "F44",
+        "F45",
+        "F54"
+      ],
+      "fromagerie": [
+        "S22",
+        "S23",
+        "S33",
+        "S43",
+        "S52",
+        "S53"
+      ],
+      "bistro": [
+        "T3L",
+        "T3R",
+        "T6L",
+        "T6R",
+        "T9L",
+        "T9R"
+      ],
+      "villes": [
+        "B",
+        "C",
+        "H",
+        "J",
+        "Q",
+        "R"
+      ]
+    },
+    "3": {
+      "festival": [
+        "F13",
+        "F22",
+        "F44"
+      ],
+      "fromagerie": [
+        "S23",
+        "S32",
+        "S41"
+      ],
+      "bistro": [
+        "T6L",
+        "T6R",
+        "T9L",
+        "T9R"
+      ],
+      "villes": [
+        "C",
+        "J",
+        "R"
+      ]
+    },
+    "4": {
+      "festival": [],
+      "fromagerie": [],
+      "bistro": [],
+      "villes": []
+    }
+  },
+  "order_cards": {
+    "copies": 4
+  },
+  "player_boards": {
+    "A": {
+      "abilities": [
+        {
+          "id": "barn",
+          "en": "Barn",
+          "zh": "谷仓",
+          "kind": "barn",
+          "cost": 2,
+          "resource": "livestock"
+        },
+        {
+          "id": "greenhouse",
+          "en": "Greenhouse",
+          "zh": "温室",
+          "kind": "bonus_resource",
+          "cost": 3,
+          "resource": "structure"
+        },
+        {
+          "id": "loading_dock",
+          "en": "Loading Dock",
+          "zh": "装卸码头",
+          "kind": "venue_resource",
+          "cost": 3,
+          "venue": "villes",
+          "resource": "orders"
+        },
+        {
+          "id": "headquarters",
+          "en": "Headquarters",
+          "zh": "总部",
+          "kind": "end_score",
+          "cost": 5,
+          "resource": "structure_used"
+        }
+      ],
+      "parlours": [
+        {
+          "livestock": 2,
+          "type": "soft",
+          "age": 1
+        },
+        {
+          "livestock": 3,
+          "type": "hard",
+          "age": 2
+        },
+        {
+          "livestock": 4,
+          "type": "bleu",
+          "age": 3
+        },
+        {
+          "livestock": 5,
+          "type": "any",
+          "age": 0
+        }
+      ]
+    },
+    "B": {
+      "abilities": [
+        {
+          "id": "garden_shed",
+          "en": "Garden Shed",
+          "zh": "花园棚",
+          "kind": "barn",
+          "cost": 2,
+          "resource": "fruit"
+        },
+        {
+          "id": "calf_barn",
+          "en": "Calf Barn",
+          "zh": "小牛棚",
+          "kind": "bonus_resource",
+          "cost": 3,
+          "resource": "livestock"
+        },
+        {
+          "id": "delicatessen",
+          "en": "Delicatessen",
+          "zh": "熟食店",
+          "kind": "venue_resource",
+          "cost": 2,
+          "venue": "fromagerie",
+          "resource": "orders"
+        },
+        {
+          "id": "restaurant",
+          "en": "Restaurant",
+          "zh": "餐厅",
+          "kind": "end_score",
+          "cost": 5,
+          "resource": "orders_done"
+        }
+      ],
+      "parlours": [
+        {
+          "livestock": 2,
+          "type": "bleu",
+          "age": 1
+        },
+        {
+          "livestock": 3,
+          "type": "soft",
+          "age": 2
+        },
+        {
+          "livestock": 4,
+          "type": "bleu",
+          "age": 3
+        },
+        {
+          "livestock": 5,
+          "type": "any",
+          "age": 0
+        }
+      ]
+    },
+    "C": {
+      "abilities": [
+        {
+          "id": "tool_shed",
+          "en": "Tool Shed",
+          "zh": "工具棚",
+          "kind": "barn",
+          "cost": 1,
+          "resource": "structure"
+        },
+        {
+          "id": "tasting_room",
+          "en": "Tasting Room",
+          "zh": "品尝室",
+          "kind": "bonus_resource",
+          "cost": 3,
+          "resource": "orders"
+        },
+        {
+          "id": "market",
+          "en": "Market",
+          "zh": "集市",
+          "kind": "venue_resource",
+          "cost": 3,
+          "venue": "festival",
+          "resource": "livestock"
+        },
+        {
+          "id": "specialty_shop",
+          "en": "Specialty Cheese Shop",
+          "zh": "特色奶酪店",
+          "kind": "end_score",
+          "cost": 5,
+          "resource": "fruit_used"
+        }
+      ],
+      "parlours": [
+        {
+          "livestock": 2,
+          "type": "soft",
+          "age": 1
+        },
+        {
+          "livestock": 3,
+          "type": "soft",
+          "age": 2
+        },
+        {
+          "livestock": 4,
+          "type": "hard",
+          "age": 3
+        },
+        {
+          "livestock": 5,
+          "type": "any",
+          "age": 0
+        }
+      ]
+    },
+    "D": {
+      "abilities": [
+        {
+          "id": "kitchen",
+          "en": "Kitchen",
+          "zh": "厨房",
+          "kind": "barn",
+          "cost": 2,
+          "resource": "orders"
+        },
+        {
+          "id": "workshop",
+          "en": "Workshop",
+          "zh": "工坊",
+          "kind": "bonus_resource",
+          "cost": 2,
+          "resource": "structure"
+        },
+        {
+          "id": "spice_garden",
+          "en": "Spice Garden",
+          "zh": "香料园",
+          "kind": "venue_resource",
+          "cost": 3,
+          "venue": "bistro",
+          "resource": "fruit"
+        },
+        {
+          "id": "grooming_house",
+          "en": "Grooming House",
+          "zh": "梳洗间",
+          "kind": "end_score",
+          "cost": 5,
+          "resource": "livestock_used"
+        }
+      ],
+      "parlours": [
+        {
+          "livestock": 2,
+          "type": "bleu",
+          "age": 1
+        },
+        {
+          "livestock": 3,
+          "type": "hard",
+          "age": 2
+        },
+        {
+          "livestock": 4,
+          "type": "hard",
+          "age": 3
+        },
+        {
+          "livestock": 5,
+          "type": "any",
+          "age": 0
+        }
+      ]
+    }
+  }
+}

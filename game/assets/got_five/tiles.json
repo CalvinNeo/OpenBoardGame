@@ -1,0 +1,317 @@
+{
+  "game": "Got Five!",
+  "source": "Read from the official Blue Orange rulebook player board (GOT_FIVE_RULES_USA.pdf, p.2) and cross-checked against the stand/pool photos on the same page.",
+  "rules": {
+    "color": "color = colors[(number - 1) % 5]",
+    "dots": "dots = ((number - 1) // 5) % 3 + 1"
+  },
+  "colors": [
+    "green",
+    "pink",
+    "blue",
+    "red",
+    "orange"
+  ],
+  "tiles": [
+    {
+      "number": 1,
+      "color": "green",
+      "dots": 1
+    },
+    {
+      "number": 2,
+      "color": "pink",
+      "dots": 1
+    },
+    {
+      "number": 3,
+      "color": "blue",
+      "dots": 1
+    },
+    {
+      "number": 4,
+      "color": "red",
+      "dots": 1
+    },
+    {
+      "number": 5,
+      "color": "orange",
+      "dots": 1
+    },
+    {
+      "number": 6,
+      "color": "green",
+      "dots": 2
+    },
+    {
+      "number": 7,
+      "color": "pink",
+      "dots": 2
+    },
+    {
+      "number": 8,
+      "color": "blue",
+      "dots": 2
+    },
+    {
+      "number": 9,
+      "color": "red",
+      "dots": 2
+    },
+    {
+      "number": 10,
+      "color": "orange",
+      "dots": 2
+    },
+    {
+      "number": 11,
+      "color": "green",
+      "dots": 3
+    },
+    {
+      "number": 12,
+      "color": "pink",
+      "dots": 3
+    },
+    {
+      "number": 13,
+      "color": "blue",
+      "dots": 3
+    },
+    {
+      "number": 14,
+      "color": "red",
+      "dots": 3
+    },
+    {
+      "number": 15,
+      "color": "orange",
+      "dots": 3
+    },
+    {
+      "number": 16,
+      "color": "green",
+      "dots": 1
+    },
+    {
+      "number": 17,
+      "color": "pink",
+      "dots": 1
+    },
+    {
+      "number": 18,
+      "color": "blue",
+      "dots": 1
+    },
+    {
+      "number": 19,
+      "color": "red",
+      "dots": 1
+    },
+    {
+      "number": 20,
+      "color": "orange",
+      "dots": 1
+    },
+    {
+      "number": 21,
+      "color": "green",
+      "dots": 2
+    },
+    {
+      "number": 22,
+      "color": "pink",
+      "dots": 2
+    },
+    {
+      "number": 23,
+      "color": "blue",
+      "dots": 2
+    },
+    {
+      "number": 24,
+      "color": "red",
+      "dots": 2
+    },
+    {
+      "number": 25,
+      "color": "orange",
+      "dots": 2
+    },
+    {
+      "number": 26,
+      "color": "green",
+      "dots": 3
+    },
+    {
+      "number": 27,
+      "color": "pink",
+      "dots": 3
+    },
+    {
+      "number": 28,
+      "color": "blue",
+      "dots": 3
+    },
+    {
+      "number": 29,
+      "color": "red",
+      "dots": 3
+    },
+    {
+      "number": 30,
+      "color": "orange",
+      "dots": 3
+    },
+    {
+      "number": 31,
+      "color": "green",
+      "dots": 1
+    },
+    {
+      "number": 32,
+      "color": "pink",
+      "dots": 1
+    },
+    {
+      "number": 33,
+      "color": "blue",
+      "dots": 1
+    },
+    {
+      "number": 34,
+      "color": "red",
+      "dots": 1
+    },
+    {
+      "number": 35,
+      "color": "orange",
+      "dots": 1
+    },
+    {
+      "number": 36,
+      "color": "green",
+      "dots": 2
+    },
+    {
+      "number": 37,
+      "color": "pink",
+      "dots": 2
+    },
+    {
+      "number": 38,
+      "color": "blue",
+      "dots": 2
+    },
+    {
+      "number": 39,
+      "color": "red",
+      "dots": 2
+    },
+    {
+      "number": 40,
+      "color": "orange",
+      "dots": 2
+    },
+    {
+      "number": 41,
+      "color": "green",
+      "dots": 3
+    },
+    {
+      "number": 42,
+      "color": "pink",
+      "dots": 3
+    },
+    {
+      "number": 43,
+      "color": "blue",
+      "dots": 3
+    },
+    {
+      "number": 44,
+      "color": "red",
+      "dots": 3
+    },
+    {
+      "number": 45,
+      "color": "orange",
+      "dots": 3
+    },
+    {
+      "number": 46,
+      "color": "green",
+      "dots": 1
+    },
+    {
+      "number": 47,
+      "color": "pink",
+      "dots": 1
+    },
+    {
+      "number": 48,
+      "color": "blue",
+      "dots": 1
+    },
+    {
+      "number": 49,
+      "color": "red",
+      "dots": 1
+    },
+    {
+      "number": 50,
+      "color": "orange",
+      "dots": 1
+    },
+    {
+      "number": 51,
+      "color": "green",
+      "dots": 2
+    },
+    {
+      "number": 52,
+      "color": "pink",
+      "dots": 2
+    },
+    {
+      "number": 53,
+      "color": "blue",
+      "dots": 2
+    },
+    {
+      "number": 54,
+      "color": "red",
+      "dots": 2
+    },
+    {
+      "number": 55,
+      "color": "orange",
+      "dots": 2
+    },
+    {
+      "number": 56,
+      "color": "green",
+      "dots": 3
+    },
+    {
+      "number": 57,
+      "color": "pink",
+      "dots": 3
+    },
+    {
+      "number": 58,
+      "color": "blue",
+      "dots": 3
+    },
+    {
+      "number": 59,
+      "color": "red",
+      "dots": 3
+    },
+    {
+      "number": 60,
+      "color": "orange",
+      "dots": 3
+    }
+  ]
+}

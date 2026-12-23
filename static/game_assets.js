@@ -1,5 +1,26 @@
 // Game assets are fetched only when entering that game. Keep URLs versioned when assets change.
 const GAME_ASSETS = {
+  "im_the_boss": {
+    "scripts": ["/static/games/im_the_boss_hints.js?v=1", "/static/games/im_the_boss.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/im_the_boss.css?v=2"],
+    "markup": "/static/games/im_the_boss.html?v=1",
+    "panel": "imTheBossPanel",
+    "panelTitle": "💼 I'm the Boss! · 我是大老板",
+    "header": "showImTheBossHeaderActions"
+  },
+  "spots": {
+    "scripts": [
+      "/static/games/spots_hints.js?v=1",
+      "/static/games/spots.js?v=4"
+    ],
+    "styles": [
+      "/static/games/spots.css?v=4"
+    ],
+    "markup": "/static/games/spots.html?v=3",
+    "panel": "spotsPanel",
+    "panelTitle": "🐕 斑点狗",
+    "header": "showSpotsHeaderActions"
+  },
   "haitang_poetry_society": {
     "scripts": ["/static/games/haitang_poetry_society.js?v=2"],
     "styles": ["/static/games/compact_help.css?v=1", "/static/games/haitang_poetry_society.css?v=2"],
@@ -113,6 +134,14 @@ const GAME_ASSETS = {
     "panel": "heatPanel",
     "panelTitle": "🏎️ 热力狂飙 · HEAT",
     "header": "showHeatHeaderActions"
+  },
+  "formula_d": {
+    "scripts": ["/static/games/formula_d.js?v=2"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/formula_d.css?v=2"],
+    "markup": "/static/games/formula_d.html?v=1",
+    "panel": "formulaDPanel",
+    "panelTitle": "🏎️ 极限方程式 · FORMULA D",
+    "header": "showFormulaDHeaderActions"
   },
   "faraway": {
     "scripts": ["/static/games/faraway.js?v=2"],
@@ -232,8 +261,8 @@ const GAME_ASSETS = {
     "header": "showColtExpressHeaderActions"
   },
   "dnd_starter_set": {
-    "scripts": ["/static/games/dnd_starter_set.js?v=23"],
-    "styles": ["/static/games/dnd_starter_set.css?v=19"],
+    "scripts": ["/static/games/dnd_starter_set.js?v=24"],
+    "styles": ["/static/games/dnd_starter_set.css?v=21"],
     "markup": "/static/games/dnd_starter_set.html?v=3",
     "panel": "dndStarterSetPanel",
     "panelTitle": "🐉 边陲英雄",
@@ -370,9 +399,9 @@ const GAME_ASSETS = {
   },
   "deception": {
     "panelTitle": "🔎 犯罪现场",
-    "scripts": ["/static/games/deception.js?v=5"],
-    "styles": ["/static/games/deception.css?v=6"],
-    "markup": "/static/games/deception.html?v=5",
+    "scripts": ["/static/games/deception.js?v=8"],
+    "styles": ["/static/games/deception.css?v=9"],
+    "markup": "/static/games/deception.html?v=6",
     "panel": "deceptionPanel",
     "header": "showDeceptionHeaderActions"
   },
@@ -455,13 +484,37 @@ const GAME_ASSETS = {
     "panelTitle": "🌊 洪水警报",
     "header": "showTurnTheTideHeaderActions"
   },
+  "moon_adventure": {
+    "scripts": ["/static/games/moon_adventure.js?v=1"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/moon_adventure.css?v=1"],
+    "markup": "/static/games/moon_adventure.html?v=1",
+    "panel": "moonAdventurePanel",
+    "panelTitle": "🌕 月面探险 · Moon Adventure",
+    "header": "showMoonAdventureHeaderActions"
+  },
   "battleship": {
-    "scripts": ["/static/games/battleship.js?v=6"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/battleship.css?v=6"],
+    "scripts": ["/static/games/battleship.js?v=8"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/battleship.css?v=7"],
     "markup": "/static/games/battleship.html?v=2",
     "panel": "battleshipPanel",
     "panelTitle": "🚢 海战棋 · Battleship",
     "header": "showBattleshipHeaderActions"
+  },
+  "russian_roulette": {
+    "scripts": ["/static/games/russian_roulette_hints.js?v=1", "/static/games/russian_roulette.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/russian_roulette.css?v=3"],
+    "markup": "/static/games/russian_roulette.html?v=2",
+    "panel": "russianRoulettePanel",
+    "panelTitle": "🔫 赌命大赛",
+    "header": "showRussianRouletteHeaderActions"
+  },
+  "secret_hitler": {
+    "scripts": ["/static/games/secret_hitler.js?v=2"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/secret_hitler.css?v=3"],
+    "markup": "/static/games/secret_hitler.html?v=1",
+    "panel": "secretHitlerPanel",
+    "panelTitle": "揭秘希特勒",
+    "header": "showSecretHitlerHeaderActions"
   },
   "just_one": {
     "scripts": ["/static/games/just_one.js?v=3"],
@@ -943,15 +996,15 @@ const GAME_ASSETS = {
   },
   "guandan": {
     "scripts": [
-      "/static/games/guandan_help.js?v=1",
-      "/static/games/guandan.js?v=app_v23"
+      "/static/games/guandan_help.js?v=3",
+      "/static/games/guandan.js?v=app_v25"
     ],
     "styles": [],
     "panel": "guandanPanel",
     "panelTitle": "🃏 掼蛋",
     "header": "showGuandanHeaderActions",
-    "markup": "/static/games/guandan.html?v=4",
-    "styleFragments": "/static/games/guandan.css?v=7"
+    "markup": "/static/games/guandan.html?v=6",
+    "styleFragments": "/static/games/guandan.css?v=9"
   },
   "cabo": {
     "panelTitle": "🃏 Cabo",
@@ -1955,6 +2008,14 @@ const GAME_ASSETS = {
     "panel": "bloodClocktowerPanel",
     "panelTitle": "🕰️ 血染钟楼 · Blood on the Clocktower",
     "header": "showBloodClocktowerHeaderActions"
+  },
+  "got_five": {
+    "scripts": ["/static/games/got_five.js?v=1"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/got_five.css?v=5"],
+    "markup": "/static/games/got_five.html?v=2",
+    "panel": "gotFivePanel",
+    "panelTitle": "🖐️ 五猜缤纷",
+    "header": "showGotFiveHeaderActions"
   }
 };
 

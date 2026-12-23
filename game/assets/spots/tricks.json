@@ -1,0 +1,476 @@
+{
+  "tricks": [
+    {
+      "id": "howl",
+      "color": "red",
+      "beginner": true,
+      "name": {
+        "en": "Howl",
+        "zh": "嚎叫"
+      },
+      "text": {
+        "en": "If you have fewer than 6 dog cards, draw the top card of the dog deck. THEN roll 1 die.",
+        "zh": "若你的狗狗卡少于 6 张，从牌库顶抽 1 张加入你的狗狗。然后掷 1 颗骰子。"
+      },
+      "steps": [
+        {
+          "op": "draw_dog"
+        },
+        {
+          "op": "roll",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "roll_over",
+      "color": "red",
+      "beginner": true,
+      "name": {
+        "en": "Roll Over",
+        "zh": "翻滚"
+      },
+      "text": {
+        "en": "Roll all your buried dice, then place or rebury them. THEN you may roll 1 die.",
+        "zh": "掷出你埋在院子里的全部骰子，再逐颗放到狗狗卡上或重新埋回院子。然后你可以再掷 1 颗骰子。"
+      },
+      "steps": [
+        {
+          "op": "roll",
+          "count": "buried"
+        },
+        {
+          "op": "roll",
+          "count": 1,
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "color": "yellow",
+      "beginner": true,
+      "name": {
+        "en": "Walk",
+        "zh": "散步"
+      },
+      "text": {
+        "en": "Roll 2 dice. THEN you may roll 1 die.",
+        "zh": "掷 2 颗骰子。然后你可以再掷 1 颗骰子。"
+      },
+      "steps": [
+        {
+          "op": "roll",
+          "count": 2
+        },
+        {
+          "op": "roll",
+          "count": 1,
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "dig",
+      "color": "yellow",
+      "beginner": false,
+      "name": {
+        "en": "Dig",
+        "zh": "挖掘"
+      },
+      "text": {
+        "en": "For each paw print on your dog cards, you may raise or lower any player's buried die by 1. Lowering a 1 discards that die. THEN roll 2 dice.",
+        "zh": "你的狗狗卡上每有 1 个爪印，你可以把任意一位玩家埋在院子里的 1 颗骰子加 1 或减 1。把 1 减到 0 会弃掉这颗骰子。然后掷 2 颗骰子。"
+      },
+      "steps": [
+        {
+          "op": "dig"
+        },
+        {
+          "op": "roll",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "retrieve",
+      "color": "yellow",
+      "beginner": false,
+      "name": {
+        "en": "Retrieve",
+        "zh": "寻回"
+      },
+      "text": {
+        "en": "Take 1 die and set it to any number shown on the top card of the dog deck. Place or bury it. THEN roll 2 dice.",
+        "zh": "拿 1 颗骰子，把它设成狗狗牌库顶那张卡上出现的任意点数，然后放到狗狗卡上或埋进院子。然后掷 2 颗骰子。"
+      },
+      "steps": [
+        {
+          "op": "retrieve"
+        },
+        {
+          "op": "roll",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "track",
+      "color": "yellow",
+      "beginner": false,
+      "name": {
+        "en": "Track",
+        "zh": "追踪"
+      },
+      "text": {
+        "en": "Roll 3 dice. When you spend a treat to reroll, you may reroll only some of the dice.",
+        "zh": "掷 3 颗骰子。你用零食重掷时，可以只重掷其中一部分骰子。"
+      },
+      "steps": [
+        {
+          "op": "roll",
+          "count": 3,
+          "partial_reroll": true
+        }
+      ]
+    },
+    {
+      "id": "trot",
+      "color": "yellow",
+      "beginner": false,
+      "name": {
+        "en": "Trot",
+        "zh": "小跑"
+      },
+      "text": {
+        "en": "You may move 1 die on your dog cards to any other empty space, changing its number if needed. THEN roll 2 dice.",
+        "zh": "你可以把狗狗卡上的 1 颗骰子移到另一个空格子上，点数按新格子改变。然后掷 2 颗骰子。"
+      },
+      "steps": [
+        {
+          "op": "trot"
+        },
+        {
+          "op": "roll",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "color": "blue",
+      "beginner": false,
+      "name": {
+        "en": "Guard",
+        "zh": "守卫"
+      },
+      "text": {
+        "en": "Name a number and roll 4 dice. Discard any dice greater than the number you named. Place or bury the rest.",
+        "zh": "先说一个点数，再掷 4 颗骰子。大于该点数的骰子直接弃掉，其余的放到狗狗卡上或埋进院子。"
+      },
+      "steps": [
+        {
+          "op": "name_number"
+        },
+        {
+          "op": "roll",
+          "count": 4,
+          "discard_gt": "named"
+        }
+      ]
+    },
+    {
+      "id": "scavenge",
+      "color": "blue",
+      "beginner": false,
+      "name": {
+        "en": "Scavenge",
+        "zh": "翻找"
+      },
+      "text": {
+        "en": "Roll 4 dice. You may discard any dice lower than the total of your buried dice. Place or bury the rest.",
+        "zh": "掷 4 颗骰子。点数小于你院子里埋骰总点数的骰子可以弃掉，其余的放到狗狗卡上或埋进院子。"
+      },
+      "steps": [
+        {
+          "op": "roll",
+          "count": 4,
+          "discard_lt_yard": true
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "color": "blue",
+      "beginner": false,
+      "name": {
+        "en": "Search",
+        "zh": "搜寻"
+      },
+      "text": {
+        "en": "Roll 7 dice. If you can, place or bury a set of dice showing a total of exactly 8. Discard the rest.",
+        "zh": "掷 7 颗骰子。选出点数总和恰好为 8 的一组骰子，把它们放到狗狗卡上或埋进院子，其余弃掉。"
+      },
+      "steps": [
+        {
+          "op": "roll",
+          "count": 7,
+          "sum_target": 8
+        }
+      ]
+    },
+    {
+      "id": "hunt",
+      "color": "blue",
+      "beginner": false,
+      "name": {
+        "en": "Hunt",
+        "zh": "狩猎"
+      },
+      "text": {
+        "en": "Roll 2 dice plus 1 more for each paw print on your dog cards. Place or bury 2 of them. Discard the rest.",
+        "zh": "掷 2 颗骰子，狗狗卡上每有 1 个爪印再多掷 1 颗。从中选 2 颗放到狗狗卡上或埋进院子，其余弃掉。"
+      },
+      "steps": [
+        {
+          "op": "roll",
+          "count": "2+paws",
+          "keep": 2
+        }
+      ]
+    },
+    {
+      "id": "fetch",
+      "color": "blue",
+      "beginner": true,
+      "name": {
+        "en": "Fetch",
+        "zh": "叼取"
+      },
+      "text": {
+        "en": "Roll 8 dice. Choose a number you rolled, then place or bury all dice of that number. Discard the rest.",
+        "zh": "掷 8 颗骰子。从掷出的点数里选 1 个，把所有该点数的骰子放到狗狗卡上或埋进院子，其余弃掉。"
+      },
+      "steps": [
+        {
+          "op": "roll",
+          "count": 8,
+          "choose_number": true
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "color": "purple",
+      "beginner": true,
+      "name": {
+        "en": "Run",
+        "zh": "奔跑"
+      },
+      "text": {
+        "en": "Roll 3 dice. THEN you may roll 1 die, and repeat that as many times as you want.",
+        "zh": "掷 3 颗骰子。然后你可以再掷 1 颗骰子，并且可以想重复多少次就重复多少次。"
+      },
+      "steps": [
+        {
+          "op": "roll",
+          "count": 3
+        },
+        {
+          "op": "roll",
+          "count": 1,
+          "optional": true,
+          "repeat": true
+        }
+      ]
+    },
+    {
+      "id": "bolt",
+      "color": "purple",
+      "beginner": false,
+      "name": {
+        "en": "Bolt",
+        "zh": "飞奔"
+      },
+      "text": {
+        "en": "Set aside 3 to 12 dice. THEN roll them one at a time. You may stop early if you have at least as many paw prints as dice left to roll.",
+        "zh": "先拿出 3 到 12 颗骰子，然后一颗一颗地掷。当你的爪印数不少于还没掷的骰子数时，可以提前停下。"
+      },
+      "steps": [
+        {
+          "op": "bolt_setup"
+        },
+        {
+          "op": "bolt"
+        }
+      ]
+    },
+    {
+      "id": "dogpile",
+      "color": "purple",
+      "beginner": false,
+      "name": {
+        "en": "Dogpile",
+        "zh": "叠罗汉"
+      },
+      "text": {
+        "en": "Roll 2 dice plus 1 die taken from your buried dice or your dog cards, if you have one. You may repeat this as many times as you want.",
+        "zh": "掷 2 颗新骰子，再加上从你的院子或狗狗卡上取下的 1 颗骰子一起掷。你可以想重复多少次就重复多少次。"
+      },
+      "steps": [
+        {
+          "op": "dogpile",
+          "repeat": true
+        }
+      ]
+    },
+    {
+      "id": "chase",
+      "color": "purple",
+      "beginner": false,
+      "name": {
+        "en": "Chase",
+        "zh": "追逐"
+      },
+      "text": {
+        "en": "Roll 1 die. You may repeat this, rolling 1 more die each time (2, 3, 4...).",
+        "zh": "掷 1 颗骰子。你可以重复这个动作，每次比上一次多掷 1 颗（2、3、4……）。"
+      },
+      "steps": [
+        {
+          "op": "chase",
+          "repeat": true
+        }
+      ]
+    },
+    {
+      "id": "sprint",
+      "color": "purple",
+      "beginner": false,
+      "name": {
+        "en": "Sprint",
+        "zh": "冲刺"
+      },
+      "text": {
+        "en": "Roll 1 die for each of your dog cards with an unfilled space. You may repeat this as many times as you want.",
+        "zh": "你每有 1 张还有空位的狗狗卡，就掷 1 颗骰子。你可以想重复多少次就重复多少次。"
+      },
+      "steps": [
+        {
+          "op": "sprint",
+          "repeat": true
+        }
+      ]
+    },
+    {
+      "id": "beg",
+      "color": "green",
+      "beginner": true,
+      "name": {
+        "en": "Beg",
+        "zh": "乞食"
+      },
+      "text": {
+        "en": "Take 1 treat. THEN take 1 more treat for each paw print on your dog cards.",
+        "zh": "拿 1 个零食。然后你的狗狗卡上每有 1 个爪印，再多拿 1 个零食。"
+      },
+      "steps": [
+        {
+          "op": "gain_treats",
+          "amount": 1
+        },
+        {
+          "op": "gain_treats",
+          "amount": "paws"
+        }
+      ]
+    },
+    {
+      "id": "stay",
+      "color": "green",
+      "beginner": false,
+      "name": {
+        "en": "Stay",
+        "zh": "待命"
+      },
+      "text": {
+        "en": "Take 1 treat for each face-down trick tile other than this one.",
+        "zh": "除这张牌以外，桌面上每有 1 张背面朝上的技巧牌，拿 1 个零食。"
+      },
+      "steps": [
+        {
+          "op": "gain_treats",
+          "amount": "facedown_other"
+        }
+      ]
+    },
+    {
+      "id": "gobble",
+      "color": "green",
+      "beginner": false,
+      "name": {
+        "en": "Gobble",
+        "zh": "吞食"
+      },
+      "text": {
+        "en": "Take 7 treats. THEN return 1 treat for each spot in your highest unfilled space.",
+        "zh": "拿 7 个零食。然后按你最高的空格点数，交还同样数量的零食。"
+      },
+      "steps": [
+        {
+          "op": "gain_treats",
+          "amount": 7
+        },
+        {
+          "op": "lose_treats",
+          "amount": "highest_unfilled"
+        }
+      ]
+    },
+    {
+      "id": "play_dead",
+      "color": "green",
+      "beginner": false,
+      "name": {
+        "en": "Play Dead",
+        "zh": "装死"
+      },
+      "text": {
+        "en": "Roll 1 die. THEN, if you buried it without busting, take 1 treat for each spot on the die.",
+        "zh": "掷 1 颗骰子。然后如果你把它埋进院子且没有爆掉，按骰子点数拿同样数量的零食。"
+      },
+      "steps": [
+        {
+          "op": "roll",
+          "count": 1
+        },
+        {
+          "op": "gain_treats",
+          "amount": "last_buried_die"
+        }
+      ]
+    },
+    {
+      "id": "chew",
+      "color": "green",
+      "beginner": false,
+      "name": {
+        "en": "Chew",
+        "zh": "咀嚼"
+      },
+      "text": {
+        "en": "Double your treats. THEN take 1 more treat.",
+        "zh": "把你的零食数量翻倍。然后再拿 1 个零食。"
+      },
+      "steps": [
+        {
+          "op": "double_treats"
+        },
+        {
+          "op": "gain_treats",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

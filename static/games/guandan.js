@@ -10,6 +10,7 @@ let guandanBotExplainHistoryIndex = -1;
 let guandanBotProgressStatus = null;
 let guandanBotProgressTimer = null;
 const GUANDAN_DEFAULT_BOT_MODE = "auto";
+const GUANDAN_BOT_MODES = ["auto", "heuristic", "nn", "agent"];
 const GUANDAN_DEFAULT_NN_CHECKPOINT = "assets/guandan/checkpoints/guandan_nn.pt";
 
 const guandanConfigBox = document.getElementById("guandanConfigBox");
@@ -21,6 +22,12 @@ const guandanThinkTimeInput = document.getElementById("guandanThinkTimeInput");
 const guandanMctsMaxTimeInput = document.getElementById("guandanMctsMaxTimeInput");
 const guandanMinimaxMaxTimeInput = document.getElementById("guandanMinimaxMaxTimeInput");
 const guandanTimingRows = document.getElementById("guandanTimingRows");
+const guandanAgentRow = document.getElementById("guandanAgentRow");
+const guandanAgentHint = document.getElementById("guandanAgentHint");
+const guandanAgentSettingsBtn = document.getElementById("guandanAgentSettingsBtn");
+let guandanAgentEnablePending = false;
+let guandanAgentEnableError = "";
+let guandanAgentAttempt = "";
 const guandanSearchTimeRows = document.getElementById("guandanSearchTimeRows");
 const guandanSetupStep = document.getElementById("guandanSetupStep");
 const guandanConfigHelpBtn = document.getElementById("guandanConfigHelpBtn");
@@ -171,6 +178,89 @@ function fetchGuandanCheckpointOptions() {
     });
 }
 
+function guandanSelectedBotMode() {
+  const raw = guandanBotModeSelect ? guandanBotModeSelect.value || GUANDAN_DEFAULT_BOT_MODE : GUANDAN_DEFAULT_BOT_MODE;
+  return GUANDAN_BOT_MODES.includes(raw) ? raw : GUANDAN_DEFAULT_BOT_MODE;
+}
+
+function guandanWantsAgent() {
+  return guandanSelectedBotMode() === "agent";
+}
+
+// Bot Mode "agent" drives the room's Agent switch both ways: picking Agent
+// turns it on, picking a rule-based mode turns it off. room.js then sends this
+// browser's credentials automatically once the Agent is enabled.
+function syncGuandanAgent() {
+  const api = window.obgRoomAgent;
+  const state = typeof currentRoomState === "undefined" ? null : currentRoomState;
+  const inLobby = Boolean(state && !guandanCreatingRoom && state.status === "lobby"
+    && (state.game_type ? state.game_type === "guandan" : currentGameType === "guandan"));
+  const agent = state?.agent || null;
+  const wantsAgent = guandanWantsAgent();
+  if (!inLobby || !api?.setEnabled) {
+    renderGuandanAgentHint();
+    return;
+  }
+  const attempt = `${state.room_id}:${wantsAgent}`;
+  if (Boolean(agent?.enabled) === wantsAgent || guandanAgentEnablePending) {
+    if (!guandanAgentEnablePending) guandanAgentEnableError = "";
+    renderGuandanAgentHint();
+    return;
+  }
+  if (wantsAgent && !api.hasLocalConfig?.()) {
+    renderGuandanAgentHint();
+    return;
+  }
+  if (guandanAgentAttempt === attempt && guandanAgentEnableError) {
+    renderGuandanAgentHint();
+    return;
+  }
+  guandanAgentAttempt = attempt;
+  guandanAgentEnablePending = true;
+  renderGuandanAgentHint();
+  Promise.resolve(api.setEnabled(wantsAgent)).then((response) => {
+    guandanAgentEnablePending = false;
+    guandanAgentEnableError = response?.ok ? "" : (response?.message || "Could not update the room's Agent.");
+    renderGuandanAgentHint();
+  }).catch(() => {
+    guandanAgentEnablePending = false;
+    guandanAgentEnableError = "Could not update the room's Agent.";
+    renderGuandanAgentHint();
+  });
+}
+
+function renderGuandanAgentHint() {
+  if (!guandanAgentHint || !guandanAgentSettingsBtn) return;
+  const state = typeof currentRoomState === "undefined" ? null : currentRoomState;
+  const inLobby = Boolean(state && !guandanCreatingRoom && state.status === "lobby"
+    && (state.game_type ? state.game_type === "guandan" : currentGameType === "guandan"));
+  const agent = state?.agent || null;
+  const base = "All bots are driven by the room's Bot Agent, one agent per bot.";
+  const cost = "The Agent settings' owner pays for the model; prompts include each bot's own hand.";
+  let text = `${base} ${cost}`;
+  let showSettings = false;
+  let ready = false;
+  if (inLobby) {
+    const local = Boolean(window.obgRoomAgent?.hasLocalConfig?.());
+    if (agent?.enabled && agent.configured) {
+      text = `${base} Agent ready. ${cost}`;
+      ready = true;
+    } else if (!local) {
+      text = `${base} Add Agent settings in Settings > Agent first.`;
+      showSettings = true;
+    } else if (!agent?.enabled) {
+      text = guandanAgentEnableError || (guandanAgentEnablePending
+        ? `${base} Turning the room's Agent on...`
+        : `${base} The room's Agent must be on before the game starts.`);
+    } else {
+      text = `${base} Sending Agent settings to the room...`;
+    }
+  }
+  guandanAgentHint.textContent = text;
+  guandanAgentHint.classList.toggle("is-ready", ready);
+  guandanAgentSettingsBtn.classList.toggle("hidden", !showSettings);
+}
+
 function updateGuandanConfigRow() {
   const inLobby = currentRoomState && currentGameType === "guandan" && currentRoomState.status === "lobby";
   if (!guandanCreatingRoom && inLobby && guandanConfigRoomId !== currentRoomState.room_id) {
@@ -178,8 +268,9 @@ function updateGuandanConfigRow() {
     guandanConfigRoomId = currentRoomState.room_id;
   }
   const showRow = guandanCreatingRoom || inLobby;
-  const mode = guandanBotModeSelect ? guandanBotModeSelect.value || GUANDAN_DEFAULT_BOT_MODE : GUANDAN_DEFAULT_BOT_MODE;
+  const mode = guandanSelectedBotMode();
   const showCheckpoint = showRow && mode === "nn";
+  const showAgent = showRow && mode === "agent";
   if (guandanConfigBox) {
     guandanConfigBox.classList.toggle("hidden", !showRow);
     guandanConfigBox.setAttribute("aria-hidden", (!showRow).toString());
@@ -192,23 +283,27 @@ function updateGuandanConfigRow() {
     guandanNnCheckpointRow.classList.toggle("hidden", !showCheckpoint);
     guandanNnCheckpointRow.setAttribute("aria-hidden", (!showCheckpoint).toString());
   }
-  if (guandanTimingRows) guandanTimingRows.classList.toggle("hidden", mode === "nn");
+  if (guandanAgentRow) {
+    guandanAgentRow.classList.toggle("hidden", !showAgent);
+    guandanAgentRow.setAttribute("aria-hidden", (!showAgent).toString());
+  }
+  if (guandanTimingRows) guandanTimingRows.classList.toggle("hidden", mode === "nn" || mode === "agent");
   if (guandanSearchTimeRows) guandanSearchTimeRows.classList.toggle("hidden", mode !== "auto");
   if (showCheckpoint && !guandanCheckpointOptionsLoaded && !guandanCheckpointOptionsLoading) {
     fetchGuandanCheckpointOptions();
   }
+  syncGuandanAgent();
 }
 
 function getGuandanRoomConfig(validate = true) {
-  const rawMode = guandanBotModeSelect ? guandanBotModeSelect.value || GUANDAN_DEFAULT_BOT_MODE : GUANDAN_DEFAULT_BOT_MODE;
-  const botMode = ["auto", "heuristic", "nn"].includes(rawMode) ? rawMode : GUANDAN_DEFAULT_BOT_MODE;
+  const botMode = guandanSelectedBotMode();
   const checkpoint = guandanNnCheckpointSelect ? guandanNnCheckpointSelect.value || "" : "";
   const config = { bot_mode: botMode };
   const timeInputs = botMode === "auto"
     ? [guandanThinkTimeInput, guandanMctsMaxTimeInput, guandanMinimaxMaxTimeInput]
     : botMode === "heuristic" ? [guandanThinkTimeInput] : [];
   if (validate && timeInputs.some((input) => input && !input.reportValidity())) return null;
-  if (botMode !== "nn") {
+  if (botMode !== "nn" && botMode !== "agent") {
     config.bot_think_time_ms = Math.round(Number(guandanThinkTimeInput?.value || 6) * 1000);
     if (botMode === "auto") {
       config.bot_mcts_max_time_ms = guandanMctsMaxTimeInput?.value
@@ -233,6 +328,7 @@ function applyGuandanRoomConfig(config) {
   if (guandanThinkTimeInput) guandanThinkTimeInput.value = (config.bot_think_time_ms ?? 6000) / 1000;
   if (guandanMctsMaxTimeInput) guandanMctsMaxTimeInput.value = config.bot_mcts_max_time_ms == null ? "" : config.bot_mcts_max_time_ms / 1000;
   if (guandanMinimaxMaxTimeInput) guandanMinimaxMaxTimeInput.value = config.bot_minimax_max_time_ms == null ? "" : config.bot_minimax_max_time_ms / 1000;
+  renderGuandanAgentHint();
 }
 
 function resetGuandanRoomConfig() {
@@ -2084,9 +2180,21 @@ if (guandanCascadeSelect) {
 
 if (guandanBotModeSelect) {
   guandanBotModeSelect.addEventListener("change", () => {
+    guandanAgentAttempt = "";
     updateGuandanConfigRow();
   });
 }
+
+guandanAgentSettingsBtn?.addEventListener("click", () => {
+  window.obgRoomAgent?.openSettings?.();
+});
+
+window.obgOnAgentSettingsChanged = () => {
+  guandanAgentAttempt = "";
+  guandanAgentEnableError = "";
+  if (guandanWantsAgent()) syncGuandanAgent();
+  else renderGuandanAgentHint();
+};
 
 document.getElementById("guandanSetupBackBtn")?.addEventListener("click", showCreateRoomGameStep);
 document.getElementById("guandanSetupCreateBtn")?.addEventListener("click", () => {

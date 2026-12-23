@@ -1,0 +1,63 @@
+<template data-game-target="imTheBossHeaderActions" data-game-mode="contents">
+  <button id="imTheBossHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false">💡</button>
+  <button id="imTheBossHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
+  <button id="imTheBossExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="imTheBossPanel" data-game-mode="contents">
+  <div class="itb-statusbar">
+    <span id="imTheBossStatus" class="itb-status" role="status" aria-live="polite" tabindex="0" data-im-the-boss-explain="status">Waiting to start</span>
+    <div class="itb-counters">
+      <span id="imTheBossDealInfo" tabindex="0" data-im-the-boss-explain="deal_info">Deal —</span>
+      <span id="imTheBossDeckInfo" tabindex="0" data-im-the-boss-explain="deck_info">Deck —</span>
+    </div>
+  </div>
+  <div id="imTheBossAnnounce" class="itb-announce hidden" role="status" aria-live="polite" data-im-the-boss-explain="announce"></div>
+  <section id="imTheBossFinal" class="itb-panel itb-final hidden" aria-label="Final scoring" data-im-the-boss-explain="final"></section>
+  <section id="imTheBossRound" class="itb-panel itb-round hidden" aria-label="Deal result" data-im-the-boss-explain="round"></section>
+  <div class="itb-main">
+    <div class="itb-left">
+      <section class="itb-section itb-board-section" aria-label="Deal board" data-im-the-boss-explain="board">
+        <div class="itb-section-head">
+          <h3 id="imTheBossBoardTitle">Deal board</h3>
+          <span id="imTheBossPawnInfo" class="itb-note" data-im-the-boss-explain="pawn"></span>
+        </div>
+        <div id="imTheBossBoard" class="itb-board"></div>
+      </section>
+      <section class="itb-section itb-players-section" aria-label="Players" data-im-the-boss-explain="players">
+        <div class="itb-section-head">
+          <h3 id="imTheBossPlayersTitle">Players</h3>
+          <span id="imTheBossRoundInfo" class="itb-note"></span>
+        </div>
+        <div id="imTheBossPlayers" class="itb-players"></div>
+      </section>
+    </div>
+    <div class="itb-right">
+      <section class="itb-section itb-deal-section" aria-label="Current deal" data-im-the-boss-explain="deal">
+        <div class="itb-section-head">
+          <h3 id="imTheBossDealTitle">Current deal</h3>
+          <span id="imTheBossTotal" class="itb-total" tabindex="0" data-im-the-boss-explain="total"></span>
+        </div>
+        <div id="imTheBossRequirements" class="itb-requirements" data-im-the-boss-explain="requirements"></div>
+        <div id="imTheBossProposal" class="itb-proposal" data-im-the-boss-explain="proposal"></div>
+        <div id="imTheBossDealActions" class="itb-actions" data-im-the-boss-explain="deal_actions"></div>
+      </section>
+      <section class="itb-section itb-hand-section" aria-label="Your hand" data-im-the-boss-explain="hand">
+        <div class="itb-section-head">
+          <h3 id="imTheBossHandTitle">Your hand</h3>
+          <span id="imTheBossHandInfo" class="itb-note" data-im-the-boss-explain="hand_limit"></span>
+        </div>
+        <div class="itb-hand-wrap">
+          <div id="imTheBossHand" class="itb-hand"></div>
+          <div id="imTheBossHandMask" class="itb-hand-mask hidden"></div>
+        </div>
+      </section>
+      <footer class="itb-footer">
+        <details id="imTheBossLogDetails" class="itb-log">
+          <summary><span id="imTheBossLogTitle">Deal log</span> <span id="imTheBossLogCount"></span></summary>
+          <ol id="imTheBossLog" tabindex="0" data-im-the-boss-explain="log"></ol>
+        </details>
+      </footer>
+    </div>
+  </div>
+  <div id="imTheBossTooltip" class="itb-tooltip hidden" role="tooltip"></div>
+</template>

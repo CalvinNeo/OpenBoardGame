@@ -1,0 +1,572 @@
+"""Guandan agent bots: one agent (role, memory, history) per bot seat.
+
+Module tests cover the request built for an agent-driven bot, the JSON reply
+contract, how the reply is applied, and what carries into the next turn. The
+room test drives real bot turns through app.py's agent runner.
+"""
+
+import asyncio
+import copy
+import dataclasses
+import inspect
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock, patch
+
+from jsonschema import Draft7Validator
+
+import app
+from game import agent_runtime as runtime
+from game import guandan
+from game.agent_runtime import AgentConfig, AgentError, AgentSession
+from game.definitions import GUANDAN_CONFIG_SCHEMA
+from game.guandan import GuandanGame
+
+ROOT = Path(__file__).resolve().parents[1]
+SECRET = "sk-secret-value"
+AGENT_CONFIG = {"bot_mode": "agent"}
+
+
+def _players(bot_seats=(0, 1, 2, 3)):
+    return [
+        {"player_id": f"p{seat}", "name": f"Player {seat}", "seat": seat, "is_bot": seat in bot_seats}
+        for seat in range(4)
+    ]
+
+
+def _take(deck, labels):
+    picked = []
+    for label in labels:
+        for index, card in enumerate(deck):
+            if guandan._card_label(card) == label:
+                picked.append(deck.pop(index))
+                break
+        else:
+            raise AssertionError(f"missing card {label}")
+    return picked
+
+
+def _lead_state(labels, *, bot_seats=(0, 1, 2, 3), config=None):
+    """Playing state where p0 leads a trick with a known hand, Bot Mode agent."""
+    state = GuandanGame.init_game(config or dict(AGENT_CONFIG), _players(bot_seats))
+    state["phase"] = "playing"
+    state["current_turn"] = "p0"
+    state["current_trick"] = None
+    state["pass_count"] = 0
+    state["trick_plays"] = {}
+    deck = guandan._full_deck()
+    state["players"]["p0"]["hand"] = _take(deck, labels)
+    return state
+
+
+def _reply(request, *, option_id=None, card_ids=None, action="play", **overrides):
+    options = request.context["options"]
+    if action == "play" and option_id is None and card_ids is None:
+        option_id = next(item["option_id"] for item in options if item["action"] == "play")
+    decision = {"action": action, "reason": "test reason"}
+    if action == "play":
+        if option_id is not None:
+            decision["option_id"] = option_id
+        if card_ids is not None:
+            decision["card_ids"] = card_ids
+    reply = {
+        "decision": decision,
+        "strategy": {"name": "lead-low", "summary": "Lead cheap cards first.", "priorities": ["keep bombs"]},
+        "strategy_history": [{
+            "round": 1, "turn": 1, "name": "lead-low",
+            "summary": "Lead cheap cards first.", "change_reason": "opening plan",
+        }],
+        "game_history": [{"round": 1, "note": "p0 opened the round"}],
+        "play_reasons": [{"round": 1, "turn": 1, "action": "play 3", "reason": "test reason"}],
+    }
+    reply.update(overrides)
+    return reply
+
+
+class GuandanAgentHookTests(unittest.TestCase):
+    def setUp(self):
+        self.hooks = GuandanGame.SERVER_HOOKS
+
+    def test_one_removable_structured_role_per_bot_seat(self):
+        self.assertEqual(
+            [role.name for role in self.hooks.agent_roles],
+            ["bot_seat_0", "bot_seat_1", "bot_seat_2", "bot_seat_3"],
+        )
+        for role in self.hooks.agent_roles:
+            with self.subTest(role=role.name):
+                self.assertEqual(role.output, "structured")
+                self.assertEqual(role.schema, guandan.AGENT_BOT_SCHEMA)
+                self.assertFalse(role.required)
+                self.assertTrue(role.removable)
+                self.assertTrue(callable(role.fallback))
+                self.assertEqual(role.max_decisions, guandan._AGENT_MAX_DECISIONS)
+
+    def test_hooks_are_wired_without_a_sponsor_gate(self):
+        self.assertIs(app._server_hooks("guandan"), self.hooks)
+        self.assertTrue(self.hooks.agent_rules)
+        self.assertIs(self.hooks.agent_request, guandan._agent_request)
+        self.assertIs(self.hooks.agent_apply, guandan._agent_apply)
+        self.assertIs(self.hooks.start_guard, guandan._agent_start_guard)
+        self.assertTrue(self.hooks.agent_keeps_result_on_state_change)
+        self.assertNotIn("sponsor_id", inspect.signature(self.hooks.agent_request).parameters)
+
+    def test_schema_covers_decision_strategy_histories_and_reasons(self):
+        schema = guandan.AGENT_BOT_SCHEMA
+        Draft7Validator.check_schema(schema)
+        self.assertEqual(
+            set(schema["required"]),
+            {"decision", "strategy", "strategy_history", "game_history", "play_reasons"},
+        )
+        validator = Draft7Validator(schema)
+        request = guandan._agent_request(_lead_state(["♠️3", "♥️3", "♣️4", "♦️5"]), None)
+        self.assertIsNotNone(request)
+        self.assertEqual(validator.validate(_reply(request)), None)
+        for missing in ("decision", "strategy", "strategy_history", "game_history", "play_reasons"):
+            partial = _reply(request)
+            partial.pop(missing)
+            with self.subTest(missing=missing):
+                with self.assertRaises(Exception):
+                    validator.validate(partial)
+        extra = _reply(request)
+        extra["unexpected"] = True
+        with self.assertRaises(Exception):
+            validator.validate(extra)
+
+    def test_start_guard_needs_a_ready_agent_only_in_agent_mode(self):
+        def room(bot_mode="agent", enabled=True, configured=True):
+            return SimpleNamespace(
+                game_config={"bot_mode": bot_mode},
+                agent_enabled=enabled,
+                agent_config=object() if configured else None,
+            )
+
+        self.assertIsNone(guandan._agent_start_guard(room(), "p0", {}, None))
+        self.assertIsNone(guandan._agent_start_guard(
+            room(bot_mode="auto", enabled=False, configured=False), "p0", {}, None))
+        self.assertIn("Agent settings", guandan._agent_start_guard(room(configured=False), "p0", {}, None))
+        self.assertIn("Bot Agent is off", guandan._agent_start_guard(room(enabled=False), "p0", {}, None))
+        # The submitted start config wins over the room's stored one.
+        self.assertIsNone(guandan._agent_start_guard(
+            room(enabled=False), "p0", {"config": {"bot_mode": "auto"}}, None))
+        self.assertIn(
+            "Bot Agent is off",
+            guandan._agent_start_guard(
+                room(bot_mode="auto", enabled=False), "p0", {"config": {"bot_mode": "agent"}}, None
+            ),
+        )
+
+    def test_config_schema_accepts_agent_bot_mode_only(self):
+        validator = Draft7Validator(GUANDAN_CONFIG_SCHEMA)
+        for mode in ("auto", "heuristic", "nn", "agent"):
+            with self.subTest(mode=mode):
+                self.assertEqual(validator.validate({"bot_mode": mode}), None)
+        with self.assertRaises(Exception):
+            validator.validate({"bot_mode": "wizard"})
+
+    def test_recorded_decisions_follow_the_role_limit(self):
+        role = self.hooks.agent_roles[0]
+        session = AgentSession(role=role.name, max_decisions=role.max_decisions)
+        for index in range(role.max_decisions + 5):
+            session.record(f"{role.name}:d{index}", {"turn": index}, {"n": index})
+        self.assertEqual(len(session.decisions), role.max_decisions)
+        self.assertIn(f"{role.name}:d{role.max_decisions + 4}", session.decisions)
+
+    def test_isolated_policy_runtime_still_imports_the_rules(self):
+        # The benchmark runtime captures only the rules modules, so guandan.py
+        # must import without game.agent_runtime and expose no agent roles.
+        code = (
+            "from scripts import benchmark_guandan as bench\n"
+            "core = bench._install_runtime(bench.REPO_ROOT)\n"
+            "assert core.GuandanGame.SERVER_HOOKS.agent_roles == ()\n"
+            "assert core.GuandanGame.SERVER_HOOKS.agent_request is None\n"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
+class GuandanAgentDecisionTests(unittest.TestCase):
+    def test_request_targets_bot_seats_only_in_agent_bot_mode(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4"], bot_seats=(0, 2, 3))
+        request = guandan._agent_request(state, None)
+        self.assertEqual(request.role, "bot_seat_0")
+        self.assertEqual(request.key, "bot_seat_0:r1:d0")
+        self.assertEqual(request.round, {"round_number": 1, "turn": 1})
+
+        state["current_turn"] = "p1"  # a human seat never becomes an agent request
+        self.assertIsNone(guandan._agent_request(state, None))
+
+        state["current_turn"] = "p2"
+        self.assertEqual(guandan._agent_request(state, None).role, "bot_seat_2")
+
+        # Any other Bot Mode leaves every bot on the rule-based AI.
+        for mode in ("auto", "heuristic", "nn"):
+            with self.subTest(mode=mode):
+                state["config"]["bot_mode"] = mode
+                self.assertIsNone(guandan._agent_request(state, None))
+
+    def test_request_is_skipped_outside_play_and_on_a_forced_pass(self):
+        state = _lead_state(["♣️3", "♠️4", "♦️5"])
+        state["phase"] = "tribute"
+        self.assertIsNone(guandan._agent_request(state, None))
+        state["phase"] = "round_end"
+        self.assertIsNone(guandan._agent_request(state, None))
+
+        state["phase"] = "playing"
+        lead = _take(guandan._full_deck(), ["🃏B"])[0]
+        combo = guandan._evaluate_combo([lead], state["level_rank"], state["config"])
+        state["current_trick"] = {"player_id": "p1", "cards": [lead["id"]], "combo": combo}
+        state["trick_plays"] = {"p1": [lead]}
+        self.assertEqual(GuandanGame.get_legal_actions(state, "p0"), ["play", "pass"])
+        self.assertIsNone(guandan._agent_request(state, None))
+
+    def test_context_shows_the_seat_hand_and_no_hidden_cards(self):
+        state = GuandanGame.init_game(dict(AGENT_CONFIG), _players())
+        state["current_turn"] = "p0"
+        request = guandan._agent_request(state, None)
+        self.assertIsNotNone(request)
+        context = request.context
+
+        own_hand = state["players"]["p0"]["hand"]
+        own_ids = {card["id"] for card in own_hand}
+        own_labels = {guandan._card_label(card) for card in own_hand}
+        self.assertEqual({card["id"] for card in context["hand"]}, own_ids)
+        for option in context["options"]:
+            self.assertTrue(set(option.get("card_ids") or []) <= own_ids)
+
+        hidden_labels = set()
+        for pid, pdata in state["players"].items():
+            if pid == "p0":
+                continue
+            for card in pdata["hand"]:
+                label = guandan._card_label(card)
+                if label not in own_labels:
+                    hidden_labels.add(label)
+        blob = json.dumps(context, ensure_ascii=False)
+        self.assertTrue(hidden_labels)
+        for label in sorted(hidden_labels):
+            with self.subTest(label=label):
+                self.assertNotIn(label, blob)
+        for key in ("bot_explain", "known_card_owners", "seen_cards", "initial_hands", "_ai_eval_cache"):
+            with self.subTest(key=key):
+                self.assertNotIn(f'"{key}"', blob)
+        self.assertIsNone(context["previous_output"])
+        self.assertEqual(context["applied_history"], [])
+
+    def test_apply_plays_the_chosen_option_and_feeds_the_next_turn(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])
+        request = guandan._agent_request(state, None)
+        option = next(item for item in request.context["options"] if item["action"] == "play")
+        hand_before = len(state["players"]["p0"]["hand"])
+
+        events = guandan._agent_apply(state, request, _reply(request, option_id=option["option_id"]))
+
+        self.assertEqual(events, [])
+        self.assertEqual(len(state["players"]["p0"]["hand"]), hand_before - option["size"])
+        self.assertEqual(state["current_turn"], "p1")
+        entry = state["agent_bots"]["p0"]
+        self.assertEqual(entry["decisions"], 1)
+        memory = entry["memory"]
+        self.assertEqual(memory["strategy"]["name"], "lead-low")
+        self.assertEqual(memory["strategy_history"][0]["change_reason"], "opening plan")
+        self.assertEqual(memory["game_history"][0]["note"], "p0 opened the round")
+        self.assertEqual(memory["play_reasons"][0]["reason"], "test reason")
+        self.assertTrue(entry["applied"][0]["by_agent"])
+        self.assertEqual(entry["applied"][0]["cards"], option["cards"])
+
+        # p1 keeps its own agent record; only p0 acted.
+        self.assertNotIn("p1", state["agent_bots"])
+
+        # The next request for the same bot carries its whole previous output.
+        state["current_turn"] = "p0"
+        state["current_trick"] = None
+        state["trick_plays"] = {}
+        state["pass_count"] = 0
+        next_request = guandan._agent_request(state, None)
+        self.assertEqual(next_request.key, "bot_seat_0:r1:d1")
+        self.assertEqual(next_request.context["turn"], 2)
+        self.assertEqual(next_request.context["previous_output"], memory)
+        self.assertEqual(next_request.context["applied_history"], entry["applied"])
+
+    def test_apply_accepts_raw_card_ids(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])
+        request = guandan._agent_request(state, None)
+        pair = next(item for item in request.context["options"] if item["combo_type"] == "pair")
+
+        guandan._agent_apply(state, request, _reply(request, card_ids=pair["card_ids"]))
+
+        self.assertEqual(len(state["players"]["p0"]["hand"]), 2)
+        self.assertTrue(state["agent_bots"]["p0"]["applied"][0]["by_agent"])
+
+    def test_illegal_decision_is_replaced_by_a_safe_action(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])
+        request = guandan._agent_request(state, None)
+        foreign_card = state["players"]["p1"]["hand"][0]["id"]
+
+        guandan._agent_apply(state, request, _reply(request, card_ids=[foreign_card]))
+
+        self.assertEqual(len(state["players"]["p0"]["hand"]), 3)
+        entry = state["agent_bots"]["p0"]
+        self.assertEqual(entry["decisions"], 1)
+        self.assertFalse(entry["applied"][0]["by_agent"])
+        self.assertIn("not a legal combination", entry["applied"][0]["note"])
+        self.assertNotIn("memory", entry)
+
+        state["current_turn"] = "p0"
+        state["current_trick"] = None
+        state["trick_plays"] = {}
+        next_request = guandan._agent_request(state, None)
+        self.assertFalse(next_request.context["applied_history"][-1]["by_agent"])
+
+    def test_illegal_pass_on_a_lead_is_replaced_too(self):
+        state = _lead_state(["♠️3", "♥️3"])
+        request = guandan._agent_request(state, None)
+        self.assertFalse(request.context["can_pass"])
+
+        guandan._agent_apply(state, request, _reply(request, action="pass"))
+
+        entry = state["agent_bots"]["p0"]
+        self.assertEqual(entry["applied"][0]["action"], "play")
+        self.assertFalse(entry["applied"][0]["by_agent"])
+        self.assertIn("pass is not legal", entry["applied"][0]["note"])
+
+    def test_apply_ignores_a_decision_for_another_turn(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4"])
+        request = guandan._agent_request(state, None)
+        stale = dataclasses.replace(request, key="bot_seat_0:r1:d7")
+        before = copy.deepcopy(state)
+
+        self.assertEqual(guandan._agent_apply(state, stale, _reply(request)), [])
+
+        self.assertEqual(state["players"]["p0"]["hand"], before["players"]["p0"]["hand"])
+        self.assertEqual(state["current_turn"], "p0")
+        self.assertNotIn("agent_bots", state)
+
+        wrong_role = dataclasses.replace(request, role="bot_seat_1")
+        self.assertEqual(guandan._agent_apply(state, wrong_role, _reply(request)), [])
+        self.assertEqual(state["players"]["p0"]["hand"], before["players"]["p0"]["hand"])
+
+    def test_fallback_output_keeps_the_agent_memory(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])
+        request = guandan._agent_request(state, None)
+        guandan._agent_apply(state, request, _reply(request))
+        memory = state["agent_bots"]["p0"]["memory"]
+
+        state["current_turn"] = "p0"
+        state["current_trick"] = None
+        state["trick_plays"] = {}
+        request = guandan._agent_request(state, None)
+        role = next(item for item in GuandanGame.SERVER_HOOKS.agent_roles if item.name == request.role)
+        guandan._agent_apply(state, request, role.fallback(state, request))
+
+        entry = state["agent_bots"]["p0"]
+        self.assertEqual(entry["decisions"], 2)
+        self.assertEqual(entry["memory"], memory)
+        self.assertFalse(entry["applied"][-1]["by_agent"])
+        self.assertIn("removed", entry["applied"][-1]["note"])
+        self.assertEqual(len(state["players"]["p0"]["hand"]), 2)
+
+    def test_memory_keeps_earlier_entries_the_model_dropped(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])
+        request = guandan._agent_request(state, None)
+        guandan._agent_apply(state, request, _reply(request))
+
+        state["current_turn"] = "p0"
+        state["current_trick"] = None
+        state["trick_plays"] = {}
+        request = guandan._agent_request(state, None)
+        guandan._agent_apply(state, request, _reply(
+            request,
+            strategy={"name": "press", "summary": "Push tempo.", "priorities": []},
+            strategy_history=[{
+                "round": 1, "turn": 2, "name": "press",
+                "summary": "Push tempo.", "change_reason": "partner is close to finishing",
+            }],
+            game_history=[{"round": 1, "note": "p0 won the first trick"}],
+            play_reasons=[],
+        ))
+
+        memory = state["agent_bots"]["p0"]["memory"]
+        self.assertEqual(memory["strategy"]["name"], "press")
+        self.assertEqual([item["name"] for item in memory["strategy_history"]], ["lead-low", "press"])
+        self.assertEqual(memory["strategy_history"][-1]["change_reason"], "partner is close to finishing")
+        self.assertEqual(
+            [item["note"] for item in memory["game_history"]],
+            ["p0 opened the round", "p0 won the first trick"],
+        )
+        # The server records the second play when the model left it out.
+        self.assertEqual([item["turn"] for item in memory["play_reasons"]], [1, 2])
+        self.assertEqual(memory["play_reasons"][-1]["reason"], "test reason")
+
+    def test_long_histories_are_capped(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])
+        request = guandan._agent_request(state, None)
+        reply = _reply(
+            request,
+            play_reasons=[
+                {"round": 1, "turn": index + 1, "action": "play", "reason": f"reason {index}"}
+                for index in range(200)
+            ],
+        )
+        guandan._agent_apply(state, request, reply)
+        memory = state["agent_bots"]["p0"]["memory"]
+        self.assertEqual(len(memory["play_reasons"]), guandan._AGENT_MAX_PLAY_REASONS)
+        # The kept tail is the newest model entries plus this turn's own record.
+        self.assertEqual(memory["play_reasons"][-2]["turn"], 200)
+        self.assertEqual(memory["play_reasons"][-1]["turn"], 1)
+
+    def test_option_list_is_thinned_but_keeps_bombs_and_both_ends(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5", "♠️7", "♥️7", "♣️7", "♦️7"])
+        options, total, can_pass = guandan._agent_options(state, "p0")
+        self.assertFalse(can_pass)
+        self.assertGreater(total, 0)
+        play_options = [item for item in options if item["action"] == "play"]
+        self.assertTrue(any(item["combo_type"] in guandan.BOMB_TYPES for item in play_options))
+
+        long_entries = [
+            {"action": "play", "card_ids": [index], "cards": [], "combo_type": "single",
+             "size": 1, "rank_value": index, "high_value": index, "uses_wild": False}
+            for index in range(200)
+        ]
+        kept = guandan._agent_trim_options(long_entries)
+        self.assertLess(len(kept), len(long_entries))
+        self.assertEqual(
+            [entry["card_ids"] for entry in kept],
+            sorted(entry["card_ids"] for entry in kept),
+        )
+        self.assertEqual(kept[0]["card_ids"], [0])
+        self.assertEqual(kept[-1]["card_ids"], [199])
+
+
+class GuandanAgentRoomTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.old_rooms = dict(app.ROOMS)
+        self.old_sessions = dict(app.SESSIONS)
+        self.old_data_dir = app.DATA_DIR
+        self.old_workspace_root = runtime.AGENT_WORKSPACE_ROOT
+        app.ROOMS.clear()
+        app.SESSIONS.clear()
+        self.temp = tempfile.TemporaryDirectory()
+        app.DATA_DIR = os.path.join(self.temp.name, "data")
+        runtime.AGENT_WORKSPACE_ROOT = os.path.join(self.temp.name, "workspace")
+        os.makedirs(app.DATA_DIR)
+        sio_mock = MagicMock(emit=AsyncMock(), enter_room=AsyncMock(), leave_room=AsyncMock())
+        sio_mock.get_environ.return_value = {}
+        self.emit = sio_mock.emit
+        self.patches = [
+            patch.object(app, "sio", sio_mock),
+            patch.object(app, "_emit_game_state", AsyncMock()),
+            patch.object(app, "_maybe_run_bots", AsyncMock()),
+        ]
+        for item in self.patches:
+            item.start()
+
+    async def asyncTearDown(self):
+        for room in list(app.ROOMS.values()):
+            app._destroy_room_agents(room)
+        await asyncio.sleep(0)
+        for item in reversed(self.patches):
+            item.stop()
+        app.ROOMS.clear()
+        app.ROOMS.update(self.old_rooms)
+        app.SESSIONS.clear()
+        app.SESSIONS.update(self.old_sessions)
+        app.DATA_DIR = self.old_data_dir
+        runtime.AGENT_WORKSPACE_ROOT = self.old_workspace_root
+        self.temp.cleanup()
+
+    def make_room(self):
+        game_state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"], bot_seats=(0, 1, 2))
+        players = [
+            app.Player(
+                player_id=f"p{seat}", name=f"Player {seat}", seat=seat,
+                socket_id="sid-3" if seat == 3 else None,
+                connected=seat == 3, seat_claimed=True, is_bot=seat != 3,
+                reconnect_token=f"tok-{seat}",
+            )
+            for seat in range(4)
+        ]
+        room = app.Room(
+            room_id="gd-agent", game_type="guandan", status="in_game",
+            state_version=1, game_state=game_state, players=players, agent_enabled=True,
+        )
+        app.SESSIONS["sid-3"] = {"room_id": room.room_id, "player_id": "p3"}
+        app.ROOMS[room.room_id] = room
+        return room
+
+    @staticmethod
+    def _config():
+        return AgentConfig.from_payload(
+            {"url": "https://api.example.com/v1", "api_key": SECRET, "model": "demo-model"}
+        )
+
+    async def _drain_agent_turns(self, room, limit=8):
+        for _ in range(limit):
+            task = room.agent_task
+            if task is None:
+                break
+            await task
+            await asyncio.sleep(0)
+            if room.game_state["current_turn"] == "p3":
+                break
+
+    async def test_each_bot_seat_gets_its_own_agent_and_memory(self):
+        room = self.make_room()
+        room.agent_config = self._config()
+        hand_before = len(room.game_state["players"]["p0"]["hand"])
+        seen = []
+
+        def fake_run(_config, _role, _rules, request, **_kwargs):
+            seen.append(request)
+            return _reply(request)
+
+        with patch.object(app, "run_agent", side_effect=fake_run):
+            await app._maybe_run_agents(room)
+            await self._drain_agent_turns(room)
+
+        self.assertIsNone(room.agent_blocked)
+        self.assertEqual([request.role for request in seen], ["bot_seat_0", "bot_seat_1", "bot_seat_2"])
+        self.assertIsNone(seen[0].context["previous_output"])
+        self.assertEqual(len(room.game_state["players"]["p0"]["hand"]), hand_before - 1)
+        self.assertEqual(room.game_state["current_turn"], "p3")
+
+        for seat in (0, 1, 2):
+            with self.subTest(seat=seat):
+                role = f"bot_seat_{seat}"
+                self.assertIn(f"{role}:r1:d0", room.agent_sessions[role].decisions)
+                self.assertEqual(room.agent_sessions[role].max_decisions, guandan._AGENT_MAX_DECISIONS)
+                entry = room.game_state["agent_bots"][f"p{seat}"]
+                self.assertEqual(entry["decisions"], 1)
+                self.assertEqual(entry["memory"]["strategy"]["name"], "lead-low")
+        self.assertNotIn("p3", room.game_state["agent_bots"])
+
+    async def test_missing_credentials_block_and_removal_falls_back(self):
+        room = self.make_room()
+        await app._maybe_run_agents(room)
+        await room.agent_task
+        self.assertEqual(room.agent_blocked["kind"], "missing_config")
+        self.assertTrue(app._room_agent_busy(room))
+
+        room.agent_config = self._config()
+        with patch.object(app, "run_agent", side_effect=AgentError("server", "boom", retryable=False)):
+            await app.on_agent_retry("sid-3")
+            await room.agent_task
+        self.assertEqual(room.agent_blocked["kind"], "server")
+
+        hand_before = len(room.game_state["players"]["p0"]["hand"])
+        result = await app.on_agent_remove("sid-3")
+        self.assertTrue(result["ok"], result)
+        self.assertFalse(room.agent_enabled)
+        self.assertEqual(len(room.game_state["players"]["p0"]["hand"]), hand_before - 1)
+        self.assertFalse(room.game_state["agent_bots"]["p0"]["applied"][-1]["by_agent"])
+
+
+if __name__ == "__main__":
+    unittest.main()

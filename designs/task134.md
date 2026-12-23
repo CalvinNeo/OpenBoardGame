@@ -95,3 +95,24 @@ Help 集中规则、角色、胜负、卡池差异与练习机器人限制；Exp
 - 运行检查：`node --check static/games/deception.js`、`node scripts/smoke_load.cjs deception`、`python -m unittest tests.test_help_contract tests.test_frontend_style_assets tests.test_frontend_script_names tests.test_agent_ui_contract`（29 项通过，9 项跳过为其他游戏）、`git diff --check`。
 - 未检查：实体 iOS / Android、Windows 字体；仓库自带的 `tests/deception.browser.cjs`（本机没有 Node 版 Playwright，未重跑）；未运行游戏逻辑测试（本次只改 UI）。
 - 保留的例外：游戏内状态文字和牌面为中文，属于游戏内容；非游戏 UI（按钮、表单、页头）保持英文。结案后的 Play Again 沿用 Room Control 的 Reopen，本局没有逐席位确认流程。
+
+## 2026-12-23 快捷词条（讨论区点击填入 tag）
+
+只改前端，不改规则、后端和机器人。
+
+- **词条来源**：从本局公开视图生成四类词条——玩家名字（👤）、各嫌疑人的手段（🗡️）、线索（🧩）、法医已放下的现场标记（📍）。只读公开字段，不读任何私密信息。
+- **点击填入**：点词条把文字插入讨论输入框的光标处（输入框未聚焦时追加到末尾），自动补空格并遵守 300 字上限；只填入不发送，可连续点多个再补自己的话。
+- **座位底色**：每个词条用所属玩家的座位色做浅色底、描边和色点；现场标记用法医的座位色。手段／线索／现场词条前带所属玩家名；超长名字只在词条上截断，填入的仍是全名。
+- **桌面端**：词条托盘内联在讨论区输入框上方，四类用标签切换，列表限高内部滚动。
+- **手机端（≤600px）**：托盘改为固定在屏幕底部的抽屉 dock，默认只留一条横杆，点横杆展开或收起。展开时自动把输入框顶到抽屉上方，面板底部预留抽屉高度，页面仍可滚动；用 `visualViewport` 让抽屉跟随软键盘上移。
+- **可见性**：仅对局进行中、已入座且非法医的玩家显示（法医不能发言）；当前不能发言时词条禁用并提示，结案后隐藏。
+- **Explain / Help**：托盘注册 `tags` 说明；Help 新增「快捷词条 / Quick tags」一节（中英双语）。
+- **顺带修复**：回归暴露的两处既有裁切——嫌疑人标签页的警徽标记、结案名单的身份文字（加 `flex: 0 0 auto`）。
+
+### 验收记录
+
+- 修改文件：`static/games/deception.html`、`static/games/deception.js`、`static/games/deception.css`、`static/game_assets.js`（`deception.js?v=8`、`deception.css?v=9`、`deception.html?v=6`）、`static/index.html`（`game_assets.js?v=794`）、`tests/deception.browser.cjs`、本文件。
+- 浏览器检查（Chrome headless，真实多页对局打到结案）：宽度 1440、1024、390、320。覆盖：桌面内联托盘、四类切换、连续点词条按顺序填入、填入后发送、Explain 模式下点词条只解释不填入、法医与结案后不显示、手机抽屉贴底／默认收起／展开／收起、展开时输入框不被遮挡、面板预留抽屉高度、12 人长姓名视图下抽屉开合与桌面布局无溢出。截图在忽略目录 `tmp/deception-tags/`。
+- 运行检查：`node --check static/games/deception.js`、`node scripts/smoke_load.cjs deception`（`LOAD_OK deception`）、`python3 -W ignore -m unittest tests.test_deception tests.test_deception_integration tests.test_deception_agent tests.test_deception_bot_speech tests.test_help_contract tests.test_frontend_style_assets tests.test_agent_ui_contract`（103 项通过，10 项跳过为其他游戏）、`tests/deception.browser.cjs`（PASS）、`git diff --check`。
+- 回归脚本的顺带修正（原脚本自上次 UI 优化后已过期）：Room Controls 改为停靠弹层后需先展开再点 Start；Help／Explain 弹窗选择器改为 `.obg-help-dialog` / `.obg-explain-dialog`；移除已删除的面板标题选择器；布局断言前等待视口 resize 落地；手机端指认前先切到目标嫌疑人标签页。
+- 未检查：实体 iOS / Android、Windows 字体；软键盘弹出时抽屉跟随上移（`--dc-kb`）只写了逻辑，没有真机验证。

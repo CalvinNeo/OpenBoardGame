@@ -858,7 +858,9 @@ async def _maybe_run_agents(room: Room) -> None:
     if role is None:
         logger.warning("agent request for unknown role %s room=%s", request.role, room.room_id)
         return
-    session = room.agent_sessions.setdefault(role.name, AgentSession(role=role.name))
+    session = room.agent_sessions.setdefault(
+        role.name, AgentSession(role=role.name, max_decisions=role.max_decisions)
+    )
     version = room.state_version
     room.agent_running = True
     room.agent_pending = request

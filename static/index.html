@@ -730,6 +730,7 @@
                     <option value="sea_salt_paper">Sea Salt &amp; Paper · 海盐折纸</option>
                     <option value="dead_mans_draw">Dead Man's Draw · 亡者神抽 🤖</option>
                     <option value="coup">Coup · 政变</option>
+                    <option value="got_five">Got Five! · 五猜缤纷 🤖</option>
                     <option value="faraway">Faraway · 遥远之地</option>
                     <option value="flower_fields">Flower Fields · 花田筑梦 🤖</option>
                     <option value="kingdomino">Kingdomino · 多米诺王国</option>
@@ -748,6 +749,9 @@
                     <option value="kumata">Kumata · 库玛搭搭 🤖</option>
                     <option value="onitama">Onitama · 形意棋 🤖</option>
                     <option value="battleship">Battleship · 海战棋 🤖</option>
+                    <option value="moon_adventure">Moon Adventure · 月面探险 🤖</option>
+                    <option value="russian_roulette">World Championship Russian Roulette · 赌命大赛 🤖</option>
+                    <option value="formula_d">Formula D · 极限方程式 🤖</option>
                   </select>
                 </div>
                 <div id="roomList" class="room-list"></div>
@@ -778,8 +782,10 @@
                 </div>
                 <div class="game-configs" id="gameConfigSection">
                   <div class="game-config-card hidden" id="lasVegasConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="spotsConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="machiKoroConfigBox" aria-hidden="true"></div>
                 <div class="game-config-card hidden" id="heatConfigBox" aria-hidden="true"></div>
+                <div class="game-config-card hidden" id="formulaDConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="balatroConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="harmoniesConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="pergolaConfigBox" aria-hidden="true"></div>
@@ -1305,6 +1311,7 @@
                   </div>
                   <div class="game-config-card hidden" id="turnTheTideConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="battleshipConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="moonAdventureConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="catPaletteConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="warChestConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="skyTeamConfigBox" aria-hidden="true"></div>
@@ -1315,6 +1322,13 @@
                   <div class="game-config-card hidden" id="packStackConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="skyscraperConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="karibaConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="imTheBossConfigBox" aria-hidden="true">
+                    <div class="game-config-title">I'm the Boss!</div>
+                    <div class="row toggle-row"><input id="imTheBossShortGame" type="checkbox" data-config-key="short_game"><label for="imTheBossShortGame">Short game · deals #1 to #9 only</label></div>
+                    <div class="row toggle-row"><input id="imTheBossFixedOrder" type="checkbox" data-config-key="fixed_turn_order"><label for="imTheBossFixedOrder">Fixed turn order · a boss takeover keeps the order</label></div>
+                    <div class="row toggle-row"><input id="imTheBossMustDeal" type="checkbox" data-config-key="must_deal_at_10"><label for="imTheBossMustDeal">Must negotiate at 10 cards · no drawing</label></div>
+                    <p class="hint">3–6 players · bots allowed</p>
+                  </div>
                   <div class="game-config-card hidden" id="surviveConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="stardewValleyConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="justOneConfigBox" aria-hidden="true"></div>
@@ -1364,6 +1378,7 @@
               <button id="rebelExplainBtn" type="button" aria-label="Explain" aria-pressed="false">Explain</button>
             </div>
             <div class="panel-header-actions" id="flip7HeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="spotsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="gamblersGameHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="coyoteHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="kobayakawaHeaderActions" style="display: none;"></div>
@@ -1397,8 +1412,10 @@
             <div class="panel-header-actions" id="seaSaltPaperHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="deadMansDrawHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="coupHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="gotFiveHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="farawayHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="heatHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="formulaDHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="kingdominoHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="flowerFieldsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="harmoniesHeaderActions" style="display: none;"></div>
@@ -1632,6 +1649,7 @@
             <div class="panel-header-actions" id="skyscraperHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="karibaHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="doubleSevenHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="imTheBossHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="bloodClocktowerHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="surviveHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="stardewValleyHeaderActions" style="display: none;"></div>
@@ -1722,6 +1740,9 @@
             <div class="panel-header-actions" id="dareWordsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="turnTheTideHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="battleshipHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="moonAdventureHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="russianRouletteHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="secretHitlerHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="haitangPoetrySocietyHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="justOneHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="catSundayHeaderActions" style="display: none;"></div>
@@ -1770,6 +1791,7 @@
             <div id="guandanPanel" class="hidden"></div>
 
             <div id="flip7Panel" class="hidden"></div>
+            <div id="spotsPanel" class="hidden"></div>
 
             <div id="gamblersGamePanel" class="hidden"></div>
             <div id="gamblerGamblePanel" class="hidden gambler-gamble-panel"></div>
@@ -1876,6 +1898,7 @@
             <div id="skyscraperPanel" class="hidden skyscraper-panel"></div>
             <div id="karibaPanel" class="hidden kariba-panel"></div>
             <div id="doubleSevenPanel" class="hidden ds-panel"></div>
+            <div id="imTheBossPanel" class="hidden itb-panel"></div>
             <div id="survivePanel" class="hidden survive-panel"></div>
             <div id="stardewValleyPanel" class="hidden sv-panel"></div>
             <div id="aceOfSpadesPanel" class="hidden ace-of-spades-panel"></div>
@@ -2026,8 +2049,10 @@
             <div id="seaSaltPaperPanel" class="hidden"></div>
             <div id="deadMansDrawPanel" class="hidden"></div>
             <div id="coupPanel" class="hidden"></div>
+            <div id="gotFivePanel" class="hidden"></div>
             <div id="farawayPanel" class="hidden"></div>
             <div id="heatPanel" class="hidden"></div>
+            <div id="formulaDPanel" class="hidden"></div>
             <div id="kingdominoPanel" class="hidden"></div>
             <div id="flowerFieldsPanel" class="hidden"></div>
             <div id="harmoniesPanel" class="hidden"></div>
@@ -2036,6 +2061,9 @@
             <div id="castleComboPanel" class="hidden"></div>
             <div id="turnTheTidePanel" class="hidden"></div>
             <div id="battleshipPanel" class="hidden"></div>
+            <div id="moonAdventurePanel" class="hidden"></div>
+            <div id="russianRoulettePanel" class="hidden"></div>
+            <div id="secretHitlerPanel" class="hidden"></div>
             <div id="haitangPoetrySocietyPanel" class="hidden"></div>
             <div id="justOnePanel" class="hidden"></div>
             <div id="bloodClocktowerPanel" class="hidden"></div>
@@ -2146,10 +2174,10 @@
   </section>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=790" defer></script>
+  <script src="/static/game_assets.js?v=809" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v77" defer></script>
+  <script src="/static/games/shared.js?v=app_v80" defer></script>
   <script src="/static/games/shared_help.js?v=9" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
@@ -2190,7 +2218,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v113" defer></script>
-  <script src="/static/room.js?v=app_v177" defer></script>
+  <script src="/static/app.js?v=app_v118" defer></script>
+  <script src="/static/room.js?v=app_v183" defer></script>
 </body>
 </html>

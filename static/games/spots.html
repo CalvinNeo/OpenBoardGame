@@ -1,0 +1,58 @@
+<template data-game-target="spotsHeaderActions" data-game-mode="contents">
+  <button id="spotsHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false">💡</button>
+  <button id="spotsHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
+  <button id="spotsExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="spotsConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Spots</div>
+  <div class="row"><label for="spotsTrickSet">Trick set</label><select id="spotsTrickSet" aria-describedby="spotsSetupHint"><option value="beginner">Beginner · 6 基础技巧牌</option><option value="random">Random · 每色随机 1 张</option></select></div>
+  <p id="spotsSetupHint" class="hint">First to score 6 dogs wins · yard total over 7 busts</p>
+</template>
+<template data-game-target="spotsPanel" data-game-mode="contents">
+  <div class="spots-statusbar">
+    <span id="spotsStatus" class="spots-status" role="status" aria-live="polite" data-spots-explain="status">Waiting to start</span>
+    <div class="spots-counters">
+      <span data-spots-explain="deck" data-spots-tip="Dog cards left in the deck. Howl and scoring refills draw from it.">🐕 Deck <strong id="spotsDeck">—</strong></span>
+      <span data-spots-explain="supply_dice" data-spots-tip="Common dice left. If none remain when a turn starts, everyone busts.">🎲 Dice <strong id="spotsDiceSupply">—</strong></span>
+      <span data-spots-explain="supply_treats" data-spots-tip="Common treats left. One treat rerolls a whole roll.">🦴 Treats <strong id="spotsTreatSupply">—</strong></span>
+      <span data-spots-explain="goal" data-spots-tip="Scored dogs needed to win.">🏆 Goal <strong id="spotsGoal">6</strong></span>
+    </div>
+  </div>
+  <div id="spotsAnnounce" class="spots-announce hidden" role="status" aria-live="polite" data-spots-explain="announce"></div>
+  <section id="spotsFinal" class="spots-final hidden" aria-label="Final scoring" data-spots-explain="final"></section>
+  <div class="spots-main">
+    <div class="spots-left">
+      <section class="spots-section spots-tricks-section" aria-label="Tricks" data-spots-explain="tricks">
+        <div class="spots-section-head"><h3>Tricks</h3><span id="spotsTrickHint" class="spots-head-note"></span></div>
+        <div id="spotsTricks" class="spots-tricks"></div>
+        <div id="spotsTrickConfirm" class="spots-trick-confirm hidden" data-spots-explain="trick_confirm"></div>
+      </section>
+      <section id="spotsTraySection" class="spots-section spots-tray-section hidden" aria-label="Rolled dice" data-spots-explain="tray">
+        <div class="spots-section-head"><h3 id="spotsTrayTitle">Rolled dice</h3><span id="spotsTrayNote" class="spots-head-note"></span></div>
+        <div id="spotsTray" class="spots-tray"></div>
+        <div id="spotsActions" class="spots-actions" data-spots-explain="actions"></div>
+      </section>
+      <section class="spots-section spots-you-section" aria-label="Your dogs" data-spots-explain="you">
+        <div class="spots-section-head"><h3>Your dogs</h3><span id="spotsYouInfo" class="spots-head-note"></span></div>
+        <div id="spotsDogs" class="spots-dogs"></div>
+        <div class="spots-yard-row">
+          <div id="spotsYard" class="spots-yard" data-spots-explain="yard"></div>
+          <div id="spotsTreats" class="spots-treats" data-spots-explain="treats"></div>
+        </div>
+      </section>
+    </div>
+    <div class="spots-right">
+      <section class="spots-section spots-players-section" aria-label="Players" data-spots-explain="players">
+        <div class="spots-section-head"><h3>Players</h3><span id="spotsTurnInfo" class="spots-head-note"></span></div>
+        <div id="spotsPlayers" class="spots-players"></div>
+      </section>
+      <footer class="spots-footer">
+        <details id="spotsLogDetails" class="spots-log">
+          <summary data-spots-explain="log">Move log <span id="spotsLogCount"></span></summary>
+          <ol id="spotsLog" data-spots-explain="log_list"></ol>
+        </details>
+      </footer>
+    </div>
+  </div>
+  <div id="spotsTooltip" class="spots-tooltip hidden" role="tooltip"></div>
+</template>

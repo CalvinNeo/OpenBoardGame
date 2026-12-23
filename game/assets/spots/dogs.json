@@ -1,0 +1,1154 @@
+{
+  "dogs": [
+    {
+      "id": "shiba",
+      "name": {
+        "en": "Shiba Inu",
+        "zh": "柴犬"
+      },
+      "variant": "pointy",
+      "coat": "#d98f4e",
+      "accent": "#f6e3c8",
+      "spots": [
+        6,
+        1,
+        5
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          24.3,
+          27.2
+        ],
+        [
+          67.7,
+          46.9
+        ],
+        [
+          82.7,
+          19.8
+        ]
+      ]
+    },
+    {
+      "id": "corgi",
+      "name": {
+        "en": "Pembroke Welsh Corgi",
+        "zh": "柯基"
+      },
+      "variant": "pointy",
+      "coat": "#e0a458",
+      "accent": "#fff4e2",
+      "spots": [
+        6,
+        3,
+        2,
+        1
+      ],
+      "paws": 1,
+      "layout": [
+        [
+          23.2,
+          26.0
+        ],
+        [
+          46.6,
+          26.9
+        ],
+        [
+          46.8,
+          47.0
+        ],
+        [
+          83.2,
+          19.9
+        ]
+      ]
+    },
+    {
+      "id": "beagle",
+      "name": {
+        "en": "Beagle",
+        "zh": "比格犬"
+      },
+      "variant": "floppy",
+      "coat": "#b9773f",
+      "accent": "#f4ead9",
+      "spots": [
+        2,
+        1,
+        4,
+        6
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          23.6,
+          46.1
+        ],
+        [
+          24.7,
+          26.4
+        ],
+        [
+          45.2,
+          26.4
+        ],
+        [
+          67.6,
+          28.0
+        ]
+      ]
+    },
+    {
+      "id": "poodle",
+      "name": {
+        "en": "Poodle",
+        "zh": "贵宾犬"
+      },
+      "variant": "curly",
+      "coat": "#f2ede4",
+      "accent": "#d9cfc0",
+      "spots": [
+        6,
+        4,
+        3,
+        2,
+        5
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          23.4,
+          46.5
+        ],
+        [
+          24.5,
+          26.0
+        ],
+        [
+          46.5,
+          46.6
+        ],
+        [
+          67.3,
+          47.4
+        ],
+        [
+          82.8,
+          19.2
+        ]
+      ]
+    },
+    {
+      "id": "dachshund",
+      "name": {
+        "en": "Dachshund",
+        "zh": "腊肠犬"
+      },
+      "variant": "floppy",
+      "coat": "#8a4b2a",
+      "accent": "#c98a52",
+      "spots": [
+        3,
+        4,
+        5
+      ],
+      "paws": 1,
+      "layout": [
+        [
+          23.7,
+          26.1
+        ],
+        [
+          68.4,
+          27.1
+        ],
+        [
+          68.6,
+          46.7
+        ]
+      ]
+    },
+    {
+      "id": "bulldog",
+      "name": {
+        "en": "Bulldog",
+        "zh": "斗牛犬"
+      },
+      "variant": "floppy",
+      "coat": "#d9c2a3",
+      "accent": "#a4805c",
+      "spots": [
+        1,
+        5,
+        2,
+        3
+      ],
+      "paws": 2,
+      "layout": [
+        [
+          23.5,
+          26.4
+        ],
+        [
+          46.1,
+          26.9
+        ],
+        [
+          46.3,
+          47.9
+        ],
+        [
+          68.3,
+          26.9
+        ]
+      ]
+    },
+    {
+      "id": "husky",
+      "name": {
+        "en": "Siberian Husky",
+        "zh": "哈士奇"
+      },
+      "variant": "pointy",
+      "coat": "#6b7785",
+      "accent": "#f1f4f8",
+      "spots": [
+        6,
+        1,
+        2,
+        4,
+        5
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          23.0,
+          27.2
+        ],
+        [
+          23.9,
+          46.2
+        ],
+        [
+          46.9,
+          46.4
+        ],
+        [
+          68.3,
+          47.6
+        ],
+        [
+          83.0,
+          19.5
+        ]
+      ]
+    },
+    {
+      "id": "golden",
+      "name": {
+        "en": "Golden Retriever",
+        "zh": "金毛寻回犬"
+      },
+      "variant": "floppy",
+      "coat": "#d9a441",
+      "accent": "#f3d48a",
+      "spots": [
+        2,
+        6,
+        3,
+        1,
+        5,
+        4
+      ],
+      "paws": 1,
+      "layout": [
+        [
+          23.0,
+          46.6
+        ],
+        [
+          23.9,
+          27.8
+        ],
+        [
+          46.2,
+          46.1
+        ],
+        [
+          46.7,
+          26.0
+        ],
+        [
+          67.4,
+          47.5
+        ],
+        [
+          68.7,
+          26.1
+        ]
+      ]
+    },
+    {
+      "id": "labrador",
+      "name": {
+        "en": "Labrador Retriever",
+        "zh": "拉布拉多"
+      },
+      "variant": "floppy",
+      "coat": "#2f2a26",
+      "accent": "#4a4038",
+      "spots": [
+        3,
+        1,
+        6,
+        4
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          24.0,
+          26.5
+        ],
+        [
+          24.3,
+          46.3
+        ],
+        [
+          45.2,
+          47.4
+        ],
+        [
+          67.3,
+          48.0
+        ]
+      ]
+    },
+    {
+      "id": "chihuahua",
+      "name": {
+        "en": "Chihuahua",
+        "zh": "吉娃娃"
+      },
+      "variant": "pointy",
+      "coat": "#d8b48a",
+      "accent": "#f5e6cf",
+      "spots": [
+        5,
+        2,
+        6
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          23.6,
+          47.1
+        ],
+        [
+          45.3,
+          26.2
+        ],
+        [
+          68.6,
+          47.5
+        ]
+      ]
+    },
+    {
+      "id": "pug",
+      "name": {
+        "en": "Pug",
+        "zh": "巴哥犬"
+      },
+      "variant": "floppy",
+      "coat": "#d9c7a8",
+      "accent": "#4a4038",
+      "spots": [
+        4,
+        2,
+        1,
+        3,
+        6
+      ],
+      "paws": 1,
+      "layout": [
+        [
+          23.8,
+          47.6
+        ],
+        [
+          24.4,
+          27.2
+        ],
+        [
+          46.2,
+          26.3
+        ],
+        [
+          46.2,
+          46.9
+        ],
+        [
+          68.9,
+          47.5
+        ]
+      ]
+    },
+    {
+      "id": "border_collie",
+      "name": {
+        "en": "Border Collie",
+        "zh": "边境牧羊犬"
+      },
+      "variant": "pointy",
+      "coat": "#2b2b2b",
+      "accent": "#f5f5f5",
+      "spots": [
+        5,
+        4,
+        3,
+        1
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          23.1,
+          26.0
+        ],
+        [
+          23.9,
+          47.9
+        ],
+        [
+          47.0,
+          47.0
+        ],
+        [
+          83.1,
+          20.2
+        ]
+      ]
+    },
+    {
+      "id": "dalmatian",
+      "name": {
+        "en": "Dalmatian",
+        "zh": "斑点狗"
+      },
+      "variant": "floppy",
+      "coat": "#f7f7f4",
+      "accent": "#2b2b2b",
+      "spots": [
+        4,
+        1,
+        5
+      ],
+      "paws": 2,
+      "layout": [
+        [
+          24.2,
+          46.3
+        ],
+        [
+          67.3,
+          46.7
+        ],
+        [
+          68.9,
+          28.0
+        ]
+      ]
+    },
+    {
+      "id": "samoyed",
+      "name": {
+        "en": "Samoyed",
+        "zh": "萨摩耶"
+      },
+      "variant": "pointy",
+      "coat": "#fbfaf6",
+      "accent": "#e4e9f0",
+      "spots": [
+        2,
+        6,
+        3,
+        4
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          24.6,
+          26.4
+        ],
+        [
+          25.0,
+          47.7
+        ],
+        [
+          45.7,
+          26.5
+        ],
+        [
+          67.3,
+          47.1
+        ]
+      ]
+    },
+    {
+      "id": "akita",
+      "name": {
+        "en": "Akita",
+        "zh": "秋田犬"
+      },
+      "variant": "pointy",
+      "coat": "#c98a4b",
+      "accent": "#f6ead8",
+      "spots": [
+        3,
+        5,
+        1,
+        6
+      ],
+      "paws": 1,
+      "layout": [
+        [
+          24.2,
+          46.4
+        ],
+        [
+          24.3,
+          26.1
+        ],
+        [
+          68.9,
+          46.5
+        ],
+        [
+          83.9,
+          20.8
+        ]
+      ]
+    },
+    {
+      "id": "pomeranian",
+      "name": {
+        "en": "Pomeranian",
+        "zh": "博美犬"
+      },
+      "variant": "pointy",
+      "coat": "#e39a4a",
+      "accent": "#fbe2bf",
+      "spots": [
+        5,
+        6,
+        4,
+        2,
+        1
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          24.3,
+          26.5
+        ],
+        [
+          24.3,
+          47.0
+        ],
+        [
+          46.1,
+          47.1
+        ],
+        [
+          46.6,
+          26.3
+        ],
+        [
+          68.1,
+          26.6
+        ]
+      ]
+    },
+    {
+      "id": "yorkshire",
+      "name": {
+        "en": "Yorkshire Terrier",
+        "zh": "约克夏梗"
+      },
+      "variant": "pointy",
+      "coat": "#8c8f96",
+      "accent": "#c99a5b",
+      "spots": [
+        2,
+        1,
+        3
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          24.7,
+          27.9
+        ],
+        [
+          46.6,
+          26.2
+        ],
+        [
+          67.7,
+          47.0
+        ]
+      ]
+    },
+    {
+      "id": "maltese",
+      "name": {
+        "en": "Maltese",
+        "zh": "马尔济斯"
+      },
+      "variant": "floppy",
+      "coat": "#fbfaf7",
+      "accent": "#e6e1d6",
+      "spots": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "paws": 1,
+      "layout": [
+        [
+          45.9,
+          27.9
+        ],
+        [
+          46.0,
+          47.0
+        ],
+        [
+          67.3,
+          47.8
+        ],
+        [
+          68.8,
+          26.4
+        ]
+      ]
+    },
+    {
+      "id": "bichon",
+      "name": {
+        "en": "Bichon Frise",
+        "zh": "比熊犬"
+      },
+      "variant": "curly",
+      "coat": "#ffffff",
+      "accent": "#e8e8e8",
+      "spots": [
+        1,
+        5,
+        2,
+        4,
+        3
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          24.4,
+          26.4
+        ],
+        [
+          45.9,
+          47.7
+        ],
+        [
+          46.0,
+          27.6
+        ],
+        [
+          68.8,
+          47.0
+        ],
+        [
+          82.8,
+          19.0
+        ]
+      ]
+    },
+    {
+      "id": "schnauzer",
+      "name": {
+        "en": "Schnauzer",
+        "zh": "雪纳瑞"
+      },
+      "variant": "pointy",
+      "coat": "#7c8087",
+      "accent": "#d9dce0",
+      "spots": [
+        6,
+        2,
+        5,
+        1,
+        4,
+        3
+      ],
+      "paws": 2,
+      "layout": [
+        [
+          24.5,
+          26.8
+        ],
+        [
+          24.6,
+          47.4
+        ],
+        [
+          45.8,
+          46.8
+        ],
+        [
+          46.6,
+          27.9
+        ],
+        [
+          68.8,
+          46.7
+        ],
+        [
+          83.9,
+          19.9
+        ]
+      ]
+    },
+    {
+      "id": "doberman",
+      "name": {
+        "en": "Doberman Pinscher",
+        "zh": "杜宾犬"
+      },
+      "variant": "pointy",
+      "coat": "#23201e",
+      "accent": "#b5743c",
+      "spots": [
+        5,
+        4,
+        6,
+        2
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          23.4,
+          27.3
+        ],
+        [
+          45.1,
+          27.3
+        ],
+        [
+          67.9,
+          46.1
+        ],
+        [
+          83.4,
+          19.5
+        ]
+      ]
+    },
+    {
+      "id": "boxer",
+      "name": {
+        "en": "Boxer",
+        "zh": "拳师犬"
+      },
+      "variant": "floppy",
+      "coat": "#b9763f",
+      "accent": "#f4ead9",
+      "spots": [
+        6,
+        1,
+        2
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          24.3,
+          47.9
+        ],
+        [
+          45.4,
+          26.3
+        ],
+        [
+          83.6,
+          19.0
+        ]
+      ]
+    },
+    {
+      "id": "greyhound",
+      "name": {
+        "en": "Greyhound",
+        "zh": "灵缇"
+      },
+      "variant": "pointy",
+      "coat": "#9aa0a8",
+      "accent": "#f1f2f4",
+      "spots": [
+        3,
+        1,
+        6,
+        2,
+        5
+      ],
+      "paws": 1,
+      "layout": [
+        [
+          23.3,
+          26.6
+        ],
+        [
+          24.3,
+          47.1
+        ],
+        [
+          46.8,
+          47.5
+        ],
+        [
+          68.9,
+          47.6
+        ],
+        [
+          84.0,
+          19.5
+        ]
+      ]
+    },
+    {
+      "id": "whippet",
+      "name": {
+        "en": "Whippet",
+        "zh": "惠比特犬"
+      },
+      "variant": "pointy",
+      "coat": "#c9b79c",
+      "accent": "#f7f1e6",
+      "spots": [
+        6,
+        4,
+        3,
+        1
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          24.3,
+          26.9
+        ],
+        [
+          45.4,
+          46.2
+        ],
+        [
+          46.6,
+          26.3
+        ],
+        [
+          83.0,
+          19.7
+        ]
+      ]
+    },
+    {
+      "id": "basset",
+      "name": {
+        "en": "Basset Hound",
+        "zh": "巴吉度猎犬"
+      },
+      "variant": "floppy",
+      "coat": "#a8693a",
+      "accent": "#f4ead9",
+      "spots": [
+        4,
+        5,
+        2
+      ],
+      "paws": 1,
+      "layout": [
+        [
+          45.3,
+          46.4
+        ],
+        [
+          46.6,
+          27.0
+        ],
+        [
+          67.6,
+          26.5
+        ]
+      ]
+    },
+    {
+      "id": "bloodhound",
+      "name": {
+        "en": "Bloodhound",
+        "zh": "寻血猎犬"
+      },
+      "variant": "floppy",
+      "coat": "#9a5a32",
+      "accent": "#e0b48a",
+      "spots": [
+        3,
+        4,
+        6,
+        1
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          23.4,
+          27.0
+        ],
+        [
+          46.2,
+          47.0
+        ],
+        [
+          67.3,
+          47.5
+        ],
+        [
+          82.8,
+          19.8
+        ]
+      ]
+    },
+    {
+      "id": "cocker",
+      "name": {
+        "en": "Cocker Spaniel",
+        "zh": "可卡犬"
+      },
+      "variant": "floppy",
+      "coat": "#c98a4b",
+      "accent": "#f3d9b1",
+      "spots": [
+        4,
+        2,
+        1,
+        3,
+        5
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          24.3,
+          47.7
+        ],
+        [
+          46.6,
+          47.1
+        ],
+        [
+          46.7,
+          26.4
+        ],
+        [
+          67.5,
+          47.4
+        ],
+        [
+          82.1,
+          20.0
+        ]
+      ]
+    },
+    {
+      "id": "aussie",
+      "name": {
+        "en": "Australian Shepherd",
+        "zh": "澳大利亚牧羊犬"
+      },
+      "variant": "floppy",
+      "coat": "#6f7f95",
+      "accent": "#f3f5f8",
+      "spots": [
+        5,
+        3,
+        2,
+        6
+      ],
+      "paws": 2,
+      "layout": [
+        [
+          24.1,
+          26.0
+        ],
+        [
+          24.8,
+          46.8
+        ],
+        [
+          46.2,
+          27.5
+        ],
+        [
+          68.8,
+          47.5
+        ]
+      ]
+    },
+    {
+      "id": "bernese",
+      "name": {
+        "en": "Bernese Mountain Dog",
+        "zh": "伯恩山犬"
+      },
+      "variant": "floppy",
+      "coat": "#2a2623",
+      "accent": "#f3efe8",
+      "spots": [
+        6,
+        2,
+        5,
+        4,
+        3,
+        1
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          23.7,
+          46.6
+        ],
+        [
+          23.8,
+          27.5
+        ],
+        [
+          45.2,
+          27.1
+        ],
+        [
+          46.2,
+          47.1
+        ],
+        [
+          68.2,
+          46.3
+        ],
+        [
+          68.9,
+          27.2
+        ]
+      ]
+    },
+    {
+      "id": "shih_tzu",
+      "name": {
+        "en": "Shih Tzu",
+        "zh": "西施犬"
+      },
+      "variant": "floppy",
+      "coat": "#e8dcc8",
+      "accent": "#a67c52",
+      "spots": [
+        4,
+        1,
+        5
+      ],
+      "paws": 1,
+      "layout": [
+        [
+          23.7,
+          47.8
+        ],
+        [
+          67.1,
+          46.5
+        ],
+        [
+          68.5,
+          27.9
+        ]
+      ]
+    },
+    {
+      "id": "jack_russell",
+      "name": {
+        "en": "Jack Russell Terrier",
+        "zh": "杰克罗素梗"
+      },
+      "variant": "pointy",
+      "coat": "#f6f2e9",
+      "accent": "#b5743c",
+      "spots": [
+        2,
+        6,
+        1,
+        3,
+        4
+      ],
+      "paws": 0,
+      "layout": [
+        [
+          23.7,
+          26.1
+        ],
+        [
+          24.6,
+          46.3
+        ],
+        [
+          46.1,
+          27.1
+        ],
+        [
+          68.0,
+          47.6
+        ],
+        [
+          68.2,
+          28.0
+        ]
+      ]
+    },
+    {
+      "id": "alaskan_malamute",
+      "name": {
+        "en": "Alaskan Malamute",
+        "zh": "阿拉斯加雪橇犬"
+      },
+      "variant": "pointy",
+      "coat": "#7a8591",
+      "accent": "#f3f5f8",
+      "spots": [
+        2,
+        3,
+        6,
+        5
+      ],
+      "paws": 1,
+      "layout": [
+        [
+          24.2,
+          46.6
+        ],
+        [
+          24.9,
+          27.9
+        ],
+        [
+          45.9,
+          26.6
+        ],
+        [
+          68.9,
+          26.1
+        ]
+      ]
+    }
+  ]
+}

@@ -52,6 +52,8 @@ function emitRoomStart() {
     payload.config = getMachiKoroConfig();
   } else if (currentGameType === "heat" && typeof window.getHeatConfig === "function") {
     payload.config = window.getHeatConfig();
+  } else if (currentGameType === "formula_d" && typeof window.getFormulaDConfig === "function") {
+    payload.config = window.getFormulaDConfig();
   } else if (currentGameType === "balatro" && typeof window.getBalatroConfig === "function") {
     payload.config = window.getBalatroConfig();
   } else if (currentGameType === "for_northwood" && typeof getForNorthwoodConfig === "function") {
@@ -277,6 +279,8 @@ function emitRoomStart() {
       return;
     }
     payload.config = tactaConfig;
+  } else if (currentGameType === "im_the_boss" && typeof window.getImTheBossConfig === "function") {
+    payload.config = window.getImTheBossConfig();
   } else if (currentGameType === "subtext") {
     payload.config = typeof getSubtextRoomConfig === "function"
       ? getSubtextRoomConfig()
@@ -342,11 +346,17 @@ function emitRoomStart() {
   if (currentGameType === "sky_team" && typeof window.getSkyTeamConfig === "function") {
     payload.config = window.getSkyTeamConfig();
   }
+  if (currentGameType === "moon_adventure" && typeof window.getMoonAdventureConfig === "function") {
+    payload.config = window.getMoonAdventureConfig();
+  }
   if (currentGameType === "top_ten" && typeof window.getTopTenConfig === "function") {
     payload.config = window.getTopTenConfig();
   }
   if (currentGameType === "pack_stack" && typeof window.getPackStackConfig === "function") {
     payload.config = window.getPackStackConfig();
+  }
+  if (currentGameType === "spots" && typeof window.getSpotsConfig === "function") {
+    payload.config = window.getSpotsConfig();
   }
   sendRoomRequest("room:start", payload, "Starting game...");
 }
@@ -406,6 +416,7 @@ function renderRoomState(state) {
     if (typeof clearSkullSelection === "function") clearSkullSelection();
     if (typeof clearCaboState === "function") clearCaboState();
     if (typeof clearFlip7State === "function") clearFlip7State();
+    if (typeof window.clearSpotsState === "function") window.clearSpotsState();
     if (typeof clearYahtzeeState === "function") clearYahtzeeState();
     if (typeof clearAcquireState === "function") {
       clearAcquireState();
@@ -528,12 +539,15 @@ function renderRoomState(state) {
   if (typeof updateCatSundayConfigUI === "function") updateCatSundayConfigUI();
   if (typeof updateTurnTheTideConfigUI === "function") updateTurnTheTideConfigUI();
   if (typeof window.updateBattleshipConfigUI === "function") window.updateBattleshipConfigUI();
+  if (typeof window.updateMoonAdventureConfigUI === "function") window.updateMoonAdventureConfigUI();
   if (typeof window.updateJustOneConfigUI === "function") window.updateJustOneConfigUI();
   if (typeof window.updateDndStarterSetConfigUI === "function") window.updateDndStarterSetConfigUI();
   if (typeof window.updateMysterumConfigUI === "function") window.updateMysterumConfigUI();
   if (typeof updatePackStackConfigUI === "function") updatePackStackConfigUI();
+  if (typeof window.updateSpotsConfigRow === "function") window.updateSpotsConfigRow();
   if (typeof updateCatPaletteConfigUI === "function") updateCatPaletteConfigUI();
   if (typeof window.updateNewYorkZooConfigUI === "function") window.updateNewYorkZooConfigUI();
+  if (typeof window.updateImTheBossConfigRow === "function") window.updateImTheBossConfigRow();
   if (typeof window.updateBluffInZooConfigUI === "function") window.updateBluffInZooConfigUI();
   if (typeof updateWarChestConfigRow === "function") updateWarChestConfigRow();
   if (typeof window.updateOnitamaConfigRow === "function") window.updateOnitamaConfigRow();

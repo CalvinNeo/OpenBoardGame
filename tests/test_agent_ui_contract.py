@@ -79,7 +79,7 @@ class AgentUiContractTests(unittest.TestCase):
         games = set(re.findall(r'"([a-z_]+)"', match.group(1)))
         self.assertEqual(
             games,
-            {"blood_clocktower", "dare_words", "deception", "decrypto", "dnd_starter_set", "gloomhaven", "just_one", "mysterum", "things_in_rings"},
+            {"blood_clocktower", "dare_words", "deception", "decrypto", "dnd_starter_set", "gloomhaven", "guandan", "just_one", "mysterum", "things_in_rings"},
         )
         for game_id in sorted(games):
             with self.subTest(game_id=game_id):
@@ -159,13 +159,20 @@ class AgentUiContractTests(unittest.TestCase):
                         "say_form"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, js)
-        # DM suggestions become buttons that fill the message box without ever
-        # taking focus, so a tap never opens the on-screen keyboard.
-        self.assertIn("data-dnd-option", js)
-        self.assertIn("view.dm_options", js)
+        # The Agent DM no longer hands down "suggested next steps"; the table
+        # writes its own intent. Quick buttons still never take focus, so a tap
+        # never opens the on-screen keyboard.
+        for gone in ("data-dnd-option", "view.dm_options", "dnd-options"):
+            with self.subTest(gone=gone):
+                self.assertNotIn(gone, js)
         self.assertIn('getElementById("dndSayText")?.blur()', js)
         self.assertNotIn("box?.focus", js)
-        self.assertIn(".dnd-chip.dnd-option", css)
+        self.assertNotIn(".dnd-chip.dnd-option", css)
+        # Plot items the DM hands over are registered and shown in the inventory.
+        for snippet in ('send({type:"item_add",name,text})', '{type:"item_remove",id:row.id}',
+                        "view.items", 'toolButton("🎒","物品","items","inventory")', "dndItemName"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, js)
         for snippet in (".dnd-say", ".dnd-log-row.is-chat", ".dnd-log-row.is-narration"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, css)
@@ -209,13 +216,45 @@ class AgentUiContractTests(unittest.TestCase):
         self.assertIn('${view.is_dm ? `<div class="dnd-routes">', js)
         # The region indicator is no longer a row of look-alike buttons.
         self.assertNotIn('class="dnd-region ${view.scene_info.region===id ? "is-here" : ""}" data-dnd-explain="travel"', js)
-        for snippet in (".dnd-chip", ".dnd-quick-label", ".dnd-region-label"):
+        for snippet in (".dnd-chip", ".dnd-quick {", ".dnd-region-label"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, css)
         # The rules engine runs the intent; the Agent is told not to repeat it.
         for snippet in ("def _say_intent", "_SAY_INTENTS", '"applied_intent"', "already moved the party"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, py)
+
+    def test_dnd_starter_set_status_tools_and_panels_contract(self):
+        js = (ROOT / "static/games/dnd_starter_set.js").read_text(encoding="utf-8")
+        css = (ROOT / "static/games/dnd_starter_set.css").read_text(encoding="utf-8")
+        py = (ROOT / "game/dnd_starter_set.py").read_text(encoding="utf-8")
+        # Gold, the main quest, the inventory, the character sheets and the
+        # full log share one row in the status bar and open dialog panels.
+        for snippet in ("const statusTools =", 'data-dnd-panel="${kind}"', "function questPanel()",
+                        "function itemsPanel()", "const heroPanel =", "function logPanel()",
+                        "function openPanel(kind, trigger)", "dialog.showModal()", "const LOG_BLOCK = 40;",
+                        'data-dnd-log-nav="prev"', 'data-dnd-log-nav="next"', 'data-dnd-log-nav="last"',
+                        "${statusTools()}", 'data-dnd-panel="log"', "view.visited_scenes"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, js)
+        # The page itself no longer carries the long log or the character cards.
+        for gone in ('data-dnd-detail="history"', "${heroCards()}<details", "dnd-quick-group", 'class="dnd-goal"'):
+            with self.subTest(gone=gone):
+                self.assertNotIn(gone, js)
+        # The engine keeps the whole log (within its cap) and says what is not kept.
+        for snippet in ("_HISTORY_LIMIT = 1000", 'history_total=int(state["log_seq"])',
+                        'history_dropped=max(0, int(state["log_seq"]) - len(state["history"]))',
+                        "visited_scenes=[{"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, py)
+        self.assertNotIn("dm_options", py)
+        for snippet in (".dnd-status-tools", ".dnd-panel .dnd-status .dnd-tool", ".dnd-tool-text { display:none; }",
+                        ".dnd-log-nav {", ".dnd-item-list", ".dnd-quest-list", ".dnd-say-row"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, css)
+        for gone in (".dnd-quick-label", ".dnd-goal {", ".dnd-chip.dnd-option"):
+            with self.subTest(gone=gone):
+                self.assertNotIn(gone, css)
 
     def test_dnd_starter_set_combat_layout_contract(self):
         js = (ROOT / "static/games/dnd_starter_set.js").read_text(encoding="utf-8")

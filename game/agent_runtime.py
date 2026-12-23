@@ -95,6 +95,9 @@ class AgentRole:
     required: bool = True
     fallback: Optional[AgentFallback] = None
     max_retries: int = 2
+    # Recorded decisions kept for replay. Games whose replies carry their own
+    # running history lower this so session files stay small.
+    max_decisions: int = _MAX_DECISIONS
 
     def __post_init__(self) -> None:
         if not isinstance(self.name, str) or not ROLE_NAME_RE.match(self.name):
@@ -109,6 +112,11 @@ class AgentRole:
             raise TypeError(f"agent role {self.name!r} fallback must be callable")
         if isinstance(self.max_retries, bool) or not isinstance(self.max_retries, int) or self.max_retries < 0:
             raise ValueError(f"agent role {self.name!r} max_retries must be a non-negative integer")
+        if (isinstance(self.max_decisions, bool) or not isinstance(self.max_decisions, int)
+                or not 1 <= self.max_decisions <= _MAX_DECISIONS):
+            raise ValueError(
+                f"agent role {self.name!r} max_decisions must be between 1 and {_MAX_DECISIONS}"
+            )
 
     @property
     def removable(self) -> bool:
@@ -504,11 +512,13 @@ class AgentSession:
     decisions: Dict[str, Any] = field(default_factory=dict)
     transcript: List[Dict[str, Any]] = field(default_factory=list)
     updated_at: int = 0
+    max_decisions: int = _MAX_DECISIONS
 
     def record(self, key: str, round_id: Any, output: Any) -> None:
         self.decisions.pop(key, None)
         self.decisions[key] = output
-        while len(self.decisions) > _MAX_DECISIONS:
+        limit = max(1, min(int(self.max_decisions or _MAX_DECISIONS), _MAX_DECISIONS))
+        while len(self.decisions) > limit:
             self.decisions.pop(next(iter(self.decisions)))
         self.transcript.append({
             "key": key,

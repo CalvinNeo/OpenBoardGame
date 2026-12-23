@@ -14,7 +14,9 @@ from typing import Dict, Optional
 from urllib.request import Request, urlopen
 
 GAME_URLS = {
+    "spots": "https://boardgamegeek.com/boardgame/372559/spots",
     "battleship": "https://boardgamegeek.com/boardgame/2425/battleship",
+    "get_on_board": "https://boardgamegeek.com/boardgame/347013/get-on-board-new-york-london",
     "catan": "https://boardgamegeek.com/boardgame/13/catan",
     "new_york_zoo": "https://boardgamegeek.com/boardgame/300877/new-york-zoo",
     "war_chest": "https://boardgamegeek.com/boardgame/249259/war-chest",
@@ -38,9 +40,11 @@ GAME_URLS = {
     "haitang_poetry_society": "https://boardgamegeek.com/boardgame/452014/dream-of-the-red-chamber-haitang-poetry-society",
     "dnup": "https://boardgamegeek.com/boardgame/432456/dnup",
     "heat": "https://boardgamegeek.com/boardgame/366013/heat-pedal-to-the-metal",
+    "formula_d": "https://boardgamegeek.com/boardgame/37904/formula-d",
     "flower_fields": "https://boardgamegeek.com/boardgame/424577/flower-fields",
     "sea_salt_paper": "https://boardgamegeek.com/boardgame/367220/sea-salt-and-paper",
     "dead_mans_draw": "https://boardgamegeek.com/boardgame/149155/dead-mans-draw",
+    "russian_roulette": "https://boardgamegeek.com/boardgame/179245/world-championship-russian-roulette",
     "ace_of_spades": "https://boardgamegeek.com/boardgame/429861/ace-of-spades",
     "coup": "https://boardgamegeek.com/boardgame/131357/coup",
     "faraway": "https://boardgamegeek.com/boardgame/385761/faraway",
@@ -117,6 +121,7 @@ GAME_URLS = {
     "wriggle_roulette": "https://boardgamegeek.com/boardgame/443829/wriggle-roulette",
     "catan_starfarers": "https://boardgamegeek.com/boardgame/282853/catan-starfarers",
     "bomb_busters": "https://boardgamegeek.com/boardgame/413246/bomb-busters",
+    "got_five": "https://boardgamegeek.com/boardgame/453526/got-five",
     "felix": "https://boardgamegeek.com/boardgame/32125/felix-the-cat-in-the-sack",
     "perfect_mismatch": "https://boardgamegeek.com/boardgame/424482/perfect-mismatch",
     "age_of_war": "https://boardgamegeek.com/boardgame/28086/age-of-war",
@@ -157,8 +162,12 @@ GAME_URLS = {
     "stardew_valley": "https://boardgamegeek.com/boardgame/332290/stardew-valley-the-board-game",
     "survive": "https://boardgamegeek.com/boardgame/142057/survive-escape-from-atlantis",
     "double_seven": "https://boardgamegeek.com/boardgame/437939/double-seven",
+    "im_the_boss": "https://boardgamegeek.com/boardgame/115/im-the-boss",
     "blood_clocktower": "https://boardgamegeek.com/boardgame/240980/blood-on-the-clocktower",
     "mysterum": "https://boardgamegeek.com/boardgame/181304/mysterium",
+    "secret_hitler": "https://boardgamegeek.com/boardgame/188834/secret-hitler",
+    "fromage": "https://boardgamegeek.com/boardgame/384213/fromage",
+    "moon_adventure": "https://boardgamegeek.com/boardgame/330403/moon-adventure",
 }
 
 BGG_DYNAMIC_INFO_URL = "https://api.geekdo.com/api/dynamicinfo?objecttype=thing&objectid={object_id}"

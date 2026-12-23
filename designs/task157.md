@@ -150,6 +150,27 @@
 - 测试：`tests/test_dnd_starter_set.py::AutoBattleTests`（8 项：回合代打与交接、仅战斗阶段的英雄席位可用、非自己回合开启后等到下一回合、关闭后恢复手动、轮末自动确认且遭遇结束清空、待掷检定自动掷骰、重连定时器补打、存档往返与校验）；`tests/test_agent_ui_contract.py::test_dnd_starter_set_auto_battle_contract`；浏览器套件新增 `auto` 流程（`AUTO_PROBE`，四个宽度：开关在操作面板内且可用、点一下立刻打完自己的回合并标记托管、再点一次恢复手动、无横向溢出与页面错误，截图 `-20-auto-battle`），可用 `DND_FLOWS=auto` 单独运行。
 - 验收：聚焦 Python 回归 189 项通过（skipped=10）；完整浏览器验收 427/427 通过（320／390／1024／1440 四个宽度，含新增 `auto` 流程 20 项）。
 
+## 物品栏、状态条工具组与分块日志（2026-12-24）
+
+用户反馈（参照 47 服务器上最新的 `dnd_starter_set` 存档 `/root/OpenBoardGame/.data/2e74f7/50.save`）：有人说给自己画了一张图却看不到；历史信息丢失；主线任务、金钱、物品栏与角色详情应当收成一组按钮；「给 DM 发消息」区域可以压缩，去掉「DM 建议的下一步」。
+
+- 根因：那张「图」只是 Agent DM 叙述里的剧情道具（望风者画的地窖简图），存档状态里没有物品或图片字段，前端也没有物品栏，所以玩家看不到；历史被引擎截到 100 条、视图再截到 50 条，页面底部只有一个折叠日志。本游戏没有图片或物品机制，物品栏做成文字条目（名称 + 说明 + 获得地点），不生成图片。
+- 引擎（`game/dnd_starter_set.py`）：
+  - 新增队伍物品栏 `state["items"]`（`{id, name, text, scene}`）与计数器 `item_seq`，上限 40 件、名称 40 字、说明 600 字。动作 `item_add {name, text}` / `item_remove {id}` 只对 DM 席位开放；写入与移除都会进入公共日志（kind=`item`）。公开视图新增 `items`（附 `scene_name`）、`item_seq`、`visited_scenes`（id/name/emoji/region/complete/here）与 `scene_total`。
+  - Agent DM 输出 schema 的 `options` 改为 `items`（每轮最多 4 件），`_agent_apply` 逐条经规则引擎写入；`AGENT_RULES` 第 8 条要求叙述里提到交出地图／画图时必须写进 `items`，且只写文字条目、不声称附图；第 9 条要求不要替冒险者列下一步选项。删除 `dm_options` 及 `_agent_options`。
+  - 历史保留上限从 100 条提高到 `_HISTORY_LIMIT = 1000`，视图下发全量历史，并给出 `history_total`（累计条数）与 `history_dropped`（超出上限未保留的条数），不再静默丢行。
+  - 存档：`deserialize` 校验 `items`/`item_seq`，旧存档缺字段按空列表载入。
+- 前端（`static/games/dnd_starter_set.js` / `.css`）：
+  - 状态条右侧收成一组紧凑按钮：💰 金币徽标 + 🎯 主线 / 🎒 物品 / 👤 角色 / 📜 日志（`data-dnd-panel`），各自打开一个对话框面板；手机（≤640px）只留图标，≤360px 隐藏副标题。页面底部不再放角色卡和折叠日志。
+  - 主线面板显示模组目标、已探索／已解决进度和已到过的地点；物品面板显示名称、说明与获得地点；角色面板复用角色卡；日志面板按 40 条一块分页，导航只有一行（条数、上一块、下一块、最新），默认停在最新一块。
+  - 「给 DM 发消息」：快捷按钮压成一行无标题的 chips，输入框与发送按钮并排一行；删除建议按钮渲染与 `data-dnd-option` 处理。
+  - DM 面板新增「🎒 物品与线索」折叠区，可登记与移除物品。
+  - Explain／Help 新增 `quest`、`inventory`、`journal` 三条说明；Help「Agent 地下城主」段落补一句日志分块与物品栏。
+- 版本：`static/game_assets.js` 的 `dnd_starter_set.js?v=24`、`dnd_starter_set.css?v=21`，`static/index.html` 的 `game_assets.js?v=798`。
+- 测试：`tests/test_dnd_starter_set_agent.py::AgentItemTests`（6 项）；`tests/test_agent_ui_contract.py` 改写 `test_dnd_starter_set_agent_dm_contract`、新增 `test_dnd_starter_set_status_tools_and_panels_contract`；浏览器套件改为主流程检查无建议按钮、Agent DM 交出的物品出现在两名冒险者的物品栏、四个面板可开、日志填充到 95 条后分三块翻页且导航为一行，真人 DM 流程检查 DM 登记物品后冒险者可见。
+- 验收：聚焦 Python 回归 189 项通过（skipped=10）；`node --check`、`scripts/smoke_load.cjs dnd_starter_set`、`git diff --check` 通过。浏览器完整套件首轮 461/464（3 项失败都是共享样式引用的 Google Fonts 外网瞬时断连 `ERR_CONNECTION_CLOSED`），把两个字体域名加入页面错误忽略后重跑 ruling／auto／fallback 40/40 通过；随后四个宽度（320／390／1024／1440）的 main + phandelver 流程 228/228 通过，覆盖状态条工具组、四个面板、日志 95 条分三块翻页与 Escape 关闭。截图在 `tmp/dnd_starter_set_agent/shots/`。
+- 测试稳健性修正：`fallback` 流程原先只等 `phase === 'combat'`；Agent 怪物回合在 mock 下 250ms 内就能把全队击倒，页面可能直接收到 `encounter_review`。等待条件改为「已开战（combat 且有先攻，或已进入战后回顾）」并附失败状态转储，产品代码未改。
+
 ## 规则自动化与 DM 裁定边界
 
 - 自动化：六项属性、熟练加值、技能熟练／专精、优势／劣势、d20 攻击、自然 1／20、重击伤害骰、AC、HP、近远射程、墙体阻挡与视线、先攻、行动／附赠动作／移动／反应、借机攻击、脱离与闪避、死亡豁免、稳定、治疗、药水、短休生命骰、长休、1–3 级里程碑与法术位。掩体的 AC 加值由 DM 裁定。

@@ -5294,7 +5294,8 @@ GUANDAN_CONFIG_SCHEMA = {
     "properties": {
         "hard_bomb_beats_soft": {"type": "boolean"},
         "require_partner_not_last_for_a": {"type": "boolean"},
-        "bot_mode": {"type": "string", "enum": ["auto", "heuristic", "nn"]},
+        # "agent" hands every bot seat to the room Agent, one agent per bot.
+        "bot_mode": {"type": "string", "enum": ["auto", "heuristic", "nn", "agent"]},
         "bot_nn_checkpoint": {"type": "string", "maxLength": 240},
         "bot_think_time_ms": {"type": "integer", "minimum": 40, "maximum": 120000},
         "bot_mcts_max_time_ms": {"type": ["integer", "null"], "minimum": 25, "maximum": 120000},
@@ -7505,9 +7506,158 @@ from game.battleship import (
     CONFIG_SCHEMA as BATTLESHIP_CONFIG_SCHEMA,
 )
 
+
+from game.spots import (
+    SpotsGame,
+    ACTION_SCHEMA as SPOTS_ACTION_SCHEMA,
+    CONFIG_SCHEMA as SPOTS_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=SpotsGame.game_id, name="Spots", name_zh="斑点狗",
+    min_players=SpotsGame.min_players, max_players=SpotsGame.max_players, turn_mode="turn",
+    action_schema=SPOTS_ACTION_SCHEMA, config_schema=SPOTS_CONFIG_SCHEMA,
+    module=SpotsGame, serialize=SpotsGame.serialize, deserialize=SpotsGame.deserialize,
+))
+
 register_game(GameDefinition(
     game_id=BattleshipGame.game_id, name="Battleship", name_zh="海战棋",
     min_players=BattleshipGame.min_players, max_players=BattleshipGame.max_players, turn_mode="turn",
     action_schema=BATTLESHIP_ACTION_SCHEMA, config_schema=BATTLESHIP_CONFIG_SCHEMA,
     module=BattleshipGame, serialize=BattleshipGame.serialize, deserialize=BattleshipGame.deserialize,
+))
+from game.secret_hitler import (
+    SecretHitlerGame,
+    ACTION_SCHEMA as SECRET_HITLER_ACTION_SCHEMA,
+    CONFIG_SCHEMA as SECRET_HITLER_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=SecretHitlerGame.game_id, name="Secret Hitler", name_zh="揭秘希特勒",
+    min_players=SecretHitlerGame.min_players, max_players=SecretHitlerGame.max_players,
+    turn_mode="simultaneous",
+    action_schema=SECRET_HITLER_ACTION_SCHEMA, config_schema=SECRET_HITLER_CONFIG_SCHEMA,
+    module=SecretHitlerGame, serialize=SecretHitlerGame.serialize,
+    deserialize=SecretHitlerGame.deserialize,
+))
+
+from game.im_the_boss import (
+    ImTheBossGame,
+    ACTION_SCHEMA as IM_THE_BOSS_ACTION_SCHEMA,
+    CONFIG_SCHEMA as IM_THE_BOSS_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=ImTheBossGame.game_id, name="I'm the Boss!",
+    name_zh="我是大老板",
+    min_players=ImTheBossGame.min_players, max_players=ImTheBossGame.max_players, turn_mode="turn",
+    action_schema=IM_THE_BOSS_ACTION_SCHEMA, config_schema=IM_THE_BOSS_CONFIG_SCHEMA,
+    module=ImTheBossGame, serialize=ImTheBossGame.serialize, deserialize=ImTheBossGame.deserialize,
+))
+
+from game.got_five import (
+    GotFiveGame,
+    ACTION_SCHEMA as GOT_FIVE_ACTION_SCHEMA,
+    CONFIG_SCHEMA as GOT_FIVE_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=GotFiveGame.game_id, name="Got Five!",
+    name_zh="五猜缤纷",
+    min_players=GotFiveGame.min_players, max_players=GotFiveGame.max_players, turn_mode="turn",
+    action_schema=GOT_FIVE_ACTION_SCHEMA, config_schema=GOT_FIVE_CONFIG_SCHEMA,
+    module=GotFiveGame, serialize=GotFiveGame.serialize, deserialize=GotFiveGame.deserialize,
+))
+
+from game.russian_roulette import (
+    RussianRouletteGame,
+    ACTION_SCHEMA as RUSSIAN_ROULETTE_ACTION_SCHEMA,
+    CONFIG_SCHEMA as RUSSIAN_ROULETTE_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=RussianRouletteGame.game_id, name="World Championship Russian Roulette",
+    name_zh="赌命大赛",
+    min_players=RussianRouletteGame.min_players, max_players=RussianRouletteGame.max_players,
+    turn_mode="simultaneous",
+    action_schema=RUSSIAN_ROULETTE_ACTION_SCHEMA, config_schema=RUSSIAN_ROULETTE_CONFIG_SCHEMA,
+    module=RussianRouletteGame, serialize=RussianRouletteGame.serialize,
+    deserialize=RussianRouletteGame.deserialize,
+))
+
+from game.formula_d import (
+    FormulaDGame,
+    ACTION_SCHEMA as FORMULA_D_ACTION_SCHEMA,
+    CONFIG_SCHEMA as FORMULA_D_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=FormulaDGame.game_id, name="Formula D", name_zh="极限方程式",
+    min_players=FormulaDGame.min_players, max_players=FormulaDGame.max_players,
+    turn_mode="turn",
+    action_schema=FORMULA_D_ACTION_SCHEMA, config_schema=FORMULA_D_CONFIG_SCHEMA,
+    module=FormulaDGame, serialize=FormulaDGame.serialize,
+    deserialize=FormulaDGame.deserialize,
+))
+
+from game.fromage import (
+    FromageGame,
+    ACTION_SCHEMA as FROMAGE_ACTION_SCHEMA,
+    CONFIG_SCHEMA as FROMAGE_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=FromageGame.game_id, name="Fromage",
+    name_zh="奶酪世家",
+    min_players=FromageGame.min_players, max_players=FromageGame.max_players,
+    turn_mode="simultaneous",
+    action_schema=FROMAGE_ACTION_SCHEMA, config_schema=FROMAGE_CONFIG_SCHEMA,
+    module=FromageGame, serialize=FromageGame.serialize,
+    deserialize=FromageGame.deserialize,
+))
+
+from game.get_on_board import (
+    GetOnBoardGame,
+    ACTION_SCHEMA as GET_ON_BOARD_ACTION_SCHEMA,
+    CONFIG_SCHEMA as GET_ON_BOARD_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=GetOnBoardGame.game_id, name="Get on Board: New York",
+    name_zh="请上车：纽约",
+    min_players=GetOnBoardGame.min_players, max_players=GetOnBoardGame.max_players,
+    turn_mode="turn",
+    action_schema=GET_ON_BOARD_ACTION_SCHEMA, config_schema=GET_ON_BOARD_CONFIG_SCHEMA,
+    module=GetOnBoardGame, serialize=GetOnBoardGame.serialize,
+    deserialize=GetOnBoardGame.deserialize,
+))
+
+
+from game.tofu_shifu import (
+    TofuShifuGame,
+    ACTION_SCHEMA as TOFU_SHIFU_ACTION_SCHEMA,
+    CONFIG_SCHEMA as TOFU_SHIFU_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=TofuShifuGame.game_id, name="Tofu Shifu", name_zh="豆腐大师",
+    min_players=TofuShifuGame.min_players, max_players=TofuShifuGame.max_players, turn_mode="turn",
+    action_schema=TOFU_SHIFU_ACTION_SCHEMA, config_schema=TOFU_SHIFU_CONFIG_SCHEMA,
+    module=TofuShifuGame, serialize=TofuShifuGame.serialize,
+    deserialize=TofuShifuGame.deserialize,
+))
+
+from game.moon_adventure import (
+    MoonAdventureGame,
+    ACTION_SCHEMA as MOON_ADVENTURE_ACTION_SCHEMA,
+    CONFIG_SCHEMA as MOON_ADVENTURE_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=MoonAdventureGame.game_id, name="Moon Adventure", name_zh="月面探险",
+    min_players=MoonAdventureGame.min_players, max_players=MoonAdventureGame.max_players,
+    turn_mode="turn",
+    action_schema=MOON_ADVENTURE_ACTION_SCHEMA, config_schema=MOON_ADVENTURE_CONFIG_SCHEMA,
+    module=MoonAdventureGame, serialize=MoonAdventureGame.serialize,
+    deserialize=MoonAdventureGame.deserialize,
 ))

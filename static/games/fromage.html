@@ -1,0 +1,41 @@
+<template data-game-target="fromageConfigBox" data-game-mode="contents">
+  <div class="game-config-title">🧀 Fromage · 奶酪世家</div>
+  <div class="row compact-row">
+    <label for="fromageSeedInput">Seed</label>
+    <input id="fromageSeedInput" type="text" inputmode="numeric" maxlength="12" placeholder="Blank = random" />
+  </div>
+  <p class="hint">2–4 players. Simultaneous turns on a board that turns every round.</p>
+</template>
+<template data-game-target="fromageHeaderActions" data-game-mode="contents">
+  <button id="fromageHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false">💡 Hint</button>
+  <button id="fromageHelpBtn" type="button">Help</button>
+  <button id="fromageExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="fromagePanel" data-game-mode="contents">
+  <div id="fromageLobby" class="fr-lobby">
+    <div class="fr-lobby-art" aria-hidden="true">🧀 🧱 🐄 🍎 📜</div>
+    <h3>Fromage · 奶酪世家</h3>
+    <p>Gather resources, make cheese on a board that turns 90 degrees every round, and out-score everyone in four venues.</p>
+    <p class="fr-muted">2–4 players · simultaneous turns · Ready up, then press Start in Room Control.</p>
+  </div>
+  <div id="fromageTable" class="fr-table hidden">
+    <div class="fr-status" data-fromage-explain="status">
+      <span id="fromageStatus" role="status" aria-live="polite"></span>
+      <button id="fromageResultsBtn" type="button" class="fr-results-btn hidden" data-fromage-explain="results_btn">Results</button>
+    </div>
+    <div id="fromageMain" class="fr-main">
+      <section id="fromageTraySection" class="fr-section fr-tray" aria-label="Your resources and workers" data-fromage-explain="tray"></section>
+      <section id="fromageBoardSection" class="fr-section fr-board-section" aria-label="Board" data-fromage-explain="board"></section>
+      <section id="fromagePlayerBoard" class="fr-section fr-pboard" aria-label="Your player board" data-fromage-explain="player_board"></section>
+      <section id="fromageOrdersSection" class="fr-section fr-orders" aria-label="Order cards" data-fromage-explain="orders"></section>
+      <section id="fromagePlayersSection" class="fr-section fr-players" aria-label="Players" data-fromage-explain="players"></section>
+      <details id="fromageLogDetails" class="fr-section fr-log" data-fromage-explain="log">
+        <summary>History</summary>
+        <ol id="fromageLog"></ol>
+      </details>
+      <div id="fromageChoice" class="fr-choice hidden" role="dialog" aria-label="Confirm choice"></div>
+    </div>
+  </div>
+  <dialog id="fromageReview" class="fr-review" aria-label="Round results" data-fromage-explain="review"></dialog>
+  <div id="fromageTooltip" class="fr-tooltip hidden" role="tooltip"></div>
+</template>

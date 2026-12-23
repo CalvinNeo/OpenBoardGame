@@ -1,0 +1,39 @@
+{
+  "source": "Sid Sackson, I'm the Boss! (1994). Space layout, dividend shares and deal values follow the 2023 English rulebook and its board diagram; see designs/task264.md.",
+  "colors": ["red", "yellow", "blue", "orange", "purple", "green"],
+  "spaces": [
+    {"id": 1,  "groups": [{"colors": ["red", "yellow", "blue"], "count": 3}, {"colors": ["orange", "purple", "green"], "count": 2}], "dividend": 6},
+    {"id": 2,  "groups": [{"colors": ["yellow"], "count": 1}, {"colors": ["purple", "blue"], "count": 1}, {"colors": ["green", "red"], "count": 1}], "dividend": 4},
+    {"id": 3,  "groups": [{"colors": ["purple", "orange"], "count": 2}], "dividend": 3},
+    {"id": 4,  "groups": [{"colors": ["purple", "yellow", "orange", "red"], "count": 3}], "dividend": 4},
+    {"id": 5,  "groups": [{"colors": ["blue", "red"], "count": 2}, {"colors": ["orange", "yellow", "green", "purple"], "count": 3}], "dividend": 6},
+    {"id": 6,  "groups": [{"colors": ["red", "yellow", "blue", "orange", "purple", "green"], "count": 4}], "dividend": 5},
+    {"id": 7,  "groups": [{"colors": ["red", "orange", "blue"], "count": 3}], "dividend": 4},
+    {"id": 8,  "groups": [{"colors": ["yellow", "orange", "purple"], "count": 2}, {"colors": ["red", "blue", "green"], "count": 2}], "dividend": 5},
+    {"id": 9,  "groups": [{"colors": ["orange", "blue", "red", "yellow"], "count": 3}, {"colors": ["green", "purple"], "count": 2}], "dividend": 6},
+    {"id": 10, "groups": [{"colors": ["yellow", "blue"], "count": 1}, {"colors": ["purple", "green"], "count": 2}], "dividend": 4},
+    {"id": 11, "groups": [{"colors": ["green", "orange"], "count": 1}, {"colors": ["red", "purple"], "count": 1}, {"colors": ["blue", "yellow"], "count": 1}], "dividend": 4},
+    {"id": 12, "groups": [{"colors": ["green", "yellow"], "count": 2}], "dividend": 3},
+    {"id": 13, "groups": [{"colors": ["green", "orange", "red", "yellow", "purple"], "count": 4}, {"colors": ["blue"], "count": 1}], "dividend": 6},
+    {"id": 14, "groups": [{"colors": ["blue", "red"], "count": 2}], "dividend": 3},
+    {"id": 15, "groups": [{"colors": ["yellow", "green", "purple", "orange", "red"], "count": 4}], "dividend": 5},
+    {"id": 16, "groups": [{"colors": ["yellow", "blue", "orange"], "count": 2}, {"colors": ["purple", "green"], "count": 1}], "dividend": 4}
+  ],
+  "deal_values": [2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 5, 5],
+  "end_thresholds": {"10": 1, "11": 2, "12": 3, "13": 4, "14": 5},
+  "short_game_deals": 9,
+  "deck": {
+    "team_per_color": 4,
+    "travel_per_color": 3,
+    "travel_wild": 3,
+    "recruit": 33,
+    "boss": 10,
+    "stop": 10
+  },
+  "setup": {
+    "hand_size": 5,
+    "hand_limit": 12,
+    "draw_count": 3,
+    "investors_by_players": {"3": 2, "4": 1, "5": 1, "6": 1}
+  }
+}

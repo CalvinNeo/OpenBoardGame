@@ -1,0 +1,1500 @@
+{
+ "source": "Get on Board: New York & London (iello, 2022), New York side. Map, sheets, ticket shapes, objectives and score tables transcribed from the official rulebook art, the official score-pad PDF and the printed cards.",
+ "tickets": [
+  {
+   "number": 1,
+   "color": "green"
+  },
+  {
+   "number": 2,
+   "color": "yellow"
+  },
+  {
+   "number": 3,
+   "color": "orange"
+  },
+  {
+   "number": 4,
+   "color": "brown"
+  },
+  {
+   "number": 5,
+   "color": "blue"
+  },
+  {
+   "number": 6,
+   "color": "pink"
+  },
+  {
+   "number": 7,
+   "color": "green"
+  },
+  {
+   "number": 8,
+   "color": "yellow"
+  },
+  {
+   "number": 9,
+   "color": "orange"
+  },
+  {
+   "number": 10,
+   "color": "brown"
+  },
+  {
+   "number": 11,
+   "color": "blue"
+  },
+  {
+   "number": 12,
+   "color": "pink"
+  }
+ ],
+ "ticket_colors": {
+  "green": "#8ea27a",
+  "yellow": "#e7c648",
+  "orange": "#e08a4b",
+  "brown": "#a8846b",
+  "blue": "#7fa5ba",
+  "pink": "#d98eb2"
+ },
+ "shapes": {
+  "S1": {
+   "markers": 1,
+   "turns": 0
+  },
+  "S2": {
+   "markers": 2,
+   "turns": 0
+  },
+  "S3": {
+   "markers": 3,
+   "turns": 0
+  },
+  "T1": {
+   "markers": 2,
+   "turns": 1
+  },
+  "T2": {
+   "markers": 3,
+   "turns": 2
+  }
+ },
+ "sheets": [
+  {
+   "id": "A",
+   "boxes": {
+    "1": "S2",
+    "2": "T1",
+    "3": "S2",
+    "4": "S1",
+    "5": "S3",
+    "6": "T2",
+    "7": "S2",
+    "8": "T1",
+    "9": "T1",
+    "10": "S1",
+    "11": "S3",
+    "12": "T2"
+   }
+  },
+  {
+   "id": "B",
+   "boxes": {
+    "1": "T2",
+    "2": "S2",
+    "3": "T1",
+    "4": "S2",
+    "5": "S1",
+    "6": "S3",
+    "7": "T2",
+    "8": "S2",
+    "9": "T1",
+    "10": "T1",
+    "11": "S1",
+    "12": "S3"
+   }
+  },
+  {
+   "id": "C",
+   "boxes": {
+    "1": "S3",
+    "2": "T2",
+    "3": "S2",
+    "4": "T1",
+    "5": "S2",
+    "6": "S1",
+    "7": "S3",
+    "8": "T2",
+    "9": "S2",
+    "10": "T1",
+    "11": "T1",
+    "12": "S1"
+   }
+  },
+  {
+   "id": "D",
+   "boxes": {
+    "1": "S1",
+    "2": "S3",
+    "3": "T2",
+    "4": "S2",
+    "5": "T1",
+    "6": "S2",
+    "7": "S1",
+    "8": "S3",
+    "9": "T2",
+    "10": "S2",
+    "11": "T1",
+    "12": "T1"
+   }
+  },
+  {
+   "id": "E",
+   "boxes": {
+    "1": "S2",
+    "2": "S1",
+    "3": "S3",
+    "4": "T2",
+    "5": "S2",
+    "6": "T1",
+    "7": "T1",
+    "8": "S1",
+    "9": "S3",
+    "10": "T2",
+    "11": "S2",
+    "12": "T1"
+   }
+  }
+ ],
+ "personal_objectives": [
+  {
+   "id": "ny_afk",
+   "letters": [
+    "a",
+    "f",
+    "k"
+   ]
+  },
+  {
+   "id": "ny_bgl",
+   "letters": [
+    "b",
+    "g",
+    "l"
+   ]
+  },
+  {
+   "id": "ny_cho",
+   "letters": [
+    "c",
+    "h",
+    "o"
+   ]
+  },
+  {
+   "id": "ny_dim",
+   "letters": [
+    "d",
+    "i",
+    "m"
+   ]
+  },
+  {
+   "id": "ny_ejn",
+   "letters": [
+    "e",
+    "j",
+    "n"
+   ]
+  }
+ ],
+ "common_objectives": [
+  {
+   "id": "dark3",
+   "kind": "place",
+   "subtype": "dark",
+   "target": 3
+  },
+  {
+   "id": "seniors5",
+   "kind": "passenger",
+   "subtype": "senior",
+   "target": 5
+  },
+  {
+   "id": "blue3",
+   "kind": "place",
+   "subtype": "blue",
+   "target": 3
+  },
+  {
+   "id": "tourists5",
+   "kind": "passenger",
+   "subtype": "tourist",
+   "target": 5
+  },
+  {
+   "id": "students5",
+   "kind": "passenger",
+   "subtype": "student",
+   "target": 5
+  },
+  {
+   "id": "business5",
+   "kind": "passenger",
+   "subtype": "business",
+   "target": 5
+  }
+ ],
+ "scoring": {
+  "turn_penalties": [
+   1,
+   2,
+   2,
+   2,
+   3
+  ],
+  "senior_values": [
+   1,
+   1,
+   1,
+   2,
+   2,
+   2,
+   3,
+   3
+  ],
+  "student_spaces": 9,
+  "student_regular_spaces": 6,
+  "university_spaces": 4,
+  "tourist_rows": 3,
+  "tourist_cols": 4,
+  "tourist_parking": [
+   2,
+   5,
+   9,
+   14
+  ],
+  "business_rows": 3,
+  "business_cols": 3,
+  "business_parking": [
+   2,
+   4,
+   6
+  ],
+  "business_bonus": [
+   "senior",
+   "tourist",
+   "student"
+  ],
+  "place_tracking": 3,
+  "jam_values": [
+   0,
+   1,
+   0,
+   1,
+   0,
+   1,
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "common_first": 10,
+  "common_later": 6,
+  "personal": 10
+ },
+ "map": {
+  "id": "new_york",
+  "cols": 7,
+  "rows": 13,
+  "nodes": [
+   {
+    "id": "r0c0",
+    "row": 0,
+    "col": 0,
+    "kind": "place",
+    "subtype": "yellow",
+    "name": "Columbia",
+    "star": "yellow"
+   },
+   {
+    "id": "r0c1",
+    "row": 0,
+    "col": 1,
+    "kind": "light",
+    "letter": "a"
+   },
+   {
+    "id": "r0c2",
+    "row": 0,
+    "col": 2,
+    "kind": "passenger",
+    "subtype": "student"
+   },
+   {
+    "id": "r0c3",
+    "row": 0,
+    "col": 3,
+    "kind": "place",
+    "subtype": "blue"
+   },
+   {
+    "id": "r0c4",
+    "row": 0,
+    "col": 4,
+    "kind": "passenger",
+    "subtype": "tourist"
+   },
+   {
+    "id": "r0c5",
+    "row": 0,
+    "col": 5,
+    "kind": "place",
+    "subtype": "purple",
+    "letter": "b"
+   },
+   {
+    "id": "r1c0",
+    "row": 1,
+    "col": 0,
+    "kind": "passenger",
+    "subtype": "business"
+   },
+   {
+    "id": "r1c1",
+    "row": 1,
+    "col": 1,
+    "kind": "passenger",
+    "subtype": "tourist"
+   },
+   {
+    "id": "r1c2",
+    "row": 1,
+    "col": 2,
+    "kind": "light",
+    "start": 1
+   },
+   {
+    "id": "r1c3",
+    "row": 1,
+    "col": 3,
+    "kind": "passenger",
+    "subtype": "business"
+   },
+   {
+    "id": "r1c4",
+    "row": 1,
+    "col": 4,
+    "kind": "light",
+    "letter": "c"
+   },
+   {
+    "id": "r1c5",
+    "row": 1,
+    "col": 5,
+    "kind": "passenger",
+    "subtype": "student"
+   },
+   {
+    "id": "r2c0",
+    "row": 2,
+    "col": 0,
+    "kind": "passenger",
+    "subtype": "student"
+   },
+   {
+    "id": "r2c1",
+    "row": 2,
+    "col": 1,
+    "kind": "place",
+    "subtype": "purple",
+    "letter": "d"
+   },
+   {
+    "id": "r2c2",
+    "row": 2,
+    "col": 2,
+    "kind": "passenger",
+    "subtype": "senior"
+   },
+   {
+    "id": "r2c3",
+    "row": 2,
+    "col": 3,
+    "kind": "place",
+    "subtype": "dark",
+    "name": "Guggenheim",
+    "star": "dark"
+   },
+   {
+    "id": "r2c4",
+    "row": 2,
+    "col": 4,
+    "kind": "passenger",
+    "subtype": "senior"
+   },
+   {
+    "id": "r2c5",
+    "row": 2,
+    "col": 5,
+    "kind": "light",
+    "start": 2
+   },
+   {
+    "id": "r3c0",
+    "row": 3,
+    "col": 0,
+    "kind": "light",
+    "letter": "e"
+   },
+   {
+    "id": "r3c1",
+    "row": 3,
+    "col": 1,
+    "kind": "passenger",
+    "subtype": "business"
+   },
+   {
+    "id": "r3c2",
+    "row": 3,
+    "col": 2,
+    "kind": "place",
+    "subtype": "blue"
+   },
+   {
+    "id": "r3c3",
+    "row": 3,
+    "col": 3,
+    "kind": "passenger",
+    "subtype": "student"
+   },
+   {
+    "id": "r3c4",
+    "row": 3,
+    "col": 4,
+    "kind": "place",
+    "subtype": "purple",
+    "letter": "f"
+   },
+   {
+    "id": "r3c5",
+    "row": 3,
+    "col": 5,
+    "kind": "passenger",
+    "subtype": "tourist"
+   },
+   {
+    "id": "r4c0",
+    "row": 4,
+    "col": 0,
+    "kind": "passenger",
+    "subtype": "student"
+   },
+   {
+    "id": "r4c1",
+    "row": 4,
+    "col": 1,
+    "kind": "place",
+    "subtype": "yellow"
+   },
+   {
+    "id": "r4c2",
+    "row": 4,
+    "col": 2,
+    "kind": "passenger",
+    "subtype": "tourist"
+   },
+   {
+    "id": "r4c3",
+    "row": 4,
+    "col": 3,
+    "kind": "light",
+    "letter": "g"
+   },
+   {
+    "id": "r4c4",
+    "row": 4,
+    "col": 4,
+    "kind": "passenger",
+    "subtype": "tourist"
+   },
+   {
+    "id": "r4c5",
+    "row": 4,
+    "col": 5,
+    "kind": "place",
+    "subtype": "yellow"
+   },
+   {
+    "id": "r5c0",
+    "row": 5,
+    "col": 0,
+    "kind": "light",
+    "start": 3
+   },
+   {
+    "id": "r5c1",
+    "row": 5,
+    "col": 1,
+    "kind": "passenger",
+    "subtype": "senior"
+   },
+   {
+    "id": "r5c2",
+    "row": 5,
+    "col": 2,
+    "kind": "place",
+    "subtype": "purple",
+    "letter": "h"
+   },
+   {
+    "id": "r5c3",
+    "row": 5,
+    "col": 3,
+    "kind": "passenger",
+    "subtype": "senior"
+   },
+   {
+    "id": "r5c4",
+    "row": 5,
+    "col": 4,
+    "kind": "light",
+    "start": 4
+   },
+   {
+    "id": "r5c5",
+    "row": 5,
+    "col": 5,
+    "kind": "passenger",
+    "subtype": "business"
+   },
+   {
+    "id": "r6c0",
+    "row": 6,
+    "col": 0,
+    "kind": "passenger",
+    "subtype": "tourist"
+   },
+   {
+    "id": "r6c1",
+    "row": 6,
+    "col": 1,
+    "kind": "passenger",
+    "subtype": "student"
+   },
+   {
+    "id": "r6c2",
+    "row": 6,
+    "col": 2,
+    "kind": "passenger",
+    "subtype": "tourist"
+   },
+   {
+    "id": "r6c3",
+    "row": 6,
+    "col": 3,
+    "kind": "passenger",
+    "subtype": "business"
+   },
+   {
+    "id": "r6c4",
+    "row": 6,
+    "col": 4,
+    "kind": "passenger",
+    "subtype": "student"
+   },
+   {
+    "id": "r6c5",
+    "row": 6,
+    "col": 5,
+    "kind": "place",
+    "subtype": "dark"
+   },
+   {
+    "id": "r7c0",
+    "row": 7,
+    "col": 0,
+    "kind": "light",
+    "letter": "i"
+   },
+   {
+    "id": "r7c1",
+    "row": 7,
+    "col": 1,
+    "kind": "passenger",
+    "subtype": "senior"
+   },
+   {
+    "id": "r7c2",
+    "row": 7,
+    "col": 2,
+    "kind": "passenger",
+    "subtype": "business"
+   },
+   {
+    "id": "r7c3",
+    "row": 7,
+    "col": 3,
+    "kind": "place",
+    "subtype": "blue",
+    "name": "Times Square",
+    "star": "blue"
+   },
+   {
+    "id": "r7c4",
+    "row": 7,
+    "col": 4,
+    "kind": "light",
+    "letter": "j"
+   },
+   {
+    "id": "r7c5",
+    "row": 7,
+    "col": 5,
+    "kind": "passenger",
+    "subtype": "senior"
+   },
+   {
+    "id": "r7c6",
+    "row": 7,
+    "col": 6,
+    "kind": "passenger",
+    "subtype": "business"
+   },
+   {
+    "id": "r8c0",
+    "row": 8,
+    "col": 0,
+    "kind": "place",
+    "subtype": "dark"
+   },
+   {
+    "id": "r8c1",
+    "row": 8,
+    "col": 1,
+    "kind": "light",
+    "letter": "k"
+   },
+   {
+    "id": "r8c2",
+    "row": 8,
+    "col": 2,
+    "kind": "passenger",
+    "subtype": "tourist"
+   },
+   {
+    "id": "r8c3",
+    "row": 8,
+    "col": 3,
+    "kind": "passenger",
+    "subtype": "student"
+   },
+   {
+    "id": "r8c4",
+    "row": 8,
+    "col": 4,
+    "kind": "passenger",
+    "subtype": "business"
+   },
+   {
+    "id": "r8c5",
+    "row": 8,
+    "col": 5,
+    "kind": "passenger",
+    "subtype": "tourist"
+   },
+   {
+    "id": "r8c6",
+    "row": 8,
+    "col": 6,
+    "kind": "light",
+    "start": 5
+   },
+   {
+    "id": "r9c0",
+    "row": 9,
+    "col": 0,
+    "kind": "place",
+    "subtype": "purple",
+    "letter": "l"
+   },
+   {
+    "id": "r9c1",
+    "row": 9,
+    "col": 1,
+    "kind": "passenger",
+    "subtype": "business"
+   },
+   {
+    "id": "r9c2",
+    "row": 9,
+    "col": 2,
+    "kind": "place",
+    "subtype": "yellow"
+   },
+   {
+    "id": "r9c3",
+    "row": 9,
+    "col": 3,
+    "kind": "passenger",
+    "subtype": "senior"
+   },
+   {
+    "id": "r9c4",
+    "row": 9,
+    "col": 4,
+    "kind": "passenger",
+    "subtype": "tourist"
+   },
+   {
+    "id": "r9c5",
+    "row": 9,
+    "col": 5,
+    "kind": "place",
+    "subtype": "purple",
+    "letter": "m",
+    "name": "Wall Street",
+    "star": "purple"
+   },
+   {
+    "id": "r9c6",
+    "row": 9,
+    "col": 6,
+    "kind": "passenger",
+    "subtype": "student"
+   },
+   {
+    "id": "r10c1",
+    "row": 10,
+    "col": 1,
+    "kind": "light",
+    "letter": "n"
+   },
+   {
+    "id": "r10c2",
+    "row": 10,
+    "col": 2,
+    "kind": "passenger",
+    "subtype": "business"
+   },
+   {
+    "id": "r10c3",
+    "row": 10,
+    "col": 3,
+    "kind": "light",
+    "start": 6
+   },
+   {
+    "id": "r10c4",
+    "row": 10,
+    "col": 4,
+    "kind": "passenger",
+    "subtype": "student"
+   },
+   {
+    "id": "r10c5",
+    "row": 10,
+    "col": 5,
+    "kind": "passenger",
+    "subtype": "senior"
+   },
+   {
+    "id": "r11c1",
+    "row": 11,
+    "col": 1,
+    "kind": "place",
+    "subtype": "blue"
+   },
+   {
+    "id": "r11c2",
+    "row": 11,
+    "col": 2,
+    "kind": "passenger",
+    "subtype": "senior"
+   },
+   {
+    "id": "r11c3",
+    "row": 11,
+    "col": 3,
+    "kind": "place",
+    "subtype": "yellow"
+   },
+   {
+    "id": "r11c4",
+    "row": 11,
+    "col": 4,
+    "kind": "place",
+    "subtype": "dark"
+   },
+   {
+    "id": "r12c2",
+    "row": 12,
+    "col": 2,
+    "kind": "place",
+    "subtype": "purple",
+    "letter": "o"
+   },
+   {
+    "id": "r12c3",
+    "row": 12,
+    "col": 3,
+    "kind": "passenger",
+    "subtype": "tourist"
+   }
+  ],
+  "edges": [
+   {
+    "a": "r0c0",
+    "b": "r0c1",
+    "black": false
+   },
+   {
+    "a": "r0c0",
+    "b": "r1c0",
+    "black": false
+   },
+   {
+    "a": "r0c1",
+    "b": "r0c2",
+    "black": false
+   },
+   {
+    "a": "r0c1",
+    "b": "r1c1",
+    "black": false
+   },
+   {
+    "a": "r0c2",
+    "b": "r0c3",
+    "black": false
+   },
+   {
+    "a": "r0c2",
+    "b": "r1c2",
+    "black": false
+   },
+   {
+    "a": "r0c3",
+    "b": "r0c4",
+    "black": false
+   },
+   {
+    "a": "r0c3",
+    "b": "r1c3",
+    "black": false
+   },
+   {
+    "a": "r0c4",
+    "b": "r0c5",
+    "black": false
+   },
+   {
+    "a": "r0c4",
+    "b": "r1c4",
+    "black": false
+   },
+   {
+    "a": "r0c5",
+    "b": "r1c5",
+    "black": false
+   },
+   {
+    "a": "r1c0",
+    "b": "r1c1",
+    "black": false
+   },
+   {
+    "a": "r1c0",
+    "b": "r2c0",
+    "black": false
+   },
+   {
+    "a": "r1c1",
+    "b": "r1c2",
+    "black": false
+   },
+   {
+    "a": "r1c1",
+    "b": "r2c1",
+    "black": false
+   },
+   {
+    "a": "r1c2",
+    "b": "r1c3",
+    "black": false
+   },
+   {
+    "a": "r1c2",
+    "b": "r2c2",
+    "black": false
+   },
+   {
+    "a": "r1c3",
+    "b": "r1c4",
+    "black": false
+   },
+   {
+    "a": "r1c3",
+    "b": "r2c3",
+    "black": false
+   },
+   {
+    "a": "r1c4",
+    "b": "r1c5",
+    "black": false
+   },
+   {
+    "a": "r1c4",
+    "b": "r2c4",
+    "black": false
+   },
+   {
+    "a": "r1c5",
+    "b": "r2c5",
+    "black": false
+   },
+   {
+    "a": "r2c0",
+    "b": "r2c1",
+    "black": false
+   },
+   {
+    "a": "r2c0",
+    "b": "r3c0",
+    "black": false
+   },
+   {
+    "a": "r2c1",
+    "b": "r2c2",
+    "black": false
+   },
+   {
+    "a": "r2c1",
+    "b": "r3c1",
+    "black": false
+   },
+   {
+    "a": "r2c2",
+    "b": "r2c3",
+    "black": false
+   },
+   {
+    "a": "r2c2",
+    "b": "r3c2",
+    "black": false
+   },
+   {
+    "a": "r2c3",
+    "b": "r2c4",
+    "black": false
+   },
+   {
+    "a": "r2c3",
+    "b": "r3c3",
+    "black": false
+   },
+   {
+    "a": "r2c4",
+    "b": "r2c5",
+    "black": false
+   },
+   {
+    "a": "r2c4",
+    "b": "r3c4",
+    "black": false
+   },
+   {
+    "a": "r2c5",
+    "b": "r3c5",
+    "black": false
+   },
+   {
+    "a": "r3c0",
+    "b": "r3c1",
+    "black": false
+   },
+   {
+    "a": "r3c0",
+    "b": "r4c0",
+    "black": false
+   },
+   {
+    "a": "r3c1",
+    "b": "r3c2",
+    "black": false
+   },
+   {
+    "a": "r3c1",
+    "b": "r4c1",
+    "black": false
+   },
+   {
+    "a": "r3c2",
+    "b": "r3c3",
+    "black": true
+   },
+   {
+    "a": "r3c2",
+    "b": "r4c2",
+    "black": false
+   },
+   {
+    "a": "r3c3",
+    "b": "r3c4",
+    "black": false
+   },
+   {
+    "a": "r3c3",
+    "b": "r4c3",
+    "black": false
+   },
+   {
+    "a": "r3c4",
+    "b": "r3c5",
+    "black": false
+   },
+   {
+    "a": "r3c4",
+    "b": "r4c4",
+    "black": false
+   },
+   {
+    "a": "r3c5",
+    "b": "r4c5",
+    "black": false
+   },
+   {
+    "a": "r4c0",
+    "b": "r4c1",
+    "black": false
+   },
+   {
+    "a": "r4c0",
+    "b": "r5c0",
+    "black": false
+   },
+   {
+    "a": "r4c1",
+    "b": "r4c2",
+    "black": true
+   },
+   {
+    "a": "r4c1",
+    "b": "r5c1",
+    "black": false
+   },
+   {
+    "a": "r4c2",
+    "b": "r4c3",
+    "black": false
+   },
+   {
+    "a": "r4c2",
+    "b": "r5c2",
+    "black": true
+   },
+   {
+    "a": "r4c3",
+    "b": "r4c4",
+    "black": false
+   },
+   {
+    "a": "r4c3",
+    "b": "r5c3",
+    "black": false
+   },
+   {
+    "a": "r4c4",
+    "b": "r4c5",
+    "black": false
+   },
+   {
+    "a": "r4c4",
+    "b": "r5c4",
+    "black": false
+   },
+   {
+    "a": "r4c5",
+    "b": "r5c5",
+    "black": false
+   },
+   {
+    "a": "r5c0",
+    "b": "r5c1",
+    "black": false
+   },
+   {
+    "a": "r5c0",
+    "b": "r6c0",
+    "black": false
+   },
+   {
+    "a": "r5c1",
+    "b": "r5c2",
+    "black": false
+   },
+   {
+    "a": "r5c1",
+    "b": "r6c1",
+    "black": false
+   },
+   {
+    "a": "r5c2",
+    "b": "r5c3",
+    "black": true
+   },
+   {
+    "a": "r5c2",
+    "b": "r6c2",
+    "black": true
+   },
+   {
+    "a": "r5c3",
+    "b": "r5c4",
+    "black": false
+   },
+   {
+    "a": "r5c3",
+    "b": "r6c3",
+    "black": true
+   },
+   {
+    "a": "r5c4",
+    "b": "r5c5",
+    "black": false
+   },
+   {
+    "a": "r5c4",
+    "b": "r6c4",
+    "black": false
+   },
+   {
+    "a": "r5c5",
+    "b": "r6c5",
+    "black": false
+   },
+   {
+    "a": "r6c0",
+    "b": "r6c1",
+    "black": false
+   },
+   {
+    "a": "r6c0",
+    "b": "r7c0",
+    "black": false
+   },
+   {
+    "a": "r6c1",
+    "b": "r6c2",
+    "black": false
+   },
+   {
+    "a": "r6c1",
+    "b": "r7c1",
+    "black": false
+   },
+   {
+    "a": "r6c2",
+    "b": "r6c3",
+    "black": true
+   },
+   {
+    "a": "r6c2",
+    "b": "r7c2",
+    "black": true
+   },
+   {
+    "a": "r6c3",
+    "b": "r6c4",
+    "black": true
+   },
+   {
+    "a": "r6c3",
+    "b": "r7c3",
+    "black": true
+   },
+   {
+    "a": "r6c4",
+    "b": "r6c5",
+    "black": false
+   },
+   {
+    "a": "r6c4",
+    "b": "r7c4",
+    "black": false
+   },
+   {
+    "a": "r6c5",
+    "b": "r7c5",
+    "black": false
+   },
+   {
+    "a": "r7c0",
+    "b": "r7c1",
+    "black": false
+   },
+   {
+    "a": "r7c0",
+    "b": "r8c0",
+    "black": false
+   },
+   {
+    "a": "r7c1",
+    "b": "r7c2",
+    "black": false
+   },
+   {
+    "a": "r7c1",
+    "b": "r8c1",
+    "black": false
+   },
+   {
+    "a": "r7c2",
+    "b": "r7c3",
+    "black": true
+   },
+   {
+    "a": "r7c2",
+    "b": "r8c2",
+    "black": true
+   },
+   {
+    "a": "r7c3",
+    "b": "r7c4",
+    "black": false
+   },
+   {
+    "a": "r7c3",
+    "b": "r8c3",
+    "black": true
+   },
+   {
+    "a": "r7c4",
+    "b": "r7c5",
+    "black": false
+   },
+   {
+    "a": "r7c4",
+    "b": "r8c4",
+    "black": false
+   },
+   {
+    "a": "r7c5",
+    "b": "r7c6",
+    "black": false
+   },
+   {
+    "a": "r7c5",
+    "b": "r8c5",
+    "black": false
+   },
+   {
+    "a": "r7c6",
+    "b": "r8c6",
+    "black": false
+   },
+   {
+    "a": "r8c0",
+    "b": "r8c1",
+    "black": false
+   },
+   {
+    "a": "r8c0",
+    "b": "r9c0",
+    "black": false
+   },
+   {
+    "a": "r8c1",
+    "b": "r8c2",
+    "black": false
+   },
+   {
+    "a": "r8c1",
+    "b": "r9c1",
+    "black": false
+   },
+   {
+    "a": "r8c2",
+    "b": "r8c3",
+    "black": true
+   },
+   {
+    "a": "r8c2",
+    "b": "r9c2",
+    "black": false
+   },
+   {
+    "a": "r8c3",
+    "b": "r8c4",
+    "black": false
+   },
+   {
+    "a": "r8c3",
+    "b": "r9c3",
+    "black": true
+   },
+   {
+    "a": "r8c4",
+    "b": "r8c5",
+    "black": false
+   },
+   {
+    "a": "r8c4",
+    "b": "r9c4",
+    "black": false
+   },
+   {
+    "a": "r8c5",
+    "b": "r8c6",
+    "black": false
+   },
+   {
+    "a": "r8c5",
+    "b": "r9c5",
+    "black": false
+   },
+   {
+    "a": "r8c6",
+    "b": "r9c6",
+    "black": false
+   },
+   {
+    "a": "r9c0",
+    "b": "r9c1",
+    "black": false
+   },
+   {
+    "a": "r9c1",
+    "b": "r9c2",
+    "black": false
+   },
+   {
+    "a": "r9c1",
+    "b": "r10c1",
+    "black": false
+   },
+   {
+    "a": "r9c2",
+    "b": "r9c3",
+    "black": false
+   },
+   {
+    "a": "r9c2",
+    "b": "r10c2",
+    "black": false
+   },
+   {
+    "a": "r9c3",
+    "b": "r9c4",
+    "black": true
+   },
+   {
+    "a": "r9c3",
+    "b": "r10c3",
+    "black": false
+   },
+   {
+    "a": "r9c4",
+    "b": "r9c5",
+    "black": false
+   },
+   {
+    "a": "r9c4",
+    "b": "r10c4",
+    "black": false
+   },
+   {
+    "a": "r9c5",
+    "b": "r9c6",
+    "black": false
+   },
+   {
+    "a": "r9c5",
+    "b": "r10c5",
+    "black": false
+   },
+   {
+    "a": "r10c1",
+    "b": "r10c2",
+    "black": false
+   },
+   {
+    "a": "r10c1",
+    "b": "r11c1",
+    "black": false
+   },
+   {
+    "a": "r10c2",
+    "b": "r10c3",
+    "black": false
+   },
+   {
+    "a": "r10c2",
+    "b": "r11c2",
+    "black": false
+   },
+   {
+    "a": "r10c3",
+    "b": "r10c4",
+    "black": false
+   },
+   {
+    "a": "r10c3",
+    "b": "r11c3",
+    "black": false
+   },
+   {
+    "a": "r10c4",
+    "b": "r10c5",
+    "black": false
+   },
+   {
+    "a": "r10c4",
+    "b": "r11c4",
+    "black": false
+   },
+   {
+    "a": "r11c1",
+    "b": "r11c2",
+    "black": false
+   },
+   {
+    "a": "r11c2",
+    "b": "r11c3",
+    "black": false
+   },
+   {
+    "a": "r11c2",
+    "b": "r12c2",
+    "black": false
+   },
+   {
+    "a": "r11c3",
+    "b": "r11c4",
+    "black": false
+   },
+   {
+    "a": "r11c3",
+    "b": "r12c3",
+    "black": false
+   },
+   {
+    "a": "r12c2",
+    "b": "r12c3",
+    "black": false
+   }
+  ]
+ }
+}

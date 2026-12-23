@@ -1,0 +1,53 @@
+<template data-game-target="formulaDHeaderActions" data-game-mode="contents">
+  <button id="formulaDHintBtn" type="button" data-formula-d-explain="hint">💡 Hint</button>
+  <button id="formulaDHelpBtn" type="button">Help</button>
+  <button id="formulaDExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="formulaDConfigBox" data-game-mode="contents">
+  <div class="game-config-title">Formula D</div>
+  <div class="row"><label for="formulaDTrack">Track</label><select id="formulaDTrack" data-formula-d-explain="track">
+    <option value="riviera">Riviera Loop · 里维埃拉环道</option>
+    <option value="harbor">Harbor Chicane · 海港减速弯</option>
+  </select></div>
+  <div class="row"><label for="formulaDLaps">Laps</label><select id="formulaDLaps" data-formula-d-explain="laps">
+    <option value="1">1 lap</option>
+    <option value="2">2 laps</option>
+    <option value="3">3 laps</option>
+  </select></div>
+  <p class="hint">Original circuits, basic rules. Every car starts with 18 wear points.</p>
+</template>
+<template data-game-target="formulaDPanel" data-game-mode="contents">
+  <div id="formulaDLobby" class="fd-lobby">
+    <p class="fd-lobby-kicker">SHIFT · ROLL · BRAKE</p>
+    <h3>Formula D</h3>
+    <p>Race the circuit in three lanes. Pick a gear, roll its die, and stop inside every corner as often as its sign demands.</p>
+    <p class="fd-muted">1-10 players · Add bots in Room Control for solo play · Ready up, then Start.</p>
+  </div>
+  <div id="formulaDTable" class="hidden">
+    <div class="fd-status">
+      <span id="formulaDRound" class="fd-chip" data-formula-d-tip="Current round. Drivers take turns from the leader back, then the round pauses."></span>
+      <span id="formulaDTrackName" class="fd-chip"></span>
+      <span id="formulaDCorners" class="fd-corners" data-formula-d-explain="corners" tabindex="0"></span>
+      <span id="formulaDState" class="fd-state" aria-live="polite"></span>
+    </div>
+    <div class="fd-layout">
+      <div class="fd-map" id="formulaDMap">
+        <div class="fd-tools" role="toolbar" aria-label="Map controls">
+          <button type="button" data-fd-zoom="in" data-formula-d-explain="zoom_in" data-formula-d-tip="Zoom in">+</button>
+          <button type="button" data-fd-zoom="out" data-formula-d-explain="zoom_out" data-formula-d-tip="Zoom out">−</button>
+          <button type="button" data-fd-zoom="fit" data-formula-d-explain="zoom_fit">Fit</button>
+          <button type="button" data-fd-zoom="origin" data-formula-d-explain="zoom_origin">Origin</button>
+          <button type="button" data-fd-zoom="me" data-formula-d-explain="zoom_me">My car</button>
+        </div>
+        <svg id="formulaDBoard" class="fd-board" role="img" aria-label="Race track" data-formula-d-explain="board"></svg>
+        <div id="formulaDConfirm" class="fd-confirm hidden" role="group" aria-label="Confirm move"></div>
+      </div>
+      <aside class="fd-side">
+        <div id="formulaDRacers" class="fd-racers" aria-label="Drivers in race order" data-formula-d-explain="racers"></div>
+        <section id="formulaDDock" class="fd-dock" aria-label="Your controls"></section>
+        <details class="fd-log" id="formulaDLog"><summary data-formula-d-explain="log">Race log</summary><div id="formulaDLogBody" class="fd-log-body"></div></details>
+      </aside>
+    </div>
+  </div>
+  <div id="formulaDTooltip" class="fd-tip hidden" role="tooltip"></div>
+</template>

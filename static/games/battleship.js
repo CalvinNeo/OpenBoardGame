@@ -28,8 +28,8 @@
       en: "The status bar tells you what to do now. During deployment it counts the ships left to place. During battle it shows whose turn it is and the last shot.",
     },
     tabs: {
-      zh: "标签：在敌方海域和自己的舰队之间切换，每次只显示一块棋盘。",
-      en: "Tabs that switch between enemy waters and your own fleet. Only one board is shown at a time.",
+      zh: "标签：在敌方海域和自己的舰队之间切换，每次只显示一块棋盘。被对手命中（💥）后，「我的舰队」会变红并带上 💥，点它去看落点。",
+      en: "Tabs that switch between enemy waters and your own fleet. Only one board is shown at a time. After the opponent hits you (💥), My fleet turns red with a 💥 so you can check the damage.",
     },
     enemy_board: {
       zh: "敌方海域：开火阶段的主棋盘。只有你打过的格子才显示结果，击沉（🔥）之前看不到对方船的位置。",
@@ -214,8 +214,8 @@
       "<strong>③ Read the result</strong>: miss (💧) is water, hit (💥) is a ship square, and sunk (🔥) reveals the whole ship once every square of it is hit.",
     ];
     const tail = zh
-      ? "不管打中还是没打中，这一回合都结束，轮到对手。对手开火后，落点会出现在你自己的海域里。手机版用棋盘上方的两个标签切换敌方海域和自己的舰队，桌面版两块海域并排显示。"
-      : "Hit or miss, your turn ends and the opponent fires next. Enemy shots show up in your own waters. On a phone, the two tabs above the board switch between enemy waters and your fleet. On a desktop both boards sit side by side.";
+      ? "不管打中还是没打中，这一回合都结束，轮到对手。对手开火后，落点会出现在你自己的海域里。手机版用棋盘上方的两个标签切换敌方海域和自己的舰队，桌面版两块海域并排显示。被对手命中后，「我的舰队」标签会变红并带上 💥，点它去看落点。手机版自己打中对手时手机会震动一下，击沉时多震一下。"
+      : "Hit or miss, your turn ends and the opponent fires next. Enemy shots show up in your own waters. On a phone, the two tabs above the board switch between enemy waters and your fleet. On a desktop both boards sit side by side. After the opponent hits your fleet, the My fleet tab turns red with a 💥 so you can check the damage. On a phone, your device vibrates when your own shot hits and buzzes twice when it sinks a ship.";
     return "<p>" + (zh ? "开火阶段双方轮流行动，每回合只打一炮。" : "During battle the players alternate, one shot per turn.") + "</p>"
       + '<ul class="bs-help-steps">' + steps.map((step) => "<li>" + step + "</li>").join("") + "</ul>"
       + figureHtml("/static/assets/battleship/help_fire.png?v=2",
@@ -310,6 +310,9 @@
   let help = null;
   let hintWidget = null;
   let explain = null;
+  let ownAlert = false;
+  let seenShotKey = null;
+  let lastPhase = null;
 
   function byId(suffix) {
     return document.getElementById(PREFIX + suffix);
@@ -507,6 +510,42 @@
     const target = aim;
     aim = null;
     if (!send({ type: "fire", x: target.x, y: target.y })) render();
+  }
+
+  // Phones buzz when your own shot lands; desktop layouts never do.
+  function phoneLayout() {
+    return typeof window.matchMedia === "function" && window.matchMedia("(max-width: 899px)").matches;
+  }
+
+  function vibrateOnHit(shot) {
+    if (!phoneLayout() || typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return false;
+    try {
+      return navigator.vibrate(shot.ship ? [70, 50, 140] : 70);
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function shotKey(shot) {
+    return shot ? [shot.round, shot.shooter, shot.x, shot.y, shot.result, shot.ship || ""].join(":") : "";
+  }
+
+  // A fresh opponent hit on my fleet asks me to look at my own waters.
+  function handleNewShot(shot) {
+    if (!shot || !view) {
+      ownAlert = false;
+      return;
+    }
+    // The shot that wins the game is still my own hit, so it buzzes too.
+    if (shot.shooter === view.you) {
+      if (shot.result === "hit") vibrateOnHit(shot);
+      return;
+    }
+    if (view.game_over) {
+      ownAlert = false;
+      return;
+    }
+    if (shot.target === view.you && shot.result === "hit" && tab !== "own") ownAlert = true;
   }
 
   function clearSelection() {
@@ -857,8 +896,15 @@
         ["enemy", ICON_AIM + " " + text("敌方海域", "Enemy waters")],
         ["own", "⚓ " + text("我的舰队", "My fleet")],
       ];
-      box.innerHTML = entries.map((entry) => '<button type="button" role="tab" data-bs-tab="' + entry[0]
-        + '" aria-selected="' + String(tab === entry[0]) + '">' + escape(entry[1]) + "</button>").join("");
+      const alertNote = text("有新的命中", "New hit");
+      box.innerHTML = entries.map((entry) => {
+        const alert = entry[0] === "own" && ownAlert && !view.game_over;
+        return '<button type="button" role="tab" data-bs-tab="' + entry[0] + '" aria-selected="' + String(tab === entry[0]) + '"'
+          + (alert ? ' class="is-alert" data-bs-alert="true"' : "") + ">" + escape(entry[1])
+          + (alert ? '<span class="bs-tab-badge" aria-hidden="true">' + ICON_HIT + '</span><span class="bs-tab-note">'
+            + escape(alertNote) + "</span>" : "")
+          + "</button>";
+      }).join("");
     }
     // Deployment shows a single board, so the mobile tab filter must not hide it.
     boards.classList.toggle("bs-tab-enemy", !setup && tab === "enemy");
@@ -1052,6 +1098,9 @@
     lastVersion = null;
     flashText = "";
     gameOverNotified = false;
+    ownAlert = false;
+    seenShotKey = null;
+    lastPhase = null;
     drawerDismissToken += 1;
     clearTimeout(busyTimer);
     clearTimeout(flashTimer);
@@ -1081,7 +1130,18 @@
       } else if (selectedShip && !ownShip(selectedShip)) {
         selectedShip = null;
       }
-      if (view.phase === "battle") tab = "enemy";
+      // The board tab is the player's choice during battle; only the opening
+      // state of a battle returns to enemy waters.
+      if (view.phase === "battle" && lastPhase !== "battle") tab = "enemy";
+      lastPhase = view.phase;
+      const key = shotKey(view.last_shot);
+      if (seenShotKey === null) {
+        seenShotKey = key;
+      } else if (key !== seenShotKey) {
+        seenShotKey = key;
+        handleNewShot(view.last_shot);
+      }
+      if (view.game_over || view.phase !== "battle") ownAlert = false;
     }
     if (advanceAfterPlace && selectedShip) {
       const ship = ownShip(selectedShip);
@@ -1205,6 +1265,7 @@
         handleTool(node.dataset.bsTool);
       } else if (node.dataset.bsTab) {
         tab = node.dataset.bsTab;
+        if (tab === "own") ownAlert = false;
         renderTabs();
       } else if (node.dataset.bsAction) {
         handleEndAction(node.dataset.bsAction);

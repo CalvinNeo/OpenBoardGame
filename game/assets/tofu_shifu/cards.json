@@ -1,0 +1,2112 @@
+{
+ "dishes": {
+  "soymilk": {
+   "price": 1,
+   "zh": "豆浆",
+   "en": "Soymilk"
+  },
+  "silken": {
+   "price": 2,
+   "zh": "豆花",
+   "en": "Silken tofu"
+  },
+  "tofu": {
+   "price": 3,
+   "zh": "豆腐",
+   "en": "Tofu"
+  },
+  "dried": {
+   "price": 4,
+   "zh": "豆干",
+   "en": "Dried tofu"
+  }
+ },
+ "hats": {
+  "chef": {
+   "zh": "厨师帽",
+   "en": "Chef hat"
+  },
+  "waiter": {
+   "zh": "跑堂帽",
+   "en": "Waiter hat"
+  },
+  "cashier": {
+   "zh": "账房帽",
+   "en": "Cashier hat"
+  },
+  "master": {
+   "zh": "大师帽",
+   "en": "Master hat"
+  },
+  "apprentice": {
+   "zh": "学徒帽",
+   "en": "Apprentice hat"
+  }
+ },
+ "production_cards": [
+  {
+   "id": 0,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "cashier",
+    "cost": {
+     "dishes": {
+      "silken": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 1,
+   "hat": "master",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "master",
+    "cost": {
+     "dishes": {
+      "silken": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 2,
+   "hat": "master",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "soymilk",
+    "cost": {
+     "hats": {
+      "master": 1
+     },
+     "coins": 0
+    }
+   },
+   "objective": [
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 3,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "tofu",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "dishes": {
+      "silken": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "tofu"
+   ]
+  },
+  {
+   "id": 4,
+   "hat": "master",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "tofu",
+    "cost": {
+     "hats": {
+      "master": 1
+     },
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "tofu"
+   ]
+  },
+  {
+   "id": 5,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "silken",
+    "cost": {
+     "hats": {
+      "cashier": 1
+     },
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 0
+    }
+   },
+   "objective": [
+    "dried",
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 6,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "silken",
+    "cost": {
+     "hats": {
+      "chef": 1
+     },
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "dried",
+    "silken"
+   ]
+  },
+  {
+   "id": 7,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "silken",
+    "cost": {
+     "hats": {
+      "chef": 1
+     },
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 8,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "lantern",
+    "effect": "lantern",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "coins": 4
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 9,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "dried",
+    "cost": {
+     "hats": {
+      "cashier": 1
+     },
+     "dishes": {
+      "tofu": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "tofu"
+   ]
+  },
+  {
+   "id": 10,
+   "hat": "master",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "dried",
+    "cost": {
+     "hats": {
+      "master": 1
+     },
+     "dishes": {
+      "tofu": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "silken",
+    "tofu"
+   ]
+  },
+  {
+   "id": 11,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "dried",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "dishes": {
+      "tofu": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 12,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "cashier",
+    "cost": {
+     "dishes": {
+      "silken": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "tofu"
+   ]
+  },
+  {
+   "id": 13,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "lantern",
+    "effect": "lantern",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "coins": 4
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 14,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "dried",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "dishes": {
+      "silken": 1
+     },
+     "coins": 3
+    }
+   },
+   "objective": [
+    "dried",
+    "silken",
+    "tofu"
+   ]
+  },
+  {
+   "id": 15,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "chef",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 16,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "cashier",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "silken",
+    "tofu"
+   ]
+  },
+  {
+   "id": 17,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "silken",
+    "cost": {
+     "hats": {
+      "cashier": 1
+     },
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "dried",
+    "silken"
+   ]
+  },
+  {
+   "id": 18,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "tofu",
+    "cost": {
+     "hats": {
+      "chef": 1
+     },
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "silken",
+    "tofu"
+   ]
+  },
+  {
+   "id": 19,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "waiter",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "silken",
+    "tofu"
+   ]
+  },
+  {
+   "id": 20,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "tofu",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "dishes": {
+      "silken": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "silken",
+    "tofu"
+   ]
+  },
+  {
+   "id": 21,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "tofu",
+    "cost": {
+     "hats": {
+      "chef": 1
+     },
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 22,
+   "hat": "master",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "soymilk",
+    "cost": {
+     "hats": {
+      "master": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 23,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "chef",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 24,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "cashier",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 25,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "soymilk",
+    "cost": {
+     "hats": {
+      "cashier": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 26,
+   "hat": "master",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "master",
+    "cost": {
+     "dishes": {
+      "silken": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "tofu"
+   ]
+  },
+  {
+   "id": 27,
+   "hat": "master",
+   "upgrade": {
+    "kind": "lantern",
+    "effect": "lantern",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "coins": 4
+    }
+   },
+   "objective": [
+    "dried",
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 28,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "cashier",
+    "cost": {
+     "dishes": {
+      "silken": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "tofu"
+   ]
+  },
+  {
+   "id": 29,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "dried",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "dishes": {
+      "silken": 1
+     },
+     "coins": 3
+    }
+   },
+   "objective": [
+    "dried",
+    "silken",
+    "tofu"
+   ]
+  },
+  {
+   "id": 30,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "soymilk",
+    "cost": {
+     "hats": {
+      "cashier": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 31,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "lantern",
+    "effect": "lantern",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "coins": 3
+    }
+   },
+   "objective": [
+    "dried",
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 32,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "lantern",
+    "effect": "lantern",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "coins": 6
+    }
+   },
+   "objective": [
+    "silken",
+    "tofu"
+   ]
+  },
+  {
+   "id": 33,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "waiter",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 34,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "soymilk",
+    "cost": {
+     "hats": {
+      "cashier": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 35,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "soymilk",
+    "cost": {
+     "hats": {
+      "cashier": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 36,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "waiter",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 37,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "silken",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 0
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 38,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "chef",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 39,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "soymilk",
+    "cost": {
+     "hats": {
+      "cashier": 1
+     },
+     "coins": 0
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 40,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "silken",
+    "cost": {
+     "hats": {
+      "chef": 1
+     },
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 41,
+   "hat": "master",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "master",
+    "cost": {
+     "dishes": {
+      "silken": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 42,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "soymilk",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "coins": 0
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 43,
+   "hat": "master",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "master",
+    "cost": {
+     "dishes": {
+      "tofu": 1
+     },
+     "coins": 3
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 44,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "chef",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "silken"
+   ]
+  },
+  {
+   "id": 45,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "silken",
+    "cost": {
+     "hats": {
+      "chef": 1
+     },
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 0
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 46,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "lantern",
+    "effect": "lantern",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "coins": 4
+    }
+   },
+   "objective": [
+    "dried",
+    "silken",
+    "tofu"
+   ]
+  },
+  {
+   "id": 47,
+   "hat": "master",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "master",
+    "cost": {
+     "dishes": {
+      "tofu": 1
+     },
+     "coins": 3
+    }
+   },
+   "objective": [
+    "dried",
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 48,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "lantern",
+    "effect": "lantern",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "coins": 4
+    }
+   },
+   "objective": [
+    "dried",
+    "silken",
+    "tofu"
+   ]
+  },
+  {
+   "id": 49,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "silken",
+    "cost": {
+     "hats": {
+      "chef": 1
+     },
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "dried",
+    "silken"
+   ]
+  },
+  {
+   "id": 50,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "lantern",
+    "effect": "lantern",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "coins": 6
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 51,
+   "hat": "master",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "soymilk",
+    "cost": {
+     "hats": {
+      "master": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 52,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "waiter",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "dried",
+    "silken"
+   ]
+  },
+  {
+   "id": 53,
+   "hat": "master",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "tofu",
+    "cost": {
+     "hats": {
+      "master": 1
+     },
+     "dishes": {
+      "silken": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "tofu"
+   ]
+  },
+  {
+   "id": 54,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "chef",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 55,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "silken",
+    "cost": {
+     "hats": {
+      "chef": 1
+     },
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "dried",
+    "silken",
+    "tofu"
+   ]
+  },
+  {
+   "id": 56,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "chef",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 57,
+   "hat": "master",
+   "upgrade": {
+    "kind": "lantern",
+    "effect": "lantern",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "coins": 6
+    }
+   },
+   "objective": [
+    "dried",
+    "silken",
+    "tofu"
+   ]
+  },
+  {
+   "id": 58,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "lantern",
+    "effect": "lantern",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "coins": 3
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 59,
+   "hat": "master",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "tofu",
+    "cost": {
+     "hats": {
+      "master": 1
+     },
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 60,
+   "hat": "master",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "soymilk",
+    "cost": {
+     "hats": {
+      "master": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 61,
+   "hat": "master",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "master",
+    "cost": {
+     "dishes": {
+      "silken": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 62,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "chef",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "dried",
+    "silken"
+   ]
+  },
+  {
+   "id": 63,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "dried",
+    "cost": {
+     "hats": {
+      "chef": 1
+     },
+     "dishes": {
+      "silken": 1
+     },
+     "coins": 3
+    }
+   },
+   "objective": [
+    "dried",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 64,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "dried",
+    "cost": {
+     "hats": {
+      "cashier": 1
+     },
+     "dishes": {
+      "silken": 1
+     },
+     "coins": 3
+    }
+   },
+   "objective": [
+    "dried",
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 65,
+   "hat": "master",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "master",
+    "cost": {
+     "dishes": {
+      "tofu": 1
+     },
+     "coins": 3
+    }
+   },
+   "objective": [
+    "dried",
+    "tofu"
+   ]
+  },
+  {
+   "id": 66,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "lantern",
+    "effect": "lantern",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "coins": 6
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 67,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "waiter",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 68,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "silken",
+    "cost": {
+     "hats": {
+      "cashier": 1
+     },
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 0
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 69,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "soymilk",
+    "cost": {
+     "hats": {
+      "cashier": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 70,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "lantern",
+    "effect": "lantern",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "dishes": {
+      "soymilk": 1
+     }
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 71,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "cashier",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "silken",
+    "tofu"
+   ]
+  },
+  {
+   "id": 72,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "waiter",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 73,
+   "hat": "cashier",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "cashier",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "silken",
+    "tofu"
+   ]
+  },
+  {
+   "id": 74,
+   "hat": "master",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "tofu",
+    "cost": {
+     "hats": {
+      "master": 1
+     },
+     "coins": 0
+    }
+   },
+   "objective": [
+    "silken",
+    "tofu"
+   ]
+  },
+  {
+   "id": 75,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "silken",
+    "cost": {
+     "hats": {
+      "chef": 1
+     },
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 1
+    }
+   },
+   "objective": [
+    "silken",
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 76,
+   "hat": "master",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "tofu",
+    "cost": {
+     "hats": {
+      "master": 1
+     },
+     "dishes": {
+      "silken": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "soymilk",
+    "tofu"
+   ]
+  },
+  {
+   "id": 77,
+   "hat": "waiter",
+   "upgrade": {
+    "kind": "hat",
+    "effect": "waiter",
+    "cost": {
+     "dishes": {
+      "soymilk": 1
+     },
+     "coins": 2
+    }
+   },
+   "objective": [
+    "dried",
+    "soymilk"
+   ]
+  },
+  {
+   "id": 78,
+   "hat": "master",
+   "upgrade": {
+    "kind": "dish",
+    "effect": "dried",
+    "cost": {
+     "hats": {
+      "master": 1
+     },
+     "dishes": {
+      "silken": 1
+     }
+    }
+   },
+   "objective": [
+    "dried",
+    "silken"
+   ]
+  },
+  {
+   "id": 79,
+   "hat": "chef",
+   "upgrade": {
+    "kind": "lantern",
+    "effect": "lantern",
+    "cost": {
+     "hats": {
+      "waiter": 1
+     },
+     "coins": 4
+    }
+   },
+   "objective": [
+    "dried",
+    "silken",
+    "soymilk"
+   ]
+  }
+ ],
+ "town_objectives": [
+  {
+   "id": "booming_restaurant",
+   "name_zh": "蒸蒸日上",
+   "name_en": "Booming Restaurant",
+   "kind": "coin",
+   "coins": 16
+  },
+  {
+   "id": "trending_restaurant",
+   "name_zh": "门庭若市",
+   "name_en": "Trending Restaurant",
+   "kind": "coin",
+   "coins": 18
+  },
+  {
+   "id": "established_restaurant",
+   "name_zh": "小有名气",
+   "name_en": "Established Restaurant",
+   "kind": "coin",
+   "coins": 20
+  },
+  {
+   "id": "renowned_restaurant",
+   "name_zh": "远近闻名",
+   "name_en": "Renowned Restaurant",
+   "kind": "coin",
+   "coins": 22
+  },
+  {
+   "id": "finest_service",
+   "name_zh": "服务周到",
+   "name_en": "Finest Service",
+   "kind": "upgrade",
+   "requires": {
+    "hat_upgrades": {
+     "chef": 1,
+     "waiter": 1,
+     "cashier": 1
+    }
+   },
+   "bonus": {
+    "type": "gain_master_hats",
+    "count": 2
+   }
+  },
+  {
+   "id": "signature_recipe",
+   "name_zh": "招牌秘方",
+   "name_en": "Signature Recipe",
+   "kind": "upgrade",
+   "requires": {
+    "hat_upgrades": {
+     "chef": 3
+    }
+   },
+   "bonus": {
+    "type": "silken_as_tofu"
+   }
+  },
+  {
+   "id": "vip_favorite",
+   "name_zh": "贵宾盈门",
+   "name_en": "VIP Favorite",
+   "kind": "upgrade",
+   "requires": {
+    "hat_upgrades": {
+     "waiter": 3
+    }
+   },
+   "bonus": {
+    "type": "pair_tip"
+   }
+  },
+  {
+   "id": "star_chefs",
+   "name_zh": "星厨",
+   "name_en": "Star Chefs",
+   "kind": "upgrade",
+   "requires": {
+    "hat_upgrades": {
+     "master": 2
+    }
+   },
+   "coins": 10,
+   "bonus": {
+    "type": "apprentice_discount"
+   }
+  },
+  {
+   "id": "breakfast_favorite",
+   "name_zh": "早餐最爱",
+   "name_en": "Breakfast Favorite",
+   "kind": "upgrade",
+   "requires": {
+    "dish_upgrades": {
+     "silken": 3
+    }
+   },
+   "bonus": {
+    "type": "extra_silken"
+   }
+  },
+  {
+   "id": "lunch_favorite",
+   "name_zh": "午餐最爱",
+   "name_en": "Lunch Favorite",
+   "kind": "upgrade",
+   "requires": {
+    "dish_upgrades": {
+     "tofu": 2
+    }
+   },
+   "bonus": {
+    "type": "table_bonus_coin"
+   }
+  },
+  {
+   "id": "dinner_favorite",
+   "name_zh": "晚餐最爱",
+   "name_en": "Dinner Favorite",
+   "kind": "upgrade",
+   "requires": {
+    "dish_upgrades": {
+     "dried": 2
+    }
+   },
+   "bonus": {
+    "type": "produce_extra"
+   }
+  },
+  {
+   "id": "bustling_tables",
+   "name_zh": "气派大店",
+   "name_en": "Bustling Tables",
+   "kind": "upgrade",
+   "requires": {
+    "lantern_upgrades": 3
+   },
+   "bonus": {
+    "type": "extra_turn"
+   }
+  },
+  {
+   "id": "soymilk_mastery",
+   "name_zh": "豆浆畅饮",
+   "name_en": "Soymilk Mastery",
+   "kind": "upgrade",
+   "requires": {
+    "dish_upgrades": {
+     "soymilk": 2
+    }
+   },
+   "bonus": {
+    "type": "gain_coins",
+    "count": 2
+   }
+  },
+  {
+   "id": "thrifty_ledger",
+   "name_zh": "精打细算",
+   "name_en": "Thrifty Ledger",
+   "kind": "upgrade",
+   "requires": {
+    "hat_upgrades": {
+     "cashier": 2
+    }
+   },
+   "bonus": {
+    "type": "hire_coin"
+   },
+   "reconstructed": true
+  }
+ ],
+ "player_objectives": [
+  {
+   "id": "advanced_recipe",
+   "name_zh": "工艺路线",
+   "name_en": "Advanced Recipe",
+   "requires": {
+    "dish_upgrades": {
+     "dried": 1
+    }
+   }
+  },
+  {
+   "id": "specialized_staff",
+   "name_zh": "专业团队",
+   "name_en": "Specialized Staff",
+   "requires": {
+    "same_hat_pair": 2
+   }
+  },
+  {
+   "id": "cozy_tables",
+   "name_zh": "小有所揽",
+   "name_en": "Cozy Tables",
+   "requires": {
+    "lantern_upgrades": 2
+   }
+  },
+  {
+   "id": "loan_payoff",
+   "name_zh": "偿还",
+   "name_en": "Loan Payoff",
+   "coins": 10
+  }
+ ],
+ "customer_tiles": [
+  {
+   "id": 0,
+   "order": [
+    "soymilk"
+   ],
+   "tip": true
+  },
+  {
+   "id": 1,
+   "order": [
+    "soymilk"
+   ],
+   "tip": false
+  },
+  {
+   "id": 2,
+   "order": [
+    "soymilk"
+   ],
+   "tip": true
+  },
+  {
+   "id": 3,
+   "order": [
+    "soymilk"
+   ],
+   "tip": false
+  },
+  {
+   "id": 4,
+   "order": [
+    "soymilk"
+   ],
+   "tip": false
+  },
+  {
+   "id": 5,
+   "order": [
+    "soymilk"
+   ],
+   "tip": true
+  },
+  {
+   "id": 6,
+   "order": [
+    "silken"
+   ],
+   "tip": false
+  },
+  {
+   "id": 7,
+   "order": [
+    "silken"
+   ],
+   "tip": true
+  },
+  {
+   "id": 8,
+   "order": [
+    "silken"
+   ],
+   "tip": false
+  },
+  {
+   "id": 9,
+   "order": [
+    "silken"
+   ],
+   "tip": false
+  },
+  {
+   "id": 10,
+   "order": [
+    "silken"
+   ],
+   "tip": true
+  },
+  {
+   "id": 11,
+   "order": [
+    "tofu"
+   ],
+   "tip": false
+  },
+  {
+   "id": 12,
+   "order": [
+    "tofu"
+   ],
+   "tip": true
+  },
+  {
+   "id": 13,
+   "order": [
+    "tofu"
+   ],
+   "tip": false
+  },
+  {
+   "id": 14,
+   "order": [
+    "dried"
+   ],
+   "tip": false
+  },
+  {
+   "id": 15,
+   "order": [
+    "dried"
+   ],
+   "tip": true
+  },
+  {
+   "id": 16,
+   "order": [
+    "dried"
+   ],
+   "tip": false
+  },
+  {
+   "id": 17,
+   "order": [
+    "soymilk",
+    "silken"
+   ],
+   "tip": true
+  },
+  {
+   "id": 18,
+   "order": [
+    "soymilk",
+    "silken"
+   ],
+   "tip": false
+  },
+  {
+   "id": 19,
+   "order": [
+    "soymilk",
+    "silken"
+   ],
+   "tip": false
+  },
+  {
+   "id": 20,
+   "order": [
+    "soymilk",
+    "silken"
+   ],
+   "tip": true
+  },
+  {
+   "id": 21,
+   "order": [
+    "soymilk",
+    "silken"
+   ],
+   "tip": false
+  },
+  {
+   "id": 22,
+   "order": [
+    "soymilk",
+    "silken"
+   ],
+   "tip": true
+  },
+  {
+   "id": 23,
+   "order": [
+    "soymilk",
+    "tofu"
+   ],
+   "tip": false
+  },
+  {
+   "id": 24,
+   "order": [
+    "soymilk",
+    "tofu"
+   ],
+   "tip": false
+  },
+  {
+   "id": 25,
+   "order": [
+    "soymilk",
+    "tofu"
+   ],
+   "tip": true
+  },
+  {
+   "id": 26,
+   "order": [
+    "soymilk",
+    "tofu"
+   ],
+   "tip": false
+  },
+  {
+   "id": 27,
+   "order": [
+    "silken",
+    "tofu"
+   ],
+   "tip": true
+  },
+  {
+   "id": 28,
+   "order": [
+    "silken",
+    "tofu"
+   ],
+   "tip": false
+  },
+  {
+   "id": 29,
+   "order": [
+    "silken",
+    "tofu"
+   ],
+   "tip": false
+  },
+  {
+   "id": 30,
+   "order": [
+    "soymilk",
+    "dried"
+   ],
+   "tip": true
+  },
+  {
+   "id": 31,
+   "order": [
+    "soymilk",
+    "dried"
+   ],
+   "tip": false
+  },
+  {
+   "id": 32,
+   "order": [
+    "silken",
+    "dried"
+   ],
+   "tip": true
+  },
+  {
+   "id": 33,
+   "order": [
+    "silken",
+    "dried"
+   ],
+   "tip": false
+  },
+  {
+   "id": 34,
+   "order": [
+    "tofu",
+    "dried"
+   ],
+   "tip": false
+  },
+  {
+   "id": 35,
+   "order": [
+    "tofu",
+    "dried"
+   ],
+   "tip": true
+  },
+  {
+   "id": 36,
+   "order": [
+    "soymilk",
+    "silken",
+    "tofu"
+   ],
+   "tip": false
+  },
+  {
+   "id": 37,
+   "order": [
+    "soymilk",
+    "silken",
+    "tofu"
+   ],
+   "tip": true
+  },
+  {
+   "id": 38,
+   "order": [
+    "soymilk",
+    "silken",
+    "dried"
+   ],
+   "tip": false
+  },
+  {
+   "id": 39,
+   "order": [
+    "silken",
+    "tofu",
+    "dried"
+   ],
+   "tip": false
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+  "source": "Verified subset of the 30-card action deck. Names/effects come from the official rulebook (Air Gun, Everyone Bang Someone!, PEEK THE BOO, I BANG YOU!), the publisher descriptions (look at your top three gun cards, raise an opponent's bid by one) and the RulesPal FAQ. Copy counts and exact peek depth are implementation choices; see designs/task264.md.",
+  "cards": [
+    {
+      "id": "air_gun",
+      "name": "Air Gun",
+      "name_zh": "对天开枪",
+      "copies": 3,
+      "phases": ["trigger"],
+      "target": "none",
+      "effect": {"kind": "air_gun"},
+      "icon": "☁️",
+      "text": {
+        "zh": "开枪阶段：你的下一次开枪改为朝天开，不翻任何牌，安全度过这一枪。",
+        "en": "Trigger Phase: aim into the air for your next trigger pull. You flip no card and survive that pull."
+      },
+      "source": "Official rulebook, Action Cards example"
+    },
+    {
+      "id": "i_bang_you",
+      "name": "I BANG YOU!",
+      "name_zh": "我崩了你！",
+      "copies": 4,
+      "phases": ["trigger"],
+      "target": "other",
+      "effect": {"kind": "aim_self"},
+      "icon": "🎯",
+      "text": {
+        "zh": "开枪阶段：选一名玩家，你下一次开枪改为翻他的枪牌。翻到子弹时死的是他，你继续本轮。",
+        "en": "Trigger Phase: choose a player. Your next trigger pull flips the top card of their gun deck instead. A bullet kills them, not you, and you stay in the round."
+      },
+      "source": "Official rulebook FAQ and RulesPal FAQ (aim at another player)"
+    },
+    {
+      "id": "everyone_bang_someone",
+      "name": "Everyone Bang Someone!",
+      "name_zh": "全员开火！",
+      "copies": 2,
+      "phases": ["trigger"],
+      "target": "none",
+      "effect": {"kind": "aim_all"},
+      "icon": "🧨",
+      "text": {
+        "zh": "开枪阶段：下一次开枪时，仍在开枪的每位玩家都要选一名玩家并翻他的枪牌，可以选自己。",
+        "en": "Trigger Phase: for the next trigger pull every player still pulling chooses a player (including themselves) and flips that player's gun card."
+      },
+      "source": "Official rulebook, Action Cards example"
+    },
+    {
+      "id": "peek_the_boo",
+      "name": "PEEK THE BOO",
+      "name_zh": "偷看弹巢",
+      "copies": 3,
+      "phases": ["spin"],
+      "target": "other",
+      "effect": {"kind": "peek_deck", "count": 0},
+      "icon": "👀",
+      "text": {
+        "zh": "转轮阶段：选一名玩家，偷看他洗好的枪牌顺序，只有你看得到。",
+        "en": "Spin Phase: choose a player and peek at their shuffled gun deck order. Only you see it."
+      },
+      "source": "Official rulebook FAQ and RulesPal FAQ (Spin Phase only)"
+    },
+    {
+      "id": "top_three",
+      "name": "Top Three",
+      "name_zh": "先看三张",
+      "copies": 4,
+      "phases": ["spin"],
+      "target": "self",
+      "effect": {"kind": "peek_deck", "count": 3},
+      "icon": "🔮",
+      "text": {
+        "zh": "转轮阶段：下注前偷看自己枪牌堆最上面的三张牌，顺序不变。",
+        "en": "Spin Phase: before bidding, look at the top three cards of your own gun deck. Their order does not change."
+      },
+      "source": "Publisher description (look at the top three cards of your gun deck before bidding)"
+    },
+    {
+      "id": "raise_the_stakes",
+      "name": "Raise the Stakes",
+      "name_zh": "加注",
+      "copies": 4,
+      "phases": ["challenge"],
+      "target": "other",
+      "effect": {"kind": "raise_bid", "amount": 1},
+      "icon": "📈",
+      "text": {
+        "zh": "质疑阶段：选一名下注未满 5 的玩家，他的下注加 1，必须多开一枪。",
+        "en": "Challenge Phase: choose a player whose bid is below 5. Their bid goes up by 1, so they must take one more pull."
+      },
+      "source": "Publisher description (raise an opponent's bid by 1)"
+    }
+  ]
+}

@@ -6,6 +6,7 @@
   let view = null, pending = false, pendingTimer, tipTimer;
   let selected = {}, draft = null, replaceId = null, expandedTile = null, caseKey = null, configKey = null;
   let activeSuspect = null, discussOpened = false;
+  let tagCategory = "players", tagsOpen = false, tagKey = "";
   const agentRow = byId("AgentRow"), agentToggle = byId("AgentToggle"), agentHint = byId("AgentHint");
   let agentEnablePending = false, agentEnableError = "";
   const roles = {forensic: "🔬 法医", murderer: "🗡️ 凶手", accomplice: "🎭 帮凶", witness: "👁️ 目击者", investigator: "🔎 侦探"};
@@ -127,6 +128,16 @@
             + "<p>This implementation uses original bilingual text cards and scene descriptions, so the deck differs from the physical edition and carries no commercial art. It covers the basic three rounds plus the accomplice (🎭) and witness (👁️) options, and it has no event cards or extra roles. Bots only use what they can see and cannot follow free text discussion, so a table of humans plays much better.</p>"
             + "<p><a href=\"https://www.gen42.com/wp-content/uploads/Deception_Rules_online_EN_202402.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Publisher rulebook</a></p>"
         }
+      },
+      {
+        id: "tags",
+        label: { zh: "快捷词条", en: "Quick tags" },
+        html: {
+          zh: "<p>讨论输入框上方是快捷词条(🏷️)，手机上收在屏幕底部的抽屉里。切换玩家、手段(🗡️)、线索(🧩)、现场(📍)四类，点一下按钮就把文字填进发言框，可以连续点几个再补自己的话。</p>"
+            + "<p>每个词条用所属玩家的座位底色，和嫌疑人区、讨论消息里的色点一致。手机上点底部横条展开或收起抽屉，抽屉打开时页面仍可滚动。</p>",
+          en: "<p>Above the discussion box sits Quick tags (🏷️), which on a phone lives in a drawer at the bottom of the screen. Switch between players, means (🗡️), clues (🧩) and scene markers (📍), then tap a tag to drop its text into the message box. You can tap several in a row and keep typing.</p>"
+            + "<p>Every tag uses the seat colour of the player it belongs to, matching the dots in the suspect area and the discussion. On a phone, tap the bar to open or close the drawer, and keep scrolling the page while it is open.</p>"
+        }
       }
     ]
   };
@@ -144,6 +155,7 @@
     present: { zh: "Begin Presentations。六个标记放完后由法医(🔬)开启陈述，从法医的下一个座位开始，每位非法医玩家轮流发言。", en: "Begin Presentations. Once all six markers are placed the forensic scientist (🔬) opens the presentation round, starting from the seat after the forensic scientist, and every non-forensic player speaks in turn." },
     finish: { zh: "Finish Presentation。只有当前发言人能点击。第三轮最后一位点完时案子了结，若仍无人破案则罪犯方获胜。任何人都可以在别人陈述时正式指认。", en: "Finish Presentation. Only the current speaker can press it. When the last speaker of round three finishes, the case closes and the guilty side wins if it is still unsolved. Anyone may make a formal accusation while somebody else is presenting." },
     next: { zh: "Next Round。第一、二轮陈述结束后停在复盘阶段，所有席位（包括法医）都确认之后才进入下一轮。", en: "Next Round. After the presentations of rounds one and two the case pauses for review, and the next round starts only once every seat, including the forensic scientist, has confirmed." },
+    tags: { zh: "快捷词条(🏷️)。把本局出现的玩家名字、手段(🗡️)、线索(🧩)和法医已放下的现场标记(📍)做成一排按钮，点一下就把文字填进发言框，不用手打。每个词条用所属玩家的座位底色，和嫌疑人区、讨论消息里的色点一致。手机上它收在屏幕底部的抽屉里，点横条展开或收起。", en: "Quick tags (🏷️). Player names, means (🗡️), clues (🧩) and the scene markers (📍) the forensic scientist has placed become buttons that drop their text into the message box with one tap. Each tag uses the seat colour of the player it belongs to, matching the dots in the suspect area and the discussion. On a phone it lives in a drawer at the bottom of the screen: tap the bar to open or close it." },
     chat: { zh: "讨论(💬)。第一枚标记放下后非法医玩家就能发言，陈述阶段只有当前发言人能发文字，法医(🔬)始终不能发言。反转阶段只有凶手(🗡️)和帮凶(🎭)能讨论，内容对所有人公开。", en: "Discussion (💬). Once the first marker is placed every non-forensic player may talk, during presentations only the current speaker may type, and the forensic scientist (🔬) can never speak. In the reversal only the murderer (🗡️) and the accomplice (🎭) may talk, and what they write is public." },
     history: { zh: "Case history。按时间记录每一枚标记、每一次换板、每一次指认和每一段陈述。结案后用它复盘哪条线索把大家带偏了。", en: "Case history. A timeline of every marker, tile swap, accusation and presentation. Use it after the case closes to see which clue misled the table." },
     confirm: { zh: "Confirm。提交当前选择。定案、标记、指认和目击者选择一旦提交就无法撤回。", en: "Confirm. Submits the current selection. A crime choice, a marker, an accusation or a witness pick can never be taken back once submitted." },
@@ -644,8 +656,131 @@
     const latestAccusation = view.accusations[view.accusations.length - 1];
     byId("Verdict").classList.toggle("hidden", !latestAccusation || !!view.solution);
     text("Verdict", latestAccusation ? historyText(latestAccusation) : "");
-    renderPrivate(); renderBoard(); renderPlayers(); renderHistory(); renderResult();
+    renderPrivate(); renderBoard(); renderPlayers(); renderHistory(); renderResult(); renderTags();
     deceptionHintWidget?.refresh();
+  }
+
+  // ---- Quick tags ---------------------------------------------------------
+  // Tap-to-fill words for the discussion box: the players, their means and
+  // clues, and the markers the forensic scientist has placed. Every tag wears
+  // the seat colour of whoever owns it. Desktop keeps the tray inline above
+  // the input; phones dock it at the bottom of the screen as a drawer.
+  const TAG_CATS = [["players", "👤 玩家"], ["means", "🗡️ 手段"], ["clues", "🧩 线索"], ["scene", "📍 现场"]];
+  const TAG_EMPTY = {players: "暂无玩家。", means: "牌面尚未发放。", clues: "牌面尚未发放。", scene: "法医还没放下标记(📍)。"};
+  // Long names are clipped on the pill only; the full text still fills the input.
+  const clip = (value, max) => { const s = String(value ?? ""); return s.length > max ? `${s.slice(0, max - 1)}…` : s; };
+  function rgba(hex, alpha) {
+    const value = parseInt(String(hex).replace("#", ""), 16);
+    return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;
+  }
+  function tagData() {
+    const data = {players: [], means: [], clues: [], scene: []};
+    if (!view) return data;
+    for (const p of view.players) {
+      const suffix = [p.player_id === view.you ? "（你）" : "", p.player_id === view.forensic_id ? "🔬" : ""].filter(Boolean).join(" ");
+      data.players.push({key: `p:${p.player_id}`, text: clip(p.name, 24), badge: suffix, insert: p.name,
+        color: seatColor(p.player_id), tip: `玩家：${p.name}${suffix ? ` ${suffix}` : ""}`});
+      if (p.player_id === view.forensic_id) continue;
+      for (const kind of ["means", "clues"]) {
+        const zh = kind === "means" ? "手段(🗡️)" : "线索(🧩)";
+        for (const c of p[kind]) {
+          data[kind].push({key: `${kind}:${c.id}`, text: `${c.emoji} ${c.zh}`, owner: clip(p.name, 14), insert: c.zh,
+            color: seatColor(p.player_id), tip: `${p.name} 的${zh}：${c.emoji} ${c.zh} · ${c.en}`});
+        }
+      }
+    }
+    for (const tile of view.scenes) {
+      const option = tile.marker == null ? null : tile.options[tile.marker];
+      if (!option) continue;
+      data.scene.push({key: `s:${tile.id}`, text: option.zh, owner: clip(tile.zh, 14), insert: option.zh,
+        color: seatColor(view.forensic_id), tip: `现场标记(📍) ${tile.zh}：${option.zh} · ${option.en}`});
+    }
+    return data;
+  }
+  function insertTag(value) {
+    const input = byId("ChatInput");
+    if (!value || !input || input.disabled) return;
+    const limit = input.maxLength > 0 ? input.maxLength : 300;
+    const focused = document.activeElement === input;
+    const start = focused ? (input.selectionStart ?? input.value.length) : input.value.length;
+    const end = focused ? (input.selectionEnd ?? input.value.length) : input.value.length;
+    const before = input.value.slice(0, start), after = input.value.slice(end);
+    const lead = before && !/\s$/.test(before) ? " " : "";
+    const tail = after && !/^\s/.test(after) ? " " : "";
+    const room = limit - before.length - after.length;
+    if (room <= 0) { input.focus(); return; }
+    const chunk = `${lead}${value}${tail}`.slice(0, room);
+    input.value = `${before}${chunk}${after}`;
+    const caret = before.length + chunk.length;
+    input.focus();
+    try { input.setSelectionRange(caret, caret); } catch (_) {}
+    input.dispatchEvent(new Event("input", {bubbles: true}));
+  }
+  function syncDockSpace() {
+    const tray = byId("Tags");
+    if (!mobileLayout.matches) { panel.style.removeProperty("--dc-dock"); return; }
+    panel.style.setProperty("--dc-dock", `${tray.classList.contains("hidden") ? 0 : tray.offsetHeight}px`);
+  }
+  function syncKeyboardInset() {
+    const vv = window.visualViewport;
+    const inset = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+    panel.style.setProperty("--dc-kb", `${Math.round(inset)}px`);
+    syncDockSpace();
+  }
+  function setTagsOpen(open) {
+    tagsOpen = open;
+    byId("Tags").classList.toggle("is-open", open);
+    byId("TagsToggle").setAttribute("aria-expanded", String(open));
+    syncDockSpace();
+    // The open drawer would sit on top of the message box; keep it reachable.
+    if (open && mobileLayout.matches && view) {
+      const overlap = byId("ChatForm").getBoundingClientRect().bottom - byId("Tags").getBoundingClientRect().top;
+      if (overlap > -6 && typeof window.scrollBy === "function") window.scrollBy(0, overlap + 12);
+    }
+  }
+  function placeTags() {
+    const tray = byId("Tags");
+    if (mobileLayout.matches) panel.append(tray);
+    else byId("Discussion").insertBefore(tray, byId("ChatForm"));
+    setTagsOpen(false);
+  }
+  function renderTags() {
+    const tray = byId("Tags");
+    const visible = !!view && !view.game_over && !!view.private && view.private.role !== "forensic";
+    tray.classList.toggle("hidden", !visible);
+    if (!visible) { tagKey = ""; syncDockSpace(); return; }
+    const enabled = available("discuss"), data = tagData();
+    const key = JSON.stringify([tagCategory, enabled, data]);
+    if (key === tagKey) { syncDockSpace(); return; }
+    tagKey = key;
+    const cats = byId("TagsCats"); cats.replaceChildren();
+    for (const [id, label] of TAG_CATS) {
+      const active = id === tagCategory;
+      const chip = button(label, "tags", () => { tagCategory = id; renderTags(); }, false, `deception-tag-cat${active ? " is-active" : ""}`);
+      chip.setAttribute("role", "tab"); chip.setAttribute("aria-selected", String(active));
+      chip.dataset.tagCat = id;
+      cats.append(chip);
+    }
+    const list = byId("TagsList"); list.replaceChildren();
+    const items = data[tagCategory] || [];
+    list.setAttribute("aria-label", TAG_CATS.find(([id]) => id === tagCategory)?.[1] || tagCategory);
+    if (!items.length) list.append(node("p", "deception-empty", TAG_EMPTY[tagCategory] || "—"));
+    for (const item of items) {
+      const tag = button("", null, () => insertTag(item.insert), !enabled, "deception-tag");
+      tag.dataset.tag = item.key; tag.dataset.insert = item.insert;
+      tag.dataset.deceptionTip = item.tip; tag.setAttribute("aria-label", item.tip);
+      tag.style.background = rgba(item.color, 0.16);
+      tag.style.borderColor = rgba(item.color, 0.55);
+      const d = node("span", "deception-dot"); d.style.setProperty("--dc-seat", item.color); d.setAttribute("aria-hidden", "true");
+      tag.append(d);
+      if (item.owner) tag.append(node("span", "deception-tag-owner", item.owner));
+      tag.append(node("span", "deception-tag-text", item.text));
+      if (item.badge) tag.append(node("span", "deception-tag-badge", item.badge));
+      list.append(tag);
+    }
+    list.scrollTop = 0;
+    text("TagsHint", enabled ? "" : "现在不能发言，轮到你可以发言时再点词条。");
+    syncDockSpace();
   }
 
   function hideTip() { clearTimeout(tipTimer); tooltip.classList.add("hidden"); }
@@ -692,6 +827,7 @@
     event.preventDefault(); const message = byId("ChatInput").value.trim();
     if (message && available("discuss")) { dispatch("discuss", {text: message}); byId("ChatInput").value = ""; }
   });
+  byId("TagsToggle").addEventListener("click", () => setTagsOpen(!tagsOpen));
   byId("Witness").addEventListener("change", () => { if (byId("Witness").checked) byId("Accomplice").checked = true; });
   byId("Accomplice").addEventListener("change", () => { if (!byId("Accomplice").checked) byId("Witness").checked = false; });
   if (agentToggle) {
@@ -711,8 +847,11 @@
   function clearState() {
     view = null; pending = false; selected = {}; draft = null; replaceId = null; expandedTile = null; caseKey = null;
     activeSuspect = null; discussOpened = false;
+    tagsOpen = false; tagKey = ""; tagCategory = "players";
     clearTimeout(pendingTimer); hideTip();
     byId("Private").open = false; byId("ChatInput").value = "";
+    byId("Tags").classList.add("hidden"); byId("Tags").classList.remove("is-open");
+    ["TagsCats", "TagsList"].forEach(id => byId(id).replaceChildren()); text("TagsHint", "");
     ["Scenes", "Players", "Messages", "History", "PrivateBody", "LocationChoices", "Replacement", "Result", "Verdict", "Tabs"].forEach(id => byId(id).replaceChildren());
     document.querySelectorAll("#deceptionDraft").forEach(n => n.remove());
     byId("Tabs").classList.add("hidden");
@@ -791,7 +930,11 @@
   };
   function init() {
     byId("Discussion").open = !mobileLayout.matches;
-    mobileLayout.addEventListener("change", event => { byId("Discussion").open = !event.matches; discussOpened = false; if (view) render(); });
+    placeTags(); syncKeyboardInset();
+    window.visualViewport?.addEventListener("resize", syncKeyboardInset);
+    window.visualViewport?.addEventListener("scroll", syncKeyboardInset);
+    if (typeof ResizeObserver === "function") new ResizeObserver(syncDockSpace).observe(byId("Tags"));
+    mobileLayout.addEventListener("change", event => { placeTags(); byId("Discussion").open = !event.matches; discussOpened = false; if (view) render(); });
     socket.on("room:state", syncConfig);
     socket.on("system:error", () => { pending = false; clearTimeout(pendingTimer); if (view) render(); });
     socket.on("disconnect", () => { pending = false; clearTimeout(pendingTimer); hideTip(); if (view) render(); });

@@ -36,6 +36,15 @@
   box-sizing: border-box;
 }
 
+#guandanAgentRow .hint {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+#guandanAgentRow .hint.is-ready {
+  color: #15803d;
+}
+
 #guandanSetupCreateBtn {
   min-height: 40px;
   padding: 8px 16px;

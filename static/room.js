@@ -1286,6 +1286,7 @@ const GAMES_WITH_OWN_AGENT_CONTROL = new Set([
   "decrypto",
   "dnd_starter_set",
   "gloomhaven",
+  "guandan",
   "just_one",
   "mysterum",
   "things_in_rings",
@@ -2441,6 +2442,17 @@ function renderGameTypeFilters(games) {
 }
 
 const GAME_WEIGHT = {
+  // BGG boardgame/179245, averageweight 1.3 over 30 votes (fetched 2026-12-23).
+  russian_roulette: 1.30,
+  // BGG boardgame/372559 (Spots), avgweight 1.2849 over 172 votes, fetched
+  // 2026-12-23 from api.geekdo.com/api/dynamicinfo (python urllib hit an SSL
+  // EOF on this host, curl worked).
+  spots: 1.28,
+  // BGG boardgame/330403 (Moon Adventure, Oink Games 2021), averageweight 2.2308 over 26 votes
+  // (fetched 2026-12-23 from api.geekdo.com/api/dynamicinfo).
+  moon_adventure: 2.23,
+  // BGG boardgame/429661 (Tofu Shifu), averageweight 2.78.
+  tofu_shifu: 2.78,
   avalon: 1.74,
   flower_fields: 2.00,
   heat: 2.20,
@@ -2575,6 +2587,8 @@ const GAME_WEIGHT = {
   the_crew: 1.97,
   trekking_history: 1.76,
   turing_machine: 2.41,
+  // BGG boardgame/453526 (Got Five!), complexity 1.29-1.34 across public mirrors (checked 2026-12-23; BGG itself blocks scraping).
+  got_five: 1.33,
   kronologic: 2.05,
   kumata: 1.75,
   wandering_towers: 1.59,
@@ -2692,12 +2706,21 @@ const GAME_WEIGHT = {
   survive: 2.26,
   // BGG boardgame/437939 (Double Seven, Michael Schacht / Tiki Editions 2025), averageweight 1.0909 over 11 votes（2026-12-21 经 scripts/bgg_weight_scrape.py 读取）。
   double_seven: 1.09,
+  // BGG boardgame/115 (I'm the Boss!), fetched 2026-12-23 via scripts/bgg_weight_scrape.py.
+  im_the_boss: 1.97,
   // BGG boardgame/240980 (Blood on the Clocktower, Steven Medway / The Pandemonium Institute 2022), averageweight 3.0098 over 407 votes（2026-12-21 经 api.geekdo.com dynamicinfo 读取）。
   blood_clocktower: 3.01,
   // BGG boardgame/181304 (Mysterium, Libellud 2015), averageweight 1.8888（2026-12-22 经 scripts/bgg_weight_scrape.py 读取）。
   mysterum: 1.89,
   // BGG boardgame/2425 (Battleship, Milton Bradley 1967), averageweight 1.1987（2026-12-23 经 scripts/bgg_weight_scrape.py 读取）.
   battleship: 1.20,
+  // BGG boardgame/188834 (Secret Hitler, Goat, Wolf, & Cabbage 2016), averageweight 1.7344 over 719 votes（2026-12-23 经 scripts/bgg_weight_scrape.py 读取）。
+  secret_hitler: 1.73,
+  // BGG boardgame/37904 (Formula D, Eric Randall / Laurent Lavaur, Asmodee 2008), averageweight 1.968（2026-12-23 经 scripts/bgg_weight_scrape.py 读取）.
+  formula_d: 1.97,
+  // BGG boardgame/384213 (Fromage, Matthew O'Malley & Ben Rosset / R2i Games 2024),
+  // averageweight 2.3675 over 234 votes（2026-12-23 经 api.geekdo.com dynamicinfo 读取）.
+  fromage: 2.37,
 };
 
 function getGameWeight(gameId) {
@@ -3872,7 +3895,7 @@ function updateReopenButton() {
   }
   const showButton =
     currentRoomState && (currentRoomState.status === "in_game" || currentRoomState.status === "game_over")
-    && (!["sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "dead_mans_draw", "cascadia", "pergola", "muffin_time"].includes(currentRoomState.game_type)
+    && (!["sea_salt_paper", "coup", "faraway", "kingdomino", "castle_combo", "flower_fields", "harmonies", "dead_mans_draw", "cascadia", "pergola", "muffin_time", "russian_roulette"].includes(currentRoomState.game_type)
       || currentRoomState.status === "game_over");
   reopenBtn.classList.toggle("hidden", !showButton);
   reopenBtn.setAttribute("aria-hidden", (!showButton).toString());
@@ -4499,6 +4522,7 @@ function resetRoomState() {
   if (typeof updateCatSundayConfigUI === "function") updateCatSundayConfigUI();
   if (typeof updateTurnTheTideConfigUI === "function") updateTurnTheTideConfigUI();
   if (typeof window.updateBattleshipConfigUI === "function") window.updateBattleshipConfigUI();
+  if (typeof window.updateFormulaDConfigUI === "function") window.updateFormulaDConfigUI();
   if (typeof updatePackStackConfigUI === "function") updatePackStackConfigUI();
   if (typeof updateInAGroveConfigRow === "function") updateInAGroveConfigRow();
   if (typeof updateWordSyncConfigRow === "function") updateWordSyncConfigRow();

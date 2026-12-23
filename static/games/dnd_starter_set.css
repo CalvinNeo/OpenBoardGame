@@ -36,6 +36,14 @@
 .dnd-status.is-yours .dnd-status-sub { color:#5a4034; }
 .dnd-status .dnd-badge { flex:0 0 auto; padding:2px 7px; }
 .dnd-badge { display:inline-block; border:1px solid #b9ad94; padding:4px 7px; border-radius:5px; font-size:10px; }
+/* Status tools: the purse plus the four reference panels on one row. The text
+   labels step aside on phones, leaving the icons. */
+.dnd-status-tools { flex:0 0 auto; display:flex; align-items:center; gap:4px; }
+.dnd-status-tools .dnd-badge { padding:2px 6px; white-space:nowrap; }
+.dnd-panel .dnd-status .dnd-tool { display:inline-flex; align-items:center; gap:4px; min-height:26px; padding:2px 7px; border-radius:6px; font-size:11px; line-height:1.3; }
+.dnd-tool-icon { font-size:13px; line-height:1; }
+@media(max-width:640px) { .dnd-tool-text { display:none; } .dnd-panel .dnd-status .dnd-tool { padding:2px 6px; } }
+@media(max-width:360px) { .dnd-status-sub { display:none; } }
 /* The scene name is the headline of the exploration board, so it must
    outrank the generic .dnd-box h3 size above. */
 .dnd-box h3.dnd-scene-title { font-size:18px; line-height:1.35; }
@@ -81,16 +89,12 @@
 .dnd-region-label { font-size:10px; letter-spacing:.06em; color:#7b6a45; }
 .dnd-region { padding:2px 0; opacity:.55; }
 .dnd-region.is-here { opacity:1; font-weight:700; color:#1f3338; border-bottom:2px solid #c8a45d; }
-.dnd-goal { margin:-6px 0 10px; font-size:11px; color:#5d6656; }
-/* Quick buttons fill the message box; they never act behind the player's back. */
-.dnd-quick { display:grid; gap:8px; }
-.dnd-quick-group { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-.dnd-quick-label { flex:0 0 100%; font-size:10px; letter-spacing:.06em; color:#5d6656; }
+/* Quick buttons fill the message box; they never act behind the player's back.
+   They share one wrapping row, with no group headings, so the message box
+   stays the focus. */
+.dnd-quick { display:flex; flex-wrap:wrap; gap:5px; }
 .dnd-panel .dnd-chip { flex:0 1 auto; min-height:30px; padding:5px 10px; border-radius:999px; font-size:11px; background:#f6f1e2; border-color:#cdbf9d; }
 .dnd-panel .dnd-chip[aria-pressed="true"] { background:#e8d1a2; border-color:#ab8243; color:#293536; }
-/* DM suggestions are sentences, so they wrap instead of stretching a pill. */
-.dnd-panel .dnd-chip.dnd-option { background:#fbf8ee; border-style:dashed; border-radius:12px; white-space:normal; text-align:left; max-width:100%; line-height:1.35; }
-.dnd-quick-group.dnd-options .dnd-quick-label { color:#7b6a45; }
 .dnd-routes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
 .dnd-route { text-align:left; display:flex; gap:7px; align-items:center; }
 .dnd-route b { font-size:20px; }
@@ -273,6 +277,9 @@ body.dnd-needs-action #roomControlsPanel.collapsed,body.dnd-needs-action #roomCo
 
 .dnd-map-box .dnd-selection { color:var(--dnd-ink); }
 .dnd-say { display:grid; gap:7px; margin-top:10px; }
+.dnd-say-row { display:flex; align-items:flex-end; gap:6px; }
+.dnd-say-row textarea { flex:1 1 auto; min-height:56px; }
+.dnd-panel .dnd-say-row button { flex:0 0 auto; white-space:nowrap; }
 .dnd-say textarea { min-height:56px; }
 .dnd-log-row.is-chat { color:#2f4a4c; }
 .dnd-log-row.is-narration { color:#4b3a22; background:#f6efdd; border-left:3px solid #b08a4a; padding-left:9px; }
@@ -294,3 +301,27 @@ body.dnd-needs-action #roomControlsPanel.collapsed,body.dnd-needs-action #roomCo
   .dnd-foe-head strong { font-size:11px; }
   .dnd-foe-hp { font-size:10px; }
 }
+
+/* Reference panels in the dialog: quest, inventory, character sheets and the
+   block-paged log. The log navigation is one short line. */
+.dnd-dialog .dnd-scroll { max-height:min(58dvh,520px); }
+.dnd-log-nav { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:2px 0 8px; font-size:12px; color:#4b5a52; }
+.dnd-log-nav-btns { flex:0 0 auto; display:inline-flex; gap:4px; }
+.dnd-dialog .dnd-log-nav-btn { min-height:28px; min-width:30px; padding:3px 9px; font-size:12px; }
+.dnd-item-list { display:grid; gap:8px; margin-top:8px; }
+.dnd-item-row { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid #d9d3c0; border-left:3px solid #b8892f; border-radius:7px; background:#fffaf0; font-size:12px; }
+.dnd-item-row p { margin:3px 0 0; font-size:12px; line-height:1.6; color:#3d4a44; }
+.dnd-item-row small { display:block; margin-top:3px; font-size:10px; color:#7b6a45; }
+.dnd-item-row button { flex:0 0 auto; }
+.dnd-quest-goal { margin-bottom:6px; }
+.dnd-quest-goal strong { display:block; margin-bottom:2px; }
+.dnd-quest-list { display:grid; gap:6px; margin-top:10px; }
+.dnd-quest-row { display:flex; align-items:center; gap:8px; padding:6px 9px; border:1px solid #ddd7c5; border-radius:7px; background:#fbf9ef; font-size:12px; }
+.dnd-quest-row.is-here { border-color:#ab8243; background:#f6ecd2; }
+.dnd-quest-row small { display:block; font-size:10px; color:#6f796c; }
+.dnd-quest-emoji { flex:0 0 auto; font-size:16px; }
+.dnd-recent-foot { margin-top:8px; }
+.dnd-panel .dnd-link { min-height:28px; padding:3px 8px; border-color:#b9ad94; background:transparent; font-size:11px; }
+.dnd-log-row.is-item { color:#5c4310; background:#fff6dc; border-left:3px solid #b8892f; padding-left:9px; }
+.dnd-dialog .dnd-heroes { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:0; }
+@media(max-width:640px) { .dnd-dialog .dnd-heroes { grid-template-columns:minmax(0,1fr); } }

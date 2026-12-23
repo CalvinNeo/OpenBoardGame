@@ -46,6 +46,14 @@
     <details id="deceptionDiscussion" class="deception-section deception-discussion" open>
       <summary class="deception-section-title" data-deception-explain="chat"><h3>💬 讨论 <small>DISCUSSION</small></h3><span id="deceptionDiscussionMeta"></span></summary>
       <ol id="deceptionMessages" class="deception-messages" aria-label="Discussion"></ol>
+      <div id="deceptionTags" class="deception-tags hidden" data-deception-explain="tags" data-deception-tip="快捷词条(🏷️)：点一下就把玩家、手段(🗡️)、线索(🧩)或现场标记(📍)填进发言框。底色对应所属玩家的座位色。">
+        <button id="deceptionTagsToggle" type="button" class="deception-tags-handle" aria-expanded="false" aria-controls="deceptionTagsBody"><span class="deception-tags-handle-label">🏷️ 快捷词条</span><span class="deception-tags-chevron" aria-hidden="true">▲</span></button>
+        <div id="deceptionTagsBody" class="deception-tags-body">
+          <div id="deceptionTagsCats" class="deception-tags-cats" role="tablist" aria-label="Quick tags"></div>
+          <div id="deceptionTagsList" class="deception-tags-list" role="tabpanel"></div>
+          <p id="deceptionTagsHint" class="deception-tags-hint"></p>
+        </div>
+      </div>
       <form id="deceptionChatForm"><label class="deception-sr-only" for="deceptionChatInput">Message</label><input id="deceptionChatInput" maxlength="300" autocomplete="off" placeholder="Message (max 300)" disabled><button id="deceptionSend" type="submit" data-deception-explain="chat" disabled>Send</button></form>
     </details>
   </div>

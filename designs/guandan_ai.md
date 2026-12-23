@@ -8,7 +8,7 @@ and the [source audit / improvement plan](guandan_ai_review.md) (Chinese).
 
 ## Current Bot Modes
 
-Guandan currently supports three bot modes in Room config:
+Guandan currently supports three bot modes in Room config (a separate room Agent can also take over selected bot seats; see Agent Bot below):
 
 - `auto`
   Uses the existing search stack.
@@ -33,6 +33,62 @@ Checkpoint API:
 
 - Frontend fetches `/api/guandan/checkpoints`.
 - Supported file suffixes are `.pt`, `.pth`, `.ckpt`, `.bin`.
+
+
+## Agent Bot (Room Agent Drives A Bot Seat)
+
+Guandan can hand a bot seat to the room Agent instead of the rule-based AI. One bot = one agent:
+each seat has its own role (`bot_seat_0` … `bot_seat_3`), its own recorded session, and its own memory.
+
+Enabling:
+
+- Set `bot_mode` to `agent` in the Guandan config card (Bot Mode: Auto / Heuristic / NN / Agent). Every bot seat is then driven by its own agent; any other mode leaves all bots on the rule-based AI.
+- Guandan owns the room's Agent switch: picking Agent turns the room Agent on, picking a rule-based mode turns it off (the shared Room Control row is hidden for Guandan). It needs Agent settings under Settings > Agent.
+- `start_guard` blocks Start when Bot Mode is Agent but the room Agent is off or has no credentials.
+- Scope: the agent decides `play` / `pass` only. Tribute, return-tribute, `next_round`, and a forced pass (no legal play) stay on the rule-based bot and cost no model call.
+
+Reply contract (`AGENT_BOT_SCHEMA`, structured JSON, validated by the shared agent runtime):
+
+| field | meaning |
+|---|---|
+| `decision` | `action` (`play`/`pass`), `option_id` or `card_ids`, `reason` |
+| `strategy` | current strategy: `name`, `summary`, `priorities` |
+| `strategy_history` | strategies used so far; each change adds an entry with `change_reason` |
+| `game_history` | the agent's record of the current game (`round`, `note`) |
+| `play_reasons` | why this bot played each of its own turns (`round`, `turn`, `action`, `reason`) |
+
+Input context (`_agent_context`), built from the seat's public view only:
+
+- own hand, level rank, team levels, seats/teams/hand counts, finish order
+- current trick to beat, this trick's plays, public trick history of the round, earlier round summaries
+- numbered legal options from `_list_hint_options` (thinned to 72, bombs kept, both ends of long groups); raw `card_ids` are also accepted and validated
+- `previous_output`: the bot's whole last JSON, so strategy, strategy history, game history, and play reasons carry into the next turn
+- `applied_history`: what the server actually executed, including `by_agent=false` when a reply was replaced
+
+Memory:
+
+- stored in game state under `agent_bots[player_id]` (`seat`, `decisions`, `memory`, `applied`), so it survives save/restore
+- each turn merges the model's reply with the stored history (entries the model dropped are kept; lists are capped at strategy history 10, game history 24, play reasons 40, applied 60)
+- if the reply has no `play_reasons` entry for the current round/turn, the server appends one from the executed action
+- the memory is private: it is not in `get_public_view` and not in Download Memories
+
+Legality and fallback:
+
+- an illegal decision (unknown option, cards not in hand, a combo that does not beat the trick, pass on a lead) is replaced by the cheapest legal non-bomb option, or pass
+- the replacement is recorded as `by_agent=false` with a note and fed back in `applied_history`
+- removing the Agent mid-turn uses the same safe action through the role fallback; later turns return to the rule-based bot
+
+Privacy and cost:
+
+- prompts contain only the bot's own hand plus public information; other hands, `seen_cards`, `known_card_owners`, and other bots' explanations are never sent
+- the hook declares no `sponsor_id`: the player who supplied the Agent credentials pays for the model and accepts that each agent-bot prompt carries that bot's own hand (the same trade-off as the D&D DM seat and AI Dixit)
+- each role records at most 12 decisions for replay (`AgentRole.max_decisions`), because replies carry their own running history
+
+Isolated benchmark runtime:
+
+- `game/guandan.py` imports `game.agent_runtime` lazily. The benchmark's isolated policy runtime captures only the rules modules, so there the hooks expose no agent roles.
+
+Tests: `tests/test_guandan_agent.py` (roles/hooks, schema, request targeting, privacy, apply/fallback, memory carry-over, room runner, isolated-runtime import).
 
 
 ## Current Checkpoint Location

@@ -243,6 +243,42 @@ function updateMismatchConfigRow() {
   }
 }
 
+let imTheBossConfigRoomId = null;
+
+// I'm the Boss! loads its script only after the game starts, so the lobby
+// reads the static config card in index.html from shared code.
+window.getImTheBossConfig = function () {
+  const read = (id) => {
+    const node = document.getElementById(id);
+    return node ? Boolean(node.checked) : false;
+  };
+  return {
+    short_game: read("imTheBossShortGame"),
+    fixed_turn_order: read("imTheBossFixedOrder"),
+    must_deal_at_10: read("imTheBossMustDeal"),
+  };
+};
+
+window.updateImTheBossConfigRow = function () {
+  const box = document.getElementById("imTheBossConfigBox");
+  if (!box) return;
+  const showRow = Boolean(currentRoomState) && currentGameType === "im_the_boss" && currentRoomState.status === "lobby";
+  box.classList.toggle("hidden", !showRow);
+  box.setAttribute("aria-hidden", (!showRow).toString());
+  if (!showRow) {
+    imTheBossConfigRoomId = null;
+    return;
+  }
+  if (imTheBossConfigRoomId === currentRoomState.room_id) return;
+  imTheBossConfigRoomId = currentRoomState.room_id;
+  const config = currentRoomState.game_config || {};
+  ["ShortGame", "FixedOrder", "MustDeal"].forEach((suffix, index) => {
+    const node = document.getElementById("imTheBoss" + suffix);
+    const key = ["short_game", "fixed_turn_order", "must_deal_at_10"][index];
+    if (node) node.checked = Boolean(config[key]);
+  });
+};
+
 function updateThingsInRingsConfigRow() {
   const showRow = currentRoomState && currentGameType === "things_in_rings" && currentRoomState.status === "lobby";
   if (thingsInRingsConfigBox) {
@@ -341,6 +377,10 @@ function renderGameState(data) {
     if (typeof window.renderFarawayGameState === "function") window.renderFarawayGameState(data);
     return;
   }
+  if (gameType === "got_five") {
+    if (typeof window.renderGotFiveGameState === "function") window.renderGotFiveGameState(data);
+    return;
+  }
   if (gameType === "isle_of_cats") {
     if (typeof window.renderIsleOfCatsGameState === "function") window.renderIsleOfCatsGameState(data);
     return;
@@ -393,6 +433,18 @@ function renderGameState(data) {
     if (typeof window.renderBattleshipGameState === "function") window.renderBattleshipGameState(data);
     return;
   }
+  if (gameType === "moon_adventure") {
+    if (typeof window.renderMoonAdventureGameState === "function") window.renderMoonAdventureGameState(data);
+    return;
+  }
+  if (gameType === "russian_roulette") {
+    if (typeof window.renderRussianRouletteGameState === "function") window.renderRussianRouletteGameState(data);
+    return;
+  }
+  if (gameType === "secret_hitler") {
+    if (typeof window.renderSecretHitlerGameState === "function") window.renderSecretHitlerGameState(data);
+    return;
+  }
   if (gameType === "haitang_poetry_society") {
     if (typeof window.renderHaitangPoetrySocietyGameState === "function") window.renderHaitangPoetrySocietyGameState(data);
     return;
@@ -411,6 +463,10 @@ function renderGameState(data) {
   }
   if (gameType === "heat") {
     if (typeof window.renderHeatGameState === "function") window.renderHeatGameState(data);
+    return;
+  }
+  if (gameType === "formula_d") {
+    if (typeof window.renderFormulaDGameState === "function") window.renderFormulaDGameState(data);
     return;
   }
   if (gameType === "kingdomino") {
@@ -585,6 +641,10 @@ function renderGameState(data) {
     if (typeof window.renderDoubleSevenGameState === "function") window.renderDoubleSevenGameState(data);
     return;
   }
+  if (gameType === "im_the_boss") {
+    if (typeof window.renderImTheBossGameState === "function") window.renderImTheBossGameState(data);
+    return;
+  }
   if (gameType === "survive") {
     if (typeof window.renderSurviveGameState === "function") window.renderSurviveGameState(data);
     return;
@@ -667,6 +727,10 @@ function renderGameState(data) {
   }
   if (gameType === "guandan") {
     renderGuandanGameState(data);
+    return;
+  }
+  if (gameType === "spots") {
+    if (typeof window.renderSpotsGameState === "function") window.renderSpotsGameState(data);
     return;
   }
   if (gameType === "flip7") {

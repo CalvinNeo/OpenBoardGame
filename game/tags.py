@@ -51,6 +51,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "machi_koro": ("filler", "euro", "push_your_luck"),
     "werewolf": ("bluffing",),
     "avalon": ("bluffing",),
+    "secret_hitler": ("bluffing",),
     "dice_throne": ("ameritrash", "push_your_luck"),
     "colt_express": ("ameritrash", "bluffing"),
     "dnd_starter_set": ("ameritrash", "cooperative", "creative"),
@@ -234,9 +235,16 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "mythical_dice": ("filler", "push_your_luck", "trick_taking"),
     "haitang_poetry_society": ("euro",),
     "double_seven": ("filler", "abstract"),
+    "spots": ("filler", "push_your_luck"),
     "blood_clocktower": ("bluffing", "puzzle"),
     "mysterum": ("cooperative", "puzzle", "creative"),
     "battleship": ("filler", "puzzle"),
+    "moon_adventure": ("cooperative", "push_your_luck", "filler"),
+    "russian_roulette": ("filler", "push_your_luck", "bluffing"),
+    "formula_d": ("push_your_luck", "ameritrash"),
+    "fromage": ("euro", "abstract"),
+    "im_the_boss": ("auction", "bluffing"),
+    "get_on_board": ("filler", "puzzle", "abstract"),
 }
 
 

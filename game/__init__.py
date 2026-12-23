@@ -85,6 +85,7 @@ from game.flip7 import Flip7Game
 from game.forest_shuffle import ForestShuffleGame
 from game.gold_rush import GoldRushGame
 from game.gizmos import GizmosGame
+from game.got_five import GotFiveGame
 from game.gamblers_game import GamblersGame
 from game.gambler_gamble import GamblerGambleGame
 from game.hanamikoji import HanamikojiGame
@@ -188,6 +189,15 @@ from game.double_seven import DoubleSevenGame
 from game.blood_clocktower import BloodClocktowerGame
 from game.mysterium import MysteriumGame
 from game.battleship import BattleshipGame
+from game.moon_adventure import MoonAdventureGame
+from game.russian_roulette import RussianRouletteGame
+from game.formula_d import FormulaDGame
+from game.fromage import FromageGame
+from game.im_the_boss import ImTheBossGame
+from game.spots import SpotsGame
+from game.secret_hitler import SecretHitlerGame
+from game.get_on_board import GetOnBoardGame
+from game.tofu_shifu import TofuShifuGame
 from game import definitions as _definitions
 
 __all__ = [
@@ -260,6 +270,7 @@ __all__ = [
     "ForestShuffleGame",
     "GoldRushGame",
     "GizmosGame",
+    "GotFiveGame",
     "GuandanGame",
     "HalliGalliGame",
     "HanabiGame",
@@ -341,6 +352,7 @@ __all__ = [
     "TurnTheTideGame",
     "IsleOfCatsGame",
     "SkyTeamGame",
+    "MoonAdventureGame",
     "CtrlGame",
     "WerewolfGame",
     "AvalonGame",
@@ -382,4 +394,12 @@ __all__ = [
     "list_games",
     "MysteriumGame",
     "BattleshipGame",
+    "SecretHitlerGame",
+    "SpotsGame",
+    "ImTheBossGame",
+    "RussianRouletteGame",
+    "FormulaDGame",
+    "FromageGame",
+    "GetOnBoardGame",
+    "TofuShifuGame",
 ]

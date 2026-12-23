@@ -1,0 +1,33 @@
+<template data-game-target="russianRouletteHeaderActions" data-game-mode="contents">
+  <button id="russianRouletteHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Hint" title="Hint">Hint</button>
+  <button id="russianRouletteHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
+  <button id="russianRouletteExplainBtn" type="button" aria-pressed="false" aria-label="Explain" title="Explain">Explain</button>
+</template>
+<template data-game-target="russianRoulettePanel" data-game-mode="contents">
+  <div id="rrLobby" class="rr-lobby" data-rr-explain="lobby">
+    <div class="rr-lobby-art" aria-hidden="true">🔫 🎲 💥 🃏</div>
+    <h3>World Championship Russian Roulette</h3>
+    <p>Bid how many trigger pulls you can survive. Cheat if you dare, just do not get caught.</p>
+    <p class="rr-muted">2–6 players · Ready, then Start in Room Control.</p>
+  </div>
+  <div id="rrTable" class="hidden">
+    <div class="rr-status" data-rr-explain="status">
+      <span class="rr-stat"><small>Round</small><b id="rrRound">1</b></span>
+      <span class="rr-stat"><small>Phase</small><b id="rrPhase">-</b></span>
+      <span class="rr-stat"><small>Shot</small><b id="rrShot">-</b></span>
+      <span class="rr-stat"><small>Target</small><b id="rrTarget">15 ⭐</b></span>
+      <span class="rr-stat"><small>Action deck</small><b id="rrDeck">0</b></span>
+    </div>
+    <section id="rrAction" class="rr-action" aria-live="polite" data-rr-explain="action"></section>
+    <section class="rr-section" aria-label="Teams" data-rr-explain="players">
+      <h3 class="rr-caption">Teams</h3>
+      <div id="rrPlayers" class="rr-players"></div>
+    </section>
+    <section class="rr-section" aria-label="Your action cards" data-rr-explain="hand">
+      <h3 class="rr-caption">Your action cards <span id="rrHandCount"></span></h3>
+      <div id="rrHand" class="rr-hand"></div>
+    </section>
+    <details class="rr-log" data-rr-explain="log"><summary>Log</summary><ol id="rrLog"></ol></details>
+  </div>
+  <div id="rrTip" class="rr-tip hidden" role="tooltip"></div>
+</template>

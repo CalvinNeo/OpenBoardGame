@@ -1,0 +1,28 @@
+<template data-game-target="gotFiveHeaderActions" data-game-mode="contents">
+  <button id="gotFiveHintBtn" class="gf-header-btn" type="button" data-got-five-explain="hint" aria-haspopup="dialog" aria-expanded="false">💡 Hint</button>
+  <button id="gotFiveHelpBtn" class="gf-header-btn" type="button">Help</button>
+  <button id="gotFiveExplainBtn" class="gf-header-btn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="gotFivePanel" data-game-mode="contents">
+  <div id="gotFiveLobby" class="gf-lobby">
+    <p class="gf-lobby-kicker">LOGIC &amp; DEDUCTION</p>
+    <h3>Got Five!</h3>
+    <p>2–4 players · You can see everyone else's five tiles, never your own.</p>
+  </div>
+  <div id="gotFiveTable" class="hidden">
+    <div id="gotFiveStatus" class="gf-status" role="status" data-got-five-explain="status"></div>
+    <div class="gf-layout">
+      <div class="gf-main">
+        <section id="gotFiveStandSection" class="gf-stand" data-got-five-explain="stand"></section>
+        <section id="gotFivePoolSection" class="gf-pool" data-got-five-explain="pool"></section>
+        <section id="gotFiveOpponents" class="gf-opponents" data-got-five-explain="opponents"></section>
+      </div>
+      <aside id="gotFiveBoard" class="gf-board" data-got-five-explain="board"></aside>
+    </div>
+    <section id="gotFiveFinal" class="gf-final hidden" data-got-five-explain="final"></section>
+    <details class="gf-log"><summary>Table log</summary><div id="gotFiveLog"></div></details>
+  </div>
+  <button id="gotFiveDockBtn" class="gf-dock-btn hidden" type="button" aria-expanded="false" data-gf-dock data-got-five-explain="dock">🧠 Board</button>
+  <dialog id="gotFiveGuessDialog" class="gf-dialog" aria-label="GOT FIVE!"></dialog>
+  <div id="gotFiveTooltip" class="gf-tip hidden" role="tooltip"></div>
+</template>
