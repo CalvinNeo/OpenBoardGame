@@ -151,6 +151,15 @@
 .ws-mask-actions button { flex: 1 1 0; }
 .ws-mask-actions .ws-primary { background: var(--ws-accent); border-color: var(--ws-accent); font-weight: 700; }
 .ws-mask-note { font-size: 10px; opacity: .9; text-align: center; }
+.ws-hand-info {
+  margin: 6px 2px 0; padding: 6px 8px; border: 1px solid var(--ws-border); border-radius: 8px;
+  background: var(--ws-panel); font-size: 12px; display: grid; gap: 3px; min-width: 0;
+}
+.ws-hand-info-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ws-hand-info-head b { font-size: 13px; }
+.ws-hand-info-head .ws-btn { margin-left: auto; padding: 2px 8px; font-size: 12px; }
+.ws-hand-info-stats { color: var(--ws-muted); line-height: 1.35; overflow-wrap: anywhere; }
+.ws-hand-info-power { line-height: 1.35; }
 
 /* --- side sections --- */
 .ws-card {
@@ -278,6 +287,7 @@ body.obg-explaining [data-wingspan-explain].obg-has-explanation {
 /* --- responsive --- */
 @media (max-width: 599px) {
   .ws-bird-name, .ws-bird-zh, .ws-bird-meta { display: none; }
+  .ws-hand-card .ws-bird-name, #wingspanFeeder .ws-bird-name { display: -webkit-box; }
   .ws-bird-photo { aspect-ratio: 1 / 1; }
   .ws-bird-body { padding: 2px 3px; }
   .ws-cost, .ws-points { font-size: 10px; padding: 0 2px; }

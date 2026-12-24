@@ -81,12 +81,11 @@
               </div>
 
               <div id="thingsInRingsPlayArea">
-                <h3>Your Hand</h3>
-                <div id="thingsInRingsHand" class="things-rings-hand"></div>
-                <div class="row actions">
-                  <button id="thingsInRingsPlaceBtn" type="button">Place Selected Card</button>
+                <div class="things-rings-section-head">
+                  <h3>Your Hand</h3>
                   <button id="thingsInRingsGiveUpBtn" type="button" class="things-rings-giveup-btn">Give up</button>
                 </div>
+                <div id="thingsInRingsHand" class="things-rings-hand"></div>
               </div>
 
               <div id="thingsInRingsKnowerArea" class="hidden">
@@ -101,7 +100,19 @@
               </div>
 
               <h3>Board</h3>
-              <div id="thingsInRingsBoard" class="things-rings-board"></div>
+              <div class="things-rings-board-wrap">
+                <div id="thingsInRingsBoard" class="things-rings-board"></div>
+                <div id="thingsInRingsConfirmMask" class="things-rings-confirm-mask hidden" aria-hidden="true">
+                  <div class="things-rings-confirm-panel" role="group" aria-labelledby="thingsInRingsConfirmText">
+                    <div class="things-rings-confirm-kicker">Confirm placement</div>
+                    <div id="thingsInRingsConfirmText" class="things-rings-confirm-text">-</div>
+                    <div class="things-rings-confirm-actions">
+                      <button id="thingsInRingsConfirmBtn" type="button" class="things-rings-confirm-btn">Confirm</button>
+                      <button id="thingsInRingsCancelBtn" type="button" class="things-rings-cancel-btn">Cancel</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
               <div id="thingsInRingsLastResolution" class="round-notice hidden" aria-hidden="true">
                 <div class="round-notice-title">Last Placement</div>

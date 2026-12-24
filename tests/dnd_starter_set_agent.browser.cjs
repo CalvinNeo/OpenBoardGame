@@ -839,9 +839,10 @@ async function runViewport(viewport, mock) {
     await host.shot(vp + "-4b-inventory");
     // Item words in the text are links: tapping one says whether the bag has
     // it, and where to get it when it does not.
-    const itemLinks = JSON.parse(await host.evaluate(`JSON.stringify({ keys: Array.from(document.querySelectorAll('#dndDialogBody .dnd-item-link')).map((b) => b.dataset.dndItem), todo: Array.from(document.querySelectorAll('#dndDialogBody .dnd-item-todo strong')).map((n) => n.textContent.trim()) })`));
-    check(vp + " the inventory panel links item words and lists what is still missing",
-      itemLinks.keys.includes("noun:铜钥匙") && itemLinks.todo.length >= 1, JSON.stringify(itemLinks));
+    await host.waitFor("(() => { const img = document.querySelector('#dndDialogBody .dnd-item-art'); return img && img.complete && img.naturalWidth > 0; })()", "inventory map art", 10000);
+    const itemLinks = JSON.parse(await host.evaluate(`JSON.stringify({ keys: Array.from(document.querySelectorAll('#dndDialogBody .dnd-item-link')).map((b) => b.dataset.dndItem), art: document.querySelectorAll('#dndDialogBody .dnd-item-art').length, missing: document.querySelectorAll('#dndDialogBody .dnd-item-missing').length })`));
+    check(vp + " the inventory panel links item words, shows the drawn map and no acquisition list",
+      itemLinks.keys.includes("noun:铜钥匙") && itemLinks.art === 1 && itemLinks.missing === 0, JSON.stringify(itemLinks));
     await host.evaluate(`(() => { const b = document.querySelector('#dndDialogBody .dnd-item-link[data-dnd-item="noun:铜钥匙"]'); if (!b) throw new Error('key link missing'); b.click(); })()`);
     await host.waitFor("document.getElementById('dndDialogTitle').textContent.includes('物品线索') && /还没有/.test(document.getElementById('dndDialogBody').textContent)", "missing item hint", 8000);
     const missingHint = JSON.parse(await host.evaluate("JSON.stringify({ title: document.getElementById('dndDialogTitle').textContent, text: document.getElementById('dndDialogBody').textContent })"));
@@ -854,9 +855,12 @@ async function runViewport(viewport, mock) {
     await openPanel(host, "log");
     const ownedLink = JSON.parse(await host.evaluate(`(() => { const b = document.querySelector('#dndDialogBody .dnd-log-row .dnd-item-link[data-dnd-item="cellar_map"]'); if (!b) return JSON.stringify({ found: false }); b.click(); return JSON.stringify({ found: true, text: b.textContent }); })()`));
     await host.waitFor("document.getElementById('dndDialogTitle').textContent.includes('物品线索')", "owned item panel", 8000);
-    const ownedPanel = JSON.parse(await host.evaluate("JSON.stringify({ title: document.getElementById('dndDialogTitle').textContent, text: document.getElementById('dndDialogBody').textContent })"));
-    check(vp + " tapping a word for something in the bag shows the item",
-      ownedLink.found && /物品栏里有「地窖简图」/.test(ownedPanel.text) && /暗门/.test(ownedPanel.text), JSON.stringify({ ownedLink, ownedPanel }));
+    await host.waitFor("(() => { const img = document.querySelector('#dndDialogBody .dnd-item-art'); return img && img.complete && img.naturalWidth > 0; })()", "map art loaded", 10000);
+    const ownedPanel = JSON.parse(await host.evaluate("JSON.stringify({ title: document.getElementById('dndDialogTitle').textContent, text: document.getElementById('dndDialogBody').textContent, art: (() => { const img = document.querySelector('#dndDialogBody .dnd-item-art'); return img ? { src: img.getAttribute('src'), loaded: img.complete && img.naturalWidth > 0 } : null; })() })"));
+    check(vp + " tapping a word for something in the bag shows the item and its drawn map",
+      ownedLink.found && /物品栏里有「地窖简图」/.test(ownedPanel.text) && /暗门/.test(ownedPanel.text)
+      && Boolean(ownedPanel.art) && /dnd_map_cellar_map\.jpg/.test(ownedPanel.art.src) && ownedPanel.art.loaded === true,
+      JSON.stringify({ ownedLink, ownedPanel }));
     await host.shot(vp + "-4f-item-owned");
     await closePanel(host);
     await openPanel(host, "hero");

@@ -898,3 +898,16 @@ Agent 判定模式下，本局结束时自动弹出「Agent report」，逐个�
 - 宽严只影响边界情况，不违背明显事实。同一局内同一规则保持同一尺度，并与棋盘上已放好的卡一致。
 - `reason` 若用到了放宽或收紧的尺度，需要在理由里点明，结算报告会逐词展示。
 - 测试：`tests/test_things_in_rings.py::test_agent_prompt_calibrates_rule_breadth_with_a_pool_sample`。
+
+## 2026-12-24 原地确认出牌 + Give up 收进手牌区角落
+
+- 去掉出牌区底部的「Place Selected Card」按钮。寻找者先点一张手牌、再点棋盘区域后，棋盘整体盖上半透明蒙版，蒙版中央显示「Place "<卡名>" in <区域>?」以及 Confirm / Cancel 两个按钮。
+  - Confirm 发送 `submit_play`，同时清空当前手牌与区域选择，蒙版立即收起，下一张牌从干净状态重新选。
+  - Cancel、点击蒙版空白处、按 Escape 都只取消这次待确认的出牌：清掉区域选择，保留手牌选中，焦点回到那张手牌，不发送任何动作。
+  - 蒙版只盖住棋盘（`#thingsInRingsBoard`），手牌区仍在蒙版外，可以直接换牌，蒙版文案随之更新。
+  - 面板避开所选区域：所选区域中心在棋盘下半区时面板贴蒙版顶部，否则贴底部（`data-placement`），避免盖住正在确认的区域内容。
+  - 蒙版出现时把 Confirm 设为焦点；如果面板不在视口内，先滚动到可见位置。
+- 「Give up」从出牌按钮行移到「Your Hand」标题行右上角（`.things-rings-section-head`），仍然走二次确认弹窗；知者看不到手牌区，所以也看不到该按钮。
+- 状态提示、Help（中 / 英）与 Explain 文案同步更新：Explain 新增 Confirm / Cancel 两条，移除 Place Selected Card。
+- 资源版本：`things_in_rings.js?v=app_v12`、`things_in_rings.css?v=5`、`things_in_rings.html?v=6`、`things_in_rings_help.js?v=6`，首页加载器 `game_assets.js?v=850`。
+- 测试：`tests/things_in_rings_agent.browser.cjs` 改为等待确认蒙版并点击 Confirm；认输流程新增断言（蒙版出现与文案、蒙版覆盖棋盘、面板不溢出视口、Cancel / Escape 不发送动作、旧按钮已移除）。

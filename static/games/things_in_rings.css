@@ -71,6 +71,111 @@
   font-weight: 700;
 }
 
+.things-rings-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.things-rings-section-head h3 {
+  margin: 0;
+  min-width: 0;
+}
+
+.things-rings-section-head .things-rings-giveup-btn {
+  flex: none;
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.things-rings-board-wrap {
+  position: relative;
+}
+
+.things-rings-confirm-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 14px;
+  border-radius: 24px;
+  background: rgba(15, 23, 42, 0.42);
+}
+
+.things-rings-confirm-mask[data-placement="bottom"] {
+  align-items: flex-end;
+}
+
+.things-rings-confirm-mask.hidden {
+  display: none;
+}
+
+.things-rings-confirm-panel {
+  width: min(100%, 340px);
+  max-height: 100%;
+  overflow-y: auto;
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(37, 99, 235, 0.35);
+  background: #ffffff;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.3);
+  text-align: center;
+}
+
+.things-rings-confirm-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1d4ed8;
+}
+
+.things-rings-confirm-text {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+.things-rings-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.things-rings-confirm-btn,
+.things-rings-cancel-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.things-rings-confirm-btn {
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.things-rings-cancel-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1f2937;
+  font-weight: 600;
+}
+
 .things-rings-ring-summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -885,6 +990,20 @@ body.things-rings-explain-mode .has-explanation[data-things-rings-explain-key]:h
 
   .things-rings-card {
     width: auto;
+  }
+
+  .things-rings-confirm-mask {
+    padding: 10px;
+    border-radius: 20px;
+  }
+
+  .things-rings-confirm-panel {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .things-rings-confirm-text {
+    font-size: 14px;
   }
 }
 

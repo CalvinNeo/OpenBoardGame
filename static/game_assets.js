@@ -269,8 +269,8 @@ const GAME_ASSETS = {
     "header": "showColtExpressHeaderActions"
   },
   "dnd_starter_set": {
-    "scripts": ["/static/games/dnd_starter_set.js?v=31"],
-    "styles": ["/static/games/dnd_starter_set.css?v=28"],
+    "scripts": ["/static/games/dnd_starter_set.js?v=32"],
+    "styles": ["/static/games/dnd_starter_set.css?v=29"],
     "markup": "/static/games/dnd_starter_set.html?v=3",
     "panel": "dndStarterSetPanel",
     "panelTitle": "🐉 边陲英雄",
@@ -731,14 +731,14 @@ const GAME_ASSETS = {
   },
   "things_in_rings": {
     "scripts": [
-      "/static/games/things_in_rings_help.js?v=5",
-      "/static/games/things_in_rings.js?v=app_v11"
+      "/static/games/things_in_rings_help.js?v=6",
+      "/static/games/things_in_rings.js?v=app_v12"
     ],
     "styles": [],
     "panel": "thingsInRingsPanel",
     "header": "showThingsInRingsHeaderActions",
-    "markup": "/static/games/things_in_rings.html?v=5",
-    "styleFragments": "/static/games/things_in_rings.css?v=4"
+    "markup": "/static/games/things_in_rings.html?v=6",
+    "styleFragments": "/static/games/things_in_rings.css?v=5"
   },
   "impression_flower": {
     "scripts": [
@@ -1743,7 +1743,7 @@ const GAME_ASSETS = {
     "header": "showDareWordsHeaderActions"
   },
   "black_stories": {
-    "scripts": ["/static/games/black_stories.js?v=8"],
+    "scripts": ["/static/games/black_stories.js?v=9"],
     "styles": ["/static/games/black_stories.css?v=6"],
     "markup": "/static/games/black_stories.html?v=4",
     "panel": "blackStoriesPanel",
@@ -2066,8 +2066,8 @@ const GAME_ASSETS = {
     "header": "showBlueprintsHeaderActions"
   },
   "wingspan": {
-    "scripts": ["/static/games/wingspan.js?v=7"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/wingspan.css?v=4"],
+    "scripts": ["/static/games/wingspan.js?v=8"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/wingspan.css?v=5"],
     "markup": "/static/games/wingspan.html?v=1",
     "panel": "wingspanPanel",
     "panelTitle": "🦅 展翅翱翔 · Wingspan",

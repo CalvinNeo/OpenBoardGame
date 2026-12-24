@@ -121,12 +121,12 @@
         label: { zh: "讲述人与判定", en: "Storyteller and verdicts" },
         html: {
           zh: "<p>讲述人只回答你问到的内容，不会主动多说，同一件事前后回答也保持一致。</p>"
-            + "<p>还原汤底有三种判定：还原成功(🎉)、很接近(🟨)、不对(❌)。很接近会告诉你还差哪个方向。</p>"
+            + "<p>还原汤底有三种判定：还原成功(🎉)、很接近(🟨)、不对(❌)。很接近表示方向对了但还没说中核心反转，不扣次数。</p>"
             + "<p>判定还原时，Agent 会把你本题之前的所有还原和这次的内容合并起来看，所以你只需要写新的想法，不用把之前的话重打一遍。</p>"
             + "<p>汤底在本题结束后才发给所有人，结束前任何玩家的浏览器里都没有汤底。</p>"
             + "<p>注意：汤底会发送给提供 Agent 设置的玩家所配置的模型接口，开局前请确认你信任该接口。</p>",
           en: "<p>The storyteller answers only what you asked and stays consistent about the same fact.</p>"
-            + "<p>A reconstruction is judged Solved (🎉), Close (🟨) or Wrong (❌). Close tells you which direction is still missing.</p>"
+            + "<p>A reconstruction is judged Solved (🎉), Close (🟨) or Wrong (❌). Close means the direction is right but the core twist is not, and it uses up no attempt.</p>"
             + "<p>When judging a reconstruction the Agent reads all your earlier attempts in this story together with the new one, so you only need to add what is new.</p>"
             + "<p>The solution is sent to every player only after the story ends. No browser sees it before then.</p>"
             + "<p>Note: the solution is sent to the model endpoint configured by the player who supplied the Agent settings. Make sure you trust that endpoint before starting.</p>"
@@ -339,7 +339,7 @@
           item.points ? '<span class="bs-points">+' + esc(item.points) + "</span>" : "",
         "</div>",
         '<p class="bs-item-text">' + esc(body) + "</p>",
-        item.reply ? '<p class="bs-item-reply">' + esc(item.reply) + "</p>" : "",
+        item.reply && item.kind !== "solution" ? '<p class="bs-item-reply">' + esc(item.reply) + "</p>" : "",
       "</article>"
     ].join("");
   }

@@ -353,9 +353,8 @@ body.dnd-needs-action #roomControlsPanel.collapsed,body.dnd-needs-action #roomCo
 .dnd-item-card.is-owned { border-left-color:#b8892f; }
 .dnd-item-card p { margin:6px 0 0; font-size:12px; line-height:1.7; white-space:pre-wrap; }
 .dnd-item-card small { display:block; margin-top:6px; font-size:10px; color:#7b6a45; }
-.dnd-item-missing { display:grid; gap:6px; margin-top:12px; }
-.dnd-item-todo { padding:8px 10px; border:1px solid #d9d3c0; border-left:3px solid #b9ad94; border-radius:7px; background:#fbf9ef; font-size:12px; }
-.dnd-item-todo p { margin:3px 0 0; font-size:12px; line-height:1.6; color:#3d4a44; }
+.dnd-item-art { display:block; width:100%; max-width:420px; height:auto; margin:8px 0 4px; border:1px solid #c9bf9f; border-radius:6px; background:#f3ecd8; }
+.dnd-item-art-note { display:block; font-size:10px; color:#7b6a45; }
 .dnd-quest-list { display:grid; gap:6px; margin-top:10px; }
 .dnd-quest-row { display:flex; align-items:center; gap:8px; padding:6px 9px; border:1px solid #ddd7c5; border-radius:7px; background:#fbf9ef; font-size:12px; }
 .dnd-quest-row.is-here { border-color:#ab8243; background:#f6ecd2; }

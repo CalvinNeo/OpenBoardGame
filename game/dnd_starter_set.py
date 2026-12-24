@@ -23,7 +23,8 @@ from jsonschema import Draft7Validator
 from game.agent_runtime import AgentRequest, AgentRole
 from game.dnd_starter_set_data import (
     ABILITIES, ADVENTURES, BACKGROUNDS, CLASSES, CONDITIONS, DEFAULT_ADVENTURE, GENERIC_ITEM_HINTS,
-    GENERIC_ITEM_NOUNS, ITEM_CATALOG, MONSTERS, SKILLS, SPECIES, SPELLS, WEAPONS,
+    GENERIC_ITEM_NOUNS, ITEM_ART_GENERIC_MAP, ITEM_ART_KEYWORDS, ITEM_CATALOG, MONSTERS,
+    SKILLS, SPECIES, SPELLS, WEAPONS,
 )
 from game.server_hooks import GameServerHooks, GameTimer
 
@@ -113,6 +114,27 @@ def _item_matches(row: Dict, entry: Dict) -> bool:
     return name == entry["name"] or any(term in name for term in entry["terms"])
 
 
+def _catalog_entry(row: Dict, adventure: str) -> Optional[Dict]:
+    for entry in ITEM_CATALOG:
+        if entry.get("adventure") in (None, adventure) and _item_matches(row, entry):
+            return entry
+    return None
+
+
+def _item_art(row: Dict, entry: Optional[Dict] = None) -> Tuple[str, bool]:
+    """The drawn picture for a map item, and whether it is only a generic sketch."""
+    name = str(row.get("name") or "")
+    if not (row.get("derived_from") or any(word in name for word in ("地图", "简图", "草图", "路线图"))):
+        return "", False
+    key = (entry or {}).get("art")
+    if not key:
+        for word, art_key in ITEM_ART_KEYWORDS:
+            if word in name:
+                key = art_key
+                break
+    return f"/static/assets/dnd_starter_set/items/dnd_map_{key or ITEM_ART_GENERIC_MAP}.jpg?v=1", not key
+
+
 def _item_links(state: Dict) -> List[Dict]:
     """Every plot object the text can name, with whether the party has it and
     how to get it, so the client can turn mentions into links."""
@@ -125,16 +147,18 @@ def _item_links(state: Dict) -> List[Dict]:
         hit = next((row for row in owned if _item_matches(row, entry)), None)
         if hit:
             matched.add(hit["id"])
+        art, sketch = _item_art(hit, entry) if hit else ("", False)
         links.append({"key": entry["id"], "name": entry["name"], "terms": list(entry["terms"]),
                       "owned": hit is not None, "hint": entry["hint"],
-                      "text": hit["text"] if hit else "",
+                      "text": hit["text"] if hit else "", "art": art, "art_sketch": sketch,
                       "scene": scenes[hit["scene"]]["name"] if hit and hit.get("scene") in scenes else "",
                       "derived": bool(entry.get("derived"))})
     for row in owned:
         if row["id"] in matched:
             continue
+        art, sketch = _item_art(row, _catalog_entry(row, adventure))
         links.append({"key": f'item{row["id"]}', "name": row["name"], "terms": [row["name"]],
-                      "owned": True, "hint": "", "text": row["text"],
+                      "owned": True, "hint": "", "text": row["text"], "art": art, "art_sketch": sketch,
                       "scene": scenes[row["scene"]]["name"] if row.get("scene") in scenes else "",
                       "derived": bool(row.get("derived_from"))})
     return links
@@ -1704,7 +1728,9 @@ class DndStarterSetGame:
                     heroes=heroes, monsters=monsters, moves=moves, pending_check=check,
                     history=copy.deepcopy(state["history"]), history_total=int(state["log_seq"]),
                     history_dropped=max(0, int(state["log_seq"]) - len(state["history"])),
-                    items=[{**copy.deepcopy(row), "scene_name": scenes[row["scene"]]["name"] if row.get("scene") in scenes else ""}
+                    items=[{**copy.deepcopy(row), "scene_name": scenes[row["scene"]]["name"] if row.get("scene") in scenes else "",
+                            "art": _item_art(row, _catalog_entry(row, _adv_id(state)))[0],
+                            "art_sketch": _item_art(row, _catalog_entry(row, _adv_id(state)))[1]}
                            for row in state.get("items", [])],
                     item_seq=int(state.get("item_seq", 0)),
                     item_links=_item_links(state), item_nouns=_item_nouns(),

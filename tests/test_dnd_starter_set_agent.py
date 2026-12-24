@@ -708,6 +708,27 @@ class ItemMentionTests(unittest.TestCase):
         self.assertNotIn("mine_map", border)
         self.assertIn("potion", border)
 
+    def test_maps_carry_a_drawn_picture_and_other_items_do_not(self):
+        from pathlib import Path
+        lair = {"name": "炭笔巢穴地图", "text": "沿崔博尔小径向北，过溪涧后沿河岸东行，岩壁下的藤蔓后有洞口，写着「克拉格茅」。背面另有一行歪斜的通用语。"}
+        self.assertEqual(dnd._item_art(lair), ("/static/assets/dnd_starter_set/items/dnd_map_lair_map.jpg?v=1", False))
+        back = {"name": "家书背面的地图", "text": "背面是炭笔画的粗线。", "derived_from": 2}
+        entry = dnd._catalog_entry(back, "phandelver")
+        self.assertEqual(dnd._item_art(back, entry), ("/static/assets/dnd_starter_set/items/dnd_map_letter_back_map.jpg?v=1", False))
+        self.assertEqual(dnd._item_art({"name": "某张陌生地图"}), ("/static/assets/dnd_starter_set/items/dnd_map_generic_map.jpg?v=1", True))
+        self.assertEqual(dnd._item_art({"name": "铜钥匙"}), ("", False))
+        for key in ("lair_map", "letter_back_map", "mine_map", "cellar_map", "generic_map"):
+            path = Path(__file__).resolve().parents[1] / "static/assets/dnd_starter_set/items" / f"dnd_map_{key}.jpg"
+            with self.subTest(key=key):
+                self.assertTrue(path.is_file(), path)
+        state = self.phandelver_state()
+        apply_dm(state, {"narration": "地精怀里有一张炭笔地图。", "actions": [],
+                         "items": [{"name": "炭笔巢穴地图", "text": lair["text"]}]})
+        items = Game.get_public_view(state, "p0")["items"]
+        self.assertEqual([row["name"] for row in items], ["炭笔巢穴地图"])
+        self.assertEqual(items[0]["art"], "/static/assets/dnd_starter_set/items/dnd_map_lair_map.jpg?v=1")
+        self.assertFalse(items[0]["art_sketch"])
+
 
 if __name__ == "__main__":
     unittest.main()

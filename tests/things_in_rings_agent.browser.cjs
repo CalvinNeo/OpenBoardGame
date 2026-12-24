@@ -385,9 +385,9 @@ async function runViewport(viewport, mock) {
     await turn.evaluate("document.querySelector('#thingsInRingsHand .things-rings-card').click()");
     const pickedZone = await turn.evaluate("(() => { const node = document.querySelector('.things-rings-zone-shape.clickable') || document.querySelector('.things-rings-zone.clickable'); if (!node) return false; node.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return true; })()");
     check(vp + " a board zone can be selected", pickedZone === true);
-    await turn.waitFor("!document.getElementById('thingsInRingsPlaceBtn').disabled", "place enabled", 15000);
+    await turn.waitFor("!document.getElementById('thingsInRingsConfirmMask').classList.contains('hidden')", "confirm mask", 15000);
     mock.state.holdJudge = true;
-    await turn.evaluate("document.getElementById('thingsInRingsPlaceBtn').click()");
+    await turn.evaluate("document.getElementById('thingsInRingsConfirmBtn').click()");
 
     await host.waitFor("lastGameStatePayload.view.phase === 'judge'", "judge phase", 20000);
     const judgeLabel = await host.evaluate("document.getElementById('thingsInRingsPhase').textContent");
@@ -569,6 +569,10 @@ const TURN_PROBE = "(() => { const v = lastGameStatePayload && lastGameStatePayl
 
 const GIVE_UP_BUTTON_PROBE = "(() => { const b = document.getElementById('thingsInRingsGiveUpBtn'); const v = lastGameStatePayload && lastGameStatePayload.view ? lastGameStatePayload.view : {}; return JSON.stringify({ exists: !!b, visible: !!b && b.getClientRects().length > 0, disabled: !!b && b.disabled, text: b ? b.textContent.trim() : '', legal: (v.legal_actions || []).includes('give_up'), role: v.your_role, phase: v.phase }); })()";
 
+// The in-place confirmation that replaced the separate Place Selected Card
+// button: a translucent mask over the board with Confirm / Cancel.
+const CONFIRM_MASK_PROBE = "(() => { const mask = document.getElementById('thingsInRingsConfirmMask'); const panel = mask ? mask.querySelector('.things-rings-confirm-panel') : null; const r = panel ? panel.getBoundingClientRect() : { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 }; const m = mask ? mask.getBoundingClientRect() : { left: 0, right: 0, width: 0, height: 0 }; const b = document.getElementById('thingsInRingsBoard'); const br = b ? b.getBoundingClientRect() : { width: 0, height: 0 }; const text = document.getElementById('thingsInRingsConfirmText'); return JSON.stringify({ hidden: mask ? mask.classList.contains('hidden') : null, text: text ? text.textContent : '', left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height, maskLeft: m.left, maskRight: m.right, maskWidth: m.width, maskHeight: m.height, boardWidth: br.width, boardHeight: br.height, inner: innerWidth, innerHeight: innerHeight, docWidth: document.documentElement.scrollWidth, focus: document.activeElement ? document.activeElement.id : '', hasConfirm: !!document.getElementById('thingsInRingsConfirmBtn'), hasCancel: !!document.getElementById('thingsInRingsCancelBtn'), placement: mask ? mask.dataset.placement : '', zoneCenterX: (() => { const n = document.querySelector('#thingsInRingsBoard .things-rings-zone-shape.selected, #thingsInRingsBoard .things-rings-zone.outside.selected'); if (!n) return null; const z = n.getBoundingClientRect(); return z.left + z.width / 2 - m.left; })(), zoneCenterY: (() => { const n = document.querySelector('#thingsInRingsBoard .things-rings-zone-shape.selected, #thingsInRingsBoard .things-rings-zone.outside.selected'); if (!n) return null; const z = n.getBoundingClientRect(); return z.top + z.height / 2 - m.top; })(), panelTop: r.top - m.top, panelBottom: r.bottom - m.top }); })()";
+
 const RINGS_SECTION_PROBE = "(() => { const s = document.getElementById('thingsInRingsRingsSection'); const v = lastGameStatePayload && lastGameStatePayload.view; const rings = v && v.rings ? v.rings : []; return JSON.stringify({ hidden: s ? s.classList.contains('hidden') : null, visible: s ? s.getClientRects().length > 0 : false, cards: Array.from(document.querySelectorAll('#thingsInRingsRingSummary .things-rings-rule-body')).map((n) => n.textContent), labels: Array.from(document.querySelectorAll('#thingsInRingsBoard .things-rings-circle-label')).map((n) => n.textContent), ringLabels: rings.map((r) => r.label), ruleTexts: rings.map((r) => r.rule_text) }); })()";
 const REPORT_PROBE = "(() => { const m = document.getElementById('thingsInRingsAgentReportModal'); const box = m ? m.querySelector('.things-rings-agent-report-modal') : null; const r = box ? box.getBoundingClientRect() : { left: 0, right: 0, width: 0 }; const body = document.getElementById('thingsInRingsAgentReportBody'); const q = (sel) => Array.from(body ? body.querySelectorAll(sel) : []); const v = lastGameStatePayload && lastGameStatePayload.view; const report = v && v.agent_report ? v.agent_report : null; const entries = report && Array.isArray(report.entries) ? report.entries : []; const row = document.getElementById('thingsInRingsAgentReportRow'); return JSON.stringify({ hidden: m ? m.classList.contains('hidden') : null, visible: m ? m.getClientRects().length > 0 : false, rowHidden: row ? row.classList.contains('hidden') : null, left: r.left, right: r.right, width: r.width, inner: innerWidth, docWidth: document.documentElement.scrollWidth, focus: document.activeElement ? document.activeElement.id : '', words: q('[data-things-rings-report-word]').map((n) => n.dataset.thingsRingsReportWord), reasons: q('.things-rings-report-reason').filter((n) => n.dataset.thingsRingsReportReason === '1').map((n) => n.textContent), sections: q('[data-things-rings-report-section]').map((n) => n.dataset.thingsRingsReportSection), ruleTexts: q('.things-rings-report-rule').map((n) => n.textContent), handChips: q('.things-rings-report-chip').map((n) => n.textContent), entryCount: report ? entries.length : -1, clueCount: entries.filter((e) => e.source === 'clue').length, playCount: entries.filter((e) => e.source !== 'clue').length, handCards: report ? (report.hands || []).reduce((sum, h) => sum + (h.cards || []).length, 0) : -1, ringCount: v && v.rings ? v.rings.length : -1 }); })()";
 const GIVE_UP_MODAL_PROBE = "(() => { const modal = document.getElementById('thingsInRingsGiveUpModal'); const box = modal ? modal.querySelector('.things-rings-giveup-modal') : null; const r = box ? box.getBoundingClientRect() : { left: -1, right: -1, width: 0 }; return JSON.stringify({ hidden: modal ? modal.classList.contains('hidden') : true, role: box ? box.getAttribute('role') : '', text: box ? box.textContent : '', left: r.left, right: r.right, width: r.width, docWidth: document.documentElement.scrollWidth, inner: innerWidth, focus: document.activeElement ? document.activeElement.id : '' }); })()";
@@ -593,8 +597,8 @@ async function pickCardAndZone(player, label) {
   if (!pickedCard) throw new Error(label + ": no hand card could be selected");
   const pickedZone = await player.evaluate("(() => { const zones = Array.from(document.querySelectorAll('.things-rings-zone-shape.clickable, .things-rings-zone.clickable')); if (!zones.length) return false; const target = zones.find((node) => !node.classList.contains('selected')) || zones[0]; target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return true; })()");
   if (!pickedZone) throw new Error(label + ": no board zone could be selected");
-  await player.waitFor("!document.getElementById('thingsInRingsPlaceBtn').disabled", label + " place enabled", 15000);
-  await player.evaluate("document.getElementById('thingsInRingsPlaceBtn').click()");
+  await player.waitFor("!document.getElementById('thingsInRingsConfirmMask').classList.contains('hidden')", label + " confirm mask", 15000);
+  await player.evaluate("document.getElementById('thingsInRingsConfirmBtn').click()");
 }
 
 async function playOneCard(player, label) {
@@ -643,6 +647,75 @@ async function openGiveUpConfirm(player) {
   await player.waitFor("!document.getElementById('thingsInRingsGiveUpModal').classList.contains('hidden')", "give-up confirmation", 10000);
 }
 
+async function checkConfirmMaskFlow(players, vp) {
+  const actor = await findActor(players);
+  check(vp + " a Finder is on turn for the confirm-mask check", Boolean(actor));
+  if (!actor) return;
+  check(vp + " the separate Place Selected Card button is gone",
+    (await actor.evaluate("!!document.getElementById('thingsInRingsPlaceBtn')")) === false);
+  const picked = await actor.evaluate("(() => { const card = document.querySelector('#thingsInRingsHand .things-rings-card:not([disabled])'); const zone = document.querySelector('.things-rings-zone-shape.clickable, .things-rings-zone.clickable'); if (!card || !zone) return null; card.click(); zone.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return card.textContent; })()");
+  check(vp + " a card and a zone can be picked for the confirm mask", typeof picked === "string" && picked.length > 0, String(picked));
+  await actor.waitFor("!document.getElementById('thingsInRingsConfirmMask').classList.contains('hidden')", vp + " confirm mask", 15000);
+  const opened = JSON.parse(await actor.evaluate(CONFIRM_MASK_PROBE));
+  check(vp + " picking a card and a zone opens the board confirm mask",
+    opened.hidden === false && opened.hasConfirm && opened.hasCancel &&
+      opened.text.indexOf('Place "') === 0 && /\?$/.test(opened.text) && opened.text.indexOf(picked) >= 0,
+    JSON.stringify({ text: opened.text, focus: opened.focus }));
+  check(vp + " the confirm mask covers the board",
+    Math.abs(opened.maskWidth - opened.boardWidth) <= 2 && Math.abs(opened.maskHeight - opened.boardHeight) <= 2 && opened.maskWidth > 0,
+    JSON.stringify({ mask: [opened.maskWidth, opened.maskHeight], board: [opened.boardWidth, opened.boardHeight] }));
+  check(vp + " the confirm panel fits inside the mask without page overflow",
+    opened.width > 0 && opened.left >= -1 && opened.right <= opened.inner + 1 && opened.docWidth <= opened.inner + 1 &&
+      opened.left >= opened.maskLeft - 1 && opened.right <= opened.maskRight + 1,
+    JSON.stringify({ left: opened.left, right: opened.right, inner: opened.inner, docWidth: opened.docWidth }));
+  const coversZone = opened.zoneCenterY !== null &&
+    opened.zoneCenterY >= opened.panelTop && opened.zoneCenterY <= opened.panelBottom &&
+    opened.zoneCenterX >= opened.left - opened.maskLeft && opened.zoneCenterX <= opened.right - opened.maskLeft;
+  check(vp + " the confirm panel does not sit on the chosen zone",
+    coversZone === false,
+    JSON.stringify({ placement: opened.placement, zoneCenterY: opened.zoneCenterY, panelTop: opened.panelTop, panelBottom: opened.panelBottom }));
+  await actor.shot(vp + "-12-confirm-mask");
+
+  await actor.evaluate("document.getElementById('thingsInRingsCancelBtn').click()");
+  await sleep(150);
+  const cancelled = JSON.parse(await actor.evaluate(CONFIRM_MASK_PROBE));
+  const cancelActions = await actor.evaluate("(window.__capturedActions || []).length");
+  const cardKept = await actor.evaluate("!!document.querySelector('#thingsInRingsHand .things-rings-card.selected')");
+  check(vp + " Cancel closes the mask, keeps the card selected and sends nothing",
+    cancelled.hidden === true && cancelActions === 0 && cardKept === true,
+    JSON.stringify({ hidden: cancelled.hidden, actions: cancelActions, cardKept }));
+
+  await actor.evaluate("(() => { const zone = document.querySelector('.things-rings-zone-shape.clickable, .things-rings-zone.clickable'); if (zone) zone.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); })()");
+  await actor.waitFor("!document.getElementById('thingsInRingsConfirmMask').classList.contains('hidden')", vp + " confirm mask again", 15000);
+  await actor.cdp.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
+  await actor.cdp.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
+  await sleep(200);
+  const escaped = JSON.parse(await actor.evaluate(CONFIRM_MASK_PROBE));
+  const escapeActions = await actor.evaluate("(window.__capturedActions || []).length");
+  check(vp + " Escape closes the confirm mask and sends nothing",
+    escaped.hidden === true && escapeActions === 0,
+    JSON.stringify({ hidden: escaped.hidden, actions: escapeActions }));
+
+  // A zone in the upper half moves the panel to the bottom of the mask.
+  const pickedUpper = await actor.evaluate("(() => { const board = document.getElementById('thingsInRingsBoard'); const br = board.getBoundingClientRect(); const zones = Array.from(document.querySelectorAll('#thingsInRingsBoard .things-rings-zone-shape.clickable')); const node = zones.find((z) => { const r = z.getBoundingClientRect(); return r.top + r.height / 2 - br.top < br.height / 2; }); if (!node) return false; node.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return true; })()");
+  check(vp + " an upper-half zone can be picked for the confirm mask", pickedUpper === true);
+  if (pickedUpper) {
+    await actor.waitFor("!document.getElementById('thingsInRingsConfirmMask').classList.contains('hidden')", vp + " confirm mask for upper zone", 15000);
+    const upper = JSON.parse(await actor.evaluate(CONFIRM_MASK_PROBE));
+    const coversUpper = upper.zoneCenterY !== null &&
+      upper.zoneCenterY >= upper.panelTop && upper.zoneCenterY <= upper.panelBottom &&
+      upper.zoneCenterX >= upper.left - upper.maskLeft && upper.zoneCenterX <= upper.right - upper.maskLeft;
+    check(vp + " an upper-half zone puts the confirm panel at the bottom of the mask",
+      upper.hidden === false && upper.placement === "bottom" && coversUpper === false,
+      JSON.stringify({ placement: upper.placement, zoneCenterY: upper.zoneCenterY, panelTop: upper.panelTop, panelBottom: upper.panelBottom }));
+    await actor.evaluate("document.getElementById('thingsInRingsCancelBtn').click()");
+    await sleep(150);
+  }
+
+  // Leave the hand unselected for the rest of the flow.
+  await actor.evaluate("(() => { const card = document.querySelector('#thingsInRingsHand .things-rings-card.selected'); if (card) card.click(); })()");
+}
+
 async function runGiveUpFlow(viewport, mock) {
   const vp = viewport.name;
   mock.state.failAll = false;
@@ -664,6 +737,8 @@ async function runGiveUpFlow(viewport, mock) {
     check(vp + " Give up is shown and enabled for every Finder",
       buttons.every((state) => state.exists && state.visible && !state.disabled && state.text === "Give up" && state.legal && state.role === "finder"),
       JSON.stringify(buttons));
+
+    await checkConfirmMaskFlow(players, vp);
 
     await host.evaluate("document.getElementById('thingsInRingsExplainBtn').click()");
     await host.evaluate("document.getElementById('thingsInRingsGiveUpBtn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))");

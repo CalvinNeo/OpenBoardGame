@@ -26,7 +26,10 @@ const thingsInRingsRingSummary = document.getElementById("thingsInRingsRingSumma
 const thingsInRingsRingsSection = document.getElementById("thingsInRingsRingsSection");
 const thingsInRingsPlayArea = document.getElementById("thingsInRingsPlayArea");
 const thingsInRingsHand = document.getElementById("thingsInRingsHand");
-const thingsInRingsPlaceBtn = document.getElementById("thingsInRingsPlaceBtn");
+const thingsInRingsConfirmMask = document.getElementById("thingsInRingsConfirmMask");
+const thingsInRingsConfirmText = document.getElementById("thingsInRingsConfirmText");
+const thingsInRingsConfirmBtn = document.getElementById("thingsInRingsConfirmBtn");
+const thingsInRingsCancelBtn = document.getElementById("thingsInRingsCancelBtn");
 const thingsInRingsKnowerArea = document.getElementById("thingsInRingsKnowerArea");
 const thingsInRingsKnowerTitle = document.getElementById("thingsInRingsKnowerTitle");
 const thingsInRingsKnowerPrompt = document.getElementById("thingsInRingsKnowerPrompt");
@@ -123,7 +126,7 @@ const THINGS_IN_RINGS_HELP_TEXT = `
   <ul>
     <li>The room chooses 1-3 ring types: <strong>Word</strong>, <strong>Attribute</strong>, and <strong>Context</strong>.</li>
     <li>The Knower gets one hidden rule for each ring, then places 3 public clue cards.</li>
-    <li>On your turn, choose one hand card and one zone. If you are correct, keep going. If you are wrong, the card is moved to the correct zone, you draw 1 replacement card, and your turn ends.</li>
+    <li>On your turn, choose one hand card, tap a zone on the board, then press <strong>Confirm</strong> on the board mask. Press <strong>Cancel</strong> or Escape to pick a different zone. If you are correct, keep going. If you are wrong, the card is moved to the correct zone, you draw 1 replacement card, and your turn ends.</li>
     <li><strong>Word</strong> rings are judged automatically by the system.</li>
     <li><strong>Attribute</strong> and <strong>Context</strong> rings are decided by the Knower.</li>
     <li><strong>Agent mode</strong> (room setting): there is no Knower. Everyone is a Finder, and the Agent places the opening clues and judges Attribute and Context rings.</li>
@@ -139,7 +142,7 @@ const THINGS_IN_RINGS_HELP_TEXT = `
   </ul>
   <h3>Give Up</h3>
   <ul>
-    <li>During play a Finder can press <strong>Give up</strong> to drop out. It asks for confirmation first.</li>
+    <li>During play a Finder can press <strong>Give up</strong> (top right of Your Hand) to drop out. It asks for confirmation first.</li>
     <li>That Finder loses the round and skips all remaining turns. The other players keep playing.</li>
     <li>If only one Finder is left, that Finder wins.</li>
   </ul>
@@ -150,10 +153,15 @@ const THINGS_IN_RINGS_HELP_TEXT = `
 `;
 
 const THINGS_IN_RINGS_EXPLANATIONS = {
-  thingsInRingsPlaceBtn: {
-    name: "Place Selected Card",
-    description: "Submit the selected hand card to the selected zone on the board.",
+  thingsInRingsConfirmBtn: {
+    name: "Confirm",
+    description: "Play the selected hand card into the selected board zone. A correct placement lets you keep playing, while a wrong one moves the card to its real zone and ends your turn.",
     cost: "Turn Action",
+  },
+  thingsInRingsCancelBtn: {
+    name: "Cancel",
+    description: "Close this confirmation without playing anything. Your hand card stays selected so you can pick another zone.",
+    cost: "No Action",
   },
   thingsInRingsGiveUpBtn: {
     name: "Give up",
@@ -275,7 +283,10 @@ function clearThingsInRingsState() {
     thingsInRingsKnowerArea.classList.add("hidden");
     thingsInRingsKnowerArea.setAttribute("aria-hidden", "true");
   }
-  if (thingsInRingsPlaceBtn) thingsInRingsPlaceBtn.disabled = true;
+  if (thingsInRingsConfirmMask) {
+    thingsInRingsConfirmMask.classList.add("hidden");
+    thingsInRingsConfirmMask.setAttribute("aria-hidden", "true");
+  }
   if (thingsInRingsGiveUpBtn) thingsInRingsGiveUpBtn.disabled = true;
   if (thingsInRingsGiveUpNoticeBody) thingsInRingsGiveUpNoticeBody.textContent = "-";
   if (thingsInRingsGiveUpNotice) {
@@ -363,7 +374,7 @@ function renderThingsInRingsStatus(view) {
   }
   if (view.phase === "play") {
     if (view.current_turn === view.you) {
-      thingsInRingsStatusBody.textContent = "Pick one hand card, then tap a zone on the board and place it.";
+      thingsInRingsStatusBody.textContent = "Pick one hand card, tap a zone on the board, then press Confirm.";
     } else if (view.current_turn_name) {
       thingsInRingsStatusBody.textContent = `Waiting for ${view.current_turn_name} to place a card.`;
     } else {
@@ -1367,14 +1378,88 @@ function renderThingsInRingsGiveUpNotice(view) {
   thingsInRingsGiveUpNotice.setAttribute("aria-hidden", "false");
 }
 
-function updateThingsInRingsButtons(view) {
-  if (thingsInRingsPlaceBtn) {
-    thingsInRingsPlaceBtn.disabled = !(
-      isThingsInRingsActionAvailable("submit_play") &&
-      thingsInRingsSelectedHandIndex !== null &&
-      typeof thingsInRingsSelectedZoneId === "string"
-    );
+function isThingsInRingsPlacementReady(view) {
+  if (!view || !isThingsInRingsActionAvailable("submit_play")) {
+    return false;
   }
+  if (thingsInRingsSelectedHandIndex === null || typeof thingsInRingsSelectedZoneId !== "string") {
+    return false;
+  }
+  return Boolean(Array.isArray(view.your_hand) && view.your_hand[thingsInRingsSelectedHandIndex]);
+}
+
+// Once a hand card and a board zone are both chosen, the board goes under a
+// translucent mask and the placement is confirmed in place.
+function updateThingsInRingsConfirmMask(view) {
+  if (!thingsInRingsConfirmMask) {
+    return;
+  }
+  const wasVisible = !thingsInRingsConfirmMask.classList.contains("hidden");
+  const ready = isThingsInRingsPlacementReady(view);
+  thingsInRingsConfirmMask.classList.toggle("hidden", !ready);
+  thingsInRingsConfirmMask.setAttribute("aria-hidden", (!ready).toString());
+  if (!ready) {
+    return;
+  }
+  const card = view.your_hand[thingsInRingsSelectedHandIndex];
+  const cardName = card && card.name ? card.name : "?";
+  const zoneLabel = formatThingsInRingsZoneLabel(view, thingsInRingsSelectedZoneId);
+  if (thingsInRingsConfirmText) {
+    thingsInRingsConfirmText.textContent = `Place "${cardName}" in ${zoneLabel}?`;
+  }
+  placeThingsInRingsConfirmPanel();
+  if (wasVisible) {
+    return;
+  }
+  const panel = thingsInRingsConfirmMask.querySelector(".things-rings-confirm-panel");
+  if (panel && typeof panel.scrollIntoView === "function") {
+    const rect = panel.getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > window.innerHeight) {
+      panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  }
+  if (thingsInRingsConfirmBtn) {
+    thingsInRingsConfirmBtn.focus({ preventScroll: true });
+  }
+}
+
+// Keep the panel off the zone being confirmed: it sits at the top of the mask
+// when the chosen zone is in the lower half of the board, and at the bottom
+// otherwise.
+function placeThingsInRingsConfirmPanel() {
+  if (!thingsInRingsConfirmMask) {
+    return;
+  }
+  const maskRect = thingsInRingsConfirmMask.getBoundingClientRect();
+  const node = thingsInRingsBoard
+    ? thingsInRingsBoard.querySelector(".things-rings-zone-shape.selected, .things-rings-zone.outside.selected")
+    : null;
+  let placement = "bottom";
+  if (node && maskRect.height > 0) {
+    const rect = node.getBoundingClientRect();
+    const centerY = rect.top + rect.height / 2 - maskRect.top;
+    placement = centerY > maskRect.height / 2 ? "top" : "bottom";
+  }
+  thingsInRingsConfirmMask.dataset.placement = placement;
+}
+
+function cancelThingsInRingsPlacement() {
+  const view = currentThingsInRingsView;
+  if (!view || typeof thingsInRingsSelectedZoneId !== "string") {
+    return;
+  }
+  thingsInRingsSelectedZoneId = null;
+  renderThingsInRingsBoard(view);
+  updateThingsInRingsButtons(view);
+  const cardButtons = thingsInRingsHand ? thingsInRingsHand.querySelectorAll(".things-rings-card") : [];
+  const cardButton = thingsInRingsSelectedHandIndex !== null ? cardButtons[thingsInRingsSelectedHandIndex] : null;
+  if (cardButton && !cardButton.disabled) {
+    cardButton.focus({ preventScroll: true });
+  }
+}
+
+function updateThingsInRingsButtons(view) {
+  updateThingsInRingsConfirmMask(view);
   if (thingsInRingsGiveUpBtn) {
     thingsInRingsGiveUpBtn.disabled = !isThingsInRingsActionAvailable("give_up");
   }
@@ -1395,10 +1480,8 @@ function updateThingsInRingsButtons(view) {
 }
 
 function submitThingsInRingsPlacement() {
-  if (!currentThingsInRingsView || !isThingsInRingsActionAvailable("submit_play")) {
-    return;
-  }
-  if (thingsInRingsSelectedHandIndex === null || typeof thingsInRingsSelectedZoneId !== "string") {
+  const view = currentThingsInRingsView;
+  if (!isThingsInRingsPlacementReady(view)) {
     return;
   }
   sendAction({
@@ -1406,6 +1489,13 @@ function submitThingsInRingsPlacement() {
     hand_index: thingsInRingsSelectedHandIndex,
     zone_id: thingsInRingsSelectedZoneId,
   });
+  // Clear the pending choice right away so the mask closes and the next card
+  // starts from a clean selection.
+  thingsInRingsSelectedHandIndex = null;
+  thingsInRingsSelectedZoneId = null;
+  renderThingsInRingsHand(view);
+  renderThingsInRingsBoard(view);
+  updateThingsInRingsButtons(view);
 }
 
 function submitThingsInRingsDecision() {
@@ -1892,8 +1982,21 @@ function renderThingsInRingsGameState(data) {
   logGameEvents(data);
 }
 
-if (thingsInRingsPlaceBtn) {
-  thingsInRingsPlaceBtn.addEventListener("click", submitThingsInRingsPlacement);
+if (thingsInRingsConfirmBtn) {
+  thingsInRingsConfirmBtn.addEventListener("click", submitThingsInRingsPlacement);
+}
+
+if (thingsInRingsCancelBtn) {
+  thingsInRingsCancelBtn.addEventListener("click", cancelThingsInRingsPlacement);
+}
+
+if (thingsInRingsConfirmMask) {
+  // Tapping the dimmed area around the panel backs out of the placement.
+  thingsInRingsConfirmMask.addEventListener("click", (event) => {
+    if (event.target === thingsInRingsConfirmMask) {
+      cancelThingsInRingsPlacement();
+    }
+  });
 }
 
 if (thingsInRingsJudgeConfirmBtn) {
@@ -2092,6 +2195,10 @@ document.addEventListener("keydown", (event) => {
   }
   if (event.key === "Escape" && thingsInRingsZoneModal && !thingsInRingsZoneModal.classList.contains("hidden")) {
     closeThingsInRingsZoneModal();
+    return;
+  }
+  if (event.key === "Escape" && thingsInRingsConfirmMask && !thingsInRingsConfirmMask.classList.contains("hidden")) {
+    cancelThingsInRingsPlacement();
     return;
   }
   if (event.key === "Escape" && thingsInRingsExplainMode) {

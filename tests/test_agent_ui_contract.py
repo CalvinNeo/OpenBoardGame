@@ -479,22 +479,28 @@ class AgentUiContractTests(unittest.TestCase):
         data = (ROOT / "game/dnd_starter_set_data.py").read_text(encoding="utf-8")
         # Item words in narration, scene text and item text become links, and
         # tapping one answers whether the bag has it and where to get it.
+        # The bag lists what the party holds; where to get something else is
+        # answered only when the player taps the word in the story.
         for snippet in ("const story = value => linkItems(rich(value))", "function linkItems(html)",
-                        "data-dnd-item", "function itemPanel()", "dnd-item-missing",
+                        "data-dnd-item", "function itemPanel()", "const itemArt = row =>", "itemArt(row)",
                         "story(row.text)", "story(view.scene_info.text)"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, js)
-        for snippet in (".dnd-item-link", ".dnd-item-card", ".dnd-item-todo"):
+            self.assertNotIn("dnd-item-missing", js)
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, js)
+        for snippet in (".dnd-item-link", ".dnd-item-card", ".dnd-item-art"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, css)
         # The engine backfills what an item says it carries and publishes the
         # catalog with its hints.
-        for snippet in ("def _derive_items(", "def _item_links(", "item_links=_item_links(state)",
+        for snippet in ("def _derive_items(", "def _item_links(", "def _item_art(", "item_links=_item_links(state)",
                         "item_nouns=_item_nouns()", "_derive_items(state, log=False)"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, py)
         self.assertIn("ITEM_CATALOG = [", data)
         self.assertIn("GENERIC_ITEM_NOUNS = [", data)
+        self.assertIn("ITEM_ART_KEYWORDS = [", data)
 
     def test_decrypto_agent_row_contract(self):
         js = (ROOT / "static/games/decrypto.js").read_text(encoding="utf-8")

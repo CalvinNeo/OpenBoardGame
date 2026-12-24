@@ -510,13 +510,14 @@
     const visited=view.visited_scenes||[], total=view.scene_total||visited.length;
     return `<div class="dnd-quest"><p class="dnd-quest-goal"><strong>${view.adventure_emoji} ${esc(view.adventure_name)}</strong>${esc(view.adventure_goal)}</p><p class="dnd-muted">已探索 ${visited.length} / ${total} 个地点 · 已解决 ${view.completed.length} 个场景</p><div class="dnd-quest-list">${visited.map(s=>`<div class="dnd-quest-row${s.complete?" is-done":""}${s.here?" is-here":""}"><span class="dnd-quest-emoji">${s.emoji}</span><div><strong>${esc(s.name)}</strong><small>${esc(s.region)}${s.complete?" · ✓ 已解决":""}${s.here?" · 📍 当前":""}</small></div></div>`).join("")}</div></div>`;
   }
+  // Maps come with a drawn picture; a generic sketch says so.
+  const itemArt = row => row.art ? `<img class="dnd-item-art" src="${esc(row.art)}" alt="${esc(row.name)}的地图">${row.art_sketch?`<small class="dnd-item-art-note">示意草图，具体内容以上面的文字为准</small>`:""}` : "";
+  // The bag lists what the party holds. Where to get something the party does
+  // not hold is answered when the player taps the word in the story, not here.
   function itemsPanel() {
     const rows=view.items||[];
-    const bag=rows.length?`<div class="dnd-item-list">${rows.map(row=>`<div class="dnd-item-row"><div><strong>🎒 ${esc(row.name)}</strong><p>${story(row.text)}</p>${row.scene_name?`<small>${esc(row.scene_name)}</small>`:""}</div></div>`).join("")}</div>`:`<p class="dnd-muted">还没有物品。DM 交给队伍的地图、账簿、钥匙等剧情物件会登记在这里。</p>`;
-    // What the text has named but the party does not hold yet, and where to get it.
-    const missing=(view.item_links||[]).filter(r=>!r.owned);
-    const todo=missing.length?`<div class="dnd-item-missing"><p class="dnd-muted">文字里提到、还没有拿到</p>${missing.map(r=>`<div class="dnd-item-todo"><strong>${esc(r.name)}</strong><p>${rich(r.hint)}</p></div>`).join("")}</div>`:"";
-    return bag+todo;
+    if(!rows.length) return `<p class="dnd-muted">还没有物品。DM 交给队伍的地图、账簿、钥匙等剧情物件会登记在这里。</p>`;
+    return `<div class="dnd-item-list">${rows.map(row=>`<div class="dnd-item-row"><div><strong>🎒 ${esc(row.name)}</strong><p>${story(row.text)}</p>${itemArt(row)}${row.scene_name?`<small>${esc(row.scene_name)}</small>`:""}</div></div>`).join("")}</div>`;
   }
   const heroPanel = () => view.heroes.length ? heroCards() : `<p class="dnd-muted">还没有冒险者选定角色。</p>`;
   // The log is long, so it is read in blocks. The navigation is one short
@@ -533,7 +534,7 @@
   // and if not, where can the party get it?
   function itemLookup(key) {
     const link=(view?.item_links||[]).find(r=>r.key===key);
-    if(link) return {name:link.name, owned:link.owned, text:link.text, hint:link.hint, scene:link.scene};
+    if(link) return {name:link.name, owned:link.owned, text:link.text, hint:link.hint, scene:link.scene, art:link.art||"", art_sketch:Boolean(link.art_sketch)};
     if(String(key).startsWith("noun:")) {
       const term=String(key).slice(5), noun=(view?.item_nouns||[]).find(r=>r.term===term);
       return {name:term, owned:false, text:"", hint:noun?.hint||"", scene:""};
@@ -543,7 +544,7 @@
   function itemPanel() {
     const info=itemLookup(itemKey);
     if(!info) return `<p class="dnd-muted">没有这件物品的记录。</p>`;
-    if(info.owned) return `<div class="dnd-item-card is-owned"><strong>🎒 物品栏里有「${esc(info.name)}」</strong><p>${story(info.text)}</p>${info.scene?`<small>获得地点：${esc(info.scene)}</small>`:""}</div>`;
+    if(info.owned) return `<div class="dnd-item-card is-owned"><strong>🎒 物品栏里有「${esc(info.name)}」</strong><p>${story(info.text)}</p>${itemArt(info)}${info.scene?`<small>获得地点：${esc(info.scene)}</small>`:""}</div>`;
     return `<div class="dnd-item-card"><strong>还没有「${esc(info.name)}」</strong><p>${rich(info.hint||"目前没有这件物品的获取线索。可以让 DM 把它交给队伍，或在 DM 面板的「物品与线索」里登记。")}</p></div>`;
   }
   const PANELS = {

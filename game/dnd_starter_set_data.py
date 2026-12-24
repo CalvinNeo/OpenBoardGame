@@ -114,14 +114,14 @@ ITEM_CATALOG = [
     {"id": "family_letter", "name": "贡德伦的家书", "terms": ["贡德伦的家书", "家书", "短信"], "adventure": "phandelver",
      "hint": "在伏击现场打开货箱底层的扁木匣，和货单放在一起。"},
     {"id": "letter_back_map", "name": "家书背面的地图", "terms": ["家书背面的地图", "信纸背面", "背面画着", "背面的路线", "粗略路线"],
-     "adventure": "phandelver", "derived": True,
+     "adventure": "phandelver", "derived": True, "art": "letter_back_map",
      "hint": "拿到贡德伦的家书后翻到背面；家书在伏击现场货箱底层的扁木匣里。"},
     {"id": "mine_map", "name": "贡德伦的矿洞地图", "terms": ["矿洞的图", "矿洞地图", "贡德伦的地图", "回声矿洞的图"],
-     "adventure": "phandelver",
+     "adventure": "phandelver", "art": "mine_map",
      "hint": "在克拉格茅城堡，从熊地精首领·格罗尔手里夺回。"},
     {"id": "flat_box", "name": "扁木匣", "terms": ["扁木匣", "木匣"], "adventure": "phandelver",
      "hint": "在伏击现场撬开货箱底层即可找到，里面是货单和家书。"},
-    {"id": "cellar_map", "name": "地窖简图", "terms": ["地窖简图"], "adventure": "borderlands",
+    {"id": "cellar_map", "name": "地窖简图", "terms": ["地窖简图"], "adventure": "borderlands", "art": "cellar_map",
      "hint": "在要塞广场向酒馆里的旅人打听消息，望风者会把它交给队伍。"},
     {"id": "potion", "name": "治疗药水", "terms": ["治疗药水", "红色药水", "药水"], "adventure": None,
      "hint": "在补给点花 50 金币购买，或由 DM 作为战利品发放；数量显示在角色卡上。"},
@@ -129,6 +129,9 @@ ITEM_CATALOG = [
      "hint": "目前没有登记。让 DM 把它交给队伍，或在 DM 面板的「物品与线索」里登记。"},
     {"id": "book_of_arrows", "name": "箭之书", "terms": ["箭之书"], "adventure": "phandelver",
      "hint": "向范达林镇的加蕾尔修女打听，再到康尼贝里废墟找女妖阿加莎。"},
+    {"id": "lair_map", "name": "克拉格茅巢穴地图", "terms": ["炭笔巢穴地图", "巢穴地图", "克拉格茅巢穴地图"],
+     "adventure": "phandelver", "art": "lair_map",
+     "hint": "在伏击现场击败地精后从怀里搜出，或在克拉格茅巢穴里找到。"},
 ]
 # Item words that may appear in narration without a catalog entry. They are
 # linked as well, with a generic hint.
@@ -138,6 +141,13 @@ GENERIC_ITEM_NOUNS = [
     "令牌", "旗帜", "披巾", "包裹", "木匣", "盒子", "匕首", "长剑", "短剑", "战斧", "法杖",
     "魔杖", "盾牌", "火把", "提灯", "绳索", "药剂", "瓶子",
 ]
+# Drawn maps for map items: (word in the item name, art key). The catalog entry
+# that matches an item wins; a map with no keyword uses the generic sketch.
+ITEM_ART_KEYWORDS = [
+    ("炭笔巢穴", "lair_map"), ("巢穴", "lair_map"), ("矿洞", "mine_map"),
+    ("地窖", "cellar_map"), ("背面", "letter_back_map"),
+]
+ITEM_ART_GENERIC_MAP = "generic_map"
 GENERIC_ITEM_HINTS = {
     "治疗药水": "在补给点花 50 金币购买，或由 DM 作为战利品发放；数量显示在角色卡上。",
     "药水": "在补给点花 50 金币购买，或由 DM 作为战利品发放；数量显示在角色卡上。",

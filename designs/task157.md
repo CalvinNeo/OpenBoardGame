@@ -220,12 +220,25 @@
   - 引擎（`game/dnd_starter_set.py`）`_derive_items`：物品说明里出现"背面画着／写着／标着…"时，自动补登一件"X背面的地图／内容"。说明优先采用旁白里对背面的描述（去掉 `**` 标记），否则取物品里的那一句。`item_add` 时即时补登，`deserialize` 加载旧存档时静默补登，幂等不重复。
   - 数据（`game/dnd_starter_set_data.py`）`ITEM_CATALOG` 与 `GENERIC_ITEM_NOUNS`：模组物品词条（名称、别名、获取方式）与通用物品名词。
   - 公开视图新增 `item_links`（每项含 key／name／terms／owned／hint／text／scene／derived）与 `item_nouns`。
-  - 前端（`static/games/dnd_starter_set.js` / `.css`）：`story()` = 转义 → `**…**` 加粗 → 物品词变链接（`linkItems`，长词优先、只在标签之间的文字上替换）。点击打开"🔎 物品线索"面板：物品栏里有就显示说明与获得地点，没有就显示获取方式。物品面板新增"文字里提到、还没有拿到"清单。
+  - 前端（`static/games/dnd_starter_set.js` / `.css`）：`story()` = 转义 → `**…**` 加粗 → 物品词变链接（`linkItems`，长词优先、只在标签之间的文字上替换）。点击打开"🔎 物品线索"面板：物品栏里有就显示说明与获得地点，没有就显示获取方式。获取方式只在点开链接时出现，物品面板本身只列已经拿到的物品。
   - `AGENT_RULES` 第 8 条补充：物品说明里写「背面画着…」「里面夹着…」时，要把背面的地图、夹着的东西本身也登记成单独条目。
-- 版本：`static/game_assets.js` 的 `dnd_starter_set.js?v=31`、`dnd_starter_set.css?v=28`。
+- 版本：`static/game_assets.js` 的 `dnd_starter_set.js?v=32`、`dnd_starter_set.css?v=29`。
 - 测试：`tests/test_dnd_starter_set_agent.py::ItemMentionTests`（背面地图补登、旧存档加载补登、链接的已有／获取方式）；`tests/test_agent_ui_contract.py::test_dnd_starter_set_item_links_contract`；浏览器 main 流程新增物品面板链接与缺失清单、未有物品的获取提示、已有物品的查看三项检查。
 - 用 47 存档实测：把 `182e10/25.save` 拷到本地反序列化后，物品栏为「贡德伦的货单」「贡德伦的家书」「家书背面的地图」（内容取自第 33 条旁白）；「贡德伦的矿洞地图」「扁木匣」「治疗药水」「账簿」显示为未有并附获取方式。47 上未做任何改动。
 - 验收：聚焦 Python 回归 202 项通过（skipped=10）；完整浏览器套件 516/516 通过（320／390／1024／1440 各 126 项 + blocked／unconfigured／fallback），其中 12 项断言物品链接、"还没有拿到"清单与"已有／获取方式"提示；补加「箭之书」词条后重跑 320／390 的 main+phandelver 128/128 通过。390 截图核对了物品面板与两个物品线索弹窗。
+
+## 地图物品的手绘图（2026-12-25）
+
+- 现象（47 存档 `/root/OpenBoardGame/.data/0971dd/32.save`）：物品栏里的「炭笔巢穴地图」和旁白都把地图描述了一遍，但没有任何画出来的图。
+- 修复：
+  - 新增 5 张原创手绘地图（image-generation 生成，4:3、1K JPEG，炭笔／墨线羊皮纸风格，只用符号不用文字），存放在 `static/assets/dnd_starter_set/items/dnd_map_{lair_map,letter_back_map,mine_map,cellar_map,generic_map}.jpg`。
+  - 数据（`game/dnd_starter_set_data.py`）：物品词条可带 `art`；`ITEM_ART_KEYWORDS` 按物品名里的关键词选图；`ITEM_ART_GENERIC_MAP` 是没有关键词时的通用示意草图。
+  - 引擎（`game/dnd_starter_set.py`）`_item_art`：只有地图类物品（名称含地图／简图／草图／路线图，或由物品补登而来）配图；词条匹配优先，其次名称关键词，最后通用草图并标记 `art_sketch`。公开视图的 `items` 与 `item_links` 都带 `art`／`art_sketch`。
+  - 前端（`static/games/dnd_starter_set.js` / `.css`）：物品面板与"🔎 物品线索"弹窗显示地图图片（`.dnd-item-art`）；通用草图会标注"示意草图，具体内容以上面的文字为准"。物品面板不再列出未拿到物品的获取方式，那只在点台词里的链接时显示。
+- 生成节点（key → node_id）：lair_map 477492702757641、letter_back_map 477492529992545、mine_map 477492048011385、cellar_map 477492416004766、generic_map 477492771337220。
+- 测试：`tests/test_dnd_starter_set_agent.py::ItemMentionTests::test_maps_carry_a_drawn_picture_and_other_items_do_not`；UI 契约更新；浏览器 main 流程断言物品面板显示地图图片且没有获取方式清单、已有物品的弹窗显示地图图片并加载成功。
+- 用 47 存档实测：`0971dd/32.save` 的「炭笔巢穴地图」挂上 `dnd_map_lair_map.jpg`（非草图）；`182e10/25.save` 补登的「家书背面的地图」挂上 `dnd_map_letter_back_map.jpg`（非草图），货单与家书本身不配图。
+- 验收：聚焦 Python 回归 203 项通过（skipped=14，新增的 4 个 skip 来自并行会话新加的游戏）；完整浏览器套件 516/516 通过（320／390／1024／1440 各 126 项 + 收尾流程），其中 12 项断言物品面板显示地图图片且没有获取方式清单、未拿到的物品仍在点链接时给出获取方式、已有物品的弹窗显示地图图片并加载成功；320 截图核对了物品面板里的地图图片排版。
 
 ## 规则自动化与 DM 裁定边界
 

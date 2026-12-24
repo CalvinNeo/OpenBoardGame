@@ -273,8 +273,8 @@
         id: 'screen',
         label: { zh: '界面怎么用', en: 'Using the screen' },
         html: {
-          zh: '<h3>整体布局</h3><p>下面是手机版的界面，编号对应说明。</p><ol class="ws-help-legend"><li><b>状态栏</b>：当前轮次、轮到谁、你还有几个行动方块，以及本轮目标。</li><li><b>你的保护区</b>：三行栖息地，每行最左边是可以点的行动位，上面写着这次行动能拿多少。行里最多放 5 只鸟，空位上标着把鸟放进这一列要付几个蛋。</li><li><b>手牌</b>：点一张牌会出现「Play / Cancel」，选好栖息地后再确认支付。</li></ol><figure class="ws-help-figure"><img src="/static/assets/wingspan/help_board.png?v=1" alt="展翅翱翔手机版界面" loading="lazy"></figure><ol class="ws-help-legend" start="4"><li><b>食物与方块</b>：你的食物标记、已花费的花蜜、剩余行动方块和奖励卡。</li><li><b>喂食器与托盘</b>：5 颗骰子和 3 张明置鸟牌，抽牌时可以从这里选。</li><li><b>轮末目标</b>：四轮的目标和每轮结束时的得分。</li><li><b>玩家</b>：点名字可以看别人的保护区。</li></ol><p>需要你做决定时会弹出选择框。点「Dock」可以把它收成一条横幅，先去看面板，点横幅就能重新打开。点任意鸟牌可以看到大图、完整能力、趣闻和照片署名。</p>',
-          en: '<h3>The layout</h3><p>The phone layout is shown below and the numbers match the list.</p><ol class="ws-help-legend"><li><b>Status bar</b>: the round, whose turn it is, your remaining action cubes and this round\'s goal.</li><li><b>Your preserve</b>: three habitat rows. The left end of each row is its action space and shows what the action gives now. A row holds up to 5 birds, and each empty slot shows the egg cost of playing a bird there.</li><li><b>Your hand</b>: tap a card to get Play / Cancel, choose a habitat, then confirm the payment.</li></ol><figure class="ws-help-figure"><img src="/static/assets/wingspan/help_board.png?v=1" alt="Wingspan on a phone" loading="lazy"></figure><ol class="ws-help-legend" start="4"><li><b>Food and cubes</b>: your food tokens, spent nectar, remaining action cubes and bonus cards.</li><li><b>Birdfeeder and tray</b>: 5 dice and 3 face-up birds you can draw.</li><li><b>Goals</b>: the four end-of-round goals and what each round paid.</li><li><b>Players</b>: tap a name to inspect another preserve.</li></ol><p>Decisions open in a dialog. Press Dock to collapse it into a banner while you inspect the board, then tap the banner to reopen it. Tap any bird card for the large photo, full power text, fun fact and photo credit.</p>'
+          zh: '<h3>整体布局</h3><p>下面是手机版的界面，编号对应说明。</p><ol class="ws-help-legend"><li><b>状态栏</b>：当前轮次、轮到谁、你还有几个行动方块，以及本轮目标。</li><li><b>你的保护区</b>：三行栖息地，每行最左边是可以点的行动位，上面写着这次行动能拿多少。行里最多放 5 只鸟，空位上标着把鸟放进这一列要付几个蛋。</li><li><b>手牌</b>：点一张牌会出现「Play into」和可选栖息地，手牌下方同时显示这只鸟的名字与能力，再确认支付。</li></ol><figure class="ws-help-figure"><img src="/static/assets/wingspan/help_board.png?v=2" alt="展翅翱翔手机版界面" loading="lazy"></figure><ol class="ws-help-legend" start="4"><li><b>食物与方块</b>：你的食物标记、已花费的花蜜、剩余行动方块和奖励卡。</li><li><b>喂食器与托盘</b>：5 颗骰子和 3 张明置鸟牌，抽牌时可以从这里选。</li><li><b>轮末目标</b>：四轮的目标和每轮结束时的得分。</li><li><b>玩家</b>：点名字可以看别人的保护区。</li></ol><p>需要你做决定时会弹出选择框。点「Dock」可以把它收成一条横幅，先去看面板，点横幅就能重新打开。点任意鸟牌可以看到大图、完整能力、趣闻和照片署名。</p>',
+          en: '<h3>The layout</h3><p>The phone layout is shown below and the numbers match the list.</p><ol class="ws-help-legend"><li><b>Status bar</b>: the round, whose turn it is, your remaining action cubes and this round\'s goal.</li><li><b>Your preserve</b>: three habitat rows. The left end of each row is its action space and shows what the action gives now. A row holds up to 5 birds, and each empty slot shows the egg cost of playing a bird there.</li><li><b>Your hand</b>: tap a card to get Play into with its habitats, and the bird name and power appear underneath before you confirm the payment.</li></ol><figure class="ws-help-figure"><img src="/static/assets/wingspan/help_board.png?v=2" alt="Wingspan on a phone" loading="lazy"></figure><ol class="ws-help-legend" start="4"><li><b>Food and cubes</b>: your food tokens, spent nectar, remaining action cubes and bonus cards.</li><li><b>Birdfeeder and tray</b>: 5 dice and 3 face-up birds you can draw.</li><li><b>Goals</b>: the four end-of-round goals and what each round paid.</li><li><b>Players</b>: tap a name to inspect another preserve.</li></ol><p>Decisions open in a dialog. Press Dock to collapse it into a banner while you inspect the board, then tap the banner to reopen it. Tap any bird card for the large photo, full power text, fun fact and photo credit.</p>'
         }
       }
     ]
@@ -696,10 +696,32 @@
       + '</div>';
   }
 
+  function handInfoHtml(b) {
+    const lang = helpLang();
+    const power = b.power_color ? (lang === 'en' ? b.power_text : (b.power_zh || b.power_text)) : 'No power.';
+    const stats = [
+      '<b>' + b.points + '</b> pts',
+      b.habitats.map((hab) => HAB_ICON[hab] + ' ' + HAB_NAME[hab]).join(' / '),
+      'food ' + foodCostHtml(b),
+      nestText(b),
+      'eggs ' + b.eggs,
+      'wingspan ' + wingspanText(b),
+      'beak ' + esc(b.facing)
+    ].join(' · ');
+    return '<div class="ws-hand-info" data-wingspan-explain="card:' + esc(b.id) + '">'
+      + '<div class="ws-hand-info-head"><span><b>' + esc(b.name) + '</b> · ' + esc(b.name_zh) + '</span>'
+      + '<button type="button" class="ws-btn" data-ws-action="card-detail" data-card="' + esc(b.id) + '">Details</button></div>'
+      + '<div class="ws-hand-info-stats">' + stats + '</div>'
+      + '<div class="ws-hand-info-power ws-detail-power--' + (b.power_color || 'none') + '">'
+      + (b.power_color ? '<b>' + esc(POWER_NAME[b.power_color]) + ':</b> ' : '') + esc(power) + '</div>'
+      + '</div>';
+  }
+
   function renderHand() {
     const player = me();
     if (!player) return '';
     if (!player.hand.length) return '<div class="ws-hand-row"><div class="ws-hand-empty">Your hand is empty.</div></div>';
+    const info = selectedHandCard && player.hand.includes(selectedHandCard) ? bird(selectedHandCard) : null;
     return '<div class="ws-hand-row">' + player.hand.map((id) => {
       const b = bird(id);
       if (!b) return '';
@@ -708,7 +730,7 @@
       return '<div class="ws-hand-card" data-wingspan-explain="card:' + esc(id) + '">'
         + cardHtml(b, { attrs: 'data-ws-action="hand" data-card="' + esc(id) + '"' })
         + mask + '</div>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' + (info ? handInfoHtml(info) : '');
   }
 
   function renderSupply() {
@@ -1422,7 +1444,7 @@
       const player = me();
       const slot = player && player.slots[el.dataset.uid];
       if (slot) openCardDialog(slot.bird);
-    } else if (action === 'tray') {
+    } else if (action === 'tray' || action === 'card-detail') {
       openCardDialog(el.dataset.card);
     } else if (action === 'bonus') {
       openBonusDialog(el.dataset.bonus);
