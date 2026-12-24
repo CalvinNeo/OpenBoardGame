@@ -82,7 +82,7 @@ function startMockAgent() {
             return;
           }
           const n = state.calls.length;
-          let narration = `旁白 ${n}：晨钟越过城墙，商队在广场上来往。`;
+          let narration = `旁白 ${n}：**晨钟**越过城墙，商队在广场上来往。`;
           let actions = [];
           let items = [];
           let options = [];
@@ -187,10 +187,16 @@ function connect(wsUrl) {
     const pending = new Map();
     const listeners = [];
     const client = {
+      // A CDP call that never answers must fail instead of hanging the run.
       send(method, params) {
         return new Promise((ok, fail) => {
           const id = pending.size + 1 + Math.floor(Math.random() * 100000);
-          pending.set(id, { ok, fail, method });
+          const timer = setTimeout(() => {
+            if (!pending.has(id)) return;
+            pending.delete(id);
+            fail(new Error(method + ": no answer from the page after 30s"));
+          }, 30000);
+          pending.set(id, { ok: (value) => { clearTimeout(timer); ok(value); }, fail: (error) => { clearTimeout(timer); fail(error); }, method });
           ws.send(JSON.stringify({ id, method, params: params || {} }));
         });
       },
@@ -474,6 +480,14 @@ const COMBAT_PROBE = `(() => {
 
 // The enemy roster must list every monster with its exact combat numbers, sit
 // above the action panel and never overlap or overflow.
+// Monster portraits must replace the emoji in the roster and on the map, and
+// every one of them must actually load.
+const PORTRAIT_PROBE = `(async () => {
+  const imgs = Array.from(document.querySelectorAll('.dnd-foe-art'));
+  await Promise.all(imgs.map((img) => img.complete ? Promise.resolve() : new Promise((resolve) => { img.addEventListener('load', resolve, { once: true }); img.addEventListener('error', resolve, { once: true }); setTimeout(resolve, 8000); })));
+  return JSON.stringify({ count: imgs.length, loaded: imgs.filter((img) => img.complete && img.naturalWidth > 0).length, srcs: imgs.map((img) => img.getAttribute('src')), tokenArt: Array.from(document.querySelectorAll('.dnd-cell .dnd-token-art')).map((n) => n.style.backgroundImage) });
+})()`;
+
 const ROSTER_PROBE = `(() => {
   const view = lastGameStatePayload && lastGameStatePayload.view;
   const surface = document.getElementById('dndSurface');
@@ -745,7 +759,10 @@ async function runViewport(viewport, mock) {
 
     await host.waitFor("lastGameStatePayload.view.phase === 'exploration' && lastGameStatePayload.view.history.some((r) => r.kind === 'narration')", "first narration", 30000);
     const firstNarration = await host.evaluate("lastGameStatePayload.view.history.find((r) => r.kind === 'narration').text");
-    check(vp + " Agent DM narrates the opening scene", /旁白 \d+：晨钟越过城墙/.test(firstNarration), firstNarration);
+    check(vp + " Agent DM narrates the opening scene", /旁白 \d+：\*\*晨钟\*\*越过城墙/.test(firstNarration), firstNarration);
+    const bold = JSON.parse(await host.evaluate("(() => { const row = document.querySelector('.dnd-recent .dnd-log-row.is-narration'); const scene = document.querySelector('.dnd-scene-copy'); return JSON.stringify({ row: row ? row.innerHTML : '', scene: scene ? scene.innerHTML : '' }); })()"));
+    check(vp + " narration and scene text render bold key facts and leave no raw markers",
+      bold.row.includes("<strong>晨钟</strong>") && !bold.row.includes("**") && bold.scene.includes("<strong>") && !bold.scene.includes("**"), JSON.stringify(bold));
     for (const [index, player] of players.entries()) {
       const controls = await player.evaluate("JSON.stringify({ say: lastGameStatePayload.view.legal_actions.includes('say'), box: document.getElementById('dndSayText').getClientRects().length > 0, quick: document.querySelectorAll('[data-dnd-quick]').length, scenePicks: document.querySelectorAll('.dnd-columns > main [data-dnd-pick]').length, regionButtons: document.querySelectorAll('.dnd-regions button').length, hints: document.querySelectorAll('.dnd-columns > main .dnd-box > p.dnd-muted').length, title: (document.querySelector('.dnd-columns > aside h3') || {}).textContent || '' })");
       check(vp + " player " + (index + 1) + " has one message entry with quick buttons",
@@ -1123,6 +1140,12 @@ async function runPlans(viewport, mock) {
         && (shortPhone ? roster.columns === 2 && roster.statVisible.every((n) => n === 0) && roster.roster.height <= 70
           : roster.columns >= 1 && roster.statVisible.every((n) => n >= 2) && statsOk),
         JSON.stringify(roster));
+      const portraits = JSON.parse(await player.evaluate(PORTRAIT_PROBE));
+      check(vp + " castle combat player " + (index + 1) + " shows loaded monster portraits in the roster and on the map",
+        portraits.count === roster.monsters && portraits.loaded === portraits.count
+        && portraits.srcs.every((src) => /dnd_monster_[a-z_]+\.jpg/.test(src))
+        && portraits.tokenArt.length === portraits.count && portraits.tokenArt.every((bg) => /dnd_monster_/.test(bg)),
+        JSON.stringify(portraits));
     }
     await openPanel(acting, "hero");
     const castleHeroPanel = JSON.parse(await acting.evaluate(PANEL_PROBE));
@@ -1236,6 +1259,12 @@ async function runCombat(viewport, mock) {
         && roster.count === roster.monsters && shown === wanted && statsOk
         && !roster.overlap && !roster.overflow,
         JSON.stringify(roster));
+      const portraits = JSON.parse(await player.evaluate(PORTRAIT_PROBE));
+      check(vp + " combat player " + (index + 1) + " shows loaded monster portraits in the roster and on the map",
+        portraits.count === roster.monsters && portraits.loaded === portraits.count
+        && portraits.srcs.every((src) => /dnd_monster_[a-z_]+\.jpg/.test(src))
+        && portraits.tokenArt.length === portraits.count && portraits.tokenArt.every((bg) => /dnd_monster_/.test(bg)),
+        JSON.stringify(portraits));
     }
     await openPanel(acting, "hero");
     const combatHeroPanel = JSON.parse(await acting.evaluate(PANEL_PROBE));

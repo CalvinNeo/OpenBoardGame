@@ -54,7 +54,7 @@ const GAME_ASSETS = {
     "header": "showEvergreenHeaderActions"
   },
   "fromage": {
-    "scripts": ["/static/games/fromage.js?v=2"],
+    "scripts": ["/static/games/fromage.js?v=3"],
     "styles": ["/static/games/compact_help.css?v=1", "/static/games/fromage.css?v=4"],
     "markup": "/static/games/fromage.html?v=1",
     "panel": "fromagePanel",
@@ -269,8 +269,8 @@ const GAME_ASSETS = {
     "header": "showColtExpressHeaderActions"
   },
   "dnd_starter_set": {
-    "scripts": ["/static/games/dnd_starter_set.js?v=27"],
-    "styles": ["/static/games/dnd_starter_set.css?v=23"],
+    "scripts": ["/static/games/dnd_starter_set.js?v=30"],
+    "styles": ["/static/games/dnd_starter_set.css?v=27"],
     "markup": "/static/games/dnd_starter_set.html?v=3",
     "panel": "dndStarterSetPanel",
     "panelTitle": "🐉 边陲英雄",

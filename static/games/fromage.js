@@ -758,11 +758,20 @@
 
     function showTip(node) {
       if (!tooltip || explain.isActive()) return;
-      const text = tipText(node.getAttribute(TIP_ATTR));
+      const key = node.getAttribute(TIP_ATTR);
+      const text = tipText(key);
       if (!text) return;
       tooltip.textContent = text;
       tooltip.classList.remove("hidden");
-      const rect = node.getBoundingClientRect();
+      // Measure from a neutral spot: a stale inline left from the previous tip
+      // (possibly shown in another viewport) would shrink the available width
+      // and wrap the text into a tall column.
+      tooltip.style.left = "0px";
+      tooltip.style.top = "0px";
+      // A re-render can detach the tapped node; anchor to its live twin.
+      const anchor = node.isConnected ? node
+        : (panel.querySelector("[" + TIP_ATTR + "=\"" + String(key).replace(/"/g, "") + "\"]") || node);
+      const rect = anchor.getBoundingClientRect();
       const width = tooltip.offsetWidth;
       const height = tooltip.offsetHeight;
       const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left + rect.width / 2 - width / 2));

@@ -51,7 +51,7 @@
     agent_dm:"Agent 地下城主（🤖）：在房间设置里选择后，2–4 位冒险者不需要真人 DM，由 Agent 描述场景、发起检定、指挥怪物并裁定自由行动。战斗中仍然由你操作自己的角色。",
     quest:"主线任务（🎯）：当前模组的目标、已探索的地点和已解决的场景。状态条上的按钮会打开这份清单。",
     inventory:"物品与线索（🎒）：DM 交给队伍的地图、账簿、钥匙等剧情物件。条目是文字说明，拿到后会一直保留到本局结束。",
-    journal:"冒险日志（📜）：本局全部历史，按块翻阅。每块 40 条，可以逐块前后翻，也可以直接跳到最新。",
+    journal:"冒险日志（📜）：本局全部历史，按块翻阅。每块 40 条，可以逐块前后翻，也可以直接跳到最新。台词里用 **…** 标出的关键信息会加粗显示。",
   };
   const DND_EXPLAIN = {
     edition: { zh: details.edition, en: "A Chinese online adaptation of the D&D starter adventures, with two modules picked in the room settings: Heroes of the Borderlands and Lost Mine of Phandelver. It seats 3 to 5 players by default, one Dungeon Master and 2 to 4 adventurers at levels 1 to 3, and picking Agent DM lets 2 to 4 players start without a human DM. It uses original scene summaries and maps, and any box set special abilities are ruled by the DM together with the character boards in use." },
@@ -97,7 +97,7 @@
     agent_dm: { zh: details.agent_dm, en: "Agent Dungeon Master (🤖): pick it in the room settings and 2 to 4 adventurers can play without a human DM. The Agent describes scenes, calls for checks, runs the monsters and rules on free actions, while you still run your own character in combat." },
     quest: { zh: details.quest, en: "Main quest (🎯): the goal of the current module, the places you have explored and the scenes you have resolved. The button in the status bar opens this list." },
     inventory: { zh: details.inventory, en: "Items and clues (🎒): plot objects the DM hands to the party, such as maps, ledgers and keys. Entries are text descriptions and stay with the party until the adventure ends." },
-    journal: { zh: details.journal, en: "Adventure log (📜): the complete history of this adventure, shown in blocks of 40 entries that you can page through or jump to the latest." },
+    journal: { zh: details.journal, en: "Adventure log (📜): the complete history of this adventure, shown in blocks of 40 entries that you can page through or jump to the latest. Key facts marked with **…** in the narration are shown in bold." },
     dialog_close: { zh: "关闭当前对话框并回到冒险。", en: "Close the current dialog and return to the adventure." }
   };
   const explainAliases = {cast:"spell",move:"movement",resolve:"ruling",level_up:"level",cunning_dash:"dash",cunning_disengage:"disengage"};
@@ -109,6 +109,10 @@
     return "character";
   };
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[ch]));
+  // Narration, scene and item text carry light markup: **bold** marks the key
+  // facts. Escape first, then swap the pairs, so the text itself can never
+  // inject markup.
+  const rich = value => esc(value).replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>");
   const explainAttrs = key => detailKey(key) === (explainAliases[key] || key)
     ? `data-dnd-explain="${detailKey(key)}"`
     : `data-dnd-explain="${detailKey(key)}" data-dnd-tip="${esc(explainText(key))}"`;
@@ -276,7 +280,7 @@
     tooltip.style.top = `${Math.max(12, Math.min(innerHeight - t.height - 12, r.bottom + 7))}px`;
     clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 3000);
   }
-  function logRows(rows) { return rows.map(row => `<div class="dnd-log-row ${row.actors.includes(view.you) ? "is-you" : ""} ${row.kind === "roll" ? "is-roll" : ""} ${row.kind === "chat" ? "is-chat" : ""} ${row.kind === "narration" ? "is-narration" : ""} ${row.kind === "item" ? "is-item" : ""}">${esc(row.text)}</div>`).join(""); }
+  function logRows(rows) { return rows.map(row => `<div class="dnd-log-row ${row.actors.includes(view.you) ? "is-you" : ""} ${row.kind === "roll" ? "is-roll" : ""} ${row.kind === "chat" ? "is-chat" : ""} ${row.kind === "narration" ? "is-narration" : ""} ${row.kind === "item" ? "is-item" : ""}">${rich(row.text)}</div>`).join(""); }
   function setup() {
     const mine = hero(), selected = selectedClass || mine?.class_id;
     const taken = view.heroes.filter(h => h.id !== view.you).map(h => h.class_id);
@@ -306,7 +310,7 @@
     const notes=[...m.conditions.map(c=>view.conditions[c]),m.dodging?"闪避中":null,m.marked?"曳光弹标记":null].filter(Boolean).join(" · ");
     const tags=[acting?`<span class="dnd-foe-tag is-acting">行动中</span>`:"",down?`<span class="dnd-foe-tag is-down">已击败</span>`:low?`<span class="dnd-foe-tag is-low">残血</span>`:""].join("");
     const tip=`${m.name} · ${cell} · ❤️ ${m.hp}/${m.max_hp} · 🛡️ ${m.ac} · ⚔️ ${bonus} · 💥 ${dmg} · ${reach}${dist==null?"":` · 📍 距${ref.id===view.you?"你":ref.name} ${dist*5} 尺`}${notes?` · ${notes}`:""}`;
-    return `<article class="dnd-foe${down?" is-down":""}${acting?" is-current":""}" tabindex="0" data-dnd-explain="foes" data-dnd-tip="${esc(tip)}"><div class="dnd-foe-head"><b>${esc(m.emoji)}</b><strong>${esc(m.name)}</strong>${tags}<span class="dnd-foe-hp">${info(`❤️ ${m.hp}/${m.max_hp}`,"hp")}</span></div><div class="dnd-health" role="img" aria-label="生命 ${m.hp}/${m.max_hp}"><span style="width:${pct}%"></span></div><div class="dnd-foe-stats">${info(`🛡️ ${m.ac}`,"ac","dnd-foe-ac")}${info(`⚔️ ${bonus}`,"threat","dnd-foe-threat")}${info(`💥 ${dmg}`,"threat","dnd-foe-threat")}${info(reach,"attack","dnd-foe-reach")}${dist==null?"":info(`📍 距${ref.id===view.you?"你":ref.name} ${dist*5} 尺`,"movement","dnd-foe-dist")}</div>${notes?`<div class="dnd-foe-note">${esc(notes)}</div>`:""}</article>`;
+    return `<article class="dnd-foe${down?" is-down":""}${acting?" is-current":""}" tabindex="0" data-dnd-explain="foes" data-dnd-tip="${esc(tip)}"><div class="dnd-foe-head">${m.art ? `<img class="dnd-foe-art" src="${esc(m.art)}" alt="${esc(m.name)}">` : `<b>${esc(m.emoji)}</b>`}<strong>${esc(m.name)}</strong>${tags}<span class="dnd-foe-hp">${info(`❤️ ${m.hp}/${m.max_hp}`,"hp")}</span></div><div class="dnd-health" role="img" aria-label="生命 ${m.hp}/${m.max_hp}"><span style="width:${pct}%"></span></div><div class="dnd-foe-stats">${info(`🛡️ ${m.ac}`,"ac","dnd-foe-ac")}${info(`⚔️ ${bonus}`,"threat","dnd-foe-threat")}${info(`💥 ${dmg}`,"threat","dnd-foe-threat")}${info(reach,"attack","dnd-foe-reach")}${dist==null?"":info(`📍 距${ref.id===view.you?"你":ref.name} ${dist*5} 尺`,"movement","dnd-foe-dist")}</div>${notes?`<div class="dnd-foe-note">${esc(notes)}</div>`:""}</article>`;
   }
   function foes() {
     const list=(view.monsters||[]).filter(m=>m&&m.max_hp);
@@ -316,7 +320,7 @@
     return `<section class="dnd-foes" aria-label="敌人名册"><div class="dnd-foes-title">${info(`⚔️ 敌人 · 剩余 ${alive}/${list.length}`,"foes")}</div><div class="dnd-foes-grid">${sorted.map(m=>foeCard(m,ref)).join("")}</div></section>`;
   }
   function exploration() {
-    return `${plan()}<div class="dnd-box"><div class="dnd-regions" data-dnd-tip="所在区域：队伍现在在「${esc(view.regions[view.scene_info.region].name)}」。"><span class="dnd-region-label">📍 所在区域</span>${Object.entries(view.regions).map(([id,r])=>`<span class="dnd-region ${view.scene_info.region===id ? "is-here" : ""}">${r.emoji} ${r.name}</span>`).join("")}</div><h3 class="dnd-scene-title">${view.scene_info.emoji} ${esc(view.scene_info.name)}</h3><p class="dnd-scene-copy">${esc(view.scene_info.text)}</p>${view.is_dm ? `<div class="dnd-routes">${view.routes.map(r=>pickButton(`${r.emoji} ${r.name}${r.complete?" ✓":""}`,{type:"travel",scene:r.id,label:r.name},"travel",allowed("travel"))).join("")}</div>${selection?.type==="travel"?selectionBox():""}` : ""}${view.is_dm ? `<div class="dnd-actions">${button("⚔️ 开始遭遇",{type:"encounter"},"encounter",allowed("encounter")&&view.can_encounter,"dnd-danger")}${button("🌙 全队长休",{type:"rest",kind:"long"},"rest",allowed("rest")&&view.scene_info.safe&&!view.rested)}</div>` : ""}</div>`;
+    return `${plan()}<div class="dnd-box"><div class="dnd-regions" data-dnd-tip="所在区域：队伍现在在「${esc(view.regions[view.scene_info.region].name)}」。"><span class="dnd-region-label">📍 所在区域</span>${Object.entries(view.regions).map(([id,r])=>`<span class="dnd-region ${view.scene_info.region===id ? "is-here" : ""}">${r.emoji} ${r.name}</span>`).join("")}</div><h3 class="dnd-scene-title">${view.scene_info.emoji} ${esc(view.scene_info.name)}</h3><p class="dnd-scene-copy">${rich(view.scene_info.text)}</p>${view.is_dm ? `<div class="dnd-routes">${view.routes.map(r=>pickButton(`${r.emoji} ${r.name}${r.complete?" ✓":""}`,{type:"travel",scene:r.id,label:r.name},"travel",allowed("travel"))).join("")}</div>${selection?.type==="travel"?selectionBox():""}` : ""}${view.is_dm ? `<div class="dnd-actions">${button("⚔️ 开始遭遇",{type:"encounter"},"encounter",allowed("encounter")&&view.can_encounter,"dnd-danger")}${button("🌙 全队长休",{type:"rest",kind:"long"},"rest",allowed("rest")&&view.scene_info.safe&&!view.rested)}</div>` : ""}</div>`;
   }
   const coord = (x, y) => `${String.fromCharCode(65 + x)}${y + 1}`;
   // Exploration and combat draw the same hand-drawn plan: exploration shows
@@ -337,7 +341,7 @@
         prop ? prop.label : "", door ? "门" : "", wall ? "墙体" : block ? "障碍物" : rough ? "困难地形" : ""].filter(Boolean).join(" · ");
       const cls = ["dnd-cell", wall ? "is-wall" : "", door ? "is-door" : "", rough ? "is-rough" : "", block ? "is-block" : "", reachable ? "is-reachable" : "", selected ? "is-selected" : "",
         u ? u.side === "heroes" ? "is-hero" : "is-monster" : "", u?.id === view.actor ? "is-current" : "", dead ? "is-defeated" : "", prop ? "has-prop" : ""].filter(Boolean).join(" ");
-      const body = `${u ? esc(u.emoji) : art ? "" : prop ? `<span class="dnd-prop">${esc(prop.emoji)}</span>` : wall ? "⬛" : block ? "🚧" : rough ? "·" : ""}${u?.side === "monsters" ? `<small>${esc(u.id.slice(1))}</small>` : ""}${room ? `<i class="dnd-room-tag${String(room.id).length > 1 ? " is-wide" : ""}">${esc(room.id)}</i>` : ""}`;
+      const body = `${u ? (u.art ? `<span class="dnd-token-art" style="background-image:url('${esc(u.art)}')" aria-hidden="true"></span>` : esc(u.emoji)) : art ? "" : prop ? `<span class="dnd-prop">${esc(prop.emoji)}</span>` : wall ? "⬛" : block ? "🚧" : rough ? "·" : ""}${u?.side === "monsters" ? `<small>${esc(u.id.slice(1))}</small>` : ""}${room ? `<i class="dnd-room-tag${String(room.id).length > 1 ? " is-wide" : ""}">${esc(room.id)}</i>` : ""}`;
       cells.push(combat
         ? `<button type="button" class="${cls}" aria-label="${esc(label)}" data-dnd-cell="${x},${y}" data-dnd-at="${x},${y}" data-dnd-explain="${u ? "character" : "movement"}" data-dnd-tip="${esc(label)}">${body}</button>`
         : `<div class="${cls}" aria-label="${esc(label)}" data-dnd-at="${x},${y}" data-dnd-explain="plan" data-dnd-tip="${esc(label)}">${body}</div>`);
@@ -355,7 +359,7 @@
     return `<div class="dnd-rooms" aria-label="房间与区域">${rooms.map(r => `<span class="dnd-room-chip" data-dnd-explain="plan" data-dnd-tip="${esc(r.id + " · " + r.name)}"><b>${esc(r.id)}</b>${esc(r.name)}</span>`).join("")}</div>`;
   }
   function map() {
-    return `<section class="dnd-map-box"><div class="dnd-row dnd-map-title"><strong>${view.scene_info.emoji} ${esc(view.scene_info.name)}</strong>${info(`第 ${view.round} 轮`,"review")}</div><div class="dnd-grid" aria-label="战术地图" ${gridAttrs()}>${gridCells(true)}</div>${selection?.type==="move"?selectionBox():""}${roomChips()}<div class="dnd-legend">${info("👣 1 格 = 5 尺","movement")}${info("🟫 困难地形","movement")}${info("⬛ 墙体","map")}${info("🚧 障碍物","plan")}${info("🚪 门","plan")}${info("🔵 队伍 / 🔴 敌人","map")}</div><div class="dnd-initiative" aria-label="先攻顺序">${view.initiative.map(i=>{const u=unit(i.id);return `<span class="${i.id===view.actor?"is-current":""}" data-dnd-explain="initiative" data-dnd-tip="${esc(name(i.id)+" · "+details.initiative)}" tabindex="0"><b>${esc(u?.emoji||"🎲")}</b><em>${esc(view.classes[u?.class_id]?.name||name(i.id))}</em><i>${i.total}</i></span>`;}).join("")}</div></section>`;
+    return `<section class="dnd-map-box"><div class="dnd-row dnd-map-title"><strong>${view.scene_info.emoji} ${esc(view.scene_info.name)}</strong>${info(`第 ${view.round} 轮`,"review")}</div><div class="dnd-grid" aria-label="战术地图" ${gridAttrs()}>${gridCells(true)}</div>${selection?.type==="move"?selectionBox():""}${roomChips()}<div class="dnd-legend">${info("👣 1 格 = 5 尺","movement")}${info("🟫 困难地形","movement")}${info("⬛ 墙体","map")}${info("🚧 障碍物","plan")}${info("🚪 门","plan")}${info("🔵 队伍 / 🔴 敌人","map")}</div><div class="dnd-initiative" aria-label="先攻顺序">${view.initiative.map(i=>{const u=unit(i.id);return `<span class="${i.id===view.actor?"is-current":""}" data-dnd-explain="initiative" data-dnd-tip="${esc(name(i.id)+" · "+details.initiative)}" tabindex="0">${u?.art ? `<img class="dnd-init-art" src="${esc(u.art)}" alt="" aria-hidden="true">` : `<b>${esc(u?.emoji||"🎲")}</b>`}<em>${esc(view.classes[u?.class_id]?.name||name(i.id))}</em><i>${i.total}</i></span>`;}).join("")}</div></section>`;
   }
   function plan() {
     const m = view.map;
@@ -374,7 +378,7 @@
       if(selection.type==="cast"&&view.spells[selection.spell].kind==="armor") targets=targets.filter(t=>t.id===active?.id);
       if(selection.type==="stabilize") targets=targets.filter(t=>t.hp===0&&!t.stable);
     }
-    return `<div class="dnd-selection"><strong>${esc(selection.label||"")}</strong>${selection.type==="cast"?`<p class="dnd-muted">${esc(view.spells[selection.spell].text)}</p>`:""}${needsTarget?`<div class="dnd-targets">${targets.map(t=>`<button type="button" data-dnd-target="${esc(t.id)}" aria-pressed="${selection.target===t.id}" ${explainAttrs(selection.type==="cast"?selection.spell:selection.type)}>${esc(`${t.emoji} ${t.name}${t.max_hp?` · ❤️ ${t.hp}/${t.max_hp} · 🛡️ ${t.ac}`:t.health?` · ${t.health}`:""}`)}</button>`).join("")}</div>`:""}<div class="dnd-actions">${button("Confirm",{type:"confirm"},selection.type,(!needsTarget||!!selection.target)&&allowed(selection.type),"dnd-primary")}${button("Cancel",{type:"cancel"},selection.type)}</div></div>`;
+    return `<div class="dnd-selection"><strong>${esc(selection.label||"")}</strong>${selection.type==="cast"?`<p class="dnd-muted">${esc(view.spells[selection.spell].text)}</p>`:""}${needsTarget?`<div class="dnd-targets">${targets.map(t=>{const stats=t.max_hp?` · ❤️ ${t.hp}/${t.max_hp} · 🛡️ ${t.ac}`:t.health?` · ${t.health}`:"";const face=t.art?`<img class="dnd-target-art" src="${esc(t.art)}" alt="" aria-hidden="true">`:esc(t.emoji);return `<button type="button" data-dnd-target="${esc(t.id)}" aria-pressed="${selection.target===t.id}" ${explainAttrs(selection.type==="cast"?selection.spell:selection.type)}>${face} ${esc(t.name)}${esc(stats)}</button>`;}).join("")}</div>`:""}<div class="dnd-actions">${button("Confirm",{type:"confirm"},selection.type,(!needsTarget||!!selection.target)&&allowed(selection.type),"dnd-primary")}${button("Cancel",{type:"cancel"},selection.type)}</div></div>`;
   }
   function spells(h, combat, open=true) {
     const list=view.classes[h.class_id].spells;
@@ -408,7 +412,8 @@
     const combat=view.phase==="combat", h=combat?unit(view.actor):hero();
     const wide=!!window.matchMedia?.("(min-width:641px)").matches;
     const sayBox=view.legal_actions.includes("say")?`<div class="dnd-say" data-dnd-explain="say">${!combat&&!view.is_dm&&h?quickChips(h):""}<div class="dnd-say-row">${textArea("dndSayText","告诉 DM 你想做什么（打听、交涉、潜行、搜索……）","",400)}${button("💬 告诉 DM",{type:"say_form"},"say",allowed("say"),"dnd-primary")}</div></div>`:"";
-    const autoRow=combat&&!view.is_dm&&hero()&&view.legal_actions.includes("auto_battle")?`<div class="dnd-actions dnd-auto-row">${autoToggle(autoSeats().includes(view.you))}</div>`:"";
+    const autoBtn=combat&&!view.is_dm&&hero()&&view.legal_actions.includes("auto_battle")?autoToggle(autoSeats().includes(view.you)):"";
+    const autoRow=autoBtn?`<div class="dnd-actions dnd-auto-row">${autoBtn}</div>`:"";
     let html=`<section class="dnd-box"><h3>${combat?`🎲 ${esc(name(view.actor))} 的回合`:view.is_dm?"📖 地下城主桌面":"给 DM 发消息"}</h3>`;
     if(view.pending_check) {
       const check=view.pending_check, label=view.abilities[check.ability]||view.skills[check.ability].name;
@@ -421,17 +426,20 @@
     if(h&&((combat&&view.current_turn===view.you)||(!combat&&!view.is_dm))) {
       if(combat) {
         const weapons=h.side==="monsters"?["monster"]:view.classes[h.class_id].weapons;
-        html+=`<div class="dnd-actions">${weapons.map(id=>pickButton(id==="monster"?"⚔️ 普通攻击":`${view.weapons[id].emoji} ${view.weapons[id].name}`,{type:"attack",weapon:id,label:id==="monster"?"普通攻击":view.weapons[id].name},"attack",allowed("attack"))).join("")}${["dodge","dash","disengage"].map((type,i)=>button(["🛡️ 闪避","👣 疾走","↗️ 脱离"][i],{type},type,allowed(type))).join("")}${h.conditions.includes("prone")?button("🧍 起身",{type:"stand"},"stand",allowed("stand")&&h.move_left>=3):""}</div>`;
+        // One row for the whole turn: weapons, the universal moves, then the
+        // hero's own items and class features. They wrap together instead of
+        // taking three rows on a phone.
+        let row=`${weapons.map(id=>pickButton(id==="monster"?"⚔️ 普通攻击":`${view.weapons[id].emoji} ${view.weapons[id].name}`,{type:"attack",weapon:id,label:id==="monster"?"普通攻击":view.weapons[id].name},"attack",allowed("attack"))).join("")}${["dodge","dash","disengage"].map((type,i)=>button(["🛡️ 闪避","👣 疾走","↗️ 脱离"][i],{type},type,allowed(type))).join("")}${h.conditions.includes("prone")?button("🧍 起身",{type:"stand"},"stand",allowed("stand")&&h.move_left>=3):""}`;
+        if(h.side==="heroes") {
+          row+=`${pickButton("🧪 治疗药水",{type:"potion",label:"治疗药水 · 2d4+2"},"potion",allowed("potion")&&h.potions>0&&(!combat||h.bonus_left>0))}${pickButton("🩹 稳定倒地者",{type:"stabilize",label:"医药检定 · DC10"},"stabilize",allowed("stabilize")&&(!combat||h.action_left>0))}`;
+          if(h.class_id==="fighter") row+=button(`💨 回气 ${h.second_wind}`,{type:"second_wind"},"second_wind",allowed("second_wind")&&h.second_wind>0&&(!combat||h.bonus_left>0),"dnd-special dnd-feature")+(h.level>=2?button("⚡ 动作如潮",{type:"action_surge"},"action_surge",allowed("action_surge")&&h.surge>0,"dnd-special dnd-feature"):"");
+          if(h.class_id==="rogue"&&h.level>=2) row+=button("✦ 狡猾疾走",{type:"cunning_dash"},"dash",h.bonus_left>0,"dnd-special dnd-feature")+button("✦ 狡猾脱离",{type:"cunning_disengage"},"disengage",h.bonus_left>0,"dnd-special dnd-feature");
+        }
+        html+=`<div class="dnd-actions">${row}</div>`;
       }
-      if(h.side==="heroes") {
-        if(combat) html+=`<div class="dnd-actions">${pickButton("🧪 治疗药水",{type:"potion",label:"治疗药水 · 2d4+2"},"potion",allowed("potion")&&h.potions>0&&(!combat||h.bonus_left>0))}${pickButton("🩹 稳定倒地者",{type:"stabilize",label:"医药检定 · DC10"},"stabilize",allowed("stabilize")&&(!combat||h.action_left>0))}`;
-        if(combat&&h.class_id==="fighter") html+=button(`💨 回气 ${h.second_wind}`,{type:"second_wind"},"second_wind",allowed("second_wind")&&h.second_wind>0&&(!combat||h.bonus_left>0),"dnd-special dnd-feature")+(combat&&h.level>=2?button("⚡ 动作如潮",{type:"action_surge"},"action_surge",allowed("action_surge")&&h.surge>0,"dnd-special dnd-feature"):"");
-        if(combat&&h.class_id==="rogue"&&h.level>=2) html+=button("✦ 狡猾疾走",{type:"cunning_dash"},"dash",h.bonus_left>0,"dnd-special dnd-feature")+button("✦ 狡猾脱离",{type:"cunning_disengage"},"disengage",h.bonus_left>0,"dnd-special dnd-feature");
-        if(combat) html+=`</div>`;
-      }
-      // End turn sits with the core actions so it stays on the first screen
-      // beside or under the map; the spell cards follow below it.
-      if(combat) html+=`<div class="dnd-actions">${button("结束回合 →",{type:"end_turn"},"end_turn",allowed("end_turn"),"dnd-primary")}</div>`+autoRow;
+      // End turn and the auto-battle toggle share one row, so the spell cards
+      // stay close under the actions; the toggle shows alone while waiting.
+      if(combat) html+=`<div class="dnd-actions${autoBtn?" dnd-auto-row":""}">${button("结束回合 →",{type:"end_turn"},"end_turn",allowed("end_turn"),"dnd-primary")}${autoBtn}</div>`;
       if(h.side==="heroes") html+=`<div style="margin-top:12px">${spells(h,combat,wide)}</div>`;
     }
     if(combat&&sayBox) html+=`<details class="dnd-combat-say" data-dnd-detail="combatsay"><summary>💬 给 DM 发消息</summary>${sayBox}</details>`;
@@ -444,7 +452,7 @@
     let html=`<section class="dnd-box dnd-dm"><details data-dnd-detail="dmguide" open><summary>🔒 场景提示 · DM</summary><p class="dnd-muted">${esc(view.dm_scene)}</p></details>`;
     html+=`<details data-dnd-detail="check"><summary>🎲 发起检定</summary>${field("dndCheckTarget","角色",heroOptions,heroOptions[0]?.[0],"check")}${field("dndCheckAbility","检定",[...Object.entries(view.abilities),...Object.entries(view.skills).map(([k,s])=>[k,s.name])],"perception","check")}<div class="dnd-fields">${input("dndDC","DC",12,5,30)}${field("dndCheckMode","掷骰",[[0,"普通"],[1,"优势"],[-1,"劣势"]],0,"check")}</div>${field("dndCheckKind","类别",[["check","属性／技能"],["save","属性豁免"]],"check","check")}${button("发起检定",{type:"check_form"},"check",allowed("request_check"))}</details>`;
     html+=`<details data-dnd-detail="narrate"><summary>📖 叙述与私有笔记</summary>${textArea("dndNarration","向全队描述当前情景")}${button("发布叙述",{type:"narrate_form"},"dm",allowed("narrate"))}<div style="margin-top:10px">${textArea("dndNote","DM 私有笔记",view.dm_note,4000)}${button("Save",{type:"note_form"},"note",allowed("note"))}</div></details>`;
-    html+=`<details data-dnd-detail="items"><summary>🎒 物品与线索</summary>${inputText("dndItemName","名称","",40)}${textArea("dndItemText","说明（会显示在冒险者的物品栏里）","",600)}${button("登记物品",{type:"item_form"},"inventory",allowed("item_add"))}<div class="dnd-item-list">${(view.items||[]).map(row=>`<div class="dnd-item-row"><div><strong>${esc(row.name)}</strong><p>${esc(row.text)}</p></div>${button("移除",{type:"item_remove",id:row.id},"inventory",allowed("item_remove"))}</div>`).join("")||`<p class="dnd-muted">还没有登记物品。</p>`}</div></details>`;
+    html+=`<details data-dnd-detail="items"><summary>🎒 物品与线索</summary>${inputText("dndItemName","名称","",40)}${textArea("dndItemText","说明（会显示在冒险者的物品栏里）","",600)}${button("登记物品",{type:"item_form"},"inventory",allowed("item_add"))}<div class="dnd-item-list">${(view.items||[]).map(row=>`<div class="dnd-item-row"><div><strong>${esc(row.name)}</strong><p>${rich(row.text)}</p></div>${button("移除",{type:"item_remove",id:row.id},"inventory",allowed("item_remove"))}</div>`).join("")||`<p class="dnd-muted">还没有登记物品。</p>`}</div></details>`;
     html+=`<details data-dnd-detail="ruling"><summary>⚖️ 裁定与资源</summary>${field("dndRulingTarget","目标",targets,targets[0]?.[0])}${input("dndDelta","HP ±",-1,-100,100)}${textArea("dndReason","裁定理由（公开）")}${button("调整生命",{type:"hp_form"},"ruling",allowed("adjust_hp"))}${field("dndCondition","状态",Object.entries(view.conditions),"poisoned","condition")}<div class="dnd-actions">${button("添加状态",{type:"condition_form",enabled:true},"condition",allowed("condition"))}${button("移除状态",{type:"condition_form",enabled:false},"condition",allowed("condition"))}</div><div class="dnd-actions">${pickButton("和平解决",{type:"resolve",outcome:"peace",label:"和平解决当前任务"},"ruling",allowed("resolve"))}${pickButton("判定胜利",{type:"resolve",outcome:"victory",label:"裁定当前遭遇胜利"},"ruling",allowed("resolve"))}</div>${!combat?`<div class="dnd-actions">${pickButton("⭐ 里程碑升级",{type:"level_up",label:"队伍提升一级（最高 3 级）"},"level",allowed("level_up")&&view.heroes.every(h=>h.level<3))}${pickButton("完成冒险",{type:"finish",label:"使用裁定理由作为结语，结束冒险"},"finish",allowed("finish")&&view.completed.length>0&&view.scene_info.safe)}</div>`:""}${["resolve","finish","level_up"].includes(selection?.type)?selectionBox():""}</details></section>`;
     return html;
   }
@@ -482,7 +490,7 @@
   function itemsPanel() {
     const rows=view.items||[];
     if(!rows.length) return `<p class="dnd-muted">还没有物品。DM 交给队伍的地图、账簿、钥匙等剧情物件会登记在这里。</p>`;
-    return `<div class="dnd-item-list">${rows.map(row=>`<div class="dnd-item-row"><div><strong>🎒 ${esc(row.name)}</strong><p>${esc(row.text)}</p>${row.scene_name?`<small>${esc(row.scene_name)}</small>`:""}</div></div>`).join("")}</div>`;
+    return `<div class="dnd-item-list">${rows.map(row=>`<div class="dnd-item-row"><div><strong>🎒 ${esc(row.name)}</strong><p>${rich(row.text)}</p>${row.scene_name?`<small>${esc(row.scene_name)}</small>`:""}</div></div>`).join("")}</div>`;
   }
   const heroPanel = () => view.heroes.length ? heroCards() : `<p class="dnd-muted">还没有冒险者选定角色。</p>`;
   // The log is long, so it is read in blocks. The navigation is one short
@@ -522,7 +530,7 @@
   }
   function recentBox() {
     const total=view.history_total??view.history.length;
-    return `<details class="dnd-box dnd-recent" data-dnd-detail="recent"><summary>最近行动 · ${esc(view.history.at(-1)?.text || "")}</summary><div class="dnd-scroll" data-dnd-scroll="recent">${logRows(view.history.slice(-6))}</div><div class="dnd-recent-foot"><button type="button" class="dnd-link" data-dnd-panel="log" ${explainAttrs("journal")}>📜 查看全部 ${total} 条</button></div></details>`;
+    return `<details class="dnd-box dnd-recent" data-dnd-detail="recent"><summary>最近行动 · ${rich(view.history.at(-1)?.text || "")}</summary><div class="dnd-scroll" data-dnd-scroll="recent">${logRows(view.history.slice(-6))}</div><div class="dnd-recent-foot"><button type="button" class="dnd-link" data-dnd-panel="log" ${explainAttrs("journal")}>📜 查看全部 ${total} 条</button></div></details>`;
   }
   function render() {
     if(!view) return;

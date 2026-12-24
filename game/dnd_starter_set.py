@@ -43,8 +43,25 @@ _MAX_ITEM_TEXT = 600
 # Adventurers need the same combat numbers the DM reads off the stat block to
 # pick a target: hit points, armor class, attack, damage, reach and speed.
 # Scene prompts, hidden DCs, private notes and the dice seed stay DM-only.
-_PUBLIC_MONSTER_FIELDS = ("id", "owner", "name", "side", "emoji", "pos", "conditions",
+_PUBLIC_MONSTER_FIELDS = ("id", "owner", "name", "side", "emoji", "kind", "pos", "conditions",
                           "hp", "max_hp", "ac", "attack", "damage", "range", "speed")
+# Every monster kind has an original portrait under static/assets. Saves taken
+# before the portraits only carry the display name, so the kind is inferred
+# from it; the client falls back to the emoji when there is no match.
+def _monster_kind(monster: Dict) -> str:
+    kind = monster.get("kind")
+    if kind in MONSTERS:
+        return kind
+    name = str(monster.get("name") or "")
+    for key, profile in MONSTERS.items():
+        if name == profile["name"] or name.startswith(profile["name"] + " "):
+            return key
+    return ""
+
+
+def _monster_art(monster: Dict) -> str:
+    kind = _monster_kind(monster)
+    return f"/static/assets/dnd_starter_set/monsters/dnd_monster_{kind}.jpg?v=1" if kind else ""
 
 _AGENT_DM_ACTIONS = frozenset({
     "travel", "encounter", "request_check", "cancel_check", "resolve",
@@ -635,7 +652,7 @@ def _start_encounter(state: Dict) -> None:
         base = copy.deepcopy(MONSTERS[key])
         uid = f"m{i + 1}"
         base.update(id=uid, owner=state["dm"], name=f'{base["name"]} {i + 1}', max_hp=base["hp"], side="monsters",
-                    pos=[7, i + 2], conditions=[], reaction=True, dodge=False, guiding=None)
+                    pos=[7, i + 2], conditions=[], reaction=True, dodge=False, guiding=None, kind=key)
         state["monsters"][uid] = base
     hero_spawns = state["map"].get("hero_spawns") or []
     monster_spawns = state["map"].get("monster_spawns") or []
@@ -1102,7 +1119,7 @@ AGENT_RULES = (
     "{\"type\":\"end_turn\"}。坐标从 0 开始；可达格见 State.combat.monster_moves，可攻击目标见 State.combat.monster_targets。"
     "怪物回合末尾必须包含 end_turn。\n"
     "主持要点：\n"
-    "1. narration 用第二人称，简洁有画面感，描述环境、NPC 反应和行动结果；不要复述规则条文、JSON 或内部 id。\n"
+    "1. narration 用第二人称，简洁有画面感：先写一两句能看到、听到或闻到的环境细节，再写 NPC 反应和行动结果；不要复述规则条文、JSON 或内部 id。\n"
     "2. 尊重玩家意图：冒险者通过 say 说明想做的事，你要么直接叙述结果，要么发起合适的检定，要么在战斗中让他们自己操作角色。\n"
     "3. 不要强迫战斗。交涉、潜行、绕路都可以，用 resolve(peace) 结算。\n"
     "4. 只有 2 名冒险者时不要追加敌人。怪物优先攻击最近的冒险者，保留悬念但不要放水。\n"
@@ -1114,7 +1131,9 @@ AGENT_RULES = (
     "narration 里提到「给你们画了一张图」「把地图交给你们」时，必须把内容写进 items，否则玩家在物品栏里看不到它。"
     "items 是文字条目：不要声称附上图片、附件或链接。\n"
     "9. options 给冒险者 2–4 条下一步建议，只在探索阶段给出。每条不超过 30 字，写成冒险者可以直接说出口的一句话，"
-    "不要编号，不要写入规则动作、JSON 或内部 id。这些建议会变成可点选的按钮，点一下只会把句子填进输入框。"
+    "不要编号，不要写入规则动作、JSON 或内部 id。这些建议会变成可点选的按钮，点一下只会把句子填进输入框。\n"
+    "10. 关键信息（地点、威胁、可互动的线索、检定 DC 与结果）用 **…** 包住，前端会渲染成粗体；"
+    "每段 narration 控制在 2–5 句，不要整段加粗。"
 )
 
 
@@ -1575,13 +1594,14 @@ class DndStarterSetGame:
         monsters = []
         for monster in state["monsters"].values():
             if dm:
-                monsters.append(copy.deepcopy(monster))
+                public = copy.deepcopy(monster)
             else:
-                public = {key: copy.deepcopy(monster[key]) for key in _PUBLIC_MONSTER_FIELDS}
+                public = {key: copy.deepcopy(monster[key]) for key in _PUBLIC_MONSTER_FIELDS if key in monster}
                 public["health"] = "击败" if monster["hp"] == 0 else "重伤" if monster["hp"] <= monster["max_hp"] / 2 else "健康"
                 public["dodging"] = bool(monster.get("dodge"))
                 public["marked"] = bool(monster.get("guiding"))
-                monsters.append(public)
+            public["art"] = _monster_art(monster)
+            monsters.append(public)
         check = copy.deepcopy(state["pending_check"])
         if check and not dm:
             check.pop("dc")

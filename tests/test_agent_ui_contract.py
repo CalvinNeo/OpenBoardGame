@@ -418,10 +418,58 @@ class AgentUiContractTests(unittest.TestCase):
                 self.assertIn(snippet, py)
         for snippet in ("const autoToggle =", 'data-dnd-explain="auto_battle"',
                         "🤖 自动战斗", "✋ 接管战斗", "自动战斗中，已自动确认",
-                        'auto_battle:"自动战斗（🤖）'):
+                        'auto_battle:"自动战斗（🤖）',
+                        # End turn and the toggle share one row on every screen.
+                        '<div class="dnd-actions${autoBtn?" dnd-auto-row":""}">'):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, js)
         self.assertIn(".dnd-panel .dnd-auto", css)
+
+    def test_dnd_starter_set_narration_markup_contract(self):
+        js = (ROOT / "static/games/dnd_starter_set.js").read_text(encoding="utf-8")
+        css = (ROOT / "static/games/dnd_starter_set.css").read_text(encoding="utf-8")
+        py = (ROOT / "game/dnd_starter_set.py").read_text(encoding="utf-8")
+        data = (ROOT / "game/dnd_starter_set_data.py").read_text(encoding="utf-8")
+        # Text is escaped first, then **bold** pairs become <strong>.
+        for snippet in ("const rich = value => esc(value)", "rich(row.text)", "rich(view.scene_info.text)"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, js)
+        self.assertIn(".dnd-log-row strong", css)
+        # The Agent DM is told to write atmospheric narration and mark key facts.
+        self.assertIn("10. 关键信息", py)
+        self.assertIn("先写一两句能看到、听到或闻到的环境细节", py)
+        # Every scene description carries at least one bold key fact.
+        texts = re.findall(r'_scene\("[^"]+", "[^"]+", "[^"]*",\s*"([^"]+)"', data)
+        self.assertGreaterEqual(len(texts), 30)
+        for text in texts:
+            with self.subTest(text=text[:20]):
+                self.assertIn("**", text)
+
+    def test_dnd_starter_set_monster_portraits_contract(self):
+        from game.dnd_starter_set_data import MONSTERS
+        js = (ROOT / "static/games/dnd_starter_set.js").read_text(encoding="utf-8")
+        css = (ROOT / "static/games/dnd_starter_set.css").read_text(encoding="utf-8")
+        py = (ROOT / "game/dnd_starter_set.py").read_text(encoding="utf-8")
+        # Portraits replace the plain emoji in the roster, the initiative strip,
+        # the target buttons and on the map, with the emoji as fallback.
+        for snippet in ("dnd-foe-art", "dnd-init-art", "dnd-target-art", "dnd-token-art",
+                        "m.art ?", "u?.art ?", "const face=t.art?"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, js)
+        for snippet in (".dnd-foe-art", ".dnd-init-art", ".dnd-target-art", ".dnd-cell .dnd-token-art"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, css)
+        # The engine tags each monster with its kind and publishes the portrait.
+        for snippet in ("def _monster_art(", "kind=key", '"kind", "pos"', 'public["art"] = _monster_art(monster)'):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, py)
+        # Every monster profile has its generated portrait on disk.
+        self.assertGreaterEqual(len(MONSTERS), 23)
+        for kind in MONSTERS:
+            path = ROOT / "static/assets/dnd_starter_set/monsters" / f"dnd_monster_{kind}.jpg"
+            with self.subTest(kind=kind):
+                self.assertTrue(path.is_file(), path)
+                self.assertGreater(path.stat().st_size, 20000, path)
 
     def test_decrypto_agent_row_contract(self):
         js = (ROOT / "static/games/decrypto.js").read_text(encoding="utf-8")

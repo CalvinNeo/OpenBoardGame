@@ -182,6 +182,35 @@
 - 测试：`tests/test_agent_ui_contract.py` 新增 `obgRoomStartBlocker` / `configureRoomAgent` / `localConfigIssue` 断言，并把 `agent:configure` 发送点数量从 2 更新为 3（新增的 `configureRoomAgent` 同样只经由 `agentConfigurePayload`）；浏览器套件 main 流程断言 Agent 就绪后 Start 恢复可用，unconfigured 流程断言本机无设置时 Start 被禁用且原因包含 Agent settings。
 - 验收：聚焦 Python（`test_agent_ui_contract`、`test_agent_room`、`test_dnd_starter_set_agent`、`test_dnd_starter_set_integration`、`test_help_contract`）98 项通过（skipped=10）；`node --check` 与 `smoke_load.cjs dnd_starter_set` 通过；完整浏览器套件 484/484 通过（320／390／1024／1440，含 main／ruling／auto／fallback／blocked／unconfigured）。
 
+## 台词情景化与关键信息加粗（2026-12-24）
+
+- 场景文本：重写 `game/dnd_starter_set_data.py` 中 30 个场景的玩家可见描述（边陲英雄 13 个、失落矿坑 17 个）。每段先写能看到、听到或闻到的环境细节，再写可互动的线索与选择；关键信息（地点、威胁、可互动的线索）用 `**…**` 标出，篇幅保持 2–3 句。
+- 前端渲染：`static/games/dnd_starter_set.js` 新增安全内联渲染 `rich()`——先 `esc()` 转义，再把 `**…**` 替换为 `<strong>`——用于日志行、场景描述、最近行动摘要和物品说明；`static/games/dnd_starter_set.css` 给场景描述、日志行和物品说明里的 `<strong>` 加深棕色强调。
+- Agent DM：`game/dnd_starter_set.py` 的 `AGENT_RULES` 第 1 条改为要求先写环境细节再写 NPC 反应与结果；新增第 10 条，要求关键信息（地点、威胁、可互动的线索、检定 DC 与结果）用 `**…**` 包住、每段 narration 控制在 2–5 句。Explain「冒险日志」补充说明 `**…**` 会加粗显示。
+- 测试：`tests/test_agent_ui_contract.py::test_dnd_starter_set_narration_markup_contract`（渲染函数在位、规则在位、每个场景描述至少一处 `**…**`）；浏览器套件 main 流程断言旁白与场景文本渲染出 `<strong>` 且不残留 `**`。
+- 版本：`static/game_assets.js` 的 `dnd_starter_set.js?v=29`、`dnd_starter_set.css?v=25`。
+- 验收：聚焦 Python 回归 198 项通过（skipped=10）；完整浏览器套件 504/504 通过（320／390／1024／1440），四个宽度各有一项断言旁白与场景文本渲染出 `<strong>` 且不残留 `**`。
+
+## 怪物头像（2026-12-24）
+
+怪物原先在敌人名册、先攻条、攻击目标按钮和地图棋子上都只显示一个 emoji。现在 23 种怪物各有一张原创头像，统一风格（手绘墨线水彩、深石板青底、主体居中），由 image-generation 生成，1K JPEG，存放在 `static/assets/dnd_starter_set/monsters/dnd_monster_<kind>.jpg`（共 8.7 MB）。原图按生成回执的 node_id 下载后原样使用，未做任何裁剪或缩放。
+
+- 引擎（`game/dnd_starter_set.py`）：创建怪物时记下 `kind`；公开视图为每只怪物下发 `art`（`/static/assets/dnd_starter_set/monsters/dnd_monster_<kind>.jpg?v=1`）。旧存档没有 `kind` 时按名称回退匹配怪物档案，找不到则 `art` 为空，前端回退到 emoji。
+- 前端（`static/games/dnd_starter_set.js` / `.css`）：敌人名册头像 `.dnd-foe-art`（34px 圆，手机 22px、矮屏 18px）、先攻条 `.dnd-init-art`、攻击目标按钮 `.dnd-target-art`、地图棋子 `.dnd-token-art`（圆形铺满格子，金色描边）；没有 `art` 时仍显示 emoji。
+- 测试：`tests/test_agent_ui_contract.py::test_dnd_starter_set_monster_portraits_contract`（每个怪物档案在磁盘上有对应头像且大于 20 KB）；浏览器套件战斗与城堡战斗流程断言名册头像全部加载成功（`naturalWidth > 0`）且地图棋子使用同一头像。
+- 生成节点（kind → node_id）：goblin 477359231311976、wolf 477359231311974、bandit 477359443727698、skeleton 477359326916790、hobgoblin 477359261090490、bugbear 477359607190721、ogre 477359617397637、cultist 477359632511620、redbrand 477359910188210、glasstaff 477360026162462、orc 477360006955701、goblin_boss 477360066265628、bugbear_chief 477360169805120、owlbear 477359960166963、giant_spider 477360065851489、zombie 477360055365985、spectator 477360169805153、flameskull 477360055365999、ghoul 477360647664599、wraith 477360503026361、drow 477360516916331、nezznar 477360555418874、green_dragon 477360560824938。
+- 验收：完整浏览器套件 504/504 通过；战斗与城堡战斗流程在四个宽度各断言名册头像全部加载（`naturalWidth > 0`）且地图棋子使用同一头像（共 16 项）。界面截图核对了 1024 与 320 的名册、先攻条和地图棋子布局，无溢出；按图像生成规则未对生成画面本身做质量评审。
+
+## 手机行动按钮压缩（2026-12-24）
+
+战斗界面的行动按钮（武器、闪避、疾走、脱离、药水、稳定倒地者等）在手机上仍偏大，每行只排 2–3 个、留白多。
+
+- 手机（≤640px）：`.dnd-panel .dnd-actions>button` 改为 `min-height:30px; padding:4px 7px; font-size:11px; line-height:1.3; flex:1 1 66px`，行间距 4px，每行可排 3 个以上；特性小标签同步缩小；法术卡 `.dnd-spell-list button` 用同一套紧凑规格。
+- 窄屏（≤360px）：按钮再收一档（`flex-basis:58px; padding:4px 5px; font-size:10px`）。
+- 桌面尺寸不变；图标与文字仍然同时出现。
+- 版本：`static/game_assets.js` 的 `dnd_starter_set.css?v=26`。
+- 验收：四个宽度（320／390／1024／1440）的 combat／plans／features／auto 流程 192/192 通过；320 与 390 截图确认行动按钮每行 4–5 个、按钮更矮、结束回合仍在首屏。
+
 ## 规则自动化与 DM 裁定边界
 
 - 自动化：六项属性、熟练加值、技能熟练／专精、优势／劣势、d20 攻击、自然 1／20、重击伤害骰、AC、HP、近远射程、墙体阻挡与视线、先攻、行动／附赠动作／移动／反应、借机攻击、脱离与闪避、死亡豁免、稳定、治疗、药水、短休生命骰、长休、1–3 级里程碑与法术位。掩体的 AC 加值由 DM 裁定。
