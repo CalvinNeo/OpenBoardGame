@@ -1,0 +1,374 @@
+{
+  "potters": {
+    "id": "potters",
+    "name": {
+      "zh": "陶匠之语",
+      "en": "Potters' Script"
+    },
+    "rules": {
+      "subject_first": true,
+      "negator": "before_verb"
+    },
+    "subject_functions": [
+      "I",
+      "you"
+    ],
+    "negators": [
+      "not"
+    ],
+    "order": [
+      "agent",
+      "place",
+      "num",
+      "patient",
+      "neg",
+      "verb"
+    ],
+    "order_note": {
+      "zh": "陶匠语把动词放在句子最后，地点放在动词前面，否定词紧挨在动词前面。",
+      "en": "Potters' script puts the verb last, the place before the verb, and the negator right before the verb."
+    },
+    "clusters": [
+      {
+        "id": "clay",
+        "words": [
+          {
+            "id": "clay",
+            "cat": "noun",
+            "zh": "黏土",
+            "en": "clay",
+            "icon": "🧱"
+          },
+          {
+            "id": "mold",
+            "cat": "verb",
+            "zh": "捏",
+            "en": "shape",
+            "en_3": "shapes"
+          },
+          {
+            "id": "workshop",
+            "cat": "place",
+            "zh": "陶坊",
+            "en": "workshop",
+            "en_the": "the workshop",
+            "icon": "🏠"
+          },
+          {
+            "id": "potter",
+            "cat": "person",
+            "zh": "陶匠",
+            "en": "potter",
+            "en_the": "the potter",
+            "icon": "🧑‍🏭"
+          }
+        ]
+      },
+      {
+        "id": "fire",
+        "words": [
+          {
+            "id": "fire",
+            "cat": "noun",
+            "zh": "火",
+            "en": "fire",
+            "icon": "🔥"
+          },
+          {
+            "id": "burn",
+            "cat": "verb",
+            "zh": "烧",
+            "en": "burn",
+            "en_3": "burns"
+          },
+          {
+            "id": "hearth",
+            "cat": "place",
+            "zh": "火塘",
+            "en": "hearth",
+            "en_the": "the hearth"
+          }
+        ]
+      },
+      {
+        "id": "water",
+        "words": [
+          {
+            "id": "water",
+            "cat": "noun",
+            "zh": "水",
+            "en": "water",
+            "icon": "💧"
+          },
+          {
+            "id": "pour",
+            "cat": "verb",
+            "zh": "浇",
+            "en": "pour",
+            "en_3": "pours"
+          },
+          {
+            "id": "channel",
+            "cat": "place",
+            "zh": "水渠",
+            "en": "channel",
+            "en_the": "the channel"
+          }
+        ]
+      },
+      {
+        "id": "jar",
+        "words": [
+          {
+            "id": "jar",
+            "cat": "noun",
+            "zh": "罐",
+            "en": "jar",
+            "en_plural": "jars",
+            "count": true,
+            "icon": "🏺"
+          },
+          {
+            "id": "pack",
+            "cat": "verb",
+            "zh": "装",
+            "en": "pack",
+            "en_3": "packs"
+          },
+          {
+            "id": "store",
+            "cat": "place",
+            "zh": "库房",
+            "en": "storehouse",
+            "en_the": "the storehouse"
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "id": "I",
+        "cat": "func",
+        "zh": "我",
+        "en": "I"
+      },
+      {
+        "id": "you",
+        "cat": "func",
+        "zh": "你",
+        "en": "you"
+      },
+      {
+        "id": "not",
+        "cat": "func",
+        "zh": "不",
+        "en": "not"
+      }
+    ],
+    "numerals": [
+      {
+        "id": "one",
+        "cat": "num",
+        "zh": "一",
+        "en": "one",
+        "strokes": 1
+      },
+      {
+        "id": "two",
+        "cat": "num",
+        "zh": "二",
+        "en": "two",
+        "strokes": 2
+      },
+      {
+        "id": "three",
+        "cat": "num",
+        "zh": "三",
+        "en": "three",
+        "strokes": 3
+      },
+      {
+        "id": "many",
+        "cat": "num",
+        "zh": "多",
+        "en": "many",
+        "strokes": 3,
+        "ring": true
+      }
+    ],
+    "lengths": {
+      "12": {
+        "clusters": [
+          "clay",
+          "jar"
+        ],
+        "functions": [
+          "I",
+          "not"
+        ],
+        "numerals": [
+          "one",
+          "two",
+          "three"
+        ]
+      },
+      "16": {
+        "clusters": [
+          "clay",
+          "jar",
+          "water"
+        ],
+        "functions": [
+          "I",
+          "you",
+          "not"
+        ],
+        "numerals": [
+          "one",
+          "two",
+          "three"
+        ]
+      }
+    },
+    "distractors": [
+      {
+        "id": "wood",
+        "words": [
+          {
+            "id": "wood",
+            "cat": "noun",
+            "zh": "木",
+            "en": "wood",
+            "icon": "🪵"
+          },
+          {
+            "id": "saw",
+            "cat": "verb",
+            "zh": "锯",
+            "en": "saw",
+            "en_3": "saws"
+          },
+          {
+            "id": "sawmill",
+            "cat": "place",
+            "zh": "木坊",
+            "en": "sawmill",
+            "en_the": "the sawmill"
+          },
+          {
+            "id": "carpenter",
+            "cat": "person",
+            "zh": "木匠",
+            "en": "carpenter",
+            "en_the": "the carpenter",
+            "icon": "🧑‍🔧"
+          }
+        ]
+      },
+      {
+        "id": "stone",
+        "words": [
+          {
+            "id": "stone",
+            "cat": "noun",
+            "zh": "石",
+            "en": "stone",
+            "icon": "🪨"
+          },
+          {
+            "id": "carve",
+            "cat": "verb",
+            "zh": "凿",
+            "en": "carve",
+            "en_3": "carves"
+          },
+          {
+            "id": "quarry",
+            "cat": "place",
+            "zh": "石场",
+            "en": "quarry",
+            "en_the": "the quarry"
+          }
+        ]
+      },
+      {
+        "id": "cloth",
+        "words": [
+          {
+            "id": "cloth",
+            "cat": "noun",
+            "zh": "布",
+            "en": "cloth",
+            "icon": "🧵"
+          },
+          {
+            "id": "weave",
+            "cat": "verb",
+            "zh": "织",
+            "en": "weave",
+            "en_3": "weaves"
+          },
+          {
+            "id": "loomhouse",
+            "cat": "place",
+            "zh": "织坊",
+            "en": "weaving shed",
+            "en_the": "the weaving shed"
+          }
+        ]
+      }
+    ],
+    "titles": [
+      {
+        "zh": "窑场文书",
+        "en": "Kiln ledger"
+      },
+      {
+        "zh": "陶匠书信",
+        "en": "Potter's letter"
+      },
+      {
+        "zh": "库房账目",
+        "en": "Storehouse account"
+      },
+      {
+        "zh": "水渠契约",
+        "en": "Channel contract"
+      },
+      {
+        "zh": "火塘祝词",
+        "en": "Hearth blessing"
+      },
+      {
+        "zh": "学徒笔记",
+        "en": "Apprentice notes"
+      },
+      {
+        "zh": "陶坊告示",
+        "en": "Workshop notice"
+      },
+      {
+        "zh": "夜班口信",
+        "en": "Night-shift message"
+      },
+      {
+        "zh": "族老训示",
+        "en": "Elder's instruction"
+      },
+      {
+        "zh": "码头货单",
+        "en": "Dock manifest"
+      }
+    ],
+    "bonus_titles": [
+      {
+        "zh": "远方来信",
+        "en": "A letter from afar"
+      },
+      {
+        "zh": "塔门回执",
+        "en": "Gate receipt"
+      }
+    ]
+  }
+}

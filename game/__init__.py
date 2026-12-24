@@ -57,6 +57,7 @@ from game.sagrada import SagradaGame
 from game.ai_dixit import AiDixitGame
 from game.blokus import BlokusGame
 from game.blitz_sketch import BlitzSketchGame
+from game.black_stories import BlackStoriesGame
 from game.bubble_shooter import BubbleShooterGame
 from game.bohnanza_dice import BohnanzaDiceGame
 from game.bomb_busters import BombBustersGame
@@ -164,6 +165,7 @@ from game.factory_funner import FactoryFunnerGame
 from game.for_northwood import ForNorthwoodGame
 from game.dnup import DnupGame
 from game.turn_the_tide import TurnTheTideGame
+from game.blueprints import BlueprintsGame
 from game.bag_of_chips import BagOfChipsGame
 from game.werewolf import WerewolfGame
 from game.isle_of_cats import IsleOfCatsGame
@@ -198,6 +200,7 @@ from game.spots import SpotsGame
 from game.secret_hitler import SecretHitlerGame
 from game.get_on_board import GetOnBoardGame
 from game.tofu_shifu import TofuShifuGame
+from game.tower_tongues import TowerTonguesGame
 from game import definitions as _definitions
 
 __all__ = [
@@ -350,6 +353,7 @@ __all__ = [
     "ForNorthwoodGame",
     "DnupGame",
     "TurnTheTideGame",
+    "BlueprintsGame",
     "IsleOfCatsGame",
     "SkyTeamGame",
     "MoonAdventureGame",
@@ -402,4 +406,6 @@ __all__ = [
     "FromageGame",
     "GetOnBoardGame",
     "TofuShifuGame",
+    "TowerTonguesGame",
+    "BlackStoriesGame",
 ]

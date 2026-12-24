@@ -1,0 +1,53 @@
+[
+  {
+    "id": "acorn_woodpecker",
+    "name": "Acorn Woodpecker",
+    "sci": "Melanerpes formicivorus",
+    "file": "static/assets/wingspan/birds/acorn_woodpecker.jpg",
+    "inat_taxon_id": 18209,
+    "inat_taxon_name": "Melanerpes formicivorus",
+    "inat_common_name": "Acorn Woodpecker",
+    "observation_id": 335766570,
+    "observation_url": "https://www.inaturalist.org/observations/335766570",
+    "photo_id": 610032507,
+    "photo_url_original": "https://inaturalist-open-data.s3.amazonaws.com/photos/610032507/original.jpg",
+    "observer": "Brooke J.",
+    "license_code": "cc-by",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "retrieved_at": "2026-12-24T12:23:34Z"
+  },
+  {
+    "id": "downy_woodpecker",
+    "name": "Downy Woodpecker",
+    "sci": "Picoides pubescens",
+    "file": "static/assets/wingspan/birds/downy_woodpecker.jpg",
+    "inat_taxon_id": 792988,
+    "inat_taxon_name": "Dryobates pubescens",
+    "inat_common_name": "Downy Woodpecker",
+    "observation_id": 105542582,
+    "observation_url": "https://www.inaturalist.org/observations/105542582",
+    "photo_id": 177108982,
+    "photo_url_original": "https://inaturalist-open-data.s3.amazonaws.com/photos/177108982/original.jpeg",
+    "observer": "Alexis Williams",
+    "license_code": "cc-by",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "retrieved_at": "2026-12-24T12:23:49Z"
+  },
+  {
+    "id": "kakapo",
+    "name": "Kākāpō",
+    "sci": "Strigops habroptila",
+    "file": "static/assets/wingspan/birds/kakapo.jpg",
+    "inat_taxon_id": 1584019,
+    "inat_taxon_name": "Strigops habroptilus",
+    "inat_common_name": "Kākāpō",
+    "observation_id": 92977963,
+    "observation_url": "https://www.inaturalist.org/observations/92977963",
+    "photo_id": 154022742,
+    "photo_url_original": "https://inaturalist-open-data.s3.amazonaws.com/photos/154022742/original.jpg",
+    "observer": "M Rutherford",
+    "license_code": "cc-by",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "retrieved_at": "2026-12-24T12:24:00Z"
+  }
+]

@@ -103,6 +103,49 @@ MONSTERS = {
     "nezznar": {"name": "黑蜘蛛·奈兹纳", "emoji": "🕸️", "hp": 45, "ac": 15, "attack": 7, "damage": [1, 10, 4], "speed": 6, "dex": 3, "range": 12},
     "green_dragon": {"name": "青年绿龙·毒牙", "emoji": "🐉", "hp": 110, "ac": 16, "attack": 8, "damage": [2, 8, 4], "speed": 8, "dex": 1, "range": 6},
 }
+
+# Plot objects the text talks about. "terms" are the words narration may use for
+# the same thing; "hint" says where the party can obtain it. An entry without an
+# adventure applies to both modules. "derived" marks content the engine creates
+# from another item (see _derive_items).
+ITEM_CATALOG = [
+    {"id": "cargo_manifest", "name": "贡德伦的货单", "terms": ["贡德伦的货单", "货单"], "adventure": "phandelver",
+     "hint": "在伏击现场翻找货车：货箱底层的扁木匣里。"},
+    {"id": "family_letter", "name": "贡德伦的家书", "terms": ["贡德伦的家书", "家书", "短信"], "adventure": "phandelver",
+     "hint": "在伏击现场打开货箱底层的扁木匣，和货单放在一起。"},
+    {"id": "letter_back_map", "name": "家书背面的地图", "terms": ["家书背面的地图", "信纸背面", "背面画着", "背面的路线", "粗略路线"],
+     "adventure": "phandelver", "derived": True,
+     "hint": "拿到贡德伦的家书后翻到背面；家书在伏击现场货箱底层的扁木匣里。"},
+    {"id": "mine_map", "name": "贡德伦的矿洞地图", "terms": ["矿洞的图", "矿洞地图", "贡德伦的地图", "回声矿洞的图"],
+     "adventure": "phandelver",
+     "hint": "在克拉格茅城堡，从熊地精首领·格罗尔手里夺回。"},
+    {"id": "flat_box", "name": "扁木匣", "terms": ["扁木匣", "木匣"], "adventure": "phandelver",
+     "hint": "在伏击现场撬开货箱底层即可找到，里面是货单和家书。"},
+    {"id": "cellar_map", "name": "地窖简图", "terms": ["地窖简图"], "adventure": "borderlands",
+     "hint": "在要塞广场向酒馆里的旅人打听消息，望风者会把它交给队伍。"},
+    {"id": "potion", "name": "治疗药水", "terms": ["治疗药水", "红色药水", "药水"], "adventure": None,
+     "hint": "在补给点花 50 金币购买，或由 DM 作为战利品发放；数量显示在角色卡上。"},
+    {"id": "ledger", "name": "账簿", "terms": ["账簿"], "adventure": None,
+     "hint": "目前没有登记。让 DM 把它交给队伍，或在 DM 面板的「物品与线索」里登记。"},
+    {"id": "book_of_arrows", "name": "箭之书", "terms": ["箭之书"], "adventure": "phandelver",
+     "hint": "向范达林镇的加蕾尔修女打听，再到康尼贝里废墟找女妖阿加莎。"},
+]
+# Item words that may appear in narration without a catalog entry. They are
+# linked as well, with a generic hint.
+GENERIC_ITEM_NOUNS = [
+    "地图", "家书", "书信", "信件", "短信", "货单", "清单", "账簿", "日记", "手札", "卷轴",
+    "钥匙", "铜钥匙", "铁钥匙", "宝石", "水晶", "项链", "戒指", "护符", "徽章", "信物", "印章",
+    "令牌", "旗帜", "披巾", "包裹", "木匣", "盒子", "匕首", "长剑", "短剑", "战斧", "法杖",
+    "魔杖", "盾牌", "火把", "提灯", "绳索", "药剂", "瓶子",
+]
+GENERIC_ITEM_HINTS = {
+    "治疗药水": "在补给点花 50 金币购买，或由 DM 作为战利品发放；数量显示在角色卡上。",
+    "药水": "在补给点花 50 金币购买，或由 DM 作为战利品发放；数量显示在角色卡上。",
+    "地图": "目前没有这张地图。让 DM 把它登记到物品栏，或按主线推进到对应地点。",
+    "钥匙": "目前没有这把钥匙。让 DM 在场景里放置它，或在 DM 面板的「物品与线索」里登记。",
+    "铜钥匙": "目前没有这把钥匙。让 DM 在场景里放置它，或在 DM 面板的「物品与线索」里登记。",
+    "铁钥匙": "目前没有这把钥匙。让 DM 在场景里放置它，或在 DM 面板的「物品与线索」里登记。",
+}
 BORDERLANDS_REGIONS = {
     "keep": {"name": "边陲要塞", "emoji": "🏰", "tag": "交涉与补给"},
     "wild": {"name": "荒野", "emoji": "🌲", "tag": "发现与探索"},

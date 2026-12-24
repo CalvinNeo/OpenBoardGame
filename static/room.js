@@ -1280,6 +1280,7 @@ function agentAttemptSignature(targetRoomId, config) {
 // row or a mode that turns the Agent on). The shared room row stays hidden for
 // them so a room never shows two switches for the same thing.
 const GAMES_WITH_OWN_AGENT_CONTROL = new Set([
+  "black_stories",
   "blood_clocktower",
   "dare_words",
   "deception",
@@ -2479,6 +2480,8 @@ const GAME_WEIGHT = {
   moon_adventure: 2.23,
   // BGG boardgame/429661 (Tofu Shifu), averageweight 2.78.
   tofu_shifu: 2.78,
+  // Project-original language decipherment game (designs/task274.md). It has no BGG entry, so the weight shows N/A.
+  tower_tongues: null,
   avalon: 1.74,
   flower_fields: 2.00,
   heat: 2.20,
@@ -2584,6 +2587,8 @@ const GAME_WEIGHT = {
   semantic_guess: null, // Project-original word game; no BGG entry (rechecked 2026-12-16).
   dare_words: null, // Chinese original party game (designs/task184.md); no BGG entry (rechecked 2026-12-16).
   dumb_questions: 1.00,
+  // BGG boardgame/18803 (Black Stories), averageweight 1.26 from the BGG page.
+  black_stories: 1.26,
   nine_upper: 1.33,
   fang_niao: 1.3142857142857143,
   flip7: 1.028056112224449,
@@ -2676,6 +2681,9 @@ const GAME_WEIGHT = {
   dnup: 1.33,
   // BGG averageweight for Turn the Tide (1997, Stefan Dorra).
   turn_the_tide: 1.52,
+  // BGG boardgame/140933 (Blueprints, 2013, Yves Tourigny, Z-Man Games),
+  // averageweight 1.6912, fetched 2026-12-24.
+  blueprints: 1.69,
   pack_stack: 1.27,
   ctrl: 1.64,
   // BGG boardgame/373106 (Sky Team), averageweight 2.0436 over 802 votes,

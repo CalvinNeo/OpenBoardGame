@@ -129,6 +129,7 @@ GAME_URLS = {
     "wandering_towers": "https://boardgamegeek.com/boardgame/355483/wandering-towers",
     "tagiron": "https://boardgamegeek.com/boardgame/227466/break-the-code",
     "dumb_questions": "https://boardgamegeek.com/boardgame/423792/dumb-questions-to-ask-your-friends",
+    "black_stories": "https://boardgamegeek.com/boardgame/18803/black-stories",
     "rebel_princess": "https://boardgamegeek.com/boardgame/381249/rebel-princess",
     "witchs_brew": "https://boardgamegeek.com/boardgame/34084/witchs-brew",
     "tacta": "https://boardgamegeek.com/boardgame/401636/tacta",
@@ -144,6 +145,7 @@ GAME_URLS = {
     "power_grid": "https://boardgamegeek.com/boardgame/2651/power-grid",
     "pandemic": "https://boardgamegeek.com/boardgame/30549/pandemic",
     "turn_the_tide": "https://boardgamegeek.com/boardgame/1403/turn-the-tide",
+    "blueprints": "https://boardgamegeek.com/boardgame/140933/blueprints",
     "pack_stack": "https://boardgamegeek.com/boardgame/37120/pack-stack",
     "onitama": "https://boardgamegeek.com/boardgame/160477/onitama",
     # dnd_starter_set: BGG boardgame/439848 (Heroes of the Borderlands, 2025) exists but

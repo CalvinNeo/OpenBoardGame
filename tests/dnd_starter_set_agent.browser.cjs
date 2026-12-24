@@ -115,7 +115,7 @@ function startMockAgent() {
             // The DM hands over a plot item, the way the rules ask it to when
             // the narration says something was given to the party.
             narration = `旁白 ${n}：望风者塞给你们一张地窖简图。`;
-            items = [{ name: "地窖简图", text: "第三排空酒桶后有一扇包铁暗门，通向地窖。" }];
+            items = [{ name: "地窖简图", text: "第三排空酒桶后有一扇包铁暗门，通向地窖；暗门需要一把铜钥匙。" }];
           }
           if (gameState.applied_intent && gameState.applied_intent.type === "travel") {
             // The engine already moved the party, so a duplicate travel must be dropped.
@@ -837,6 +837,27 @@ async function runViewport(viewport, mock) {
       itemPanel.open && /物品/.test(itemPanel.title) && itemPanel.itemNames.length === 1 && /地窖简图/.test(itemPanel.itemNames[0])
       && /暗门/.test(itemPanel.text) && itemPanel.over === 0, JSON.stringify(itemPanel));
     await host.shot(vp + "-4b-inventory");
+    // Item words in the text are links: tapping one says whether the bag has
+    // it, and where to get it when it does not.
+    const itemLinks = JSON.parse(await host.evaluate(`JSON.stringify({ keys: Array.from(document.querySelectorAll('#dndDialogBody .dnd-item-link')).map((b) => b.dataset.dndItem), todo: Array.from(document.querySelectorAll('#dndDialogBody .dnd-item-todo strong')).map((n) => n.textContent.trim()) })`));
+    check(vp + " the inventory panel links item words and lists what is still missing",
+      itemLinks.keys.includes("noun:铜钥匙") && itemLinks.todo.length >= 1, JSON.stringify(itemLinks));
+    await host.evaluate(`(() => { const b = document.querySelector('#dndDialogBody .dnd-item-link[data-dnd-item="noun:铜钥匙"]'); if (!b) throw new Error('key link missing'); b.click(); })()`);
+    await host.waitFor("document.getElementById('dndDialogTitle').textContent.includes('物品线索') && /还没有/.test(document.getElementById('dndDialogBody').textContent)", "missing item hint", 8000);
+    const missingHint = JSON.parse(await host.evaluate("JSON.stringify({ title: document.getElementById('dndDialogTitle').textContent, text: document.getElementById('dndDialogBody').textContent })"));
+    check(vp + " tapping a word for something the bag lacks says how to get it",
+      /还没有「铜钥匙」/.test(missingHint.text) && /钥匙/.test(missingHint.text), JSON.stringify(missingHint));
+    await host.shot(vp + "-4e-item-hint");
+    await closePanel(host);
+    // The narration that handed the map over has scrolled out of the recent
+    // box, so the owned link is taken from the full log.
+    await openPanel(host, "log");
+    const ownedLink = JSON.parse(await host.evaluate(`(() => { const b = document.querySelector('#dndDialogBody .dnd-log-row .dnd-item-link[data-dnd-item="cellar_map"]'); if (!b) return JSON.stringify({ found: false }); b.click(); return JSON.stringify({ found: true, text: b.textContent }); })()`));
+    await host.waitFor("document.getElementById('dndDialogTitle').textContent.includes('物品线索')", "owned item panel", 8000);
+    const ownedPanel = JSON.parse(await host.evaluate("JSON.stringify({ title: document.getElementById('dndDialogTitle').textContent, text: document.getElementById('dndDialogBody').textContent })"));
+    check(vp + " tapping a word for something in the bag shows the item",
+      ownedLink.found && /物品栏里有「地窖简图」/.test(ownedPanel.text) && /暗门/.test(ownedPanel.text), JSON.stringify({ ownedLink, ownedPanel }));
+    await host.shot(vp + "-4f-item-owned");
     await closePanel(host);
     await openPanel(host, "hero");
     const heroPanel = JSON.parse(await host.evaluate(PANEL_PROBE));

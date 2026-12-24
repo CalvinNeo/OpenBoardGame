@@ -1,0 +1,6519 @@
+{
+ "abbott_s_booby": {
+  "flags": {},
+  "ops": [
+   {
+    "discard": 2,
+    "discard_old": true,
+    "draw": 3,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 3 张奖励卡，然后弃掉 2 张。你可以弃掉并非本回合抽到的奖励卡。"
+ },
+ "acorn_woodpecker": {
+  "flags": {},
+  "ops": [
+   {
+    "cache": "this",
+    "foods": [
+     "seed"
+    ],
+    "may_cache": true,
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "从喂食器获得 1 个种子(🌾)（如果有）。你可以将其缓存到本鸟上。"
+ },
+ "american_avocet": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "lay_eggs_action",
+    "op": "trigger"
+   },
+   {
+    "filter": {
+     "exclude_this": true,
+     "nest": [
+      "ground"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "当另一位玩家执行「下蛋」行动时，在另一只带地面巢的鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "american_bittern": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "wetland",
+    "n": 1,
+    "op": "draw",
+    "src": "deck",
+    "who": "fewest_birds"
+   }
+  ],
+  "zh": "湿地(💧)中鸟最少的玩家各抽 1 张鸟牌(🃏)。"
+ },
+ "american_coot": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "draw",
+      "src": "any"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，抽 1 张鸟牌(🃏)。"
+ },
+ "american_crow": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "exclude_this": true
+    },
+    "n": 1,
+    "op": "discard_eggs",
+    "optional": true,
+    "target": "any"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "wild"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "从你的其他鸟上弃掉 1 个鸟蛋(🥚)，从供应堆获得 1 个任意食物(⭐)。"
+ },
+ "american_goldfinch": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 3,
+    "op": "gain_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "从供应堆获得 3 个种子(🌾)。"
+ },
+ "american_kestrel": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "rodent"
+    ],
+    "on_success": [
+     {
+      "foods": [
+       "rodent"
+      ],
+      "n": 1,
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "op": "predator_roll"
+   }
+  ],
+  "zh": "掷出所有不在喂食器里的骰子。如果有啮齿动物(🐭)，从公共供应堆将 1 个啮齿动物(🐭)缓存到本鸟上。"
+ },
+ "american_oystercatcher": {
+  "flags": {},
+  "ops": [
+   {
+    "n": "players+1",
+    "op": "draft_cards"
+   }
+  ],
+  "zh": "从牌库翻开数量等于玩家人数+1 的鸟牌。从你开始按顺时针方向，每位玩家各选 1 张加入手牌，你保留多出的 1 张。"
+ },
+ "american_robin": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "draw",
+      "src": "any"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，抽 1 张鸟牌(🃏)。"
+ },
+ "american_white_pelican": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "fish"
+    ],
+    "n": 1,
+    "op": "discard_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 2,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉 1 个鱼(🐟)，从牌库将 2 张鸟牌塞到本鸟下面。"
+ },
+ "american_woodcock": {
+  "flags": {},
+  "ops": [],
+  "zh": ""
+ },
+ "anhinga": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "fish"
+    ],
+    "on_success": [
+     {
+      "foods": [
+       "fish"
+      ],
+      "n": 1,
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "op": "predator_roll"
+   }
+  ],
+  "zh": "掷出所有不在喂食器里的骰子。如果有鱼(🐟)，从公共供应堆将 1 个鱼(🐟)缓存到本鸟上。"
+ },
+ "anna_s_hummingbird": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "any"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder",
+    "who": "each"
+   }
+  ],
+  "zh": "每位玩家各从喂食器获得 1 个任意食物(⭐)，从你选择的玩家开始。"
+ },
+ "ash_throated_flycatcher": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "each": true,
+     "exclude_this": true,
+     "nest": [
+      "cavity"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "在你的每只树洞巢的鸟上各放置 1 个鸟蛋(🥚)。"
+ },
+ "atlantic_puffin": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 2,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 2 张新的奖励卡并保留 1 张。"
+ },
+ "audouin_s_gull": {
+  "flags": {},
+  "ops": [
+   {
+    "keep": 1,
+    "n": 2,
+    "op": "draw",
+    "src": "deck",
+    "tuck": 1
+   }
+  ],
+  "zh": "从牌库抽 2 张鸟牌(🃏)。将其中 1 张塞到本鸟下面，其余加入手牌。"
+ },
+ "australasian_pipit": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "habitat": "grassland"
+    },
+    "n": 1,
+    "op": "tuck",
+    "src": "deck",
+    "target": "each_bird"
+   }
+  ],
+  "zh": "从牌库将 1 张鸟牌塞到你的草原(🌾)中每只鸟（包括本鸟）下面。"
+ },
+ "australasian_shoveler": {
+  "flags": {},
+  "ops": [
+   {
+    "both": [
+     {
+      "n": 1,
+      "op": "draw",
+      "src": "deck"
+     }
+    ],
+    "op": "choose_player",
+    "who": "other"
+   }
+  ],
+  "zh": "选择 1 位其他玩家。你们双方各从牌库抽 1 张鸟牌(🃏)。"
+ },
+ "australian_ibis": {
+  "flags": {},
+  "ops": [
+   {
+    "allow_tuck": true,
+    "discard_rest": true,
+    "keep": 1,
+    "n": 2,
+    "op": "draw",
+    "src": "discard"
+   }
+  ],
+  "zh": "洗混弃牌堆并从中抽 2 张鸟牌。选择 1 张塞到本鸟下面或加入手牌，弃掉其余。"
+ },
+ "australian_magpie": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "exclude_this": true,
+     "has_eggs": true,
+     "row_or_column": "this"
+    },
+    "n": 1,
+    "op": "discard_eggs",
+    "target": "filter"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "seed"
+      ],
+      "n": "$last_times:2",
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "从本行与本列中每只带鸟蛋(🥚)的鸟（不包括本鸟）上各弃掉 1 个鸟蛋(🥚)，每弃 1 个从供应堆将 2 个种子(🌾)缓存到本鸟上。"
+ },
+ "australian_owlet_nightjar": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "gain_food_action",
+    "op": "trigger"
+   },
+   {
+    "foods": [
+     "invertebrate"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "当另一位玩家执行「获取食物」行动时，在其回合结束时从喂食器获得 1 个无脊椎动物(🐛)。"
+ },
+ "australian_raven": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "wild"
+    ],
+    "n": 5,
+    "on": "this",
+    "op": "cache_food",
+    "src": "personal",
+    "upto": true
+   }
+  ],
+  "zh": "将你供应堆中至多 5 个任意食物(⭐)缓存到本鸟上。"
+ },
+ "australian_reed_warbler": {
+  "flags": {},
+  "ops": [
+   {
+    "egg_discount": 1,
+    "habitat": "wetland",
+    "op": "play_bird"
+   }
+  ],
+  "zh": "在你的湿地(💧)再打出 1 只鸟，支付正常费用但减免 1 个鸟蛋(🥚)。"
+ },
+ "australian_shelduck": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "nest": [
+      "cavity",
+      "wild"
+     ]
+    },
+    "n": 1,
+    "op": "draw_tray",
+    "reset_first": "may"
+   }
+  ],
+  "zh": "从托盘抽 1 张带树洞巢或星形巢的明置鸟牌。在此之前你可以重置或补满托盘。"
+ },
+ "australian_zebra_finch": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "food": "seed",
+     "side": "right",
+     "type": "neighbor_has_food"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "如果你右边的玩家供应堆里有种子(🌾)，从牌库将 1 张鸟牌塞到本鸟下面。"
+ },
+ "baird_s_sparrow": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "any"
+   }
+  ],
+  "zh": "在任意一只鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "bald_eagle": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "fish"
+    ],
+    "op": "gain_all_feeder"
+   }
+  ],
+  "zh": "获得喂食器中所有的鱼(🐟)。"
+ },
+ "baltimore_oriole": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "fruit"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply",
+    "who": "all"
+   }
+  ],
+  "zh": "所有玩家各从供应堆获得 1 个果实(🍒)。"
+ },
+ "barn_owl": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "rodent"
+    ],
+    "on_success": [
+     {
+      "foods": [
+       "rodent"
+      ],
+      "n": 1,
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "op": "predator_roll"
+   }
+  ],
+  "zh": "掷出所有不在喂食器里的骰子。如果有啮齿动物(🐭)，从公共供应堆将 1 个啮齿动物(🐭)缓存到本鸟上。"
+ },
+ "barn_swallow": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "draw",
+      "src": "any"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，抽 1 张鸟牌(🃏)。"
+ },
+ "barred_owl": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "wingspan_lt": 75
+    },
+    "on_false": [
+     {
+      "op": "discard_deck_top"
+     }
+    ],
+    "on_true": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ],
+    "op": "look_deck"
+   }
+  ],
+  "zh": "查看牌库顶的 1 张鸟牌。如果其翼展小于 75cm，将其塞到本鸟下面。否则弃掉它。"
+ },
+ "barrow_s_goldeneye": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "lay_eggs_action",
+    "op": "trigger"
+   },
+   {
+    "filter": {
+     "exclude_this": true,
+     "nest": [
+      "cavity"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "当另一位玩家执行「下蛋」行动时，在另一只带树洞巢的鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "bell_s_vireo": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 2,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 2 张新的奖励卡并保留 1 张。"
+ },
+ "belted_kingfisher": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "wetland",
+    "on": "play_in_habitat",
+    "op": "trigger"
+   },
+   {
+    "foods": [
+     "fish"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "当另一位玩家在湿地(💧)打出 1 只鸟时，从供应堆获得 1 个鱼(🐟)。"
+ },
+ "bewick_s_wren": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "type": "rightmost"
+    },
+    "op": "if",
+    "then": [
+     {
+      "op": "move_bird"
+     }
+    ]
+   }
+  ],
+  "zh": "如果本鸟位于其栖息地所有其他鸟的右侧，将它移动到另一个栖息地。"
+ },
+ "black_bellied_whistling_duck": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "op": "discard_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 2,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉 1 个种子(🌾)，从牌库将 2 张鸟牌塞到本鸟下面。"
+ },
+ "black_billed_magpie": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "predator_success",
+    "op": "trigger"
+   },
+   {
+    "foods": [
+     "any"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "当另一位玩家的掠食者(🦅)能力成功时，从喂食器获得 1 个任意食物(⭐)。"
+ },
+ "black_crowned_night_heron": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "exclude_this": true
+    },
+    "n": 1,
+    "op": "discard_eggs",
+    "optional": true,
+    "target": "any"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "wild"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "从你的其他鸟上弃掉 1 个鸟蛋(🥚)，从供应堆获得 1 个任意食物(⭐)。"
+ },
+ "black_headed_gull": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "choose_player",
+    "then": [
+     {
+      "dest": "supply",
+      "foods": [
+       "wild"
+      ],
+      "n": 1,
+      "op": "steal_food",
+      "victim_die": 1
+     }
+    ],
+    "who": "other"
+   }
+  ],
+  "zh": "从另一位玩家的供应堆偷取 1 个任意食物(⭐)并加入你自己的供应。对方从喂食器获得 1 个任意食物(⭐)。"
+ },
+ "black_necked_stilt": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 2,
+    "op": "draw",
+    "src": "any"
+   }
+  ],
+  "zh": "抽 2 张鸟牌(🃏)。"
+ },
+ "black_noddy": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "reset_feeder"
+   },
+   {
+    "foods": [
+     "fish"
+    ],
+    "op": "gain_all_feeder"
+   },
+   {
+    "foods": [
+     "fish"
+    ],
+    "n": "any",
+    "op": "discard_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": "$last",
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "重置喂食器并获得其中所有的鱼(🐟)（如果有）。你可以改为弃掉其中任意多个，并从牌库将同样数量的鸟牌塞到本鸟下面。"
+ },
+ "black_redstart": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "choose_habitat",
+    "require": "no_eggs",
+    "then": [
+     {
+      "filter": {
+       "each": true,
+       "habitat": "$chosen"
+      },
+      "n": 1,
+      "op": "lay_eggs",
+      "target": "filter"
+     }
+    ]
+   }
+  ],
+  "zh": "选择一个没有鸟蛋(🥚)的栖息地，在该栖息地的每只鸟上各放置 1 个鸟蛋(🥚)。"
+ },
+ "black_shouldered_kite": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "reset_feeder"
+   },
+   {
+    "foods": [
+     "rodent"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   },
+   {
+    "foods": [
+     "rodent"
+    ],
+    "n": 1,
+    "op": "give_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 3,
+      "op": "lay_eggs",
+      "target": "this",
+      "upto": true
+     }
+    ]
+   }
+  ],
+  "zh": "重置喂食器并获得 1 个啮齿动物(🐭)（如果有）。你可以把它交给另一位玩家；若如此做，在本鸟上放置至多 3 个鸟蛋(🥚)。"
+ },
+ "black_skimmer": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "fish"
+    ],
+    "on_success": [
+     {
+      "foods": [
+       "fish"
+      ],
+      "n": 1,
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "op": "predator_roll"
+   }
+  ],
+  "zh": "掷出所有不在喂食器里的骰子。如果有鱼(🐟)，从公共供应堆将 1 个鱼(🐟)缓存到本鸟上。"
+ },
+ "black_swan": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "each": true,
+     "wingspan_gt": 100
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "在你的每只翼展大于 100cm 的鸟（包括本鸟）上各放置 1 个鸟蛋(🥚)。"
+ },
+ "black_tailed_godwit": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 1,
+    "keep": 1,
+    "op": "bonus"
+   },
+   {
+    "discard_rest": true,
+    "keep": 1,
+    "n": 3,
+    "op": "draw",
+    "src": "any"
+   }
+  ],
+  "zh": "抽 1 张新的奖励卡。然后抽 3 张鸟牌(🃏)并保留其中 1 张。"
+ },
+ "black_tern": {
+  "flags": {},
+  "ops": [
+   {
+    "discard_end_of_turn": 1,
+    "n": 1,
+    "op": "draw",
+    "src": "any"
+   }
+  ],
+  "zh": "抽 1 张鸟牌(🃏)。若如此做，在你的回合结束时从手牌弃掉 1 张。"
+ },
+ "black_throated_diver": {
+  "flags": {},
+  "ops": [
+   {
+    "draw_after": 1,
+    "op": "reset_tray"
+   }
+  ],
+  "zh": "弃掉托盘中所有明置鸟牌并重新补满。若如此做，从新的明置牌中抽 1 张。"
+ },
+ "black_vulture": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "predator_success",
+    "op": "trigger"
+   },
+   {
+    "foods": [
+     "any"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "当另一位玩家的掠食者(🦅)能力成功时，从喂食器获得 1 个任意食物(⭐)。"
+ },
+ "black_woodpecker": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "invertebrate"
+    ],
+    "op": "gain_all_feeder"
+   }
+  ],
+  "zh": "获得喂食器中所有的无脊椎动物(🐛)。"
+ },
+ "blue_gray_gnatcatcher": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "invertebrate"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "从供应堆获得 1 个无脊椎动物(🐛)。"
+ },
+ "blue_grosbeak": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "type": "rightmost"
+    },
+    "op": "if",
+    "then": [
+     {
+      "op": "move_bird"
+     }
+    ]
+   }
+  ],
+  "zh": "如果本鸟位于其栖息地所有其他鸟的右侧，将它移动到另一个栖息地。"
+ },
+ "blue_jay": {
+  "flags": {},
+  "ops": [
+   {
+    "cache": "this",
+    "foods": [
+     "seed"
+    ],
+    "may_cache": true,
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "从喂食器获得 1 个种子(🌾)（如果有）。你可以将其缓存到本鸟上。"
+ },
+ "blue_winged_warbler": {
+  "flags": {},
+  "ops": [],
+  "zh": ""
+ },
+ "bluethroat": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "any"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply",
+    "who": "all"
+   }
+  ],
+  "zh": "选择一种食物，所有玩家各从供应堆获得 1 个该种食物。"
+ },
+ "blyth_s_hornbill": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "nest": [
+      "cavity"
+     ]
+    },
+    "max_birds": 1,
+    "n": "all",
+    "op": "discard_eggs",
+    "optional": true,
+    "target": "filter"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": "$last_times:2",
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "从你的 1 只树洞巢的鸟上弃掉全部鸟蛋(🥚)，从牌库将两倍数量的鸟牌塞到本鸟下面。"
+ },
+ "bobolink": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "each": true,
+     "exclude_this": true,
+     "nest": [
+      "ground"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "在你的每只地面巢的鸟上各放置 1 个鸟蛋(🥚)。"
+ },
+ "bonelli_s_eagle": {
+  "flags": {
+   "play_alt": {
+    "cards": 1,
+    "food": "rodent",
+    "kind": "cards_for_food"
+   }
+  },
+  "ops": [],
+  "zh": "本鸟食费中的每个啮齿动物(🐭)，你可以改为从手牌支付 1 张鸟牌。若如此做，将支付的鸟牌塞到本鸟下面。"
+ },
+ "brewer_s_blackbird": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "lay_eggs",
+      "optional": true,
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，你也可以在本鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "brolga": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "choose_player",
+    "self_ops": [
+     {
+      "n": 2,
+      "op": "draw",
+      "src": "any"
+     }
+    ],
+    "target_ops": [
+     {
+      "n": 1,
+      "op": "lay_eggs",
+      "target": "any"
+     }
+    ],
+    "who": "other"
+   }
+  ],
+  "zh": "选择 1 位其他玩家。对方放置 1 个鸟蛋(🥚)，你抽 2 张鸟牌(🃏)。"
+ },
+ "bronzed_cowbird": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "lay_eggs_action",
+    "op": "trigger"
+   },
+   {
+    "filter": {
+     "nest": [
+      "bowl"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "当另一位玩家执行「下蛋」行动时，在一只带碗状巢的鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "brown_falcon": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "food_any": [
+      "invertebrate",
+      "rodent"
+     ]
+    },
+    "on_false": [
+     {
+      "op": "discard_deck_top"
+     }
+    ],
+    "on_true": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ],
+    "op": "look_deck"
+   }
+  ],
+  "zh": "查看牌库顶的 1 张鸟牌。如果其食费包含无脊椎动物(🐛)或啮齿动物(🐭)，将其塞到本鸟下面。否则弃掉它。"
+ },
+ "brown_headed_cowbird": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "lay_eggs_action",
+    "op": "trigger"
+   },
+   {
+    "filter": {
+     "nest": [
+      "bowl"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "当另一位玩家执行「下蛋」行动时，在一只带碗状巢的鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "brown_pelican": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "fish"
+    ],
+    "n": 3,
+    "op": "gain_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "从供应堆获得 3 个鱼(🐟)。"
+ },
+ "budgerigar": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "pick": "smallest",
+    "src": "tray",
+    "target": "this"
+   }
+  ],
+  "zh": "将托盘中翼展最小的鸟牌塞到本鸟下面。"
+ },
+ "bullfinch": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "reset_feeder"
+   },
+   {
+    "foods": [
+     "seed",
+     "fruit"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "重置喂食器。若如此做，从重置后的喂食器获得 1 个种子(🌾)或果实(🍒)。"
+ },
+ "burrowing_owl": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "rodent"
+    ],
+    "on_success": [
+     {
+      "foods": [
+       "rodent"
+      ],
+      "n": 1,
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "op": "predator_roll"
+   }
+  ],
+  "zh": "掷出所有不在喂食器里的骰子。如果有啮齿动物(🐭)，从公共供应堆将 1 个啮齿动物(🐭)缓存到本鸟上。"
+ },
+ "bushtit": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "lay_eggs",
+      "optional": true,
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，你也可以在本鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "california_condor": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 2,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 2 张新的奖励卡并保留 1 张。"
+ },
+ "california_quail": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "this"
+   }
+  ],
+  "zh": "在本鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "canada_goose": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "op": "discard_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 2,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉 1 个种子(🌾)，从牌库将 2 张鸟牌塞到本鸟下面。"
+ },
+ "carolina_chickadee": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "on": "this",
+    "op": "cache_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "从供应堆将 1 个种子(🌾)缓存到本鸟上。"
+ },
+ "carolina_wren": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 2,
+    "op": "draw",
+    "src": "any"
+   }
+  ],
+  "zh": "抽 2 张鸟牌(🃏)。"
+ },
+ "carrion_crow": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "choose_player",
+    "then": [
+     {
+      "foods": [
+       "rodent"
+      ],
+      "n": "predators_of:target",
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "who": "any"
+   }
+  ],
+  "zh": "选择任意 1 位玩家（包括你自己）。该玩家每有 1 个掠食者(🦅)，从供应堆将 1 个啮齿动物(🐭)缓存到本鸟上。"
+ },
+ "cassin_s_finch": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 2,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 2 张新的奖励卡并保留 1 张。"
+ },
+ "cassin_s_sparrow": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "any"
+   }
+  ],
+  "zh": "在任意一只鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "cedar_waxwing": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "fruit"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，从供应堆获得 1 个果实(🍒)。"
+ },
+ "cerulean_warbler": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 2,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 2 张新的奖励卡并保留 1 张。"
+ },
+ "cetti_s_warbler": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "count_double_goal"
+   }
+  ],
+  "zh": "如果本鸟符合轮末目标的条件，它在轮末目标中计为 2 只。"
+ },
+ "chestnut_collared_longspur": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 2,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 2 张新的奖励卡并保留 1 张。"
+ },
+ "chihuahuan_raven": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "exclude_this": true
+    },
+    "n": 1,
+    "op": "discard_eggs",
+    "optional": true,
+    "target": "any"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "wild"
+      ],
+      "n": 2,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "从你的其他鸟上弃掉 1 个鸟蛋(🥚)，从供应堆获得 2 个任意食物(⭐)。"
+ },
+ "chimney_swift": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "type": "rightmost"
+    },
+    "op": "if",
+    "then": [
+     {
+      "op": "move_bird"
+     }
+    ]
+   }
+  ],
+  "zh": "如果本鸟位于其栖息地所有其他鸟的右侧，将它移动到另一个栖息地。"
+ },
+ "chipping_sparrow": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "any"
+   }
+  ],
+  "zh": "在任意一只鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "clark_s_grebe": {
+  "flags": {},
+  "ops": [
+   {
+    "discard_end_of_turn": 1,
+    "n": 1,
+    "op": "draw",
+    "src": "any"
+   }
+  ],
+  "zh": "抽 1 张鸟牌(🃏)。若如此做，在你的回合结束时从手牌弃掉 1 张。"
+ },
+ "clark_s_nutcracker": {
+  "flags": {},
+  "ops": [
+   {
+    "cache": "this",
+    "foods": [
+     "seed"
+    ],
+    "may_cache": true,
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "从喂食器获得 1 个种子(🌾)（如果有）。你可以将其缓存到本鸟上。"
+ },
+ "coal_tit": {
+  "flags": {
+   "spend_cached": true
+  },
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply"
+   },
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "on": "this",
+    "op": "cache_food",
+    "src": "personal"
+   }
+  ],
+  "zh": "从供应堆获得 1 个种子(🌾)并缓存到本鸟上。任何时候你都可以花费本鸟上缓存的种子(🌾)。"
+ },
+ "cockatiel": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "op": "discard_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "tray",
+      "target": "this",
+      "tray_filter": {}
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉 1 个种子(🌾)，从托盘选择 1 张鸟牌塞到本鸟下面。"
+ },
+ "common_blackbird": {
+  "flags": {
+   "sideways": {
+    "habitat": "forest",
+    "spaces": 2
+   }
+  },
+  "ops": [],
+  "zh": "将本鸟横置，占据 2 个森林(🌲)栏位，支付较低的蛋费。"
+ },
+ "common_buzzard": {
+  "flags": {
+   "play_alt": {
+    "kind": "on_top"
+   }
+  },
+  "ops": [],
+  "zh": "你可以不支付任何费用，改为把本鸟叠放在你面板上的另一只鸟上面。弃掉那只鸟上的所有鸟蛋(🥚)与食物，它成为 1 张塞在本鸟下面的牌。"
+ },
+ "common_chaffinch": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "habitat": "this",
+     "max": 5,
+     "min": 1
+    },
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "chosen_birds"
+   }
+  ],
+  "zh": "在本栖息地选择 1–5 只鸟，各从手牌将 1 张鸟牌塞到它们下面。"
+ },
+ "common_chiffchaff": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "habitat": "this",
+     "max": 5,
+     "min": 1
+    },
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "chosen_birds"
+   }
+  ],
+  "zh": "在本栖息地选择 1–5 只鸟，各从手牌将 1 张鸟牌塞到它们下面。"
+ },
+ "common_cuckoo": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "lay_eggs_action",
+    "op": "trigger"
+   },
+   {
+    "filter": {
+     "exclude_this": true,
+     "nest": [
+      "bowl",
+      "ground"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "当另一位玩家执行「下蛋」行动时，在另一只带碗状巢或地面巢的鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "common_goldeneye": {
+  "flags": {},
+  "ops": [
+   {
+    "n": "other_birds:nest:cavity",
+    "op": "lay_eggs",
+    "target": "this"
+   }
+  ],
+  "zh": "你每有 1 只其他的树洞巢的鸟，在本鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "common_grackle": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "lay_eggs",
+      "optional": true,
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，你也可以在本鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "common_kingfisher": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "choose_player",
+    "then": [
+     {
+      "dest": "cache",
+      "foods": [
+       "fish"
+      ],
+      "n": 1,
+      "op": "steal_food",
+      "victim_die": 1
+     }
+    ],
+    "who": "other"
+   }
+  ],
+  "zh": "从另一位玩家的供应堆偷取 1 个鱼(🐟)并缓存到本鸟上。对方从喂食器获得 1 个任意食物(⭐)。"
+ },
+ "common_little_bittern": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "habitat": "grassland"
+    },
+    "n": 1,
+    "op": "draw_tray"
+   }
+  ],
+  "zh": "从托盘获得 1 张可以栖息在草原(🌾)的明置鸟牌。"
+ },
+ "common_loon": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "wetland",
+    "n": 1,
+    "op": "draw",
+    "src": "deck",
+    "who": "fewest_birds"
+   }
+  ],
+  "zh": "湿地(💧)中鸟最少的玩家各抽 1 张鸟牌(🃏)。"
+ },
+ "common_merganser": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "fish"
+    ],
+    "on_success": [
+     {
+      "foods": [
+       "fish"
+      ],
+      "n": 1,
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "op": "predator_roll"
+   }
+  ],
+  "zh": "掷出所有不在喂食器里的骰子。如果有鱼(🐟)，从公共供应堆将 1 个鱼(🐟)缓存到本鸟上。"
+ },
+ "common_moorhen": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "wild"
+    ],
+    "n": 1,
+    "op": "discard_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "habitat": "wetland",
+      "op": "play_bird"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉 1 个任意食物(⭐)。若如此做，在你的湿地(💧)再打出 1 只鸟并支付正常食费和蛋费。"
+ },
+ "common_nighthawk": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "type": "rightmost"
+    },
+    "op": "if",
+    "then": [
+     {
+      "op": "move_bird"
+     }
+    ]
+   }
+  ],
+  "zh": "如果本鸟位于其栖息地所有其他鸟的右侧，将它移动到另一个栖息地。"
+ },
+ "common_nightingale": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "any"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply",
+    "who": "all"
+   }
+  ],
+  "zh": "选择一种食物，所有玩家各从供应堆获得 1 个该种食物。"
+ },
+ "common_raven": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "exclude_this": true
+    },
+    "n": 1,
+    "op": "discard_eggs",
+    "optional": true,
+    "target": "any"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "wild"
+      ],
+      "n": 2,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "从你的其他鸟上弃掉 1 个鸟蛋(🥚)，从供应堆获得 2 个任意食物(⭐)。"
+ },
+ "common_starling": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "wild"
+    ],
+    "n": 5,
+    "op": "discard_food",
+    "optional": true,
+    "upto": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": "$last_times:1",
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "从你的供应堆弃掉至多 5 个任意食物(⭐)，每弃 1 个从牌库将 1 张鸟牌塞到本鸟下面。"
+ },
+ "common_swift": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "invertebrate"
+    ],
+    "n": 5,
+    "op": "discard_food",
+    "optional": true,
+    "upto": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": "$last_times:1",
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "从你的供应堆弃掉至多 5 个无脊椎动物(🐛)，每弃 1 个从牌库将 1 张鸟牌塞到本鸟下面。"
+ },
+ "common_yellowthroat": {
+  "flags": {},
+  "ops": [
+   {
+    "discard_end_of_turn": 1,
+    "n": 2,
+    "op": "draw",
+    "src": "any"
+   }
+  ],
+  "zh": "抽 2 张鸟牌(🃏)。若如此做，在你的回合结束时从手牌弃掉 1 张。"
+ },
+ "cooper_s_hawk": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "wingspan_lt": 75
+    },
+    "on_false": [
+     {
+      "op": "discard_deck_top"
+     }
+    ],
+    "on_true": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ],
+    "op": "look_deck"
+   }
+  ],
+  "zh": "查看牌库顶的 1 张鸟牌。如果其翼展小于 75cm，将其塞到本鸟下面。否则弃掉它。"
+ },
+ "corsican_nuthatch": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 1,
+    "keep": 1,
+    "op": "bonus"
+   },
+   {
+    "foods": [
+     "any"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "抽 1 张新的奖励卡。然后从喂食器获得 1 个任意食物(⭐)。"
+ },
+ "count_raggi_s_bird_of_paradise": {
+  "flags": {},
+  "ops": [
+   {
+    "both": [
+     {
+      "foods": [
+       "fruit"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ],
+    "op": "choose_player",
+    "who": "other"
+   }
+  ],
+  "zh": "选择 1 位其他玩家。你们双方各从供应堆获得 1 个果实(🍒)。"
+ },
+ "crested_pigeon": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 8,
+    "on": "this",
+    "op": "cache_food",
+    "src": "personal",
+    "upto": true
+   }
+  ],
+  "zh": "将你供应堆中至多 8 个种子(🌾)缓存到本鸟上。"
+ },
+ "crimson_chat": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "wild"
+    ],
+    "n": 1,
+    "op": "discard_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉 1 个任意食物(⭐)，从牌库将 1 张鸟牌塞到本鸟下面。"
+ },
+ "dark_eyed_junco": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "seed"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，从供应堆获得 1 个种子(🌾)。"
+ },
+ "dickcissel": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "lay_eggs",
+      "optional": true,
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，你也可以在本鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "double_crested_cormorant": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "fish"
+    ],
+    "n": 1,
+    "op": "discard_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 2,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉 1 个鱼(🐟)，从牌库将 2 张鸟牌塞到本鸟下面。"
+ },
+ "downy_woodpecker": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "forest",
+    "op": "play_bird"
+   }
+  ],
+  "zh": "在你的森林(🌲)再打出 1 只鸟，支付其正常费用。"
+ },
+ "dunnock": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "choose_player",
+    "target_habitat": "grassland",
+    "then": [
+     {
+      "n": "cubes_on:target",
+      "op": "lay_eggs",
+      "target": "this"
+     }
+    ],
+    "who": "other"
+   }
+  ],
+  "zh": "选择 1 位其他玩家。该玩家草原(🌾)上每有 1 个行动方块，在本鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "eastern_bluebird": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "grassland",
+    "op": "play_bird"
+   }
+  ],
+  "zh": "在你的草原(🌾)再打出 1 只鸟，支付其正常费用。"
+ },
+ "eastern_imperial_eagle": {
+  "flags": {
+   "play_alt": {
+    "cards": 1,
+    "food": "rodent",
+    "kind": "cards_for_food"
+   }
+  },
+  "ops": [],
+  "zh": "本鸟食费中的每个啮齿动物(🐭)，你可以改为从手牌支付 1 张鸟牌。若如此做，将支付的鸟牌塞到本鸟下面。"
+ },
+ "eastern_kingbird": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "forest",
+    "on": "play_in_habitat",
+    "op": "trigger"
+   },
+   {
+    "foods": [
+     "invertebrate"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "当另一位玩家在森林(🌲)打出 1 只鸟时，从供应堆获得 1 个无脊椎动物(🐛)。"
+ },
+ "eastern_phoebe": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "invertebrate"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply",
+    "who": "all"
+   }
+  ],
+  "zh": "所有玩家各从供应堆获得 1 个无脊椎动物(🐛)。"
+ },
+ "eastern_rosella": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "nectar"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply",
+    "who": "all"
+   },
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "所有玩家各从供应堆获得 1 个花蜜(🌸)。你额外再获得 1 个种子(🌾)。"
+ },
+ "eastern_screech_owl": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "rodent"
+    ],
+    "on_success": [
+     {
+      "foods": [
+       "rodent"
+      ],
+      "n": 1,
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "op": "predator_roll"
+   }
+  ],
+  "zh": "掷出所有不在喂食器里的骰子。如果有啮齿动物(🐭)，从公共供应堆将 1 个啮齿动物(🐭)缓存到本鸟上。"
+ },
+ "eastern_whipbird": {
+  "flags": {},
+  "ops": [
+   {
+    "both": [
+     {
+      "foods": [
+       "seed"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ],
+    "op": "choose_player",
+    "who": "other"
+   }
+  ],
+  "zh": "选择 1 位其他玩家。你们双方各从供应堆获得 1 个种子(🌾)。"
+ },
+ "eleonora_s_falcon": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "rodent"
+    ],
+    "on_success": [
+     {
+      "n": 1,
+      "op": "lay_eggs",
+      "target": "this"
+     }
+    ],
+    "op": "predator_roll"
+   }
+  ],
+  "zh": "掷出所有不在喂食器里的骰子。如果有啮齿动物(🐭)，在本鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "emu": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "op": "gain_all_feeder",
+    "split_half": true
+   }
+  ],
+  "zh": "获得喂食器中所有的种子(🌾)。保留一半（向上取整），其余由你决定如何分给其他玩家。"
+ },
+ "eurasian_collared_dove": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "wild"
+    ],
+    "n": 5,
+    "op": "discard_food",
+    "optional": true,
+    "upto": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": "$last_times:1",
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "从你的供应堆弃掉至多 5 个任意食物(⭐)，每弃 1 个从牌库将 1 张鸟牌塞到本鸟下面。"
+ },
+ "eurasian_golden_oriole": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "gain_food_action",
+    "op": "trigger"
+   },
+   {
+    "foods": [
+     "invertebrate",
+     "fruit"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "当另一位玩家执行「获取食物」行动时，在其回合结束时从喂食器获得 1 个无脊椎动物(🐛)或果实(🍒)。"
+ },
+ "eurasian_green_woodpecker": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "count_double_goal"
+   }
+  ],
+  "zh": "如果本鸟符合轮末目标的条件，它在轮末目标中计为 2 只。"
+ },
+ "eurasian_hobby": {
+  "flags": {
+   "play_alt": {
+    "kind": "on_top"
+   }
+  },
+  "ops": [],
+  "zh": "你可以不支付任何费用，改为把本鸟叠放在你面板上的另一只鸟上面。弃掉那只鸟上的所有鸟蛋(🥚)与食物，它成为 1 张塞在本鸟下面的牌。"
+ },
+ "eurasian_jay": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "choose_player",
+    "then": [
+     {
+      "dest": "cache",
+      "foods": [
+       "seed"
+      ],
+      "n": 1,
+      "op": "steal_food",
+      "victim_die": 1
+     }
+    ],
+    "who": "other"
+   }
+  ],
+  "zh": "从另一位玩家的供应堆偷取 1 个种子(🌾)并缓存到本鸟上。对方从喂食器获得 1 个任意食物(⭐)。"
+ },
+ "eurasian_magpie": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "choose_player",
+    "target_habitat": "grassland",
+    "then": [
+     {
+      "foods": [
+       "wild"
+      ],
+      "n": "cubes_on:target",
+      "on": "any",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "who": "other"
+   }
+  ],
+  "zh": "选择 1 位其他玩家。该玩家草原(🌾)上每有 1 个行动方块，从供应堆将 1 个任意食物(⭐)缓存到你的任意一只鸟上。"
+ },
+ "eurasian_nutcracker": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "habitat": "forest",
+     "max": 5,
+     "min": 1
+    },
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "on": "chosen_birds",
+    "op": "cache_food",
+    "src": "personal"
+   }
+  ],
+  "zh": "在你的森林(🌲)选择 1–5 只鸟，各将你供应堆中的 1 个种子(🌾)缓存到它们上面。"
+ },
+ "eurasian_nuthatch": {
+  "flags": {
+   "spend_cached": true
+  },
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply"
+   },
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "on": "this",
+    "op": "cache_food",
+    "src": "personal"
+   }
+  ],
+  "zh": "从供应堆获得 1 个种子(🌾)并缓存到本鸟上。任何时候你都可以花费本鸟上缓存的种子(🌾)。"
+ },
+ "eurasian_sparrowhawk": {
+  "flags": {
+   "play_alt": {
+    "cards": 1,
+    "food": "rodent",
+    "kind": "cards_for_food"
+   }
+  },
+  "ops": [],
+  "zh": "本鸟食费中的每个啮齿动物(🐭)，你可以改为从手牌支付 1 张鸟牌。若如此做，将支付的鸟牌塞到本鸟下面。"
+ },
+ "eurasian_tree_sparrow": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "gain_food_action",
+    "op": "trigger"
+   },
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "当另一位玩家执行「获取食物」行动时，在其回合结束时从喂食器获得 1 个种子(🌾)。"
+ },
+ "european_bee_eater": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "reset_feeder"
+   },
+   {
+    "foods": [
+     "invertebrate"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "重置喂食器。若如此做，从重置后的喂食器获得 1 个无脊椎动物(🐛)。"
+ },
+ "european_goldfinch": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "tuck",
+    "op": "trigger"
+   },
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "deck",
+    "target": "this"
+   }
+  ],
+  "zh": "当另一位玩家以任何原因塞牌时，从牌库将 1 张鸟牌塞到本鸟下面。"
+ },
+ "european_honey_buzzard": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "reset_feeder"
+   },
+   {
+    "foods": [
+     "invertebrate"
+    ],
+    "op": "gain_all_feeder"
+   }
+  ],
+  "zh": "重置喂食器。若如此做，获得重置后喂食器中的所有无脊椎动物(🐛)。"
+ },
+ "european_robin": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "gained_this_turn"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "从供应堆获得 1 个你本回合已经获得过的类型的食物。"
+ },
+ "european_roller": {
+  "flags": {
+   "sideways": {
+    "habitat": "grassland",
+    "spaces": 2
+   }
+  },
+  "ops": [],
+  "zh": "将本鸟横置，占据 2 个草原(🌾)栏位，支付较低的蛋费。"
+ },
+ "european_turtle_dove": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 1,
+    "keep": 1,
+    "op": "bonus"
+   },
+   {
+    "op": "choose_option",
+    "options": [
+     {
+      "label": "gain",
+      "ops": [
+       {
+        "foods": [
+         "any"
+        ],
+        "n": 1,
+        "op": "gain_food",
+        "src": "feeder"
+       }
+      ]
+     },
+     {
+      "label": "lay",
+      "ops": [
+       {
+        "n": 1,
+        "op": "lay_eggs",
+        "target": "any"
+       }
+      ]
+     },
+     {
+      "label": "draw",
+      "ops": [
+       {
+        "n": 1,
+        "op": "draw",
+        "src": "any"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "zh": "抽 1 张新的奖励卡。然后从喂食器获得 1 个任意食物(⭐)、在任意鸟上放置 1 个鸟蛋(🥚)，或抽 1 张鸟牌(🃏)。"
+ },
+ "ferruginous_hawk": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "rodent"
+    ],
+    "on_success": [
+     {
+      "foods": [
+       "rodent"
+      ],
+      "n": 1,
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "op": "predator_roll"
+   }
+  ],
+  "zh": "掷出所有不在喂食器里的骰子。如果有啮齿动物(🐭)，从公共供应堆将 1 个啮齿动物(🐭)缓存到本鸟上。"
+ },
+ "fish_crow": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "exclude_this": true
+    },
+    "n": 1,
+    "op": "discard_eggs",
+    "optional": true,
+    "target": "any"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "wild"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "从你的其他鸟上弃掉 1 个鸟蛋(🥚)，从供应堆获得 1 个任意食物(⭐)。"
+ },
+ "forster_s_tern": {
+  "flags": {},
+  "ops": [
+   {
+    "discard_end_of_turn": 1,
+    "n": 1,
+    "op": "draw",
+    "src": "any"
+   }
+  ],
+  "zh": "抽 1 张鸟牌(🃏)。若如此做，在你的回合结束时从手牌弃掉 1 张。"
+ },
+ "franklin_s_gull": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "discard_eggs",
+    "optional": true,
+    "target": "any"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 2,
+      "op": "draw",
+      "src": "any"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉 1 个鸟蛋(🥚)，抽 2 张鸟牌(🃏)。"
+ },
+ "galah": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "choose_player",
+    "self_ops": [
+     {
+      "n": 2,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ],
+    "target_ops": [
+     {
+      "op": "reset_feeder"
+     },
+     {
+      "foods": [
+       "seed"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "feeder"
+     }
+    ],
+    "who": "other"
+   }
+  ],
+  "zh": "选择 1 位其他玩家。对方重置喂食器并获得 1 个种子(🌾)（如果有）。你从牌库将 2 张鸟牌塞到本鸟下面。"
+ },
+ "goldcrest": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "discard_cards",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "habitat": "forest",
+      "op": "play_bird"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌弃掉 1 张鸟牌。若如此做，在你的森林(🌲)再打出 1 只鸟并支付正常食费和蛋费。"
+ },
+ "golden_eagle": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "wingspan_lt": 100
+    },
+    "on_false": [
+     {
+      "op": "discard_deck_top"
+     }
+    ],
+    "on_true": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ],
+    "op": "look_deck"
+   }
+  ],
+  "zh": "查看牌库顶的 1 张鸟牌。如果其翼展小于 100cm，将其塞到本鸟下面。否则弃掉它。"
+ },
+ "golden_headed_cisticola": {
+  "flags": {},
+  "ops": [
+   {
+    "egg_discount": 1,
+    "habitat": "grassland",
+    "op": "play_bird"
+   }
+  ],
+  "zh": "在你的草原(🌾)再打出 1 只鸟，支付正常费用但减免 1 个鸟蛋(🥚)。"
+ },
+ "gould_s_finch": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "play_bird",
+    "use_power": true
+   }
+  ],
+  "zh": "打出 1 只鸟并支付正常食费和蛋费。如果它有「打出时」或「局末」能力，你可以使用。"
+ },
+ "grasshopper_sparrow": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "any"
+   }
+  ],
+  "zh": "在任意一只鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "gray_catbird": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "copy_power",
+    "predator_only": false,
+    "scope": "this_habitat"
+   }
+  ],
+  "zh": "重复本栖息地另一只鸟的 1 个棕色能力。"
+ },
+ "great_blue_heron": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "wetland",
+    "op": "play_bird"
+   }
+  ],
+  "zh": "在你的湿地(💧)再打出 1 只鸟，支付其正常费用。"
+ },
+ "great_crested_flycatcher": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "invertebrate"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "从喂食器获得 1 个无脊椎动物(🐛)（如果有）。"
+ },
+ "great_crested_grebe": {
+  "flags": {},
+  "ops": [
+   {
+    "discard_rest": true,
+    "keep": 1,
+    "n": "empty_slots:this_row",
+    "op": "draw",
+    "src": "deck"
+   }
+  ],
+  "zh": "本行每有 1 个空位，抽 1 张鸟牌(🃏)。回合结束时保留 1 张并弃掉其余。"
+ },
+ "great_egret": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "wetland",
+    "op": "play_bird"
+   }
+  ],
+  "zh": "在你的湿地(💧)再打出 1 只鸟，支付其正常费用。"
+ },
+ "great_horned_owl": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "wingspan_lt": 100
+    },
+    "on_false": [
+     {
+      "op": "discard_deck_top"
+     }
+    ],
+    "on_true": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ],
+    "op": "look_deck"
+   }
+  ],
+  "zh": "查看牌库顶的 1 张鸟牌。如果其翼展小于 100cm，将其塞到本鸟下面。否则弃掉它。"
+ },
+ "great_tit": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "reset_feeder"
+   },
+   {
+    "foods": [
+     "any"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "重置喂食器。若如此做，从重置后的喂食器获得 1 个任意食物(⭐)。"
+ },
+ "greater_flamingo": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "choose_player",
+    "target_habitat": "wetland",
+    "then": [
+     {
+      "n": "cubes_on:target",
+      "op": "tuck",
+      "src": "hand",
+      "target": "this",
+      "upto": true
+     },
+     {
+      "cond": {
+       "n": 1,
+       "type": "last_at_least"
+      },
+      "op": "if",
+      "then": [
+       {
+        "n": "$last",
+        "op": "draw",
+        "src": "any"
+       }
+      ]
+     }
+    ],
+    "who": "other"
+   }
+  ],
+  "zh": "选择 1 位其他玩家。该玩家湿地(💧)上每有 1 个行动方块，从手牌将 1 张鸟牌塞到本鸟下面，然后抽同样数量的鸟牌(🃏)。"
+ },
+ "greater_prairie_chicken": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 2,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 2 张新的奖励卡并保留 1 张。"
+ },
+ "greater_roadrunner": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "wingspan_lt": 50
+    },
+    "on_false": [
+     {
+      "op": "discard_deck_top"
+     }
+    ],
+    "on_true": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ],
+    "op": "look_deck"
+   }
+  ],
+  "zh": "查看牌库顶的 1 张鸟牌。如果其翼展小于 50cm，将其塞到本鸟下面。否则弃掉它。"
+ },
+ "green_heron": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "trade_food"
+   }
+  ],
+  "zh": "将 1 个任意食物(⭐)交换为供应堆中另一种类型的 1 个食物。"
+ },
+ "green_pygmy_goose": {
+  "flags": {},
+  "ops": [
+   {
+    "give_rest": true,
+    "keep": 1,
+    "n": 2,
+    "op": "draw",
+    "src": "deck"
+   }
+  ],
+  "zh": "从牌库抽 2 张鸟牌(🃏)。保留 1 张，另一张交给另一位玩家。"
+ },
+ "grey_butcherbird": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "wingspan_lt": 40
+    },
+    "on_false": [
+     {
+      "op": "discard_deck_top"
+     }
+    ],
+    "on_true": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     },
+     {
+      "foods": [
+       "rodent"
+      ],
+      "n": 1,
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "op": "look_deck"
+   }
+  ],
+  "zh": "查看牌库顶的 1 张鸟牌。如果其翼展小于 40cm，将其塞到本鸟下面，并从供应堆将 1 个啮齿动物(🐭)缓存到本鸟上。否则弃掉它。"
+ },
+ "grey_headed_mannikin": {
+  "flags": {},
+  "ops": [
+   {
+    "egg_discount": 1,
+    "op": "play_bird",
+    "use_power": true
+   }
+  ],
+  "zh": "打出 1 只鸟并支付正常食费，但免除 1 个鸟蛋(🥚)的费用。如果它有「打出时」或「局末」能力，你可以使用。"
+ },
+ "grey_heron": {
+  "flags": {
+   "sideways": {
+    "habitat": "wetland",
+    "spaces": 2
+   }
+  },
+  "ops": [],
+  "zh": "将本鸟横置，占据 2 个湿地(💧)栏位，支付较低的蛋费。"
+ },
+ "grey_shrikethrush": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "reset_feeder"
+   },
+   {
+    "cache": "this",
+    "foods": [
+     "rodent"
+    ],
+    "may_cache": true,
+    "op": "gain_all_feeder"
+   }
+  ],
+  "zh": "重置喂食器并获得其中所有的啮齿动物(🐭)（如果有）。你可以将其中任意多个缓存到本鸟上。"
+ },
+ "grey_teal": {
+  "flags": {},
+  "ops": [
+   {
+    "allow_tuck": true,
+    "count": 3,
+    "discard_rest": true,
+    "keep": 1,
+    "keep_filter": {
+     "habitat": "wetland"
+    },
+    "op": "look_deck"
+   }
+  ],
+  "zh": "从牌库查看 3 张鸟牌。如果其中有湿地(💧)的鸟，保留 1 张：加入手牌或塞到本鸟下面。其余的牌弃掉。"
+ },
+ "grey_warbler": {
+  "flags": {},
+  "ops": [
+   {
+    "egg_discount": 1,
+    "habitat": "forest",
+    "op": "play_bird"
+   }
+  ],
+  "zh": "在你的森林(🌲)再打出 1 只鸟，支付正常费用但减免 1 个鸟蛋(🥚)。"
+ },
+ "greylag_goose": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "count_double_goal"
+   }
+  ],
+  "zh": "如果本鸟符合轮末目标的条件，它在轮末目标中计为 2 只。"
+ },
+ "griffon_vulture": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "choose_player",
+    "then": [
+     {
+      "foods": [
+       "rodent"
+      ],
+      "n": "predators_of:target",
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "who": "any"
+   }
+  ],
+  "zh": "选择任意 1 位玩家（包括你自己）。该玩家每有 1 个掠食者(🦅)，从供应堆将 1 个啮齿动物(🐭)缓存到本鸟上。"
+ },
+ "hawfinch": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "reset_feeder"
+   },
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "重置喂食器。若如此做，从重置后的喂食器获得 1 个种子(🌾)。"
+ },
+ "hermit_thrush": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "any"
+    ],
+    "habitat": "forest",
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder",
+    "who": "fewest_birds"
+   }
+  ],
+  "zh": "森林(🌲)中鸟最少的玩家各从喂食器获得 1 个任意食物(⭐)。"
+ },
+ "hooded_crow": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "choose_player",
+    "target_habitat": "grassland",
+    "then": [
+     {
+      "n": "cubes_on:target",
+      "op": "tuck",
+      "src": "hand",
+      "target": "this",
+      "upto": true
+     },
+     {
+      "cond": {
+       "n": 1,
+       "type": "last_at_least"
+      },
+      "op": "if",
+      "then": [
+       {
+        "n": "$last",
+        "op": "draw",
+        "src": "any"
+       }
+      ]
+     }
+    ],
+    "who": "other"
+   }
+  ],
+  "zh": "选择 1 位其他玩家。该玩家草原(🌾)上每有 1 个行动方块，从手牌将 1 张鸟牌塞到本鸟下面，然后抽同样数量的鸟牌(🃏)。"
+ },
+ "hooded_merganser": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "copy_power",
+    "predator_only": true,
+    "scope": "this_habitat"
+   }
+  ],
+  "zh": "重复本栖息地 1 个掠食者(🦅)能力。"
+ },
+ "hooded_warbler": {
+  "flags": {},
+  "ops": [],
+  "zh": ""
+ },
+ "horned_lark": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "grassland",
+    "on": "play_in_habitat",
+    "op": "trigger"
+   },
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   }
+  ],
+  "zh": "当另一位玩家在草原(🌾)打出 1 只鸟时，从手牌将 1 张鸟牌塞到本鸟下面。"
+ },
+ "horsfield_s_bronze_cuckoo": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "lay_eggs_action",
+    "op": "trigger"
+   },
+   {
+    "filter": {
+     "wingspan_lt": 30
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "当另一位玩家执行「下蛋」行动时，在一只翼展小于 30cm 的鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "horsfield_s_bushlark": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "op": "discard_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 2,
+      "op": "lay_eggs",
+      "target": "this",
+      "upto": true
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉 1 个种子(🌾)。若如此做，在本鸟上放置至多 2 个鸟蛋(🥚)。"
+ },
+ "house_finch": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "draw",
+      "src": "any"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，抽 1 张鸟牌(🃏)。"
+ },
+ "house_sparrow": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 5,
+    "op": "discard_food",
+    "optional": true,
+    "upto": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": "$last_times:1",
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "从你的供应堆弃掉至多 5 个种子(🌾)，每弃 1 个从牌库将 1 张鸟牌塞到本鸟下面。"
+ },
+ "house_wren": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "this",
+    "op": "play_bird"
+   }
+  ],
+  "zh": "在本鸟所在的栖息地再打出 1 只鸟，支付其正常费用。"
+ },
+ "inca_dove": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "each": true,
+     "exclude_this": true,
+     "nest": [
+      "platform"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "在你的每只平台巢的鸟上各放置 1 个鸟蛋(🥚)。"
+ },
+ "indigo_bunting": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "invertebrate",
+     "fruit"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "从喂食器获得 1 个无脊椎动物(🐛)或果实(🍒)（如果有）。"
+ },
+ "juniper_titmouse": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "on": "this",
+    "op": "cache_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "从供应堆将 1 个种子(🌾)缓存到本鸟上。"
+ },
+ "kakapo": {
+  "flags": {},
+  "ops": [
+   {
+    "discard": 3,
+    "draw": 4,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 4 张奖励卡，保留 1 张，弃掉其余 3 张。"
+ },
+ "kea": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "any"
+    ],
+    "n": "any",
+    "op": "discard_food",
+    "optional": true
+   },
+   {
+    "discard_rest": true,
+    "draw": "$last_plus:1",
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 1 张奖励卡。你可以弃掉任意数量的任意食物(⭐)，每弃 1 个多抽 1 张奖励卡。从抽到的牌中保留 1 张，弃掉其余。"
+ },
+ "kelp_gull": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "wild"
+    ],
+    "n": "any",
+    "op": "discard_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": "$last",
+      "op": "draw",
+      "src": "any"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉任意数量的任意食物(⭐)，每弃 1 个抽 1 张鸟牌(🃏)。"
+ },
+ "kereru": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "food": "nectar",
+     "side": "left",
+     "type": "neighbor_has_food"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "nectar"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "如果你左边的玩家供应堆里有花蜜(🌸)，从公共供应堆获得 1 个花蜜(🌸)。"
+ },
+ "killdeer": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "discard_eggs",
+    "optional": true,
+    "target": "any"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 2,
+      "op": "draw",
+      "src": "any"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉 1 个鸟蛋(🥚)，抽 2 张鸟牌(🃏)。"
+ },
+ "king_rail": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 2,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 2 张新的奖励卡并保留 1 张。"
+ },
+ "korimako": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "rodent"
+    ],
+    "n": "any",
+    "op": "discard_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "nectar"
+      ],
+      "n": "$last",
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉任意数量的啮齿动物(🐭)，每弃 1 个从供应堆获得 1 个花蜜(🌸)。"
+ },
+ "laughing_kookaburra": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "reset_feeder"
+   },
+   {
+    "foods": [
+     "invertebrate",
+     "fish",
+     "rodent"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "重置喂食器。若如此做，获得 1 个无脊椎动物(🐛)或鱼(🐟)或啮齿动物(🐭)（如果有）。"
+ },
+ "lazuli_bunting": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "all_players",
+    "ops": [
+     {
+      "filter": {
+       "nest": [
+        "bowl"
+       ]
+      },
+      "n": 1,
+      "op": "lay_eggs",
+      "target": "filter"
+     }
+    ]
+   },
+   {
+    "filter": {
+     "nest": [
+      "bowl"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "optional": true,
+    "target": "filter"
+   }
+  ],
+  "zh": "所有玩家各在任意 1 只碗状巢的鸟上放置 1 个鸟蛋(🥚)。你可以额外再在 1 只碗状巢的鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "lesser_frigatebird": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "all_players",
+    "ops": [
+     {
+      "filter": {
+       "habitat": "wetland"
+      },
+      "n": 1,
+      "op": "discard_eggs",
+      "optional": true,
+      "target": "any"
+     },
+     {
+      "cond": {
+       "n": 1,
+       "type": "last_at_least"
+      },
+      "op": "if",
+      "then": [
+       {
+        "foods": [
+         "wild"
+        ],
+        "n": 1,
+        "op": "gain_food",
+        "src": "supply"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "zh": "所有玩家可以从一只湿地(💧)的鸟上弃掉 1 个鸟蛋(🥚)。弃蛋的玩家各从供应堆获得 1 个任意食物(⭐)。"
+ },
+ "lesser_whitethroat": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "choose_habitat",
+    "require": "no_eggs",
+    "then": [
+     {
+      "filter": {
+       "each": true,
+       "habitat": "$chosen"
+      },
+      "n": 1,
+      "op": "lay_eggs",
+      "target": "filter"
+     }
+    ]
+   }
+  ],
+  "zh": "选择一个没有鸟蛋(🥚)的栖息地，在该栖息地的每只鸟上各放置 1 个鸟蛋(🥚)。"
+ },
+ "lewin_s_honeyeater": {
+  "flags": {},
+  "ops": [
+   {
+    "both": [
+     {
+      "foods": [
+       "nectar"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ],
+    "op": "choose_player",
+    "who": "other"
+   }
+  ],
+  "zh": "选择 1 位其他玩家。你们双方各从供应堆获得 1 个花蜜(🌸)。"
+ },
+ "lincoln_s_sparrow": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "type": "rightmost"
+    },
+    "op": "if",
+    "then": [
+     {
+      "op": "move_bird"
+     }
+    ]
+   }
+  ],
+  "zh": "如果本鸟位于其栖息地所有其他鸟的右侧，将它移动到另一个栖息地。"
+ },
+ "little_bustard": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 1,
+    "keep": 1,
+    "op": "bonus"
+   },
+   {
+    "op": "choose_option",
+    "options": [
+     {
+      "label": "draw",
+      "ops": [
+       {
+        "n": 1,
+        "op": "draw",
+        "src": "any"
+       }
+      ]
+     },
+     {
+      "label": "lay",
+      "ops": [
+       {
+        "n": 1,
+        "op": "lay_eggs",
+        "target": "any"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "zh": "抽 1 张新的奖励卡。然后抽 1 张鸟牌(🃏)或在任意鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "little_owl": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "choose_player",
+    "then": [
+     {
+      "dest": "cache",
+      "foods": [
+       "rodent"
+      ],
+      "n": 1,
+      "op": "steal_food",
+      "victim_die": 1
+     }
+    ],
+    "who": "other"
+   }
+  ],
+  "zh": "从另一位玩家的供应堆偷取 1 个啮齿动物(🐭)并缓存到本鸟上。对方从喂食器获得 1 个任意食物(⭐)。"
+ },
+ "little_penguin": {
+  "flags": {},
+  "ops": [
+   {
+    "food": "fish",
+    "n": 5,
+    "op": "reveal_cache",
+    "per": 1
+   }
+  ],
+  "zh": "从牌库抽取并弃掉 5 张鸟牌。这些牌食费中每有 1 个鱼(🐟)符号，从供应堆将 1 个鱼(🐟)缓存到本鸟上。"
+ },
+ "little_pied_cormorant": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "each": true,
+     "nest": [
+      "platform"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "在你的每只平台巢的鸟（包括本鸟）上各放置 1 个鸟蛋(🥚)。"
+ },
+ "loggerhead_shrike": {
+  "flags": {},
+  "ops": [
+   {
+    "food": "rodent",
+    "on": "gain_food_action",
+    "op": "trigger"
+   },
+   {
+    "foods": [
+     "rodent"
+    ],
+    "n": 1,
+    "on": "this",
+    "op": "cache_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "当另一位玩家执行「获取食物」行动且获得了任意数量的啮齿动物(🐭)时，从供应堆将 1 个啮齿动物(🐭)缓存到本鸟上。"
+ },
+ "long_tailed_tit": {
+  "flags": {
+   "sideways": {
+    "habitat": "forest",
+    "spaces": 2
+   }
+  },
+  "ops": [],
+  "zh": "将本鸟横置，占据 2 个森林(🌲)栏位，支付较低的蛋费。"
+ },
+ "magpie_lark": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "habitat": "forest"
+    },
+    "n": 2,
+    "op": "discard_eggs",
+    "optional": true,
+    "target": "any"
+   },
+   {
+    "cond": {
+     "n": 2,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "habitat": "grassland",
+      "ignore_egg_cost": true,
+      "op": "play_bird",
+      "use_power": true
+     }
+    ]
+   }
+  ],
+  "zh": "从你的森林(🌲)弃掉 2 个鸟蛋(🥚)。若如此做，在你的草原(🌾)打出 1 只鸟，支付正常食费但免除蛋费；如果它有「打出时」或「局末」能力，你可以使用。"
+ },
+ "major_mitchell_s_cockatoo": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "seed"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply",
+      "who": "all"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，所有玩家各从供应堆获得 1 个种子(🌾)。"
+ },
+ "mallard": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "draw",
+    "src": "any"
+   }
+  ],
+  "zh": "抽 1 张鸟牌(🃏)。"
+ },
+ "malleefowl": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "each": true,
+     "nest": [
+      "ground"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "在你的每只地面巢的鸟（包括本鸟）上各放置 1 个鸟蛋(🥚)。"
+ },
+ "maned_duck": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 3,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this",
+    "upto": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "seed"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将至多 3 张鸟牌塞到本鸟下面。如果你塞了至少 1 张，从供应堆获得 1 个种子(🌾)。"
+ },
+ "many_colored_fruit_dove": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "fruit"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply",
+    "who": "all"
+   },
+   {
+    "foods": [
+     "fruit"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "所有玩家各从供应堆获得 1 个果实(🍒)。你额外再获得 1 个果实(🍒)。"
+ },
+ "masked_lapwing": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "reset_feeder"
+   },
+   {
+    "n": 1,
+    "op": "gain_feeder_each_type"
+   }
+  ],
+  "zh": "重置喂食器，然后喂食器中每有一种类型的食物，就获得 1 个该类型食物。"
+ },
+ "mississippi_kite": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "rodent"
+    ],
+    "on_success": [
+     {
+      "foods": [
+       "rodent"
+      ],
+      "n": 1,
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "op": "predator_roll"
+   }
+  ],
+  "zh": "掷出所有不在喂食器里的骰子。如果有啮齿动物(🐭)，从公共供应堆将 1 个啮齿动物(🐭)缓存到本鸟上。"
+ },
+ "mistletoebird": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "choose_option",
+    "options": [
+     {
+      "label": "gain_fruit",
+      "ops": [
+       {
+        "foods": [
+         "fruit"
+        ],
+        "n": 1,
+        "op": "gain_food",
+        "src": "supply"
+       }
+      ]
+     },
+     {
+      "label": "convert_fruit_nectar",
+      "ops": [
+       {
+        "foods": [
+         "fruit"
+        ],
+        "n": 1,
+        "op": "discard_food",
+        "optional": true
+       },
+       {
+        "cond": {
+         "n": 1,
+         "type": "last_at_least"
+        },
+        "op": "if",
+        "then": [
+         {
+          "foods": [
+           "nectar"
+          ],
+          "n": 1,
+          "op": "gain_food",
+          "src": "supply"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "zh": "从供应堆获得 1 个果实(🍒)；或者弃掉 1 个果实(🍒)，从供应堆获得 1 个花蜜(🌸)。"
+ },
+ "moltoni_s_warbler": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "n": 4,
+     "type": "used_action_types"
+    },
+    "op": "if",
+    "then": [
+     {
+      "op": "play_bird"
+     }
+    ]
+   }
+  ],
+  "zh": "如果你本轮已经使用过全部 4 种行动类型，再打出 1 只鸟并支付正常食费和蛋费。"
+ },
+ "montagu_s_harrier": {
+  "flags": {
+   "play_alt": {
+    "kind": "on_top"
+   }
+  },
+  "ops": [],
+  "zh": "你可以不支付任何费用，改为把本鸟叠放在你面板上的另一只鸟上面。弃掉那只鸟上的所有鸟蛋(🥚)与食物，它成为 1 张塞在本鸟下面的牌。"
+ },
+ "mountain_bluebird": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "grassland",
+    "op": "play_bird"
+   }
+  ],
+  "zh": "在你的草原(🌾)再打出 1 只鸟，支付其正常费用。"
+ },
+ "mountain_chickadee": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "on": "this",
+    "op": "cache_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "从供应堆将 1 个种子(🌾)缓存到本鸟上。"
+ },
+ "mourning_dove": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "this"
+   }
+  ],
+  "zh": "在本鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "musk_duck": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "nest": [
+      "ground",
+      "wild"
+     ]
+    },
+    "n": 1,
+    "op": "draw_tray",
+    "reset_first": "may"
+   }
+  ],
+  "zh": "从托盘抽 1 张带地面巢或星形巢的明置鸟牌。在此之前你可以重置或补满托盘。"
+ },
+ "mute_swan": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "habitat": "wetland",
+     "max": 3,
+     "min": 1
+    },
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "chosen_birds"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "draw",
+      "src": "any"
+     }
+    ]
+   }
+  ],
+  "zh": "在你的湿地(💧)选择 1–3 只鸟，各从手牌将 1 张鸟牌塞到它们下面。如果你塞了至少 1 张，抽 1 张鸟牌(🃏)。"
+ },
+ "new_holland_honeyeater": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "nectar"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "从喂食器获得 1 个花蜜(🌸)（如果有 1 个）。"
+ },
+ "noisy_miner": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 2,
+      "op": "lay_eggs",
+      "target": "this",
+      "upto": true
+     },
+     {
+      "include_self": false,
+      "op": "all_players",
+      "ops": [
+       {
+        "n": 1,
+        "op": "lay_eggs",
+        "optional": true,
+        "target": "any"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，在本鸟上放置至多 2 个鸟蛋(🥚)。所有其他玩家可以各放置 1 个鸟蛋(🥚)。"
+ },
+ "north_island_brown_kiwi": {
+  "flags": {},
+  "ops": [
+   {
+    "discard": 2,
+    "discard_first": 1,
+    "draw": 4,
+    "keep": 2,
+    "op": "bonus"
+   }
+  ],
+  "zh": "弃掉 1 张奖励卡。若如此做，抽 4 张奖励卡，保留 2 张，弃掉其余 2 张。"
+ },
+ "northern_bobwhite": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "this"
+   }
+  ],
+  "zh": "在本鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "northern_cardinal": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "fruit"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "从供应堆获得 1 个果实(🍒)。"
+ },
+ "northern_flicker": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "invertebrate"
+    ],
+    "op": "gain_all_feeder"
+   }
+  ],
+  "zh": "获得喂食器中所有的无脊椎动物(🐛)。"
+ },
+ "northern_gannet": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "fish"
+    ],
+    "on_success": [
+     {
+      "cache": "this",
+      "foods": [
+       "fish"
+      ],
+      "may_cache": false,
+      "n": "$last",
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ],
+    "op": "predator_roll"
+   }
+  ],
+  "zh": "掷出所有不在喂食器里的骰子。如果有鱼(🐟)，从供应堆获得同样数量的鱼(🐟)并全部缓存到本鸟上。"
+ },
+ "northern_goshawk": {
+  "flags": {
+   "play_alt": {
+    "cards": 1,
+    "food": "rodent",
+    "kind": "cards_for_food"
+   }
+  },
+  "ops": [],
+  "zh": "本鸟食费中的每个啮齿动物(🐭)，你可以改为从手牌支付 1 张鸟牌。若如此做，将支付的鸟牌塞到本鸟下面。"
+ },
+ "northern_harrier": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "wingspan_lt": 75
+    },
+    "on_false": [
+     {
+      "op": "discard_deck_top"
+     }
+    ],
+    "on_true": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ],
+    "op": "look_deck"
+   }
+  ],
+  "zh": "查看牌库顶的 1 张鸟牌。如果其翼展小于 75cm，将其塞到本鸟下面。否则弃掉它。"
+ },
+ "northern_mockingbird": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "copy_power",
+    "predator_only": false,
+    "scope": "this_habitat"
+   }
+  ],
+  "zh": "重复本栖息地另一只鸟的 1 个棕色能力。"
+ },
+ "northern_shoveler": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "draw",
+    "src": "deck",
+    "who": "all"
+   }
+  ],
+  "zh": "所有玩家各从牌库抽 1 张鸟牌(🃏)。"
+ },
+ "orange_footed_scrubfowl": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "each": true,
+     "nest": [
+      "ground"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "在你的每只地面巢的鸟（包括本鸟）上各放置 1 个鸟蛋(🥚)。"
+ },
+ "osprey": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "fish"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply",
+    "who": "all"
+   }
+  ],
+  "zh": "所有玩家各从供应堆获得 1 个鱼(🐟)。"
+ },
+ "pacific_black_duck": {
+  "flags": {},
+  "ops": [
+   {
+    "n": "eggs_in:wetland:per2",
+    "op": "lay_eggs",
+    "target": "this"
+   }
+  ],
+  "zh": "你的湿地(💧)中每有 2 个鸟蛋(🥚)，在本鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "painted_bunting": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 2,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 2 张新的奖励卡并保留 1 张。"
+ },
+ "parrot_crossbill": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "remove_die"
+   },
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "从喂食器移除任意 1 个骰子，然后从供应堆获得 1 个种子(🌾)。"
+ },
+ "peaceful_dove": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": "any",
+    "op": "discard_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": "$last",
+      "op": "lay_eggs",
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉任意数量的种子(🌾)，每弃 1 个在本鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "peregrine_falcon": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "wingspan_lt": 100
+    },
+    "on_false": [
+     {
+      "op": "discard_deck_top"
+     }
+    ],
+    "on_true": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ],
+    "op": "look_deck"
+   }
+  ],
+  "zh": "查看牌库顶的 1 张鸟牌。如果其翼展小于 100cm，将其塞到本鸟下面。否则弃掉它。"
+ },
+ "pesquet_s_parrot": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "food": "nectar",
+     "side": "right",
+     "type": "neighbor_has_food"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "nectar"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "如果你右边的玩家供应堆里有花蜜(🌸)，从公共供应堆获得 1 个花蜜(🌸)。"
+ },
+ "pheasant_coucal": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "lay_eggs_action",
+    "op": "trigger"
+   },
+   {
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "this"
+   }
+  ],
+  "zh": "当另一位玩家执行「下蛋」行动时，在本鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "pied_billed_grebe": {
+  "flags": {},
+  "ops": [
+   {
+    "discard_end_of_turn": 1,
+    "n": 2,
+    "op": "draw",
+    "src": "any"
+   }
+  ],
+  "zh": "抽 2 张鸟牌(🃏)。若如此做，在你的回合结束时从手牌弃掉 1 张。"
+ },
+ "pileated_woodpecker": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "all_players",
+    "ops": [
+     {
+      "filter": {
+       "nest": [
+        "cavity"
+       ]
+      },
+      "n": 1,
+      "op": "lay_eggs",
+      "target": "filter"
+     }
+    ]
+   },
+   {
+    "filter": {
+     "nest": [
+      "cavity"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "optional": true,
+    "target": "filter"
+   }
+  ],
+  "zh": "所有玩家各在任意 1 只树洞巢的鸟上放置 1 个鸟蛋(🥚)。你可以额外再在 1 只树洞巢的鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "pine_siskin": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "seed"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，从供应堆获得 1 个种子(🌾)。"
+ },
+ "pink_eared_duck": {
+  "flags": {},
+  "ops": [
+   {
+    "give_rest": true,
+    "keep": 1,
+    "n": 2,
+    "op": "draw",
+    "src": "deck"
+   }
+  ],
+  "zh": "从牌库抽 2 张鸟牌(🃏)。保留 1 张，另一张交给另一位玩家。"
+ },
+ "plains_wanderer": {
+  "flags": {},
+  "ops": [
+   {
+    "discard_rest": true,
+    "draw": "birds_in:grassland:per1",
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "你的草原(🌾)中每有 1 只鸟，抽 1 张奖励卡。保留 1 张并弃掉其余。"
+ },
+ "princess_stephanie_s_astrapia": {
+  "flags": {},
+  "ops": [
+   {
+    "both": [
+     {
+      "n": 1,
+      "op": "lay_eggs",
+      "target": "any"
+     }
+    ],
+    "op": "choose_player",
+    "who": "other"
+   }
+  ],
+  "zh": "选择 1 位其他玩家。你们双方各放置 1 个鸟蛋(🥚)。"
+ },
+ "prothonotary_warbler": {
+  "flags": {},
+  "ops": [],
+  "zh": ""
+ },
+ "pukeko": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "adjacent": true
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "在相邻的一只鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "purple_gallinule": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "draw",
+    "src": "deck",
+    "who": "all"
+   }
+  ],
+  "zh": "所有玩家各从牌库抽 1 张鸟牌(🃏)。"
+ },
+ "purple_martin": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "draw",
+      "src": "any"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，抽 1 张鸟牌(🃏)。"
+ },
+ "pygmy_nuthatch": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "invertebrate",
+       "seed"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，从供应堆获得 1 个无脊椎动物(🐛)或种子(🌾)。"
+ },
+ "rainbow_lorikeet": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "nectar"
+    ],
+    "n": 1,
+    "op": "discard_food",
+    "optional": true,
+    "to_nectar": "forest"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "any"
+      ],
+      "n": 2,
+      "op": "gain_food",
+      "src": "feeder"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉 1 个花蜜(🌸)并放入你森林(🌲)的「已花费花蜜」区。若如此做，从喂食器获得 2 个任意食物(⭐)。"
+ },
+ "red_backed_fairywren": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "each": true,
+     "nest": [
+      "star"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "在你的每只星形巢的鸟（包括本鸟）上各放置 1 个鸟蛋(🥚)。"
+ },
+ "red_backed_shrike": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "choose_player",
+    "then": [
+     {
+      "dest": "cache",
+      "foods": [
+       "invertebrate"
+      ],
+      "n": 1,
+      "op": "steal_food",
+      "victim_die": 1
+     }
+    ],
+    "who": "other"
+   }
+  ],
+  "zh": "从另一位玩家的供应堆偷取 1 个无脊椎动物(🐛)并缓存到本鸟上。对方从喂食器获得 1 个任意食物(⭐)。"
+ },
+ "red_bellied_woodpecker": {
+  "flags": {},
+  "ops": [
+   {
+    "cache": "this",
+    "foods": [
+     "seed"
+    ],
+    "may_cache": true,
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "从喂食器获得 1 个种子(🌾)（如果有）。你可以将其缓存到本鸟上。"
+ },
+ "red_breasted_nuthatch": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "on": "this",
+    "op": "cache_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "从供应堆将 1 个种子(🌾)缓存到本鸟上。"
+ },
+ "red_capped_robin": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "food": "invertebrate",
+     "side": "left",
+     "type": "neighbor_has_food"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "invertebrate"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "如果你左边的玩家供应堆里有无脊椎动物(🐛)，从公共供应堆获得 1 个无脊椎动物(🐛)。"
+ },
+ "red_cockaded_woodpecker": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 2,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 2 张新的奖励卡并保留 1 张。"
+ },
+ "red_crossbill": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply",
+    "who": "all"
+   }
+  ],
+  "zh": "所有玩家各从供应堆获得 1 个种子(🌾)。"
+ },
+ "red_eyed_vireo": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "forest",
+    "op": "play_bird"
+   }
+  ],
+  "zh": "在你的森林(🌲)再打出 1 只鸟，支付其正常费用。"
+ },
+ "red_headed_woodpecker": {
+  "flags": {},
+  "ops": [
+   {
+    "cache": "this",
+    "foods": [
+     "seed"
+    ],
+    "may_cache": true,
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "从喂食器获得 1 个种子(🌾)（如果有）。你可以将其缓存到本鸟上。"
+ },
+ "red_kite": {
+  "flags": {
+   "play_alt": {
+    "kind": "on_top"
+   }
+  },
+  "ops": [],
+  "zh": "你可以不支付任何费用，改为把本鸟叠放在你面板上的另一只鸟上面。弃掉那只鸟上的所有鸟蛋(🥚)与食物，它成为 1 张塞在本鸟下面的牌。"
+ },
+ "red_knot": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 1,
+    "keep": 1,
+    "op": "bonus"
+   },
+   {
+    "discard_rest": true,
+    "keep": 1,
+    "n": 3,
+    "op": "draw",
+    "src": "any"
+   }
+  ],
+  "zh": "抽 1 张新的奖励卡。然后抽 3 张鸟牌(🃏)并保留其中 1 张。"
+ },
+ "red_legged_partridge": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "column": "this"
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "在本列每只鸟（包括本鸟）上各放置 1 个鸟蛋(🥚)。"
+ },
+ "red_necked_avocet": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "food": "invertebrate",
+     "side": "left_or_right",
+     "type": "neighbor_has_food"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "invertebrate"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "如果你左边或右边的玩家供应堆里有无脊椎动物(🐛)，从公共供应堆获得 1 个无脊椎动物(🐛)。"
+ },
+ "red_shouldered_hawk": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "wingspan_lt": 75
+    },
+    "on_false": [
+     {
+      "op": "discard_deck_top"
+     }
+    ],
+    "on_true": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ],
+    "op": "look_deck"
+   }
+  ],
+  "zh": "查看牌库顶的 1 张鸟牌。如果其翼展小于 75cm，将其塞到本鸟下面。否则弃掉它。"
+ },
+ "red_tailed_hawk": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "wingspan_lt": 75
+    },
+    "on_false": [
+     {
+      "op": "discard_deck_top"
+     }
+    ],
+    "on_true": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ],
+    "op": "look_deck"
+   }
+  ],
+  "zh": "查看牌库顶的 1 张鸟牌。如果其翼展小于 75cm，将其塞到本鸟下面。否则弃掉它。"
+ },
+ "red_wattlebird": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "nectar"
+    ],
+    "n": "birds_in:forest:wingspan_lt:49",
+    "op": "gain_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "你的森林(🌲)中每有 1 只翼展小于 49cm 的鸟，从供应堆获得 1 个花蜜(🌸)。"
+ },
+ "red_winged_blackbird": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "lay_eggs",
+      "optional": true,
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，你也可以在本鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "red_winged_parrot": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "nectar"
+    ],
+    "n": 1,
+    "op": "give_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "op": "choose_option",
+      "options": [
+       {
+        "label": "lay",
+        "ops": [
+         {
+          "n": 2,
+          "op": "lay_eggs",
+          "target": "this"
+         }
+        ]
+       },
+       {
+        "label": "gain",
+        "ops": [
+         {
+          "foods": [
+           "any"
+          ],
+          "n": 2,
+          "op": "gain_food",
+          "src": "feeder"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "zh": "将你供应堆中的 1 个花蜜(🌸)交给另一位玩家。若如此做，在本鸟上放置 2 个鸟蛋(🥚)或从喂食器获得 2 个任意食物(⭐)。"
+ },
+ "regent_bowerbird": {
+  "flags": {},
+  "ops": [
+   {
+    "both": [
+     {
+      "foods": [
+       "invertebrate"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ],
+    "op": "choose_player",
+    "who": "other"
+   }
+  ],
+  "zh": "选择 1 位其他玩家。你们双方各从供应堆获得 1 个无脊椎动物(🐛)。"
+ },
+ "ring_billed_gull": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "draw",
+      "src": "any"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，抽 1 张鸟牌(🃏)。"
+ },
+ "rose_breasted_grosbeak": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed",
+     "fruit"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "从喂食器获得 1 个种子(🌾)或果实(🍒)（如果有）。"
+ },
+ "roseate_spoonbill": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 2,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 2 张新的奖励卡并保留 1 张。"
+ },
+ "royal_spoonbill": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "nest": [
+      "platform",
+      "wild"
+     ]
+    },
+    "n": 1,
+    "op": "draw_tray",
+    "reset_first": "may"
+   }
+  ],
+  "zh": "从托盘抽 1 张带平台巢或星形巢的明置鸟牌。在此之前你可以重置或补满托盘。"
+ },
+ "ruby_crowned_kinglet": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "forest",
+    "op": "play_bird"
+   }
+  ],
+  "zh": "在你的森林(🌲)再打出 1 只鸟，支付其正常费用。"
+ },
+ "ruby_throated_hummingbird": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "any"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder",
+    "who": "each"
+   }
+  ],
+  "zh": "每位玩家各从喂食器获得 1 个任意食物(⭐)，从你选择的玩家开始。"
+ },
+ "ruddy_duck": {
+  "flags": {},
+  "ops": [
+   {
+    "discard_end_of_turn": 1,
+    "n": 2,
+    "op": "draw",
+    "src": "any"
+   }
+  ],
+  "zh": "抽 2 张鸟牌(🃏)。若如此做，在你的回合结束时从手牌弃掉 1 张。"
+ },
+ "ruff": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 3,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this",
+    "upto": true
+   },
+   {
+    "n": "$last_times:1",
+    "op": "draw",
+    "src": "any"
+   }
+  ],
+  "zh": "从手牌将至多 3 张鸟牌塞到本鸟下面。每塞 1 张，抽 1 张鸟牌(🃏)。"
+ },
+ "rufous_banded_honeyeater": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "invertebrate"
+    ],
+    "n": 1,
+    "op": "discard_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "nectar"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉 1 个无脊椎动物(🐛)。若如此做，从供应堆获得 1 个花蜜(🌸)。"
+ },
+ "rufous_night_heron": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "habitat": "wetland"
+    },
+    "on_false": [
+     {
+      "op": "discard_deck_top"
+     }
+    ],
+    "on_true": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ],
+    "op": "look_deck"
+   }
+  ],
+  "zh": "查看牌库顶的 1 张鸟牌。如果它可以栖息在湿地(💧)，将其塞到本鸟下面。否则弃掉它。"
+ },
+ "rufous_owl": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "wingspan_lt": 75
+    },
+    "n": 1,
+    "op": "draw_tray",
+    "tuck": true
+   }
+  ],
+  "zh": "从托盘抽 1 张翼展小于 75cm 的明置鸟牌并塞到本鸟下面。"
+ },
+ "sacred_kingfisher": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "gain_food_action",
+    "op": "trigger"
+   },
+   {
+    "foods": [
+     "invertebrate",
+     "fish",
+     "rodent"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "当另一位玩家执行「获取食物」行动时，在其回合结束时从喂食器获得 1 个无脊椎动物(🐛)或鱼(🐟)或啮齿动物(🐭)。"
+ },
+ "sandhill_crane": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "op": "discard_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 2,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉 1 个种子(🌾)，从牌库将 2 张鸟牌塞到本鸟下面。"
+ },
+ "savannah_sparrow": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "grassland",
+    "op": "play_bird"
+   }
+  ],
+  "zh": "在你的草原(🌾)再打出 1 只鸟，支付其正常费用。"
+ },
+ "savi_s_warbler": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 2,
+    "op": "draw",
+    "src": "any"
+   },
+   {
+    "n": 1,
+    "op": "draw",
+    "src": "deck",
+    "who": "others"
+   }
+  ],
+  "zh": "抽 2 张鸟牌(🃏)。所有其他玩家各从牌库抽 1 张鸟牌(🃏)。"
+ },
+ "say_s_phoebe": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "each": true,
+     "exclude_this": true,
+     "nest": [
+      "bowl"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "在你的每只碗状巢的鸟上各放置 1 个鸟蛋(🥚)。"
+ },
+ "scissor_tailed_flycatcher": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "invertebrate"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply",
+    "who": "all"
+   }
+  ],
+  "zh": "所有玩家各从供应堆获得 1 个无脊椎动物(🐛)。"
+ },
+ "short_toed_treecreeper": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "discard_eggs",
+    "optional": true,
+    "target": "any"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "habitat": "forest",
+      "op": "play_bird"
+     }
+    ]
+   }
+  ],
+  "zh": "从任意一只鸟上弃掉 1 个鸟蛋(🥚)。若如此做，在你的森林(🌲)再打出 1 只鸟并支付正常费用。"
+ },
+ "silvereye": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "nectar"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply",
+    "who": "all"
+   }
+  ],
+  "zh": "所有玩家各从供应堆获得 1 个花蜜(🌸)。"
+ },
+ "snow_bunting": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "tuck",
+    "op": "trigger"
+   },
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "n": 1,
+    "op": "draw",
+    "src": "any"
+   }
+  ],
+  "zh": "当另一位玩家以任何原因塞牌时，从手牌将 1 张鸟牌塞到本鸟下面，然后在其回合结束时抽 1 张鸟牌(🃏)。"
+ },
+ "snowy_egret": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "fish"
+    ],
+    "on_success": [
+     {
+      "foods": [
+       "fish"
+      ],
+      "n": 1,
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "op": "predator_roll"
+   }
+  ],
+  "zh": "掷出所有不在喂食器里的骰子。如果有鱼(🐟)，从公共供应堆将 1 个鱼(🐟)缓存到本鸟上。"
+ },
+ "snowy_owl": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 1,
+    "keep": 1,
+    "op": "bonus"
+   },
+   {
+    "op": "choose_option",
+    "options": [
+     {
+      "label": "draw",
+      "ops": [
+       {
+        "n": 1,
+        "op": "draw",
+        "src": "any"
+       }
+      ]
+     },
+     {
+      "label": "lay",
+      "ops": [
+       {
+        "n": 1,
+        "op": "lay_eggs",
+        "target": "any"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "zh": "抽 1 张新的奖励卡。然后抽 1 张鸟牌(🃏)或在任意鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "song_sparrow": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "type": "rightmost"
+    },
+    "op": "if",
+    "then": [
+     {
+      "op": "move_bird"
+     }
+    ]
+   }
+  ],
+  "zh": "如果本鸟位于其栖息地所有其他鸟的右侧，将它移动到另一个栖息地。"
+ },
+ "south_island_robin": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "food": "invertebrate",
+     "side": "right",
+     "type": "neighbor_has_food"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "invertebrate"
+      ],
+      "n": 1,
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "如果你右边的玩家供应堆里有无脊椎动物(🐛)，从公共供应堆将 1 个无脊椎动物(🐛)缓存到本鸟上。"
+ },
+ "southern_cassowary": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "forest",
+    "op": "replace_bird"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 4,
+      "op": "lay_eggs",
+      "target": "this"
+     },
+     {
+      "foods": [
+       "fruit"
+      ],
+      "n": 2,
+      "op": "gain_food",
+      "src": "supply"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉你森林(🌲)中的 1 只鸟并把本鸟放在它的位置（不支付蛋费）。若如此做，在本鸟上放置 4 个鸟蛋(🥚)并从供应堆获得 2 个果实(🍒)。"
+ },
+ "spangled_drongo": {
+  "flags": {},
+  "ops": [
+   {
+    "food": "nectar",
+    "on": "gain_food_type",
+    "op": "trigger"
+   },
+   {
+    "foods": [
+     "nectar"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "当另一位玩家获得花蜜(🌸)时，从供应堆获得 1 个花蜜(🌸)。"
+ },
+ "splendid_fairywren": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "each": true,
+     "wingspan_lt": 30
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "在你的每只翼展小于 30cm 的鸟（包括本鸟）上各放置 1 个鸟蛋(🥚)。"
+ },
+ "spotless_crake": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "each": true,
+     "habitat": "wetland"
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "在你的湿地(💧)的每只鸟（包括本鸟）上各放置 1 个鸟蛋(🥚)。"
+ },
+ "spotted_owl": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 2,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 2 张新的奖励卡并保留 1 张。"
+ },
+ "spotted_sandpiper": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "draw",
+    "src": "deck",
+    "who": "all"
+   }
+  ],
+  "zh": "所有玩家各从牌库抽 1 张鸟牌(🃏)。"
+ },
+ "spotted_towhee": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "从供应堆获得 1 个种子(🌾)。"
+ },
+ "sprague_s_pipit": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 2,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 2 张新的奖励卡并保留 1 张。"
+ },
+ "squacco_heron": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "habitat": "wetland"
+    },
+    "n": 1,
+    "op": "draw_tray"
+   }
+  ],
+  "zh": "从托盘获得 1 张可以栖息在湿地(💧)的明置鸟牌。"
+ },
+ "steller_s_jay": {
+  "flags": {},
+  "ops": [
+   {
+    "cache": "this",
+    "foods": [
+     "seed"
+    ],
+    "may_cache": true,
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "从喂食器获得 1 个种子(🌾)（如果有）。你可以将其缓存到本鸟上。"
+ },
+ "stubble_quail": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "wild"
+    ],
+    "n": 6,
+    "op": "discard_food",
+    "optional": true,
+    "upto": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": "$last",
+      "op": "lay_eggs",
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉至多 6 个任意食物(⭐)，每弃 1 个在本鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "sulphur_crested_cockatoo": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "foods": [
+       "nectar"
+      ],
+      "n": 1,
+      "op": "gain_food",
+      "src": "supply",
+      "who": "all"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，所有玩家各从供应堆获得 1 个花蜜(🌸)。"
+ },
+ "superb_lyrebird": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "forest",
+    "op": "copy_power",
+    "predator_only": false,
+    "scope": "right_player"
+   }
+  ],
+  "zh": "复制你右边玩家森林(🌲)中一只鸟的 1 个棕色能力。"
+ },
+ "swainson_s_hawk": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "wingspan_lt": 75
+    },
+    "on_false": [
+     {
+      "op": "discard_deck_top"
+     }
+    ],
+    "on_true": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     }
+    ],
+    "op": "look_deck"
+   }
+  ],
+  "zh": "查看牌库顶的 1 张鸟牌。如果其翼展小于 75cm，将其塞到本鸟下面。否则弃掉它。"
+ },
+ "tawny_frogmouth": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "reset_feeder"
+   },
+   {
+    "foods": [
+     "invertebrate",
+     "rodent"
+    ],
+    "n": 1,
+    "on": "this",
+    "op": "cache_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "重置喂食器。从喂食器将 1 个无脊椎动物(🐛)或啮齿动物(🐭)（如果有）缓存到本鸟上。"
+ },
+ "thekla_s_lark": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "op": "discard_food",
+    "optional": true
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 2,
+      "op": "lay_eggs",
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "弃掉 1 个种子(🌾)。若如此做，在本鸟上放置 2 个鸟蛋(🥚)。"
+ },
+ "tree_swallow": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "draw",
+      "src": "any"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，抽 1 张鸟牌(🃏)。"
+ },
+ "trumpeter_swan": {
+  "flags": {},
+  "ops": [],
+  "zh": ""
+ },
+ "tufted_titmouse": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "forest",
+    "op": "play_bird"
+   }
+  ],
+  "zh": "在你的森林(🌲)再打出 1 只鸟，支付其正常费用。"
+ },
+ "tui": {
+  "flags": {},
+  "ops": [
+   {
+    "habitat": "forest",
+    "op": "copy_power",
+    "predator_only": false,
+    "scope": "left_player"
+   }
+  ],
+  "zh": "复制你左边玩家森林(🌲)中一只鸟的 1 个棕色能力。"
+ },
+ "turkey_vulture": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "predator_success",
+    "op": "trigger"
+   },
+   {
+    "foods": [
+     "any"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "当另一位玩家的掠食者(🦅)能力成功时，从喂食器获得 1 个任意食物(⭐)。"
+ },
+ "violet_green_swallow": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "draw",
+      "src": "any"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，抽 1 张鸟牌(🃏)。"
+ },
+ "wedge_tailed_eagle": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "wingspan_gt": 65
+    },
+    "on_false": [
+     {
+      "op": "discard_deck_top"
+     }
+    ],
+    "on_true": [
+     {
+      "n": 1,
+      "op": "tuck",
+      "src": "deck",
+      "target": "this"
+     },
+     {
+      "foods": [
+       "rodent"
+      ],
+      "n": 1,
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "op": "look_deck"
+   }
+  ],
+  "zh": "查看牌库顶的 1 张鸟牌。如果其翼展大于 65cm，将其塞到本鸟下面，并从供应堆将 1 个啮齿动物(🐭)缓存到本鸟上。否则弃掉它。"
+ },
+ "welcome_swallow": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "habitat": "this"
+    },
+    "n": 1,
+    "op": "tuck",
+    "src": "deck",
+    "target": "each_bird"
+   }
+  ],
+  "zh": "从牌库将 1 张鸟牌塞到本栖息地每只鸟（包括本鸟）下面。"
+ },
+ "western_meadowlark": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "all_players",
+    "ops": [
+     {
+      "filter": {
+       "nest": [
+        "ground"
+       ]
+      },
+      "n": 1,
+      "op": "lay_eggs",
+      "target": "filter"
+     }
+    ]
+   },
+   {
+    "filter": {
+     "nest": [
+      "ground"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "optional": true,
+    "target": "filter"
+   }
+  ],
+  "zh": "所有玩家各在任意 1 只地面巢的鸟上放置 1 个鸟蛋(🥚)。你可以额外再在 1 只地面巢的鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "western_tanager": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "invertebrate",
+     "fruit"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "从喂食器获得 1 个无脊椎动物(🐛)或果实(🍒)（如果有）。"
+ },
+ "white_backed_woodpecker": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "any"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "从喂食器获得 1 个任意食物(⭐)。"
+ },
+ "white_bellied_sea_eagle": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "reset_feeder"
+   },
+   {
+    "cache": "this",
+    "foods": [
+     "fish",
+     "rodent"
+    ],
+    "may_cache": false,
+    "n": 1,
+    "op": "gain_food",
+    "src": "feeder"
+   }
+  ],
+  "zh": "重置喂食器。从喂食器获得 1 个鱼(🐟)或啮齿动物(🐭)（如果有）并缓存到本鸟上。"
+ },
+ "white_breasted_nuthatch": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "seed"
+    ],
+    "n": 1,
+    "on": "this",
+    "op": "cache_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "从供应堆将 1 个种子(🌾)缓存到本鸟上。"
+ },
+ "white_breasted_woodswallow": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "each": true,
+     "habitat": "grassland"
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "在你的草原(🌾)的每只鸟（包括本鸟）上各放置 1 个鸟蛋(🥚)。"
+ },
+ "white_crowned_sparrow": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "type": "rightmost"
+    },
+    "op": "if",
+    "then": [
+     {
+      "op": "move_bird"
+     }
+    ]
+   }
+  ],
+  "zh": "如果本鸟位于其栖息地所有其他鸟的右侧，将它移动到另一个栖息地。"
+ },
+ "white_faced_heron": {
+  "flags": {},
+  "ops": [
+   {
+    "op": "reset_feeder"
+   },
+   {
+    "cache": "this",
+    "foods": [
+     "fish"
+    ],
+    "may_cache": true,
+    "op": "gain_all_feeder"
+   }
+  ],
+  "zh": "重置喂食器并获得其中所有的鱼(🐟)（如果有）。你可以将其中任意多个缓存到本鸟上。"
+ },
+ "white_faced_ibis": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "fish"
+    ],
+    "on_success": [
+     {
+      "foods": [
+       "fish"
+      ],
+      "n": 1,
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "op": "predator_roll"
+   }
+  ],
+  "zh": "掷出所有不在喂食器里的骰子。如果有鱼(🐟)，从公共供应堆将 1 个鱼(🐟)缓存到本鸟上。"
+ },
+ "white_stork": {
+  "flags": {},
+  "ops": [
+   {
+    "draw_after": 1,
+    "op": "reset_tray"
+   }
+  ],
+  "zh": "弃掉托盘中所有明置鸟牌并重新补满。若如此做，从新的明置牌中抽 1 张。"
+ },
+ "white_throated_dipper": {
+  "flags": {},
+  "ops": [
+   {
+    "draw_after": 1,
+    "op": "reset_tray"
+   }
+  ],
+  "zh": "弃掉托盘中所有明置鸟牌并重新补满。若如此做，从新的明置牌中抽 1 张。"
+ },
+ "white_wagtail": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "n": 4,
+     "type": "used_action_types"
+    },
+    "op": "if",
+    "then": [
+     {
+      "op": "play_bird"
+     }
+    ]
+   }
+  ],
+  "zh": "如果你本轮已经使用过全部 4 种行动类型，再打出 1 只鸟并支付正常食费和蛋费。"
+ },
+ "whooping_crane": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 2,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 2 张新的奖励卡并保留 1 张。"
+ },
+ "wild_turkey": {
+  "flags": {},
+  "ops": [],
+  "zh": ""
+ },
+ "willet": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "fish"
+    ],
+    "on_success": [
+     {
+      "foods": [
+       "fish"
+      ],
+      "n": 1,
+      "on": "this",
+      "op": "cache_food",
+      "src": "supply"
+     }
+    ],
+    "op": "predator_roll"
+   }
+  ],
+  "zh": "掷出所有不在喂食器里的骰子。如果有鱼(🐟)，从公共供应堆将 1 个鱼(🐟)缓存到本鸟上。"
+ },
+ "willie_wagtail": {
+  "flags": {},
+  "ops": [
+   {
+    "filter": {
+     "nest": [
+      "bowl",
+      "wild"
+     ]
+    },
+    "n": 1,
+    "op": "draw_tray",
+    "reset_first": "may"
+   }
+  ],
+  "zh": "从托盘抽 1 张带碗状巢或星形巢的明置鸟牌。在此之前你可以重置或补满托盘。"
+ },
+ "wilson_s_snipe": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "draw",
+    "src": "deck",
+    "who": "all"
+   }
+  ],
+  "zh": "所有玩家各从牌库抽 1 张鸟牌(🃏)。"
+ },
+ "wilson_s_storm_petrel": {
+  "flags": {},
+  "ops": [
+   {
+    "discard_rest": true,
+    "keep": 1,
+    "n": "empty_slots:this_row",
+    "op": "draw",
+    "src": "deck"
+   }
+  ],
+  "zh": "本行每有 1 个空位，抽 1 张鸟牌(🃏)。回合结束时保留 1 张并弃掉其余。"
+ },
+ "wood_duck": {
+  "flags": {},
+  "ops": [
+   {
+    "discard_end_of_turn": 1,
+    "n": 2,
+    "op": "draw",
+    "src": "any"
+   }
+  ],
+  "zh": "抽 2 张鸟牌(🃏)。若如此做，在你的回合结束时从手牌弃掉 1 张。"
+ },
+ "wood_stork": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": 2,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "抽 2 张新的奖励卡并保留 1 张。"
+ },
+ "wrybill": {
+  "flags": {},
+  "ops": [
+   {
+    "draw": "all",
+    "from_discard": true,
+    "keep": 1,
+    "op": "bonus"
+   }
+  ],
+  "zh": "查看所有被弃掉的奖励卡，保留其中 1 张。"
+ },
+ "yellow_bellied_sapsucker": {
+  "flags": {},
+  "ops": [
+   {
+    "foods": [
+     "invertebrate"
+    ],
+    "n": 1,
+    "op": "gain_food",
+    "src": "supply"
+   }
+  ],
+  "zh": "从供应堆获得 1 个无脊椎动物(🐛)。"
+ },
+ "yellow_billed_cuckoo": {
+  "flags": {},
+  "ops": [
+   {
+    "on": "lay_eggs_action",
+    "op": "trigger"
+   },
+   {
+    "filter": {
+     "nest": [
+      "bowl"
+     ]
+    },
+    "n": 1,
+    "op": "lay_eggs",
+    "target": "filter"
+   }
+  ],
+  "zh": "当另一位玩家执行「下蛋」行动时，在一只带碗状巢的鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "yellow_breasted_chat": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "type": "rightmost"
+    },
+    "op": "if",
+    "then": [
+     {
+      "op": "move_bird"
+     }
+    ]
+   }
+  ],
+  "zh": "如果本鸟位于其栖息地所有其他鸟的右侧，将它移动到另一个栖息地。"
+ },
+ "yellow_headed_blackbird": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "lay_eggs",
+      "optional": true,
+      "target": "this"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，你也可以在本鸟上放置 1 个鸟蛋(🥚)。"
+ },
+ "yellow_rumped_warbler": {
+  "flags": {},
+  "ops": [
+   {
+    "n": 1,
+    "op": "tuck",
+    "src": "hand",
+    "target": "this"
+   },
+   {
+    "cond": {
+     "n": 1,
+     "type": "last_at_least"
+    },
+    "op": "if",
+    "then": [
+     {
+      "n": 1,
+      "op": "draw",
+      "src": "any"
+     }
+    ]
+   }
+  ],
+  "zh": "从手牌将 1 张鸟牌塞到本鸟下面。若如此做，抽 1 张鸟牌(🃏)。"
+ },
+ "yellowhammer": {
+  "flags": {},
+  "ops": [
+   {
+    "cond": {
+     "n": 4,
+     "type": "used_action_types"
+    },
+    "op": "if",
+    "then": [
+     {
+      "op": "play_bird"
+     }
+    ]
+   }
+  ],
+  "zh": "如果你本轮已经使用过全部 4 种行动类型，再打出 1 只鸟并支付正常食费和蛋费。"
+ }
+}

@@ -160,8 +160,8 @@
 }
 
 .ma-chip:focus-visible {
-  outline: 2px solid #fde68a;
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: inset 0 0 0 3px #fde68a;
 }
 
 .ma-chip-icon {
@@ -171,15 +171,17 @@
 
 .ma-chip-area {
   position: absolute;
-  top: 2px;
+  z-index: 1;
+  top: 3px;
   left: 4px;
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1;
+  padding: 0 3px;
+  border-radius: 5px;
+  background: rgba(248, 250, 252, 0.92);
   color: #0f172a;
-  background: rgba(248, 250, 252, 0.85);
-  border-radius: 6px;
-  padding: 1px 4px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 13px;
+  pointer-events: none;
 }
 
 .ma-node-supply .ma-chip {
@@ -193,18 +195,17 @@
   clip-path: polygon(50% 4%, 98% 92%, 2% 92%);
 }
 
-.ma-area-3 .ma-chip-icon {
-  transform: translateY(5px);
+.ma-area-3 .ma-chip-icon,
+.ma-area-5 .ma-chip-icon {
+  transform: translateY(-4px);
 }
 
-.ma-area-3 .ma-chip-area {
-  top: 50%;
+.ma-area-3 .ma-chip-area,
+.ma-area-5 .ma-chip-area {
+  top: auto;
+  bottom: 3px;
   left: 50%;
-  transform: translate(-50%, 2px);
-  background: none;
-  color: #fffbeb;
-  font-size: 12px;
-  padding: 0;
+  transform: translateX(-50%);
 }
 
 .ma-area-4 .ma-chip {
@@ -218,10 +219,6 @@
   border-color: #6ee7b7;
   border-radius: 10px;
   clip-path: polygon(50% 2%, 98% 36%, 80% 96%, 20% 96%, 2% 36%);
-}
-
-.ma-area-5 .ma-chip-icon {
-  transform: translateY(1px);
 }
 
 .ma-node-base .ma-chip {
@@ -258,19 +255,22 @@
 }
 
 .ma-chip.is-intact {
-  box-shadow: 0 0 0 2px #22c55e inset;
+  box-shadow: inset 0 0 0 2px #22c55e;
 }
 
 .ma-chip.is-broken-chip {
-  box-shadow: 0 0 0 2px #ef4444 inset;
+  box-shadow: inset 0 0 0 2px #ef4444;
 }
 
+/* Route marker: centred on the chip tip so it stays attached to clipped shapes. */
 .ma-route {
   position: absolute;
-  right: -4px;
-  top: -4px;
+  z-index: 2;
+  top: -6px;
+  left: 50%;
   width: 14px;
   height: 14px;
+  margin-left: -7px;
   border-radius: 3px;
   background: #facc15;
   border: 1px solid #854d0e;
@@ -291,12 +291,12 @@
 
 .ma-chip.is-move {
   border-color: #fde68a;
-  box-shadow: 0 0 0 2px rgba(253, 230, 138, 0.55);
+  box-shadow: inset 0 0 0 2px rgba(253, 230, 138, 0.75);
 }
 
 .ma-chip.is-gather {
   border-color: #4ade80;
-  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.55);
+  box-shadow: inset 0 0 0 2px rgba(74, 222, 128, 0.75);
 }
 
 .ma-chip.is-insert {
@@ -305,17 +305,22 @@
   border-color: #67e8f9;
 }
 
+.ma-chip.is-route {
+  border-color: #facc15;
+  box-shadow: inset 0 0 0 2px rgba(250, 204, 21, 0.85);
+}
+
 .ma-chip.is-route-target {
+  border-style: dashed;
   border-color: #facc15;
 }
 
 .ma-chip.is-selected {
-  outline: 2px solid #f8fafc;
-  outline-offset: 2px;
+  box-shadow: inset 0 0 0 3px #f8fafc;
 }
 
 .ma-node.is-here .ma-chip {
-  box-shadow: 0 0 0 3px rgba(248, 250, 252, 0.9);
+  box-shadow: inset 0 0 0 3px rgba(248, 250, 252, 0.95);
 }
 
 .ma-tokens {

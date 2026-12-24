@@ -683,17 +683,20 @@
       if ((tg.move || []).includes(node.id)) chip.push("is-move");
       if ((tg.gather || []).includes(node.id)) chip.push("is-gather");
       if ((tg.activate_ogs || []).includes(node.id) || (tg.abandon || []).includes(node.id)) chip.push("is-insert");
+      if (node.route) chip.push("is-route");
       if ((tg.develop_route || []).includes(node.id)) chip.push("is-route-target");
       if (node.kind === "supply" && typeof node.intact === "boolean") chip.push(node.intact ? "is-intact" : "is-broken-chip");
       const tokens = (node.players || []).map((pid) => tokenHtml(pid, pid === view.current ? "is-current" : "")).join("")
         + (node.robot ? '<span class="ma-token ma-token-robot" title="🤖" data-ma-tip="🤖">🤖</span>' : "")
         + (node.rover && node.kind !== "rover" ? '<span class="ma-token ma-token-rover" title="🚙" data-ma-tip="🚙">🚙</span>' : "");
-      const areaBadge = node.kind === "supply" ? '<span class="ma-chip-area">' + node.area + "</span>" : "";
-      const routeBadge = node.route ? '<span class="ma-route" title="🟨"></span>' : "";
+      // The area badge sits beside the chip, not inside it: area 3 and 5 chips are
+      // clipped to a shape and would cut the badge off.
+      const areaBadge = node.kind === "supply" ? '<span class="ma-chip-area" aria-hidden="true">' + node.area + "</span>" : "";
+      const routeBadge = node.route ? '<span class="ma-route" aria-hidden="true"></span>' : "";
       const label = meta.name + " #" + (index + 1) + (node.route ? " · " + t("捷径", "route") : "");
       return '<div class="' + nodeClasses.join(" ") + '" role="listitem" style="grid-row:' + (row + 1) + ";grid-column:" + col + '">'
         + '<button type="button" class="' + chip.join(" ") + '" data-ma-node="' + node.id + '" data-ma-explain="' + meta.key + '" aria-label="'
-        + esc(label) + '"><span class="ma-chip-icon">' + meta.icon + "</span>" + areaBadge + "</button>" + routeBadge + arrow
+        + esc(label) + '"><span class="ma-chip-icon">' + meta.icon + "</span></button>" + areaBadge + routeBadge + arrow
         + '<div class="ma-tokens">' + tokens + "</div></div>";
     }).join("");
   }

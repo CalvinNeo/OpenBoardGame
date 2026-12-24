@@ -1,0 +1,60 @@
+<template data-game-target="towerTonguesConfigBox" data-game-mode="contents">
+  <div class="game-config-title">🗣️ Tower Tongues · 塔语</div>
+  <div class="row compact-row">
+    <label for="towerTonguesLength">Glyphs</label>
+    <select id="towerTonguesLength" data-config-key="length">
+      <option value="12">12 · Short</option>
+      <option value="16" selected>16 · Standard</option>
+    </select>
+  </div>
+  <div class="row compact-row">
+    <label for="towerTonguesDifficulty">Difficulty</label>
+    <select id="towerTonguesDifficulty" data-config-key="difficulty">
+      <option value="easy">Easy</option>
+      <option value="standard" selected>Standard</option>
+      <option value="hard">Hard</option>
+    </select>
+  </div>
+  <div class="row toggle-row">
+    <label for="towerTonguesShare">Share confirmed glyphs</label>
+    <input id="towerTonguesShare" type="checkbox" data-config-key="share_verified">
+  </div>
+</template>
+<template data-game-target="towerTonguesHeaderActions" data-game-mode="contents">
+  <button id="towerTonguesHintBtn" type="button" aria-label="Hint" title="Hint" aria-haspopup="dialog" aria-expanded="false">💡</button>
+  <button id="towerTonguesHelpBtn" type="button" aria-label="Help" title="Help">Help</button>
+  <button id="towerTonguesExplainBtn" type="button" aria-label="Explain" title="Explain" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="towerTonguesPanel" data-game-mode="contents">
+  <div id="towerTonguesLobby" class="tt-lobby">
+    <p class="tt-lobby-kicker">READ · COMPARE · DECIPHER</p>
+    <h3>Tower Tongues · 塔语</h3>
+    <p>1–4 players · Ready up and use Start in Room Control.</p>
+  </div>
+  <div id="towerTonguesTable" class="hidden">
+    <div class="tt-statusbar">
+      <span id="towerTonguesProgress" class="tt-status" role="status" aria-live="polite" tabindex="0" data-tt-explain="status"></span>
+      <span id="towerTonguesScore" class="tt-score" tabindex="0" data-tt-explain="score"></span>
+      <button id="towerTonguesLexiconToggle" type="button" class="tt-dock-toggle" data-tt-lexicon-toggle data-tt-explain="lexicon_toggle" aria-expanded="true">📖 Lexicon</button>
+    </div>
+    <div class="tt-tabs" role="tablist" aria-label="Views" data-tt-explain="tabs">
+      <button type="button" role="tab" data-tt-tab="read" aria-selected="true">Fragments</button>
+      <button type="button" role="tab" data-tt-tab="gates" aria-selected="false">Gates</button>
+    </div>
+    <div id="towerTonguesMain" class="tt-main">
+      <div class="tt-left">
+        <section id="towerTonguesReader" class="tt-reader" aria-label="Fragments" data-tt-explain="reader"></section>
+        <section id="towerTonguesGates" class="tt-gates hidden" aria-label="Translation gates" data-tt-explain="gates"></section>
+      </div>
+      <aside id="towerTonguesLexicon" class="tt-lexicon" aria-label="Lexicon" data-tt-explain="lexicon"></aside>
+      <div id="towerTonguesBackdrop" class="tt-backdrop" data-tt-lexicon-close></div>
+    </div>
+    <section id="towerTonguesFinal" class="tt-final hidden" aria-label="Final scoring" data-tt-explain="final"></section>
+    <details id="towerTonguesLogDetails" class="tt-log">
+      <summary>Move log <span id="towerTonguesLogCount"></span></summary>
+      <div id="towerTonguesLog" data-tt-explain="log"></div>
+    </details>
+  </div>
+  <div id="towerTonguesToast" class="tt-toast hidden" role="status" aria-live="polite"></div>
+  <div id="towerTonguesTooltip" class="tt-tooltip hidden" role="tooltip"></div>
+</template>

@@ -207,9 +207,25 @@
 
 - 手机（≤640px）：`.dnd-panel .dnd-actions>button` 改为 `min-height:30px; padding:4px 7px; font-size:11px; line-height:1.3; flex:1 1 66px`，行间距 4px，每行可排 3 个以上；特性小标签同步缩小；法术卡 `.dnd-spell-list button` 用同一套紧凑规格。
 - 窄屏（≤360px）：按钮再收一档（`flex-basis:58px; padding:4px 5px; font-size:10px`）。
-- 桌面尺寸不变；图标与文字仍然同时出现。
-- 版本：`static/game_assets.js` 的 `dnd_starter_set.css?v=26`。
-- 验收：四个宽度（320／390／1024／1440）的 combat／plans／features／auto 流程 192/192 通过；320 与 390 截图确认行动按钮每行 4–5 个、按钮更矮、结束回合仍在首屏。
+- 行合并（所有宽度）：武器、通用动作、药水／稳定倒地者与职业特性合并为同一行自动换行，不再拆成两三行；「结束回合」与「自动战斗」共享一行（结束回合约占 2/3 宽）。等待他人回合时「自动战斗」仍单独显示。
+- 桌面布局随之更紧凑；图标与文字仍然同时出现。
+- 版本：`static/game_assets.js` 的 `dnd_starter_set.js?v=30`、`dnd_starter_set.css?v=27`。
+- 验收：四个宽度（320／390／1024／1440）的 combat／plans／features／auto 流程 192/192 通过；320 与 390 截图确认「结束回合」与「自动战斗」并成一行、药水／稳定倒地者并入主行动行一起换行、法术卡与「给 DM 发消息」进入首屏。
+
+## 物品补登与物品链接（2026-12-24）
+
+- 现象（47 存档 `/root/OpenBoardGame/.data/182e10/25.save`）：物品栏有「贡德伦的家书」，说明写着"背面画着……粗略路线"，旁白也详细描述了信纸背面的炭笔地图，但物品栏里没有这张地图，玩家看不到。
+- 根因：DM 只把信登记成物品，信上"背面／里面"带着的东西没有单独登记；前端只把说明当纯文本展示，没有任何入口能看到文字提到的物品。
+- 修复：
+  - 引擎（`game/dnd_starter_set.py`）`_derive_items`：物品说明里出现"背面画着／写着／标着…"时，自动补登一件"X背面的地图／内容"。说明优先采用旁白里对背面的描述（去掉 `**` 标记），否则取物品里的那一句。`item_add` 时即时补登，`deserialize` 加载旧存档时静默补登，幂等不重复。
+  - 数据（`game/dnd_starter_set_data.py`）`ITEM_CATALOG` 与 `GENERIC_ITEM_NOUNS`：模组物品词条（名称、别名、获取方式）与通用物品名词。
+  - 公开视图新增 `item_links`（每项含 key／name／terms／owned／hint／text／scene／derived）与 `item_nouns`。
+  - 前端（`static/games/dnd_starter_set.js` / `.css`）：`story()` = 转义 → `**…**` 加粗 → 物品词变链接（`linkItems`，长词优先、只在标签之间的文字上替换）。点击打开"🔎 物品线索"面板：物品栏里有就显示说明与获得地点，没有就显示获取方式。物品面板新增"文字里提到、还没有拿到"清单。
+  - `AGENT_RULES` 第 8 条补充：物品说明里写「背面画着…」「里面夹着…」时，要把背面的地图、夹着的东西本身也登记成单独条目。
+- 版本：`static/game_assets.js` 的 `dnd_starter_set.js?v=31`、`dnd_starter_set.css?v=28`。
+- 测试：`tests/test_dnd_starter_set_agent.py::ItemMentionTests`（背面地图补登、旧存档加载补登、链接的已有／获取方式）；`tests/test_agent_ui_contract.py::test_dnd_starter_set_item_links_contract`；浏览器 main 流程新增物品面板链接与缺失清单、未有物品的获取提示、已有物品的查看三项检查。
+- 用 47 存档实测：把 `182e10/25.save` 拷到本地反序列化后，物品栏为「贡德伦的货单」「贡德伦的家书」「家书背面的地图」（内容取自第 33 条旁白）；「贡德伦的矿洞地图」「扁木匣」「治疗药水」「账簿」显示为未有并附获取方式。47 上未做任何改动。
+- 验收：聚焦 Python 回归 202 项通过（skipped=10）；完整浏览器套件 516/516 通过（320／390／1024／1440 各 126 项 + blocked／unconfigured／fallback），其中 12 项断言物品链接、"还没有拿到"清单与"已有／获取方式"提示；补加「箭之书」词条后重跑 320／390 的 main+phandelver 128/128 通过。390 截图核对了物品面板与两个物品线索弹窗。
 
 ## 规则自动化与 DM 裁定边界
 

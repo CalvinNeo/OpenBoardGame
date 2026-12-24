@@ -346,6 +346,16 @@ body.dnd-needs-action #roomControlsPanel.collapsed,body.dnd-needs-action #roomCo
 .dnd-item-row button { flex:0 0 auto; }
 .dnd-quest-goal { margin-bottom:6px; }
 .dnd-quest-goal strong { display:block; margin-bottom:2px; }
+/* Item words in the text are links: a dotted underline, no button chrome. */
+.dnd-panel .dnd-item-link, .dnd-dialog .dnd-item-link { display:inline; min-height:0; margin:0; padding:0 1px; border:0; border-bottom:1px dashed #9b7647; border-radius:0; background:transparent; color:#6b4a1e; font:inherit; line-height:inherit; box-shadow:none; cursor:pointer; }
+.dnd-panel .dnd-item-link:hover:not(:disabled), .dnd-dialog .dnd-item-link:hover:not(:disabled) { background:#f1e3c2; }
+.dnd-item-card { padding:10px 12px; border:1px solid #d9d3c0; border-left:3px solid #b9ad94; border-radius:7px; background:#fffaf0; }
+.dnd-item-card.is-owned { border-left-color:#b8892f; }
+.dnd-item-card p { margin:6px 0 0; font-size:12px; line-height:1.7; white-space:pre-wrap; }
+.dnd-item-card small { display:block; margin-top:6px; font-size:10px; color:#7b6a45; }
+.dnd-item-missing { display:grid; gap:6px; margin-top:12px; }
+.dnd-item-todo { padding:8px 10px; border:1px solid #d9d3c0; border-left:3px solid #b9ad94; border-radius:7px; background:#fbf9ef; font-size:12px; }
+.dnd-item-todo p { margin:3px 0 0; font-size:12px; line-height:1.6; color:#3d4a44; }
 .dnd-quest-list { display:grid; gap:6px; margin-top:10px; }
 .dnd-quest-row { display:flex; align-items:center; gap:8px; padding:6px 9px; border:1px solid #ddd7c5; border-radius:7px; background:#fbf9ef; font-size:12px; }
 .dnd-quest-row.is-here { border-color:#ab8243; background:#f6ecd2; }

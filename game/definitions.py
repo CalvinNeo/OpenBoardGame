@@ -7661,3 +7661,48 @@ register_game(GameDefinition(
     module=MoonAdventureGame, serialize=MoonAdventureGame.serialize,
     deserialize=MoonAdventureGame.deserialize,
 ))
+
+from game.tower_tongues import (
+    TowerTonguesGame,
+    ACTION_SCHEMA as TOWER_TONGUES_ACTION_SCHEMA,
+    CONFIG_SCHEMA as TOWER_TONGUES_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=TowerTonguesGame.game_id, name="Tower Tongues", name_zh="塔语",
+    min_players=TowerTonguesGame.min_players, max_players=TowerTonguesGame.max_players,
+    turn_mode="simultaneous",
+    action_schema=TOWER_TONGUES_ACTION_SCHEMA, config_schema=TOWER_TONGUES_CONFIG_SCHEMA,
+    module=TowerTonguesGame, serialize=TowerTonguesGame.serialize,
+    deserialize=TowerTonguesGame.deserialize,
+))
+
+from game.black_stories import (
+    BlackStoriesGame,
+    ACTION_SCHEMA as BLACK_STORIES_ACTION_SCHEMA,
+    CONFIG_SCHEMA as BLACK_STORIES_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=BlackStoriesGame.game_id, name="Black Stories", name_zh="海龟汤",
+    min_players=BlackStoriesGame.min_players, max_players=BlackStoriesGame.max_players,
+    turn_mode="simultaneous",
+    action_schema=BLACK_STORIES_ACTION_SCHEMA, config_schema=BLACK_STORIES_CONFIG_SCHEMA,
+    module=BlackStoriesGame, serialize=BlackStoriesGame.serialize,
+    deserialize=BlackStoriesGame.deserialize,
+))
+
+from game.blueprints import (
+    BlueprintsGame,
+    ACTION_SCHEMA as BLUEPRINTS_ACTION_SCHEMA,
+    CONFIG_SCHEMA as BLUEPRINTS_CONFIG_SCHEMA,
+)
+
+register_game(GameDefinition(
+    game_id=BlueprintsGame.game_id, name="Blueprints", name_zh="蓝图",
+    min_players=BlueprintsGame.min_players, max_players=BlueprintsGame.max_players,
+    turn_mode="turn",
+    action_schema=BLUEPRINTS_ACTION_SCHEMA, config_schema=BLUEPRINTS_CONFIG_SCHEMA,
+    module=BlueprintsGame, serialize=BlueprintsGame.serialize,
+    deserialize=BlueprintsGame.deserialize,
+))

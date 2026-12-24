@@ -1,0 +1,782 @@
+{
+ "tiles": [
+  {
+   "index": 0,
+   "set": "base",
+   "sides": [
+    {
+     "id": "birds_in_forest",
+     "name": "Birds in forest",
+     "name_zh": "森林(🌲)中的鸟",
+     "set": "base",
+     "rule": {
+      "type": "birds_in",
+      "habitat": "forest"
+     }
+    },
+    {
+     "id": "eggs_in_forest",
+     "name": "Eggs in forest",
+     "name_zh": "森林(🌲)中的鸟蛋(🥚)",
+     "set": "base",
+     "rule": {
+      "type": "eggs_in",
+      "habitat": "forest"
+     }
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "set": "base",
+   "sides": [
+    {
+     "id": "birds_in_grassland",
+     "name": "Birds in grassland",
+     "name_zh": "草原(🌾)中的鸟",
+     "set": "base",
+     "rule": {
+      "type": "birds_in",
+      "habitat": "grassland"
+     }
+    },
+    {
+     "id": "eggs_in_grassland",
+     "name": "Eggs in grassland",
+     "name_zh": "草原(🌾)中的鸟蛋(🥚)",
+     "set": "base",
+     "rule": {
+      "type": "eggs_in",
+      "habitat": "grassland"
+     }
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "set": "base",
+   "sides": [
+    {
+     "id": "birds_in_wetland",
+     "name": "Birds in wetland",
+     "name_zh": "湿地(💧)中的鸟",
+     "set": "base",
+     "rule": {
+      "type": "birds_in",
+      "habitat": "wetland"
+     }
+    },
+    {
+     "id": "eggs_in_wetland",
+     "name": "Eggs in wetland",
+     "name_zh": "湿地(💧)中的鸟蛋(🥚)",
+     "set": "base",
+     "rule": {
+      "type": "eggs_in",
+      "habitat": "wetland"
+     }
+    }
+   ]
+  },
+  {
+   "index": 3,
+   "set": "base",
+   "sides": [
+    {
+     "id": "bowl_birds_with_eggs",
+     "name": "Bowl nest birds with eggs",
+     "name_zh": "有蛋(🥚)的碗状巢鸟",
+     "set": "base",
+     "rule": {
+      "type": "nest_birds_with_eggs",
+      "nest": "bowl"
+     }
+    },
+    {
+     "id": "eggs_in_bowl",
+     "name": "Eggs in bowl nests",
+     "name_zh": "碗状巢中的鸟蛋(🥚)",
+     "set": "base",
+     "rule": {
+      "type": "eggs_in_nest",
+      "nest": "bowl"
+     }
+    }
+   ]
+  },
+  {
+   "index": 4,
+   "set": "base",
+   "sides": [
+    {
+     "id": "cavity_birds_with_eggs",
+     "name": "Cavity nest birds with eggs",
+     "name_zh": "有蛋(🥚)的树洞巢鸟",
+     "set": "base",
+     "rule": {
+      "type": "nest_birds_with_eggs",
+      "nest": "cavity"
+     }
+    },
+    {
+     "id": "eggs_in_cavity",
+     "name": "Eggs in cavity nests",
+     "name_zh": "树洞巢中的鸟蛋(🥚)",
+     "set": "base",
+     "rule": {
+      "type": "eggs_in_nest",
+      "nest": "cavity"
+     }
+    }
+   ]
+  },
+  {
+   "index": 5,
+   "set": "base",
+   "sides": [
+    {
+     "id": "ground_birds_with_eggs",
+     "name": "Ground nest birds with eggs",
+     "name_zh": "有蛋(🥚)的地面巢鸟",
+     "set": "base",
+     "rule": {
+      "type": "nest_birds_with_eggs",
+      "nest": "ground"
+     }
+    },
+    {
+     "id": "eggs_in_ground",
+     "name": "Eggs in ground nests",
+     "name_zh": "地面巢中的鸟蛋(🥚)",
+     "set": "base",
+     "rule": {
+      "type": "eggs_in_nest",
+      "nest": "ground"
+     }
+    }
+   ]
+  },
+  {
+   "index": 6,
+   "set": "base",
+   "sides": [
+    {
+     "id": "platform_birds_with_eggs",
+     "name": "Platform nest birds with eggs",
+     "name_zh": "有蛋(🥚)的平台巢鸟",
+     "set": "base",
+     "rule": {
+      "type": "nest_birds_with_eggs",
+      "nest": "platform"
+     }
+    },
+    {
+     "id": "eggs_in_platform",
+     "name": "Eggs in platform nests",
+     "name_zh": "平台巢中的鸟蛋(🥚)",
+     "set": "base",
+     "rule": {
+      "type": "eggs_in_nest",
+      "nest": "platform"
+     }
+    }
+   ]
+  },
+  {
+   "index": 7,
+   "set": "base",
+   "sides": [
+    {
+     "id": "egg_sets",
+     "name": "Sets of eggs in wetland/grassland/forest",
+     "name_zh": "三栖息地鸟蛋(🥚)组数（各1个）",
+     "set": "base",
+     "rule": {
+      "type": "egg_sets"
+     }
+    },
+    {
+     "id": "total_birds",
+     "name": "Total birds",
+     "name_zh": "鸟的总数",
+     "set": "base",
+     "rule": {
+      "type": "total_birds"
+     }
+    }
+   ]
+  },
+  {
+   "index": 8,
+   "set": "europe",
+   "sides": [
+    {
+     "id": "birds_in_one_row",
+     "name": "Birds in one row",
+     "name_zh": "单行中最多的鸟",
+     "set": "europe",
+     "rule": {
+      "type": "birds_in_one_row"
+     }
+    },
+    {
+     "id": "filled_columns",
+     "name": "Filled columns",
+     "name_zh": "填满的列（三行都有鸟）",
+     "set": "europe",
+     "rule": {
+      "type": "filled_columns"
+     }
+    }
+   ]
+  },
+  {
+   "index": 9,
+   "set": "europe",
+   "sides": [
+    {
+     "id": "birds_with_no_eggs",
+     "name": "Birds with no eggs",
+     "name_zh": "没有鸟蛋(🥚)的鸟",
+     "set": "europe",
+     "rule": {
+      "type": "birds_with_no_eggs"
+     }
+    },
+    {
+     "id": "birds_worth_gt4",
+     "name": "Birds worth more than 4 points",
+     "name_zh": "分值大于4的鸟",
+     "set": "europe",
+     "rule": {
+      "type": "birds_worth",
+      "gt": 4
+     }
+    }
+   ]
+  },
+  {
+   "index": 10,
+   "set": "europe",
+   "sides": [
+    {
+     "id": "birds_with_tucked",
+     "name": "Birds with tucked cards",
+     "name_zh": "有塞牌的鸟",
+     "set": "europe",
+     "rule": {
+      "type": "birds_with_tucked"
+     }
+    },
+    {
+     "id": "food_cost_of_birds",
+     "name": "Food cost of played birds",
+     "name_zh": "已打出鸟的食费总数",
+     "set": "europe",
+     "rule": {
+      "type": "food_cost_of_birds"
+     }
+    }
+   ]
+  },
+  {
+   "index": 11,
+   "set": "europe",
+   "sides": [
+    {
+     "id": "cards_in_hand",
+     "name": "Bird cards in hand",
+     "name_zh": "手牌(🃏)数量",
+     "set": "europe",
+     "rule": {
+      "type": "cards_in_hand"
+     }
+    },
+    {
+     "id": "food_in_supply",
+     "name": "Food in personal supply",
+     "name_zh": "个人供应堆中的食物",
+     "set": "europe",
+     "rule": {
+      "type": "food_in_supply"
+     }
+    }
+   ]
+  },
+  {
+   "index": 12,
+   "set": "europe",
+   "sides": [
+    {
+     "id": "brown_powers",
+     "name": "Birds with brown powers",
+     "name_zh": "棕色能力的鸟",
+     "set": "europe",
+     "rule": {
+      "type": "power_color",
+      "color": "brown"
+     }
+    },
+    {
+     "id": "white_and_no_powers",
+     "name": "Birds with white or no powers",
+     "name_zh": "白色能力或无能力的鸟",
+     "set": "europe",
+     "rule": {
+      "type": "power_color",
+      "color": "white"
+     }
+    }
+   ]
+  },
+  {
+   "index": 13,
+   "set": "oceania",
+   "sides": [
+    {
+     "id": "cubes_on_play_bird",
+     "name": "Action cubes on play a bird",
+     "name_zh": "本轮「打出鸟」行动方块数",
+     "set": "oceania",
+     "rule": {
+      "type": "cubes_on_play_bird"
+     }
+    },
+    {
+     "id": "birds_worth_lte3",
+     "name": "Birds worth 3 points or less",
+     "name_zh": "分值不超过3的鸟",
+     "set": "oceania",
+     "rule": {
+      "type": "birds_worth",
+      "lte": 3
+     }
+    }
+   ]
+  },
+  {
+   "index": 14,
+   "set": "oceania",
+   "sides": [
+    {
+     "id": "beak_left",
+     "name": "Beak pointing left",
+     "name_zh": "喙朝左的鸟",
+     "set": "oceania",
+     "rule": {
+      "type": "beak",
+      "direction": "left"
+     }
+    },
+    {
+     "id": "beak_right",
+     "name": "Beak pointing right",
+     "name_zh": "喙朝右的鸟",
+     "set": "oceania",
+     "rule": {
+      "type": "beak",
+      "direction": "right"
+     }
+    }
+   ]
+  },
+  {
+   "index": 15,
+   "set": "oceania",
+   "sides": [
+    {
+     "id": "fruit_seed_in_cost",
+     "name": "Fruit and seed in food cost of your birds",
+     "name_zh": "食费中果实(🍒)与种子(🌾)的总数",
+     "set": "oceania",
+     "rule": {
+      "type": "food_symbols",
+      "foods": [
+       "fruit",
+       "seed"
+      ]
+     }
+    },
+    {
+     "id": "invertebrate_in_cost",
+     "name": "Invertebrate in food cost of your birds",
+     "name_zh": "食费中无脊椎动物(🐛)的总数",
+     "set": "oceania",
+     "rule": {
+      "type": "food_symbols",
+      "foods": [
+       "invertebrate"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "index": 16,
+   "set": "oceania",
+   "sides": [
+    {
+     "id": "rodent_fish_in_cost",
+     "name": "Rodent and fish in food cost of your birds",
+     "name_zh": "食费中啮齿动物(🐭)与鱼(🐟)的总数",
+     "set": "oceania",
+     "rule": {
+      "type": "food_symbols",
+      "foods": [
+       "rodent",
+       "fish"
+      ]
+     }
+    },
+    {
+     "id": "no_goal",
+     "name": "No goal",
+     "name_zh": "无目标（不记分，后续轮次各多 1 个行动方块）",
+     "set": "oceania",
+     "rule": {
+      "type": "no_goal"
+     }
+    }
+   ]
+  }
+ ],
+ "sides": {
+  "birds_in_forest": {
+   "id": "birds_in_forest",
+   "name": "Birds in forest",
+   "name_zh": "森林(🌲)中的鸟",
+   "set": "base",
+   "rule": {
+    "type": "birds_in",
+    "habitat": "forest"
+   }
+  },
+  "eggs_in_forest": {
+   "id": "eggs_in_forest",
+   "name": "Eggs in forest",
+   "name_zh": "森林(🌲)中的鸟蛋(🥚)",
+   "set": "base",
+   "rule": {
+    "type": "eggs_in",
+    "habitat": "forest"
+   }
+  },
+  "birds_in_grassland": {
+   "id": "birds_in_grassland",
+   "name": "Birds in grassland",
+   "name_zh": "草原(🌾)中的鸟",
+   "set": "base",
+   "rule": {
+    "type": "birds_in",
+    "habitat": "grassland"
+   }
+  },
+  "eggs_in_grassland": {
+   "id": "eggs_in_grassland",
+   "name": "Eggs in grassland",
+   "name_zh": "草原(🌾)中的鸟蛋(🥚)",
+   "set": "base",
+   "rule": {
+    "type": "eggs_in",
+    "habitat": "grassland"
+   }
+  },
+  "birds_in_wetland": {
+   "id": "birds_in_wetland",
+   "name": "Birds in wetland",
+   "name_zh": "湿地(💧)中的鸟",
+   "set": "base",
+   "rule": {
+    "type": "birds_in",
+    "habitat": "wetland"
+   }
+  },
+  "eggs_in_wetland": {
+   "id": "eggs_in_wetland",
+   "name": "Eggs in wetland",
+   "name_zh": "湿地(💧)中的鸟蛋(🥚)",
+   "set": "base",
+   "rule": {
+    "type": "eggs_in",
+    "habitat": "wetland"
+   }
+  },
+  "bowl_birds_with_eggs": {
+   "id": "bowl_birds_with_eggs",
+   "name": "Bowl nest birds with eggs",
+   "name_zh": "有蛋(🥚)的碗状巢鸟",
+   "set": "base",
+   "rule": {
+    "type": "nest_birds_with_eggs",
+    "nest": "bowl"
+   }
+  },
+  "eggs_in_bowl": {
+   "id": "eggs_in_bowl",
+   "name": "Eggs in bowl nests",
+   "name_zh": "碗状巢中的鸟蛋(🥚)",
+   "set": "base",
+   "rule": {
+    "type": "eggs_in_nest",
+    "nest": "bowl"
+   }
+  },
+  "cavity_birds_with_eggs": {
+   "id": "cavity_birds_with_eggs",
+   "name": "Cavity nest birds with eggs",
+   "name_zh": "有蛋(🥚)的树洞巢鸟",
+   "set": "base",
+   "rule": {
+    "type": "nest_birds_with_eggs",
+    "nest": "cavity"
+   }
+  },
+  "eggs_in_cavity": {
+   "id": "eggs_in_cavity",
+   "name": "Eggs in cavity nests",
+   "name_zh": "树洞巢中的鸟蛋(🥚)",
+   "set": "base",
+   "rule": {
+    "type": "eggs_in_nest",
+    "nest": "cavity"
+   }
+  },
+  "ground_birds_with_eggs": {
+   "id": "ground_birds_with_eggs",
+   "name": "Ground nest birds with eggs",
+   "name_zh": "有蛋(🥚)的地面巢鸟",
+   "set": "base",
+   "rule": {
+    "type": "nest_birds_with_eggs",
+    "nest": "ground"
+   }
+  },
+  "eggs_in_ground": {
+   "id": "eggs_in_ground",
+   "name": "Eggs in ground nests",
+   "name_zh": "地面巢中的鸟蛋(🥚)",
+   "set": "base",
+   "rule": {
+    "type": "eggs_in_nest",
+    "nest": "ground"
+   }
+  },
+  "platform_birds_with_eggs": {
+   "id": "platform_birds_with_eggs",
+   "name": "Platform nest birds with eggs",
+   "name_zh": "有蛋(🥚)的平台巢鸟",
+   "set": "base",
+   "rule": {
+    "type": "nest_birds_with_eggs",
+    "nest": "platform"
+   }
+  },
+  "eggs_in_platform": {
+   "id": "eggs_in_platform",
+   "name": "Eggs in platform nests",
+   "name_zh": "平台巢中的鸟蛋(🥚)",
+   "set": "base",
+   "rule": {
+    "type": "eggs_in_nest",
+    "nest": "platform"
+   }
+  },
+  "egg_sets": {
+   "id": "egg_sets",
+   "name": "Sets of eggs in wetland/grassland/forest",
+   "name_zh": "三栖息地鸟蛋(🥚)组数（各1个）",
+   "set": "base",
+   "rule": {
+    "type": "egg_sets"
+   }
+  },
+  "total_birds": {
+   "id": "total_birds",
+   "name": "Total birds",
+   "name_zh": "鸟的总数",
+   "set": "base",
+   "rule": {
+    "type": "total_birds"
+   }
+  },
+  "birds_in_one_row": {
+   "id": "birds_in_one_row",
+   "name": "Birds in one row",
+   "name_zh": "单行中最多的鸟",
+   "set": "europe",
+   "rule": {
+    "type": "birds_in_one_row"
+   }
+  },
+  "filled_columns": {
+   "id": "filled_columns",
+   "name": "Filled columns",
+   "name_zh": "填满的列（三行都有鸟）",
+   "set": "europe",
+   "rule": {
+    "type": "filled_columns"
+   }
+  },
+  "birds_with_no_eggs": {
+   "id": "birds_with_no_eggs",
+   "name": "Birds with no eggs",
+   "name_zh": "没有鸟蛋(🥚)的鸟",
+   "set": "europe",
+   "rule": {
+    "type": "birds_with_no_eggs"
+   }
+  },
+  "birds_worth_gt4": {
+   "id": "birds_worth_gt4",
+   "name": "Birds worth more than 4 points",
+   "name_zh": "分值大于4的鸟",
+   "set": "europe",
+   "rule": {
+    "type": "birds_worth",
+    "gt": 4
+   }
+  },
+  "birds_with_tucked": {
+   "id": "birds_with_tucked",
+   "name": "Birds with tucked cards",
+   "name_zh": "有塞牌的鸟",
+   "set": "europe",
+   "rule": {
+    "type": "birds_with_tucked"
+   }
+  },
+  "food_cost_of_birds": {
+   "id": "food_cost_of_birds",
+   "name": "Food cost of played birds",
+   "name_zh": "已打出鸟的食费总数",
+   "set": "europe",
+   "rule": {
+    "type": "food_cost_of_birds"
+   }
+  },
+  "cards_in_hand": {
+   "id": "cards_in_hand",
+   "name": "Bird cards in hand",
+   "name_zh": "手牌(🃏)数量",
+   "set": "europe",
+   "rule": {
+    "type": "cards_in_hand"
+   }
+  },
+  "food_in_supply": {
+   "id": "food_in_supply",
+   "name": "Food in personal supply",
+   "name_zh": "个人供应堆中的食物",
+   "set": "europe",
+   "rule": {
+    "type": "food_in_supply"
+   }
+  },
+  "brown_powers": {
+   "id": "brown_powers",
+   "name": "Birds with brown powers",
+   "name_zh": "棕色能力的鸟",
+   "set": "europe",
+   "rule": {
+    "type": "power_color",
+    "color": "brown"
+   }
+  },
+  "white_and_no_powers": {
+   "id": "white_and_no_powers",
+   "name": "Birds with white or no powers",
+   "name_zh": "白色能力或无能力的鸟",
+   "set": "europe",
+   "rule": {
+    "type": "power_color",
+    "color": "white"
+   }
+  },
+  "cubes_on_play_bird": {
+   "id": "cubes_on_play_bird",
+   "name": "Action cubes on play a bird",
+   "name_zh": "本轮「打出鸟」行动方块数",
+   "set": "oceania",
+   "rule": {
+    "type": "cubes_on_play_bird"
+   }
+  },
+  "birds_worth_lte3": {
+   "id": "birds_worth_lte3",
+   "name": "Birds worth 3 points or less",
+   "name_zh": "分值不超过3的鸟",
+   "set": "oceania",
+   "rule": {
+    "type": "birds_worth",
+    "lte": 3
+   }
+  },
+  "beak_left": {
+   "id": "beak_left",
+   "name": "Beak pointing left",
+   "name_zh": "喙朝左的鸟",
+   "set": "oceania",
+   "rule": {
+    "type": "beak",
+    "direction": "left"
+   }
+  },
+  "beak_right": {
+   "id": "beak_right",
+   "name": "Beak pointing right",
+   "name_zh": "喙朝右的鸟",
+   "set": "oceania",
+   "rule": {
+    "type": "beak",
+    "direction": "right"
+   }
+  },
+  "fruit_seed_in_cost": {
+   "id": "fruit_seed_in_cost",
+   "name": "Fruit and seed in food cost of your birds",
+   "name_zh": "食费中果实(🍒)与种子(🌾)的总数",
+   "set": "oceania",
+   "rule": {
+    "type": "food_symbols",
+    "foods": [
+     "fruit",
+     "seed"
+    ]
+   }
+  },
+  "invertebrate_in_cost": {
+   "id": "invertebrate_in_cost",
+   "name": "Invertebrate in food cost of your birds",
+   "name_zh": "食费中无脊椎动物(🐛)的总数",
+   "set": "oceania",
+   "rule": {
+    "type": "food_symbols",
+    "foods": [
+     "invertebrate"
+    ]
+   }
+  },
+  "rodent_fish_in_cost": {
+   "id": "rodent_fish_in_cost",
+   "name": "Rodent and fish in food cost of your birds",
+   "name_zh": "食费中啮齿动物(🐭)与鱼(🐟)的总数",
+   "set": "oceania",
+   "rule": {
+    "type": "food_symbols",
+    "foods": [
+     "rodent",
+     "fish"
+    ]
+   }
+  },
+  "no_goal": {
+   "id": "no_goal",
+   "name": "No goal",
+   "name_zh": "无目标（不记分，后续轮次各多 1 个行动方块）",
+   "set": "oceania",
+   "rule": {
+    "type": "no_goal"
+   }
+  }
+ }
+}

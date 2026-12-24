@@ -325,6 +325,10 @@ function renderGameState(data) {
     // room:state starts the load and replays the latest game:state once ready.
     return;
   }
+  if (gameType === "tower_tongues") {
+    if (typeof window.renderTowerTonguesGameState === "function") window.renderTowerTonguesGameState(data);
+    return;
+  }
   if (gameType === "top_ten") {
     if (typeof window.renderTopTenGameState === "function") window.renderTopTenGameState(data);
     return;
@@ -431,6 +435,10 @@ function renderGameState(data) {
   }
   if (gameType === "turn_the_tide") {
     if (typeof window.renderTurnTheTideGameState === "function") window.renderTurnTheTideGameState(data);
+    return;
+  }
+  if (gameType === "blueprints") {
+    if (typeof window.renderBlueprintsGameState === "function") window.renderBlueprintsGameState(data);
     return;
   }
   if (gameType === "battleship") {
@@ -1027,6 +1035,10 @@ function renderGameState(data) {
   }
   if (gameType === "dumb_questions") {
     renderDumbQuestionsGameState(data);
+    return;
+  }
+  if (gameType === "black_stories") {
+    renderBlackStoriesGameState(data);
     return;
   }
   if (gameType === "nine_upper") {

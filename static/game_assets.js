@@ -269,8 +269,8 @@ const GAME_ASSETS = {
     "header": "showColtExpressHeaderActions"
   },
   "dnd_starter_set": {
-    "scripts": ["/static/games/dnd_starter_set.js?v=30"],
-    "styles": ["/static/games/dnd_starter_set.css?v=27"],
+    "scripts": ["/static/games/dnd_starter_set.js?v=31"],
+    "styles": ["/static/games/dnd_starter_set.css?v=28"],
     "markup": "/static/games/dnd_starter_set.html?v=3",
     "panel": "dndStarterSetPanel",
     "panelTitle": "🐉 边陲英雄",
@@ -493,8 +493,8 @@ const GAME_ASSETS = {
     "header": "showTurnTheTideHeaderActions"
   },
   "moon_adventure": {
-    "scripts": ["/static/games/moon_adventure.js?v=4"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/moon_adventure.css?v=3"],
+    "scripts": ["/static/games/moon_adventure.js?v=6"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/moon_adventure.css?v=5"],
     "markup": "/static/games/moon_adventure.html?v=2",
     "panel": "moonAdventurePanel",
     "panelTitle": "🌕 月面探险 · Moon Adventure",
@@ -1742,6 +1742,14 @@ const GAME_ASSETS = {
     "panelTitle": "🀄 胆敢造词",
     "header": "showDareWordsHeaderActions"
   },
+  "black_stories": {
+    "scripts": ["/static/games/black_stories.js?v=5"],
+    "styles": ["/static/games/black_stories.css?v=4"],
+    "markup": "/static/games/black_stories.html?v=3",
+    "panel": "blackStoriesPanel",
+    "panelTitle": "🐢 海龟汤",
+    "header": "showBlackStoriesHeaderActions"
+  },
   "not_a_hat": {
     "scripts": ["/static/games/not_a_hat.js?v=1"],
     "styles": ["/static/games/not_a_hat.css?v=1"],
@@ -1977,6 +1985,14 @@ const GAME_ASSETS = {
     "panelTitle": "🍲 豆腐大师 · Tofu Shifu",
     "header": "showTofuShifuHeaderActions"
   },
+  "tower_tongues": {
+    "scripts": ["/static/games/tower_tongues.js?v=1"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/tower_tongues.css?v=1"],
+    "markup": "/static/games/tower_tongues.html?v=1",
+    "panel": "towerTonguesPanel",
+    "panelTitle": "🗣️ 塔语 · Tower Tongues",
+    "header": "showTowerTonguesHeaderActions"
+  },
   "double_seven": {
     "scripts": ["/static/games/double_seven_hints.js?v=1", "/static/games/double_seven.js?v=3"],
     "styles": ["/static/games/compact_help.css?v=1", "/static/games/double_seven.css?v=4"],
@@ -2026,8 +2042,8 @@ const GAME_ASSETS = {
     "header": "showBloodClocktowerHeaderActions"
   },
   "got_five": {
-    "scripts": ["/static/games/got_five.js?v=1"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/got_five.css?v=5"],
+    "scripts": ["/static/games/got_five.js?v=2"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/got_five.css?v=7"],
     "markup": "/static/games/got_five.html?v=2",
     "panel": "gotFivePanel",
     "panelTitle": "🖐️ 五猜缤纷",
@@ -2040,6 +2056,14 @@ const GAME_ASSETS = {
     "panel": "getOnBoardPanel",
     "panelTitle": "🚌 请上车：纽约",
     "header": "showGetOnBoardHeaderActions"
+  },
+  "blueprints": {
+    "scripts": ["/static/games/blueprints.js?v=1"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/blueprints.css?v=1"],
+    "markup": "/static/games/blueprints.html?v=1",
+    "panel": "blueprintsPanel",
+    "panelTitle": "📐 蓝图 · Blueprints",
+    "header": "showBlueprintsHeaderActions"
   }
 };
 

@@ -1,0 +1,942 @@
+[
+ {
+  "id": "anatomist",
+  "name": "Anatomist",
+  "name_zh": "解剖学家",
+  "set": "base",
+  "condition": "Birds with body parts in their names",
+  "condition_zh": "名称中含有身体部位的鸟类",
+  "vp": "2 to 3 birds: 3[point]; 4+ birds: 7[point]",
+  "vp_zh": "2至3只鸟：3[point]；4只及以上鸟：7[point]",
+  "explanatory": "Body parts include beak, belly, bill, breast, cap, chin, collar, crest, crown, eye, face, head, neck, rump, shoulder, tail, throat, wing",
+  "explanatory_zh": "身体部位包括：喙、腹、嘴、胸、冠、颏、项圈、冠羽、头冠、眼、脸、头、颈、臀、肩、尾、喉、翼。",
+  "note": "Include these terms, if you play with: European expansion: back, leg, toe Oceania expansion: back, ear, foot, head, mouth, wattle Asia: brow, nape, vent, wattle The Azure Tit, Willow Tit, and White-Browed Tit-Warbler do not qualify for the Anatomist card: in this case, \"tit\" comes from an Old English word meaning \"small thing.\" Americas expansion: brow, ear, foot, head, leg, nape, tuft, wattle  The Asia expansion's printing of this card gives 6 points for 4+ birds.",
+  "note_zh": "若使用以下扩展，请纳入这些词： 欧洲扩展：back, leg, toe 大洋洲扩展：back, ear, foot, head, mouth, wattle 亚洲：brow, nape, vent, wattle Azure Tit（灰蓝山雀）、Willow Tit（褐头山雀）和 White-Browed Tit-Warbler（花彩雀莺）不符合 Anatomist 奖励卡的条件：在此情况下，“tit”来自古英语中意为“小东西”的词。 美洲扩展：brow, ear, foot, head, leg, nape, tuft, wattle  亚洲扩展中此卡牌的印刷版本为4只及以上的鸟给予6分。",
+  "scoring": {
+   "count": "tag:Anatomist",
+   "tiers": [
+    [
+     2,
+     3,
+     3
+    ],
+    [
+     4,
+     99,
+     7
+    ]
+   ]
+  }
+ },
+ {
+  "id": "backyard_birder",
+  "name": "Backyard Birder",
+  "name_zh": "后院观鸟者",
+  "set": "base",
+  "condition": "Birds worth less than 4 points",
+  "condition_zh": "分值小于4分的鸟类",
+  "vp": "5 to 6 birds: 3[point]; 6+ birds: 6[point]",
+  "vp_zh": "5至6只鸟：3[point]；6只及以上鸟：6[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "Count the birds you played that have a face value of 0, 1, 2, or 3 points.",
+  "note_zh": "统计你打出的、分值为0、1、2或3分的鸟的数量。",
+  "scoring": {
+   "count": "points_lt:4",
+   "tiers": [
+    [
+     5,
+     6,
+     3
+    ],
+    [
+     7,
+     99,
+     6
+    ]
+   ]
+  }
+ },
+ {
+  "id": "bird_counter",
+  "name": "Bird Counter",
+  "name_zh": "群鸟计数员",
+  "set": "base",
+  "condition": "Birds with a [flocking] power",
+  "condition_zh": "具有[flocking]能力的鸟类",
+  "vp": "2[point] per bird",
+  "vp_zh": "每只鸟2[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "Count the birds you played that have the specific symbol shown on this bonus card. The symbol should be on the left-hand side of the bird’s brown power.",
+  "note_zh": "统计你打出的、带有本奖励卡所示特定符号的鸟的数量。该符号应位于鸟的棕色能力左侧。",
+  "scoring": {
+   "count": "flocking",
+   "per": 2
+  }
+ },
+ {
+  "id": "bird_feeder",
+  "name": "Bird Feeder",
+  "name_zh": "食种专家",
+  "set": "base",
+  "condition": "Birds that eat [seed]",
+  "condition_zh": "以[seed]为食的鸟类",
+  "vp": "5 to 7 birds: 3[point]; 8+ birds: 7[point]",
+  "vp_zh": "5至7只鸟：3[point]；8只及以上鸟：7[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "",
+  "note_zh": "",
+  "scoring": {
+   "count": "food:seed",
+   "tiers": [
+    [
+     5,
+     7,
+     3
+    ],
+    [
+     8,
+     99,
+     7
+    ]
+   ]
+  }
+ },
+ {
+  "id": "breeding_manager",
+  "name": "Breeding Manager",
+  "name_zh": "繁殖管理员",
+  "set": "base",
+  "condition": "Birds that have at least 4 eggs laid on them",
+  "condition_zh": "至少产有4个蛋的鸟类",
+  "vp": "1[point] per bird",
+  "vp_zh": "每只鸟1[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "Count only bird cards that have 4 egg tokens sitting on them at game end.",
+  "note_zh": "游戏结束时，仅统计上面放有4个蛋标记的鸟卡。",
+  "scoring": {
+   "count": "eggs_gte:4",
+   "per": 1
+  }
+ },
+ {
+  "id": "cartographer",
+  "name": "Cartographer",
+  "name_zh": "制图师",
+  "set": "base",
+  "condition": "Birds with geography terms in their name",
+  "condition_zh": "名称中含有地理术语的鸟类",
+  "vp": "2 to 3 birds: 3[point]; 4+ birds: 7[point]",
+  "vp_zh": "2至3只鸟：3[point]；4只及以上鸟：7[point]",
+  "explanatory": "Terms include American, Atlantic, Baltimore, California, Canada, Carolina, Chihuahua, Eastern, Inca, Mississippi, Mountain, Northern, Prairie, Sandhill, Savannah, Western",
+  "explanatory_zh": "名称包括：美洲、大西洋、巴尔的摩、加利福尼亚、加拿大、卡罗来纳、奇瓦瓦、东部、印加、密西西比、山地、北方、草原、沙丘、萨凡纳、西部。",
+  "note": "Include these terms, if you play with: European expansion: Corsican, Eurasian, European, Moor Oceania expansion: Australasian, Australian, mallee, New Holland, North, Pacific, plains, sea, scrub, South Asia: East, forest, Himalaya, India, jungle, marsh, Orient, Philippine, Sri Lanka, West Americas expansion: Altamira, Amazon, Andes, Antioquia, Brazil, Chiloé, Grassland, Jamaica, Marsh, Meadow, Neotropic, Oasis, Orinoco, Peru, Savanna, Sierra, South, Titicaca, Tropic",
+  "note_zh": "若使用以下扩展，请纳入这些词： 欧洲扩展：Corsican, Eurasian, European, Moor 大洋洲扩展：Australasian, Australian, mallee, New Holland, North, Pacific, plains, sea, scrub, South 亚洲：East, forest, Himalaya, India, jungle, marsh, Orient, Philippine, Sri Lanka, West 美洲扩展：Altamira, Amazon, Andes, Antioquia, Brazil, Chiloé, Grassland, Jamaica, Marsh, Meadow, Neotropic, Oasis, Orinoco, Peru, Savanna, Sierra, South, Titicaca, Tropic",
+  "scoring": {
+   "count": "tag:Cartographer",
+   "tiers": [
+    [
+     2,
+     3,
+     3
+    ],
+    [
+     4,
+     99,
+     7
+    ]
+   ]
+  }
+ },
+ {
+  "id": "ecologist",
+  "name": "Ecologist",
+  "name_zh": "生态学家",
+  "set": "base",
+  "condition": "Birds in your habitat with the fewest birds.",
+  "condition_zh": "你栖息地中鸟数最少的那个栖息地里的鸟。",
+  "vp": "2[point] per bird",
+  "vp_zh": "每只鸟2[point]",
+  "explanatory": "Ties count.",
+  "explanatory_zh": "平局也计分。",
+  "note": "Count the number of birds you played, in the habitat where you played the fewest birds. If you have two habitats tied for fewest birds, you may still score this bonus. For example, if all of your habitats have 3 birds in them, your habitat with the fewest birds has 3 birds in it.",
+  "note_zh": "统计你打出鸟最少的栖息地中，你打出的鸟的数量。若你有两个栖息地的鸟数并列最少，你仍可以为此奖励计分。例如，若你所有栖息地中都有3只鸟，则你鸟最少的栖息地中有3只鸟。",
+  "scoring": {
+   "special": "ecologist",
+   "per": 2
+  }
+ },
+ {
+  "id": "enclosure_builder",
+  "name": "Enclosure Builder",
+  "name_zh": "地面巢专家",
+  "set": "base",
+  "condition": "Birds with [ground] nests",
+  "condition_zh": "具有[ground]巢穴的鸟类",
+  "vp": "4 to 5 birds: 4[point]; 6+ birds: 7[point]",
+  "vp_zh": "4至5只鸟：4[point]；6只及以上鸟：7[point]",
+  "explanatory": "Birds must have a [ground] or [star] nest symbol.",
+  "explanatory_zh": "鸟必须具有 [ground] 或 [star] 巢符号。",
+  "note": "Count the number of birds you played that have the specific nest symbol shown on the card. Star nests [star] are wild. Birds with star nests count toward all four of these bonuses.",
+  "note_zh": "统计你打出的、带有本卡牌所示特定巢穴符号的鸟的数量。星形巢[star]为万能。带有星形巢的鸟计入全部四种奖励。",
+  "scoring": {
+   "count": "nest:ground",
+   "tiers": [
+    [
+     4,
+     5,
+     4
+    ],
+    [
+     6,
+     99,
+     7
+    ]
+   ]
+  }
+ },
+ {
+  "id": "falconer",
+  "name": "Falconer",
+  "name_zh": "驯鹰人",
+  "set": "base",
+  "condition": "Birds with a [predator] power",
+  "condition_zh": "具有[predator]能力的鸟类",
+  "vp": "2[point] per bird",
+  "vp_zh": "每只鸟2[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "Count the birds you played that have the specific symbol shown on this bonus card. The symbol should be on the left-hand side of the bird’s brown power.",
+  "note_zh": "统计你打出的、带有本奖励卡所示特定符号的鸟的数量。该符号应位于鸟的棕色能力左侧。",
+  "scoring": {
+   "count": "predator",
+   "per": 2
+  }
+ },
+ {
+  "id": "fishery_manager",
+  "name": "Fishery Manager",
+  "name_zh": "渔业管理员",
+  "set": "base",
+  "condition": "Birds that eat [fish]",
+  "condition_zh": "以[fish]为食的鸟类",
+  "vp": "2 to 3 birds: 3[point]; 4+ birds: 8[point]",
+  "vp_zh": "2至3只鸟：3[point]；4只及以上鸟：8[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "",
+  "note_zh": "",
+  "scoring": {
+   "count": "food:fish",
+   "tiers": [
+    [
+     2,
+     3,
+     3
+    ],
+    [
+     4,
+     99,
+     8
+    ]
+   ]
+  }
+ },
+ {
+  "id": "food_web_expert",
+  "name": "Food Web Expert",
+  "name_zh": "食物网专家",
+  "set": "base",
+  "condition": "Birds that eat only [invertebrate]",
+  "condition_zh": "只以[invertebrate]为食的鸟类",
+  "vp": "2[point] per bird",
+  "vp_zh": "每只鸟2[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "",
+  "note_zh": "",
+  "scoring": {
+   "count": "only:invertebrate",
+   "per": 2
+  }
+ },
+ {
+  "id": "forester",
+  "name": "Forester",
+  "name_zh": "护林员",
+  "set": "base",
+  "condition": "Birds that can only live in [forest]",
+  "condition_zh": "只能栖息于[forest]的鸟类",
+  "vp": "3 to 4 birds: 4[point]; 5 birds: 8[point]",
+  "vp_zh": "3至4只鸟：4[point]；5只鸟：8[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "Count the number of birds you played that only have the habitat symbol shown on this bonus card. If a bird has the option to live in more than one type of habitat, it cannot count toward this bonus.",
+  "note_zh": "统计你打出的、仅可栖息于本奖励卡所示栖息地符号对应栖息地的鸟的数量。若一只鸟可栖息于多种类型的栖息地，则不计入此奖励。",
+  "scoring": {
+   "count": "only_habitat:forest",
+   "tiers": [
+    [
+     3,
+     4,
+     4
+    ],
+    [
+     5,
+     5,
+     8
+    ]
+   ]
+  }
+ },
+ {
+  "id": "historian",
+  "name": "Historian",
+  "name_zh": "历史学家",
+  "set": "base",
+  "condition": "Birds named after a person",
+  "condition_zh": "以人名命名的鸟",
+  "vp": "2[point] per bird",
+  "vp_zh": "每只鸟2[point]",
+  "explanatory": "Any bird with an 's in its name.",
+  "explanatory_zh": "任意名字中含有 's 的鸟。",
+  "note": "",
+  "note_zh": "",
+  "scoring": {
+   "count": "tag:Historian",
+   "per": 2
+  }
+ },
+ {
+  "id": "large_bird_specialist",
+  "name": "Large Bird Specialist",
+  "name_zh": "大型鸟专家",
+  "set": "base",
+  "condition": "Birds with wingspans over 65 cm",
+  "condition_zh": "翼展大于65厘米的鸟类",
+  "vp": "4 to 5 birds: 3[point]; 6+ birds: 6[point]",
+  "vp_zh": "4至5只鸟：3[point]；6只及以上鸟：6[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "Count the birds you played that have wingspans over 65cm. Wingspans of exactly 65cm do not count toward this bonus.",
+  "note_zh": "统计你打出的、翼展大于65cm的鸟的数量。翼展恰好为65cm的鸟不计入此奖励。",
+  "scoring": {
+   "count": "wingspan_gt:65",
+   "tiers": [
+    [
+     4,
+     5,
+     3
+    ],
+    [
+     6,
+     99,
+     6
+    ]
+   ]
+  }
+ },
+ {
+  "id": "nest_box_builder",
+  "name": "Nest Box Builder",
+  "name_zh": "巢箱建造者",
+  "set": "base",
+  "condition": "Birds with [cavity] nests",
+  "condition_zh": "具有[cavity]巢穴的鸟类",
+  "vp": "4 to 5 birds: 4[point]; 6+ birds: 7[point]",
+  "vp_zh": "4至5只鸟：4[point]；6只及以上鸟：7[point]",
+  "explanatory": "Birds must have a [cavity] or [star] nest symbol.",
+  "explanatory_zh": "鸟必须具有 [cavity] 或 [star] 巢符号。",
+  "note": "Count the number of birds you played that have the specific nest symbol shown on the card. Star nests [star] are wild. Birds with star nests count toward all four of these bonuses.",
+  "note_zh": "统计你打出的、带有本卡牌所示特定巢穴符号的鸟的数量。星形巢[star]为万能。带有星形巢的鸟计入全部四种奖励。",
+  "scoring": {
+   "count": "nest:cavity",
+   "tiers": [
+    [
+     4,
+     5,
+     4
+    ],
+    [
+     6,
+     99,
+     7
+    ]
+   ]
+  }
+ },
+ {
+  "id": "omnivore_expert",
+  "name": "Omnivore Expert",
+  "name_zh": "杂食专家",
+  "set": "base",
+  "condition": "Birds that eat [wild]",
+  "condition_zh": "以[wild]为食的鸟类",
+  "vp": "2[point] per bird",
+  "vp_zh": "每只鸟2[point]",
+  "explanatory": "Any bird that specifically has a [wild] symbol as part of its food cost.",
+  "explanatory_zh": "任意在食物费用中明确包含 [wild] 符号的鸟。",
+  "note": "",
+  "note_zh": "",
+  "scoring": {
+   "count": "food:wild",
+   "per": 2
+  }
+ },
+ {
+  "id": "oologist",
+  "name": "Oologist",
+  "name_zh": "鸟卵学家",
+  "set": "base",
+  "condition": "Birds that have at least 1 egg laid on them",
+  "condition_zh": "至少产有1个蛋的鸟类",
+  "vp": "7 to 8 birds: 3[point]; 9+ birds: 6[point]",
+  "vp_zh": "7至8只鸟：3[point]；9只及以上鸟：6[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "Count only bird cards that have at least 1 egg token sitting on them at game end.",
+  "note_zh": "游戏结束时，仅统计上面至少放有1个蛋标记的鸟卡。",
+  "scoring": {
+   "count": "eggs_gte:1",
+   "tiers": [
+    [
+     7,
+     8,
+     3
+    ],
+    [
+     9,
+     99,
+     6
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerine_specialist",
+  "name": "Passerine Specialist",
+  "name_zh": "雀形目专家",
+  "set": "base",
+  "condition": "Birds with wingspans 30 cm or less",
+  "condition_zh": "翼展为30厘米或以下的鸟类",
+  "vp": "4 to 5 birds: 3[point]; 6+ birds: 6[point]",
+  "vp_zh": "4至5只鸟：3[point]；6只及以上鸟：6[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "Count the birds you played that have wingspans 30cm or less. Wingspans of exactly 30cm count toward this bonus.",
+  "note_zh": "统计你打出的、翼展不超过30cm的鸟的数量。翼展恰好为30cm的鸟也计入此奖励。",
+  "scoring": {
+   "count": "wingspan_lte:30",
+   "tiers": [
+    [
+     4,
+     5,
+     3
+    ],
+    [
+     6,
+     99,
+     6
+    ]
+   ]
+  }
+ },
+ {
+  "id": "photographer",
+  "name": "Photographer",
+  "name_zh": "摄影师",
+  "set": "base",
+  "condition": "Birds with colors in their names",
+  "condition_zh": "名称中含有颜色的鸟类",
+  "vp": "4 to 5 birds: 3[point]; 6+ birds: 6[point]",
+  "vp_zh": "4至5只鸟：3[point]；6只及以上鸟：6[point]",
+  "explanatory": "Colors include ash, black, blue, bronze, brown, cerulean, chestnut, ferruginous, gold, gray, green, indigo, lazuli, purple, red, rose, roseate, ruby, ruddy, rufous, snowy, violet, white, yellow",
+  "explanatory_zh": "颜色包括：灰烬色、黑色、蓝色、青铜色、棕色、天蓝色、栗色、铁锈色、金色、灰色、绿色、靛蓝色、青金色、紫色、红色、玫瑰色、玫红色、宝石红、红褐色、赭红色、雪白色、紫罗兰色、白色、黄色。",
+  "note": "Include these terms, if you play with: European expansion: coal, grey Oceania expansion: crimson, orange, pink, rufous, silver, sulphur, tawny Asia: azure, emerald, fire, olive, plumbeous, teal, verditer, violet  The European Expansion rulebook erroneously includes honey as a term for the Photographer bonus card. Honey does not count as a color word.  Coppersmith Barbet does not qualify for the Photographer card. Americas expansion: amethyst, banana, cinnamon, clay-colored, crimson, fire, gilded, hyacinth, orange, rufescent, scarlet, teal, topaz, turquoise, ultramarine, vermilion",
+  "note_zh": "若使用以下扩展，请纳入这些词： 欧洲扩展：coal, grey 大洋洲扩展：crimson, orange, pink, rufous, silver, sulphur, tawny 亚洲：azure, emerald, fire, olive, plumbeous, teal, verditer, violet  欧洲扩展规则书错误地将 honey 列为 Photographer 奖励卡的词语。honey 不算作颜色词。  Coppersmith Barbet 不符合 Photographer 卡牌的条件。 美洲扩展：amethyst, banana, cinnamon, clay-colored, crimson, fire, gilded, hyacinth, orange, rufescent, scarlet, teal, topaz, turquoise, ultramarine, vermilion",
+  "scoring": {
+   "count": "tag:Photographer",
+   "tiers": [
+    [
+     4,
+     5,
+     3
+    ],
+    [
+     6,
+     99,
+     6
+    ]
+   ]
+  }
+ },
+ {
+  "id": "platform_builder",
+  "name": "Platform Builder",
+  "name_zh": "平台巢专家",
+  "set": "base",
+  "condition": "Birds with [platform] nests",
+  "condition_zh": "具有[platform]巢穴的鸟类",
+  "vp": "4 to 5 birds: 4[point]; 6+ birds: 7[point]",
+  "vp_zh": "4至5只鸟：4[point]；6只及以上鸟：7[point]",
+  "explanatory": "Birds must have a [platform] or [star] nest symbol.",
+  "explanatory_zh": "鸟必须有[platform]或[star]巢穴标志。",
+  "note": "Count the number of birds you played that have the specific nest symbol shown on the card. Star nests [star] are wild. Birds with star nests count toward all four of these bonuses.",
+  "note_zh": "统计你打出的、带有本卡牌所示特定巢穴符号的鸟的数量。星形巢[star]为万能。带有星形巢的鸟计入全部四种奖励。",
+  "scoring": {
+   "count": "nest:platform",
+   "tiers": [
+    [
+     4,
+     5,
+     4
+    ],
+    [
+     6,
+     99,
+     7
+    ]
+   ]
+  }
+ },
+ {
+  "id": "prairie_manager",
+  "name": "Prairie Manager",
+  "name_zh": "草原管理员",
+  "set": "base",
+  "condition": "Birds that can only live in [grassland]",
+  "condition_zh": "只能栖息于[grassland]的鸟类",
+  "vp": "2 to 3 birds: 3[point]; 4+ birds: 8[point]",
+  "vp_zh": "2至3只鸟：3[point]；4只及以上鸟：8[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "Count the number of birds you played that only have the habitat symbol shown on this bonus card. If a bird has the option to live in more than one type of habitat, it cannot count toward this bonus.",
+  "note_zh": "统计你打出的、仅可栖息于本奖励卡所示栖息地符号对应栖息地的鸟的数量。若一只鸟可栖息于多种类型的栖息地，则不计入此奖励。",
+  "scoring": {
+   "count": "only_habitat:grassland",
+   "tiers": [
+    [
+     2,
+     3,
+     3
+    ],
+    [
+     4,
+     99,
+     8
+    ]
+   ]
+  }
+ },
+ {
+  "id": "rodentologist",
+  "name": "Rodentologist",
+  "name_zh": "啮齿动物专家",
+  "set": "base",
+  "condition": "Birds that eat [rodent]",
+  "condition_zh": "以[rodent]为食的鸟类",
+  "vp": "2[point] per bird",
+  "vp_zh": "每只鸟2[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "",
+  "note_zh": "",
+  "scoring": {
+   "count": "food:rodent",
+   "per": 2
+  }
+ },
+ {
+  "id": "visionary_leader",
+  "name": "Visionary Leader",
+  "name_zh": "远见领袖",
+  "set": "base",
+  "condition": "Bird cards in hand at end of game",
+  "condition_zh": "游戏结束时手中的鸟卡",
+  "vp": "5 to 7 birds: 4[point]; 8+ birds: 7[point]",
+  "vp_zh": "5至7只鸟：4[point]；8只及以上鸟：7[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "Count the bird cards still in your hand at the end of the game.",
+  "note_zh": "游戏结束时，统计你手中剩余的鸟卡数量。",
+  "scoring": {
+   "count": "hand",
+   "tiers": [
+    [
+     5,
+     7,
+     4
+    ],
+    [
+     8,
+     99,
+     7
+    ]
+   ]
+  }
+ },
+ {
+  "id": "viticulturalist",
+  "name": "Viticulturalist",
+  "name_zh": "食果专家",
+  "set": "base",
+  "condition": "Birds that eat [fruit]",
+  "condition_zh": "以[fruit]为食的鸟类",
+  "vp": "2 to 3 birds: 3[point]; 4+ birds: 7[point]",
+  "vp_zh": "2至3只鸟：3[point]；4只及以上鸟：7[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "",
+  "note_zh": "",
+  "scoring": {
+   "count": "food:fruit",
+   "tiers": [
+    [
+     2,
+     3,
+     3
+    ],
+    [
+     4,
+     99,
+     7
+    ]
+   ]
+  }
+ },
+ {
+  "id": "wetland_scientist",
+  "name": "Wetland Scientist",
+  "name_zh": "湿地科学家",
+  "set": "base",
+  "condition": "Birds that can only live in [wetland]",
+  "condition_zh": "只能栖息于[wetland]的鸟类",
+  "vp": "3 to 4 birds: 3[point]; 5 birds: 7[point]",
+  "vp_zh": "3至4只鸟：3[point]；5只鸟：7[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "Count the number of birds you played that only have the habitat symbol shown on this bonus card. If a bird has the option to live in more than one type of habitat, it cannot count toward this bonus.",
+  "note_zh": "统计你打出的、仅可栖息于本奖励卡所示栖息地符号对应栖息地的鸟的数量。若一只鸟可栖息于多种类型的栖息地，则不计入此奖励。",
+  "scoring": {
+   "count": "only_habitat:wetland",
+   "tiers": [
+    [
+     3,
+     4,
+     3
+    ],
+    [
+     5,
+     5,
+     7
+    ]
+   ]
+  }
+ },
+ {
+  "id": "wildlife_gardener",
+  "name": "Wildlife Gardener",
+  "name_zh": "野生动物园丁",
+  "set": "base",
+  "condition": "Birds with [bowl] nests",
+  "condition_zh": "具有[bowl]巢穴的鸟类",
+  "vp": "4 to 5 birds: 4[point]; 6+ birds: 7[point]",
+  "vp_zh": "4至5只鸟：4[point]；6只及以上鸟：7[point]",
+  "explanatory": "Birds must have a [bowl] or [star] nest symbol.",
+  "explanatory_zh": "鸟必须具有 [bowl] 或 [star] 巢符号。",
+  "note": "Count the number of birds you played that have the specific nest symbol shown on the card. Star nests [star] are wild. Birds with star nests count toward all four of these bonuses.",
+  "note_zh": "统计你打出的、带有本卡牌所示特定巢穴符号的鸟的数量。星形巢[star]为万能。带有星形巢的鸟计入全部四种奖励。",
+  "scoring": {
+   "count": "nest:bowl",
+   "tiers": [
+    [
+     4,
+     5,
+     4
+    ],
+    [
+     6,
+     99,
+     7
+    ]
+   ]
+  }
+ },
+ {
+  "id": "behaviorist",
+  "name": "Behaviorist",
+  "name_zh": "行为学家",
+  "set": "europe",
+  "condition": "For each column that contains birds with 3 different power colors:",
+  "condition_zh": "每个包含3种不同能力颜色鸟类的列：",
+  "vp": "3[point] per column",
+  "vp_zh": "每一列3[point]",
+  "explanatory": "Birds with no power count as white.",
+  "explanatory_zh": "没有能力的鸟视为白色。",
+  "note": "",
+  "note_zh": "",
+  "scoring": {
+   "special": "behaviorist",
+   "per_column": 3
+  }
+ },
+ {
+  "id": "bird_bander",
+  "name": "Bird Bander",
+  "name_zh": "鸟类环志员",
+  "set": "europe",
+  "condition": "Birds that can live in multiple habitats",
+  "condition_zh": "可栖息于多个栖息地的鸟类",
+  "vp": "4 to 5 birds: 4[point]; 6+ birds: 7[point]",
+  "vp_zh": "4至5只鸟：4[point]；6只及以上鸟：7[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "",
+  "note_zh": "",
+  "scoring": {
+   "count": "multi_habitat",
+   "tiers": [
+    [
+     4,
+     5,
+     4
+    ],
+    [
+     6,
+     99,
+     7
+    ]
+   ]
+  }
+ },
+ {
+  "id": "citizen_scientist",
+  "name": "Citizen Scientist",
+  "name_zh": "公民科学家",
+  "set": "europe",
+  "condition": "Birds with tucked cards",
+  "condition_zh": "具有塞入卡牌的鸟类",
+  "vp": "4 to 6 birds: 3[point]; 7+ birds: 6[point]",
+  "vp_zh": "4至6只鸟：3[point]；7只及以上鸟：6[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "",
+  "note_zh": "",
+  "scoring": {
+   "count": "tucked_gte:1",
+   "tiers": [
+    [
+     4,
+     6,
+     3
+    ],
+    [
+     7,
+     99,
+     6
+    ]
+   ]
+  }
+ },
+ {
+  "id": "diet_specialist",
+  "name": "Diet Specialist",
+  "name_zh": "饮食专家",
+  "set": "europe",
+  "condition": "Birds with a food cost of 3 food",
+  "condition_zh": "食物费用为3个食物的鸟类",
+  "vp": "2 to 3 birds: 3[point]; 4+ birds: 6[point]",
+  "vp_zh": "2至3只鸟：3[point]；4只及以上鸟：6[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "",
+  "note_zh": "",
+  "scoring": {
+   "count": "food_total:3",
+   "tiers": [
+    [
+     2,
+     3,
+     3
+    ],
+    [
+     4,
+     99,
+     6
+    ]
+   ]
+  }
+ },
+ {
+  "id": "ethologist",
+  "name": "Ethologist",
+  "name_zh": "动物行为学家",
+  "set": "europe",
+  "condition": "In any one habitat:",
+  "condition_zh": "在任意一个栖息地中：",
+  "vp": "2[point] per power color",
+  "vp_zh": "每种能力颜色2[point]",
+  "explanatory": "Birds with no power count as white.",
+  "explanatory_zh": "没有能力的鸟视为白色。",
+  "note": "",
+  "note_zh": "",
+  "scoring": {
+   "special": "ethologist",
+   "per_color": 2
+  }
+ },
+ {
+  "id": "forest_data_analyst",
+  "name": "Forest Data Analyst",
+  "name_zh": "森林数据分析师",
+  "set": "oceania",
+  "condition": "Consecutive birds in [forest] with ascending or descending wingspans",
+  "condition_zh": "[forest]中翼展递增或递减的连续鸟类",
+  "vp": "3 consecutive birds: 3[point]; 4 consecutive birds: 5[point]; 5 consecutive birds: 8[point]",
+  "vp_zh": "3只连续的鸟：3[point]；4只连续的鸟：5[point]；5只连续的鸟：8[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "These bonus cards each grant points for a long enough sequence, in the corresponding habitat, of consecutive birds with wingspans in ascending or descending order. The sequence need not consist of all birds in the habitat, and it need not start or end with the first or last bird in the habitat. A sequence may include two or more birds with the same wingspan.  As mentioned earlier, the wingspans of flightless birds are wild: For purposes of these bonus cards, you can assign a flightless bird any wingspan.  For example, if the wingspans of the first 3 birds in your wetland are in ascending order, but the fourth bird in your wetland has a wingspan smaller than the third bird there, the length of your sequence is 3, in which case the Wetland Data Analyst bonus card would grant 3 points.",
+  "note_zh": "这些奖励卡各自会在对应栖息地中，为按翼展依次递增或递减排列的一串连续的鸟给予分数，前提是这串鸟足够长。该串不必包含栖息地中的所有鸟，也不必从栖息地中的第一只或最后一只鸟开始或结束。一串中可以包含两只或更多翼展相同的鸟。  如前所述，不会飞的鸟的翼展为万能：就这些奖励卡而言，你可以为不会飞的鸟指定任意翼展。  例如，若你湿地中前3只鸟的翼展依次递增，但湿地中第四只鸟的翼展小于第三只鸟，则你这串的长度为3，此时 Wetland Data Analyst 奖励卡将给予3分。",
+  "scoring": {
+   "special": "data_analyst",
+   "habitat": "forest",
+   "tiers": [
+    [
+     3,
+     3,
+     3
+    ],
+    [
+     4,
+     4,
+     5
+    ],
+    [
+     5,
+     99,
+     8
+    ]
+   ]
+  }
+ },
+ {
+  "id": "grassland_data_analyst",
+  "name": "Grassland Data Analyst",
+  "name_zh": "草原数据分析师",
+  "set": "oceania",
+  "condition": "Consecutive birds in [grassland] with ascending or descending wingspans",
+  "condition_zh": "[grassland]中翼展递增或递减的连续鸟类",
+  "vp": "3 consecutive birds: 3[point]; 4 consecutive birds: 5[point]; 5 consecutive birds: 8[point]",
+  "vp_zh": "3只连续的鸟：3[point]；4只连续的鸟：5[point]；5只连续的鸟：8[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "These bonus cards each grant points for a long enough sequence, in the corresponding habitat, of consecutive birds with wingspans in ascending or descending order. The sequence need not consist of all birds in the habitat, and it need not start or end with the first or last bird in the habitat. A sequence may include two or more birds with the same wingspan.  As mentioned earlier, the wingspans of flightless birds are wild: For purposes of these bonus cards, you can assign a flightless bird any wingspan.  For example, if the wingspans of the first 3 birds in your wetland are in ascending order, but the fourth bird in your wetland has a wingspan smaller than the third bird there, the length of your sequence is 3, in which case the Wetland Data Analyst bonus card would grant 3 points.",
+  "note_zh": "这些奖励卡各自会在对应栖息地中，为按翼展依次递增或递减排列的一串连续的鸟给予分数，前提是这串鸟足够长。该串不必包含栖息地中的所有鸟，也不必从栖息地中的第一只或最后一只鸟开始或结束。一串中可以包含两只或更多翼展相同的鸟。  如前所述，不会飞的鸟的翼展为万能：就这些奖励卡而言，你可以为不会飞的鸟指定任意翼展。  例如，若你湿地中前3只鸟的翼展依次递增，但湿地中第四只鸟的翼展小于第三只鸟，则你这串的长度为3，此时 Wetland Data Analyst 奖励卡将给予3分。",
+  "scoring": {
+   "special": "data_analyst",
+   "habitat": "grassland",
+   "tiers": [
+    [
+     3,
+     3,
+     3
+    ],
+    [
+     4,
+     4,
+     5
+    ],
+    [
+     5,
+     99,
+     8
+    ]
+   ]
+  }
+ },
+ {
+  "id": "mechanical_engineer",
+  "name": "Mechanical Engineer",
+  "name_zh": "机械工程师",
+  "set": "oceania",
+  "condition": "Sets of the 4 nest types",
+  "condition_zh": "4种巢穴类型的组",
+  "vp": "1 set = [bowl] [cavity] [ground] [platform]; one set: 3[point]; two sets: 8[point]",
+  "vp_zh": "1组 = [bowl] [cavity] [ground] [platform]；一组：3[point]；两组：8[point]",
+  "explanatory": "Each star nest can be treated as any 1 nest type. No card can be part of more than one set.",
+  "explanatory_zh": "每个星形巢可视为任意1种巢穴类型。任何卡牌都不能属于一组以上。",
+  "note": "This card is looking for sets of the four nest types among all of your birds. The order and location of the nests do not matter; it only matters that each set includes all four nest types. Each star nest can be substituted for one nest of any type in one set. For example:a cavity nest, a platform nest, and two stars would be a complete set.two cavity nests, two platform nests, a bowl nest, a ground nest, and two stars would be two complete sets.two bowl nests, two cavity nests, two platform nests, and one star nest count as one set, not two, because the star nest can only be a member of one set.",
+  "note_zh": "本卡牌寻找你所有鸟中的四种巢穴类型组。巢穴的顺序和位置都不重要，只需每一组包含全部四种巢穴类型即可。 每个星形巢可在一组中代替任意类型的一个巢穴。例如：一个洞穴巢、一个平台巢和两个星形巢构成一个完整的组。两个洞穴巢、两个平台巢、一个碗状巢、一个地面巢和两个星形巢可构成两个完整的组。两个碗状巢、两个洞穴巢、两个平台巢和一个星形巢只计为一组，而非两组，因为星形巢只能属于一组。",
+  "scoring": {
+   "special": "mechanical_engineer",
+   "tiers": [
+    [
+     1,
+     1,
+     3
+    ],
+    [
+     2,
+     99,
+     8
+    ]
+   ]
+  }
+ },
+ {
+  "id": "site_selection_expert",
+  "name": "Site Selection Expert",
+  "name_zh": "选址专家",
+  "set": "oceania",
+  "condition": "Columns with a matching pair or trio of nests",
+  "condition_zh": "含有一对或三个巢穴类型相同的列",
+  "vp": "2 of the same nest in a column: 1[point]; 3 of the same nest in a column: 3[point]",
+  "vp_zh": "同一列中2个相同的巢：1[point]；同一列中3个相同的巢：3[point]",
+  "explanatory": "Different columns may (but need not) score using different nest types. Star nests are wild, but each counts only once.",
+  "explanatory_zh": "不同列可以（但不必）使用不同的巢穴类型计分。星形巢为万能，但每个只计算一次。",
+  "note": "This bonus card grants points for each column that contains more than one nest of some type. A column is worth 0, 1, or 3 points, according to whether it has 0, 2, or 3 matching nests in that column, respectively. Different columns may (but need not) score using different nest types.  Star nests are wild. A single star nest counts only once; it cannot be used to match 2 different kinds of nests in the same column.",
+  "note_zh": "本奖励卡为每一列计分，前提是该列中包含多于一个同类型的巢穴。每一列的价值为0分、1分或3分，分别取决于该列中匹配的巢穴数量为0个、2个或3个。不同的列可以（但不必）使用不同的巢穴类型计分。  星形巢为万能。单个星形巢只计算一次；它不能用来在同一列中匹配2种不同类型的巢穴。",
+  "scoring": {
+   "special": "site_selection"
+  }
+ },
+ {
+  "id": "wetland_data_analyst",
+  "name": "Wetland Data Analyst",
+  "name_zh": "湿地数据分析师",
+  "set": "oceania",
+  "condition": "Consecutive birds in [wetland] with ascending or descending wingspans",
+  "condition_zh": "[wetland]中翼展递增或递减的连续鸟类",
+  "vp": "3 consecutive birds: 3[point]; 4 consecutive birds: 5[point]; 5 consecutive birds: 8[point]",
+  "vp_zh": "3只连续的鸟：3[point]；4只连续的鸟：5[point]；5只连续的鸟：8[point]",
+  "explanatory": "",
+  "explanatory_zh": "",
+  "note": "These bonus cards each grant points for a long enough sequence, in the corresponding habitat, of consecutive birds with wingspans in ascending or descending order. The sequence need not consist of all birds in the habitat, and it need not start or end with the first or last bird in the habitat. A sequence may include two or more birds with the same wingspan.  As mentioned earlier, the wingspans of flightless birds are wild: For purposes of these bonus cards, you can assign a flightless bird any wingspan.  For example, if the wingspans of the first 3 birds in your wetland are in ascending order, but the fourth bird in your wetland has a wingspan smaller than the third bird there, the length of your sequence is 3, in which case the Wetland Data Analyst bonus card would grant 3 points.",
+  "note_zh": "这些奖励卡各自会在对应栖息地中，为按翼展依次递增或递减排列的一串连续的鸟给予分数，前提是这串鸟足够长。该串不必包含栖息地中的所有鸟，也不必从栖息地中的第一只或最后一只鸟开始或结束。一串中可以包含两只或更多翼展相同的鸟。  如前所述，不会飞的鸟的翼展为万能：就这些奖励卡而言，你可以为不会飞的鸟指定任意翼展。  例如，若你湿地中前3只鸟的翼展依次递增，但湿地中第四只鸟的翼展小于第三只鸟，则你这串的长度为3，此时 Wetland Data Analyst 奖励卡将给予3分。",
+  "scoring": {
+   "special": "data_analyst",
+   "habitat": "wetland",
+   "tiers": [
+    [
+     3,
+     3,
+     3
+    ],
+    [
+     4,
+     4,
+     5
+    ],
+    [
+     5,
+     99,
+     8
+    ]
+   ]
+  }
+ }
+]

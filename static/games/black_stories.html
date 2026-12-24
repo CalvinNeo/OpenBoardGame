@@ -1,0 +1,127 @@
+<template data-game-target="blackStoriesHeaderActions" data-game-mode="contents">
+  <button id="blackStoriesHintBtn" class="bs-header-btn" type="button" aria-label="Hint" aria-expanded="false">
+    <span aria-hidden="true">💡</span><span class="bs-header-label">Hint</span>
+  </button>
+  <button id="blackStoriesHelpBtn" class="bs-header-btn" type="button">Help</button>
+  <button id="blackStoriesExplainBtn" class="bs-header-btn" type="button" aria-pressed="false">Explain</button>
+</template>
+
+<template data-game-target="blackStoriesConfigBox" data-game-mode="contents">
+  <div class="game-config-title">🐢 Black Stories · 海龟汤</div>
+  <div class="row compact-row">
+    <label for="blackStoriesDifficultySelect">Difficulty 难度</label>
+    <select id="blackStoriesDifficultySelect" data-config-key="difficulty">
+      <option value="all" selected>All · 全部</option>
+      <option value="easy">Easy · 清汤</option>
+      <option value="medium">Medium · 中等</option>
+      <option value="hard">Hard · 红汤</option>
+    </select>
+  </div>
+  <div class="row compact-row">
+    <label for="blackStoriesRoundsSelect">Stories 题数</label>
+    <select id="blackStoriesRoundsSelect" data-config-key="rounds">
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3" selected>3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+      <option value="6">6</option>
+    </select>
+  </div>
+  <div class="row compact-row">
+    <label for="blackStoriesHintsSelect">Hints / story 每题提示</label>
+    <select id="blackStoriesHintsSelect" data-config-key="hints_per_story">
+      <option value="0">0</option>
+      <option value="1">1</option>
+      <option value="2" selected>2</option>
+      <option value="3">3</option>
+    </select>
+  </div>
+  <div class="hint" id="blackStoriesAgentHint">🤖 Storyteller: the room's Agent (required).</div>
+  <button id="blackStoriesAgentSettingsBtn" class="bs-config-btn" type="button" hidden>Agent settings</button>
+</template>
+
+<template data-game-target="blackStoriesPanel" data-game-mode="contents">
+  <div class="bs-root" id="blackStoriesRoot">
+    <div class="bs-ribbon" id="bsRibbon">
+      <span class="bs-chip" id="bsRoundChip" data-bs-explain="round">Story -</span>
+      <span class="bs-chip" id="bsDifficultyChip" data-bs-explain="difficulty"></span>
+      <span class="bs-chip" id="bsStorytellerChip" data-bs-explain="storyteller">🤖 Storyteller: Agent</span>
+      <span class="bs-status" id="bsStatus" data-bs-explain="status" role="status" aria-live="polite"></span>
+    </div>
+
+    <section class="bs-lobby" id="bsLobbyStage">
+      <div class="bs-lobby-card">
+        <div class="bs-lobby-emoji" aria-hidden="true">🐢</div>
+        <h3 class="bs-lobby-title">Black Stories · 海龟汤</h3>
+        <p class="bs-lobby-text">Press Start in Room Control when the room's Agent is ready.</p>
+      </div>
+    </section>
+
+    <div class="bs-main hidden" id="bsMain">
+      <article class="bs-surface" id="bsSurfaceCard" data-bs-explain="surface">
+        <header class="bs-surface-head">
+          <span class="bs-tag">汤面 · Surface</span>
+          <h3 class="bs-title" id="bsStoryTitle"></h3>
+        </header>
+        <p class="bs-surface-text" id="bsSurfaceText"></p>
+        <div class="bs-tags" id="bsStoryTags"></div>
+      </article>
+
+      <section class="bs-composer" id="bsComposer" data-bs-explain="composer">
+        <label class="bs-input-label" id="bsInputLabel" for="bsInput">Type a yes/no question, or the full reconstruction</label>
+        <textarea id="bsInput" rows="2" maxlength="240" placeholder="只能问是或否的问题；想通了也可以直接写完整还原" data-bs-explain="input"></textarea>
+        <div class="bs-composer-row">
+          <span class="bs-count" id="bsInputCount">0/240</span>
+          <span class="bs-limit hidden" id="bsInputLimit"></span>
+        </div>
+        <div class="bs-send-buttons">
+          <button type="button" class="bs-btn bs-btn-primary" id="bsAskBtn" data-bs-explain="mode-question">❓ Ask 提问</button>
+          <button type="button" class="bs-btn" id="bsSolveBtn" data-bs-explain="mode-solution">🎯 Solve 还原</button>
+        </div>
+        <div class="bs-tools">
+          <button type="button" class="bs-btn" id="bsAskHintBtn" data-bs-explain="ask-hint">🔔 Hint 提示线索</button>
+          <button type="button" class="bs-btn bs-btn-quiet" id="bsGiveUpBtn" data-bs-explain="give-up">🏳️ Give up 放弃本题</button>
+        </div>
+        <p class="bs-note" id="bsComposerNote"></p>
+      </section>
+
+      <section class="bs-log-panel" id="bsLogPanel" data-bs-explain="log">
+        <div class="bs-log-head">
+          <span class="bs-log-title">Q&amp;A 问答记录</span>
+          <span class="bs-log-count" id="bsLogCount"></span>
+          <div class="bs-log-filters" role="group" aria-label="Filter Q and A">
+            <button type="button" class="bs-filter is-active" id="bsFilterAll" data-bs-filter="all">All</button>
+            <button type="button" class="bs-filter" id="bsFilterClues" data-bs-filter="clues" data-bs-explain="filter-clues">Clues</button>
+          </div>
+        </div>
+        <div class="bs-log" id="bsLog" tabindex="0" role="log" aria-live="polite"></div>
+        <button type="button" class="bs-log-more hidden" id="bsLogMore"></button>
+      </section>
+
+      <section class="bs-reveal hidden" id="bsRevealStage">
+        <div class="bs-result-banner" id="bsResultBanner" data-bs-explain="result-banner"></div>
+        <article class="bs-bottom" id="bsBottomCard" data-bs-explain="bottom">
+          <span class="bs-tag bs-tag-bottom">汤底 · Solution</span>
+          <p class="bs-bottom-text" id="bsBottomText"></p>
+          <ul class="bs-facts" id="bsKeyFacts"></ul>
+        </article>
+        <div class="bs-story-points" id="bsStoryPoints" data-bs-explain="story-points"></div>
+        <div class="bs-next-row" id="bsNextRow">
+          <button type="button" class="bs-btn bs-btn-primary" id="bsNextStoryBtn" data-bs-explain="next-story">Next Story ▶</button>
+          <span class="bs-note" id="bsNextHint"></span>
+        </div>
+      </section>
+    </div>
+
+    <section class="bs-final hidden" id="bsFinalStage">
+      <div class="bs-final-banner" id="bsFinalBanner" data-bs-explain="final-banner"></div>
+      <div class="bs-final-table" id="bsFinalTable" data-bs-explain="final-table"></div>
+      <div class="bs-final-history" id="bsFinalHistory" data-bs-explain="final-history"></div>
+      <div class="bs-final-actions" id="bsFinalActions"></div>
+    </section>
+
+    <div class="bs-players" id="bsPlayers" data-bs-explain="players"></div>
+    <div class="bs-tooltip hidden" id="bsTooltip" role="tooltip"></div>
+  </div>
+</template>

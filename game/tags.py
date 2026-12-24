@@ -204,6 +204,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "cv_life": ("filler", "push_your_luck", "euro"),
     "pandemic": ("cooperative", "euro"),
     "turn_the_tide": ("filler", "auction"),
+    "blueprints": ("filler", "abstract", "puzzle"),
     "pack_stack": ("filler", "puzzle", "abstract"),
     "isle_of_cats": ("euro", "abstract", "puzzle"),
     "ctrl": ("abstract", "filler"),
@@ -246,6 +247,8 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "im_the_boss": ("auction", "bluffing"),
     "get_on_board": ("filler", "puzzle", "abstract"),
     "tofu_shifu": ("euro",),
+    "tower_tongues": ("puzzle", "language", "cooperative"),
+    "black_stories": ("filler", "puzzle", "language"),
 }
 
 

@@ -1,0 +1,22 @@
+<template data-game-target="blueprintsHeaderActions" data-game-mode="contents">
+  <button id="blueprintsHintBtn" type="button" data-bp-explain="hint" aria-haspopup="dialog" aria-expanded="false">💡 Hint</button>
+  <button id="blueprintsHelpBtn" type="button">Help</button>
+  <button id="blueprintsExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="blueprintsPanel" data-game-mode="contents">
+  <div id="blueprintsLobby" class="bp-lobby">
+    <p class="bp-lobby-tag">DRAFT DICE · BUILD IN SECRET</p>
+    <h3>Blueprints</h3>
+    <p>2–4 players · 3 rounds · 6 dice per round</p>
+    <p>Ready up and use Start in Room Control.</p>
+  </div>
+  <div id="blueprintsTable" class="bp-table hidden">
+    <div class="bp-top">
+      <span id="blueprintsRound"></span>
+      <span id="blueprintsState" aria-live="polite"></span>
+    </div>
+    <div id="blueprintsResults"></div>
+    <div id="blueprintsBoard" class="bp-board" data-bp-explain="board"></div>
+    <div id="blueprintsTooltip" class="bp-tip hidden" role="tooltip"></div>
+  </div>
+</template>

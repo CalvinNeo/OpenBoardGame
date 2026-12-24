@@ -646,5 +646,68 @@ class AgentOptionTests(unittest.TestCase):
         self.assertEqual(Game.get_public_view(state, "p1")["dm_options"], [])
 
 
+
+
+class ItemMentionTests(unittest.TestCase):
+    """Things the text names show up in the bag or say how to get them."""
+
+    LETTER = {"name": "贡德伦的家书",
+              "text": "贡德伦·石寻者写给弟弟南德罗的短信：矿洞的图在我身上。背面画着从崔博尔小径到范达林镇的粗略路线，镇东矿洞口处打了一个叉。"}
+    BACK = "你把信纸凑到晨光下翻过去。背面是炭笔画的粗线：从**崔博尔小径**到**范达林镇**，矿洞口打了一个**叉**，旁边写着“**回声矿洞**”。"
+
+    def phandelver_state(self):
+        players = [{"player_id": f"p{i}", "name": f"冒险者 {i}", "seat": i} for i in range(2)]
+        state = Game.init_game({"seed": 5, "dm_mode": "agent", "adventure": "phandelver"}, players)
+        for i, cls in enumerate(("fighter", "wizard")):
+            act(state, f"p{i}", "choose", class_id=cls, species="human", background="sage")
+            act(state, f"p{i}", "ready")
+        return state
+
+    def test_a_letter_with_a_map_on_its_back_becomes_a_bag_item(self):
+        state = self.phandelver_state()
+        apply_dm(state, {"narration": self.BACK, "actions": [], "items": [self.LETTER]})
+        names = [row["name"] for row in state["items"]]
+        self.assertEqual(names, ["贡德伦的家书", "家书背面的地图"])
+        back = state["items"][1]
+        self.assertEqual(back["derived_from"], state["items"][0]["id"])
+        self.assertIn("回声矿洞", back["text"])
+        self.assertNotIn("**", back["text"])
+        # Asking for the letter again must not create a second copy.
+        act(state, "p0", "say", text="再看看那封信")
+        apply_dm(state, {"narration": "还是那封信。", "actions": [], "items": [self.LETTER]})
+        self.assertEqual([row["name"] for row in state["items"] if row.get("derived_from")], ["家书背面的地图"])
+
+    def test_old_saves_get_the_backfilled_item_on_load(self):
+        state = self.phandelver_state()
+        state["items"] = [{"id": 1, "name": "贡德伦的家书", "text": self.LETTER["text"], "scene": state["scene"]}]
+        state["item_seq"] = 1
+        state["history"] = [{"seq": 1, "text": self.BACK, "actors": [], "kind": "narration"}]
+        state["log_seq"] = 1
+        restored = Game.deserialize(json.loads(json.dumps(Game.serialize(state))))
+        self.assertEqual([row["name"] for row in restored["items"]], ["贡德伦的家书", "家书背面的地图"])
+        self.assertIn("回声矿洞", restored["items"][1]["text"])
+        again = Game.deserialize(json.loads(json.dumps(Game.serialize(restored))))
+        self.assertEqual(len(again["items"]), 2)
+
+    def test_links_report_owned_and_how_to_get(self):
+        state = self.phandelver_state()
+        apply_dm(state, {"narration": self.BACK, "actions": [], "items": [self.LETTER]})
+        links = {row["key"]: row for row in Game.get_public_view(state, "p0")["item_links"]}
+        self.assertTrue(links["family_letter"]["owned"])
+        self.assertTrue(links["letter_back_map"]["owned"])
+        self.assertIn("回声矿洞", links["letter_back_map"]["text"])
+        self.assertFalse(links["mine_map"]["owned"])
+        self.assertIn("克拉格茅城堡", links["mine_map"]["hint"])
+        self.assertFalse(links["cargo_manifest"]["owned"])
+        self.assertIn("伏击现场", links["cargo_manifest"]["hint"])
+        nouns = {row["term"] for row in Game.get_public_view(state, "p0")["item_nouns"]}
+        self.assertIn("地图", nouns)
+        self.assertIn("铜钥匙", nouns)
+        # The other module keeps only the shared entries.
+        border = {row["key"] for row in Game.get_public_view(agent_state(), "p0")["item_links"]}
+        self.assertNotIn("mine_map", border)
+        self.assertIn("potion", border)
+
+
 if __name__ == "__main__":
     unittest.main()

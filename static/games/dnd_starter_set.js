@@ -5,7 +5,7 @@
   const explainButton = document.getElementById("dndStarterSetExplainBtn"), dialog = document.getElementById("dndStarterSetDialog"), tooltip = document.getElementById("dndTooltip");
   let view = null, signature = null, selection = null, selectedClass = null, busy = false, busyTimer = null;
   let tipTimer = null, drafts = {}, returnFocus = null, pendingQuick = null, lastPhase = null;
-  let panelKind = null, logPage = -1;
+  let panelKind = null, logPage = -1, itemKey = null;
   const phaseNames = {setup:"组建冒险队伍",exploration:"自由探索",combat:"战斗",round_review:"战斗轮回顾",encounter_review:"遭遇回顾",final_review:"冒险结算",game_over:"冒险结束"};
   const details = {
     edition:"《龙与地下城》新手冒险中文线上适配，含两个模组：《边陲英雄》与《范戴尔的失落矿坑》，在房间设置里选择。默认 3–5 人：一名地下城主（DM）与 2–4 位冒险者，1–3 级；选择 Agent DM 时 2–4 人即可开局。使用自编场景摘要与自制地图，完整盒内特殊能力请由 DM 配合所用角色板裁定。",
@@ -113,6 +113,29 @@
   // facts. Escape first, then swap the pairs, so the text itself can never
   // inject markup.
   const rich = value => esc(value).replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>");
+  // Every word the text can use for an item becomes a link. Catalog entries
+  // and bag items win over the generic nouns, and longer terms win over
+  // shorter ones, so "贡德伦的货单" is not split into "货单".
+  const escRe = text => Array.from(String(text), ch => ".*+?^${}()|[]\\".includes(ch) ? "\\" + ch : ch).join("");
+  const itemTerms = () => {
+    const terms = [];
+    for (const row of view?.item_links || []) for (const term of row.terms || []) if (term) terms.push({ key: row.key, term });
+    for (const row of view?.item_nouns || []) if (row.term) terms.push({ key: `noun:${row.term}`, term: row.term });
+    terms.sort((a, b) => b.term.length - a.term.length);
+    return terms;
+  };
+  function linkItems(html) {
+    const terms = itemTerms();
+    if (!terms.length) return html;
+    const byTerm = new Map(terms.map(t => [t.term, t]));
+    const re = new RegExp(terms.map(t => escRe(t.term)).join("|"), "g");
+    // Only the text between tags is rewritten; the tags themselves stay intact.
+    return html.split(/(<[^>]+>)/).map(part => part.startsWith("<") ? part : part.replace(re, hit => {
+      const found = byTerm.get(hit);
+      return found ? `<button type="button" class="dnd-item-link" data-dnd-item="${esc(found.key)}" data-dnd-explain="inventory">${hit}</button>` : hit;
+    })).join("");
+  }
+  const story = value => linkItems(rich(value));
   const explainAttrs = key => detailKey(key) === (explainAliases[key] || key)
     ? `data-dnd-explain="${detailKey(key)}"`
     : `data-dnd-explain="${detailKey(key)}" data-dnd-tip="${esc(explainText(key))}"`;
@@ -280,7 +303,7 @@
     tooltip.style.top = `${Math.max(12, Math.min(innerHeight - t.height - 12, r.bottom + 7))}px`;
     clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 3000);
   }
-  function logRows(rows) { return rows.map(row => `<div class="dnd-log-row ${row.actors.includes(view.you) ? "is-you" : ""} ${row.kind === "roll" ? "is-roll" : ""} ${row.kind === "chat" ? "is-chat" : ""} ${row.kind === "narration" ? "is-narration" : ""} ${row.kind === "item" ? "is-item" : ""}">${rich(row.text)}</div>`).join(""); }
+  function logRows(rows) { return rows.map(row => `<div class="dnd-log-row ${row.actors.includes(view.you) ? "is-you" : ""} ${row.kind === "roll" ? "is-roll" : ""} ${row.kind === "chat" ? "is-chat" : ""} ${row.kind === "narration" ? "is-narration" : ""} ${row.kind === "item" ? "is-item" : ""}">${story(row.text)}</div>`).join(""); }
   function setup() {
     const mine = hero(), selected = selectedClass || mine?.class_id;
     const taken = view.heroes.filter(h => h.id !== view.you).map(h => h.class_id);
@@ -320,7 +343,7 @@
     return `<section class="dnd-foes" aria-label="敌人名册"><div class="dnd-foes-title">${info(`⚔️ 敌人 · 剩余 ${alive}/${list.length}`,"foes")}</div><div class="dnd-foes-grid">${sorted.map(m=>foeCard(m,ref)).join("")}</div></section>`;
   }
   function exploration() {
-    return `${plan()}<div class="dnd-box"><div class="dnd-regions" data-dnd-tip="所在区域：队伍现在在「${esc(view.regions[view.scene_info.region].name)}」。"><span class="dnd-region-label">📍 所在区域</span>${Object.entries(view.regions).map(([id,r])=>`<span class="dnd-region ${view.scene_info.region===id ? "is-here" : ""}">${r.emoji} ${r.name}</span>`).join("")}</div><h3 class="dnd-scene-title">${view.scene_info.emoji} ${esc(view.scene_info.name)}</h3><p class="dnd-scene-copy">${rich(view.scene_info.text)}</p>${view.is_dm ? `<div class="dnd-routes">${view.routes.map(r=>pickButton(`${r.emoji} ${r.name}${r.complete?" ✓":""}`,{type:"travel",scene:r.id,label:r.name},"travel",allowed("travel"))).join("")}</div>${selection?.type==="travel"?selectionBox():""}` : ""}${view.is_dm ? `<div class="dnd-actions">${button("⚔️ 开始遭遇",{type:"encounter"},"encounter",allowed("encounter")&&view.can_encounter,"dnd-danger")}${button("🌙 全队长休",{type:"rest",kind:"long"},"rest",allowed("rest")&&view.scene_info.safe&&!view.rested)}</div>` : ""}</div>`;
+    return `${plan()}<div class="dnd-box"><div class="dnd-regions" data-dnd-tip="所在区域：队伍现在在「${esc(view.regions[view.scene_info.region].name)}」。"><span class="dnd-region-label">📍 所在区域</span>${Object.entries(view.regions).map(([id,r])=>`<span class="dnd-region ${view.scene_info.region===id ? "is-here" : ""}">${r.emoji} ${r.name}</span>`).join("")}</div><h3 class="dnd-scene-title">${view.scene_info.emoji} ${esc(view.scene_info.name)}</h3><p class="dnd-scene-copy">${story(view.scene_info.text)}</p>${view.is_dm ? `<div class="dnd-routes">${view.routes.map(r=>pickButton(`${r.emoji} ${r.name}${r.complete?" ✓":""}`,{type:"travel",scene:r.id,label:r.name},"travel",allowed("travel"))).join("")}</div>${selection?.type==="travel"?selectionBox():""}` : ""}${view.is_dm ? `<div class="dnd-actions">${button("⚔️ 开始遭遇",{type:"encounter"},"encounter",allowed("encounter")&&view.can_encounter,"dnd-danger")}${button("🌙 全队长休",{type:"rest",kind:"long"},"rest",allowed("rest")&&view.scene_info.safe&&!view.rested)}</div>` : ""}</div>`;
   }
   const coord = (x, y) => `${String.fromCharCode(65 + x)}${y + 1}`;
   // Exploration and combat draw the same hand-drawn plan: exploration shows
@@ -489,8 +512,11 @@
   }
   function itemsPanel() {
     const rows=view.items||[];
-    if(!rows.length) return `<p class="dnd-muted">还没有物品。DM 交给队伍的地图、账簿、钥匙等剧情物件会登记在这里。</p>`;
-    return `<div class="dnd-item-list">${rows.map(row=>`<div class="dnd-item-row"><div><strong>🎒 ${esc(row.name)}</strong><p>${rich(row.text)}</p>${row.scene_name?`<small>${esc(row.scene_name)}</small>`:""}</div></div>`).join("")}</div>`;
+    const bag=rows.length?`<div class="dnd-item-list">${rows.map(row=>`<div class="dnd-item-row"><div><strong>🎒 ${esc(row.name)}</strong><p>${story(row.text)}</p>${row.scene_name?`<small>${esc(row.scene_name)}</small>`:""}</div></div>`).join("")}</div>`:`<p class="dnd-muted">还没有物品。DM 交给队伍的地图、账簿、钥匙等剧情物件会登记在这里。</p>`;
+    // What the text has named but the party does not hold yet, and where to get it.
+    const missing=(view.item_links||[]).filter(r=>!r.owned);
+    const todo=missing.length?`<div class="dnd-item-missing"><p class="dnd-muted">文字里提到、还没有拿到</p>${missing.map(r=>`<div class="dnd-item-todo"><strong>${esc(r.name)}</strong><p>${rich(r.hint)}</p></div>`).join("")}</div>`:"";
+    return bag+todo;
   }
   const heroPanel = () => view.heroes.length ? heroCards() : `<p class="dnd-muted">还没有冒险者选定角色。</p>`;
   // The log is long, so it is read in blocks. The navigation is one short
@@ -503,11 +529,29 @@
     const total=view.history_total??rows.length, dropped=view.history_dropped||0;
     return `<div class="dnd-log-panel"><div class="dnd-log-nav"><span>共 ${total} 条 · 第 ${page+1}/${pages} 块</span><span class="dnd-log-nav-btns"><button type="button" class="dnd-log-nav-btn" data-dnd-log-nav="prev" aria-label="上一块" ${page<=0?"disabled":""}>‹</button><button type="button" class="dnd-log-nav-btn" data-dnd-log-nav="next" aria-label="下一块" ${page>=pages-1?"disabled":""}>›</button><button type="button" class="dnd-log-nav-btn" data-dnd-log-nav="last" ${page>=pages-1?"disabled":""}>最新</button></span></div>${dropped?`<p class="dnd-muted">最早的 ${dropped} 条超出保留上限，未显示。</p>`:""}<div class="dnd-scroll dnd-log-scroll" data-dnd-scroll="log" data-dnd-page="${page}">${logRows(slice)||`<p class="dnd-muted">还没有日志。</p>`}</div></div>`;
   }
+  // Tapping an item word in the text answers two questions: is it in the bag,
+  // and if not, where can the party get it?
+  function itemLookup(key) {
+    const link=(view?.item_links||[]).find(r=>r.key===key);
+    if(link) return {name:link.name, owned:link.owned, text:link.text, hint:link.hint, scene:link.scene};
+    if(String(key).startsWith("noun:")) {
+      const term=String(key).slice(5), noun=(view?.item_nouns||[]).find(r=>r.term===term);
+      return {name:term, owned:false, text:"", hint:noun?.hint||"", scene:""};
+    }
+    return null;
+  }
+  function itemPanel() {
+    const info=itemLookup(itemKey);
+    if(!info) return `<p class="dnd-muted">没有这件物品的记录。</p>`;
+    if(info.owned) return `<div class="dnd-item-card is-owned"><strong>🎒 物品栏里有「${esc(info.name)}」</strong><p>${story(info.text)}</p>${info.scene?`<small>获得地点：${esc(info.scene)}</small>`:""}</div>`;
+    return `<div class="dnd-item-card"><strong>还没有「${esc(info.name)}」</strong><p>${rich(info.hint||"目前没有这件物品的获取线索。可以让 DM 把它交给队伍，或在 DM 面板的「物品与线索」里登记。")}</p></div>`;
+  }
   const PANELS = {
     quest: ["🎯 主线任务", questPanel],
     items: ["🎒 物品与线索", itemsPanel],
     hero: ["👤 角色详情", heroPanel],
     log: ["📜 冒险日志", logPanel],
+    item: ["🔎 物品线索", itemPanel],
   };
   const dialogTitle = document.getElementById("dndDialogTitle"), dialogBody = document.getElementById("dndDialogBody");
   function paintPanel() {
@@ -520,6 +564,7 @@
     const after=dialogBody.querySelector('[data-dnd-scroll="log"]');
     if(after) after.scrollTop=keep&&keep.page===after.dataset.dndPage?keep.top:(logPage<0?after.scrollHeight:0);
   }
+  function openItem(key, trigger) { itemKey=key; openPanel("item", trigger); }
   function openPanel(kind, trigger) {
     if(!PANELS[kind]||!view) return;
     panelKind=kind;
@@ -589,6 +634,8 @@
   surface.addEventListener("click",event=>{
     const panelButton=event.target.closest("[data-dnd-panel]");
     if(panelButton){openPanel(panelButton.dataset.dndPanel,panelButton);return;}
+    const itemLink=event.target.closest("[data-dnd-item]");
+    if(itemLink){openItem(itemLink.dataset.dndItem,itemLink);return;}
     if(busy) return;
     const command=event.target.closest("[data-dnd-command]"), pick=event.target.closest("[data-dnd-pick]"), cls=event.target.closest("[data-dnd-class]"), target=event.target.closest("[data-dnd-target]"), cell=event.target.closest("[data-dnd-cell]"), quick=event.target.closest("[data-dnd-quick]"), suggestion=event.target.closest("[data-dnd-option]");
     if(command){handleCommand(JSON.parse(command.dataset.dndCommand));return;}
@@ -611,8 +658,10 @@
   surface.addEventListener("focusout",hideTip);
   document.getElementById("dndDialogClose").addEventListener("click",()=>dialog.close());
   // The close event is queued: a new panel may already be open by the time it fires.
-  dialog.addEventListener("close",()=>{if(dialog.open)return;panelKind=null;logPage=-1;if(returnFocus?.isConnected)returnFocus.focus();});
+  dialog.addEventListener("close",()=>{if(dialog.open)return;panelKind=null;logPage=-1;itemKey=null;if(returnFocus?.isConnected)returnFocus.focus();});
   dialog.addEventListener("click",event=>{
+    const itemLink=event.target.closest("[data-dnd-item]");
+    if(itemLink){openItem(itemLink.dataset.dndItem,itemLink);return;}
     const nav=event.target.closest("[data-dnd-log-nav]");
     if(nav){
       const page=logPageIndex();
@@ -624,7 +673,7 @@
     if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();
   });
   window.addEventListener("resize",hideTip);window.addEventListener("blur",hideTip);document.addEventListener("scroll",hideTip,true);
-  function clear(){view=null;signature=null;selection=null;selectedClass=null;drafts={};pendingQuick=null;panelKind=null;logPage=-1;busy=false;clearTimeout(busyTimer);dndExplainWidget?.exit();hideTip();document.body.classList.remove("dnd-needs-action");if(dialog.open)dialog.close();surface.innerHTML='<div class="dnd-wait">Waiting to start · 由真人或 Agent 担任地下城主</div>';syncPanelTitle();}
+  function clear(){view=null;signature=null;selection=null;selectedClass=null;drafts={};pendingQuick=null;panelKind=null;logPage=-1;itemKey=null;busy=false;clearTimeout(busyTimer);dndExplainWidget?.exit();hideTip();document.body.classList.remove("dnd-needs-action");if(dialog.open)dialog.close();surface.innerHTML='<div class="dnd-wait">Waiting to start · 由真人或 Agent 担任地下城主</div>';syncPanelTitle();}
   window.renderDndStarterSetGameState = data => {
     if(data?.view?.game_id!=="dnd_starter_set"||currentGameType!=="dnd_starter_set")return;
     if(data.room_id&&currentRoomState?.room_id!==data.room_id)return;

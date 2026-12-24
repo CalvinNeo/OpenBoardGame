@@ -14,6 +14,7 @@ rules engine.
 import copy
 import heapq
 import random
+import re
 import secrets
 from collections import deque
 from typing import Any, Dict, List, Optional, Tuple
@@ -21,8 +22,8 @@ from typing import Any, Dict, List, Optional, Tuple
 from jsonschema import Draft7Validator
 from game.agent_runtime import AgentRequest, AgentRole
 from game.dnd_starter_set_data import (
-    ABILITIES, ADVENTURES, BACKGROUNDS, CLASSES, CONDITIONS, DEFAULT_ADVENTURE, MONSTERS,
-    SKILLS, SPECIES, SPELLS, WEAPONS,
+    ABILITIES, ADVENTURES, BACKGROUNDS, CLASSES, CONDITIONS, DEFAULT_ADVENTURE, GENERIC_ITEM_HINTS,
+    GENERIC_ITEM_NOUNS, ITEM_CATALOG, MONSTERS, SKILLS, SPECIES, SPELLS, WEAPONS,
 )
 from game.server_hooks import GameServerHooks, GameTimer
 
@@ -62,6 +63,86 @@ def _monster_kind(monster: Dict) -> str:
 def _monster_art(monster: Dict) -> str:
     kind = _monster_kind(monster)
     return f"/static/assets/dnd_starter_set/monsters/dnd_monster_{kind}.jpg?v=1" if kind else ""
+
+
+# --- plot objects: what the text names, whether the party has it, how to get it
+_BACK_MENTION = re.compile(r"背面(?:还)?(?:画着|写着|标着|有|是)[^。！？\n]*[。！？]?")
+_DEFAULT_ITEM_HINT = "目前没有「{name}」。可以让 DM 把它交给队伍，或在 DM 面板的「物品与线索」里登记。"
+
+
+def _derive_items(state: Dict, log: bool = True) -> None:
+    """Something an item says it carries becomes an item of its own.
+
+    A letter that mentions a map drawn on its back must show that map in the
+    bag. Saves written before this rule get the same backfill on load, without
+    a log row so a reload never rewrites the story.
+    """
+    items = state.setdefault("items", [])
+    for row in list(items):
+        if row.get("derived_from") or len(items) >= _MAX_ITEMS:
+            continue
+        sentence = _BACK_MENTION.search(row["text"])
+        if not sentence:
+            continue
+        if any(other.get("derived_from") == row["id"] for other in items):
+            continue
+        base = row["name"].split("的")[-1]
+        kind = "地图" if any(word in row["text"] for word in ("地图", "路线", "图")) else "内容"
+        name = f"{base}背面的{kind}"[:_MAX_ITEM_NAME]
+        if any(other["name"] == name for other in items):
+            continue
+        # Prefer what the DM already wrote about the back in the narration.
+        text = ""
+        for entry in reversed(state.get("history") or []):
+            body = str(entry.get("text") or "")
+            if entry.get("kind") == "narration" and "背面" in body and any(
+                    word in body for word in (base, "地图", "路线", "粗线", "炭笔", "信纸", "图")):
+                text = body.replace("**", "").strip()
+                break
+        if not text:
+            text = sentence.group(0).strip()
+        state["item_seq"] = int(state.get("item_seq", 0)) + 1
+        items.append({"id": state["item_seq"], "name": name, "text": text[:_MAX_ITEM_TEXT],
+                      "scene": row.get("scene", state["scene"]), "derived_from": row["id"]})
+        if log:
+            _log(state, f"🎒 获得：{name}", [], "item")
+
+
+def _item_matches(row: Dict, entry: Dict) -> bool:
+    name = str(row.get("name") or "")
+    return name == entry["name"] or any(term in name for term in entry["terms"])
+
+
+def _item_links(state: Dict) -> List[Dict]:
+    """Every plot object the text can name, with whether the party has it and
+    how to get it, so the client can turn mentions into links."""
+    adventure = _adv_id(state)
+    scenes = _scenes(state)
+    owned = state.get("items", [])
+    entries = [entry for entry in ITEM_CATALOG if entry.get("adventure") in (None, adventure)]
+    links, matched = [], set()
+    for entry in entries:
+        hit = next((row for row in owned if _item_matches(row, entry)), None)
+        if hit:
+            matched.add(hit["id"])
+        links.append({"key": entry["id"], "name": entry["name"], "terms": list(entry["terms"]),
+                      "owned": hit is not None, "hint": entry["hint"],
+                      "text": hit["text"] if hit else "",
+                      "scene": scenes[hit["scene"]]["name"] if hit and hit.get("scene") in scenes else "",
+                      "derived": bool(entry.get("derived"))})
+    for row in owned:
+        if row["id"] in matched:
+            continue
+        links.append({"key": f'item{row["id"]}', "name": row["name"], "terms": [row["name"]],
+                      "owned": True, "hint": "", "text": row["text"],
+                      "scene": scenes[row["scene"]]["name"] if row.get("scene") in scenes else "",
+                      "derived": bool(row.get("derived_from"))})
+    return links
+
+
+def _item_nouns() -> List[Dict[str, str]]:
+    return [{"term": term, "hint": GENERIC_ITEM_HINTS.get(term, _DEFAULT_ITEM_HINT.format(name=term))}
+            for term in GENERIC_ITEM_NOUNS]
 
 _AGENT_DM_ACTIONS = frozenset({
     "travel", "encounter", "request_check", "cancel_check", "resolve",
@@ -966,6 +1047,7 @@ def _apply(state: Dict, pid: str, action: Dict) -> None:
         state["item_seq"] = int(state.get("item_seq", 0)) + 1
         state["items"].append({"id": state["item_seq"], "name": name, "text": text, "scene": state["scene"]})
         _log(state, f"🎒 获得：{name}", [pid], "item")
+        _derive_items(state)
     elif kind == "item_remove":
         kept = [row for row in state["items"] if row["id"] != action["id"]]
         _require(len(kept) < len(state["items"]), "物品栏里没有这一件")
@@ -1129,7 +1211,8 @@ AGENT_RULES = (
     "你只在 narration 里描述结果，绝不要重复 travel 或同一个动作。\n"
     "8. items 登记冒险者实际拿到手的剧情物件（地图、账簿、钥匙、信物等），每件写名称和可读的文字说明，最多 4 件。"
     "narration 里提到「给你们画了一张图」「把地图交给你们」时，必须把内容写进 items，否则玩家在物品栏里看不到它。"
-    "items 是文字条目：不要声称附上图片、附件或链接。\n"
+    "items 是文字条目：不要声称附上图片、附件或链接。"
+    "物品说明里写「背面画着…」「里面夹着…」时，要把背面的地图、夹着的东西本身也登记成单独条目（名称 + 内容）。\n"
     "9. options 给冒险者 2–4 条下一步建议，只在探索阶段给出。每条不超过 30 字，写成冒险者可以直接说出口的一句话，"
     "不要编号，不要写入规则动作、JSON 或内部 id。这些建议会变成可点选的按钮，点一下只会把句子填进输入框。\n"
     "10. 关键信息（地点、威胁、可互动的线索、检定 DC 与结果）用 **…** 包住，前端会渲染成粗体；"
@@ -1624,6 +1707,7 @@ class DndStarterSetGame:
                     items=[{**copy.deepcopy(row), "scene_name": scenes[row["scene"]]["name"] if row.get("scene") in scenes else ""}
                            for row in state.get("items", [])],
                     item_seq=int(state.get("item_seq", 0)),
+                    item_links=_item_links(state), item_nouns=_item_nouns(),
                     visited_scenes=[{"id": sid, "name": scenes[sid]["name"], "emoji": scenes[sid]["emoji"],
                                      "region": adventure["regions"][scenes[sid]["region"]]["name"],
                                      "complete": sid in state["completed"], "here": sid == state["scene"]}
@@ -1734,6 +1818,9 @@ class DndStarterSetGame:
                 _require(state["initiative"][state["turn_index"]]["id"] == state["actor"], "Invalid initiative")
             if state["pending_check"]:
                 _require(state["phase"] in ("exploration", "combat") and state["pending_check"]["target"] in state["heroes"], "Invalid check")
+            # Saves from before the item backfill still describe things on the
+            # back of a letter; bring them into the bag on load.
+            _derive_items(state, log=False)
             return state
         except (KeyError, TypeError, IndexError, AttributeError, ValueError) as exc:
             raise ValueError("Invalid D&D save") from exc

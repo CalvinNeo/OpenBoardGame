@@ -79,7 +79,7 @@ class AgentUiContractTests(unittest.TestCase):
         games = set(re.findall(r'"([a-z_]+)"', match.group(1)))
         self.assertEqual(
             games,
-            {"blood_clocktower", "dare_words", "deception", "decrypto", "dnd_starter_set", "gloomhaven", "guandan", "just_one", "mysterum", "things_in_rings"},
+            {"black_stories", "blood_clocktower", "dare_words", "deception", "decrypto", "dnd_starter_set", "gloomhaven", "guandan", "just_one", "mysterum", "things_in_rings"},
         )
         for game_id in sorted(games):
             with self.subTest(game_id=game_id):
@@ -431,7 +431,8 @@ class AgentUiContractTests(unittest.TestCase):
         py = (ROOT / "game/dnd_starter_set.py").read_text(encoding="utf-8")
         data = (ROOT / "game/dnd_starter_set_data.py").read_text(encoding="utf-8")
         # Text is escaped first, then **bold** pairs become <strong>.
-        for snippet in ("const rich = value => esc(value)", "rich(row.text)", "rich(view.scene_info.text)"):
+        for snippet in ("const rich = value => esc(value)", "const story = value => linkItems(rich(value))",
+                        "story(row.text)", "story(view.scene_info.text)"):
             with self.subTest(snippet=snippet):
                 self.assertIn(snippet, js)
         self.assertIn(".dnd-log-row strong", css)
@@ -470,6 +471,30 @@ class AgentUiContractTests(unittest.TestCase):
             with self.subTest(kind=kind):
                 self.assertTrue(path.is_file(), path)
                 self.assertGreater(path.stat().st_size, 20000, path)
+
+    def test_dnd_starter_set_item_links_contract(self):
+        js = (ROOT / "static/games/dnd_starter_set.js").read_text(encoding="utf-8")
+        css = (ROOT / "static/games/dnd_starter_set.css").read_text(encoding="utf-8")
+        py = (ROOT / "game/dnd_starter_set.py").read_text(encoding="utf-8")
+        data = (ROOT / "game/dnd_starter_set_data.py").read_text(encoding="utf-8")
+        # Item words in narration, scene text and item text become links, and
+        # tapping one answers whether the bag has it and where to get it.
+        for snippet in ("const story = value => linkItems(rich(value))", "function linkItems(html)",
+                        "data-dnd-item", "function itemPanel()", "dnd-item-missing",
+                        "story(row.text)", "story(view.scene_info.text)"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, js)
+        for snippet in (".dnd-item-link", ".dnd-item-card", ".dnd-item-todo"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, css)
+        # The engine backfills what an item says it carries and publishes the
+        # catalog with its hints.
+        for snippet in ("def _derive_items(", "def _item_links(", "item_links=_item_links(state)",
+                        "item_nouns=_item_nouns()", "_derive_items(state, log=False)"):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, py)
+        self.assertIn("ITEM_CATALOG = [", data)
+        self.assertIn("GENERIC_ITEM_NOUNS = [", data)
 
     def test_decrypto_agent_row_contract(self):
         js = (ROOT / "static/games/decrypto.js").read_text(encoding="utf-8")

@@ -98,9 +98,9 @@
     neighbor: L("Choose which neighbour answers your question. The answer is the same either way because it comes from the tiles themselves.", "选择由哪位邻座回答。答案由板块本身决定，所以选谁都一样。"),
     guess: L("Open the GOT FIVE! sheet and list your five numbers. You get one call: all five correct wins, any mistake eliminates you.", "打开 GOT FIVE! 面板并报出你的 5 个数字。你只有一次机会：全对获胜，错一个就出局。"),
     confirm_end: L("Confirm the final result. Play Again unlocks only after every player confirms.", "确认终局结果。所有玩家都确认后才会开放 Play Again。"),
-    note: L("Write the number you currently believe is in this slot. It is only a note for you and is not sent anywhere.", "写下你目前认为这一格里的数字。这只是你的笔记，不会发送给任何人。"),
+    note: L("Click this slot, then click a highlighted tile on the board to write it here. Tiles that are already crossed out cannot be chosen. It is a private note and is not sent anywhere.", "点这个槽位，再点推理板上亮起的格子，把数字填进来。已被叉掉的格子不能选。这只是你的私人笔记，不会发送给任何人。"),
     opponent: L("Another player's stand, visible to you from smallest to largest. Their tiles can never be yours, and their clue count shows how far along their deduction is.", "另一位玩家的支架，按从小到大显示。他们的板块不可能是你的，线索数量可以看出他们推理到了哪一步。"),
-    cell: L("Click to mark this tile. Cycle: ruled out, possible, sure, blank. Marks are private notes.", "点击给这枚板块做标记：排除、保留、确定、空白，依次循环。标记只是你的私人笔记。"),
+    cell: L("Click to mark this tile: ruled out, possible, sure, blank. While a slot button above is active, clicking a highlighted tile writes it into that slot instead. Marks are private notes.", "点击给这枚板块做标记：排除、保留、确定、空白，依次循环。如果上方的槽位按钮已激活，点击亮起的格子会把它填进该槽位。标记只是私人笔记。"),
     pick: L("Choose this number for the slot. Tiles already crossed out are public and cannot be yours.", "为这一格选择该数字。被划掉的是已公开的板块，不可能是你的。"),
     guess_submit: L("Submit your five numbers. This is your single call and cannot be undone.", "提交你的 5 个数字。这是你唯一的一次报数，不能撤销。"),
     guess_cancel: L("Close the sheet without calling.", "关闭面板，暂不报数。"),
@@ -127,6 +127,7 @@
     let marks = {};
     let notes = ["", "", "", "", ""];
     let boardOpen = false;
+    let noteSlot = null;
     let guessDraft = [null, null, null, null, null];
     let guessArmed = false;
     let storageKey = "";
@@ -341,18 +342,26 @@
         const cells = view.catalog.filter((tile) => tile.color === color).map((tile) => {
           const isPublic = pub.has(tile.number);
           const mark = marks[tile.number] || "";
-          const classes = ["gf-cell", isPublic ? "is-public" : "", mark ? `mark-${mark}` : ""].filter(Boolean).join(" ");
+          const crossed = isPublic || mark === "exclude";
+          const classes = ["gf-cell", isPublic ? "is-public" : "", mark ? `mark-${mark}` : "", noteSlot != null && !crossed ? "is-pickable" : ""].filter(Boolean).join(" ");
           return `<button type="button" class="${classes}" style="--gf-color:${meta.hex}" data-gf-cell="${tile.number}" data-got-five-explain="cell" ${isPublic ? "disabled" : ""} data-gf-tip="${esc(pickText(tileTip(tile)))}"><b>${tile.number}</b><span class="gf-pips">${pips(tile.dots)}</span></button>`;
         }).join("");
         return `<div class="gf-board-row"><i class="gf-swatch" style="--gf-color:${meta.hex}"></i>${cells}</div>`;
       }).join("");
       const noteBoxes = self
-        ? self.stand.map((slot, index) => `<label class="gf-note" style="--gf-color:${COLOR_META[slot.color]?.hex || "#889"}"><span>${slotLabel(index)}</span><input type="text" inputmode="numeric" maxlength="2" value="${esc(notes[index] || "")}" data-gf-note="${index}" data-got-five-explain="note" aria-label="${esc(slotLabel(index))}"></label>`).join("")
+        ? self.stand.map((slot, index) => {
+            const value = notes[index] || "";
+            const active = noteSlot === index;
+            const label = `${slotLabel(index)}: ${value || t("empty", "未填")}`;
+            return `<button type="button" class="gf-note" style="--gf-color:${COLOR_META[slot.color]?.hex || "#889"}" data-gf-note-btn="${index}" data-got-five-explain="note" aria-pressed="${active}" aria-label="${esc(label)}"><small>${index + 1}</small><b>${esc(value)}</b></button>`;
+          }).join("")
         : "";
-      return `<div class="gf-board-head"><h3>${t("Deduction board", "推理板")}</h3><button type="button" class="gf-board-close" data-gf-dock aria-label="Close">✕</button></div>`
-        + (noteBoxes ? `<div class="gf-notes">${noteBoxes}</div>` : "")
+      const legend = noteSlot != null
+        ? t(`Pick a tile for slot ${noteSlot + 1}: tap a highlighted tile. Tap the slot button again to cancel.`, `为第 ${noteSlot + 1} 格选数字：点亮起的格子填入。再点一次按钮取消。`)
+        : t("Struck through = already public. Click a tile: ✕ ruled out, ★ possible, ✓ sure.", "被划掉的表示已公开。点击格子：✕ 排除，★ 保留，✓ 确定。");
+      return (noteBoxes ? `<div class="gf-notes">${noteBoxes}</div>` : "")
         + `<div class="gf-board-grid">${rows}</div>`
-        + `<p class="gf-board-legend">${t("Struck through = already public. Click a tile: ✕ ruled out, ★ possible, ✓ sure.", "被划掉的表示已公开。点击格子：✕ 排除，★ 保留，✓ 确定。")}</p>`;
+        + `<p class="gf-board-legend">${esc(legend)}</p>`;
     }
 
     function renderFinal() {
@@ -452,9 +461,10 @@
       send(action);
     }
     function clearSelection() {
-      if (selectedTile == null && clueKind == null) return;
+      if (selectedTile == null && clueKind == null && noteSlot == null) return;
       selectedTile = null;
       clueKind = null;
+      noteSlot = null;
       render();
     }
 
@@ -539,6 +549,16 @@
       send({ type: "guess", numbers });
     }
 
+    function isCrossed(number) {
+      return marks[number] === "exclude" || publicNumbers().has(number);
+    }
+    function fillNote(index, number) {
+      notes[index] = String(notes[index]) === String(number) ? "" : String(number);
+      noteSlot = null;
+      saveNotes();
+      render();
+    }
+
     function cycleMark(number, cell) {
       const current = marks[number] || "";
       const next = MARK_ORDER[(MARK_ORDER.indexOf(current) + 1) % MARK_ORDER.length];
@@ -598,6 +618,7 @@
       clueKind = null;
       neighbor = null;
       guessArmed = false;
+      noteSlot = null;
       busy = false;
       clearTimeout(requestTimer);
       hideTip();
@@ -618,6 +639,7 @@
         neighbor = null;
         busy = false;
         boardOpen = false;
+        noteSlot = null;
         clearTimeout(requestTimer);
         hideTip();
         help.close();
@@ -650,9 +672,24 @@
       if (nb) { neighbor = nb.dataset.gfNeighbor; render(); return; }
       if (target.closest("[data-gf-guess]")) { openGuess(); return; }
       if (target.closest("[data-gf-confirm]")) { send({ type: "confirm_end" }); return; }
-      if (target.closest("[data-gf-dock]")) { boardOpen = !boardOpen; render(); return; }
+      if (target.closest("[data-gf-dock]")) { boardOpen = !boardOpen; if (!boardOpen) noteSlot = null; render(); return; }
+      const noteBtn = target.closest("[data-gf-note-btn]");
+      if (noteBtn) {
+        const index = Number(noteBtn.dataset.gfNoteBtn);
+        noteSlot = noteSlot === index ? null : index;
+        render();
+        return;
+      }
       const cell = target.closest("[data-gf-cell]");
-      if (cell && !cell.disabled) { cycleMark(Number(cell.dataset.gfCell), cell); return; }
+      if (cell) {
+        const number = Number(cell.dataset.gfCell);
+        if (noteSlot != null) {
+          if (!cell.disabled && !isCrossed(number)) fillNote(noteSlot, number);
+          return;
+        }
+        if (!cell.disabled) cycleMark(number, cell);
+        return;
+      }
       const pick = target.closest("[data-gf-pick]");
       if (pick && !pick.disabled) {
         const [index, number] = pick.dataset.gfPick.split(":").map(Number);
@@ -666,17 +703,35 @@
       if (tipNode && !tipNode.closest("button")) { showTip(tipNode); return; }
       if (!target.closest("button, input, summary, details, dialog")) { clearSelection(); }
     });
-    panel.addEventListener("input", (event) => {
-      const note = event.target.closest("[data-gf-note]");
-      if (!note) return;
-      const index = Number(note.dataset.gfNote);
-      notes[index] = note.value.replace(/[^0-9]/g, "").slice(0, 2);
-      saveNotes();
-    });
+    // Dock: a deliberate tap anywhere outside the board closes it. Drags and
+    // scrolls are never taps, so panning the page keeps the board open.
+    const setBoardOpen = (open) => {
+      boardOpen = open;
+      if (!open) noteSlot = null;
+      $("Board").classList.toggle("is-open", boardOpen);
+      $("DockBtn").setAttribute("aria-expanded", String(boardOpen));
+    };
+    let outsidePress = null;
+    document.addEventListener("pointerdown", (event) => {
+      if (!boardOpen || isDesktop()) { outsidePress = null; return; }
+      outsidePress = { id: event.pointerId, x: event.clientX, y: event.clientY, at: Date.now() };
+    }, true);
+    document.addEventListener("pointerup", (event) => {
+      const start = outsidePress;
+      outsidePress = null;
+      if (!start || !boardOpen || isDesktop() || start.id !== event.pointerId) return;
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) return;
+      if (Date.now() - start.at > 700) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest("#gotFiveBoard, #gotFiveDockBtn, dialog")) return;
+      setBoardOpen(false);
+    }, true);
+    document.addEventListener("pointercancel", () => { outsidePress = null; }, true);
     panel.addEventListener("pointerover", (event) => { const node = event.target.closest("[data-gf-tip]"); if (event.pointerType === "mouse" && node && !node.closest("button")) showTip(node); });
     panel.addEventListener("pointerout", (event) => { if (event.target.closest("[data-gf-tip]")) hideTip(); });
     panel.addEventListener("focusin", (event) => { if (event.target.matches("[data-gf-tip]")) showTip(event.target); });
-    document.addEventListener("keydown", (event) => { if (event.key === "Escape") { hideTip(); clearSelection(); } });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") { hideTip(); clearSelection(); if (boardOpen && !isDesktop()) setBoardOpen(false); } });
     document.addEventListener("obg:help-lang", () => { if (view) { render(); if (dialog.open) renderGuess(); } });
     window.addEventListener("scroll", hideTip, true);
     window.addEventListener("resize", () => { hideTip(); if (view) render(); });

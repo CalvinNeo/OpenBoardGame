@@ -298,6 +298,9 @@ function emitRoomStart() {
   if (currentGameType === "dare_words" && typeof getDareWordsConfig === "function") {
     payload.config = getDareWordsConfig();
   }
+  if (currentGameType === "black_stories" && typeof getBlackStoriesConfig === "function") {
+    payload.config = getBlackStoriesConfig();
+  }
   if (currentGameType === "blood_clocktower" && typeof window.getBloodClocktowerConfig === "function") {
     payload.config = window.getBloodClocktowerConfig();
   }
@@ -366,6 +369,9 @@ function emitRoomStart() {
   }
   if (currentGameType === "tofu_shifu" && typeof window.getTofuShifuConfig === "function") {
     payload.config = window.getTofuShifuConfig();
+  }
+  if (currentGameType === "tower_tongues" && typeof window.getTowerTonguesConfig === "function") {
+    payload.config = window.getTowerTonguesConfig();
   }
   sendRoomRequest("room:start", payload, "Starting game...");
 }

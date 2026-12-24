@@ -678,6 +678,7 @@
                     <option value="decrypto">Decrypto</option>
                     <option value="wavelength">Wavelength</option>
                     <option value="dumb_questions">Dumb Questions</option>
+                    <option value="black_stories">Black Stories · 海龟汤</option>
                     <option value="nine_upper">9UPPER · 瞎掰王</option>
                     <option value="skull">Skull</option>
                     <option value="not_a_hat">That's Not a Hat · 似帽非帽</option>
@@ -753,6 +754,7 @@
                     <option value="moon_adventure">Moon Adventure · 月面探险 🤖</option>
                     <option value="russian_roulette">World Championship Russian Roulette · 赌命大赛 🤖</option>
                     <option value="formula_d">Formula D · 极限方程式 🤖</option>
+                    <option value="tower_tongues">Tower Tongues · 塔语</option>
                   </select>
                 </div>
                 <div id="roomList" class="room-list"></div>
@@ -798,6 +800,7 @@
                   <div class="game-config-card hidden" id="rummikubConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="semanticGuessConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="dareWordsConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="blackStoriesConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="bloodClocktowerConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="dndStarterSetConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="mysterumConfigBox" aria-hidden="true"></div>
@@ -1217,6 +1220,7 @@
                   <div class="game-config-card hidden" id="powerGridConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="noThanksConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="tofuShifuConfigBox" aria-hidden="true"></div>
+                  <div class="game-config-card hidden" id="towerTonguesConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="aceOfSpadesConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="hiveConfigBox" aria-hidden="true"></div>
                   <div class="game-config-card hidden" id="tactaConfigBox" aria-hidden="true">
@@ -1524,6 +1528,7 @@
               <button id="dumbQuestionsHelpBtn" class="dumb-questions-header-btn" type="button">Help</button>
               <button id="dumbQuestionsExplainBtn" class="dumb-questions-header-btn" type="button" aria-pressed="false">Explain</button>
             </div>
+            <div class="panel-header-actions" id="blackStoriesHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="nineUpperHeaderActions" style="display: none;">
               <button id="nineUpperHelpBtn" class="nine-upper-header-btn" type="button">Help</button>
               <button id="nineUpperExplainBtn" class="nine-upper-header-btn" type="button">Explain</button>
@@ -1654,6 +1659,7 @@
             <div class="panel-header-actions" id="karibaHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="doubleSevenHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="tofuShifuHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="towerTonguesHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="imTheBossHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="bloodClocktowerHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="surviveHeaderActions" style="display: none;"></div>
@@ -1744,6 +1750,7 @@
             <div class="panel-header-actions" id="semanticGuessHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="dareWordsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="turnTheTideHeaderActions" style="display: none;"></div>
+            <div class="panel-header-actions" id="blueprintsHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="battleshipHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="getOnBoardHeaderActions" style="display: none;"></div>
             <div class="panel-header-actions" id="moonAdventureHeaderActions" style="display: none;"></div>
@@ -1906,6 +1913,7 @@
             <div id="karibaPanel" class="hidden kariba-panel"></div>
             <div id="doubleSevenPanel" class="hidden ds-panel"></div>
             <div id="tofuShifuPanel" class="hidden"></div>
+            <div id="towerTonguesPanel" class="hidden"></div>
             <div id="imTheBossPanel" class="hidden itb-panel"></div>
             <div id="survivePanel" class="hidden survive-panel"></div>
             <div id="stardewValleyPanel" class="hidden sv-panel"></div>
@@ -1974,6 +1982,8 @@
             <div id="wavelengthPanel" class="hidden"></div>
 
             <div id="dumbQuestionsPanel" class="hidden"></div>
+
+            <div id="blackStoriesPanel" class="hidden"></div>
 
             <div id="nineUpperPanel" class="hidden nine-upper-panel"></div>
 
@@ -2068,6 +2078,7 @@
             <div id="cascadiaPanel" class="hidden"></div>
             <div id="castleComboPanel" class="hidden"></div>
             <div id="turnTheTidePanel" class="hidden"></div>
+            <div id="blueprintsPanel" class="hidden"></div>
             <div id="battleshipPanel" class="hidden"></div>
             <div id="getOnBoardPanel" class="hidden"></div>
             <div id="moonAdventurePanel" class="hidden"></div>
@@ -2184,10 +2195,10 @@
   </section>
 
   <script src="/static/vendor/socket.io.min.js" defer></script>
-  <script src="/static/game_assets.js?v=832" defer></script>
+  <script src="/static/game_assets.js?v=843" defer></script>
   <template id="boomerangAustraliaDialog"></template>
   <template id="incanGoldGuide"></template>
-  <script src="/static/games/shared.js?v=app_v81" defer></script>
+  <script src="/static/games/shared.js?v=app_v82" defer></script>
   <script src="/static/games/shared_help.js?v=9" defer></script>
   <script src="/static/games/shared_effects.js?v=1" defer></script>
   <template id="yahtzeeGuideOverlay"></template>
@@ -2228,7 +2239,7 @@
   <template id="ponziSchemeDialog"></template>
   <template id="redDoorsDialog"></template>
   <template id="cryptidDialog"></template>
-  <script src="/static/app.js?v=app_v119" defer></script>
-  <script src="/static/room.js?v=app_v184" defer></script>
+  <script src="/static/app.js?v=app_v120" defer></script>
+  <script src="/static/room.js?v=app_v185" defer></script>
 </body>
 </html>
