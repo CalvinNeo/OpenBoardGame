@@ -58,6 +58,7 @@
     "send": { zh: "把输入框里的内容交给讲述人。回答出来前不能再发第二条。", en: "Sends the text to the storyteller. You cannot send another item until it is answered." },
     "ask-hint": { zh: "提示线索(🔔)：请讲述人指一个方向，不直接说答案。次数有限。", en: "Hint (🔔): ask the storyteller for a nudge, not the answer. Limited per story." },
     "give-up": { zh: "放弃本题(🏳️)：所有玩家都同意后直接揭晓汤底，不加分。", en: "Give up (🏳️): once every player agrees, the solution is revealed with no solve bonus." },
+    "solve-history": { zh: "你之前提交过的还原。判定新还原时，Agent 会把本题你所有还原合并起来看，所以只需要补上新的想法，不用重打一遍。", en: "Your earlier reconstructions. The Agent judges them together with the new one, so you only need to add what is new." },
     "log": { zh: "问答记录：所有人的提问、还原和提示都在这里公开。", en: "Q and A log: every question, reconstruction and hint is public here." },
     "filter-clues": { zh: "只看有效线索：回答为是、部分是、很接近、还原成功或提示的条目。", en: "Clues only: entries answered Yes, Partly, Close, Solved or with a hint." },
     "verdict-yes": { zh: "是(✅)：按汤底，这个说法成立。提问者得 1 分。", en: "Yes (✅): the statement holds in the solution. The asker scores 1 point." },
@@ -121,10 +122,12 @@
         html: {
           zh: "<p>讲述人只回答你问到的内容，不会主动多说，同一件事前后回答也保持一致。</p>"
             + "<p>还原汤底有三种判定：还原成功(🎉)、很接近(🟨)、不对(❌)。很接近会告诉你还差哪个方向。</p>"
+            + "<p>判定还原时，Agent 会把你本题之前的所有还原和这次的内容合并起来看，所以你只需要写新的想法，不用把之前的话重打一遍。</p>"
             + "<p>汤底在本题结束后才发给所有人，结束前任何玩家的浏览器里都没有汤底。</p>"
             + "<p>注意：汤底会发送给提供 Agent 设置的玩家所配置的模型接口，开局前请确认你信任该接口。</p>",
           en: "<p>The storyteller answers only what you asked and stays consistent about the same fact.</p>"
             + "<p>A reconstruction is judged Solved (🎉), Close (🟨) or Wrong (❌). Close tells you which direction is still missing.</p>"
+            + "<p>When judging a reconstruction the Agent reads all your earlier attempts in this story together with the new one, so you only need to add what is new.</p>"
             + "<p>The solution is sent to every player only after the story ends. No browser sees it before then.</p>"
             + "<p>Note: the solution is sent to the model endpoint configured by the player who supplied the Agent settings. Make sure you trust that endpoint before starting.</p>"
         }
@@ -418,6 +421,21 @@
         : "🏳️ " + t("放弃本题 Give up (" + gaveUp + "/" + total + ")", "Give up (" + gaveUp + "/" + total + ")");
       giveUpBtn.disabled = !legal("give_up");
       giveUpBtn.setAttribute("data-bs-tip", tipText("give-up"));
+    }
+    const historyEl = byId("bsSolveHistory");
+    if (historyEl) {
+      const mine = (story.log || []).filter(function (item) {
+        return item.kind === "solution" && item.player_id === view.you && item.status === "answered";
+      });
+      historyEl.classList.toggle("hidden", mine.length === 0);
+      if (mine.length) {
+        historyEl.innerHTML = "<strong>" + esc(t(
+          "会和你之前的 " + mine.length + " 次还原合并判定，只需补充新想法：",
+          "Judged together with your earlier " + mine.length + " solve attempt(s). Add only what is new:"
+        )) + "</strong>" + mine.slice(-3).map(function (item) {
+          return "<p>" + esc(item.text) + "</p>";
+        }).join("");
+      }
     }
     updateComposerNote();
   }

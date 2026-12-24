@@ -461,6 +461,10 @@ function renderGameState(data) {
     if (typeof window.renderSecretHitlerGameState === "function") window.renderSecretHitlerGameState(data);
     return;
   }
+  if (gameType === "wingspan") {
+    if (typeof window.renderWingspanGameState === "function") window.renderWingspanGameState(data);
+    return;
+  }
   if (gameType === "haitang_poetry_society") {
     if (typeof window.renderHaitangPoetrySocietyGameState === "function") window.renderHaitangPoetrySocietyGameState(data);
     return;

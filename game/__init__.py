@@ -201,6 +201,7 @@ from game.secret_hitler import SecretHitlerGame
 from game.get_on_board import GetOnBoardGame
 from game.tofu_shifu import TofuShifuGame
 from game.tower_tongues import TowerTonguesGame
+from game.wingspan import WingspanGame
 from game import definitions as _definitions
 
 __all__ = [
@@ -408,4 +409,5 @@ __all__ = [
     "TofuShifuGame",
     "TowerTonguesGame",
     "BlackStoriesGame",
+    "WingspanGame",
 ]

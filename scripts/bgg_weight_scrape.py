@@ -26,6 +26,7 @@ GAME_URLS = {
     "hanamikoji": "https://boardgamegeek.com/boardgame/158600/hanamikoji",
     "embalming_girl": "https://boardgamegeek.com/boardgame/326054/leng-taibi-nu-gamu-jue-meruqian-ni-embalming-girl",
     "r_eco": "https://boardgamegeek.com/boardgame/15290/r-eco",
+    "wingspan": "https://boardgamegeek.com/boardgame/266192/wingspan",
     "camel_up": "https://boardgamegeek.com/boardgame/260605/camel-up-second-edition",
     "skyscraper": "https://boardgamegeek.com/boardgame/235252/gotown",
     "spire": "https://boardgamegeek.com/boardgame/338960/slay-the-spire-the-board-game",

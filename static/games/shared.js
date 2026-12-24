@@ -373,6 +373,9 @@ function emitRoomStart() {
   if (currentGameType === "tower_tongues" && typeof window.getTowerTonguesConfig === "function") {
     payload.config = window.getTowerTonguesConfig();
   }
+  if (currentGameType === "wingspan" && typeof window.getWingspanConfig === "function") {
+    payload.config = window.getWingspanConfig();
+  }
   sendRoomRequest("room:start", payload, "Starting game...");
 }
 
@@ -567,6 +570,7 @@ function renderRoomState(state) {
   if (typeof window.updateBluffInZooConfigUI === "function") window.updateBluffInZooConfigUI();
   if (typeof updateWarChestConfigRow === "function") updateWarChestConfigRow();
   if (typeof window.updateOnitamaConfigRow === "function") window.updateOnitamaConfigRow();
+  if (typeof window.updateWingspanConfigRow === "function") window.updateWingspanConfigRow();
   if (typeof updateEvergreenConfigUI === "function") updateEvergreenConfigUI();
   if (typeof window.updateFromageConfigUI === "function") window.updateFromageConfigUI();
   if (typeof updateInAGroveConfigRow === "function") updateInAGroveConfigRow();

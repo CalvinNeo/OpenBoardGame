@@ -249,6 +249,7 @@ GAME_TAG_IDS: Dict[str, Tuple[str, ...]] = {
     "tofu_shifu": ("euro",),
     "tower_tongues": ("puzzle", "language", "cooperative"),
     "black_stories": ("filler", "puzzle", "language"),
+    "wingspan": ("euro",),
 }
 
 

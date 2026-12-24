@@ -1743,9 +1743,9 @@ const GAME_ASSETS = {
     "header": "showDareWordsHeaderActions"
   },
   "black_stories": {
-    "scripts": ["/static/games/black_stories.js?v=5"],
-    "styles": ["/static/games/black_stories.css?v=4"],
-    "markup": "/static/games/black_stories.html?v=3",
+    "scripts": ["/static/games/black_stories.js?v=8"],
+    "styles": ["/static/games/black_stories.css?v=6"],
+    "markup": "/static/games/black_stories.html?v=4",
     "panel": "blackStoriesPanel",
     "panelTitle": "🐢 海龟汤",
     "header": "showBlackStoriesHeaderActions"
@@ -2058,12 +2058,20 @@ const GAME_ASSETS = {
     "header": "showGetOnBoardHeaderActions"
   },
   "blueprints": {
-    "scripts": ["/static/games/blueprints.js?v=1"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/blueprints.css?v=1"],
+    "scripts": ["/static/games/blueprints.js?v=2"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/blueprints.css?v=2"],
     "markup": "/static/games/blueprints.html?v=1",
     "panel": "blueprintsPanel",
     "panelTitle": "📐 蓝图 · Blueprints",
     "header": "showBlueprintsHeaderActions"
+  },
+  "wingspan": {
+    "scripts": ["/static/games/wingspan.js?v=7"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/wingspan.css?v=4"],
+    "markup": "/static/games/wingspan.html?v=1",
+    "panel": "wingspanPanel",
+    "panelTitle": "🦅 展翅翱翔 · Wingspan",
+    "header": "showWingspanHeaderActions"
   }
 };
 

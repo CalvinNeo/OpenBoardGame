@@ -179,4 +179,5 @@ STRATEGIC_AI_GAME_IDS: FrozenSet[str] = frozenset({
     "fromage",
     "get_on_board",
     "blueprints",
+    "wingspan",
 })

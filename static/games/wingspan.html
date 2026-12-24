@@ -1,0 +1,66 @@
+<template data-game-target="wingspanConfigBox" data-game-mode="contents">
+  <div class="game-config-title">🦅 Wingspan · 展翅翱翔</div>
+  <div class="row toggle-row">
+    <input id="wingspanSetEurope" type="checkbox" checked>
+    <label for="wingspanSetEurope">European Expansion · 欧洲扩展（青色轮末能力）</label>
+  </div>
+  <div class="row toggle-row">
+    <input id="wingspanSetOceania" type="checkbox" checked>
+    <label for="wingspanSetOceania">Oceania Expansion · 大洋洲扩展（花蜜、黄色局末能力）</label>
+  </div>
+  <div class="row compact-row">
+    <label for="wingspanGoalBoard">Goal board</label>
+    <select id="wingspanGoalBoard">
+      <option value="green" selected>Green · ranked 1st / 2nd / 3rd</option>
+      <option value="blue">Blue · 1 point per item (max 5)</option>
+    </select>
+  </div>
+  <div class="row compact-row">
+    <label for="wingspanMat">Player mat</label>
+    <select id="wingspanMat">
+      <option value="auto" selected>Auto</option>
+      <option value="base">Base mat</option>
+      <option value="oceania">Oceania mat</option>
+    </select>
+  </div>
+  <p class="hint">1–5 players · 4 rounds · 170 base birds plus 81 European and 95 Oceanian birds.</p>
+</template>
+<template data-game-target="wingspanHeaderActions" data-game-mode="contents">
+  <button id="wingspanHintBtn" type="button" aria-haspopup="dialog" aria-expanded="false">💡 Hint</button>
+  <button id="wingspanHelpBtn" type="button">Help</button>
+  <button id="wingspanExplainBtn" type="button" aria-pressed="false">Explain</button>
+</template>
+<template data-game-target="wingspanPanel" data-game-mode="contents">
+  <div id="wingspanLobby" class="ws-lobby">
+    <div class="ws-lobby-art" aria-hidden="true">🦅 🦉 🐦 🪺</div>
+    <h3>Wingspan · 展翅翱翔</h3>
+    <p>Attract birds to your wildlife preserve, build engines of brown powers, and score birds, bonus cards, goals, eggs, cached food and tucked cards.</p>
+    <p class="ws-muted">1–5 players · 4 rounds · Ready up, then press Start in Room Control.</p>
+  </div>
+  <div id="wingspanTable" class="ws-table hidden">
+    <div id="wingspanStatus" class="ws-status" data-wingspan-explain="status" role="status" aria-live="polite"></div>
+    <div id="wingspanDock" class="ws-dock hidden" data-wingspan-explain="dock"></div>
+    <div id="wingspanMain" class="ws-main">
+      <div class="ws-col ws-col-board">
+        <section id="wingspanBoard" class="ws-board" aria-label="Your wildlife preserve" data-wingspan-explain="board"></section>
+        <section id="wingspanHand" class="ws-hand" aria-label="Your hand" data-wingspan-explain="hand"></section>
+      </div>
+      <div class="ws-col ws-col-side">
+        <section id="wingspanSupply" class="ws-supply" aria-label="Food and action cubes" data-wingspan-explain="supply"></section>
+        <section id="wingspanFeeder" class="ws-feeder" aria-label="Birdfeeder and bird tray" data-wingspan-explain="feeder"></section>
+        <section id="wingspanGoals" class="ws-goals" aria-label="End-of-round goals" data-wingspan-explain="goals"></section>
+        <section id="wingspanPlayers" class="ws-players" aria-label="Players" data-wingspan-explain="players"></section>
+        <details id="wingspanLogBox" class="ws-log" data-wingspan-explain="log">
+          <summary>History</summary>
+          <ol id="wingspanLog"></ol>
+        </details>
+      </div>
+    </div>
+  </div>
+  <dialog id="wingspanPrompt" class="ws-dialog" aria-label="Decision" data-wingspan-explain="prompt"></dialog>
+  <dialog id="wingspanCardDialog" class="ws-dialog ws-card-dialog" aria-label="Bird card"></dialog>
+  <dialog id="wingspanPlayerDialog" class="ws-dialog" aria-label="Player preserve"></dialog>
+  <dialog id="wingspanSetupDialog" class="ws-dialog ws-setup-dialog" aria-label="Choose your starting cards"></dialog>
+  <dialog id="wingspanRoundDialog" class="ws-dialog ws-round-dialog" aria-label="Round results"></dialog>
+  <div id="wingspanTooltip" class="ws-tooltip hidden" role="tooltip"></div>
+</template>

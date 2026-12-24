@@ -7706,3 +7706,16 @@ register_game(GameDefinition(
     module=BlueprintsGame, serialize=BlueprintsGame.serialize,
     deserialize=BlueprintsGame.deserialize,
 ))
+
+from game.wingspan import (
+    ACTION_SCHEMA as WINGSPAN_ACTION_SCHEMA,
+    CONFIG_SCHEMA as WINGSPAN_CONFIG_SCHEMA,
+    WingspanGame,
+)
+
+register_game(GameDefinition(
+    game_id=WingspanGame.game_id, name="Wingspan", name_zh="展翅翱翔",
+    min_players=WingspanGame.min_players, max_players=WingspanGame.max_players, turn_mode="turn",
+    action_schema=WINGSPAN_ACTION_SCHEMA, config_schema=WINGSPAN_CONFIG_SCHEMA,
+    module=WingspanGame, serialize=WingspanGame.serialize, deserialize=WingspanGame.deserialize,
+))
