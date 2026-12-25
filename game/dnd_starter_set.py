@@ -107,32 +107,70 @@ def _derive_items(state: Dict, log: bool = True) -> None:
                       "scene": row.get("scene", state["scene"]), "derived_from": row["id"]})
         if log:
             _log(state, f"🎒 获得：{name}", [], "item")
+    # A narration can also hand something over: the lookout draws a sketch and
+    # the party takes the map. Catalog entries with derive_when spell out what
+    # counts, so the drawing ends up in the bag instead of only in the story.
+    narrations = [str(entry.get("text") or "") for entry in state.get("history") or []
+                  if entry.get("kind") == "narration"]
+    if not narrations:
+        return
+    adventure = _adv_id(state)
+    for entry in ITEM_CATALOG:
+        patterns = entry.get("derive_when")
+        if not patterns or entry.get("adventure") not in (None, adventure) or len(items) >= _MAX_ITEMS:
+            continue
+        if any(_item_matches(row, entry) for row in items):
+            continue
+        if not all(any(re.search(pattern, text) for text in narrations) for pattern in patterns):
+            continue
+        text = next((body.replace("**", "").strip() for body in narrations if re.search(patterns[0], body)), "")
+        state["item_seq"] = int(state.get("item_seq", 0)) + 1
+        items.append({"id": state["item_seq"], "name": entry["name"], "text": (text or entry["hint"])[:_MAX_ITEM_TEXT],
+                      "scene": state["scene"], "derived_from": "narration"})
+        if log:
+            _log(state, f'🎒 获得：{entry["name"]}', [], "item")
+
+
+def _match_score(row: Dict, entry: Dict) -> int:
+    """How specifically a catalog entry names this item; 0 means no match."""
+    name = str(row.get("name") or "")
+    if name == entry["name"]:
+        return 1000 + len(name)
+    return max((len(term) for term in entry["terms"] if term in name), default=0)
 
 
 def _item_matches(row: Dict, entry: Dict) -> bool:
-    name = str(row.get("name") or "")
-    return name == entry["name"] or any(term in name for term in entry["terms"])
+    return _match_score(row, entry) > 0
 
 
 def _catalog_entry(row: Dict, adventure: str) -> Optional[Dict]:
+    """The most specific catalog entry for an item, or None."""
+    best, score = None, 0
     for entry in ITEM_CATALOG:
-        if entry.get("adventure") in (None, adventure) and _item_matches(row, entry):
-            return entry
-    return None
+        if entry.get("adventure") not in (None, adventure):
+            continue
+        value = _match_score(row, entry)
+        if value > score:
+            best, score = entry, value
+    return best
 
 
 def _item_art(row: Dict, entry: Optional[Dict] = None) -> Tuple[str, bool]:
-    """The drawn picture for a map item, and whether it is only a generic sketch."""
+    """The picture for an item, and whether it is only a generic map sketch.
+
+    A catalog entry carries its own picture. An item the DM named on its own
+    only gets one when it is a map, from the name keywords or, failing that,
+    the generic sketch.
+    """
     name = str(row.get("name") or "")
-    if not (row.get("derived_from") or any(word in name for word in ("地图", "简图", "草图", "路线图"))):
-        return "", False
-    key = (entry or {}).get("art")
-    if not key:
-        for word, art_key in ITEM_ART_KEYWORDS:
+    if entry and entry.get("art"):
+        return f'{entry["art"]}?v=1', False
+    if row.get("derived_from") or any(word in name for word in ("地图", "简图", "草图", "路线图")):
+        for word, art in ITEM_ART_KEYWORDS:
             if word in name:
-                key = art_key
-                break
-    return f"/static/assets/dnd_starter_set/items/dnd_map_{key or ITEM_ART_GENERIC_MAP}.jpg?v=1", not key
+                return f"{art}?v=1", False
+        return f"{ITEM_ART_GENERIC_MAP}?v=1", True
+    return "", False
 
 
 def _item_links(state: Dict) -> List[Dict]:
@@ -142,15 +180,25 @@ def _item_links(state: Dict) -> List[Dict]:
     scenes = _scenes(state)
     owned = state.get("items", [])
     entries = [entry for entry in ITEM_CATALOG if entry.get("adventure") in (None, adventure)]
-    links, matched = [], set()
+    # Each item belongs to its most specific entry, so a map drawn on the back
+    # of a letter is not filed under the letter.
+    by_entry, matched = {}, set()
+    for row in owned:
+        entry = _catalog_entry(row, adventure)
+        if entry:
+            by_entry.setdefault(entry["id"], row)
+            matched.add(row["id"])
+    links = []
     for entry in entries:
-        hit = next((row for row in owned if _item_matches(row, entry)), None)
-        if hit:
-            matched.add(hit["id"])
+        hit = by_entry.get(entry["id"])
         art, sketch = _item_art(hit, entry) if hit else ("", False)
+        if not hit and entry.get("showcase") and entry.get("art"):
+            # Marks and emblems are illustrations, not bag items: show the picture.
+            art = f'{entry["art"]}?v=1'
         links.append({"key": entry["id"], "name": entry["name"], "terms": list(entry["terms"]),
-                      "owned": hit is not None, "hint": entry["hint"],
+                      "owned": hit is not None, "hint": entry.get("hint", ""),
                       "text": hit["text"] if hit else "", "art": art, "art_sketch": sketch,
+                      "showcase": bool(entry.get("showcase")), "note": entry.get("note", ""),
                       "scene": scenes[hit["scene"]]["name"] if hit and hit.get("scene") in scenes else "",
                       "derived": bool(entry.get("derived"))})
     for row in owned:
@@ -159,6 +207,7 @@ def _item_links(state: Dict) -> List[Dict]:
         art, sketch = _item_art(row, _catalog_entry(row, adventure))
         links.append({"key": f'item{row["id"]}', "name": row["name"], "terms": [row["name"]],
                       "owned": True, "hint": "", "text": row["text"], "art": art, "art_sketch": sketch,
+                      "showcase": False, "note": "",
                       "scene": scenes[row["scene"]]["name"] if row.get("scene") in scenes else "",
                       "derived": bool(row.get("derived_from"))})
     return links
@@ -412,6 +461,42 @@ def _place_party(state: Dict) -> None:
     spawns = state["map"].get("hero_spawns") or []
     if spawns:
         _place(list(state["heroes"].values()), spawns, state, set())
+
+
+# Fields a scene plan adds on top of the tactical layer. A saved map without
+# any of them comes from before the plans existed.
+_PLAN_FIELDS = ("doors", "blocks", "rooms", "props", "hero_spawns", "monster_spawns", "planned")
+
+
+def _rehome_units(state: Dict) -> None:
+    """Seat every unit on a free square of the current plan.
+
+    Used when a save carries the map of a plan that has since been redrawn, so
+    nobody is left inside a wall or on a square that no longer exists.
+    """
+    map_ = state["map"]
+    width, height = map_["width"], map_["height"]
+    solid = {tuple(p) for p in map_["walls"]} | {tuple(p) for p in map_.get("blocks", [])}
+    hero_spawns = [tuple(p) for p in map_.get("hero_spawns") or []]
+    monster_spawns = [tuple(p) for p in map_.get("monster_spawns") or []]
+    taken = set()
+
+    def blocked(cell: Tuple[int, int]) -> bool:
+        return not (0 <= cell[0] < width and 0 <= cell[1] < height) or cell in solid or cell in taken
+
+    def seat(unit: Dict, spawns: List[Tuple[int, int]], index: int) -> None:
+        raw = unit.get("pos")
+        cell = tuple(raw) if isinstance(raw, list) and len(raw) == 2 else (-1, -1)
+        spawn = spawns[index] if index < len(spawns) else None
+        if blocked(cell):
+            cell = spawn if spawn is not None and not blocked(spawn) else tuple(_nearest_free(state, spawn or (0, 0), taken | solid))
+        unit["pos"] = list(cell)
+        taken.add(cell)
+
+    for index, hero in enumerate(state["heroes"].values()):
+        seat(hero, hero_spawns, index)
+    for index, monster in enumerate(state["monsters"].values()):
+        seat(monster, monster_spawns, index)
 
 
 def _map(adventure: str, scene_id: Optional[str] = None) -> Dict:
@@ -1805,13 +1890,30 @@ class DndStarterSetGame:
             scenes = ADVENTURES[adventure]["scenes"]
             _require(state["scene"] in scenes, "Invalid scene")
             expected = _map(adventure, state["scene"])
-            if state["map"] != expected:
-                # Saves from before the scene plans only stored the tactical layer.
-                _require(all(state["map"].get(key) == expected.get(key)
-                             for key in ("width", "height", "walls", "rough", "terrain"))
-                         and state["map"].get("blocks", expected.get("blocks", [])) == expected.get("blocks", []),
-                         "Invalid scene")
+            stored = state.get("map")
+            if stored != expected:
+                # A save from before the scene plans only carries the tactical
+                # layer, and an even older one carries the layer of a plan that
+                # has since been redrawn. Neither has the plan fields, so the
+                # scene decides: take the current plan and move the units onto
+                # it instead of refusing the save. A map that still carries the
+                # plan fields but disagrees with the scene has been tampered
+                # with and stays rejected.
+                if stored is not None:
+                    _require(isinstance(stored, dict), "Invalid scene")
+                    if not any(key in stored for key in _PLAN_FIELDS):
+                        _require(type(stored.get("width")) is int and type(stored.get("height")) is int
+                                 and isinstance(stored.get("walls"), list) and isinstance(stored.get("rough"), list),
+                                 "Invalid scene")
+                    else:
+                        _require(all(stored.get(key) == expected.get(key)
+                                     for key in ("width", "height", "walls", "rough", "terrain"))
+                                 and stored.get("blocks", expected.get("blocks", [])) == expected.get("blocks", []),
+                                 "Invalid scene")
                 state["map"] = expected
+                if stored is None or any(stored.get(key) != expected.get(key)
+                                         for key in ("width", "height", "walls", "rough", "blocks")):
+                    _rehome_units(state)
             auto_ready = state.setdefault("auto_ready", [])
             fallback = state.setdefault("confirm_fallback", None)
             _require(set(state["completed"]) <= set(scenes) and set(state["visited"]) <= set(scenes)

@@ -721,7 +721,8 @@
     function render() {
       if (!view) return;
       byId("Lobby").classList.add("hidden");
-      byId("Table").classList.remove("hidden");
+      byId("Status").classList.remove("hidden");
+      panel.classList.add("is-live");
       const player = me();
       const reviewing = view.stage !== "building";
       refOpen = !!panel.querySelector("." + CLASS + "-ref")?.open;
@@ -774,7 +775,11 @@
         explain.exit();
         hintWidget.close();
         byId("Lobby").classList.remove("hidden");
-        byId("Table").classList.add("hidden");
+        byId("Status").classList.add("hidden");
+        byId("Board").classList.add("hidden");
+        byId("Board").innerHTML = "";
+        byId("Results").innerHTML = "";
+        panel.classList.remove("is-live");
         const dock = document.getElementById("roomControlsPanel");
         if (dock) dock.classList.remove("bp-turn");
       }

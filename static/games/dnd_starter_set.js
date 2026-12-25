@@ -511,7 +511,7 @@
     return `<div class="dnd-quest"><p class="dnd-quest-goal"><strong>${view.adventure_emoji} ${esc(view.adventure_name)}</strong>${esc(view.adventure_goal)}</p><p class="dnd-muted">已探索 ${visited.length} / ${total} 个地点 · 已解决 ${view.completed.length} 个场景</p><div class="dnd-quest-list">${visited.map(s=>`<div class="dnd-quest-row${s.complete?" is-done":""}${s.here?" is-here":""}"><span class="dnd-quest-emoji">${s.emoji}</span><div><strong>${esc(s.name)}</strong><small>${esc(s.region)}${s.complete?" · ✓ 已解决":""}${s.here?" · 📍 当前":""}</small></div></div>`).join("")}</div></div>`;
   }
   // Maps come with a drawn picture; a generic sketch says so.
-  const itemArt = row => row.art ? `<img class="dnd-item-art" src="${esc(row.art)}" alt="${esc(row.name)}的地图">${row.art_sketch?`<small class="dnd-item-art-note">示意草图，具体内容以上面的文字为准</small>`:""}` : "";
+  const itemArt = row => row.art ? `<img class="dnd-item-art" src="${esc(row.art)}" alt="${esc(row.name)}">${row.art_sketch?`<small class="dnd-item-art-note">示意草图，具体内容以上面的文字为准</small>`:""}` : "";
   // The bag lists what the party holds. Where to get something the party does
   // not hold is answered when the player taps the word in the story, not here.
   function itemsPanel() {
@@ -534,10 +534,10 @@
   // and if not, where can the party get it?
   function itemLookup(key) {
     const link=(view?.item_links||[]).find(r=>r.key===key);
-    if(link) return {name:link.name, owned:link.owned, text:link.text, hint:link.hint, scene:link.scene, art:link.art||"", art_sketch:Boolean(link.art_sketch)};
+    if(link) return {name:link.name, owned:link.owned, text:link.text, hint:link.hint, scene:link.scene, art:link.art||"", art_sketch:Boolean(link.art_sketch), showcase:Boolean(link.showcase), note:link.note||""};
     if(String(key).startsWith("noun:")) {
       const term=String(key).slice(5), noun=(view?.item_nouns||[]).find(r=>r.term===term);
-      return {name:term, owned:false, text:"", hint:noun?.hint||"", scene:""};
+      return {name:term, owned:false, text:"", hint:noun?.hint||"", scene:"", art:"", art_sketch:false, showcase:false, note:""};
     }
     return null;
   }
@@ -545,6 +545,8 @@
     const info=itemLookup(itemKey);
     if(!info) return `<p class="dnd-muted">没有这件物品的记录。</p>`;
     if(info.owned) return `<div class="dnd-item-card is-owned"><strong>🎒 物品栏里有「${esc(info.name)}」</strong><p>${story(info.text)}</p>${itemArt(info)}${info.scene?`<small>获得地点：${esc(info.scene)}</small>`:""}</div>`;
+    // Marks and emblems are illustrations, not bag items: show what they look like.
+    if(info.showcase) return `<div class="dnd-item-card is-showcase"><strong>${esc(info.name)}</strong>${itemArt(info)}<p>${rich(info.note||info.hint||"")}</p></div>`;
     return `<div class="dnd-item-card"><strong>还没有「${esc(info.name)}」</strong><p>${rich(info.hint||"目前没有这件物品的获取线索。可以让 DM 把它交给队伍，或在 DM 面板的「物品与线索」里登记。")}</p></div>`;
   }
   const PANELS = {

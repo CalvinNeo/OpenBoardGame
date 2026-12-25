@@ -1112,6 +1112,16 @@ async function runPlans(viewport, mock) {
       castle.cell.width >= 12 && Math.abs(castle.cell.width - castle.cell.height) <= 1
       && castle.cellFont >= 9 && castle.tagFont >= 7 && castle.gap === "1px",
       JSON.stringify({ cell: castle.cell, cellFont: castle.cellFont, tagFont: castle.tagFont, gap: castle.gap }));
+    // Marks the board names are links too: tapping one shows its illustration.
+    const markLink = JSON.parse(await host.evaluate("(() => { const b = document.querySelector('#dndSurface .dnd-scene-copy .dnd-item-link[data-dnd-item=\"goblin_banner\"]'); if (!b) return JSON.stringify({ found: false }); b.click(); return JSON.stringify({ found: true, text: b.textContent }); })()"));
+    await host.waitFor("document.getElementById('dndDialogTitle').textContent.includes('物品线索') && document.querySelector('#dndDialogBody .dnd-item-art')", "mark panel", 8000);
+    await host.waitFor("(() => { const img = document.querySelector('#dndDialogBody .dnd-item-art'); return img && img.complete && img.naturalWidth > 0; })()", "mark art loaded", 10000);
+    const markPanel = JSON.parse(await host.evaluate("JSON.stringify({ title: document.getElementById('dndDialogTitle').textContent, text: document.getElementById('dndDialogBody').textContent, art: (() => { const img = document.querySelector('#dndDialogBody .dnd-item-art'); return img ? { src: img.getAttribute('src'), loaded: img.complete && img.naturalWidth > 0 } : null; })() })"));
+    check(vp + " tapping a mark named on the board shows its illustration",
+      markLink.found && /地精旗/.test(markPanel.text) && Boolean(markPanel.art) && /dnd_item_goblin_banner\.jpg/.test(markPanel.art.src) && markPanel.art.loaded === true,
+      JSON.stringify({ markLink, markPanel }));
+    await host.shot(vp + "-18b-mark-illustration");
+    await closePanel(host);
     for (const [index, player] of players.entries()) {
       const layout = await player.evaluate(layoutProbe);
       check(vp + " castle plan player " + (index + 1) + " has no horizontal overflow",

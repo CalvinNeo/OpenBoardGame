@@ -442,62 +442,65 @@
 
 .things-rings-zone-cloud {
   position: absolute;
-  left: 0;
-  top: 0;
-  transform: translate(-50%, -50%);
+  inset: 0;
   z-index: 6;
-  width: max-content;
-  max-width: max(84px, var(--zone-cloud-max-width, var(--zone-w)));
-  display: grid;
-  gap: 6px;
-  justify-items: center;
   pointer-events: none;
 }
 
-body.things-rings-explain-mode .things-rings-zone-cloud {
-  pointer-events: auto;
-}
-
-.things-rings-zone-cloud-footer,
-.things-rings-zone-cloud-footer * {
-  pointer-events: auto;
-}
-
-.things-rings-zone-cloud-cards {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-}
-
-.things-rings-zone-cloud-footer {
-  display: flex;
-  justify-content: center;
-}
-
-.things-rings-zone-cloud.pair {
-  width: min(158px, var(--zone-cloud-max-width, 158px));
-  max-width: var(--zone-cloud-max-width, 158px);
-}
-
-.things-rings-zone-cloud.pair .things-rings-zone-cloud-cards {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  justify-content: center;
-  width: 100%;
-  gap: 4px 6px;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.things-rings-zone-cloud.pair .things-rings-zone-card {
-  padding: 3px 7px;
-  font-size: 11px;
-  background: #ffffff;
-  border-color: #e5e7eb;
+/* Packed words are positioned by the layout. They stay click-through so the
+   zone underneath remains selectable for placing a card. */
+.things-rings-zone-card.packed {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  max-width: none;
+  overflow: visible;
+  padding: 2px 6px;
+  font-weight: 700;
+  line-height: 1.3;
   box-shadow: none;
-  text-shadow: none;
+  pointer-events: none;
+}
+
+body.things-rings-explain-mode .things-rings-zone-card.packed {
+  pointer-events: auto;
+}
+
+.things-rings-zone-more-btn.packed {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  min-width: 0;
+  padding: 2px 6px;
+  line-height: 1.3;
+  pointer-events: auto;
+}
+
+/* The +N chip is as small as the words around it, so its tap target grows
+   without changing what is drawn. */
+.things-rings-zone-more-btn.packed::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+
+body.things-rings-explain-mode .things-rings-zone-more-btn.packed::after {
+  content: none;
+}
+
+/* Off-screen ruler used to measure chip sizes; never visible. */
+.things-rings-pack-probe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .things-rings-zone {
@@ -938,15 +941,6 @@ body.things-rings-explain-mode .has-explanation[data-things-rings-explain-key]:h
     border-radius: 16px;
   }
 
-  .things-rings-zone-cloud {
-    max-width: max(84px, var(--zone-cloud-max-width, var(--zone-w)));
-  }
-
-  .things-rings-zone-cloud.pair {
-    width: auto;
-    max-width: max(84px, var(--zone-cloud-max-width, var(--zone-w)));
-  }
-
   .things-rings-zone-title {
     font-size: 12px;
   }
@@ -960,9 +954,16 @@ body.things-rings-explain-mode .has-explanation[data-things-rings-explain-key]:h
     padding: 2px 5px;
   }
 
-  .things-rings-zone-cloud.pair .things-rings-zone-card {
-    font-size: 8px;
-    padding: 2px 5px;
+  .things-rings-zone-card.packed {
+    padding: 1px 4px;
+  }
+
+  .things-rings-zone-more-btn.packed {
+    padding: 1px 4px;
+  }
+
+  .things-rings-zone-more-btn.packed::after {
+    inset: -7px;
   }
 
   .things-rings-zone-more-btn {

@@ -27,7 +27,7 @@
 .bp-lobby p { margin: 4px 0; font-size: 12px; color: var(--bp-muted); }
 .bp-lobby-tag { font-weight: 700; letter-spacing: .18em; color: var(--bp-blue); }
 
-.bp-table { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#blueprintsPanel.is-live { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .bp-top { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 8px; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--bp-blueprint); }
 .bp-top span:last-child { font-weight: 600; letter-spacing: 0; text-align: right; color: var(--bp-muted); }
 .bp-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
@@ -151,6 +151,38 @@ button.bp-die:hover { filter: brightness(1.05); }
 @media (max-width: 700px) {
   .bp-help-desktop { display: none; }
   .bp-help-mobile { display: block; }
+}
+
+/* DEV_GUIDE: Help and Reconnect stay on one row, and the game title gives way first. */
+.game-panel[data-game-theme="blueprints"] > .panel-header {
+  flex-wrap: nowrap;
+  gap: 4px 6px;
+}
+.game-panel[data-game-theme="blueprints"] > .panel-header > .game-panel-title {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.game-panel[data-game-theme="blueprints"] > .panel-header .game-panel-title h2 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-size: clamp(13px, 4.4vw, 24px);
+}
+.game-panel[data-game-theme="blueprints"] > .panel-header .game-reconnect-btn,
+.game-panel[data-game-theme="blueprints"] > .panel-header > .panel-header-actions {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .game-panel[data-game-theme="blueprints"] > .panel-header .game-reconnect-btn {
+    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
 }
 @media (min-width: 860px) {
   #blueprintsPanel { --bp-chip-h: 26px; --bp-min-stack: 4; }

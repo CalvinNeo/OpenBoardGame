@@ -729,6 +729,49 @@ class ItemMentionTests(unittest.TestCase):
         self.assertEqual(items[0]["art"], "/static/assets/dnd_starter_set/items/dnd_map_lair_map.jpg?v=1")
         self.assertFalse(items[0]["art_sketch"])
 
+    def test_catalog_items_carry_their_pictures_and_the_files_exist(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        with_art = [entry for entry in dnd.ITEM_CATALOG if entry.get("art")]
+        self.assertGreaterEqual(len(with_art), 15)
+        for entry in with_art:
+            with self.subTest(entry=entry["id"]):
+                art, sketch = dnd._item_art({"name": entry["name"]}, entry)
+                self.assertEqual(art, entry["art"] + "?v=1")
+                self.assertFalse(sketch)
+                self.assertTrue((root / entry["art"].lstrip("/")).is_file(), entry["art"])
+
+    def test_a_sketch_drawn_in_the_narration_ends_up_in_the_bag(self):
+        state = self.phandelver_state()
+        state["history"] = [
+            {"seq": 1, "text": "望风者从怀里摸出一截木炭，蹲在泥地上**画出一幅简图**：崔森德庄园正屋后有一道塌了半边的石阶，通往旧酒窖。",
+             "actors": [], "kind": "narration"},
+            {"seq": 2, "text": "他放下木炭：“**地图你们带走**，只求别说是谁画的。”", "actors": [], "kind": "narration"},
+        ]
+        state["log_seq"] = 2
+        dnd._derive_items(state, log=False)
+        dnd._derive_items(state, log=False)
+        self.assertEqual([row["name"] for row in state["items"]], ["望风者的木炭简图"])
+        row = state["items"][0]
+        self.assertEqual(row["derived_from"], "narration")
+        self.assertIn("崔森德庄园", row["text"])
+        self.assertNotIn("**", row["text"])
+        entry = dnd._catalog_entry(row, "phandelver")
+        self.assertEqual(entry["id"], "manor_sketch")
+        self.assertEqual(dnd._item_art(row, entry)[0], "/static/assets/dnd_starter_set/items/dnd_map_manor_sketch.jpg?v=1")
+
+    def test_marks_show_their_picture_without_being_owned(self):
+        state = self.phandelver_state()
+        links = {row["key"]: row for row in Game.get_public_view(state, "p0")["item_links"]}
+        emblem = links["black_spider_emblem"]
+        self.assertTrue(emblem["showcase"])
+        self.assertFalse(emblem["owned"])
+        self.assertEqual(emblem["art"], "/static/assets/dnd_starter_set/items/dnd_item_black_spider_emblem.jpg?v=1")
+        self.assertIn("黑蜘蛛", emblem["note"])
+        # A plain item nobody holds shows no picture, only where to get it.
+        self.assertFalse(links["cargo_manifest"]["owned"])
+        self.assertEqual(links["cargo_manifest"]["art"], "")
+
 
 if __name__ == "__main__":
     unittest.main()

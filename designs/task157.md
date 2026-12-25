@@ -240,6 +240,35 @@
 - 用 47 存档实测：`0971dd/32.save` 的「炭笔巢穴地图」挂上 `dnd_map_lair_map.jpg`（非草图）；`182e10/25.save` 补登的「家书背面的地图」挂上 `dnd_map_letter_back_map.jpg`（非草图），货单与家书本身不配图。
 - 验收：聚焦 Python 回归 203 项通过（skipped=14，新增的 4 个 skip 来自并行会话新加的游戏）；完整浏览器套件 516/516 通过（320／390／1024／1440 各 126 项 + 收尾流程），其中 12 项断言物品面板显示地图图片且没有获取方式清单、未拿到的物品仍在点链接时给出获取方式、已有物品的弹窗显示地图图片并加载成功；320 截图核对了物品面板里的地图图片排版。
 
+## 旧存档加载（2026-12-25）
+
+- 现象：47 上 5 个 D&D 房间的存档用通用"读取存档"都被拒，提示 "This game is still active. Reconnect to the existing room."，包括与当前代码同版本的最新存档。
+- 两个原因：
+  - 隐私拦截（设计如此）：`DndStarterSetGame.SERVER_HOOKS` 声明 `blocks_room_load=True` 与 `active_game_guard="unfinished"`。未结束的对局只能用原席位凭 reconnect token 重连恢复（`restore_for_reconnect=True`）；存档含 DM 私有笔记，而通用加载不做身份校验。
+  - 真 bug：`deserialize` 的旧存档兼容分支要求存档里的地图与当前平面图几何完全一致，12-22 那份"平面图之前"的地图（只有宽高／墙体／困难地形）因此被判 "Invalid scene"，连重连恢复也会失败。
+- 修复（`game/dnd_starter_set.py`）：`deserialize` 对**没有任何平面图字段**的旧地图一律升级为当前平面图，并由 `_rehome_units` 把单位挪到新图的空位；仍带平面图字段但几何对不上的继续拒绝（防篡改）。
+- 验证：把 47 上 55 份 D&D 存档只读拷到本地，引擎反序列化 55/55 通过；app 层两条路径用真实存档实测：通用 load 5/5 被拦（符合设计），原席位重连恢复 5/5 成功（含 12-22 的旧存档）。47 上未做任何改动。
+- 测试：`tests/test_dnd_starter_set_adventures.py` 新增旧格式存档升级与战斗中单位重新落位的用例；`tests/test_dnd_starter_set_integration.py` 新增"未结束对局拒绝通用 load + 原席位重连恢复到当前平面图"的用例。
+- 待定：是否放宽未结束 D&D 对局的通用 load（会削弱 DM 私有信息的保护），由产品决定。
+
+## 失落矿坑：物品与标志的补图（2026-12-25）
+
+扫描两个模组的场景文本、DM 提示、物品词表和 47 上 55 份存档后，本轮只处理失落矿坑里"文字提到要画、却没有图"的东西。
+
+- 新增 13 张原创图（image-generation，1K JPEG，手绘墨线水彩），存放在 `static/assets/dnd_starter_set/items/`：望风者的木炭简图（地图）、红帮账簿、贡德伦的货单、贡德伦的家书、红帮标记的铜扣、黑蜘蛛徽记、石寻者家族锤印、扁木匣、箭之书、地精旗、兽皮旗、矮人神祇徽记、法术工厂符文。
+- 数据（`game/dnd_starter_set_data.py`）：物品词条带 `art`（图路径）；`ITEM_ART_KEYWORDS` 只给地图类物品按名称关键词配图；`ITEM_ART_GENERIC_MAP` 是通用示意草图。标志类词条（徽记、旗帜、符文）用 `showcase` + `note`，点击直接看图示，不进物品栏。
+- 引擎（`game/dnd_starter_set.py`）：
+  - `_item_art`：词条优先，地图关键词其次，通用草图兜底；非地图物品只在命中词条时配图。
+  - `_match_score` / `_catalog_entry`：每件物品归到最具体的词条（同名优先，其次更长的词条），避免"家书背面的地图"被归到"家书"。
+  - `_item_links` 下发 `art` / `art_sketch` / `showcase` / `note`。
+  - `_derive_items` 新增"旁白里画了图并交给队伍"的补登（词条的 `derive_when` 正则）：望风者的木炭简图因此在 47 的 5 份存档上自动进入物品栏。
+- 前端（`static/games/dnd_starter_set.js` / `.css`）："🔎 物品线索"弹窗对标志类条目显示图示与说明；图片 alt 用物品名。
+- 版本：`static/game_assets.js` 的 `dnd_starter_set.js?v=33`、`dnd_starter_set.css?v=30`。
+- 生成节点（文件 → node_id）：dnd_map_manor_sketch 477706873840653、dnd_item_ledger 477706668400880、dnd_item_cargo_manifest 477706964009812、dnd_item_family_letter 477706964009824、dnd_item_redbrand_button 477706998162319、dnd_item_black_spider_emblem 477706964009828、dnd_item_stonefinder_seal 477706884207128、dnd_item_flat_box 477707026801062、dnd_item_book_of_arrows 477706998162348、dnd_item_goblin_banner 477707167794184、dnd_item_hide_banner 477707215638601、dnd_item_dwarf_emblem 477707026801073、dnd_item_forge_runes 477707097395567。
+- 测试：`tests/test_dnd_starter_set_agent.py::ItemMentionTests` 新增词条配图与文件存在、旁白补登、标志类图示三项；UI 契约更新；浏览器 plans 流程新增"点板子上点名的地精旗显示图示"。
+- 47 存档实测（只读拷贝）：55 份存档中 5 份自动补出「望风者的木炭简图」；货单、家书、巢穴地图、家书背面地图都挂上各自的图（非草图）。
+- 验收：聚焦 Python 回归 208 项通过（skipped=14）；`node --check`、`scripts/smoke_load.cjs dnd_starter_set`、`git diff --check` 通过；完整浏览器套件 520/520 通过（320／390／1024／1440 各 127 项 + blocked／unconfigured／fallback），四个宽度各有一项"点板子上点名的地精旗显示图示"并保存截图（`tmp/dnd_starter_set_agent/shots/<宽度>-18b-mark-illustration.png`）。按图像生成规则未对生成画面本身做质量评审，只验证加载、接线与弹窗排版。
+
 ## 规则自动化与 DM 裁定边界
 
 - 自动化：六项属性、熟练加值、技能熟练／专精、优势／劣势、d20 攻击、自然 1／20、重击伤害骰、AC、HP、近远射程、墙体阻挡与视线、先攻、行动／附赠动作／移动／反应、借机攻击、脱离与闪避、死亡豁免、稳定、治疗、药水、短休生命骰、长休、1–3 级里程碑与法术位。掩体的 AC 加值由 DM 裁定。

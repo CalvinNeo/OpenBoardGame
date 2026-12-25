@@ -501,6 +501,11 @@ class AgentUiContractTests(unittest.TestCase):
         self.assertIn("ITEM_CATALOG = [", data)
         self.assertIn("GENERIC_ITEM_NOUNS = [", data)
         self.assertIn("ITEM_ART_KEYWORDS = [", data)
+        # Marks and emblems are shown as illustrations, and a narration that
+        # hands a drawing to the party puts it in the bag.
+        self.assertIn("is-showcase", js)
+        self.assertIn('"showcase"', data)
+        self.assertIn('"derive_when"', data)
 
     def test_decrypto_agent_row_contract(self):
         js = (ROOT / "static/games/decrypto.js").read_text(encoding="utf-8")

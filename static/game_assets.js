@@ -269,8 +269,8 @@ const GAME_ASSETS = {
     "header": "showColtExpressHeaderActions"
   },
   "dnd_starter_set": {
-    "scripts": ["/static/games/dnd_starter_set.js?v=32"],
-    "styles": ["/static/games/dnd_starter_set.css?v=29"],
+    "scripts": ["/static/games/dnd_starter_set.js?v=33"],
+    "styles": ["/static/games/dnd_starter_set.css?v=30"],
     "markup": "/static/games/dnd_starter_set.html?v=3",
     "panel": "dndStarterSetPanel",
     "panelTitle": "🐉 边陲英雄",
@@ -732,13 +732,13 @@ const GAME_ASSETS = {
   "things_in_rings": {
     "scripts": [
       "/static/games/things_in_rings_help.js?v=6",
-      "/static/games/things_in_rings.js?v=app_v12"
+      "/static/games/things_in_rings.js?v=app_v13"
     ],
     "styles": [],
     "panel": "thingsInRingsPanel",
     "header": "showThingsInRingsHeaderActions",
     "markup": "/static/games/things_in_rings.html?v=6",
-    "styleFragments": "/static/games/things_in_rings.css?v=5"
+    "styleFragments": "/static/games/things_in_rings.css?v=6"
   },
   "impression_flower": {
     "scripts": [
@@ -2058,9 +2058,9 @@ const GAME_ASSETS = {
     "header": "showGetOnBoardHeaderActions"
   },
   "blueprints": {
-    "scripts": ["/static/games/blueprints.js?v=2"],
-    "styles": ["/static/games/compact_help.css?v=1", "/static/games/blueprints.css?v=2"],
-    "markup": "/static/games/blueprints.html?v=1",
+    "scripts": ["/static/games/blueprints.js?v=3"],
+    "styles": ["/static/games/compact_help.css?v=1", "/static/games/blueprints.css?v=3"],
+    "markup": "/static/games/blueprints.html?v=2",
     "panel": "blueprintsPanel",
     "panelTitle": "📐 蓝图 · Blueprints",
     "header": "showBlueprintsHeaderActions"

@@ -119,6 +119,17 @@ const THINGS_IN_RINGS_OUTSIDE_PREVIEW_LIMIT = {
 
 const THINGS_IN_RINGS_ZONE_SCAN_STEP = 6;
 const THINGS_IN_RINGS_ZONE_SVG_NS = "http://www.w3.org/2000/svg";
+// Word packing inside the rings. Every chip is placed with exact circle
+// geometry, so the words fill curved zones tightly without crossing a ring.
+const THINGS_IN_RINGS_PACK_PROFILES = {
+  compact: { fontSizes: [10, 9, 8, 7], gapX: 2, gapY: 2, margin: 3, stagePad: 4, obstaclePad: 2 },
+  regular: { fontSizes: [13, 12, 11, 10, 9, 8], gapX: 4, gapY: 3, margin: 4, stagePad: 5, obstaclePad: 3 },
+};
+const THINGS_IN_RINGS_PACK_COMPACT_WIDTH = 600;
+const THINGS_IN_RINGS_PACK_OFFSET_DIVISIONS = 6;
+const THINGS_IN_RINGS_PACK_MAX_SPREAD = 2;
+const thingsInRingsPackedSizeCache = new Map();
+const thingsInRingsPackLayoutCache = new Map();
 
 const THINGS_IN_RINGS_HELP_TEXT = `
   <p><strong>Things in Rings</strong> is a hidden-rule deduction game. One player is the <strong>Knower</strong>; everyone else tries to place item cards into the correct ring zones.</p>
@@ -649,136 +660,426 @@ function selectThingsInRingsZone(zoneId, view) {
   updateThingsInRingsButtons(view);
 }
 
-function createThingsInRingsZoneCloudElement(zone, cards, previewCount, maxWidthPx, showMoreButton) {
-  const insideCount = zone.zone_id.split("").filter((char) => char === "1").length;
-  const cloud = document.createElement("div");
-  cloud.className = "things-rings-zone-cloud";
-  if (insideCount === 1) {
-    cloud.classList.add("single");
-  } else if (insideCount === 2) {
-    cloud.classList.add("pair");
-  } else if (insideCount === 3) {
-    cloud.classList.add("triple");
-  }
-  cloud.style.setProperty("--zone-cloud-max-width", `${Math.max(84, Math.round(maxWidthPx))}px`);
+// --- Word packing -----------------------------------------------------------
+// A zone is the set of points inside its "1" rings and outside its "0" rings.
+// Chips are laid out in rows that follow that shape: for every row band the
+// free x-intervals are derived from the circle equations, so a chip is placed
+// only where its whole rectangle is legal. The font size is the largest one
+// that shows every card; anything that still does not fit collapses into a
+// "+N" chip that opens the full list.
 
-  const list = document.createElement("div");
-  list.className = "things-rings-zone-cloud-cards";
-  cards.slice(0, previewCount).forEach((card) => appendThingsInRingsCardChip(list, card));
-  cloud.appendChild(list);
-
-  if (showMoreButton) {
-    const footer = document.createElement("div");
-    footer.className = "things-rings-zone-cloud-footer";
-    const moreBtn = document.createElement("button");
-    moreBtn.type = "button";
-    moreBtn.className = "things-rings-zone-more-btn";
-    moreBtn.textContent = `View all (${cards.length})`;
-    footer.appendChild(moreBtn);
-    cloud.appendChild(footer);
-  }
-
-  return cloud;
+function getThingsInRingsZonePackItems(cards) {
+  return cards.map((card, index) => {
+    const source = card.source === "clue" || card.source === "pending" ? card.source : "play";
+    const text = card.thing_name || "?";
+    return {
+      key: `${source}|${text}`,
+      text,
+      kind: source,
+      explainKey:
+        source === "clue"
+          ? "thingsRingsChipClue"
+          : source === "pending"
+            ? "thingsRingsChipPending"
+            : "thingsRingsChipPlaced",
+      card,
+      index,
+    };
+  });
 }
 
-function getThingsInRingsZoneCloudBudget(geometry, insideCount) {
-  const isMobile = window.innerWidth <= 720;
-  const horizontalPadding = isMobile ? 14 : 18;
-  const verticalPadding = isMobile ? 16 : 20;
-  const safeWidth = Math.max(78, geometry.bounds.width - horizontalPadding);
-  const safeHeight = Math.max(26, geometry.bounds.height - verticalPadding);
-  const maxWidths = {
-    1: isMobile ? 150 : 240,
-    2: isMobile ? 128 : 188,
-    3: isMobile ? 118 : 154,
-  };
-  const widthFactors = {
-    1: isMobile ? 0.96 : 1.04,
-    2: isMobile ? 0.82 : 0.9,
-    3: isMobile ? 0.74 : 0.78,
-  };
-  const heightFactors = {
-    1: isMobile ? 0.72 : 0.82,
-    2: isMobile ? 0.58 : 0.68,
-    3: isMobile ? 0.44 : 0.5,
-  };
-  const areaFactors = {
-    1: isMobile ? 0.3 : 0.38,
-    2: isMobile ? 0.22 : 0.28,
-    3: isMobile ? 0.16 : 0.2,
-  };
+function createThingsInRingsMorePackItem(hiddenCount, totalCount) {
   return {
-    maxWidth: Math.max(78, Math.min(safeWidth * (widthFactors[insideCount] || 0.8), maxWidths[insideCount] || 180)),
-    maxHeight: Math.max(26, safeHeight * (heightFactors[insideCount] || 0.6)),
-    maxArea: Math.max(1800, geometry.area * (areaFactors[insideCount] || 0.24)),
+    key: `more|+${hiddenCount}`,
+    text: `+${hiddenCount}`,
+    kind: "more",
+    label: `View all (${totalCount})`,
+    hiddenCount,
   };
 }
 
-function measureThingsInRingsZoneCloud(zone, cards, previewCount, maxWidthPx, showMoreButton) {
-  const probe = createThingsInRingsZoneCloudElement(zone, cards, previewCount, maxWidthPx, showMoreButton);
-  probe.style.position = "fixed";
-  probe.style.left = "-10000px";
-  probe.style.top = "-10000px";
-  probe.style.visibility = "hidden";
-  probe.style.pointerEvents = "none";
-  document.body.appendChild(probe);
-  const rect = probe.getBoundingClientRect();
-  document.body.removeChild(probe);
-  return {
-    width: rect.width,
-    height: rect.height,
-    area: rect.width * rect.height,
-  };
-}
-
-function getThingsInRingsDynamicPreviewLimit(zone, cards, geometry) {
-  if (!cards.length) {
-    return 0;
-  }
-  const insideCount = zone.zone_id.split("").filter((char) => char === "1").length;
-  const budget = getThingsInRingsZoneCloudBudget(geometry, insideCount);
-  const probeCap = Math.min(cards.length, 14);
-  let bestCount = 0;
-
-  for (let previewCount = 1; previewCount <= probeCap; previewCount += 1) {
-    const metrics = measureThingsInRingsZoneCloud(zone, cards, previewCount, budget.maxWidth, previewCount < cards.length);
-    if (
-      metrics.width > budget.maxWidth + 1 ||
-      metrics.height > budget.maxHeight + 1 ||
-      metrics.area > budget.maxArea
-    ) {
-      break;
+function createThingsInRingsPackedItemElement(item, fontSize) {
+  let node;
+  if (item.kind === "more") {
+    node = document.createElement("button");
+    node.type = "button";
+    node.className = "things-rings-zone-more-btn packed";
+    node.textContent = item.text;
+    node.title = item.label;
+    node.setAttribute("aria-label", item.label);
+  } else {
+    node = document.createElement("div");
+    node.className = "things-rings-zone-card packed";
+    if (item.kind === "clue") {
+      node.classList.add("clue");
     }
-    bestCount = previewCount;
+    if (item.kind === "pending") {
+      node.classList.add("pending");
+    }
+    decorateThingsInRingsExplainTarget(node, item.explainKey);
+    node.textContent = item.text;
   }
-
-  return Math.max(1, bestCount);
+  node.style.fontSize = `${fontSize}px`;
+  return node;
 }
 
-function appendThingsInRingsZoneCloud(zoneLayer, zone, view, ringCount, geometry, options = {}) {
-  const cards = getThingsInRingsZoneCards(zone, view);
-  if (!cards.length) {
+// Chip sizes come from the real DOM (padding, border and font included) and
+// are cached per text and font size.
+function measureThingsInRingsPackItems(stage, items, fontSize) {
+  const missing = [];
+  const seen = new Set();
+  items.forEach((item) => {
+    const key = `${fontSize}|${item.key}`;
+    if (thingsInRingsPackedSizeCache.has(key) || seen.has(key)) {
+      return;
+    }
+    seen.add(key);
+    missing.push({ key, item });
+  });
+  if (missing.length) {
+    const probe = document.createElement("div");
+    probe.className = "things-rings-pack-probe";
+    probe.setAttribute("aria-hidden", "true");
+    missing.forEach(({ item }) => probe.appendChild(createThingsInRingsPackedItemElement(item, fontSize)));
+    stage.appendChild(probe);
+    Array.from(probe.children).forEach((node, index) => {
+      const rect = node.getBoundingClientRect();
+      thingsInRingsPackedSizeCache.set(missing[index].key, { width: rect.width, height: rect.height });
+    });
+    probe.remove();
+  }
+  return items.map((item) => {
+    const size = thingsInRingsPackedSizeCache.get(`${fontSize}|${item.key}`);
+    return { ...item, width: size.width, height: size.height };
+  });
+}
+
+function getThingsInRingsPackShape(stage, ringCount, zoneId, center) {
+  const rect = stage.getBoundingClientRect();
+  const circles = getThingsInRingsCircleGeometry(stage, ringCount);
+  const inside = zoneId.split("").map((char) => char === "1");
+  let top = 0;
+  let bottom = rect.height;
+  circles.forEach((circle, index) => {
+    if (!inside[index]) {
+      return;
+    }
+    top = Math.max(top, circle.cy - circle.radius);
+    bottom = Math.min(bottom, circle.cy + circle.radius);
+  });
+  const obstacles = Array.from(stage.querySelectorAll(".things-rings-circle-label")).map((node) => {
+    const labelRect = node.getBoundingClientRect();
+    return {
+      left: labelRect.left - rect.left,
+      top: labelRect.top - rect.top,
+      right: labelRect.right - rect.left,
+      bottom: labelRect.bottom - rect.top,
+    };
+  });
+  return { width: rect.width, height: rect.height, circles, inside, obstacles, top, bottom, center };
+}
+
+function intersectThingsInRingsIntervals(intervals, low, high) {
+  const result = [];
+  intervals.forEach(([start, end]) => {
+    const nextStart = Math.max(start, low);
+    const nextEnd = Math.min(end, high);
+    if (nextEnd - nextStart >= 1) {
+      result.push([nextStart, nextEnd]);
+    }
+  });
+  return result;
+}
+
+function subtractThingsInRingsIntervals(intervals, low, high) {
+  const result = [];
+  intervals.forEach(([start, end]) => {
+    if (high <= start || low >= end) {
+      result.push([start, end]);
+      return;
+    }
+    if (low - start >= 1) {
+      result.push([start, low]);
+    }
+    if (end - high >= 1) {
+      result.push([high, end]);
+    }
+  });
+  return result;
+}
+
+// x-intervals where a full-height chip may sit in the band [yTop, yBottom].
+// Inside rings: both band edges must stay within the (shrunk) circle. Outside
+// rings: the chip must not touch the (grown) circle anywhere in the band.
+function getThingsInRingsBandFreeIntervals(shape, yTop, yBottom, profile) {
+  if (yTop < profile.stagePad || yBottom > shape.height - profile.stagePad) {
+    return [];
+  }
+  let intervals = [[profile.stagePad, shape.width - profile.stagePad]];
+  for (let index = 0; index < shape.circles.length; index += 1) {
+    const circle = shape.circles[index];
+    if (shape.inside[index]) {
+      const radius = circle.radius - profile.margin;
+      const far = Math.max(Math.abs(yTop - circle.cy), Math.abs(yBottom - circle.cy));
+      if (far >= radius) {
+        return [];
+      }
+      const half = Math.sqrt(radius * radius - far * far);
+      intervals = intersectThingsInRingsIntervals(intervals, circle.cx - half, circle.cx + half);
+    } else {
+      const radius = circle.radius + profile.margin;
+      const dyTop = yTop - circle.cy;
+      const dyBottom = yBottom - circle.cy;
+      const near = dyTop > 0 ? dyTop : dyBottom < 0 ? -dyBottom : 0;
+      if (near >= radius) {
+        continue;
+      }
+      const half = Math.sqrt(radius * radius - near * near);
+      intervals = subtractThingsInRingsIntervals(intervals, circle.cx - half, circle.cx + half);
+    }
+    if (!intervals.length) {
+      return [];
+    }
+  }
+  shape.obstacles.forEach((obstacle) => {
+    if (yTop < obstacle.bottom + profile.obstaclePad && yBottom > obstacle.top - profile.obstaclePad) {
+      intervals = subtractThingsInRingsIntervals(
+        intervals,
+        obstacle.left - profile.obstaclePad,
+        obstacle.right + profile.obstaclePad
+      );
+    }
+  });
+  return intervals;
+}
+
+// Fills row bands from startY downwards, left to right, then centres each run
+// of chips inside the interval it occupies.
+function packThingsInRingsRows(shape, items, profile, startY, rowHeight) {
+  const placements = [];
+  const pitch = rowHeight + profile.gapY;
+  let index = 0;
+  let top = startY;
+  while (index < items.length && top + rowHeight <= shape.bottom + 0.01) {
+    const free = getThingsInRingsBandFreeIntervals(shape, top, top + rowHeight, profile);
+    const runs = [];
+    let run = null;
+    let slot = 0;
+    let cursor = free.length ? free[0][0] : 0;
+    while (index < items.length && slot < free.length) {
+      const item = items[index];
+      const left = Math.max(cursor, free[slot][0]);
+      if (left + item.width <= free[slot][1] + 0.01) {
+        if (!run || run.slot !== slot) {
+          run = { slot, items: [] };
+          runs.push(run);
+        }
+        run.items.push({ item, left });
+        cursor = left + item.width + profile.gapX;
+        index += 1;
+      } else {
+        slot += 1;
+        if (slot < free.length) {
+          cursor = free[slot][0];
+        }
+      }
+    }
+    runs.forEach((entry) => {
+      const [low, high] = free[entry.slot];
+      const first = entry.items[0];
+      const last = entry.items[entry.items.length - 1];
+      const usedRight = last.left + last.item.width;
+      const shift = Math.max(0, Math.min((low + high - first.left - usedRight) / 2, high - usedRight));
+      entry.items.forEach((placed) => {
+        placements.push({ item: placed.item, left: placed.left + shift, top });
+      });
+    });
+    top += pitch;
+  }
+  return { placements, placedCount: index };
+}
+
+// Tries row offsets starting from the one that centres the block on the zone,
+// nearest first, and keeps the first that shows every item. When nothing shows
+// everything it keeps the offset that shows the most.
+function getThingsInRingsBestPack(shape, items, profile, fontSize) {
+  const empty = { fontSize, placements: [], placedCount: 0, score: 0 };
+  const rowHeight = items.reduce((max, item) => Math.max(max, item.height), 0);
+  if (!items.length || !(rowHeight > 0)) {
+    return empty;
+  }
+  const pitch = rowHeight + profile.gapY;
+  const firstStart = Math.max(shape.top + profile.margin, profile.stagePad);
+  const lastStart = shape.bottom - rowHeight;
+  if (lastStart < firstStart) {
+    return empty;
+  }
+  const step = Math.max(1, pitch / THINGS_IN_RINGS_PACK_OFFSET_DIVISIONS);
+  const topPack = packThingsInRingsRows(shape, items, profile, firstStart, rowHeight);
+  const blockHeight = topPack.placements.length
+    ? topPack.placements[topPack.placements.length - 1].top + rowHeight - topPack.placements[0].top
+    : rowHeight;
+  const idealStart = Math.min(lastStart, Math.max(firstStart, shape.center.y - blockHeight / 2));
+  const candidates = [];
+  for (let start = firstStart; start <= lastStart + 0.01; start += step) {
+    candidates.push({ start, distance: Math.abs(start - idealStart) });
+  }
+  candidates.sort((a, b) => a.distance - b.distance);
+  let best = empty;
+  candidates.forEach((candidate) => {
+    if (best.placedCount === items.length) {
+      return;
+    }
+    const packed = packThingsInRingsRows(shape, items, profile, candidate.start, rowHeight);
+    const score = packed.placedCount * 1000 - candidate.distance;
+    if (!best.placements.length || score > best.score) {
+      best = { fontSize, placements: packed.placements, placedCount: packed.placedCount, score };
+    }
+  });
+  return best;
+}
+
+// Point of the zone that is furthest from every boundary, used only when a
+// single "+N" chip has to stand alone.
+function getThingsInRingsZoneAnchor(shape) {
+  const step = 4;
+  let best = null;
+  for (let y = step / 2; y < shape.height; y += step) {
+    for (let x = step / 2; x < shape.width; x += step) {
+      let clearance = Math.min(x, shape.width - x, y, shape.height - y);
+      for (let index = 0; index < shape.circles.length && clearance > 0; index += 1) {
+        const circle = shape.circles[index];
+        const distance = Math.hypot(x - circle.cx, y - circle.cy);
+        clearance = Math.min(clearance, shape.inside[index] ? circle.radius - distance : distance - circle.radius);
+      }
+      if (clearance > 0 && (!best || clearance > best.clearance)) {
+        best = { x, y, clearance };
+      }
+    }
+  }
+  return best;
+}
+
+// Lays out one zone. fontSizes defaults to the profile's ladder; a single-size
+// ladder with allowOverflow = false is used to test whether a larger size still
+// shows every card.
+function layoutThingsInRingsZonePack(stage, shape, zone, cards, profile, fontSizes, allowOverflow = true) {
+  const sizes = fontSizes && fontSizes.length ? fontSizes : profile.fontSizes;
+  const signature = [
+    sizes.join(","),
+    shape.width.toFixed(1),
+    shape.height.toFixed(1),
+    zone.zone_id,
+    cards.map((card) => `${card.source}:${card.thing_name}`).join(","),
+  ].join("|");
+  if (thingsInRingsPackLayoutCache.has(signature)) {
+    return thingsInRingsPackLayoutCache.get(signature);
+  }
+  const items = getThingsInRingsZonePackItems(cards);
+  const smallest = sizes[sizes.length - 1];
+  let layout = { fontSize: smallest, placements: [], placedCount: 0, showsAll: false };
+  sizes.forEach((fontSize) => {
+    if (layout.showsAll) {
+      return;
+    }
+    const measured = measureThingsInRingsPackItems(stage, items, fontSize);
+    const attempt = getThingsInRingsBestPack(shape, measured, profile, fontSize);
+    layout = { ...attempt, showsAll: attempt.placedCount === items.length };
+  });
+  if (!layout.showsAll && allowOverflow) {
+    // Even the smallest size cannot show every card: keep the words that fit
+    // and add a "+N" chip that opens the full list.
+    const moreItems = [];
+    for (let hidden = 1; hidden < cards.length; hidden += 1) {
+      moreItems.push(createThingsInRingsMorePackItem(hidden, cards.length));
+    }
+    const moreSizes = measureThingsInRingsPackItems(stage, moreItems, smallest);
+    let shown = layout.placedCount;
+    let resolved = null;
+    while (shown > 0 && !resolved) {
+      const withMore = measureThingsInRingsPackItems(stage, items.slice(0, shown), smallest).concat(
+        moreSizes[cards.length - shown - 1]
+      );
+      const attempt = getThingsInRingsBestPack(shape, withMore, profile, smallest);
+      if (attempt.placedCount === withMore.length) {
+        resolved = attempt;
+      } else {
+        shown = Math.min(shown - 1, attempt.placedCount - 1);
+      }
+    }
+    if (!resolved && moreSizes.length) {
+      const more = moreSizes[moreSizes.length - 1];
+      const anchor = getThingsInRingsZoneAnchor(shape);
+      if (anchor && Math.hypot(more.width, more.height) / 2 <= anchor.clearance) {
+        resolved = {
+          fontSize: smallest,
+          placedCount: 0,
+          placements: [{ item: more, left: anchor.x - more.width / 2, top: anchor.y - more.height / 2 }],
+        };
+      }
+    }
+    layout = { ...(resolved || { fontSize: smallest, placements: [], placedCount: 0 }), showsAll: false };
+  }
+  if (thingsInRingsPackLayoutCache.size > 400) {
+    thingsInRingsPackLayoutCache.clear();
+  }
+  thingsInRingsPackLayoutCache.set(signature, layout);
+  return layout;
+}
+
+// Packs every zone of the board. Neighbouring zones read better when their
+// words are within two font steps, so a zone that chose a smaller size is
+// raised to that size whenever every card still fits.
+function appendThingsInRingsZoneClouds(zoneLayer, stage, entries, view, ringCount) {
+  const stageWidth = stage.getBoundingClientRect().width;
+  if (!stageWidth) {
     return;
   }
-  const layout = getThingsInRingsZoneLayout(ringCount, zone.zone_id);
-  const previewLimit =
-    options.previewLimit || Math.min(getThingsInRingsDynamicPreviewLimit(zone, cards, geometry), (layout && layout.previewLimit * 3) || 14);
-  const maxWidthPx = getThingsInRingsZoneCloudBudget(geometry, zone.zone_id.split("").filter((char) => char === "1").length).maxWidth;
+  const profile =
+    stageWidth < THINGS_IN_RINGS_PACK_COMPACT_WIDTH
+      ? THINGS_IN_RINGS_PACK_PROFILES.compact
+      : THINGS_IN_RINGS_PACK_PROFILES.regular;
+  const packed = entries
+    .map((entry) => {
+      const cards = getThingsInRingsZoneCards(entry.zone, view);
+      if (!cards.length) {
+        return null;
+      }
+      const shape = getThingsInRingsPackShape(stage, ringCount, entry.zone.zone_id, entry.geometry.center);
+      return { zone: entry.zone, cards, shape, layout: layoutThingsInRingsZonePack(stage, shape, entry.zone, cards, profile) };
+    })
+    .filter(Boolean);
+  const largest = packed.reduce((max, entry) => Math.max(max, entry.layout.fontSize), 0);
+  const cap = largest - THINGS_IN_RINGS_PACK_MAX_SPREAD;
+  packed.forEach((entry) => {
+    if (entry.layout.fontSize >= cap) {
+      return;
+    }
+    const raised = layoutThingsInRingsZonePack(stage, entry.shape, entry.zone, entry.cards, profile, [cap], false);
+    if (raised.showsAll) {
+      entry.layout = raised;
+    }
+  });
 
-  const cloud = createThingsInRingsZoneCloudElement(zone, cards, previewLimit, maxWidthPx, cards.length > previewLimit);
-  cloud.style.left = `${geometry.center.x}px`;
-  cloud.style.top = `${geometry.center.y}px`;
-  cloud.style.setProperty("--zone-w", `${Math.round(maxWidthPx)}px`);
-  const moreBtn = cloud.querySelector(".things-rings-zone-more-btn");
-  if (moreBtn) {
-    moreBtn.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      openThingsInRingsZoneModal(zone.zone_id);
+  packed.forEach((entry) => {
+    const cloud = document.createElement("div");
+    cloud.className = "things-rings-zone-cloud";
+    cloud.dataset.zoneId = entry.zone.zone_id;
+    entry.layout.placements.forEach((placement) => {
+      const node = createThingsInRingsPackedItemElement(placement.item, entry.layout.fontSize);
+      node.style.left = `${placement.left.toFixed(1)}px`;
+      node.style.top = `${placement.top.toFixed(1)}px`;
+      if (placement.item.kind === "more") {
+        node.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          openThingsInRingsZoneModal(entry.zone.zone_id);
+        });
+      }
+      cloud.appendChild(node);
     });
-  }
-
-  zoneLayer.appendChild(cloud);
+    zoneLayer.appendChild(cloud);
+  });
 }
 
 function buildThingsInRingsZoneMap(zoneLayer, stage, zones, view, ringCount) {
@@ -793,6 +1094,7 @@ function buildThingsInRingsZoneMap(zoneLayer, stage, zones, view, ringCount) {
   svg.setAttribute("preserveAspectRatio", "none");
   zoneLayer.appendChild(svg);
 
+  const entries = [];
   zones.forEach((zone) => {
     const geometry = getThingsInRingsZoneGeometry(stage, ringCount, zone.zone_id);
     if (!geometry) {
@@ -821,8 +1123,9 @@ function buildThingsInRingsZoneMap(zoneLayer, stage, zones, view, ringCount) {
       });
     }
     svg.appendChild(path);
-    appendThingsInRingsZoneCloud(zoneLayer, zone, view, ringCount, geometry);
+    entries.push({ zone, geometry });
   });
+  appendThingsInRingsZoneClouds(zoneLayer, stage, entries, view, ringCount);
 }
 
 function getThingsInRingsOutsideZoneId(ringCount) {
@@ -2144,6 +2447,17 @@ window.addEventListener("resize", () => {
   }
   renderThingsInRingsBoard(currentThingsInRingsView);
 });
+
+// Web fonts can change chip widths after the first layout, so measure again.
+if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
+  document.fonts.ready.then(() => {
+    thingsInRingsPackedSizeCache.clear();
+    thingsInRingsPackLayoutCache.clear();
+    if (currentThingsInRingsView && currentGameType === "things_in_rings") {
+      renderThingsInRingsBoard(currentThingsInRingsView);
+    }
+  });
+}
 
 document.addEventListener(
   "pointerdown",

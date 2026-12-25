@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, patch
 
 import app
+from game import dnd_starter_set as dnd
 from game.dnd_starter_set import DndStarterSetGame as Game
 from tests.test_dnd_starter_set import action
 from tests.test_room_session import DummySio
@@ -95,6 +96,52 @@ class BorderlandsIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(room.game_state['phase'],'encounter_review');self.assertEqual(len(room.game_state['ready']),2)
         await self.send(room,'s0','next_round');self.assertEqual(room.game_state['phase'],'exploration')
         self.assertEqual(room.game_state['gold'],60)
+
+
+class SaveLoadIntegrationTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.old_sio,self.old_data=app.sio,app.DATA_DIR
+        self.old_rooms,self.old_sessions=dict(app.ROOMS),dict(app.SESSIONS)
+        self.temp=TemporaryDirectory();app.sio=DummySio();app.DATA_DIR=self.temp.name
+        app.ROOMS.clear();app.SESSIONS.clear()
+
+    async def asyncTearDown(self):
+        for room in app.ROOMS.values():room.status='game_over'
+        for _ in range(100):
+            if not any(r.bot_running for r in app.ROOMS.values()):break
+            await asyncio.sleep(.01)
+        app.sio,app.DATA_DIR=self.old_sio,self.old_data
+        app.ROOMS.clear();app.ROOMS.update(self.old_rooms)
+        app.SESSIONS.clear();app.SESSIONS.update(self.old_sessions);self.temp.cleanup()
+
+    async def test_old_save_without_scene_plans_restores_for_its_own_seat(self):
+        await app.on_room_create('s0',{'name':'DM','game_type':Game.game_id,
+                                       'config':{'seed':157,'adventure':'phandelver'}})
+        room=app.ROOMS[app.SESSIONS['s0']['room_id']]
+        for i in (1,2):
+            await app.on_room_join(f's{i}',{'room_id':room.room_id,'name':f'冒险者{i}'})
+        for p in room.players:p.ready=True
+        with patch.object(app,'_maybe_run_bots',new_callable=AsyncMock):
+            await app.on_room_start('s0',{})
+        room.auto_save=True;app._save_room_state(room)
+        # Replace the saved map with the tactical layer a save carried before
+        # any scene plan existed.
+        path=app._get_latest_save_path(room.room_id)
+        with open(path,'r',encoding='utf-8') as handle:payload=json.load(handle)
+        payload['game_state']['map']={'width':10,'height':8,'walls':[],'rough':[],'terrain':'field'}
+        with open(path,'w',encoding='utf-8') as handle:json.dump(payload,handle)
+        rid=room.room_id;pid=room.players[1].player_id;token=room.players[1].reconnect_token
+        app.ROOMS.clear();app.SESSIONS.clear();app.sio.emits.clear()
+        # An unfinished private game still refuses the generic loader.
+        await app.on_room_load('outsider',{'source_room_id':rid})
+        result=next(e['payload'] for e in app.sio.emits if e['event']=='room:load_result')
+        self.assertFalse(result['ok'])
+        # The original seat reconnects and gets the room on the current plan.
+        with patch.object(app,'_maybe_run_bots',new_callable=AsyncMock):
+            await app.on_room_reconnect('restored',{'room_id':rid,'player_id':pid,'reconnect_token':token})
+        self.assertIn(rid,app.ROOMS)
+        loaded=app.ROOMS[rid]
+        self.assertEqual(loaded.game_state['map'],dnd._map('phandelver',loaded.game_state['scene']))
 
 
 if __name__=='__main__':unittest.main()

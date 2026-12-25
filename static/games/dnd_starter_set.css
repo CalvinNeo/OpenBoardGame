@@ -351,6 +351,7 @@ body.dnd-needs-action #roomControlsPanel.collapsed,body.dnd-needs-action #roomCo
 .dnd-panel .dnd-item-link:hover:not(:disabled), .dnd-dialog .dnd-item-link:hover:not(:disabled) { background:#f1e3c2; }
 .dnd-item-card { padding:10px 12px; border:1px solid #d9d3c0; border-left:3px solid #b9ad94; border-radius:7px; background:#fffaf0; }
 .dnd-item-card.is-owned { border-left-color:#b8892f; }
+.dnd-item-card.is-showcase { border-left-color:#7b8f88; }
 .dnd-item-card p { margin:6px 0 0; font-size:12px; line-height:1.7; white-space:pre-wrap; }
 .dnd-item-card small { display:block; margin-top:6px; font-size:10px; color:#7b6a45; }
 .dnd-item-art { display:block; width:100%; max-width:420px; height:auto; margin:8px 0 4px; border:1px solid #c9bf9f; border-radius:6px; background:#f3ecd8; }

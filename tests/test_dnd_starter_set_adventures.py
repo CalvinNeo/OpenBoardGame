@@ -384,6 +384,32 @@ class ScenePlanTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Game.deserialize(outside)
 
+    def test_save_from_before_the_scene_plans_loads_onto_the_current_plan(self):
+        # The map a save carried before any scene plan existed: no plan fields,
+        # and a geometry that no longer matches the redrawn plan.
+        state = make_state("phandelver")
+        old = copy.deepcopy(state)
+        old["map"] = {"width": 10, "height": 8, "walls": [], "rough": [], "terrain": "field"}
+        loaded = Game.deserialize(old)
+        self.assertEqual(loaded["map"], _map("phandelver", "ambush"))
+        # Mid-fight, everyone lands on a free square of the new plan.
+        fight = make_state("phandelver")
+        act(fight, "dm", "encounter")
+        fight["map"] = {"width": 10, "height": 8, "walls": [], "rough": [], "terrain": "field"}
+        loaded = Game.deserialize(fight)
+        solid = {tuple(p) for p in loaded["map"]["walls"]} | {tuple(p) for p in loaded["map"].get("blocks", [])}
+        seen = set()
+        for unit in list(loaded["heroes"].values()) + list(loaded["monsters"].values()):
+            cell = tuple(unit["pos"])
+            self.assertNotIn(cell, solid)
+            self.assertNotIn(cell, seen)
+            seen.add(cell)
+        # A map that still carries the plan fields but disagrees stays rejected.
+        tampered = make_state("phandelver")
+        tampered["map"]["width"] = 9
+        with self.assertRaises(ValueError):
+            Game.deserialize(tampered)
+
     def test_every_plan_points_at_its_rendered_png(self):
         root = Path(__file__).resolve().parents[1]
         scenes = ADVENTURES["phandelver"]["scenes"]

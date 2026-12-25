@@ -108,30 +108,62 @@ MONSTERS = {
 # the same thing; "hint" says where the party can obtain it. An entry without an
 # adventure applies to both modules. "derived" marks content the engine creates
 # from another item (see _derive_items).
+_ITEM_ART = "/static/assets/dnd_starter_set/items"
 ITEM_CATALOG = [
     {"id": "cargo_manifest", "name": "贡德伦的货单", "terms": ["贡德伦的货单", "货单"], "adventure": "phandelver",
+     "art": f"{_ITEM_ART}/dnd_item_cargo_manifest.jpg",
      "hint": "在伏击现场翻找货车：货箱底层的扁木匣里。"},
     {"id": "family_letter", "name": "贡德伦的家书", "terms": ["贡德伦的家书", "家书", "短信"], "adventure": "phandelver",
+     "art": f"{_ITEM_ART}/dnd_item_family_letter.jpg",
      "hint": "在伏击现场打开货箱底层的扁木匣，和货单放在一起。"},
     {"id": "letter_back_map", "name": "家书背面的地图", "terms": ["家书背面的地图", "信纸背面", "背面画着", "背面的路线", "粗略路线"],
-     "adventure": "phandelver", "derived": True, "art": "letter_back_map",
+     "adventure": "phandelver", "derived": True, "art": f"{_ITEM_ART}/dnd_map_letter_back_map.jpg",
      "hint": "拿到贡德伦的家书后翻到背面；家书在伏击现场货箱底层的扁木匣里。"},
     {"id": "mine_map", "name": "贡德伦的矿洞地图", "terms": ["矿洞的图", "矿洞地图", "贡德伦的地图", "回声矿洞的图"],
-     "adventure": "phandelver", "art": "mine_map",
+     "adventure": "phandelver", "art": f"{_ITEM_ART}/dnd_map_mine_map.jpg",
      "hint": "在克拉格茅城堡，从熊地精首领·格罗尔手里夺回。"},
     {"id": "flat_box", "name": "扁木匣", "terms": ["扁木匣", "木匣"], "adventure": "phandelver",
+     "art": f"{_ITEM_ART}/dnd_item_flat_box.jpg",
      "hint": "在伏击现场撬开货箱底层即可找到，里面是货单和家书。"},
-    {"id": "cellar_map", "name": "地窖简图", "terms": ["地窖简图"], "adventure": "borderlands", "art": "cellar_map",
+    {"id": "cellar_map", "name": "地窖简图", "terms": ["地窖简图"], "adventure": "borderlands",
+     "art": f"{_ITEM_ART}/dnd_map_cellar_map.jpg",
      "hint": "在要塞广场向酒馆里的旅人打听消息，望风者会把它交给队伍。"},
     {"id": "potion", "name": "治疗药水", "terms": ["治疗药水", "红色药水", "药水"], "adventure": None,
      "hint": "在补给点花 50 金币购买，或由 DM 作为战利品发放；数量显示在角色卡上。"},
-    {"id": "ledger", "name": "账簿", "terms": ["账簿"], "adventure": None,
-     "hint": "目前没有登记。让 DM 把它交给队伍，或在 DM 面板的「物品与线索」里登记。"},
+    {"id": "ledger", "name": "红帮账簿", "terms": ["红帮账簿", "账簿"], "adventure": "phandelver",
+     "art": f"{_ITEM_ART}/dnd_item_ledger.jpg",
+     "hint": "在崔森德庄园地下的红帮地窖找到；头目把它锁在旧酒窖里。"},
     {"id": "book_of_arrows", "name": "箭之书", "terms": ["箭之书"], "adventure": "phandelver",
+     "art": f"{_ITEM_ART}/dnd_item_book_of_arrows.jpg",
      "hint": "向范达林镇的加蕾尔修女打听，再到康尼贝里废墟找女妖阿加莎。"},
-    {"id": "lair_map", "name": "克拉格茅巢穴地图", "terms": ["炭笔巢穴地图", "巢穴地图", "克拉格茅巢穴地图"],
-     "adventure": "phandelver", "art": "lair_map",
+    {"id": "lair_map", "name": "克拉格茅巢穴地图", "terms": ["炭笔巢穴地图", "巢穴地图", "克拉格茅巢穴地图", "巢穴草图"],
+     "adventure": "phandelver", "art": f"{_ITEM_ART}/dnd_map_lair_map.jpg",
      "hint": "在伏击现场击败地精后从怀里搜出，或在克拉格茅巢穴里找到。"},
+    {"id": "manor_sketch", "name": "望风者的木炭简图", "terms": ["望风者的木炭简图", "木炭简图", "木炭地图", "庄园简图", "简图"],
+     "adventure": "phandelver", "art": f"{_ITEM_ART}/dnd_map_manor_sketch.jpg",
+     "derive_when": [r"(画出|画完)[^。]*(简图|地图)", r"(地图|简图)[^。]*(带走|交给你们|给你们)"],
+     "hint": "在范达林镇找到替红帮望风的人，让他画出通往红帮地窖的路线。"},
+    {"id": "redbrand_button", "name": "红帮标记的铜扣", "terms": ["红帮标记的铜扣", "刻有红帮标记的铜扣"], "adventure": "phandelver",
+     "art": f"{_ITEM_ART}/dnd_item_redbrand_button.jpg",
+     "hint": "在伏击现场的地精身上，或红帮活动的地点搜一搜。"},
+    {"id": "black_spider_emblem", "name": "黑蜘蛛徽记", "terms": ["黑蜘蛛徽记", "黑蜘蛛的徽记"], "adventure": "phandelver",
+     "art": f"{_ITEM_ART}/dnd_item_black_spider_emblem.jpg", "showcase": True,
+     "note": "黑蜘蛛手下的标记。受雇于他的地精会把它带在身上。"},
+    {"id": "stonefinder_seal", "name": "石寻者家族的锤印", "terms": ["石寻者家族的锤印", "石寻者家族的凿痕", "石寻者的凿痕", "锤印", "凿痕"],
+     "adventure": "phandelver", "art": f"{_ITEM_ART}/dnd_item_stonefinder_seal.jpg", "showcase": True,
+     "note": "贡德伦·石寻者家族的徽记：交叉的锤与凿，压在货箱封条上、刻在扁木匣角。"},
+    {"id": "goblin_banner", "name": "地精旗", "terms": ["地精旗"], "adventure": "phandelver",
+     "art": f"{_ITEM_ART}/dnd_item_goblin_banner.jpg", "showcase": True,
+     "note": "克拉格茅部族的旗，挂在城堡残破的石墙后。"},
+    {"id": "hide_banner", "name": "兽皮旗", "terms": ["兽皮旗"], "adventure": "phandelver",
+     "art": f"{_ITEM_ART}/dnd_item_hide_banner.jpg", "showcase": True,
+     "note": "兽人小队挂在峡谷洞口的旗，标记他们看守的山道。"},
+    {"id": "dwarf_emblem", "name": "矮人神祇的徽记", "terms": ["矮人神祇的徽记"], "adventure": "phandelver",
+     "art": f"{_ITEM_ART}/dnd_item_dwarf_emblem.jpg", "showcase": True,
+     "note": "刻在回声矿洞神殿祭坛上的徽记。"},
+    {"id": "forge_runes", "name": "法术工厂的符文", "terms": ["符文"], "adventure": "phandelver",
+     "art": f"{_ITEM_ART}/dnd_item_forge_runes.jpg", "showcase": True,
+     "note": "刻在法术工厂熔炉炉壁上的符文，仍在明灭。"},
 ]
 # Item words that may appear in narration without a catalog entry. They are
 # linked as well, with a generic hint.
@@ -141,13 +173,16 @@ GENERIC_ITEM_NOUNS = [
     "令牌", "旗帜", "披巾", "包裹", "木匣", "盒子", "匕首", "长剑", "短剑", "战斧", "法杖",
     "魔杖", "盾牌", "火把", "提灯", "绳索", "药剂", "瓶子",
 ]
-# Drawn maps for map items: (word in the item name, art key). The catalog entry
-# that matches an item wins; a map with no keyword uses the generic sketch.
+# Pictures for map items the DM named on its own: (word in the item name, art).
+# A catalog entry that matches the item wins; a map with no keyword uses the
+# generic sketch. Items that are not maps only get a picture from a catalog entry.
 ITEM_ART_KEYWORDS = [
-    ("炭笔巢穴", "lair_map"), ("巢穴", "lair_map"), ("矿洞", "mine_map"),
-    ("地窖", "cellar_map"), ("背面", "letter_back_map"),
+    ("炭笔巢穴", f"{_ITEM_ART}/dnd_map_lair_map.jpg"), ("巢穴", f"{_ITEM_ART}/dnd_map_lair_map.jpg"),
+    ("矿洞", f"{_ITEM_ART}/dnd_map_mine_map.jpg"), ("地窖", f"{_ITEM_ART}/dnd_map_cellar_map.jpg"),
+    ("背面", f"{_ITEM_ART}/dnd_map_letter_back_map.jpg"),
+    ("木炭", f"{_ITEM_ART}/dnd_map_manor_sketch.jpg"), ("庄园", f"{_ITEM_ART}/dnd_map_manor_sketch.jpg"),
 ]
-ITEM_ART_GENERIC_MAP = "generic_map"
+ITEM_ART_GENERIC_MAP = f"{_ITEM_ART}/dnd_map_generic_map.jpg"
 GENERIC_ITEM_HINTS = {
     "治疗药水": "在补给点花 50 金币购买，或由 DM 作为战利品发放；数量显示在角色卡上。",
     "药水": "在补给点花 50 金币购买，或由 DM 作为战利品发放；数量显示在角色卡上。",
