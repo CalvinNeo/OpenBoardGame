@@ -147,7 +147,12 @@ class GuandanAgentHookTests(unittest.TestCase):
 
     def test_rules_teach_the_first_principles(self):
         rules = GuandanGame.SERVER_HOOKS.agent_rules
-        for marker in ("第一性原理", "手数", "牌权", "控制牌纪律", "队友协同", "常见错误"):
+        for marker in (
+            "第一性原理", "手数", "牌权", "控制牌纪律", "队友协同", "常见错误",
+            "领出流程", "跟牌流程", "炸弹纪律", "接风", "on_plan", "plan_damage", "analysis",
+            "读牌与推断", "报牌应对", "顶上家", "卡下家", "送对家", "炸弹三问", "炸九不炸十",
+            "risk_same", "opp_bomb_prob", "no_above", "top_unseen",
+        ):
             with self.subTest(marker=marker):
                 self.assertIn(marker, rules)
 
@@ -337,7 +342,12 @@ class GuandanAgentDecisionTests(unittest.TestCase):
     def test_fallback_play_explains_itself_as_a_safe_action(self):
         state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])
         request = guandan._agent_request(state, None)
-        foreign_card = state["players"]["p1"]["hand"][0]["id"]
+        # A dealt card may share an id with a card this fixture put in p0's hand,
+        # so pick an id the hand really does not hold.
+        own_ids = {card["id"] for card in state["players"]["p0"]["hand"]}
+        foreign_card = next(
+            card["id"] for card in guandan._full_deck() if card["id"] not in own_ids
+        )
         guandan._agent_apply(state, request, _reply(request, card_ids=[foreign_card]))
 
         explain = state["bot_explain"]["p0"]
@@ -424,6 +434,178 @@ class GuandanAgentDecisionTests(unittest.TestCase):
         self.assertIsNotNone(reference)
         option = next(item for item in context["options"] if item["option_id"] == reference["option_id"])
         self.assertEqual(option["action"], "play")
+
+    def test_prompt_names_the_branch_and_the_situation(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])
+        request = guandan._agent_request(state, None)
+        situation = request.context["situation"]
+        self.assertEqual(situation["mode"], "lead")
+        self.assertIsNone(situation["trick_owner"])
+        self.assertEqual(situation["pending_after_you"], 3)
+        self.assertFalse(situation["can_pass"])
+        self.assertEqual(situation["opponent_hand_counts"], [27, 27])
+        self.assertEqual(situation["outside_control"], guandan._AGENT_CONTROL_TOTAL)
+        self.assertIn("领出流程", request.prompt)
+        self.assertIn("on_plan", request.prompt)
+        self.assertIn("analysis", request.prompt)
+
+        # A trick owned by the teammate (p2): only p1 acts before it can end.
+        lead = _take(guandan._full_deck(), ["♥️4"])[0]
+        combo = guandan._evaluate_combo([lead], state["level_rank"], state["config"])
+        state["current_trick"] = {"player_id": "p2", "cards": [lead["id"]], "combo": combo}
+        state["trick_plays"] = {"p2": [lead]}
+        state["players"]["p1"]["hand"] = state["players"]["p1"]["hand"][:4]
+        teammate_request = guandan._agent_request(state, None)
+        self.assertEqual(teammate_request.context["situation"]["mode"], "follow")
+        self.assertEqual(teammate_request.context["situation"]["trick_owner"], "teammate")
+        self.assertEqual(teammate_request.context["situation"]["pending_after_you"], 1)
+        self.assertIn("队友领先", teammate_request.prompt)
+
+        # A trick owned by an opponent (p1), who is the next seat: nobody acts
+        # after this bot before the trick can end.
+        state["current_trick"] = {"player_id": "p1", "cards": [lead["id"]], "combo": combo}
+        state["trick_plays"] = {"p1": [lead]}
+        opponent_request = guandan._agent_request(state, None)
+        situation = opponent_request.context["situation"]
+        self.assertEqual(situation["trick_owner"], "opponent")
+        self.assertEqual(situation["pending_after_you"], 0)
+        self.assertEqual(situation["min_opponent_hand_count"], 4)
+        self.assertTrue(any("必须拦截" in alert for alert in situation["alerts"]))
+        self.assertIn("对手领先", opponent_request.prompt)
+        self.assertIn("必须拦截", opponent_request.prompt)
+
+    def test_options_carry_plan_flags(self):
+        state = _lead_state(["♠️3", "♥️3", "♠️4", "♥️4", "♣️5", "♦️5", "♠️5"])
+        context = guandan._agent_request(state, None).context
+        play_options = [item for item in context["options"] if item["action"] == "play"]
+        self.assertTrue(play_options)
+        for option in play_options:
+            self.assertIsInstance(option["on_plan"], bool)
+            self.assertIsInstance(option["plan_damage"], int)
+            self.assertIsInstance(option["stronger_unseen"], int)
+            self.assertTrue(0.0 <= option["risk_same"] <= 1.0)
+            self.assertTrue(0.0 <= option["risk_bomb"] <= 1.0)
+            self.assertNotIn("turns_delta", option)
+        # The plan keeps a spare 5 as a single, so a lone 5 costs no structure.
+        spare_five = next(
+            item for item in play_options
+            if item["combo_type"] == "single" and item["cards"] == ["♣️5"]
+        )
+        self.assertTrue(spare_five["on_plan"])
+        self.assertEqual(spare_five["plan_damage"], 0)
+        # A 3 is part of a planned pair run, so splitting it breaks the plan.
+        split_three = next(
+            item for item in play_options
+            if item["combo_type"] == "single" and item["cards"] == ["♠️3"]
+        )
+        self.assertFalse(split_three["on_plan"])
+        self.assertGreaterEqual(split_three["plan_damage"], 1)
+
+    def test_inference_counts_the_unseen_pool_and_ranks_it(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])
+        own_ids = {card["id"] for card in state["players"]["p0"]["hand"]}
+        deck = guandan._full_deck()
+        by_label = {guandan._card_label(card): card for card in deck}
+        unseen_ids = {by_label[label]["id"] for label in ("♠️9", "♥️9", "♠️K", "🃏B")}
+        state["seen_cards"] = [
+            card["id"] for card in deck if card["id"] not in own_ids and card["id"] not in unseen_ids
+        ]
+        state["players"]["p1"]["hand"] = [by_label["♠️9"], by_label["♥️9"]]
+        state["players"]["p2"]["hand"] = [by_label["🃏B"]]
+        state["players"]["p3"]["hand"] = [by_label["♠️K"]]
+
+        request = guandan._agent_request(state, None)
+        inference = request.context["inference"]
+
+        self.assertEqual(inference["unseen_total"], 4)
+        self.assertEqual(inference["unseen_by_rank"], {"9": 2, "K": 1, "大王": 1})
+        self.assertEqual(inference["top_unseen"]["single"], "大王")
+        self.assertEqual(inference["top_unseen"]["pair"], "9")
+        self.assertIsNone(inference["top_unseen"]["three"])
+        self.assertEqual(inference["top_unseen"]["bomb_ranks"], [])
+        self.assertFalse(inference["top_unseen"]["heavenly_possible"])
+        self.assertEqual(inference["opp_bomb_prob"], 0)
+        self.assertFalse(inference["low_straight_possible"])
+        self.assertFalse(inference["high_straight_possible"])
+
+        five = next(
+            item for item in request.context["options"]
+            if item["action"] == "play" and item["combo_type"] == "single" and item["cards"] == ["♦️5"]
+        )
+        # Two nines, the king and the big joker are each a stronger single.
+        self.assertEqual(five["stronger_unseen"], 4)
+        self.assertGreater(five["risk_same"], 0.5)
+        self.assertEqual(five["risk_bomb"], 0)
+
+    def test_player_reads_cover_report_shapes_and_pass_limits(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])
+        state["players"]["p1"]["hand"] = state["players"]["p1"]["hand"][:3]
+        state["players"]["p2"]["hand"] = state["players"]["p2"]["hand"][:1]
+        level_rank = state["level_rank"]
+        state["pass_limits"] = {"p1": {"single": guandan._point_order_value(13, level_rank)}}
+        lead = _take(guandan._full_deck(), ["♥️4"])[0]
+        combo = guandan._evaluate_combo([lead], level_rank, state["config"])
+        state["current_trick"] = {"player_id": "p3", "cards": [lead["id"]], "combo": combo}
+        state["trick_plays"] = {"p3": [lead]}
+
+        request = guandan._agent_request(state, None)
+        reads = {read["name"]: read for read in request.context["inference"]["players"]}
+
+        self.assertEqual(reads["Player 1"]["relation"], "opponent")
+        self.assertEqual(reads["Player 1"]["hand_count"], 3)
+        self.assertIn("剩 3 张", reads["Player 1"]["shape"])
+        self.assertEqual(reads["Player 1"]["no_above"], {"single": "K"})
+        self.assertEqual(reads["Player 1"]["beats_current"], "unlikely")
+        self.assertTrue(any("pass" in note for note in reads["Player 1"]["notes"]))
+        self.assertEqual(reads["Player 2"]["relation"], "teammate")
+        self.assertEqual(reads["Player 2"]["hand_count"], 1)
+        self.assertIn("只剩 1 张", reads["Player 2"]["shape"])
+
+    def test_prompt_carries_the_card_reading_block(self):
+        state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])
+        request = guandan._agent_request(state, None)
+        self.assertIn("【记牌与推断】", request.prompt)
+        self.assertIn("场外还剩", request.prompt)
+        self.assertIn("strategy 必须结合推断", request.prompt)
+
+    def test_option_trim_keeps_planned_plays_and_bombs(self):
+        entries = [
+            {"combo_type": "single", "rank_value": index, "on_plan": index in (40, 77)}
+            for index in range(120)
+        ] + [
+            {"combo_type": "bomb", "rank_value": index, "on_plan": False}
+            for index in range(40)
+        ] + [
+            {"combo_type": "pair", "rank_value": index, "on_plan": False}
+            for index in range(60)
+        ]
+
+        kept = guandan._agent_trim_options(entries)
+
+        self.assertLessEqual(len(kept), guandan._AGENT_MAX_OPTIONS)
+        self.assertEqual(
+            [entry["rank_value"] for entry in kept if entry.get("on_plan")], [40, 77]
+        )
+        self.assertTrue(any(entry["combo_type"] == "bomb" for entry in kept))
+        order = {id(entry): index for index, entry in enumerate(entries)}
+        self.assertEqual(kept, sorted(kept, key=lambda entry: order[id(entry)]))
+
+    def test_schema_accepts_a_private_analysis_field(self):
+        schema = guandan.AGENT_BOT_SCHEMA
+        self.assertIn("analysis", schema["properties"])
+        self.assertNotIn("analysis", schema["required"])
+        state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])
+        request = guandan._agent_request(state, None)
+        reply = _reply(request, analysis="私有分析：plan_damage=0 的小单张最便宜")
+        Draft7Validator(schema).validate(reply)
+
+        guandan._agent_apply(state, request, reply)
+
+        memory = state["agent_bots"]["p0"]["memory"]
+        self.assertNotIn("analysis", memory)
+        self.assertNotIn("私有分析", json.dumps(state["bot_explain"], ensure_ascii=False))
+        view = GuandanGame.get_public_view(state, "p0")
+        self.assertNotIn("私有分析", json.dumps(view, ensure_ascii=False))
 
     def test_play_reasons_keep_one_entry_per_turn(self):
         state = _lead_state(["♠️3", "♥️3", "♣️4", "♦️5"])

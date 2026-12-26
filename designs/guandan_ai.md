@@ -51,6 +51,7 @@ Reply contract (`AGENT_BOT_SCHEMA`, structured JSON, validated by the shared age
 
 | field | meaning |
 |---|---|
+| `analysis` | optional, private: the bot's quantitative read of the hand (situation, card-reading inference, what others will likely play next, at least two candidate options compared, conclusion); asked for first so the model reasons before it decides; never stored in memory and never shown |
 | `decision` | `action` (`play`/`pass`), `option_id` or `card_ids`, `reason` |
 | `strategy` | current strategy: `name`, `summary`, `priorities` |
 | `strategy_history` | strategies used so far; each change adds an entry with `change_reason` |
@@ -61,14 +62,41 @@ Input context (`_agent_context`), built from the seat's public view only:
 
 - own hand, level rank, team levels, seats/teams/hand counts, finish order
 - current trick to beat, this trick's plays, public trick history of the round, earlier round summaries
-- numbered legal options from `_list_hint_options` (thinned to 72, bombs kept, both ends of long groups); raw `card_ids` are also accepted and validated
+- numbered legal options from `_list_hint_options` (thinned to 72: plays that match a group of the hand plan and bombs are kept first, then both ends of long groups); raw `card_ids` are also accepted and validated
 - `previous_output`: the bot's whole last JSON, so strategy, strategy history, game history, and play reasons carry into the next turn
 - `applied_history`: what the server actually executed, including `by_agent=false` when a reply was replaced
 - `hand_plan`: server-computed hand structure, so the model does not count cards itself (`min_turns` from `partition_hand`, readable `suggested_groups`, `level_cards`, `wilds`, `jokers`, `bombs`)
-- per-option planning facts: `turns_after` (minimum plays left after this option), `breaks_bomb`, `control_used` (level cards and jokers spent), `finishes`
+- `hand_plan.plan_turns`: group count of the feasible partition the server found (`min_turns` stays its lower bound, which is optimistic when the bounded search is incomplete)
+- per-option planning facts: `on_plan` (the play is exactly one group of the current plan), `plan_damage` (plan groups the residual hand can no longer complete), `turns_after` (lower bound on plays left after this option; optimistic, secondary), `breaks_bomb`, `control_used` (level cards and jokers spent), `finishes`
+- per-option card-reading facts: `stronger_unseen` (stronger same-type plays still possible in the unseen pool), `risk_same` / `risk_bomb` (estimated chance an opponent can beat the play with the same type / a bomb, from unseen counts and opponent hand sizes; they lean high and are for ranking options, not exact odds)
+- `inference`: card counting and per-seat reading from public information only — `unseen_total`, `unseen_by_rank` (other seats' remaining cards), `unseen_level_cards`, `unseen_wilds`, `unseen_jokers`, `unseen_fives` / `unseen_tens` (straight nodes), `top_unseen` (strongest unseen single / pair / three, bomb-capable ranks, straight-flush and heavenly flags), `opp_bomb_prob`, `low_straight_possible` / `high_straight_possible`, and `players[]` (per seat: relation, hand count, report shape, plays this round, passes, `no_above` pass limits with readable labels, `beats_current`, `p_holds_any_key`)
+- `situation`: public facts of this decision, so the model need not infer them — `mode` (`lead`/`follow`), `trick_owner`, `pending_after_you` (players who still act before the trick can end), own and table hand counts, `outside_control` (the 12 level cards and jokers minus the bot's own and the played ones), and `alerts` (a finishing play, a short opponent, a finished teammate / 接风 seat, thin outside control)
 - `reference`: the rule-based hint (`_suggest_hint_cards`) when it names one of the listed options on a response; advisory, never enforced
 
-The request is cached per decision (`_AGENT_REQUEST_CACHE`, keyed by seat, decision key, hand and trick signature, roster counts, memory, and history length) because building it costs one bounded partition per option. `AGENT_RULES` carries a first-principles strategy section (goal, turns versus control, lead/follow asymmetry, control-card discipline, teammate play, endgame, card reading, common mistakes). `public_control_played` gives the level cards, wilds and jokers already played this round.
+The request is cached per decision (`_AGENT_REQUEST_CACHE`, keyed by seat, decision key, hand and trick signature, roster counts, memory, and history length) because building it costs one bounded partition per option. `public_control_played` gives the level cards, wilds and jokers already played this round.
+
+Prompt structure:
+
+- `AGENT_RULES` (system prompt) carries the rules (including 接风 and the 12 control cards in two decks), a first-principles section (team ranking order, turns versus control, lead/follow asymmetry, control-card discipline, teammate play, endgame, card reading), a "how to read State" section, a "读牌与推断" section (card counting, `top_unseen`, per-seat reading, 行牌逻辑, next-play prediction), and a step-by-step decision procedure with four branches:
+  - A 领出流程: zero-cost shedding by `on_plan`, least `risk_same` inside a class, 卡下家 (do not feed a short downstream opponent a type he can answer), and "情况不明，对子先行" when the hand is scattered without recovery cards.
+  - B 跟牌·队友领先: pass by default; take over only to finish or to run out immediately.
+  - C 跟牌·对手领先: take control only on a short opponent, a follow-up run-out, a zero-cost play, when last to act, or to 顶上家.
+  - D 报牌应对: what a seat's remaining count (1–10) usually means and how to lead, follow, feed, or bomb against it.
+  It also states bomb discipline (炸弹三问, 小炸抢权大炸留, 炸九不炸十 / 炸七不炸八 / 炸五不炸四 / 六必治 / 枪不打四 as experience, not law), control-card discipline, teammate play (顶上家、卡下家、送对家), hand-building and strategy rules, endgame, and common mistakes, and asks for `analysis` before `decision` and for `strategy` to cite the inference.
+- `_agent_prompt` (per turn) renders the situation block and the card-reading block, names the branch that applies with a one-line reminder, and repeats the output contract. The reason in `decision` / `play_reasons` stays public; hand details belong in `analysis`.
+- Structure signals come from the server partition (`on_plan`, `plan_damage`), not from `turns_after` alone: `min_turns` / `turns_after` are lower bounds from a bounded search and are often flat on a full hand, so the prompt tells the model not to lead with the smallest `turns_after`.
+- Risk estimates saturate early (with 81 unseen cards almost every play has `risk_same` near 1 and `opp_bomb_prob` near 1); the rules tell the model to rely on turns, control discipline, and structure until the opponents' hands shrink.
+
+Tutorial sources used for the decision procedure (experience heuristics; this project's rules stay authoritative, and the numbers in `State` override the catchphrases):
+
+- [Pagat: Guan Dan](https://www.pagat.com/climbing/guan_dan.html) — partnership aim, strong-hand attack vs weak-hand support, deductions from what seats lead or play
+- [吉良手记：掼蛋笔记01（基本玩法与组牌原则）](https://www.jizhao.ca/guan-dan-notes-01) and [笔记07（出炸原则）](https://www.jizhao.ca/guan-dan-notes-07)
+- [掼蛋大师：如何推测对手剩余手牌](http://guandanmaster.org/strategy/reading-opponents.html)
+- [掼蛋研习社：精准投弹（第十五期）](https://www.toutiao.com/article/7588046955801035298) and [炸弹出牌逻辑深度解析（第七期）](https://www.toutiao.com/article/7568760063737790976) — 炸九不炸十、炸七不炸八、炸五不炸四、六必治
+- [掼蛋研习社：报牌 1–5 张全解析（第十六期）](https://m.toutiao.com/article/7592164277177123371)
+- [易有料：掼蛋完整实战技巧](https://h5detail.yiyouliao.com/rivers/newsfeed/1536235174142947329/ID3G4HUO3IWZ5AT.html) and [掼蛋对家配合技巧](https://h5detail.yiyouliao.com/rivers/newsfeed/1536235174142947329/ID2BCQHUJSJ7LQH.html) — 谁打谁收、情况不明对子先行、枪不打四、顶上家 / 卡下家 / 送对家
+- [今日头条：掼蛋对家主攻、本家助攻的简单打法](https://m.toutiao.com/article/7642207010532688393) and [怎样才能成为掼蛋高手（五）](https://www.toutiao.com/w/1830198035815491/)
+- [喜马拉雅：第 8 集·实用记牌方法](https://m.ximalaya.com/sound/979061006) — 王 / 级牌 / A / K, 5 和 10 节点, 断张, 炸弹存量
 
 Memory:
 
@@ -96,7 +124,7 @@ Isolated benchmark runtime:
 
 - `game/guandan.py` imports `game.agent_runtime` lazily. The benchmark's isolated policy runtime captures only the rules modules, so there the hooks expose no agent roles.
 
-Tests: `tests/test_guandan_agent.py` (roles/hooks, schema, request targeting, privacy, apply/fallback, memory carry-over, room runner, isolated-runtime import).
+Tests: `tests/test_guandan_agent.py` (roles/hooks, schema, request targeting, privacy, apply/fallback, memory carry-over, situation block and branch prompt, `on_plan`/`plan_damage` option flags, unseen-pool inference and option risks, per-seat reads with report shapes and pass limits, private `analysis` field, room runner, isolated-runtime import).
 
 
 ## Current Checkpoint Location
